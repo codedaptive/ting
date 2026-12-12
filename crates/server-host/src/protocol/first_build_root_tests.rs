@@ -1,6 +1,4 @@
 // codechi:test rit
-#![cfg(unix)]
-
 use super::first_build_root::first_build_root;
 use ::host_lock::writer::WriterLockInfo;
 use ::shared::test_repo::TempDir;
@@ -37,8 +35,7 @@ fn index_at(dir: &Path, finished: bool) {
 
 #[test]
 fn zit_first_build_root() {
-    // The parent process is live and is not the test's own: its lock is another process's build.
-    let other = std::os::unix::process::parent_id();
+    let other = ::host_lock::lockfile::parent_pid();
     let own = std::process::id();
     // (row, lock holder pid and where the lock is relative to `parent`, an index (finished?) and where it is
     // relative to `parent`, start below `parent`, start_is_root, expected)
