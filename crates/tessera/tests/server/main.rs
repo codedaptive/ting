@@ -13,7 +13,6 @@
 //! `cli_index_dir` checks CLI index-folder selection and the machine server's MCP folder.
 //! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
 //! `stop_signal_at_publish` checks shutdown when SIGTERM arrives as the server lock appears.
-//! `init_pipe_eof` checks piped init output reaches EOF while the server runs.
 
 // These CLI fixtures are shared with this binary; some of their other helpers are unused here.
 #[allow(dead_code)]
