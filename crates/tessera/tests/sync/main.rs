@@ -107,6 +107,7 @@ mod sync_paths_outcomes;
 mod sync_rebind;
 mod sync_rebind_sequence;
 mod sync_rebind_support;
+mod sync_resume_cut_short;
 mod sync_synthesis;
 mod sync_synthesis_flag;
 mod test_child;
