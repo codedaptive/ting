@@ -107,3 +107,28 @@ fn a_retried_catch_up_moves_its_waiters_to_the_retry_and_keeps_no_outcome_for_it
     assert!(state.outcomes.is_empty(), "no outcome for the failed job: {:?}", state.outcomes);
     assert!(!state.holds[&default_key("/r")].caught_up);
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_rebuild_mark_follows_a_retry_without_waiters_and_ends_even_with_waiters() {
+        for (kind, waiting) in [(JobKind::CatchUp, false), (JobKind::ColdBuild, true)] {
+            let (shared, _) = idle_shared("finish-rebuild");
+            let mut state = shared.lock();
+            let id = state.queue.enqueue(kind, "/r", None, &[]).unwrap();
+            state.rebuild_jobs.insert(id.clone());
+            if waiting {
+                state.waiters.insert(id.clone(), 1);
+            }
+            let job = state.queue.lease().unwrap();
+            finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
+            assert!(!state.rebuild_jobs.contains(&id));
+            if waiting {
+                assert!(state.rebuild_jobs.is_empty());
+            } else {
+                assert!(state.rebuild_jobs.contains(&state.queue.state().waiting[0].id));
+            }
+        }
+    }
+}

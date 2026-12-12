@@ -1,4 +1,3 @@
-use super::hold_key::HoldKey;
 use super::builder_test_support::idle_shared;
 use super::queue_place_of::queue_place_of;
 use super::QueuePlace;
@@ -16,8 +15,8 @@ mod integration {
             state.queue.enqueue(JobKind::Seed, "/one", None, &[]).unwrap();
             state.queue.lease().unwrap();
             state.queue.enqueue(JobKind::ColdBuild, "/two", folder, &[]).unwrap();
-            state.queue.enqueue(JobKind::ColdBuild, "/three", None, &[]).unwrap();
-            state.rebuild_keys.insert(HoldKey { root: "/three".into(), folder: None });
+            let rebuild = state.queue.enqueue(JobKind::ColdBuild, "/three", None, &[]).unwrap();
+            state.rebuild_jobs.insert(rebuild);
         }
         for (root, folder, expected) in [
             ("/three", None, QueuePlace::NotQueued),
