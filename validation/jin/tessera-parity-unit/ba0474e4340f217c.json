@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "7b1dfd7045bf914d51ad0a728980f720f395489705504c0efc25251f057297c4",
-    "before": "7b1dfd7045bf914d51ad0a728980f720f395489705504c0efc25251f057297c4",
+    "after": "fc6009c82d5a7379d6bcdd3e4deb01548d57d675b3c84f656149bd4313a0545b",
+    "before": "fc6009c82d5a7379d6bcdd3e4deb01548d57d675b3c84f656149bd4313a0545b",
     "clean": true,
-    "commit": "ff26ef10f638f7e1b59e20e2fe7f4ef8879c93c2",
+    "commit": "13c68e381be21f91ae5f6d116e976f9c60c29ff6",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -13585,10 +13585,10 @@
       "crates/tessera/tests/parity/judged_tree_sh_tests.rs": "8aae950903f92ac41ece5c10f99648cf0ea0d145bfb7d1a2b81bd831c95780bf",
       "crates/tessera/tests/parity/k28_tag.rs": "e8784c7ea870a70531ea92e30500f0494f4ea6878831d121bfbd390bdf0ca936",
       "crates/tessera/tests/parity/k28_tag_tests.rs": "72c9d51b5e202eac771625bd158cc9d4f8e35fa433149d3e1f35bd7012f7caff",
-      "crates/tessera/tests/parity/known-differences.tsv": "7bd006a298c5b25154cc63e0dd558cff2d16c792a0d834a1d5d74102c7fad690",
+      "crates/tessera/tests/parity/known-differences.tsv": "2bbed67dfec9b23db6e0667a064eca386dd8da13f570c342b53a603e17d06f68",
       "crates/tessera/tests/parity/known_difference.rs": "d7cbf38a09e676a1cac86a7dd856a58e867f7866b3704a2957a29ab99ff35757",
-      "crates/tessera/tests/parity/known_mappings.rs": "55d77199876ac8fefb5188fa851223d461dfcb6464c14c689ebbd6bfd37b423c",
-      "crates/tessera/tests/parity/known_mappings_tests.rs": "1d81ee43fc3ac8fe1ce33fcb782c8e3065c061d7838f9c768250bedcab4879b6",
+      "crates/tessera/tests/parity/known_mappings.rs": "de896da3e2a17db87054edbb5202a8f0a6e15a6307e15d47d1b2388664f764ef",
+      "crates/tessera/tests/parity/known_mappings_tests.rs": "c0ea1365b60dcf12894096690cdb1a8f41aca47bdf67409760dbe4e06645c1ff",
       "crates/tessera/tests/parity/lang-queries.tsv": "3dcea8efc3e9772007be1911d55ac5ba77a57fe75cafefaf058a6b8e71d68bf6",
       "crates/tessera/tests/parity/lang-symbols.tsv": "5b9a6fef112c6b0304ae8aa694bcee01e19330e859185812d56521caf749be8e",
       "crates/tessera/tests/parity/lang_outcome.rs": "e7b58afe37aad3dd9b049b1726a2e9afc9702fda01aa1683704239c84f911fec",
@@ -13613,7 +13613,7 @@
       "crates/tessera/tests/parity/read_correct_answers.rs": "3afd1e39f9d35066727f17df244546f2d756303cdc02dbd626590696a3bb2513",
       "crates/tessera/tests/parity/read_correct_answers_tests.rs": "63bb9ffa24d74619cffb97af43e48b8130dc1f5c3da6bf7343095a49920b3b39",
       "crates/tessera/tests/parity/read_known_differences.rs": "796366d5bc84d292c2086facf0e67cdae97333d9ff56ae11bc3bd579e9623d17",
-      "crates/tessera/tests/parity/read_known_differences_tests.rs": "36f8e21c346df116b894c90e4ef745b9673ec1deafe87f2bba899040af7bf67d",
+      "crates/tessera/tests/parity/read_known_differences_tests.rs": "f38d6bfda86170dc1f3309e629596162c43e584338212aa39f928553d2182a6c",
       "crates/tessera/tests/parity/read_skipped.rs": "e1c3fecde4c88e4622e615bf090a7b787aaba66e06682acda43c255362cea9d1",
       "crates/tessera/tests/parity/read_skipped_tests.rs": "2d12f69f42156148345dcd4c40c5e1ffad21681391ac91ff7ce815b3d52ea4d5",
       "crates/tessera/tests/parity/read_substitutions.rs": "dcd0ea9faa1d84a88b28e444a76f392100619478e0a186753b740bd24a7848d6",
@@ -13739,7 +13739,7 @@
       "crates/tessera/tests/parity/scorecard/sum_scores.rs": "499066a9e20c734f4606deaa66320c610396e79580d22408a8cb5fcd4cca45d8",
       "crates/tessera/tests/parity/scorecard/text_returned_entries.rs": "3f506928c5f945f83aa607678a3259c7884f6af2d576344743bab558e0eec0a7",
       "crates/tessera/tests/parity/scorecard_harness_sh_tests.rs": "9e5bdd265dddc6b9f63c8151dace66642daa03f7e78b4f1c31fdf00f1de29757",
-      "crates/tessera/tests/parity/side_substitutions.rs": "f4da1d6436e53b2e270b6ef0c744909268c13c7de96421d8765c78a9e9929137",
+      "crates/tessera/tests/parity/side_substitutions.rs": "0679ccb710f7bda44487d4e9c0be5cebb6f42fe8e3ac6793637ef94a2c75e0cd",
       "crates/tessera/tests/parity/side_substitutions_tests.rs": "982fca9c6f3c7868336bf4cad07b214fc4fc475ac33b719a987ef6e562023e5b",
       "crates/tessera/tests/parity/skipped_absent.rs": "a6d3c4fd0caf567c9bb0b31434096857ba2e8c219de38d877771fedb1e294b1c",
       "crates/tessera/tests/parity/skipped_absent_tests.rs": "d73cd1f2ca873f390918a94e3f463ec3f00a97e2cfb4d5d249c81bcc7e898f3c",
@@ -16730,10 +16730,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "0345c1bd9900fdf3",
+  "id": "ba0474e4340f217c",
   "log": {
-    "chars": 16591,
-    "hash": "b522b8bec1013871a7d4cb23783be7254546f0773b5ff0d3881c7261f313ab62"
+    "chars": 29483,
+    "hash": "d5241fbe439754c084e04d6002c0b8ff4dc99b699e86a8b1bcec2bb634410f8f"
   },
   "machine": "0d331ebc6d0e",
   "outcome": {
@@ -16743,7 +16743,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "dc600a3b2f3615ec3fdb6d980c02bdc8ac5571d042508d7847a144d506115571",
+  "signature": "a3666571d6b3705dc23c9b7b3f5ea4ca100ffebeca9c6b4e0c32c0d8cd72fd45",
   "tests": {
     "earlier_list": "d6218b547971d583",
     "failed": 0,
@@ -16754,11 +16754,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 180.0,
-    "cpu_seconds": 16.83,
+    "build_seconds": 273.0,
+    "cpu_seconds": 28.27,
     "load": null,
-    "started_ms": 1797061867186,
-    "wall_seconds": 220.776039917
+    "started_ms": 1797065575978,
+    "wall_seconds": 304.079889625
   },
   "tools": {
     "cargo": "1.100.1",
