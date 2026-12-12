@@ -80,6 +80,20 @@ fn zit_xiu_module_path_stale() {
     assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
 
+#[test]
+fn zit_xiu_module_path_without_index_record() {
+    let repo = Repo::new();
+    std::fs::write(repo.dir.path.join("src/pending.rs"), "pub fn pending() {}\n").unwrap();
+    let args = json!({"file":"src/pending.rs", "language":"rust"});
+    let response = answer_module_path(&repo.project, args.as_object().unwrap(), None);
+    let text = response.content[0].text.clone();
+    let result = json_answer(response);
+    assert_hash(&result["hash"]);
+    assert_eq!(result["files"], json!([{"file":"src/pending.rs","hash":result["hash"],"stale":true}]), "{result}");
+    assert_stale(&result, "src/pending.rs");
+    assert!(text.find("\"completeness\"").unwrap() < text.find("\"indexState\"").unwrap(), "{text}");
+}
+
 macro_rules! stale_sync_rows {
     ($(($name:ident, $sync:ty, $stale:expr)),+ $(,)?) => {
         $(#[test] fn $name() {

@@ -35,6 +35,8 @@ mod zit_symbol_index_state {
         assert_eq!(value["indexState"], json!([{"folder":repo.root(), "revision":null, "writes":1}]), "{text}");
         assert!(text.starts_with("{\n  \""), "{text}");
         if stale {
+            assert_eq!(value["completeness"], json!({"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/a.rs"}]}), "{text}");
+            assert!(text.find("\"completeness\"").unwrap() < text.find("\"indexState\"").unwrap(), "{text}");
             assert_eq!(value["staleFiles"], json!(["src/a.rs"]), "{text}");
             assert!(text.ends_with("\"src/a.rs\"\n  ]\n}"), "{text}");
             assert!(text.rfind("\"indexState\"").unwrap() < text.rfind("\"staleFiles\"").unwrap());
@@ -133,7 +135,9 @@ fn zit_symbol_stale_past_bound() {
         let answer: Value = serde_json::from_str(&text(&repo, &symbol_tool(), json!({"symbol":"alpha"}),
             missed.as_ref().map(|sync| sync as &dyn ::server_core::protocol::FreshSync))).unwrap();
         assert_eq!(answer, json!({"id":"src/a.rs::alpha", "name":"alpha", "kind":"function", "file":"src/a.rs",
-            "hash":SHIFTED_HASH, "stale":true, "indexState":index_state(&repo, 1), "staleFiles":["src/a.rs"]}), "{name}");
+            "hash":SHIFTED_HASH, "stale":true,
+            "completeness":{"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/a.rs"}]},
+            "indexState":index_state(&repo, 1), "staleFiles":["src/a.rs"]}), "{name}");
         if let Some(sync) = missed { assert_eq!(*sync.roots.lock().unwrap(), [repo.root().to_path_buf()], "{name}"); }
     }
 }
@@ -177,10 +181,12 @@ fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
     };
     let expected = match mode {
         IdCatchup::Caught => fresh_answer,
-        // A new file has no index copy to differ from, so only the indexed file is listed stale (rule 53).
-        _ if new_file => json!({"id":id, "file":file, "hash":hash, "stale":true, "indexState":index_state(&repo, 1)}),
-        _ => json!({"id":id, "file":file, "hash":hash, "stale":true, "indexState":index_state(&repo, 1),
-            "staleFiles":[file]}),
+        _ if new_file => json!({"id":id, "file":file, "hash":hash, "stale":true,
+            "completeness":{"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/b.rs"}]},
+            "indexState":index_state(&repo, 1), "staleFiles":["src/b.rs"]}),
+        _ => json!({"id":id, "file":file, "hash":hash, "stale":true,
+            "completeness":{"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/a.rs"}]},
+            "indexState":index_state(&repo, 1), "staleFiles":["src/a.rs"]}),
     };
     let answer = text(&repo, &symbol_tool(), json!({"symbol":id}), sync);
     assert_eq!(serde_json::from_str::<Value>(&answer).ok(), Some(expected), "{label}: {answer}");

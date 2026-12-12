@@ -57,6 +57,22 @@ fn zit_xiu_imports_stale() {
 }
 
 #[test]
+fn zit_xiu_imports_without_index_record() {
+    let repo = Repo::new();
+    std::fs::write(repo.dir.path.join("src/pending.rs"), "use a::b;\n").unwrap();
+    let args = json!({"file":"src/pending.rs"});
+    let response = answer_imports(&repo.project, args.as_object().unwrap(), None);
+    let text = response.content[0].text.clone();
+    let result = json_answer(response);
+    assert_eq!(result["file"], "src/pending.rs");
+    assert_hash(&result["hash"]);
+    assert_eq!(result["stale"], true, "{result}");
+    assert_eq!(result["files"], json!([{"file":"src/pending.rs","hash":result["hash"],"stale":true}]), "{result}");
+    assert_stale(&result, "src/pending.rs");
+    assert!(text.find("\"completeness\"").unwrap() < text.find("\"indexState\"").unwrap(), "{text}");
+}
+
+#[test]
 fn zit_xiu_imports_unindexed_on_disk() {
     let repo = Repo::new();
     std::fs::write(repo.dir.path.join("notes.txt"), "notes\n").unwrap();

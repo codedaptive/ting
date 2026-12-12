@@ -30,6 +30,8 @@ mod zit_symbols_in_index_state {
         assert_eq!(value["indexState"], json!([{"folder":repo.root(), "revision":null, "writes":1}]), "{text}");
         assert!(text.starts_with("{\n  \""), "{text}");
         if stale {
+            assert_eq!(value["completeness"], json!({"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/a.rs"}]}), "{text}");
+            assert!(text.find("\"completeness\"").unwrap() < text.find("\"indexState\"").unwrap(), "{text}");
             assert_eq!(value["staleFiles"], json!(["src/a.rs"]), "{text}");
             assert!(text.ends_with("\"src/a.rs\"\n  ]\n}"), "{text}");
             assert!(text.rfind("\"indexState\"").unwrap() < text.rfind("\"staleFiles\"").unwrap());
@@ -92,6 +94,7 @@ fn zit_symbols_in_stale_past_bound() {
         let answer: Value = serde_json::from_str(&text(&repo, &symbols_in_tool(), json!({"file":"src/a.rs"}),
             missed.as_ref().map(|sync| sync as &dyn FreshSync))).unwrap();
         assert_eq!(answer, json!({"file":"src/a.rs", "hash":SHIFTED_HASH, "stale":true, "symbols":[],
+            "completeness":{"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/a.rs"}]},
             "indexState":index_state(&repo, 1), "staleFiles":["src/a.rs"]}), "{name}");
         if let Some(sync) = missed { assert_eq!(*sync.roots.lock().unwrap(), [repo.root().to_path_buf()], "{name}"); }
     }
@@ -110,7 +113,8 @@ fn zit_symbols_in_without_index_record() {
             "indexState":index_state(&repo, 1)}), 0),
         ("pending-source", "src/pending.rs", json!({"file":"src/pending.rs",
             "hash":"033132052b10226f8e53c5261a9e794fd19cd524cf44ae0915506a6f7796fe46", "stale":true, "symbols":[],
-            "indexState":index_state(&repo, 1)}), 1),
+            "completeness":{"complete":false,"reasons":[{"kind":"stale","detail":"1 file differs on disk from the index: src/pending.rs"}]},
+            "indexState":index_state(&repo, 1), "staleFiles":["src/pending.rs"]}), 1),
     ] {
         let answer: Value = serde_json::from_str(&text(&repo, &symbols_in_tool(), json!({"file":path}), Some(&sync))).unwrap();
         assert_eq!(answer, expected, "{name}");
