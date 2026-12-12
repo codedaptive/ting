@@ -9,7 +9,7 @@ const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_det
 /// Where a JSON reason's `kind` is written.
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
 
-const CUT_SHAPES: &str = r"^(- … \+[0-9.]+ more \(pass `limit` to widen\)|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
+const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
 
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
