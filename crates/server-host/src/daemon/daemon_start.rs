@@ -1,5 +1,3 @@
-//! `Daemon::start`.
-
 use super::{
     accept_connections, acquire_server_lock, bind_first_usable_socket, refresh_server_lock,
     remove_own_server_lock, Accepting, Daemon, DaemonStartError, LockAcquire, ServerHello,
@@ -16,11 +14,9 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-// Only bounds unnoticed wall-clock jumps (such as sleep); other wakes use the exact next deadline.
 const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
 
 impl Daemon {
-    /// Take the recorded port before examining the PID file or binding a socket.
     pub fn start(
         paths: &ServerPaths,
         engine: Engine,
@@ -91,8 +87,6 @@ impl Daemon {
                 LONGEST_WAIT,
             )
         });
-        // Read here from the process env, once per server, not from a `ServeEnv` field as the server's other
-        // settings are: `ServeEnv::from_process` (cli-support) does not read it.
         let every = housekeeping_interval(std::env::var(HOUSEKEEPING_INTERVAL_ENV).ok().as_deref());
         let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
         let stopping = Arc::new(AtomicBool::new(false));
@@ -117,6 +111,7 @@ impl Daemon {
             http_port: Some(http.port),
             stopping,
             install_change: Arc::new(Mutex::new(None)),
+            idle_exit: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
             clients,

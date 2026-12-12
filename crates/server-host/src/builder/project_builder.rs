@@ -23,6 +23,10 @@ use std::time::Duration;
 /// its plain form for None and cannot help for a named folder, so a builder that knows no other folder never
 /// answers for one from the server's own.
 pub trait ProjectBuilder: Send + Sync {
+    fn queue_empty(&self) -> Option<bool> {
+        None
+    }
+
     /// Have the index that answers `project_path` held, or its build queued, for a session anchored at
     /// `anchor_root`. Returns once the builder has answered (or given up), with its lifecycle outcome.
     fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome;
