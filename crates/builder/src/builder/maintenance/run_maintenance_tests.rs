@@ -229,7 +229,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_sync_requested_after_a_windows_jobs_runs_before_them() {
+    fn rit_a_sync_runs_beside_a_held_window_and_before_the_next_windows_jobs() {
         let root = indexed_repo("maintenance-priority-repo");
         let mut hold = None;
         let (service, recorded) = service_with("maintenance-priority", |options| hold = Some(blocking_job_log(options)));
@@ -243,12 +243,10 @@ mod integration {
             entered.recv_timeout(LONG).expect("the first window reaches its pins step");
             let second = scope.spawn(|| run_maintenance(shared));
             assert!(wait_state(shared, |state| maintenance_waiting(state) == 4), "the second window's jobs wait");
-            let sync = scope.spawn(|| sync_root(shared, &key, None));
-            let sync_waits = |state: &ServiceState| state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Sync);
-            assert!(wait_state(shared, sync_waits), "the sync waits behind the window's jobs");
+            let synced = sync_root(shared, &key, None);
             release.send(()).unwrap();
             first.join().unwrap().unwrap();
-            (sync.join().unwrap(), second.join().unwrap().unwrap())
+            (synced, second.join().unwrap().unwrap())
         });
         let synced = synced.expect("the sync ran").expect("a held root's result");
         assert_eq!(synced.added.len() + synced.modified.len() + synced.removed.len(), 0);
@@ -257,13 +255,14 @@ mod integration {
         let tails: Vec<String> =
             recorded.jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
         let released = tails.iter().position(|tail| tail.starts_with("job end maintain-pins ")).unwrap();
-
+        let sync_end = tails.iter().position(|tail| tail == &format!("job end sync {key} ok")).unwrap();
+        assert!(sync_end < released, "the sync ran while the first window held the main runner: {tails:?}");
         let starts: Vec<&String> = tails[released + 1..]
             .iter()
             .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
             .collect();
-        assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {key}").as_str()), "{tails:?}");
-        assert_eq!(starts.len(), 5, "then the second window's four jobs: {tails:?}");
+        assert_eq!(starts.len(), 4, "then the second window's four jobs: {tails:?}");
+        assert!(starts.iter().all(|tail| tail.starts_with("job start maintain-")), "{tails:?}");
     }
 
     #[test]
