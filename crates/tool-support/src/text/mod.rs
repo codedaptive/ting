@@ -20,3 +20,8 @@ pub mod trim_js_whitespace;
 pub use trim_js_whitespace::trim_js_whitespace;
 #[cfg(test)]
 mod trim_js_whitespace_tests;
+
+pub mod thousands;
+pub use thousands::thousands;
+#[cfg(test)]
+mod thousands_tests;
