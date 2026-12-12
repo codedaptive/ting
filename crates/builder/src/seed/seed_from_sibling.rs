@@ -15,7 +15,7 @@ use super::remove_dead_staging::remove_dead_staging;
 use super::remove_staged::remove_staged;
 use super::seed_files::SeedFiles;
 use super::take_writer_lock::try_writer_lock_once;
-use super::{nonce_hex, staging_name, OwnFile, SeedError, SeedResult};
+use super::{nonce_hex, staging_name, SeedError, SeedResult};
 use crate::folder::{index_folder, release_writer_lock_in};
 
 /// Copy `source`'s index in `folder` into `target`'s index in the same folder (both worktree roots; SPEC rule 39: a
@@ -99,9 +99,6 @@ fn copy_and_install(
     folder: Option<&str>,
 ) -> Result<SeedResult, SeedError> {
     remove_dead_staging(&files.dir);
-    if crate::folder::write_target_gitignore(&files.dir)? {
-        files.gitignore = OwnFile::read(&files.dir.join(".gitignore"));
-    }
     let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store)?;
     files.staged_search = staged_search;
     let nonce = install_seed(files, folder)?;
