@@ -28,8 +28,21 @@ fn unit_a_candidates_apply_predicate_and_inner_join() {
     let mut non_call = edge("caller", "target", json!({"resolvedBy":"fuzzy"}), 9);
     non_call.kind = EdgeKind::Imports;
     reads.edges.push(non_call);
+    for (line, target, metadata) in [
+        (10, "target", json!({"resolvedBy":"fuzzy", "typeQualified":true})),
+        (11, "target", json!({"resolvedBy":"exact-match", "typeQualified":true})),
+        (12, "local", json!({"resolvedBy":"exact-match", "typeQualified":true})),
+        (13, "target", json!({"resolvedBy":"instance-method", "confidence":0.85, "typeQualified":true})),
+        (14, "target", json!({"resolvedBy":"instance-method", "confidence":0.9, "typeQualified":true})),
+        (15, "target", json!({"resolvedBy":"fuzzy"})),
+        (16, "target", json!({"resolvedBy":"fuzzy", "typeQualified":false})),
+    ] {
+        let mut reference = edge("caller", target, metadata, line);
+        reference.kind = EdgeKind::References;
+        reads.edges.push(reference);
+    }
     let lines: Vec<_> = candidate_rows(&reads).unwrap().iter().map(|r| r.line).collect();
-    assert_eq!(lines, vec![Some(1), Some(3), Some(4)]);
+    assert_eq!(lines, vec![Some(1), Some(3), Some(4), Some(10), Some(11), Some(13)]);
 }
 
 #[test]

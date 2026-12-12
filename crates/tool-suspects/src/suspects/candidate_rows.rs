@@ -1,6 +1,3 @@
-//! `candidate_rows`: the name-only call edges with their callers and targets (fork `CANDIDATE_SQL` in
-//! `findSuspectsInDb`).
-
 use super::CandidateRow;
 use serde_json::Value;
 use shared::{Edge, EdgeKind, Node};
@@ -8,13 +5,9 @@ use std::collections::{BTreeSet, HashMap};
 use store::{EdgeReads, NodeReads, StoreError};
 use tool_support::queries_shared::{edge_confidence, is_candidate_edge};
 
-/// The candidate rows in the store's `edges.id` order (the fork's query sets no order). An edge whose caller or
-/// target node is missing is dropped, as the fork's inner joins drop it.
-/// The fork streams its rows; this reads every calls edge into memory once.
-/// Edges are first tested without their files (a superset of the final test), so only plausible endpoints are read.
 pub fn candidate_rows<R: NodeReads + EdgeReads + ?Sized>(reads: &R) -> Result<Vec<CandidateRow>, StoreError> {
     let edges: Vec<Edge> = reads
-        .edges_of_kind(&[EdgeKind::Calls])?
+        .edges_of_kind(&[EdgeKind::Calls, EdgeKind::References])?
         .into_iter()
         .filter(|edge| is_candidate_edge(edge.kind, edge.metadata.as_ref(), None, None))
         .collect();
