@@ -1,6 +1,7 @@
 use super::search_test_support::store_with;
 use super::stamp_search::stamp_search;
 use super::{RecordingSearchSink, SinkCall};
+use ::search::search::SearchSink;
 
 #[test]
 fn rit_the_stores_content_revision_after_its_commits_is_stamped() {
@@ -10,6 +11,7 @@ fn rit_the_stores_content_revision_after_its_commits_is_stamped() {
     let mut sink = RecordingSearchSink::default();
     assert_eq!(stamp_search(&store, &mut sink), None);
     assert_eq!(sink.calls, vec![SinkCall::Stamp { revision }]);
+    assert_eq!(sink.stamped_content_revision(), Ok(Some(revision)));
 }
 
 #[test]
