@@ -46,10 +46,10 @@ fn guessed_uses_report_sorted_full_evidence_and_certain_use_suppresses() {
     assert_eq!(report.guessed.len(), 1);
     assert_eq!(report.guessed[0].edge_count, 4);
     assert_eq!(report.guessed[0].edges, vec![
-        GuessEdge { source: "a".into(), source_name: "alpha".into(), source_path: "b.ts".into(), line: 4, kind: "calls".into(), resolved_by: Some("fuzzy".into()), confidence: Some(0.8) },
-        GuessEdge { source: "z".into(), source_name: "zulu".into(), source_path: "b.ts".into(), line: 4, kind: "calls".into(), resolved_by: Some("fuzzy".into()), confidence: Some(0.7) },
-        GuessEdge { source: "m".into(), source_name: "middle".into(), source_path: "b.ts".into(), line: 8, kind: "calls".into(), resolved_by: Some("fuzzy".into()), confidence: Some(0.4) },
-        GuessEdge { source: "z".into(), source_name: "late".into(), source_path: "z.ts".into(), line: 2, kind: "calls".into(), resolved_by: Some("exact-match".into()), confidence: Some(0.9) },
+        GuessEdge { source: "a".into(), source_name: "alpha".into(), source_path: "b.ts".into(), line: 4, kind: "calls".into(), type_qualified: false, resolved_by: Some("fuzzy".into()), confidence: Some(0.8) },
+        GuessEdge { source: "z".into(), source_name: "zulu".into(), source_path: "b.ts".into(), line: 4, kind: "calls".into(), type_qualified: false, resolved_by: Some("fuzzy".into()), confidence: Some(0.7) },
+        GuessEdge { source: "m".into(), source_name: "middle".into(), source_path: "b.ts".into(), line: 8, kind: "calls".into(), type_qualified: false, resolved_by: Some("fuzzy".into()), confidence: Some(0.4) },
+        GuessEdge { source: "z".into(), source_name: "late".into(), source_path: "z.ts".into(), line: 2, kind: "calls".into(), type_qualified: false, resolved_by: Some("exact-match".into()), confidence: Some(0.9) },
     ]);
     store.uses.push(edge("certain", "t", "c.ts", "a.ts", "references", 3, 3));
     let report = find_orphans(&store, &files, &FakeIo::default()).unwrap();

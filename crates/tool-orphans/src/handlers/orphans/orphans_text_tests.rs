@@ -185,7 +185,7 @@ fn zut_pre_image_uses_given_vcs_root_and_merge_base() {
 #[test]
 fn zut_listed_paths_are_every_file_the_report_names() {
     let entry = |path: &str| OrphanEntry { id: "x".into(), name: "x".into(), kind: "function".into(), path: path.into(), span: "L1-L1".into(), external_conformances: None };
-    let edge = GuessEdge { source: "s".into(), source_name: "s".into(), source_path: "src/edge.rs".into(), line: 1, kind: "calls".into(), resolved_by: None, confidence: None };
+    let edge = GuessEdge { source: "s".into(), source_name: "s".into(), source_path: "src/edge.rs".into(), line: 1, kind: "calls".into(), type_qualified: false, resolved_by: None, confidence: None };
     let unresolved = UnresolvedEvidence { name: "x".into(), kind: "call".into(), path: "src/unresolved.rs".into(), line: 2 };
     let mention = MentionEvidence { path: "src/mention.rs".into(), line: 3 };
     let guessed = GuessedEntry { entry: entry("src/guessed.rs"), edges: vec![edge], unresolved: vec![unresolved], mentions: vec![mention], edge_count: 1, unresolved_count: 1, mention_count: 1 };

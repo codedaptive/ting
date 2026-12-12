@@ -9,7 +9,9 @@ use super::suspect::Suspect;
 use super::{is_guess, IncomingUse, OrphanNode};
 use crate::report::{GuessEdge, GuessedEntry, OrphanEntry, OrphansReport};
 use serde_json::Value;
+use shared::EdgeKind;
 use store::StoreError;
+use tool_support::queries_shared::is_type_use_edge;
 
 /// Classifies each added symbol, in order: excluded as a test, an entry point, an implementation, or a constructor of
 /// a used type (each counted in `report.excluded`); used, when it has a certain counted use (dropped); guessed, when
@@ -69,8 +71,6 @@ pub(super) fn classify(
     Ok(suspects)
 }
 
-/// The guessed uses as reported, by source path, then line, then source id. Each use was judged by `is_guess`
-/// against its own target's file: a type's uses come from its whole Swift group.
 fn guess_edges(uses: &[IncomingUse]) -> Vec<GuessEdge> {
     let mut edges: Vec<GuessEdge> = uses
         .iter()
@@ -82,6 +82,7 @@ fn guess_edges(uses: &[IncomingUse]) -> Vec<GuessEdge> {
                 source_path: u.source_path.clone(),
                 line: u.line,
                 kind: u.kind.clone(),
+                type_qualified: u.kind.parse::<EdgeKind>().is_ok_and(|kind| is_type_use_edge(kind, u.metadata.as_ref())),
                 resolved_by: field("resolvedBy").and_then(Value::as_str).map(str::to_string),
                 confidence: field("confidence").and_then(Value::as_f64),
             }
