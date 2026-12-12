@@ -46,7 +46,7 @@ fn add_state_adds_incomplete_index_for_an_unfinished_layer_and_stale_for_differi
     for (name, before, completions, stale, expected) in rows {
         let states: Vec<LayerState> = completions.into_iter().map(state).collect();
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
-        let mut judged = Completeness { reasons: before };
+        let mut judged = Completeness { reasons: before, data_files: 0 };
         judged.add_state(&states, &stale);
         assert_eq!(judged.reasons, expected, "{name}");
     }
