@@ -40,6 +40,7 @@ pub(super) fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
         also_roots: Vec::new(),
         attempt: 0,
         not_before_ms: 0,
+        size: crate::BuildSize::Large,
     }
 }
 
