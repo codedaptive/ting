@@ -1,5 +1,3 @@
-//! `serve --mcp` as the detached machine server.
-
 use super::{
     builder_queue_empty, install_liveness_watchdog, serve_builder, serve_engine, stop_within,
     SERVER_STOP_BACKSTOP,
@@ -8,11 +6,11 @@ use ::cli_support::ServeEnv;
 use ::host_lock::lockfile::is_process_alive;
 use ::server_core::projects::project_idle_timeout;
 use ::server_core::protocol::ToolRegistry;
-use ::server_host::control::{judge_lock_holder, probe_server_identity, LockHolder};
+use ::server_host::control::{judge_lock_holder, probe_lock_endpoint, LockHolder};
 use ::server_host::daemon::{
     arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir,
     install_changed_line, install_changed_reason, install_check_interval, state_dir,
-    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
+    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerLock, ServerPaths,
 };
 use std::io::Write;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -63,24 +61,8 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
                 return 1;
             }
         };
-        let probe = |lock: &_| probe_server_identity(lock, PROBE_TIMEOUT);
-        let holder = judge_lock_holder(
-            existing.as_ref(),
-            &paths.state_id,
-            now_ms(),
-            &is_process_alive,
-            &probe,
-        );
-        let LockHolder::Stale { disproved_live } = holder else {
-            let pid = existing.map_or("unknown".to_string(), |l| l.pid.to_string());
-            let _ = writeln!(
-                errors,
-                "[Ting daemon] Another server (pid {pid}) already holds the lock; exiting."
-            );
-            return 0;
-        };
-        if let Some(contents) = contents {
-            clear_stale_server_lock(&paths.pid_file, &contents, disproved_live);
+        if let Some(exit) = resolve_holder(&paths, existing.as_ref(), contents.as_deref(), errors) {
+            return exit;
         }
         std::thread::sleep(TAKEOVER_RETRY);
     };
@@ -140,6 +122,39 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         },
     );
     0
+}
+
+fn resolve_holder(
+    paths: &ServerPaths,
+    existing: Option<&ServerLock>,
+    contents: Option<&str>,
+    errors: &mut dyn Write,
+) -> Option<i32> {
+    match judge_lock_holder(existing, &paths.state_id, now_ms(), &is_process_alive, &|lock| {
+        probe_lock_endpoint(lock, PROBE_TIMEOUT)
+    }) {
+        LockHolder::Serving => {
+            let pid = existing.map_or("unknown".to_string(), |l| l.pid.to_string());
+            let _ = writeln!(
+                errors,
+                "[Ting daemon] Another server (pid {pid}) already holds the lock; exiting."
+            );
+            Some(0)
+        }
+        LockHolder::Silent { pid } => {
+            let _ = writeln!(
+                errors,
+                "[Ting daemon] Another server (pid {pid}) holds this state dir's socket but did not answer within 1 s; not starting a second server."
+            );
+            Some(1)
+        }
+        LockHolder::Stale { disproved_live } => {
+            if let Some(contents) = contents {
+                clear_stale_server_lock(&paths.pid_file, contents, disproved_live);
+            }
+            None
+        }
+    }
 }
 
 fn now_ms() -> u64 {
