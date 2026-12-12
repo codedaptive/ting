@@ -134,6 +134,7 @@ fn pending_references_at_rest_are_reported() {
     let mut f = facts(); f.pending_refs = 1234;
     let out = render(&f);
     assert!(out.contains("⚠ 1,234 references from an interrupted run wait for resolution; a sync is queued or running to finish them.\n"), "{out}");
+    assert!(!out.contains("Index is up to date"), "{out}");
     assert!(!out.contains("to resolve them"), "{out}");
     assert!(!out.contains(&format!("Run \"{PROGRAM_NAME} sync\" to resolve")), "{out}");
 }
