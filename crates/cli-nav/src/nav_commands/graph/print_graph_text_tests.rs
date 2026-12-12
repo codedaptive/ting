@@ -64,9 +64,14 @@ fn one_definition_heads_its_list_and_kinds_other_than_calls_are_bracketed() {
 fn a_cut_list_counts_shown_of_total_and_ends_with_the_hint() {
     assert_eq!(
         print("callees", vec![callers_of_t()], 1.0, None),
-        "\nCallees of \"t\" (1 of 2):\n\nfunction t (typescript) — t.ts:1\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit to widen.\n"
+        "\nCallees of \"t\" (1 of 2):\n\nfunction t (typescript) — t.ts:1\nmethod      a\n  a.ts:2\n\nShowing 1 of 2 callees; pass --limit 2 to show all.\n"
     );
     assert_eq!(print("callers", vec![callers_of_t()], f64::NAN, None), "\nCallers of \"t\" (2):\n\nfunction t (typescript) — t.ts:1\n");
+    let none = entry(vec![node("t", "function", "t.ts", 1)], vec![], vec![]);
+    assert_eq!(
+        print("callers", vec![none], -1.0, None),
+        format!("\nCallers of \"t\" (0 of 0):\n\nfunction t (typescript) — t.ts:1\n{} No callers found in the index for \"t\"\n", G.info)
+    );
 }
 
 #[test]

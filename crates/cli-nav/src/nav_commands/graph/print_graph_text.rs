@@ -136,13 +136,13 @@ fn print_connections(
             ))
         )?;
     }
-    if truncated {
-        let hint = if answer.command == "callers" {
-            format!("Showing {count} callers; pass --limit {total} to show all.")
-        } else {
-            format!("Showing {count}; pass --limit to widen.")
-        };
-        writeln!(out, "{}", c.paint(c.dim, &hint))?;
+    if truncated && shown < total {
+        let command = answer.command;
+        writeln!(
+            out,
+            "{}",
+            c.paint(c.dim, &format!("Showing {shown} of {total} {command}; pass --limit {total} to show all."))
+        )?;
     }
     Ok(())
 }
