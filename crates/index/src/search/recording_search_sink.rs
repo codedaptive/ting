@@ -1,25 +1,17 @@
-//! `RecordingSearchSink`: a search sidecar that keeps the calls it gets, for tests.
-
 use std::path::Path;
 
 use ::search::search::SearchSink;
 use super::SinkCall;
 use ::shared::Node;
 
-/// Records every call in `calls`, in order, and keeps the last revision `stamp` was given as the one `stamped`
-/// answers. With `failing` set, each call is recorded and then refused (`stamped` too, unrecorded), so a test can
-/// check that a sidecar failure stays a warning.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RecordingSearchSink {
-    /// The calls received, oldest first.
     pub calls: Vec<SinkCall>,
-    /// Refuse every call after recording it.
     pub failing: bool,
-    /// What `stamped` answers: set by a test as the sidecar's stamp, and by each `stamp` the sink accepts.
     pub stamp: Option<u64>,
+    pub content_stamp: bool,
 }
 
-/// Records `call` in `sink`, then refuses it when `sink.failing` is set.
 fn take(sink: &mut RecordingSearchSink, call: SinkCall) -> Result<(), String> {
     sink.calls.push(call);
     if sink.failing {
@@ -59,9 +51,10 @@ impl SearchSink for RecordingSearchSink {
         take(self, SinkCall::Discard { db_path: db_path.to_path_buf() })
     }
 
-    fn stamp(&mut self, revision: u64) -> Result<(), String> {
+    fn stamp_content_revision(&mut self, revision: u64) -> Result<(), String> {
         take(self, SinkCall::Stamp { revision })?;
         self.stamp = Some(revision);
+        self.content_stamp = true;
         Ok(())
     }
 
@@ -71,5 +64,13 @@ impl SearchSink for RecordingSearchSink {
         } else {
             Ok(self.stamp)
         }
+    }
+
+    fn stamped_content_revision(&mut self) -> Result<Option<u64>, String> {
+        Ok(self.stamped()?.filter(|_| self.content_stamp))
+    }
+
+    fn keeps_stamp(&self) -> bool {
+        true
     }
 }
