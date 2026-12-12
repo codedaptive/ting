@@ -33,7 +33,6 @@ fn record(pid: u32, start_time: Option<String>) -> String {
 mod integration {
     use super::*;
 
-    #[cfg(unix)]
     #[test]
     fn rit_an_empty_folder_is_taken_and_the_lock_names_this_process() {
         let dir = temp_dir("state-lock-empty");
