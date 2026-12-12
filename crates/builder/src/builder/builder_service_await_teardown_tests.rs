@@ -19,15 +19,15 @@ mod integration {
     fn after_idle_stop_teardown_joins_runner_and_poller() {
         let (service, _) = service("await-idle-stop");
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(2));
+        assert_eq!(service.await_teardown(LONG), Some(3));
     }
 
     #[test]
     fn repeated_await_returns_the_same_join_count() {
         let (service, _) = service("await-repeat");
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(2));
-        assert_eq!(service.await_teardown(LONG), Some(2));
+        assert_eq!(service.await_teardown(LONG), Some(3));
+        assert_eq!(service.await_teardown(LONG), Some(3));
     }
 
     #[test]

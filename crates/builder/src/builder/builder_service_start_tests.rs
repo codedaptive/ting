@@ -15,7 +15,7 @@ mod integration {
         };
         assert!(matches!(error, BuilderQueueError::Busy { .. }), "{error:?}");
         first.stop(LONG);
-        assert_eq!(first.await_teardown(HANG), Some(2), "the runner and poller were joined");
+        assert_eq!(first.await_teardown(HANG), Some(3), "the runners and poller were joined");
         drop(first);
         assert!(BuilderService::start(recorded.options.clone()).is_ok(), "the next one starts once the first is gone");
     }

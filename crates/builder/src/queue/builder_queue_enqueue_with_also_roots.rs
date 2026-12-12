@@ -1,5 +1,3 @@
-//! `BuilderQueue::enqueue_with_also_roots`: queue a job with the other roots it reads (4fdda779 queue.ts:99-109).
-
 use std::path::Path;
 
 use super::coalesce_target::coalesce_target;
@@ -8,14 +6,7 @@ use super::{BuilderQueue, BuilderQueueError, JobKind, QueuedJob};
 use ::shared::git::canonical_path;
 
 impl BuilderQueue {
-    /// Queue a `kind` job on `root` and its index folder `folder` (`None`: the default folder; `paths`: what a
-    /// `WatchSync` syncs, relative to `root`; empty otherwise) that also reads `also_roots`, kept canonical so a
-    /// release finds it however a root is spelled later; return the id of the job that will do it. A `Sync` of a
-    /// root and folder that already have one waiting returns that job's id and writes nothing (the fork's
-    /// coalescing, keyed by root and folder); every other call writes a job into the queue file, where it waits
-    /// until it is leased or a later builder runs it. A `Kit` error can come after the write
-    /// (`submit`): the job then runs anyway, so enqueuing again on an error can queue it twice. A closed queue
-    /// returns `Stopping` without coalescing or writing (4fdda779 queue.ts:100).
+
     pub fn enqueue_with_also_roots(
         &mut self,
         kind: JobKind,
@@ -42,6 +33,7 @@ impl BuilderQueue {
                 .collect(),
             attempt: 0,
             not_before_ms: 0,
+            size: crate::BuildSize::Large,
         })
     }
 }

@@ -23,7 +23,6 @@ fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
         .expect("a reply")
 }
 
-/// The ids of the done rows in the queue file of `state_dir`, read on a connection of the test's own.
 fn done_ids(state_dir: &Path) -> Vec<String> {
     let path = state_dir.join(BUILDER_QUEUE_FILENAME).to_string_lossy().into_owned();
     let backend = BackendConfiguration::Sqlite { path, busy_timeout_secs: 5.0 };
@@ -37,7 +36,7 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     let done = {
         let mut state = shared.lock();
         let id = state.queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
-        state.queue.lease().unwrap();
+        state.queue.lease(crate::Runner::Second).unwrap();
         state.queue.complete(&id).unwrap();
         id
     };
@@ -64,8 +63,7 @@ fn queue_place_reports_an_idle_root() {
 fn a_requests_folder_names_the_hold_it_reaches() {
     let (shared, recorded) = idle_shared("handle-request-folder");
     shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
-    // (folder, the reply's ok, its error name): the default folder's hold is still opening, so its catch-up times out;
-    // the root has no hold in `cg-alt`.
+
     let rows: [(Option<&str>, bool, Option<&str>); 2] = [(None, true, None), (Some("cg-alt"), false, Some("NotHeldError"))];
     for (id, (folder, ok, error_name)) in (1..).zip(rows) {
         let folder = folder.map(str::to_owned);
@@ -75,7 +73,6 @@ fn a_requests_folder_names_the_hold_it_reaches() {
     }
 }
 
-// Not-held gets its own wire error name, with the message kept.
 #[test]
 fn s139_not_held_reply_names_and_preserves_error() {
     let answer = reply(7, Err(WatchSyncError::NotHeld("/nowhere is not held by the index builder".into())));
@@ -84,7 +81,6 @@ fn s139_not_held_reply_names_and_preserves_error() {
     assert_eq!(answer.error_name.as_deref(), Some("NotHeldError"));
 }
 
-// Ordinary failures stay named Error.
 #[test]
 fn s139_failed_reply_keeps_error_name() {
     let answer = reply(8, Err(WatchSyncError::Failed("sync failed".into())));
@@ -92,7 +88,6 @@ fn s139_failed_reply_keeps_error_name() {
     assert_eq!((answer.error.as_deref(), answer.error_name.as_deref()), (Some("sync failed"), Some("Error")));
 }
 
-// Lock contention stays named LockUnavailableError.
 #[test]
 fn s139_lock_unavailable_reply_keeps_error_name() {
     let answer = reply(9, Err(WatchSyncError::LockUnavailable("held".into())));
@@ -139,7 +134,7 @@ mod integration {
         let (service, recorded) = service("handle-request-failed");
         handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into(), folder: None });
         let failed = last_reply(&recorded.sent.all());
-        // A sync of an unheld root is distinguished on the wire.
+
         assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("NotHeldError")));
         assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
     }

@@ -26,7 +26,13 @@ mod integration {
                 "job end open /r ok",
             ]
         );
-        let state = service.shared.lock();
-        assert!(state.queue.state().running.is_none() && state.queue.state().waiting.is_empty());
+        let deadline = std::time::Instant::now() + LONG;
+        let mut state = service.shared.lock();
+        while !state.queue.state().running.is_empty() {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            assert!(!left.is_zero(), "job did not finish after logging its end");
+            state = service.shared.wait(state, left);
+        }
+        assert!(state.queue.state().waiting.is_empty());
     }
 }
