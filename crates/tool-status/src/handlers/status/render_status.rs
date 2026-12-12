@@ -4,7 +4,7 @@ use ::shared::iso_utc;
 use ::shared::PROGRAM_NAME;
 use ::repo_state::worktree_mismatch_warning;
 use ::repo_state::WorktreeIndexMismatch;
-use ::tool_support::text::megabytes_fixed_two;
+use ::tool_support::text::{megabytes_fixed_two, thousands};
 
 use super::index_build_label::index_build_label;
 use super::language_line::language_line;
@@ -72,9 +72,9 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
     lines.push("**Journal mode:** wal (concurrent reads safe)".into());
     if facts.pending_references > 0 {
         lines.push(format!(
-            "**Pending resolution:** ⚠ {} references from an interrupted index run — some caller/impact edges are \
-             missing until the next sync (any file change triggers it, or run `{PROGRAM_NAME} sync`)",
-            facts.pending_references
+            "**Pending resolution:** ⚠ {} references from an interrupted run wait for resolution; a sync is queued or \
+             running to finish them.",
+            thousands(facts.pending_references)
         ));
     }
     lines.push(String::new());

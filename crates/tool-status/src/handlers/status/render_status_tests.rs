@@ -108,7 +108,7 @@ fn zut_counts_changes_pending_references_and_no_sidecar_have_their_lines() {
             removed: 0,
         }),
         search_sidecar: false,
-        pending_references: 7,
+        pending_references: 1234,
         nodes_by_kind: vec![("file".into(), 0)],
         ..facts()
     };
@@ -118,10 +118,10 @@ fn zut_counts_changes_pending_references_and_no_sidecar_have_their_lines() {
     assert!(text.contains(
         "\n**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\n"
     ));
-    assert!(text.contains(&format!(
-        "\n**Pending resolution:** ⚠ 7 references from an interrupted index run — some caller/impact edges are \
-         missing until the next sync (any file change triggers it, or run `{PROGRAM_NAME} sync`)\n\n**Nodes by Kind:**\n\n"
-    )));
+    assert!(text.contains(
+        "\n**Pending resolution:** ⚠ 1,234 references from an interrupted run wait for resolution; a sync is queued \
+         or running to finish them.\n\n**Nodes by Kind:**\n\n"
+    ));
 }
 
 #[test]
