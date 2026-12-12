@@ -53,8 +53,8 @@ fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) 
         log_message(out, g, yellow, g.warn, &message)?;
     } else if facts.pending_refs > 0 {
         let message = format!(
-            "{} references from an interrupted run are awaiting resolution — some callers/impact edges are missing. \
-             Run \"{PROGRAM_NAME} sync\" to resolve them.",
+            "{} references from an interrupted run wait for resolution; a sync is queued or running to finish \
+             them.",
             format_number(facts.pending_refs)
         );
         log_message(out, g, yellow, g.warn, &message)?;
