@@ -14,8 +14,8 @@ pub use imports_definition::imports_definition;
 pub use imports_json::imports_json;
 pub use imports_tool::ImportsTool;
 #[cfg(test)]
-mod answer_imports_tests;
-#[cfg(test)]
 mod imports_definition_tests;
 #[cfg(test)]
 mod imports_json_tests;
+#[cfg(test)]
+mod integration;
