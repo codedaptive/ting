@@ -250,14 +250,16 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
             let mut expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
             let mut actual = masked_json(&sparse.out);
             if matches!(command, "query" | "callers" | "node") {
-                let saved = actual.as_object_mut().and_then(|object| object.remove("saved"));
-                expected.as_object_mut().and_then(|object| object.remove("saved"));
-                let keys: Vec<&str> = saved.as_ref().and_then(Value::as_object).map(|o| o.keys().map(String::as_str).collect()).unwrap_or_default();
-                assert_eq!(
-                    keys,
-                    ["files", "baseline_chars", "output_chars", "baseline_tokens", "output_tokens", "tokens_saved", "percent"],
-                    "{sparse:?}"
-                );
+                for (side, value) in [("sparse", &mut actual), ("full", &mut expected)] {
+                    let saved = value.as_object_mut().and_then(|object| object.remove("saved"));
+                    let keys: Vec<String> =
+                        saved.as_ref().and_then(Value::as_object).map(|o| o.keys().cloned().collect()).unwrap_or_default();
+                    assert_eq!(
+                        keys,
+                        ["files", "baseline_chars", "output_chars", "baseline_tokens", "output_tokens", "tokens_saved", "percent"],
+                        "{side}: {sparse:?} / {full:?}"
+                    );
+                }
             }
             assert_eq!(actual, expected);
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
