@@ -37,3 +37,21 @@ fn credits_ranked_pairs_once_and_prunes_only_on_new_keys() {
         assert_eq!(fs::read_to_string(keys).unwrap(), "1 a\n");
     }
 }
+
+#[test]
+fn credits_a_file_once_across_concurrent_calls() {
+    let tmp = TempDir::new("keys-race");
+    let gate = std::sync::Barrier::new(8);
+    let files = [("a".to_owned(), "1".to_owned())];
+    let credited: usize = std::thread::scope(|scope| {
+        let calls: Vec<_> = (0..8)
+            .map(|_| scope.spawn(|| {
+                gate.wait();
+                credit_in_keys_file(&tmp.path, "s", &files).len()
+            }))
+            .collect();
+        calls.into_iter().map(|call| call.join().unwrap()).sum()
+    });
+    assert_eq!(credited, 1);
+    assert_eq!(fs::read_to_string(tmp.join("sessions").join("s.keys")).unwrap(), "1 a\n");
+}

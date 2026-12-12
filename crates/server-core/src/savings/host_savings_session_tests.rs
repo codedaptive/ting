@@ -46,3 +46,20 @@ fn records_zero_baseline_without_a_line_and_omits_unsafe_keys() {
         assert_eq!(row["verb"], "search");
     }
 }
+
+#[test]
+fn credits_a_file_once_in_memory_across_concurrent_calls() {
+    let h = host("");
+    let gate = std::sync::Barrier::new(8);
+    let files = [("a".to_owned(), "1".to_owned())];
+    let credited: usize = std::thread::scope(|scope| {
+        let calls: Vec<_> = (0..8)
+            .map(|_| scope.spawn(|| {
+                gate.wait();
+                h.credit(&files).len()
+            }))
+            .collect();
+        calls.into_iter().map(|call| call.join().unwrap()).sum()
+    });
+    assert_eq!(credited, 1);
+}
