@@ -32,6 +32,7 @@ mod xiu_fixture;
 mod xiu_part_b;
 mod xiu_part_c;
 
+mod barrier_tool;
 mod botlink_no_stderr;
 mod botlink_starts_server;
 mod builder_fresh_sync_paths;
@@ -51,6 +52,7 @@ mod prompt_hook_first_open;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
+mod session_side_by_side;
 mod stop_signal_at_publish;
 
 use fake_tool::EchoTool;
