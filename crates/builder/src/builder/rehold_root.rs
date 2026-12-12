@@ -1,12 +1,10 @@
-//! `rehold_root`: open a root again after `close_held_root`, and let go of what that took.
-
 use std::path::Path;
 use std::time::Duration;
 
 use super::cold_build_root::cold_build_root;
-use super::hold::Hold;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::opening_hold::opening_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::EnsureOutcome;
@@ -41,7 +39,7 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
     state.next_generation += 1;
     match state.queue.enqueue(JobKind::Open, &key.root, folder, &[]) {
         Ok(_) => {
-            let hold = Hold { open: state.open_intents.remove(&key), ..Hold::opening(generation) };
+            let hold = opening_hold(&mut state, &key, generation);
             state.holds.insert(key.clone(), hold);
             shared.notify();
             while !state.stopping
@@ -50,7 +48,10 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
                 state = shared.wait(state, RECHECK);
             }
         }
-        Err(e) => shared.log(&format!("could not queue the open of {}: {e}", key.root)),
+        Err(e) => {
+            state.open_intents.remove(&key);
+            shared.log(&format!("could not queue the open of {}: {e}", key.root));
+        }
     }
     drop(state);
     release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);

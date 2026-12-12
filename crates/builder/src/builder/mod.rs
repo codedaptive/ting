@@ -90,6 +90,9 @@ mod hold_phase;
 mod hold_result;
 mod hold_search;
 mod hold_root;
+mod opening_hold;
+#[cfg(test)]
+mod opening_hold_tests;
 mod housekeeping_hook;
 mod index_root;
 mod init_answer;
