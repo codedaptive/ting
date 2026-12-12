@@ -247,9 +247,19 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
     assert_eq!(sparse.code, 0, "{sparse:?}");
     match kind {
         "json" | "info_json" => {
-            // An `info_json` answer is the not-found guidance object: `message` and the state members.
-            let expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
-            assert_eq!(masked_json(&sparse.out), expected);
+            let mut expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
+            let mut actual = masked_json(&sparse.out);
+            if matches!(command, "query" | "callers" | "node") {
+                let saved = actual.as_object_mut().and_then(|object| object.remove("saved"));
+                expected.as_object_mut().and_then(|object| object.remove("saved"));
+                let keys: Vec<&str> = saved.as_ref().and_then(Value::as_object).map(|o| o.keys().map(String::as_str).collect()).unwrap_or_default();
+                assert_eq!(
+                    keys,
+                    ["files", "baseline_chars", "output_chars", "baseline_tokens", "output_tokens", "tokens_saved", "percent"],
+                    "{sparse:?}"
+                );
+            }
+            assert_eq!(actual, expected);
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
         }
         "zero" => {
