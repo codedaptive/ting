@@ -48,6 +48,7 @@ pub use cleanup_plan::cleanup_plan;
 pub use discard_abandoned_index::discard_abandoned_index;
 pub(crate) use discard_index_files::discard_index_files;
 pub(crate) use discard_replaced_index::discard_replaced_index;
+pub(crate) use write_target_gitignore::write_target_gitignore;
 pub use is_abandoned_index::is_abandoned_index;
 pub use is_dead_staging::is_dead_staging;
 pub use is_seed_source::is_seed_source;

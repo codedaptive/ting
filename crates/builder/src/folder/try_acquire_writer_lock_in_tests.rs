@@ -34,6 +34,26 @@ fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
     }
 }
 
+#[test]
+fn try_acquire_writer_lock_in_creates_only_a_missing_gitignore() {
+    for (case, existing, expected) in [
+        ("fresh", None, store::location::GITIGNORE_CONTENT),
+        ("existing", Some("custom\n"), "custom\n"),
+    ] {
+        let root = temp_dir("acquire-gitignore");
+        let folder = std::fs::canonicalize(&root).unwrap().join("cg-alt");
+        let path = folder.join(".gitignore");
+        if let Some(bytes) = existing {
+            std::fs::create_dir(&folder).unwrap();
+            std::fs::write(&path, bytes).unwrap();
+        }
+        let taken = try_acquire_writer_lock_in(&root, Some("cg-alt"), "test", "writer.pid").unwrap();
+        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{case}: {taken:?}");
+        assert_eq!(std::fs::read(path).unwrap(), expected.as_bytes(), "{case}");
+        release_writer_lock_in(&root, Some("cg-alt"), "writer.pid");
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn try_acquire_writer_lock_in_keeps_a_named_folder_alias_holder_but_replaces_a_copy() {
