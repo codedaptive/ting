@@ -1,14 +1,15 @@
 use std::path::{Path, PathBuf};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use ::builder::{EnsureOutcome, InitAnswer, QueuePlace};
+use ::builder::{BuilderRequest, BuilderService, EnsureOutcome, InitAnswer, JobKind, QueuePlace};
 use ::builder_process::BuildEvent;
 use ::store::location::{database_path, index_dir, GITIGNORE_CONTENT};
 use ::store::{IndexCompletion, Store};
 use serde_json::json;
 
 use crate::builder_process_support::{client_options, LIMIT};
-use crate::builder_service_support::{in_process, JobLines};
+use crate::builder_service_support::{in_process, in_process_with, options as service_options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
@@ -134,12 +135,97 @@ fn zit_queued_init_reports_place_before_answer() {
     let mut places = Vec::new();
     let answer = client.init_in_with_events(waiting, None, &mut |event| {
         if let BuildEvent::Queued { jobs_ahead } = event {
+            assert_eq!(*jobs_ahead, 1);
             places.push(*jobs_ahead);
-            if *jobs_ahead >= 1 {
-                assert!(matches!(client.queue_place_in(waiting, None).unwrap(), QueuePlace::Queued { jobs_ahead } if jobs_ahead >= 1));
-            }
+            assert_eq!(client.queue_place_in(waiting, None).unwrap(), QueuePlace::Queued { jobs_ahead: 1 });
         }
     }).unwrap();
     assert!(matches!(answer, InitAnswer::Built { build, schemaless_rebuilt: false } if build.success));
-    assert!(places.iter().any(|ahead| *ahead >= 1), "{places:?}");
+    assert_eq!(places, [1]);
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_init_reports_failed_hold_after_seed() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let (tree, source, target) = worktrees("init-seed-failed-hold");
+    let db = database_path(&target);
+    let target_end = format!(" job end seed {} ok", target.display());
+    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
+        let forward = options.job_log.clone();
+        let db = db.clone();
+        options.job_log = Arc::new(move |line| {
+            forward(line);
+            if line.ends_with(&target_end) {
+                std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o444)).unwrap();
+            }
+        });
+    });
+    built(wire.request("init", json!({"root": source.to_str().unwrap()})));
+    let reply = wire.request("init", json!({"root": target.to_str().unwrap()}));
+    std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o644)).unwrap();
+    wire.close();
+    serving.join().unwrap();
+    assert_job(&jobs, &target, "seed", "cold-build");
+    assert_eq!(reply["ok"], false, "{reply}");
+    assert_eq!(reply["errorName"], "Error", "{reply}");
+}
+
+#[test]
+fn zit_queued_index_has_no_queue_place_or_queued_push() {
+    let tree = temp_tree("index-queued-place");
+    let first = tree.root.join("first");
+    let target = tree.root.join("target");
+    write(&first, "file.rs", "pub fn first() {}\n");
+    write(&target, "file.rs", "pub fn target() {}\n");
+    let store = Store::open_writer(&database_path(&target)).unwrap();
+    ::index::index_repo(&target, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
+    store.close().unwrap();
+    let first = first.to_str().unwrap().to_owned();
+    let target = target.to_str().unwrap().to_owned();
+    let (to_wire, messages) = mpsc::channel();
+    let mut options = service_options(&tree.root.join("state"), to_wire, Arc::new(JobLines::default()));
+    let (entered, at_gate) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let released = Mutex::new(released);
+    let gate_line = format!(" job start cold-build {first}");
+    let forward = options.job_log.clone();
+    options.job_log = Arc::new(move |line| {
+        forward(line);
+        if line.ends_with(&gate_line) {
+            entered.send(()).unwrap();
+            let _ = released.lock().unwrap().recv_timeout(LIMIT);
+        }
+    });
+    let service = BuilderService::start(options).unwrap();
+    service.handle(BuilderRequest::Ensure { id: 4, project_path: target.clone(), anchor_root: None, folder: None });
+    service.handle(BuilderRequest::CaughtUp { id: 5, root: target.clone(), folder: None });
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: first, anchor_root: None, folder: None });
+    at_gate.recv_timeout(LIMIT).unwrap();
+    std::thread::scope(|scope| {
+        let service = &service;
+        let root = target.clone();
+        scope.spawn(move || service.handle(BuilderRequest::Index { id: 2, root, folder: None, quiet: false }));
+        let deadline = Instant::now() + LIMIT;
+        loop {
+            let state = service.queue_state();
+            if state.waiting.iter().any(|job| job.kind == JobKind::ColdBuild && job.root == target) {
+                break;
+            }
+            assert!(Instant::now() < deadline, "index rebuild never entered the queue: {state:?}");
+            std::thread::yield_now();
+        }
+        service.handle(BuilderRequest::QueuePlace { id: 3, root: target.clone(), folder: None });
+        release.send(()).unwrap();
+    });
+    let mut seen = Vec::<serde_json::Value>::new();
+    while !seen.iter().any(|message| message["id"] == 2) {
+        seen.push(serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap());
+    }
+    service.stop(LIMIT);
+    let place = seen.iter().find(|message| message["id"] == 3).unwrap();
+    assert_eq!(place["result"], json!({"place": "notQueued"}), "{seen:?}");
+    assert!(!seen.iter().any(|message| message["op"] == "queued" && message["request"] == 2), "{seen:?}");
+    assert_eq!(seen.iter().find(|message| message["id"] == 2).unwrap()["ok"], true);
 }
