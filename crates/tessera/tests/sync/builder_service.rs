@@ -141,7 +141,7 @@ fn reply_to(messages: &Receiver<String>, seen: &mut Vec<Value>, id: u64) -> Valu
 }
 
 #[test]
-fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answers_every_step() {
+fn rit_sync_finishes_while_first_maintenance_is_held_before_second_window() {
     let tree = temp_tree("builder-service-maintenance");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
@@ -179,10 +179,12 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
             .map(|job| job.id.clone()).collect();
         let sync_root = root.clone();
         scope.spawn(move || service.handle(BuilderRequest::Sync { id: 5, root: sync_root, folder: None }));
-        wait_queue(service, |state| {
-            window_ids.iter().all(|id| state.waiting.iter().any(|job| &job.id == id))
-                && state.waiting.iter().any(|job| job.kind == JobKind::Sync && job.root == root)
-        });
+        let synced = reply_to(&messages, &mut seen, 5);
+        assert_eq!(synced["result"]["filesChanged"], 0);
+        assert!(jobs.ended_ok("sync", &root));
+        assert!(!jobs.ended_ok("maintain-pins", MAINTENANCE_ROOT));
+        let state = service.queue_state();
+        assert!(window_ids.iter().all(|id| state.waiting.iter().any(|job| &job.id == id)));
         release.send(()).unwrap();
     });
 
@@ -209,13 +211,10 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
 
     let tails: Vec<String> = jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
     let released = tails.iter().position(|tail| tail.starts_with("job end maintain-pins ")).unwrap();
-    // A watch-sync of the fixture's own file events can queue at any time; the order under test is the sync's and
-    // the window's, so watch-sync jobs are left out.
     let starts: Vec<&String> = tails[released + 1..]
         .iter()
         .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
         .collect();
-    assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {root}").as_str()), "{tails:?}");
-    assert_eq!(starts.len(), 5, "then the second window's four jobs: {tails:?}");
+    assert_eq!(starts.len(), 4, "the second window's four jobs: {tails:?}");
     service.stop(LONG);
 }
