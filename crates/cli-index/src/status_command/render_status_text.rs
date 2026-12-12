@@ -11,13 +11,6 @@ use ::tool_support::completeness::{completeness_line, index_state_line, state_co
 use ::tool_support::text::megabytes_fixed_two;
 use std::io::{self, Write};
 
-/// Writes the report: the title and project, its warnings, the index statistics, nodes by kind and files by
-/// language. Then the completeness line when a layer is not complete (rule 56: its last job did not finish, or none is
-/// recorded finished), rebuild or not; then, unless a rebuild is running, the pending changes (or "up to date" when
-/// every layer is complete and nothing changed); then
-/// an empty line when either was written. The `Index:` lines of the states it was read from end the report
-/// (SPEC-ting-server rule 53). The fork's index-state, re-index and framework warnings, language coverage and
-/// missing-symbols lines are left out.
 pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
@@ -32,7 +25,7 @@ pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn 
         log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }
     if !facts.rebuild_in_progress {
-        write_changes(facts, completeness.is_none(), g, out)?;
+        write_changes(facts, completeness.is_none() && facts.pending_refs == 0, g, out)?;
     }
     if completeness.is_some() || !facts.rebuild_in_progress {
         writeln!(out)?;
