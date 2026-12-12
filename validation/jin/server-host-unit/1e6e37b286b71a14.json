@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "87fbb1dfb6a08a7f8a46d25a21840fcb64f69460e449acb5a27ec93cd61a6a7c",
-    "before": "87fbb1dfb6a08a7f8a46d25a21840fcb64f69460e449acb5a27ec93cd61a6a7c",
+    "after": "ee2e77877b113f503b565190ba177a384397c94b41affd043bef6e20df76f80e",
+    "before": "ee2e77877b113f503b565190ba177a384397c94b41affd043bef6e20df76f80e",
     "clean": true,
-    "commit": "65728d159a96b44827d993e5f0269c1afb4b1e78",
+    "commit": "741540546a2f1ee533fe7acb9fdd08b80055575b",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -9748,7 +9748,7 @@
       "crates/server-core/src/protocol/cli_command.rs": "8aede445437b5d132a5953c499512487d2a773bb426c6a94595cbd88bf3a2a7a",
       "crates/server-core/src/protocol/cli_command_answer.rs": "1400ace4e4d5f9cc45778cf1444eaca0b9d4a724a3c35df4a256641e154f9c1f",
       "crates/server-core/src/protocol/cli_command_answer_tests.rs": "3ff2be4f7bd9f99ffe7dba149256d6bcb746fec44bc64e5b8adf30d8940fc3a6",
-      "crates/server-core/src/protocol/cli_command_call.rs": "e271d44a7e4e0a84824dc968980882dc3033f604dad7ef0149fa3a85a115fd4d",
+      "crates/server-core/src/protocol/cli_command_call.rs": "0283ac3bb0e551231aafc6c6101b5f2aade9e6da8b7b8924e3eb84b80b5406e6",
       "crates/server-core/src/protocol/cli_command_request.rs": "9dc93b58a40cbb9a5296740c5db4029ea02cf0d6d466dfd32a64a1345ff1fb74",
       "crates/server-core/src/protocol/cli_command_request_tests.rs": "03a9d55ef2fe933e4c97a64b015bd563cd844bf921f2e6f61402c980a310ccd9",
       "crates/server-core/src/protocol/cli_index_gate.rs": "d781f0313a793c1d5eb92850a0bb1f05084849597f46a08760a590b107b7c5f5",
@@ -9809,7 +9809,7 @@
       "crates/server-core/src/protocol/tool_registry_new_tests.rs": "2dff0ac1b7cea3974275dbefb446fbc89dc7828af72a05a52a4347d18cd21725",
       "crates/server-core/src/protocol/tool_registry_register.rs": "0e81c1b79803285698a97fab74b1d3cf52cc30e302229e0df55f4d506ec89984",
       "crates/server-core/src/protocol/tool_registry_register_cli_command.rs": "f7eb8885d649616c0d05aa2867f0df427615635936fad66ff365f90f8d732cec",
-      "crates/server-core/src/protocol/tool_registry_register_cli_command_tests.rs": "9f886e63de78fcedc2f945c77f1ca0809630452d15d10d4798715d137e5f73ca",
+      "crates/server-core/src/protocol/tool_registry_register_cli_command_tests.rs": "b400ab7425af380b4c467ca653aae2009a43c0de3bf45ecd2f32b0b42fc79136",
       "crates/server-core/src/protocol/tool_registry_register_tests.rs": "c6e4299ad17a8ab3371dafc1c3ea68b2a5bf03f63ab987ed17654d131f2029b3",
       "crates/server-core/src/protocol/tool_registry_set_cli_index_gate.rs": "73157479f60c603a7c210326a58da7b5f31ecc580f13f87fba311a2862ab1e0e",
       "crates/server-core/src/protocol/tool_registry_set_cli_index_gate_tests.rs": "c326627b8d6764de33f653c3c8e52a5aaa7a3c950de0cf8f8c8fc3a5bcca318b",
@@ -9896,8 +9896,8 @@
       "crates/server-host/src/control/ask_cli_command.rs": "30ddc1c049c64939a08e30da5db5b4b236b4dca0aa04e674a84f0faafe3c6b0e",
       "crates/server-host/src/control/ask_cli_command_quietly.rs": "d6ed2d4f6ac258107cee4af90c5048c02143f0895646964b1211da03467a63be",
       "crates/server-host/src/control/ask_cli_command_tests.rs": "f80ef997975f44fbc907f6aa042cea2f8cc05d41803aeb4eb5093a2fd4a48e34",
-      "crates/server-host/src/control/call_tool.rs": "6ea72b3eff9c12a9d1c77bd483836d9e726f69da7db2e82163d5dd57751bb061",
-      "crates/server-host/src/control/call_tool_tests.rs": "7266c1937aeedad5b3578ca0c815c0c797251897c53e246f15f9b5dcba3653fb",
+      "crates/server-host/src/control/call_tool.rs": "ff2b29f8dea3350e1400febd32a6f2d09ed0e75d71ab92d5d60f9b731c9c58cd",
+      "crates/server-host/src/control/call_tool_tests.rs": "6712ecf5f4b4307252d93cb7b15297245a02cf0aa62f7ce9019ce8a1f17eef5c",
       "crates/server-host/src/control/cli_command_answer.rs": "94f5fc692319a03a8847d197fe8bdb3d349b3892251e40d5c9c2db9ea140f52e",
       "crates/server-host/src/control/control_failure.rs": "263f5b60e43e05c84dee41d59cab408023bf457417a771486130ac0429ebb782",
       "crates/server-host/src/control/control_request.rs": "6cf4defc7a56e0f6bc8b3c08a5e1c381315a0dd12932f3422a60dbdca3662bdc",
@@ -10264,15 +10264,17 @@
       "crates/server-host/src/protocol/builder_write_answer.rs": "475de89b84ac3d8dec0f5255881c27d6b69952827b01ca9587e0796d904b1c83",
       "crates/server-host/src/protocol/builder_write_answer_tests.rs": "2956414ddc49ae338e4ba875ad788f9e6f83cd4c8e25bcca93e7f7c44e147d74",
       "crates/server-host/src/protocol/first_build_root.rs": "a510dd2c38786aeb63163b47e5726625e8b84dc63f53b2ad748755ed072d4757",
-      "crates/server-host/src/protocol/first_build_root_tests.rs": "93f0e705bd5d6acaf5d0e5b6813ce1cc595a598fd424ffcfbb0cfe023b53ff4d",
+      "crates/server-host/src/protocol/first_build_root_tests.rs": "2a5136a8d85949dc3c01266561e97f34527177c6b6f7ec09d62b42bec35de835",
       "crates/server-host/src/protocol/frame_awaits_reply.rs": "39e760e20396a080cefb00e2a2f9fd59fc5ba6f6f56ec578608abf21bbec5047",
       "crates/server-host/src/protocol/frame_awaits_reply_tests.rs": "eba8839bd5441e24954b9b0f27c7614a4c71b37c6b522bcfe1aa69b519b2da43",
       "crates/server-host/src/protocol/index_write_event_line.rs": "1317473556af291133e360c1866c78186111907bca3b46d94e6ef62f18f6c0da",
       "crates/server-host/src/protocol/index_write_event_line_tests.rs": "122324be611344630bacd5a6cdb8dea05b28a17aa54e92ad5eb3c578fcd5f9db",
-      "crates/server-host/src/protocol/mod.rs": "a1d83cb16eb0e3a4589e48c338d8c368245aaa271d80747a8eaec8169029cfae",
+      "crates/server-host/src/protocol/mod.rs": "6848d15380705e1294c919040c8aec22316884fea843430645e0c6eb3e07b123",
       "crates/server-host/src/protocol/needs_builder_ensure.rs": "4d8c0e4a795d7973ced0804444584d0f910328ab955a20d8e8f582d33ffead51",
       "crates/server-host/src/protocol/needs_builder_ensure_tests.rs": "e32d9c3c276a35886068f02cdc64b359dbdee10d7b2519690324fb04fae0d224",
       "crates/server-host/src/protocol/not_initialized_error.rs": "b5440c2f989f9b5dad0c262d6032b4a6d63df6c12201d2160ee950d721451d14",
+      "crates/server-host/src/protocol/rebuild_over_finished_index.rs": "5fdfbea870da2253e26517ca89ff493abe3617406869feb012e6bcddc13ba20f",
+      "crates/server-host/src/protocol/rebuild_over_finished_index_tests.rs": "eabcc4f84cc569d2800d32b0966aff6c024e3fa8fc586290e3cbe9b20d73221d",
       "crates/server-host/src/protocol/seed_worktree_index.rs": "6061f15ac16788aa51b0cc14533f2c334183c99cdf6b8cb0a7f73613ffd395df",
       "crates/server-host/src/protocol/seed_worktree_index_in.rs": "fd71720dd5c0989faa6c5ac90313f9d5646d6fb3cd3b850ed6445970c815de06",
       "crates/server-host/src/protocol/seed_worktree_index_in_tests.rs": "943a61fcfee7fc0dd824cd77b33169a11cf8e4be33e9a6a9993eac07458513e7",
@@ -10285,9 +10287,9 @@
       "crates/server-host/src/protocol/session_builder_guidance_tests.rs": "f979d349f4f24998d0098ee05efda708ba973945bd6851cbf55197cb17a210bd",
       "crates/server-host/src/protocol/session_builder_support_tests.rs": "5b555d06cf02579427286daefa2c4123380cddfb4103d631c8504d04fe2b0458",
       "crates/server-host/src/protocol/session_call_tests.rs": "035fa9cdb8fdb6bdd12ea552e2b8a0ae823e1f5af15fda7aac877d63fd48aaa3",
-      "crates/server-host/src/protocol/session_cli_command.rs": "18261c89c2ad3b998274ae7d93111b8cc38bd6754fabd3aad32f1a81ca0db318",
+      "crates/server-host/src/protocol/session_cli_command.rs": "c4d84a9c28062c632ddb21395a8bc444a02a3404c9f61b2e11f46584bac5a903",
       "crates/server-host/src/protocol/session_cli_command_tests.rs": "0c4ccf29bfd1872db1640f8a4e1f45bb5c7583c690cf266f2f8119182c60a2ae",
-      "crates/server-host/src/protocol/session_cli_tool_call.rs": "aa8dd1d4414ddcbc9af7d6903ae8066c262437a7bc945b2357d2d48d411c8146",
+      "crates/server-host/src/protocol/session_cli_tool_call.rs": "325b7d5a6a082805074c4cda0c948922d5d61444310d6d6cd15cf163cbbb7a6c",
       "crates/server-host/src/protocol/session_cli_tool_call_tests.rs": "8afc88a8513b46ecb3bf298ccd076129bbd0a13f8514ef7a030b85cc40b6d37f",
       "crates/server-host/src/protocol/session_dispatch.rs": "19e0ad458d4686bcdf21c18e705eecea6ebd204069689f88766f1378903b8a06",
       "crates/server-host/src/protocol/session_dispatch_tests.rs": "ac1483a2314cadce7a1d5d74fcaabd1c911fd51eb9d89a88a3319fbedad20e47",
@@ -12216,10 +12218,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "69b7d0546db8031e",
+  "id": "1e6e37b286b71a14",
   "log": {
-    "chars": 45581,
-    "hash": "57b37a21e809428cd3ed845c07d4fdce429967e1bb17594f970de75c05dd7146"
+    "chars": 45571,
+    "hash": "5bec4b9589d57008fa2fb6a3e030641a8ab3266beecd98f2bd9002df4558d016"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -12229,22 +12231,24 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "ca3a23c7f0c99f07db7eb3e29efcc7ca0d3ecced0648e30c2d48464f7693e61d",
+  "signature": "7431b9276eb9f5f50bc40239676ea5c697ca88de6b0566a39af18f4116b18cc0",
   "tests": {
-    "earlier_list": "54faabf44275aba6",
+    "earlier_list": "095c09855c9c69a5",
     "failed": 0,
     "failures": [],
     "list": "54faabf44275aba6",
-    "missing": [],
+    "missing": [
+      "protocol::serve_lines_tests::answers_each_request_line_in_order_and_ends_at_eof"
+    ],
     "passed": 418,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 88.0,
-    "cpu_seconds": 11.91,
+    "build_seconds": 51.69,
+    "cpu_seconds": 11.11,
     "load": null,
-    "started_ms": 1797083258942,
-    "wall_seconds": 99.087168291
+    "started_ms": 1797083633891,
+    "wall_seconds": 62.881561208
   },
   "tools": {
     "cargo": "1.100.1",
