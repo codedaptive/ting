@@ -10,25 +10,33 @@ use tool_support::project::IndexedProject;
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
 
-const IGNORED: &str = "not_indexed_ignored_paths";
 const PASSED: &str = "not_indexed_passed_over";
 const IGNORED_DATA: &str = "not_indexed_ignored_data";
 const PASSED_DATA: &str = "not_indexed_passed_over_data";
 const SOURCE: &str = "pub fn target() {}\n";
+const LIB: &[(&str, &str)] = &[("src/lib.rs", SOURCE)];
+const CODE: &[(&str, &str)] = &[("scripts/build.hs", "main = pure ()\n"), ("scripts/run.tcl", "puts ok\n")];
+const IGNORED_FILES: &[(&str, &str)] = &[
+    (".gitignore", "gen/\nsecret.rs\n"),
+    ("gen/a.rs", SOURCE),
+    ("gen/b.rs", SOURCE),
+    ("secret.rs", SOURCE),
+    ("node_modules/x.js", "export const x = 1;\n"),
+];
+const DATA: &[(&str, &str)] = &[("config.json", "{}\n"), ("notes.txt", "notes\n")];
 
-fn set_counts(store: &Store, ignored: &str, passed: &str, ignored_data: &str, passed_data: &str) {
-    for (key, value) in [(IGNORED, ignored), (PASSED, passed), (IGNORED_DATA, ignored_data), (PASSED_DATA, passed_data)] {
-        store.set_metadata(key, value, 0).unwrap();
-    }
+fn full_walk(label: &str) -> IndexedRepo {
+    let files = [LIB, CODE, IGNORED_FILES, &DATA[..1]].concat();
+    IndexedRepo::new(label, &files)
 }
 
 fn nav_case(case: &str, expected: &str) {
-    let repo = IndexedRepo::new(&format!("walk-counts-{case}"), &[("src/lib.rs", SOURCE)]);
-    let store = Store::open_writer(&database_path(repo.root())).unwrap();
-    if case != "absent" {
-        set_counts(&store, "3", "2", "0", "0");
-    }
-    store.close().unwrap();
+    let label = format!("walk-counts-{case}");
+    let repo = if case == "absent" {
+        IndexedRepo::new(&label, LIB)
+    } else {
+        full_walk(&label)
+    };
     let project = repo.project();
     let symbol = if case == "missing" { "missing_symbol" } else { "target" };
     let args = json!({"symbol":symbol});
@@ -54,42 +62,41 @@ nav_rows!(
     callers_absent: ("absent", "Complete."),
 );
 
-fn data_case(case: &str, ignored: &str, ignored_data: &str, passed_data: &str, expected: Value) {
-    let repo = IndexedRepo::new(&format!("walk-data-{case}"), &[("src/lib.rs", SOURCE)]);
-    let store = Store::open_writer(&database_path(repo.root())).unwrap();
-    set_counts(&store, ignored, "0", ignored_data, passed_data);
-    store.close().unwrap();
+fn data_case(case: &str, files: &[(&str, &str)], expected: usize) {
+    let repo = IndexedRepo::new(&format!("walk-data-{case}"), &[LIB, files].concat());
     let text = repo.text("callers", json!({"symbol":"target"}));
     assert!(text.contains("\n\nComplete.\nIndex:"), "{case}: {text}");
     let text = repo.text("callers", json!({"symbol":"target", "format":"json"}));
     let value: Value = serde_json::from_str(&text).unwrap();
-    assert_eq!(value["completeness"], expected, "{case}: {text}");
+    assert_eq!(
+        value["completeness"],
+        json!({"complete":true,"reasons":[],"dataFiles":expected}),
+        "{case}: {text}"
+    );
 }
 
 macro_rules! data_rows {
-    ($($name:ident: ($ignored:literal, $ignored_data:literal, $passed_data:literal, $expected:expr)),+ $(,)?) => {
-        $(#[test] fn $name() { data_case(stringify!($name), $ignored, $ignored_data, $passed_data, $expected); })+
+    ($($name:ident: ($files:expr, $expected:literal)),+ $(,)?) => {
+        $(#[test] fn $name() { data_case(stringify!($name), $files, $expected); })+
     };
 }
 data_rows!(
-    legacy_ignored_paths_add_nothing: ("3", "0", "0", json!({"complete":true,"reasons":[]})),
-    ignored_data: ("0", "3", "0", json!({"complete":true,"reasons":[],"dataFiles":3})),
-    passed_data: ("0", "0", "2", json!({"complete":true,"reasons":[],"dataFiles":2})),
-    data_counts_add: ("0", "3", "2", json!({"complete":true,"reasons":[],"dataFiles":5})),
+    ignored_data: (IGNORED_FILES, 3),
+    passed_data: (DATA, 2),
+    data_counts_add: (&[IGNORED_FILES, DATA].concat(), 5),
 );
 
 #[test]
 fn orphans_counts() {
     let repo = BlastRepo::new("walk-counts-orphans");
-    repo.write("src/lib.rs", SOURCE);
+    for &(path, text) in LIB.iter().chain(CODE) {
+        repo.write(path, text);
+    }
     repo.commit("base");
     repo.git(&["tag", "base"]);
     repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned() {}\n");
     repo.commit("add orphan");
     repo.index();
-    let store = Store::open_writer(&database_path(&repo.root)).unwrap();
-    set_counts(&store, "3", "2", "0", "0");
-    store.close().unwrap();
     let result = handle_orphans(&repo.project(), json!({"base":"base"}).as_object().unwrap(), None);
     let answer = &result.content[0].text;
     assert!(!result.is_error, "{answer}");
@@ -97,11 +104,8 @@ fn orphans_counts() {
 }
 
 fn overlay_case(case: &str, top_counts: Option<(&str, &str, &str)>, expected: Value) {
-    let base = IndexedRepo::new(&format!("walk-counts-base-{case}"), &[("src/lib.rs", SOURCE)]);
+    let base = full_walk(&format!("walk-counts-base-{case}"));
     let base_db = database_path(base.root());
-    let writer = Store::open_writer(&base_db).unwrap();
-    set_counts(&writer, "0", "2", "3", "1");
-    writer.close().unwrap();
     let top = TempDir::new(&format!("walk-counts-top-{case}"));
     std::fs::create_dir_all(top.path.join("src")).unwrap();
     std::fs::write(top.path.join("src/lib.rs"), SOURCE).unwrap();

@@ -1,23 +1,15 @@
-//! Source-only completeness over indexed repositories and whole-walk fixture metadata.
 use serde_json::{json, Value};
-use store::location::database_path;
-use store::Store;
+
 use crate::indexed_repo::IndexedRepo;
 
 fn data_repo(label: &str) -> IndexedRepo {
-    let repo = IndexedRepo::new(label, &[
+    IndexedRepo::new(label, &[
         ("src/lib.rs", "pub fn target() {}\n"),
         ("Cargo.toml", "[package]\nname = 'fixture'\nversion = '0.1.0'\n"),
         ("config.json", "{}\n"),
         ("README.md", "fixture\n"),
         ("Cargo.lock", "fixture\n"),
-    ]);
-    let store = Store::open_writer(&database_path(repo.root())).unwrap();
-    // Discovery passes these four files over; emulate the split whole-walk metadata.
-    store.set_metadata("not_indexed_passed_over", "0", 0).unwrap();
-    store.set_metadata("not_indexed_passed_over_data", "4", 0).unwrap();
-    store.close().unwrap();
-    repo
+    ])
 }
 
 #[test]
