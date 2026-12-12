@@ -10,13 +10,6 @@ const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:1
 /// Rule 50's line for low confidence: the fork's cutoff for `suspects`.
 const LOW_CONFIDENCE: f64 = 0.8;
 
-/// One rule 50 verdict on the impact JSON answer `id` (SPEC-ting-server rule 50), over every definition's
-/// edges. An edge's recorded confidence is its `metadata.confidence` (1 when none is recorded). An edge that
-/// suspects lists (by `source`, `target`), a `calls` edge bound `fuzzy`, and an edge whose recorded confidence is
-/// below 0.8 carry the marks; a marked edge's `confidence` is its recorded one; a marked edge is name-only or below
-/// 0.8; and a `nameOnly: true` edge is one suspects lists, since suspects lists exactly the name-only call edges (an
-/// edge marked only for its confidence may be unlisted). `suspects` None skips both tests against the list. A FAIL
-/// names the first failing edge and how many failed.
 pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdges>) -> RuleVerdict {
     let json = answer_json(text);
     let definitions = json.as_ref().and_then(|j| j.get("definitions")).and_then(Value::as_array);
@@ -42,7 +35,6 @@ pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdg
     }
 }
 
-/// Why one edge's marks disagree with rule 50.
 fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>) -> Option<String> {
     let field = |key: &str| edge.get(key).and_then(Value::as_str).unwrap_or("?");
     let named = format!("edge {} → {} ({})", field("source"), field("target"), field("kind"));
@@ -51,7 +43,6 @@ fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>) -> Option<String>
     let fuzzy = metadata.and_then(|m| m.get("resolvedBy")).and_then(Value::as_str) == Some("fuzzy");
     let marked = edge.get("nameOnly").is_some();
     let name_only = edge.get("nameOnly") == Some(&Value::Bool(true));
-    // None when suspects was not read.
     let listed = suspects.map(|s| s.ids.contains(&(field("source").to_string(), field("target").to_string())));
     if listed == Some(true) && !marked {
         return Some(format!("{named}: suspects lists it, but it carries no mark"));

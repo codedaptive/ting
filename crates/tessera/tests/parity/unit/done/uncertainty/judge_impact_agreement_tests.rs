@@ -6,17 +6,14 @@ use serde_json::{json, Value};
 use crate::done::RuleOutcome;
 use crate::done::uncertainty::{judge_impact_agreement, SuspectEdges};
 
-/// Rule 50: name-only is suspects' test (`fuzzy`; `exact-match` from another file; ...), low confidence is below
-/// 0.8, and an edge with no confidence recorded counts as 1; a name-only edge is one suspects lists, an edge marked
-/// only for its confidence need not be. Suspects lists b → r.
 #[test]
 fn zut_judge_impact_agreement() {
     let suspects = SuspectEdges {
         ids: HashSet::from([("b".to_string(), "r".to_string())]),
         names: HashSet::new(),
     };
-    let edge = |source: &str, by: &str, confidence: Option<f64>, marks: Option<(f64, bool)>| {
-        let mut edge = json!({"source": source, "target": "r", "kind": "calls", "metadata": {"resolvedBy": by}});
+    let edge = |kind: &str, source: &str, by: &str, confidence: Option<f64>, marks: Option<(f64, bool)>| {
+        let mut edge = json!({"source": source, "target": "r", "kind": kind, "metadata": {"resolvedBy": by}});
         if let Some(c) = confidence {
             edge["metadata"]["confidence"] = json!(c);
         }
@@ -31,27 +28,31 @@ fn zut_judge_impact_agreement() {
         (
             "agreeing marks",
             vec![
-                edge("b", "exact-match", Some(0.7), Some((0.7, true))),
-                edge("c", "import", Some(0.9), None),
-                edge("d", "import", None, None),
-                edge("e", "instance-method", Some(0.65), Some((0.65, false))),
+                edge("calls", "b", "exact-match", Some(0.7), Some((0.7, true))),
+                edge("calls", "c", "import", Some(0.9), None),
+                edge("calls", "d", "import", None, None),
+                edge("calls", "e", "instance-method", Some(0.65), Some((0.65, false))),
             ],
             true,
             None,
         ),
-        ("a listed edge unmarked", vec![edge("b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
-        ("the same, suspects not read", vec![edge("b", "exact-match", Some(0.9), None)], false, None),
-        ("fuzzy, not name-only", vec![edge("f", "fuzzy", Some(0.9), Some((0.9, false)))], true, Some("bound `fuzzy`")),
-        ("below 0.8, unmarked", vec![edge("g", "import", Some(0.4), None)], true, Some("0.4 is below 0.8")),
-        ("a mark's confidence differs", vec![edge("h", "fuzzy", Some(0.5), Some((0.9, true)))], true, Some("not its recorded 0.5")),
-        ("marked with no cause", vec![edge("i", "import", Some(0.9), Some((0.9, false)))], true, Some("neither name-only")),
+        ("a listed edge unmarked", vec![edge("calls", "b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
+        ("the same, suspects not read", vec![edge("calls", "b", "exact-match", Some(0.9), None)], false, None),
+        ("fuzzy, not name-only", vec![edge("calls", "f", "fuzzy", Some(0.9), Some((0.9, false)))], true, Some("bound `fuzzy`")),
+        ("below 0.8, unmarked", vec![edge("calls", "g", "import", Some(0.4), None)], true, Some("0.4 is below 0.8")),
+        ("a mark's confidence differs", vec![edge("calls", "h", "fuzzy", Some(0.5), Some((0.9, true)))], true, Some("not its recorded 0.5")),
+        ("marked with no cause", vec![edge("calls", "i", "import", Some(0.9), Some((0.9, false)))], true, Some("neither name-only")),
         (
             "name-only edges suspects does not list",
-            vec![edge("j", "fuzzy", Some(0.5), Some((0.5, true))), edge("k", "fuzzy", None, Some((1.0, true)))],
+            vec![edge("calls", "j", "fuzzy", Some(0.5), Some((0.5, true))), edge("calls", "k", "fuzzy", None, Some((1.0, true)))],
             true,
             Some("edge j → r (calls): `nameOnly`, but suspects does not list it (and 1 more edges)"),
         ),
-        ("name-only, suspects not read", vec![edge("j", "fuzzy", Some(0.5), Some((0.5, true)))], false, None),
+        ("name-only, suspects not read", vec![edge("calls", "j", "fuzzy", Some(0.5), Some((0.5, true)))], false, None),
+        ("listed reference marked", vec![edge("references", "b", "exact-match", Some(0.9), Some((0.9, true)))], true, None),
+        ("listed reference unmarked", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
+        ("unlisted reference marked", vec![edge("references", "c", "fuzzy", None, Some((1.0, true)))], true, Some("suspects does not list it")),
+        ("unlisted reference without confidence", vec![edge("references", "c", "fuzzy", None, None)], true, None),
     ] {
         let verdict = judge_impact_agreement("impact/q-json", &answer(edges), with_suspects.then_some(&suspects));
         assert_eq!((verdict.rule, verdict.answer.as_str(), verdict.line), (50, "impact/q-json", None), "{case}");
