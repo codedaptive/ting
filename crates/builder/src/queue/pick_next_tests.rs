@@ -22,8 +22,9 @@ fn picks_the_first_ready_unblocked_job_in_runner_order() {
         ("waiting sync", vec![&maintenance, &retry], None, Main, 50, None),
         ("waiting small", vec![&maintenance, &small], None, Main, 0, None),
         ("busy sync", vec![&maintenance], Some(&sync), Main, 0, None),
-        ("catch-up in backoff", vec![&maintenance, &retry], None, Main, 49, None),
-        ("maintenance FIFO", vec![&maintenance, &maintenance], None, Main, 49, Some(0)),
+        ("catch-up in backoff", vec![&maintenance, &retry], None, Main, 49, Some(0)),
+        ("retry due beside maintenance", vec![&maintenance, &retry], None, Second, 50, Some(1)),
+        ("maintenance FIFO", vec![&maintenance, &maintenance, &retry], None, Main, 49, Some(0)),
         ("cold FIFO", vec![&maintenance, &large, &large], None, Main, 0, Some(1)),
         ("maintenance already running", vec![&sync], Some(&maintenance), Second, 0, Some(0)),
     ];
