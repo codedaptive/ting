@@ -22,7 +22,7 @@ pub(super) fn pick_next(
         .filter(|(_, job)| !running.iter().any(|active| overlaps(job, active)))
         .min_by_key(|(_, job)| lease_priority(job))?;
     if job.kind.is_maintenance()
-        && running.iter().chain(waiting.iter().filter(|job| ready(job))).any(|other| !other.kind.is_maintenance())
+        && running.iter().chain(waiting).any(|other| !other.kind.is_maintenance())
     {
         return None;
     }
