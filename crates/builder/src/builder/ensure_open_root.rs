@@ -13,7 +13,12 @@ pub(super) fn ensure_open_root(shared: &ServiceShared, project_path: &str, folde
     }
     if let EnsureOutcome::Building { root } = &outcome {
         let key = HoldKey::of(Path::new(root), folder);
-        shared.lock().open_intents.insert(key);
+        let mut state = shared.lock();
+        if let Some(hold) = state.holds.get_mut(&key).filter(|hold| !hold.closed) {
+            hold.open = true;
+        } else if state.building.contains(&key) {
+            state.open_intents.insert(key);
+        }
     }
     outcome
 }

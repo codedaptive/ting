@@ -33,6 +33,18 @@ mod integration {
     use super::*;
 
     #[test]
+    fn idle_hold_release_remove_index_clears_open_intent() {
+        use super::super::remove_index_root::remove_index_root;
+
+        let root = indexed_repo("remove-index-open-intent");
+        let (shared, _) = idle_shared("remove-index-open-intent");
+        let key = HoldKey::of(&root, None);
+        shared.lock().open_intents.insert(key.clone());
+        assert_eq!(remove_index_root(&shared, root.to_str().unwrap(), None), Ok(true));
+        assert!(!shared.lock().open_intents.contains(&key));
+    }
+
+    #[test]
     fn release_during_a_build_clears_the_open_intent_for_the_later_hold() {
         use std::time::Duration;
         use super::super::builder_test_support::{idle_shared_with, repo};
