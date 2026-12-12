@@ -1,7 +1,3 @@
-//! Global absence is claimed only after exact-name and full-text prefix evidence, never from ranked top hits.
-
-use std::sync::PoisonError;
-
 use super::IndexedProject;
 use ::search::search::js_length;
 
@@ -24,14 +20,12 @@ impl IndexedProject {
                 continue;
             }
             let exact = {
-                let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-                catalog.refresh(self.graph.store())?;
+                let catalog = self.catalog()?;
                 catalog.has_lower_name(member)
             };
             if exact {
                 continue;
             }
-            // A missing sidecar is an unavailable proof, not evidence that signatures/docstrings lack the word.
             if self.indexed_word_matches(&phrase, false, 1)?.is_some_and(|matches| matches.is_empty()) {
                 unseen.push(name);
             }

@@ -14,7 +14,7 @@ fn rit_opens_the_index_under_the_canonical_root_with_its_sidecar() {
     assert_eq!(opened.root, project.root());
     assert_eq!(opened.db_path, database_path(project.root()));
     assert_eq!(opened.graph.node_count(), 3);
-    assert!(opened.search.lock().unwrap().is_some());
+    assert_eq!(opened.search.lock().unwrap().len(), 1);
     assert!(opened.opened_stat.db_bytes > 0);
 }
 
@@ -22,7 +22,7 @@ fn rit_opens_the_index_under_the_canonical_root_with_its_sidecar() {
 fn rit_no_sidecar_opens_without_one() {
     let project = TestProject::new("open-no-sidecar", &[("a.rs", Language::Rust, 1)], false);
     let opened = project.open();
-    assert!(opened.search.lock().unwrap().is_none());
+    assert!(opened.search.lock().unwrap().is_empty());
 }
 
 #[test]

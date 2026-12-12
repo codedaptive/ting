@@ -1,8 +1,3 @@
-//! Explore's miss diagnostics: vocabulary segments checked against live nodes, and FTS prefixes, explain a miss
-//! independently of ranking and focus filters.
-
-use std::sync::PoisonError;
-
 use super::{ExploreMissDiagnostics, IndexedProject};
 use ::search::search::js_length;
 
@@ -18,8 +13,7 @@ impl IndexedProject {
         let checked = words.iter().filter(|w| js_length(w) <= 64).take(16).cloned().collect::<Vec<_>>();
         let limited = checked.len() != words.len();
         let (segment_candidates, segment_matches) = {
-            let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(self.graph.store())?;
+            let catalog = self.catalog()?;
             let candidates = catalog.segment_candidate_names(&checked, 12);
             let matched = checked
                 .iter()
@@ -51,10 +45,9 @@ impl IndexedProject {
                 fts_candidates.extend(nodes);
             }
         }
-        // The union's full-text arm is in row order, not per-word ranking order.
         let ids = fts_candidates.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
         let ids = {
-            let catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
+            let catalog = self.catalog()?;
             catalog.ordered_live_ids(ids)
         };
         let by_id = fts_candidates
