@@ -108,6 +108,7 @@ mod progress_thinning_keep;
 mod push_build_progress;
 mod push_queue_places;
 mod queue_place;
+mod queue_empty;
 mod queue_place_of;
 mod queue_places_due;
 mod send_queue_places;
@@ -329,6 +330,8 @@ mod queue_places_due_tests;
 mod send_queue_places_tests;
 #[cfg(test)]
 mod init_from_sibling_tests;
+#[cfg(test)]
+mod queue_empty_tests;
 #[cfg(test)]
 mod queue_place_of_tests;
 #[cfg(test)]
