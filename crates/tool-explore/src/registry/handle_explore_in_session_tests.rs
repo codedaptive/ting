@@ -27,7 +27,7 @@ fn build_releases_the_slot_and_records_on_the_live_state() {
     let probe_unlocked = Arc::clone(&unlocked);
     let first = Once::new();
     let root = fixture.root().to_string_lossy().into_owned();
-    project.set_read_probe(Arc::new(move || {
+    project.set_read_probe(Arc::new(move |_store: &::store::Store| {
         first.call_once(|| {
             if let Ok(mut held) = probe_slot.try_lock() {
                 probe_unlocked.store(true, Ordering::Relaxed);
