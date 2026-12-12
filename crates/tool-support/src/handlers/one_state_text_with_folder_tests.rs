@@ -97,6 +97,30 @@ fn one_state_text_with_folder_names_the_folders_revision_before_the_index_lines(
     ];
     for (name, outcome, stale, moved, expected) in rows {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
-        assert_eq!(one_state_text_with_folder(outcome, &stale, moved.as_ref()).content[0].text, expected, "{name}");
+        assert_eq!(one_state_text_with_folder(outcome, &stale, moved.as_ref(), None).content[0].text, expected, "{name}");
+    }
+}
+
+#[test]
+fn counted_text_uses_the_pending_count_only_when_supplied() {
+    let old = "the index's last build or sync did not finish";
+    let detail = "the index's last build or sync did not finish, and a sync is finishing it";
+    for (completion, pending, judged, expected) in [
+        (IndexCompletion::Incomplete, None, false, Some(old.to_string())),
+        (IndexCompletion::Incomplete, Some(0), false, Some(detail.to_string())),
+        (IndexCompletion::Complete, Some(1), true, Some(format!("{detail}: 1 reference waits for resolution"))),
+        (IndexCompletion::Complete, Some(166980), false, Some(format!("{detail}: 166,980 references wait for resolution"))),
+        (IndexCompletion::Complete, Some(0), false, None),
+    ] {
+        let value = OneStateAnswer::Answer {
+            body: "Body".into(),
+            tail: String::new(),
+            completeness: judged.then(crate::completeness::Completeness::default),
+            used: Vec::new(),
+        };
+        let states = vec![LayerState { completion, ..state("pin", 1) }];
+        let result = one_state_text_with_folder(StateRead::Read { value, states }, &[], None, pending);
+        let line = expected.map(|s| format!("May be missing edges: {s}\n")).unwrap_or_default();
+        assert_eq!(result.content[0].text, format!("Body\n\n{line}Index: pin write 1"), "{pending:?}");
     }
 }
