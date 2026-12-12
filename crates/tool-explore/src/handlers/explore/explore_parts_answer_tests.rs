@@ -1,5 +1,7 @@
 use super::explore_parts::Settled;
 use super::explore_parts_answer::answer;
+use super::rendering::ExploreAnswer;
+use crate::explore::session::ExploreEmission;
 use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
 use ::tool_support::handlers::xiu::RevisionMove;
 use std::cell::RefCell;
@@ -43,4 +45,32 @@ fn explore_parts_answer_unsettled_rows() {
         assert_eq!(result.content[0].text, expected, "{name}");
         assert_eq!(files.into_inner(), ["noted/before.ts"], "{name}: files");
     }
+}
+
+#[test]
+fn settled_explore_counts_pending_references_in_the_emission() {
+    let value = ExploreAnswer {
+        text: "Body".into(),
+        emission: ExploreEmission {
+            project_root: "/repo".into(),
+            query: "target".into(),
+            files: vec![],
+            source_bytes: 0,
+            response_bytes: 0,
+        },
+        section_paths: vec![],
+        diagnostics: None,
+    };
+    let states = vec![LayerState {
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
+        recorded_revision: Some("pin".into()),
+        writes: 7,
+        completion: IndexCompletion::Complete,
+    }];
+    let outcome = StateRead::Read { value: Ok((value, vec![], false, 1)), states };
+    let read = Settled::Explore((outcome, vec![], None));
+    let (result, emission) = answer(Path::new("/repo"), read, &RefCell::default());
+    let expected = "Body\n\nMay be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution\nIndex: pin write 7";
+    assert_eq!(result.content[0].text, expected);
+    assert_eq!(emission.unwrap().response_bytes, u64::try_from(expected.len()).unwrap());
 }

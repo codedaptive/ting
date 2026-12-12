@@ -1,6 +1,3 @@
-//! `node_answer`: a `node` answer, caught up once when it used a stale file or, for an answer that shows
-//! source, when the folder's revision moved.
-
 use std::cell::RefCell;
 
 use serde_json::{Map, Value};
@@ -8,7 +5,7 @@ use serde_json::{Map, Value};
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;
 use ::tool_support::handlers::{
-    one_state_text, one_state_text_with_folder, read_caught_up, read_moved_caught_up, required_string, OneStateAnswer,
+    one_state_text_with_folder, read_caught_up, read_moved_caught_up, required_string, OneStateAnswer,
 };
 use ::tool_support::project::IndexedProject;
 use ::tool_support::tokens_saved::settled_files;
@@ -56,9 +53,6 @@ pub(crate) fn node_answer(
     answer(project, fresh_sync, read.include_code, files, |p| node_parts(p, &read, symbol))
 }
 
-/// `read`'s answer: with `source`, as `read_moved_caught_up` reads it and `one_state_text_with_folder` gives it;
-/// without, as `read_caught_up` reads it and `one_state_text` gives it. `files` gets the paths of the settled
-/// answer's used records, in their order (`settled_files`), or none.
 fn answer(
     project: &IndexedProject,
     fresh_sync: Option<&dyn FreshSync>,
@@ -70,17 +64,17 @@ fn answer(
     files.replace(Vec::new());
     if !source {
         return match read_caught_up(project, false, fresh_sync, read) {
-            Ok((outcome, stale)) => {
+            Ok((outcome, stale, pending)) => {
                 files.replace(settled_files(project, &outcome, used_paths));
-                one_state_text(outcome, &stale)
+                one_state_text_with_folder(outcome, &stale, None, Some(pending))
             }
             Err(failure) => failure,
         };
     }
     match read_moved_caught_up(project, false, fresh_sync, read) {
-        Ok((outcome, stale, moved)) => {
+        Ok((outcome, stale, moved, pending)) => {
             files.replace(settled_files(project, &outcome, used_paths));
-            one_state_text_with_folder(outcome, &stale, moved.as_ref())
+            one_state_text_with_folder(outcome, &stale, moved.as_ref(), Some(pending))
         }
         Err(failure) => failure,
     }

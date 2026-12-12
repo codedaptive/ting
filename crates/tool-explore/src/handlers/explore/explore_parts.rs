@@ -1,6 +1,3 @@
-//! `explore_parts`: explore's answer read in one state of the index, caught up once first when the read showed a
-//! stale file or a moved revision (never a moved revision of a copied-in index), its guidance and unsettled reads
-//! included, with the emission of the read it answers from.
 use super::explore_parts_answer::answer;
 use super::explore_parts_read::read_explore;
 use super::explore_parts_settled::settled;
@@ -19,11 +16,8 @@ use serde_json::Map;
 use std::cell::RefCell;
 use serde_json::Value;
 
-/// One read of explore's answer in one state of the index, with the records of its used files and whether the index's
-/// copied-in mark is set and, when it settled with an answer, the used files that differ on disk or are gone from it;
-/// and the move of the folder's revision from the one recorded.
 pub(super) type ExploreRead =
-    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>, bool), String>>, Vec<String>, Option<RevisionMove>);
+    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>, bool, usize), String>>, Vec<String>, Option<RevisionMove>);
 
 /// What one read of `explore_parts` answers from: explore's own read, or the catch-up guidance of an index layer not
 /// caught up over its base's new revision with the folder's revision move.
