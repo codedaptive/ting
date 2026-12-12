@@ -25,7 +25,7 @@ fn rit_text_search_reports_a_reader_failure_even_when_like_would_match() {
     use ::store::location::database_path;
     use ::tool_support::project::test_project::node;
     use ::tool_support::project::test_project::TestProject;
-    use ::search::search::corpus::SearchWriter;
+    use ::search::search::corpus::search_sidecar_path;
 
     let dir = TestProject::with_rows(
         "ctx-text-reader-error",
@@ -40,9 +40,7 @@ fn rit_text_search_reports_a_reader_failure_even_when_like_would_match() {
         true,
     );
     let project = dir.open();
-    let db = database_path(dir.root());
-    let mut writer = SearchWriter::open(&db).unwrap();
-    writer.discard(&db).unwrap();
+    std::fs::write(search_sidecar_path(&database_path(dir.root())), b"not a SQLite database").unwrap();
     assert!(context_text_matches(
         &project,
         "AlphaService",

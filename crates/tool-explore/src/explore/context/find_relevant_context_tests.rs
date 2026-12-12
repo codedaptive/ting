@@ -153,27 +153,6 @@ fn rit_an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
 }
 
 #[test]
-fn rit_a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
-    let dir = TestProject::with_rows(
-        "context-sidecar-refresh-error",
-        &[node(
-            "AlphaService",
-            NodeKind::Class,
-            "src/a.rs",
-            Language::Rust,
-        )],
-        &[],
-        &[],
-        true,
-    );
-    let project = dir.open();
-    let db = ::store::location::database_path(dir.root());
-    let mut writer = ::search::search::corpus::SearchWriter::open(&db).unwrap();
-    writer.discard(&db).unwrap();
-    assert!(find_relevant_context(&project, "AlphaService", &Default::default()).is_err());
-}
-
-#[test]
 fn rit_a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
     let dir = TestProject::with_rows(
         "context-sidecar-read-error",
