@@ -4,10 +4,14 @@ use std::sync::PoisonError;
 
 impl IndexedProject {
     pub fn search(&self) -> Result<SearchLease<'_>, String> {
-        let idle = self.search.lock().unwrap_or_else(PoisonError::into_inner).pop();
-        let reader = match idle {
-            Some(reader) => Some(reader),
-            None => SearchReader::open(&self.search_path)?,
+        let store = self.base.as_ref().unwrap_or_else(|| self.graph.store());
+        let reader = loop {
+            let idle = self.search.lock().unwrap_or_else(PoisonError::into_inner).pop();
+            match idle {
+                Some(mut held) if matches!(held.is_current(store), Ok(false)) => drop(held),
+                Some(held) => break Some(held),
+                None => break SearchReader::open_current(&self.search_path, store)?,
+            }
         };
         Ok(SearchLease { project: self, reader })
     }

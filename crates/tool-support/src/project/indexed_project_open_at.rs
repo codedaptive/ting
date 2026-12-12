@@ -16,7 +16,9 @@ impl IndexedProject {
         let opened_stat = stat_index(&db_path);
         let graph =
             StoreGraph::open(&db_path).map_err(|err| database_open_error(&db_path, err))?;
-        let search = SearchReader::open(&db_path).ok().flatten();
+        let search = SearchReader::open_current(&db_path, graph.store())
+            .ok()
+            .flatten();
         let search_options = SearchOptions {
             project_name_tokens: Some(derive_project_name_tokens(&root)),
             ..SearchOptions::default()
