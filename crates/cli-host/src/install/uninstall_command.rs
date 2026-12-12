@@ -1,5 +1,3 @@
-//! `<program> uninstall`: remove what `<program> install` placed, as its manifest records it.
-
 use super::{
     install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest,
     manifest_item::ManifestItem, parse_uninstall_args::parse_uninstall_args, remove_item::remove_item,
@@ -7,16 +5,6 @@ use super::{
 };
 use std::io::Write;
 
-/// Removes the manifest's items in the order login service, MCP entries, skills, links, binary, then the
-/// directories install created (deepest first, once empty). The login service is stopped and unloaded before its
-/// file goes (`remove_service`), so no server it ran is left behind; on an OS without a login service manager it
-/// cannot be, and stays recorded with an error. Each other item goes only while it is still what install placed;
-/// otherwise it is left, said on `out`, and dropped from the record, since it is not install's. An item whose removal
-/// failed stays recorded, with the recorded directories that still exist: the manifest is written back with those, so
-/// a later uninstall retries them, and is deleted only when none remain. Without a manifest it says there is nothing
-/// to uninstall and touches nothing. The manifest is read from `install.json` in `default_state_dir`, which
-/// `CCTING_STATE_DIR` does not move. It never asks, so `-y` changes nothing. Returns 1 for an argument error, an
-/// unreadable manifest, or when a removal failed (each `error: ` on `err`; the rest still run); else 0.
 pub fn uninstall_command(
     args: &[String],
     env: &InstallEnv,
@@ -59,14 +47,13 @@ pub fn uninstall_command(
         let removed = match (item.kind, ServiceManager::for_os(env.os)) {
             (ItemKind::Service, Some(manager)) => remove_service(manager, item, env.system.as_ref(), out),
             (ItemKind::Service, None) => Err(format!("cannot remove the login service {}: this OS has no service manager", item.path.display())),
-            _ => remove_item(item, out),
+            _ => remove_item(item, env.system.as_ref(), env.path.as_deref(), out),
         };
         if let Err(message) = removed {
             let _ = writeln!(err, "error: {message}");
             failed.push(item.clone());
         }
     }
-    // The failed items' directories are still in use, so they stay recorded for the uninstall that retries them.
     if !failed.is_empty() {
         let dirs: Vec<ManifestItem> = manifest.items.iter()
             .filter(|item| item.kind == ItemKind::Dir && item.path.exists() && !failed.contains(item))
@@ -81,7 +68,6 @@ pub fn uninstall_command(
     i32::from(!kept.items.is_empty())
 }
 
-/// Writes back the manifest of the items still recorded, or deletes it when there are none.
 fn finish(kept: &InstallManifest, out: &mut dyn Write) -> Result<(), String> {
     let path = &kept.path;
     if kept.items.is_empty() {
@@ -94,8 +80,6 @@ fn finish(kept: &InstallManifest, out: &mut dyn Write) -> Result<(), String> {
     Ok(())
 }
 
-/// The login service, MCP entries, skills, links, the binary, then directories with the deepest first, so each is
-/// empty when reached. The service goes first so the server it runs stops before the entries that reach it go.
 fn removal_order(items: &[ManifestItem]) -> Vec<&ManifestItem> {
     let mut ordered: Vec<&ManifestItem> = Vec::new();
     for kind in [ItemKind::Service, ItemKind::Mcp, ItemKind::Skill, ItemKind::Link, ItemKind::Binary] {

@@ -29,7 +29,7 @@ mod integration {
         let entry = "{\"mcpServers\":{\"ccting\":{\"command\":\"/b/ccting\"}}}";
         let mut out = Vec::new();
         std::fs::write(t.join("created.json"), entry).unwrap();
-        remove_mcp_entry(&item(&t.join("created.json"), Harness::Cursor, true), &mut out).unwrap();
+        remove_mcp_entry(&item(&t.join("created.json"), Harness::Claude, true), &mut out).unwrap();
         assert!(!t.join("created.json").exists());
         std::fs::write(t.join("theirs.json"), entry).unwrap();
         remove_mcp_entry(&item(&t.join("theirs.json"), Harness::Claude, false), &mut out).unwrap();
