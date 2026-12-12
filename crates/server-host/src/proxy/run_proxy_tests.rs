@@ -219,6 +219,60 @@ fn a_lost_server_is_tried_again_and_a_new_one_gets_the_clients_initialize() {
     assert_eq!(got.len(), 3, "{got:?}");
 }
 
+#[cfg(unix)]
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_the_relay_passes_two_calls_through_without_waiting_for_the_first_reply() {
+        let (proxy_end, mut server) = UnixStream::pair().unwrap();
+        server
+            .set_read_timeout(Some(Duration::from_secs(30)))
+            .unwrap();
+        let out = SharedOut::default();
+        let link = ProxyLink::new(local_session(), Box::new(out.clone()));
+        let (proxy_in, mut client_in) = std::io::pipe().unwrap();
+        let running = std::thread::spawn(move || {
+            let slot = Mutex::new(Some(proxy_end));
+            let connect = move || slot.lock().unwrap().take().ok_or("taken".to_string());
+            run_proxy(link, connect, None, BufReader::new(proxy_in))
+        });
+        let requests = [
+            json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}}),
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "x"}}),
+            json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "y"}}),
+        ];
+        client_in
+            .write_all(lines(&requests).get_ref().as_bytes())
+            .unwrap();
+        let mut incoming = BufReader::new(server.try_clone().unwrap()).lines();
+        for request in requests {
+            let message: Value = serde_json::from_str(&incoming.next().unwrap().unwrap()).unwrap();
+            assert_eq!(message["method"], request["method"]);
+            assert_eq!(message["id"], request["id"]);
+            if message["method"] == "initialize" {
+                writeln!(server, r#"{{"jsonrpc":"2.0","id":0,"result":{{}}}}"#).unwrap();
+            }
+        }
+        for id in [2, 1] {
+            let reply = json!({"jsonrpc": "2.0", "id": id, "result": {"from": "server"}});
+            writeln!(server, "{reply}").unwrap();
+        }
+        let got = parsed(&out.wait_lines(3));
+        drop(client_in);
+        running.join().unwrap().unwrap();
+        assert_eq!(got.len(), 3, "{got:?}");
+        assert_eq!(
+            got[1],
+            json!({"jsonrpc": "2.0", "id": 2, "result": {"from": "server"}})
+        );
+        assert_eq!(
+            got[2],
+            json!({"jsonrpc": "2.0", "id": 1, "result": {"from": "server"}})
+        );
+    }
+}
+
 #[test]
 fn replies_without_a_server_keep_the_clients_order_every_time() {
     // The connect thread fails while the client is still writing: lines queued while connecting and lines
