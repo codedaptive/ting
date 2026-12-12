@@ -50,6 +50,17 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
 }
 
 #[test]
+fn queue_empty_reports_idle_then_waiting() {
+    let (shared, recorded) = idle_shared("handle-request-empty");
+    handle_request(&shared, BuilderRequest::QueueEmpty { id: 7 });
+    assert_eq!(last_reply(&recorded.sent.all()), reply(7, Ok(Some(serde_json::json!({ "empty": true })))));
+
+    shared.lock().queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
+    handle_request(&shared, BuilderRequest::QueueEmpty { id: 8 });
+    assert_eq!(last_reply(&recorded.sent.all()), reply(8, Ok(Some(serde_json::json!({ "empty": false })))));
+}
+
+#[test]
 fn queue_place_reports_an_idle_root() {
     let (shared, recorded) = idle_shared("handle-request-place");
     handle_request(&shared, BuilderRequest::QueuePlace { id: 9, root: "/idle".into(), folder: None });
