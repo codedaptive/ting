@@ -1,18 +1,17 @@
-//! `remove_item`: remove one placed item if it is still what install placed.
-
 use super::{
     file_has_digest::file_has_digest, is_link_to::is_link_to, item_kind::ItemKind, manifest_item::ManifestItem,
-    remove_mcp_entry::remove_mcp_entry,
+    harness::Harness, install_system::InstallSystem, remove_grok_mcp::remove_grok_mcp, remove_mcp_entry::remove_mcp_entry,
 };
 use std::io::{ErrorKind, Write};
 
-/// An MCP entry goes through `remove_mcp_entry`; a skill, binary or login service file is removed while it is a
-/// regular file with the recorded digest (no digest recorded counts as changed); a link while it still points at its recorded target; a
-/// directory once it is empty. Anything else is left and said on `out`. Returns true when the path is now absent
-/// (removed, or already gone; for an MCP entry, once its config file is gone), false when it is still there (changed
-/// since install, a directory not empty, or a config file kept after its entry was taken out). Only a path that does
-/// not exist is gone; any other failure to look at or read it is an error, so the caller keeps the item recorded.
-pub(super) fn remove_item(item: &ManifestItem, out: &mut dyn Write) -> Result<bool, String> {
+pub(super) fn remove_item(item: &ManifestItem, system: &dyn InstallSystem, path_var: Option<&str>, out: &mut dyn Write) -> Result<bool, String> {
+    if item.kind == ItemKind::Mcp && item.harness == Some(Harness::Grok) {
+        return remove_grok_mcp(item, system, path_var, out);
+    }
+    remove_file_item(item, out)
+}
+
+fn remove_file_item(item: &ManifestItem, out: &mut dyn Write) -> Result<bool, String> {
     let path = &item.path;
     let fail = |e: std::io::Error| format!("cannot remove {}: {e}", path.display());
     let meta = match std::fs::symlink_metadata(path) {
