@@ -139,12 +139,14 @@ fn freshness_and_released_are_kept_per_folder() {
         for folder in [None, Some("cg-alt")] {
             let push = BuilderPush::Freshness { state: fresh("/x/r"), folder: folder.map(str::to_string) };
             apply_message(&mut state, BuilderToServer::Push(push));
+            state.open_held.insert(key("/x/r", folder));
             state.held.insert(key("/x/r", folder), key("/x/r", folder));
         }
         assert_eq!(state.fresh.len(), 2, "{released:?}: one freshness per folder");
         let push = BuilderPush::Released { root: "/x/r".into(), folder: released.map(str::to_string) };
         apply_message(&mut state, BuilderToServer::Push(push));
         assert_eq!(state.fresh.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
+        assert_eq!(state.open_held, [key("/x/r", remaining)].into(), "{released:?}");
         assert_eq!(state.held.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
     }
 }
