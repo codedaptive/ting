@@ -36,6 +36,25 @@ fn zut_the_proxy_unless_this_is_the_server() {
 }
 
 #[test]
+fn zut_login_service_is_independent_of_daemon_internal() {
+    for (vars, expected) in [
+        (&[][..], false),
+        (&[("CCTING_LOGIN_SERVICE", "1")], true),
+        (&[("CCTING_LOGIN_SERVICE", "0")], false),
+        (&[("CCTING_LOGIN_SERVICE", "false")], false),
+        (&[("CCTING_LOGIN_SERVICE", "FALSE")], false),
+        (&[("CCTING_LOGIN_SERVICE", "")], false),
+        (&[("CCTING_DAEMON_INTERNAL", "1")], false),
+    ] {
+        assert_eq!(
+            ServeEnv::from_process(&env(vars), 42).login_service,
+            expected,
+            "{vars:?}"
+        );
+    }
+}
+
+#[test]
 fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     let e = env(&[
         ("CCTING_NO_DAEMON", "1"),

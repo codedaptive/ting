@@ -1,15 +1,21 @@
 use super::{ServeEnv, ServeMode};
 use ::server_core::allowlist::MCP_TOOLS_ENV;
 use ::server_core::projects::PROJECT_IDLE_ENV;
-use ::server_core::serve_env::DAEMON_INTERNAL_ENV;
-use ::server_core::serve_env::HOST_PPID_ENV;
+use ::server_core::serve_env::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV, LOGIN_SERVICE_ENV};
+
+fn truthy(value: Option<String>) -> bool {
+    value.is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
+}
 
 impl ServeEnv {
     pub fn from_process(env: &dyn Fn(&str) -> Option<String>, parent_pid: u32) -> ServeEnv {
-        let internal = env(DAEMON_INTERNAL_ENV)
-            .is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"));
         ServeEnv {
-            mode: if internal { ServeMode::Server } else { ServeMode::Proxy },
+            mode: if truthy(env(DAEMON_INTERNAL_ENV)) {
+                ServeMode::Server
+            } else {
+                ServeMode::Proxy
+            },
+            login_service: truthy(env(LOGIN_SERVICE_ENV)),
             no_daemon: env("CCTING_NO_DAEMON"),
             session: env("CODETEAM_SESSION"),
             tokens_saved: env("CCTING_TOKENS_SAVED"),
