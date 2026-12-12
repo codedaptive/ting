@@ -13,8 +13,8 @@ mod integration {
         let folder = Some("cg-alt");
         {
             let mut state = shared.lock();
-            state.queue.enqueue(JobKind::Seed, "/one", None, &[]).unwrap();
-            state.queue.lease().unwrap();
+            state.queue.enqueue(JobKind::ColdBuild, "/one", None, &[]).unwrap();
+            state.queue.lease(crate::Runner::Main).unwrap();
             state.queue.enqueue(JobKind::ColdBuild, "/two", folder, &[]).unwrap();
             state.queue.enqueue(JobKind::ColdBuild, "/three", None, &[]).unwrap();
             state.rebuild_keys.insert(HoldKey { root: "/three".into(), folder: None });
