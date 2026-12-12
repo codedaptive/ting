@@ -31,6 +31,7 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         index_root: PathBuf::from("/r"),
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
         fresh_sync: None,
+        savings: None,
     };
     registry.cli_command(name).map(|command| command.answer(&call).stdout)
 }
