@@ -103,7 +103,7 @@ fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config
         counted.set(counted.get() + 1);
         let defaults = ChangesSinceIndexOptions::default();
         assert_eq!(root, ProjectHandle::root(open));
-        assert!(std::ptr::eq(store, open.graph().store()));
+        assert_eq!(store.path(), open.graph().store().path());
         assert_eq!(store.path(), database_path(root).as_path());
         let batch = StoreBatch {
             nodes: &[],

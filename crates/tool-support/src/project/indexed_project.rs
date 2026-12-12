@@ -19,7 +19,7 @@ pub struct IndexedProject {
     pub(super) search: Mutex<Vec<SearchReader>>,
     pub(super) catalog: Mutex<Arc<NodeCatalog>>,
     #[cfg(any(test, feature = "test-support"))]
-    pub(super) read_probe: std::sync::OnceLock<Arc<dyn Fn() + Send + Sync>>,
+    pub(super) read_probe: std::sync::OnceLock<Arc<dyn Fn(&Store) + Send + Sync>>,
     pub(super) search_options: SearchOptions,
     pub(super) opened_stat: IndexStat,
 }

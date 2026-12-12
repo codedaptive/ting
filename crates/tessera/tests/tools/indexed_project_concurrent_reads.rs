@@ -35,7 +35,7 @@ fn zit_indexed_project_concurrent_reads_overlap_and_match_solo_answers() {
 
     let state = Arc::new((Mutex::new(ProbeState::default()), Condvar::new()));
     let probe_state = Arc::clone(&state);
-    let probe: Arc<dyn Fn() + Send + Sync> = Arc::new(move || {
+    let probe = Arc::new(move |_store: &::store::Store| {
         let (lock, changed) = &*probe_state;
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut state = lock.lock().unwrap();

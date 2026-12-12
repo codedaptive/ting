@@ -59,6 +59,7 @@ pub mod open_indexed_project_in;
 pub mod open_indexed_project_over;
 pub mod open_indexed_project_over_in;
 pub mod stat_index;
+mod store_readers;
 pub mod with_indexed_project;
 pub use index_stat::IndexStat;
 pub use indexed_project::IndexedProject;

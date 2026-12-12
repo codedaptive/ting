@@ -36,6 +36,7 @@ mod index;
 mod index_path;
 mod indexed_project_concurrent_reads;
 mod indexed_project_overlay;
+mod indexed_project_pooled_reads;
 mod indexed_repo;
 mod partial_folder;
 mod project;

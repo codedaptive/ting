@@ -12,6 +12,7 @@ use ::store::{LayeredStore, OverlayBase, Store};
 use super::database_open_error::database_open_error;
 use super::indexed_project::IndexedProject;
 use super::stat_index::stat_index;
+use super::store_readers::STORE_READERS;
 
 impl IndexedProject {
     pub(super) fn open_overlay_at(
@@ -26,10 +27,15 @@ impl IndexedProject {
         };
         let search_path = db_of(&canonical_path(bottom));
         let opened_stat = stat_index(&db_path);
-        let below = open_base_stack(&search_path, upper, db_of)?;
-        let layered = LayeredStore::open_reader(&db_path, below)
-            .map_err(|err| database_open_error(&db_path, err))?;
-        let graph = StoreGraph::from_store(layered.into_store());
+        let open = || {
+            let below = open_base_stack(&search_path, upper, db_of)?;
+            LayeredStore::open_reader(&db_path, below)
+                .map(LayeredStore::into_store)
+                .map_err(|err| database_open_error(&db_path, err))
+        };
+        let first = open()?;
+        let rest = (1..STORE_READERS).map(|_| open()).collect::<Result<_, _>>()?;
+        let graph = StoreGraph::from_stores(first, rest);
         let base = Store::open_reader(&search_path)
             .map_err(|err| database_open_error(&search_path, err))?;
         let search = SearchReader::open_current(&search_path, &base)

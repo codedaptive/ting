@@ -24,7 +24,7 @@ impl IndexedProject {
         let store = self.graph.store();
         let reader = self.search();
         let catalog = self.catalog()?;
-        self.probe_read();
+        self.probe_read(store);
         match reader {
             Ok(mut reader) => search_nodes_on_catalog(store, &catalog, &mut reader, query, &options, limit),
             Err(_) => search_nodes_on_catalog(store, &catalog, &mut None, query, &options, limit),
