@@ -138,7 +138,8 @@ fn check_ignored(file: &str, on_disk: bool) {
     let result = json_answer(answer_module_path(&repo.project, args.as_object().unwrap(), None));
     assert_eq!(result["file"], file);
     assert_eq!(result["language"], "rust");
-    assert!(result.get("module_path").is_some(), "{result}");
+    assert_eq!(result.get("module_path"), Some(&Value::Null), "{result}");
+    assert!(result["not_found"].as_str().is_some_and(|s| s.contains(file)), "{result}");
     assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
     assert_fresh(&result);
     if on_disk {
