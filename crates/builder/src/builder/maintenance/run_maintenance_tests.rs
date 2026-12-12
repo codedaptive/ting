@@ -166,6 +166,8 @@ mod integration {
 
     #[test]
     fn two_concurrent_windows_each_get_their_own_report_and_leave_nothing_kept() {
+        let root = indexed_repo("maintenance-concurrent-repo");
+        let key = root_key(&root);
         let mut hold = None;
         let (service, _) = service_with("maintenance-concurrent", |options| hold = Some(blocking_job_log(options)));
         let (entered, release) = hold.unwrap();
@@ -173,13 +175,17 @@ mod integration {
         let (first, second) = std::thread::scope(|scope| {
             let first = scope.spawn(|| run_maintenance(shared));
             entered.recv_timeout(LONG).expect("the first window reaches its pins step");
+            hold_root(shared, &root, None);
+            caught_up(shared, &key, None);
             let second = scope.spawn(|| run_maintenance(shared));
-            assert!(wait_state(shared, |state| maintenance_waiting(state) == 3), "the second window's jobs wait");
+            assert!(wait_state(shared, |state| maintenance_waiting(state) == 4), "the second window's jobs wait");
             release.send(()).unwrap();
             (first.join().unwrap().unwrap(), second.join().unwrap().unwrap())
         });
         assert_eq!(names(&first), STEPS);
         assert_eq!(names(&second), STEPS);
+        assert_eq!(first.steps[1].root, None, "the first window was planned before the root was held");
+        assert_eq!(second.steps[1].root.as_deref(), Some(key.as_str()), "the second window truncates the held root");
         for report in [&first, &second] {
             assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
         }
