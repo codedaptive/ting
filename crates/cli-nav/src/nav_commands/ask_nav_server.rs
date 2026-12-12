@@ -25,7 +25,10 @@ pub(in crate::nav_commands) fn ask_nav_server(
         folder: None,
         glyphs: serde_json::to_value(GlyphChoice::of(glyphs)).unwrap_or_default(),
         env: match command {
-            "query" | "callers" | "node" => ::cli_support::savings_request_env(&env, err),
+            "query" | "callers" | "node" => {
+                let home = ::shared::sensitive_path::real_home();
+                ::cli_support::savings_request_env(&env, home.as_deref(), err)
+            }
             _ => BTreeMap::new(),
         },
         stdin: None,
