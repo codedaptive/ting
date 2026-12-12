@@ -1,9 +1,6 @@
-//! `neighbour_sections`: the listing of a `callers` or `callees` answer for a symbol with several
-//! definitions, one section each.
-//! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
-
 use super::definition_heading::definition_heading;
 use super::keep_shown;
+use super::limit_hint;
 use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::node_list_line::node_list_line;
@@ -12,13 +9,6 @@ use crate::handlers::focus::split_by_focus;
 use crate::project::IndexedProject;
 use ::shared::{Edge, Node};
 
-/// The sectioned listing for `symbol`'s definition `groups`: the fork's heading naming how many definitions there
-/// are, then per group its `definition_heading` and its neighbours inside the focus (`prefixes`, callers only), at
-/// most `limit` of them (its integer part) with a `+N more` line past it, then those outside the focus. A group with
-/// no neighbours prints `- (no callers found in the index)` or `- (no callees)`. The neighbours printed go into
-/// `shown` (`keep_shown`), and the files the listing shows, as printed, go into `files`: per group its definition's
-/// file, then the files of the neighbours it printed. Gives the listing, whether some group printed no neighbours
-/// (`bare`), and whether a group was cut at `limit`.
 pub(crate) fn neighbour_sections(
     project: &IndexedProject,
     side: NeighbourSide,
@@ -62,9 +52,9 @@ pub(crate) fn neighbour_sections(
                 found.recursive.contains(&node.id),
             ));
         }
-        if inside.len() as f64 > limit {
+        if inside.len() > take {
             cut_short = true;
-            lines.push(format!("- … +{} more (pass `limit` to widen)", inside.len() as f64 - limit));
+            lines.push(format!("- … +{} more; {}", inside.len() - take, limit_hint(inside.len())));
         }
         if !outside.is_empty() {
             lines.push(String::new());
