@@ -16,6 +16,7 @@ fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
     let staged = root.join("stage");
     std::fs::write(&staged, b"staged bytes").unwrap();
     std::fs::write(dir.join("foreign"), b"foreign bytes").unwrap();
+    std::fs::write(dir.join(".gitignore"), b"user rules\n").unwrap();
     let snapshot = || -> BTreeMap<_, _> {
         std::fs::read_dir(&dir).unwrap().map(|entry| {
             let entry = entry.unwrap();
