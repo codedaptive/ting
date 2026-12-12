@@ -28,6 +28,7 @@ fn stats_reads_both_logs_without_an_index() {
         StatsCliCommand.answer(&CliCommandCall {
             request: &request,
             index_root: tmp.path.clone(),
+            rebuild_in_progress: false,
             projects: Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None)),
             fresh_sync: None,
             savings: Some(HostSavings {
