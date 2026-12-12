@@ -11,6 +11,8 @@ fn no_sidecar_is_none_until_one_is_written() {
     assert!(opened.search().unwrap().is_none());
     let mut writer = SearchWriter::open(opened.db_path()).unwrap();
     writer.rebuild(&[]).unwrap();
+    let revision = ::store::Store::open_reader(opened.db_path()).unwrap().content_revision().unwrap();
+    writer.stamp_content_revision(revision).unwrap();
     assert!(opened.search().unwrap().is_some());
 }
 

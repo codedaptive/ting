@@ -137,7 +137,7 @@ fn rit_the_limit_caps_the_hits() {
 }
 
 #[test]
-fn rit_a_row_deleted_from_the_store_after_the_sidecar_was_built_is_not_offered() {
+fn rit_a_sidecar_the_store_moved_past_since_open_is_not_read() {
     let dir = TestProject::with_rows(
         "probe-deleted",
         &[with_text("f1", "parse_config", "", NodeKind::Function)],
@@ -145,8 +145,9 @@ fn rit_a_row_deleted_from_the_store_after_the_sidecar_was_built_is_not_offered()
         &[file_record("src/a.rs", Language::Rust, 1)],
         true,
     );
+    let project = dir.open();
     let writer = Store::open_writer(&database_path(dir.root())).unwrap();
     assert_eq!(writer.delete_file_rows("src/a.rs").unwrap(), 1);
     writer.close().unwrap();
-    assert!(ids(dir.open().indexed_word_matches("parse", false, 5).unwrap()).is_empty());
+    assert!(project.indexed_word_matches("parse", false, 5).unwrap().is_none());
 }
