@@ -1,16 +1,7 @@
-//! Rank: the fork's node search (`searchNodes`, queries.ts:1777-1907) on the store and the search sidecar.
-//!
-//! `search_nodes` and `search_nodes_js_limit` share `search_nodes_core`: filter-only for empty text, otherwise FTS,
-//! LIKE and fuzzy in turn (`fts_candidate_page`, `like_candidates`, `fuzzy_candidate_page`), followed by the
-//! `exact_name_supplement` and rescoring. `SearchBudgets` applies `sqlite_limit` or `filtered_page_limit` and the
-//! final cut; `like_gate_rejects` checks the LIKE gate before its limit. FTS
-//! candidates come from the sidecar and are scored with FTS5's bm25() as the fork calls it (`bm25(nodes_fts, 0, 20,
-//! 5, 1, 2)`), computed from corpus statistics and a row's tokens (`fts5_bm25`, `phrase_column_instances`) rather
-//! than read from an FTS5 table. The other sources read the `NodeCatalog`, the store's catalog held in memory.
-
 mod candidate;
 mod candidate_filters;
 mod candidate_filters_admits;
+mod candidate_page;
 pub mod exact_name_supplement;
 mod field_filters_can_match;
 mod filter_only_candidates;
@@ -29,6 +20,7 @@ mod load_segment_vocab;
 mod node_catalog_segment_seed_names;
 mod node_catalog_segment_candidate_names;
 mod node_catalog_has_lower_name;
+mod node_catalog_loaded_revision;
 mod node_catalog_ordered_live_ids;
 pub mod node_fts_columns;
 pub use node_fts_columns::node_fts_columns;
@@ -40,6 +32,7 @@ mod node_catalog_refresh;
 pub mod phrase_column_instances;
 pub mod search_nodes;
 pub mod search_nodes_core;
+pub mod search_nodes_on_catalog;
 mod search_nodes_js_limit;
 mod search_limit;
 mod sqlite_limit;
@@ -57,6 +50,7 @@ mod fuzzy_candidate_page;
 mod like_gate_rejects;
 pub use search_limit::SearchLimit;
 pub use search_nodes_core::search_nodes_core;
+pub use search_nodes_on_catalog::search_nodes_on_catalog;
 pub use search_nodes_js_limit::search_nodes_js_limit;
 mod search_options;
 mod search_options_default;
@@ -121,6 +115,8 @@ mod load_segment_vocab_tests;
 #[cfg(test)]
 mod node_catalog_has_lower_name_tests;
 #[cfg(test)]
+mod node_catalog_loaded_revision_tests;
+#[cfg(test)]
 mod node_catalog_ordered_live_ids_tests;
 #[cfg(test)]
 mod node_catalog_segment_candidate_names_tests;
@@ -146,6 +142,8 @@ mod fuzzy_candidate_page_tests;
 mod like_gate_rejects_tests;
 #[cfg(test)]
 mod search_nodes_core_tests;
+#[cfg(test)]
+mod search_nodes_on_catalog_tests;
 #[cfg(test)]
 mod search_nodes_usize_max_tests;
 #[cfg(test)]
