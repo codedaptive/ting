@@ -1,13 +1,7 @@
-//! `remove_service`: stop and unregister the login service install placed, and remove its file.
-
 use super::super::{file_has_digest::file_has_digest, install_system::InstallSystem, manifest_item::ManifestItem, remove_item::remove_item};
 use super::{launchd_domain::launchd_domain, service_label::SERVICE_LABEL, service_manager::ServiceManager, systemd_unit_name::SYSTEMD_UNIT};
 use std::io::Write;
 
-/// A service file changed since install is left, the skip said on `out`, and nothing is stopped (Ok(false)). Else the
-/// service is unloaded (launchd `bootout`; systemd `disable --now`; a failure means it was not loaded, and is said),
-/// its file removed by `remove_item`, and systemd reloaded so it forgets the unit. A file already gone still has its
-/// service unloaded. Returns `remove_item`'s answer: true when the file is now absent.
 pub(crate) fn remove_service(
     manager: ServiceManager,
     item: &ManifestItem,
@@ -26,7 +20,7 @@ pub(crate) fn remove_service(
     if let Err(why) = unloaded {
         let _ = writeln!(out, "the login service was not loaded: {why}");
     }
-    let gone = remove_item(item, out)?;
+    let gone = remove_item(item, system, None, out)?;
     if manager == ServiceManager::Systemd {
         system.run("systemctl", &["--user", "daemon-reload"]).map_err(|why| format!("cannot reload systemd: {why}"))?;
     }
