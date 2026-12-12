@@ -19,7 +19,7 @@ mod integration {
         state.progress_requests.get_mut(&job).unwrap().push(5);
         state.queue_places.remove(&job);
         assert_eq!(queue_places_due(&mut state), [(8, 0), (5, 0)]);
-        state.queue.lease().unwrap();
+        state.queue.lease(crate::Runner::Second).unwrap();
         assert!(queue_places_due(&mut state).is_empty());
         assert!(state.queue_places.is_empty());
     }
