@@ -15,7 +15,7 @@ use super::remove_dead_staging::remove_dead_staging;
 use super::remove_staged::remove_staged;
 use super::seed_files::SeedFiles;
 use super::take_writer_lock::try_writer_lock_once;
-use super::{nonce_hex, staging_name, SeedError, SeedResult};
+use super::{nonce_hex, staging_name, OwnFile, SeedError, SeedResult};
 use crate::folder::{index_folder, release_writer_lock_in};
 
 /// Copy `source`'s index in `folder` into `target`'s index in the same folder (both worktree roots; SPEC rule 39: a
@@ -105,11 +105,12 @@ fn copy_and_install(
     Ok(SeedResult { method, nonce })
 }
 
-/// A seed that failed before the install's lock takes the target's lock once for its cleanup (seed.ts:749-763):
-/// held by another holder (this process's own hold included, `own_lock_verdict`), that holder may be installing an
-/// index relying on the `.gitignore`, so it stays, and the seed releases no lock it did not take.
 fn clean_up_before_install(files: &mut SeedFiles, folder: Option<&str>) {
+    let had_gitignore = files.dir.join(".gitignore").exists();
     let locked = matches!(try_writer_lock_once(&files.target, folder), Some(Ok(())));
+    if locked && !had_gitignore {
+        files.gitignore = OwnFile::read(&files.dir.join(".gitignore"));
+    }
     clean_up_seed_files(files, locked);
     if locked {
         release_writer_lock_in(&files.target, folder, WRITER_LOCK_FILE);
