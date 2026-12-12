@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tool-support/jin.toml",
+      "file": "crates/tool-changed/jin.toml",
       "fresh": null,
-      "id": "tool-support-unit",
+      "id": "tool-changed-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "tool-support-unit",
+    "id": "tool-changed-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "428ba218faea78b0d8c6b847928226ba703dd35645c161ee09f78d7b2c99765b",
-    "before": "428ba218faea78b0d8c6b847928226ba703dd35645c161ee09f78d7b2c99765b",
+    "after": "3510524cc58831343e73c8a6f2e6c81c83a621c171f9c0a26a120d946fb5317d",
+    "before": "3510524cc58831343e73c8a6f2e6c81c83a621c171f9c0a26a120d946fb5317d",
     "clean": true,
-    "commit": "7bd3e9b1ace678a648ca9c8c20de0767d22c1ed3",
+    "commit": "c681ec421376e6a1c4a46de73be469349c7ee4b7",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -12123,6 +12123,23 @@
       "crates/strip-comments/src/strip_comments/strip_ruby_tests.rs": "5ac966947fc3f52514ab4e558e8e4d045b07bac053150969bafd9e719db2297f",
       "crates/strip-comments/src/strip_comments/strip_rust.rs": "8f7ba534d5b76b71ab62e0ba221affc89d5b4dded21b9c13d36ea9c2d87ea002",
       "crates/strip-comments/src/strip_comments/strip_rust_tests.rs": "1cd135e2c6f7af705f97283d423b979de6525933c23e62d20bf3624c1ec0ea68",
+      "crates/tool-changed/Cargo.toml": "d2a353d844a5505a635fb9e2485c9ec376f22968ae2edcf964cabbb22588cd24",
+      "crates/tool-changed/src/handlers/mod.rs": "523cd0e0b654b65863ce0e277f73542052a8efc84b64eec0ab152bc1b152d9f6",
+      "crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs": "95515f68db60fce5af8eb3ef1ecf465f0de43f88d38c6e6c239d02295b0ad03e",
+      "crates/tool-changed/src/handlers/xiu_changed/changed_definition.rs": "0bc8c315bc8afef4b7ba362a1d19073a9f5dbc3435a9d5051af08530bd566726",
+      "crates/tool-changed/src/handlers/xiu_changed/changed_definition_tests.rs": "360303206d78e614b4be2ebfa66128f51c4e8da527f206dd294e96613f4f5cf4",
+      "crates/tool-changed/src/handlers/xiu_changed/changed_json.rs": "c537e244a56ec6ccc3041010fbebb345b4663e72a836b73dbc471a13ef507bbf",
+      "crates/tool-changed/src/handlers/xiu_changed/changed_json_tests.rs": "386a4be9bcf69d691162d140b9aa6626d0ce27bb3b4f42c1866b50c8076038f3",
+      "crates/tool-changed/src/handlers/xiu_changed/changed_tool.rs": "ef6c99c3215c9d1e2d0aeb5ca7358c915b925e5698aa2fe444e570204fa5e0b2",
+      "crates/tool-changed/src/handlers/xiu_changed/changed_tool_call.rs": "8d41d3c4821120a3236b249f3682cae1682687fae63ae7439c10ec7ab73d8411",
+      "crates/tool-changed/src/handlers/xiu_changed/handle_changed.rs": "8a6d2baf30fa5a4e602d9f576871f014381aa2e43754e69caaa45eb6a09262d5",
+      "crates/tool-changed/src/handlers/xiu_changed/mod.rs": "c053b51d086e5778243d3d4631adb847b90ab597a4d92f91202867900062efaf",
+      "crates/tool-changed/src/handlers/xiu_changed/refusal_words.rs": "83cb8c559cc846149064b50d7af27f92b41d17d951ae887ca2620b9936e416a5",
+      "crates/tool-changed/src/handlers/xiu_changed/refusal_words_tests.rs": "44dcd5a598f2ee6d82c4f62f4e12e7d6945cc37d318cb27ae0b930e353082f0e",
+      "crates/tool-changed/src/lib.rs": "b0a47a638ceab6b9eeaaf1ea9794f1eccd9e9033e61ebed61f3e94cf3a5f6de5",
+      "crates/tool-changed/tests/changed/changed_repo.rs": "3e10e6a082425d77e1cd469bdfb379416446bdc8ab3cf510c33706c25d6ec613",
+      "crates/tool-changed/tests/changed/main.rs": "908fd688b265a182d3ad8a56cb09fa269611b32c4d9d653fcf77c7966a63ca26",
+      "crates/tool-changed/tests/changed/xiu_changed.rs": "d7ca5461c3fdc3e67b2912541e5bc2380aa31a3c9c22dd6365897a45160ecee4",
       "crates/tool-support/Cargo.toml": "9d96d8757a2a427cea9126b6b1e754c4d899405f5144f68874220aad4cac0087",
       "crates/tool-support/src/checkpoint/answer_checkpoint.rs": "f818e987d7dbeb7fe059d1dc72d9b2f60b18c308e51db4f374e8f0b65f7a086d",
       "crates/tool-support/src/checkpoint/answer_checkpoint_tests.rs": "6cde23ecc82ed03cbd6ed040af9268d806b79ae7c78a9f1c98fd722bfdf32469",
@@ -12354,7 +12371,7 @@
       "crates/tool-support/src/handlers/xiu/folder_moved_files.rs": "7e0971d8e92817749f6fc0c9a584b34fbfee05fb7943a29f923ec9f3fec2c322",
       "crates/tool-support/src/handlers/xiu/folder_revision_moved.rs": "8c6ae1de8e5061a5a9ed78d5418d703e5a1b817ed0333dbdac6d966fe260484f",
       "crates/tool-support/src/handlers/xiu/id_file.rs": "76ebcd2a9086a5fecc6183a424329ae7132308073bc9e54a1229d3ef96e2e6ee",
-      "crates/tool-support/src/handlers/xiu/indexes_path.rs": "97ab1cb65316a8f95711f5d13fd076680e58995e6fa04a306e726c3eeab3bbb4",
+      "crates/tool-support/src/handlers/xiu/indexes_path.rs": "001556e41b5d5655cad4bfb198edc2a044b889118b51d0db86925a3fc10e9f71",
       "crates/tool-support/src/handlers/xiu/is_stale.rs": "7b5ea89475189733e1572ff4a399006c725dc32e111b731c6ba1a7fcdd151869",
       "crates/tool-support/src/handlers/xiu/lookup_target.rs": "9112fb7558e3459ca21e5380e446a172720cf3b06f58787e2f3b5d331010c80b",
       "crates/tool-support/src/handlers/xiu/mod.rs": "d5c19184dea543515f3a2580fb94a4eb8285d4e8af7df72cd9d8fdf8c302365c",
@@ -12900,10 +12917,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "43bc32e5989bddde",
+  "id": "add4a906d16ad6ee",
   "log": {
-    "chars": 42331,
-    "hash": "3b3dd04f137687f7a937d60a96bcc4e81b4d09e975987f2594aa614c49f6b693"
+    "chars": 3902,
+    "hash": "438a07b4ffcab907bb810f6505f0d166fc9855ddc84635eb2dd8b9c4bfbc4a8d"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -12913,22 +12930,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "43972c88ce707504310a7576b3614e5871b2ce143fcae79966f09df0b7c10150",
+  "signature": "1b64dec0510b285d1e58eef9893026116382d7103dcaa428f8c7cd9bd65874e9",
   "tests": {
-    "earlier_list": null,
+    "earlier_list": "d02693eee208ecbe",
     "failed": 0,
     "failures": [],
-    "list": "706fc09332d7f132",
+    "list": "d02693eee208ecbe",
     "missing": [],
-    "passed": 375,
+    "passed": 3,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 67.0,
-    "cpu_seconds": 20.57,
+    "build_seconds": 22.35,
+    "cpu_seconds": 2.94,
     "load": null,
-    "started_ms": 1797047583992,
-    "wall_seconds": 209.543016542
+    "started_ms": 1797049552304,
+    "wall_seconds": 30.762867917
   },
   "tools": {
     "cargo": "1.100.1",
