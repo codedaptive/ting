@@ -77,6 +77,7 @@ impl Session {
             index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),
+            savings: None,
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
