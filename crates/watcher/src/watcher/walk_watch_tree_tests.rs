@@ -23,6 +23,21 @@ fn every_folder_in_scope_and_never_an_ignored_one() {
 
 #[cfg(unix)]
 #[test]
+fn a_linked_root_keeps_logical_keys_and_real_folder_values() {
+    let base = temp_dir("walk-linked-root");
+    let real = base.join("real");
+    let link = base.join("link");
+    std::fs::create_dir_all(real.join("src")).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let filter = EventFilter::build(&link, Arc::new(ScanConfig::default));
+    let tree = walk_watch_tree(&link, &filter, false);
+    assert_eq!(tree.dirs[&link], real);
+    assert_eq!(tree.dirs[&link.join("src")], real.join("src"));
+    assert_eq!(tree.desired, [(link.clone(), real.clone()), (link.join("src"), real.join("src"))]);
+}
+
+#[cfg(unix)]
+#[test]
 fn follows_folder_links_once_per_real_folder() {
     let base = temp_dir("walk-links");
     let root = base.join("root");

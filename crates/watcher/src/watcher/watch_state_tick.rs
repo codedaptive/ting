@@ -1,5 +1,6 @@
 //! `WatchState::tick`: run whatever is due.
 
+use ::shared::git::canonical_path;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -14,11 +15,6 @@ use super::watch_state::WatchState;
 const MAX_GIT_QUIET: Duration = Duration::from_secs(60);
 
 impl WatchState {
-    /// In order: a due tree refresh (then a full rescan, since a new folder can hold files written before its watch
-    /// was in place); due gone checks (the root gone degrades; a linked folder whose link no longer leads to the
-    /// folder it watched is closed and the tree re-read); a due emission, held one more debounce at a time while a
-    /// git operation is in progress, so a checkout or merge arrives as one change set. The hold for a lock lasts at
-    /// most `MAX_GIT_QUIET` from when it began; the clock restarts only once an emission finds no lock.
     pub(super) fn tick(&mut self, now: Instant) {
         if self.tree_refresh_at.is_some_and(|at| at <= now) {
             self.tree_refresh_at = None;
@@ -33,7 +29,8 @@ impl WatchState {
                 if !self.root.is_dir() {
                     self.degrade(&root_gone_reason());
                 }
-            } else if std::fs::canonicalize(&dir).ok().as_ref() != self.watched.get(&dir) {
+            } else if std::fs::canonicalize(&dir).ok().map(|_| canonical_path(&dir)).as_ref() != self.watched.get(&dir)
+            {
                 self.unwatch_dir(&dir);
                 self.schedule_tree_refresh(now);
             }
