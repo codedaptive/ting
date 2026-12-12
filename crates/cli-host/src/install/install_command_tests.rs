@@ -92,6 +92,22 @@ mod integration {
     }
 
     #[test]
+    fn zit_no_terminal_without_yes_places_binary_and_wires_nothing() {
+        let f = Fixture::new();
+        f.dir(".claude");
+        f.dir(".codex");
+        let (code, out, err) = f.install(&[], "");
+        assert_eq!(code, 0, "{err}");
+        assert!(f.home(".local/bin/ccting").is_file());
+        for path in [".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".claude.json", ".codex/config.toml"] {
+            assert!(!f.home(path).exists(), "unexpected {path}");
+        }
+        assert!(f.system.lines().is_empty());
+        assert!(out.contains("detected: claude, codex"));
+        assert!(out.lines().any(|line| line == "run with -y to wire them"));
+    }
+
+    #[test]
     fn install_zit_detected_harnesses_default_to_both_and_preserve_json() {
         let f = Fixture::new();
         f.dir(".claude"); f.dir(".codex"); f.dir(".grok"); f.dir(".cursor");
