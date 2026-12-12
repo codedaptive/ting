@@ -1,7 +1,8 @@
 use super::InitAnswer;
+use ::watch_sync::WatchSyncError;
 
 pub(super) enum SiblingInit {
     NoSource,
-    Seeded(InitAnswer),
+    Answered(Result<InitAnswer, WatchSyncError>),
     SeedFailed,
 }
