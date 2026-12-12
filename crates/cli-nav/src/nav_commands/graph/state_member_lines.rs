@@ -35,7 +35,10 @@ pub(in crate::nav_commands) fn state_member_lines(value: &Value) -> String {
                 Some(CompletenessReason { kind, detail: reason["detail"].as_str()?.to_string() })
             })
             .collect();
-        lines.push_str(&format!("{}\n", completeness_line(&Completeness { reasons })));
+        lines.push_str(&format!(
+            "{}\n",
+            completeness_line(&Completeness { reasons, ..Default::default() })
+        ));
     }
     if let Some(stale) = value.get("staleFiles") {
         let stale: Vec<String> = list(stale).filter_map(Value::as_str).map(String::from).collect();
