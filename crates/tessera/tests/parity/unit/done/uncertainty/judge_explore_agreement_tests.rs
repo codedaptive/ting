@@ -4,12 +4,9 @@ use std::collections::HashSet;
 use crate::done::RuleOutcome;
 use crate::done::uncertainty::{judge_explore_agreement, SuspectEdges};
 
-/// Rule 50: an edge suspects lists is marked where explore shows it, and a name-only edge is one suspects lists; a
-/// low-confidence mark is below 0.8 and needs no listing; name-only is a call edge's mark. Suspects lists
-/// reenroll → save and push → reenroll.
 #[test]
 fn zut_judge_explore_agreement() {
-    let names = [("reenroll", "save"), ("push", "reenroll")];
+    let names = [("reenroll", "save"), ("push", "reenroll"), ("push", "Store")];
     let suspects = SuspectEdges {
         ids: HashSet::new(),
         names: names.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect(),
@@ -38,7 +35,11 @@ fn zut_judge_explore_agreement() {
                 .to_string(),
             Some((3, "run → save, which suspects does not list")),
         ),
-        ("name only on a reference", answer("- a → b", "- a → T [name only]"), Some((6, "references edge"))),
+        ("listed reference marked", answer("", "- push → Store [name only]"), None),
+        ("listed reference unmarked", answer("", "- push → Store"), Some((6, "suspects lists push → Store, shown with no mark"))),
+        ("unlisted reference marked", answer("", "- a → T [name only]"), Some((6, "a → T, which suspects does not list"))),
+        ("name only on another kind", answer("", "**contains:**\n- push → Store [name only]"), Some((7, "contains edge"))),
+        ("reference mark covers the call pair", answer("- push → Store", "- push → Store [name only]"), None),
         (
             "a flow arrow of a listed edge, unmarked",
             "**Flow (call path among the symbols you queried)**\n1. reenroll (a.swift:1)\n   ↓ calls\n2. save (b.swift:2)\n"
