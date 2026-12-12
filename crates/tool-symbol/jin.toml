@@ -4,7 +4,7 @@ run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
 also   = ["../../kernel/src", "../../kernel/grammars"]
-level  ="unit"
+level  = "unit"
 
 [[check]]
 id     = "tool-symbol-zone-lib"
@@ -12,7 +12,7 @@ run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
 also   = ["../../kernel/src", "../../kernel/grammars"]
-level  ="zone"
+level  = "zone"
 
 [[check]]
 id     = "tool-symbol-zone"
@@ -20,4 +20,4 @@ run    = "cargo test --manifest-path Cargo.toml --test tool_symbol -- --skip uni
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
 also   = ["../../kernel/src", "../../kernel/grammars"]
-level  ="zone"
+level  = "zone"
