@@ -2,13 +2,16 @@
 use super::{harness::Harness, pick_harnesses::pick_harnesses};
 
 #[test]
-fn zut_picker_defaults_toggles_and_selects_all() {
-    let detected = [Harness::Claude, Harness::Codex, Harness::Cursor];
-    for (input, expected) in [("\n", vec!["claude", "codex", "cursor"]), ("1, 3\n\n", vec!["codex"]), ("1 2 3\na\n\n", vec!["claude", "codex", "cursor"]), ("", vec!["claude", "codex", "cursor"])] {
+fn zut_only_explicit_yes_selects_each_harness() {
+    for (input, expected) in [
+        ("y\nn\ny\n", vec![Harness::Claude, Harness::Grok]),
+        ("", vec![]),
+        ("\n\n\n", vec![]),
+        (" YES \n", vec![Harness::Claude]),
+        ("1\nY\na\n", vec![Harness::Codex]),
+    ] {
         let mut out = Vec::new();
-        let selected = pick_harnesses(&detected, &mut input.as_bytes(), &mut out);
-        assert_eq!(selected.iter().map(|h| h.id()).collect::<Vec<_>>(), expected);
-        let text = String::from_utf8(out).unwrap();
-        assert_eq!(text.lines().nth(1), Some("  [x] 1. claude"), "{text}");
+        assert_eq!(pick_harnesses(&Harness::ALL, &mut input.as_bytes(), &mut out), expected, "{input:?}");
+        assert_eq!(out, b"wire claude? [y/N] wire codex? [y/N] wire grok? [y/N] ");
     }
 }

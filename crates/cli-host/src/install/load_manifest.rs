@@ -1,11 +1,7 @@
-//! `load_manifest`: read the install manifest.
-
 use super::{harness::Harness, install_manifest::InstallManifest, item_kind::ItemKind, manifest_item::ManifestItem};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
-/// The manifest at `path`, None when there is no file. A file that is not a manifest is an error, so neither
-/// install nor uninstall acts on a record it cannot read.
 pub(super) fn load_manifest(path: &Path) -> Result<Option<InstallManifest>, String> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
@@ -27,9 +23,10 @@ fn read_item(item: &Value) -> Option<ManifestItem> {
         path: PathBuf::from(text("path")?),
         target: text("target").map(PathBuf::from),
         harness: match text("harness") {
+            None | Some("cursor") => None,
             Some(id) => Some(Harness::from_id(id)?),
-            None => None,
         },
+        scope: text("scope").map(str::to_owned),
         command: text("command").map(str::to_owned),
         url: text("url").map(str::to_owned),
         created_file: item.get("created_file").and_then(Value::as_bool).unwrap_or(false),

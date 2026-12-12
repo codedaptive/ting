@@ -13,10 +13,8 @@ mod integration {
     const URL: &str = "http://127.0.0.1:4242/mcp";
     const CLAUDE_HEADERS: [(&str, &str); 3] =
         [("Ccting-Launch-Dir", "${PWD}"), ("Ccting-Tools", "${CCTING_MCP_TOOLS:-}"), ("Ccting-Session", "${CODETEAM_SESSION:-}")];
-    /// `CLAUDE_HEADERS` as the pretty-printed lines of the `headers` object.
     const CLAUDE_LINES: &str = "        \"Ccting-Launch-Dir\": \"${PWD}\",\n        \"Ccting-Tools\": \"${CCTING_MCP_TOOLS:-}\",\n        \"Ccting-Session\": \"${CODETEAM_SESSION:-}\"\n";
 
-    /// The file install writes for an HTTP entry with `headers` (already laid out as pretty-printed JSON lines).
     fn http_file(headers: &str) -> String {
         format!("{{\n  \"mcpServers\": {{\n    \"{NAME}\": {{\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:4242/mcp\",\n      \"headers\": {{\n{headers}      }}\n    }}\n  }}\n}}\n")
     }
@@ -83,14 +81,14 @@ mod integration {
     fn zit_writes_pretty_json_records_creation_and_refuses_non_objects() {
         let t = TempDir::new("wire-json");
         let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
-        let path = t.join("home/.cursor/mcp.json");
+        let path = t.join("home/.claude.json");
         let mut out = Vec::new();
-        wire_json_mcp(Harness::Cursor, &path, &stdio("/b/ours"), &[], &mut manifest, &mut out).unwrap();
+        wire_json_mcp(Harness::Claude, &path, &stdio("/b/ours"), &[], &mut manifest, &mut out).unwrap();
         let expected = "{\n  \"mcpServers\": {\n    \"ccting\": {\n      \"command\": \"/b/ours\",\n      \"args\": [\n        \"serve\",\n        \"--mcp\"\n      ]\n    }\n  }\n}\n";
         assert_eq!(std::fs::read_to_string(&path).unwrap(), expected);
         let mcp = manifest.items.last().unwrap();
-        assert_eq!((mcp.created_file, mcp.command.as_deref(), mcp.harness), (true, Some("/b/ours"), Some(Harness::Cursor)));
-        let bad = t.join("home/.claude.json");
+        assert_eq!((mcp.created_file, mcp.command.as_deref(), mcp.harness), (true, Some("/b/ours"), Some(Harness::Claude)));
+        let bad = t.join("home/.mcp.json");
         for text in ["[1]", "{\"mcpServers\": 3}", "not json"] {
             std::fs::write(&bad, text).unwrap();
             assert!(wire_json_mcp(Harness::Claude, &bad, &stdio("/b/ours"), &[], &mut manifest, &mut out).is_err());
