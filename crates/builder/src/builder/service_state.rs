@@ -10,6 +10,7 @@ use ::index::IndexResult;
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
     pub(super) holds: HashMap<HoldKey, Hold>,
+    pub(super) open_intents: HashSet<HoldKey>,
     pub(super) building: HashSet<HoldKey>,
     pub(super) failed_builds: HashSet<HoldKey>,
     pub(super) plain_cold_builds: HashSet<HoldKey>,
@@ -43,6 +44,7 @@ impl ServiceState {
         ServiceState {
             queue,
             holds: HashMap::new(),
+            open_intents: HashSet::new(),
             building,
             failed_builds: HashSet::new(),
             plain_cold_builds: HashSet::new(),

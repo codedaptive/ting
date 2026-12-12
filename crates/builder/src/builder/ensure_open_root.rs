@@ -11,6 +11,10 @@ pub(super) fn ensure_open_root(shared: &ServiceShared, project_path: &str, folde
         outcome = ensure_root(shared, project_path, folder);
         mark_open(shared, &outcome, folder);
     }
+    if let EnsureOutcome::Building { root } = &outcome {
+        let key = HoldKey::of(Path::new(root), folder);
+        shared.lock().open_intents.insert(key);
+    }
     outcome
 }
 
