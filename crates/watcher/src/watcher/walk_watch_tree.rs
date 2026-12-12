@@ -1,6 +1,4 @@
-//! `walk_watch_tree`: find the folders to watch below a root.
-
-use ::shared::git::canonical_path;
+use super::real_path;
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -16,8 +14,7 @@ pub(super) fn walk_watch_tree(root: &Path, filter: &EventFilter, recursive: bool
         if filter.ignores_dir(&relative_path(root, &dir)) {
             continue;
         }
-        let Ok(_) = std::fs::canonicalize(&dir) else { continue };
-        let real = canonical_path(&dir);
+        let Ok(real) = real_path(&dir) else { continue };
         if !visited.insert(real.clone()) {
             continue;
         }

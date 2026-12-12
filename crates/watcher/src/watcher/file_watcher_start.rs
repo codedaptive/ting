@@ -1,6 +1,3 @@
-//! `FileWatcher::start`: begin watching a project root.
-
-use ::shared::git::canonical_path;
 use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::sync::{mpsc, Arc};
@@ -12,7 +9,7 @@ use super::shared_status::SharedStatus;
 use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 use super::worker_message::WorkerMessage;
-use super::{ChangeSet, FileWatcher, WatchOptions, WatchStartError};
+use super::{real_path, ChangeSet, FileWatcher, WatchOptions, WatchStartError};
 use crate::watch_disabled_reason;
 
 impl FileWatcher {
@@ -24,8 +21,7 @@ impl FileWatcher {
         if let Some(reason) = watch_disabled_reason(root, &options.probe) {
             return Err(WatchStartError::Disabled(reason));
         }
-        std::fs::canonicalize(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
-        let root = canonical_path(root);
+        let root = real_path(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
         if !root.is_dir() {
             return Err(WatchStartError::Failed(format!("{} is not a folder", root.display())));
         }
