@@ -1,15 +1,3 @@
-//! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
-//! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
-//! `LayerDepth`, `LayeredRowIds`, `LayerStamps`, `TopLevelSignatureNodes`, `FailedParseCountAt` and
-//! `FailedReferencesBase`, supertraits code outside the crate cannot name. Its lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads:
-//! the whole read API and the top-level signature read answered over the stack, base rows the overlay hides
-//! (`ShadowedReads`) left out, and the segment
-//! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
-//! write API, which write only the overlay and answer what a single index answers after the same writes; and its
-//! index-job state, the overlay's own write count, own metadata read, incomplete mark and copied-in mark (`LayeredStore::copied_in` reads it), and its one-state read: the stamps of every
-//! layer of the stack (`LayerStamps`), read around a read.
-//! Past the 150-line limit by permission: it is the folder's bridge, one declaration per file.
-
 mod base_pin;
 mod belongs_to_base;
 mod clear_overlay_removing;
@@ -33,6 +21,7 @@ mod in_place_references;
 mod into_store;
 pub(in crate::database) mod insert_or_ignore;
 pub(in crate::database) mod layer_depth;
+pub(in crate::database) mod layer_pending_references;
 pub(in crate::database) mod layer_stamps;
 mod layered_begin_index_job;
 mod layered_catalog_reads;
