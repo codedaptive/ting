@@ -3,6 +3,7 @@ id     = "tool-grep-unit"
 run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
+also   = ["../../kernel/src", "../../kernel/grammars", "../../tessera/tests/parity/golden/fork/grep"]
 level  = "unit"
 
 [[check]]
@@ -10,4 +11,5 @@ id     = "tool-grep-zone-lib"
 run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
+also   = ["../../kernel/src", "../../kernel/grammars"]
 level  = "zone"

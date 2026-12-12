@@ -3,11 +3,13 @@ id     = "tool-parse-check-unit"
 run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
-level  = "unit"
+also   = ["../../kernel/src", "../../kernel/grammars"]
+level  ="unit"
 
 [[check]]
 id     = "tool-parse-check-zone"
 run    = "cargo test --manifest-path Cargo.toml --test parse_check -- --skip unit::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
-level  = "zone"
+also   = ["../../kernel/src", "../../kernel/grammars"]
+level  ="zone"

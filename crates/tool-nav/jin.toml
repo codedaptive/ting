@@ -3,4 +3,5 @@ id     = "tool-nav-unit"
 run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
+also   = ["../../kernel/src", "../../kernel/grammars"]
 level  = "unit"
