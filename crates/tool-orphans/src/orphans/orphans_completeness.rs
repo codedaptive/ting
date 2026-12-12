@@ -1,5 +1,3 @@
-//! `orphans_completeness`: the reasons an orphans report may be missing edges (SPEC-codegraph-server rules 45-46).
-
 use super::OrphansStore;
 use crate::report::{GuessEdge, OrphanEntry, OrphansReport};
 use serde_json::Map;
@@ -13,17 +11,6 @@ use tool_support::completeness::{
 };
 use tool_support::queries_shared::is_candidate_edge;
 
-/// The judgement of one report: `unresolved` for the failed references that are evidence for a guessed entry, each
-/// counted once (`OrphansReport::unresolved_refs`), with the names of the guessed entries they name, `name-only`
-/// for their guess edges bound by name only, `dynamic` for the listed symbols (both lists) in rule 46's dispatch set
-/// (`dispatch_reachable`), `not-indexed` for the source files not in the index and `DataFiles` for the data files
-/// and ignored paths, from `files` and `metadata`, classed with the project's custom extensions `overrides`
-/// (`stored_not_indexed_counts`), plus the over-size source files of `files` under `root` (`size_exceeded_not_indexed_count`,
-/// counted in `not-indexed`) and `unheld`, the paths a sparse
-/// folder with no base does not hold. `stale`
-/// and `incomplete-index` are added when the answer finishes, from the state it was read from and the listed files
-/// that differ on disk (`Completeness::add_state` in `render_orphans_answer`); `cut-short` applies only to a read whose every try saw the
-/// index change, which has no report.
 pub(crate) fn orphans_completeness(
     report: &OrphansReport,
     store: &dyn OrphansStore,
@@ -46,7 +33,7 @@ pub(crate) fn orphans_completeness(
     let mut not_indexed = stored_not_indexed_counts(files, metadata, overrides)? + unheld;
     not_indexed.code += size_exceeded_not_indexed_count(files, overrides, root)?;
     completeness.add(reason_details(ReasonKind::NotIndexed, not_indexed.code, &[]));
-    completeness.add(reason_details(ReasonKind::DataFiles, not_indexed.data, &[]));
+    completeness.data_files = not_indexed.data;
     Ok(completeness)
 }
 

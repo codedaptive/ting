@@ -105,8 +105,8 @@ fn unread_ranges_in_modified_and_renamed_files_are_refused() {
 fn output_format_is_selected() {
     let vcs = FakeVcs::default(); let store = FakeStore::default(); let io = FakeIo::default();
     let output = |completeness: Completeness| OrphansOutput { basis: "base...HEAD".into(), merge_base: "0123456789abcdef".into(), report: OrphansReport::default(), completeness, index_state: vec![], stale_files: vec![] };
-    let unheld_two = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files not in the index".into() }] };
-    let unheld_data = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::DataFiles, detail: "3".into() }] };
+    let unheld_two = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files not in the index".into() }], data_files: 0 };
+    let unheld_data = Completeness { reasons: vec![], data_files: 3 };
     let counts = |code, data| NotIndexedCounts { code, data };
     let rows = [(None, counts(0, 0), false, Completeness::default()), (Some("text"), counts(0, 0), false, Completeness::default()), (Some("json"), counts(0, 0), true, Completeness::default()), (None, counts(2, 0), false, unheld_two), (None, counts(0, 3), false, unheld_data)];
     for (format, unheld, json, completeness) in rows {
