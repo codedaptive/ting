@@ -1,11 +1,3 @@
-//! Worktree awareness, the fork's `src/sync/worktree.ts` and the listing half of its worktree-lifecycle `git.ts`:
-//! a folder's working-tree root and git common dir, a borrowed index, a nested repository, a repository's worktrees
-//! with their HEADs, and the choice of the nearest indexed sibling (SPEC item 12); and, from the fork's
-//! worktree-lifecycle `teardown.ts`, a worktree's repository located from its files and the version-control system,
-//! the worktrees listed for a common dir, and whether a worktree is among them. Every git question goes through
-//! `crate::Vcs`, `locate_repository`'s reading of the `.git` file and `commondir` included; detection is
-//! best-effort, so the version-control system failing means "nothing found".
-
 mod classify_nested_repository_vcs;
 mod commit_distance;
 mod common_dir_answer;
@@ -28,6 +20,7 @@ mod nested_repository_below;
 mod nested_verdict;
 mod path_identity;
 mod pick_nearest_indexed_sibling;
+mod root_has_fewer_files_than;
 mod same_directory;
 mod same_identity;
 mod sibling_index;
@@ -51,6 +44,7 @@ pub use nested_repository::NestedRepository;
 pub use nested_repository_below::nested_repository_below;
 pub use nested_verdict::NestedVerdict;
 pub use pick_nearest_indexed_sibling::pick_nearest_indexed_sibling;
+pub use root_has_fewer_files_than::root_has_fewer_files_than;
 pub use sibling_index::SiblingIndex;
 pub use worktree_in_listing::worktree_in_listing;
 pub use worktree_index_mismatch::WorktreeIndexMismatch;
@@ -80,6 +74,8 @@ mod nested_repository_below_tests;
 mod path_identity_tests;
 #[cfg(test)]
 mod pick_nearest_indexed_sibling_tests;
+#[cfg(test)]
+mod root_has_fewer_files_than_tests;
 #[cfg(test)]
 mod same_directory_tests;
 #[cfg(test)]
