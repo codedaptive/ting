@@ -6,7 +6,7 @@ use ::shared::test_repo::TempDir;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader};
 use std::os::unix::net::{UnixListener, UnixStream};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 #[test]
@@ -20,6 +20,7 @@ fn serves_each_connection_and_ends_on_the_stop_flag() {
         hello_line: "{\"hi\":1}".into(),
         process_tools: None,
         stopping: stopping.clone(),
+        activity: Arc::new(AtomicU64::new(0)),
         clients: Arc::new(Mutex::new(HashMap::new())),
     };
     let accepting = std::thread::spawn(move || accept_connections(listener, shared));
@@ -35,10 +36,8 @@ fn serves_each_connection_and_ends_on_the_stop_flag() {
     accepting.join().unwrap();
 }
 
-// slow: the hang guard waits for a blocked accept loop on failure.
 #[test]
 fn stops_without_a_connection_after_socket_is_unlinked() {
-    // A hang guard under machine load, not a bound under test.
     const HANG_GUARD: std::time::Duration = std::time::Duration::from_secs(10);
     let tmp = TempDir::new("accept-unlinked");
     let path = tmp.join("s.sock");
@@ -49,6 +48,7 @@ fn stops_without_a_connection_after_socket_is_unlinked() {
         hello_line: "{\"hi\":1}".into(),
         process_tools: None,
         stopping: stopping.clone(),
+        activity: Arc::new(AtomicU64::new(0)),
         clients: Arc::new(Mutex::new(HashMap::new())),
     };
     let (tx, rx) = std::sync::mpsc::channel();

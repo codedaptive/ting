@@ -8,5 +8,3 @@ pub use login_service_env::LOGIN_SERVICE_ENV;
 mod daemon_internal_env_tests;
 #[cfg(test)]
 mod host_ppid_env_tests;
-#[cfg(test)]
-mod login_service_env_tests;

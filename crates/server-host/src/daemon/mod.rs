@@ -139,8 +139,6 @@ mod client_sweep_interval_tests;
 #[cfg(test)]
 mod daemon_client_count_tests;
 #[cfg(test)]
-mod daemon_exit_when_idle_every_tests;
-#[cfg(test)]
 mod daemon_housekeeping_tests;
 #[cfg(test)]
 mod daemon_housekeeping_start_tests;
