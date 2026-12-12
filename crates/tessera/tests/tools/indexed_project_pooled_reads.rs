@@ -51,7 +51,7 @@ fn zit_indexed_project_pooled_reads_overlap_on_distinct_readers() {
             }
         }
         changed.notify_all();
-        while state.max_seen < 2 && !state.gave_up {
+        while state.distinct_overlapping.len() < 2 && !state.gave_up {
             let remaining = deadline.saturating_duration_since(Instant::now());
             if remaining.is_zero() {
                 state.gave_up = true;
