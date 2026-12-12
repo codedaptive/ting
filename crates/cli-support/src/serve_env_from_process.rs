@@ -2,6 +2,7 @@ use super::{ServeEnv, ServeMode};
 use ::server_core::allowlist::MCP_TOOLS_ENV;
 use ::server_core::projects::PROJECT_IDLE_ENV;
 use ::server_core::serve_env::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV, LOGIN_SERVICE_ENV};
+use ::shared::sensitive_path::real_home;
 
 fn truthy(value: Option<String>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
@@ -23,7 +24,7 @@ impl ServeEnv {
             project_idle: env(PROJECT_IDLE_ENV),
             state_dir: env("CCTING_STATE_DIR"),
             xdg_state_home: env("XDG_STATE_HOME"),
-            home: env("HOME").filter(|h| !h.is_empty()).map(Into::into),
+            home: real_home(),
             host_ppid: env(HOST_PPID_ENV),
             ppid_poll: env("CCTING_PPID_POLL_MS"),
             client_sweep: env("CCTING_DAEMON_CLIENT_SWEEP_MS"),
