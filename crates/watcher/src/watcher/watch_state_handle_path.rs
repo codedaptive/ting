@@ -1,5 +1,6 @@
 //! `WatchState::handle_path`: one changed path from an event.
 
+use ::shared::git::canonical_path;
 use std::path::Path;
 use std::time::Instant;
 
@@ -8,10 +9,6 @@ use super::relative_path::relative_path;
 use super::watch_state::WatchState;
 
 impl WatchState {
-    /// The fork's `handleDirEvent`. A watched folder's own path (the root, a linked folder) arms a gone check, and
-    /// the root also a tree refresh. Churn under an ignored folder is dropped before any file-system call (except
-    /// `.git/info/exclude`, a scope file). An existing folder needs a tree refresh only when it is new or its link
-    /// now leads elsewhere; a known folder that is gone needs one too. Everything else is a file: `handle_change`.
     pub(super) fn handle_path(&mut self, path: &Path, created: bool, now: Instant) {
         let Some(full) = self.logical_path(path) else { return };
         if full == self.root || self.watched.contains_key(&full) {
@@ -27,7 +24,9 @@ impl WatchState {
             return;
         }
         if full.is_dir() {
-            if !self.filter.ignores_dir(&rel) && self.known_dirs.get(&full) != std::fs::canonicalize(&full).ok().as_ref() {
+            if !self.filter.ignores_dir(&rel)
+                && self.known_dirs.get(&full) != std::fs::canonicalize(&full).ok().map(|_| canonical_path(&full)).as_ref()
+            {
                 self.schedule_tree_refresh(now);
             }
             return;
