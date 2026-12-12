@@ -63,6 +63,7 @@ mod clean_up_queue;
 mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
+mod check_init_database;
 mod cold_init;
 mod cold_build_delay;
 mod cold_build_delay_wait;
