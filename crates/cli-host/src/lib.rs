@@ -4,6 +4,7 @@
 
 pub mod tool_forms;
 pub mod builder_command;
+mod builder_queue_empty;
 mod catch_up_layers;
 pub mod daemon_command;
 pub mod install;
@@ -40,6 +41,7 @@ pub use tool_forms::{grep_command, blast_command, suspects_command, orphans_comm
 pub use tool_forms::{changed_command, symbol_command, symbols_in_command};
 pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
+use builder_queue_empty::builder_queue_empty;
 use catch_up_layers::catch_up_layers;
 use layer_bases::layer_bases;
 use serve_builder::serve_builder;
@@ -47,6 +49,8 @@ use serve_engine::serve_engine;
 use server_stop_backstop::SERVER_STOP_BACKSTOP;
 #[cfg(test)]
 mod builder_command_tests;
+#[cfg(test)]
+mod builder_queue_empty_tests;
 #[cfg(test)]
 mod catch_up_layers_tests;
 #[cfg(test)]
