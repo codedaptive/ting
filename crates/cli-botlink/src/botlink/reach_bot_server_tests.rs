@@ -42,9 +42,8 @@ mod integration {
         assert_eq!(
             err,
             format!(
-                "cannot reach or start the Ting server: a server of version 999999.0.0 answers on {}, and this \
-                 is version {VERSION}.",
-                daemon.socket_path.display()
+                "a ccting 999999.0.0 server is running for this state dir; this is {VERSION}; stop it with ccting \
+                 daemon --stop"
             )
         );
         daemon.stop();

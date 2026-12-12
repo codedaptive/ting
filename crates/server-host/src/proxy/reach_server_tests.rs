@@ -8,7 +8,8 @@ use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::mpsc;
+use std::time::Duration;
 
 const LINE: &str = "{\"ccting_client\":1,\"control\":1,\"pid\":5,\"hostPid\":null}";
 
@@ -20,24 +21,33 @@ fn never_start(_: &ServerPaths) -> std::io::Result<()> {
     panic!("started a second server")
 }
 
-/// The failure of a search in `state` for `ours`, and what `replace_older` was asked: it answers `allow`;
-/// `start` fails with "no binary" when `may_start`, and panics otherwise.
 fn failure(state: &Path, ours: &str, allow: bool, may_start: bool) -> (ReachFailure, Vec<bool>) {
-    let asked = Mutex::new(Vec::new());
-    let replace = |answered: bool| -> bool {
-        asked.lock().unwrap().push(answered);
+    let (send, asked) = mpsc::channel();
+    let replace = move |answered: bool| -> bool {
+        send.send(answered).unwrap();
         allow
     };
     let refuse = |_: &ServerPaths| -> std::io::Result<()> { Err(std::io::Error::other("no binary")) };
-    let start: &dyn Fn(&ServerPaths) -> std::io::Result<()> = if may_start { &refuse } else { &never_start };
-    let Err(failure) = reach_server(state, ours, LINE, &replace, start) else {
+    let start: fn(&ServerPaths) -> std::io::Result<()> = if may_start { refuse } else { never_start };
+    let Err(failure) = reach_server(state, ours, LINE, replace, start, Duration::from_secs(30)) else {
         panic!("connected");
     };
-    (failure, asked.into_inner().unwrap())
+    (failure, asked.try_iter().collect())
 }
 
 mod integration {
     use super::*;
+
+    #[test]
+    fn no_answer_names_the_budget_and_log() {
+        let tmp = TempDir::new("reach-timeout");
+        let result = reach_server(&tmp.path, "7.0.0", LINE, |_| true, |_| Ok(()), Duration::from_millis(40));
+        let Err(ReachFailure::NoAnswer { log_file, waited }) = result else {
+            panic!("expected no answer, got {result:?}");
+        };
+        assert_eq!(waited, Duration::from_millis(40));
+        assert_eq!(log_file, tmp.join("server.log"));
+    }
 
     #[test]
     fn a_search_that_ends_without_a_connection_says_what_it_found() {
@@ -54,16 +64,18 @@ mod integration {
         assert_eq!(asked, Vec::<bool>::new(), "a newer server is never offered for replacement");
         let (kept, asked) = failure(&tmp.path, "8.0.0", false, false);
         assert!(
-            matches!(&kept, ReachFailure::StartRefused { state_dir, older_answered: true } if state_dir == &tmp.path),
+            matches!(&kept, ReachFailure::StartRefused { state_dir, older: Some(theirs), ours }
+                if state_dir == &tmp.path && theirs == "7.0.0" && ours == "8.0.0"),
             "older kept: {kept:?}"
         );
+        assert_eq!(kept.to_string(), "a ccting 7.0.0 server is running for this state dir; this is 8.0.0; stop it with ccting daemon --stop");
         assert_eq!(asked, vec![true], "older kept");
         daemon.stop();
 
         let state = tmp.join("state");
         let (refused, asked) = failure(&state, "7.0.0", false, false);
         assert!(
-            matches!(&refused, ReachFailure::StartRefused { state_dir, older_answered: false } if state_dir == &state),
+            matches!(&refused, ReachFailure::StartRefused { state_dir, older: None, .. } if state_dir == &state),
             "none, refused: {refused:?}"
         );
         assert_eq!(asked, vec![false], "none, refused");
