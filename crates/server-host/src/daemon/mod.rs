@@ -21,9 +21,11 @@ pub mod client_sweep_interval;
 mod daemon;
 mod daemon_check_install_every;
 mod daemon_client_count;
+mod daemon_exit_when_idle_every;
 mod daemon_housekeeping;
 mod daemon_housekeeping_start;
 mod daemon_housekeeping_tick;
+mod daemon_idle_exit;
 mod daemon_install_change;
 mod daemon_pinned_pass;
 mod daemon_reap_dead_clients;
@@ -35,6 +37,7 @@ mod daemon_sweep_dead_clients_every;
 mod default_state_dir;
 pub mod ensure_state_dir;
 mod forward_client_lines;
+mod idle_exit_reason;
 mod is_older_release;
 mod listener_ready;
 mod listener_readiness;
@@ -86,6 +89,7 @@ pub use daemon::Daemon;
 pub use daemon_start_error::DaemonStartError;
 pub use default_state_dir::default_state_dir;
 pub use ensure_state_dir::ensure_state_dir;
+pub use idle_exit_reason::idle_exit_reason;
 pub use is_older_release::is_older_release;
 pub use install_changed_line::install_changed_line;
 pub use install_changed_reason::install_changed_reason;
@@ -135,6 +139,8 @@ mod client_sweep_interval_tests;
 #[cfg(test)]
 mod daemon_client_count_tests;
 #[cfg(test)]
+mod daemon_exit_when_idle_every_tests;
+#[cfg(test)]
 mod daemon_housekeeping_tests;
 #[cfg(test)]
 mod daemon_housekeeping_start_tests;
@@ -158,6 +164,8 @@ mod daemon_sweep_dead_clients_every_tests;
 mod daemon_tests;
 #[cfg(test)]
 mod default_state_dir_tests;
+#[cfg(test)]
+mod idle_exit_reason_tests;
 #[cfg(test)]
 mod ensure_state_dir_tests;
 #[cfg(test)]
