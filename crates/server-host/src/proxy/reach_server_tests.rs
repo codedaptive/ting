@@ -22,7 +22,8 @@ fn never_start(_: &ServerPaths) -> std::io::Result<()> {
 
 fn failure(state: &Path, ours: &str, allow: bool, may_start: bool) -> (ReachFailure, Vec<bool>) {
     let (send, asked) = mpsc::channel();
-    let replace = move |answered: bool| -> bool {
+    let replace = move |answered: bool, remaining: Duration| -> bool {
+        assert!(remaining > Duration::ZERO && remaining <= Duration::from_secs(30));
         send.send(answered).unwrap();
         allow
     };
@@ -40,7 +41,7 @@ mod integration {
     #[test]
     fn no_answer_names_the_budget_and_log() {
         let tmp = TempDir::new("reach-timeout");
-        let result = reach_server(&tmp.path, "7.0.0", LINE, |_| true, |_| Ok(()), Duration::from_millis(40));
+        let result = reach_server(&tmp.path, "7.0.0", LINE, |_, _| true, |_| Ok(()), Duration::from_millis(40));
         let Err(ReachFailure::NoAnswer { log_file, waited }) = result else {
             panic!("expected no answer, got {result:?}");
         };
