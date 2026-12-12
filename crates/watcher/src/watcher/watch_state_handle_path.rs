@@ -1,6 +1,4 @@
-//! `WatchState::handle_path`: one changed path from an event.
-
-use ::shared::git::canonical_path;
+use super::real_path;
 use std::path::Path;
 use std::time::Instant;
 
@@ -24,9 +22,7 @@ impl WatchState {
             return;
         }
         if full.is_dir() {
-            if !self.filter.ignores_dir(&rel)
-                && self.known_dirs.get(&full) != std::fs::canonicalize(&full).ok().map(|_| canonical_path(&full)).as_ref()
-            {
+            if !self.filter.ignores_dir(&rel) && self.known_dirs.get(&full) != real_path(&full).ok().as_ref() {
                 self.schedule_tree_refresh(now);
             }
             return;
