@@ -8,8 +8,6 @@ mod integration {
     use tool_support::project::open_indexed_project;
     use tool_support::project::test_project::TestProject;
 
-    /// A git repository whose index holds `vendor/child/src/deep/sub/leaf.ts` when `covered`, with the ignored
-    /// repository `vendor/child` nested in it.
     fn nested(covered: bool) -> TestProject {
         let files = if covered { vec![("vendor/child/src/deep/sub/leaf.ts", Language::Typescript, 1)] } else { vec![] };
         let p = TestProject::new("blast-gate-nested", &files, false);
@@ -29,8 +27,10 @@ mod integration {
             ("orphans", true, "vendor/child", false),
             ("blast", false, "src", false),
         ];
+        let empty = nested(false);
+        let indexed = nested(true);
         for (tool, covered, start, expected) in rows {
-            let p = nested(covered);
+            let p = if covered { &indexed } else { &empty };
             let projects = OpenProjects::new(Arc::new(open_indexed_project), None);
             let uncovered = ToolFormIndexGate.uncovered(tool, &p.root().join(start), p.root(), None, &projects);
             assert_eq!(uncovered, expected, "{tool} covered={covered} {start}");
