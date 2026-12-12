@@ -1,5 +1,3 @@
-//! `client_rpc_with_progress`: one request to the builder and its answer, with the request's progress handed over.
-
 use std::io::Write;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
@@ -7,27 +5,19 @@ use std::time::{Duration, Instant};
 use super::client_shared::ClientShared;
 use super::client_state::ClientState;
 use super::when_up::when_up;
+use super::BuildEvent;
 use ::builder::BuilderRequest;
-use ::index::IndexProgress;
 use ::watch_sync::WatchSyncError;
 
-/// How long a wait with no deadline sleeps between rechecks: every answer and progress push is announced, so this
-/// only bounds a missed wake-up.
 const NO_DEADLINE_RECHECK: Duration = Duration::from_secs(1);
 
-/// The call's answer: the reply's result or the failure.
 type Answered = Result<Option<serde_json::Value>, WatchSyncError>;
 
-/// `client_rpc` (its waits, its request line and its answers), and with `progress` the request's `progress` pushes:
-/// registered with the request, each is handed to `progress` in the order it arrived, on the calling thread and
-/// never with the client's lock held, and every one that arrived before the reply is handed over before the call
-/// returns. The request's registration is gone whatever the call returns. Without `progress` nothing is registered
-/// and the request's pushes are dropped.
 pub(super) fn client_rpc_with_progress(
     shared: &ClientShared,
     make: impl FnOnce(u64) -> BuilderRequest,
     timeout: Option<Duration>,
-    progress: Option<&mut dyn FnMut(&IndexProgress)>,
+    progress: Option<&mut dyn FnMut(&BuildEvent)>,
 ) -> Answered {
     let (mut state, up) = when_up(shared, shared.lock(), shared.options.timings.up_wait);
     let stdin = match state.child.as_ref().and_then(|child| child.stdin.clone()) {
@@ -65,14 +55,12 @@ fn not_running() -> WatchSyncError {
     WatchSyncError::Failed("the index builder is not running".into())
 }
 
-/// Waits for request `id`'s answer (taking it out of `pending`), handing its buffered progress to `progress` before
-/// each look at the answer, with the lock released while it does; the lock is held again when it returns.
 fn wait_for_answer<'a>(
     shared: &'a ClientShared,
     mut state: MutexGuard<'a, ClientState>,
     id: u64,
     timeout: Option<Duration>,
-    mut progress: Option<&mut dyn FnMut(&IndexProgress)>,
+    mut progress: Option<&mut dyn FnMut(&BuildEvent)>,
 ) -> (MutexGuard<'a, ClientState>, Answered) {
     let deadline = timeout.map(|timeout| (Instant::now() + timeout, timeout));
     loop {

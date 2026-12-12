@@ -4,12 +4,12 @@ use ::builder::{BuildAnswer, InitAnswer};
 mod integration {
     use super::*;
 
-    // The callback gets request 1's reports in order (not request 9's), and the answer is the reply's.
     #[test]
     fn init_in_with_progress_hands_over_its_builds_progress() {
         let client = progressing(
             "init",
-            r#"{"id":1,"ok":true,"result":{"outcome":"built","build":{"success":true,"cancelled":false,"filesDiscovered":2,"filesIndexed":2,"filesUnsupported":0,"filesSkipped":0,"filesErrored":0,"nodesCreated":3,"edgesCreated":1,"referencesStored":0,"errors":[],"resolutionError":null,"totalMs":40.0,"warnings":[]}}}"#,
+            r#"{"op":"queued","request":1,"jobsAhead":2}
+{"id":1,"ok":true,"result":{"outcome":"built","build":{"success":true,"cancelled":false,"filesDiscovered":2,"filesIndexed":2,"filesUnsupported":0,"filesSkipped":0,"filesErrored":0,"nodesCreated":3,"edgesCreated":1,"referencesStored":0,"errors":[],"resolutionError":null,"totalMs":40.0,"warnings":[]}}}"#,
         );
         let mut handed = Vec::new();
         let answer = client.init_in_with_progress("/x/r", None, &mut |report| handed.push(report.clone()));

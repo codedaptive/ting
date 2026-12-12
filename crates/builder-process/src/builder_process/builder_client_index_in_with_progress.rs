@@ -1,17 +1,11 @@
-//! `BuilderClient::index_in_with_progress`: rebuild an initialized root's index in a folder through the builder, with
-//! the rebuild's progress.
-
 use super::client_key::client_key;
 use super::client_rpc_with_progress::client_rpc_with_progress;
-use super::BuilderClient;
+use super::{BuildEvent, BuilderClient};
 use ::builder::{BuildAnswer, BuilderRequest};
 use ::index::IndexProgress;
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
-    /// `index_in` (its forgetting of the hold before and after, its request, its wait with no timeout and its
-    /// answers), handing `progress` the rebuild's progress reports (phase changes, thinned per-file progress, scan
-    /// counts and pulses) in order on the calling thread, all of them before the call returns.
     pub fn index_in_with_progress(
         &self,
         root: &str,
@@ -28,8 +22,12 @@ impl BuilderClient {
         }
         let request =
             |id| BuilderRequest::Index { id, root: root.to_string(), folder: folder.map(str::to_string), quiet };
-        let result = client_rpc_with_progress(&self.shared, request, None, Some(progress));
-        // A freshness push the builder sent before its reply describes no hold now.
+        let mut events = |event: &BuildEvent| {
+            if let BuildEvent::Progress(report) = event {
+                progress(report);
+            }
+        };
+        let result = client_rpc_with_progress(&self.shared, request, None, Some(&mut events));
         self.shared.lock().fresh.remove(&key);
         result?
             .and_then(|result| serde_json::from_value(result).ok())

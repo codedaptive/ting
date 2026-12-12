@@ -8,7 +8,7 @@ use super::apply_message::apply_message;
 use super::client_rpc_with_progress::client_rpc_with_progress;
 use super::client_shared::ClientShared;
 use super::running_builder::RunningBuilder;
-use super::BuilderClientOptions;
+use super::{BuildEvent, BuilderClientOptions};
 use ::builder::{BuildProgress, BuilderPush, BuilderReply, BuilderRequest, BuilderToServer};
 use ::index::{IndexPhase, IndexProgress};
 use ::watch_sync::WatchSyncError;
@@ -69,22 +69,20 @@ fn reply(id: u64) -> BuilderToServer {
     BuilderToServer::Reply(BuilderReply { id, ok: true, result: Some(json!({ "filesChanged": 3 })), error: None, error_name: None })
 }
 
-fn report(phase: IndexPhase, current: usize) -> IndexProgress {
-    IndexProgress { phase, current, total: 40, current_file: Some("src/a.rs".into()) }
+fn report(phase: IndexPhase, current: usize) -> BuildEvent {
+    BuildEvent::Progress(IndexProgress { phase, current, total: 40, current_file: Some("src/a.rs".into()) })
 }
 
-/// Runs the call on `messages`, taking progress when `taking`: its answer, the reports handed over (each with
-/// whether the client's lock was free then), whether progress was registered at the write, and whether any request
-/// is left pending or registered.
 fn run(
     messages: Option<Vec<BuilderToServer>>,
     taking: bool,
     timeout: Option<Duration>,
-) -> (Result<Option<Value>, WatchSyncError>, Vec<(IndexProgress, bool)>, Option<bool>, bool) {
+) -> (Result<Option<Value>, WatchSyncError>, Vec<(BuildEvent, bool)>, Option<bool>, bool) {
     let (shared, registered) = up(messages);
     let mut handed = Vec::new();
-    let mut take = |report: &IndexProgress| handed.push((report.clone(), shared.state.try_lock().is_ok()));
-    let answer = client_rpc_with_progress(&shared, sync, timeout, taking.then_some(&mut take as &mut dyn FnMut(&IndexProgress)));
+    let mut take = |report: &BuildEvent| handed.push((report.clone(), shared.state.try_lock().is_ok()));
+    let callback: Option<&mut dyn FnMut(&BuildEvent)> = taking.then_some(&mut take);
+    let answer = client_rpc_with_progress(&shared, sync, timeout, callback);
     let state = shared.lock();
     let left = !state.pending.is_empty() || !state.progress.is_empty();
     drop(state);
