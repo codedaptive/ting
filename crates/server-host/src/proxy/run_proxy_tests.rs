@@ -223,6 +223,70 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_the_relay_fails_a_waiting_call_when_the_server_stops_answering_pings() {
+        use crate::proxy::{connect_with_hello_line, ServerConnect};
+        use ::shared::test_repo::TempDir;
+        use std::os::unix::net::UnixListener;
+        use std::time::Instant;
+
+        let tmp = TempDir::new("relay-ping");
+        let path = tmp.join("s.sock");
+        let listener = UnixListener::bind(&path).unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+            writeln!(stream, r#"{{"ccting":"1.2.3","pid":1,"socketPath":"/s","protocol":1}}"#).unwrap();
+            let mut incoming = BufReader::new(stream.try_clone().unwrap()).lines();
+            let _: Value = serde_json::from_str(&incoming.next().unwrap().unwrap()).unwrap();
+            let mut seen = Vec::new();
+            let mut answered_ping = false;
+            for line in incoming.map_while(Result::ok) {
+                let message: Value = serde_json::from_str(&line).unwrap();
+                if message["method"] == "ping" && !answered_ping {
+                    writeln!(stream, "{}", json!({"jsonrpc": "2.0", "id": message["id"], "result": {}})).unwrap();
+                    answered_ping = true;
+                }
+                seen.push(message);
+            }
+            seen
+        });
+        let out = SharedOut::default();
+        let link = ProxyLink::new(local_session(), Box::new(out.clone()));
+        link.set_ping_every(Duration::from_millis(20));
+        let (proxy_in, mut client_in) = std::io::pipe().unwrap();
+        let running = std::thread::spawn(move || {
+            let connect = move || {
+                match connect_with_hello_line(
+                    &path,
+                    "1.2.3",
+                    Duration::from_secs(5),
+                    r#"{"ccting_client":1,"pid":77,"host_pid":null,"launch_dir":null,"focus":[],"session":"","tokens_saved":"","tools":""}"#,
+                ) {
+                    ServerConnect::Connected(stream) => Ok(stream),
+                    _ => Err("could not connect".to_string()),
+                }
+            };
+            run_proxy(link, connect, None, BufReader::new(proxy_in))
+        });
+        writeln!(client_in, "{}", json!({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "x"}})).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while !parsed(&out.lines()).iter().any(|line| line["id"] == 7)
+            && Instant::now() < deadline
+        {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        drop(client_in);
+        running.join().unwrap().unwrap();
+        let got = parsed(&out.lines());
+        let seen = server.join().unwrap();
+        assert!(got.iter().any(|line| line["id"] == 7
+            && line["error"]["message"].as_str().is_some_and(|message| message.contains("stopped answering pings"))), "{got:?}");
+        assert!(seen.iter().any(|line| line["method"] == "ping"
+            && line["id"].as_str().is_some_and(|id| id.starts_with("ccting-ping-"))), "{seen:?}");
+        assert!(got.iter().all(|line| !line["id"].as_str().is_some_and(|id| id.starts_with("ccting-ping-"))), "{got:?}");
+    }
+
+    #[test]
     fn zit_the_relay_passes_two_calls_through_without_waiting_for_the_first_reply() {
         let (proxy_end, mut server) = UnixStream::pair().unwrap();
         server
