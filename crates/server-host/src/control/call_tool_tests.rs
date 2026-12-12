@@ -71,12 +71,15 @@ mod integration {
         ];
         let mut arguments = Map::new();
         arguments.insert("symbol".into(), json!("main"));
-        // The first row sends a folder; the rest send none.
         let folders = std::iter::once(Some(".custom")).chain(std::iter::repeat(None));
         for ((name, reply, expected), folder) in rows.into_iter().zip(folders) {
             let tmp = TempDir::new("call-tool");
             let server = scripted_server(&tmp.path, reply);
-            let answer = call_tool(&tmp.path, "node", arguments.clone(), Path::new("/start"), folder);
+            let env = match folder {
+                Some(_) => std::collections::BTreeMap::from([("CODETEAM_SESSION".into(), "abc".into())]),
+                None => Default::default(),
+            };
+            let answer = call_tool(&tmp.path, "node", arguments.clone(), Path::new("/start"), folder, &env);
             assert_eq!(answer, expected, "{name}");
             let (hello, request) = server.join().unwrap();
             assert_eq!(
@@ -86,7 +89,7 @@ mod integration {
             );
             let params = match folder {
                 Some(_) => json!({"name": "node", "arguments": {"symbol": "main"}, "start": "/start",
-                                  "folder": ".custom"}),
+                                  "folder": ".custom", "env": {"CODETEAM_SESSION": "abc"}}),
                 None => json!({"name": "node", "arguments": {"symbol": "main"}, "start": "/start"}),
             };
             assert_eq!(

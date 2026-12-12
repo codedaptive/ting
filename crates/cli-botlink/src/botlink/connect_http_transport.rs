@@ -1,5 +1,3 @@
-//! Reaching the machine server over MCP streamable HTTP for a botLink operation.
-
 use super::{mcp_exchange, other_version_refusal, recorded_http_url, BotHttp, BotTransport, HttpSession};
 use ::cli_support::ServeEnv;
 use ::server_core::protocol::PROTOCOL_VERSION;
@@ -8,22 +6,6 @@ use ::server_host::http::HttpResponse;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// A transport on an HTTP session of the machine server, or the failure to report (exit 1). The server is the
-/// one at `target`: the URL given (never started), or `/mcp` on the port recorded by the server of the state
-/// dir `env` names, found or started first as the socket road does (`recorded_http_url`). The session is
-/// opened with an `initialize` POST whose `Ccting-Launch-Dir` (`launch_dir`) and `Ccting-Tools` (this
-/// process's `CCTING_MCP_TOOLS`, empty when unset) carry what `connect_bot_transport`'s hello carries, so
-/// the session has the same anchor, no focus and the same allowlist. The reply's `serverInfo.version` must be
-/// exactly this release, as the socket hello's must: another version is refused with `other_version_refusal`,
-/// and a reply naming none is no Ting server's. Each frame is then POSTed with the `Mcp-Session-Id` the
-/// server issued: 200 is the JSON reply, 202 (a notification) `Ok(None)`, any other status an error naming it.
-/// A frame whose `method` is `initialize` is not sent but refused with an error: the server would open a second
-/// session for it that nothing ends, and this transport already holds its own. Every POST
-/// carries `Content-Type: application/json` (`mcp_exchange`). `send` holds the `HttpSession`, whose drop ends
-/// the session with one DELETE: `send` drops it after the `last` frame, and otherwise it drops with the
-/// transport, or with this function when a connect fails (a refused version included) after the server issued
-/// the id. A frame sent after the `last` one still carries the id, so the server answers it for the ended
-/// session. No read timeout: a long tool call is legitimate. `build` is this release, as the socket road's.
 pub fn connect_http_transport(
     target: &BotHttp,
     env: &ServeEnv,
@@ -40,6 +22,7 @@ pub fn connect_http_transport(
         vec![
             ("Ccting-Launch-Dir".to_string(), launch_dir.to_string_lossy().into_owned()),
             ("Ccting-Tools".to_string(), env.tools.clone().unwrap_or_default()),
+            ("Ccting-Session".to_string(), env.session.clone().unwrap_or_default()),
         ],
         json!({
             "jsonrpc": "2.0",
@@ -54,7 +37,6 @@ pub fn connect_http_transport(
         .to_string(),
     )
     .map_err(|e| format!("no Ting server answered on {endpoint} ({e})"))?;
-    // The guard exists as soon as the server has issued an id, so a reply that then fails still ends it.
     let session = find_header(&response.headers, "Mcp-Session-Id").map(|id| HttpSession {
         id: id.to_string(),
         url,
@@ -95,7 +77,6 @@ pub fn connect_http_transport(
     })
 }
 
-/// The JSON body of a 200 `response`; any other status, or a body that is not JSON, is the error.
 fn json_reply(response: &HttpResponse, endpoint: &str) -> Result<Value, String> {
     if response.status != 200 {
         return Err(format!(
