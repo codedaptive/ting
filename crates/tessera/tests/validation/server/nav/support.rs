@@ -177,16 +177,15 @@ pub fn with_state(answer: &str) -> String {
     format!("{}\n\nIndex: [state]\n", answer.trim_end_matches('\n'))
 }
 
-/// The binary with `args` from `cwd`, its machine server (which `explore`, `node` and `suspects` start when none
-/// runs) at `state`: no watchdog or watcher, `CCTING_NO_DAEMON` unset (set, it adds a stderr line to routed
-/// runs), the glyphs pinned to Unicode, and no colour signal from the environment unless `env` gives one. A
-/// caller that lets the binary start a server owns its stop (`ServerStop`, or a `Project`).
 pub fn ccting(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
     let output = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::null())
         .env("CCTING_STATE_DIR", state)
+        .env_remove("CODETEAM_SESSION")
+        .env_remove("CCTING_TOKENS_SAVED")
+        .env("XDG_CONFIG_HOME", state.join("config"))
         .env_remove("CCTING_NO_DAEMON")
         .env("CCTING_NO_WATCHDOG", "1")
         .env("CCTING_PPID_POLL_MS", "0")

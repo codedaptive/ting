@@ -1,11 +1,9 @@
-//! The server side of the navigation commands: `node --json`, `files`, `query`, `callers`, `callees`, `impact`,
-//! `implementations` and `cycles`, answered in the machine server (server spec rule 39, third bullet).
-
 use super::cycles::answer_cycles;
 use super::listing::files_command;
 use super::nav_command_form;
 use super::signed_answer;
 use super::support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
+use ::server_core::savings::SavingsSession;
 use ::cli_support::{GlyphChoice, Glyphs};
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
@@ -13,21 +11,9 @@ use ::tool_support::project::with_indexed_project;
 use std::io::Write;
 use std::path::Path;
 
-/// The `CliCommand` registered under each navigation command's name. It renders with the command's own renderers,
-/// in the glyphs the CLI sent, from the server's open project at the request's index root in the request's data folder.
 pub struct NavCliCommand;
 
 impl CliCommand for NavCliCommand {
-    /// Parses the request's words as the CLI did (a parse error is its message on stderr, exit 1), opens the index
-    /// root in the request's data folder (`folder`, its raw `CCTING_DIR`) through the server's open-project table
-    /// (`open_in`; never closed here: the table holds it), writes
-    /// `warn_rebuild_in_progress`'s warning (read in the request's data folder) on stderr while another process
-    /// rebuilds the finished root, then answers: `files` with
-    /// `files_command`, `cycles` with `answer_cycles`, the others with `signed_answer`, which adds a partial folder's
-    /// sign. It answers inside `with_indexed_project`, which empties the project's graph error slot after the answer
-    /// whatever its outcome, so a later call on the cached project never reports this call's store error. A failed
-    /// open or read is `<failure prefix>: <why>` after the error glyph, exit 1. A `glyphs` value that is not a glyph
-    /// choice is a line on stderr and exit 1.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -39,6 +25,7 @@ impl CliCommand for NavCliCommand {
                 request.folder.as_deref(),
                 &call.projects,
                 &choice.glyphs(),
+                call.savings.as_ref().map(|s| s as &dyn SavingsSession),
                 &mut out,
                 &mut err,
             ),
@@ -62,6 +49,7 @@ fn answer_command(
     folder: Option<&str>,
     projects: &OpenProjects,
     glyphs: &Glyphs,
+    savings: Option<&dyn SavingsSession>,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -82,7 +70,7 @@ fn answer_command(
             match command {
                 "files" => files_command(project, &options, glyphs, out, err),
                 "cycles" => answer_cycles(project, &options, glyphs, out),
-                _ => signed_answer(command, project, root, &options, glyphs, out, err),
+                _ => signed_answer(command, project, root, &options, glyphs, savings, out, err),
             }
         })
         .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", root.display())))

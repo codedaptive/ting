@@ -1,8 +1,4 @@
 // codechi:test rit
-//! `query` read from a real index (SPEC-ting-server rules 53 and 56): the text answer ends with the completeness
-//! line from an unfinished index only, then a `Stale:` line per hit file that differs on disk, then the `Index:` line;
-//! `--json` is one object of `results`, `completeness` (unfinished only), `indexState` and `staleFiles` (stale only).
-
 use super::query_command;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
@@ -13,9 +9,6 @@ use crate::nav_commands::support::{empty_file_record, set_index_job, write_empty
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
-/// `query alpha` (with `--json` when `json`) on a project of one function `alpha` in `src/a.rs`, whose index job is
-/// `finished` or begun and not finished, and whose `src/a.rs` is on disk empty, as its record says, or differs from it
-/// when `stale`; with the write count its index shows, read back.
 fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
     let files = [empty_file_record("src/a.rs", Language::Rust, 1)];
     let p = TestProject::with_rows("nav-query-state", &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)], &[], &files, true);
@@ -28,7 +21,9 @@ fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
     let options = if json { [("--json".to_string(), "true".to_string())].into_iter().collect() } else { Default::default() };
     let args = NavArgs { options, positionals: vec!["alpha".to_string()] };
     let mut out = Vec::new();
-    assert_eq!(query_command(&project, &args, &G, &mut out, &mut Vec::new()), Ok(0));
+    let mut shown = Vec::new();
+    assert_eq!(query_command(&project, &args, &G, &mut shown, &mut out, &mut Vec::new()), Ok(0));
+    assert_eq!(shown, ["src/a.rs"]);
     let StateRead::Read { states, .. } = project.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
     project.close().unwrap();
     (String::from_utf8(out).unwrap(), states[0].writes)

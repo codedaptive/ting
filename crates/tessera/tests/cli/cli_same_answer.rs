@@ -179,15 +179,13 @@ fn zit_cli_callees_gives_the_mcp_state_footer() {
 fn zit_cli_callers_missing_symbol_is_json() {
     let _slot = process_slot(false);
     let project = fixture();
-    // Settled, so the catch-up's unfinished mark is not in the answer's state.
     let server = settled_server(project.root());
     let output = run(&server, project.root(), &["callers", "missing_symbol", "-j"]);
     let value: Value = serde_json::from_str(&output).unwrap();
     let keys: Vec<&str> = value.as_object().unwrap().keys().map(String::as_str).collect();
-    assert_eq!(keys, ["message", "completeness", "indexState"], "{value}");
+    assert_eq!(keys, ["message", "completeness", "indexState", "saved"], "{value}");
+    assert_eq!(value["saved"]["files"], 0);
     assert!(value["message"].as_str().unwrap().contains("not found"), "{value}");
-    // Rule 46 on this fixture: no reference named the symbol, no file failed to parse, the index
-    // settled and the not-found answer uses no file, so no reason applies.
     assert_eq!(value["completeness"], json!({"complete": true, "reasons": []}), "{value}");
     let layers = value["indexState"].as_array().unwrap();
     assert!(!layers.is_empty(), "{value}");
@@ -238,7 +236,7 @@ fn zit_cli_callers_gives_the_mcp_callers_completeness() {
     assert!(!value["indexState"].as_array().unwrap().is_empty());
     assert!(value.get("staleFiles").is_none());
     let keys: Vec<_> = output.lines().filter_map(|line| line.strip_prefix("  \"")?.split_once('\"').map(|(key, _)| key)).collect();
-    assert!(keys.ends_with(&["completeness", "indexState"]), "{output}");
+    assert!(keys.ends_with(&["completeness", "indexState", "saved"]), "{output}");
 }
 
 #[test]
