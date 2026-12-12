@@ -24,6 +24,7 @@ mod builder_client_init_in_with_progress;
 mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
+mod builder_client_queue_empty;
 mod builder_client_queue_place_in;
 mod builder_client_release;
 mod builder_client_release_in;
@@ -121,6 +122,8 @@ mod builder_client_init_in_with_progress_tests;
 mod builder_client_options_new_tests;
 #[cfg(test)]
 mod builder_client_pid_tests;
+#[cfg(test)]
+mod builder_client_queue_empty_tests;
 #[cfg(test)]
 mod builder_client_queue_place_in_tests;
 #[cfg(test)]
