@@ -12,12 +12,16 @@ fn rit_s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexe
     let missing = root.join("missing");
     let foreign = root.join("foreign");
     let rebuilding = root.join("rebuilding");
-    for path in [&indexed, &missing, &foreign, &rebuilding] {
+    let incomplete = root.join("incomplete");
+    for path in [&indexed, &missing, &foreign, &rebuilding, &incomplete] {
         std::fs::create_dir(path).unwrap();
     }
-    for path in [&indexed, &rebuilding] {
+    for path in [&indexed, &rebuilding, &incomplete] {
         let store = Store::open_writer(&database_path(path)).unwrap();
-        store.set_metadata("fixture", "value", 1).unwrap();
+        store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
+        if path == &incomplete {
+            store.begin_index_job(2).unwrap();
+        }
     }
     let foreign_db = database_path(&foreign);
     std::fs::create_dir_all(foreign_db.parent().unwrap()).unwrap();
@@ -28,12 +32,14 @@ fn rit_s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexe
         GitWorktreeEntry { path: missing.clone(), head: None },
         GitWorktreeEntry { path: foreign.clone(), head: Some("def".into()) },
         GitWorktreeEntry { path: rebuilding.clone(), head: Some("ghi".into()) },
+        GitWorktreeEntry { path: incomplete.clone(), head: Some("jkl".into()) },
     ];
     assert_eq!(sibling_indexes(&entries, &|_| false, None), vec![
         SiblingIndex { worktree: indexed, commit: Some("abc".into()), indexed: true },
         SiblingIndex { worktree: missing, commit: None, indexed: false },
         SiblingIndex { worktree: foreign, commit: Some("def".into()), indexed: false },
         SiblingIndex { worktree: rebuilding, commit: Some("ghi".into()), indexed: false },
+        SiblingIndex { worktree: incomplete, commit: Some("jkl".into()), indexed: false },
     ]);
 }
 
@@ -45,7 +51,7 @@ fn rit_s124_a_complete_store_the_rebuild_closure_holds_is_not_indexed() {
     for path in [&free, &held] {
         std::fs::create_dir(path).unwrap();
         let store = Store::open_writer(&database_path(path)).unwrap();
-        store.set_metadata("fixture", "value", 1).unwrap();
+        store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
     }
     let entries = vec![
         GitWorktreeEntry { path: free.clone(), head: Some("abc".into()) },

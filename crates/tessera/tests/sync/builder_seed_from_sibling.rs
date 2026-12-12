@@ -28,7 +28,7 @@ fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
 
 fn index(root: &Path) {
     let store = Store::open_writer(&database_path(root)).unwrap();
-    store.set_metadata("fixture", "value", 1).unwrap();
+    store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
     store.close().unwrap();
     assert!(is_initialized(root));
 }

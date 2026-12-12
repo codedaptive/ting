@@ -138,7 +138,7 @@ mod integration {
 
     fn index(dir: &std::path::Path) {
         let store = Store::open_writer(&database_path(dir)).unwrap();
-        store.set_metadata("fixture", "value", 1).unwrap();
+        store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
         store.close().unwrap();
     }
 
