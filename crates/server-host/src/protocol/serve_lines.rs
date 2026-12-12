@@ -1,10 +1,8 @@
 use super::Session;
 use serde_json::Value;
 use std::io::{self, BufRead, Write};
-use std::sync::{Condvar, Mutex, OnceLock, PoisonError};
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread;
-
-const MAX_IN_FLIGHT: usize = 16;
 
 pub fn serve_lines(
     session: &Session,
@@ -14,7 +12,6 @@ pub fn serve_lines(
     let mut output = output;
     let writer = Mutex::new(Some(&mut output));
     let error = OnceLock::new();
-    let slots = Slots::default();
     let answer = |bytes: Vec<u8>| {
         let mut send = |line: &str| {
             let mut writer = writer.lock().unwrap_or_else(PoisonError::into_inner);
@@ -30,7 +27,6 @@ pub fn serve_lines(
         }
     };
     thread::scope(|scope| loop {
-        let slot = slots.acquire();
         if error.get().is_some() {
             break;
         }
@@ -45,10 +41,7 @@ pub fn serve_lines(
             Ok(_) => {}
         }
         if is_parallel_request(&String::from_utf8_lossy(&bytes)) {
-            scope.spawn(move || {
-                answer(bytes);
-                drop(slot);
-            });
+            scope.spawn(move || answer(bytes));
         } else {
             answer(bytes);
         }
@@ -69,31 +62,4 @@ fn write_line(output: &mut impl Write, line: &str) -> io::Result<()> {
     output.write_all(line.as_bytes())?;
     output.write_all(b"\n")?;
     output.flush()
-}
-
-#[derive(Default)]
-struct Slots {
-    active: Mutex<usize>,
-    available: Condvar,
-}
-
-struct Slot<'a>(&'a Slots);
-
-impl Slots {
-    fn acquire(&self) -> Slot<'_> {
-        let active = self.active.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut active = self
-            .available
-            .wait_while(active, |count| *count == MAX_IN_FLIGHT)
-            .unwrap_or_else(PoisonError::into_inner);
-        *active += 1;
-        Slot(self)
-    }
-}
-
-impl Drop for Slot<'_> {
-    fn drop(&mut self) {
-        *self.0.active.lock().unwrap_or_else(PoisonError::into_inner) -= 1;
-        self.0.available.notify_one();
-    }
 }

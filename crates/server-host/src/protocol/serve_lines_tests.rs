@@ -115,31 +115,6 @@ impl Tool for Probe {
 }
 
 #[test]
-fn later_call_opens_gate_and_replies_first() {
-    let (signal, signals) = mpsc::channel();
-    let mut registry = ToolRegistry::new();
-    registry.register(Box::new(Probe::Gate(Mutex::new(signals))));
-    registry.register(Box::new(Probe::Open(signal.clone())));
-    let anchor = RepoAnchor {
-        root: "/r".into(),
-        launch_dir: "/r".into(),
-        common_dir: None,
-    };
-    let session = Session::new(Some(anchor), &[], registry);
-    let input = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"gate","arguments":{"projectPath":"/r"}}}
-{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"open","arguments":{"projectPath":"/r"}}}"#;
-    let mut out = Recorded {
-        flushed: Some(signal),
-        ..Recorded::default()
-    };
-    serve_lines(&session, Cursor::new(input), &mut out).unwrap();
-    assert_eq!(out.lines.len(), 2);
-    assert_eq!(out.lines[0].1["id"], 2);
-    assert_eq!(out.lines[1].1["id"], 1);
-    assert_eq!(out.lines[1].1["result"]["content"][0]["text"], "opened");
-}
-
-#[test]
 fn a_write_error_is_returned() {
     let session = Session::new(None, &[], ToolRegistry::new());
     let input = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n";
@@ -165,6 +140,31 @@ fn a_line_that_is_not_utf8_gets_a_parse_error_and_the_session_goes_on() {
 
 mod integration {
     use super::*;
+
+    #[test]
+    fn zit_later_call_opens_gate_and_replies_first() {
+        let (signal, signals) = mpsc::channel();
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(Probe::Gate(Mutex::new(signals))));
+        registry.register(Box::new(Probe::Open(signal.clone())));
+        let anchor = RepoAnchor {
+            root: "/r".into(),
+            launch_dir: "/r".into(),
+            common_dir: None,
+        };
+        let session = Session::new(Some(anchor), &[], registry);
+        let input = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"gate","arguments":{"projectPath":"/r"}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"open","arguments":{"projectPath":"/r"}}}"#;
+        let mut out = Recorded {
+            flushed: Some(signal),
+            ..Recorded::default()
+        };
+        serve_lines(&session, Cursor::new(input), &mut out).unwrap();
+        assert_eq!(out.lines.len(), 2);
+        assert_eq!(out.lines[0].1["id"], 2);
+        assert_eq!(out.lines[1].1["id"], 1);
+        assert_eq!(out.lines[1].1["result"]["content"][0]["text"], "opened");
+    }
 
     #[test]
     fn zit_each_worker_flushes_its_progress_before_its_own_reply() {
