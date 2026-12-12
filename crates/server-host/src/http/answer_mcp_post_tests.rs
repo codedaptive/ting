@@ -7,6 +7,41 @@ const JSON: (&str, &str) = ("Content-Type", "application/json");
 
 mod integration {
     use super::*;
+    use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+    use ::shared::test_repo::TempDir;
+    use std::sync::Arc;
+
+    struct Record;
+
+    impl Tool for Record {
+        fn name(&self) -> &str { "node" }
+        fn definition(&self) -> Value { json!({"name":"node", "inputSchema":{"type":"object"}}) }
+        fn call(&self, _: &ToolCall) -> Result<ToolResult, String> { Err("no session".into()) }
+        fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+            session.savings.unwrap().record(&call.project_path, "node", 1, 0);
+            Ok(ToolResult::text("recorded"))
+        }
+    }
+
+    #[test]
+    fn initialize_sets_the_key_for_later_tool_calls() {
+        let state = TempDir::new("http-savings");
+        let root = state.path.to_str().unwrap();
+        let mut shared = test_shared();
+        let engine = Arc::get_mut(&mut shared.engine).unwrap();
+        engine.savings_dir = Some(state.path.clone());
+        Arc::get_mut(&mut engine.registry).unwrap().register(Box::new(Record));
+        let headers = [JSON, ("Ccting-Launch-Dir", root), ("Ccting-Session", "team")];
+        let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize"}"#;
+        let opened = answer_mcp_post(&request("POST", "/mcp", &headers, init), &shared);
+        let id = find_header(&opened.headers, "Mcp-Session-Id").unwrap();
+        let later = [JSON, ("Mcp-Session-Id", id), ("Ccting-Session", "other")];
+        let call = json!({"jsonrpc":"2.0", "id":2, "method":"tools/call",
+            "params":{"name":"node", "arguments":{"projectPath":root}}});
+        answer_mcp_post(&request("POST", "/mcp", &later, &call.to_string()), &shared);
+        let log = std::fs::read_to_string(state.join("savings.jsonl")).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&log).unwrap()["session"], "team");
+    }
 
     #[test]
     fn initialize_issues_a_session_that_later_posts_use() {

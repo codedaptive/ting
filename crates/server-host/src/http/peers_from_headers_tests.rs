@@ -18,9 +18,13 @@ fn zut_peers_from_headers_maps_each_header_by_the_hello_rules() {
         ("tools told blank: no allowlist", None, None, Some(""), peers(None, None, Some(""))),
     ];
     for (name, launch_dir, focus, tools, want) in rows {
-        assert_eq!(peers_from_headers(launch_dir, focus, tools), want, "{name}");
+        assert_eq!(peers_from_headers(launch_dir, focus, tools, None), want, "{name}");
     }
-    assert_eq!(peers_from_headers(None, Some(&at_cap), None).focus.map(|f| f.len()), Some(64), "focus at the cap");
+    assert_eq!(
+        peers_from_headers(None, None, None, Some("abc")),
+        ClientPeers { session: Some("abc".into()), ..peers(None, None, None) }
+    );
+    assert_eq!(peers_from_headers(None, Some(&at_cap), None, None).focus.map(|f| f.len()), Some(64), "focus at the cap");
 }
 
 fn peers(launch_dir: Option<&str>, focus: Option<&[&str]>, tools: Option<&str>) -> ClientPeers {
@@ -30,6 +34,8 @@ fn peers(launch_dir: Option<&str>, focus: Option<&[&str]>, tools: Option<&str>) 
         launch_dir: launch_dir.map(Into::into),
         focus: focus.map(|f| f.iter().map(|d| d.to_string()).collect()),
         tools: tools.map(String::from),
+        session: None,
+        tokens_saved: None,
         control: false,
     }
 }

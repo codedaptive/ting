@@ -16,6 +16,8 @@ fn hello() -> ClientHello {
         host_pid: None,
         launch_dir: Some("/r".into()),
         focus: vec![],
+        session: String::new(),
+        tokens_saved: String::new(),
         tools: String::new(),
     }
 }

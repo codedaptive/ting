@@ -55,6 +55,8 @@ mod integration {
             launch_dir: None,
             focus: None,
             tools: None,
+            session: None,
+            tokens_saved: None,
             control: true,
         };
         let line = json!({"jsonrpc":"2.0", "id":1, "method":"ccting/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
@@ -79,6 +81,8 @@ mod integration {
             launch_dir: Some(repo.join("src")),
             focus: Some(vec!["src/".into()]),
             tools: Some("explore".into()),
+            session: None,
+            tokens_saved: None,
             control: false,
         };
         let session = session_for_peers(Some(&peers), engine(), Some("node"));
@@ -123,6 +127,8 @@ mod integration {
             launch_dir: Some(repo.clone()),
             focus: None,
             tools: None,
+            session: None,
+            tokens_saved: None,
             control: false,
         };
         let untold = session_for_peers(Some(&peers), engine(), Some("node"));

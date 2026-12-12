@@ -23,3 +23,6 @@ mod engine_tests;
 mod engine_stop_tests;
 #[cfg(test)]
 mod engine_with_builder_tests;
+mod engine_with_savings_dir;
+#[cfg(test)]
+mod engine_with_savings_dir_tests;

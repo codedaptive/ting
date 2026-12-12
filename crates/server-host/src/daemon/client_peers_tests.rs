@@ -9,6 +9,8 @@ fn zut_peers_without_scope_differ_from_peers_told_none() {
         launch_dir: None,
         focus: None,
         tools: None,
+        session: None,
+        tokens_saved: None,
         control: false,
     };
     let told = ClientPeers {

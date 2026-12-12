@@ -324,6 +324,23 @@ fn dispatched_tool_has_no_fresh_sync_without_a_builder() {
 }
 
 #[test]
+fn mcp_lends_the_hello_key_to_the_tool() {
+    use crate::daemon::{parse_client_hello_line, session_for_peers};
+    let tmp = TempDir::new("mcp-savings");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(super::session_cli_tool_call_tests::FolderProbe));
+    let engine = Arc::new(Engine::new(registry, OpenProjects::new(open_fake_project(), None)));
+    for (key, want) in [("team", "true"), ("", "false")] {
+        let hello = json!({"ccting_client":1, "pid":3, "launchDir":root, "session":key});
+        let peers = parse_client_hello_line(&hello.to_string()).unwrap();
+        let session = session_for_peers(Some(&peers), engine.clone(), None);
+        let reply = call(&session, json!({"name":"explore", "arguments":{"projectPath":root, "probeSavings":true}}));
+        assert_eq!(text_of(&reply), want);
+    }
+}
+
+#[test]
 fn an_mcp_calls_tool_has_no_cli_folder() {
     let tmp = TempDir::new("mcp-no-cli-folder");
     let root = std::fs::canonicalize(&tmp.path).unwrap();

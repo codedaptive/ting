@@ -67,7 +67,6 @@ impl Tool for BuilderProbe {
     }
 }
 
-/// Answers with the CLI data folder its session carries.
 pub(super) struct FolderProbe;
 
 impl Tool for FolderProbe {
@@ -83,7 +82,10 @@ impl Tool for FolderProbe {
         Err("the session context was not dispatched".into())
     }
 
-    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+    fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        if call.args.contains_key("probeSavings") {
+            return Ok(ToolResult::text(json!(session.savings.map(|s| s.counts())).to_string()));
+        }
         Ok(ToolResult::text(json!({"cliFolder": session.cli_folder}).to_string()))
     }
 }
@@ -131,6 +133,22 @@ fn named(at: &Path) -> Value {
 
 mod integration {
     use super::*;
+
+    #[test]
+    fn savings_come_from_each_tool_request() {
+        let index = TempDir::new("cli-tool-savings");
+        marker(&index.path);
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(FolderProbe));
+        let session = Session::new(None, &[], registry).with_control_client(true);
+        for (env, want) in [(json!({"CODETEAM_SESSION": "team"}), "true"), (Value::Null, "false")] {
+            let mut params = json!({"name":"explore", "start":index.path, "arguments":{"probeSavings":true}});
+            if !env.is_null() {
+                params["env"] = env;
+            }
+            assert_eq!(text_of(&reply(&session, params)), want);
+        }
+    }
 
     #[test]
     fn zit_cli_tool_call() {

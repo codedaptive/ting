@@ -19,7 +19,7 @@ fn a_line_without_the_marker_or_a_pid_is_not_a_hello() {
 
 #[test]
 fn zut_keeps_well_shaped_fields_and_drops_the_rest() {
-    let line = json!({"ccting_client": 1, "pid": 5, "hostPid": "x", "launchDir": "rel", "focus": ["a", 3], "tools": 7});
+    let line = json!({"ccting_client": 1, "pid": 5, "hostPid": "x", "launchDir": "rel", "focus": ["a", 3], "tools": 7, "session": false, "tokensSaved": 1});
     assert_eq!(
         parse_client_hello_line(&line.to_string()),
         Some(ClientPeers {
@@ -28,6 +28,8 @@ fn zut_keeps_well_shaped_fields_and_drops_the_rest() {
             launch_dir: None,
             focus: None,
             tools: None,
+            session: None,
+            tokens_saved: None,
             control: false,
         })
     );
@@ -37,7 +39,7 @@ fn zut_keeps_well_shaped_fields_and_drops_the_rest() {
         parse_client_hello_line(&line.to_string()).unwrap().focus,
         None
     );
-    let line = json!({"ccting_client": 1, "pid": 5, "hostPid": 4, "launchDir": "/r", "focus": ["src"], "tools": "node"});
+    let line = json!({"ccting_client": 1, "pid": 5, "hostPid": 4, "launchDir": "/r", "focus": ["src"], "tools": "node", "session": "abc", "tokensSaved": "1"});
     assert_eq!(
         parse_client_hello_line(&line.to_string()),
         Some(ClientPeers {
@@ -46,6 +48,8 @@ fn zut_keeps_well_shaped_fields_and_drops_the_rest() {
             launch_dir: Some("/r".into()),
             focus: Some(vec!["src".into()]),
             tools: Some("node".into()),
+            session: Some("abc".into()),
+            tokens_saved: Some("1".into()),
             control: false,
         })
     );

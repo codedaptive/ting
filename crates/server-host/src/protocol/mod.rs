@@ -86,3 +86,9 @@ pub mod session_builder_support_tests;
 mod session_with_allowlist_tests;
 #[cfg(test)]
 mod session_with_control_client_tests;
+mod session_with_savings_peer;
+#[cfg(test)]
+mod session_with_savings_peer_tests;
+mod session_savings;
+#[cfg(test)]
+mod session_savings_tests;
