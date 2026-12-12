@@ -167,6 +167,7 @@ handlers::xiu::byte_range_tests::zut_byte_range
 handlers::xiu::bytes_hash_tests::zut_bytes_hash
 handlers::xiu::candidates_json_tests::zut_candidates_json
 handlers::xiu::catch_up_tests::catch_up_syncs_the_root_once_and_swallows_a_sync_error
+handlers::xiu::marked_stale_tests::marked_stale_lists_distinct_paths_in_answer_order
 handlers::xiu::moved_files_tests::moved_files_lists_the_used_files_changed_since_the_recorded_revision
 handlers::xiu::not_found_tests::zut_not_found
 handlers::xiu::revision_moved_tests::revision_moved_reports_a_head_that_differs_from_the_top_layers_record
@@ -280,6 +281,7 @@ queries_shared::edge_marks_tests::an_unreadable_confidence_is_nan_and_not_low
 queries_shared::edge_marks_text_tests::marks_print_in_order
 queries_shared::fake_store_reads_tests::edges_of_kind_filters_by_kind_in_stored_order
 queries_shared::is_candidate_edge_tests::candidate_edges_follow_fork_vectors
+queries_shared::is_type_use_edge_tests::only_references_with_boolean_true_are_type_uses
 queries_shared::mark_edge_tests::edges_are_marked_by_the_suspects_tests
 queries_shared::read_hunk_line_tests::context_line_spends_one_line_of_each_image
 queries_shared::read_hunk_line_tests::no_newline_marker_spends_no_line
