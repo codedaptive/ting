@@ -61,7 +61,7 @@ impl Session {
                 None,
                 None,
                 None,
-                &self.savings(&|name| std::env::var(name).ok()),
+                &self.savings(&|name| std::env::var(name).ok(), ::shared::sensitive_path::real_home().as_deref()),
             ) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
