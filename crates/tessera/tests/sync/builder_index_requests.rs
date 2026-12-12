@@ -271,14 +271,14 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
 
 const ALT: Option<&str> = Some("cg-alt");
 
-struct ForeignProcess(Child);
+pub(super) struct ForeignProcess(Child);
 
 impl ForeignProcess {
-    fn start() -> Self {
+    pub(super) fn start() -> Self {
         Self(Command::new("sleep").arg("600").spawn().unwrap())
     }
 
-    fn lock(&self, folder: &Path, name: &str) {
+    pub(super) fn lock(&self, folder: &Path, name: &str) {
         std::fs::write(folder.join(name), format!(r#"{{"pid":{},"mode":"rebuild"}}"#, self.0.id())).unwrap();
     }
 }
