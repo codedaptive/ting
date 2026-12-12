@@ -23,10 +23,7 @@ watch-sync = { path = "../watch-sync" }
 libc.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-# windows-sys compiles CreateFileW, CreateNamedPipeW and CreateEventW only with Win32_Security, since each takes
-# a SECURITY_ATTRIBUTES pointer; Win32_Security_Authorization reads a pipe's security back in
-# local_ipc/windows/create_pipe_instance_tests (GetSecurityInfo). The owner-only descriptor itself is host-lock's.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
 
 [dev-dependencies]
 host-lock = { path = "../host-lock", features = ["test-support"] }
