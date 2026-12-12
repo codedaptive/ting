@@ -75,6 +75,8 @@ mod file_has_digest_tests;
 #[cfg(test)]
 mod find_on_path_tests;
 #[cfg(test)]
+mod grok_entry_list_tests;
+#[cfg(test)]
 mod wire_grok_mcp_tests;
 #[cfg(test)]
 mod remove_grok_mcp_tests;

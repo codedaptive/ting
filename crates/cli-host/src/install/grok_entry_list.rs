@@ -12,9 +12,10 @@ impl GrokEntry {
             return Ok(Self::Gone);
         };
         let Some(item) = recorded else { return Ok(Self::Foreign) };
-        if entry["command"].as_str().is_some_and(|command| Some(command) != item.command.as_deref()) {
-            return Ok(Self::Foreign);
+        match (entry.get("url"), entry.get("command")) {
+            (None, None) => Ok(Self::Ours),
+            (None, Some(Value::String(command))) if item.command.as_ref() == Some(command) => Ok(Self::Ours),
+            _ => Ok(Self::Foreign),
         }
-        Ok(Self::Ours)
     }
 }
