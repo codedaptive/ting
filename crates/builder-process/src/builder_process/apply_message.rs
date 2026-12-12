@@ -1,20 +1,11 @@
-//! `apply_message`: one message from the builder, into the client's state.
-
 use super::client_key::client_key;
 use super::client_state::ClientState;
+use super::BuildEvent;
 use ::builder::BuilderPush;
 use ::builder::BuilderReply;
 use ::builder::BuilderToServer;
 use ::watch_sync::WatchSyncError;
 
-/// The fork's `onMessage`. A reply answers its waiting request (`ok` with its result; otherwise `LockUnavailable`
-/// for the error name `LockUnavailableError`, `NotHeld` for `NotHeldError`, else `Failed`, the message kept); a reply
-/// nobody waits for is dropped.
-/// `ready` marks the builder up and returns true: the caller sends the held roots and builds again. `freshness` is
-/// kept under its root and the push's folder whether or not that hold is held yet (the first push arrives before the
-/// `ensure` reply that makes it held). `released` forgets its root in the push's folder only; the root's holds in
-/// other folders stay. `progress` is buffered after the earlier progress of its request when that request's caller
-/// takes progress (it has an entry in `progress`), and dropped otherwise.
 pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -> bool {
     match message {
         BuilderToServer::Reply(reply) => {
@@ -39,7 +30,13 @@ pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -
         }
         BuilderToServer::Push(BuilderPush::Progress { request, progress }) => {
             if let Some(buffered) = state.progress.get_mut(&request) {
-                buffered.push(progress.into());
+                buffered.push(BuildEvent::Progress(progress.into()));
+            }
+            false
+        }
+        BuilderToServer::Push(BuilderPush::Queued { request, jobs_ahead }) => {
+            if let Some(buffered) = state.progress.get_mut(&request) {
+                buffered.push(BuildEvent::Queued { jobs_ahead });
             }
             false
         }
