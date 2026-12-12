@@ -12,13 +12,17 @@ mod integration {
             ManifestItem { digest: Some("fnv1a64:af63dc4c8601ec8c".into()), ..ManifestItem::new(ItemKind::Skill, Path::new("/a")) },
             ManifestItem { created_servers: true, url: Some("http://127.0.0.1:4242/mcp".into()), ..ManifestItem::new(ItemKind::Mcp, Path::new("/b")) },
             ManifestItem::new(ItemKind::Binary, Path::new("/c")),
+            ManifestItem { harness: Some(Harness::Grok), scope: Some("user".into()), ..ManifestItem::new(ItemKind::Mcp, Path::new("/d")) },
         ] };
         save_manifest(&manifest).unwrap();
+        let loaded = super::super::load_manifest::load_manifest(&manifest.path).unwrap().unwrap();
+        assert_eq!(loaded.items, manifest.items);
         let value: Value = serde_json::from_str(&std::fs::read_to_string(&manifest.path).unwrap()).unwrap();
         assert_eq!(value, json!({"items": [
             {"kind":"skill", "path":"/a", "digest":"fnv1a64:af63dc4c8601ec8c"},
             {"kind":"mcp", "path":"/b", "url":"http://127.0.0.1:4242/mcp", "created_servers":true},
-            {"kind":"binary", "path":"/c"}
+            {"kind":"binary", "path":"/c"},
+            {"kind":"mcp", "path":"/d", "harness":"grok", "scope":"user"}
         ]}));
     }
 
@@ -48,8 +52,6 @@ mod integration {
         let sid = current_user_sid().unwrap();
         let (owned_by_user, dacl) = path_owner_and_dacl(&t.join("state"));
         assert!(owned_by_user, "the owner is not the current user, {sid}");
-        // GA may be stored mapped to FILE_ALL_ACCESS (FA), or split into the mapped ACE for the folder and an
-        // inherit-only (IO) one for its contents; each allows only the user, on the folder and what is under it.
         let expected = [
             format!("D:P(A;OICI;GA;;;{sid})"),
             format!("D:P(A;OICI;FA;;;{sid})"),

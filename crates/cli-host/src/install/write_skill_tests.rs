@@ -74,11 +74,11 @@ mod integration {
         assert!(text.contains(&format!("`{} init`", shared::PROGRAM_NAME)) && !text.contains("{program}"));
         let skill = manifest.items.iter().find(|item| item.kind == ItemKind::Skill).unwrap();
         assert_eq!((skill.path.clone(), skill.harness), (path.clone(), Some(Harness::Claude)));
-        let foreign = t.join("home/.cursor/skills/ccting/SKILL.md");
+        let foreign = t.join("home/.grok/skills/ccting/SKILL.md");
         std::fs::create_dir_all(foreign.parent().unwrap()).unwrap();
         std::fs::write(&foreign, "theirs").unwrap();
-        write_skill(&foreign, Harness::Cursor, &mut manifest, &mut out).unwrap();
+        write_skill(&foreign, Harness::Grok, &mut manifest, &mut out).unwrap();
         assert_eq!(std::fs::read_to_string(&foreign).unwrap(), "theirs");
-        assert!(String::from_utf8(out).unwrap().contains("skipped the cursor skill"));
+        assert!(String::from_utf8(out).unwrap().contains("skipped the grok skill"));
     }
 }
