@@ -5,9 +5,7 @@ use ::resolve::store_driver::StoreResolution;
 /// The resolution step's result in an `IndexResult`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ResolutionOutcome {
-    /// Resolution did not run; the references stay pending in the store for a later run.
     NotRun {
-        /// Why: resolution was turned off, the build was cancelled first, or a sync changed nothing.
         reason: String,
     },
     /// Resolution ran over every pending reference: what `resolve_store_references` reports (stats, edges written,
