@@ -2,6 +2,7 @@
 #![cfg(unix)]
 
 mod integration {
+    use super::super::fake_install_system::FakeInstallSystem;
     use super::super::{
         install_manifest::InstallManifest, item_kind::ItemKind, manifest_item::ManifestItem,
         retire_unplaced_items::retire_unplaced_items,
@@ -10,7 +11,6 @@ mod integration {
     use shared::test_support::TempDir;
     use std::os::unix::fs::symlink;
 
-    /// The content digest of the bytes `x`.
     const X_DIGEST: &str = "fnv1a64:af63f54c86021707";
 
     #[derive(Clone, Copy, Debug)]
@@ -18,7 +18,6 @@ mod integration {
 
     #[test]
     fn zit_retires_recorded_items_install_does_not_place() {
-        // (recorded item, binary placed, still on disk, still recorded, manifest saved)
         for (recorded, placed, on_disk, kept, saved) in [
             (Recorded::LinkToPlaced, true, false, false, true),
             (Recorded::LinkRepointed, true, true, true, false),
@@ -54,8 +53,6 @@ mod integration {
                     ManifestItem { digest: Some(X_DIGEST.into()), ..ManifestItem::new(ItemKind::Service, &t.join("service.plist")) }
                 }
             };
-            // A recorded MCP entry or login service that runs the older binary holds it; any other row records a skill
-            // beside the item.
             let other = match recorded {
                 Recorded::HeldBinary => ManifestItem { command: Some(t.join("bin/older").display().to_string()), ..ManifestItem::new(ItemKind::Mcp, &t.join("mcp.json")) },
                 Recorded::ServiceHeldBinary => ManifestItem { command: Some(t.join("bin/older").display().to_string()), ..ManifestItem::new(ItemKind::Service, &t.join("service.plist")) },
@@ -63,7 +60,7 @@ mod integration {
             };
             let mut manifest = InstallManifest { path: t.join("install.json"), items: vec![item.clone(), other.clone()] };
             let mut out = Vec::new();
-            let result = retire_unplaced_items(&mut manifest, placed.then_some(binary.as_path()), &mut out);
+            let result = retire_unplaced_items(&mut manifest, placed.then_some(binary.as_path()), &FakeInstallSystem::new(), None, &mut out);
             assert!(result.is_ok(), "{recorded:?}: {result:?}");
             assert_eq!(std::fs::symlink_metadata(&item.path).is_ok(), on_disk, "{recorded:?} placed={placed}: on disk");
             assert!(binary.exists(), "{recorded:?}: the placed binary was touched");
