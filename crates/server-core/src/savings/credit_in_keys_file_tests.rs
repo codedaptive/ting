@@ -27,6 +27,10 @@ fn credits_ranked_pairs_once_and_prunes_only_on_new_keys() {
     assert_eq!(fs::read(&keys).unwrap(), [255]);
     #[cfg(unix)]
     {
+        use std::os::unix::fs::PermissionsExt;
+        for (path, mode) in [(&dir, 0o700), (&keys, 0o600)] {
+            assert_eq!(fs::metadata(path).unwrap().permissions().mode() & 0o777, mode, "{path:?}");
+        }
         fs::write(&keys, "1 a\n").unwrap();
         std::os::unix::fs::symlink(&keys, dir.join("link.keys")).unwrap();
         credit_in_keys_file(&tmp.path, "link", &files);

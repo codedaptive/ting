@@ -18,7 +18,10 @@ pub fn credit_in_keys_file(state_dir: &Path, key: &str, files: &[(String, String
             Err(_) => return all(),
         },
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            let _ = fs::create_dir_all(&sessions);
+            let mut builder = fs::DirBuilder::new();
+            #[cfg(unix)]
+            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+            let _ = builder.recursive(true).create(&sessions);
             prune_keys(&sessions);
             String::new()
         }
@@ -34,7 +37,10 @@ pub fn credit_in_keys_file(state_dir: &Path, key: &str, files: &[(String, String
         }
     }
     if !additions.is_empty() {
-        let _ = OpenOptions::new().append(true).create(true).open(path)
+        let mut options = OpenOptions::new();
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        let _ = options.append(true).create(true).open(path)
             .and_then(|mut file| file.write_all(additions.as_bytes()));
     }
     credited
