@@ -32,7 +32,9 @@ impl IndexedProject {
         let graph = StoreGraph::from_store(layered.into_store());
         let base = Store::open_reader(&search_path)
             .map_err(|err| database_open_error(&search_path, err))?;
-        let search = SearchReader::open(&search_path).ok().flatten();
+        let search = SearchReader::open_current(&search_path, &base)
+            .ok()
+            .flatten();
         let search_options = SearchOptions {
             project_name_tokens: Some(derive_project_name_tokens(&root)),
             ..SearchOptions::default()
