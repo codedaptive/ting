@@ -1,5 +1,5 @@
 use std::io::ErrorKind;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::MutexGuard;
 
 use super::await_explicit_build::await_explicit_build;
@@ -56,6 +56,9 @@ pub(super) fn init_root(
 }
 
 fn cold_init(shared: &ServiceShared, root: &Path, key: HoldKey, request: u64) -> Result<InitAnswer, WatchSyncError> {
+    if let Err(answer) = check_init_database(root, &key) {
+        return unclaim(shared, &key, answer);
+    }
     if let Err(refusal) = take_writer_in(root, key.folder.as_deref(), "init") {
         return unclaim(shared, &key, Err(refusal));
     }
@@ -80,7 +83,7 @@ fn unclaim(
     answer
 }
 
-fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, Result<InitAnswer, WatchSyncError>> {
+fn check_init_database(root: &Path, key: &HoldKey) -> Result<PathBuf, Result<InitAnswer, WatchSyncError>> {
     let already = || Err(Ok(InitAnswer::AlreadyInitialized { root: key.root.clone() }));
     if initialized(root, key) {
         return already();
@@ -97,9 +100,15 @@ fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool
             db_path.display()
         ))));
     }
+    Ok(db_path)
+}
+
+fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, Result<InitAnswer, WatchSyncError>> {
+    let db_path = check_init_database(root, key)?;
+    let data_folder = index_folder(key.folder.as_deref());
     let key = &key.root;
-    match create_directory_in(root, data_folder) {
-        Err(e) if e.kind() == ErrorKind::AlreadyExists => return already(),
+    match create_directory_in(root, data_folder.as_deref()) {
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => return Err(Ok(InitAnswer::AlreadyInitialized { root: key.clone() })),
         Err(e) => return Err(Err(WatchSyncError::Failed(format!("could not create the index folder of {key}: {e}")))),
         Ok(()) => {}
     }
