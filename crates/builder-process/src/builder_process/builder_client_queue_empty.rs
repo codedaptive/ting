@@ -5,6 +5,12 @@ use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     pub fn queue_empty(&self) -> Result<bool, WatchSyncError> {
+        {
+            let state = self.shared.lock();
+            if !state.up && (!state.held.is_empty() || !state.building.is_empty()) {
+                return Ok(false);
+            }
+        }
         let result = client_rpc(
             &self.shared,
             |id| BuilderRequest::QueueEmpty { id },
