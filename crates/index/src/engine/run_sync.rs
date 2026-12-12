@@ -28,7 +28,7 @@ fn resolve_unchanged(
     result: &mut SyncResult,
     progress: &mut dyn FnMut(&IndexProgress),
 ) -> Result<ResolutionOutcome, StoreError> {
-    if run.options.resolve && (mark.resumes() || run.store.counts()?.pending_references > 0) {
+    if run.options.resolve && run.store.counts()?.pending_references > 0 {
         mark.mark(true)?;
         return Ok(resolve_scoped_step(run.store, run.root, run.options, &mut result.extraction, progress, None));
     }
