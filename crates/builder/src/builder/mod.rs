@@ -59,6 +59,7 @@ mod build_outcome;
 mod catch_up_layer;
 mod catch_up_outcome;
 mod caught_up;
+mod check_catch_up;
 mod clean_up_queue;
 mod claim_init_root;
 mod close_held_root;
@@ -115,6 +116,7 @@ mod queue_empty;
 mod queue_place_of;
 mod queue_places_due;
 mod send_queue_places;
+mod send_places_after_unlock;
 mod init_from_sibling;
 mod sibling_init;
 mod seeded_build_answer;
@@ -254,6 +256,8 @@ mod catch_up_outcome_tests;
 #[cfg(test)]
 mod caught_up_tests;
 #[cfg(test)]
+mod check_catch_up_tests;
+#[cfg(test)]
 mod clean_up_queue_tests;
 #[cfg(test)]
 mod claim_init_root_tests;
@@ -335,6 +339,8 @@ mod push_queue_places_tests;
 mod queue_places_due_tests;
 #[cfg(test)]
 mod send_queue_places_tests;
+#[cfg(test)]
+mod send_places_after_unlock_tests;
 #[cfg(test)]
 mod init_from_sibling_tests;
 #[cfg(test)]
