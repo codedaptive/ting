@@ -1,5 +1,3 @@
-//! `install_seed`: put the staged copy at the target's database path, under the target's writer lock.
-
 use std::io::ErrorKind;
 use std::path::Path;
 
@@ -10,16 +8,15 @@ use super::clean_up_seed_files::clean_up_seed_files;
 use super::seed_files::SeedFiles;
 use super::side_file::side_file;
 use super::take_writer_lock::take_writer_lock;
-use super::write_target_gitignore::write_target_gitignore;
 use super::{stamp_seed_nonce, OwnFile, SeedError};
 use crate::folder::release_writer_lock_in;
 
-/// SQLite's side files of a database.
 const SIDE_SUFFIXES: [&str; 3] = ["-wal", "-shm", "-journal"];
 
-/// Take the target's `writer.pid` in `folder` (`TargetLocked` when another holder keeps it), install, and return the
-/// nonce (the fork's seedFromSibling, seed.ts:714-742). A failed install cleans up while still holding the lock.
 pub(super) fn install_seed(files: &mut SeedFiles, folder: Option<&str>) -> Result<String, SeedError> {
+    if crate::folder::write_target_gitignore(&files.dir)? {
+        files.gitignore = OwnFile::read(&files.dir.join(".gitignore"));
+    }
     if !take_writer_lock(&files.target, folder)? {
         return Err(SeedError::TargetLocked(files.target.clone()));
     }
@@ -31,20 +28,11 @@ pub(super) fn install_seed(files: &mut SeedFiles, folder: Option<&str>) -> Resul
     installed
 }
 
-/// Under the lock: never over a database, so two seeders of one worktree cannot both install and a reader never
-/// sees a half-written file. The sidecar goes in before the database, so a reader that sees the database sees the
-/// whole sidecar beside it.
 fn link_into_place(files: &mut SeedFiles) -> Result<String, SeedError> {
     if files.db.exists() {
         return Err(SeedError::TargetTaken(files.target.clone()));
     }
-    // Another seed's cleanup may have removed the `.gitignore` this one relied on.
-    if let Some(own) = write_target_gitignore(&files.dir)? {
-        files.gitignore = Some(own);
-    }
     let nonce = stamp_seed_nonce(&files.staged)?;
-    // No database yet, so any WAL, shm or journal here is left from an earlier one; SQLite would replay a stale WAL
-    // into the new file.
     for suffix in SIDE_SUFFIXES {
         remove_if_present(&side_file(&files.db, suffix))?;
     }
@@ -57,10 +45,8 @@ fn link_into_place(files: &mut SeedFiles) -> Result<String, SeedError> {
         Err(error) if error.kind() == ErrorKind::AlreadyExists => {
             return Err(SeedError::TargetTaken(files.target.clone()));
         }
-        // No hard links on this filesystem: the lock and the check above stand in for link's no-replace.
         Err(_) => std::fs::rename(&files.staged, &files.db)?,
     }
-    // One name only: a database with a second link reads as shared to the copied-lock checks (`IndexIdentity`).
     let _ = std::fs::remove_file(&files.staged);
     Ok(nonce)
 }
