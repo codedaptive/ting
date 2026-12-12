@@ -50,13 +50,14 @@ pub(crate) fn orphans_completeness(
     Ok(completeness)
 }
 
-/// Whether tool-support's candidate rule marks a guess edge into a symbol of `target_path` as bound by name only;
-/// its metadata is rebuilt from the `resolvedBy` and `confidence` the edge carries.
 fn bound_by_name(edge: &GuessEdge, target_path: &str) -> bool {
     let Ok(kind) = edge.kind.parse::<EdgeKind>() else {
         return false;
     };
     let mut metadata = Map::new();
+    if edge.type_qualified {
+        metadata.insert("typeQualified".into(), true.into());
+    }
     if let Some(resolved_by) = &edge.resolved_by {
         metadata.insert("resolvedBy".into(), resolved_by.clone().into());
     }
