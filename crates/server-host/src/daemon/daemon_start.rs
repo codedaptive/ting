@@ -97,6 +97,7 @@ impl Daemon {
             engine.clone(),
             process_tools,
             stopping.clone(),
+            activity.clone(),
             &mut std::io::stderr(),
         );
         Ok(Daemon {

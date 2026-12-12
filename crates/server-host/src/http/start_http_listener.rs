@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::io::{self, Write};
 use std::net::{Ipv4Addr, TcpListener};
 use std::path::Path;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::{Arc, Mutex};
 
 pub fn start_http_listener(
@@ -12,6 +12,7 @@ pub fn start_http_listener(
     engine: Arc<Engine>,
     process_tools: Option<String>,
     stopping: Arc<AtomicBool>,
+    activity: Arc<AtomicU64>,
     log: &mut dyn Write,
 ) -> Option<HttpListener> {
     let (listener, port) = match listen_on_recorded_port(port_file) {
@@ -26,7 +27,7 @@ pub fn start_http_listener(
     let shared = Arc::new(HttpShared {
         engine,
         process_tools,
-        sessions: HttpSessions::default(),
+        sessions: HttpSessions::counting(activity),
         server_pid: std::process::id(),
     });
     Some(HttpListener {
@@ -40,9 +41,6 @@ pub fn start_http_listener(
     })
 }
 
-/// The listener on the recorded port and that port. With no record, the listener is bound before its port is
-/// recorded and is never released in between, since a released port can be taken by another socket while
-/// clients already connect to it. Err is the reason to log.
 fn listen_on_recorded_port(port_file: &Path) -> Result<(TcpListener, u16), String> {
     let no_port = |e: io::Error| format!("no port from {} ({e})", port_file.display());
     let listen = |port: u16| {
@@ -59,7 +57,6 @@ fn listen_on_recorded_port(port_file: &Path) -> Result<(TcpListener, u16), Strin
     if recorded == bound {
         return Ok((fresh, bound));
     }
-    // Another writer's record won: its port is the one clients use.
     drop(fresh);
     listen(recorded)
 }
