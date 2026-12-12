@@ -20,7 +20,7 @@ fn start(label: &str) -> (TempDir, Daemon) {
     (tmp, daemon)
 }
 
-fn open_http_session(daemon: &Daemon) {
+fn open_http_session(daemon: &Daemon) -> String {
     let port = daemon.http_port.unwrap();
     let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
     stream.set_read_timeout(Some(GUARD)).unwrap();
@@ -30,7 +30,23 @@ fn open_http_session(daemon: &Daemon) {
     let mut reader = BufReader::new(stream);
     let response = read_http_response(&mut reader).unwrap();
     assert_eq!(response.status, 200);
-    assert!(!find_header(&response.headers, "Mcp-Session-Id").unwrap().is_empty());
+    let session_id = find_header(&response.headers, "Mcp-Session-Id").unwrap().to_owned();
+    assert!(!session_id.is_empty());
+    let mut remaining = Vec::new();
+    reader.read_to_end(&mut remaining).unwrap();
+    assert!(remaining.is_empty());
+    session_id
+}
+
+fn delete_http_session(daemon: &Daemon, session_id: &str) {
+    let port = daemon.http_port.unwrap();
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    stream.set_read_timeout(Some(GUARD)).unwrap();
+    stream.set_write_timeout(Some(GUARD)).unwrap();
+    write!(stream, "DELETE /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nMcp-Session-Id: {session_id}\r\nConnection: close\r\n\r\n").unwrap();
+    let mut reader = BufReader::new(stream);
+    let response = read_http_response(&mut reader).unwrap();
+    assert_eq!(response.status, 200);
     let mut remaining = Vec::new();
     reader.read_to_end(&mut remaining).unwrap();
     assert!(remaining.is_empty());
@@ -56,6 +72,7 @@ fn zit_exit_when_idle_every_records_each_reason() {
         ("gone", 0, true, false, true, Some("state dir gone")),
         ("http session", 601, false, true, false, None),
         ("command between samples", 600, false, true, false, None),
+        ("http session between samples", 600, false, true, false, None),
     ] {
         let outcome = std::panic::catch_unwind(|| {
             let (tmp, daemon) = start(label);
@@ -87,6 +104,14 @@ fn zit_exit_when_idle_every_records_each_reason() {
                 drop(client);
                 wait_for_clients(&daemon, 0);
             }
+            if label == "http session between samples" {
+                advance.send(()).unwrap();
+                ready.recv_timeout(GUARD).unwrap();
+                *clock.lock().unwrap() = initial + Duration::from_secs(590);
+                let session_id = open_http_session(&daemon);
+                *clock.lock().unwrap() = initial + Duration::from_secs(591);
+                delete_http_session(&daemon, &session_id);
+            }
             *clock.lock().unwrap() = initial + Duration::from_secs(seconds);
             if remove {
                 std::fs::remove_dir_all(&tmp.path).unwrap();
@@ -94,7 +119,7 @@ fn zit_exit_when_idle_every_records_each_reason() {
             advance.send(()).unwrap();
             let pass = ready.recv_timeout(GUARD);
             let reason = daemon.idle_exit();
-            let later = if label == "command between samples" && pass.is_ok() {
+            let later = if (label == "command between samples" || label == "http session between samples") && pass.is_ok() {
                 *clock.lock().unwrap() = initial + Duration::from_secs(1201);
                 advance.send(()).unwrap();
                 let next = ready.recv_timeout(GUARD);
@@ -108,7 +133,7 @@ fn zit_exit_when_idle_every_records_each_reason() {
             }
             assert_ne!(pass, Err(mpsc::RecvTimeoutError::Timeout), "{label}");
             assert_eq!(reason, expected, "{label}");
-            if label == "command between samples" {
+            if label == "command between samples" || label == "http session between samples" {
                 let (next, reason) = later.unwrap();
                 assert_ne!(next, Err(mpsc::RecvTimeoutError::Timeout), "{label}");
                 assert_eq!(reason, Some("idle"), "{label} at 1201 seconds");
