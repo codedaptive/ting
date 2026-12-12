@@ -1,11 +1,10 @@
-//! `poll_tick`: one pass of the poll thread over the holds.
-
 use std::path::Path;
 use std::time::Instant;
 
 use super::freshness_of::freshness_of;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::idle_hold_release::idle_hold_release;
 use super::service_shared::ServiceShared;
 use super::BuilderFreshness;
 use crate::folder::{is_rebuild_in_progress_in, read_writer_lock_in};
@@ -13,13 +12,6 @@ use crate::JobKind;
 use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
-/// Reads each open hold's watcher state and returns the ones that differ from the last pushed, each with its hold's
-/// folder (recorded as pushed; the caller sends them), so an unchanged state goes out once. A hold whose `writer.pid`
-/// (its folder's) another process owns, or whose root a rebuild holds in that folder, is tried again once its
-/// `next_try` is at or before `now`: while a rebuild holds the root (`is_rebuild_in_progress_in`: another live
-/// process's `rebuild.pid`) or the owner lives, the next try is `own_retry`
-/// later and no job is queued, so `builder.log` does not fill with retries; otherwise its `open` is queued again. A
-/// hold still opening, failed or released is skipped.
 pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFreshness, Option<String>)> {
     let own_retry = shared.options.timing.own_retry;
     let mut state = shared.lock();
@@ -57,6 +49,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     }
     drop(state);
     shared.notify();
+    idle_hold_release(shared, shared.options.clock.now_ms());
     failed.iter().for_each(|line| shared.log(line));
     pushes
 }
