@@ -4,7 +4,7 @@ use crate::registry::ProjectKind;
 #[test]
 fn every_op_gives_its_id() {
     let requests = [
-        BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, folder: None },
+        BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, open: false, folder: None },
         BuilderRequest::CaughtUp { id: 2, root: "/p".into(), folder: None },
         BuilderRequest::Sync { id: 3, root: "/p".into(), folder: None },
         BuilderRequest::Release { id: 4, root: "/p".into(), folder: None },

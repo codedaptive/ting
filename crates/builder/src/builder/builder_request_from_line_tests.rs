@@ -10,7 +10,11 @@ fn each_op_reads_by_the_forks_names() {
     );
     assert_eq!(
         read(r#"{"id":1,"op":"ensure","projectPath":"/p/src","anchorRoot":"/p"}"#),
-        BuilderRequest::Ensure { id: 1, project_path: "/p/src".into(), anchor_root: Some("/p".into()), folder: None }
+        BuilderRequest::Ensure { id: 1, project_path: "/p/src".into(), anchor_root: Some("/p".into()), open: false, folder: None }
+    );
+    assert_eq!(
+        read(r#"{"id":1,"op":"ensure","projectPath":"/p","open":true}"#),
+        BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, open: true, folder: None }
     );
     assert_eq!(read(r#"{"id":2,"op":"caughtUp","root":"/p"}"#), BuilderRequest::CaughtUp { id: 2, root: "/p".into(), folder: None });
     assert_eq!(read(r#"{"id":3,"op":"sync","root":"/p"}"#), BuilderRequest::Sync { id: 3, root: "/p".into(), folder: None });
@@ -39,11 +43,11 @@ fn an_anchor_that_is_not_a_string_is_no_anchor() {
         let line = format!(r#"{{"id":1,"op":"ensure","projectPath":"/p","anchorRoot":{anchor}}}"#);
         assert_eq!(
             BuilderRequest::from_line(&line).unwrap(),
-            BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, folder: None },
+            BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, open: false, folder: None },
             "{anchor}"
         );
     }
-    let without = BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, folder: None };
+    let without = BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, open: false, folder: None };
     assert_eq!(serde_json::to_string(&without).unwrap(), r#"{"op":"ensure","id":1,"projectPath":"/p"}"#);
 }
 
@@ -57,6 +61,7 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
                 id: 1,
                 project_path: "/p".into(),
                 anchor_root: None,
+                open: false,
                 folder: alt(),
             },
         ),
