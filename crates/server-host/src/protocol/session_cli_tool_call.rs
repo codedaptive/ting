@@ -1,6 +1,7 @@
 use super::absolute_param::absolute_param;
 use super::first_build_root::first_build_root;
 use super::not_initialized_error::not_initialized_error;
+use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::Session;
 use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
 use ::server_core::projects::folder_key;
@@ -56,6 +57,7 @@ impl Session {
             .map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
+            object.insert("rebuildInProgress".into(), json!(rebuild_over_finished_index(&index_root, folder)));
         }
         Ok(result)
     }
@@ -66,6 +68,7 @@ fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&
         .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))?;
     if let Some(object) = result.as_object_mut() {
         object.insert("indexRoot".into(), json!(root));
+        object.insert("rebuildInProgress".into(), json!(false));
     }
     Ok(result)
 }

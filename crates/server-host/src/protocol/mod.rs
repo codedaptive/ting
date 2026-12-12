@@ -9,6 +9,7 @@ mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
+mod rebuild_over_finished_index;
 mod seed_worktree_index;
 mod seed_worktree_index_in;
 pub mod serve_lines;
@@ -42,6 +43,8 @@ mod frame_awaits_reply_tests;
 mod index_write_event_line_tests;
 #[cfg(test)]
 mod needs_builder_ensure_tests;
+#[cfg(test)]
+mod rebuild_over_finished_index_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
 #[cfg(test)]
