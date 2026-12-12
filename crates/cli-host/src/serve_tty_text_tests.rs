@@ -10,7 +10,7 @@ fn executable_hints_use_program_name_in_the_complete_tty_text() {
             "
 Ting MCP server
 
-This is the MCP server your AI agent (Claude Code, Cursor, Codex, opencode, …)
+This is the MCP server your AI agent (Claude Code, Codex, Grok Build, opencode, …)
 starts automatically — you don't run it yourself.
 
 It's already wired up by {PROGRAM_NAME} install. To check on things:
