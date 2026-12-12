@@ -33,11 +33,13 @@ mod manifest_item_new;
 mod mcp_wiring;
 mod mcp_wiring_of_item;
 mod package_manager_prefix;
+mod package_manager_prefix_among;
 mod parse_install_args;
 mod parse_uninstall_args;
 mod pick_harnesses;
 mod pick_mode;
 mod place_binary;
+mod prefix_match;
 mod process_install_system;
 mod record_item;
 mod recorded_item;
@@ -70,6 +72,10 @@ mod fake_install_system;
 mod parse_install_args_tests;
 #[cfg(test)]
 mod package_manager_prefix_tests;
+#[cfg(test)]
+mod package_manager_prefix_among_tests;
+#[cfg(test)]
+mod prefix_match_tests;
 #[cfg(test)]
 mod file_has_digest_tests;
 #[cfg(test)]
