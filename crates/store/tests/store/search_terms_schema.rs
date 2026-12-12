@@ -32,7 +32,7 @@ fn search_terms_schema_fresh_store_has_current_indexes() {
     let columns: Vec<String> = primary.query_map([], |row| row.get(0)).unwrap().collect::<Result<_, _>>().unwrap();
     assert_eq!(columns, ["node_id", "term"]);
     assert!(!names.iter().any(|name| name == "idx_search_terms_file"), "obsolete file index: {names:?}");
-    assert_eq!(store.schema_version().unwrap(), 9);
+    assert_eq!(store.schema_version().unwrap(), 10);
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn search_terms_schema_v5_migration_preserves_counts() {
         ('y','y','b.rs'),('y','apricot','b.rs'),('y','common','b.rs');").unwrap();
     drop(db);
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 9);
+    assert_eq!(store.schema_version().unwrap(), 10);
     let names = index_names(&path);
     assert!(names.iter().any(|name| name == "idx_search_terms_term"));
     assert!(!names.iter().any(|name| name == "idx_search_terms_file"));
