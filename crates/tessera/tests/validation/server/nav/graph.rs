@@ -665,7 +665,6 @@ fn validation_a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
 fn validation_the_limit_applies_to_each_definition_and_the_union_independently() {
     let _slot = process_slot(false);
     let p = grouping();
-    // Callers include the importing file nodes as well as the calling functions.
     for (command, total, per_definition) in [("callers", 6, 4), ("callees", 3, 2)] {
         let out = json(p, command, "work", &["--limit", "1"]);
         assert_eq!((&out["total"], &out["limit"], &out["truncated"]), (&json!(total), &json!(1), &json!(true)), "{command}");
@@ -678,7 +677,12 @@ fn validation_the_limit_applies_to_each_definition_and_the_union_independently()
             assert!(array(&group["edges"]).iter().all(|edge| edge[near] == group[command][0]["id"]), "{command}");
         }
         let human = text(p, command, "work", &["--limit", "1"]);
-        assert_eq!(human.matches(&format!("Showing 1 of {per_definition}; pass --limit {per_definition} to widen.\n")).count(), 2, "{command}: {human}");
+        let expected = if command == "callers" {
+            format!("Showing 1 of {per_definition} callers; pass --limit {per_definition} to show all.\n")
+        } else {
+            format!("Showing 1 of {per_definition}; pass --limit to widen.\n")
+        };
+        assert_eq!(human.matches(&expected).count(), 2, "{command}: {human}");
         let complete = json(p, command, "work", &["--limit", "100"]);
         assert_eq!((&complete["total"], &complete["limit"], &complete["truncated"]), (&json!(total), &json!(100), &json!(false)));
         for group in array(&complete["definitions"]) {
@@ -777,8 +781,8 @@ fn validation_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_cou
     let p = grouping();
     let expected = format!(
         "\nCallers of \"quiet\" — 2 distinct definitions (narrow with --file):\n\
-         \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers found in the index)\nShowing 0 of 0; pass --limit 0 to widen.\n\
-         \nfunction quiet (javascript) — quiet-b.js:2 (0 of 1):\n\nShowing 0 of 1; pass --limit 1 to widen.\n"
+         \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers found in the index)\nShowing 0 of 0 callers; pass --limit 0 to show all.\n\
+         \nfunction quiet (javascript) — quiet-b.js:2 (0 of 1):\n\nShowing 0 of 1 callers; pass --limit 1 to show all.\n"
     );
     assert_text(p, "callers", "quiet", &["-l", "-1"], &expected);
 }
@@ -798,7 +802,7 @@ fn validation_callers_truncation_is_reported_in_json_and_text() {
     assert_eq!((&out["total"], &out["limit"], &out["truncated"]), (&json!(total), &json!(2), &json!(true)));
     let human = text(p, "callers", "target", &["--limit", "2"]);
     assert!(human.starts_with(&format!("\nCallers of \"target\" (2 of {total}):\n\n")), "{human}");
-    assert!(human.ends_with(&format!("Showing 2 of {total}; pass --limit {total} to widen.\n")), "{human}");
+    assert!(human.ends_with(&format!("Showing 2 of {total} callers; pass --limit {total} to show all.\n")), "{human}");
 }
 
 const SOURCE_HEAD: &str = "function source (typescript) — lib.ts:5\n";
@@ -844,7 +848,7 @@ fn validation_callees_truncation_is_reported_in_json_and_text() {
     assert_eq!((&out["total"], &out["limit"], &out["truncated"]), (&json!(3), &json!(2), &json!(true)));
     assert_eq!(
         text(p, "callees", "source", &["--limit", "2"]),
-        format!("\nCallees of \"source\" (2 of 3):\n\n{SOURCE_HEAD}{}Showing 2 of 3; pass --limit 3 to widen.\n", callee_rows(2))
+        format!("\nCallees of \"source\" (2 of 3):\n\n{SOURCE_HEAD}{}Showing 2 of 3; pass --limit to widen.\n", callee_rows(2))
     );
     let complete = json(p, "callees", "source", &["--limit", "100"]);
     assert_eq!((&complete["total"], &complete["limit"], &complete["truncated"]), (&json!(3), &json!(100), &json!(false)));
@@ -1040,7 +1044,6 @@ fn callees_with(limit_args: &[&str]) -> (Vec<String>, Value, Value, String, Stri
 fn validation_a_zero_or_negative_limit_slices_as_javascript_does() {
     let _slot = process_slot(false);
     let head = "\nCallees of \"source\"";
-    // (args, how many slice(0, limit) keeps of the three, the JSON limit)
     for (args, kept, limit) in [
         (vec!["-l", "0"], 0, json!(0)),
         (vec!["-l", "-0"], 0, json!(0)),
@@ -1052,7 +1055,7 @@ fn validation_a_zero_or_negative_limit_slices_as_javascript_does() {
         assert_eq!((got_limit, truncated), (limit, json!(true)), "{args:?}: total > limit");
         assert_eq!(
             human,
-            format!("{head} ({kept} of 3):\n\n{SOURCE_HEAD}{}Showing {kept} of 3; pass --limit 3 to widen.\n", callee_rows(kept)),
+            format!("{head} ({kept} of 3):\n\n{SOURCE_HEAD}{}Showing {kept} of 3; pass --limit to widen.\n", callee_rows(kept)),
             "{args:?}"
         );
     }
@@ -1098,7 +1101,7 @@ fn validation_an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_nul
             assert_eq!(human.trim_end_matches('\n'), expected.trim_end_matches('\n'));
         } else {
             assert_eq!((got.len(), truncated), (0, json!(true)));
-            assert!(human.ends_with("Showing 0 of 3; pass --limit 3 to widen.\n"), "{human}");
+            assert!(human.ends_with("Showing 0 of 3; pass --limit to widen.\n"), "{human}");
         }
     }
 }
