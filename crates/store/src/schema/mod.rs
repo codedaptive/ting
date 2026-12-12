@@ -34,6 +34,7 @@ mod store_kit_id;
 pub mod store_schema;
 mod store_schema_version;
 mod synthesis_inputs_migration;
+mod type_position_migration;
 mod unresolved_refs_table;
 mod write_count_key;
 pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
@@ -77,3 +78,5 @@ mod search_terms_file_index_migration_tests;
 mod store_schema_tests;
 #[cfg(test)]
 mod synthesis_inputs_migration_tests;
+#[cfg(test)]
+mod type_position_migration_tests;

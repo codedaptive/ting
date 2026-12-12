@@ -1,15 +1,8 @@
-//! `unresolved_reference_to_columns`: an `UnresolvedReference` as the values of an `unresolved_refs` row.
-
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
-use super::write::{integer, json, text};
+use super::write::{integer, json, optional_integer, text};
 use ::shared::UnresolvedReference;
 
-/// The `unresolved_refs` columns for `reference`, as the fork writes them in `INSERT INTO unresolved_refs (...)`.
-/// A missing file path is written as `''` and a missing language as `'unknown'` (both columns are NOT NULL).
-/// The row id, `status` (`'pending'`) and `name_tail` (`''`) are left to the column defaults. `row_id` is not
-/// written.
-/// An error only when a JSON column cannot be encoded (`RowError::Unencodable`).
 pub fn unresolved_reference_to_columns(
     reference: &UnresolvedReference,
 ) -> Result<Vec<(&'static str, SqlValue)>, RowError> {
@@ -35,5 +28,7 @@ pub fn unresolved_reference_to_columns(
                     .map_or("unknown", |language| language.as_str()),
             ),
         ),
+        ("type_line", optional_integer(reference.type_line)),
+        ("type_col", optional_integer(reference.type_column)),
     ])
 }

@@ -16,6 +16,8 @@ pub(super) fn bare_reference() -> UnresolvedReference {
         language: None,
         candidates: None,
         row_id: None,
+        type_line: None,
+        type_column: None,
     }
 }
 
@@ -36,9 +38,27 @@ fn writes_every_column_of_the_table() {
             "col",
             "candidates",
             "file_path",
-            "language"
+            "language",
+            "type_line",
+            "type_col",
         ]
     );
+}
+
+#[test]
+fn writes_optional_type_positions() {
+    for (type_line, type_column, line, col) in [
+        (Some(7), Some(4), SqlValue::Integer(7), SqlValue::Integer(4)),
+        (None, None, SqlValue::Null, SqlValue::Null),
+    ] {
+        let columns = unresolved_reference_to_columns(&UnresolvedReference {
+            type_line,
+            type_column,
+            ..bare_reference()
+        }).unwrap();
+        assert_eq!(columns.as_slice().column("type_line"), Some(&line));
+        assert_eq!(columns.as_slice().column("type_col"), Some(&col));
+    }
 }
 
 #[test]

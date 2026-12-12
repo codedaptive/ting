@@ -72,6 +72,8 @@ pub fn reference(from: &str, name: &str, file: &str) -> UnresolvedReference {
         language: Some(Language::Rust),
         candidates: Some(vec!["x".into()]),
         row_id: None,
+        type_line: None,
+        type_column: None,
     }
 }
 

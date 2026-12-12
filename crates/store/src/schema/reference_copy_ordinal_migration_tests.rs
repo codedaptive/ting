@@ -33,14 +33,13 @@ mod integration {
     const REFERENCE: &str = "INSERT INTO unresolved_refs (from_node_id,reference_name,reference_kind,line,col,member_tail) VALUES ('a','x','calls',1,2,'x')";
     const OVERRIDE: &str = "INSERT INTO reference_overrides (from_node_id,reference_name,reference_kind,line,col) VALUES ('a','x','calls',1,2)";
 
-    /// A version 8 file at `path`, as the version 8 schema made it, then `statements` run on it.
     fn version_eight(path: &Path, statements: &[String]) {
         let kit = SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), BackendConfiguration::Sqlite {
             path: path.to_str().unwrap().to_string(), busy_timeout_secs: 1.0,
         })).unwrap();
         let mut schema = crate::schema::store_schema();
         schema.version = 8;
-        schema.tables.iter_mut().find(|table| table.name == "unresolved_refs").unwrap().columns.retain(|column| column.name != "copy_ordinal");
+        schema.tables.iter_mut().find(|table| table.name == "unresolved_refs").unwrap().columns.retain(|column| !matches!(column.name.as_str(), "copy_ordinal" | "type_line" | "type_col"));
         schema.migrations.retain(|step| step.to_version <= 8);
         kit.open(&schema).unwrap();
         drop(kit);
@@ -101,7 +100,7 @@ mod integration {
         let path = dir.join("index.db");
         version_eight(&path, &[REFERENCE.to_string(), OVERRIDE.to_string()]);
         let writer = Store::open_writer(&path).unwrap();
-        assert_eq!(writer.schema_version().unwrap(), 9);
+        assert_eq!(writer.schema_version().unwrap(), 10);
         assert_eq!(count(&path, "SELECT count(*) FROM unresolved_refs WHERE copy_ordinal IS NULL"), 1);
         assert_eq!(count(&path, "SELECT count(*) FROM reference_overrides"), 1);
     }

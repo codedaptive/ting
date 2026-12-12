@@ -20,6 +20,8 @@ fn a_fully_set_reference_round_trips_with_its_row_id() {
         file_path: Some("src/router.tsx".into()),
         language: Some(Language::Tsx),
         candidates: Some(vec!["Team".into(), "pages::Team".into()]),
+        type_line: Some(11),
+        type_column: Some(6),
         ..bare_reference()
     };
     let read = unresolved_reference_from_row(stored(&reference, 42).as_slice());
@@ -30,6 +32,14 @@ fn a_fully_set_reference_round_trips_with_its_row_id() {
             ..reference
         })
     );
+}
+
+#[test]
+fn a_version_nine_row_has_no_type_position() {
+    let mut columns = stored(&bare_reference(), 1);
+    columns.retain(|(name, _)| !matches!(*name, "type_line" | "type_col"));
+    let read = unresolved_reference_from_row(columns.as_slice()).unwrap();
+    assert_eq!((read.type_line, read.type_column), (None, None));
 }
 
 #[test]

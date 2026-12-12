@@ -59,7 +59,6 @@ pub(super) fn edge(source: &str, target: &str, kind: EdgeKind, line: Option<u32>
     }
 }
 
-/// A pending call reference from `from` to `name`, in `file`.
 pub(super) fn reference(from: &str, name: &str, file: &str) -> UnresolvedReference {
     UnresolvedReference {
         from_node_id: from.into(),
@@ -71,6 +70,8 @@ pub(super) fn reference(from: &str, name: &str, file: &str) -> UnresolvedReferen
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
+        type_line: None,
+        type_column: None,
     }
 }
 
