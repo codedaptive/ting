@@ -52,6 +52,7 @@ mod builder_teardown;
 mod builder_teardown_support;
 mod changes_since_index;
 mod cold_build_synthesis;
+mod data_folder_gitignore;
 mod finish_after_search;
 mod fold_no_row_count;
 mod framework_detect_once;
