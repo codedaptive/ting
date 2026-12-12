@@ -63,7 +63,6 @@ fn build(root: &Path, db: &Path) -> Store {
     store
 }
 
-/// Records the calls, and at `begin` what a separate reader of the index sees: only committed rows.
 struct CommittedView {
     calls: RecordingSearchSink,
     reader: Store,
@@ -90,8 +89,8 @@ impl SearchSink for CommittedView {
     fn discard(&mut self, db_path: &Path) -> Result<(), String> {
         self.calls.discard(db_path)
     }
-    fn stamp(&mut self, revision: u64) -> Result<(), String> {
-        self.calls.stamp(revision)
+    fn stamp_content_revision(&mut self, revision: u64) -> Result<(), String> {
+        self.calls.stamp_content_revision(revision)
     }
 }
 

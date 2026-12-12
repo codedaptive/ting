@@ -54,7 +54,7 @@ fn rit_a_sidecar_stamped_with_the_index_content_revision_is_kept() {
     ::index::write_bundles(&store, &[bundle]).unwrap();
     let mut current = SearchWriter::open(&db).unwrap();
     current.rebuild(&[]).unwrap();
-    current.stamp(store.content_revision().unwrap()).unwrap();
+    current.stamp_content_revision(store.content_revision().unwrap()).unwrap();
     drop(current);
     let (writer, warning) = open_hold_search(&store, &db);
     assert!(writer.is_some() && warning.is_none(), "{warning:?}");

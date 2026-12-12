@@ -68,7 +68,6 @@ mod integration {
     }
 }
 
-/// A recording sink that refuses only `stamp`.
 #[derive(Default)]
 struct StampRefused(RecordingSearchSink);
 
@@ -91,7 +90,7 @@ impl SearchSink for StampRefused {
     fn discard(&mut self, db_path: &Path) -> Result<(), String> {
         self.0.discard(db_path)
     }
-    fn stamp(&mut self, _revision: u64) -> Result<(), String> {
+    fn stamp_content_revision(&mut self, _revision: u64) -> Result<(), String> {
         Err("no stamp".to_string())
     }
 }

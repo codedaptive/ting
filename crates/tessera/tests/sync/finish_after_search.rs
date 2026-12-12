@@ -27,14 +27,14 @@ impl SearchSink for BlockingSink {
     fn remove_file(&mut self, path: &str) -> Result<(), String> { self.calls.remove_file(path) }
     fn commit(&mut self) -> Result<(), String> { self.calls.commit() }
     fn discard(&mut self, path: &Path) -> Result<(), String> { self.calls.discard(path) }
-    fn stamp(&mut self, revision: u64) -> Result<(), String> {
+    fn stamp_content_revision(&mut self, revision: u64) -> Result<(), String> {
         let (state, signal) = &*self.handshake;
         let mut state = state.lock().unwrap();
         state.0 = true;
         signal.notify_one();
         let (state, _) = signal.wait_timeout_while(state, Duration::from_secs(30), |state| !state.1).unwrap();
         assert!(state.1, "observer did not release the stamp");
-        self.calls.stamp(revision)
+        self.calls.stamp_content_revision(revision)
     }
 }
 

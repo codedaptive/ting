@@ -49,8 +49,8 @@ impl SearchSink for NotifyingSink {
         self.calls.discard(path)
     }
 
-    fn stamp(&mut self, revision: u64) -> Result<(), String> {
-        self.calls.stamp(revision)
+    fn stamp_content_revision(&mut self, revision: u64) -> Result<(), String> {
+        self.calls.stamp_content_revision(revision)
     }
 }
 
@@ -86,7 +86,9 @@ impl SearchSink for SinkProgressWaiter {
     fn remove_file(&mut self, path: &str) -> Result<(), String> { self.calls.remove_file(path) }
     fn commit(&mut self) -> Result<(), String> { self.calls.commit() }
     fn discard(&mut self, path: &Path) -> Result<(), String> { self.calls.discard(path) }
-    fn stamp(&mut self, revision: u64) -> Result<(), String> { self.calls.stamp(revision) }
+    fn stamp_content_revision(&mut self, revision: u64) -> Result<(), String> {
+        self.calls.stamp_content_revision(revision)
+    }
 }
 
 fn repository(root: &Path) {
