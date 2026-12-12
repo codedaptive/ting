@@ -5,6 +5,10 @@ use crate::registry::ProjectKind;
 fn each_op_reads_by_the_forks_names() {
     let read = |line: &str| BuilderRequest::from_line(line).unwrap();
     assert_eq!(
+        read(r#"{"id":9,"op":"queuePlace","root":"/p"}"#),
+        BuilderRequest::QueuePlace { id: 9, root: "/p".into(), folder: None }
+    );
+    assert_eq!(
         read(r#"{"id":1,"op":"ensure","projectPath":"/p/src","anchorRoot":"/p"}"#),
         BuilderRequest::Ensure { id: 1, project_path: "/p/src".into(), anchor_root: Some("/p".into()), folder: None }
     );

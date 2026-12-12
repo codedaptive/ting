@@ -106,6 +106,14 @@ mod poll_tick;
 mod progress_thinning;
 mod progress_thinning_keep;
 mod push_build_progress;
+mod push_queue_places;
+mod queue_place;
+mod queue_place_of;
+mod queue_places_due;
+mod send_queue_places;
+mod init_from_sibling;
+mod sibling_init;
+mod seeded_build_answer;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -149,6 +157,7 @@ pub use builder_freshness::BuilderFreshness;
 pub use build_answer::BuildAnswer;
 pub use build_progress::BuildProgress;
 pub use builder_push::BuilderPush;
+pub use queue_place::QueuePlace;
 pub use builder_reply::BuilderReply;
 pub use builder_request::BuilderRequest;
 pub use builder_service::BuilderService;
@@ -312,6 +321,18 @@ mod poll_tick_tests;
 mod progress_thinning_keep_tests;
 #[cfg(test)]
 mod push_build_progress_tests;
+#[cfg(test)]
+mod push_queue_places_tests;
+#[cfg(test)]
+mod queue_places_due_tests;
+#[cfg(test)]
+mod send_queue_places_tests;
+#[cfg(test)]
+mod init_from_sibling_tests;
+#[cfg(test)]
+mod queue_place_of_tests;
+#[cfg(test)]
+mod seeded_build_answer_tests;
 #[cfg(test)]
 mod queue_owed_catch_up_tests;
 #[cfg(test)]

@@ -53,6 +53,7 @@ fn pushes_have_the_forks_ops_and_fields() {
         BuilderPush::Released { root: "/p".into(), folder: Some("cg-alt".into()) },
         progress(Some("src/a.rs")),
         progress(None),
+        BuilderPush::Queued { request: 9, jobs_ahead: 2 },
     ]
     .into_iter()
     .map(|push| BuilderToServer::Push(push).to_line())
@@ -70,6 +71,7 @@ fn pushes_have_the_forks_ops_and_fields() {
             "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40,\
              \"currentFile\":\"src/a.rs\"}}\n",
             "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40}}\n",
+            "{\"op\":\"queued\",\"request\":9,\"jobsAhead\":2}\n",
         ]
     );
 }

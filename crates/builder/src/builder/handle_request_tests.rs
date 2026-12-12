@@ -50,6 +50,16 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
 }
 
 #[test]
+fn queue_place_reports_an_idle_root() {
+    let (shared, recorded) = idle_shared("handle-request-place");
+    handle_request(&shared, BuilderRequest::QueuePlace { id: 9, root: "/idle".into(), folder: None });
+    let answer = last_reply(&recorded.sent.all());
+    assert_eq!(answer.id, 9);
+    assert!(answer.ok);
+    assert_eq!(answer.result, Some(serde_json::json!({ "place": "notQueued" })));
+}
+
+#[test]
 fn a_requests_folder_names_the_hold_it_reaches() {
     let (shared, recorded) = idle_shared("handle-request-folder");
     shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
