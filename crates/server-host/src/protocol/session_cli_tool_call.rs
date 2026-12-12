@@ -15,6 +15,7 @@ impl Session {
     pub(super) fn cli_tool_call(
         &self,
         params: Option<&Value>,
+        log: &dyn Fn(&str),
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
             let message = "ccting/cliToolCall is only for the ccting CLI".to_string();
@@ -49,6 +50,7 @@ impl Session {
             Default::default(),
             &mut std::io::sink(),
         );
+        log("ensure");
         let mut result = self
             .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), &savings)
             .map_err(unnamed)?;

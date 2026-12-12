@@ -1,6 +1,8 @@
-//! Line-based protocol serving and server session dispatch.
-
 mod absolute_param;
+mod log_call_step;
+pub use log_call_step::log_call_step;
+#[cfg(test)]
+mod log_call_step_tests;
 mod builder_write_answer;
 mod first_build_root;
 mod index_write_event_line;
