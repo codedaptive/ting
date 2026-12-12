@@ -1,15 +1,3 @@
-//! Control of the machine server from outside it, as the fork's `server-control`: who holds the server lock
-//! and whether that holder is proven to be the server (its socket hello names the lock's pid and version).
-//! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
-//! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it sync a
-//! root (`request_project_sync`), register a root over a base (`request_project_register`), initialize a root
-//! (`request_project_init`) or rebuild its index (`request_project_index`), each handing over the build's progress
-//! reports, or remove its data folder (`request_project_uninit`) through its builder,
-//! run one tool for a command (`call_tool`) or answer a CLI-only command
-//! (`ask_cli_command`, or `ask_cli_command_quietly` without the launcher's notices), reaching or starting it
-//! first (`control_request`, or `control_request_with_progress` to hand over the progress reports the server sends
-//! before the reply, both through `reach_or_start_server`, which every launcher uses).
-
 pub mod ask_cli_command;
 pub mod ask_cli_command_quietly;
 pub mod call_tool;
@@ -17,12 +5,14 @@ mod cli_command_answer;
 mod control_failure;
 mod control_request;
 mod control_request_with_progress;
+mod endpoint_probe;
 mod first_server_connection;
 mod index_write_reply;
 pub mod judge_lock_holder;
 mod lock_holder;
 pub mod may_start_server;
 mod older_server;
+pub mod probe_lock_endpoint;
 pub mod probe_server;
 pub mod probe_server_identity;
 pub mod reach_or_start_server;
@@ -45,10 +35,12 @@ pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
 pub use control_failure::ControlFailure;
+pub use endpoint_probe::EndpointProbe;
 pub use judge_lock_holder::judge_lock_holder;
 pub use lock_holder::LockHolder;
 pub use may_start_server::may_start_server;
 pub use older_server::OlderServer;
+pub use probe_lock_endpoint::probe_lock_endpoint;
 pub use probe_server::probe_server;
 pub use probe_server_identity::probe_server_identity;
 pub use reach_or_start_server::reach_or_start_server;
@@ -82,6 +74,8 @@ mod lock_holder_tests;
 mod may_start_server_tests;
 #[cfg(test)]
 mod older_server_tests;
+#[cfg(test)]
+mod probe_lock_endpoint_tests;
 #[cfg(test)]
 mod probe_server_identity_tests;
 #[cfg(test)]
