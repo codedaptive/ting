@@ -41,10 +41,10 @@
     "level": "integration"
   },
   "code": {
-    "after": "e8fb33bc1bd1abd2bddb6475a01687b0bd184cc7751864d410b761f2670980b8",
-    "before": "e8fb33bc1bd1abd2bddb6475a01687b0bd184cc7751864d410b761f2670980b8",
+    "after": "efff87c3b1011cf3cebe8d1c85751e64ea8849cbbaf265fd045d960d37a1a42f",
+    "before": "efff87c3b1011cf3cebe8d1c85751e64ea8849cbbaf265fd045d960d37a1a42f",
     "clean": true,
-    "commit": "9851f007834cc5ca79f486df71b8998eda2e7458",
+    "commit": "a0c30500a52089289afbf4388de731d54c856f2b",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -13289,8 +13289,8 @@
       "crates/tessera/tests/parity/done/completeness/judge_affected_basis.rs": "1c7c5c169be08b544f592ba1791e300bd4494bb71893c1c1fd9c1372a57896c8",
       "crates/tessera/tests/parity/done/completeness/judge_completeness.rs": "ae8dff6be6f05a30a4e9a22b88b194322ddf45d11a750c276898a7059a35a1d7",
       "crates/tessera/tests/parity/done/completeness/judge_done_13.rs": "3c6b53a53e0199df0e606f6860db8c23c955dd85597f581d61350238cc3dad84",
-      "crates/tessera/tests/parity/done/completeness/judge_empty_answer.rs": "d23eabfd1509dd8136c5791d10d9805ec2933139f0e984a647618f91df31fddd",
-      "crates/tessera/tests/parity/done/completeness/judge_reasons.rs": "152e71836d3724f1399cfc4b5d6d1705dc44766366284b069d0309517b7f9c5e",
+      "crates/tessera/tests/parity/done/completeness/judge_empty_answer.rs": "d42cff45a6a77b4fcb9ff5a35e0569f72fd26ab9393bba571189e4dd5776e2c4",
+      "crates/tessera/tests/parity/done/completeness/judge_reasons.rs": "f46281c7652b96d6da1c5ceb74856f210b98eabf3db803b112103ce88a38ccea",
       "crates/tessera/tests/parity/done/completeness/judge_same_completeness.rs": "b08a2928e1d95a95946707cb61026293bc284811b49e7c2d62072ce632987eca",
       "crates/tessera/tests/parity/done/completeness/mod.rs": "bf45556716610f657aed544011264f5f5725cb95ca75fde582eea3d4395e6934",
       "crates/tessera/tests/parity/done/completeness/read_done_answer.rs": "f8c19b4b3e22dcba76ddfcbe2d9cfdc9379057776e8d1144009151820fda6cce",
@@ -13602,7 +13602,7 @@
       "crates/tessera/tests/parity/judged_tree_sh_tests.rs": "8aae950903f92ac41ece5c10f99648cf0ea0d145bfb7d1a2b81bd831c95780bf",
       "crates/tessera/tests/parity/k28_tag.rs": "e8784c7ea870a70531ea92e30500f0494f4ea6878831d121bfbd390bdf0ca936",
       "crates/tessera/tests/parity/k28_tag_tests.rs": "72c9d51b5e202eac771625bd158cc9d4f8e35fa433149d3e1f35bd7012f7caff",
-      "crates/tessera/tests/parity/known-differences.tsv": "2bbed67dfec9b23db6e0667a064eca386dd8da13f570c342b53a603e17d06f68",
+      "crates/tessera/tests/parity/known-differences.tsv": "2cec43f69784abb8d58d98a03f563b68effe72a18a5415071c660593b2a73652",
       "crates/tessera/tests/parity/known_difference.rs": "d7cbf38a09e676a1cac86a7dd856a58e867f7866b3704a2957a29ab99ff35757",
       "crates/tessera/tests/parity/known_mappings.rs": "de896da3e2a17db87054edbb5202a8f0a6e15a6307e15d47d1b2388664f764ef",
       "crates/tessera/tests/parity/known_mappings_tests.rs": "c0ea1365b60dcf12894096690cdb1a8f41aca47bdf67409760dbe4e06645c1ff",
@@ -13643,7 +13643,7 @@
       "crates/tessera/tests/parity/run_lang.rs": "1a4dea4a9e85e46dab613f24eca149bfaa8e77cfacda5d8880cdbb74a3ce21a8",
       "crates/tessera/tests/parity/run_normalise.rs": "f1b4873fe05da02edd872a8f65aec432c82ff86d5d5f9bbbfb62d0e06e3fd9a4",
       "crates/tessera/tests/parity/run_scenarios.rs": "1020bdaab39032548c6563f67171d24d5f281b69085978d0022e95110470566a",
-      "crates/tessera/tests/parity/said_none.rs": "a500a356b95aaa65e8003cb53e0c10702b5671a8895343a9598f825af3b7ab72",
+      "crates/tessera/tests/parity/said_none.rs": "cb83c9bcdb7fc7914bd0d23fc116e2425e894f2a0e480d824ed90c63fe0659ac",
       "crates/tessera/tests/parity/samples.tsv": "f33712bb932d44b35997f06e15cac31c701a73a450613a50cda9be28f8bae9ad",
       "crates/tessera/tests/parity/scenario_steps_tests.rs": "876d45e81738af645243c1b6f70b9f3a99178e5cd7e3557c347cbe85965ead25",
       "crates/tessera/tests/parity/scenarios/builder-queue.sh": "819b2af66196bc08ecc05d28fb5a7307aa42aaaa6546ed92fbfc9bc6f003f5b0",
@@ -13864,8 +13864,8 @@
       "crates/tessera/tests/parity/unit/done/completeness/judge_affected_basis_tests.rs": "47afc18a7975aebcc2daf62f8a122484233456eeefdf3c8716efa2e57a952d55",
       "crates/tessera/tests/parity/unit/done/completeness/judge_completeness_tests.rs": "a14d9c05d25ef96c2e13ab1f2ccbc0d0fb854f7f0648b4b29f0b6969d173d0fc",
       "crates/tessera/tests/parity/unit/done/completeness/judge_done_13_tests.rs": "76da5d434571652daf5abc11bd18810027b6c1cef88de5ebae65a0370118e157",
-      "crates/tessera/tests/parity/unit/done/completeness/judge_empty_answer_tests.rs": "90fbb39aed38f5b70604b54ccb91c843cbb27584872dd1ba7d190e3d9ab6ef40",
-      "crates/tessera/tests/parity/unit/done/completeness/judge_reasons_tests.rs": "602ad3bce8ce1ceaefe2a5ee1dc36e03c328f7d0104ee174debdb4f19f899315",
+      "crates/tessera/tests/parity/unit/done/completeness/judge_empty_answer_tests.rs": "84c02984f0743c4c5c132258277d4567e6bfb3bb81a5b7e4b2ba5798d960c20f",
+      "crates/tessera/tests/parity/unit/done/completeness/judge_reasons_tests.rs": "99f3d9638568b3ff654122345de85d1475a5cfcbb862defd037a69c0c86519cf",
       "crates/tessera/tests/parity/unit/done/completeness/judge_same_completeness_tests.rs": "1bc46367cccad036aa2f5e3f997ae33db10b2639ac1960a96ce145b084d135f5",
       "crates/tessera/tests/parity/unit/done/completeness/mod.rs": "982d676827c907f0d365b1f4211ac383e1a4a250d2844a6d53b4bd7461add8b7",
       "crates/tessera/tests/parity/unit/done/completeness/read_done_answer_tests.rs": "d5f84c167295a315ecc7402717887b898774d5b7b371ce3e4bf64b04e5a76b9a",
@@ -16748,10 +16748,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "d64e2b03a44d8e7c",
+  "id": "af94e94bbfe01980",
   "log": {
-    "chars": 75790,
-    "hash": "9c2551550fa5d2f35810903231a03398acbc91848d2c8f32e6c47c3784f6ded4"
+    "chars": 68558,
+    "hash": "4dc8a19c02861072edaa35fe3337b106977a927777fb5ff44f413ec8383632af"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16761,7 +16761,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "dfb9423ef945ed3b8235295e60542e5c023795dfc3cb217ad8d4b52d86b54716",
+  "signature": "ea05ef5d6767b4ec908952b29fc64ad447f9e01ca4e1b6c59cb2bcd451768e7c",
   "tests": {
     "earlier_list": "7f397c0dcc81545a",
     "failed": 0,
@@ -16788,11 +16788,11 @@
     ]
   },
   "time": {
-    "build_seconds": 117.0,
-    "cpu_seconds": 142.7,
+    "build_seconds": 95.0,
+    "cpu_seconds": 127.37,
     "load": null,
-    "started_ms": 1797111015071,
-    "wall_seconds": 426.382632917
+    "started_ms": 1797115387990,
+    "wall_seconds": 318.975479458
   },
   "tools": {
     "cargo": "1.100.1",
