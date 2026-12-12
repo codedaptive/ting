@@ -16,20 +16,18 @@ fn each_failure_reads_as_one_sentence_naming_what_was_found() {
         ),
         (
             ReachFailure::OtherVersion { socket: "/s/server.sock".into(), theirs: "9.0.0".into(), ours: "1.0.0".into() },
-            "cannot reach or start the Ting server: a server of version 9.0.0 answers on /s/server.sock, and \
-             this is version 1.0.0.",
+            "a ccting 9.0.0 server is running for this state dir; this is 1.0.0; stop it with ccting daemon --stop",
         ),
         (
             ReachFailure::OlderAfterStart { socket: "/s/server.sock".into(), theirs: "0.9.0".into(), ours: "1.0.0".into() },
-            "cannot reach or start the Ting server: an older server, of version 0.9.0, answered on \
-             /s/server.sock after this version (1.0.0) started one.",
+            "a ccting 0.9.0 server is running for this state dir; this is 1.0.0; stop it with ccting daemon --stop",
         ),
         (
-            ReachFailure::StartRefused { state_dir: "/s".into(), older_answered: true },
-            "cannot reach or start the Ting server: an older server answered in /s and could not be stopped.",
+            ReachFailure::StartRefused { state_dir: "/s".into(), older: Some("0.8.0".into()), ours: "1.0.0".into() },
+            "a ccting 0.8.0 server is running for this state dir; this is 1.0.0; stop it with ccting daemon --stop",
         ),
         (
-            ReachFailure::StartRefused { state_dir: "/s".into(), older_answered: false },
+            ReachFailure::StartRefused { state_dir: "/s".into(), older: None, ours: "1.0.0".into() },
             "cannot reach or start the Ting server: no server answered in /s, and starting one was not allowed.",
         ),
         (
@@ -37,8 +35,8 @@ fn each_failure_reads_as_one_sentence_naming_what_was_found() {
             "cannot reach or start the Ting server: starting it failed (no binary).",
         ),
         (
-            ReachFailure::NoAnswer { log_file: "/s/server.log".into(), waited: Duration::from_secs(6) },
-            "cannot reach or start the Ting server: it was started but did not answer within 6 seconds; its \
+            ReachFailure::NoAnswer { log_file: "/s/server.log".into(), waited: Duration::from_secs(30) },
+            "cannot reach or start the Ting server: it was started but did not answer within 30 seconds; its \
              log is /s/server.log.",
         ),
         (
