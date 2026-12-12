@@ -10,6 +10,7 @@ mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
 mod builder_client_ensure_in;
+mod builder_client_ensure_open_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
 mod builder_client_freshness;
@@ -52,6 +53,7 @@ mod client_shared;
 mod client_state;
 mod ensure_with;
 mod exit_grace;
+mod hold_idle_timeout;
 mod job_log_file;
 mod layer_readiness;
 mod install_stop_signals;
@@ -102,6 +104,8 @@ mod builder_client_drop_tests;
 mod builder_client_ensure_tests;
 #[cfg(test)]
 mod builder_client_ensure_in_tests;
+#[cfg(test)]
+mod builder_client_ensure_open_in_tests;
 #[cfg(test)]
 mod builder_client_freshness_tests;
 #[cfg(test)]
@@ -186,6 +190,8 @@ mod when_up_tests;
 mod builder_process_options_new_tests;
 #[cfg(test)]
 mod exit_grace_tests;
+#[cfg(test)]
+mod hold_idle_timeout_tests;
 #[cfg(test)]
 mod job_log_file_tests;
 #[cfg(test)]
