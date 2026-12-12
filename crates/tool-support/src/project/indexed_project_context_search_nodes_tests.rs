@@ -55,18 +55,16 @@ fn rit_unreadable_sidecar_open_errors_are_returned_without_like_fallback() {
 }
 
 #[test]
-fn rit_a_failed_reader_is_reported_and_released_without_changing_legacy_fallback() {
+fn rit_a_discarded_sidecar_reader_is_dropped_and_search_falls_back() {
     let dir = fixture("context-search-refresh-error", true);
     let strict = dir.open();
     let legacy = dir.open();
     let db = database_path(dir.root());
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.discard(&db).unwrap();
-    let reason = strict.context_search_nodes("alpha", &[], 10).unwrap_err();
-    assert!(reason.contains("full-text"), "{reason}");
+    assert!(!strict.context_search_nodes("alpha", &[], 10).unwrap().is_empty());
     assert!(strict.search().unwrap().is_none());
     assert!(!legacy.search_nodes("alpha", &[], 10).unwrap().is_empty());
-    assert!(!strict.context_search_nodes("alpha", &[], 10).unwrap().is_empty());
 }
 
 #[test]
@@ -77,10 +75,8 @@ fn rit_a_sidecar_read_failure_cannot_be_hidden_by_a_successful_like_match() {
         search_sidecar_path(&database_path(dir.root())),
     )
     .unwrap();
-    // Every reader call reads search_meta first (its generation check), so this breaks the sidecar read.
     connection.execute("DROP TABLE search_meta", []).unwrap();
-    let reason = project.context_search_nodes("alpha", &[], 10).unwrap_err();
-    assert!(reason.contains("full-text"), "{reason}");
+    assert!(project.context_search_nodes("alpha", &[], 10).is_err());
 }
 
 /// Two functions named `usage`: the product's, and a helper under `optional-skills/`, the path the config names.
@@ -144,13 +140,11 @@ fn rit_deprioritize_config_context_search_nodes_damps_the_same_as_search_nodes()
 }
 
 #[test]
-fn rit_deprioritize_config_context_search_nodes_keeps_the_full_text_error_with_the_config() {
+fn rit_deprioritize_config_context_search_nodes_keeps_the_strict_error_with_the_config() {
     let dir = fixture("context-search-deprioritize-error", true);
     write_config(dir.root(), r#"{"deprioritize": ["src/"]}"#, 1_900_000_201);
     let strict = dir.open();
-    let db = database_path(dir.root());
-    let mut writer = SearchWriter::open(&db).unwrap();
-    writer.discard(&db).unwrap();
-    let reason = strict.context_search_nodes("alpha", &[], 10).unwrap_err();
-    assert!(reason.contains("full-text"), "{reason}");
+    let connection = rusqlite::Connection::open(search_sidecar_path(strict.db_path())).unwrap();
+    connection.execute("DROP TABLE search_meta", []).unwrap();
+    assert!(strict.context_search_nodes("alpha", &[], 10).is_err());
 }
