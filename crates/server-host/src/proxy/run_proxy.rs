@@ -1,16 +1,9 @@
-//! The proxy's client loop.
-
 use super::{keep_link, DaemonRetry, ProxyLink};
 use crate::local_ipc::LocalStream;
 use serde_json::{json, Value};
 use std::io::BufRead;
 use std::sync::Arc;
 
-/// Methods the proxy answers itself, as the fork's local handshake: the listings depend only on
-/// this process (its registry and `CCTING_MCP_TOOLS`, which is also what the server's session
-/// got in the hello), so the client's tools register at once instead of after the server has been
-/// found or started; `ping` is answered at once too, so a client's ping never waits on a server
-/// being found (server spec rule 41).
 const LOCAL: [&str; 5] = [
     "ping",
     "tools/list",
@@ -19,15 +12,6 @@ const LOCAL: [&str; 5] = [
     "prompts/list",
 ];
 
-/// Runs the proxy for the client on `input` until it closes: `connect` (finding or starting the
-/// server, or saying why it could not) runs on a thread of its own, so the handshake never waits
-/// for it, and attaches the link or fails it with that reason, then tries again with `retry`'s
-/// backoff while no server serves the session (`keep_link`). Each client line: `initialize` is
-/// answered from the local session (the same payload the server sends) and also forwarded, to give
-/// the server's session the client's info; `ping` and the listings are answered locally;
-/// `server/discover` (probed by some clients before `initialize`) gets method-not-found; everything
-/// else goes to `ProxyLink::route`. At the end of `input` the server connection is closed. Returns
-/// the first read error.
 pub fn run_proxy(
     link: Arc<ProxyLink>,
     connect: impl Fn() -> Result<LocalStream, String> + Send + 'static,
@@ -68,6 +52,7 @@ pub fn run_proxy(
             link.write_line(&json!({"jsonrpc": "2.0", "id": id, "error": error}).to_string());
         } else {
             link.route(line);
+            link.changed.notify_all();
         }
     }
 }
