@@ -1,7 +1,5 @@
-//! `IndexedProject::open_overlay_at`.
-
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use ::graph::graph::store_reader::StoreGraph;
 use ::search::search::corpus::SearchReader;
@@ -16,10 +14,6 @@ use super::indexed_project::IndexedProject;
 use super::stat_index::stat_index;
 
 impl IndexedProject {
-    /// Open, for reading, the overlay at `overlay_root` over its base stack `bases`, top first, as `open_overlay`
-    /// describes, with each layer's database at `db_of(canonical layer root)`: the overlay's own, every base's, and
-    /// the bottom index's, whose sidecar search reads. An empty `bases` opens `overlay_root` as a plain index at
-    /// `db_of(canonical overlay_root)` (`open_at`). A layer with no index at its `db_of` path is refused as no index.
     pub(super) fn open_overlay_at(
         overlay_root: &Path,
         bases: &[PathBuf],
@@ -50,17 +44,16 @@ impl IndexedProject {
             graph,
             base: Some(base),
             layer_ids: Mutex::new(None),
-            search: Mutex::new(search),
-            catalog: Mutex::new(NodeCatalog::default()),
+            search: Mutex::new(search.into_iter().collect()),
+            catalog: Mutex::new(Arc::new(NodeCatalog::default())),
+            #[cfg(any(test, feature = "test-support"))]
+            read_probe: std::sync::OnceLock::new(),
             search_options,
             opened_stat,
         })
     }
 }
 
-/// The base stack opened for reading: the bottom index at `bottom_db` with `Store::open_reader`, then each of `upper`
-/// (top first) from the last up to the first with `LayeredStore::open_reader` over the layer below it, each at
-/// `db_of(canonical base root)`.
 fn open_base_stack(
     bottom_db: &Path,
     upper: &[PathBuf],
