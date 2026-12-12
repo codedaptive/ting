@@ -13,6 +13,7 @@ mod find_header;
 mod http_exchange;
 mod http_listener;
 mod http_listener_connections;
+mod http_listener_shared;
 mod http_listener_stop;
 mod http_probe;
 mod http_read_error;
@@ -24,6 +25,7 @@ mod http_session_idle;
 mod http_sessions;
 mod http_sessions_end;
 mod http_sessions_find;
+mod http_sessions_live_count;
 mod http_sessions_open;
 mod http_shared;
 mod is_local_host;
@@ -89,6 +91,8 @@ mod find_header_tests;
 mod http_sessions_end_tests;
 #[cfg(test)]
 mod http_sessions_find_tests;
+#[cfg(test)]
+mod http_sessions_live_count_tests;
 #[cfg(test)]
 mod http_sessions_open_tests;
 #[cfg(test)]

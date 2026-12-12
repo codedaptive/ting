@@ -5,7 +5,7 @@ use crate::http::HttpListener;
 use crate::maintenance::MaintenanceTimer;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
@@ -20,6 +20,7 @@ pub struct Daemon {
     pub(super) idle_exit: Arc<Mutex<Option<&'static str>>>,
     pub(super) maintenance: Option<MaintenanceTimer>,
     pub(super) housekeeping: DaemonHousekeeping,
+    pub(super) activity: Arc<AtomicU64>,
     pub(super) clients: Arc<Mutex<HashMap<u64, ClientEntry>>>,
     pub(super) threads: Mutex<Vec<JoinHandle<()>>>,
     pub(super) http: Mutex<Option<HttpListener>>,
