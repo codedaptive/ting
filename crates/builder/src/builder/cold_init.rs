@@ -6,7 +6,7 @@ use super::ready_root::ready_root;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
 use super::InitAnswer;
-use crate::folder::{index_folder, release_writer_lock_in};
+use crate::folder::release_writer_lock_in;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::watch_sync::WatchSyncError;
 

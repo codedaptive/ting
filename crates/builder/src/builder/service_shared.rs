@@ -1,26 +1,19 @@
 use std::sync::{Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
-use super::send_queue_places::send_queue_places;
 use super::service_state::ServiceState;
 use super::{format_job_line, BuilderServiceOptions, JobEvent};
 
 pub(super) struct ServiceShared {
     pub(super) options: BuilderServiceOptions,
     pub(super) state: Mutex<ServiceState>,
-    place_sends: Mutex<()>,
+    pub(super) place_sends: Mutex<()>,
     pub(super) changed: Condvar,
 }
 
 impl ServiceShared {
     pub(super) fn new(options: BuilderServiceOptions, state: ServiceState) -> ServiceShared {
         ServiceShared { options, state: Mutex::new(state), place_sends: Mutex::new(()), changed: Condvar::new() }
-    }
-
-    pub(super) fn send_places_after_unlock(&self, state: MutexGuard<'_, ServiceState>, due: Vec<(u64, u32)>) {
-        let _sending = self.place_sends.lock().unwrap_or_else(|e| e.into_inner());
-        drop(state);
-        send_queue_places(self, due);
     }
 
     /// The state, whatever a panicked holder of the lock left in it.
