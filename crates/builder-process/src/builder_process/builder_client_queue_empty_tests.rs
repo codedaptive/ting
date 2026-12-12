@@ -46,7 +46,7 @@ mod integration {
             if held {
                 state.held.insert(root.clone(), root);
             } else {
-                state.building.push((root, BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None }));
+                state.building.push((root, BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None, open: false }));
             }
             drop(state);
             assert_eq!(client.queue_empty(), Ok(expected), "{name}");
