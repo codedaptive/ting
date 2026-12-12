@@ -16,6 +16,11 @@ use ::tool_support::project::with_indexed_project::with_indexed_project;
 use ::tool_explore::handlers::explore::handle_explore::handle_explore;
 use ::tool_grep::handlers::grep::handle_grep::handle_grep;
 use ::tool_nav::handlers::callees::handle_callees::handle_callees;
+use ::tool_nav::handlers::callers::handle_callers::handle_callers;
+use ::tool_support::handlers::one_state_answer::OneStateAnswer;
+use ::tool_support::handlers::one_state_json_with_folder::one_state_json_with_folder;
+use ::tool_support::handlers::one_state_text_with_folder::one_state_text_with_folder;
+use ::tool_support::handlers::read_moved_caught_up::read_moved_caught_up;
 use ::tool_nav::handlers::files::handle_files::handle_files;
 use ::tool_nav::handlers::search::handle_search::handle_search;
 use ::tool_node::handlers::node::handle_node::handle_node;
@@ -85,11 +90,14 @@ fn zit_incomplete_index_text_answers() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-fn check_pending_text_answers(count: u32, marked: bool, resolved: bool, overlay: bool, detail: Option<&str>) {
-    let repo = IndexedRepo::new("pending-text", &[("src/lib.rs", SOURCE)]);
-    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+fn insert_pending(writer: &Store, count: u32) {
     let caller = writer.nodes_by_name("caller").unwrap().remove(0).id;
-    let references: Vec<_> = (0..count).map(|line| UnresolvedReference {
+    let references = pending_references(caller, count);
+    writer.write_batch(&StoreBatch { references: &references, ..StoreBatch::default() }).unwrap();
+}
+
+fn pending_references(caller: String, count: u32) -> Vec<UnresolvedReference> {
+    (0..count).map(|line| UnresolvedReference {
         from_node_id: caller.clone(),
         reference_name: format!("waiting_{line}"),
         reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
@@ -99,8 +107,13 @@ fn check_pending_text_answers(count: u32, marked: bool, resolved: bool, overlay:
         language: Some(Language::Rust),
         candidates: None,
         row_id: None,
-    }).collect();
-    writer.write_batch(&StoreBatch { references: &references, ..StoreBatch::default() }).unwrap();
+    }).collect()
+}
+
+fn check_pending_text_answers(count: u32, marked: bool, resolved: bool, overlay: bool, detail: Option<&str>) {
+    let repo = IndexedRepo::new("pending-text", &[("src/lib.rs", SOURCE)]);
+    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+    insert_pending(&writer, count);
     if resolved {
         let ids: Vec<_> = writer.pending_references_after(0, usize::try_from(count).unwrap(), None).unwrap()
             .iter().map(|reference| reference.row_id.unwrap()).collect();
@@ -211,6 +224,86 @@ fn zit_incomplete_index_json_answers() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn zit_pending_index_json_answers() {
+    let repo = IndexedRepo::new("pending-json", &[("src/lib.rs", SOURCE)]);
+    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+    insert_pending(&writer, 1);
+    writer.close().unwrap();
+    let result = handle_callers(&repo.project(), json!({"symbol":"target", "format":"json"}).as_object().unwrap(), None);
+    assert!(!result.is_error, "{:?}", result.content);
+    let value: Value = serde_json::from_str(&result.content[0].text).unwrap();
+    assert!(value["completeness"]["reasons"].as_array().unwrap().contains(&json!({
+        "kind": "incomplete-index",
+        "detail": "the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution"
+    })), "{value}");
+}
+
+#[test]
+fn zit_pending_index_catch_up_guidance() {
+    let repo = IndexedRepo::new("pending-guidance", &[("src/lib.rs", SOURCE)]);
+    let overlay = TempDir::new("pending-guidance-layer");
+    let base = Store::open_reader(&database_path(repo.root())).unwrap();
+    let caller = base.nodes_by_name("caller").unwrap().remove(0).id;
+    let layer = LayeredStore::create(&database_path(&overlay.path), Box::new(base)).unwrap();
+    let references = pending_references(caller, 1);
+    layer.finish_index_job(&StoreBatch { references: &references, ..StoreBatch::default() }, &[], 0).unwrap();
+    drop(layer);
+    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+    insert_pending(&writer, 1);
+    assert_eq!(writer.counts().unwrap().pending_references, 1);
+    writer.begin_index_job(1000).unwrap();
+    writer.close().unwrap();
+    let handle = open_indexed_project_over(&overlay.path, &[repo.root().to_path_buf()]).unwrap();
+    let result = with_indexed_project(handle.as_ref(), |project| {
+        handle_callers(project, json!({"symbol":"target"}).as_object().unwrap(), None)
+    }).unwrap();
+    assert!(!result.is_error, "{:?}", result.content);
+    let folder = overlay.path.canonicalize().unwrap().display().to_string();
+    let line = format!("May be missing edges: the index's last build or sync did not finish, and a sync is finishing it; query not run: the index layer for {folder} is being brought up to date over its base's new revision");
+    assert!(result.content[0].text.lines().any(|actual| actual == line), "{}", result.content[0].text);
+}
+
+fn check_pending_unsettled(json_format: bool) {
+    let repo = IndexedRepo::new("pending-unsettled", &[("src/lib.rs", SOURCE)]);
+    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+    insert_pending(&writer, 1);
+    let project = repo.project();
+    let mut calls = 0;
+    let (outcome, stale, moved, pending) = read_moved_caught_up(&project, true, None, |_| {
+        calls += 1;
+        writer.write_batch_with_metadata(&StoreBatch::default(), &[], 1000).unwrap();
+        OneStateAnswer::Answer { body: "must not appear".into(), tail: String::new(), completeness: None, used: vec![] }
+    }).unwrap();
+    assert_eq!(calls, 3);
+    assert!(matches!(&outcome, ::store::StateRead::Unsettled { .. }));
+    let result = if json_format {
+        one_state_json_with_folder(outcome, &stale, moved.as_ref(), Some(pending))
+    } else {
+        one_state_text_with_folder(outcome, &stale, moved.as_ref(), Some(pending))
+    };
+    assert!(!result.is_error, "{:?}", result.content);
+    let answer = &result.content[0].text;
+    if json_format {
+        let value: Value = serde_json::from_str(answer).unwrap();
+        assert_eq!(value["completeness"]["reasons"], json!([
+            {"kind":"cut-short", "detail":"cut short by the index changing during all 3 reads"},
+            {"kind":"incomplete-index", "detail":"the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution"}
+        ]));
+    } else {
+        assert_eq!(answer.lines().next().unwrap(), "May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution");
+    }
+    assert_eq!(pending, 1);
+}
+
+mod zit_pending_index_unsettled_answers {
+    use super::*;
+    #[test]
+    fn text() { check_pending_unsettled(false); }
+    #[test]
+    fn json() { check_pending_unsettled(true); }
 }
 
 #[test]

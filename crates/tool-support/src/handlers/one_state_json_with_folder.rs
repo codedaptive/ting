@@ -4,7 +4,10 @@ use serde_json::{json, Value};
 
 use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
-use crate::completeness::{completeness_json, index_state_json, state_completeness, state_completeness_counted, unsettled_json};
+use crate::completeness::{
+    completeness_json, index_state_json, state_completeness, state_completeness_counted, unsettled_json,
+    unsettled_json_counted,
+};
 
 pub fn one_state_json_with_folder(
     outcome: StateRead<OneStateAnswer>,
@@ -46,7 +49,11 @@ pub fn one_state_json_with_folder(
         }
         StateRead::Unsettled { states } => {
             let keys: Vec<_> = folder_revision(moved).into_iter().collect();
-            ToolResult::text(spliced(&unsettled_json(&states), &keys))
+            let body = match pending {
+                Some(n) => unsettled_json_counted(&states, n),
+                None => unsettled_json(&states),
+            };
+            ToolResult::text(spliced(&body, &keys))
         }
     }
 }

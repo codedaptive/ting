@@ -60,7 +60,30 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             vec![],
             true,
             0,
-            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish, and a sync is finishing it\"\n      },\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 0\n    }\n  ]\n}\n".into(),
+            r#"{
+  "message": "✗ read guidance",
+  "completeness": {
+    "complete": false,
+    "reasons": [
+      {
+        "kind": "incomplete-index",
+        "detail": "the index's last build or sync did not finish, and a sync is finishing it"
+      },
+      {
+        "kind": "not-run",
+        "detail": "query not run: the index has not caught up with 2 files"
+      }
+    ]
+  },
+  "indexState": [
+    {
+      "folder": "/repo",
+      "revision": null,
+      "writes": 0
+    }
+  ]
+}
+"#.into(),
         ),
         (
             "read guidance as text, stale lines before the index line",
@@ -114,7 +137,8 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             vec![],
             false,
             2,
-            format!("{HEAD}May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution\nIndex: rev write 2\n"),
+            format!("{HEAD}May be missing edges: the index's last build or sync did not finish, and a sync is \
+                finishing it: 2 references wait for resolution\nIndex: rev write 2\n"),
         ),
         (
             "unfinished layer and a stale file",
@@ -125,7 +149,9 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             vec!["src/a.rs".into()],
             false,
             0,
-            format!("{HEAD}May be missing edges: 1 file differs on disk from the index: src/a.rs; the index's last build or sync did not finish, and a sync is finishing it\nStale: src/a.rs\nIndex: no revision write 0\n"),
+            format!("{HEAD}May be missing edges: 1 file differs on disk from the index: src/a.rs; the index's \
+                last build or sync did not finish, and a sync is finishing it\nStale: src/a.rs\nIndex: no \
+                revision write 0\n"),
         ),
         (
             "json report, layers top first",

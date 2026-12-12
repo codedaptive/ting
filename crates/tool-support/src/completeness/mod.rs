@@ -48,8 +48,11 @@ pub mod state_completeness_counted;
 pub mod stored_not_indexed_counts;
 pub mod unsettled_completeness;
 pub mod unsettled_json;
+pub mod unsettled_json_counted;
 pub mod unsettled_state_completeness;
+pub mod unsettled_state_completeness_counted;
 pub mod unsettled_text;
+pub mod unsettled_text_counted;
 pub mod unheld_paths;
 pub mod used_records;
 pub use callers_completeness::callers_completeness;
@@ -77,8 +80,11 @@ pub use state_completeness_counted::state_completeness_counted;
 pub use stored_not_indexed_counts::stored_not_indexed_counts;
 pub use unsettled_completeness::unsettled_completeness;
 pub use unsettled_json::unsettled_json;
+pub use unsettled_json_counted::unsettled_json_counted;
 pub use unsettled_state_completeness::unsettled_state_completeness;
+pub use unsettled_state_completeness_counted::unsettled_state_completeness_counted;
 pub use unsettled_text::unsettled_text;
+pub use unsettled_text_counted::unsettled_text_counted;
 pub use unheld_paths::unheld_paths;
 pub use used_records::used_records;
 #[cfg(test)]
@@ -128,6 +134,12 @@ mod unsettled_completeness_tests;
 #[cfg(test)]
 mod unsettled_json_tests;
 #[cfg(test)]
+mod unsettled_json_counted_tests;
+#[cfg(test)]
 mod unsettled_state_completeness_tests;
 #[cfg(test)]
+mod unsettled_state_completeness_counted_tests;
+#[cfg(test)]
 mod unsettled_text_tests;
+#[cfg(test)]
+mod unsettled_text_counted_tests;

@@ -5,7 +5,8 @@ use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
 use crate::completeness::{
     completeness_line, index_state_line, reason_details, stale_block, state_completeness,
-    state_completeness_counted, unsettled_state_completeness, ReasonKind,
+    state_completeness_counted, unsettled_state_completeness, unsettled_state_completeness_counted,
+    ReasonKind,
 };
 use crate::text::truncate_output;
 
@@ -45,7 +46,10 @@ pub fn one_state_text_with_folder(
         }
         StateRead::Unsettled { states } => ToolResult::text(format!(
             "{}\n{}{}",
-            completeness_line(&unsettled_state_completeness(&states)),
+            completeness_line(&match pending {
+                Some(n) => unsettled_state_completeness_counted(&states, n),
+                None => unsettled_state_completeness(&states),
+            }),
             folder_line(moved),
             index_state_line(&states)
         )),

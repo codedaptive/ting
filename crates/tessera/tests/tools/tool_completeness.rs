@@ -228,7 +228,8 @@ fn tool_completeness_parse_failure() {
         ("orphans", handle_orphans(&project, json!({"base":"base"}).as_object().unwrap(), None)),
     ] {
         let text = &result.content[0].text;
-        let line = "May be missing edges: 1 file not in the index; the index's last build or sync did not finish, and a sync is finishing it";
+        let line = "May be missing edges: 1 file not in the index; the index's last build or sync did not \
+            finish, and a sync is finishing it";
         if result.is_error || !text.trim_end().ends_with(&format!("{line}\nIndex: no revision write 1")) {
             failures.push(format!("{label}: expected {line:?} and index state; got {text:?}"));
         }

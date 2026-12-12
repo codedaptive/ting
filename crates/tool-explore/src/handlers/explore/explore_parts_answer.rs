@@ -11,12 +11,14 @@ pub(super) fn answer(
     read: Settled,
     files: &RefCell<Vec<String>>,
 ) -> (ToolResult, Option<ExploreEmission>) {
-    let (outcome, stale, moved) = match read {
+    let (outcome, stale, moved, pending) = match read {
         Settled::Explore(read) => read,
-        Settled::Guidance(guidance, moved) => return (one_state_text_with_folder(guidance, &[], moved.as_ref(), None), None),
+        Settled::Guidance(guidance, moved, pending) => {
+            return (one_state_text_with_folder(guidance, &[], moved.as_ref(), Some(pending)), None);
+        }
     };
     match outcome {
-        StateRead::Read { value: Ok((answer, used, _, pending)), states } => {
+        StateRead::Read { value: Ok((answer, used, _)), states } => {
             let stale = stale_with_moved(root, stale, moved.as_ref(), &used);
             if let Some((diagnostics, report)) = &answer.diagnostics {
                 diagnostics.emit(report);
@@ -42,7 +44,8 @@ pub(super) fn answer(
         }
         StateRead::Read { value: Err(message), .. } => (tool_failure(&message), None),
         StateRead::Unsettled { states } => {
-            (one_state_text_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref(), None), None)
+            let read = StateRead::Unsettled { states };
+            (one_state_text_with_folder(read, &[], moved.as_ref(), Some(pending)), None)
         }
     }
 }

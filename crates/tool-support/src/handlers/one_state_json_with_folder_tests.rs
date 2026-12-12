@@ -63,7 +63,11 @@ fn one_state_json_with_folder_puts_folder_revision_right_after_index_state() {
     ];
     for (name, moved, stale, expected) in rows {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
-        assert_eq!(one_state_json_with_folder(read(), &stale, moved.as_ref(), None).content[0].text, expected, "{name}");
+        assert_eq!(
+            one_state_json_with_folder(read(), &stale, moved.as_ref(), None).content[0].text,
+            expected,
+            "{name}"
+        );
     }
 }
 
@@ -80,7 +84,10 @@ fn one_state_json_with_folder_names_the_folder_on_an_unsettled_read() {
             StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
         };
         let plain = unsettled_json(&states);
-        let text = one_state_json_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref(), None).content[0].text.clone();
+        let text =
+            one_state_json_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref(), None).content[0]
+                .text
+                .clone();
         let Some(folder) = folder else {
             assert_eq!(text, plain, "{name}");
             continue;
@@ -105,7 +112,10 @@ fn counted_json_uses_the_pending_count_only_when_supplied() {
         (IndexCompletion::Incomplete, None, false, Some(old.to_string())),
         (IndexCompletion::Incomplete, Some(0), false, Some(detail.to_string())),
         (IndexCompletion::Complete, Some(1), true, Some(format!("{detail}: 1 reference waits for resolution"))),
-        (IndexCompletion::Complete, Some(166980), false, Some(format!("{detail}: 166,980 references wait for resolution"))),
+        (
+            IndexCompletion::Complete, Some(166980), false,
+            Some(format!("{detail}: 166,980 references wait for resolution")),
+        ),
         (IndexCompletion::Complete, Some(0), false, None),
     ] {
         let value = OneStateAnswer::Answer {

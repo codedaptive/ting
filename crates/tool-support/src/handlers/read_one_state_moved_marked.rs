@@ -6,7 +6,8 @@ use super::folder_move::folder_move;
 use super::one_state_answer::OneStateAnswer;
 use super::read_one_state_marked::merged_stale;
 use super::read_one_state_moved::MovedRead;
-use super::stale_layer_read::stale_layer_read;
+use super::read_state_counted::read_state_counted;
+use super::stale_layer_read_counted::stale_layer_read_counted;
 use super::stale_with_moved::stale_with_moved;
 use super::tool_failure::tool_failure;
 use crate::project::IndexedProject;
@@ -16,19 +17,20 @@ pub(crate) fn read_one_state_moved_marked(
     judged: bool,
     mut read: impl FnMut(&IndexedProject) -> (OneStateAnswer, Vec<String>),
 ) -> Result<MovedRead, ToolResult> {
-    let outcome = project.read_state(|p| {
+    let outcome = read_state_counted(project, |p| {
         let copied_in = p.graph().store().copied_in()?;
-        Ok((read(p), copied_in, p.graph().store().counts()?.pending_references))
+        Ok((read(p), copied_in))
     });
-    if let Some(guidance) = stale_layer_read(project, judged) {
+    if let Some((guidance, pending)) = stale_layer_read_counted(project, judged) {
         let moved = match &guidance {
             StateRead::Read { states, .. } | StateRead::Unsettled { states } => folder_move(project, states, None),
         };
-        return Ok((guidance, Vec::new(), moved, 0));
+        return Ok((guidance, Vec::new(), moved, pending));
     }
     let root = project.root();
-    Ok(match outcome.map_err(|error| tool_failure(&error.to_string()))? {
-        StateRead::Read { value: ((answer, marked), copied_in, pending), states } => {
+    let (outcome, pending) = outcome.map_err(|error| tool_failure(&error.to_string()))?;
+    Ok(match outcome {
+        StateRead::Read { value: ((answer, marked), copied_in), states } => {
             let (stale, moved) = match &answer {
                 OneStateAnswer::Answer { used, .. } => {
                     let moved = folder_move(project, &states, Some(copied_in));
@@ -41,7 +43,7 @@ pub(crate) fn read_one_state_moved_marked(
         }
         StateRead::Unsettled { states } => {
             let moved = folder_move(project, &states, None);
-            (StateRead::Unsettled { states }, Vec::new(), moved, 0)
+            (StateRead::Unsettled { states }, Vec::new(), moved, pending)
         }
     })
 }
