@@ -1,4 +1,5 @@
 use super::{
+    harness::Harness, remove_grok_mcp::remove_grok_mcp,
     install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest,
     manifest_item::ManifestItem, parse_uninstall_args::parse_uninstall_args, remove_item::remove_item,
     save_manifest::save_manifest, service::{remove_service, ServiceManager},
@@ -47,7 +48,10 @@ pub fn uninstall_command(
         let removed = match (item.kind, ServiceManager::for_os(env.os)) {
             (ItemKind::Service, Some(manager)) => remove_service(manager, item, env.system.as_ref(), out),
             (ItemKind::Service, None) => Err(format!("cannot remove the login service {}: this OS has no service manager", item.path.display())),
-            _ => remove_item(item, env.system.as_ref(), env.path.as_deref(), out),
+            (ItemKind::Mcp, _) if item.harness == Some(Harness::Grok) => {
+                remove_grok_mcp(item, env.system.as_ref(), env.path.as_deref(), out)
+            }
+            _ => remove_item(item, out),
         };
         if let Err(message) = removed {
             let _ = writeln!(err, "error: {message}");

@@ -48,7 +48,7 @@ fn run(opts: &InstallOptions, env: &InstallEnv, manifest: &mut InstallManifest, 
     let ours = placed.clone().unwrap_or_else(|| env.current_exe.clone());
     path_note(env, out);
     errors.extend(wire_harnesses(opts, env, &ours, manifest, input, out));
-    errors.extend(retire_unplaced_items(manifest, placed.as_deref(), env.system.as_ref(), env.path.as_deref(), out).err());
+    errors.extend(retire_unplaced_items(manifest, placed.as_deref(), out).err());
     errors
 }
 
