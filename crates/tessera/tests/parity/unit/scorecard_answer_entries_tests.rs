@@ -3,6 +3,17 @@ use crate::scorecard::{answer_entries, ReturnedEntry};
 
 #[test]
 fn zut_answer_entries() {
+    let fuzzy = serde_json::json!({"confidence":0.6,"resolvedBy":"fuzzy"});
+    let mut qualified = fuzzy.clone();
+    qualified["typeQualified"] = true.into();
+    let callers = |kind: &str, metadata: &serde_json::Value| {
+        serde_json::json!({"definitions":[{
+            "definition":{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1},
+            "callers":[{"id":"a","name":"alpha","kind":"function","filePath":"a.rs","startLine":2}],
+            "edges":[{"source":"a","target":"q","kind":kind,"metadata":metadata}]
+        }]})
+        .to_string()
+    };
     let mut failed = Vec::new();
     for (case, answer, id, text, want) in [
         (
@@ -58,6 +69,29 @@ fn zut_answer_entries() {
             "callers", "query",
             r#"{"targets":[{"id":"q","name":"query","kind":"function","filePath":"a.rs","startLine":1}],"callers":[{"name":"alpha","kind":"function","filePath":"a.rs","startLine":2},{"name":"decoy","kind":"function","filePath":"decoy.rs","startLine":99}],"definitions":[{"edges":[{"source":"a","target":"q","kind":"calls","metadata":{"confidence":0.8,"resolvedBy":"exact-match"}}],"definition":{"id":"q","name":"query","kind":"function","filePath":"a.rs","startLine":1},"roots":["q"],"callers":[{"id":"a","name":"alpha","kind":"function","filePath":"a.rs","startLine":2}]}]}"#,
             vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.8), name_only: false }],
+        ),
+        (
+            "fuzzy type-qualified references follow is_candidate_edge",
+            "callers", "query",
+            callers("references", &qualified).as_str(),
+            vec![ReturnedEntry {
+                symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6),
+                name_only: tool_support::queries_shared::is_candidate_edge(
+                    shared::EdgeKind::References, qualified.as_object(), Some("a.rs"), Some("q.rs"),
+                ),
+            }],
+        ),
+        (
+            "fuzzy references without typeQualified are not name-only",
+            "callers", "query",
+            callers("references", &fuzzy).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6), name_only: false }],
+        ),
+        (
+            "contains are not name-only",
+            "callers", "query",
+            callers("contains", &fuzzy).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6), name_only: false }],
         ),
         (
             "imports are not name-only",
