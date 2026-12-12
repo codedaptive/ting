@@ -33,10 +33,10 @@ fn index(root: &Path, nodes: &[Node], edges: &[Edge], files: &[FileRecord]) {
     let store = Store::open_writer(&db).unwrap();
     store.write_batch(&batch(nodes, edges, files)).unwrap();
     store.close().unwrap();
-    search::search::corpus::SearchWriter::open(&db)
-        .unwrap()
-        .rebuild(nodes)
-        .unwrap();
+    let mut search = search::search::corpus::SearchWriter::open(&db).unwrap();
+    search.rebuild(nodes).unwrap();
+    let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
+    search.stamp_content_revision(revision).unwrap();
 }
 
 fn fixture(label: &str) -> Fixture {
