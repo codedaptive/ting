@@ -6,9 +6,6 @@ use ::store::{IndexCompletion, Store, StoreError};
 /// sync finishes its job exactly when it is set (`finish_sync`). The sync's entry point opens it (`sync_repo` before
 /// healing the segment vocabulary and zero-node rows, `sync_paths` after routing, before its vocabulary heal) and
 /// hands it to `run_sync`. It is set (`Store::begin_index_job`, stamped `at`) at most once, by the first of:
-/// - `open`, when the index's own completion (`Store::own_completion`) is not `IndexCompletion::Complete` (cut short,
-///   or never finished): the sync finishes that work, so it owns the mark even when it writes no row, and `resumes`
-///   says so;
 /// - `mark`, called with whether a row write is about to follow, the first time it is called with `true`.
 ///
 /// Setting the mark writes nothing else: the recorded commit and dirty set stay as the last finished job left them
@@ -69,9 +66,6 @@ impl<'a> JobMark<'a> {
         self.set
     }
 
-    /// Whether `open` found the index's own completion (the top layer's on an overlay handle) not complete: the sync
-    /// finishes a job cut short (or never finished), so the commit and dirty set it records are not a finished
-    /// state's, and `run_sync` rebuilds the search sidecar from the store in place of sending the sync's batch when the sync succeeds.
     pub(super) fn resumes(&self) -> bool {
         self.resumes
     }
