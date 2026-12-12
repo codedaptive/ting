@@ -15,7 +15,9 @@ pub fn answer_json_in_one_state_with_folder_marked(
         let (value, used) = read(p);
         marked_answer(p, &value, used)
     }) {
-        Ok((outcome, stale, moved)) => one_state_json_with_folder(outcome, &stale, moved.as_ref()),
+        Ok((outcome, stale, moved, pending)) => {
+            one_state_json_with_folder(outcome, &stale, moved.as_ref(), Some(pending))
+        }
         Err(failure) => failure,
     }
 }
