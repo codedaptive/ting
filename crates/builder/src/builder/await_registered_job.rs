@@ -1,11 +1,12 @@
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
 
-use super::await_job_until::DEADLINE_PASSED;
 use super::job_outcome::JobOutcome;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use ::watch_sync::WatchSyncError;
+
+pub(super) const DEADLINE_PASSED: &str = "the wait for the job outlasted its deadline";
 
 const RECHECK: Duration = Duration::from_secs(1);
 

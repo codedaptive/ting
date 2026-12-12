@@ -5,6 +5,7 @@ use super::await_registered_job::await_registered_job;
 use super::detach_progress_request::detach_progress_request;
 use super::hold_key::HoldKey;
 use super::queue_places_due::queue_places_due;
+use super::send_places_after_unlock::send_places_after_unlock;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::take_writer_in::take_writer_in;
@@ -38,18 +39,15 @@ pub(super) fn await_explicit_build(
         }
     };
     if rebuild_handed {
-        state.rebuild_keys.insert(key.clone());
+        state.rebuild_jobs.insert(id.clone());
     }
     state.explicit_builds.insert(key.clone());
     state.progress_requests.entry(id.clone()).or_default().push(request);
     *state.waiters.entry(id.clone()).or_default() += 1;
     let due = queue_places_due(&mut state);
-    shared.send_places_after_unlock(state, due);
+    send_places_after_unlock(shared, state, due);
     shared.notify();
     let (mut state, outcome) = await_registered_job(shared, shared.lock(), &id, None, &|_| None);
-    if rebuild_handed {
-        state.rebuild_keys.remove(&key);
-    }
     detach_progress_request(&mut state, &id, request);
     let built = state.builds.remove(&id);
     let unfinished = built.is_none() && job_unfinished(&state, &id);
