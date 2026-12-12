@@ -26,14 +26,6 @@ type Settled = Option<Receiver<Result<usize, FreshSyncError>>>;
 pub struct CheckpointCliCommand;
 
 impl CliCommand for CheckpointCliCommand {
-    /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
-    /// opened through the server's table in the request's data folder (`folder`, its raw `CCTING_DIR`): the warning of a rebuild in progress (read in the request's data folder), then the checkpoint with its index
-    /// state (`print_checkpoint`).
-    /// `--fresh` first has `call.fresh_sync` hold the root, then syncs through it (`fresh_checkpoint`), bounded by the request's
-    /// CCTING_FRESH_TIMEOUT_MS; a server with no builder (no fresh-sync handle), or a sync that fails, is the command's failure line,
-    /// exit 1. A sync still running at that bound is waited for after the checkpoint is printed, up to the
-    /// request's CCTING_FRESH_SETTLE_TIMEOUT_MS (10 minutes by default, at most 1 hour), so the answer waits
-    /// too; past it, one stderr line says the sync keeps running in the index builder. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let exit_code = answer_checkpoint(call, &mut out, &mut err);
@@ -70,10 +62,6 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
         })
 }
 
-/// The rebuild warning, then the checkpoint, read now or after the `--fresh` wait, with the index state it was read
-/// from (`checkpoint_read`), printed; then, when a sync is still running at the `--fresh` bound, the wait for it up to
-/// the request's CCTING_FRESH_SETTLE_TIMEOUT_MS (`settle_fresh_sync`). A store error reading the state is the
-/// command's failure.
 fn print_answer(
     call: &CliCommandCall<'_>,
     project: &IndexedProject,
@@ -82,8 +70,7 @@ fn print_answer(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    let root = &call.index_root;
-    if let Err(message) = warn_rebuild_in_progress(root, call.request.folder.as_deref(), glyphs, err) {
+    if let Err(message) = warn_rebuild_in_progress(call.rebuild_in_progress, glyphs, err) {
         return failed(glyphs, err, &message);
     }
     let (read, settled) = match checkpoint_read(call, project, args.fresh) {

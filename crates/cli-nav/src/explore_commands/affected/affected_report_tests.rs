@@ -19,13 +19,11 @@ fn options(pairs: &[(&str, &str)]) -> NavArgs {
     }
 }
 
-/// Runs with an opener that fails the test, since these paths never open the project: the result, stdout and
-/// stderr.
 fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String, String) {
     let changed: Vec<String> = changed.iter().map(|file| (*file).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &|| panic!("the project was opened"));
+    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, false, &|| panic!("the project was opened"));
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -95,7 +93,6 @@ mod integration {
         let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
         let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
         let uncertain = " [reached only through uncertain edges]";
-        // The index records no revision; whether its last job finished and its write count come from it.
         let opened = project.open();
         let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
         opened.close().unwrap();
@@ -107,7 +104,6 @@ mod integration {
         };
         let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
         let heading = format!("{opening}\nAffected test files (2):\n\n");
-        // (row, options, expected stdout, expected stderr)
         let rows: Vec<(&str, &[(&str, &str)], String, String)> = vec![
             ("text", &[],
                 format!("{heading}  tests/both.test.ts\n  tests/fuzzy.test.ts{uncertain}\n\n{end}"),
@@ -124,12 +120,12 @@ mod integration {
         for (row, pairs, expected_out, expected_err) in rows {
             let (mut out, mut err) = (Vec::new(), Vec::new());
             let result =
-                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &open);
+                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, false, &open);
             let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
             assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
         }
         let mut out = Vec::new();
-        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), None, &open);
+        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), false, &open);
         let answer: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(result, Ok(()));
         assert_eq!(

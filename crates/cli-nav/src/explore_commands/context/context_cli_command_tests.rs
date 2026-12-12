@@ -21,7 +21,6 @@ mod integration {
 
     const TASK: &[&str] = &["parseToken", "expiry", "handling"];
 
-    /// The server's answer to `context <args>` for the index at `root`: exit code, stdout, stderr.
     fn run(args: &[&str], root: &Path) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: "context".into(),
@@ -35,7 +34,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = ContextCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None, savings: None });
+        let answer = ContextCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

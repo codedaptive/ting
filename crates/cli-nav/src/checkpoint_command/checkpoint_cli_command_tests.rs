@@ -73,7 +73,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CheckpointCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync, savings: None })
+        CheckpointCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, rebuild_in_progress: false, fresh_sync, savings: None })
     }
 
     #[test]

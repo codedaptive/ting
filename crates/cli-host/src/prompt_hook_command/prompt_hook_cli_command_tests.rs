@@ -54,10 +54,9 @@ mod integration {
         }
     }
 
-    /// The server's call for `request`, rooted at its launch dir, with a fresh server table.
     fn call(request: &CliCommandRequest) -> CliCommandCall<'_> {
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        CliCommandCall { request, index_root: request.launch_dir.clone(), projects, fresh_sync: None, savings: None }
+        CliCommandCall { request, index_root: request.launch_dir.clone(), projects, rebuild_in_progress: false, fresh_sync: None, savings: None }
     }
 
     /// The server's answer to `prompt-hook` launched in `dir` with `stdin` and `glyphs`, from a fresh server table.

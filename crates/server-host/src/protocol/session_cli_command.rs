@@ -1,6 +1,7 @@
 use super::absolute_param::absolute_param;
 use super::first_build_root::first_build_root;
 use super::not_initialized_error::not_initialized_error;
+use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::Session;
 use crate::builder::BuilderFreshSync;
@@ -52,6 +53,7 @@ impl Session {
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
         let call = CliCommandCall {
             request: &request,
+            rebuild_in_progress: rebuild_over_finished_index(&index_root, request.folder.as_deref()),
             index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),

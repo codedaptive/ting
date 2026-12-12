@@ -13,8 +13,6 @@ mod integration {
     use ::store::{location::database_path, Store};
     use std::path::Path;
 
-    /// The server's answer to `affected <args>` for the index at `root`, with `input` as the request's stdin: exit
-    /// code, stdout, stderr.
     fn run(args: &[&str], root: &Path, input: &str) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: "affected".into(),
@@ -28,7 +26,7 @@ mod integration {
             stdin: Some(input.to_string()),
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = AffectedCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None, savings: None });
+        let answer = AffectedCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

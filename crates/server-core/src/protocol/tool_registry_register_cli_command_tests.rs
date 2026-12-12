@@ -12,7 +12,6 @@ impl CliCommand for Labelled {
     }
 }
 
-/// The stdout of the command `registry` holds under `name`, or None.
 pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
     let request = CliCommandRequest {
         command: name.into(),
@@ -29,6 +28,7 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         request: &request,
         index_root: PathBuf::from("/r"),
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
+        rebuild_in_progress: false,
         fresh_sync: None,
         savings: None,
     };

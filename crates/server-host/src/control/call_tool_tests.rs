@@ -8,7 +8,7 @@ use ::shared::test_repo::TempDir;
 use serde_json::{json, Map, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// A one-connection server on the first socket of `state`'s paths, of this build's version: it reads the client
 /// hello and the request, answers `reply` and closes; it returns the two lines it read, as JSON.
@@ -38,17 +38,21 @@ mod integration {
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
         let closed = ControlFailure::Failed("the Ting server closed the connection before answering".into());
         let not_a_result = ControlFailure::Failed("the Ting server's answer is not a tool result".into());
-        let root = || PathBuf::from("/root");
-        let rows: [(&str, &'static str, Result<(ToolResult, PathBuf), ControlFailure>); 7] = [
+        let rows: [(&str, &'static str, Result<(ToolResult, bool), ControlFailure>); 8] = [
             (
                 "result after a notification and another id",
                 "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\"}\n{\"jsonrpc\":\"2.0\",\"id\":\"other\",\"result\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\"}}\n",
-                Ok((text("hi", false), root())),
+                Ok((text("hi", false), false)),
+            ),
+            (
+                "rebuilding over a finished index",
+                "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"indexRoot\":\"/root\",\"rebuildInProgress\":true}}\n",
+                Ok((text("hi", false), true)),
             ),
             (
                 "an error answer of the tool",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliToolCall\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"bad\"}],\"isError\":true,\"indexRoot\":\"/root\"}}\n",
-                Ok((text("bad", true), root())),
+                Ok((text("bad", true), false)),
             ),
             (
                 "error reply",

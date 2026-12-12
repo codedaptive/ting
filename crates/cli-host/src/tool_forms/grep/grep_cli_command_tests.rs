@@ -13,7 +13,6 @@ mod integration {
     use tool_grep::grep::{format::{format_grep_result, grep_result_json, zero_hit_note}, grep_index};
     use tool_support::{project::test_project::TestProject, text_search::GrepOptions};
 
-    /// The server's answer to `grep <args>` for the index at `root`: exit code, stdout, stderr.
     fn run(args: &[&str], root: &Path) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: "grep".into(),
@@ -27,7 +26,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None, savings: None });
+        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

@@ -5,7 +5,7 @@ use ::server_core::protocol::ToolResult;
 use ::server_host::control::{call_tool, ControlFailure};
 use serde_json::{Map, Value};
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub fn ask_server_tool(
     env: &dyn Fn(&str) -> Option<String>,
@@ -13,16 +13,16 @@ pub fn ask_server_tool(
     arguments: Map<String, Value>,
     start: &Path,
     err: &mut dyn Write,
-) -> Result<(ToolResult, PathBuf), ControlFailure> {
+) -> Result<(ToolResult, bool), ControlFailure> {
     let state = command_state_dir(env, err).map_err(ControlFailure::Failed)?;
     let settings = match tool {
         "search" | "callers" | "node" | "explore" => super::savings_request_env(env, err),
         _ => Default::default(),
     };
     let folder = cli_data_folder(env);
-    let (result, index_root) = call_tool(&state, tool, arguments, start, folder.as_deref(), &settings)?;
+    let (result, rebuild_in_progress) = call_tool(&state, tool, arguments, start, folder.as_deref(), &settings)?;
     if let Some(reason) = open_failure_reason(&result) {
         return Err(ControlFailure::Failed(reason));
     }
-    Ok((result, index_root))
+    Ok((result, rebuild_in_progress))
 }

@@ -34,7 +34,6 @@ impl CliCommand for AffectedCliCommand {
     }
 }
 
-/// Parses the request's words, collects the changed files and prints the report; the exit status.
 fn answer_affected(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let options = match parse_affected_command(&request.args, glyphs, out, err) {
@@ -43,7 +42,7 @@ fn answer_affected(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Wri
     };
     let stdin = request.stdin.as_deref().filter(|_| options.options.contains_key("--stdin")).unwrap_or("");
     let changed = changed_files(&options.positionals, stdin, &call.index_root);
-    match affected_report(&changed, &options, glyphs, out, err, request.folder.as_deref(), &|| {
+    match affected_report(&changed, &options, glyphs, out, err, call.rebuild_in_progress, &|| {
         call.projects.open_in(&call.index_root, request.folder.as_deref())
     }) {
         Ok(()) => 0,

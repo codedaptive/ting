@@ -37,7 +37,6 @@ mod integration {
         answer_in(root, args, None)
     }
 
-    /// The answer to a request naming the data folder `folder`, from a table that opens other folders as the server's does.
     fn answer_in(root: &Path, args: &[&str], folder: Option<&str>) -> CliCommandAnswer {
         let request = CliCommandRequest {
             command: "status".into(),
@@ -53,7 +52,7 @@ mod integration {
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
             |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
         )));
-        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None, savings: None })
+        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, rebuild_in_progress: false, fresh_sync: None, savings: None })
     }
 
     #[test]
