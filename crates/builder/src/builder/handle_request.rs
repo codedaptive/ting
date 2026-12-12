@@ -1,11 +1,10 @@
-//! `handle_request`: answer one request (the fork's `BuilderService.handle` and `dispatch`).
-
 use std::path::Path;
 use std::time::Duration;
 
 use super::catch_up_layer::catch_up_layer;
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
+use super::ensure_open_root::ensure_open_root;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
@@ -21,25 +20,12 @@ use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer, SyncAnsw
 use ::index::SyncResult;
 use ::watch_sync::WatchSyncError;
 
-/// Runs `request` for the index folder it names (`folder`; absent is the default folder) and sends its one reply,
-/// whatever happens: `ensure` answers its `EnsureOutcome`, `seedWorktree` its
-/// `SeedOutcome` (`seed_worktree`; a seed that failed is still an `ok` reply), `sync` `{ "filesChanged": n, "sync":
-/// <SyncAnswer> }` (`n` the files added, changed or removed; `sync` absent and `n` 0 for a root another process owns),
-/// `syncPaths` its `PathsSync` (`{ "accepted", "refused", "changed" }`), `catchUpLayer` its `CatchUpOutcome`
-/// (`catch_up_layer`: `{ "kind": "caughtUp" }` or `{ "kind": "timedOut" }`), `cleanUpQueue` `{ "removed": n }`,
-/// `runMaintenance` its `MaintenanceReport`, `register` the `RegisteredProject` record written (`register_root`),
-/// `init` its `InitAnswer` (`init_root`), `index` the rebuild's `BuildAnswer` (`index_root`, which leaves
-/// `errors.log` alone when the request is `quiet`), `removeIndex`
-/// `{ "removed": bool }` (`remove_index_root`), and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
-/// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder
-/// does not hold, else `Error`). `init` and `index` also push their build's progress (`progress` pushes whose `request`
-/// is the request's id) before the reply. Blocks for as long as the request takes; `BuilderService::serve` runs each
-/// request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {
-        BuilderRequest::Ensure { project_path, folder, .. } => {
-            Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
+        BuilderRequest::Ensure { project_path, folder, open, .. } => {
+            let ensure = if open { ensure_open_root } else { ensure_root };
+            Ok(serde_json::to_value(ensure(shared, &project_path, folder.as_deref())).ok())
         }
         BuilderRequest::SeedWorktree { project_path, folder, .. } => {
             Ok(serde_json::to_value(seed_worktree(shared, Path::new(&project_path), folder.as_deref())).ok())

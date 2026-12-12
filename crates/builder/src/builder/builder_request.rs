@@ -1,29 +1,17 @@
-//! `BuilderRequest`: a request from the server to the index builder (the fork's `BuilderRequest` in
-//! `src/extensions/host/builder/protocol.ts`).
-
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::registry::ProjectKind;
 
-/// One request, a JSON object `{ "id", "op", ...args }` on one line, answered by exactly one `BuilderReply` with the
-/// same `id`. The fork's ops and field names kept here are `ensure` (`projectPath`, `anchorRoot`), and `caughtUp`,
-/// `sync` and `release` (`root`); the fork's `fence`, `drain` and `unfence` are not ported. `seedWorktree`
-/// (`projectPath`) is not the fork's: the fork at pin 4fdda779 has no such op. Tessera's `syncPaths` (`root`,
-/// `paths`), `catchUpLayer` (`root`, `timeoutMs`), `cleanUpQueue`, `runMaintenance`, `register` (`root`, `base`,
-/// `kind`), and `init`, `index` and `removeIndex` (`root`) ops are not the fork's. Every op that names a root or a
-/// project path also carries `folder`, the name of the index folder under that root the request means (SPEC rule
-/// 39); it is left out of the line when `None`, and an absent or null `folder` reads as `None`, the default folder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum BuilderRequest {
-    /// Make the index that answers `project_path` ready: hold it, or queue its seed or cold build.
-    /// `anchor_root` is the session anchor's root when the call came with one; it is data from the other side, so
-    /// anything but a string reads as no anchor. The builder does not use it yet (the worktree-seed feature does).
     Ensure {
         id: u64,
         project_path: String,
         #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "string_or_none")]
         anchor_root: Option<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        open: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
     },
