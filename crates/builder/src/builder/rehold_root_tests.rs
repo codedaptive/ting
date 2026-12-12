@@ -195,7 +195,7 @@ mod integration {
     }
 
     #[test]
-    fn idle_hold_release_closed_index_is_reheld_with_stored_open_intent() {
+    fn a_closed_index_is_reheld_open_from_its_stored_open_intent() {
         let root = indexed_repo("rehold-root-repo");
         let (service, _) = service("rehold-root");
         let key = root.to_string_lossy().into_owned();

@@ -272,7 +272,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn idle_hold_release_failed_cold_build_clears_open_intent() {
+    fn a_failed_cold_build_clears_the_open_intent() {
         let root = repo("cold-build-failed-open-intent");
         let (shared, _) = idle_shared("cold-build-failed-open-intent");
         std::fs::create_dir_all(database_path(&root)).unwrap();

@@ -33,7 +33,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn idle_hold_release_remove_index_clears_open_intent() {
+    fn removing_the_index_clears_the_open_intent() {
         use super::super::remove_index_root::remove_index_root;
 
         let root = indexed_repo("remove-index-open-intent");
