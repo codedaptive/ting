@@ -7,6 +7,7 @@ use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
+use super::queue_empty::queue_empty;
 use super::queue_place_of::queue_place_of;
 use super::register_root::register_root;
 use super::release_root::release_root;
@@ -53,6 +54,7 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         BuilderRequest::RunMaintenance { .. } => {
             run_maintenance(shared).map(|report| Some(serde_json::json!(report)))
         }
+        BuilderRequest::QueueEmpty { .. } => Ok(Some(serde_json::json!({ "empty": queue_empty(shared) }))),
         BuilderRequest::Register { root, base, kind, folder, .. } => {
             register_root(shared, &root, &base, kind, folder.as_deref()).map(|rec| serde_json::to_value(rec).ok())
         }

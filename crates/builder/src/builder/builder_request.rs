@@ -53,6 +53,7 @@ pub enum BuilderRequest {
     },
     CleanUpQueue { id: u64 },
     RunMaintenance { id: u64 },
+    QueueEmpty { id: u64 },
     Register {
         id: u64,
         root: String,
