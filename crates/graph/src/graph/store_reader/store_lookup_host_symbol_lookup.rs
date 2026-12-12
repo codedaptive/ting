@@ -1,5 +1,3 @@
-//! `SymbolLookupHost` for `StoreLookupHost`.
-
 use ::shared::Node;
 use crate::graph::reader::GraphReader;
 use crate::graph::symbol_lookup::SymbolLookupHost;
@@ -22,12 +20,12 @@ impl SymbolLookupHost for StoreLookupHost {
         let (catalog, reader) = &mut *state;
         if reader
             .as_mut()
-            .is_some_and(|held| matches!(held.is_current(&self.graph.store), Ok(false)))
+            .is_some_and(|held| matches!(held.is_current(self.graph.store()), Ok(false)))
         {
             *reader = None;
         }
         if reader.is_none() {
-            match SearchReader::open_current(&self.db_path, &self.graph.store) {
+            match SearchReader::open_current(&self.db_path, self.graph.store()) {
                 Ok(opened) => *reader = opened,
                 Err(err) => self.keep_error(err),
             }
@@ -36,7 +34,7 @@ impl SymbolLookupHost for StoreLookupHost {
             limit,
             ..self.options.clone()
         };
-        match search_nodes(&self.graph.store, catalog, reader, query, &options) {
+        match search_nodes(self.graph.store(), catalog, reader, query, &options) {
             Ok(results) => results.into_iter().map(|r| r.node).collect(),
             Err(err) => {
                 self.keep_error(err);
