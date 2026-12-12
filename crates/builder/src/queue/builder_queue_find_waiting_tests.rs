@@ -6,7 +6,7 @@ use super::{JobKind, QueuedJob};
 fn finds_a_waiting_job_in_enqueue_order_never_the_running_one() {
     let (_dir, _clock, mut queue) = open_queue("find-waiting");
     queue.enqueue(JobKind::Open, "/a", None, &[]).unwrap();
-    queue.lease().unwrap();
+    queue.lease(crate::Runner::Second).unwrap();
     let cold = queue.enqueue(JobKind::ColdBuild, "/b", None, &[]).unwrap();
     let sync = queue.enqueue(JobKind::Sync, "/b", None, &[]).unwrap();
     let rows: [(&str, fn(&QueuedJob) -> bool, Option<&str>); 4] = [

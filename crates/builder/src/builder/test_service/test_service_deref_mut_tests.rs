@@ -12,7 +12,7 @@ mod integration {
         let (mut guard, _recorded) = service("service-borrow-mut");
         let borrowed: &mut BuilderService = &mut guard;
         borrowed.stop(Duration::from_secs(60));
-        assert_eq!(borrowed.await_teardown(LONG), Some(2), "the runner and poller were joined");
+        assert_eq!(borrowed.await_teardown(LONG), Some(3), "the runners and poller were joined");
         assert!(borrowed.shared.lock().runner_done);
     }
 }

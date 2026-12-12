@@ -16,6 +16,7 @@ fn catch_job_panic_passes_an_answer_through_and_turns_a_panic_into_a_failure() {
         also_roots: vec![],
         attempt: 0,
         not_before_ms: 0,
+        size: crate::BuildSize::Large,
     };
     let rows: [(&str, Box<dyn FnOnce() -> JobOutcome>, JobOutcome); 3] = [
         ("an Ok answer", Box::new(|| Ok(None)), Ok(None)),

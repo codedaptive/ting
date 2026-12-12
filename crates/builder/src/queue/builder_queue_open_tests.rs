@@ -9,7 +9,6 @@ use super::{BuilderQueue, BuilderQueueError, JobKind, QueueClock, BUILDER_QUEUE_
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 
-/// A fresh state dir whose builder lease another owner heartbeated `age_secs` ago, written through the Kit.
 fn dir_with_foreign_lease(name: &str, age_secs: f64) -> TestDir {
     let dir = temp_dir(&format!("queue-{name}"));
     let foreign = DrainLease::with_ttl(&dir, &builder_stream().0, "dead-builder".into(), 15.0);
@@ -23,7 +22,7 @@ fn opens_the_queue_file_in_the_state_dir_with_the_lease_beside_it() {
     assert_eq!(BUILDER_QUEUE_FILENAME, "ccting-builder-queue.db");
     assert!(dir.join(BUILDER_QUEUE_FILENAME).is_file());
     assert!(dir.join(format!("{}.drain.lease", builder_stream().0)).is_file());
-    assert_eq!(queue.state().running, None);
+    assert!(queue.state().running.is_empty());
     assert!(queue.state().waiting.is_empty());
     drop(queue);
     assert!(!dir.join(format!("{}.drain.lease", builder_stream().0)).exists(), "dropping the queue lets the lease go");
@@ -68,9 +67,9 @@ fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_w
     let done = first.enqueue(JobKind::Sync, "/done", None, &[]).unwrap();
     let running = first.enqueue(JobKind::ColdBuild, "/running", None, &[]).unwrap();
     let waiting = first.enqueue(JobKind::ColdBuild, "/waiting", None, &[]).unwrap();
-    assert_eq!(first.lease().unwrap().id, done);
+    assert_eq!(first.lease(crate::Runner::Second).unwrap().id, done);
     first.complete(&done).unwrap();
-    assert_eq!(first.lease().unwrap().id, running);
+    assert_eq!(first.lease(crate::Runner::Main).unwrap().id, running);
     drop(first);
 
     let mut second = BuilderQueue::open(&dir, TestClock::at(clock.now_ms())).unwrap();
@@ -79,7 +78,7 @@ fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_w
     let ids: Vec<String> = second.state().waiting.into_iter().map(|job| job.id).collect();
     assert_eq!(ids, [running.clone(), waiting.clone()], "both wait again, in the order written");
     let mut ran = Vec::new();
-    while let Some(job) = second.lease() {
+    while let Some(job) = second.lease(crate::Runner::Main) {
         second.complete(&job.id).unwrap();
         ran.push(job.id);
     }

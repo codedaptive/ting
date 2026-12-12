@@ -25,6 +25,7 @@ pub(super) struct ServiceState {
     pub(super) next_generation: u64,
     pub(super) stopping: bool,
     pub(super) stopped: bool,
+    pub(super) runners_left: usize,
     pub(super) runner_done: bool,
     #[cfg(any(test, feature = "test-support"))]
     pub(super) teardown_done: bool,
@@ -58,6 +59,7 @@ impl ServiceState {
             next_generation: 1,
             stopping: false,
             stopped: false,
+            runners_left: 2,
             runner_done: false,
             #[cfg(any(test, feature = "test-support"))]
             teardown_done: false,

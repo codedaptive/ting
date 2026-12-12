@@ -1,14 +1,30 @@
-//! `pick_next`: which waiting job runs next (the fork's `pump` order).
+use super::lease_priority::lease_priority;
+use super::{QueuedJob, Runner};
 
-use super::QueuedJob;
+fn overlaps(a: &QueuedJob, b: &QueuedJob) -> bool {
+    a.folder == b.folder
+        && std::iter::once(&a.root)
+            .chain(&a.also_roots)
+            .any(|root| root == &b.root || b.also_roots.contains(root))
+}
 
-/// The index in `waiting` (enqueue order) of the job to lease at `now_ms`: first ready SYNC, else COLD, else
-/// MAINTENANCE (SPEC items 10 and 16), FIFO inside each class. A retry still in backoff is skipped; none if no job is ready.
-pub(super) fn pick_next(waiting: &[QueuedJob], now_ms: u64) -> Option<usize> {
+pub(super) fn pick_next(
+    waiting: &[QueuedJob],
+    running: &[QueuedJob],
+    runner: Runner,
+    now_ms: u64,
+) -> Option<usize> {
     let ready = |job: &QueuedJob| job.not_before_ms <= now_ms;
-    waiting
+    let (index, job) = waiting
         .iter()
-        .position(|job| !job.kind.is_cold() && !job.kind.is_maintenance() && ready(job))
-        .or_else(|| waiting.iter().position(|job| job.kind.is_cold() && ready(job)))
-        .or_else(|| waiting.iter().position(|job| job.kind.is_maintenance() && ready(job)))
+        .enumerate()
+        .filter(|(_, job)| Runner::of(job) == runner && ready(job))
+        .filter(|(_, job)| !running.iter().any(|active| overlaps(job, active)))
+        .min_by_key(|(_, job)| lease_priority(job))?;
+    if job.kind.is_maintenance()
+        && running.iter().chain(waiting.iter().filter(|job| ready(job))).any(|other| !other.kind.is_maintenance())
+    {
+        return None;
+    }
+    Some(index)
 }

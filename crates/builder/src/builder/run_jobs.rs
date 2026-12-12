@@ -7,18 +7,20 @@ use super::push_queue_places::push_queue_places;
 use super::run_job::run_job;
 use super::service_shared::ServiceShared;
 use super::JobEvent;
+use crate::Runner;
 
 const IDLE_RECHECK: Duration = Duration::from_secs(1);
 
-pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
+pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
     let mut state = shared.lock();
     while !state.stopping {
-        let Some(job) = state.queue.lease() else {
+        let Some(job) = state.queue.lease(runner) else {
             let now = shared.options.clock.now_ms();
             let wait = state
                 .queue
                 .ready_at()
-                .map_or(IDLE_RECHECK, |at| Duration::from_millis(at.saturating_sub(now).max(1)));
+                .filter(|&at| at > now)
+                .map_or(IDLE_RECHECK, |at| Duration::from_millis(at - now));
             state = shared.wait(state, wait);
             continue;
         };
@@ -37,6 +39,7 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
             state = shared.lock();
         }
     }
-    state.runner_done = true;
+    state.runners_left -= 1;
+    state.runner_done = state.runners_left == 0;
     shared.notify();
 }

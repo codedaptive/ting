@@ -15,7 +15,7 @@ mod integration {
         let mut state = shared.lock();
         let id = queue_seed(&shared, &mut state, &default_key(&key), &source).unwrap();
         let queue = state.queue.state();
-        assert!(queue.running.is_none());
+        assert!(queue.running.is_empty());
         assert_eq!(queue.waiting.len(), 1);
         let job = &queue.waiting[0];
         assert_eq!(job.id, id);

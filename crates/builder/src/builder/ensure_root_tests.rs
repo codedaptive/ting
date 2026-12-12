@@ -61,7 +61,7 @@ mod integration {
                 assert!(recorded.jobs.all().is_empty(), "{name}: nothing started");
                 let state = service.shared.lock();
                 assert!(state.queue.state().waiting.is_empty(), "{name}: nothing queued");
-                assert!(state.queue.state().running.is_none(), "{name}: nothing running");
+                assert!(state.queue.state().running.is_empty(), "{name}: nothing running");
             }
         }
     }
@@ -83,7 +83,7 @@ mod integration {
         assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
         assert!(recorded.jobs.all().is_empty(), "nothing started");
         assert!(state.queue.state().waiting.is_empty(), "nothing queued");
-        assert!(state.queue.state().running.is_none(), "nothing running");
+        assert!(state.queue.state().running.is_empty(), "nothing running");
     }
 
     #[test]
