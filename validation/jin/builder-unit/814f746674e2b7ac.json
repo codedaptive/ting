@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "df6da058ed893172242881e3ae2e0f182815063c57271aac1ad2e2182dbfdd40",
-    "before": "df6da058ed893172242881e3ae2e0f182815063c57271aac1ad2e2182dbfdd40",
+    "after": "0abd99621b3609ca8d5f27f5a4ff08e2e6bfc8ff203c490ef4155c9187dfd09d",
+    "before": "0abd99621b3609ca8d5f27f5a4ff08e2e6bfc8ff203c490ef4155c9187dfd09d",
     "clean": true,
-    "commit": "77d2ddccd90280bd62bf72e743ad1bd9f950728f",
+    "commit": "842c0a7ebe1310635d58b53da8a0583824acef63",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -304,7 +304,7 @@
       "crates/builder/src/builder/hold_root_tests.rs": "84d2e5bd7d71a5bf2cad66758f4f12effc6f691d82344cc87e214b2daa64508b",
       "crates/builder/src/builder/hold_search/compact_search_tests.rs": "7392b03aff37dd6df33c313b4fa5629fa8b2dee3e166ad8b86920e824fb156e4",
       "crates/builder/src/builder/hold_search/integration/mod.rs": "6f6b8bfb829fd5cf573a21c2fe00696cdd8664e9a272803391b75d3ae821fedc",
-      "crates/builder/src/builder/hold_search/integration/open_hold_search_tests.rs": "19670af6f698ecf9657bd723823e3fe5e53f3c884a044e4d26698f355b8add53",
+      "crates/builder/src/builder/hold_search/integration/open_hold_search_tests.rs": "a08d6c715e98377bab948acca558bb1a525305471233b73e534a5bc4d6520f49",
       "crates/builder/src/builder/hold_search/mod.rs": "5a7e06e5083478a8470a0babc6e4499fad2b9ebd518d6f518a1ed87ebad1823d",
       "crates/builder/src/builder/hold_search/put_back_search.rs": "5306f1895beb8fa46f2ab1889711f8dc5864f015a7aceb20fbfdba33d20968e8",
       "crates/builder/src/builder/hold_search/put_back_search_tests.rs": "186777d83b2d5bce6713b0c7c5fe464e4b4ee42d21386d577be96065178f84cd",
@@ -4191,7 +4191,7 @@
       "crates/index/src/index/read_error_entry.rs": "ad47c56be63c2c862d8c2d3bf469f25cd39315762f6612b37ace4f94765c8eb3",
       "crates/index/src/index/read_error_entry_tests.rs": "6f2ab63188ff958aed391bacf86cad889269cbef89c477963181d1c9851ea37d",
       "crates/index/src/index/rebuild_search_beside.rs": "93cb0ce7949cdad2a056ca7011aaef4aab388f16c79adfbf5c93f46b5847d964",
-      "crates/index/src/index/rebuild_search_beside_tests.rs": "e1edd30828f2053e4e22e874c58c7a2a7e970250b46dfb55a3400ae74ff7647a",
+      "crates/index/src/index/rebuild_search_beside_tests.rs": "15d14f0598ee25ebc445ff22f9850635848697680f45b1ea5cf991989c40e51d",
       "crates/index/src/index/recorded_bundle.rs": "70725cde31c0080ad69d6ba0489507419b3cce5a5f08fa0ba65424f3ec280632",
       "crates/index/src/index/recorded_bundle_tests.rs": "2bf7fa935abe5ab1c8ec3eadfe40a77521650aeb11b2eb05556f49a0e8c034cf",
       "crates/index/src/index/resolution_outcome.rs": "736c4831bc70bdefe548249dc949be28e2b0a98d71be289463c5d6289d8c3464",
@@ -4332,8 +4332,8 @@
       "crates/index/src/resolve_pool/pool_machine.rs": "6d1e9d82055344fb5bcd4740ae8060367b7d108666b254ee285fa59c9b1eeb88",
       "crates/index/src/resolve_pool/read_pool_machine.rs": "0fcb56185de4616bf09df9c7d6d757b49cb4db9cb4a0863db20acefaeefd0f68",
       "crates/index/src/resolve_pool/read_pool_machine_tests.rs": "588462d363774d781293df754f563419c1816a69b552288e19c490755ee3ce93",
-      "crates/index/src/search/check_search.rs": "c4d72e1f22278cb373a3af54381518f4179840a725c44a1e0fdc71109b7777ac",
-      "crates/index/src/search/check_search_tests.rs": "6e7ac39b6fdcbc18b757ed1ca43abd9b97f772b58a4307071395f95ebed2d96a",
+      "crates/index/src/search/check_search.rs": "6f1a9a8e1ed75d727b231dd59a7aa1188175f7404e5abad9910e9bcf9e2afcf0",
+      "crates/index/src/search/check_search_tests.rs": "2b102e9ac5cbc1fab46ca5328a1765c569680c67bce81a5ef999bae9eed167df",
       "crates/index/src/search/discard_index.rs": "9e6c40b03e052429e84cbc8294f73459ee5870fb137788d2df6e26d4fd431f11",
       "crates/index/src/search/is_sink_warning.rs": "81f020b28ced761a7598b4eae4f9c9e555b20e4ace632ff7da4eb7ea9597e759",
       "crates/index/src/search/is_sink_warning_tests.rs": "a14c4e41db97cc2e1c6a7f095816c73da14685e73550b4a0166483437e1917ff",
@@ -4341,21 +4341,21 @@
       "crates/index/src/search/no_search_sink.rs": "ccaa07bffd41ad170095fe29113c1bb9e99b8500a5630f2e18665747960ae3de",
       "crates/index/src/search/no_search_sink_tests.rs": "136a2f35d3de487add4e6da88eccccb21a389837f60fc809e3ecf5fc7f36271c",
       "crates/index/src/search/notify_search.rs": "f3c13ae451494fdfbbf79131e25842e6c30007ab23bee15554cd73c84bf724b1",
-      "crates/index/src/search/notify_search_tests.rs": "2e90fa33d0593bf22b031f22ab1ac985a6b2969ea06e417357f376077ec90959",
+      "crates/index/src/search/notify_search_tests.rs": "90e5a9717bddbff88d2cefc6f8d254c2eb557c150353e5cf69bc2187461b57c0",
       "crates/index/src/search/rebuild_search.rs": "066a3782c9b1612a655f00483b0f773ab63c73c884c4c5866a49dbee80dc3288",
       "crates/index/src/search/rebuild_search_nodes.rs": "d7f213970122833a86582d52c564a12782318882be38b3eb82180a0d8f599ef1",
       "crates/index/src/search/rebuild_search_nodes_tests.rs": "b358cfebd168d315d2981a6eca2de3994d4201e02f829361dc158f9563796c66",
       "crates/index/src/search/rebuild_search_tests.rs": "a7b8133d12fee1eb6c453ee3fd1b037f7435dbc42d52353582c2fafd06594a87",
-      "crates/index/src/search/recording_search_sink.rs": "16a7ad8e6556a63b34294de5b800b7a8503322f944ed3849e9c95e2e23242049",
-      "crates/index/src/search/recording_search_sink_tests.rs": "ee8eeab9489d3be8993f060857a6eb02eece1584d70873f82886a916388825bf",
+      "crates/index/src/search/recording_search_sink.rs": "ff5e2b155f506a2c828cc3fbbc3a4af6fc76ce68b8eb5e4cd3d4306314a162fc",
+      "crates/index/src/search/recording_search_sink_tests.rs": "1d64cfb759cf0bb2175a8fa92b6d03a75b3406cdccbb143d4857ebfe483376fe",
       "crates/index/src/search/search_test_support.rs": "37d6669660e266cba3546bf693a56f5a6108082d219f7248fc363715fbc1fd47",
       "crates/index/src/search/sink_call.rs": "15e8f28171c9579c1d6c5ac2061743d8482edbcb9382c7307048c0367ec31ad5",
       "crates/index/src/search/sink_warning.rs": "266195f5d0e68b48068701b7fcb56f9c30acd264aad7c14362fd791ee4fa3b82",
       "crates/index/src/search/sink_warning_tests.rs": "e998dae7972a54c2351b64a51a1cddbcdb8e21269c636fd0cf2d28a38c96c0d2",
       "crates/index/src/search/stamp_batch.rs": "5003c010ee0392382fb90d2513ce2e2e10acb21ab1ed65002019f310559aa75e",
       "crates/index/src/search/stamp_batch_tests.rs": "7b8a816227ca9736496c9401d1dd1ccc68020ebc14a26adfb5e5351fd4c5e1b0",
-      "crates/index/src/search/stamp_search.rs": "33bbce38dfd9d7a7b0c5eb27b52ccf449ae82fcb67bfa48da11fa048638f1934",
-      "crates/index/src/search/stamp_search_tests.rs": "9e177017700e68a86c6fda460b6f7a244f72dc70751225159c4bb6b502559198",
+      "crates/index/src/search/stamp_search.rs": "8bd2bf8378d58c8fa975df63cb8fe36742db6eb555bf23cf2ab05f3eecfc7723",
+      "crates/index/src/search/stamp_search_tests.rs": "4bbb0ef21fb58594e2fd06faa7c4a609b2edd0cffae4af876b4c1cc829fe41a2",
       "crates/index/src/search/store_nodes.rs": "c2ca77d946241b236a24efd25c5d0418e4e0d5bc139dbe76e16927fc525b8d94",
       "crates/index/src/search/store_nodes_tests.rs": "df57c5188e63b6f6e9fb09fa0eae5e9d6881690ee2f805ed3c345340fb6161a3",
       "crates/index/src/search/store_nodes_with.rs": "4b68b1179770336f3966436025b125dbb7224c644cf3d84ae6b09263ce1aa9a3",
@@ -11415,10 +11415,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "4ad5df8e1225fd3f",
+  "id": "814f746674e2b7ac",
   "log": {
-    "chars": 34910,
-    "hash": "1482aa75d885b48c6738d82802a643a325772eecddcef49cdea8c016969451b7"
+    "chars": 35296,
+    "hash": "907bda11c1e1a80f59d33a4641d2a6ebf537e9e0a2ebcfce65a722609c67c3ac"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -11428,7 +11428,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "1404437d91ad0e70ecdc680fad5595b714707e61e9d5b83713797c4d6eb8ca0c",
+  "signature": "9bf49b2a6c61f81baf8db970da20a9fae54bc222df8eaaccb0d793d4199fe6b5",
   "tests": {
     "earlier_list": "1b167f7edbb8381e",
     "failed": 0,
@@ -11439,11 +11439,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 6.92,
-    "cpu_seconds": 5.19,
+    "build_seconds": 126.0,
+    "cpu_seconds": 16.02,
     "load": null,
-    "started_ms": 1797032848143,
-    "wall_seconds": 22.507057917
+    "started_ms": 1797040628862,
+    "wall_seconds": 153.684380709
   },
   "tools": {
     "cargo": "1.100.1",
