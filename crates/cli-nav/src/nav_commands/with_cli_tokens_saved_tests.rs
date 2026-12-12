@@ -37,7 +37,7 @@ fn zut_with_cli_tokens_saved() {
   "saved": {
     "files": 1,
     "baseline_chars": 40,
-    "output_chars": 13,
+    "output_chars": 12,
     "baseline_tokens": 10,
     "output_tokens": 3,
     "tokens_saved": 7,

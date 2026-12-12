@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use server_core::savings::{unix_from_rfc3339, utc_rfc3339};
+use super::{unix_from_rfc3339, utc_rfc3339};
 use std::collections::BTreeMap;
 
 pub fn stats_from(log: &str, since_unix: u64, until_unix: u64) -> Value {

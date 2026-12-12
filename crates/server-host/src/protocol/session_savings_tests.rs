@@ -16,3 +16,13 @@ fn only_the_peer_supplies_the_key_and_switch_and_shares_credit_across_calls() {
         assert!(!Arc::ptr_eq(&savings.memory, &other.credited));
     }
 }
+
+#[test]
+fn only_repeated_warnings_are_suppressed() {
+    let last = std::sync::Mutex::new(None);
+    let mut out = Vec::new();
+    for warning in ["bad key\n", "bad key\n", "bad value\n"] {
+        super::session_savings::warn_once(&last, warning.as_bytes(), &mut out);
+    }
+    assert_eq!(out, b"bad key\nbad value\n");
+}

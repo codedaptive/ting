@@ -2,6 +2,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub(super) const LOG_NAMES: [&str; 2] = ["savings.jsonl.1", "savings.jsonl"];
 const SAVINGS_LOG_BOUND: u64 = 16 * 1024 * 1024;
 
 pub fn append_savings_line(state_dir: &Path, line: &str) {
@@ -10,7 +11,8 @@ pub fn append_savings_line(state_dir: &Path, line: &str) {
 
 pub(super) fn append_bounded(state_dir: &Path, line: &str, bound: u64) -> io::Result<()> {
     fs::create_dir_all(state_dir)?;
-    let log = state_dir.join("savings.jsonl");
+    let [previous, current] = LOG_NAMES;
+    let log = state_dir.join(current);
     match log.symlink_metadata() {
         Ok(meta) => {
             if !meta.is_file() {
@@ -21,7 +23,7 @@ pub(super) fn append_bounded(state_dir: &Path, line: &str, bound: u64) -> io::Re
                 return Ok(());
             }
             if meta.len().saturating_add(u64::try_from(line.len()).unwrap_or(u64::MAX)) > bound {
-                fs::rename(&log, state_dir.join("savings.jsonl.1"))?;
+                fs::rename(&log, state_dir.join(previous))?;
             }
         }
         Err(error) if error.kind() == io::ErrorKind::NotFound => (),
