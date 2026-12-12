@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::exit_grace::exit_grace;
+use super::hold_idle_timeout::{hold_idle_timeout, HOLD_IDLE_ENV};
 use super::job_log_file::job_log_file;
 use super::BuilderProcessOptions;
 use ::builder::queue::BUILDER_LEASE_TTL;
@@ -28,13 +29,6 @@ const QUEUE_RETRY: Duration = Duration::from_millis(250);
 const QUEUE_BUSY_MARGIN: Duration = Duration::from_secs(1);
 
 impl BuilderProcessOptions {
-    /// The builder of `state_dir`, as the fork's `main.ts` sets it up: job lines to `<state_dir>/builder.log`
-    /// (rotated past 4 MiB), diagnostics to stderr as `[Ting builder] <line>`, each held root's watcher on the
-    /// environment's debounce (`WatchOptions::from_env`) with its syncs, failures and degrade logged, the service's
-    /// default timings, the exit grace from `CCTING_BUILDER_EXIT_GRACE_MS` (default 30 s), and a dead builder's
-    /// queue lease waited out for `BUILDER_LEASE_TTL` plus 1 s. The service reads its environment
-    /// (`CCTING_NO_AUTO_SEED`, the cold-build delay knob) from this process's, per call; its home is this process's
-    /// (`real_home`), taken once here.
     pub fn new(state_dir: impl Into<PathBuf>) -> BuilderProcessOptions {
         let state_dir = state_dir.into();
         let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|line: &str| eprintln!("[Ting builder] {line}"));
@@ -45,7 +39,10 @@ impl BuilderProcessOptions {
             send: Arc::new(|_| {}),
             log,
             watch_options: Arc::new(move || watch_options(&watch_log)),
-            timing: BuilderTimings::default(),
+            timing: BuilderTimings {
+                hold_idle_timeout: hold_idle_timeout(std::env::var(HOLD_IDLE_ENV).ok().as_deref()),
+                ..BuilderTimings::default()
+            },
             clock: Arc::new(SystemClock),
             housekeeping: None,
             env: Arc::new(|name: &str| std::env::var(name).ok()),
