@@ -12,8 +12,10 @@ fn neighbour_cut_line_by_side_and_total() {
             "\n\n> Showing 20 of 101 callers; pass limit: 100 for the most (the CLI --limit 101 shows all)."),
         ("fractional callers", Callers, 1.5, 2,
             "\n\n> Showing 1.5 of 2 callers; pass limit: 2 to show all."),
+        ("callees above cap", Callees, 20.0, 101,
+            "\n\n> Showing 20 of 101 callees; pass limit: 100 for the most (the CLI --limit 101 shows all)."),
         ("fractional callees", Callees, 1.5, 2,
-            "\n\n> Showing 1.5 of 2 callees; pass `limit` (up to 100) to widen."),
+            "\n\n> Showing 1.5 of 2 callees; pass limit: 2 to show all."),
     ] {
         assert_eq!(neighbour_cut_line(side, limit, total), expected, "{case}");
     }

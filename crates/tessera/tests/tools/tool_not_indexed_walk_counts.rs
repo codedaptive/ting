@@ -126,6 +126,6 @@ macro_rules! overlay_rows {
     };
 }
 overlay_rows!(
-    overlay_inherits_base: ("base", None, json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"2 files not in the index"},{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}],"dataFiles":4})),
-    overlay_wins: ("top", Some(("4", "7", "2")), json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"4 files not in the index"},{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}],"dataFiles":9})),
+    overlay_inherits_base: ("base", None, json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"2 files not in the index"},{"kind":"incomplete-index","detail":"the index's last build or sync did not finish, and a sync is finishing it"}],"dataFiles":4})),
+    overlay_wins: ("top", Some(("4", "7", "2")), json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"4 files not in the index"},{"kind":"incomplete-index","detail":"the index's last build or sync did not finish, and a sync is finishing it"}],"dataFiles":9})),
 );

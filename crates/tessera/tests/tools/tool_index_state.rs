@@ -204,7 +204,7 @@ fn zit_index_state_incomplete_build() {
     let args = json!({"symbol":"target"});
     let result = handle_callers(&project, args.as_object().unwrap(), None);
     assert!(!result.is_error);
-    assert!(result.content[0].text.ends_with(&format!("May be missing edges: the index's last build or sync did not finish\nIndex: {REVISION} write {writes}")), "{}", result.content[0].text);
+    assert!(result.content[0].text.ends_with(&format!("May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\nIndex: {REVISION} write {writes}")), "{}", result.content[0].text);
 }
 
 fn stale_file((which, format): (&str, &str)) {
@@ -264,7 +264,7 @@ fn missing_symbol((which, incomplete): (&str, bool)) {
         _ => unreachable!(),
     };
     let line = if incomplete {
-        "May be missing edges: the index's last build or sync did not finish\n"
+        "May be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n"
     } else if which == "callees" { "" } else { "Complete.\n" };
     assert!(!result.is_error);
     assert_eq!(result.content[0].text, format!("No symbol \"zzzqqq\" found in the index\n\n{line}Index: {REVISION} write {writes}"));

@@ -20,6 +20,7 @@ pub mod find_all_symbols;
 pub mod find_symbol_matches;
 mod format_node_list;
 mod keep_shown;
+mod limit_hint;
 pub mod line_suffix;
 pub mod neighbour_answer;
 mod neighbour_answer_noting;
@@ -46,6 +47,7 @@ pub use find_all_symbols::find_all_symbols;
 pub use find_symbol_matches::find_symbol_matches;
 pub use format_node_list::format_node_list;
 pub(crate) use keep_shown::keep_shown;
+pub(crate) use limit_hint::limit_hint;
 pub use line_suffix::line_suffix;
 pub use neighbour_answer::neighbour_answer;
 pub use neighbour_answer_noting::neighbour_answer_noting;
@@ -78,6 +80,8 @@ mod file_miss_note_text_tests;
 mod format_node_list_tests;
 #[cfg(test)]
 mod keep_shown_tests;
+#[cfg(test)]
+mod limit_hint_tests;
 #[cfg(test)]
 mod line_suffix_tests;
 #[cfg(test)]

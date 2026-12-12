@@ -39,10 +39,6 @@ pub fn answer_symbol(
     answer_json_in_one_state_with_folder_marked(project, |p| symbol_read(p, query))
 }
 
-/// Whether the folder's checked-out revision has moved from the one the index records now: a read of nothing in one
-/// state of the index, with no sync (`read_moved_caught_up`), gives the move, whatever the read gave (an answer, an
-/// unsettled read, or the guidance for a layer not caught up over its base), and never a move while the index is
-/// copied in (rule 55).
 fn revision_moved_now(project: &IndexedProject) -> bool {
     let nothing = |_: &IndexedProject| OneStateAnswer::Answer {
         body: String::new(),
@@ -50,7 +46,7 @@ fn revision_moved_now(project: &IndexedProject) -> bool {
         completeness: None,
         used: Vec::new(),
     };
-    matches!(read_moved_caught_up(project, false, None, nothing), Ok((_, _, Some(_))))
+    matches!(read_moved_caught_up(project, false, None, nothing), Ok((_, _, Some(_), _)))
 }
 
 fn symbol_read(project: &IndexedProject, query: &str) -> (Value, Vec<FileRecord>) {

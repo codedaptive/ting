@@ -26,12 +26,13 @@ const HEAD: &str = "orphans — main...HEAD (merge base 1234567)\n\nsymbols with
 #[test]
 fn render_orphans_answer_ends_a_report_with_its_state() {
     let read_guidance = || OrphansAnswer::ReadGuidance { text: "✗ read guidance".into(), why: "the index has not caught up with 2 files".into(), used: vec!["src/a.rs".into(), "src/b.rs".into()] };
-    let rows: [(&str, StateRead<OrphansAnswer>, Vec<String>, bool, String); 13] = [
+    let rows: [(&str, StateRead<OrphansAnswer>, Vec<String>, bool, usize, String); 14] = [
         (
             "guidance as it is, no index lines",
             StateRead::Read { value: OrphansAnswer::Guidance("✗ guidance".into()), states: complete() },
             vec!["src/a.rs".into()],
             false,
+            0,
             "✗ guidance".into(),
         ),
         (
@@ -39,6 +40,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read { value: read_guidance(), states: complete() },
             vec![],
             false,
+            0,
             "✗ read guidance\n\nMay be missing edges: query not run: the index has not caught up with 2 files\nIndex: rev write 2".into(),
         ),
         (
@@ -46,6 +48,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read { value: read_guidance(), states: complete() },
             vec![],
             true,
+            0,
             "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]\n}\n".into(),
         ),
         (
@@ -56,13 +59,15 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec![],
             true,
-            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      },\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 0\n    }\n  ]\n}\n".into(),
+            0,
+            "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish, and a sync is finishing it\"\n      },\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": null,\n      \"writes\": 0\n    }\n  ]\n}\n".into(),
         ),
         (
             "read guidance as text, stale lines before the index line",
             StateRead::Read { value: read_guidance(), states: complete() },
             vec!["src/a.rs".into(), "src/b.rs".into()],
             false,
+            0,
             "✗ read guidance\n\nMay be missing edges: 2 files differ on disk from the index: src/a.rs, src/b.rs; query not run: the index has not caught up with 2 files\nStale: src/a.rs\nStale: src/b.rs\nIndex: rev write 2".into(),
         ),
         (
@@ -76,6 +81,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec!["src/a.rs".into()],
             true,
+            0,
             "{\n  \"message\": \"✗ read guidance\",\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"stale\",\n        \"detail\": \"1 file differs on disk from the index: src/a.rs\"\n      },\n      {\n        \"kind\": \"not-run\",\n        \"detail\": \"query not run: the index has not caught up with 2 files\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/top\",\n      \"revision\": \"top\",\n      \"writes\": 3\n    },\n    {\n      \"folder\": \"/base\",\n      \"revision\": null,\n      \"writes\": 7\n    }\n  ],\n  \"staleFiles\": [\n    \"src/a.rs\"\n  ]\n}\n".into(),
         ),
         (
@@ -83,6 +89,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read { value: report(false), states: complete() },
             vec!["src/a.rs".into(), "src/b.rs".into()],
             false,
+            0,
             format!("{HEAD}May be missing edges: 2 files differ on disk from the index: src/a.rs, src/b.rs\nStale: src/a.rs\nStale: src/b.rs\nIndex: rev write 2\n"),
         ),
         (
@@ -90,6 +97,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read { value: report(true), states: complete() },
             vec!["src/a.rs".into()],
             true,
+            0,
             "{\n  \"basis\": \"main...HEAD\",\n  \"mergeBase\": \"123456789\",\n  \"added\": 0,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"stale\",\n        \"detail\": \"1 file differs on disk from the index: src/a.rs\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ],\n  \"staleFiles\": [\n    \"src/a.rs\"\n  ]\n}\n".into(),
         ),
         (
@@ -97,7 +105,16 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read { value: report(false), states: complete() },
             vec![],
             true,
+            0,
             format!("{HEAD}Complete.\nIndex: rev write 2\n"),
+        ),
+        (
+            "complete layer with pending references",
+            StateRead::Read { value: report(false), states: complete() },
+            vec![],
+            false,
+            2,
+            format!("{HEAD}May be missing edges: the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution\nIndex: rev write 2\n"),
         ),
         (
             "unfinished layer and a stale file",
@@ -107,7 +124,8 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec!["src/a.rs".into()],
             false,
-            format!("{HEAD}May be missing edges: 1 file differs on disk from the index: src/a.rs; the index's last build or sync did not finish\nStale: src/a.rs\nIndex: no revision write 0\n"),
+            0,
+            format!("{HEAD}May be missing edges: 1 file differs on disk from the index: src/a.rs; the index's last build or sync did not finish, and a sync is finishing it\nStale: src/a.rs\nIndex: no revision write 0\n"),
         ),
         (
             "json report, layers top first",
@@ -120,6 +138,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             },
             vec![],
             false,
+            0,
             "{\n  \"basis\": \"main...HEAD\",\n  \"mergeBase\": \"123456789\",\n  \"added\": 0,\n  \"orphans\": [],\n  \"guessed\": [],\n  \"excluded\": {\n    \"test\": 0,\n    \"implementation\": 0,\n    \"constructor\": 0,\n    \"entry\": 0\n  },\n  \"preImageUnread\": 0,\n  \"searchUnread\": 0,\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/top\",\n      \"revision\": \"top\",\n      \"writes\": 3\n    },\n    {\n      \"folder\": \"/base\",\n      \"revision\": null,\n      \"writes\": 7\n    }\n  ]\n}\n".into(),
         ),
         (
@@ -127,6 +146,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Unsettled { states: complete() },
             vec![],
             false,
+            0,
             "May be missing edges: cut short by the index changing during all 3 reads\nIndex: rev write 2\n".into(),
         ),
         (
@@ -134,12 +154,13 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Unsettled { states: complete() },
             vec![],
             true,
+            0,
             "{\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"cut-short\",\n        \"detail\": \"cut short by the index changing during all 3 reads\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]\n}\n".into(),
         ),
     ];
     let mut failures = Vec::new();
-    for (label, outcome, stale, json, expected) in rows {
-        let actual = render_orphans_answer(outcome, &stale, json);
+    for (label, outcome, stale, json, pending, expected) in rows {
+        let actual = render_orphans_answer(outcome, &stale, json, pending);
         if actual != expected {
             failures.push(format!("{label}:\n  expected {expected:?}\n  actual   {actual:?}"));
         }

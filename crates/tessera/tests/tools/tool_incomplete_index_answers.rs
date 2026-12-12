@@ -8,7 +8,11 @@ use serde_json::{json, Value};
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{ToolCall, ToolResult};
-use ::store::{location::database_path, Store};
+use ::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
+use ::shared::test_support::TempDir;
+use ::store::{location::database_path, LayeredStore, Store, StoreBatch};
+use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
+use ::tool_support::project::with_indexed_project::with_indexed_project;
 use ::tool_explore::handlers::explore::handle_explore::handle_explore;
 use ::tool_grep::handlers::grep::handle_grep::handle_grep;
 use ::tool_nav::handlers::callees::handle_callees::handle_callees;
@@ -21,7 +25,7 @@ use ::tool_support::project::{open_indexed_project, IndexedProject};
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
 
-const DETAIL: &str = "the index's last build or sync did not finish";
+const DETAIL: &str = "the index's last build or sync did not finish, and a sync is finishing it";
 const SOURCE: &str = "pub fn target() { let marker = 7; }\npub fn caller() { target(); }\n";
 
 fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult {
@@ -42,7 +46,6 @@ fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult
 fn zit_incomplete_index_text_answers() {
     let repo = IndexedRepo::new("incomplete-text", &[("src/lib.rs", SOURCE)]);
     let project = repo.project();
-    // An empty prefix puts no check on how the answer starts. A miss row goes through the registry, named before its "-miss".
     let rows = [
         ("status", json!({}), ""),
         ("files", json!({"format":"flat"}), ""),
@@ -82,6 +85,89 @@ fn zit_incomplete_index_text_answers() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+fn check_pending_text_answers(count: u32, marked: bool, resolved: bool, overlay: bool, detail: Option<&str>) {
+    let repo = IndexedRepo::new("pending-text", &[("src/lib.rs", SOURCE)]);
+    let writer = Store::open_writer(&database_path(repo.root())).unwrap();
+    let caller = writer.nodes_by_name("caller").unwrap().remove(0).id;
+    let references: Vec<_> = (0..count).map(|line| UnresolvedReference {
+        from_node_id: caller.clone(),
+        reference_name: format!("waiting_{line}"),
+        reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+        line: line + 1,
+        column: 0,
+        file_path: Some("src/lib.rs".into()),
+        language: Some(Language::Rust),
+        candidates: None,
+        row_id: None,
+    }).collect();
+    writer.write_batch(&StoreBatch { references: &references, ..StoreBatch::default() }).unwrap();
+    if resolved {
+        let ids: Vec<_> = writer.pending_references_after(0, usize::try_from(count).unwrap(), None).unwrap()
+            .iter().map(|reference| reference.row_id.unwrap()).collect();
+        writer.delete_references_by_row_id(&ids).unwrap();
+    }
+    if marked {
+        writer.begin_index_job(1000).unwrap();
+    }
+    writer.close().unwrap();
+
+    let layer_dir = TempDir::new("pending-overlay");
+    if overlay {
+        std::fs::create_dir_all(layer_dir.path.join("src")).unwrap();
+        std::fs::write(layer_dir.path.join("src/lib.rs"), SOURCE).unwrap();
+        let layer = LayeredStore::create(
+            &database_path(&layer_dir.path),
+            Box::new(Store::open_reader(&database_path(repo.root())).unwrap()),
+        ).unwrap();
+        layer.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
+    }
+    let check = |project: &IndexedProject| {
+        let rows = [
+            ("callees", json!({"symbol":"caller"})),
+            ("search", json!({"query":"target"})),
+            ("node-symbol", json!({"symbol":"target"})),
+            ("explore", json!({"query":"target"})),
+        ];
+        let mut failures = Vec::new();
+        for (name, args) in rows {
+            let result = text_answer(project, name, &args);
+            let text = &result.content[0].text;
+            let index = if overlay { "\nIndex: no revision write 1\nIndex: no revision write 1" } else { "\nIndex: no revision write 1" };
+            let ok = match detail {
+                Some(detail) => text.ends_with(&format!("\n\nMay be missing edges: {detail}{index}")),
+                None => !text.contains("May be missing edges:") && text.ends_with(&format!("\n{index}")),
+            };
+            if result.is_error || !ok {
+                failures.push(format!("{name}: {text:?}"));
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    };
+    if overlay {
+        let handle = open_indexed_project_over(&layer_dir.path, &[repo.root().to_path_buf()]).unwrap();
+        with_indexed_project(handle.as_ref(), check).unwrap();
+    } else {
+        check(&repo.project());
+    }
+}
+
+mod zit_pending_index_text_answers {
+    use super::*;
+
+    macro_rules! rows {
+        ($($name:ident: $count:literal, $marked:literal, $resolved:literal, $overlay:literal, $detail:expr);+ $(;)?) => {
+            $(#[test] fn $name() { check_pending_text_answers($count, $marked, $resolved, $overlay, $detail); })+
+        };
+    }
+    rows!(
+        clear_mark_singular: 1, false, false, false, Some("the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution");
+        marked_plural: 2, true, false, false, Some("the index's last build or sync did not finish, and a sync is finishing it: 2 references wait for resolution");
+        clear_mark_thousands: 1000, false, false, false, Some("the index's last build or sync did not finish, and a sync is finishing it: 1,000 references wait for resolution");
+        overlay_base_pending: 1, false, false, true, Some("the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution");
+        resolved_mark_clear: 1, false, true, false, None;
+    );
+}
+
 #[test]
 fn zit_incomplete_index_json_answers() {
     let repo = IndexedRepo::new("incomplete-json", &[("src/lib.rs", SOURCE)]);
@@ -108,7 +194,7 @@ fn zit_incomplete_index_json_answers() {
                 let completeness = value.get("completeness");
                 let index = value.get("indexState").is_some();
                 let marked = if incomplete {
-                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}]}))
+                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":DETAIL}]}))
                         && text.find("\"completeness\"").zip(text.find("\"indexState\"")).is_some_and(|(a, b)| a < b) && index
                 } else {
                     completeness.is_none() && index
@@ -144,7 +230,7 @@ fn zit_held_job_empty_blast_carries_incomplete_index() {
     let prefix = "blast radius — working tree vs HEAD (depth 2)\n  changed: 0 files in 0 areas, 0 seed symbols\n  impacted: 0 symbols in 0 areas\n\nno indexed dependents outside the changed files themselves";
     for (held, ending) in [
         (false, "\n\nIndex: no revision write 1"),
-        (true, "\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 1"),
+        (true, "\n\nMay be missing edges: the index's last build or sync did not finish, and a sync is finishing it\nIndex: no revision write 1"),
     ] {
         if held {
             Store::open_writer(&database_path(&repo.root)).unwrap().begin_index_job(1000).unwrap();
