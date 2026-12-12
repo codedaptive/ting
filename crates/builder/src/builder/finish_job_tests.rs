@@ -10,6 +10,24 @@ use ::index::new_index_result;
 use super::builder_test_support::default_key;
 
 #[test]
+fn finishing_clears_idle_stamps_for_all_job_roots_only_in_its_folder() {
+    let (shared, _) = idle_shared("finish-idle");
+    let mut state = shared.lock();
+    for root in ["/a", "/b"] {
+        for folder in [None, Some("cg-alt")] {
+            let key = super::hold_key::HoldKey::of(std::path::Path::new(root), folder);
+            state.holds.insert(key, Hold { idle_since_ms: Some(10), ..Hold::opening(1) });
+        }
+    }
+    state.queue.enqueue_with_also_roots(JobKind::Seed, "/a", None, &[], &["/b".into()]).unwrap();
+    let job = state.queue.lease().unwrap();
+    finish_job(&mut state, &job, Ok(None));
+    for (key, hold) in &state.holds {
+        assert_eq!(hold.idle_since_ms, key.folder.as_ref().map(|_| 10), "{key:?}");
+    }
+}
+
+#[test]
 fn a_catch_up_that_ran_marks_its_hold_caught_up_and_its_waiters_get_the_outcome() {
     let (shared, _) = idle_shared("finish-catch-up");
     let mut state = shared.lock();
