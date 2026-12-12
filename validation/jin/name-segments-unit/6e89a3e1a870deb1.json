@@ -40,25 +40,25 @@
     "level": "unit"
   },
   "code": {
-    "after": "ca1ff382642668bf3eed2b4a99684025950b306d3d715bb44fd986e3c2a93e15",
-    "before": "ca1ff382642668bf3eed2b4a99684025950b306d3d715bb44fd986e3c2a93e15",
+    "after": "2294fab459f7896cd3568c6487eb1ac1f34eb714e2d608046352a5a818708476",
+    "before": "2294fab459f7896cd3568c6487eb1ac1f34eb714e2d608046352a5a818708476",
     "clean": true,
-    "commit": "ab3278d23f2f2eaa3c644dd302403cf362c22667",
+    "commit": "efe1961d65b44b67390d62b07d7510226773ad62",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
       ".gitignore": "6d0227b4bfeb50888c135980ddf64f7491bea9f0010bf78963b8d24612a53835",
-      "Cargo.lock": "75945ffd190725c85f64ad89e2e628669b02c98044a2b0f1ccc1f1a2e78a59a2",
-      "Cargo.toml": "fd17241d65e8af000195e407acd31af81bdddb56fb0f31820deadb65e48ded51",
-      "LICENSE": "d139d2d3c06e75ebdb219a6706878bd03db1f102bcfa04359988afd1e9962ba6",
+      "Cargo.lock": "9a557a0e8767233cc6ee55f0c820aa1abd48c78ccce633861755c1edccb27537",
+      "Cargo.toml": "04013cf6d4edbb7d04a443dfd608cbbe941e64b4c1de1cdcf87ff8c93de98230",
+      "LICENSE": "1e5095872f51c28911017b5d5eee0f599eb8b0dcf848868422531da48e366230",
       "Makefile": "9e84f8faa6e25a32844c72f8e15396dd32842af26c23254a1d0913009cef84f2",
-      "NOTICE": "0bc89966e08dfa618732207a37001142582133c86c1e916e30e3d6e8d152b278",
+      "NOTICE": "621770c4fd2c3bda7a38f0f42be7d5609963bb25678ec05064426863d69d320a",
       "crates/name-segments/Cargo.toml": "82aa6b8f391885a070c4a027b190e74a70df45e574e054f1de914a34b81ff8d8",
       "crates/name-segments/src/lib.rs": "4339a0f95c5112ab397c907382a9a90390b6b0f571f1d538769a32e40933e70d",
       "crates/name-segments/src/split_identifier_segments.rs": "2d9108c1984fb169432b72c152a069885bdc4a3525a9310d375099a8b256d61f",
       "crates/name-segments/src/split_identifier_segments_tests.rs": "222f3bb8b93370f072d4b7fbef79d924049ce31b6b44bb19a107636a6963c97a",
       "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
-      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
+      "install.sh": "59b70ba53f4b98e127f793ff4411935a888d218e43422badba66b04b484cfad3",
       "llms.txt": "ce0767345d0b4d697f29b6e1888d55245c83bef84296418c2d144794ebe2afa7",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
@@ -70,10 +70,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "5379ac9e061a0d9e",
+  "id": "6e89a3e1a870deb1",
   "log": {
-    "chars": 1697,
-    "hash": "8dcef5773b2b4e2ac0f89b37d55c27d8e9dfc4a524b0c9e662f788ad9468967c"
+    "chars": 1177,
+    "hash": "17068ace7a0677d6d92c91380e13664bc6140f1df8117d4ed29ab12e2ef9d24c"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -83,7 +83,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "eee2406b2d9657ab12c7f113475107616deff7f63da1d85dd3441bc08785afed",
+  "signature": "42eb36a63cec198fd1b43f72ed03cabe8dd5dd98465faa5b3ddb80b4d74e6a5c",
   "tests": {
     "earlier_list": "bab6c909c754e74b",
     "failed": 0,
@@ -94,11 +94,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 15.27,
-    "cpu_seconds": 0.85,
+    "build_seconds": 7.43,
+    "cpu_seconds": 0.95,
     "load": null,
-    "started_ms": 1797034260117,
-    "wall_seconds": 28.331648333
+    "started_ms": 1797069773581,
+    "wall_seconds": 15.924260791
   },
   "tools": {
     "cargo": "1.100.1",
