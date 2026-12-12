@@ -18,8 +18,14 @@ pub(super) fn choose_harnesses(env: &InstallEnv, opts: &InstallOptions, input: &
         let _ = writeln!(out, "no harness detected (claude, codex, grok); nothing to wire");
         return detected;
     }
-    if opts.yes || !env.interactive {
+    if opts.yes {
         return detected;
+    }
+    if !env.interactive {
+        let ids: Vec<&str> = detected.iter().map(|harness| harness.id()).collect();
+        let _ = writeln!(out, "detected: {}", ids.join(", "));
+        let _ = writeln!(out, "run with -y to wire them");
+        return Vec::new();
     }
     pick_harnesses(&detected, input, out)
 }

@@ -14,7 +14,10 @@ mod integration {
         let mut out = Vec::new();
         assert_eq!(ids(choose_harnesses(&env, &opts(&["--target", "claude,grok"]), &mut "".as_bytes(), &mut out)), ["grok"]);
         assert!(String::from_utf8(std::mem::take(&mut out)).unwrap().contains("skipped claude: not detected"));
-        assert_eq!(ids(choose_harnesses(&env, &opts(&[]), &mut "n\ny\n".as_bytes(), &mut out)), ["codex", "grok"]);
+        assert!(choose_harnesses(&env, &opts(&[]), &mut "n\ny\n".as_bytes(), &mut out).is_empty());
+        let message = std::str::from_utf8(&out).unwrap();
+        assert!(message.contains("detected: codex, grok\nrun with -y to wire them\n"));
+        assert_eq!(ids(choose_harnesses(&env, &opts(&["-y"]), &mut "".as_bytes(), &mut out)), ["codex", "grok"]);
         env.interactive = true;
         assert_eq!(ids(choose_harnesses(&env, &opts(&["-y"]), &mut "n\ny\n".as_bytes(), &mut out)), ["codex", "grok"]);
         assert_eq!(ids(choose_harnesses(&env, &opts(&[]), &mut "n\ny\n".as_bytes(), &mut out)), ["grok"]);
