@@ -1,15 +1,14 @@
-use super::DECLARED_INSTANCE_CONFIDENCE;
+use super::{is_type_use_edge, DECLARED_INSTANCE_CONFIDENCE};
 use ::shared::EdgeKind;
 use serde_json::{Map, Value};
 
-/// Port of suspects.ts `isCandidateEdge`, including SQLite's JSON confidence coercion.
 pub fn is_candidate_edge(
     kind: EdgeKind,
     metadata: Option<&Map<String, Value>>,
     source_file: Option<&str>,
     target_file: Option<&str>,
 ) -> bool {
-    if kind != EdgeKind::Calls {
+    if kind != EdgeKind::Calls && !is_type_use_edge(kind, metadata) {
         return false;
     }
     let Some(metadata) = metadata else {
