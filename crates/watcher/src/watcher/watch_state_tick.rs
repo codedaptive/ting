@@ -1,6 +1,4 @@
-//! `WatchState::tick`: run whatever is due.
-
-use ::shared::git::canonical_path;
+use super::real_path;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -29,8 +27,7 @@ impl WatchState {
                 if !self.root.is_dir() {
                     self.degrade(&root_gone_reason());
                 }
-            } else if std::fs::canonicalize(&dir).ok().map(|_| canonical_path(&dir)).as_ref() != self.watched.get(&dir)
-            {
+            } else if real_path(&dir).ok().as_ref() != self.watched.get(&dir) {
                 self.unwatch_dir(&dir);
                 self.schedule_tree_refresh(now);
             }

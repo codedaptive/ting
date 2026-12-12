@@ -1,6 +1,3 @@
-//! `WatchSync::start`: watch a root and keep its index in step.
-
-use ::shared::git::canonical_path;
 use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex};
 
@@ -10,12 +7,11 @@ use super::run_driver::run_driver;
 use super::start_watcher::start_watcher;
 use super::watch_sync_state::WatchSyncState;
 use super::{SyncRunner, WatchSync, WatchSyncOptions};
-use ::watcher::WatchStartError;
+use ::watcher::{real_path, WatchStartError};
 
 impl WatchSync {
     pub fn start(root: &Path, options: WatchSyncOptions, runner: SyncRunner) -> Result<WatchSync, WatchStartError> {
-        std::fs::canonicalize(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
-        let root = canonical_path(root);
+        let root = real_path(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
         let state = Arc::new(Mutex::new(WatchSyncState::new(options.watch.debounce)));
         let watch = driver_watch_options(&root, &options, &state);
         let options = WatchSyncOptions { watch, ..options };
