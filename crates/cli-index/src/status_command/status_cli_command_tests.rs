@@ -54,7 +54,7 @@ mod integration {
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
             |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
         )));
-        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None })
+        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None, savings: None })
     }
 
     #[test]
