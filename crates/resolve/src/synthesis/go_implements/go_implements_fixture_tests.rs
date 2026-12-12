@@ -50,6 +50,7 @@ impl Go {
             language: Some(Language::Go),
             candidates: None,
             row_id: None,
+            ..Default::default()
         });
         self
     }

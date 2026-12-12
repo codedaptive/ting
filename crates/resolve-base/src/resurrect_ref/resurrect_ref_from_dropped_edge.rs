@@ -41,5 +41,6 @@ pub fn resurrect_ref_from_dropped_edge(
         language: Some(source_language),
         candidates: None,
         row_id: None,
+        ..Default::default()
     })
 }

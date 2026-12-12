@@ -99,6 +99,7 @@ fn rit_synthesis_is_due_on_the_key_or_a_pending_reference() {
         language: Some(Language::Swift),
         candidates: None,
         row_id: None,
+        ..Default::default()
     };
     p.store().write_batch(&StoreBatch { references: &[pending], ..StoreBatch::default() }).expect("write");
     assert!(synthesis_due(p.store()).expect("due"), "key at 0, one reference pending");

@@ -29,6 +29,7 @@ mod integration {
             language: Some(Language::Go),
             candidates: None,
             row_id: None,
+            ..Default::default()
         };
         let temp = TempStore::new("synthesis-failed-from-nodes");
         let references = [

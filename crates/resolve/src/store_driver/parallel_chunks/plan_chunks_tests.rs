@@ -14,6 +14,7 @@ fn batch(paths: &[Option<&str>]) -> Vec<UnresolvedReference> {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }).collect()
 }
 

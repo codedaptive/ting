@@ -18,6 +18,7 @@ fn reference(name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 
