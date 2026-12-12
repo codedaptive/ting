@@ -24,6 +24,7 @@ macro_rules! note_cases {
                     language: None,
                     candidates: None,
                     row_id: None,
+                    ..Default::default()
                 }];
                 let writer = ::store::Store::open_writer(&db).unwrap();
                 writer.write_batch(&::store::StoreBatch { references: &references, ..Default::default() }).unwrap();

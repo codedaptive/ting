@@ -44,6 +44,7 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     }).collect();
     let writer = ::store::Store::open_writer(&db).unwrap();
     writer.write_batch(&::store::StoreBatch { references: &references, ..Default::default() }).unwrap();
@@ -63,10 +64,5 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
     assert!(text.contains("... (output truncated)"));
     assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n\nMay be missing edges: 3 unresolved references named target; cut short by the 15,000-unit output cap\nIndex: no revision write 1"), "unlinked note, completeness line or index line missing after truncation");
     let cut = text.split("\n\n> 3 references named").next().unwrap();
-    // Before the busy-1 rows: header 67 + 1, blank 1, a.rs heading 34 + 1, no-callers row 33 + 1, blank 1, b.rs
-    // heading 34 + 1 (174), busy-0's 100 rows of 118 + digits + 1 (12,092), blank 1, d.rs heading 34 + 1: 12,302.
-    // busy-1's rows come in caller-id byte order (caller-1-0, -1, -10..-19, -2, -20..): 3 rows of 120 and 19 of 121
-    // reach 14,961, and the next ends past 15,000; the last newline within it is at 14,960, past 80%, so the cut keeps
-    // 14,960 units and adds the 24-unit marker.
     assert_eq!(cut.encode_utf16().count(), 14_984);
 }
