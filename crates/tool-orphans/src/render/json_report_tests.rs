@@ -43,7 +43,7 @@ fn json_uses_fork_key_order_optional_conformances_js_numbers_and_completeness_la
     let edge = GuessEdge { source: "s".into(), source_name: "caller".into(), source_path: "a.rs".into(), line: 2, kind: "calls".into(), resolved_by: None, confidence: None };
     let mut one = edge.clone(); one.resolved_by = Some("exact-match".into()); one.confidence = Some(1.0);
     let mut fractional = edge.clone(); fractional.confidence = Some(0.4);
-    out.completeness = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file not in the index".into() }] };
+    out.completeness = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file not in the index".into() }], data_files: 0 };
     out.report.guessed.push(GuessedEntry { entry: with_conformance, edges: vec![edge, one, fractional], unresolved: vec![], mentions: vec![], edge_count: 3, unresolved_count: 0, mention_count: 0 });
     assert_eq!(json_report(&out), r#"{
   "basis": "main...HEAD",

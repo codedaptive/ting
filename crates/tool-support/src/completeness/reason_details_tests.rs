@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn each_kind_gives_its_words_or_none_when_it_does_not_apply() {
     let seven = ["a", "b", "c", "d", "e", "f", "g"];
-    let rows: [(ReasonKind, usize, &[&str], Option<&str>); 29] = [
+    let rows: [(ReasonKind, usize, &[&str], Option<&str>); 27] = [
         (ReasonKind::Unresolved, 1, &["parse"], Some("1 unresolved reference named parse")),
         (ReasonKind::Unresolved, 3, &["parse", "run"], Some("3 unresolved references named parse, run")),
         (ReasonKind::Unresolved, 9, &seven, Some("9 unresolved references named a, b, c, d, e, +2 more")),
@@ -31,8 +31,6 @@ fn each_kind_gives_its_words_or_none_when_it_does_not_apply() {
         (ReasonKind::NotRun, 0, &["search cannot run: x"], Some("query not run: search cannot run: x")),
         (ReasonKind::NotRun, 3, &["why", "other"], Some("query not run: why")),
         (ReasonKind::NotRun, 1, &[], None),
-        (ReasonKind::DataFiles, 4, &[], Some("4")),
-        (ReasonKind::DataFiles, 0, &[], None),
     ];
     for (kind, count, names, expected) in rows {
         let got = reason_details(kind, count, names);

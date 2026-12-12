@@ -50,7 +50,7 @@ fn evidence_is_capped_unread_warnings_follow_their_sections_and_completeness_is_
     let mention = MentionEvidence { path: "src/m.rs".into(), line: 8 };
     let out = OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport {
         added: 2, orphans: vec![entry.clone()], guessed: vec![GuessedEntry { entry, edges: vec![edge; 4], unresolved: vec![unresolved; 4], mentions: vec![mention; 4], edge_count: 5, unresolved_count: 6, mention_count: 7 }], excluded: Excluded { test: 1, implementation: 2, constructor: 3, entry: 4 }, pre_image_unread: 2, search_unread: 1, unresolved_refs: 0,
-    }, completeness: Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file not in the index".into() }] }, index_state: vec![], stale_files: vec![] };
+    }, completeness: Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "1 file not in the index".into() }], data_files: 0 }, index_state: vec![], stale_files: vec![] };
     assert_eq!(text_report(&out), concat!(
         "orphans — main...HEAD (merge base 1234567)\n\n",
         "symbols with no callers found (1)\n  src/a.rs:1-3  function  unused  (type conforms to Display, Debug)\n",
