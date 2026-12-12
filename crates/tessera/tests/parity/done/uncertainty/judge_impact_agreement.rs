@@ -35,19 +35,23 @@ pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdg
     }
 }
 
+fn requires_name_only(kind: &str, metadata: &Value) -> bool {
+    metadata["resolvedBy"] == "fuzzy"
+        && (kind == "calls" || (kind == "references" && metadata["typeQualified"] == true))
+}
+
 fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>) -> Option<String> {
     let field = |key: &str| edge.get(key).and_then(Value::as_str).unwrap_or("?");
     let named = format!("edge {} → {} ({})", field("source"), field("target"), field("kind"));
     let metadata = edge.get("metadata");
     let recorded = metadata.and_then(|m| m.get("confidence")).and_then(Value::as_f64).unwrap_or(1.0);
-    let fuzzy = metadata.and_then(|m| m.get("resolvedBy")).and_then(Value::as_str) == Some("fuzzy");
     let marked = edge.get("nameOnly").is_some();
     let name_only = edge.get("nameOnly") == Some(&Value::Bool(true));
     let listed = suspects.map(|s| s.ids.contains(&(field("source").to_string(), field("target").to_string())));
     if listed == Some(true) && !marked {
         return Some(format!("{named}: suspects lists it, but it carries no mark"));
     }
-    if fuzzy && field("kind") == "calls" && !name_only {
+    if metadata.is_some_and(|m| requires_name_only(field("kind"), m)) && !name_only {
         return Some(format!("{named}: bound `fuzzy`, but not `nameOnly`"));
     }
     if recorded < LOW_CONFIDENCE && !marked {
