@@ -25,7 +25,7 @@ mod integration {
     use ::host_lock::writer::REBUILD_LOCK_FILE;
 
     #[test]
-    fn idle_hold_release_existing_hold_receives_open_during_build() {
+    fn an_open_ensure_during_a_build_marks_the_existing_hold_open() {
         let root = repo("ensure-open-existing-hold");
         let (shared, _) = idle_shared_with("ensure-open-existing-hold", |options| {
             options.timing.open_wait = Duration::ZERO;
@@ -44,7 +44,7 @@ mod integration {
     }
 
     #[test]
-    fn idle_hold_release_foreign_build_does_not_leave_open_intent() {
+    fn an_open_ensure_during_another_process_build_stores_no_open_intent() {
         let root = repo("ensure-open-foreign-build");
         let other = OtherProcess::start();
         let (shared, _) = idle_shared_with("ensure-open-foreign-build", |options| {
