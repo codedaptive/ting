@@ -43,8 +43,6 @@ fn held(root: &Path, folder: Option<&str>) -> Hold {
     (root.to_path_buf(), root.to_path_buf(), folder.map(str::to_string))
 }
 
-/// Answers with the request it was given and whether it has a fresh-sync handle, and counts its calls; picks its
-/// own index when `own_index`, and then picks `own_root`.
 struct RequestProbe {
     calls: Arc<AtomicUsize>,
     own_index: bool,
@@ -56,7 +54,11 @@ impl CliCommand for RequestProbe {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let request = call.request;
         CliCommandAnswer {
-            stdout: format!("{} {:?} {}\n", request.command, request.args, call.index_root.display()),
+            stdout: if request.args == ["probeSavings"] {
+                json!(call.savings.as_ref().map(|s| (&s.session, s.line))).to_string()
+            } else {
+                format!("{} {:?} {}\n", request.command, request.args, call.index_root.display())
+            },
             stderr: format!("fresh sync: {}\n", call.fresh_sync.is_some()),
             exit_code: 3,
         }
@@ -130,6 +132,10 @@ mod integration {
             json!({"stdout": format!("callers [\"main\"] {root}\n"), "stderr": "fresh sync: false\n", "exitCode": 3})
         );
         assert_eq!(control_calls.load(Ordering::SeqCst), 1);
+        for (env, want) in [(json!({"CODETEAM_SESSION":"team"}), json!(["team", true])), (json!({}), json!(["", false]))] {
+            let params = json!({"command":"callers", "args":["probeSavings"], "launchDir":"/launch", "start":root, "env":env});
+            assert_eq!(reply(&control, params)["result"]["stdout"], want.to_string());
+        }
     }
 
     /// The server picks the root from `start`: the nearest initialized index at or above it, past a folder whose
