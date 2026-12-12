@@ -23,6 +23,7 @@ mod builder_queue_find_queued;
 mod builder_queue_find_waiting;
 mod builder_queue_filename;
 mod builder_queue_intake;
+mod builder_queue_is_idle;
 mod builder_queue_jobs_ahead;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
@@ -92,6 +93,8 @@ mod builder_queue_find_queued_tests;
 mod builder_queue_find_waiting_tests;
 #[cfg(test)]
 mod builder_queue_intake_tests;
+#[cfg(test)]
+mod builder_queue_is_idle_tests;
 #[cfg(test)]
 mod builder_queue_jobs_ahead_tests;
 #[cfg(test)]
