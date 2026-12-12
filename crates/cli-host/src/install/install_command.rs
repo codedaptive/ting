@@ -68,7 +68,7 @@ fn usage() -> String {
          a login service that keeps the server running (check it: {program} daemon). Grok Build's entry (added with `grok mcp add`),\n\
          and every entry on Windows, runs `{program} serve --mcp`.\n\n\
          Options:\n\
-         \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, grok (default: pick)\n\
+         \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, grok (default: pick; none without a terminal unless -y)\n\
          \x20 --mode <mode>        skill, mcp or both (default: ask; both with -y or no terminal)\n\
          \x20 --location <where>   global (home) or local (this project, for Claude); default global\n\
          \x20 --no-place           use the running binary where it is; do not copy it to ~/.local/bin\n\
