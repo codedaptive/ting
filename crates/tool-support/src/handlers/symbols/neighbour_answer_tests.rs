@@ -63,7 +63,7 @@ fn rit_the_limit_cut_is_said() {
     );
     assert_eq!(
         text,
-        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1\nIndex: no revision write 1"
+        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\n> Showing 1 of 2 callers; pass limit: 2 to show all.\n\nMay be missing edges: cut short by the limit of 1\nIndex: no revision write 1"
     );
 }
 

@@ -253,7 +253,7 @@ fn rit_fractional_neighbour_limit_retains_the_number_in_the_notice() {
         "{answer}"
     );
     assert!(
-        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1"),
+        answer.ends_with("\n\n> Showing 1.5 of 2 callers; pass limit: 2 to show all.\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1"),
         "{answer}"
     );
     let callees = repo.text("callees", json!({"symbol":"first", "limit":1.5}));

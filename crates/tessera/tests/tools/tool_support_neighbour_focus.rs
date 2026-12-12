@@ -38,7 +38,7 @@ fn rit_nav_rework_inside_and_outside_are_capped_independently_with_relationship_
         &edges,
         json!({"symbol":"target", "limit":1.5, "__cgSessionFocus":["src"]}),
     );
-    assert_eq!(text, "**Callers of target (1 found)**\n\n- a (function) - src/a.rs:2\n\n> Showing 1.5 of 2 callers; pass `limit` (up to 100) to widen.\n\n## Outside focus (2)\n\n- c (function) - srcx/c.rs:4 — via import\n- … +0.5 more (pass `limit` to widen)\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1");
+    assert_eq!(text, "**Callers of target (1 found)**\n\n- a (function) - src/a.rs:2\n\n> Showing 1.5 of 2 callers; pass limit: 2 to show all.\n\n## Outside focus (2)\n\n- c (function) - srcx/c.rs:4 — via import\n- … +0.5 more (pass `limit` to widen)\n\nMay be missing edges: cut short by the limit of 1.5\nIndex: no revision write 1");
 }
 
 #[test]
