@@ -1,10 +1,7 @@
-//! `on_disk` keys a file by its path under the root whether the root is given through a symlink or as its real
-//! folder: the symlinked root is the macOS form of the Windows verbatim-root mismatch.
-
 #[cfg(unix)]
 #[test]
 fn zit_on_disk_keys_a_file_under_a_symlinked_root() {
-    use super::answer_symbols_in::on_disk;
+    use super::super::answer_symbols_in::on_disk;
     use ::shared::test_support::TempDir;
 
     let tmp = TempDir::new("symbols-in-on-disk");
