@@ -5,6 +5,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[test]
+fn queue_empty_defaults_to_unknown() {
+    assert_eq!(RecordingBuilder::default().queue_empty(), None);
+}
+
+#[test]
 fn fresh_sync_defaults_to_none() {
     let builder = RecordingBuilder::default();
     assert!(builder.sync(Path::new("/fresh/root")).is_none());

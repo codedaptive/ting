@@ -1,5 +1,3 @@
-//! `Daemon::start`.
-
 use super::{
     accept_connections, acquire_server_lock, bind_first_usable_socket, refresh_server_lock,
     remove_own_server_lock, Accepting, Daemon, DaemonStartError, LockAcquire, ServerHello,
@@ -16,22 +14,9 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-// Only bounds unnoticed wall-clock jumps (such as sleep); other wakes use the exact next deadline.
 const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
 
 impl Daemon {
-    /// Becomes the server of the state dir `paths` describes, serving `engine` as `version`, and returns once
-    /// it listens. In order, as the fork's `tryAcquireDaemonLock` and `Daemon.start`: take the lock
-    /// (`LockHeld`, with the holder's record, when another candidate has it), bind the first usable socket,
-    /// rewrite the lock to name the socket bound (only while it still holds this process's record), then
-    /// start maintenance when there is a builder; set the table's pin check, start the pinned opener's first
-    /// pass when there is a builder (not waited for) and the housekeeping timer (`DaemonHousekeeping::start`);
-    /// then the idle closer and the accept loop; then the HTTP listener on the recorded port
-    /// (`start_http_listener`), whose failure is logged and leaves `http_port` None, never failing the start.
-    /// A failure after the lock was taken removes it and any socket, so the next launcher does not wait on a
-    /// lock naming a server that never listened.
-    /// `process_tools` is this process's `CCTING_MCP_TOOLS`, the allowlist of a client whose hello names
-    /// none.
     pub fn start(
         paths: &ServerPaths,
         engine: Engine,
@@ -90,8 +75,6 @@ impl Daemon {
                 LONGEST_WAIT,
             )
         });
-        // Read here from the process env, once per server, not from a `ServeEnv` field as the server's other
-        // settings are: `ServeEnv::from_process` (cli-support) does not read it.
         let every = housekeeping_interval(std::env::var(HOUSEKEEPING_INTERVAL_ENV).ok().as_deref());
         let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
         let stopping = Arc::new(AtomicBool::new(false));
@@ -107,7 +90,6 @@ impl Daemon {
             spawn_idle_closer(engine.projects.clone()),
             std::thread::spawn(move || accept_connections(listener, shared)),
         ];
-        // The detached server's stderr is its server.log.
         let http = start_http_listener(
             &paths.http_port_file,
             engine.clone(),
@@ -123,6 +105,7 @@ impl Daemon {
             http_port: http.as_ref().map(|listener| listener.port),
             stopping,
             install_change: Arc::new(Mutex::new(None)),
+            idle_exit: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
             clients,
