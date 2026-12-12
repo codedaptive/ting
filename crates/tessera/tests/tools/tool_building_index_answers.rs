@@ -71,7 +71,7 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
                     if phase != "unrecorded" && !result.is_error && text.starts_with("No relevant code found for") {
                         observed_miss = true;
                     }
-                    let marked = text.find("\nMay be missing edges: the index's last build or sync did not finish")
+                    let marked = text.find("\nMay be missing edges: the index's last build or sync did not finish, and a sync is finishing it")
                         .zip(text.find("\nIndex:")).is_some_and(|(mark, index)| mark < index);
                     if result.is_error || !marked {
                         failures.push(format!("{phase} {completion:?}: {text}"));
