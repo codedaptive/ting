@@ -3,8 +3,8 @@ use std::time::{Duration, Instant};
 
 use super::build_ask::BuildAsk;
 use super::running_builder::RunningBuilder;
+use super::BuildEvent;
 use ::builder::BuilderFreshness;
-use ::index::IndexProgress;
 use ::watch_sync::WatchSyncError;
 
 pub(super) type Answer = Option<Result<Option<serde_json::Value>, WatchSyncError>>;
@@ -22,7 +22,7 @@ pub(super) struct ClientState {
     pub(super) open_held: HashSet<(String, Option<String>)>,
     pub(super) building: Vec<((String, Option<String>), BuildAsk)>,
     pub(super) fresh: HashMap<(String, Option<String>), BuilderFreshness>,
-    pub(super) progress: HashMap<u64, Vec<IndexProgress>>,
+    pub(super) progress: HashMap<u64, Vec<BuildEvent>>,
 }
 
 impl ClientState {
