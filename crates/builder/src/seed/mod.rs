@@ -43,12 +43,10 @@ mod still_own;
 mod take_root_lock;
 mod take_writer_lock;
 mod wal_verdict;
-mod write_target_gitignore;
 pub use cleanup_plan::cleanup_plan;
 pub use discard_abandoned_index::discard_abandoned_index;
 pub(crate) use discard_index_files::discard_index_files;
 pub(crate) use discard_replaced_index::discard_replaced_index;
-pub(crate) use write_target_gitignore::write_target_gitignore;
 pub use is_abandoned_index::is_abandoned_index;
 pub use is_dead_staging::is_dead_staging;
 pub use is_seed_source::is_seed_source;
@@ -120,8 +118,6 @@ mod seed_error_display_tests;
 mod stamp_seed_nonce_tests;
 #[cfg(test)]
 mod take_writer_lock_tests;
-#[cfg(test)]
-mod write_target_gitignore_tests;
 #[cfg(test)]
 mod is_unfinished_index_tests;
 #[cfg(test)]
