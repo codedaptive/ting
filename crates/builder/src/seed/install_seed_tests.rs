@@ -1,50 +1,44 @@
-//! Tests of `install_seed`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
-
-use std::collections::BTreeMap;
-use repo_state::git::temp_dir;
-use store::{location::{database_path, index_dir}, Store};
-use super::{install_seed::install_seed, seed_files::SeedFiles, SeedError};
-
-#[test]
-fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
-    let root = temp_dir("install-target-taken");
-    let db = database_path(&root);
-    let store = Store::open_writer(&db).unwrap();
-    store.set_metadata("fixture", "target", 1).unwrap();
-    drop(store);
-    let dir = index_dir(&root);
-    let staged = root.join("stage");
-    std::fs::write(&staged, b"staged bytes").unwrap();
-    std::fs::write(dir.join("foreign"), b"foreign bytes").unwrap();
-    std::fs::write(dir.join(".gitignore"), b"user rules\n").unwrap();
-    let snapshot = || -> BTreeMap<_, _> {
-        std::fs::read_dir(&dir).unwrap().map(|entry| {
-            let entry = entry.unwrap();
-            (entry.file_name(), std::fs::read(entry.path()).unwrap())
-        }).collect()
-    };
-    let before = snapshot();
-    let mut files = SeedFiles {
-        target: root.to_path_buf(), dir: dir.clone(), db,
-        staged, gitignore: None, wal: None, staged_search: Vec::new(), installed_search: Vec::new(), cleaned: false,
-    };
-    assert_eq!(install_seed(&mut files, None), Err(SeedError::TargetTaken(root.to_path_buf())));
-    assert_eq!(snapshot(), before);
-}
-
 mod integration {
+    use std::collections::BTreeMap;
     use std::path::Path;
 
     use ::search::search::corpus::search_sidecar_path;
     use host_lock::writer::{writer_pid_path, WRITER_LOCK_FILE};
     use repo_state::git::temp_dir;
-    use store::location::{database_path, index_dir, DATABASE_FILENAME};
+    use store::location::{database_path, index_dir, DATABASE_FILENAME, GITIGNORE_CONTENT};
     use store::Store;
 
     use super::super::install_seed::install_seed;
     use super::super::live_holder::LiveHolder;
     use super::super::seed_files::SeedFiles;
     use super::super::{SeedError, SEED_NONCE_KEY};
+
+    #[test]
+    fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
+        let root = temp_dir("install-target-taken");
+        let db = database_path(&root);
+        let store = Store::open_writer(&db).unwrap();
+        store.set_metadata("fixture", "target", 1).unwrap();
+        drop(store);
+        let dir = index_dir(&root);
+        let staged = root.join("stage");
+        std::fs::write(&staged, b"staged bytes").unwrap();
+        std::fs::write(dir.join("foreign"), b"foreign bytes").unwrap();
+        let snapshot = || -> BTreeMap<_, _> {
+            std::fs::read_dir(&dir).unwrap().map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), std::fs::read(entry.path()).unwrap())
+            }).collect()
+        };
+        let mut expected = snapshot();
+        assert!(expected.insert(".gitignore".into(), GITIGNORE_CONTENT.as_bytes().to_vec()).is_none());
+        let mut files = SeedFiles {
+            target: root.to_path_buf(), dir: dir.clone(), db,
+            staged, gitignore: None, wal: None, staged_search: Vec::new(), installed_search: Vec::new(), cleaned: false,
+        };
+        assert_eq!(install_seed(&mut files, None), Err(SeedError::TargetTaken(root.to_path_buf())));
+        assert_eq!(snapshot(), expected);
+    }
 
     /// A seed of `target` whose staged copy is a closed index database.
     fn seed_files(target: &Path) -> SeedFiles {
