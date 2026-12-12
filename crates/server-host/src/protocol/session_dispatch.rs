@@ -33,7 +33,8 @@ impl Session {
                 json!({"tools": self.engine.registry.listed_definitions(&self.allowlist)})
             }
             "tools/call" => match self.tools_call(
-                params, self.anchor.as_ref(), None, None, None, &self.savings(&|name| std::env::var(name).ok()),
+                params, self.anchor.as_ref(), None, None, None,
+                &self.savings(&|name| std::env::var(name).ok(), ::shared::sensitive_path::real_home().as_deref()),
             ) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
