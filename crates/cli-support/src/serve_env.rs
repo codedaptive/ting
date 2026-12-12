@@ -4,6 +4,7 @@ use std::path::PathBuf;
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ServeEnv {
     pub mode: ServeMode,
+    pub login_service: bool,
     pub no_daemon: Option<String>,
     pub session: Option<String>,
     pub tokens_saved: Option<String>,

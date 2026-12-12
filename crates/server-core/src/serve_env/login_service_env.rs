@@ -1,0 +1,1 @@
+pub const LOGIN_SERVICE_ENV: &str = "CCTING_LOGIN_SERVICE";
