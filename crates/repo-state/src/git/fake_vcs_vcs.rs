@@ -1,5 +1,3 @@
-//! `FakeVcs`'s `Vcs` impl: record the question, answer from its field.
-
 use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
@@ -28,7 +26,7 @@ impl Vcs for FakeVcs {
 
     fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> {
         record(self, "files", dir);
-        Err(VcsError::Unavailable)
+        (self.files)(dir)
     }
 
     fn is_ignored(&self, dir: &Path, _: &Path) -> Result<bool, VcsError> {
