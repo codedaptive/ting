@@ -41,6 +41,37 @@ const PLAN: &str = r#"
     }
 "#;
 
+macro_rules! type_use_orphans_rows {
+    ($($name:ident: $metadata:expr => $guessed:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let repo = BlastRepo::new("type-use-orphans");
+            repo.write("src/caller.rs", "pub fn runner() {}\n");
+            repo.commit("base");
+            repo.git(&["tag", "base"]);
+            repo.write("src/target.rs", "pub fn target() {}\n");
+            repo.commit("add target");
+            repo.index();
+            crate::tool_edge_marks::write_type_use(&repo.root, "runner", "target", $metadata);
+            let result = handle_orphans(&repo.project(), json!({"base":"base", "format":"json"}).as_object().unwrap(), None);
+            let answer: Value = serde_json::from_str(&result.content[0].text).unwrap();
+            let guessed = answer["guessed"].as_array().unwrap().iter().find(|entry| entry["name"] == "target");
+            assert_eq!(guessed.is_some(), $guessed, "{answer}");
+            assert!(!answer["orphans"].as_array().unwrap().iter().any(|entry| entry["name"] == "target"), "{answer}");
+            let reasons = answer["completeness"]["reasons"].as_array().unwrap();
+            assert_eq!(reasons.iter().filter(|reason| reason["kind"] == "name-only").count(), usize::from($guessed), "{answer}");
+            if $guessed {
+                assert_eq!(reasons.iter().find(|reason| reason["kind"] == "name-only").unwrap()["detail"], "1 edge bound by name only");
+            }
+        }
+    )+};
+}
+
+type_use_orphans_rows!(
+    zit_type_use_orphans_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => true,
+    zit_type_use_orphans_plain: json!({"resolvedBy":"exact-match", "confidence":0.95}) => false,
+);
+
 #[test]
 fn zit_orphans_unresolved_reason_counts_each_reference_once_and_lists_names_once() {
     let repo = BlastRepo::new("orphans-completeness-two-unresolved");

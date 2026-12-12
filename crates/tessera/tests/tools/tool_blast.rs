@@ -30,6 +30,34 @@ fn head(text: &str) -> Vec<&str> {
     text.lines().take(3).collect()
 }
 
+macro_rules! type_use_blast_rows {
+    ($($name:ident: $metadata:expr, $strict:expr => $present:expr, $questionable:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let repo = BlastRepo::new("type-use-blast");
+            repo.write("src/core.rs", "pub fn target() -> u32 { 1 }\n");
+            repo.write("src/app.rs", "pub fn runner() {}\n");
+            repo.commit("base");
+            repo.write("src/core.rs", "pub fn target() -> u32 { 2 }\n");
+            repo.index();
+            crate::tool_edge_marks::write_type_use(&repo.root, "runner", "target", $metadata);
+            let text = repo.blast_text(json!({"format":"json", "strict":$strict}), &[]);
+            let answer: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let hit = answer["impacted"].as_array().unwrap().iter().find(|hit| hit["name"] == "runner");
+            assert_eq!(hit.is_some(), $present, "{answer}");
+            if let Some(hit) = hit {
+                assert_eq!(hit["questionable"] == true, $questionable, "{answer}");
+            }
+        }
+    )+};
+}
+
+type_use_blast_rows!(
+    zit_type_use_blast_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}), false => true, true,
+    zit_type_use_blast_fuzzy_strict: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}), true => false, false,
+    zit_type_use_blast_plain_strict: json!({"resolvedBy":"fuzzy", "confidence":0.5}), true => true, false,
+);
+
 #[test]
 fn rit_a_dirty_tree_is_blasted_against_head_and_reaches_both_callers() {
     let repo = committed("dirty");

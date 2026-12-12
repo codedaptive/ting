@@ -3,6 +3,31 @@ use ::tool_orphans::handlers::references::answer_references;
 
 use crate::xiu_b_fixture::{answer, assert_files, repo};
 
+macro_rules! type_use_references_rows {
+    ($($name:ident: $metadata:expr => $count:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let repo = crate::indexed_repo::IndexedRepo::new("type-use-references", &[
+                ("src/target.rs", "pub fn target() -> u32 { 1 }\n"),
+                ("src/caller.rs", "pub fn runner() {}\n"),
+            ]);
+            crate::tool_edge_marks::write_type_use(repo.root(), "runner", "target", $metadata);
+            let args = json!({"symbol":"src/target.rs::target", "format":"json"});
+            let result = answer(&repo, answer_references, args.clone());
+            assert!(result["places"].as_array().unwrap().iter().any(|place| place["file"] == "src/caller.rs"), "{result}");
+            let reasons = result["completeness"]["reasons"].as_array().unwrap();
+            assert_eq!(reasons.iter().filter(|reason| reason["kind"] == "name-only").count(), $count, "{result}");
+            let inline = answer(&repo, ::tool_orphans::handlers::inline_check::answer_inline_check, args);
+            assert_eq!(inline["call_sites"], json!([]), "{inline}");
+        }
+    )+};
+}
+
+type_use_references_rows!(
+    zit_type_use_references_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => 1,
+    zit_type_use_references_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => 0,
+);
+
 fn check_references(id: &str, files: &[&str], expected: &[Value], no_place: (&str, u32)) {
     let repo = repo();
     let result = answer(&repo, answer_references, json!({"symbol": id, "format": "json"}));

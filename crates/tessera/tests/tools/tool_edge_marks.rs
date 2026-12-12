@@ -6,6 +6,72 @@ use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
 
+pub(crate) fn write_type_use(root: &std::path::Path, source: &str, target: &str, metadata: serde_json::Value) {
+    let store = ::store::Store::open_writer(&::store::location::database_path(root)).unwrap();
+    let source = store.nodes_by_name(source).unwrap().into_iter().next().unwrap();
+    let target = store.nodes_by_name(target).unwrap().into_iter().next().unwrap();
+    let edge = ::shared::Edge {
+        source: source.id,
+        target: target.id,
+        kind: EdgeKind::References,
+        metadata: metadata.as_object().cloned(),
+        line: Some(source.start_line),
+        column: None,
+        provenance: None,
+    };
+    store.write_batch(&::store::StoreBatch { edges: &[edge], ..Default::default() }).unwrap();
+}
+
+macro_rules! type_use_marks_rows {
+    ($($name:ident: $metadata:expr => $marked:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let mut files = vec![
+                ("target.ts".to_string(), "export class Widget {}\n".to_string()),
+                ("caller.ts".to_string(), "export function runner() {}\n".to_string()),
+            ];
+            files.extend((0..500).map(|i| (format!("filler/{i}.ts"), "// filler\n".to_string())));
+            let refs: Vec<_> = files.iter().map(|(p, t)| (p.as_str(), t.as_str())).collect();
+            let repo = IndexedRepo::new("type-use-marks", &refs);
+            write_type_use(repo.root(), "runner", "Widget", $metadata);
+            let text = explore(&repo, json!({"query":"runner Widget"}));
+            let relationship = text.lines().find(|line| line.starts_with("- runner → Widget"))
+                .unwrap_or_else(|| panic!("{text}"));
+            assert_eq!(relationship.contains("[name only]"), $marked, "{relationship}");
+        }
+    )+};
+}
+
+type_use_marks_rows!(
+    zit_type_use_marks_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => true,
+    zit_type_use_marks_instance_certain: json!({"resolvedBy":"instance-method", "confidence":0.9, "typeQualified":true}) => false,
+    zit_type_use_marks_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => false,
+);
+
+macro_rules! type_use_impact_rows {
+    ($($name:ident: $metadata:expr => $marked:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let repo = IndexedRepo::new("type-use-impact", &[
+                ("target.ts", "export class Widget {}\n"),
+                ("caller.ts", "export function runner() {}\n"),
+            ]);
+            write_type_use(repo.root(), "runner", "Widget", $metadata);
+            let result = handle_impact(&repo.project(), json!({"symbol":"Widget", "format":"json"}).as_object().unwrap(), None);
+            let answer: serde_json::Value = serde_json::from_str(&result.content[0].text).unwrap();
+            let edges = answer["definitions"][0]["edges"].as_array().unwrap();
+            let edge = edges.iter().find(|edge| edge["kind"] == "references").unwrap();
+            assert_eq!(edge["nameOnly"] == true, $marked, "{answer}");
+        }
+    )+};
+}
+
+type_use_impact_rows!(
+    zit_type_use_impact_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => true,
+    zit_type_use_impact_instance_certain: json!({"resolvedBy":"instance-method", "confidence":0.9, "typeQualified":true}) => false,
+    zit_type_use_impact_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => false,
+);
+
 #[test]
 fn zit_edge_marks_on_explore_impact_and_flow() {
     let mut files = vec![

@@ -39,6 +39,31 @@ pub fn matches(strategy: &Strategy, x: &str) -> bool {
 }
 "#;
 
+macro_rules! type_use_callers_rows {
+    ($($name:ident: $metadata:expr => $reason:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let repo = IndexedRepo::new("type-use-callers", &[
+                ("target.ts", "export class Widget {}\n"),
+                ("caller.ts", "export function runner() {}\n"),
+            ]);
+            crate::tool_edge_marks::write_type_use(repo.root(), "runner", "Widget", $metadata);
+            let result = handle_callers(&repo.project(), json!({"symbol":"Widget", "format":"json"}).as_object().unwrap(), None);
+            let answer: serde_json::Value = serde_json::from_str(&result.content[0].text).unwrap();
+            let reasons = answer["completeness"]["reasons"].as_array().unwrap();
+            assert_eq!(reasons.iter().filter(|reason| reason["kind"] == "name-only").count(), $reason, "{answer}");
+            if $reason == 1 {
+                assert_eq!(reasons.iter().find(|reason| reason["kind"] == "name-only").unwrap()["detail"], "1 edge bound by name only");
+            }
+        }
+    )+};
+}
+
+type_use_callers_rows!(
+    zit_type_use_callers_fuzzy: json!({"resolvedBy":"fuzzy", "confidence":0.5, "typeQualified":true}) => 1,
+    zit_type_use_callers_plain: json!({"resolvedBy":"fuzzy", "confidence":0.5}) => 0,
+);
+
 #[test]
 fn callers_completeness() {
     let repo = IndexedRepo::new("completeness-callers", &[("src/lib.rs", SOURCE), ("src/unresolved.rs", UNRESOLVED), ("a.ts", NAME_TARGET), ("z.ts", NAME_CALLER)]);
