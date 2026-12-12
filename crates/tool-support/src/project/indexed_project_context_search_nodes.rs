@@ -15,9 +15,10 @@ impl IndexedProject {
         let mut reader = self.search()?;
         let had_reader = reader.is_some();
         let catalog = self.catalog()?;
-        self.probe_read();
+        let store = self.graph.store();
+        self.probe_read(store);
         let results = search_nodes_on_catalog(
-            self.graph.store(),
+            store,
             &catalog,
             &mut reader,
             query,
