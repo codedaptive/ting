@@ -1,5 +1,3 @@
-//! `Harness::id`: the harness's name on the command line and in the manifest.
-
 use super::harness::Harness;
 
 impl Harness {
@@ -7,7 +5,7 @@ impl Harness {
         match self {
             Harness::Claude => "claude",
             Harness::Codex => "codex",
-            Harness::Cursor => "cursor",
+            Harness::Grok => "grok",
         }
     }
 }

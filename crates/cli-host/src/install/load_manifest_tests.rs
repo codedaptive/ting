@@ -32,7 +32,11 @@ mod integration {
         assert!(!manifest.items[0].created_file);
         let mcp = &manifest.items[1];
         assert_eq!((mcp.kind, mcp.harness, mcp.command.as_deref(), mcp.created_file), (ItemKind::Mcp, Some(Harness::Claude), Some("/b/ccting"), true));
-        for bad in ["not json", "{}", r#"{"items":[{"kind":"other","path":"/x"}]}"#, r#"{"items":[{"kind":"skill"}]}"#] {
+        std::fs::write(&path, r#"{"items":[{"kind":"skill","path":"/a","harness":"cursor"},{"kind":"mcp","path":"/b","harness":"cursor"}]}"#).unwrap();
+        let retired = load_manifest(&path).unwrap().unwrap();
+        assert_eq!(retired.items.len(), 2);
+        assert!(retired.items.iter().all(|item| item.harness.is_none()));
+        for bad in [r#"{"items":[{"kind":"skill","path":"/a","harness":"bogus"}]}"#, "not json", "{}", r#"{"items":[{"kind":"other","path":"/x"}]}"#, r#"{"items":[{"kind":"skill"}]}"#] {
             std::fs::write(&path, bad).unwrap();
             assert_eq!(load_manifest(&path).err().unwrap(), format!("{} is not an install manifest", path.display()));
         }
