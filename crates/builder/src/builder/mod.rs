@@ -25,6 +25,9 @@ mod await_job;
 mod await_job_until;
 mod await_explicit_build;
 mod await_work_under_way;
+mod build_size_of;
+#[cfg(test)]
+mod build_size_of_tests;
 mod catch_job_panic;
 mod panic_message;
 mod queued_job;
