@@ -9,8 +9,8 @@ const CALLERS_CLI: &str = "cli\tcallers/q.cli-text\tcallers\tq";
 const CALLEES_CLI: &str = "cli\tcallees/q.cli-text\tcallees\tq";
 const CLI_JSON: &str = "cli\tcallers/q.cli-json\tcallers\tq\t-j";
 const WORDS: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
-const KIND: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
-const CALLERS_MCP_CUT: &str = "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:80";
+const KIND: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:30";
+const CALLERS_MCP_CUT: &str = "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:87";
 const CLI_CUT: &str = "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144";
 
 fn json(complete: bool, reasons: &str, truncated: bool) -> String {
@@ -32,6 +32,10 @@ fn zut_judge_reasons() {
         ("text: the MCP list's cut line, no reason", CALLERS_MCP, "- main (function) - a.rs:4\n- … +3 more; pass limit: 4 to show all.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("cut short, but no cut-short reason"), Some(2), CALLERS_MCP_CUT))),
         ("text: the MCP list's cut line, its reason", CALLERS_MCP, "- main (function) - a.rs:4\n- … +3 more; pass limit: 4 to show all.\n\nMay be missing edges: cut short by the limit of 1\n--- exit 0 ---\n".to_string(), Some((None, Some(4), WORDS))),
         ("text: the MCP list's over-100 cut line, no reason", CALLERS_MCP, "- main (function) - a.rs:4\n- … +249 more; pass limit: 100 for the most (the CLI --limit 250 shows all).\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("cut short, but no cut-short reason"), Some(2), CALLERS_MCP_CUT))),
+        ("text: the MCP list's cut line at 100, no reason", CALLERS_MCP, "- main (function) - a.rs:4\n- … +99 more; pass limit: 100 to show all.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("cut short, but no cut-short reason"), Some(2), CALLERS_MCP_CUT))),
+        ("text: the MCP list's limit over 100 is no cut line", CALLERS_MCP, "- main (function) - a.rs:4\n- … +249 more; pass limit: 250 to show all.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(4), WORDS))),
+        ("text: the MCP definition's over-100 cut line at 101, no reason", CALLERS_MCP, "**Callers of parse**\n- main (function) - a.rs:4\n\n> Showing 100 of 101 callers; pass limit: 100 for the most (the CLI --limit 101 shows all).\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("cut short, but no cut-short reason"), Some(4), CALLERS_MCP_CUT))),
+        ("text: the MCP definition's CLI limit of 100 or less is no cut line", CALLERS_MCP, "**Callers of parse**\n- main (function) - a.rs:4\n\n> Showing 1 of 50 callers; pass limit: 100 for the most (the CLI --limit 50 shows all).\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(6), WORDS))),
         ("text: the old MCP list line is no cut line", CALLERS_MCP, "- main (function) - a.rs:4\n- … +3 more (pass `limit` to widen)\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(4), WORDS))),
         ("text: the MCP definition's cut line, no reason", CALLERS_MCP, "**Callers of parse**\n- main (function) - a.rs:4\n\n> Showing 1 of 4 callers; pass limit: 4 to show all.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("cut short, but no cut-short reason"), Some(4), CALLERS_MCP_CUT))),
         ("text: the MCP definition's cut line, its reason", CALLERS_MCP, "**Callers of parse**\n- main (function) - a.rs:4\n\n> Showing 1 of 4 callers; pass limit: 4 to show all.\n\nMay be missing edges: cut short by the limit of 1\n--- exit 0 ---\n".to_string(), Some((None, Some(6), WORDS))),
