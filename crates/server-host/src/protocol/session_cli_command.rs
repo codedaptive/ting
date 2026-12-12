@@ -1,5 +1,3 @@
-//! `Session::cli_command`: the `ccting/cliCommand` request.
-
 use super::absolute_param::absolute_param;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
@@ -11,6 +9,7 @@ use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
+use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -53,22 +52,23 @@ impl Session {
             index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),
-            savings: None,
+            savings: Some(HostSavings::from_env(
+                self.engine.savings_dir.clone(),
+                &|name| request.env.get(name).cloned(),
+                Default::default(),
+                &mut std::io::sink(),
+            )),
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
     }
 }
 
-/// The answer for a command on `root`, whose first build is in progress (spec rule 39): the building note the MCP
-/// tools give for that root (`building_note`), on stdout with exit code 0.
 fn first_build_answer(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let answer = CliCommandAnswer { stdout: format!("{}\n", building_note(root)), stderr: String::new(), exit_code: 0 };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }
 
-/// `index_root`, after `engine`'s builder is asked to hold it in the folder `folder` keys, under its own repository
-/// anchor (`seed_worktree_index_in`).
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
     seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder);
     index_root

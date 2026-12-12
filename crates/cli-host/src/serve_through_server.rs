@@ -1,5 +1,3 @@
-//! `serve --mcp` as the proxy to the machine server.
-
 use super::install_liveness_watchdog;
 use super::install_ppid_watchdog;
 use ::cli_support::ServeEnv;
@@ -20,18 +18,6 @@ use std::io::{BufRead, Write};
 use std::path::Path;
 use std::sync::Arc;
 
-/// Proxies the session on `input`/`output` to the machine server of this user's state dir (`ProxyLink`,
-/// `run_proxy`), finding or starting it in the background (`reach_or_start_server`). The state dir is decided
-/// as every command decides it (`ServeEnv::state_dir_for_serve`): a set `CCTING_NO_DAEMON` gets its one
-/// "ignored" line on `errors` (server spec rule 42), and a state dir that cannot be named is Err with the sentence naming the bad
-/// value, before anything is served (rule 43). The client hello carries this process's pid, its host's
-/// (`CCTING_HOST_PPID`, else its parent), `launch_dir`, `focus` and its raw `CCTING_MCP_TOOLS`. The link's
-/// own session, anchored at `launch_dir` with the same focus and allowlist over `registry`, answers only the
-/// handshake, `ping` and the listings; while no server serves the session, each other request is answered with the
-/// error saying why (`ReachFailure`), and no index is ever opened here (rule 41). The parent-pid watchdog
-/// (`install_ppid_watchdog`) exits the process when its host is gone, and the liveness watchdog beats through the
-/// link. Before starting a server it stops one of an older release, its notices on stderr; while no server
-/// serves the session it tries again with the `CCTING_DAEMON_RETRY_MS` backoff.
 pub fn serve_through_server(
     launch_dir: &Path,
     focus: &[String],
@@ -50,6 +36,8 @@ pub fn serve_through_server(
     let host = parse_host_ppid(env.host_ppid.as_deref());
     let hello = ClientHello {
         ccting_client: 1,
+        session: env.session.clone().unwrap_or_default(),
+        tokens_saved: env.tokens_saved.clone().unwrap_or_default(),
         pid: std::process::id(),
         host_pid: host.or(Some(env.parent_pid)),
         launch_dir: Some(launch_dir.to_string_lossy().into_owned()),
@@ -62,16 +50,12 @@ pub fn serve_through_server(
     install_liveness_watchdog(env, move || beat.heartbeat());
     let version = env!("CARGO_PKG_VERSION");
     let connect = move || {
-        // An older server is stopped first; one that stays (not proven, or still shutting down) after it
-        // answered this launcher is the failure the proxy answers calls with.
         reach_or_start_server(&state, version, &hello_line, true).map_err(|f| f.to_string())
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());
     run_proxy(link, connect, retry, input)
 }
 
-/// The local session's opener. The proxy sends the session no tool call, so it is never reached; it opens no
-/// index all the same, because only the machine server opens projects.
 fn opens_nothing(_: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
     Err("serve --mcp opens no index; the Ting server answers tool calls.".to_string())
 }

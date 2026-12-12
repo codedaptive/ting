@@ -1,5 +1,3 @@
-//! The engine `serve` serves from.
-
 use super::{catch_up_layers, layer_bases};
 use ::builder::{read_layer_currency, CatchUpOutcome};
 use ::builder::registry::project_layer_of;
@@ -16,22 +14,6 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// An engine serving `registry` whose table opens each project from its index and closes one unused for `idle`.
-/// In the server's own data folder a root opens over its registered base stack (`layer_bases` on the layer records
-/// of `state_dir`, opened by the tools lane's `open_indexed_project_over`; a root with no overlay record opens as a
-/// plain index); in another folder a request names it opens over the same stack with every layer's index in that
-/// folder (`open_indexed_project_over_in`, server spec rule 39: a layer with no index there is refused as no index).
-/// The table's pin check is `root_is_pinned` on the registry of `state_dir`, so the idle close keeps a pinned root:
-/// the fork's `trimProjects` skips a pinned root with no mode gate (4fdda779 `src/mcp/tools.ts:3059`,
-/// `if (!this.closing && pinned(root)) continue;`). With `builder`, the call gate asks it to `ensure` when disk,
-/// open-handle, hold, seed or rebuild checks require it; before each open of a root the table does not hold in the
-/// server's own folder, outside the table's lock, it is asked to catch up each stale layer of the root's stack
-/// within the `fresh` wait's bound (`CCTING_FRESH_TIMEOUT_MS`; server spec rules 11 and 36), and a layer still
-/// behind is opened anyway; and every root whose row the table lets go of is released from it in that row's folder
-/// (`release_in` with the row's folder key, None for the server's own), so the root's holds in other folders stay.
-/// Stopping it stays with the caller, once the engine has shut down. None (no
-/// `builder_program` in the environment, as in `ServeEnv::from_process` and tests): no builder, and the engine
-/// answers from whatever indexes exist.
 pub(super) fn serve_engine(
     registry: impl Into<Arc<ToolRegistry>>,
     idle: Option<Duration>,
@@ -49,7 +31,7 @@ pub(super) fn serve_engine(
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
     let Some(builder) = builder else {
-        return Engine::new(registry, projects);
+        return Engine::new(registry, projects).with_savings_dir(state_dir.to_path_buf());
     };
     let releaser = builder.clone();
     let catcher = builder.clone();
@@ -67,5 +49,5 @@ pub(super) fn serve_engine(
             };
             catch_up_layers(root, &bases, is_stale, catch_up, Duration::from_millis(bound));
         }));
-    Engine::new(registry, projects).with_builder(builder)
+    Engine::new(registry, projects).with_savings_dir(state_dir.to_path_buf()).with_builder(builder)
 }

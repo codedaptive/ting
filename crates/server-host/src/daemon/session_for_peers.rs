@@ -1,5 +1,3 @@
-//! The session of one connection.
-
 use super::ClientPeers;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::resolve_repo_anchor;
@@ -7,11 +5,6 @@ use crate::engine::Engine;
 use crate::protocol::Session;
 use std::sync::Arc;
 
-/// The session for a connection whose hello gave `peers` (None: no hello), served from the server's shared
-/// `engine`. Its scope is its client's own, as the fork's daemon builds it: the anchor of its launch directory
-/// (none without one), its focus entries, and the allowlist its hello carried (`told`), or, from a client that
-/// sent none, this process's `CCTING_MCP_TOOLS` (`process_tools`, `untold`). It is a control session, the only
-/// kind answered `ccting/indexWrite`, when the hello was the ccting CLI's control hello (`ClientPeers::control`).
 pub fn session_for_peers(
     peers: Option<&ClientPeers>,
     engine: Arc<Engine>,
@@ -27,5 +20,6 @@ pub fn session_for_peers(
     };
     Session::shared(anchor, &focus, engine)
         .with_allowlist(allowlist)
+        .with_savings_peer(peers.and_then(|p| p.session.clone()), peers.and_then(|p| p.tokens_saved.clone()))
         .with_control_client(peers.is_some_and(|p| p.control))
 }

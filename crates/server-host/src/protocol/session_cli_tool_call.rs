@@ -1,5 +1,3 @@
-//! `Session::cli_tool_call`: the `ccting/cliToolCall` request.
-
 use super::absolute_param::absolute_param;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
@@ -9,6 +7,7 @@ use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{ErrorCode, ToolResult};
 use ::shared::git::{canonical_path, resolve_path};
+use ::server_core::savings::HostSavings;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -43,8 +42,15 @@ impl Session {
         }
         let anchor = cli_call_anchor(&index_root, &index_root, project_path);
         let key = folder_key(&index_root, folder);
-        let mut result =
-            self.tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref()).map_err(unnamed)?;
+        let savings = HostSavings::from_env(
+            self.engine.savings_dir.clone(),
+            &|name| params.get("env")?.get(name)?.as_str().map(String::from),
+            Default::default(),
+            &mut std::io::sink(),
+        );
+        let mut result = self
+            .tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref(), &savings)
+            .map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
         }
@@ -52,8 +58,6 @@ impl Session {
     }
 }
 
-/// The result of a CLI tool call on `root`, whose first build is in progress (spec rule 39): the building note the
-/// MCP tools give for that root, with `indexRoot` that root.
 fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let mut result = serde_json::to_value(ToolResult::text(building_note(root)))
         .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))?;
@@ -63,11 +67,6 @@ fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&
     Ok(result)
 }
 
-/// The anchor a CLI tool call is guarded by: the repository anchor of `launch_dir`, unless `project_path`
-/// (resolved against it) is outside that anchor and at or below `index_root`, as a start in a git repository
-/// nested below the root is. The index is the one picked for the command (server spec rule 39), so that call is
-/// anchored on `index_root` and what is below it, compared as outside git (canonical paths, no common dir). A
-/// path outside both is still refused by the guard, naming the repository anchor's root.
 fn cli_call_anchor(launch_dir: &Path, index_root: &Path, project_path: Option<&str>) -> RepoAnchor {
     let anchor = resolve_repo_anchor(launch_dir);
     let Some(given) = project_path else {

@@ -1,15 +1,12 @@
-//! The client hello botlink sends the machine server.
-
 use ::cli_support::ServeEnv;
 use ::server_host::daemon::ClientHello;
 use std::path::Path;
 
-/// The hello that makes a botlink session any MCP client's: this process's pid and no host pid, `launch_dir` as
-/// its repo anchor (so `projectPath` must lie inside it, as for every session), no focus, and this process's
-/// `CCTING_MCP_TOOLS` (`env.tools`, empty when unset) as its tool allowlist.
 pub fn bot_client_hello(env: &ServeEnv, launch_dir: &Path) -> ClientHello {
     ClientHello {
         ccting_client: 1,
+        session: env.session.clone().unwrap_or_default(),
+        tokens_saved: env.tokens_saved.clone().unwrap_or_default(),
         pid: std::process::id(),
         host_pid: None,
         launch_dir: Some(launch_dir.to_string_lossy().into_owned()),
