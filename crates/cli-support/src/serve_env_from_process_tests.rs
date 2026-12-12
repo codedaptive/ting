@@ -110,7 +110,7 @@ mod integration {
         let tmp = TempDir::new("serve-userprofile");
         let profile = tmp.join("profile");
         std::fs::create_dir(&profile).unwrap();
-        let expected = std::fs::canonicalize(&profile).unwrap().join(".local/state/ccting");
+        let expected = ::shared::git::canonical_path(&profile).join(".local/state/ccting");
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
