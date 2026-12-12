@@ -21,7 +21,7 @@ mod integration {
                 "running" | "waiting" => {
                     state.queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
                     if name == "running" {
-                        state.queue.lease().unwrap();
+                        state.queue.lease(crate::Runner::Second).unwrap();
                     }
                 }
                 "unclaimed" => {
