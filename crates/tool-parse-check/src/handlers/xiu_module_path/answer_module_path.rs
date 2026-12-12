@@ -12,31 +12,14 @@ use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::{FileRecord, Language};
 use ::source_files::detect_language;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
+use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::xiu::{bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED};
-use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
+use ::tool_support::handlers::{answer_json_in_one_state_marked, required_string};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::cell::OnceCell;
 use std::path::Path;
 
-/// Answers the `file` argument, a repo-relative or absolute path that need not exist, read as `language`, Tessera's
-/// language name. A missing, empty or non-string `file` or `language` is an error; a language other than `rust` or
-/// `python` answers `unsupported`, with the index state it is given in. A path that leaves the root (`inside_root`)
-/// answers `not_found` with the file as asked. Otherwise, when `fresh_sync` is lent and the file is stale, the root
-/// is caught up once (rule 57): the index holds a record and the file differs from it on disk or is gone from disk
-/// (`is_stale`), or it holds none and the file is on disk and Tessera indexes it (`indexes_path`). The answer then
-/// names the file by its index key, with the hash of its disk bytes read after that catch-up (null when it is not on
-/// disk), read in one state of the index: a file on disk that the index reads, or that Tessera would index, as
-/// another language answers `not_found`; any other file answers `module_path_json` of `module_path` over the index
-/// and the disk. A file with no record that Tessera does not index also carries `not_indexed` (rule 35). A rust or
-/// python answer for
-/// a file on disk, its `not_found` for another language included, carries `files`, `files_json` of the file in the
-/// same state, as the last of its own keys (before `completeness`, `indexState` and `staleFiles`); `unsupported`, the
-/// miss outside the root and the answer for a file not on disk carry none. Every answer that names the file uses its
-/// record, so a file still stale after the catch-up gives completeness `stale` and `staleFiles` (rules 53 and 57).
-/// The answer reads `mod` declarations from disk, the indexed files and an indexed file's language from the store
-/// (an unindexed file's language from its name and, for a Shopify theme's JSON, the theme's files on disk).
 pub fn answer_module_path(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -60,8 +43,6 @@ pub fn answer_module_path(
             .to_string(),
         );
     };
-    // `indexes_path` scans the root for a file on disk, so it runs at most once per call, and only when a file has
-    // no record.
     let indexable = OnceCell::new();
     let indexes = || *indexable.get_or_init(|| indexes_path(root, &rel));
     if let Some(fresh_sync) = fresh_sync {
@@ -74,15 +55,10 @@ pub fn answer_module_path(
         .filter(|path| path.is_file())
         .and_then(|path| std::fs::read(path).ok())
         .map(|bytes| bytes_hash(&bytes));
-    answer_json_in_one_state(project, |project| {
+    answer_json_in_one_state_marked(project, |project| {
         let used = used_records(project, [rel.as_str()]);
         let value = read_module_path(project, &rel, language, hash.as_deref(), used.first(), indexes);
-        OneStateAnswer::Answer {
-            body: serde_json::to_string_pretty(&value).unwrap_or_default(),
-            tail: String::new(),
-            completeness: (!stale_files(project.root(), &used).is_empty()).then(Completeness::default),
-            used,
-        }
+        (value, used)
     })
 }
 
