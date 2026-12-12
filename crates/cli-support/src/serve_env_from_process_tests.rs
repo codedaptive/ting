@@ -63,7 +63,6 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
         ("CCTING_PROJECT_IDLE_TIMEOUT_MS", "100"),
         ("CCTING_STATE_DIR", "/s"),
         ("XDG_STATE_HOME", "/xdg"),
-        ("HOME", "/h"),
         ("CCTING_HOST_PPID", "9"),
         ("CCTING_PPID_POLL_MS", "0"),
         ("CCTING_DAEMON_CLIENT_SWEEP_MS", "1"),
@@ -82,7 +81,6 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     assert_eq!(got.project_idle.as_deref(), Some("100"));
     assert_eq!(got.state_dir.as_deref(), Some("/s"));
     assert_eq!(got.xdg_state_home.as_deref(), Some("/xdg"));
-    assert_eq!(got.home, Some("/h".into()));
     assert_eq!(got.host_ppid.as_deref(), Some("9"));
     assert_eq!(got.ppid_poll.as_deref(), Some("0"));
     assert_eq!(got.client_sweep.as_deref(), Some("1"));
@@ -99,4 +97,45 @@ fn zut_reads_each_variable_and_keeps_the_parent_pid() {
 fn zut_xdg_state_home_preserves_absent_and_empty_values() {
     assert_eq!(ServeEnv::from_process(&env(&[]), 5).xdg_state_home, None);
     assert_eq!(ServeEnv::from_process(&env(&[("XDG_STATE_HOME", "")]), 5).xdg_state_home.as_deref(), Some(""));
+}
+
+#[cfg(windows)]
+mod integration {
+    use super::ServeEnv;
+    use ::shared::test_support::TempDir;
+    use std::path::PathBuf;
+
+    #[test]
+    fn zit_windows_without_home_finds_the_state_dir_under_userprofile() {
+        let tmp = TempDir::new("serve-userprofile");
+        let profile = tmp.join("profile");
+        std::fs::create_dir(&profile).unwrap();
+        let expected = std::fs::canonicalize(&profile).unwrap().join(".local/state/ccting");
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "serve_env_from_process_tests::integration::zit_userprofile_child",
+                "--nocapture",
+            ])
+            .env_remove("HOME")
+            .env_remove("CCTING_STATE_DIR")
+            .env_remove("XDG_STATE_HOME")
+            .env("USERPROFILE", profile)
+            .env("CCTING_TEST_EXPECT_STATE", expected)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed; 0 failed;"));
+    }
+
+    #[test]
+    fn zit_userprofile_child() {
+        let Some(expected) = std::env::var_os("CCTING_TEST_EXPECT_STATE") else {
+            return;
+        };
+        assert_eq!(
+            ServeEnv::from_process(&|n| std::env::var(n).ok(), 0).state_dir_for_serve(&mut Vec::new()),
+            Ok(PathBuf::from(expected))
+        );
+    }
 }
