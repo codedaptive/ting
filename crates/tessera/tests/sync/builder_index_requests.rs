@@ -171,6 +171,7 @@ fn zit_init_keeps_schemaless_database_when_foreign_writer_holds_it() {
     assert!(path.is_file(), "schemaless database was discarded");
     assert_eq!(std::fs::read(&path).unwrap(), b"");
     assert_eq!(std::fs::read(&lock_path).unwrap(), lock_before);
+    assert!(!folder.join(".gitignore").exists(), "a refused init wrote a .gitignore");
 }
 
 #[cfg(unix)]
