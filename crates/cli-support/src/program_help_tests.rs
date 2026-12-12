@@ -25,6 +25,8 @@ Commands:
                                            (same result as a fresh init)
   sync [options] [path]                    Sync changes since last index
   status [options] [path]                  Show index status and statistics
+  stats [options]                          Sum the recorded tokens-saved
+                                           estimates
   query [options] <search>                 Search for symbols in the codebase
   explore [options] <query...>             Explore an area: relevant symbols'
                                            source + call paths in one shot (same

@@ -12,14 +12,7 @@ const OPTIONS: [(&str, &str); 4] = [
     ("-h, --help", "display help for command"),
 ];
 
-/// The commands Ting builds, as (term, description), in the order the fork registers them and with its
-/// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
-/// resolution extensions), saying Ting, `.ccting/` and the bare MCP tool names where the fork names itself, then Ting's own Xiu commands (symbol, symbols-in, changed, parse-check, references,
-/// reachable, orphaned-by, module-path, imports, inline-check), install and uninstall; commander's own
-/// `help [command]` comes last. The suspects row carries the spec's sentence that edge confidence is a ranking, not
-/// a probability, in place of the fork's ranking phrase.
-/// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
-pub(crate) const COMMANDS: [(&str, &str); 38] = [
+pub(crate) const COMMANDS: [(&str, &str); 39] = [
     (
         "init [options] [path]",
         "Initialize Ting in a project directory and build the initial index",
@@ -28,6 +21,7 @@ pub(crate) const COMMANDS: [(&str, &str); 38] = [
     ("index [options] [path]", "Rebuild the full index from scratch (same result as a fresh init)"),
     ("sync [options] [path]", "Sync changes since last index"),
     ("status [options] [path]", "Show index status and statistics"),
+    ("stats [options]", "Sum the recorded tokens-saved estimates"),
     ("query [options] <search>", "Search for symbols in the codebase"),
     (
         "explore [options] <query...>",

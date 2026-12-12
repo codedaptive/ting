@@ -27,10 +27,10 @@ fn at(host: &str, port: u16, path: &str) -> BotHttp {
     })
 }
 
-/// A fake MCP HTTP server on a free port of 127.0.0.1. It answers every request 200 with session id `s-1`.
-/// The initialize POST gets serverInfo with the given version, or `not json` if no version is given.
-/// Other POSTs get empty tools and content; DELETE gets no body. Records requests until a STOP request.
-fn fake_server(initialize_version: Option<&'static str>) -> (u16, JoinHandle<Vec<(String, Option<String>)>>) {
+fn fake_server(
+    initialize_version: Option<&'static str>,
+    expected_key: &'static str,
+) -> (u16, JoinHandle<Vec<(String, Option<String>)>>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let server = std::thread::spawn(move || {
@@ -44,6 +44,7 @@ fn fake_server(initialize_version: Option<&'static str>) -> (u16, JoinHandle<Vec
             if method == "STOP" {
                 break;
             }
+            let mut key = None;
             let (mut session, mut length) = (None, 0);
             loop {
                 let mut field = String::new();
@@ -53,6 +54,8 @@ fn fake_server(initialize_version: Option<&'static str>) -> (u16, JoinHandle<Vec
                 };
                 if name.eq_ignore_ascii_case("Mcp-Session-Id") {
                     session = Some(value.trim().to_string());
+                } else if name.eq_ignore_ascii_case("Ccting-Session") {
+                    key = Some(value.trim().to_owned());
                 } else if name.eq_ignore_ascii_case("Content-Length") {
                     length = value.trim().parse().unwrap();
                 }
@@ -75,6 +78,9 @@ fn fake_server(initialize_version: Option<&'static str>) -> (u16, JoinHandle<Vec
             };
             write!(stream, "HTTP/1.1 200 OK\r\nMcp-Session-Id: s-1\r\nContent-Length: {}\r\n\r\n{reply}", reply.len())
                 .unwrap();
+            if session.is_none() {
+                assert_eq!(key.as_deref(), Some(expected_key));
+            }
             seen.push((method, session));
         }
         seen
@@ -159,13 +165,13 @@ mod integration {
             vec!["call", "explore"],
             vec!["rpc", r#"{"jsonrpc":"2.0","id":3,"method":"ping"}"#],
         ] {
-            let (port, server) = fake_server(Some(VERSION));
+            let (port, server) = fake_server(Some(VERSION), "team-a");
             let url = format!("http://127.0.0.1:{port}/mcp");
             let mut all: Vec<String> = args.iter().map(|s| s.to_string()).collect();
             all.extend(["--http".to_string(), url]);
             let code = botlink_command(
                 &all,
-                &ServeEnv::default(),
+                &ServeEnv { session: Some("team-a".into()), ..ServeEnv::default() },
                 Some(&tmp.path),
                 &mut std::io::empty(),
                 &mut Vec::<u8>::new(),
@@ -190,7 +196,7 @@ mod integration {
     #[test]
     fn zit_a_server_of_another_version_is_refused_and_its_session_ended() {
         let tmp = TempDir::new("bot-http-other-version");
-        let (port, server) = fake_server(Some("0.0.0-other"));
+        let (port, server) = fake_server(Some("0.0.0-other"), "");
         let mut stdout = Vec::new();
         let code = botlink_command(
             &["ping".into(), "--http".into(), format!("http://127.0.0.1:{port}/mcp")],
@@ -215,7 +221,7 @@ mod integration {
     #[test]
     fn zit_a_connect_that_fails_after_the_session_id_ends_that_session() {
         let tmp = TempDir::new("bot-http-bad-init");
-        let (port, server) = fake_server(None);
+        let (port, server) = fake_server(None, "");
         let err = connect_http_transport(&at("127.0.0.1", port, "/mcp"), &ServeEnv::default(), &tmp.path)
             .err()
             .unwrap();
