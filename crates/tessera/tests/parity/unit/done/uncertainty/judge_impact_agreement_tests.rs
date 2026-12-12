@@ -23,6 +23,11 @@ fn zut_judge_impact_agreement() {
         }
         edge
     };
+    let fuzzy_type_ref = |source: &str, marks| {
+        let mut e = edge("references", source, "fuzzy", None, marks);
+        e["metadata"]["typeQualified"] = json!(true);
+        e
+    };
     let answer = |edges: Vec<Value>| format!("{:#}\n--- exit 0 ---\n", json!({"definitions": [{"edges": edges}]}));
     for (case, edges, with_suspects, want) in [
         (
@@ -53,6 +58,8 @@ fn zut_judge_impact_agreement() {
         ("listed reference unmarked", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
         ("unlisted reference marked", vec![edge("references", "c", "fuzzy", None, Some((1.0, true)))], true, Some("suspects does not list it")),
         ("unlisted reference without confidence", vec![edge("references", "c", "fuzzy", None, None)], true, None),
+        ("fuzzy type-qualified reference, unmarked", vec![fuzzy_type_ref("c", None)], true, Some("bound `fuzzy`")),
+        ("listed fuzzy type-qualified reference marked name-only", vec![fuzzy_type_ref("b", Some((1.0, true)))], true, None),
     ] {
         let verdict = judge_impact_agreement("impact/q-json", &answer(edges), with_suspects.then_some(&suspects));
         assert_eq!((verdict.rule, verdict.answer.as_str(), verdict.line), (50, "impact/q-json", None), "{case}");
