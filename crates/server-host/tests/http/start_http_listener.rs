@@ -3,11 +3,10 @@ use ::server_host::http::{find_header, read_http_response, start_http_listener};
 use ::shared::test_repo::TempDir;
 use std::io::{BufReader, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::Arc;
 use std::time::Duration;
 
-// A hang guard, not a timing budget.
 const HANG_GUARD: Duration = Duration::from_secs(60);
 
 #[test]
@@ -21,7 +20,14 @@ fn zit_a_port_that_cannot_be_recorded_or_bound_is_logged_and_gives_no_listener()
     std::fs::write(&bad_file, "port").unwrap();
     for (file, named) in [(&held_file, format!("127.0.0.1:{port}")), (&bad_file, bad_file.display().to_string())] {
         let mut log = Vec::new();
-        let listener = start_http_listener(file, test_shared().engine, None, Arc::new(AtomicBool::new(false)), &mut log);
+        let listener = start_http_listener(
+            file,
+            test_shared().engine,
+            None,
+            Arc::new(AtomicBool::new(false)),
+            Arc::new(AtomicU64::new(0)),
+            &mut log,
+        );
         assert!(listener.is_none(), "{named}");
         let log = String::from_utf8(log).unwrap();
         assert_eq!(log.lines().count(), 1, "{log}");
@@ -34,12 +40,18 @@ fn zit_with_no_record_the_port_recorded_is_the_port_the_listener_serves() {
     let tmp = TempDir::new("http-listener-record");
     let file = tmp.path.join("http-port");
     let mut log = Vec::new();
-    let mut listener = start_http_listener(&file, test_shared().engine, None, Arc::new(AtomicBool::new(false)), &mut log)
-        .expect("a listener");
+    let mut listener = start_http_listener(
+        &file,
+        test_shared().engine,
+        None,
+        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicU64::new(0)),
+        &mut log,
+    )
+    .expect("a listener");
     assert!(log.is_empty(), "{}", String::from_utf8_lossy(&log));
     let recorded: u16 = std::fs::read_to_string(&file).unwrap().trim().parse().unwrap();
     assert_eq!(listener.port, recorded);
-    // The server answers on the recorded port: a GET is refused 405 with this process's pid.
     let mut client = TcpStream::connect(("127.0.0.1", recorded)).unwrap();
     client.set_read_timeout(Some(HANG_GUARD)).unwrap();
     client.write_all(b"GET /mcp HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").unwrap();

@@ -1,9 +1,3 @@
-//! The machine server's MCP streamable HTTP transport on 127.0.0.1 (spec items 20 and 21): the listener on the
-//! port recorded in the state dir (picked by install or the server, whichever needs it first), started and
-//! stopped with the server, HTTP/1.1 read and written with std alone, `POST /mcp` answered by the same
-//! `Session` a socket line is, the session an `initialize` POST's `Ccting-*` headers give, scoped as a
-//! socket client's hello would scope it, and the client side botlink and `<program> daemon` use.
-
 mod accept_http_connections;
 mod answer_http_request;
 mod answer_mcp_delete;
@@ -22,6 +16,7 @@ mod http_response_empty;
 mod http_session_entry;
 mod http_session_idle;
 mod http_sessions;
+mod http_sessions_counting;
 mod http_sessions_end;
 mod http_sessions_find;
 mod http_sessions_live_count;
@@ -84,6 +79,8 @@ mod answer_mcp_delete_tests;
 mod answer_mcp_post_tests;
 #[cfg(test)]
 mod find_header_tests;
+#[cfg(test)]
+mod http_sessions_counting_tests;
 #[cfg(test)]
 mod http_sessions_end_tests;
 #[cfg(test)]
