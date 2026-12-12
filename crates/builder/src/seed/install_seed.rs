@@ -14,23 +14,19 @@ use crate::folder::release_writer_lock_in;
 const SIDE_SUFFIXES: [&str; 3] = ["-wal", "-shm", "-journal"];
 
 pub(super) fn install_seed(files: &mut SeedFiles, folder: Option<&str>) -> Result<String, SeedError> {
-    ensure_gitignore(files)?;
+    let had_gitignore = files.dir.join(".gitignore").exists();
     if !take_writer_lock(&files.target, folder)? {
         return Err(SeedError::TargetLocked(files.target.clone()));
     }
-    let installed = ensure_gitignore(files).and_then(|()| link_into_place(files));
+    if !had_gitignore {
+        files.gitignore = OwnFile::read(&files.dir.join(".gitignore"));
+    }
+    let installed = link_into_place(files);
     if installed.is_err() {
         clean_up_seed_files(files, true);
     }
     release_writer_lock_in(&files.target, folder, WRITER_LOCK_FILE);
     installed
-}
-
-fn ensure_gitignore(files: &mut SeedFiles) -> Result<(), SeedError> {
-    if crate::folder::write_target_gitignore(&files.dir)? {
-        files.gitignore = OwnFile::read(&files.dir.join(".gitignore"));
-    }
-    Ok(())
 }
 
 fn link_into_place(files: &mut SeedFiles) -> Result<String, SeedError> {
