@@ -16,15 +16,22 @@ use std::path::Path;
 /// The fork's `--fresh` and `--checkpoint` are not declared, as for `query`: both are unknown options.
 const EXPLORE_OPTIONS: &[&str] = &["-p, --path <path>", "--max-files <number>"];
 
-/// Commander's help after the usage line, in its 80-column layout.
-const EXPLORE_HELP: &str =
-    "Explore an area: relevant symbols' source + call paths in one shot (same output\n\
+fn explore_help() -> String {
+    format!("Explore an area: relevant symbols' source + call paths in one shot (same output\n\
     as the explore MCP tool)\n\n\
     Edge confidence is a ranking of how the edge was bound, not a probability.\n\n\
+    Tokens saved: when the line is on, a text answer opens with\n\
+    `[ccting] saved ≈ N tokens (estimate)`, an estimate of the reading it replaced\n\
+    (the files holding the symbols it shows, at characters / 4, less the answer).\n\
+    It is off by default; `savings_line = true` in ~/.config/ccting/config.toml,\n\
+    CCTING_TOKENS_SAVED=1 or a session key turns it on.\n\
+    Every estimate is logged to ~/.local/state/ccting/savings.jsonl;\n\
+    `{PROGRAM_NAME} stats` sums them.\n\n\
     Options:\n\
     \x20 -p, --path <path>     Project path\n\
     \x20 --max-files <number>  Maximum number of files to include source from\n\
-    \x20 -h, --help            display help for command\n";
+    \x20 -h, --help            display help for command\n")
+}
 
 const FAILURE: &str = "Explore failed";
 
@@ -54,7 +61,7 @@ pub fn explore_command(
     if options.options.contains_key("--help") {
         return match write!(
             out,
-            "Usage: {PROGRAM_NAME} explore [options] <query...>\n\n{EXPLORE_HELP}"
+            "Usage: {PROGRAM_NAME} explore [options] <query...>\n\n{}", explore_help()
         ) {
             Ok(()) => 0,
             Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),

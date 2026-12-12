@@ -38,7 +38,7 @@ fn validation_json_answer_matches_the_owner_search_results() {
     let expected: Value = serde_json::from_str(&search_results_json(&hits)).unwrap();
     let actual: Value = serde_json::from_str(&r.out).unwrap();
     // One object (SPEC-ting-server rule 53): the results, then the finished fixture index's state.
-    assert_eq!(actual.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState"], "{actual}");
+    assert_eq!(actual.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState", "saved"], "{actual}");
     assert_eq!(actual["results"], expected);
     assert!(r.out.find("\"node\"").unwrap() < r.out.find("\"score\"").unwrap());
     project.close().unwrap();
@@ -89,7 +89,7 @@ fn validation_unknown_kind_without_a_text_kind_returns_no_results() {
     let json = fixture().run(&["query", "zzz", "--kind", "bogus", "--json"]);
     assert_eq!((json.code, json.err.as_str()), (0, ""), "{json:?}");
     let value: Value = serde_json::from_str(&json.out).unwrap();
-    assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState"], "{value}");
+    assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState", "saved"], "{value}");
     assert_eq!(value["results"], serde_json::json!([]));
     assert!(!value["indexState"].as_array().unwrap().is_empty(), "{value}");
 }

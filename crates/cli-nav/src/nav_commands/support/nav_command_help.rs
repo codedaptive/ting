@@ -1,8 +1,5 @@
-//! Navigation help in Commander's fixed 80-column layout, without extension flags.
-
 use ::shared::PROGRAM_NAME;
 
-/// Describes each navigation command's arguments, options and defaults.
 pub(crate) fn nav_command_help(command: &str) -> String {
     let (argument, description, options) = match command {
         "node" => (
@@ -65,5 +62,16 @@ pub(crate) fn nav_command_help(command: &str) -> String {
         ),
         _ => return String::new(),
     };
-    format!("Usage: {PROGRAM_NAME} {command} [options]{argument}\n\n{description}\n\nOptions:\n{options}")
+    let savings = if matches!(command, "node" | "query" | "callers") {
+        format!("\n\nTokens saved: when the line is on, a text answer opens with\n\
+                `[ccting] saved ≈ N tokens (estimate)`, an estimate of the reading it replaced\n\
+                (the files holding the symbols it shows, at characters / 4, less the answer).\n\
+                It is off by default; `savings_line = true` in ~/.config/ccting/config.toml,\n\
+                CCTING_TOKENS_SAVED=1 or a session key turns it on.\n\
+                --json carries the numbers in `saved`. Every estimate is logged to\n\
+                ~/.local/state/ccting/savings.jsonl; `{PROGRAM_NAME} stats` sums them.")
+    } else {
+        String::new()
+    };
+    format!("Usage: {PROGRAM_NAME} {command} [options]{argument}\n\n{description}{savings}\n\nOptions:\n{options}")
 }

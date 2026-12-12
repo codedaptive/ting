@@ -422,11 +422,17 @@ fn validation_files_help_is_commanders_on_stdout_with_status_zero() {
 #[test]
 fn validation_node_help_is_commanders_on_stdout_with_status_zero() {
     let _slot = process_slot(false);
-    // commander 14 documented behaviour (inferred, not in the fork): the description wrapped at 80 columns.
     let help = format!(
         "Usage: {PROGRAM_NAME} node [options] [name]\n\n\
          One symbol's source + caller/callee trail, or read a file with line numbers +\n\
-         dependents (same output as the node MCP tool)\n\nOptions:\n\
+         dependents (same output as the node MCP tool)\n\n\
+         Tokens saved: when the line is on, a text answer opens with\n\
+         `[ccting] saved ≈ N tokens (estimate)`, an estimate of the reading it replaced\n\
+         (the files holding the symbols it shows, at characters / 4, less the answer).\n\
+         It is off by default; `savings_line = true` in ~/.config/ccting/config.toml,\n\
+         CCTING_TOKENS_SAVED=1 or a session key turns it on.\n\
+         --json carries the numbers in `saved`. Every estimate is logged to\n\
+         ~/.local/state/ccting/savings.jsonl; `{PROGRAM_NAME} stats` sums them.\n\nOptions:\n\
          \x20 -p, --path <path>  Project path\n\
          \x20 -f, --file <file>  Treat as file mode (or disambiguate a symbol to this file)\n\
          \x20 --offset <number>  File mode: 1-based start line\n\

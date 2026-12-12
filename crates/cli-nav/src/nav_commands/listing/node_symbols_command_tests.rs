@@ -1,8 +1,4 @@
 // codechi:test rit
-//! `node --file <path> --symbols-only --json` and its `-j` form on a real index, as the server answers it (`serve`):
-//! the JSON symbols of an indexed file and of a missing file. The text answer asks the server for `node`:
-//! routed_tool_commands.rs `zit_node_file_symbols_only` proves it.
-
 mod integration {
     use crate::nav_commands::nav_cli_command_tests::integration::serve;
     use ::index::{build_project_index, IndexOptions};
@@ -44,6 +40,11 @@ mod integration {
         }
         let dir = indexed("node-symbols-large", Some(&source));
         let project = IndexedProject::open(&dir.path).unwrap();
+        for (path, expected) in [("BIG.TS", vec!["src/big.ts"]), ("missing.ts", vec![])] {
+            let mut files = Vec::new();
+            assert_eq!(super::super::node_symbols_command(&project, path, &mut files, &mut Vec::new()), Ok(0));
+            assert_eq!(files, expected, "{path}");
+        }
         let text = handle_node(&project, json!({"file": "src/big.ts", "symbolsOnly": true}).as_object().unwrap(), None);
         project.close().unwrap();
         assert!(text.content[0].text.contains("+52 more"), "{}", text.content[0].text);
@@ -54,7 +55,7 @@ mod integration {
             let mut args = vec!["--file", path, "--symbols-only", flag];
             args.extend(extra);
             let result = json_node(&dir, &args);
-            assert_eq!(result.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), ["path", "indexed", "symbols"]);
+            assert_eq!(result.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), ["path", "indexed", "symbols", "saved"]);
             assert_eq!(result["path"], "src/big.ts");
             assert_eq!(result["indexed"], true);
             let symbols = result["symbols"].as_array().unwrap();
@@ -77,7 +78,11 @@ mod integration {
     #[test]
     fn zit_node_symbols_json_missing_file() {
         for dir in [indexed("node-symbols-missing", Some("function present() {}\n")), indexed("node-symbols-empty", None)] {
-            assert_eq!(json_node(&dir, &["--file", "nope/missing.ts", "--symbols-only", "--json"]), json!({"path":"nope/missing.ts", "indexed":false, "symbols":[]}));
+            assert_eq!(json_node(&dir, &["--file", "nope/missing.ts", "--symbols-only", "--json"]), json!({
+                "path":"nope/missing.ts", "indexed":false, "symbols":[],
+                "saved": {"files":0, "baseline_chars":0, "output_chars":0, "baseline_tokens":0,
+                          "output_tokens":0, "tokens_saved":0, "percent":0}
+            }));
         }
     }
 }
