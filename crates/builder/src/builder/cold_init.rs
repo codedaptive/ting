@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::await_explicit_build::await_explicit_build;
+use super::check_init_database::check_init_database;
 use super::hold_key::HoldKey;
 use super::ready_root::ready_root;
 use super::service_shared::ServiceShared;
@@ -11,6 +12,9 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn cold_init(shared: &ServiceShared, root: &Path, key: HoldKey, request: u64) -> Result<InitAnswer, WatchSyncError> {
+    if let Err(answer) = check_init_database(root, &key) {
+        return unclaim(shared, &key, answer);
+    }
     if let Err(refusal) = take_writer_in(root, key.folder.as_deref(), "init") {
         return unclaim(shared, &key, Err(refusal));
     }
