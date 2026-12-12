@@ -37,6 +37,9 @@ impl Server {
         command
             .current_dir(cwd)
             .env("CCTING_STATE_DIR", &self.state)
+            .env_remove("CODETEAM_SESSION")
+            .env_remove("CCTING_TOKENS_SAVED")
+            .env("XDG_CONFIG_HOME", self.state.join("config"))
             .env("CCTING_NO_WATCHDOG", "1")
             .env("CCTING_PPID_POLL_MS", "0")
             .env_remove("CCTING_NO_DAEMON")

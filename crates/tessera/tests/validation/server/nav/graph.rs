@@ -291,10 +291,16 @@ fn answered(command: &str, fork: &str, got: &Outcome) -> Outcome {
     Outcome { code: 0, out: with_end(command, fork, &got.out), err: String::new() }
 }
 
-/// Check and remove the state fields added by rule 53, and callers' and impact's completeness.
-/// For impact also check and remove each affected entry's rule 49 uncertainty mark.
 fn fork_json(command: &str, mut value: Value) -> Value {
     let object = value.as_object_mut().unwrap_or_else(|| panic!("{command}: not an object"));
+    if command == "callers" {
+        let saved = take_last(object, "saved").expect("callers: saved must be last");
+        let fields = saved.as_object().unwrap();
+        assert_eq!(fields.keys().collect::<Vec<_>>(), [
+            "files", "baseline_chars", "output_chars", "baseline_tokens", "output_tokens", "tokens_saved", "percent",
+        ]);
+        assert!(fields.values().all(Value::is_u64), "{saved}");
+    }
     if let Some(stale) = take_last(object, "staleFiles") {
         assert!(!array(&stale).is_empty() && array(&stale).iter().all(Value::is_string), "{command}: staleFiles {stale}");
     }
@@ -1210,7 +1216,6 @@ fn validation_a_negative_number_is_the_symbol_not_an_option() {
 
 // ---- help (commander's implicit -h, --help) ----
 
-/// The callers/callees help: their declarations differ only in the description.
 fn connections_help(command: &str, description: &str) -> String {
     format!(
         "Usage: {PROGRAM_NAME} {command} [options] <symbol>\n\n{description}\n\nOptions:\n\
@@ -1241,7 +1246,14 @@ fn validation_graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_
          \x20 -h, --help            display help for command\n"
     );
     for (command, help) in [
-        ("callers", connections_help("callers", "Find all functions/methods that call a specific symbol")),
+        ("callers", connections_help("callers", &format!("Find all functions/methods that call a specific symbol\n\n\
+            Tokens saved: when the line is on, a text answer opens with\n\
+            `[ccting] saved ≈ N tokens (estimate)`, an estimate of the reading it replaced\n\
+            (the files holding the symbols it shows, at characters / 4, less the answer).\n\
+            It is off by default; `savings_line = true` in ~/.config/ccting/config.toml,\n\
+            CCTING_TOKENS_SAVED=1 or a session key turns it on.\n\
+            --json carries the numbers in `saved`. Every estimate is logged to\n\
+            ~/.local/state/ccting/savings.jsonl; `{PROGRAM_NAME} stats` sums them."))),
         ("callees", connections_help("callees", "Find all functions/methods called by a specific symbol")),
         ("impact", impact),
     ] {
