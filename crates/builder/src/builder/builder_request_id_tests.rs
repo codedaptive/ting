@@ -26,6 +26,11 @@ fn clean_up_queue_gives_its_id() {
 }
 
 #[test]
+fn queue_empty_gives_its_id() {
+    assert_eq!(BuilderRequest::QueueEmpty { id: 14 }.id(), 14);
+}
+
+#[test]
 fn run_maintenance_gives_its_id() {
     assert_eq!(BuilderRequest::RunMaintenance { id: 11 }.id(), 11);
 }

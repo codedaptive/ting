@@ -12,6 +12,7 @@ impl BuilderRequest {
             | BuilderRequest::Release { id, .. }
             | BuilderRequest::CleanUpQueue { id }
             | BuilderRequest::RunMaintenance { id }
+            | BuilderRequest::QueueEmpty { id }
             | BuilderRequest::Register { id, .. }
             | BuilderRequest::QueuePlace { id, .. }
             | BuilderRequest::Init { id, .. }

@@ -163,6 +163,13 @@ fn clean_up_queue_reads_and_writes_as_clean_up_queue_with_its_id() {
 }
 
 #[test]
+fn queue_empty_reads_and_writes_as_queue_empty_with_its_id() {
+    let request = BuilderRequest::QueueEmpty { id: 7 };
+    assert_eq!(BuilderRequest::from_line(r#"{"id":7,"op":"queueEmpty"}"#).unwrap(), request);
+    assert_eq!(serde_json::to_value(request).unwrap(), serde_json::json!({ "id": 7, "op": "queueEmpty" }));
+}
+
+#[test]
 fn run_maintenance_reads_and_writes_as_run_maintenance_with_its_id() {
     let request = BuilderRequest::RunMaintenance { id: 12 };
     assert_eq!(BuilderRequest::from_line(r#"{"id":12,"op":"runMaintenance"}"#).unwrap(), request);
