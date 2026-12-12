@@ -2,7 +2,7 @@
 //! by hand, and tests too large for the sync integration target. `watch_sync_support` serves the watch-sync
 //! measurement; `copy_crate_sources` serves the three measurements.
 
-mod copy_crate_sources;
+pub(crate) mod copy_crate_sources;
 mod index_measurement;
 mod index_parallel_p3_progress;
 mod sync_measurement;
