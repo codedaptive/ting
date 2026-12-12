@@ -5,6 +5,7 @@ use std::path::Path;
 use std::sync::MutexGuard;
 
 use super::admit_cold_build::admit_cold_build;
+use super::build_size_of::build_size_of;
 use super::cold_build_refusal::ColdBuildRefusal;
 use super::discard_abandoned_root::discard_abandoned_root;
 use super::hold_key::HoldKey;
@@ -13,25 +14,10 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{EnsureOutcome, UnbuiltDirectory};
 use crate::folder::is_rebuild_in_progress_in;
-use crate::JobKind;
+use crate::BuildSize;
 use ::repo_state::git_worktree_root;
 use ::shared::git::default_vcs;
 
-/// Queues the cold build of `root`'s index in `key`'s folder (its key `key`; every lock file and index below is that
-/// folder's) and answers `building`, after the fork's checks in their order
-/// (`plain` when `root` is in no git worktree). A root whose cold build failed in this builder answers `none` and is
-/// not built again, by the shape of `refused` with no refusal: a worktree's before the admission (`4fdda779
-/// seed.ts:1097`, `1060`), a plain root's after it (`1025-1029`). The admission (`admit_cold_build` with the service's
-/// home: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root, the home
-/// directory or a parent of it, an existing directory that is not sensitive) refuses with nothing written or queued
-/// (`refused`, with the refusal: a bare `none` for a plain root now inside git). Then a root a rebuild holds
-/// (`is_rebuild_in_progress_in`: another live process's `rebuild.pid`) answers `building` with nothing queued. With
-/// `replace_abandoned` (`root` holds its own abandoned index), the index is discarded only now, right before the build
-/// that replaces it (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused
-/// discard answers `refused_discard_outcome`. With `held`, the caller already holds `key` in `building` (the marker
-/// is the caller's): the build is queued even though `key` is in `building`, and the cold-build job removes it at its
-/// end; where nothing is queued (a rebuild holds the root, or the answer is `none`) the caller's marker stays its
-/// own. The job runs the admission again when it starts (`cold_build_job`).
 pub(super) fn cold_build_root(
     shared: &ServiceShared,
     root: &Path,
@@ -52,17 +38,17 @@ pub(super) fn cold_build_root(
     if plain && failed() {
         return refused(key, None, replace_abandoned, plain);
     }
+    let size = build_size_of(&default_vcs(), root);
     let state = shared.lock();
     if is_rebuild_in_progress_in(root, folder) {
         return EnsureOutcome::Building { root: key.root };
     }
     if !replace_abandoned {
-        return queue_cold_build(shared, state, key, plain, held);
+        return queue_cold_build(shared, state, key, plain, held, size);
     }
-    // The discard reads lock files and opens the database: no lock is held across it.
     drop(state);
     match discard_abandoned_root(shared, root, folder) {
-        Some(state) => queue_cold_build(shared, state, key, plain, held),
+        Some(state) => queue_cold_build(shared, state, key, plain, held, size),
         None => refused_discard_outcome(shared, root, key),
     }
 }
@@ -86,20 +72,18 @@ fn refused(key: HoldKey, refusal: Option<ColdBuildRefusal>, replace_abandoned: b
     }
 }
 
-/// Under `state`, queues the cold build of `key`, unless its seed or cold build was queued while the lock was
-/// released (`building`; not checked when the caller `held` the marker); a `plain` one is also noted in
-/// `plain_cold_builds` for the job's admission. A queue error is logged and answers `none`.
 fn queue_cold_build(
     shared: &ServiceShared,
     mut state: MutexGuard<'_, ServiceState>,
     key: HoldKey,
     plain: bool,
     held: bool,
+    size: BuildSize,
 ) -> EnsureOutcome {
     if !held && state.building.contains(&key) {
         return EnsureOutcome::Building { root: key.root };
     }
-    match state.queue.enqueue(JobKind::ColdBuild, &key.root, key.folder.as_deref(), &[]) {
+    match state.queue.enqueue_cold_build(&key.root, key.folder.as_deref(), size) {
         Ok(_) => {
             if plain {
                 state.plain_cold_builds.insert(key.clone());

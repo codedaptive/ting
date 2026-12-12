@@ -2,6 +2,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::await_registered_job::await_registered_job;
+use super::build_size_of::build_size_of;
 use super::detach_progress_request::detach_progress_request;
 use super::hold_key::HoldKey;
 use super::queue_places_due::queue_places_due;
@@ -9,9 +10,9 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::take_writer_in::take_writer_in;
 use crate::folder::{index_folder, release_writer_lock_in};
-use crate::JobKind;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{update_index_error_log, IndexResult};
+use ::shared::git::default_vcs;
 use ::store::location::index_dir_in;
 use ::watch_sync::WatchSyncError;
 
@@ -28,8 +29,9 @@ pub(super) fn await_explicit_build(
     if let Err(refusal) = take_writer_in(root, folder, mode) {
         return unbuilt(shared, root, &key, rebuild_handed, refusal);
     }
+    let size = build_size_of(&default_vcs(), root);
     let mut state = shared.lock();
-    let id = match state.queue.enqueue(JobKind::ColdBuild, &key.root, folder, &[]) {
+    let id = match state.queue.enqueue_cold_build(&key.root, folder, size) {
         Ok(id) => id,
         Err(e) => {
             drop(state);
