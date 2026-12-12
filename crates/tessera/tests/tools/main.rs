@@ -75,6 +75,7 @@ mod tool_explore_session_errors;
 mod tool_explore_session_fixture;
 mod tool_explore_session_helpers;
 mod tool_explore_session_isolation;
+mod tool_explore_session_overlap;
 mod tool_explore_session_probe;
 mod tool_explore_session_read;
 mod tool_explore_session_repeat;
