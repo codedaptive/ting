@@ -58,9 +58,7 @@ pub(super) fn build_name_substring_index(
         else {
             return Ok(None);
         };
-        // SQLite LIKE decodes these two noncharacters as U+FFFD, unlike Rust string/regex search.
-        // NUL terminates SQLite text matching and is also the haystack separator. Keep all three on SQL.
-        if name.contains(['\0', '\u{fffe}', '\u{ffff}']) {
+        if name.contains('\0') {
             return Ok(None);
         }
         let folded = name.to_ascii_lowercase();
