@@ -17,6 +17,7 @@ fn reference(id: i64, from: &str, name: &str, kind: EdgeKind) -> UnresolvedRefer
         language: None,
         candidates: None,
         row_id: Some(id),
+        ..Default::default()
     }
 }
 
