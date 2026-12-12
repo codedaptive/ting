@@ -3,7 +3,7 @@ use ::shared::FileRecord;
 use serde_json::Value;
 
 use super::marked_answer::marked_answer;
-use super::one_state_json::one_state_json;
+use super::one_state_json_with_folder::one_state_json_with_folder;
 use super::read_one_state_marked::read_one_state_marked;
 use crate::project::IndexedProject;
 
@@ -15,7 +15,7 @@ pub fn answer_json_in_one_state_marked(
         let (value, used) = read(p);
         marked_answer(p, &value, used)
     }) {
-        Ok((outcome, stale)) => one_state_json(outcome, &stale),
+        Ok((outcome, stale, pending)) => one_state_json_with_folder(outcome, &stale, None, Some(pending)),
         Err(failure) => failure,
     }
 }

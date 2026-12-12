@@ -63,12 +63,10 @@ fn one_state_json_with_folder_puts_folder_revision_right_after_index_state() {
     ];
     for (name, moved, stale, expected) in rows {
         let stale: Vec<String> = stale.into_iter().map(str::to_string).collect();
-        assert_eq!(one_state_json_with_folder(read(), &stale, moved.as_ref()).content[0].text, expected, "{name}");
+        assert_eq!(one_state_json_with_folder(read(), &stale, moved.as_ref(), None).content[0].text, expected, "{name}");
     }
 }
 
-/// An unsettled read has no answer object of its own, so it is its own setup: `unsettled_json`'s object, with
-/// `folderRevision` right after `indexState` when the folder moved, and unchanged when it did not.
 #[test]
 fn one_state_json_with_folder_names_the_folder_on_an_unsettled_read() {
     let moved = |head: Option<&str>| Some(RevisionMove { recorded: "pin".to_string(), head: head.map(str::to_string) });
@@ -82,7 +80,7 @@ fn one_state_json_with_folder_names_the_folder_on_an_unsettled_read() {
             StateRead::Read { states, .. } | StateRead::Unsettled { states } => states,
         };
         let plain = unsettled_json(&states);
-        let text = one_state_json_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref()).content[0].text.clone();
+        let text = one_state_json_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref(), None).content[0].text.clone();
         let Some(folder) = folder else {
             assert_eq!(text, plain, "{name}");
             continue;
@@ -94,9 +92,33 @@ fn one_state_json_with_folder_names_the_folder_on_an_unsettled_read() {
         assert_eq!(answer["indexState"], unchanged["indexState"], "{name}: {text}");
         let index_pos = text.find("\"indexState\"").unwrap();
         let folder_pos = text.find("\"folderRevision\"").unwrap();
-        // A top-level key opens a line at two spaces; none between the two keys puts `folderRevision` right after
-        // `indexState`, and it is the last key.
         assert!(index_pos < folder_pos && !text[index_pos..folder_pos].contains("\n  \""), "{name}: {text}");
         assert!(text.ends_with(&format!("\"folderRevision\": {folder}\n}}")), "{name}: {text}");
+    }
+}
+
+#[test]
+fn counted_json_uses_the_pending_count_only_when_supplied() {
+    let old = "the index's last build or sync did not finish";
+    let detail = "the index's last build or sync did not finish, and a sync is finishing it";
+    for (completion, pending, judged, expected) in [
+        (IndexCompletion::Incomplete, None, false, Some(old.to_string())),
+        (IndexCompletion::Incomplete, Some(0), false, Some(detail.to_string())),
+        (IndexCompletion::Complete, Some(1), true, Some(format!("{detail}: 1 reference waits for resolution"))),
+        (IndexCompletion::Complete, Some(166980), false, Some(format!("{detail}: 166,980 references wait for resolution"))),
+        (IndexCompletion::Complete, Some(0), false, None),
+    ] {
+        let value = OneStateAnswer::Answer {
+            body: "{\n  \"a\": 1\n}".into(),
+            tail: String::new(),
+            completeness: judged.then(crate::completeness::Completeness::default),
+            used: Vec::new(),
+        };
+        let states = vec![LayerState { layer: LayerId::new("db"), recorded_revision: None, writes: 1, completion }];
+        let result = one_state_json_with_folder(StateRead::Read { value, states }, &[], None, pending);
+        let json: serde_json::Value = serde_json::from_str(&result.content[0].text).unwrap();
+        assert_eq!(json.get("completeness").cloned(), expected.map(|detail| serde_json::json!({
+            "complete": false, "reasons": [{"kind": "incomplete-index", "detail": detail}]
+        })), "{pending:?}");
     }
 }

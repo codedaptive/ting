@@ -1,4 +1,4 @@
-use super::{one_state_text, read_caught_up, OneStateAnswer};
+use super::{one_state_text_with_folder, read_caught_up, OneStateAnswer};
 use crate::project::test_project::{file_record, TestProject};
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::shared::{FileRecord, Language};
@@ -8,8 +8,6 @@ use std::sync::Mutex;
 
 const INDEXED: &str = "fn a() {}\n";
 
-/// Counts the syncs it is asked for; with `catches_up`, each writes the indexed text back to `src/a.rs`, so the file
-/// is level with the index again.
 struct RecordingSync {
     syncs: Mutex<usize>,
     catches_up: bool,
@@ -25,7 +23,6 @@ impl FreshSync for RecordingSync {
     }
 }
 
-/// A project indexing `src/a.rs` as `INDEXED`, with `on_disk` written there.
 fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
     let record = FileRecord { content_hash: hash_content(INDEXED), ..file_record("src/a.rs", Language::Rust, 1) };
     let test_project = TestProject::with_rows(label, &[], &[], std::slice::from_ref(&record), false);
@@ -37,7 +34,6 @@ fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
 #[test]
 fn read_caught_up_catch_up_rows_and_stale_fallback() {
     let rows = [
-        // (name, disk text, lent sync that catches up?, syncs asked, answer)
         ("stale with a sync: caught up, second read answered", "fn a() { edited }\n", Some(true), 1,
          "read 2\n\nIndex: no revision write 1"),
         ("stale with no sync: first read answered stale", "fn a() { edited }\n", None, 0,
@@ -56,7 +52,7 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
             reads += 1;
             OneStateAnswer::Answer { body: format!("read {reads}"), tail: String::new(), completeness: None, used: vec![record.clone()] }
         }) {
-            Ok((outcome, stale)) => one_state_text(outcome, &stale),
+            Ok((outcome, stale, pending)) => one_state_text_with_folder(outcome, &stale, None, Some(pending)),
             Err(failure) => failure,
         };
         assert_eq!(result.content[0].text, expected, "{name}");
