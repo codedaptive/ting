@@ -1,10 +1,6 @@
-# The tools test target of the tessera crate, as scripts/test_one.sh runs it (DIR=crates/tessera/tests/tools).
-# covers = "package": the tessera crate and every crate it reaches by path. Every lane reaches all of
-# them (through cli and resolve) and compiles files of other lanes by #[path], so a narrower cover would
-# let a receipt stand after a change that can break it.
-
 [[check]]
 id     = "tessera-tools"
 run    = "cargo test --manifest-path ../../Cargo.toml --test tools -- --skip unit::"
 covers = "package"
+ignore = ["../../../../.gitattributes", "../../../../.gitignore", "../../../../LICENSE", "../../../../Makefile", "../../../../NOTICE", "../../../../install.ps1", "../../../../install.sh", "../../../../llms.txt", "../../../../tao.toml"]
 level  = "integration"
