@@ -80,23 +80,27 @@ impl Write for Server {
     }
 }
 
-#[test]
-fn zut_reply_with_progress_waits_only_while_the_server_answers() {
-    let request = json!({"jsonrpc":"2.0","id":"init","method":"ccting/indexWrite"});
-    let rows = [
-        (true, Ok(json!({"jsonrpc":"2.0","id":"init","result":{"done":true}}))),
-        (false, Err("the Ting server stopped answering pings for 5ms".to_owned())),
-    ];
-    for (responds, expected) in rows {
-        let (send, lines) = mpsc::channel();
-        let mut server = Server { send, pending: Vec::new(), messages: Vec::new(), responds };
-        let result = reply_with_progress(lines, &mut server, &request, "init", &mut |_| {}, Duration::from_millis(5));
-        assert_eq!(result, expected, "responds={responds}");
-        assert_eq!(server.messages[1], json!({"jsonrpc":"2.0","id":"ccting-ping-1","method":"ping"}));
-        if responds {
-            assert_eq!(server.messages[2], json!({"jsonrpc":"2.0","id":"ccting-ping-2","method":"ping"}));
-        } else {
-            assert_eq!(server.messages.len(), 2);
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zut_reply_with_progress_waits_only_while_the_server_answers() {
+        let request = json!({"jsonrpc":"2.0","id":"init","method":"ccting/indexWrite"});
+        let rows = [
+            (true, Ok(json!({"jsonrpc":"2.0","id":"init","result":{"done":true}}))),
+            (false, Err("the Ting server stopped answering pings for 5ms".to_owned())),
+        ];
+        for (responds, expected) in rows {
+            let (send, lines) = mpsc::channel();
+            let mut server = Server { send, pending: Vec::new(), messages: Vec::new(), responds };
+            let result = reply_with_progress(lines, &mut server, &request, "init", &mut |_| {}, Duration::from_millis(5));
+            assert_eq!(result, expected, "responds={responds}");
+            assert_eq!(server.messages[1], json!({"jsonrpc":"2.0","id":"ccting-ping-1","method":"ping"}));
+            if responds {
+                assert_eq!(server.messages[2], json!({"jsonrpc":"2.0","id":"ccting-ping-2","method":"ping"}));
+            } else {
+                assert_eq!(server.messages.len(), 2);
+            }
         }
     }
 }

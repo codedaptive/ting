@@ -1,6 +1,7 @@
 use super::reach_or_start_server;
 use super::reply_outcome::reply_outcome;
 use super::ControlFailure;
+use crate::proxy::{PingCheck, PingClock};
 use ::builder::BuildProgress;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -52,39 +53,33 @@ pub(super) fn reply_with_progress(
     progress: &mut dyn FnMut(BuildProgress),
     ping_every: Duration,
 ) -> Result<Value, String> {
-    let mut send = |message: &Value| {
+    let mut send = |message: &str| {
         writeln!(writer, "{message}").and_then(|()| writer.flush()).map_err(|_| CLOSED_EARLY.to_owned())
     };
-    send(request)?;
-    let mut due = Instant::now() + ping_every;
-    let mut unanswered = false;
-    let mut sequence = 0_u64;
+    send(&request.to_string())?;
+    let mut clock = PingClock::new(ping_every, Instant::now());
     loop {
-        let wait = due.saturating_duration_since(Instant::now());
-        match lines.recv_timeout(wait) {
-            Ok(line) => {
-                let message: Value = serde_json::from_str(&line).map_err(|_| CLOSED_EARLY.to_owned())?;
-                if message.get("id").and_then(Value::as_str) == Some(id) {
-                    return Ok(message);
-                }
-                if let Some(report) = progress_report(&message) {
-                    progress(report);
-                }
-                if Instant::now() < due {
-                    unanswered = false;
-                    continue;
-                }
+        let wait = match clock.check(Instant::now()) {
+            PingCheck::Wait(wait) => wait,
+            PingCheck::Send(line) => {
+                send(&line)?;
+                continue;
             }
+            PingCheck::Silent(reason) => return Err(reason),
+        };
+        let line = match lines.recv_timeout(wait) {
+            Ok(line) => line,
             Err(RecvTimeoutError::Disconnected) => return Err(CLOSED_EARLY.to_owned()),
-            Err(RecvTimeoutError::Timeout) if unanswered => {
-                return Err(format!("the Ting server stopped answering pings for {ping_every:?}"));
-            }
-            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Timeout) => continue,
+        };
+        clock.heard(Instant::now());
+        let message: Value = serde_json::from_str(&line).map_err(|_| CLOSED_EARLY.to_owned())?;
+        if message.get("id").and_then(Value::as_str) == Some(id) {
+            return Ok(message);
         }
-        sequence += 1;
-        send(&json!({"jsonrpc":"2.0", "id":format!("ccting-ping-{sequence}"), "method":"ping"}))?;
-        unanswered = true;
-        due = Instant::now() + ping_every;
+        if let Some(report) = progress_report(&message) {
+            progress(report);
+        }
     }
 }
 

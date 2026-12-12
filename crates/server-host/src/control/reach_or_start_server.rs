@@ -19,6 +19,6 @@ pub fn reach_or_start_server(
     };
     let state = state_dir.to_owned();
     let ours = version.to_owned();
-    let replace = move |answered| may_start_server(&state, &ours, answered, &notice);
+    let replace = move |answered, remaining| may_start_server(&state, &ours, answered, remaining, &notice);
     reach_server(state_dir, version, hello_line, replace, spawn_detached_server, REACH_BUDGET)
 }

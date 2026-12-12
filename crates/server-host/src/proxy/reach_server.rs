@@ -17,7 +17,7 @@ pub fn reach_server(
     state_dir: &Path,
     version: &str,
     hello_line: &str,
-    replace_older: impl FnOnce(bool) -> bool + Send + 'static,
+    replace_older: impl FnOnce(bool, Duration) -> bool + Send + 'static,
     start: impl FnOnce(&ServerPaths) -> std::io::Result<()> + Send + 'static,
     budget: Duration,
 ) -> Result<LocalStream, ReachFailure> {
@@ -58,7 +58,7 @@ impl Search {
 
     fn run(
         self,
-        replace_older: impl FnOnce(bool) -> bool,
+        replace_older: impl FnOnce(bool, Duration) -> bool,
         start: impl FnOnce(&ServerPaths) -> std::io::Result<()>,
     ) -> Result<LocalStream, ReachFailure> {
         let older = match self.try_all()? {
@@ -66,8 +66,7 @@ impl Search {
             Found::Older(_, theirs) => Some(theirs),
             Found::Nothing => None,
         };
-        self.remaining()?;
-        if !replace_older(older.is_some()) {
+        if !replace_older(older.is_some(), self.remaining()?) {
             return Err(ReachFailure::StartRefused { state_dir: self.state_dir, older, ours: self.version });
         }
         self.launch(start)?;
