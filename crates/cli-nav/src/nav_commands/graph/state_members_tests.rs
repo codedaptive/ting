@@ -19,6 +19,7 @@ fn zut_state_members() {
             kind: ReasonKind::CutShort,
             detail: "cut short by depth 2".into(),
         }],
+        ..Default::default()
     };
     let index = json!([{"folder": "/repo", "revision": "abc", "writes": 3}]);
     let rows = [

@@ -25,7 +25,10 @@ const UNFINISHED: &str = "May be missing edges: the index's last build or sync d
 /// The completeness of an answer from an unfinished index: `incomplete-index` alone (rule 56).
 fn unfinished() -> Completeness {
     let detail = "the index's last build or sync did not finish".to_string();
-    Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::IncompleteIndex, detail }] }
+    Completeness {
+        reasons: vec![CompletenessReason { kind: ReasonKind::IncompleteIndex, detail }],
+        ..Default::default()
+    }
 }
 
 #[test]
