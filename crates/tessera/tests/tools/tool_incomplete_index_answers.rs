@@ -24,6 +24,7 @@ use ::tool_support::handlers::read_moved_caught_up::read_moved_caught_up;
 use ::tool_nav::handlers::files::handle_files::handle_files;
 use ::tool_nav::handlers::search::handle_search::handle_search;
 use ::tool_node::handlers::node::handle_node::handle_node;
+use ::tool_orphans::handlers::orphans::handle_orphans;
 use ::tool_status::handlers::status::handle_status::handle_status;
 use ::tool_support::project::{open_indexed_project, IndexedProject};
 
@@ -41,7 +42,7 @@ fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult
         "search" => handle_search(project, args, None),
         "grep" => handle_grep(project, args, None),
         "explore" => handle_explore(project, args, None),
-        "node-symbol" | "node-file" => handle_node(project, args, None),
+        "node-symbol" | "node-file" | "node-code" => handle_node(project, args, None),
         "callees" => handle_callees(project, args, None),
         _ => unreachable!(),
     }
@@ -139,6 +140,7 @@ fn check_pending_text_answers(count: u32, marked: bool, resolved: bool, overlay:
             ("callees", json!({"symbol":"caller"})),
             ("search", json!({"query":"target"})),
             ("node-symbol", json!({"symbol":"target"})),
+            ("node-code", json!({"symbol":"target", "includeCode":true})),
             ("explore", json!({"query":"target"})),
         ];
         let mut failures = Vec::new();
@@ -239,6 +241,44 @@ fn zit_pending_index_json_answers() {
         "kind": "incomplete-index",
         "detail": "the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution"
     })), "{value}");
+}
+
+#[test]
+fn zit_pending_index_orphans_answers() {
+    let repo = BlastRepo::new("pending-orphans");
+    repo.write("src/base.rs", "pub fn base() {}\n");
+    repo.commit("base");
+    repo.git(&["tag", "base"]);
+    repo.write("src/lib.rs", SOURCE);
+    repo.commit("add symbols");
+    repo.index();
+    let writer = Store::open_writer(&database_path(&repo.root)).unwrap();
+    insert_pending(&writer, 1);
+    assert_eq!(writer.counts().unwrap().pending_references, 1);
+    writer.close().unwrap();
+    let project = repo.project();
+    let detail = "the index's last build or sync did not finish, and a sync is finishing it: 1 reference waits for resolution";
+    let mut failures = Vec::new();
+    for (name, args) in [
+        ("text", json!({"base":"base"})),
+        ("json", json!({"base":"base", "format":"json"})),
+    ] {
+        let result = handle_orphans(&project, args.as_object().unwrap(), None);
+        let text = &result.content[0].text;
+        let ok = if name == "text" {
+            text.lines().any(|line| line.starts_with("May be missing edges:") && line.contains(detail))
+        } else {
+            serde_json::from_str::<Value>(text).is_ok_and(|value| {
+                value["completeness"]["reasons"].as_array().is_some_and(|reasons| {
+                    reasons.contains(&json!({"kind":"incomplete-index", "detail":detail}))
+                })
+            })
+        };
+        if result.is_error || !ok {
+            failures.push(format!("{name}: {text:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
