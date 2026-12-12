@@ -31,7 +31,7 @@ fn worktrees(tag: &str, indexed: bool) -> (Repo, PathBuf, PathBuf) {
     assert!(status.success());
     if indexed {
         let store = Store::open_writer(&database_path(&source)).unwrap();
-        store.set_metadata("fixture", "value", 1).unwrap();
+        store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
         store.close().unwrap();
         assert!(is_initialized(&source));
     }
