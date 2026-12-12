@@ -1,18 +1,17 @@
-use super::queue_test_support::open_queue;
-use super::JobKind;
-
 mod integration {
-    use super::*;
+    use super::super::queue_test_support::open_queue;
+    use crate::{BuildSize, JobKind, Runner};
 
     #[test]
-    fn zit_leased_job_counts_ahead_of_waiting_jobs_but_has_no_place() {
-        let (_dir, _clock, mut queue) = open_queue("jobs-ahead");
-        let cold = queue.enqueue(JobKind::ColdBuild, "/a", None, &[]).unwrap();
-        let first = queue.enqueue(JobKind::Sync, "/b", None, &[]).unwrap();
-        let second = queue.enqueue(JobKind::Sync, "/c", None, &[]).unwrap();
-        assert_eq!(queue.lease().unwrap().id, first);
-        assert_eq!(queue.jobs_ahead(&first), None);
-        assert_eq!(queue.jobs_ahead(&second), Some(1));
-        assert_eq!(queue.jobs_ahead(&cold), Some(2));
+    fn zit_reports_position_only_while_waiting() {
+        let (_dir, _, mut queue) = open_queue("jobs-ahead");
+        let small = queue.enqueue_cold_build("/a", None, BuildSize::Small).unwrap();
+        let sync = queue.enqueue(JobKind::Sync, "/b", None, &[]).unwrap();
+        assert_eq!(queue.jobs_ahead(&small), Some(1));
+        queue.lease(Runner::Second).unwrap();
+        assert_eq!(queue.jobs_ahead(&sync), None);
+        assert_eq!(queue.jobs_ahead(&small), Some(1));
+        queue.complete(&sync).unwrap();
+        assert_eq!(queue.jobs_ahead(&small), Some(0));
     }
 }

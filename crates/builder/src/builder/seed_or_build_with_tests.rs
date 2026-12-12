@@ -26,8 +26,8 @@ fn finish_seed(shared: Arc<ServiceShared>, outcome: JobOutcome) -> JoinHandle<Qu
         let deadline = Instant::now() + Duration::from_secs(10);
         let mut state = shared.lock();
         loop {
-            if let Some(job) = state.queue.lease() {
-                // The seed job body (`seed_job_with`) takes its target out of `building` before the job finishes.
+            if let Some(job) = state.queue.lease(crate::Runner::Second) {
+
                 state.building.remove(&default_key(&root_key(Path::new(&job.root))));
                 finish_job(&mut state, &job, outcome);
                 shared.notify();
@@ -74,7 +74,7 @@ mod integration {
         assert!(seed.paths.is_empty());
         let queue = shared.lock().queue.state();
         assert_eq!(queue.waiting.iter().filter(|job| job.kind == JobKind::Seed).count(), 0);
-        assert!(queue.running.is_none());
+        assert!(queue.running.is_empty());
         assert!(queue.waiting.iter().all(|job| job.kind != JobKind::ColdBuild));
         assert_eq!(queue.waiting.iter().filter(|job| job.kind == JobKind::Open).count(), 1);
     }
@@ -89,7 +89,7 @@ mod integration {
         assert_eq!(seed_or_build_with(&shared, &wt, None, false, &find), expected);
         assert_eq!(seed_or_build_with(&shared, &wt, None, false, &find), expected);
         let queue = shared.lock().queue.state();
-        assert!(queue.running.is_none());
+        assert!(queue.running.is_empty());
         assert_eq!(queue.waiting.len(), 1);
         assert_eq!(queue.waiting[0].kind, JobKind::Seed);
     }
@@ -109,7 +109,7 @@ mod integration {
         let queue = state.queue.state();
         assert!(queue.running.iter().chain(&queue.waiting).all(|job| job.kind != JobKind::ColdBuild));
         drop(state);
-        // Stand in for seed_job_with's clean-up; finish_seed only finishes the queued job.
+
         shared.lock().building.remove(&default_key(&root_key(&wt)));
         let outcome = seed_or_build_with(&shared, &wt, None, false, &find);
         assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
@@ -128,7 +128,7 @@ mod integration {
         let outcome = seed_or_build_with(&shared, &wt, None, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
         assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
         let queue = shared.lock().queue.state();
-        assert!(queue.running.is_none());
+        assert!(queue.running.is_empty());
         assert_eq!(queue.waiting.len(), 1);
         assert_eq!(queue.waiting[0].kind, JobKind::Seed);
         assert_eq!(queue.waiting[0].root, root_key(&wt));

@@ -8,10 +8,10 @@ fn closed_queue_neither_leases_nor_reports_ready_but_reopen_recovers_waiting_job
     let job = queue.enqueue(JobKind::Sync, "/waiting", None, &[]).unwrap();
     queue.close();
     let ready = queue.ready_at();
-    let leased = queue.lease();
+    let leased = queue.lease(crate::Runner::Second);
     drop(queue);
     let mut reopened = BuilderQueue::open(&dir, clock).unwrap();
-    let recovered = reopened.lease();
+    let recovered = reopened.lease(crate::Runner::Second);
     assert_eq!(leased, None, "a closed queue must not lease waiting work");
     assert_eq!(ready, None, "a closed queue must not report waiting work ready");
     assert_eq!(recovered.map(|entry| entry.id), Some(job), "closing keeps the row for a later builder");

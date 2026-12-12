@@ -19,16 +19,12 @@ use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 use crate::MAINTENANCE_ROOT;
 
-/// The four steps of a window with nothing held, in spec-17 order.
 const STEPS: [&str; 4] = ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins"];
 
 fn names(report: &MaintenanceReport) -> Vec<&str> {
     report.steps.iter().map(|step| step.step.as_str()).collect()
 }
 
-/// Wraps `options.job_log` so every line still reaches the recorder, and the first `job start maintain-pins` line
-/// then says so on the returned receiver and waits for the returned sender (at most `LONG`). The runner writes that
-/// line without the service lock, right before it runs the job, so the leased pins job holds the runner meanwhile.
 fn blocking_job_log(options: &mut BuilderServiceOptions) -> (Receiver<()>, Sender<()>) {
     let (began, entered) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
@@ -44,7 +40,6 @@ fn blocking_job_log(options: &mut BuilderServiceOptions) -> (Receiver<()>, Sende
     (entered, release)
 }
 
-/// Waits on the service's change announcements until `check` holds for its state, at most `LONG`; whether it did.
 fn wait_state(shared: &ServiceShared, check: impl Fn(&ServiceState) -> bool) -> bool {
     let deadline = Instant::now() + LONG;
     let mut state = shared.lock();
@@ -256,8 +251,7 @@ mod integration {
         let tails: Vec<String> =
             recorded.jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
         let released = tails.iter().position(|tail| tail.starts_with("job end maintain-pins ")).unwrap();
-        // A watch-sync of the fixture's own file events can queue at any time; the order under test is the sync's and
-        // the window's, so watch-sync jobs are left out.
+
         let starts: Vec<&String> = tails[released + 1..]
             .iter()
             .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
@@ -272,21 +266,20 @@ mod integration {
         let shared = &service.shared;
         {
             let mut state = shared.lock();
-            // The window's third job (pins, with no held root) is written and then its submit fails.
+
             state.queue.fail_submit_at = Some(state.queue.submits + 3);
         }
 
         let error = run_maintenance(shared).expect_err("a failed enqueue fails the window");
 
         assert!(error.message().starts_with("could not queue the maintenance window: "), "{error:?}");
-        // The failed submit wrote the pins job but did not claim it; the runner's next lease or the next enqueue,
-        // whichever comes first, claims it.
+
         let cleanup = shared.lock().queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
         shared.notify();
         let pins_ended = format!(" job end {} {MAINTENANCE_ROOT}", STEPS[3]);
         let settled = |state: &ServiceState| {
             let queue = state.queue.state();
-            queue.running.is_none()
+            queue.running.is_empty()
                 && queue.waiting.is_empty()
                 && recorded.jobs.all().iter().any(|line| line.contains(&pins_ended))
         };

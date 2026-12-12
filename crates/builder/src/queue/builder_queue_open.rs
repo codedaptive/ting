@@ -1,5 +1,3 @@
-//! `BuilderQueue::open`: take the machine's builder queue.
-
 use std::path::Path;
 use std::sync::Arc;
 
@@ -9,14 +7,7 @@ use super::open_kit::open_kit;
 use super::{BuilderQueue, BuilderQueueError, QueueClock, BUILDER_QUEUE_FILENAME};
 
 impl BuilderQueue {
-    /// Open (or create) the queue file in `state_dir` and take its Kit drain lease, heartbeating until drop.
-    /// With the lease freshly taken, put every job a builder left claimed back into the queue, in stamp order.
-    /// Done rows stay in the file: nothing deletes them, because QueueKit's `purge_completed` is not wired in yet.
-    /// `BuilderQueueError::Busy` when another live builder holds the lease or this process holds the queue.
-    ///
-    /// A caller outside `run_builder` must hold the state folder's `builder.pid` while its jobs run: that lock keeps
-    /// a second process off even if the 3 s lease lapses. `run_builder` removes it after bounded stop; a surviving
-    /// in-process job then has only the drain lease against another process, and the Kit's same-process open guard.
+
     pub fn open(state_dir: &Path, clock: Arc<dyn QueueClock>) -> Result<BuilderQueue, BuilderQueueError> {
         let path = state_dir.join(BUILDER_QUEUE_FILENAME);
         let kit = open_kit(&path)?;
@@ -29,7 +20,7 @@ impl BuilderQueue {
             path,
             clock,
             waiting: Vec::new(),
-            running: None,
+            running: Vec::new(),
             closed: false,
             unclaimed: false,
             last_stamp: (0, 0),

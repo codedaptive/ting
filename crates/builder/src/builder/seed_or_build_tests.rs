@@ -14,6 +14,6 @@ mod integration {
         assert_eq!(seed_or_build(&shared, &dir, None, false), None);
         let queue = shared.lock().queue.state();
         assert!(queue.waiting.is_empty());
-        assert!(queue.running.is_none());
+        assert!(queue.running.is_empty());
     }
 }

@@ -11,7 +11,7 @@ mod integration {
     fn zit_queued_job_finds_only_the_keys_seed_or_cold_build() {
         let key = default_key("/r");
         let alt = HoldKey { root: "/r".into(), folder: Some("cg-alt".into()) };
-        // (name, the job's kind, its key, whether it is leased to running, whether `key` finds it)
+
         let rows: [(&str, JobKind, &HoldKey, bool, bool); 7] = [
             ("seed-waiting", JobKind::Seed, &key, false, true),
             ("seed-running", JobKind::Seed, &key, true, true),
@@ -26,7 +26,7 @@ mod integration {
             let mut state = shared.lock();
             let id = state.queue.enqueue(kind, &job_key.root, job_key.folder.as_deref(), &[]).unwrap();
             if running {
-                assert_eq!(state.queue.lease().map(|job| job.id), Some(id.clone()), "{name}: leased");
+                assert_eq!(state.queue.lease(if kind == JobKind::ColdBuild { crate::Runner::Main } else { crate::Runner::Second }).map(|job| job.id), Some(id.clone()), "{name}: leased");
             }
             assert_eq!(queued_job(&state, &key), found.then_some(id), "{name}");
         }

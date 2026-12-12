@@ -9,7 +9,7 @@ fn says_when_the_earliest_waiting_job_is_ready() {
     assert_eq!(queue.ready_at(), None, "nothing waits");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
     assert_eq!(queue.ready_at(), Some(0), "ready now");
-    queue.lease().unwrap();
+    queue.lease(crate::Runner::Second).unwrap();
     queue.fail(&catch_up, &WatchSyncError::LockUnavailable("held".into())).unwrap();
     assert_eq!(queue.ready_at(), Some(2_000), "a retry 1 s after 1000 ms");
     queue.enqueue(JobKind::ColdBuild, "/c", None, &[]).unwrap();
