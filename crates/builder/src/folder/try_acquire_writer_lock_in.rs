@@ -7,9 +7,7 @@ use host_lock::writer::{
 };
 use store::location::database_path_in;
 
-use super::{lock_path_in, named_folder};
-
-const INIT_MODE: &str = "init";
+use super::{lock_path_in, named_folder, write_target_gitignore};
 
 pub(crate) fn try_acquire_writer_lock_in(
     root: &Path,
@@ -18,10 +16,9 @@ pub(crate) fn try_acquire_writer_lock_in(
     lock_file: &str,
 ) -> io::Result<WriterAcquire> {
     let lock = lock_path_in(root, folder, lock_file);
-    if let Some(parent) = lock.parent().filter(|_| mode != INIT_MODE) {
+    if let Some(parent) = lock.parent() {
         std::fs::create_dir_all(parent)?;
-        crate::seed::write_target_gitignore(parent)
-            .map_err(|error| io::Error::other(error.to_string()))?;
+        write_target_gitignore(parent)?;
     }
     let Some(name) = named_folder(folder) else {
         return try_acquire_writer_lock(root, mode, lock_file);
