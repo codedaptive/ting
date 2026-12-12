@@ -6,7 +6,6 @@ use serde_json::{json, Value};
 #[test]
 fn edges_are_marked_by_the_suspects_tests() {
     assert_eq!(SUSPECT_CONFIDENCE_CUTOFF, 0.8);
-    // (kind, metadata, source file, target file, name only, low confidence, confidence)
     let cases: Vec<(EdgeKind, Value, &str, &str, bool, bool, f64)> = vec![
         (
             EdgeKind::Calls,
@@ -59,6 +58,15 @@ fn edges_are_marked_by_the_suspects_tests() {
             "a.ts",
             "b.ts",
             false,
+            true,
+            0.6,
+        ),
+        (
+            EdgeKind::References,
+            json!({"resolvedBy": "fuzzy", "confidence": 0.6, "typeQualified": true}),
+            "a.ts",
+            "b.ts",
+            true,
             true,
             0.6,
         ),
