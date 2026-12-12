@@ -390,3 +390,37 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert!(stdout.contains("without the Ting schema"), "schemaless init: {stdout}");
     assert!(stdout.contains("Initialized in"), "schemaless init: {stdout}");
 }
+
+#[test]
+fn zit_the_rebuild_warning_comes_from_the_server() {
+    let _slot = process_slot(false);
+    let fixture = Repo::new("rebuild-warning-server");
+    let root = fixture.repo();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    commit(&root, FIRST, "first");
+    let server = Server::new(fixture.dir.join("state"));
+    let init = server.command(&root).args(["init", "-y"]).arg(&root).output().unwrap();
+    assert_eq!(init.status.code(), Some(0), "init: {}", String::from_utf8_lossy(&init.stderr));
+    let warm = started(&server, &root, &root, &["explore", "alpha"]);
+    assert_eq!(warm.status.code(), Some(0), "explore: {}", String::from_utf8_lossy(&warm.stderr));
+
+    let db = root.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
+    let lock = root.join(DEFAULT_INDEX_DIR).join(::host_lock::writer::REBUILD_LOCK_FILE);
+    let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(&root, &lock, "test-hold", None, || {
+        ::host_lock::writer::read_index_identity_at_database(&db)
+    }).unwrap();
+    assert!(matches!(acquired, ::host_lock::writer::WriterAcquire::Acquired { .. }), "{acquired:?}");
+
+    let profile = profile(&root);
+    let mut failures = Vec::new();
+    for args in [&["explore", "alpha"][..], &["node", "alpha"][..], &["callers", "beta"][..]] {
+        let output = sandboxed(&server, &root, &profile, args, &[], None);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let warning = stderr.lines().any(|line| line.contains("An index rebuild") && line.contains("is running in another process"));
+        if output.status.code() != Some(0) || !warning {
+            failures.push(format!("{}: exit {:?}, warning {warning}, stderr: {stderr}", args.join(" "), output.status.code()));
+        }
+    }
+    ::host_lock::writer::release_writer_lock_at_path(&lock);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
