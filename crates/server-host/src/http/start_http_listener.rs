@@ -1,5 +1,3 @@
-//! Starting the machine server's HTTP listener.
-
 use super::{accept_http_connections, read_http_port, record_http_port, HttpListener, HttpSessions, HttpShared};
 use crate::engine::Engine;
 use std::collections::HashMap;
@@ -9,14 +7,6 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-/// Listens for MCP over HTTP on 127.0.0.1 at the port recorded in `port_file`, never on another port, since
-/// every client's URL names the recorded one, and never on all interfaces (spec item 20). When none is
-/// recorded it binds a free port first and records the port it holds (`record_http_port`), so no port is
-/// recorded before this listener holds it; when another writer's record wins, it listens on that one
-/// instead. Its accept loop (`accept_http_connections`) serves `engine` with `process_tools` as the allowlist
-/// of a session whose `initialize` names none, and ends when `stopping` is set. When the port cannot be read,
-/// recorded or bound (another program holds it), writes one line to `log` saying so and that the socket keeps
-/// serving, and returns None: HTTP is never a reason for the server not to start.
 pub fn start_http_listener(
     port_file: &Path,
     engine: Arc<Engine>,
@@ -33,21 +23,18 @@ pub fn start_http_listener(
     };
     let connections = Arc::new(Mutex::new(HashMap::new()));
     let (accepted, loop_stopping) = (connections.clone(), stopping.clone());
+    let shared = Arc::new(HttpShared {
+        engine,
+        process_tools,
+        sessions: HttpSessions::default(),
+        server_pid: std::process::id(),
+    });
     Some(HttpListener {
         port,
         connections,
+        shared: shared.clone(),
         thread: Some(std::thread::spawn(move || {
-            accept_http_connections(
-                listener,
-                Arc::new(HttpShared {
-                    engine,
-                    process_tools,
-                    sessions: HttpSessions::default(),
-                    server_pid: std::process::id(),
-                }),
-                accepted,
-                loop_stopping,
-            )
+            accept_http_connections(listener, shared, accepted, loop_stopping)
         })),
         stopping,
     })

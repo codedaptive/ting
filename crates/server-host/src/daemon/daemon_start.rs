@@ -10,7 +10,7 @@ use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
 use std::collections::HashMap;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -79,11 +79,13 @@ impl Daemon {
         let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
         let stopping = Arc::new(AtomicBool::new(false));
         let clients = Arc::new(Mutex::new(HashMap::new()));
+        let activity = Arc::new(AtomicU64::new(0));
         let shared = Accepting {
             engine: engine.clone(),
             hello_line: serde_json::to_string(&hello).unwrap_or_default(),
             process_tools: process_tools.clone(),
             stopping: stopping.clone(),
+            activity: activity.clone(),
             clients: clients.clone(),
         };
         let threads = vec![
@@ -108,6 +110,7 @@ impl Daemon {
             idle_exit: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
+            activity,
             clients,
             threads: Mutex::new(threads),
             http: Mutex::new(http),
