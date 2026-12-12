@@ -48,10 +48,6 @@ pub fn said_none(text: &str) -> bool {
             || every_entry_empty(&body))
 }
 
-/// At least one entry line (trimmed, starting `- `), and each says the section has no callers: the fork prints
-/// `- (no callers)` under each definition's heading, Tessera prints `- (no callers found in the index)`, the section
-/// form of rule 47's `No callers found in the index` line (tool-support's neighbour_sections.rs:32).
-/// Headings, `> ` note lines and `Complete.` are not entry lines. One real entry beside an empty one is not none.
 fn every_entry_empty(body: &[&str]) -> bool {
     let mut entries = body.iter().map(|l| l.trim()).filter(|l| l.starts_with("- ")).peekable();
     entries.peek().is_some()
