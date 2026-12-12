@@ -1,6 +1,3 @@
-//! `orphans_text`: one orphans call's answer from its read arguments (fork index.ts `orphansToolHandler`'s body after
-//! the arguments are read).
-
 use super::render_orphans_answer::render_orphans_answer;
 use super::OrphansArgs;
 use crate::io::{search_project, OrphansIoOver};
@@ -16,16 +13,6 @@ use ::tool_support::project::IndexedProject;
 use std::path::Path;
 use vcs::{Revision, Vcs};
 
-/// Runs `run_orphans` on the opened project within one state of its index (`IndexedProject::read_state`,
-/// SPEC-codegraph-server rule 54), with the index records of the files the report lists, or of the paths guidance
-/// given after the read used, then renders the answer (`render_orphans_answer`) with those files that differ on disk
-/// and the states it was read from. When an index layer is not caught up over its base's new revision
-/// (`stale_layer_read`, asked after the read whatever it gave; rule 11), the answer is instead
-/// `stale_layer_answer`'s guidance with its `not-run` completeness and the stack's states, as text or JSON. Returns
-/// the text or JSON object (guidance included), or `Err` only for a failed store read that is not a stale layer. The
-/// pre-image is read from the program's `Vcs` at the merge base, the sources from the project's files, the mentions
-/// through the indexed-text search. Public so the CLI can print the answer, or `✗ <message>` on a store failure, as
-/// the fork's CLI does (extension.ts:58-60 at 4fdda779).
 pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String, StoreError> {
     let json = args.format.as_deref() == Some("json");
     let outcome = project.read_state(|p| {
@@ -36,19 +23,19 @@ pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<Stri
             OrphansAnswer::ReadGuidance { used, .. } => used_records(p, used.iter().map(String::as_str)),
             OrphansAnswer::Guidance(_) => Vec::new(),
         };
-        Ok((answer, used))
+        Ok((answer, used, p.graph().store().counts()?.pending_references))
     });
     if let Some(guidance) = stale_layer_read(project, true) {
         let result = if json { one_state_json(guidance, &[]) } else { one_state_text(guidance, &[]) };
         return Ok(result.content[0].text.clone());
     }
-    let (outcome, stale) = match outcome? {
-        StateRead::Read { value: (value, used), states } => {
-            (StateRead::Read { value, states }, stale_files(project.root(), &used))
+    let (outcome, stale, pending) = match outcome? {
+        StateRead::Read { value: (value, used, pending), states } => {
+            (StateRead::Read { value, states }, stale_files(project.root(), &used), pending)
         }
-        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
+        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new(), 0),
     };
-    Ok(render_orphans_answer(outcome, &stale, json))
+    Ok(render_orphans_answer(outcome, &stale, json, pending))
 }
 
 /// `orphans_text`'s answer over any version control, store reads and text search: the seam the unit tests drive over

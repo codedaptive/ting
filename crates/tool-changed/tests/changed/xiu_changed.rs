@@ -147,7 +147,7 @@ fn incomplete_index_changed_json_answers() {
             let completeness = value.get("completeness");
             let index = value.get("indexState").is_some();
             if incomplete {
-                completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}]}))
+                completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":"the index's last build or sync did not finish, and a sync is finishing it"}]}))
                     && text.find("\"completeness\"").zip(text.find("\"indexState\"")).is_some_and(|(a, b)| a < b) && index
             } else {
                 completeness.is_none() && index

@@ -52,7 +52,7 @@ fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
         assert_eq!(writer.copied_in().unwrap(), copied_in, "{name}: mark before read");
         let writes = writer.write_count().unwrap();
         let mut calls = 0;
-        let (outcome, stale, moved) = read_moved_caught_up(&project, true, None, |_| {
+        let (outcome, stale, moved, _) = read_moved_caught_up(&project, true, None, |_| {
             calls += 1;
             writer.write_batch_with_metadata(&StoreBatch::default(), &[], 1000).unwrap();
             OneStateAnswer::Answer {
@@ -70,7 +70,7 @@ fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
             if move_folder && !copied_in { Some(head.as_str()) } else { None }, "{name}: moved head");
         assert_eq!(moved.is_some(), move_folder && !copied_in, "{name}: folder move");
         let folder = if move_folder && !copied_in { format!("Folder: {head}\n") } else { String::new() };
-        let result = one_state_text_with_folder(outcome, &stale, moved.as_ref());
+        let result = one_state_text_with_folder(outcome, &stale, moved.as_ref(), None);
         assert!(!result.is_error, "{name}: render failed");
         assert_eq!(result.content[0].text, format!(
             "May be missing edges: cut short by the index changing during all 3 reads\n{folder}Index: {recorded} write {writes}"
