@@ -11,7 +11,7 @@ mod integration {
         let (shared, recorded) = idle_shared("push-queue-places");
         let mut state = shared.lock();
         let first = state.queue.enqueue(JobKind::ColdBuild, "/one", None, &[]).unwrap();
-        state.queue.lease().unwrap();
+        state.queue.lease(crate::Runner::Main).unwrap();
         state.queue.enqueue(JobKind::ColdBuild, "/two", None, &[]).unwrap();
         let last = state.queue.enqueue(JobKind::ColdBuild, "/three", None, &[]).unwrap();
         state.progress_requests.insert(last.clone(), vec![7, 9]);
@@ -25,7 +25,7 @@ mod integration {
         assert_eq!(state.queue_places.len(), 1);
         assert_eq!(state.queue_places[&last], 2);
         state.queue.complete(&first).unwrap();
-        state.queue.lease().unwrap();
+        state.queue.lease(crate::Runner::Main).unwrap();
         drop(state);
         push_queue_places(&shared);
         let queued = |request, jobs_ahead| BuilderToServer::Push(BuilderPush::Queued { request, jobs_ahead });

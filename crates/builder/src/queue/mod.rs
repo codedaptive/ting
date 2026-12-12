@@ -1,7 +1,5 @@
 mod build_size;
 mod builder_queue_enqueue_cold_build;
-mod builder_queue_jobs_ahead;
-mod jobs_ahead;
 mod lease_priority;
 mod runner;
 mod runner_of;
@@ -70,10 +68,6 @@ mod queue_test_support;
 mod build_size_tests;
 #[cfg(test)]
 mod builder_queue_enqueue_cold_build_tests;
-#[cfg(test)]
-mod builder_queue_jobs_ahead_tests;
-#[cfg(test)]
-mod jobs_ahead_tests;
 #[cfg(test)]
 mod runner_of_tests;
 #[cfg(test)]
