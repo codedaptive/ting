@@ -108,6 +108,7 @@ const ROWS: &[(&[&str], &str)] = &[
     (&["explore", "alpha"], "pub fn alpha()"),
     (&["suspects"], "No suspect call edges."),
     (&["prompt-hook"], "<ccting_context"),
+    (&["stats"], "Tokens saved (estimates)"),
     // Last: `changed` has the server re-read the file, so no row after it reads an index it moved.
     (&["changed", "src/a.rs", "--json"], "\"accepted\""),
 ];
