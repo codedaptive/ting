@@ -1,7 +1,10 @@
+use std::path::Path;
+
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
 use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::format_one_sidecar;
+use crate::search::corpus::corpus_test_support::format_two_sidecar;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::SearchWriter;
 
@@ -12,21 +15,25 @@ fn the_reader_sees_each_stamp_with_or_without_a_new_generation() {
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
-    assert_eq!(reader.store_revision(), None);
+    assert_eq!(reader.store_revision(), None, "unstamped");
 
-    writer.stamp(40).unwrap();
-    assert_eq!(reader.store_revision(), Some(40));
+    writer.stamp_content_revision(40).unwrap();
+    assert_eq!(reader.store_revision(), Some(40), "content revision, no new generation");
 
     writer.begin().unwrap();
     writer
         .replace_file("a.ts", &[node("n1", "changed", "a.ts")])
         .unwrap();
-    writer.stamp(41).unwrap();
+    writer.stamp_content_revision(41).unwrap();
     writer.commit().unwrap();
-    assert_eq!(reader.store_revision(), Some(41));
+    assert_eq!(reader.store_revision(), Some(41), "content revision in a batch");
 
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
-    assert_eq!(reader.store_revision(), None);
+    assert_eq!(reader.store_revision(), None, "rebuilt");
+
+    writer.stamp_content_revision(43).unwrap();
+    writer.stamp(44).unwrap();
+    assert_eq!(reader.store_revision(), None, "a stamp with no basis named");
 }
 
 #[test]
@@ -35,7 +42,7 @@ fn a_discarded_sidecar_vouches_for_no_revision() {
     let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
-    writer.stamp(3).unwrap();
+    writer.stamp_content_revision(3).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
     assert_eq!(reader.store_revision(), Some(3));
     writer.discard(&db).unwrap();
@@ -43,12 +50,18 @@ fn a_discarded_sidecar_vouches_for_no_revision() {
 }
 
 #[test]
-fn a_format_one_sidecar_is_read_and_has_no_stamp() {
-    let dir = TempDir::new("reader-stamp-format-one");
-    format_one_sidecar(&dir.join("ccting-search.db"));
-    let mut reader = SearchReader::open(&dir.join(DATABASE_FILENAME))
-        .unwrap()
-        .unwrap();
-    assert_eq!(reader.store_revision(), None);
-    assert_eq!(reader.corpus_stats().unwrap().rows, 2);
+fn an_older_format_sidecar_is_read_and_vouches_for_no_revision() {
+    let cases: [(&str, fn(&Path)); 2] = [
+        ("format one, no stamp column", format_one_sidecar),
+        ("format two, stamped 5 with no basis", format_two_sidecar),
+    ];
+    for (label, write_sidecar) in cases {
+        let dir = TempDir::new("reader-stamp-older-format");
+        write_sidecar(&dir.join("ccting-search.db"));
+        let mut reader = SearchReader::open(&dir.join(DATABASE_FILENAME))
+            .unwrap()
+            .unwrap();
+        assert_eq!(reader.store_revision(), None, "{label}");
+        assert_eq!(reader.corpus_stats().unwrap().rows, 2, "{label}");
+    }
 }

@@ -55,7 +55,7 @@ fn the_stamp_goes_in_with_the_batch_and_reads_back_through_the_sink() {
     assert_eq!(sink.stamped().unwrap(), Some(12));
     assert_eq!(sink.stamped_content_revision().unwrap(), None);
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
-    assert_eq!(reader.store_revision(), Some(12));
+    assert_eq!(reader.store_revision(), None);
 
     sink.begin().unwrap();
     sink.stamp_content_revision(13).unwrap();
