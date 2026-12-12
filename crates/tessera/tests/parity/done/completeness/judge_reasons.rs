@@ -6,10 +6,9 @@ use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where the words of each reason are written.
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
-/// Where a JSON reason's `kind` is written.
-const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
+const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:30";
 
-const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
+const CUT_SHAPES: &str = r"^(- … \+[0-9]+ more; pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|> Showing [0-9.]+ of [0-9]+ (callers|callees); pass limit: ((100|[1-9][0-9]?) to show all|100 for the most \(the CLI --limit (10[1-9]|1[1-9][0-9]|[2-9][0-9][0-9]|[1-9][0-9][0-9][0-9]+) shows all\))\.|Showing [0-9]+ of [0-9]+ (callers|callees); pass --limit [0-9]+ to show all\.)$";
 
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
@@ -80,7 +79,7 @@ fn cut_owner(answer: &DoneAnswer, text_cut: bool) -> &'static str {
         ("impact", _, _) => "tools crates/tool-nav/src/handlers/impact/impact_completeness.rs:24",
         (_, true, true) => "server crates/cli-nav/src/nav_commands/graph/print_graph_text.rs:144",
         ("callers", true, false) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
-        ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:80",
+        ("callers", false, _) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:87",
         _ => "tools crates/tool-support/src/completeness/reason_details.rs:26",
     }
 }
