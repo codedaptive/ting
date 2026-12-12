@@ -1,0 +1,2 @@
+handlers::xiu_symbol::symbol_definition_tests::zut_symbol_definition
+handlers::xiu_symbol::symbols_in_definition_tests::zut_symbols_in_definition
