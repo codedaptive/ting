@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/index/jin.toml",
+      "file": "crates/watcher/jin.toml",
       "fresh": null,
-      "id": "index-unit",
+      "id": "watcher-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "index-unit",
+    "id": "watcher-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "1d57c72d1d72fd3543161fabf47da12b9b3522558b086dd5c7fba8d978c04c79",
-    "before": "1d57c72d1d72fd3543161fabf47da12b9b3522558b086dd5c7fba8d978c04c79",
+    "after": "77c0d19ac5b05a81f238a31e877e1fce079e92caf3df57462b0f3e9466db9c5d",
+    "before": "77c0d19ac5b05a81f238a31e877e1fce079e92caf3df57462b0f3e9466db9c5d",
     "clean": true,
-    "commit": "842c0a7ebe1310635d58b53da8a0583824acef63",
+    "commit": "aed1c9af72171252b023d8d30c337b7e330f0837",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -10485,7 +10485,7 @@
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
       "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
-      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
+      "install.sh": "a7e43193dc80cb47499cc1b03d6277fb837229c4c1cb498475bd7fb32e390258",
       "kernel-grammars/Cargo.toml": "4a5192b20cedbee032de2d1f31ab70031bdb198ccb383f744e68e14b13bf512c",
       "kernel-grammars/build.rs": "04a4fc623e094f3ab38b8e59588056fe194464ae8ce39b361435c9e5e3fcb621",
       "kernel-grammars/grammars/SOURCES": "5b3892a1b653d932d1d5b3cbee0cb7fc28f52411b7482b4e775c1a3c7c73ff32",
@@ -10550,10 +10550,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "32ee0b9709da47fd",
+  "id": "8e5db9e21d9596ba",
   "log": {
-    "chars": 46634,
-    "hash": "b067bfeb7fe44127939384106986e5e5bb2a94892121cb287b19e1ba7a28360f"
+    "chars": 10320,
+    "hash": "cf24e78943dd84bbb1431b4f4763818447750d8cb1854e93cb0bbb50fd47289d"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -10563,25 +10563,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "d7393516a8638e8273296edd747d6e60d1ea4e652bd1789a2c9f182f814827e8",
+  "signature": "bd2d807c608b3e670f1e6a472936bb999f8020e6e0f772ffbc62ffa55d9045bd",
   "tests": {
-    "earlier_list": "80c7eba4554075a3",
+    "earlier_list": "a782b446c83cf3ac",
     "failed": 0,
     "failures": [],
-    "list": "bde434341fb5fc64",
-    "missing": [
-      "search::check_search_tests::a_stamp_that_cannot_be_read_is_a_warning",
-      "search::check_search_tests::rit_a_new_sidecar_is_rebuilt_whatever_it_answers"
-    ],
-    "passed": 461,
+    "list": "a782b446c83cf3ac",
+    "missing": [],
+    "passed": 99,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 11.17,
-    "cpu_seconds": 3.37,
+    "build_seconds": 6.63,
+    "cpu_seconds": 1.76,
     "load": null,
-    "started_ms": 1797040842426,
-    "wall_seconds": 22.267428375
+    "started_ms": 1797045077470,
+    "wall_seconds": 13.586030083
   },
   "tools": {
     "cargo": "1.100.1",

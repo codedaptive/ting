@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/builder-process/jin.toml",
+      "file": "crates/builder/jin.toml",
       "fresh": null,
-      "id": "builder-process-unit",
+      "id": "builder-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "builder-process-unit",
+    "id": "builder-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "0abd99621b3609ca8d5f27f5a4ff08e2e6bfc8ff203c490ef4155c9187dfd09d",
-    "before": "0abd99621b3609ca8d5f27f5a4ff08e2e6bfc8ff203c490ef4155c9187dfd09d",
+    "after": "6c74401d7bf9d756d81055800d32abe9d279e932bf4b294c9b80f77298250015",
+    "before": "6c74401d7bf9d756d81055800d32abe9d279e932bf4b294c9b80f77298250015",
     "clean": true,
-    "commit": "842c0a7ebe1310635d58b53da8a0583824acef63",
+    "commit": "aed1c9af72171252b023d8d30c337b7e330f0837",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -11350,7 +11350,7 @@
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
       "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
-      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
+      "install.sh": "a7e43193dc80cb47499cc1b03d6277fb837229c4c1cb498475bd7fb32e390258",
       "kernel-grammars/Cargo.toml": "4a5192b20cedbee032de2d1f31ab70031bdb198ccb383f744e68e14b13bf512c",
       "kernel-grammars/build.rs": "04a4fc623e094f3ab38b8e59588056fe194464ae8ce39b361435c9e5e3fcb621",
       "kernel-grammars/grammars/SOURCES": "5b3892a1b653d932d1d5b3cbee0cb7fc28f52411b7482b4e775c1a3c7c73ff32",
@@ -11415,10 +11415,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "402b6492ef67e4ca",
+  "id": "ee4ce8c985fa3791",
   "log": {
-    "chars": 9279,
-    "hash": "43971feb3bdf0740b5baeeef601fdf996aae4b2345699d63076930a073b78c62"
+    "chars": 34908,
+    "hash": "ac5214d2b5e8cf12ec433eb591e6b8bf2c20f593121e67fa3a5b2d2a47911116"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -11428,22 +11428,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "e26a198eb5b3571ed60ebaadd5b64c7d8165d67cfd8263f9e5803cd11a033b49",
+  "signature": "6fdacadb7b3869751e73e3c215f499c971c831b35d7b2fa6f2d3b7fbf47ff865",
   "tests": {
-    "earlier_list": "0e57132d63477181",
+    "earlier_list": "3aed1063e0f04f86",
     "failed": 0,
     "failures": [],
-    "list": "0e57132d63477181",
+    "list": "3aed1063e0f04f86",
     "missing": [],
-    "passed": 58,
+    "passed": 325,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 7.18,
-    "cpu_seconds": 0.87,
+    "build_seconds": 7.58,
+    "cpu_seconds": 5.6,
     "load": null,
-    "started_ms": 1797040565068,
-    "wall_seconds": 12.309913125
+    "started_ms": 1797044447592,
+    "wall_seconds": 29.222202167
   },
   "tools": {
     "cargo": "1.100.1",
