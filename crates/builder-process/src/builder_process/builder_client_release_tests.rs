@@ -138,7 +138,7 @@ mod integration {
         let client = Arc::new(BuilderClient::start(options));
         client.ensure("/x/r", None);
         let initially_fresh = client.freshness("/x/r").is_some();
-        client.shared.lock().building.push((("/x/r".into(), None), BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None }));
+        client.shared.lock().building.push((("/x/r".into(), None), BuildAsk { open: false, project_path: "/x/r".into(), anchor_root: None, folder: None }));
         let (done, observed) = mpsc::channel();
         let releasing = client.clone();
         let worker = std::thread::spawn(move || {
@@ -174,7 +174,7 @@ mod integration {
         {
             let mut state = client.shared.lock();
             state.held.insert(("/x/r".into(), None), ("/x/r".into(), None));
-            state.building.push((("/x/r".into(), None), BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None }));
+            state.building.push((("/x/r".into(), None), BuildAsk { open: false, project_path: "/x/r".into(), anchor_root: None, folder: None }));
         }
         let started = Instant::now();
         client.release("/x/r");

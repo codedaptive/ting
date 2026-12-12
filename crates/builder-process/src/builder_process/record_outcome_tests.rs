@@ -11,7 +11,7 @@ fn state() -> ClientState {
 }
 
 fn ask(path: &str, anchor: Option<&str>) -> BuildAsk {
-    BuildAsk { project_path: path.into(), anchor_root: anchor.map(str::to_string), folder: None }
+    BuildAsk { open: false, project_path: path.into(), anchor_root: anchor.map(str::to_string), folder: None }
 }
 
 fn key(root: &str, folder: Option<&str>) -> (String, Option<String>) {
@@ -84,4 +84,18 @@ fn none_and_a_stopping_client_record_nothing() {
     state.stopping = true;
     record_outcome(&mut state, &EnsureOutcome::Ready { root: "/x/r".into() }, ask("/x/r", None));
     assert!(state.held.is_empty() && state.building.is_empty());
+}
+
+#[test]
+fn unflagged_ready_keeps_open_only_for_an_existing_hold() {
+    let mut state = state();
+    let ready = EnsureOutcome::Ready { root: "/x/r".into() };
+    let root = key("/x/r", None);
+    for (open, expected) in [(false, false), (true, true), (false, true)] {
+        record_outcome(&mut state, &ready, BuildAsk { open, ..ask("/x/r/src", None) });
+        assert_eq!(state.open_held.contains(&root), expected, "open={open}, expected={expected}");
+    }
+    state.held.remove(&root);
+    record_outcome(&mut state, &ready, ask("/x/r", None));
+    assert!(!state.open_held.contains(&root));
 }

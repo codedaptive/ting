@@ -52,7 +52,7 @@ mod integration {
                 let (mut state, up) = when_up(&client.shared, client.shared.lock(), LIMIT);
                 assert!(up, "{reply}: the stand-in came up");
                 state.held.insert(("/x/r".into(), None), ("/x/r".into(), None));
-                state.building.push((("/x/r".into(), None), BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None }));
+                state.building.push((("/x/r".into(), None), BuildAsk { open: false, project_path: "/x/r".into(), anchor_root: None, folder: None }));
                 apply_message(
                     &mut state,
                     serde_json::from_str(

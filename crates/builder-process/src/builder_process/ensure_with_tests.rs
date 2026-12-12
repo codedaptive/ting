@@ -18,7 +18,7 @@ mod integration {
         options.timings.up_wait = Duration::from_millis(1);
         options.log = Arc::new(move |line: &str| sink.lock().unwrap().push(line.to_string()));
         let shared = ClientShared::new(options);
-        let ask = BuildAsk { project_path: "/x/r".into(), anchor_root: Some("/x".into()), folder: Some("cg-alt".into()) };
+        let ask = BuildAsk { open: false, project_path: "/x/r".into(), anchor_root: Some("/x".into()), folder: Some("cg-alt".into()) };
         assert_eq!(ensure_with(&shared, ask), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
         assert!(shared.lock().held.is_empty() && shared.lock().building.is_empty());
         assert_eq!(*lines.lock().unwrap(), vec!["ensure of /x/r failed: the index builder is not running".to_string()]);

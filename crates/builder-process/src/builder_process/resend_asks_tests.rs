@@ -5,7 +5,7 @@ use super::client_state::ClientState;
 use super::resend_asks::resend_asks;
 
 fn ask(path: &str, anchor: Option<&str>, folder: Option<&str>) -> BuildAsk {
-    BuildAsk { project_path: path.into(), anchor_root: anchor.map(str::to_string), folder: folder.map(str::to_string) }
+    BuildAsk { open: false, project_path: path.into(), anchor_root: anchor.map(str::to_string), folder: folder.map(str::to_string) }
 }
 
 fn key(root: &str, folder: Option<&str>) -> (String, Option<String>) {
@@ -32,4 +32,22 @@ fn held_roots_then_builds_with_their_anchors_and_the_builds_are_forgotten() {
     assert_eq!(asks, expected);
     assert!(state.building.is_empty());
     assert_eq!(state.held.len(), 3, "held roots stay held");
+}
+
+#[test]
+fn resends_open_for_the_marked_folder_and_preserves_build_flags() {
+    let mut state = ClientState::new(Duration::ZERO);
+    for folder in [None, Some("cg-alt")] {
+        state.held.insert(key("/x/r", folder), key("/x/r", folder));
+    }
+    state.open_held.insert(key("/x/r", Some("cg-alt")));
+    state.building.push((key("/x/b", None), BuildAsk { open: true, ..ask("/x/b", None, None) }));
+    assert_eq!(
+        resend_asks(&mut state),
+        vec![
+            ask("/x/r", None, None),
+            BuildAsk { open: true, ..ask("/x/r", None, Some("cg-alt")) },
+            BuildAsk { open: true, ..ask("/x/b", None, None) },
+        ]
+    );
 }
