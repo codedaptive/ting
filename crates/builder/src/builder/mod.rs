@@ -19,6 +19,8 @@
 //! stay private.
 
 mod admit_cold_build;
+mod await_init_under_way;
+mod await_registered_job;
 mod await_job;
 mod await_job_until;
 mod await_explicit_build;
@@ -61,6 +63,7 @@ mod clean_up_queue;
 mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
+mod cold_init;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
@@ -131,6 +134,8 @@ mod release_every_hold;
 mod release_hold;
 mod release_root;
 mod remove_index_root;
+mod ready_root;
+mod root_initialized;
 mod root_key;
 mod run_cold_build;
 mod run_job;
@@ -206,6 +211,8 @@ mod await_job_tests;
 mod admit_cold_build_tests;
 #[cfg(test)]
 mod await_job_until_tests;
+#[cfg(test)]
+mod await_registered_job_tests;
 #[cfg(test)]
 mod await_work_under_way_tests;
 #[cfg(test)]

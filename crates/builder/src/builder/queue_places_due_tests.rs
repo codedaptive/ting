@@ -1,3 +1,4 @@
+use super::hold_key::HoldKey;
 use super::builder_test_support::idle_shared;
 use super::queue_places_due::queue_places_due;
 use crate::JobKind;
@@ -11,6 +12,9 @@ mod integration {
         let mut state = shared.lock();
         let job = state.queue.enqueue(JobKind::Seed, "/seed", None, &[]).unwrap();
         state.progress_requests.insert(job.clone(), vec![8]);
+        let rebuild = state.queue.enqueue(JobKind::ColdBuild, "/seed", Some("alt"), &[]).unwrap();
+        state.rebuild_keys.insert(HoldKey { root: "/seed".into(), folder: Some("alt".into()) });
+        state.progress_requests.insert(rebuild, vec![13]);
         assert_eq!(queue_places_due(&mut state), [(8, 0)]);
         state.progress_requests.get_mut(&job).unwrap().push(5);
         state.queue_places.remove(&job);
