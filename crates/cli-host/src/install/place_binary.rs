@@ -28,7 +28,10 @@ pub(super) fn place_binary(
         return Ok(None);
     }
     if let Some(prefix) = package_manager_prefix(&env.current_exe) {
-        let _ = writeln!(out, "skipped placing the binary: {exe} is under the package manager prefix {prefix}; using it there");
+        let _ = writeln!(
+            out,
+            "skipped placing the binary: {exe} is under the package manager prefix {prefix}; using it there"
+        );
         return Ok(None);
     }
     if std::fs::symlink_metadata(&target).is_ok() {
