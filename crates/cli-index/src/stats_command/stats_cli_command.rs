@@ -1,9 +1,9 @@
-use super::{help, parse_stats_args, stats_from};
+use super::{help, parse_stats_args};
 use crate::index_support::format_number;
 use serde_json::Value;
 use server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use server_core::savings::{read_savings_log, stats_from};
 use std::fmt::Write;
-use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub struct StatsCliCommand;
@@ -30,17 +30,7 @@ fn report(call: &CliCommandCall<'_>) -> Result<String, String> {
         return Ok(help());
     };
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-    let mut log = String::new();
-    if let Some(dir) = call.savings.as_ref().and_then(|s| s.state_dir.as_ref()) {
-        for name in ["savings.jsonl.1", "savings.jsonl"] {
-            if let Ok(bytes) = fs::read(dir.join(name)) {
-                for line in bytes.split(|b| *b == b'\n').filter_map(|line| std::str::from_utf8(line).ok()) {
-                    log.push_str(line);
-                    log.push('\n');
-                }
-            }
-        }
-    }
+    let log = call.savings.as_ref().and_then(|s| s.state_dir.as_deref()).map(read_savings_log).unwrap_or_default();
     let stats = stats_from(&log, now.saturating_sub(seconds), now);
     if json {
         return Ok(format!("{stats:#}\n"));

@@ -12,7 +12,8 @@ pub(crate) fn with_cli_tokens_saved(
     savings: Option<&dyn SavingsSession>,
 ) -> Vec<u8> {
     let output = String::from_utf8_lossy(&answer);
-    let estimate = count_tokens_saved(root, files, &output, verb, savings);
+    let counted = if json { output.strip_suffix('\n').unwrap_or(&output) } else { &output };
+    let estimate = count_tokens_saved(root, files, counted, verb, savings);
     if !json {
         return match estimate.line {
             Some(line) => [line.as_bytes(), b"\n", &answer].concat(),
