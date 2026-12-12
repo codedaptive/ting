@@ -23,6 +23,7 @@ mod builder_queue_find_queued;
 mod builder_queue_find_waiting;
 mod builder_queue_filename;
 mod builder_queue_intake;
+mod builder_queue_jobs_ahead;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
 mod builder_queue_open;
@@ -38,6 +39,7 @@ mod connect_queue_file;
 mod job_kind;
 mod job_kind_is_cold;
 mod job_kind_is_maintenance;
+mod jobs_ahead;
 mod kit_job;
 mod maintenance_root;
 mod new_job_id;
@@ -91,6 +93,8 @@ mod builder_queue_find_waiting_tests;
 #[cfg(test)]
 mod builder_queue_intake_tests;
 #[cfg(test)]
+mod builder_queue_jobs_ahead_tests;
+#[cfg(test)]
 mod builder_queue_kit_call_tests;
 #[cfg(test)]
 mod builder_queue_lease_tests;
@@ -116,6 +120,8 @@ mod connect_queue_file_tests;
 mod job_kind_is_cold_tests;
 #[cfg(test)]
 mod job_kind_is_maintenance_tests;
+#[cfg(test)]
+mod jobs_ahead_tests;
 #[cfg(test)]
 mod job_kind_tests;
 #[cfg(test)]
