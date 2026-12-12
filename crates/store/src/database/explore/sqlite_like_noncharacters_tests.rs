@@ -1,6 +1,4 @@
 // codechi:test zit
-//! SQLite 3.54.1's LIKE matches U+FFFE and U+FFFF as themselves, not as U+FFFD; the accelerator agrees with it.
-
 mod integration {
     use ::shared::NodeKind;
     use crate::database::test_store::node;
