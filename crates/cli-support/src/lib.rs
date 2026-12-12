@@ -23,6 +23,7 @@ mod commander_help_item;
 mod effective_home;
 mod plain_colors;
 mod program_help;
+mod savings_request_env;
 pub mod format_duration;
 mod glyph_choice;
 mod glyph_choice_glyphs;
@@ -63,6 +64,7 @@ pub use command_state_dir::command_state_dir;
 pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
 pub use program_help::program_help;
+pub use savings_request_env::savings_request_env;
 pub use format_duration::format_duration;
 pub use glyph_choice::GlyphChoice;
 pub use glyphs::Glyphs;
@@ -101,6 +103,8 @@ mod open_failure_reason_tests;
 mod plain_colors_tests;
 #[cfg(test)]
 mod program_help_tests;
+#[cfg(test)]
+mod savings_request_env_tests;
 #[cfg(test)]
 mod format_duration_tests;
 #[cfg(test)]
