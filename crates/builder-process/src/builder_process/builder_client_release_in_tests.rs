@@ -24,12 +24,14 @@ mod integration {
                 for folder in [None, Some("cg-alt")] {
                     let push = BuilderPush::Freshness { state: fresh(), folder: folder.map(str::to_string) };
                     apply_message(&mut state, BuilderToServer::Push(push));
+                    state.open_held.insert(("/x/r".into(), folder.map(str::to_string)));
                     state.held.insert(("/x/r".into(), folder.map(str::to_string)), ("/x/r".into(), folder.map(str::to_string)));
                 }
             }
             client.release_in("/x/r", released);
             assert_eq!(client.freshness_in("/x/r", remaining), Some(fresh()), "{released:?}");
             assert_eq!(client.freshness_in("/x/r", released), None, "{released:?}");
+            assert_eq!(client.shared.lock().open_held, [("/x/r".into(), remaining.map(str::to_string))].into());
             let held: Vec<_> = client.shared.lock().held.keys().cloned().collect();
             assert_eq!(held, vec![("/x/r".to_string(), remaining.map(str::to_string))], "{released:?}");
         }
