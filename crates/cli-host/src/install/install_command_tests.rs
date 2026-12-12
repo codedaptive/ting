@@ -95,13 +95,15 @@ mod integration {
     #[test]
     fn install_zit_detected_harnesses_default_to_both_and_preserve_json() {
         let f = Fixture::new();
-        f.dir(".claude"); f.dir(".codex");
+        f.dir(".claude"); f.dir(".codex"); f.dir(".grok"); f.dir(".cursor");
         f.write(".claude.json", "{\"first\":1,\"last\":2}");
         assert_eq!(f.install(&["-y"], "").0, 0);
         let skill = read(f.home(".claude/skills/ccting/SKILL.md"));
         assert!(skill.contains("name: ccting") && skill.contains("explore"));
         assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
-        assert!(!f.home(".cursor").exists());
+        assert!(f.home(".grok/skills/ccting/SKILL.md").exists());
+        assert!(!f.home(".cursor/skills").exists());
+        assert!(!f.home(".cursor/mcp.json").exists());
         let raw = read(f.home(".claude.json"));
         assert!(raw.find("first").unwrap() < raw.find("last").unwrap());
         let config: Value = serde_json::from_str(&raw).unwrap();
@@ -114,12 +116,18 @@ mod integration {
     }
 
     #[test]
-    fn zit_cursor_and_target_modes() {
+    fn zit_grok_and_target_modes() {
         for mode in ["skill", "mcp"] {
-            let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
-            assert_eq!(f.install(&["-y", "--target", "cursor", "--mode", mode], "").0, 0);
-            assert_eq!(f.home(".cursor/skills/ccting/SKILL.md").exists(), mode == "skill");
-            assert_eq!(f.home(".cursor/mcp.json").exists(), mode == "mcp");
+            let mut f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".grok");
+            let grok = f.grok("[]");
+            assert_eq!(f.install(&["-y", "--target", "grok", "--mode", mode], "").0, 0);
+            assert_eq!(f.home(".grok/skills/ccting/SKILL.md").exists(), mode == "skill");
+            let calls = if mode == "mcp" {
+                vec![format!("{grok} mcp list --json"), format!("{grok} mcp add --scope user ccting -- {} serve --mcp", f.home(".local/bin/ccting").display())]
+            } else { Vec::new() };
+            assert_eq!(f.system.lines(), calls);
+            assert!(!f.home(".grok/config.toml").exists());
+            assert!(!f.home(".cursor").exists());
             assert!(!f.home(".claude.json").exists());
             assert!(!f.home(".agents/skills/ccting/SKILL.md").exists());
         }
@@ -128,10 +136,13 @@ mod integration {
         assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
         assert!(!f.home(".claude/skills/ccting/SKILL.md").exists());
         let f = Fixture::new();
-        let (code, out, _) = f.install(&["-y", "--target", "cursor"], "");
+        let (code, out, _) = f.install(&["-y", "--target", "grok"], "");
         assert_eq!(code, 0); assert!(out.to_lowercase().contains("skip"));
+        let (code, _, err) = f.install(&["-y", "--target", "cursor"], "");
+        assert_eq!(code, 1);
+        assert!(err.contains("cursor is no longer offered; Grok Build is 'grok'"));
         let (code, _, err) = f.install(&["-y", "--target", "bogus"], "");
-        assert_eq!(code, 1); assert!(err.contains("error: unknown harness 'bogus' (known: claude, codex, cursor)"));
+        assert_eq!(code, 1); assert!(err.contains("error: unknown harness 'bogus' (known: claude, codex, grok)"));
     }
 
     #[test]
@@ -192,7 +203,7 @@ mod integration {
     #[test]
     fn zit_interactive_picker_confirms_detected_both() {
         let mut f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.env.interactive = true;
-        assert_eq!(f.install(&[], "\n\n").0, 0);
+        assert_eq!(f.install(&[], "y\ny\n\n").0, 0);
         assert!(f.home(".claude/skills/ccting/SKILL.md").exists());
         assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
         assert!(f.home(".claude.json").exists());
@@ -208,16 +219,12 @@ mod integration {
             let mut f = Fixture::new();
             f.env.os = os;
             f.env.state_dir_var = Some(f.home("server-state").display().to_string());
-            for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
+            for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
+            let grok = f.grok("[]");
             let (code, out, err) = f.install(&["-y", "--mode", mode], "");
             assert_eq!(code, 0, "{os}: {err}");
-            for (path, entry) in [
-                (".claude.json", json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}})),
-                (".cursor/mcp.json", json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]})),
-            ] {
-                let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-                assert_eq!(config["mcpServers"][NAME], entry, "{os} {path}");
-            }
+            let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
+            assert_eq!(config["mcpServers"][NAME], json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}}), "{os}");
             let codex = read(f.home(".codex/config.toml"));
             assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
             assert!(codex.lines().any(|line| line == "url = \"http://127.0.0.1:47123/mcp\""));
@@ -226,7 +233,10 @@ mod integration {
             assert!(service_path.exists(), "{os}");
             let manifest: Value = serde_json::from_str(&read(f.state("install.json"))).unwrap();
             assert!(manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == "service" && item["path"] == service_path.to_str().unwrap() && item["command"] == f.home(".local/bin/ccting").to_str().unwrap()), "{os}: {manifest}");
-            let mut calls = vec![format!("pick {}", f.home("server-state/http-port").display()), format!("stop {}", f.home("server-state").display())];
+            let mut calls = vec![format!("pick {}", f.home("server-state/http-port").display()),
+                format!("{grok} mcp list --json"),
+                format!("{grok} mcp add --scope user ccting -- {} serve --mcp", f.home(".local/bin/ccting").display()),
+                format!("stop {}", f.home("server-state").display())];
             if os == "linux" {
                 calls.extend(["systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
             } else {
@@ -264,10 +274,12 @@ mod integration {
     #[test]
     fn install_zit_install_windows_uses_stdio_without_service() {
         let mut f = Fixture::new(); f.env.os = "windows";
-        for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
+        let grok = f.grok("[]");
+        for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
         let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
         assert_eq!(code, 0, "{err}");
-        for path in [".claude.json", ".cursor/mcp.json"] {
+        {
+            let path = ".claude.json";
             let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
             assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}), "{path}");
         }
@@ -277,7 +289,8 @@ mod integration {
         assert!(codex.lines().any(|line| line == "args = [\"serve\", \"--mcp\"]"));
         let manifest: Value = serde_json::from_str(&read(f.state("install.json"))).unwrap();
         assert!(!manifest["items"].as_array().unwrap().iter().any(|item| item["kind"] == "service"));
-        assert!(f.system.lines().is_empty());
+        assert_eq!(f.system.lines(), [format!("{grok} mcp list --json"),
+            format!("{grok} mcp add --scope user ccting -- {} serve --mcp", f.home(".local/bin/ccting").display())]);
         assert!(!f.home(".config/systemd/user/ccting.service").exists());
         assert!(!f.home("Library/LaunchAgents/com.codedaptive.ccting.plist").exists());
         assert!(out.lines().any(|line| line.contains("service") && line.contains("serve --mcp")), "{out}");

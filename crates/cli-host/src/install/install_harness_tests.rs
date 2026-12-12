@@ -24,13 +24,15 @@ mod integration {
 
     #[test]
     fn zit_a_port_wires_http_for_a_harness_with_headers_and_stdio_otherwise() {
-        let t = TempDir::new("install-harness-http");
-        let env = test_env(t.join("home"), t.join("project"), t.join("exe"));
+        let mut f = super::super::test_support::Fixture::new();
+        let grok = f.grok("[]");
+        let t = &f.temp;
+        let env = f.env;
         let mut manifest = InstallManifest { path: t.join("state/install.json"), items: Vec::new() };
         let mode = (InstallMode::Mcp, InstallLocation::Global);
         let ours = t.join("bin/ccting");
         let rows = [
-            (Harness::Cursor, Some(4242), (None, Some(ours.display().to_string())), false),
+            (Harness::Grok, Some(4242), (None, Some(ours.display().to_string())), false),
             (Harness::Claude, Some(4242), (Some("http://127.0.0.1:4242/mcp".to_owned()), None), true),
             (Harness::Codex, Some(4242), (Some("http://127.0.0.1:4242/mcp".to_owned()), None), true),
         ];
@@ -40,6 +42,8 @@ mod integration {
             let item = manifest.items.last().unwrap();
             assert_eq!((item.url.clone(), item.command.clone()), recorded, "{harness:?}");
         }
+        assert_eq!(f.system.lines(), [format!("{grok} mcp list --json"),
+            format!("{grok} mcp add --scope user ccting -- {} serve --mcp", ours.display())]);
         let mut foreign = serde_json::json!({});
         foreign["mcpServers"][super::super::json_mcp_entry::NAME] = serde_json::json!({"command": "/foreign"});
         let other = InstallEnv { home: t.join("other"), ..env };

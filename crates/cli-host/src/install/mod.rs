@@ -1,11 +1,11 @@
-//! `install` and `uninstall`: place the binary, wire the harnesses' skill and MCP entry, record each placed item,
-//! and remove exactly those again.
-
 mod choose_harnesses;
 mod content_digest;
 mod create_dirs;
 mod detect_harnesses;
 mod file_has_digest;
+mod find_on_path;
+mod grok_entry;
+mod grok_entry_list;
 mod harness;
 mod harness_from_id;
 mod harness_http_headers;
@@ -41,6 +41,7 @@ mod place_binary;
 mod process_install_system;
 mod record_item;
 mod recorded_item;
+mod remove_grok_mcp;
 mod remove_item;
 mod remove_mcp_entry;
 mod retire_unplaced_items;
@@ -50,6 +51,7 @@ mod service;
 mod toml_mcp_entry;
 mod uninstall_command;
 mod uninstall_options;
+mod wire_grok_mcp;
 mod wire_harnesses;
 mod wire_json_mcp;
 mod wire_toml_mcp;
@@ -70,6 +72,12 @@ mod parse_install_args_tests;
 mod package_manager_prefix_tests;
 #[cfg(test)]
 mod file_has_digest_tests;
+#[cfg(test)]
+mod find_on_path_tests;
+#[cfg(test)]
+mod wire_grok_mcp_tests;
+#[cfg(test)]
+mod remove_grok_mcp_tests;
 #[cfg(test)]
 mod detect_harnesses_tests;
 #[cfg(test)]
