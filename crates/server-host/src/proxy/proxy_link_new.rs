@@ -1,15 +1,11 @@
-//! `ProxyLink::new`.
-
-use super::{LinkState, LinkStatus, ProxyLink};
+use super::{LinkState, LinkStatus, PingClock, ProxyLink};
 use crate::protocol::Session;
 use std::io::Write;
+use std::time::{Duration, Instant};
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Condvar, Mutex, Weak};
 
 impl ProxyLink {
-    /// A proxy still connecting, writing to `out` and answering the handshake and the listings with `local`.
-    /// Its offline worker starts here: it answers each queued line in order and ends once the queue's sender
-    /// is dropped (`close`, or the proxy itself going away).
     pub fn new(local: Session, out: Box<dyn Write + Send>) -> Arc<ProxyLink> {
         Arc::new_cyclic(|weak: &Weak<ProxyLink>| {
             let (offline, queued) = channel::<String>();
@@ -33,6 +29,7 @@ impl ProxyLink {
                     why: String::new(),
                     closed: false,
                 }),
+                ping: Mutex::new((0, PingClock::new(Duration::from_secs(10), Instant::now()))),
                 changed: Condvar::new(),
                 out: Mutex::new(out),
                 local,

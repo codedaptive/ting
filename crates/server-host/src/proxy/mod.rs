@@ -1,8 +1,3 @@
-//! The proxy an MCP host spawns (`serve --mcp`, spec item 2): it finds or starts the machine server, checks it
-//! runs this version, answers the handshake itself, pipes every other message to it, answers each call with
-//! an error saying why while no server serves the session (it never opens an index itself), and ends with its host (stdin closed, or the parent-pid watchdog). Its search for the
-//! server (`reach_server`) also serves the CLI's control client, which is told why when it fails (`ReachFailure`).
-
 pub mod connect_with_hello;
 pub mod connect_with_hello_line;
 pub mod current_parent_pid;
@@ -12,6 +7,13 @@ mod link_send;
 mod link_state;
 pub mod parse_daemon_retry;
 pub mod parse_host_ppid;
+mod ping_check;
+mod ping_clock;
+mod ping_clock_check;
+mod ping_clock_heard;
+mod ping_clock_new;
+mod ping_id;
+mod ping_server_while_waiting;
 pub mod ppid_poll;
 mod proxy_link;
 mod proxy_link_attach;
@@ -22,6 +24,7 @@ mod proxy_link_is_closed;
 mod proxy_link_new;
 mod proxy_link_route;
 mod proxy_link_serve_offline;
+mod proxy_link_set_ping_every;
 mod proxy_link_wait_while_attached;
 mod proxy_link_write_line;
 pub mod reach_failure;
@@ -42,6 +45,9 @@ pub use daemon_retry::DaemonRetry;
 pub use keep_link::keep_link;
 pub use parse_daemon_retry::parse_daemon_retry;
 pub use parse_host_ppid::parse_host_ppid;
+pub use ping_check::PingCheck;
+pub use ping_clock::PingClock;
+pub use ping_id::is_ping_id;
 pub use ppid_poll::ppid_poll;
 pub use proxy_link::ProxyLink;
 pub use reach_failure::ReachFailure;
@@ -77,6 +83,10 @@ mod link_state_tests;
 mod parse_daemon_retry_tests;
 #[cfg(test)]
 mod parse_host_ppid_tests;
+#[cfg(test)]
+mod ping_clock_check_tests;
+#[cfg(test)]
+mod ping_id_tests;
 #[cfg(test)]
 mod ppid_poll_tests;
 #[cfg(test)]
