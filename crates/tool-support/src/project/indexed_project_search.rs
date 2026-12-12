@@ -10,7 +10,7 @@ impl IndexedProject {
             let Some(mut held) = idle else {
                 break SearchReader::open_current(&self.search_path, store)?;
             };
-            if !matches!(held.is_current(store), Ok(false)) {
+            if matches!(held.is_current(store), Ok(true)) {
                 break Some(held);
             }
         };
