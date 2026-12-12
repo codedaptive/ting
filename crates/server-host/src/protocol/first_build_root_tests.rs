@@ -1,6 +1,4 @@
 // codechi:test rit
-#![cfg(unix)]
-
 use super::first_build_root::first_build_root;
 use ::host_lock::writer::WriterLockInfo;
 use ::shared::test_repo::TempDir;
