@@ -4,7 +4,8 @@ use ::shared::FileRecord;
 use ::store::StateRead;
 
 use super::one_state_answer::OneStateAnswer;
-use super::stale_layer_read::stale_layer_read;
+use super::read_state_counted::read_state_counted;
+use super::stale_layer_read_counted::stale_layer_read_counted;
 use super::tool_failure::tool_failure;
 use crate::completeness::stale_files;
 use crate::project::IndexedProject;
@@ -14,19 +15,20 @@ pub(crate) fn read_one_state_marked(
     judged: bool,
     mut read: impl FnMut(&IndexedProject) -> (OneStateAnswer, Vec<String>),
 ) -> Result<(StateRead<OneStateAnswer>, Vec<String>, usize), ToolResult> {
-    let outcome = project.read_state(|p| Ok((read(p), p.graph().store().counts()?.pending_references)));
-    if let Some(guidance) = stale_layer_read(project, judged) {
-        return Ok((guidance, Vec::new(), 0));
+    let outcome = read_state_counted(project, |p| Ok(read(p)));
+    if let Some((guidance, pending)) = stale_layer_read_counted(project, judged) {
+        return Ok((guidance, Vec::new(), pending));
     }
-    Ok(match outcome.map_err(|error| tool_failure(&error.to_string()))? {
-        StateRead::Read { value: ((answer, marked), pending), states } => {
+    let (outcome, pending) = outcome.map_err(|error| tool_failure(&error.to_string()))?;
+    Ok(match outcome {
+        StateRead::Read { value: (answer, marked), states } => {
             let stale = match &answer {
                 OneStateAnswer::Answer { used, .. } => merged_stale(project, used, marked),
                 OneStateAnswer::Failed(_) => Vec::new(),
             };
             (StateRead::Read { value: answer, states }, stale, pending)
         }
-        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new(), 0),
+        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new(), pending),
     })
 }
 

@@ -104,7 +104,8 @@ fn run_case(case: &str) {
         assert!(text.contains("source omitted"), "{case}: {text}");
         assert!(!text.lines().any(|line| line.ends_with("pub fn x() {}")), "{case}: {text}");
     }
-    let unfinished = "\nMay be missing edges: the index's last build or sync did not finish, and a sync is finishing it\n";
+    let unfinished = "\nMay be missing edges: the index's last build or sync did not finish, and a sync is \
+        finishing it\n";
     let tail = match case {
         "caught_up" => format!("\n\nIndex: {old} write 2"),
         "cannot_wait" => format!("\n\nStale: src/x.rs\nFolder: {old}\nIndex: {pin} write 1"),
