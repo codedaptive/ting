@@ -3,11 +3,13 @@ id     = "tool-suspects-unit"
 run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
-level  = "unit"
+also   = ["../../kernel/src", "../../kernel/grammars"]
+level  ="unit"
 
 [[check]]
 id     = "tool-suspects-zone-lib"
 run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 ignore = ["../../.gitattributes", "../../.gitignore", "../../LICENSE", "../../Makefile", "../../NOTICE", "../../install.ps1", "../../install.sh", "../../llms.txt", "../../tao.toml"]
-level  = "zone"
+also   = ["../../kernel/src", "../../kernel/grammars"]
+level  ="zone"
