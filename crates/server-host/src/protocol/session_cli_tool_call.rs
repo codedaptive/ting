@@ -48,6 +48,7 @@ impl Session {
         let savings = HostSavings::from_env(
             self.engine.savings_dir.clone(),
             &|name| params.get("env")?.get(name)?.as_str().map(String::from),
+            params["env"]["HOME"].as_str().filter(|home| !home.is_empty()).map(Path::new),
             Default::default(),
             &mut std::io::sink(),
         );

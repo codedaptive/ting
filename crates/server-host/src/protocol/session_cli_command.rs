@@ -60,6 +60,7 @@ impl Session {
             savings: Some(HostSavings::from_env(
                 self.engine.savings_dir.clone(),
                 &|name| request.env.get(name).cloned(),
+                request.env.get("HOME").filter(|home| !home.is_empty()).map(Path::new),
                 Default::default(),
                 &mut std::io::sink(),
             )),
