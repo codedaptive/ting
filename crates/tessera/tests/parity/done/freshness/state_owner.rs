@@ -26,7 +26,7 @@ pub fn state_owner(answer: &str, json: bool) -> &'static str {
         ("implementations", true) => "server crates/cli-nav/src/nav_commands/implementations/answer_implementations.rs:114",
         ("cli-explore", _) => "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:39",
         ("grep", false) if id.starts_with("cli-") => "server crates/cli-host/src/tool_forms/grep/write_grep_answer.rs:126",
-        (_, false) => "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:56",
-        (_, true) => "tools crates/tool-support/src/handlers/one_state_json_with_folder.rs:48",
+        (_, false) => "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:44",
+        (_, true) => "tools crates/tool-support/src/handlers/one_state_json_with_folder.rs:43",
     }
 }
