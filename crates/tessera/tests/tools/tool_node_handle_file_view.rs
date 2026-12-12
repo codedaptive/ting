@@ -121,6 +121,7 @@ mod integration {
         assert!(text.starts_with("**app.yaml** — configuration/data file, no other indexed file depends on it\n\n**Keys (values withheld for safety)**\n- `db.password` (constant) — :2"), "{text}");
     }
 
+    #[cfg(unix)]
     #[test]
     fn rit_an_unreadable_file_gives_its_symbols_and_an_empty_index_says_to_index() {
         let project = project("view-gone");
@@ -178,6 +179,7 @@ mod integration {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn rit_an_unreadable_test_file_header_carries_the_test_file_label() {
         let project = test_file_project("view-test-gone");

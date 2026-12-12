@@ -48,6 +48,7 @@ fn stale_case(name: &str, case: StaleCase) {
     let path = match case.path_kind {
         "gone" => dir.join("absent"),
         "not-directory" => path.join("child"),
+        #[cfg(unix)]
         "dangling" => {
             let link = dir.join("link");
             std::os::unix::fs::symlink(dir.join("absent"), &link).unwrap();
@@ -111,6 +112,7 @@ stale_test!(
         expected: true,
     }
 );
+#[cfg(unix)]
 stale_test!(
     zit_is_stale_dangling_symlink,
     StaleCase {

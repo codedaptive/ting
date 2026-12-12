@@ -1,5 +1,6 @@
 //! Which calls reach the session's history: a failed call (missing or invalid query, a source that cannot be read) and
 //! a call refused by index admission record nothing, while a completed answer counts even when it is empty.
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
 use serde_json::json;
@@ -32,6 +33,7 @@ fn rit_an_empty_or_non_text_query_is_an_error_and_records_nothing() {
     assert!(project_of(&snapshot(&s, root), root).is_none());
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_call_is_the_first() {
     let repo = IndexedRepo::new("explore-session-unreadable", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
