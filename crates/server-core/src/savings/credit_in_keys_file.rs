@@ -3,7 +3,10 @@ use std::collections::HashSet;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::Path;
+use std::sync::Mutex;
 use std::time::Duration;
+
+static KEYS_FILES: Mutex<()> = Mutex::new(());
 
 pub fn credit_in_keys_file(state_dir: &Path, key: &str, files: &[(String, String)]) -> Vec<String> {
     let sessions = state_dir.join("sessions");
@@ -12,6 +15,7 @@ pub fn credit_in_keys_file(state_dir: &Path, key: &str, files: &[(String, String
     if safe_session_key(key).is_none() || sessions.is_symlink() {
         return all();
     }
+    let _held = KEYS_FILES.lock().unwrap_or_else(|error| error.into_inner());
     let previous = match path.symlink_metadata() {
         Ok(meta) if meta.is_file() => match fs::read_to_string(&path) {
             Ok(text) => text,
