@@ -199,9 +199,9 @@ fn zit_queued_index_has_no_queue_place_or_queued_push() {
         }
     });
     let service = BuilderService::start(options).unwrap();
-    service.handle(BuilderRequest::Ensure { id: 4, project_path: target.clone(), anchor_root: None, folder: None });
+    service.handle(BuilderRequest::Ensure { id: 4, project_path: target.clone(), anchor_root: None, folder: None, open: false });
     service.handle(BuilderRequest::CaughtUp { id: 5, root: target.clone(), folder: None });
-    service.handle(BuilderRequest::Ensure { id: 1, project_path: first, anchor_root: None, folder: None });
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: first, anchor_root: None, folder: None, open: false });
     at_gate.recv_timeout(LIMIT).unwrap();
     std::thread::scope(|scope| {
         let service = &service;
