@@ -176,6 +176,7 @@ fn zit_a_resumed_whole_tree_syncs_rows_are_searchable_after_it_finishes() {
     let mut search = SearchWriter::open(&db).unwrap();
     let resumed = sync_repo(&root, &store, &options, &mut search, &mut |_| {}, None).unwrap();
     assert!(resumed.success && !resumed.cancelled, "{resumed:?}");
+    assert_eq!(search.stamped().unwrap(), Some(store.content_revision().unwrap()), "resumed sync stamp");
     drop(search);
     assert!(!checked_search_ids(&store, &db, "edited").is_empty());
 }
@@ -202,6 +203,7 @@ fn zit_a_resumed_cold_builds_rows_are_searchable_after_its_resume() {
     let mut search = SearchWriter::open(&db).unwrap();
     let resumed = sync_repo(&root, &store, &options, &mut search, &mut |_| {}, None).unwrap();
     assert!(resumed.success && !resumed.cancelled, "{resumed:?}");
+    assert_eq!(search.stamped().unwrap(), Some(store.content_revision().unwrap()), "resumed cold build stamp");
     drop(search);
     assert!(!checked_search_ids(&store, &db, "edit").is_empty());
 }
