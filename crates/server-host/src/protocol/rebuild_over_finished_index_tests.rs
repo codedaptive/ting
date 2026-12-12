@@ -1,5 +1,3 @@
-#![cfg(unix)]
-
 mod integration {
     use super::super::rebuild_over_finished_index::rebuild_over_finished_index;
     use ::shared::test_repo::TempDir;
@@ -30,7 +28,7 @@ mod integration {
                     }
                     writer.close().unwrap();
                 }
-                std::fs::write(tmp.path.join(dir).join("rebuild.pid"), r#"{"pid":1,"mode":"rebuild"}"#).unwrap();
+                std::fs::write(tmp.path.join(dir).join("rebuild.pid"), format!(r#"{{"pid":{},"mode":"rebuild"}}"#, ::host_lock::lockfile::parent_pid())).unwrap();
             }
             assert_eq!(rebuild_over_finished_index(&tmp.path, asked), expected, "{case}");
         }
