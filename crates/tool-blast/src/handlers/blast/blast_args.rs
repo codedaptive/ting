@@ -13,7 +13,6 @@ pub struct BlastArgs {
     pub depth: Option<Value>,
     /// `text`, `markdown` or `json`; absent is text.
     pub format: Option<String>,
-    /// Leave out dependents reached only through questionable (name-matched) call edges.
     pub strict: bool,
     /// The session's focus as it applies to this index; set only for a session that has one, which splits the
     /// report's dependents into inside and outside the focus.
