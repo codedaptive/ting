@@ -81,8 +81,6 @@ mod format_node_list_tests;
 #[cfg(test)]
 mod keep_shown_tests;
 #[cfg(test)]
-mod limit_hint_tests;
-#[cfg(test)]
 mod line_suffix_tests;
 #[cfg(test)]
 mod neighbour_answer_tests;

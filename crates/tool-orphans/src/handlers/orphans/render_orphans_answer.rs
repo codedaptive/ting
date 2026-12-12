@@ -3,10 +3,15 @@ use crate::render::{json_report, text_report};
 use ::store::{LayerState, StateRead};
 use ::tool_support::completeness::{
     completeness_json, completeness_line, index_state_json, index_state_line, reason_details, stale_block,
-    unsettled_json, unsettled_text, Completeness, ReasonKind,
+    unsettled_json_counted, unsettled_text_counted, Completeness, ReasonKind,
 };
 
-pub(crate) fn render_orphans_answer(outcome: StateRead<OrphansAnswer>, stale: &[String], json: bool, pending: usize) -> String {
+pub(crate) fn render_orphans_answer(
+    outcome: StateRead<OrphansAnswer>,
+    stale: &[String],
+    json: bool,
+    pending: usize,
+) -> String {
     match outcome {
         StateRead::Read { value: OrphansAnswer::Guidance(text), .. } => text,
         StateRead::Read { value: OrphansAnswer::ReadGuidance { text, why, .. }, states } if json => {
@@ -26,8 +31,8 @@ pub(crate) fn render_orphans_answer(outcome: StateRead<OrphansAnswer>, stale: &[
                 text_report(&output)
             }
         }
-        StateRead::Unsettled { states } if json => format!("{}\n", unsettled_json(&states)),
-        StateRead::Unsettled { states } => format!("{}\n", unsettled_text(&states)),
+        StateRead::Unsettled { states } if json => format!("{}\n", unsettled_json_counted(&states, pending)),
+        StateRead::Unsettled { states } => format!("{}\n", unsettled_text_counted(&states, pending)),
     }
 }
 

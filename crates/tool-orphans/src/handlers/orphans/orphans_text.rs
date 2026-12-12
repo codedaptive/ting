@@ -8,14 +8,16 @@ use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
 use ::store::{EdgeReads, FileReads, NodeReads, ReferenceReads, StateRead, StoreError, SyncReads};
 use ::tool_support::completeness::{stale_files, unheld_paths, used_records, NotIndexedCounts};
-use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
+use ::tool_support::handlers::{
+    one_state_json_with_folder, one_state_text_with_folder, read_state_counted, stale_layer_read_counted,
+};
 use ::tool_support::project::IndexedProject;
 use std::path::Path;
 use vcs::{Revision, Vcs};
 
 pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String, StoreError> {
     let json = args.format.as_deref() == Some("json");
-    let outcome = project.read_state(|p| {
+    let outcome = read_state_counted(project, |p| {
         let search = |pattern: &str, max_hits: usize| search_project(p, pattern, max_hits);
         let answer = orphans_text_over(&default_vcs(), p.graph().store(), &search, p.root(), args, unheld_paths(p))?;
         let used = match &answer {
@@ -23,17 +25,22 @@ pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<Stri
             OrphansAnswer::ReadGuidance { used, .. } => used_records(p, used.iter().map(String::as_str)),
             OrphansAnswer::Guidance(_) => Vec::new(),
         };
-        Ok((answer, used, p.graph().store().counts()?.pending_references))
+        Ok((answer, used))
     });
-    if let Some(guidance) = stale_layer_read(project, true) {
-        let result = if json { one_state_json(guidance, &[]) } else { one_state_text(guidance, &[]) };
+    if let Some((guidance, pending)) = stale_layer_read_counted(project, true) {
+        let result = if json {
+            one_state_json_with_folder(guidance, &[], None, Some(pending))
+        } else {
+            one_state_text_with_folder(guidance, &[], None, Some(pending))
+        };
         return Ok(result.content[0].text.clone());
     }
-    let (outcome, stale, pending) = match outcome? {
-        StateRead::Read { value: (value, used, pending), states } => {
-            (StateRead::Read { value, states }, stale_files(project.root(), &used), pending)
+    let (outcome, pending) = outcome?;
+    let (outcome, stale) = match outcome {
+        StateRead::Read { value: (value, used), states } => {
+            (StateRead::Read { value, states }, stale_files(project.root(), &used))
         }
-        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new(), 0),
+        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
     };
     Ok(render_orphans_answer(outcome, &stale, json, pending))
 }
