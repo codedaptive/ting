@@ -1,0 +1,8 @@
+[package]
+name = "resolve-base-glob"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base-glob-vm = { path = "../resolve-base-glob-vm" }

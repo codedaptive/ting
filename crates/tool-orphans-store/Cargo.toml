@@ -1,0 +1,15 @@
+[package]
+name = "tool-orphans-store"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }

@@ -1,0 +1,15 @@
+[package]
+name = "tool-orphans-io"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-support = { path = "../tool-support" }
+vcs = { path = "../vcs" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }

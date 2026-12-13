@@ -1,0 +1,5 @@
+[package]
+name = "resolve-base-glob-vm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

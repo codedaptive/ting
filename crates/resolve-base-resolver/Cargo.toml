@@ -1,0 +1,21 @@
+[package]
+name = "resolve-base-resolver"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base-config = { path = "../resolve-base-config" }
+resolve-base-exports = { path = "../resolve-base-exports" }
+resolve-base-imports = { path = "../resolve-base-imports" }
+resolve-base-jvm = { path = "../resolve-base-jvm" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-objects = { path = "../resolve-base-objects" }
+resolve-base-paths = { path = "../resolve-base-paths" }
+resolve-base-paths-import = { path = "../resolve-base-paths-import" }
+resolve-base-python = { path = "../resolve-base-python" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+serde_json.workspace = true

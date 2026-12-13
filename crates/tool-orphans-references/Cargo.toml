@@ -1,0 +1,24 @@
+[package]
+name = "tool-orphans-references"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+strip-comments = { path = "../strip-comments" }
+tool-orphans-graph = { path = "../tool-orphans-graph" }
+tool-orphans-io = { path = "../tool-orphans-io" }
+tool-orphans-mentions = { path = "../tool-orphans-mentions" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-orphans-rules = { path = "../tool-orphans-rules" }
+tool-orphans-store = { path = "../tool-orphans-store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }

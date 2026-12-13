@@ -1,0 +1,14 @@
+[package]
+name = "tool-orphans-freshness"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

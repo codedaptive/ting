@@ -7,11 +7,49 @@
 //! (`handlers::{references, reachable, orphaned_by, inline_check}`), which read the index and the files through
 //! `ProjectIo`, the same reads with no diff.
 
-pub mod freshness;
-pub mod handlers;
-pub mod io;
-pub mod orphans;
-pub mod parse;
-pub mod render;
-pub mod report;
-pub mod store;
+pub use tool_orphans_parse as parse;
+pub use tool_orphans_report as report;
+pub use tool_orphans_render as render;
+pub use tool_orphans_io as io;
+pub use tool_orphans_store as store;
+pub use tool_orphans_freshness as freshness;
+pub mod handlers {
+    pub use tool_orphans_handler as orphans;
+    pub use tool_orphans_inline_check as inline_check;
+    pub use tool_orphans_orphaned_by as orphaned_by;
+    pub use tool_orphans_reachable as reachable;
+    pub use tool_orphans_references as references;
+}
+pub mod orphans {
+    pub use tool_orphans_orphaned_by::orphaned_by;
+    pub use tool_orphans_reachable::reach;
+    pub use tool_orphans_references::references;
+    pub use tool_orphans_run::base_required;
+    pub use tool_orphans_find::CANDIDATE_KINDS;
+    pub use tool_orphans_model::CERTAIN_NAME_MATCH;
+    pub use tool_orphans_mentions::contains_word;
+    pub use tool_orphans_rules::external_requirements;
+    pub use tool_orphans_model::FailedRef;
+    pub use tool_orphans_find::find_orphans;
+    pub use tool_orphans_rules::has_attribute;
+    pub use tool_orphans_model::IncomingUse;
+    pub use tool_orphans_model::is_guess;
+    pub use tool_orphans_model::language_key;
+    pub use tool_orphans_rules::last_segment;
+    pub use tool_orphans_model::LOW_CONFIDENCE;
+    pub use tool_orphans_mentions::mention_batches;
+    pub use tool_orphans_mentions::mention_pattern;
+    pub use tool_orphans_mentions::mention_pattern_bytes;
+    pub use tool_orphans_mentions::MENTION_PATTERN_BYTES;
+    pub use tool_orphans_mentions::MENTION_SEARCH_CAP;
+    pub use tool_orphans_model::NodeDetail;
+    pub use tool_orphans_model::OrphanNode;
+    pub use tool_orphans_run::OrphansAnswer;
+    pub use tool_orphans_model::OrphansError;
+    pub use tool_orphans_model::OrphansIo;
+    pub use tool_orphans_model::OrphansStore;
+    pub use tool_orphans_mentions::ref_rank;
+    pub use tool_orphans_run::run_orphans;
+    pub use tool_orphans_model::SearchHits;
+    pub use tool_orphans_model::TextHit;
+}

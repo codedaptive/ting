@@ -1,0 +1,26 @@
+[package]
+name = "tool-orphans-orphaned-by"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-orphans-find = { path = "../tool-orphans-find" }
+tool-orphans-graph = { path = "../tool-orphans-graph" }
+tool-orphans-io = { path = "../tool-orphans-io" }
+tool-orphans-mentions = { path = "../tool-orphans-mentions" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-orphans-report = { path = "../tool-orphans-report" }
+tool-orphans-rules = { path = "../tool-orphans-rules" }
+tool-orphans-store = { path = "../tool-orphans-store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

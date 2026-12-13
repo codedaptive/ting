@@ -1,0 +1,24 @@
+[package]
+name = "tool-orphans-reachable"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+repo-state = { path = "../repo-state" }
+resolve = { path = "../resolve" }
+resolve-base = { path = "../resolve-base" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-orphans-graph = { path = "../tool-orphans-graph" }
+tool-orphans-io = { path = "../tool-orphans-io" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-orphans-rules = { path = "../tool-orphans-rules" }
+tool-orphans-store = { path = "../tool-orphans-store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
