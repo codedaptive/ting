@@ -1,0 +1,21 @@
+[package]
+name = "builder-holds"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder-folder = { path = "../builder-folder" }
+builder-protocol = { path = "../builder-protocol" }
+builder-queue = { path = "../builder-queue" }
+host-lock = { path = "../host-lock" }
+index = { path = "../index" }
+search = { path = "../search" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+store = { path = "../store" }
+watch-sync = { path = "../watch-sync" }
+watcher = { path = "../watcher" }
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }

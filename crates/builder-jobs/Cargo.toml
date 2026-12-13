@@ -1,0 +1,27 @@
+[package]
+name = "builder-jobs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder-admission = { path = "../builder-admission" }
+builder-folder = { path = "../builder-folder" }
+builder-holds = { path = "../builder-holds" }
+builder-layers = { path = "../builder-layers" }
+builder-maintenance = { path = "../builder-maintenance" }
+builder-protocol = { path = "../builder-protocol" }
+builder-queue = { path = "../builder-queue" }
+builder-registry = { path = "../builder-registry" }
+builder-seed = { path = "../builder-seed" }
+host-lock = { path = "../host-lock" }
+index = { path = "../index" }
+repo-state = { path = "../repo-state" }
+search = { path = "../search" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+watch-sync = { path = "../watch-sync" }
+watcher = { path = "../watcher" }
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }

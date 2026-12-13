@@ -1,0 +1,17 @@
+[package]
+name = "builder-queue"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+queuekit.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+shared = { path = "../shared" }
+watch-sync = { path = "../watch-sync" }
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }

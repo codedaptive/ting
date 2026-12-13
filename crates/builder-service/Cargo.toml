@@ -1,0 +1,25 @@
+[package]
+name = "builder-service"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder-commands = { path = "../builder-commands" }
+builder-ensure = { path = "../builder-ensure" }
+builder-holds = { path = "../builder-holds" }
+builder-jobs = { path = "../builder-jobs" }
+builder-maintenance = { path = "../builder-maintenance" }
+builder-protocol = { path = "../builder-protocol" }
+builder-queue = { path = "../builder-queue" }
+index = { path = "../index" }
+serde_json.workspace = true
+watch-sync = { path = "../watch-sync" }
+
+[features]
+test-support = []
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }
+store = { path = "../store" }
+watcher = { path = "../watcher" }
