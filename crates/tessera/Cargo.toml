@@ -42,15 +42,11 @@ server-host = { path = "../server-host" }
 shared = { path = "../shared", features = ["test-support"] }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
-tool-blast = { path = "../tool-blast" }
 tool-explore = { path = "../tool-explore", features = ["test-support"] }
-tool-grep = { path = "../tool-grep", features = ["test-support"] }
 tool-nav = { path = "../tool-nav", features = ["test-support"] }
 tool-node = { path = "../tool-node", features = ["test-support"] }
 tool-orphans = { path = "../tool-orphans" }
-tool-status = { path = "../tool-status", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }
-vcs = { path = "../vcs" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher", features = ["test-support"] }
 
