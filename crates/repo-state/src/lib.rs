@@ -1,10 +1,11 @@
 //! Repository change measurements, git operations and worktree discovery.
 
-pub mod engine;
-pub mod git;
-mod worktree;
+/// Change counts, freshness measurements and sync candidates.
+pub mod engine {
+    pub use repo_state_candidates::*;
+    pub use repo_state_freshness::*;
+}
+
 pub use engine::*;
-#[cfg(any(test, feature = "test-support"))]
-pub use engine::measurement_test_lock;
-pub use git::*;
-pub use worktree::*;
+pub use repo_state_git::*;
+pub use repo_state_worktrees::*;

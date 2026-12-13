@@ -1,0 +1,13 @@
+[package]
+name = "repo-state-worktrees"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+repo-state-git = { path = "../repo-state-git" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+repo-state-git = { path = "../repo-state-git", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

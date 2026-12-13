@@ -1,0 +1,28 @@
+//! Sensitive project path checks.
+
+mod fold_path_case;
+mod is_same_or_under;
+mod native_real_path;
+mod real_home;
+mod resolved_path;
+mod sensitive_directory_refusal;
+mod sensitive_directory_refusal_with_home;
+mod sensitive_home_trees;
+mod sensitive_paths;
+mod sensitive_system_paths;
+#[cfg(windows)]
+mod strip_win32_namespace_prefix;
+#[cfg(windows)]
+mod strip_win32_namespace_prefix_wide;
+mod validate_project_path;
+mod unsafe_index_root_reason;
+mod validate_project_path_with_home;
+
+#[cfg(windows)]
+pub(crate) use strip_win32_namespace_prefix::strip_win32_namespace_prefix;
+pub use real_home::real_home;
+pub use sensitive_directory_refusal::sensitive_directory_refusal;
+pub use sensitive_directory_refusal_with_home::sensitive_directory_refusal_with_home;
+pub use unsafe_index_root_reason::unsafe_index_root_reason;
+pub use validate_project_path::validate_project_path;
+pub use validate_project_path_with_home::validate_project_path_with_home;

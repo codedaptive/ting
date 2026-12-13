@@ -1,0 +1,15 @@
+[package]
+name = "repo-state-git"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+vcs = { path = "../vcs" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+
+[features]
+test-support = []

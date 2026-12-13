@@ -1,0 +1,38 @@
+use shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+
+#[test]
+fn kernel_indexes_decode_to_the_same_node_and_edge_kinds() {
+    let nodes: Vec<_> = NodeKind::ALL.iter().map(|kind| kind.as_str()).collect();
+    let edges: Vec<_> = EdgeKind::ALL.iter().map(|kind| kind.as_str()).collect();
+    assert_eq!(nodes, kernel::buffers::NODE_KINDS.to_vec());
+    assert_eq!(edges, kernel::buffers::EDGE_KINDS.to_vec());
+}
+
+#[test]
+fn every_language_the_kernel_extracts_has_a_graph_representation() {
+    for name in kernel::langs::LANGUAGES {
+        assert!(name.parse::<Language>().is_ok(), "{name}");
+    }
+}
+
+#[test]
+fn a_function_value_is_a_reference_and_never_an_edge_kind() {
+    assert_eq!("function_ref".parse::<ReferenceKind>(), Ok(ReferenceKind::FunctionRef));
+    assert!("function_ref".parse::<EdgeKind>().is_err());
+    for kind in EdgeKind::ALL {
+        assert_eq!(kind.as_str().parse::<ReferenceKind>(), Ok(ReferenceKind::Edge(*kind)));
+    }
+}
+
+#[test]
+fn an_unspecified_modifier_stays_distinct_from_false_on_the_wire() {
+    let json = serde_json::json!({
+        "id": "f", "kind": "function", "name": "f", "qualifiedName": "a.ts::f",
+        "filePath": "a.ts", "language": "typescript", "startLine": 1, "endLine": 1,
+        "startColumn": 0, "endColumn": 8, "isAsync": false, "updatedAt": 42
+    });
+    let node: Node = serde_json::from_value(json.clone()).unwrap();
+    assert_eq!(node.is_async, Some(false));
+    assert_eq!(node.is_static, None);
+    assert_eq!(serde_json::to_value(node).unwrap(), json);
+}

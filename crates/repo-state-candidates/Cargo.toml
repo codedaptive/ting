@@ -1,0 +1,11 @@
+[package]
+name = "repo-state-candidates"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+source-files = { path = "../source-files" }
+
+[dev-dependencies]
+shared = { path = "../shared" }

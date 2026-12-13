@@ -1,0 +1,38 @@
+//! Take, read, mark and release the writer lock for one index.
+
+use ccsrv_lock::lockfile;
+use host_lock_index::*;
+use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
+mod decode_writer_lock;
+mod is_foreign_lock_record;
+mod is_foreign_lock_record_with_identity;
+pub mod mark_writer_ready;
+pub mod mark_writer_ready_at_path;
+pub mod read_writer_lock;
+pub mod read_writer_lock_at_path;
+pub mod release_writer_lock;
+pub mod release_writer_lock_at_path;
+pub mod try_acquire_writer_lock;
+pub mod try_acquire_writer_lock_at_path;
+pub mod try_acquire_writer_lock_at_path_in;
+mod writer_acquire;
+mod writer_lock_file;
+pub mod writer_lock_held_message;
+mod writer_lock_info;
+mod writer_lock_info_stamped;
+mod writer_lock_info_stamped_with_identity;
+pub use decode_writer_lock::decode_writer_lock;
+pub use is_foreign_lock_record::is_foreign_lock_record;
+pub use mark_writer_ready::mark_writer_ready;
+pub use mark_writer_ready_at_path::mark_writer_ready_at_path;
+pub use read_writer_lock::read_writer_lock;
+pub use read_writer_lock_at_path::read_writer_lock_at_path;
+pub use release_writer_lock::release_writer_lock;
+pub use release_writer_lock_at_path::release_writer_lock_at_path;
+pub use try_acquire_writer_lock::try_acquire_writer_lock;
+pub use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
+pub use try_acquire_writer_lock_at_path_in::try_acquire_writer_lock_at_path_in;
+pub use writer_acquire::WriterAcquire;
+pub use writer_lock_file::WRITER_LOCK_FILE;
+pub use writer_lock_held_message::writer_lock_held_message;
+pub use writer_lock_info::WriterLockInfo;

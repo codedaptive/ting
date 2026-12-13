@@ -5,13 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-vcs = { path = "../vcs" }
-
-[dev-dependencies]
-index = { path = "../index", features = ["test-support"] }
+repo-state-candidates = { path = "../repo-state-candidates" }
+repo-state-freshness = { path = "../repo-state-freshness" }
+repo-state-git = { path = "../repo-state-git" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 
 [features]
-test-support = []
+test-support = ["repo-state-git/test-support", "repo-state-freshness/test-support"]
