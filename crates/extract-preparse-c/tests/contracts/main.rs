@@ -1,4 +1,6 @@
 mod blank_c_auto_inference;
+mod blank_c_designated_macro_args;
+mod blank_c_kernel_annotations;
 mod blank_c_named_variadic_define_dots;
 mod blank_c_type_keyword_args;
 mod blank_c_unbalanced_conditional_branches;

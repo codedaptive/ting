@@ -20,7 +20,10 @@ fn the_writer_merges_into_the_list_keeping_other_keys_and_de_duplicating() {
     let dir = temp_tree("ii-writer-merge");
     write_json(&dir.root, &json!({"extensions": {".foo": "typescript"}, "includeIgnored": ["mtc-a/"]}));
     assert_eq!(add_include_ignored_patterns(&dir.root, &strings(&["mtc-a/", "mtc-b/"])).unwrap(), 1);
-    let parsed: Value = serde_json::from_str(&read_config(&dir.root)).unwrap();
+    assert_eq!(add_include_ignored_patterns(&dir.root, &strings(&["mtc-a/", "mtc-b/"])).unwrap(), 0);
+    let raw = read_config(&dir.root);
+    assert!(raw.ends_with('\n') && raw.contains("\n  \"includeIgnored\""), "{raw}");
+    let parsed: Value = serde_json::from_str(&raw).unwrap();
     assert_eq!(parsed["includeIgnored"], json!(["mtc-a/", "mtc-b/"]));
     assert_eq!(parsed["extensions"], json!({".foo": "typescript"}));
 }

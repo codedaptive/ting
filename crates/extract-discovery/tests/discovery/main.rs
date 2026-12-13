@@ -8,6 +8,7 @@ mod project_config_cache;
 mod project_config_support;
 mod scan_progress_events;
 mod scan_progress_include;
+mod scan_stats_exclusions;
 mod scan_stats_links;
 mod scan_stats_support;
 mod tally;

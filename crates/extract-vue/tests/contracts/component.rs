@@ -110,3 +110,20 @@ fn incomplete_options_do_not_create_partial_methods() {
         assert!(!result.errors.is_empty());
     }
 }
+
+#[test]
+fn reads_define_component_vue_extend_and_vue_component_and_nothing_without_an_options_object() {
+    for (script, method) in [
+        ("export default defineComponent({ setup() { return {} } })", Some("setup")),
+        ("export default Vue.extend({ methods: { go() {} } })", Some("go")),
+        ("export default Vue.component('x-btn', { methods: { tap() {} } })", Some("tap")),
+        ("const x = { methods: { go() {} } }\nexport default x", None),
+    ] {
+        let result = extract_vue("Button.vue", &format!("<script>{script}</script>"));
+        let methods: Vec<_> = result.nodes.iter()
+            .filter(|n| n.kind == NodeKind::Method)
+            .map(|n| n.name.as_str())
+            .collect();
+        assert_eq!(methods, method.as_slice(), "{script}");
+    }
+}

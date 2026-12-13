@@ -6,6 +6,7 @@ mod erlang_functions;
 mod erlang_golden;
 mod erlang_macros;
 mod erlang_records_imports;
+mod erlang_resolution_preconditions;
 mod erlang_support;
 mod nix_extraction;
 mod nix_resolution_preconditions;

@@ -14,6 +14,21 @@ fn assert_names(source: &str, expected: &[&str]) {
 }
 
 #[test]
+fn ignores_literal_receivers() {
+    for source in [
+        "m!(\"hi\".len())",
+        "m!(r#\"hi\"#.len())",
+        "m!(b\"hi\".len())",
+        "m!('x'.is_ascii())",
+        "m!(42.to_string())",
+        "m!(true.then())",
+        "m!(false.then())",
+    ] {
+        assert_names(source, &[]);
+    }
+}
+
+#[test]
 fn reads_nested_macros_at_all_depths_and_all_delimiters() {
     for source in [
         "m!(f())",

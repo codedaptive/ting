@@ -9,6 +9,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::json;
 use ::source_files::clear_project_config_cache;
 use ::source_files::load_extension_overrides;
+use ::source_files::load_exclude_patterns;
+use ::source_files::load_include_ignored_patterns;
 use ::source_files::load_include_patterns;
 use ::source_files::load_scan_config;
 use ::source_files::ScanConfig;
@@ -24,13 +26,27 @@ fn a_rewrite_at_a_new_mtime_is_read_again_for_every_field() {
     let _guard = cache_lock();
     let dir = temp_tree("cache-new-mtime");
     let root = dir.root.as_path();
-    write_json(root, &json!({"extensions": {".foo": "typescript"}, "include": ["A/"]}));
-    assert_eq!(load_include_patterns(root), strings(&["A/"]));
+    assert_eq!(load_scan_config(root), ScanConfig::default());
+    write_json(root, &json!({
+        "extensions": {".foo": "typescript"}, "include": [" A/ ", "", false, "Local/**"],
+        "exclude": [" static/ ", " ", 42, "vendor/"], "includeIgnored": [" pkgs/ ", null, "", "services/"],
+    }));
+    assert_eq!(load_include_patterns(root), ["A/", "Local/**"]);
+    assert_eq!(load_exclude_patterns(root), ["static/", "vendor/"]);
+    assert_eq!(load_include_ignored_patterns(root), ["pkgs/", "services/"]);
 
-    write_json(root, &json!({"extensions": {".foo": "go"}, "include": ["B/"]}));
+    write_json(root, &json!({
+        "extensions": {".foo": "go"}, "include": ["B/"], "exclude": ["assets/"], "includeIgnored": ["repos/"],
+    }));
     set_mtime(&config_path(root), SystemTime::now() + Duration::from_secs(5));
     assert_eq!(load_extension_overrides(root), language_map(&[(".foo", Language::Go)]));
     assert_eq!(load_include_patterns(root), strings(&["B/"]));
+    assert_eq!(load_exclude_patterns(root), ["assets/"]);
+    assert_eq!(load_include_ignored_patterns(root), ["repos/"]);
+
+    fs::remove_file(config_path(root)).unwrap();
+    assert!(load_exclude_patterns(root).is_empty());
+    assert!(load_include_ignored_patterns(root).is_empty());
 }
 
 #[test]

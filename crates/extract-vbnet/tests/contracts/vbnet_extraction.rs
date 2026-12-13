@@ -45,3 +45,13 @@ fn zit_vbnet_no_trailing_newline() {
     node(&r, NodeKind::Class, "Tail");
     node(&r, NodeKind::Method, "Go");
 }
+
+#[test]
+fn zut_an_alias_is_skipped_for_the_namespace_it_names() {
+    let result = extract("Imports Gen = System.Collections.Generic\n");
+    let imports: Vec<_> = result.nodes.iter()
+        .filter(|n| n.kind == NodeKind::Import)
+        .map(|n| n.name.as_str())
+        .collect();
+    assert_eq!(imports, ["System.Collections.Generic"]);
+}
