@@ -1,8 +1,8 @@
 //! `header_of`: a type declaration's header text.
 
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The lines a header may span: the declaration's first line and the 30 after it.
 const HEADER_LINES: usize = 31;

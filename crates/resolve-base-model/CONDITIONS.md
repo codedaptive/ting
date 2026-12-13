@@ -72,3 +72,26 @@ The shared ResolutionContext checks in tests/checks/mod.rs also run in resolve-b
 - A missing declaration identifies the broken fixture → tests/reads.rs::absent_fixture_declaration
 - source_ref uses one-based lines and zero-based byte columns at the first occurrence → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - Missing text fails fixture construction → tests/reads.rs::absent_fixture_text
+# Conditions
+- Only distinct code families cross boundaries: tests/cases/crosses_code_boundary.rs::only_distinct_code_families_cross_boundaries
+- Lines split at lf or crlf and a missing file is none: tests/cases/file_lines.rs::lines_split_at_lf_or_crlf_and_a_missing_file_is_none
+- Denormalized fields are used when present: tests/cases/from_reference.rs::denormalized_fields_are_used_when_present
+- Missing or empty fields come from the from node: tests/cases/from_reference.rs::missing_or_empty_fields_come_from_the_from_node
+- An unknown from node gives empty and unknown: tests/cases/from_reference.rs::an_unknown_from_node_gives_empty_and_unknown
+- Case insensitive languages are the forks set: tests/cases/is_case_insensitive_language.rs::zut_case_insensitive_languages_are_the_forks_set
+- Only top level kinds can be imported: tests/cases/is_importable_kind.rs::only_top_level_kinds_can_be_imported
+- Only extends and implements are inheritance: tests/cases/is_inheritance_ref.rs::only_extends_and_implements_are_inheritance
+- Supertypes exclude values including scala objects: tests/cases/is_supertype_target.rs::supertypes_exclude_values_including_scala_objects
+- Record supertype changes generation on each call: tests/cases/memory_context_record_supertype.rs::zut_record_supertype_changes_generation_on_each_call
+- Supertype nodes come back in edge order and unknown ids are dropped: tests/cases/memory_context_record_supertype.rs::supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped
+- Record unresolved supertype changes generation on each call: tests/cases/memory_context_record_unresolved_supertype.rs::zut_record_unresolved_supertype_changes_generation_on_each_call
+- Unresolved names are sorted per node: tests/cases/memory_context_record_unresolved_supertype.rs::unresolved_names_are_sorted_per_node
+- Node lookups keep insertion order: tests/cases/memory_context_resolution.rs::node_lookups_keep_insertion_order
+- Indexed files are sorted and disk files are not indexed: tests/cases/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
+- A directory is not a file and the root is a directory: tests/cases/memory_context_resolution.rs::a_directory_is_not_a_file_and_the_root_is_a_directory
+- Subdirectories are listed sorted and once: tests/cases/memory_context_resolution.rs::subdirectories_are_listed_sorted_and_once
+- Nodes by lower name fold ascii case only: tests/cases/memory_context_resolution.rs::zut_nodes_by_lower_name_fold_ascii_case_only
+- Replacing an id keeps both declarations in the name and file indexes: tests/cases/memory_context_resolution.rs::replacing_an_id_keeps_both_declarations_in_the_name_and_file_indexes
+- Shared node reads default to the owned nodes in order: tests/cases/resolution_context.rs::shared_node_reads_default_to_the_owned_nodes_in_order
+- Language families do not overlap: tests/cases/same_language_family.rs::language_families_do_not_overlap
+- Cpp ranking language truth table: tests/cases/same_ranking_language.rs::zut_cpp_ranking_language_truth_table

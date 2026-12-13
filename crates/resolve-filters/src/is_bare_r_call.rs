@@ -1,12 +1,12 @@
 //! `is_bare_r_call`: whether an R call is a plain function call.
 
 use resolve_name_memo::ExactNameMemo;
-use resolve_js_bindings::ref_line;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_name_memo::ref_line;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// The fork's `[\w.]`: JavaScript's `\w` is ASCII-only.
 fn is_r_name_char(c: char) -> bool {

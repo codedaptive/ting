@@ -1,13 +1,13 @@
 mod support;
 use support::Stub;
-use resolve_base::test_support::{node, uref};
-use shared::{Node, ReferenceKind, EdgeKind};
+use resolve_base_model::test_support::{node, uref};
+use shared_model::{Node, ReferenceKind, EdgeKind};
 use resolve_framework_api::{FrameworkResolver, FrameworkExtractionResult};
 use resolve_frameworks::extract_frameworks;
-use ::resolve_base::context::ResolutionContext;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{Language, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use ::shared_model::{Language, NodeKind};
 use std::{panic::AssertUnwindSafe, sync::Arc};
 
 #[test]

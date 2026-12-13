@@ -6,12 +6,12 @@
 use resolve_callbacks::resolve_function_ref;
 use resolve_callbacks::this_member_fn_ref;
 use crate::reference_resolver::ReferenceResolver;
-use resolve_matching::gate_language_match;
-use resolve_exact::is_import_shadowed_by_js_binding;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_visibility::gate_language_match;
+use resolve_js_bindings::is_import_shadowed_by_js_binding;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 impl ReferenceResolver<'_> {
     /// A `this.<member>` `function_ref` takes `this_member_fn_ref`'s answer and nothing else: it never reaches the

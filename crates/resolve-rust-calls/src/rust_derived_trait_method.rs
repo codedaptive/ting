@@ -9,11 +9,11 @@ use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustTypeRead;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// The fork's `rustDerivedTraitMethod` (26761–26794), which only a written receiver tries, after its typed lookup
 /// named no method (26745): `#[derive(TypedPath)] struct UsersShow` reaches `TypedPath::with_query_params` through the

@@ -2,9 +2,9 @@
 
 use crate::own_method::own_method;
 use crate::superclasses_of::superclasses_of;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_model::Node;
 use std::collections::HashSet;
 
 /// How far up a class's ancestry a `super` call is looked for (fork `MAX_ANCESTRY`, `js-super-calls.ts:23-24`).

@@ -1,7 +1,7 @@
 //! `php_type_qn`: the qualified name a PHP class name refers to.
 
 use crate::php_file_scope::php_file_scope;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The qualified name (`A\B::C`) the class name `name`, written in `file`, refers to (fork `phpTypeQn`,
 /// `name-matcher.ts:9302-9314`): a leading `\` makes it fully qualified; else its first segment is looked up among

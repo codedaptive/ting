@@ -6,7 +6,7 @@ use crate::scala_imports::ScalaImports;
 use resolve_scala_types::scala_local_binder;
 use crate::scala_member_kinds::SCALA_MEMBER_KINDS;
 use crate::scala_site::ScalaSite;
-use ::shared::Node;
+use shared_model::Node;
 
 impl ScalaSite<'_> {
     /// Fork `name-matcher.ts:7701-7727`. A name the enclosing definition binds is that local: only a candidate

@@ -9,9 +9,9 @@ use resolve_cpp_macros::CppMacroMemo;
 use resolve_cpp_macros::directive_lines;
 use crate::index_c_macro_renames::index_c_macro_renames;
 use crate::is_c_header_file::is_c_header_file;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_model::Language;
 
 impl CMacroRenameMemo {
     /// The one name `name` is renamed to at `line` of `file`, by the file or by what it includes (fork `cMacroRename`,

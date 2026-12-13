@@ -3,8 +3,8 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::python::text::PYTHON_IDENTIFIER;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_python::text::PYTHON_IDENTIFIER;
 
 use resolve_python_text::{PYTHON_AWAIT_PREFIX, PYTHON_WHOLE_CALL, python_conditional_arms, python_expr_shape};
 use crate::python_annotation_evidence::python_annotation_evidence;

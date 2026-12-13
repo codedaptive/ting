@@ -1,7 +1,7 @@
 //! `unit_declaration`: a Pascal unit's top-level declaration of a name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 use resolve_pascal_outline::{PascalMemo, is_routine, needs_arguments, pascal_named};
 use crate::pascal_file_outline::pascal_file_outline;

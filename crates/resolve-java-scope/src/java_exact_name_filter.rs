@@ -5,14 +5,14 @@ use crate::java_scope_names::java_scope_names;
 use crate::java_static_import_owners::java_static_import_owners;
 use crate::java_supertypes_of::java_supertypes_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::source_text::is_plain_identifier;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_text::is_plain_identifier;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 use std::cell::OnceCell;
 
 /// Fork `javaBare` (`name-matcher.ts:14550`): a Java call by a plain name (`is_plain_identifier`).

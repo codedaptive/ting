@@ -2,7 +2,7 @@
 
 use resolve_rust_context::cargo_workspace_crate_map;
 use resolve_rust_context::RustCx;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 pub(crate) fn resolve_rust_module(name: &str, cx: RustCx) -> Option<(String, bool)> {
     let mut paths = vec![(format!("src/{name}.rs"), false), (format!("src/{name}/mod.rs"), false)];

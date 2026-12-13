@@ -1,7 +1,7 @@
 //! Whether a Python node is a module-scope variable.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 /// Whether `node` is a module-scope Python variable or constant, not a class attribute or a function local (fork
 /// `isPythonModuleGlobal`, name-matcher.ts:551-556): no class, function or method of its file spans its start line.

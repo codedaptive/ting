@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// `package object <name> extends <rest of the line, up to a brace>`.
 static PACKAGE_OBJECT: LazyLock<Option<Regex>> = LazyLock::new(|| {

@@ -3,9 +3,9 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Weak};
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::lru_memo::LruMemo;
-use ::shared::Node;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_cache::lru_memo::LruMemo;
+use shared_model::Node;
 
 use crate::js_declares_name::js_declares_name;
 use crate::js_function_code_through::js_function_code_through;

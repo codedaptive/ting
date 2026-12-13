@@ -14,3 +14,5 @@ pub use rust_use_path::rust_use_path;
 pub use rust_walked_items::rust_walked_items;
 pub use match_rust_use_bound_name::match_rust_use_bound_name;
 pub use rust_path_target::rust_path_target;
+mod rust_typed_owner;
+mod typed_owner;

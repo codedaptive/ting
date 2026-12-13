@@ -1,12 +1,11 @@
 //! `reachable_classes`: the classes of a name a call may mean.
 
 use resolve_receiver_words::is_method_owner_kind;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_rank::prefer_call_site_file;
-use resolve_visibility::is_lexically_reachable;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::is_test_path;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_files::is_test_path;
+use shared_model::Node;
 
 /// The method owners named `name` that a call may mean, the call site's own file's first (#1079), in the fork's
 /// class-strategy loop order: the reference's language only, lexically reachable from the call (a class a function
@@ -15,6 +14,7 @@ pub fn reachable_classes(
     name: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
+    search: &crate::ClassSearch<'_>,
 ) -> Vec<Node> {
     let production = !is_test_path(&r.file_path);
     let owners: Vec<Node> = ctx
@@ -25,7 +25,7 @@ pub fn reachable_classes(
     prefer_call_site_file(owners, &r.file_path)
         .into_iter()
         .filter(|c| c.language == r.language)
-        .filter(|c| is_lexically_reachable(c, r, ctx))
+        .filter(|c| (search.visible)(c))
         .filter(|c| !(production && is_test_path(&c.file_path)))
         .collect()
 }

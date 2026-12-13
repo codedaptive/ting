@@ -1,9 +1,9 @@
 //! C++ overload selection skips deleted declarations and reads a macro's expanded method signature.
 
-use resolve_base::context::MemoryContext;
-use resolve_base::test_support::{node, uref};
+use resolve_base_model::context::MemoryContext;
+use resolve_base_model::test_support::{node, uref};
 use resolve_cpp_overloads::cpp_overload_for;
-use shared::{EdgeKind, Language, NodeKind};
+use shared_model::{EdgeKind, Language, NodeKind};
 
 #[test]
 fn zut_is_cpp_deleted_function() {

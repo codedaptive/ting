@@ -3,9 +3,9 @@
 
 use crate::infer_local_receiver_evidence::infer_local_receiver_evidence;
 use resolve_member_types::php_property_type;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// The nearest Swift, Rust, Python, JS-family (TypeScript, JavaScript, TSX, JSX), Objective-C, CFML, Dart, Lua, Luau,
 /// Go, Pascal, PHP, C# or Ruby receiver type (fork `inferLocalReceiverType`; for Go only its pattern scan, the scope

@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use ::strip_comments::strip_comments::strip_comments_for_regex;
 use ::strip_comments::strip_comments::CommentLang;
 

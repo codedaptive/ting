@@ -1,6 +1,6 @@
 //! `go_param_names`: the names a Go parameter list declares.
 
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::is_go_type_keyword::is_go_type_keyword;
 
 /// The names the parameter list between `from` and `to` declares, each with its offset and the type it is declared
@@ -17,7 +17,7 @@ pub(crate) fn go_param_names(code: &str, from: usize, to: usize) -> Vec<(String,
         if !word.as_bytes().first().is_some_and(|&c| c.is_ascii_alphabetic() || c == b'_') {
             continue;
         }
-        let len = word.bytes().take_while(|&c| is_go_ident_byte(c)).count();
+        let len = word.bytes().take_while(|&c| is_word_byte(c)).count();
         let name = &word[..len];
         if is_go_type_keyword(name) {
             continue;

@@ -6,8 +6,8 @@ use std::collections::HashSet;
 use crate::scala_imports::ScalaImports;
 use crate::scala_shape::ScalaShape;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// One Scala reference's site. Each fact is read at most once, when a candidate first needs it: the facts belong to
 /// the reference, so every candidate shares them. Files are read through the resolver's `memo`. Built by

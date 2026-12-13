@@ -2,13 +2,13 @@
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
-use resolve_swift_paths::ReExports;
+use resolve_type_memo::ReExports;
 use crate::swift_types::SwiftTypes;
 use resolve_swift_module::swift_module_identity;
-use ::shared::NodeKind;
+use shared_model::NodeKind;
 use resolve_swift_paths::is_exported_import;
 use resolve_swift_module::swift_module;
-use ::shared::Language;
+use shared_model::Language;
 
 /// Adds the modules the module at `identity` re-exports to `seen`, queueing each new one in `pending`.
 fn add(

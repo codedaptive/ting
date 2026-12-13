@@ -6,7 +6,7 @@ use resolve_cpp_headers::CppIncluderMemo;
 use resolve_cpp_macros::CppMacroMemo;
 use resolve_cpp_templates::CppTemplateMemo;
 use crate::cpp_using_memo::CppUsingMemo;
-use ::resolve_base::import_resolver::JsImportResolver;
+use resolve_base_resolver::JsImportResolver;
 
 /// What `match_cpp_declared_type` reads, borrowed from the resolver that owns it: template parameters by holder,
 /// `using`s by file and the project's namespace aliases, class bases by class, macro renames by file, each file's

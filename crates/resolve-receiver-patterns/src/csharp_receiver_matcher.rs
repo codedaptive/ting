@@ -1,6 +1,6 @@
 //! `csharp_receiver_matcher`: reads a C# receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// A type's optional type arguments and array ranks (fork `TYPE_ARGS`, name-matcher.ts:22444).
 const TYPE_ARGS: &str = r"(?:<[^;=(){}<>]*(?:<[^;=(){}<>]*>[^;=(){}<>]*)*>)?\s*(?:\[[\s,]*\]\s*)*";

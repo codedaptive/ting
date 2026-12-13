@@ -1,7 +1,7 @@
 //! `vb_full_segments`: a VB.NET node's full qualified name, as segments.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::read_vb_project_info::read_vb_project_info;
 

@@ -5,7 +5,7 @@ use crate::spring_config_nodes::spring_config_nodes;
 use crate::spring_route_nodes::spring_route_nodes;
 use crate::spring_value_bindings::spring_value_bindings;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 use std::collections::HashMap;

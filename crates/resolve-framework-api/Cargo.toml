@@ -5,8 +5,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
-resolve-go-memo = { path = "../resolve-go-memo" }
-resolve-rust-context = { path = "../resolve-rust-context" }
-resolve-visibility = { path = "../resolve-visibility" }
-shared = { path = "../shared" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-scope-data = { path = "../resolve-scope-data" }
+shared-model = { path = "../shared-model" }

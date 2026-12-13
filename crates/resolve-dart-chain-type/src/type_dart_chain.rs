@@ -11,8 +11,8 @@ use crate::type_dart_link::type_dart_link;
 use crate::type_dart_paren::type_dart_paren;
 use crate::type_dart_prefixed_head::type_dart_prefixed_head;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The deepest nesting typed (fork `name-matcher.ts:5664`, `depth > 3`): each parenthesized operand, initializer and
 /// constant read types a chain one level deeper, so a cycle of initializers ends.

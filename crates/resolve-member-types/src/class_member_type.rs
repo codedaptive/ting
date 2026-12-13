@@ -7,10 +7,10 @@ use std::sync::Arc;
 use crate::class_member_lines_shared::class_member_lines_shared;
 use resolve_receiver_patterns::normalize_inferred_type_name;
 use resolve_run_scope::{RunLruMemo, remembered_in_run};
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::Language;
+use shared_model::Node;
 
 /// Answers one thread keeps for a run. Each is a key and a short type name, or none; a class is
 /// asked about each of its members, so the bound covers several thousand classes' worth, and an

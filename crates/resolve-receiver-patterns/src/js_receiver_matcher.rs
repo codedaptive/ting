@@ -1,6 +1,6 @@
 //! `js_receiver_matcher`: reads a TypeScript or JavaScript receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 use regex::Regex;
 
 /// JavaScript's `[\w.$]`: its `\w` is ASCII-only.

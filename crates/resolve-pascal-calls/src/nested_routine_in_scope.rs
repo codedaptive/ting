@@ -1,8 +1,8 @@
 //! `nested_routine_in_scope`: the routine nested where a bare Pascal name is used that the name names.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use shared_model::{Language, Node, NodeKind};
 
 use crate::declared_forward::declared_forward;
 use crate::is_nested_routine::is_nested_routine;

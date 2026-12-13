@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::go_packages::GoPackages;
 

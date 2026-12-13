@@ -2,7 +2,7 @@
 
 use resolve_dart_directives::DartLibraries;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The context, the resolver's file reads (`files.file`, one read per path), and the library model's memos, locked
 /// for one question (`LibraryCx::with`).

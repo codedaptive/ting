@@ -1,7 +1,7 @@
 //! `member_in_hierarchy`: the member a name reaches in a Pascal class or its ancestors.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 use crate::ancestors_of::ancestors_of;
 use resolve_pascal_outline::{PascalMemo, needs_arguments, pascal_named};

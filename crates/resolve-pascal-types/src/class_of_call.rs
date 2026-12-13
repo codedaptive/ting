@@ -1,8 +1,8 @@
 //! `class_of_call`: the class whose method makes a Pascal call.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 use resolve_pascal_units::class_by_qualified_name;
 use resolve_pascal_routines::class_of_routine;

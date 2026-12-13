@@ -2,7 +2,7 @@ use index_extract::append_frameworks;
 use std::sync::{Arc, Mutex};
 
 use resolve::frameworks::{FrameworkExtractionResult, FrameworkResolver};
-use resolve::rust::RustMemo;
+use resolve_scope_data::RustMemo;
 use resolve_base::context::ResolutionContext;
 use resolve_base::types::{ResolvedRef, UnresolvedRef};
 use shared::{Edge, EdgeKind, ExtractionError, ExtractionResult, Language, Node, NodeKind, ReferenceKind, Severity};

@@ -1,11 +1,11 @@
 //! SwiftUI's ordered view, view-model and model conventions.
 
-use ::resolve_base::context::ResolutionContext;
-use resolve_framework_api::framework_result;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::resolve_base_model::context::ResolutionContext;
+use resolve_visibility::framework_result;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use regex::Regex;
 use std::sync::LazyLock;
 

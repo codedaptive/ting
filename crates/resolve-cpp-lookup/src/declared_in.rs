@@ -2,7 +2,7 @@
 
 use crate::cpp_declared::CppDeclared;
 use resolve_cpp_templates::is_cpp_class;
-use ::shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 
 /// What `scope` (`""` the global one) declares as `name` among `named`, the declarations of that name a lookup sees;
 /// None when none of them is `scope`'s (fork `declaredIn`, cpp-type-aliases.ts:348-368). A class wins over the rest

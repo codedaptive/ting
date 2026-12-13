@@ -3,9 +3,9 @@
 use std::collections::HashMap;
 
 use crate::receiver_kind::ReceiverKind;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// One reference's search through the scopes it is written in (fork `name-matcher.ts:14264-14277`): its candidates
 /// that are members named exactly the reference's name, indexed once, since a ubiquitous name (`get`, `init`) can

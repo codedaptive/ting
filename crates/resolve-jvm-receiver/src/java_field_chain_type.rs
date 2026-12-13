@@ -6,11 +6,11 @@ use crate::java_type_ref::java_type_ref;
 use crate::jvm_local_receiver_type::jvm_local_receiver_type;
 use crate::names_method_owner::names_method_owner;
 use resolve_member_types::type_parameter_bound;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// A head (a local or field, or `this.f`, `Outer.this.f`) and one to three fields after it (the fork's pattern).
 const CHAIN: &str = r"^((?:\w+\.)?this\.\w+|[A-Za-z_$][\w$]*)((?:\.[a-zA-Z_$][\w$]*){1,3})$";

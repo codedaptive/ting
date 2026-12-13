@@ -4,7 +4,7 @@ use std::sync::PoisonError;
 
 use crate::library_cx::LibraryCx;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 impl LibraryCx<'_> {
     /// Answer one question with `f`, holding the resolver's Dart library memos (`exact.dart`) for its length.

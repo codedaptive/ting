@@ -1,12 +1,12 @@
 //! `match_go_asserted_call`: a Go method called through a type assertion.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use resolve_go_syntax::{GoChainLinkKind, go_chain_links};
 use resolve_go_types::{go_method_on_type, go_written_type};
-use resolve_go_packages::is_go_ident;
+use resolve_base_text::is_ascii_identifier;
 use resolve_go_memo::GoMemo;
 
 /// How many lines past a call's first its chain is read on (fork `GO_CHAIN_LINES`, name-matcher.ts:26615);
@@ -26,7 +26,7 @@ pub fn match_go_asserted_call(
     go: &GoMemo,
 ) -> Option<Option<ResolvedRef>> {
     let name = r.reference_name.as_str();
-    if r.language != Language::Go || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_go_ident(name) {
+    if r.language != Language::Go || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_ascii_identifier(name) {
         return None;
     }
     let asserted = go_asserted_type(r, go, ctx)?;

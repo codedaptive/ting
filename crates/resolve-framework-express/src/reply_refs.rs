@@ -3,8 +3,8 @@
 
 use resolve_framework_syntax::line_at;
 use resolve_framework_syntax::utf16_width;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Node, ReferenceKind};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Node, ReferenceKind};
 use regex::Regex;
 use std::ops::Range;
 use std::sync::LazyLock;

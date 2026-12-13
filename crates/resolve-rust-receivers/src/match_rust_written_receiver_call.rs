@@ -9,36 +9,36 @@ use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_types::rust_read_type;
 use resolve_rust_type_lookup::rust_std_methods;
 use resolve_rust_type_lookup::rust_type_lookup;
-use resolve_rust_type_lookup::RustCallResult;
+use resolve_language_api::Decision;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustTypeRead;
 use resolve_rust_values::rust_value_type;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The typed lookup's answer for the receiver's written type; when it names no method, the derive fallback, which the
 /// fork tries on a written receiver only (26743–26745). An unread lookup leaves the call to the other strategies.
-pub(crate) fn match_rust_written_receiver_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
+pub(crate) fn match_rust_written_receiver_call(r: &UnresolvedRef, cx: RustCx) -> Decision {
     let Some(scopes) = rust_scopes_of(&r.file_path, cx) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     let Some(receiver) = rust_receiver_text(r, cx) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     let Some(written) = rust_value_type(&receiver, rust_ref_offset(r, cx), &scopes, r, cx, 0)
     else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     let read = rust_read_type(&written, r, cx);
     if undeclared_without_method(&read, r, cx) {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     }
     match rust_typed_method_call(&read, &r.reference_name, r, cx, 0) {
         Some(None) => {
-            RustCallResult::Answer(rust_derived_trait_method(&read, &r.reference_name, r, cx))
+            Decision::Answer(rust_derived_trait_method(&read, &r.reference_name, r, cx))
         }
-        Some(result) => RustCallResult::Answer(result),
-        None => RustCallResult::NotApplicable,
+        Some(result) => Decision::Answer(result),
+        None => Decision::NotApplicable,
     }
 }
 

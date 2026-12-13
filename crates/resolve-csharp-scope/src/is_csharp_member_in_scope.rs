@@ -4,13 +4,13 @@ use std::collections::{HashSet, VecDeque};
 
 use crate::csharp_static_usings::csharp_static_usings;
 use crate::csharp_supertypes_of::csharp_supertypes_of;
-use resolve_js_bindings::has_no_receiver_on_line;
+use resolve_name_memo::has_no_receiver_on_line;
 use crate::is_csharp_member_kind::is_csharp_member_kind;
 use crate::is_csharp_member_kind::is_csharp_type_kind;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// How many type names the walk up from the types around a name visits at most (fork `name-matcher.ts:7953`).
 const MAX_SCOPE_TYPES: usize = 40;

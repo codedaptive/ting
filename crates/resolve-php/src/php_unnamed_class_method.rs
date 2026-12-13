@@ -2,8 +2,8 @@
 
 use crate::php_ancestor_method::php_ancestor_method;
 use crate::php_own_method::php_own_method;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The method `name` a variable named after PHP class `cls` reaches when the calling file cannot name that class
 /// (fork `phpUnnamedClassMethod`, `name-matcher.ts:9384-9395`): the class's own, or what it inherits only when

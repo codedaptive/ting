@@ -6,10 +6,10 @@ use resolve_ts_declarations::ts_head_supertypes;
 use crate::ts_named::TsNamed;
 use crate::ts_named_type::ts_named_type;
 use crate::ts_own_method::ts_own_method;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 /// The method `name` of `cls`, `depth` classes up from the field's type, and whether the chain was complete: every
 /// supertype found in the project or a package's (fork `tsMethodUpChain`, `name-matcher.ts:30600-30626`). `cls`'s own

@@ -1,6 +1,6 @@
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind};
-use resolve_base::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind};
+use resolve_base_model::test_support::{context_of, node, uref};
 use resolve_pascal_calls::pascal_built_in_answer;
 use resolve_pascal_outline::PascalMemo;
 

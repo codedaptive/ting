@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::python::module_scope::python_code_bytes;
+use resolve_base_python::module_scope::python_code_bytes;
 
 /// Fork `^((?:[A-Za-z_]\w*\.)*[A-Z]\w*)\s*\(` (name-matcher.ts:1462), `\w` ASCII as in JavaScript.
 static CALLEE: LazyLock<Option<Regex>> =

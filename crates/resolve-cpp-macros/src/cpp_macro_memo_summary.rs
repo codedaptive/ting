@@ -11,7 +11,7 @@ use resolve_cpp_syntax::JS_SPACE_CLASS;
 use crate::macro_directive_calls_itself::macro_directive_calls_itself;
 use crate::macro_directive_event::MacroDirectiveEvent;
 use crate::macro_directive_guards_itself::macro_directive_guards_itself;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The fork's directive patterns (cpp-macro-visibility.ts:139, :145, :152, :154) with JavaScript's `\s`, ASCII `\w`
 /// and `\b`, and `.` matching no line terminator.

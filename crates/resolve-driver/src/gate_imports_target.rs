@@ -1,12 +1,12 @@
 //! `ReferenceResolver::gate_imports_target`: an `imports` reference names something importable.
 
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::types::is_importable_kind;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::is_importable_kind;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// An `imports` answer is dropped when its target is the file's own import statement, or a kind no language

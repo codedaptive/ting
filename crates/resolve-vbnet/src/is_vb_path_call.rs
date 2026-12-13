@@ -1,7 +1,7 @@
 //! `is_vb_path_call`: whether a reference is a VB.NET call through a receiver path.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use resolve_vbnet_receiver::is_vb_me;
 use crate::vb_member_path::vb_member_path;

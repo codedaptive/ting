@@ -15,3 +15,6 @@ pub use match_vb_typed_call::match_vb_typed_call;
 pub use is_vb_member_read::is_vb_member_read;
 pub use is_vb_path_call::is_vb_path_call;
 pub use match_vb_member_read::match_vb_member_read;
+
+mod language;
+pub use language::VbResolver;

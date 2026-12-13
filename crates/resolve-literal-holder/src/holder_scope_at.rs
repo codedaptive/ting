@@ -3,14 +3,14 @@
 use crate::file_blocks::file_blocks;
 use crate::holder_path::holder_path;
 use crate::is_path_holder::is_path_holder;
-use ::resolve_base::object_literal::line_at;
-use ::resolve_base::source_text::is_plain_identifier;
-use resolve_javascript::is_js_family;
+use resolve_base_objects::line_at;
+use resolve_base_text::is_plain_identifier;
+use resolve_call_syntax::is_js_family;
 use resolve_js_code_binds_name::js_code_binds_name;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// The lines of the JS-family function a reference sits in when that function binds `name` itself, a parameter or a
 /// `var`/`let`/`const` above the reference (fork `jsFunctionLocalScope`, name-matcher.ts:13694-13709): the reference's

@@ -1,7 +1,7 @@
 //! `is_nested_routine`: whether a node is a Pascal routine nested in another.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 use resolve_pascal_outline::{PascalMemo, is_routine};
 

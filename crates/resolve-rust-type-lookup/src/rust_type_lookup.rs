@@ -9,10 +9,10 @@ use resolve_rust_context::rust_dependency_crates;
 use resolve_rust_context::rust_project_crates;
 use resolve_rust_items::is_rust_item_visible_from;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Nodes, outside flag, undeclared flag and the use's original name (fork `rustTypeLookup`).
 pub fn rust_type_lookup(

@@ -2,7 +2,7 @@
 
 use crate::file_scopes::file_scopes;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Whether a parameter, local or local function `name` is bound at byte offset `at` of the source of the Dart file
 /// at `file_path` (fork `isDartLocallyBound`, `dart-local-scope.ts:85-88`): one of its scopes (`file_scopes`) holds

@@ -8,10 +8,10 @@ use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_bindings::rust_binding_at;
 use resolve_rust_types::rust_name_captures;
-use resolve_rust_type_lookup::RustCallResult;
+use resolve_language_api::Decision;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -24,25 +24,25 @@ const CHAIN_HEAD: &str =
 /// match cannot match it either, and no pattern is built for that text.
 static CHAIN_HEAD_ONLY: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(CHAIN_HEAD).ok());
 
-pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
+pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> Decision {
     let Some(scopes) = rust_scopes_of(&r.file_path, cx) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     let at = rust_ref_offset(r, cx);
     let Some(text) = scopes.code.get(at..) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     if !CHAIN_HEAD_ONLY.as_ref().is_some_and(|head| head.is_match(text)) {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     }
     let Some(m) = rust_name_captures(&r.reference_name, text, |name| {
         format!(r"{CHAIN_HEAD}{name}\s*(?:\(|::<)")
     }) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     let tried = !m[3].is_empty();
     let Some(caller) = cx.ctx.get_node_by_id(&r.from_node_id) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     if m[2].is_empty() && m[1] == "self" {
         return pinned_self_call(tried, &caller, r, cx);
@@ -55,7 +55,7 @@ pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> Rus
         field_text(&scopes, at, &m, &caller, r, cx)
     };
     let Some(text) = text else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     rust_lent_call(
         RustWrittenType {
@@ -74,22 +74,22 @@ pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> Rus
 /// shape decides nothing.
 fn pinned_self_call(
     tried: bool,
-    caller: &::shared::Node,
+    caller: &shared_model::Node,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> RustCallResult {
+) -> Decision {
     if !tried && rust_self_wrapper(caller).as_deref() == Some("Pin") {
-        RustCallResult::Answer(match_rust_self_call(&r.reference_name, r, cx))
+        Decision::Answer(match_rust_self_call(&r.reference_name, r, cx))
     } else {
-        RustCallResult::NotApplicable
+        Decision::NotApplicable
     }
 }
 
 fn field_text(
-    scopes: &resolve_rust_blocks::RustScopes,
+    scopes: &resolve_scope_data::RustScopes,
     at: usize,
     m: &[String],
-    caller: &::shared::Node,
+    caller: &shared_model::Node,
     r: &UnresolvedRef,
     cx: RustCx,
 ) -> Option<String> {

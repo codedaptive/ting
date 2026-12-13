@@ -4,7 +4,7 @@ use crate::read_annotation::read_annotation;
 use crate::read_annotation::read_identifier;
 use crate::skip_group::skip_group;
 use resolve_framework_object_literal::skip_js_space;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Java modifiers a method may carry before its type parameters and return type.
 const JAVA_METHOD_MODIFIERS: &[&str] = &[

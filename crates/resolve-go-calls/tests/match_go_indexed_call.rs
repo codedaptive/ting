@@ -1,9 +1,9 @@
 //! A Go call on an indexed element (fork `matchGoIndexedCall`, name-matcher.ts:26860-26917).
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_go_calls::match_go_indexed_call;
 use resolve_go_memo::GoMemo;
 

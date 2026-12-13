@@ -5,17 +5,17 @@ use std::collections::HashSet;
 use serde_json::{json, Map};
 
 use crate::is_swift_type_member_call::is_swift_type_member_call;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
-use ::shared::Provenance;
-use ::shared::ReferenceKind;
-use ::shared::Visibility;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Edge;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
+use shared_model::Provenance;
+use shared_model::ReferenceKind;
+use shared_model::Visibility;
 
 /// `references` edges for Swift static calls whose member is external (fork `swiftUnresolvedTypeMemberEdges`):
 /// `MyTool.main()` with `struct MyTool: ParsableCommand`. The member is the library's, so the call fails, but the
@@ -48,7 +48,7 @@ pub fn swift_unresolved_type_member_edges(
         };
         let type_name = receiver.rsplit('.').next().unwrap_or(receiver);
         let from = ctx.get_node_by_id(&r.from_node_id);
-        let visible = |d: &::shared::Node| t.static_call_visible(d, &r.file_path);
+        let visible = |d: &shared_model::Node| t.static_call_visible(d, &r.file_path);
         let Some(decl) = t.declaration_for(type_name, receiver, r, from.as_ref(), Some(&visible))
         else {
             continue;

@@ -1,10 +1,10 @@
 //! `jvm_type_decls`: the project's JVM type declarations of one name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::same_language_family;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The Java, Kotlin and Scala classes, interfaces, enums, structs and traits named `name` (fork `jvmTypeDecls` over
 /// `JVM_DECLARED_TYPE_KINDS`, `name-matcher.ts:21486-21493`).

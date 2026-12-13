@@ -1,7 +1,7 @@
 //! `keeps_type_receiver_open`: does a project node of a type-looking receiver's name keep the call open?
 
-use ::shared::Language;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// Whether a same-family node named like an outside-looking type receiver (`Uuid.new_v4`) counts as the project's own
 /// declaration of that name (fork `matchMethodCall`, name-matcher.ts:25214-25220). For C#, Java and Rust (the fork's

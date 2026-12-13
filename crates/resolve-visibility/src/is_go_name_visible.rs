@@ -3,9 +3,9 @@
 use resolve_go_packages::go_package_dir;
 use resolve_go_memo::GoMemo;
 use resolve_syntax::TYPE_MEMBER_KINDS;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Go exports a name by its first letter being an ASCII capital (the fork's `/^[A-Z]/`).
 fn is_exported(name: &str) -> bool {

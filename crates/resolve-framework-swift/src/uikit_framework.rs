@@ -1,12 +1,12 @@
 //! UIKit conventions; controllers and views keep their kernel class nodes without duplicates.
 
 use crate::resolve_uikit::resolve_uikit;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use resolve_framework_api::FrameworkResolver;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::Language;
 
 pub struct UikitFramework;
 

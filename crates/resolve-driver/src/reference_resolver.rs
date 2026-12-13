@@ -1,24 +1,24 @@
 //! `ReferenceResolver`: resolves unresolved references against a `ResolutionContext`.
 
-use ::resolve_base::driver::import_strategy::ImportStrategy;
+use resolve_base_model::driver::import_strategy::ImportStrategy;
 use resolve_cpp_headers::CMacroRenameMemo;
 use resolve_cpp_templates::CppBaseMemo;
 use resolve_cpp_headers::CppIncluderMemo;
 use resolve_cpp_macros::CppMacroMemo;
 use resolve_cpp_templates::CppTemplateMemo;
 use resolve_cpp_using::CppUsingMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
 use resolve_frameworks::FrameworkRegistry;
 use resolve_framework_api::FrameworkResolver;
 use resolve_name_memo::ExactNameMemo;
 use resolve_lua::LuaMemo;
 use resolve_go_memo::GoMemo;
 use resolve_pascal_outline::PascalMemo;
-use resolve_rust_context::RustMemo;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::type_parameters::TypeParameterMemo;
-use ::shared::Language;
+use resolve_scope_data::RustMemo;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_generics::TypeParameterMemo;
+use shared_model::Language;
 use std::{cell::RefCell, collections::HashMap, sync::{Arc, Mutex}};
 
 /// The resolution driver: reads the graph, owns a framework registry and optionally uses an import

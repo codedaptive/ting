@@ -1,10 +1,10 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 use resolve_framework_svelte::SvelteFramework;
-use resolve_rust_context::RustMemo;
+use resolve_scope_data::RustMemo;
 
 #[test]
 fn a_non_route_file_extracts_nothing() {

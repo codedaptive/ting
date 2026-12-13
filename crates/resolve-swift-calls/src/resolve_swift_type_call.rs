@@ -5,17 +5,17 @@ use std::collections::HashSet;
 use resolve_swift_paths::Chain;
 use resolve_swift_paths::declared_in;
 use resolve_swift_paths::is_type_kind;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_rank::shared_dir_depth;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::Visibility;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::Visibility;
 
 /// `TestHelpers.make()` (`is_swift_type_call`) lands on the `make` the project type `TestHelpers` declares (fork
 /// `resolveSwiftTypeCall`): its own, one an `extension TestHelpers` adds in any file, or one a project supertype or a

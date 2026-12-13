@@ -1,20 +1,20 @@
 //! `resolve_function_ref`: resolve a function used as a value (a callback registration).
 
 use resolve_import_scope::is_out_of_repo_binding;
-use resolve_javascript::is_js_family;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_call_syntax::is_js_family;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 use resolve_go_qualifiers::{find_go_package_member, go_ref_qualification};
 use resolve_go_memo::GoMemo;
-use resolve_standard_methods::go_member_function_ref;
+use resolve_go_calls::go_member_function_ref;
 use crate::swift_implicit_self_methods::swift_implicit_self_methods;
 
 

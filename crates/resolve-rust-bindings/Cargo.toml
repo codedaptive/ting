@@ -7,4 +7,5 @@ publish.workspace = true
 [dependencies]
 resolve-rust-blocks = { path = "../resolve-rust-blocks" }
 resolve-rust-tokens = { path = "../resolve-rust-tokens" }
+resolve-scope-data = { path = "../resolve-scope-data" }
 strip-comments = { path = "../strip-comments" }

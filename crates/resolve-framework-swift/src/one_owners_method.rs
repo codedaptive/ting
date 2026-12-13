@@ -1,7 +1,7 @@
 //! Choose among one owner's handler overloads, preferring an opening-line `Request` parameter match.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 

@@ -2,15 +2,15 @@
 
 use crate::ts_call_ends_statement::ts_call_ends_statement;
 use crate::ts_class_lines::ts_class_lines;
-use crate::ts_field_line::TsFieldLine;
-use crate::ts_field_memo::TsFieldMemo;
+use resolve_type_memo::TsFieldLine;
+use resolve_type_memo::TsFieldMemo;
 use crate::ts_field_on_line::ts_field_on_line;
 use crate::ts_injects_instance::ts_injects_instance;
 use crate::ts_wrapper_returns_argument::ts_wrapper_returns_argument;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 use std::sync::PoisonError;

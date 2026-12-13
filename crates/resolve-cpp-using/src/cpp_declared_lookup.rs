@@ -8,7 +8,7 @@ use resolve_cpp_lookup::cpp_type_named;
 use resolve_cpp_syntax::cpp_type_segments;
 use crate::cpp_using_lookup::cpp_using_lookup;
 use crate::sole_c_tail::sole_c_tail;
-use ::shared::Node;
+use shared_model::Node;
 
 /// The type `written` names from `scope` in `holder`, for code at `lookup`'s site (fork `cppClassWritten` and the
 /// declared path of `lookUpCppClass`, cpp-supertypes.ts:250-334). None: nothing the file can see is named so.

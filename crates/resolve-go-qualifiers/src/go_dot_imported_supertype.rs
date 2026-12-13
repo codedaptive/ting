@@ -1,9 +1,10 @@
 //! `go_dot_imported_supertype`: what a bare Go embedding names when a dot import declares it.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
 
-use resolve_go_packages::{go_package_dir, go_package_types, is_go_ident};
+use resolve_go_packages::{go_package_dir, go_package_types};
+use resolve_base_text::is_ascii_identifier;
 use crate::go_ref_qualification::go_ref_qualification;
 use resolve_go_memo::GoMemo;
 use resolve_rank::prefer_call_site_file;
@@ -20,7 +21,7 @@ pub fn go_dot_imported_supertype(
     memo: &GoMemo,
 ) -> Option<ResolvedRef> {
     let name = r.reference_name.as_str();
-    if !is_go_ident(name) {
+    if !is_ascii_identifier(name) {
         return Some(found);
     }
     let dir = memo.packages.bare_type_dir(ctx, name, &r.file_path);

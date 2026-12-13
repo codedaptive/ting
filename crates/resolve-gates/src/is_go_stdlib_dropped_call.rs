@@ -5,9 +5,9 @@ use resolve_go_memo::is_go_stdlib_package;
 use resolve_go_values::{go_asserted_local_type, go_local_value_of};
 use resolve_go_qualifiers::go_ref_local_decl;
 use resolve_go_memo::GoMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 /// Whether the driver drops `r` before any matching as a Go standard-library package reference (fork
 /// `isBuiltInOrExternal`, Go part, index.ts:3830-3846). The first segment `pkg` of a dotted Go name decides, for

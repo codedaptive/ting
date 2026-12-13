@@ -3,7 +3,7 @@
 use resolve_rust_bindings::rust_bounds_of;
 use resolve_rust_blocks::rust_impl_at;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 use resolve_rust_types::rust_impl_self_type;
 use resolve_rust_types::RustWrittenType;
 use std::collections::HashMap;

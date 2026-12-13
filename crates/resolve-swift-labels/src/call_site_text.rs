@@ -1,7 +1,7 @@
 //! `call_site_text`: the text of a call site, from its column over up to a dozen lines.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::rust_byte_column;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::rust_byte_column;
 
 /// The lines of `file` from line `line` (1-based) over up to a dozen, joined by `\n` with each line's `\r` dropped,
 /// read from `column` UTF-16 units into the joined window, as the fork reads it (name-matcher `lines.slice(line - 1,

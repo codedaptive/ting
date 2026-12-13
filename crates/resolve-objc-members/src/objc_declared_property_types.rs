@@ -4,9 +4,9 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// The classes the project's Objective-C `@property … Type *name` declarations of `name` give, each once, in node
 /// order (fork `objcPropertyTypes`, name-matcher.ts:8452-8462): each property node named `name` has its declaration

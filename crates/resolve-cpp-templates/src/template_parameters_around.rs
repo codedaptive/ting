@@ -4,8 +4,8 @@ use std::collections::HashSet;
 
 use crate::collect_template_header::collect_template_header;
 use resolve_cpp_syntax::cpp_parent_scope;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 /// Whether `cls` is a C or C++ class, struct or union written in `file` whose lines hold `line` (the fork's
 /// `isCFamily`, `CLASS_KINDS` and line test in `templateParametersAround`, cpp-type-aliases.ts:505-506; a missing

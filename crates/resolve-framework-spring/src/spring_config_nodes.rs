@@ -5,7 +5,7 @@ use crate::spring_node::spring_node;
 use resolve_framework_syntax::utf16_width;
 use resolve_framework_api::FrameworkExtractionResult;
 use resolve_syntax::is_js_space;
-use ::shared::{Language, Node, NodeKind};
+use ::shared_model::{Language, Node, NodeKind};
 
 /// A leaf: its dotted key, 1-based line and value text (measured for the node's width, never stored).
 type Leaf<'a> = (String, u32, &'a str);

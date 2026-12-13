@@ -3,10 +3,10 @@
 use crate::closest_copy::closest_copy;
 use crate::compute_path_proximity::compute_path_proximity;
 use crate::is_decisive_same_file_match::is_decisive_same_file_match;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::same_ranking_language;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_ranking_language;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The confidence of `best`, picked for `r` among `candidates` (fork `name-matcher.ts:14752-14766`): 0.9 for a
 /// decisive same-file match, 0.8 for the uniquely closest copy (weighed among the candidates whose language

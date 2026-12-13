@@ -4,10 +4,10 @@ use crate::reference_resolver::ReferenceResolver;
 use resolve_rust_scope::is_rust_name_from_std;
 use resolve_rust_scope::is_rust_name_in_scope;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::is_inheritance_ref;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::types::is_inheritance_ref;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// Whether `name` is an identifier alone: no path, no receiver.
 fn is_bare(name: &str) -> bool {
@@ -43,7 +43,7 @@ impl ReferenceResolver<'_> {
         if is_inheritance_ref(r) && is_rust_name_from_std(r, cx) {
             return None;
         }
-        if r.reference_kind == ::shared::ReferenceKind::Edge(::shared::EdgeKind::Calls) {
+        if r.reference_kind == shared_model::ReferenceKind::Edge(shared_model::EdgeKind::Calls) {
             if !resolve_rust_receivers::is_rust_path_call_reachable(&target, r, cx)
                 || !resolve_rust_calls::is_rust_foreign_impl_callable(&target, r, cx)
             {

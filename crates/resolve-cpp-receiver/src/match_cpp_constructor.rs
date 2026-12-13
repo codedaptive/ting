@@ -3,9 +3,9 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 use regex::Regex;
 
 /// The reference name the extractor writes for a construction: `ns::T::T/<arity>` (fork `CONSTRUCTOR_REF`,

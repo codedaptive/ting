@@ -1,9 +1,9 @@
 //! `ts_head_supertypes`: the supertypes a TS/JS class or interface head names, as written.
 
 use resolve_rank::ts_class_head;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::Node;
 
 /// A supertype written as a name or a dotted name; JavaScript's ASCII `\w` is written out.
 const NAME: &str = r"^[A-Za-z_$][0-9A-Za-z_$]*(?:\.[A-Za-z_$][0-9A-Za-z_$]*)*$";

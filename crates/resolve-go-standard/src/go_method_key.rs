@@ -4,7 +4,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::shared::Node;
+use shared_model::Node;
 
 // An exported Go identifier starts with an upper-case letter in Unicode's sense (category Lu, as Go's
 // `unicode.IsUpper`); `char::is_uppercase` also counts Other_Uppercase, so the category is matched instead.

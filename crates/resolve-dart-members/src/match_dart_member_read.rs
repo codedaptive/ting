@@ -3,13 +3,13 @@
 use resolve_dart_scope::DART_TYPE_KINDS;
 use crate::dart_member_of::dart_member_of;
 use crate::is_dart_getter::is_dart_getter;
-use ::resolve_base::source_text::is_plain_identifier;
+use resolve_base_text::is_plain_identifier;
 use resolve_local_types::infer_local_receiver_type;
 use resolve_member_types::infer_member_receiver_type;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 /// A Dart member read's answer (fork `isDartMemberRead` and `matchDartMemberRead`, `name-matcher.ts:6361-6392`).
 /// `None` when `r` is no member read: not a Dart `references` reference named `<receiver>.<member>`, each part a plain

@@ -5,14 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-text = { path = "../resolve-base-text" }
 resolve-dart-bindings = { path = "../resolve-dart-bindings" }
-resolve-dart-blocks = { path = "../resolve-dart-blocks" }
 resolve-dart-chain-text = { path = "../resolve-dart-chain-text" }
 resolve-dart-lexer = { path = "../resolve-dart-lexer" }
+resolve-dart-memo = { path = "../resolve-dart-memo" }
 resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-syntax = { path = "../resolve-syntax" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

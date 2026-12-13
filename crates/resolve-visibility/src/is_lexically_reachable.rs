@@ -2,13 +2,13 @@
 
 use crate::lexical_scope_of::lexical_scope_of;
 use crate::local_declaration_scope::local_declaration_scope;
-use ::resolve_base::source_text::is_plain_identifier;
+use resolve_base_text::is_plain_identifier;
 use resolve_literal_holder::{HOST_GLOBAL_PREFIXES, is_object_literal_owner, is_object_member_reachable_by_name, is_path_holder};
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Types a function body can declare for itself (fork `LOCAL_TYPE_KINDS`).
 fn is_local_type_kind(kind: NodeKind) -> bool {

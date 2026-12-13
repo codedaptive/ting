@@ -1,6 +1,6 @@
 //! `rust_path_claim`: the one `#[path]` declaration that loads a file as a module.
 
-use resolve_rust_layout::RustPathDecl;
+use resolve_scope_data::RustPathDecl;
 use crate::rust_path_loaders::rust_path_loaders;
 use crate::rust_cx::RustCx;
 

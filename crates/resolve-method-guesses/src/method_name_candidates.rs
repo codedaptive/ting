@@ -1,24 +1,17 @@
 //! `method_name_candidates`: the methods a by-name guess for a member call chooses among.
 
-use crate::is_kotlin_extension_in_scope::is_kotlin_extension_in_scope;
-use crate::is_kotlin_number_bitwise::is_kotlin_number_bitwise;
 use resolve_class_calls::is_react_lifecycle_method;
 use resolve_class_calls::is_vue_component_method;
-use resolve_method_owners::owner_name;
-use resolve_javascript::is_import_binding;
+use resolve_receiver_words::owner_name;
 use resolve_rank::AMBIGUOUS_NAME_CEILING;
-use resolve_csharp_visibility::{is_csharp_built_in_receiver, is_csharp_extension_method};
-use resolve_dart_members::is_foreign_unnamed_dart_extension_member;
-use resolve_name_memo::ExactNameMemo;
-use resolve_javascript::is_js_family;
-use resolve_visibility::is_lexically_reachable;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::is_test_path;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_class_calls::ClassSearch;
+use resolve_call_syntax::is_js_family;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_files::is_test_path;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// HTTP and CRUD action names a framework dispatches to a view or controller (fork `DISPATCHED_ACTIONS`).
 const DISPATCHED_ACTIONS: [&str; 17] = [
@@ -74,8 +67,9 @@ pub(crate) fn method_name_candidates(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
-    imports: &JsImportResolver,
+    search: &ClassSearch<'_>,
+    languages: &[&dyn resolve_language_api::LanguageResolver],
+    resolver: &dyn resolve_language_api::LanguageResolver,
 ) -> Option<(Vec<Node>, bool, bool)> {
     let named = ctx.get_nodes_by_name(method);
     if named.len() > AMBIGUOUS_NAME_CEILING {
@@ -84,7 +78,7 @@ pub(crate) fn method_name_candidates(
     let methods: Vec<Node> = named
         .into_iter()
         .filter(|n| n.kind == NodeKind::Method && n.name == method)
-        .filter(|n| r.language != Language::Kotlin || is_kotlin_extension_in_scope(n, r, ctx, exact))
+        .filter(|n| resolver.in_scope(n, r, ctx))
         .collect();
     let same_language: Vec<Node> = methods
         .iter()
@@ -96,25 +90,26 @@ pub(crate) fn method_name_candidates(
     } else {
         same_language
     };
-    if r.language == Language::Csharp && is_csharp_built_in_receiver(receiver, r, ctx) {
-        targets.retain(|m| is_csharp_extension_method(m, ctx, exact));
-    }
+    resolver.restrict(&mut targets, receiver, r, ctx);
     let js = is_js_family(r.language);
     let mut narrowed = js
-        && is_import_binding(receiver, r, ctx, imports)
+        && resolver.binds(receiver, r, ctx)
         && drops(&mut targets, |m| m.file_path != r.file_path);
     narrowed |= drops(&mut targets, |m| {
         !(DISPATCHED_ACTIONS.contains(&m.name.as_str())
             && is_dispatched_owner(owner_name(m).unwrap_or("")))
-            && !is_kotlin_number_bitwise(m, r)
+            && !resolver.primitive(m, r)
     });
     if targets.iter().any(|m| m.language == Language::Dart && m.kind == NodeKind::Method) {
-        narrowed |= drops(&mut targets, |m| !is_foreign_unnamed_dart_extension_member(m, &r.file_path, ctx, exact));
+        narrowed |= drops(&mut targets, |m| {
+            languages.iter().find(|l| l.languages().contains(&m.language))
+                .is_none_or(|rule| rule.exported(m, &r.file_path, ctx))
+        });
     }
     if !is_test_path(&r.file_path) {
         targets.retain(|m| !is_test_path(&m.file_path));
     }
-    let scoped_out = drops(&mut targets, |m| is_lexically_reachable(m, r, ctx));
+    let scoped_out = drops(&mut targets, |m| (search.visible)(m));
     narrowed |= js && js_component_methods(&mut targets, receiver, r, ctx);
     Some((targets, narrowed, scoped_out))
 }

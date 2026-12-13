@@ -10,11 +10,11 @@ use crate::lua_local_decl::lua_local_decl;
 use crate::lua_module_member::lua_module_member;
 use crate::lua_memo::LuaMemo;
 use resolve_receiver_words::shares_receiver_word;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::is_test_path;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_files::is_test_path;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// `require "m"`, or a loader named for it (kong's `reload_module("spec.internal.misc")`), then any `.member`s (fork
 /// `LUA_REQUIRE_ALIAS`, name-matcher.ts:2510). The fork's quote backreference is written as two alternatives, and its

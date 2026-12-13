@@ -5,7 +5,7 @@ use crate::rust_impl_header::RustImplHeader;
 use resolve_rust_members::rust_impl_header_line;
 use resolve_rust_context::rust_lines_of;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// How many lines after an `impl` line its header may run before its `{`.
 const HEADER_LINES: usize = 8;

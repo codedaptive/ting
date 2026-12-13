@@ -1,6 +1,6 @@
 //! `VbExtension`: a VB.NET extension method and the type it extends.
 
-use ::shared::Node;
+use shared_model::Node;
 
 use resolve_vbnet_types::VbType;
 

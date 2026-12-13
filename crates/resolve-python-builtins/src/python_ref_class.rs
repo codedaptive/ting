@@ -1,9 +1,9 @@
 //! The Python class a name refers to from a given file.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::is_python_word_char;
-use ::resolve_base::types::ImportMapping;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::is_python_word_char;
+use resolve_base_model::types::ImportMapping;
+use shared_model::{Language, Node, NodeKind};
 
 use resolve_import_scope::import_mappings_of;
 use resolve_python_classes::{PythonDefKind, python_class_named, python_module_class};

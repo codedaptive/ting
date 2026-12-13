@@ -9,7 +9,7 @@ use crate::csharp_project_file_usings::csharp_project_file_usings;
 use crate::csharp_project_files::csharp_project_files;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Fork `csharpProjectUsings` (`name-matcher.ts:8081-8116`): the `<Using Include="X" />` of the project files from
 /// `dir` (`None`: the root) up, with the SDK's implicit usings where a project turns them on, and the `global using X;`

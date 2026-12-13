@@ -1,6 +1,6 @@
 //! `header_class_at`: the class the nearest routine header above a line names.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_pascal_routines::pascal_headers;
 use resolve_pascal_outline::PascalMemo;

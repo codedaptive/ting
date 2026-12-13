@@ -4,7 +4,7 @@ use resolve_rust_roots::rust_node_offset;
 use resolve_rust_uses::rust_block_at;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Whether `candidate` is declared directly in an inline `mod <name> { … }` of its own file (the fork's
 /// `isInRustInlineModule`): the only way a path through `name` reaches it, since an inline module adds nothing to its

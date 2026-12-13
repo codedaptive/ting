@@ -3,11 +3,11 @@
 use std::iter::once;
 use std::sync::{Arc, PoisonError};
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::posix_normalize;
+use resolve_base_model::context::ResolutionContext;
+use shared_text::posix_normalize;
 
 use crate::blank_dart_code::blank_dart_code;
-use resolve_dart_chain_text::DartCode;
+use resolve_dart_memo::DartCode;
 use resolve_name_memo::ExactNameMemo;
 use resolve_syntax::is_js_space;
 

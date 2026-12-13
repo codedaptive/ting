@@ -6,7 +6,8 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-cache = { path = "../resolve-base-cache" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-rust-bindings = { path = "../resolve-rust-bindings" }
 resolve-rust-blocks = { path = "../resolve-rust-blocks" }
 resolve-rust-context = { path = "../resolve-rust-context" }
@@ -14,4 +15,7 @@ resolve-rust-impls = { path = "../resolve-rust-impls" }
 resolve-rust-roots = { path = "../resolve-rust-roots" }
 resolve-rust-scope = { path = "../resolve-rust-scope" }
 resolve-rust-tokens = { path = "../resolve-rust-tokens" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-language-fake = { path = "../resolve-language-fake" }

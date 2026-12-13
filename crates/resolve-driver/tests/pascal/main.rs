@@ -1,8 +1,8 @@
 //! Pascal source fixtures extracted through the production language route.
 
-use ::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
-use resolve_base::context::{MemoryContext, ResolutionContext};
-use resolve_base::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
+use resolve_base_model::context::{MemoryContext, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
 use resolve_driver::ReferenceResolver;
 
 fn pascal_project(files: &[(&str, &str)]) -> (MemoryContext, Vec<UnresolvedReference>) {

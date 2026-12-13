@@ -1,19 +1,19 @@
 //! `SwiftCallSite`: what a bare Swift call's site lets a by-name candidate be.
 
 use crate::swift_call::SwiftCall;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 use crate::is_swift_call_target::is_swift_call_target;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use crate::nearest_swift_members::nearest_swift_members;
 use crate::swift_call_kind::SwiftCallKind;
 use std::sync::OnceLock;
 use regex::Regex;
 use crate::read_swift_call::read_swift_call;
 use crate::swift_hierarchy_at::swift_hierarchy_at;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// A bare Swift call's site, read once for every candidate of its name (the Swift filter and ranking of the fork's
 /// `matchByExactName`). Built by `SwiftCallSite::read`; asked with `admits`, then `nearest`.

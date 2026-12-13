@@ -3,16 +3,16 @@
 use crate::rust_call_receiver_name::rust_call_receiver_name;
 use crate::rust_tuple_receiver::rust_tuple_receiver;
 use crate::rust_call_shape_kind::RustCallShapeKind;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::cached_regex::ALWAYS_COMPILES_UP_TO;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use resolve_rust_types::rust_captures;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::ALWAYS_COMPILES_UP_TO;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_cache::owned_captures;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 use regex::Regex;
 use std::sync::Arc;
 
@@ -28,7 +28,7 @@ fn shape_at(line: &str, start: usize) -> RustCallShapeKind {
     if !before.trim_end().ends_with('.') {
         return RustCallShapeKind::Bare;
     }
-    let receiver = rust_captures(r"\?\s*\.\s*$", before)
+    let receiver = owned_captures(r"\?\s*\.\s*$", before)
         .map_or(before, |m| &before[..before.len() - m[0].len()]);
     // Removing `? .` preserves preceding spaces; without a dot suffix they also end the tuple reading.
     RustCallShapeKind::Chained(
@@ -83,7 +83,7 @@ pub fn rust_call_shape(
         return None;
     }
     let name = &r.reference_name;
-    rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", name)?;
+    owned_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", name)?;
     let lines = file_lines(ctx, &r.file_path)?;
     let head = usize::try_from(r.line).ok()?.checked_sub(1)?;
     let line = lines.get(head)?;

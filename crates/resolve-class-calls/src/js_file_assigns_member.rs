@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// `<x>.prototype.<name> = [async] function`, the fork's pattern (name-matcher.ts:25575), its `\w` ASCII as in JS.
 static PROTOTYPE_FUNCTION: LazyLock<Option<Regex>> =

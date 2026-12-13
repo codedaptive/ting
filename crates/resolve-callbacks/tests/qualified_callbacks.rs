@@ -1,11 +1,11 @@
 //! Function-as-value references: functions only (methods too outside the bare-function languages), the same file
 //! first, unique-or-drop across files.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
-use ::shared::{Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use ::shared_model::{Language, Node, NodeKind, ReferenceKind};
 use resolve_callbacks::resolve_function_ref;
 use resolve_go_memo::GoMemo;
 

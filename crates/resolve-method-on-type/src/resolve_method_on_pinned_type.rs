@@ -2,12 +2,12 @@
 
 use crate::methods_of::methods_of;
 use crate::resolve_method_on_type::resolve_method_on_type;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::ReferenceKind;
+use crate::TypeSearch;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::ReferenceKind;
 
 /// `resolve_method_on_type` with the fork's `importedFqn` file for a TS/JS type (name-matcher.ts:24793-24817): among
 /// the methods declared directly on `type_name` (`type_name::method_name` or `…::type_name::method_name`, same
@@ -22,7 +22,7 @@ pub fn resolve_method_on_pinned_type(
     method_name: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    swift: &SwiftMemo,
+    search: TypeSearch<'_>,
     confidence: f64,
     by: ResolvedBy,
     pinned: Option<&str>,
@@ -36,7 +36,7 @@ pub fn resolve_method_on_pinned_type(
         })
         .unwrap_or_default();
     match in_pin.as_slice() {
-        [] => resolve_method_on_type(type_name, method_name, r, ctx, swift, confidence, by),
+        [] => resolve_method_on_type(type_name, method_name, r, ctx, search, confidence, by),
         [only] => Some(ResolvedRef::new(r, &only.id, confidence, by)),
         [first, ..] => (r.reference_kind != ReferenceKind::FunctionRef)
             .then(|| ResolvedRef::new(r, &first.id, confidence, by)),

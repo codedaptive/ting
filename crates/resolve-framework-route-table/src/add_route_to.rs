@@ -2,7 +2,7 @@
 
 use crate::route_entry::RouteEntry;
 use crate::route_table::RouteTable;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// Maps `path` to `node` unless another route claimed the path first; a path with a `:` parameter is also added to
 /// the dynamic routes, split into segments after the leading `/`.

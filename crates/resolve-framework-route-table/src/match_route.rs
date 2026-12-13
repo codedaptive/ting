@@ -1,7 +1,7 @@
 //! The single route a list of href segments denotes (fork frameworks/expo-router.ts:681-735).
 
 use crate::route_table::RouteTable;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The route serving `/` + `segs` exactly; otherwise the best-scoring parameterized route. Per slot a literal match
 /// scores 3, a parameter 2 and a hole (`*`) against a literal 1; a catch-all takes one or more segments, scoring one

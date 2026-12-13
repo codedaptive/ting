@@ -7,7 +7,7 @@ use crate::scala_package_clauses::scala_package_clauses;
 use crate::scala_package_objects::scala_package_objects;
 use resolve_scala_types::scala_supertypes_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// How many supertypes the walk collects before it stops (fork `name-matcher.ts:7890`).
 const SUPERTYPE_CAP: usize = 120;

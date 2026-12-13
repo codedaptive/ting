@@ -1,8 +1,8 @@
 //! `assigned_routine_type`: whether the target a parenless Pascal name is assigned to holds a routine.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 use resolve_pascal_calls::declaration_in_scope;
 use resolve_pascal_types::declared_type_text;

@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 use crate::vb_resolve_type_parameter::vb_resolve_type_parameter;
 use resolve_vbnet_binding::{vb_declared_return_type, vb_member_declared_type};

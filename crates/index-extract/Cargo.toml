@@ -19,6 +19,7 @@ source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+resolve-scope-data = { path = "../resolve-scope-data" }
 index-extract = { path = ".", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 

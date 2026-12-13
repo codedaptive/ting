@@ -1,39 +1,26 @@
 //! `match_by_exact_name`: resolve a reference by the name alone.
 
 use resolve_rank::AMBIGUOUS_NAME_CEILING;
-use resolve_dart_scope::dart_rank;
 use resolve_enclosing_scope::match_enclosing_scope_member;
-use resolve_javascript::is_js_super_call_site;
+use resolve_written_receiver::is_js_super_call_site;
 use resolve_rank::exact_name_confidence;
 use resolve_filters::{exact_name_filter, objc_declared_type_pool};
-use resolve_filters::is_cross_file_reachable;
-use resolve_js_bindings::is_sealed_module;
 use resolve_name_memo::ExactNameMemo;
 use resolve_rank::find_best_match;
-use resolve_standard_methods::rust_std_method_name;
-use resolve_ruby_scope::{is_ruby_bare_call, ruby_methods_of_caller_kind};
 use resolve_visibility::{is_go_name_visible, is_lexically_reachable};
-use ::resolve_base::context::ResolutionContext;
-use resolve_objc::ObjcSite;
-use resolve_rust_call_shape::is_rust_call_target;
-use resolve_rust_call_shape::rust_call_shape;
-use resolve_rust_scope::is_rust_name_in_scope;
-use resolve_rust_types::rust_captures;
-use resolve_rust_context::RustCx;
-use resolve_rust_context::RustMemo;
-use resolve_swift_call_shape::SwiftCallSite;
-use ::resolve_base::types::is_importable_kind;
-use ::resolve_base::types::is_inheritance_ref;
-use ::resolve_base::types::is_supertype_target;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::is_importable_kind;
+use resolve_base_model::types::is_inheritance_ref;
+use resolve_base_model::types::is_supertype_target;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 mod candidates;
 use candidates::{eligible, pick_among};
@@ -66,40 +53,39 @@ use candidates::{eligible, pick_among};
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    rust: &RustMemo,
+    languages: &[&dyn resolve_language_api::LanguageResolver],
     exact: &ExactNameMemo,
     go: &resolve_go_memo::GoMemo,
 ) -> Option<ResolvedRef> {
-    let objc = ObjcSite::read(r, ctx);
-    let swift = SwiftCallSite::read(r, ctx);
-    let rust_bare = r.language == Language::Rust
-        && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
-    let shape = rust_call_shape(r, ctx);
-    let in_scope = |n: &Node| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust });
+    let rules = languages.iter().find(|l| l.languages().contains(&r.language))
+        .map(|l| l.name_rules(r, ctx, false)).unwrap_or_default();
     let same_name = ctx.shared_nodes_by_name(&r.reference_name);
     let by_language = exact_name_filter(r, ctx, &same_name, exact);
     let import_ref = r.reference_kind == ReferenceKind::Edge(EdgeKind::Imports);
+    let resolver = |n: &Node| languages.iter().find(|l| l.languages().contains(&n.language));
+    let reachable = |n: &Node| resolver(n).is_none_or(|l| l.reachable(n, r, ctx));
     let nodes: Vec<Node> = same_name
         .iter()
         .filter(|n| eligible(n, r))
-        .filter(|n| objc.admits(n))
-        .filter(|n| swift.admits(n, ctx))
-        .filter(|n| in_scope(n))
+        .filter(|n| r.language == Language::Objc || !resolve_visibility::is_objc_file_local_elsewhere(n, r))
+        .filter(|n| rules.admits.as_ref().is_none_or(|admits| admits(n)))
         .filter(|n| by_language(n))
-        .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
         // Fork `name-matcher.ts:14655-14656`: nested locals are reachable only from inside their container, in every
         // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
         .filter(|n| is_lexically_reachable(n, r, ctx))
         .filter(|n| n.language != Language::Go || is_go_name_visible(n, r, ctx, go))
-        .filter(|n| !import_ref || n.file_path == r.file_path || !is_sealed_module(n, ctx, exact))
+        .filter(|n| !import_ref || n.file_path == r.file_path || resolver(n).is_none_or(|l| l.importable(n, ctx)))
         .cloned()
         .collect();
-    let nodes = dart_rank(swift.nearest(objc_declared_type_pool(r, nodes)), r, ctx, exact);
-    let nodes = if is_ruby_bare_call(r) { ruby_methods_of_caller_kind(nodes, r, ctx) } else { nodes };
+    let nodes = objc_declared_type_pool(r, nodes);
+    let nodes = match rules.order {
+        Some(order) => order(nodes),
+        None => nodes,
+    };
     let candidates: Vec<&Node> = nodes.iter().collect();
     match candidates.as_slice() {
         [] => None,
-        [only] if !is_cross_file_reachable(only, r, ctx, exact) => None,
+        [only] if !reachable(only) => None,
         [only] => {
             // Fork `name-matcher.ts:14702-14710`: half confidence only across language families (`sameLanguageFamily`).
             let by_language = if !same_language_family(only.language, r.language) {
@@ -114,6 +100,6 @@ pub fn match_by_exact_name(
                 ResolvedBy::ExactMatch,
             ))
         }
-        many => pick_among(r, many, ctx, exact),
+        many => pick_among(r, many, ctx, &reachable),
     }
 }

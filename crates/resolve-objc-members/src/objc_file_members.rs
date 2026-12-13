@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use crate::objc_class_members::ObjcClassMembers;
 use crate::objc_member_scan::ObjcMemberScan;
 use crate::objc_scan_line::objc_scan_line;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
 
 /// What each Objective-C class `file_path` declares has, by class name (fork `objcFileMembers`,
 /// name-matcher.ts:8493-8587): read from `@interface`s (a header's, a class extension's or a category's: the ivar

@@ -4,12 +4,12 @@ use resolve_gates::gate_dart_self_reference;
 use resolve_gates::gate_define_target;
 use crate::reference_resolver::ReferenceResolver;
 use resolve_dart_locals::gate_dart_local;
-use resolve_exact::is_import_shadowed_by_js_binding;
+use resolve_js_bindings::is_import_shadowed_by_js_binding;
 use resolve_swift_calls::gate_swift_type_target;
-use ::resolve_base::type_parameters::gate_type_parameter;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_generics::gate_type_parameter;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     /// `found` passed through the gates every answer obeys, in this order (fork `index.ts:1617-1636`): the imports

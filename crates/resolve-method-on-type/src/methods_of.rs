@@ -1,10 +1,10 @@
 //! `methods_of`: the methods of a named type in the reference's language family, matched by qualified name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The methods named `method_name` of `r`'s language family whose qualified name is `type_name::method_name` or ends
 /// `::type_name::method_name`.

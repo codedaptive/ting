@@ -4,11 +4,11 @@ use resolve_javascript::is_js_built_in_dropped_call;
 use resolve_javascript::is_react_hook;
 use resolve_javascript::JS_BUILT_INS;
 use resolve_javascript::is_import_binding;
-use resolve_javascript::is_js_family;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_call_syntax::is_js_family;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// Whether the driver drops `r` before any matching as a built-in or external name (fork `isBuiltInOrExternal`, JS
 /// part, index.ts:3743-3771), for every reference kind. Only a JS-family or ArkTS reference qualifies, and then when

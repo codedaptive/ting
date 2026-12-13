@@ -3642,6 +3642,7 @@ dependencies = [
  "index-types",
  "resolve",
  "resolve-base",
+ "resolve-scope-data",
  "shared",
  "source-data",
  "source-files",
@@ -4538,7 +4539,6 @@ dependencies = [
  "resolve-jsx-code",
  "resolve-jsx-files",
  "resolve-jsx-tags",
- "resolve-matching",
  "resolve-mybatis",
  "resolve-name-memo",
  "resolve-objc",
@@ -4548,7 +4548,6 @@ dependencies = [
  "resolve-rank",
  "resolve-react-components",
  "resolve-react-loaders",
- "resolve-rust-context",
  "resolve-rust-layout",
  "resolve-rust-roots",
  "resolve-standard-methods",
@@ -4818,6 +4817,7 @@ dependencies = [
  "resolve-base-model",
  "resolve-base-paths",
  "resolve-base-paths-import",
+ "resolve-module-walk",
  "resolve-test-project",
  "serde_json",
  "sha2 0.10.9",
@@ -4848,37 +4848,53 @@ name = "resolve-base-timing"
 version = "1.0.0"
 
 [[package]]
+name = "resolve-call-syntax"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-text",
+ "shared-model",
+]
+
+[[package]]
 name = "resolve-callbacks"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-call-syntax",
+ "resolve-go-calls",
  "resolve-go-memo",
  "resolve-go-qualifiers",
  "resolve-import-scope",
- "resolve-javascript",
  "resolve-python-builtins",
- "resolve-standard-methods",
  "resolve-syntax",
  "resolve-visibility",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-cfml"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-language-api",
  "resolve-lua",
+ "resolve-name-memo",
  "resolve-qualified",
+ "resolve-receiver-words",
  "resolve-visibility",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-chunk-queue"
 version = "1.0.0"
 dependencies = [
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4886,24 +4902,13 @@ name = "resolve-class-calls"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-import-scope",
- "resolve-javascript",
- "resolve-local-types",
- "resolve-member-types",
- "resolve-method-on-type",
- "resolve-method-owners",
- "resolve-objc-members",
- "resolve-php",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-language-fake",
  "resolve-rank",
  "resolve-receiver-words",
- "resolve-ruby-scope",
- "resolve-rust-calls",
- "resolve-rust-context",
- "resolve-rust-modules",
- "resolve-swift-paths",
- "resolve-visibility",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -4931,24 +4936,27 @@ name = "resolve-cpp-headers"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-paths-import",
+ "resolve-base-resolver",
  "resolve-cpp-macros",
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
  "resolve-qualified",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-cpp-lookup"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-resolver",
  "resolve-cpp-headers",
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
  "resolve-rank",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4956,10 +4964,12 @@ name = "resolve-cpp-macros"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-resolver",
  "resolve-cpp-syntax",
  "resolve-syntax",
- "shared",
+ "shared-model",
+ "shared-text",
  "source-model",
 ]
 
@@ -4968,10 +4978,13 @@ name = "resolve-cpp-overloads"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-objects",
+ "resolve-call-syntax",
+ "resolve-cpp-overloads",
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -4980,7 +4993,9 @@ name = "resolve-cpp-receiver"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-call-syntax",
  "resolve-cpp-headers",
  "resolve-cpp-lookup",
  "resolve-cpp-macros",
@@ -4988,7 +5003,8 @@ dependencies = [
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
  "resolve-cpp-using",
- "shared",
+ "resolve-language-api",
+ "shared-model",
 ]
 
 [[package]]
@@ -4996,7 +5012,7 @@ name = "resolve-cpp-syntax"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-syntax",
  "strip-comments",
 ]
@@ -5006,9 +5022,10 @@ name = "resolve-cpp-templates"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-cpp-syntax",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5016,14 +5033,15 @@ name = "resolve-cpp-using"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-resolver",
  "resolve-cpp-headers",
  "resolve-cpp-lookup",
  "resolve-cpp-macros",
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
  "resolve-syntax",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5034,15 +5052,17 @@ version = "1.0.0"
 name = "resolve-csharp-receiver"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "resolve-class-calls",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-csharp-scope",
  "resolve-csharp-visibility",
- "resolve-method-guesses",
+ "resolve-language-api",
  "resolve-method-on-type",
  "resolve-name-memo",
  "resolve-receiver-words",
- "resolve-swift-paths",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -5050,11 +5070,12 @@ name = "resolve-csharp-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-csharp-memo",
- "resolve-js-bindings",
  "resolve-name-memo",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5063,11 +5084,13 @@ name = "resolve-csharp-visibility"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-csharp-scope",
  "resolve-local-types",
  "resolve-name-memo",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5077,6 +5100,7 @@ dependencies = [
  "regex",
  "resolve-dart-blocks",
  "resolve-dart-lexer",
+ "resolve-dart-memo",
 ]
 
 [[package]]
@@ -5091,11 +5115,14 @@ dependencies = [
 name = "resolve-dart-chain-text"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-dart-lexer",
- "resolve-dart-members-lineage",
- "resolve-swift-labels",
+ "resolve-dart-memo",
+ "resolve-language-fake",
  "resolve-syntax",
+ "shared-model",
 ]
 
 [[package]]
@@ -5103,7 +5130,8 @@ name = "resolve-dart-chain-type"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
  "resolve-dart-chain-text",
  "resolve-dart-lexer",
  "resolve-dart-library",
@@ -5114,7 +5142,7 @@ dependencies = [
  "resolve-name-memo",
  "resolve-receiver-patterns",
  "resolve-syntax",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5132,7 +5160,7 @@ dependencies = [
 name = "resolve-dart-library"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-dart-directives",
  "resolve-dart-packages",
  "resolve-name-memo",
@@ -5142,14 +5170,16 @@ dependencies = [
 name = "resolve-dart-locals"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-dart-bindings",
- "resolve-dart-blocks",
  "resolve-dart-chain-text",
  "resolve-dart-lexer",
+ "resolve-dart-memo",
  "resolve-name-memo",
  "resolve-syntax",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5157,19 +5187,23 @@ name = "resolve-dart-members"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-dart-chain-text",
  "resolve-dart-lexer",
  "resolve-dart-library",
  "resolve-dart-locals",
  "resolve-dart-members-lineage",
+ "resolve-dart-memo",
  "resolve-dart-scope",
+ "resolve-language-api",
  "resolve-local-types",
  "resolve-member-types",
  "resolve-name-memo",
  "resolve-rank",
+ "resolve-receiver-words",
  "resolve-syntax",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5180,19 +5214,18 @@ version = "1.0.0"
 name = "resolve-dart-memo"
 version = "1.0.0"
 dependencies = [
- "resolve-dart-bindings",
- "resolve-dart-chain-text",
  "resolve-dart-directives",
+ "resolve-dart-members-lineage",
 ]
 
 [[package]]
 name = "resolve-dart-packages"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-dart-directives",
  "resolve-name-memo",
- "shared",
+ "shared-text",
 ]
 
 [[package]]
@@ -5200,11 +5233,12 @@ name = "resolve-dart-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-dart-library",
  "resolve-name-memo",
  "resolve-visibility",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5212,15 +5246,19 @@ name = "resolve-driver"
 version = "1.0.0"
 dependencies = [
  "extract",
- "resolve-base",
+ "resolve-base-generics",
+ "resolve-base-model",
+ "resolve-base-resolver",
  "resolve-callbacks",
  "resolve-cfml",
+ "resolve-class-calls",
  "resolve-cpp-headers",
  "resolve-cpp-lookup",
  "resolve-cpp-macros",
  "resolve-cpp-receiver",
  "resolve-cpp-templates",
  "resolve-cpp-using",
+ "resolve-csharp-receiver",
  "resolve-dart-chain-type",
  "resolve-dart-locals",
  "resolve-dart-members",
@@ -5236,13 +5274,26 @@ dependencies = [
  "resolve-go-packages",
  "resolve-go-qualifiers",
  "resolve-javascript",
+ "resolve-js-bindings",
+ "resolve-jvm-receiver",
+ "resolve-language-api",
+ "resolve-local-types",
  "resolve-lua",
+ "resolve-lua-receiver",
  "resolve-matching",
+ "resolve-method-guesses",
+ "resolve-method-on-type",
+ "resolve-method-owners",
  "resolve-name-memo",
+ "resolve-objc",
  "resolve-pascal-calls",
  "resolve-pascal-outline",
  "resolve-pascal-parenless",
+ "resolve-php-receiver",
+ "resolve-python-attributes",
  "resolve-qualified",
+ "resolve-receiver",
+ "resolve-ruby-scope",
  "resolve-run-scope",
  "resolve-rust-call-shape",
  "resolve-rust-calls",
@@ -5250,12 +5301,16 @@ dependencies = [
  "resolve-rust-lookup",
  "resolve-rust-receivers",
  "resolve-rust-scope",
+ "resolve-scope-data",
  "resolve-standard-methods",
  "resolve-swift-calls",
  "resolve-swift-labels",
- "resolve-swift-paths",
+ "resolve-ts-fields",
+ "resolve-type-memo",
  "resolve-vbnet",
- "shared",
+ "resolve-visibility",
+ "resolve-written-receiver",
+ "shared-model",
  "source-model",
 ]
 
@@ -5263,39 +5318,30 @@ dependencies = [
 name = "resolve-enclosing-scope"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-method-on-type",
- "resolve-swift-paths",
+ "resolve-type-memo",
  "resolve-written-receiver",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-exact"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "resolve-dart-members",
- "resolve-dart-scope",
+ "resolve-base-model",
  "resolve-enclosing-scope",
  "resolve-filters",
  "resolve-go-memo",
- "resolve-javascript",
- "resolve-js-bindings",
- "resolve-js-code-binds-name",
+ "resolve-language-api",
+ "resolve-language-fake",
  "resolve-name-memo",
- "resolve-objc",
  "resolve-rank",
- "resolve-ruby-scope",
- "resolve-rust-call-shape",
- "resolve-rust-context",
- "resolve-rust-scope",
- "resolve-rust-types",
- "resolve-standard-methods",
- "resolve-swift-call-shape",
  "resolve-visibility",
  "resolve-written-receiver",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5303,31 +5349,22 @@ name = "resolve-filters"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-csharp-visibility",
- "resolve-dart-scope",
- "resolve-java-scope",
- "resolve-javascript",
- "resolve-js-bindings",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-name-memo",
- "resolve-objc",
- "resolve-php",
- "resolve-python-filter",
- "resolve-ruby-scope",
- "resolve-scala-scope",
  "resolve-syntax",
- "shared",
+ "resolve-visibility",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-framework-api"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "resolve-go-memo",
- "resolve-rust-context",
- "resolve-visibility",
- "shared",
+ "resolve-base-model",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -5335,12 +5372,13 @@ name = "resolve-framework-aspnet"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-csharp-scope",
  "resolve-framework-api",
  "resolve-name-memo",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "resolve-visibility",
+ "shared-model",
 ]
 
 [[package]]
@@ -5348,12 +5386,12 @@ name = "resolve-framework-astro"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-syntax",
- "resolve-rust-context",
+ "resolve-scope-data",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5361,10 +5399,10 @@ name = "resolve-framework-cics"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -5372,12 +5410,12 @@ name = "resolve-framework-express"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-package-deps",
  "resolve-framework-syntax",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5386,11 +5424,11 @@ name = "resolve-framework-go"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-syntax",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5399,7 +5437,8 @@ name = "resolve-framework-href"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
 ]
 
 [[package]]
@@ -5407,17 +5446,17 @@ name = "resolve-framework-navigation"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-href",
  "resolve-framework-package-deps",
  "resolve-framework-route-table",
  "resolve-framework-syntax",
  "resolve-framework-vue-router",
- "resolve-rust-context",
+ "resolve-scope-data",
  "resolve-syntax",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5432,7 +5471,7 @@ dependencies = [
 name = "resolve-framework-package-deps"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "serde_json",
 ]
 
@@ -5441,9 +5480,9 @@ name = "resolve-framework-route-table"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-href",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5451,12 +5490,14 @@ name = "resolve-framework-rust"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-syntax",
  "resolve-rust-context",
  "resolve-rust-scope",
- "shared",
+ "resolve-scope-data",
+ "resolve-visibility",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5465,13 +5506,15 @@ name = "resolve-framework-spring"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-object-literal",
  "resolve-framework-syntax",
- "resolve-rust-context",
+ "resolve-scope-data",
  "resolve-syntax",
- "shared",
+ "resolve-visibility",
+ "shared-model",
+ "shared-text",
  "strip-comments",
 ]
 
@@ -5480,26 +5523,26 @@ name = "resolve-framework-svelte"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-syntax",
- "resolve-rust-context",
+ "resolve-scope-data",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-framework-sveltekit-router"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-href",
  "resolve-framework-package-deps",
  "resolve-framework-route-table",
- "resolve-rust-context",
+ "resolve-scope-data",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5507,11 +5550,13 @@ name = "resolve-framework-swift"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-syntax",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "resolve-visibility",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5520,19 +5565,19 @@ name = "resolve-framework-swift-objc"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-framework-syntax"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5540,10 +5585,12 @@ name = "resolve-framework-terraform"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-paths",
  "resolve-framework-api",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5551,14 +5598,16 @@ name = "resolve-framework-vue-router"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-config",
+ "resolve-base-model",
+ "resolve-base-paths-import",
  "resolve-framework-api",
  "resolve-framework-href",
  "resolve-framework-object-literal",
  "resolve-framework-route-table",
  "resolve-import-scope",
  "resolve-syntax",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5566,7 +5615,7 @@ dependencies = [
 name = "resolve-frameworks"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-framework-api",
  "resolve-framework-aspnet",
  "resolve-framework-astro",
@@ -5581,8 +5630,8 @@ dependencies = [
  "resolve-framework-swift",
  "resolve-framework-swift-objc",
  "resolve-framework-terraform",
- "resolve-rust-context",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -5590,7 +5639,9 @@ name = "resolve-gates"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-call-syntax",
  "resolve-filters",
  "resolve-go-memo",
  "resolve-go-packages",
@@ -5601,22 +5652,35 @@ dependencies = [
  "resolve-qualified",
  "resolve-visibility",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-go-calls"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "regex",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
+ "resolve-go-declarations",
  "resolve-go-memo",
  "resolve-go-packages",
  "resolve-go-qualifiers",
  "resolve-go-syntax",
  "resolve-go-types",
  "resolve-go-values",
+ "resolve-language-api",
+ "resolve-language-fake",
+ "resolve-local-types",
+ "resolve-method-owners",
  "resolve-rank",
- "shared",
+ "resolve-receiver-patterns",
+ "resolve-receiver-words",
+ "resolve-standard-methods",
+ "resolve-syntax",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -5624,7 +5688,7 @@ name = "resolve-go-declarations"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-go-packages",
+ "resolve-base-text",
 ]
 
 [[package]]
@@ -5647,10 +5711,10 @@ dependencies = [
 name = "resolve-go-memo"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-go-packages",
  "resolve-go-scope",
- "shared",
+ "shared-files",
 ]
 
 [[package]]
@@ -5668,8 +5732,11 @@ name = "resolve-go-packages"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-language-fake",
+ "resolve-module-walk",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5678,14 +5745,15 @@ name = "resolve-go-qualifiers"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-go-declarations",
  "resolve-go-memo",
  "resolve-go-packages",
  "resolve-go-scope",
- "resolve-js-bindings",
  "resolve-rank",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5693,9 +5761,9 @@ name = "resolve-go-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-go-declarations",
- "resolve-go-packages",
 ]
 
 [[package]]
@@ -5703,13 +5771,13 @@ name = "resolve-go-specs"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-go-memo",
  "resolve-go-packages",
  "resolve-go-scope",
  "resolve-go-syntax",
  "resolve-go-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5717,7 +5785,7 @@ name = "resolve-go-standard"
 version = "1.0.0"
 dependencies = [
  "regex",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5725,8 +5793,8 @@ name = "resolve-go-syntax"
 version = "1.0.0"
 dependencies = [
  "regex",
+ "resolve-base-text",
  "resolve-go-declarations",
- "resolve-go-packages",
  "resolve-go-scope",
 ]
 
@@ -5735,13 +5803,13 @@ name = "resolve-go-types"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-go-memo",
  "resolve-go-packages",
  "resolve-method-on-type",
  "resolve-rank",
- "resolve-swift-paths",
- "shared",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -5749,7 +5817,7 @@ name = "resolve-go-values"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-go-declarations",
  "resolve-go-memo",
  "resolve-go-packages",
@@ -5758,18 +5826,22 @@ dependencies = [
  "resolve-go-specs",
  "resolve-go-syntax",
  "resolve-go-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-import-scope"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "resolve-javascript",
- "resolve-js-bindings",
+ "resolve-base-config",
+ "resolve-base-imports",
+ "resolve-base-model",
+ "resolve-base-packages",
+ "resolve-base-paths-import",
+ "resolve-base-resolver",
+ "resolve-call-syntax",
  "resolve-name-memo",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5792,9 +5864,10 @@ name = "resolve-java-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-name-memo",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5802,8 +5875,13 @@ name = "resolve-javascript"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-base-text",
+ "resolve-call-syntax",
+ "resolve-javascript",
+ "resolve-written-receiver",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5811,12 +5889,17 @@ dependencies = [
 name = "resolve-js-bindings"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-framework-object-literal",
- "resolve-javascript",
+ "resolve-js-code-binds-name",
+ "resolve-language-fake",
  "resolve-name-memo",
  "resolve-syntax",
- "shared",
+ "resolve-written-receiver",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5825,10 +5908,12 @@ name = "resolve-js-code-binds-name"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-framework-object-literal",
  "resolve-syntax",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5903,13 +5988,38 @@ name = "resolve-jvm-receiver"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-imports",
+ "resolve-base-model",
+ "resolve-call-syntax",
+ "resolve-java-scope",
+ "resolve-language-api",
  "resolve-member-types",
  "resolve-method-on-type",
  "resolve-method-owners",
+ "resolve-name-memo",
  "resolve-receiver-patterns",
- "resolve-swift-paths",
- "shared",
+ "resolve-receiver-words",
+ "resolve-scala-scope",
+ "resolve-type-memo",
+ "shared-model",
+]
+
+[[package]]
+name = "resolve-language-api"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-model",
+ "shared-model",
+]
+
+[[package]]
+name = "resolve-language-fake"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-model",
+ "resolve-language-api",
+ "shared-model",
 ]
 
 [[package]]
@@ -5917,11 +6027,15 @@ name = "resolve-literal-holder"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-javascript",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-objects",
+ "resolve-base-resolver",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-js-code-binds-name",
  "resolve-written-receiver",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -5929,16 +6043,16 @@ dependencies = [
 name = "resolve-local-types"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "resolve-go-declarations",
- "resolve-go-memo",
- "resolve-go-qualifiers",
- "resolve-go-syntax",
- "resolve-go-types",
- "resolve-go-values",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-language-fake",
  "resolve-member-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
  "resolve-receiver-patterns",
- "shared",
+ "resolve-receiver-words",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -5946,22 +6060,23 @@ name = "resolve-lua"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-paths-import",
+ "resolve-base-text",
  "resolve-receiver-words",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-lua-receiver"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "resolve-class-calls",
- "resolve-method-guesses",
- "resolve-name-memo",
- "resolve-qualified",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-lua",
  "resolve-receiver-words",
- "resolve-swift-paths",
+ "shared-model",
 ]
 
 [[package]]
@@ -5969,31 +6084,13 @@ name = "resolve-matching"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-cpp-overloads",
- "resolve-cpp-syntax",
- "resolve-dart-library",
- "resolve-dart-members",
- "resolve-exact",
- "resolve-go-memo",
- "resolve-import-scope",
- "resolve-javascript",
- "resolve-jvm-receiver",
- "resolve-method-on-type",
- "resolve-name-memo",
- "resolve-qualified",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-language-api",
+ "resolve-language-fake",
  "resolve-rank",
- "resolve-receiver",
- "resolve-receiver-words",
- "resolve-rust-context",
- "resolve-rust-receivers",
- "resolve-rust-type-lookup",
- "resolve-standard-methods",
- "resolve-swift-paths",
- "resolve-ts-fields",
- "resolve-visibility",
- "resolve-written-receiver",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6001,10 +6098,12 @@ name = "resolve-member-types"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-receiver-patterns",
  "resolve-run-scope",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6018,40 +6117,29 @@ dependencies = [
 name = "resolve-method-guesses"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "regex",
+ "resolve-base-model",
+ "resolve-call-syntax",
  "resolve-class-calls",
- "resolve-csharp-visibility",
- "resolve-dart-members",
- "resolve-import-scope",
- "resolve-javascript",
- "resolve-lua",
- "resolve-method-owners",
- "resolve-name-memo",
- "resolve-objc",
- "resolve-php",
- "resolve-python-builtins",
+ "resolve-language-api",
+ "resolve-language-fake",
  "resolve-rank",
  "resolve-receiver-words",
- "resolve-ruby-scope",
  "resolve-standard-methods",
- "resolve-swift-paths",
- "resolve-vbnet-source",
- "resolve-visibility",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-method-on-type"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-language-fake",
  "resolve-rank",
- "resolve-ruby-scope",
- "resolve-rust-context",
- "resolve-rust-modules",
- "resolve-swift-calls",
- "resolve-swift-paths",
- "shared",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -6059,13 +6147,22 @@ name = "resolve-method-owners"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-language-fake",
  "resolve-member-types",
  "resolve-rank",
  "resolve-receiver-words",
  "resolve-swift-call-shape",
- "resolve-vbnet-source",
- "shared",
+ "shared-model",
+]
+
+[[package]]
+name = "resolve-module-walk"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-paths",
 ]
 
 [[package]]
@@ -6082,11 +6179,16 @@ dependencies = [
 name = "resolve-name-memo"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-modules",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-csharp-memo",
  "resolve-dart-memo",
- "resolve-ruby-scope",
- "resolve-ts-declarations",
+ "resolve-language-fake",
+ "resolve-syntax",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -6094,9 +6196,16 @@ name = "resolve-objc"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-local-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
  "resolve-objc-members",
- "shared",
+ "resolve-receiver-words",
+ "resolve-type-memo",
+ "resolve-visibility",
+ "shared-model",
 ]
 
 [[package]]
@@ -6104,8 +6213,10 @@ name = "resolve-objc-members"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "shared-model",
 ]
 
 [[package]]
@@ -6113,12 +6224,15 @@ name = "resolve-pascal-calls"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-api",
  "resolve-pascal-outline",
  "resolve-pascal-routines",
  "resolve-pascal-types",
  "resolve-pascal-units",
- "shared",
+ "resolve-receiver-words",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6136,8 +6250,8 @@ name = "resolve-pascal-outline"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-model",
+ "shared-model",
 ]
 
 [[package]]
@@ -6145,14 +6259,14 @@ name = "resolve-pascal-parenless"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-pascal-calls",
  "resolve-pascal-outline",
  "resolve-pascal-routines",
  "resolve-pascal-types",
  "resolve-pascal-units",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6160,10 +6274,11 @@ name = "resolve-pascal-routines"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-pascal-outline",
  "resolve-syntax",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6171,12 +6286,12 @@ name = "resolve-pascal-types"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-method-owners",
  "resolve-pascal-outline",
  "resolve-pascal-routines",
  "resolve-pascal-units",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6184,20 +6299,23 @@ name = "resolve-pascal-units"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-pascal-outline",
  "resolve-pascal-routines",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-paths"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-packages",
+ "resolve-base-paths-import",
  "resolve-rust-context",
  "resolve-rust-layout",
  "resolve-rust-modules",
+ "resolve-scope-data",
 ]
 
 [[package]]
@@ -6205,28 +6323,30 @@ name = "resolve-php"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
  "resolve-local-types",
  "resolve-method-on-type",
  "resolve-method-owners",
  "resolve-receiver-patterns",
  "resolve-receiver-words",
- "resolve-swift-paths",
- "shared",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-php-receiver"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-api",
  "resolve-local-types",
- "resolve-method-guesses",
  "resolve-method-on-type",
  "resolve-name-memo",
  "resolve-php",
  "resolve-receiver-words",
- "resolve-swift-paths",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -6234,14 +6354,26 @@ name = "resolve-python-attributes"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-python",
+ "resolve-language-api",
+ "resolve-local-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
+ "resolve-name-memo",
  "resolve-python-builtins",
  "resolve-python-classes",
+ "resolve-python-filter",
+ "resolve-python-fixtures",
+ "resolve-python-globals",
  "resolve-python-methods",
  "resolve-python-module-scope",
  "resolve-python-text",
+ "resolve-receiver-words",
+ "resolve-type-memo",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6249,11 +6381,15 @@ name = "resolve-python-builtins"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-paths-import",
+ "resolve-base-python",
+ "resolve-call-syntax",
  "resolve-import-scope",
  "resolve-python-classes",
  "resolve-python-module-scope",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -6262,10 +6398,12 @@ name = "resolve-python-classes"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-python",
  "resolve-python-module-scope",
  "resolve-python-text",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -6274,11 +6412,13 @@ name = "resolve-python-filter"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-js-bindings",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-paths-import",
+ "resolve-base-python",
  "resolve-name-memo",
  "resolve-python-fixtures",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -6287,8 +6427,9 @@ name = "resolve-python-fixtures"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "shared-model",
 ]
 
 [[package]]
@@ -6296,10 +6437,14 @@ name = "resolve-python-globals"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-python",
+ "resolve-call-syntax",
  "resolve-python-builtins",
  "resolve-python-module-scope",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -6307,9 +6452,10 @@ name = "resolve-python-methods"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-python",
  "resolve-python-globals",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6317,9 +6463,11 @@ name = "resolve-python-module-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-python",
  "resolve-import-scope",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6327,7 +6475,8 @@ name = "resolve-python-text"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-python",
 ]
 
 [[package]]
@@ -6335,11 +6484,14 @@ name = "resolve-qualified"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-paths",
  "resolve-go-memo",
  "resolve-go-qualifiers",
+ "resolve-language-api",
  "resolve-rank",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6347,8 +6499,9 @@ name = "resolve-rank"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "shared-model",
 ]
 
 [[package]]
@@ -6405,33 +6558,10 @@ dependencies = [
 name = "resolve-receiver"
 version = "1.0.0"
 dependencies = [
- "regex",
- "resolve-base",
- "resolve-class-calls",
- "resolve-csharp-receiver",
- "resolve-go-memo",
- "resolve-go-qualifiers",
- "resolve-go-values",
- "resolve-literal-holder",
- "resolve-local-types",
- "resolve-lua-receiver",
- "resolve-method-guesses",
- "resolve-method-on-type",
- "resolve-method-owners",
- "resolve-name-memo",
- "resolve-php-receiver",
- "resolve-python-attributes",
- "resolve-python-builtins",
- "resolve-python-fixtures",
- "resolve-python-globals",
- "resolve-python-module-scope",
- "resolve-qualified",
- "resolve-receiver-words",
- "resolve-standard-methods",
- "resolve-swift-paths",
- "resolve-vbnet",
- "resolve-written-receiver",
- "shared",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-language-fake",
+ "shared-model",
 ]
 
 [[package]]
@@ -6439,10 +6569,10 @@ name = "resolve-receiver-patterns"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-go-memo",
- "resolve-go-types",
- "shared",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-language-fake",
+ "shared-model",
 ]
 
 [[package]]
@@ -6450,7 +6580,8 @@ name = "resolve-receiver-words"
 version = "1.0.0"
 dependencies = [
  "regex",
- "shared",
+ "resolve-language-fake",
+ "shared-model",
 ]
 
 [[package]]
@@ -6467,15 +6598,20 @@ dependencies = [
 name = "resolve-ruby-scope"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "shared",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-language-api",
+ "resolve-receiver-words",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-run-scope"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-cache",
 ]
 
 [[package]]
@@ -6484,6 +6620,7 @@ version = "1.0.0"
 dependencies = [
  "resolve-rust-blocks",
  "resolve-rust-tokens",
+ "resolve-scope-data",
  "strip-comments",
 ]
 
@@ -6493,6 +6630,7 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-rust-tokens",
+ "resolve-scope-data",
 ]
 
 [[package]]
@@ -6500,12 +6638,14 @@ name = "resolve-rust-call-shape"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-language-fake",
  "resolve-receiver-words",
- "resolve-rust-context",
  "resolve-rust-members",
- "resolve-rust-types",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -6513,7 +6653,9 @@ name = "resolve-rust-calls"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-rust-bindings",
  "resolve-rust-blocks",
  "resolve-rust-call-shape",
@@ -6525,29 +6667,30 @@ dependencies = [
  "resolve-rust-tokens",
  "resolve-rust-type-lookup",
  "resolve-rust-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-rust-cargo"
 version = "1.0.0"
+dependencies = [
+ "resolve-scope-data",
+]
 
 [[package]]
 name = "resolve-rust-context"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-go-memo",
- "resolve-lua",
- "resolve-objc",
- "resolve-rust-blocks",
+ "resolve-base-cargo",
+ "resolve-base-model",
+ "resolve-base-paths",
  "resolve-rust-cargo",
  "resolve-rust-layout",
  "resolve-rust-members",
  "resolve-rust-uses",
- "resolve-visibility",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -6555,14 +6698,14 @@ dependencies = [
 name = "resolve-rust-dispatch"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-rust-call-shape",
  "resolve-rust-calls",
  "resolve-rust-context",
  "resolve-rust-impls",
  "resolve-rust-type-lookup",
  "resolve-rust-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6570,24 +6713,26 @@ name = "resolve-rust-impls"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
  "resolve-rust-context",
- "resolve-rust-items",
  "resolve-rust-members",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-rust-items"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-receiver-words",
  "resolve-rust-context",
  "resolve-rust-layout",
  "resolve-rust-modules",
  "resolve-rust-roots",
  "resolve-rust-uses",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -6599,13 +6744,14 @@ name = "resolve-rust-lookup"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-receiver-words",
  "resolve-rust-blocks",
  "resolve-rust-cargo",
  "resolve-rust-context",
- "resolve-rust-impls",
  "resolve-rust-items",
- "resolve-rust-layout",
  "resolve-rust-members",
  "resolve-rust-modules",
  "resolve-rust-roots",
@@ -6613,7 +6759,8 @@ dependencies = [
  "resolve-rust-tokens",
  "resolve-rust-types",
  "resolve-rust-uses",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -6621,21 +6768,21 @@ name = "resolve-rust-members"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-model",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-rust-modules"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-rust-cargo",
  "resolve-rust-context",
  "resolve-rust-layout",
  "resolve-rust-roots",
  "resolve-rust-uses",
- "shared",
+ "resolve-scope-data",
 ]
 
 [[package]]
@@ -6644,9 +6791,16 @@ version = "1.0.0"
 dependencies = [
  "extract",
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-language-api",
+ "resolve-local-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
+ "resolve-rank",
+ "resolve-receiver-words",
  "resolve-rust-bindings",
- "resolve-rust-blocks",
  "resolve-rust-call-shape",
  "resolve-rust-calls",
  "resolve-rust-context",
@@ -6660,7 +6814,10 @@ dependencies = [
  "resolve-rust-type-lookup",
  "resolve-rust-types",
  "resolve-rust-values",
- "shared",
+ "resolve-scope-data",
+ "resolve-standard-methods",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -6668,11 +6825,13 @@ name = "resolve-rust-roots"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-rust-cargo",
  "resolve-rust-context",
  "resolve-rust-layout",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -6680,7 +6839,11 @@ name = "resolve-rust-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-paths",
+ "resolve-base-text",
+ "resolve-receiver-words",
  "resolve-rust-bindings",
  "resolve-rust-blocks",
  "resolve-rust-context",
@@ -6691,8 +6854,9 @@ dependencies = [
  "resolve-rust-modules",
  "resolve-rust-roots",
  "resolve-rust-uses",
+ "resolve-scope-data",
  "resolve-syntax",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -6707,13 +6871,15 @@ dependencies = [
 name = "resolve-rust-type-lookup"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-fake",
  "resolve-rust-context",
  "resolve-rust-items",
  "resolve-rust-layout",
  "resolve-rust-lookup",
  "resolve-rust-types",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -6721,7 +6887,9 @@ name = "resolve-rust-types"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-language-fake",
  "resolve-rust-bindings",
  "resolve-rust-blocks",
  "resolve-rust-context",
@@ -6729,7 +6897,7 @@ dependencies = [
  "resolve-rust-roots",
  "resolve-rust-scope",
  "resolve-rust-tokens",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6738,6 +6906,7 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-rust-tokens",
+ "resolve-scope-data",
 ]
 
 [[package]]
@@ -6745,7 +6914,8 @@ name = "resolve-rust-values"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
  "resolve-rust-bindings",
  "resolve-rust-blocks",
  "resolve-rust-calls",
@@ -6757,7 +6927,8 @@ dependencies = [
  "resolve-rust-tokens",
  "resolve-rust-type-lookup",
  "resolve-rust-types",
- "shared",
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -6765,11 +6936,13 @@ name = "resolve-scala-scope"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-name-memo",
  "resolve-receiver-words",
  "resolve-scala-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6777,33 +6950,21 @@ name = "resolve-scala-types"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "shared-model",
 ]
+
+[[package]]
+name = "resolve-scope-data"
+version = "1.0.0"
 
 [[package]]
 name = "resolve-standard-methods"
 version = "1.0.0"
 dependencies = [
- "regex",
- "resolve-base",
- "resolve-go-memo",
- "resolve-go-packages",
- "resolve-go-qualifiers",
- "resolve-go-syntax",
- "resolve-go-types",
- "resolve-go-values",
- "resolve-local-types",
- "resolve-method-owners",
- "resolve-python-builtins",
- "resolve-rank",
- "resolve-receiver-patterns",
- "resolve-receiver-words",
  "resolve-swift-builtins",
- "resolve-swift-call-shape",
- "resolve-swift-labels",
- "resolve-syntax",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6872,13 +7033,15 @@ name = "resolve-swift-call-shape"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-member-types",
  "resolve-objc-members",
  "resolve-receiver-words",
  "resolve-run-scope",
  "resolve-swift-builtins",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6887,13 +7050,14 @@ version = "1.0.0"
 dependencies = [
  "extract",
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-rank",
  "resolve-swift-paths",
  "resolve-swift-types",
  "resolve-syntax",
+ "resolve-type-memo",
  "serde_json",
- "shared",
+ "shared-model",
  "source-model",
 ]
 
@@ -6902,11 +7066,21 @@ name = "resolve-swift-labels"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
  "resolve-go-memo",
- "resolve-rust-context",
+ "resolve-language-api",
+ "resolve-receiver-words",
+ "resolve-swift-call-shape",
+ "resolve-swift-calls",
  "resolve-swift-module",
- "shared",
+ "resolve-swift-paths",
+ "resolve-syntax",
+ "resolve-type-memo",
+ "resolve-visibility",
+ "shared-model",
 ]
 
 [[package]]
@@ -6918,10 +7092,11 @@ name = "resolve-swift-paths"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-fake",
  "resolve-rank",
  "resolve-swift-module",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6929,12 +7104,14 @@ name = "resolve-swift-types"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
  "resolve-rank",
  "resolve-swift-builtins",
  "resolve-swift-module",
  "resolve-swift-paths",
- "shared",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -6942,9 +7119,9 @@ name = "resolve-syntax"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -7015,10 +7192,14 @@ name = "resolve-ts-declarations"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-language-fake",
  "resolve-method-owners",
  "resolve-rank",
- "shared",
+ "resolve-type-memo",
+ "shared-model",
 ]
 
 [[package]]
@@ -7026,12 +7207,32 @@ name = "resolve-ts-fields"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-class-calls",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-base-text",
+ "resolve-call-syntax",
+ "resolve-import-scope",
+ "resolve-javascript",
+ "resolve-js-bindings",
+ "resolve-language-api",
+ "resolve-literal-holder",
+ "resolve-local-types",
  "resolve-method-on-type",
- "resolve-swift-paths",
+ "resolve-name-memo",
+ "resolve-receiver-words",
  "resolve-ts-declarations",
- "shared",
+ "resolve-type-memo",
+ "resolve-written-receiver",
+ "shared-model",
+]
+
+[[package]]
+name = "resolve-type-memo"
+version = "1.0.0"
+dependencies = [
+ "resolve-scope-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -7039,13 +7240,16 @@ name = "resolve-vbnet"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-language-api",
+ "resolve-receiver-words",
+ "resolve-standard-methods",
  "resolve-vbnet-binding",
  "resolve-vbnet-lookup",
  "resolve-vbnet-receiver",
  "resolve-vbnet-source",
  "resolve-vbnet-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -7053,10 +7257,10 @@ name = "resolve-vbnet-binding"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-vbnet-source",
  "resolve-vbnet-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -7064,8 +7268,8 @@ name = "resolve-vbnet-kinds"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "shared",
+ "resolve-base-model",
+ "shared-model",
 ]
 
 [[package]]
@@ -7073,24 +7277,24 @@ name = "resolve-vbnet-lookup"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-vbnet-kinds",
  "resolve-vbnet-source",
  "resolve-vbnet-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-vbnet-receiver"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "resolve-base-model",
  "resolve-vbnet-binding",
  "resolve-vbnet-kinds",
  "resolve-vbnet-lookup",
  "resolve-vbnet-source",
  "resolve-vbnet-types",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -7098,9 +7302,9 @@ name = "resolve-vbnet-source"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
  "resolve-vbnet-kinds",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -7115,13 +7319,19 @@ name = "resolve-visibility"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
+ "resolve-base-model",
+ "resolve-base-text",
  "resolve-go-memo",
  "resolve-go-packages",
  "resolve-literal-holder",
  "resolve-lua",
+ "resolve-rust-context",
+ "resolve-rust-layout",
+ "resolve-rust-members",
+ "resolve-scope-data",
  "resolve-syntax",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -7129,10 +7339,13 @@ name = "resolve-written-receiver"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base",
- "resolve-javascript",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-text",
+ "resolve-call-syntax",
+ "resolve-language-fake",
  "resolve-syntax",
- "shared",
+ "shared-model",
  "strip-comments",
 ]
 
@@ -8516,18 +8729,17 @@ dependencies = [
  "resolve-frameworks",
  "resolve-go-memo",
  "resolve-interface",
- "resolve-matching",
  "resolve-name-memo",
  "resolve-paths",
  "resolve-qualified",
- "resolve-rust-context",
+ "resolve-scope-data",
  "resolve-store-driver",
  "resolve-store-parallel",
  "resolve-store-results",
- "resolve-swift-paths",
  "resolve-synthesis",
  "resolve-synthesis-graph",
  "resolve-test-project",
+ "resolve-type-memo",
  "rusqlite",
  "search-writer",
  "serde_json",

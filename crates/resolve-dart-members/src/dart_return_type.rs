@@ -6,8 +6,8 @@ use resolve_dart_chain_text::dart_simple_type_name;
 use resolve_dart_scope::DART_TYPE_KINDS;
 use resolve_member_types::class_type_parameters;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The Dart function `f`'s declared return type as a simple name (fork `dartReturnType`, `name-matcher.ts:5850-5871`),
 /// a type parameter of its own replaced by the type argument the call gives at its position, `type_args` (`T

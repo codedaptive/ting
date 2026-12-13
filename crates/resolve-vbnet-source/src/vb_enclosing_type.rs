@@ -1,7 +1,7 @@
 //! `vb_enclosing_type`: the VB.NET type a type is nested in.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 use crate::vb_type_kinds::VB_TYPE_KINDS;
 use resolve_vbnet_kinds::is_vb_module;

@@ -1,0 +1,21 @@
+# Conditions
+
+- private_is_file_local distinguishes Kotlin and Go: tests/targets.rs::private_targets_stay_local_even_for_a_fresh_memo
+- is_visible_target_with_rust keeps a same-file private declaration: tests/targets.rs::private_targets_stay_local_even_for_a_fresh_memo
+- is_visible_target_with_rust rejects private declarations in another file: tests/targets.rs::private_targets_stay_local_even_for_a_fresh_memo
+- is_visible_across_files uses fresh typed evidence and rejects private and test-only declarations: tests/targets.rs::private_targets_stay_local_even_for_a_fresh_memo
+- is_visible_across_files allows ordinary public declarations: tests/targets.rs::private_targets_stay_local_even_for_a_fresh_memo
+- is_test_suite_path distinguishes test directories from ordinary Spec names: tests/targets.rs::script_and_suite_names_are_not_interchangeable
+- is_minified_script recognizes case-insensitive minified script names and excludes unrelated extensions: tests/targets.rs::script_and_suite_names_are_not_interchangeable
+- gate_language_match preserves no answer and unknown targets: tests/targets.rs::language_gate_checks_the_selected_target_only
+- gate_language_match rejects a known target from another language family: tests/targets.rs::language_gate_checks_the_selected_target_only
+- is_lexically_reachable accepts a top-level function: tests/targets.rs::language_gate_checks_the_selected_target_only
+- is_go_name_visible requires a capital letter across directories: tests/targets.rs::go_cross_directory_names_need_an_ascii_capital
+- is_c_source_file accepts C family translation units in any case and excludes headers or missing extensions: tests/targets.rs::globals_belong_to_the_translation_unit
+- is_objc_file_local_elsewhere rejects globals from another source file: tests/targets.rs::globals_belong_to_the_translation_unit
+- is_objc_file_local_elsewhere permits headers, same-file globals and methods: tests/targets.rs::globals_belong_to_the_translation_unit
+- framework_result returns no answer without a candidate: tests/targets.rs::framework_targets_use_file_then_directory_then_preference
+- framework_result keeps the selected ID, strategy and confidence: tests/targets.rs::framework_targets_use_file_then_directory_then_preference
+- is_name_pick_eligible admits a reachable class but excludes self inheritance: tests/targets.rs::framework_targets_use_file_then_directory_then_preference
+- pick_by_name_and_kind rejects an empty kind set: tests/targets.rs::framework_targets_use_file_then_directory_then_preference
+- pick_by_name_and_kind prefers the same file, then directory, then preferred path, then discovery order: tests/targets.rs::framework_targets_use_file_then_directory_then_preference

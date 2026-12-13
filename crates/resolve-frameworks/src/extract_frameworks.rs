@@ -4,7 +4,7 @@
 
 use crate::applicable_frameworks::applicable_frameworks;
 use resolve_framework_api::{FrameworkExtractionResult, FrameworkResolver};
-use ::shared::Language;
+use ::shared_model::Language;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 

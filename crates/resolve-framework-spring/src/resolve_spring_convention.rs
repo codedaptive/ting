@@ -1,10 +1,10 @@
 //! Spring's dependency-injection naming conventions (fork 4fdda779 src/resolution/frameworks/java.ts:137-211,
 //! 531-539,753-761).
 
-use resolve_framework_api::framework_result;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use resolve_visibility::framework_result;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 const SERVICE_DIRS: &[&str] = &["/service/", "/services/"];
 const REPO_DIRS: &[&str] = &["/repository/", "/repositories/"];

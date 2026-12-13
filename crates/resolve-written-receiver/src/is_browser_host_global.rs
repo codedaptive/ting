@@ -1,10 +1,10 @@
 //! `is_browser_host_global`: whether a JS/TS name is one of the browser's own objects where it is written (fork
 //! `name-matcher.ts:4369-4372`).
 
-use resolve_javascript::is_js_family;
+use resolve_call_syntax::is_js_family;
 use crate::uses_name_only_as_receiver::uses_name_only_as_receiver;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The fork's `JS_BROWSER_HOST_GLOBALS` (`js-builtins.ts:17-20`): the global object under its names and the members
 /// of it that code calls straight on.

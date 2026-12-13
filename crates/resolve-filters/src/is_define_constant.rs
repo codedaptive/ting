@@ -1,7 +1,7 @@
 //! `is_define_constant`: whether a node is a C/C++ `#define`.
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether `n` is a `constant` whose signature is a `#define` (fork `CPP_DEFINE_SIGNATURE`, `/^\s*#\s*define\b/`,
 /// `types.ts:596`): the extraction mints one for each function-like macro. A macro is a value, never a callee, and a

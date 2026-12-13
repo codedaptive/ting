@@ -1,5 +1,5 @@
-use ::resolve_base::{context::MemoryContext, test_support::node};
-use ::shared::{Language, NodeKind};
+use ::resolve_base_model::{context::MemoryContext, test_support::node};
+use ::shared_model::{Language, NodeKind};
 
 pub(super) fn add_page(ctx: &mut MemoryContext, file: &str, path: &str) {
     ctx.add_file(file, "");

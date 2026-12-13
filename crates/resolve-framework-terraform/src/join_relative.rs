@@ -1,7 +1,7 @@
 //! `join_relative`: a module's local source as a stored directory (fork 4fdda779
 //! src/resolution/frameworks/terraform.ts:250-258, `normalizeRel(joinDirs(base, rel))`).
 
-use ::shared::posix_normalize;
+use ::shared_text::posix_normalize;
 
 /// `base` joined with a `./` or `../` source, `..` taken back lexically (`path.normalize`), in the stored shape: no
 /// trailing `/`, `""` for the project root.

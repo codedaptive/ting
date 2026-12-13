@@ -1,21 +1,15 @@
 //! Original-text location, UTF-16 coordinates, continuation bounds, and the Rust-only call-shape gate.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::uref;
-use ::shared::{EdgeKind, Language};
+use ::resolve_base_model::context::MemoryContext;
+use resolve_language_fake::call;
+use ::shared_model::{EdgeKind, Language};
 use resolve_rust_call_shape::{RustCallShapeKind, rust_call_shape};
 
 fn shape(source: &str, name: &str, column: u32) -> Option<RustCallShapeKind> {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/lib.rs", source);
-    let mut r = uref(
-        "caller",
-        name,
-        EdgeKind::Calls.into(),
-        "src/lib.rs",
-        Language::Rust,
-        1,
-    );
+    let mut r = call(name, Language::Rust);
+    r.file_path = "src/lib.rs".into();
     r.column = column;
     rust_call_shape(&r, &ctx)
 }
@@ -86,16 +80,49 @@ fn continuation_search_includes_twenty_lines_but_not_twenty_one() {
 fn call_shape_does_not_activate_go_or_non_call_references() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/lib.rs", "pool.len()");
-    let mut r = uref(
-        "caller",
-        "len",
-        EdgeKind::Calls.into(),
-        "src/lib.rs",
-        Language::Go,
-        1,
-    );
+    let mut r = call("len", Language::Go);
+    r.file_path = "src/lib.rs".into();
     assert_eq!(rust_call_shape(&r, &ctx), None);
     r.language = Language::Rust;
     r.reference_kind = EdgeKind::References.into();
     assert_eq!(rust_call_shape(&r, &ctx), None);
+}
+
+#[test]
+fn chains_keep_their_receiver_under_the_normalized_key() {
+    use resolve_rust_call_shape::rust_chained_call_by_name;
+    let memo = resolve_scope_data::RustMemo::default();
+    let original = call("a.b().0.run", Language::Rust);
+    let bare = rust_chained_call_by_name(&original, &memo).unwrap();
+    assert_eq!(bare, call("run", Language::Rust));
+    let key = resolve_rust_members::rust_scoped_key(&bare);
+    assert_eq!(memo.chains.get(&key).unwrap(), ["a", "b()", "0"]);
+    for name in ["self.field.run", "a.run", "run", ""] {
+        assert!(rust_chained_call_by_name(&call(name, Language::Rust), &memo).is_none());
+    }
+    let mut other = call("a.b.run", Language::Go);
+    assert!(rust_chained_call_by_name(&other, &memo).is_none());
+    other.language = Language::Rust;
+    other.reference_kind = EdgeKind::References.into();
+    assert!(rust_chained_call_by_name(&other, &memo).is_none());
+}
+
+#[test]
+fn targets_obey_call_shape_and_explicit_wrappers() {
+    use resolve_rust_call_shape::{is_rust_call_target, rust_self_wrapper};
+    use RustCallShapeKind::{Bare, Chained, Path};
+    let mut node = resolve_language_fake::graph_node("run", "src/lib.rs", Language::Rust);
+    assert!(is_rust_call_target(&node, None, true));
+    assert!(is_rust_call_target(&node, Some(&Path), true));
+    assert!(!is_rust_call_target(&node, Some(&Bare), false));
+    assert!(!is_rust_call_target(&node, Some(&Chained("()".into())), false));
+    assert!(is_rust_call_target(&node, Some(&Chained("self".into())), true));
+    assert!(!is_rust_call_target(&node, Some(&Chained("unrelated".into())), true));
+    assert_eq!(rust_self_wrapper(&node), None);
+    node.signature = Some("(self: &std::sync::Arc<Self>)".into());
+    assert_eq!(rust_self_wrapper(&node).as_deref(), Some("Arc"));
+    node.signature = Some("(&self)".into());
+    assert_eq!(rust_self_wrapper(&node), None);
+    node.kind = shared_model::NodeKind::Function;
+    assert!(!is_rust_call_target(&node, Some(&Chained("self".into())), false));
 }

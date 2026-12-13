@@ -1,8 +1,8 @@
 //! The handler method a Spring route reference names (fork 4fdda779 src/resolution/frameworks/java.ts:735-751).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 /// For a Java or Kotlin `References` reference from a route registered at the reference's own file and line, the
 /// innermost method or function of that name whose span (which starts at its first annotation) holds that line: of

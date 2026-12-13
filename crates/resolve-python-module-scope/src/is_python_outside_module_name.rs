@@ -1,9 +1,9 @@
 //! Whether a Python file binds a name only by importing a module from outside the project.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::is_python_word_char;
-use ::resolve_base::python::module_scope::{python_global_bindings, PythonBinding};
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::is_python_word_char;
+use resolve_base_python::module_scope::{python_global_bindings, PythonBinding};
+use shared_model::NodeKind;
 
 use crate::is_python_project_module_any_root::is_python_project_module_any_root;
 use crate::python_import_keys::python_import_keys;

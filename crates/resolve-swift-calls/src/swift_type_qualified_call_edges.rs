@@ -1,12 +1,12 @@
 use std::collections::HashSet;
 
 use crate::is_swift_type_member_call::is_swift_type_member_call;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
 use resolve_syntax::type_reference_edge;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, Visibility};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, Visibility};
 
 fn bare_receiver(o: &UnresolvedRef) -> Option<&str> {
     if o.language != Language::Swift

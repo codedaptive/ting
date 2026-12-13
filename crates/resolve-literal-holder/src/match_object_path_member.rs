@@ -3,12 +3,12 @@
 use crate::holder_path::holder_path;
 use crate::holder_scope_at::holder_scope_at;
 use crate::resolve_object_literal_binding::resolve_object_literal_binding;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::object_literal::is_object_literal_language;
-use ::resolve_base::object_literal::resolve_object_literal_member;
-use ::resolve_base::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_objects::is_object_literal_language;
+use resolve_base_objects::resolve_object_literal_member;
+use resolve_base_model::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::NodeKind;
 
 /// The confidence of a member found in its holder (fork name-matcher.ts:16113).
 const CONFIDENCE: f64 = 0.85;

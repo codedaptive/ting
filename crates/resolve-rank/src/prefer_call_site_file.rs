@@ -1,6 +1,6 @@
 //! `prefer_call_site_file`: put the candidates declared in the call site's own file first.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// When a name is ambiguous across files, the candidates declared in the call site's own file come first, the rest
 /// keep their order (fork `preferCallSiteFile`, #1079). Unchanged when there are fewer than two candidates or none

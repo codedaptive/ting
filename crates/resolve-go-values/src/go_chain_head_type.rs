@@ -4,7 +4,7 @@ use std::ops::ControlFlow;
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_scope::{GoScopeIndex, go_local_decl_at};
 use resolve_go_syntax::{GoChainLink, GoChainLinkKind};

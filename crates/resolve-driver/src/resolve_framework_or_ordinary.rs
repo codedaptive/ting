@@ -5,13 +5,13 @@
 use resolve_gates::{higher_confidence, is_chain_call, is_unresolved_js_member_call, resolve_razor_using};
 use crate::via_rust_path::match_rust_scoped_fallback;
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::import_resolver::is_cobol_copybook_ref;
-use resolve_matching::gate_language_match;
+use resolve_base_resolver::is_cobol_copybook_ref;
+use resolve_visibility::gate_language_match;
 use resolve_standard_methods::is_std_method_name;
-use ::shared::Language;
-use resolve_matching::match_reference;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use shared_model::Language;
+use crate::match_reference;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     pub(crate) fn resolve_framework_or_ordinary(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {

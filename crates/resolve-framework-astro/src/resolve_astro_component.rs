@@ -1,8 +1,8 @@
 //! Resolve an Astro component name to a component node (fork 4fdda779 src/resolution/frameworks/astro.ts:175-195).
 
 use crate::in_referencing_folder::in_referencing_folder;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::NodeKind;
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::NodeKind;
 
 /// The id of the first component named `name` in `from_file`'s folder or below it; else of the only component by that
 /// name. Several outside the folder resolve to none: picking the first would choose an arbitrary same-named component

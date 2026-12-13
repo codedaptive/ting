@@ -19,7 +19,7 @@ pub(crate) fn rust_glob_items(name: &str, file_path: &str, cx: RustCx) -> Option
     let uses = rust_uses_of(file_path, cx);
     let items = if uses.balanced && !uses.glob_paths.is_empty() {
         let from_of =
-            |g: &resolve_rust_uses::RustUsePath| rust_module_at(file_path, g.at, cx);
+            |g: &resolve_scope_data::RustUsePath| rust_module_at(file_path, g.at, cx);
         rust_globbed_items(&uses.glob_paths, &from_of, name, cx, &mut HashSet::new())
     } else {
         None

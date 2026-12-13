@@ -3,9 +3,9 @@
 use crate::dart_hierarchy_at::dart_hierarchy_at;
 use crate::dart_member_depth::dart_member_depth;
 use crate::is_dart_member::is_dart_member;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Of the members a bare Dart call could mean, the nearest (fork `nearestDartMembers`, `name-matcher.ts:5166-5172`):
 /// with two or more members among the candidates, only the members at the least supertype distance from the classes

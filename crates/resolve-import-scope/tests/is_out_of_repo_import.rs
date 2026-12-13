@@ -1,6 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::project_config::ProjectConfig;
-use ::shared::Language;
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_config::ProjectConfig;
+use ::shared_model::Language;
 use resolve_import_scope::is_out_of_repo_import;
 
 fn out_of_repo(ctx: &MemoryContext, source: &str) -> bool {

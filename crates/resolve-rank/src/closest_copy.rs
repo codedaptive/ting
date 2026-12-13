@@ -1,8 +1,8 @@
 //! `closest_copy`: among copies of one symbol, the one nearest the reference.
 
 use crate::shared_dir_depth::shared_dir_depth;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 fn basename(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)

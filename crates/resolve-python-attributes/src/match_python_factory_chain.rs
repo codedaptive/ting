@@ -2,9 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::{is_python_word_char, python_enclosing_functions};
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::{is_python_word_char, python_enclosing_functions};
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
 
 use resolve_python_text::python_bound_in_def;
 use resolve_python_classes::{PythonDefKind, python_class_named, python_lines, python_method_on_class};

@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::vb_supertypes_of::vb_supertypes_of;
 use resolve_vbnet_source::{VB_TYPE_KINDS, vb_project_types_named, vb_types_around};

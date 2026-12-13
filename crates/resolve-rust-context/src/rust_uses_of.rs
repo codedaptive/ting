@@ -13,7 +13,7 @@ use resolve_rust_uses::rust_code_braces;
 use resolve_rust_uses::rust_mod_blocks;
 use resolve_rust_uses::rust_starts_binary;
 use resolve_rust_uses::rust_use_scopes;
-use resolve_rust_uses::RustUses;
+use resolve_scope_data::RustUses;
 use resolve_rust_uses::use_statements;
 use crate::rust_dependency_crates::rust_dependency_crates;
 use crate::rust_cx::RustCx;

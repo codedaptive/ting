@@ -1,6 +1,6 @@
 //! `go_declared_type_package`: the package directory that declares a Go type as a file spells it.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_packages::{go_import_package_dir, go_package_dir};
 use resolve_go_memo::GoMemo;

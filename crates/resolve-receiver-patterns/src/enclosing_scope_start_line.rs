@@ -1,8 +1,8 @@
 //! `enclosing_scope_start_line`: where the function around a reference starts.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 /// The 1-based start line of the innermost function or method of the reference's language whose lines hold the
 /// reference (fork `enclosingScopeStartLine`), or 1 when none does: the receiver scan starts there, so a same-named

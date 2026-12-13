@@ -1,7 +1,7 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::test_support::{node, uref};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_javascript::match_js_super_call;
 
 const PARENTS: &str = "export class Store2 {\n  save(): void {}\n}\n\nexport default class Repo {\n  load(): void {}\n}\n\nexport class Peer2 {\n  extra(): void {}\n}\n\nexport class Base2 {\n  run(): void {}\n}\n";

@@ -3,10 +3,10 @@
 
 use crate::cics_transid_index::cics_transid_index;
 use resolve_framework_api::FrameworkResolver;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Language;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::Language;
 use std::collections::HashMap;
 use std::sync::Mutex;
 

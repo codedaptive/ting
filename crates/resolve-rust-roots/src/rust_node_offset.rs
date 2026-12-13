@@ -2,8 +2,8 @@
 
 use resolve_rust_context::rust_lines_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::source_text::rust_byte_column;
-use ::shared::Node;
+use resolve_base_text::rust_byte_column;
+use shared_model::Node;
 
 /// The byte offset `n` starts at: its byte line start plus its UTF-16 column converted on the original line. A missing
 /// source line leaves the supplied column unchanged, as no text can establish a different byte position.

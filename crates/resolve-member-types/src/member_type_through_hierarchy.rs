@@ -8,8 +8,8 @@ use crate::class_type_parameters::class_type_parameters;
 use crate::head_type_arguments::head_type_arguments;
 use crate::is_member_class_kind::is_member_class_kind;
 use crate::type_parameter_bound_in::type_parameter_bound_in;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// How many classes the walk reads (the fork's `seen.size < 8`).
 const MAX_CLASSES: usize = 8;

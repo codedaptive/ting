@@ -1,7 +1,7 @@
 //! `own_unit_declaration`: a unit's own declaration of a name, seen from one of its files.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::own_unit_files::own_unit_files;
 use crate::unit_declaration::unit_declaration;

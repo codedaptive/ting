@@ -3,9 +3,9 @@
 use std::collections::HashMap;
 
 use crate::bind_pattern::bind_pattern;
-use resolve_rust_blocks::RustBinding;
-use resolve_rust_blocks::RustBindingKind;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustBinding;
+use resolve_scope_data::RustBindingKind;
+use resolve_scope_data::RustScopes;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::walk_top;
 use resolve_rust_tokens::word_at;

@@ -3,10 +3,10 @@
 use std::sync::LazyLock;
 use regex::Regex;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 use std::sync::{Arc, PoisonError};
-use resolve_dart_chain_text::DartExtensionOwner;
+use resolve_dart_memo::DartExtensionOwner;
 use resolve_dart_scope::DartHead;
 use resolve_member_types::class_type_parameters;
 

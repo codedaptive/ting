@@ -1,8 +1,8 @@
 //! `nearest_to_call`: of tied Dart members, the one nearest the call.
 
 use resolve_rank::compute_path_proximity;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Of `found`, the one in the call's own file, else the one whose directory shares most with the call's, the first
 /// of equals (the fork's tie-break in `dartStaticMember`, `name-matcher.ts:5903-5904`, and `dartMemberOf`,

@@ -5,9 +5,9 @@ use resolve_rust_context::is_rust_trait_impl_method;
 use resolve_rust_types::rust_alias_target;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_context::RustCx;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub fn rust_alias_impl_methods(name: &str, method: &str, cx: RustCx) -> Vec<Node> {
     cx.ctx

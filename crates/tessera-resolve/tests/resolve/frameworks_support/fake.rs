@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_framework_api::FrameworkExtractionResult;
 use ::resolve_framework_api::FrameworkResolver;
-use ::resolve_rust_context::RustMemo;
+use ::resolve_scope_data::RustMemo;
 use ::resolve_base::types::AlsoTarget;
 use ::resolve_base::types::ResolvedBy;
 use ::resolve_base::types::ResolvedRef;

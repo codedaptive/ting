@@ -8,7 +8,7 @@ use regex::Regex;
 use crate::add_go_decl::add_go_decl;
 use crate::go_capture::go_capture;
 use crate::go_window::go_window;
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::skip_go_blanks::skip_go_blanks;
 use crate::go_decl::GoDecl;
 use crate::go_decl_kind::GoDeclKind;
@@ -74,7 +74,7 @@ fn ident_end(bytes: &[u8], at: usize) -> Option<usize> {
         return None;
     }
     let mut end = at + 1;
-    while bytes.get(end).is_some_and(|&c| is_go_ident_byte(c)) {
+    while bytes.get(end).is_some_and(|&c| is_word_byte(c)) {
         end += 1;
     }
     Some(end)

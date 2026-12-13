@@ -1,11 +1,11 @@
 //! `resolve_swift_qualified_supertype`: a qualified Swift inheritance entry, `class QC: Kit.Runner`.
 
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// A qualified Swift inheritance entry whose ref is the dotted path the parse tree gives (`Kit.Runner`): the project's
 /// own declaration of the type on that path (`declaration_for`, by the last segment), or `None` (fork

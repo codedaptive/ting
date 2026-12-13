@@ -10,8 +10,8 @@ use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustTypeRead;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 

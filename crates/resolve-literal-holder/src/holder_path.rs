@@ -1,7 +1,7 @@
 //! `holder_path`: the path an object-literal holder is reached by (fork name-matcher.ts:15656).
 
 use crate::host_global_prefixes::HOST_GLOBAL_PREFIXES;
-use ::shared::Node;
+use shared_model::Node;
 
 
 /// The last `::` segment of a qualified name (fork `lastQualifiedSegment`, name-matcher.ts:15646).

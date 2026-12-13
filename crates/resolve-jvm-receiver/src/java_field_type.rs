@@ -1,11 +1,11 @@
 //! `java_field_type`: a Java receiver's type as a field of the class around the call or of a class around that.
 
 use crate::java_field_signature_type::java_field_signature_type;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// A word of `\w` characters.
 fn word(s: &str) -> bool {

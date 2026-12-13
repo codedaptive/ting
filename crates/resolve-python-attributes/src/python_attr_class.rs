@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_python_methods::{PythonAttrAnswer, PythonTypeAnswer, python_agree};
 use crate::python_attr_statements::python_attr_statements;

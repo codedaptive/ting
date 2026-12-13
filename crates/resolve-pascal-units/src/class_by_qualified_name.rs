@@ -1,7 +1,7 @@
 //! `class_by_qualified_name`: the class an implementation header names.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 use crate::class_named::class_named;
 use resolve_pascal_routines::{is_class_kind, strip_generic_args};

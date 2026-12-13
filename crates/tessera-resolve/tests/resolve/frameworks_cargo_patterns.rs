@@ -21,7 +21,7 @@
 
 use ::resolve_base::context::MemoryContext;
 use ::resolve_frameworks::FrameworkRegistry;
-use ::resolve_rust_context::RustMemo;
+use ::resolve_scope_data::RustMemo;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;

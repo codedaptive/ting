@@ -1,7 +1,7 @@
 //! `vb_hierarchy`: a VB.NET type and the project types it inherits.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::vb_ancestry::vb_ancestry;
 

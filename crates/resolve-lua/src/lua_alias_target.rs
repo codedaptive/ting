@@ -3,10 +3,10 @@
 use crate::lua_alias_expr::lua_alias_expr;
 use crate::lua_local_decl::lua_local_decl;
 use crate::lua_memo::LuaMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// A bare Lua call through a `local` alias, followed to what the alias names (fork `luaAliasTarget`,
 /// name-matcher.ts:2514-2533): `local splitn = require("kong.tools.string").splitn` reaches the module's `splitn`,

@@ -2,12 +2,11 @@
 
 use std::collections::HashSet;
 
-use resolve_method_owners::declared_supertypes;
 use resolve_receiver_words::is_method_owner_kind;
-use resolve_method_owners::owner_name;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_receiver_words::owner_name;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// How many supertype levels the walk climbs (the fork's `depth < 5`).
 const MAX_DEPTH: usize = 5;
@@ -21,6 +20,7 @@ pub fn inherited_class_method(
     classes: &[Node],
     name: &str,
     ctx: &dyn ResolutionContext,
+    search: &crate::ClassSearch<'_>,
 ) -> Option<Node> {
     let mut seen: HashSet<String> = classes.iter().map(|c| c.id.clone()).collect();
     let mut frontier: Vec<Node> = classes.to_vec();
@@ -30,7 +30,7 @@ pub fn inherited_class_method(
         }
         let mut next = Vec::new();
         for cls in &frontier {
-            for sup in declared_supertypes(cls, ctx) {
+            for sup in (search.supertypes)(cls) {
                 for decl in ctx.get_nodes_by_name(&sup) {
                     if decl.language != cls.language
                         || !is_method_owner_kind(&decl)

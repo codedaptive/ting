@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::python::text::{python_indent, python_line_at};
+use resolve_base_python::text::{python_indent, python_line_at};
 
 use crate::python_method_signature::python_method_signature;
 use crate::python_method_scope::PythonMethodScope;

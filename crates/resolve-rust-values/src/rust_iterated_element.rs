@@ -3,13 +3,13 @@
 use crate::rust_trailing_call::rust_trailing_call;
 use crate::rust_value_type::rust_value_type;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_blocks::RustScopes;
-use resolve_rust_types::rust_captures;
+use resolve_scope_data::RustScopes;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::rust_is_std_wrapper_path;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub(crate) fn rust_iterated_element(
     iter: &str,
@@ -73,11 +73,11 @@ fn item(mut value: RustWrittenType, steps: &[&str], cx: RustCx) -> Option<RustWr
     let text = item_text(&value.text);
     let element = if let Some(inner) = text.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
         split_rust_top_level(inner, b';').first()?.to_string()
-    } else if let Some(m) = rust_captures(
+    } else if let Some(m) = owned_captures(
         r"^(?:impl|dyn)\s+(?:[\w:]+::)?(?:Iterator|IntoIterator|DoubleEndedIterator|ExactSizeIterator)\s*<([\s\S]+)>",
         &text,
     ) {
-        rust_captures(r"\bItem\s*=\s*([\s\S]+)", &m[1])?[1]
+        owned_captures(r"\bItem\s*=\s*([\s\S]+)", &m[1])?[1]
             .trim()
             .to_string()
     } else {
@@ -97,7 +97,7 @@ fn item_text(text: &str) -> String {
     // Keep collection heuristics bounded on deeply nested syntax with six reference/wrapper peeling passes.
     for _ in 0..6 {
         let before = text.clone();
-        if let Some(m) = rust_captures(r"^&\s*(?:'\w+\s+)?(?:mut\s+)?", &text) {
+        if let Some(m) = owned_captures(r"^&\s*(?:'\w+\s+)?(?:mut\s+)?", &text) {
             text = text[m[0].len()..].trim().to_string();
         }
         // Peel listed wrappers at bare or std/alloc/core roots by spelling, not by proven declaration identity.

@@ -1,10 +1,10 @@
 //! `js_binding_encloses_reference`: whether a JS/TS function binds a name in a scope that holds at a reference
 //! (4fdda779 name-matcher.ts:13797-13840).
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use ::strip_comments::strip_comments::blank_string_contents;
 
 use crate::js_block_end::js_block_end;
@@ -13,8 +13,8 @@ use crate::js_for_statement_open_at_end::js_for_statement_open_at_end;
 use crate::js_function_code_through::js_function_code_through;
 use crate::js_parameter_list_matches::js_parameter_list_matches;
 use resolve_syntax::is_js_space;
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::rust_byte_column;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::rust_byte_column;
 
 /// JavaScript's `\s` in a `regex` pattern: White_Space without U+0085, plus U+FEFF.
 const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";

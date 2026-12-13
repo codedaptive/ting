@@ -1,7 +1,7 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::test_support::{node, uref};
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 use resolve_import_scope::is_js_out_of_repo_ref;
 use resolve_name_memo::ExactNameMemo;
 

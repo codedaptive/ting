@@ -1,11 +1,11 @@
 //! The language-scoped framework extension points.
 
 use crate::framework_extraction_result::FrameworkExtractionResult;
-use ::resolve_base::context::ResolutionContext;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_scope_data::RustMemo;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// A project's framework conventions, with optional extraction and exclusive reference ownership.
 pub trait FrameworkResolver {

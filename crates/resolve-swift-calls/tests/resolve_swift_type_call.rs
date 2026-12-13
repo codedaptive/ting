@@ -1,13 +1,13 @@
 mod support;
 use resolve_swift_calls::resolve_swift_type_call;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use support::node_at;
 use support::swift_project;
-use ::resolve_base::test_support::uref;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
+use ::resolve_base_model::test_support::uref;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
 
 const A: &str = "A.swift";
 const SRC: &str = "class Base {

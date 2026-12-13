@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use resolve_python_builtins::python_bases;
 

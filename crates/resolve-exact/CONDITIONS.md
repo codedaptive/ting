@@ -1,0 +1,26 @@
+# Conditions
+
+- Lexical reach prefers reachable namesake over same file nested function: tests/eligibility.rs::lexical_reach_prefers_reachable_namesake_over_same_file_nested_function
+- Lexical reach keeps nested function inside outer: tests/eligibility.rs::lexical_reach_keeps_nested_function_inside_outer
+- Lexical reach keeps c nested function from outside: tests/eligibility.rs::lexical_reach_keeps_c_nested_function_from_outside
+- Exact name family objc reference to c header declaration gets point nine: tests/eligibility.rs::exact_name_family_objc_reference_to_c_header_declaration_gets_point_nine
+- A lone cross language candidate gets half: tests/eligibility.rs::a_lone_cross_language_candidate_gets_half
+- Js this call finds resolved supertype member: tests/enclosing.rs::js_this_call_finds_resolved_supertype_member
+- Python self call prefers own member: tests/enclosing.rs::python_self_call_prefers_own_member
+- Java concrete ancestor beats interface declaration: tests/enclosing.rs::java_concrete_ancestor_beats_interface_declaration
+- Guard js super skips enclosing member selection: tests/enclosing.rs::guard_js_super_skips_enclosing_member_selection
+- Import nodes are never candidates: tests/kinds.rs::import_nodes_are_never_candidates
+- An inheritance reference needs a type: tests/kinds.rs::an_inheritance_reference_needs_a_type
+- An imports reference never targets a member: tests/kinds.rs::an_imports_reference_never_targets_a_member
+- Exact name family a value reference stays in its language family: tests/kinds.rs::exact_name_family_a_value_reference_stays_in_its_language_family
+- Go unexported foreign node yields to same package node: tests/module_visibility.rs::go_unexported_foreign_node_yields_to_same_package_node
+- A same file definition among several gets point nine: tests/ranking.rs::a_same_file_definition_among_several_gets_point_nine
+- The callers own copy gets point eight: tests/ranking.rs::the_callers_own_copy_gets_point_eight
+- A near directory gets point seven and a far one point four: tests/ranking.rs::a_near_directory_gets_point_seven_and_a_far_one_point_four
+- More candidates than the ceiling decline: tests/ranking.rs::more_candidates_than_the_ceiling_decline
+- match_by_exact_name declines when the source resolver rejects the only candidate: tests/rules.rs::source_scope_filters_before_confidence_is_assigned
+- match_by_exact_name scores the surviving local declaration as a single hit: tests/rules.rs::source_scope_filters_before_confidence_is_assigned
+- match_fuzzy rejects ambiguous candidates without a registered filter: tests/rules.rs::candidate_language_filters_before_fuzzy_uniqueness
+- match_fuzzy consults the candidate language and scores its single foreign survivor at 0.3: tests/rules.rs::candidate_language_filters_before_fuzzy_uniqueness
+- match_fuzzy checks the winning declaration against its own language's access rule: tests/rules.rs::imported_candidates_and_winners_have_different_checks
+- match_by_exact_name excludes unavailable imports before counting foreign candidates: tests/rules.rs::imported_candidates_and_winners_have_different_checks

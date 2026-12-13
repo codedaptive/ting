@@ -7,8 +7,8 @@ use regex::Regex;
 use crate::receiver_name::receiver_name;
 use crate::swift_call::SwiftCall;
 use crate::swift_call_kind::SwiftCallKind;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_' || c == '$'

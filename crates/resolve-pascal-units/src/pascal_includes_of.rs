@@ -3,7 +3,7 @@
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
+use resolve_base_model::context::{file_lines, ResolutionContext};
 use regex::Regex;
 
 use crate::is_pascal_source::is_pascal_source;

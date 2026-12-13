@@ -2,11 +2,11 @@
 
 use crate::ruby_ancestry::ruby_ancestry;
 use crate::ruby_class_method_of::ruby_class_method_of;
-use crate::ruby_memo::RubyMemo;
+use resolve_type_memo::RubyMemo;
 use crate::ruby_method_kind::RubyMethodKind;
 use crate::ruby_methods_of::ruby_methods_of;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// The method `name` the first of the Ruby class `qn`'s ancestors declares, past `qn` itself (fork
 /// `rubyAncestorMethod`, `name-matcher.ts:9086-9098`), read through its real superclass and mixins (`ruby_ancestry`).

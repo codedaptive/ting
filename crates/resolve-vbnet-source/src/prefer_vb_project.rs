@@ -1,8 +1,8 @@
 //! `prefer_vb_project`: nodes ordered by how near a reference they are declared.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use crate::same_vb_project::same_vb_project;
 

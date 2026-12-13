@@ -2,8 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_python_methods::{PythonTypeAnswer, python_agree};
 use resolve_python_classes::{PythonDefKind, python_class_named};

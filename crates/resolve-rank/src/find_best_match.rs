@@ -3,12 +3,12 @@
 use crate::closest_copy::closest_copy;
 use crate::dir_segments::dir_segments;
 use crate::path_proximity_from_dirs::path_proximity_from_dirs;
-use ::resolve_base::types::same_ranking_language;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::same_ranking_language;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 fn kind_bonus(r: &UnresolvedRef, n: &Node) -> f64 {
     let callable = matches!(n.kind, NodeKind::Function | NodeKind::Method);

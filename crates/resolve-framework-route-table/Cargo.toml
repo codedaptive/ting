@@ -7,7 +7,7 @@ publish.workspace = true
 [dependencies]
 regex.workspace = true
 resolve-framework-href = { path = "../resolve-framework-href" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

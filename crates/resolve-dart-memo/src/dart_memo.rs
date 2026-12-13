@@ -3,9 +3,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use resolve_dart_chain_text::DartChainMemo;
+use crate::DartChainMemo;
 use resolve_dart_directives::DartLibraries;
-use resolve_dart_bindings::DartFileScopes;
+use crate::DartFileScopes;
 
 /// The memos of Dart's library-visibility filters and ranking (fork `dart-libraries.ts` `Memo` at 4fdda779): each
 /// file's directives, the pub packages, their `path:` dependencies, library names, each file's library, parts,

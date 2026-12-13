@@ -1,8 +1,8 @@
 //! `is_cpp_deleted_function`: whether a C or C++ function is declared `= delete`.
 
 use crate::cpp_macro_method_head::cpp_macro_method_head;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 

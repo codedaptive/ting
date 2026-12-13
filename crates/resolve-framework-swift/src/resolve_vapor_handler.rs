@@ -4,11 +4,11 @@ use crate::enclosing_type::enclosing_type;
 use crate::named_handler::named_handler;
 use crate::one_owners_method::one_owners_method;
 use crate::one_owners_method::owner_of;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn bare_handler(
     method: &str,

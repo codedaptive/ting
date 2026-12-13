@@ -2,10 +2,10 @@
 
 use crate::is_csharp_extension_method::is_csharp_extension_method;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Fork `isCsharpExtensionElementCall` (name-matcher.ts:25813-25818): whether `method` is a C# extension method
 /// (`is_csharp_extension_method`) whose text, from its first line up to the call's line and column, binds `receiver`

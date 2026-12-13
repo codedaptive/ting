@@ -1,7 +1,7 @@
 //! `cpp_class_named`: the C or C++ class a spelled name names in the first scope that declares one.
 
 use crate::is_cpp_class::is_cpp_class;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The qualified name `names` spells in the first of `scopes` (innermost first) where it is a C or C++ class, struct
 /// or union: `ns::Base` for `["Base"]` from `["ns", ""]` when `ns::Base` is a class (fork `classNamed`,

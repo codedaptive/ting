@@ -1,6 +1,6 @@
 //! Whether a project uses Spring (fork 4fdda779 src/resolution/frameworks/java.ts:24-59).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 
 /// The root build files whose text names Spring, read in this order.
 const BUILD_FILES: &[&str] = &["pom.xml", "build.gradle", "build.gradle.kts"];

@@ -1,7 +1,7 @@
 //! `go_called_type`: the type a Go call of a package-level function or a conversion gives.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 use resolve_go_scope::GoScopeIndex;
 use resolve_go_types::GoTypeText;

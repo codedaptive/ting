@@ -6,7 +6,9 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-cache = { path = "../resolve-base-cache" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-text = { path = "../resolve-base-text" }
 resolve-receiver-patterns = { path = "../resolve-receiver-patterns" }
 resolve-run-scope = { path = "../resolve-run-scope" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }

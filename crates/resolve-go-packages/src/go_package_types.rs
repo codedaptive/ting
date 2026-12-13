@@ -1,7 +1,7 @@
 //! `go_package_types`: the declarations of a Go type in one package.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 use crate::go_package_dir::go_package_dir;
 use crate::is_go_type_kind::is_go_type_kind;

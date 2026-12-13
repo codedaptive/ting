@@ -4,9 +4,9 @@ use std::collections::HashMap;
 
 use crate::receiver_kind::ReceiverKind;
 use crate::scope_search::ScopeSearch;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 impl<'a> ScopeSearch<'a> {
     /// Indexes the `candidates` whose qualified name is `<owner>::<the reference's name>`, in their order.

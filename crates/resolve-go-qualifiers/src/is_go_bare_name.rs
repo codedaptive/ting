@@ -3,15 +3,15 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use crate::go_ref_line::go_ref_line;
 use crate::go_spells_bare::go_spells_bare;
-use resolve_go_packages::is_go_ident;
+use resolve_base_text::is_ascii_identifier;
 use resolve_go_memo::GoMemo;
-use resolve_js_bindings::is_receiver_less_at;
+use resolve_call_syntax::is_receiver_less_at;
 
 // A double-quoted string with its escapes, or a raw string; a compile error blanks nothing.
 static STRING_LITERAL: LazyLock<Result<Regex, regex::Error>> =
@@ -25,7 +25,7 @@ static STRING_LITERAL: LazyLock<Result<Regex, regex::Error>> =
 /// file lacks.
 pub fn is_go_bare_name(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &GoMemo) -> bool {
     let name = r.reference_name.as_str();
-    if r.language != Language::Go || !is_go_ident(name) {
+    if r.language != Language::Go || !is_ascii_identifier(name) {
         return false;
     }
     let Some((line, at)) = go_ref_line(r, ctx, &memo.packages) else {

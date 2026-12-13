@@ -1,6 +1,6 @@
 //! `PathHead`: what the first link of a dotted Pascal name is.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// A value of a known class (`type_node`), the class itself (`class_ref`), or a unit's file (`unit_file`); a value
 /// whose class the project does not declare has neither (the fork's `{type, classRef, unitFile}`,

@@ -4,12 +4,12 @@
 use resolve_written_receiver::is_browser_host_global;
 use crate::receiver_kind::ReceiverKind;
 use crate::word_positions::word_positions;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// `super.`, `super(…).` or `super<…>.` ending the text before the name, after a character that cannot continue it.
 const SUPER: &str = r"(?:^|[^0-9A-Za-z_$.])super(?:\s*\([^()]*\)|<[^<>]*>)?\s*\.\s*$";

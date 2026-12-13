@@ -1,9 +1,9 @@
 //! Whether a Python receiver names a module from outside the project.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::module_scope::python_binds_locally;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::module_scope::python_binds_locally;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 use crate::is_python_outside_module_name::is_python_outside_module_name;
 

@@ -1,7 +1,7 @@
 //! `paren_list_after`: the parenthesised list that follows a name in a file.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::call_site_text::call_site_text;
 

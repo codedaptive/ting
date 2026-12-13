@@ -1,6 +1,6 @@
 //! `is_rust_name_in_scope`: can a bare Rust name mean this candidate where it is written?
 
-use resolve_rust_impls::declares_rust_variant;
+use crate::declares_rust_variant::declares_rust_variant;
 use resolve_rust_members::is_rust_assoc_binding;
 use resolve_rust_members::is_rust_associated_item;
 use crate::is_rust_included_item::is_rust_included_item;
@@ -8,20 +8,20 @@ use crate::rust_bound_in_scope::rust_bound_in_scope;
 use crate::rust_line_path::rust_line_path;
 use crate::rust_pathed_in_scope::rust_pathed_in_scope;
 use resolve_rust_members::rust_scoped_key;
-use resolve_rust_impls::rust_variant_in_scope;
+use crate::rust_variant_in_scope::rust_variant_in_scope;
 use resolve_rust_items::is_rust_item_visible_from;
-use resolve_rust_modules::is_rust_module_item_kind;
+use resolve_receiver_words::is_rust_module_item_kind;
 use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_items::rust_use_items_at;
 use resolve_rust_items::rust_visible_use_at;
 use resolve_rust_context::RustCx;
 use resolve_rust_context::rust_lines_of;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 /// The variant a type read names right after the name (`Mode::A`, `Self::A` in an impl), when it is one: an upper-case
 /// segment after `::`.

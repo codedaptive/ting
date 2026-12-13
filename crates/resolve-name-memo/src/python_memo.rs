@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use ::resolve_base::import_path::PythonModuleIndex;
+use resolve_base_modules::PythonModuleIndex;
 
 /// The fork's per-context memos of the Python bare-call filter (`name-matcher.ts` at 4fdda779), one per resolver.
 /// `PythonModuleIndex` holds a `RefCell`, so it is kept under its lock rather than behind an `Arc`. `clear` drops

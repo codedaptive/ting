@@ -1,8 +1,8 @@
 //! Erlang call-site arity through the resolver's pre-filter and name matching.
 
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_driver::ReferenceResolver;
 
 fn resolve(name: &str, file: &str) -> Option<(String, f64, ResolvedBy)> {

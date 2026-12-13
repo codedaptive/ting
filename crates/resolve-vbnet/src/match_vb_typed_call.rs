@@ -1,8 +1,8 @@
 //! `match_vb_typed_call`: a VB.NET `receiver.method()` call resolved through the receiver's declared type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::EdgeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::EdgeKind;
 
 use crate::vb_call_on_value::vb_call_on_value;
 use resolve_vbnet_lookup::{vb_owners_of, vb_types_named_at};

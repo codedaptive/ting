@@ -1,8 +1,8 @@
 //! `is_go_qualifier_visible`: whether a Go reference's package qualifier lets it name a Go candidate.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node};
 
 use crate::is_go_external_qualified::is_go_external_qualified;
 use crate::is_in_go_qualifier_package::is_in_go_qualifier_package;

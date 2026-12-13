@@ -8,8 +8,8 @@ use crate::js_has_parameter::js_has_parameter;
 use crate::js_keyword_sites::js_keyword_sites;
 use crate::js_name_at::js_name_at;
 use resolve_syntax::is_js_space;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::is_js_word_char;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::is_js_word_char;
 
 /// Whether the file at `file`, read through `memo`, binds `name` itself (fork `isLocallyBoundJsName`,
 /// `name-matcher.ts:14085-14100`): a `const`/`let`/`var` declaration of it that binds no import (`js_declares`); a

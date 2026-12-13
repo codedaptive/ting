@@ -6,9 +6,9 @@ use resolve_dart_lexer::is_word_char;
 use crate::dart_prefixed_decls::dart_prefixed_decls;
 use crate::is_dart_name_hidden::is_dart_name_hidden;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 /// A Dart call through an import prefix (fork `matchDartPrefixedCall`, `name-matcher.ts:5261-5281`, dispatched for
 /// Dart `calls` at :32803-32809): `http.get(…)` after `import '…' as http;` calls the one top-level declaration

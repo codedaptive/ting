@@ -1,11 +1,11 @@
 //! `writes_class_before`: whether a `class` is written between a member's start and a call in it.
 
 use crate::js_words::js_words;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
 /// Whether `text` writes the word `class` not after a `.` (the fork's `(?<![\w$.])class(?![\w$])`).

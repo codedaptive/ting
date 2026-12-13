@@ -7,11 +7,11 @@ use crate::rust_local_type::rust_local_type;
 use crate::rust_trailing_call::rust_trailing_call;
 use crate::rust_value_effects::rust_unwrapped;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_blocks::RustScopes;
-use resolve_rust_types::rust_captures;
+use resolve_scope_data::RustScopes;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub fn rust_value_type(
     value: &str,
@@ -58,13 +58,13 @@ pub fn rust_value_type(
     if let Some(call) = rust_trailing_call(v) {
         return rust_call_value_type(call, (unwraps, awaits), at, scopes, r, cx, depth);
     }
-    if let Some(m) = rust_captures(r"^([\s\S]+?)\s*\.\s*([A-Za-z_]\w*|\d+)$", v) {
+    if let Some(m) = owned_captures(r"^([\s\S]+?)\s*\.\s*([A-Za-z_]\w*|\d+)$", v) {
         return rust_unwrapped(
             rust_field_value(&m[1], &m[2], at, scopes, r, cx, depth)?,
             unwraps,
         );
     }
-    if let Some(m) = rust_captures(
+    if let Some(m) = owned_captures(
         r"^((?:[A-Za-z_]\w*\s*::\s*)*[A-Z]\w*)\s*(?:::\s*<[^{}]*>\s*)?\{",
         v,
     ) {
@@ -86,14 +86,14 @@ fn path_value(
     cx: RustCx,
     depth: usize,
 ) -> Option<RustWrittenType> {
-    rust_captures(r"^[A-Za-z_]\w*(?:\s*::\s*[A-Za-z_]\w*)*$", v)?;
+    owned_captures(r"^[A-Za-z_]\w*(?:\s*::\s*[A-Za-z_]\w*)*$", v)?;
     let segments: Vec<_> = v.split("::").map(str::trim).collect();
     let last = *segments.last()?;
     if segments.len() == 1 && last.starts_with(|c: char| c.is_ascii_lowercase() || c == '_') {
         return rust_unwrapped(rust_local_type(last, at, scopes, r, cx, depth)?, unwraps);
     }
     if !last.starts_with(|c: char| c.is_ascii_uppercase())
-        || (last.len() > 1 && rust_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some())
+        || (last.len() > 1 && owned_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some())
     {
         return None;
     }
@@ -127,7 +127,7 @@ fn constructed_type(path: &str) -> String {
 /// `format!` is `String`. Each but a closure must span the whole value, so `"a".to_string()` or `[1].len()` is not one. The
 /// number class is ASCII, as the fork's JavaScript `\d` and `\w` are.
 fn literal_type(v: &str) -> Option<&'static str> {
-    if rust_captures(
+    if owned_captures(
         r##"^(?:[bc]?r#*)?"[^"]*"#*$|^b?'[^']*'$|^-?[0-9][0-9A-Za-z_.]*$|^(?:true|false)$|^(?:move\s+)?\|"##,
         v,
     )
@@ -136,7 +136,7 @@ fn literal_type(v: &str) -> Option<&'static str> {
     {
         return Some("()");
     }
-    rust_captures(r"^(?:vec|format)\s*!\s*[\[({]", v)?;
+    owned_captures(r"^(?:vec|format)\s*!\s*[\[({]", v)?;
     if !rust_group_is_whole(&v[v.find(['[', '(', '{'])?..]) {
         return None;
     }

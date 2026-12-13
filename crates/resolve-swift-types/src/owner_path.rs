@@ -1,9 +1,9 @@
 //! `SwiftTypes::owner_path`: the full path of the type a member is declared on.
 
 use crate::swift_types::SwiftTypes;
-use ::shared::Node;
+use shared_model::Node;
 use resolve_swift_paths::is_type_kind;
-use ::shared::NodeKind;
+use shared_model::NodeKind;
 
 impl SwiftTypes<'_> {
     /// The full path of the type a member is declared on (fork `ownerPath`): its qualified name less the member, with

@@ -1,10 +1,10 @@
 //! `lua_local_decl`: the `local name = …` a Lua line sees.
 
 use crate::is_lua_local::is_lua_local;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The `local name = …` in scope at `line` of `file` (fork `luaLocalDecl`, name-matcher.ts:2535-2562): the nearest
 /// `local` variable node above it, with a signature, that no function holds unless that function also holds `line`.

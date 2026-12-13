@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use resolve_rust_tokens::angle_close;
 use resolve_rust_tokens::ident_at;
-use crate::rust_impl_block::RustImplBlock;
+use resolve_scope_data::RustImplBlock;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::word_at;
 use resolve_rust_tokens::word_hits;

@@ -1,8 +1,8 @@
 //! `sole_c_tail`: the only C type of a name a file can see, when lookup found none.
 
 use resolve_cpp_templates::is_cpp_type;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 /// The one visible C type named by `segments`' last segment whose qualified name is `segments` joined by `::` or
 /// ends with `::` and that path, other than `holder`, preferring those in `holder`'s own file; None when there are

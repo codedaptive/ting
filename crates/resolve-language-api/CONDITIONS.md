@@ -1,0 +1,43 @@
+# Conditions
+
+- languages returns the expected nonempty list in registration order: contracts::check
+- languages does not register a language twice: contracts::check
+- before_name leaves an ordinary unclaimed reference open: contracts::check
+- priority leaves an unqualified non-call open: contracts::check
+- receiver cannot invent a method in an empty graph: contracts::check
+- receiver uses the supplied class, type or guess search for a dotted call: contracts::check
+- receiver preserves the original row, confidence and target returned by a shared search: contracts::check
+- scope leaves an unbound name unrestricted: contracts::check
+- retarget preserves an answer with no alternative overload: contracts::check
+- reaches rejects an unrelated receiver without a declaration: contracts::check
+- classes preserves a single candidate: contracts::check
+- methods preserves a single candidate: contracts::check
+- ancestor finds no inherited method without declarations: contracts::check
+- facade finds no aliased method without declarations: contracts::check
+- instance finds no inherited instance method without declarations: contracts::check
+- Searches::on_member stops at a decided no-target: contracts::check
+- Searches::on_member skips typing for a scope separator: contracts::check
+- Searches::on_member tries classes only when requested: contracts::check
+- restrict leaves untyped candidates intact: contracts::check
+- exported admits an ordinary local declaration: contracts::check
+- recursive requires evidence of a receiver binding: contracts::check
+- library does not claim a non-library method: contracts::check
+- imported leaves an unbound receiver open: contracts::check
+- binds requires an actual import: contracts::check
+- unnamed cannot invent an unindexed method: contracts::check
+- type_site leaves a custom unimported type unpinned: contracts::check
+- in_scope admits a method without evidence of an inaccessible extension: contracts::check
+- primitive rejects an ordinary method name: contracts::check
+- extension requires an applicable extension declaration: contracts::check
+- tie preserves a single candidate: contracts::check
+- tie returns no target for an empty list: contracts::check
+- direct leaves a reference without a recognized call shape open: contracts::check
+- finish preserves the selected target without evidence of a better overload: contracts::check
+- name_rules permits a same-file unqualified function for both exact and fuzzy searches: contracts::check
+- name_rules ordering leaves an empty list empty and preserves a single candidate: contracts::check
+- fuzzy_target admits a named method in the absence of conflicting evidence: contracts::check
+- importable admits a declaration without module restrictions: contracts::check
+- reachable admits a winner with no evidence of restricted access: contracts::check
+- conformances supplies no additional names without declarations: contracts::check
+- typed_methods cannot create a method from an empty set: contracts::check
+- typed_methods preserves an unambiguous declaration: contracts::check

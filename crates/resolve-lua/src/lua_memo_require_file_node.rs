@@ -1,10 +1,10 @@
 //! `LuaMemo::require_file_node`: the file node a Lua `require` loads.
 
 use crate::lua_memo::LuaMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::lua_require_file;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_paths_import::lua_require_file;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 impl LuaMemo {
     /// The file node of the project file `require(name)` written in `from_file` loads (`lua_require_file` over the

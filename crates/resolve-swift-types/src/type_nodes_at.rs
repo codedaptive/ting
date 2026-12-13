@@ -1,8 +1,8 @@
 //! `SwiftTypes::type_nodes_at`: a type's declaration and every extension of it.
 
 use crate::swift_types::SwiftTypes;
-use ::shared::Language;
-use ::shared::Node;
+use shared_model::Language;
+use shared_model::Node;
 
 impl SwiftTypes<'_> {
     /// The nodes of the type `decl` declares at `path`: `decl` and every `extension` of it, in any file (fork

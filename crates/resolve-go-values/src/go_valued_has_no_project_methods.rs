@@ -1,6 +1,6 @@
 //! `go_valued_has_no_project_methods`: whether a Go value's type has none of the project's methods.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_syntax::is_go_type_literal;
 use resolve_go_types::{GoTypeText, go_alias_target, go_named_type_decls};

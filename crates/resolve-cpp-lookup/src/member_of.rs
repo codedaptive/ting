@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use crate::cpp_declared::CppDeclared;
 use crate::cpp_lookup::CppLookup;
 use crate::declared_in::declared_in;
-use ::shared::Node;
+use shared_model::Node;
 
 /// How many base classes deep a member is looked for (fork `MAX_BASE_DEPTH`, cpp-type-aliases.ts:38).
 const MAX_BASE_DEPTH: usize = 4;

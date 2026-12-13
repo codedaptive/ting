@@ -13,9 +13,9 @@ use crate::cpp_receiver_decl::CppReceiverDecl;
 use crate::cpp_receiver_declaration::cpp_receiver_declaration;
 use crate::cpp_return_class::cpp_return_class;
 use crate::is_cpp_library_type::is_cpp_library_type;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use regex::Regex;
 
 /// How deep receivers typed through other receivers' calls are followed (fork `resolveCppCallResultType`'s

@@ -1,6 +1,6 @@
 //! `vb_unalias`: a VB.NET type with its import alias spelled out.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::vb_import_aliases::vb_import_aliases;
 use resolve_vbnet_types::VbType;

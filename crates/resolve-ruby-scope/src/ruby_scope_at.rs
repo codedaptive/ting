@@ -1,9 +1,9 @@
 //! `ruby_scope_at`: the qualified name of the class or module around a Ruby reference.
 
 use crate::ruby_file_scopes::ruby_file_scopes;
-use crate::ruby_memo::RubyMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_type_memo::RubyMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The qualified name of the innermost class or module around `r`, or `""` at the top of its file (fork
 /// `rubyScopeAt`, `name-matcher.ts:9029-9039`).

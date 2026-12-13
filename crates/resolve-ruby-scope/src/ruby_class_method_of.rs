@@ -2,11 +2,11 @@
 
 use crate::is_ruby_namespace::is_ruby_namespace;
 use crate::ruby_ancestry::ruby_ancestry;
-use crate::ruby_memo::RubyMemo;
+use resolve_type_memo::RubyMemo;
 use crate::ruby_methods_of::ruby_methods_of;
 use crate::ruby_mixins_of::ruby_mixins_of;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The class method `name` the Ruby class `qn` answers past its own (fork `rubyClassMethodOf`,
 /// `name-matcher.ts:9050-9078`). Up `qn` and its superclasses, each once: a superclass's own `def self.`, then for

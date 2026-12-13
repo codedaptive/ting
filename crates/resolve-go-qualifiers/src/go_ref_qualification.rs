@@ -3,14 +3,14 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, ReferenceKind};
 
 use crate::go_ref_line::go_ref_line;
 use crate::go_ref_local_decl::go_ref_local_decl;
 use crate::go_written_qualifier::go_written_qualifier;
-use resolve_go_packages::is_go_ident;
+use resolve_base_text::is_ascii_identifier;
 use resolve_go_memo::{GoMemo, GoQualification};
 
 // A declared type written through a package (`*clocktesting.FakeClock`): the package; a compile error reads none.
@@ -29,7 +29,7 @@ pub fn go_ref_qualification(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo
         return GoQualification::default();
     }
     let name = r.reference_name.rsplit('.').next().unwrap_or_default();
-    if !is_go_ident(name) {
+    if !is_ascii_identifier(name) {
         return GoQualification::default();
     }
     let key = format!("{}\0{}\0{}\0{}", r.file_path, r.line, r.column, r.reference_name);
@@ -38,7 +38,7 @@ pub fn go_ref_qualification(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo
     }
     let dotted = r.reference_name.split_once('.');
     let written = match dotted {
-        Some((head, _)) => is_go_ident(head).then(|| head.to_string()),
+        Some((head, _)) => is_ascii_identifier(head).then(|| head.to_string()),
         None => go_ref_line(r, ctx, &memo.packages)
             .and_then(|(line, at)| go_written_qualifier(&line, at, name).map(str::to_string)),
     };

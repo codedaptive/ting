@@ -1,8 +1,8 @@
 //! `erlang_existence_name`: the Erlang step of the pre-filter's lookup name (`existence_name` in the driver).
 
 use crate::is_erlang_arity::is_erlang_arity;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 use std::borrow::Cow;
 
 /// The reference name the existence check uses (fork index.ts:1876-1878): an Erlang reference carries its call-site

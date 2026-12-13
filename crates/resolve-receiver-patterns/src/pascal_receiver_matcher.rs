@@ -1,6 +1,6 @@
 //! `pascal_receiver_matcher`: reads a Pascal receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// JavaScript's `\w`: ASCII-only.
 const WORD: &str = r"[A-Za-z0-9_]";

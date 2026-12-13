@@ -3,7 +3,7 @@
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Whether the scope reader records a body-bearing function whose `fn` starts within the method's source span.
 /// Bare signatures and unreadable files yield false (the fork's `rustHasBody`).

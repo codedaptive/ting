@@ -1,7 +1,7 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_python_attributes::match_python_attr_call;
 
 fn add(ctx: &mut MemoryContext, file: &str, kind: NodeKind, name: &str, qualified: &str, start: u32, end: u32) {

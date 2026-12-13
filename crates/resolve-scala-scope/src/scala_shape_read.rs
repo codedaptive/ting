@@ -3,9 +3,9 @@
 use crate::scala_name_at::scala_name_at;
 use crate::scala_receiver_name::scala_receiver_name;
 use crate::scala_shape::ScalaShape;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ScalaShape {
     /// Reads the shape of `r` from its line: the first standalone occurrence of the name (`scala_name_at`) is a

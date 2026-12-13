@@ -2,9 +2,9 @@
 
 use resolve_csharp_scope::csharp_namespace_scope_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Fork `isCsharpTypeVisible` (`name-matcher.ts:8148-8159`): whether `r`'s bare type name can mean `n`. A type in the
 /// global namespace (no `::` in its qualified name) is seen everywhere. Otherwise its namespace is what stands before

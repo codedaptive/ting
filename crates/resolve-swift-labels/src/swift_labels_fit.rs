@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::split_top_level::split_top_level;
+use resolve_call_syntax::split_top_level;
 
 /// Whether a Swift call's argument labels (`_` for none) fit a declaration's parameter list (fork `swiftLabelsFit`):
 /// each parameter's external label in order, a parameter with a default value or a variadic one free to be left out.

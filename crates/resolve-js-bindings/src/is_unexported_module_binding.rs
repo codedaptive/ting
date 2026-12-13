@@ -3,11 +3,11 @@
 use std::sync::{Arc, PoisonError};
 
 use crate::esm_export_list::esm_export_list;
-use crate::has_esm_export::has_match;
+use resolve_base_cache::has_match;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Fork `ESM_BINDING_KINDS` (`name-matcher.ts:2144`): the kinds a module-level statement declares.
 fn is_esm_binding_kind(kind: NodeKind) -> bool {

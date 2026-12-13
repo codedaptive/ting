@@ -1,8 +1,8 @@
 //! `pascal_built_in_answer`: the fork's answer for a Pascal reference whose name is a built-in or a standard unit's.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use crate::is_bare_call::is_bare_call;
 use crate::is_pascal_built_in::is_pascal_built_in;

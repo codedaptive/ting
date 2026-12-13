@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 
 /// The file extensions read for aliases, case-insensitive (fork `cppNamespaceAliases`, cpp-namespaces.ts:30).

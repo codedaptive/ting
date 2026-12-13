@@ -1,11 +1,11 @@
 //! `ReferenceResolver::resolve_all`: resolve a batch of references and count the outcome.
 
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::types::ResolutionResult;
-use ::shared::UnresolvedReference;
+use resolve_base_model::types::ResolutionResult;
+use shared_model::UnresolvedReference;
 use resolve_gates::is_prerequisite;
-use ::resolve_base::types::ResolutionStats;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::ResolutionStats;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     /// Resolves every reference. Prerequisites (`imports`, `extends`, `implements`) go first, then the rest, and the

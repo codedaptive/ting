@@ -16,7 +16,6 @@ resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
 resolve-jsx-code = { path = "../resolve-jsx-code" }
 resolve-jsx-files = { path = "../resolve-jsx-files" }
 resolve-jsx-tags = { path = "../resolve-jsx-tags" }
-resolve-matching = { path = "../resolve-matching" }
 resolve-mybatis = { path = "../resolve-mybatis" }
 resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-objc = { path = "../resolve-objc" }
@@ -26,7 +25,6 @@ resolve-qualified = { path = "../resolve-qualified" }
 resolve-rank = { path = "../resolve-rank" }
 resolve-react-components = { path = "../resolve-react-components" }
 resolve-react-loaders = { path = "../resolve-react-loaders" }
-resolve-rust-context = { path = "../resolve-rust-context" }
 resolve-rust-layout = { path = "../resolve-rust-layout" }
 resolve-rust-roots = { path = "../resolve-rust-roots" }
 resolve-standard-methods = { path = "../resolve-standard-methods" }

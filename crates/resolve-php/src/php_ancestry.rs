@@ -3,8 +3,8 @@
 use crate::is_php_type_kind::is_php_type_kind;
 use crate::php_ancestry_type::PhpAncestry;
 use crate::php_supertype_qns::php_supertype_qns;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
 use std::collections::VecDeque;
 
 /// Ancestry cap: the walk stops once it holds this many qualified names (fork `qns.size < 80`).

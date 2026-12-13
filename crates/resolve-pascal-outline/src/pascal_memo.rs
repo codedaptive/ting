@@ -4,7 +4,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use ::shared::Node;
+use shared_model::Node;
 
 use crate::file_outline::FileOutline;
 use crate::routine_header::RoutineHeader;

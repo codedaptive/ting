@@ -4,7 +4,7 @@ use crate::imported_filters::imported_filters;
 use resolve_dart_packages::LibraryCx;
 use crate::scope_of::scope_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Whether `prefix.name` written in `from_file` can mean `name` declared at the top level of `decl_file` (fork
 /// `dartPrefixSees`, `dart-libraries.ts:761-767`): a library imported `as prefix` exports it, and it is no `_name`.

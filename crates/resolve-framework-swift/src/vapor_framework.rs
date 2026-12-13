@@ -2,14 +2,14 @@
 
 use crate::extract_vapor::extract_vapor;
 use crate::resolve_vapor::resolve_vapor;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use resolve_framework_syntax::now_millis;
 use resolve_framework_api::FrameworkExtractionResult;
 use resolve_framework_api::FrameworkResolver;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 

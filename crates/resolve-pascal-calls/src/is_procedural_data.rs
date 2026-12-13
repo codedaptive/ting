@@ -1,7 +1,7 @@
 //! `is_procedural_data`: whether Pascal data holds a routine.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_pascal_types::declared_type_text;
 use resolve_pascal_routines::routine_type_verdict;

@@ -1,7 +1,7 @@
 //! Filter resolution frameworks, preferring their explicit resolution-language list.
 
 use resolve_framework_api::FrameworkResolver;
-use ::shared::Language;
+use ::shared_model::Language;
 use std::sync::Arc;
 
 pub fn resolving_frameworks(

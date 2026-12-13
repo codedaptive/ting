@@ -1,7 +1,7 @@
 //! `fits_bare_python_call`: whether a bare Python call can mean a candidate.
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether a bare Python call written in `ref_file` (`is_bare_python_call`) can mean `n` (the bare branch of fork
 /// `fitsPythonCallShape`, `name-matcher.ts:4661-4669`), in this order:

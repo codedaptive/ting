@@ -7,9 +7,9 @@ use resolve_cpp_overloads::cpp_declarator_type;
 use crate::cpp_enclosing_classes::cpp_enclosing_classes;
 use crate::cpp_member_owner::cpp_member_owner;
 use crate::cpp_method_of::cpp_method_of;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether a parameter or local of `caller` declares `name` on a line from the caller's first line to the call's,
 /// its comments removed: a line where `cpp_declarator_type` reads a type for it (fork `isCppLocalName`,

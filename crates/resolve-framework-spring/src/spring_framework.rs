@@ -5,10 +5,10 @@ use crate::extract_spring::extract_spring;
 use crate::resolve_spring::resolve_spring;
 use resolve_framework_syntax::now_millis;
 use resolve_framework_api::{FrameworkExtractionResult, FrameworkResolver};
-use resolve_rust_context::RustMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::Language;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use ::shared_model::Language;
 
 pub struct SpringFramework;
 

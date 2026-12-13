@@ -1,8 +1,8 @@
 //! `is_in_go_qualifier_package`: whether a Go candidate sits in the package the reference's qualifier imports.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Node, NodeKind, ReferenceKind};
 
 use resolve_go_packages::go_package_dir;
 use crate::go_ref_qualification::go_ref_qualification;

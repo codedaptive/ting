@@ -1,9 +1,9 @@
 use resolve_vbnet::match_vb_member_read;
 mod support;
 use support::{box_fixture, fixture, reference, theme, vb};
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, NodeKind};
 
 type Summary = (String, f64, ResolvedBy, Option<EdgeKind>, Vec<String>);
 

@@ -3,9 +3,9 @@
 use crate::infer_local_receiver_evidence::infer_local_receiver_evidence;
 use resolve_receiver_patterns::js_receiver_matcher;
 use resolve_receiver_patterns::normalize_inferred_type_name;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The fork's `decl.raw` for a TypeScript or JavaScript local (name-matcher.ts:24800-24807): when the declaration
 /// `infer_local_receiver_evidence` reads types `receiver` as `type_name`, the first capture on that line whose

@@ -1,6 +1,6 @@
 //! `routine_header_at`: the line of the nearest routine header at or above a line.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::pascal_headers::pascal_headers;
 use resolve_pascal_outline::PascalMemo;

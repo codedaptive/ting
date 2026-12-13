@@ -1,13 +1,14 @@
 //! `php_this_property_call`: a PHP call through a property of `$this`, `$this->prop->method()`.
 
+use resolve_method_on_type::TypeSearch;
 use resolve_receiver_words::is_word;
 use resolve_local_types::infer_local_receiver_type;
 use resolve_method_on_type::resolve_method_on_type;
 use resolve_php::php_type_method;
 use resolve_php::php_type_qn;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 
 /// The decided answer for a reference named `this->prop.method` (fork `matchMethodCall`, name-matcher.ts:24428-24446),
 /// `None` for any other name: the property's type (`infer_local_receiver_type`) decides alone, so no guess by name
@@ -33,5 +34,5 @@ pub(crate) fn php_this_property_call(
     if let Some(Some(found)) = php_type_method(&php_type_qn(&inferred, &r.file_path, ctx), method, ctx) {
         return Some(Some(ResolvedRef::new(r, &found.id, 0.9, ResolvedBy::InstanceMethod)));
     }
-    Some(resolve_method_on_type(&inferred, method, r, ctx, swift, 0.9, ResolvedBy::InstanceMethod))
+    Some(resolve_method_on_type(&inferred, method, r, ctx, TypeSearch { memo: swift, resolver: None }, 0.9, ResolvedBy::InstanceMethod))
 }

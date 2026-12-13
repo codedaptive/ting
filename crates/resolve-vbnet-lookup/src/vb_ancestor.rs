@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use ::shared::Node;
+use shared_model::Node;
 
 use resolve_vbnet_types::VbType;
 

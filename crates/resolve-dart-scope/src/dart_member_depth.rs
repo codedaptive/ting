@@ -4,8 +4,8 @@ use std::collections::HashMap;
 
 use crate::dart_head_of::DartHead;
 use crate::dart_type_kinds::DART_TYPE_KINDS;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Past any real member's depth: an extension member applies only when no instance member does (fork
 /// `DART_EXTENSION_RANK`, `name-matcher.ts:5131`).

@@ -1,7 +1,7 @@
 //! `is_vb_member_read`: whether a reference is a VB.NET member read through a receiver.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use crate::vb_member_path::vb_member_path;
 

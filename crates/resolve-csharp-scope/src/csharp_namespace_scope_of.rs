@@ -9,7 +9,7 @@ use crate::csharp_project_usings::csharp_project_usings;
 use crate::is_static_word::is_static_word;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 

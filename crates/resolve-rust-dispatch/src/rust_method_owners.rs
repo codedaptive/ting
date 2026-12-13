@@ -2,9 +2,9 @@
 
 use resolve_rust_calls::rust_owned_methods;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// `None` leaves cross-file ownership unread; same-file candidates retain the lookup's selection.
 pub(crate) fn rust_method_owners(

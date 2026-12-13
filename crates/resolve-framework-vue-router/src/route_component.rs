@@ -4,10 +4,10 @@ use crate::file_by_suffix::file_by_suffix;
 use crate::vue_component_named::vue_component_named;
 use crate::vue_file_language::vue_file_language;
 use resolve_import_scope::import_mappings_of;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::resolve_import_path;
-use ::resolve_base::project_config::ProjectConfig;
-use ::shared::{Language, Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_paths_import::resolve_import_path;
+use ::resolve_base_config::ProjectConfig;
+use ::shared_model::{Language, Node, NodeKind};
 
 /// The component `encoded` names from the routes file `from_file`. A lazy `import:<spec>#<Name>` names a file; an
 /// identifier's file is the one the routes file imports it from. The specifier is resolved as the routes file would

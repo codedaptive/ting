@@ -10,10 +10,10 @@ use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustTypeRead;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Outer `None` leaves the call unread; `Some(None)` is an authoritative no-target. The first stage that applies
 /// answers; within a project type, the fallback stages run only after its methods of the name decide nothing.

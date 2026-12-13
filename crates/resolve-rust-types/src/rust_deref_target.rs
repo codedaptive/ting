@@ -1,6 +1,6 @@
 //! `rust_deref_target`: a custom pointer's Target, read in its impl's lexical scope.
 
-use crate::rust_captures::rust_captures;
+use resolve_base_cache::owned_captures;
 use crate::rust_written_type::RustWrittenType;
 use resolve_rust_impls::parse_rust_impl_header;
 use resolve_rust_scope::rust_scopes_of;
@@ -22,7 +22,7 @@ pub fn rust_deref_target(
             if h.trait_name != "Deref" || h.self_ty != name {
                 continue;
             }
-            if let Some(m) = rust_captures(
+            if let Some(m) = owned_captures(
                 r"\btype\s+Target\s*=\s*([^;]+);",
                 scopes
                     .code

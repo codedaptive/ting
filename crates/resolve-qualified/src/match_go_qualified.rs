@@ -1,10 +1,10 @@
 //! `match_go_qualified`: a Go reference written through a project import binds the package's exported member.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 use resolve_go_qualifiers::find_go_package_member;
 use resolve_go_qualifiers::go_ref_qualification;

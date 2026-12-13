@@ -1,7 +1,7 @@
 //! `declared_type_text`: the text of the type a Pascal data declaration declares.
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::{Node, NodeKind};
 
 use resolve_pascal_outline::blank_pascal_comments;
 use resolve_pascal_routines::find_word;

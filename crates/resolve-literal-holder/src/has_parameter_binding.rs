@@ -1,6 +1,6 @@
 //! `has_parameter_binding`: whether code takes a name as a parameter (fork name-matcher.ts:31721).
 
-use ::resolve_base::source_text::is_js_word_char;
+use resolve_base_text::is_js_word_char;
 
 /// Whether `name` stands at `at` in `text` as a whole word: no `[\w$]` on either side.
 fn is_word_at(text: &str, at: usize, name: &str) -> bool {

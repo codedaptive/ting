@@ -1,7 +1,7 @@
 //! `ts_declaration_head`: the first lines of a TS/JS declaration, joined.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The lines `start_line` to `start_line + 2` (1-based) of `decl`'s file, split at `\n` with any `\r` dropped, joined
 /// by a space: what the fork reads as `lines.slice(n.startLine - 1, n.startLine + 2).join(' ')` to see a declaration's

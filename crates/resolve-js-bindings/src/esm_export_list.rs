@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use crate::has_esm_export::has_cjs_export;
 use crate::has_esm_export::has_esm_export;
 use crate::has_esm_export::has_import_statement;
-use crate::has_esm_export::has_match;
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::has_match;
+use resolve_base_cache::cached_regex::cached_regex;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
 /// Adds to `names` what `item` reads from each `,`-separated item of the first group `pattern` captures, at every

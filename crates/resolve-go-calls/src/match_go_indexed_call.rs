@@ -1,13 +1,13 @@
 //! `match_go_indexed_call`: a Go method called on an indexed element.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use crate::match_go_asserted_call::GO_CHAIN_LINES;
 use resolve_go_syntax::{GoChainLink, GoChainLinkKind, go_chain_links};
 use resolve_go_values::{go_method_on_element, go_receiver_chain_type};
-use resolve_go_packages::{is_go_ident, is_go_ident_byte};
+use resolve_base_text::{is_ascii_identifier, is_word_byte};
 use resolve_go_memo::GoMemo;
 
 /// A Go call on an indexed element (`schemas[ix].ValidateBytes(data)`, deepcopy's `(*in)[i].DeepCopyInto(…)`),
@@ -25,7 +25,7 @@ pub fn match_go_indexed_call(
     go: &GoMemo,
 ) -> Option<Option<ResolvedRef>> {
     let name = r.reference_name.as_str();
-    if r.language != Language::Go || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_go_ident(name) {
+    if r.language != Language::Go || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_ascii_identifier(name) {
         return None;
     }
     let lines = go.packages.lines(ctx, &r.file_path)?;
@@ -35,7 +35,7 @@ pub fn match_go_indexed_call(
     // The receiver is indexed on the call's own line.
     let rest = line.get(column..).filter(|rest| rest.contains("]."))?;
     // A column inside a name is no expression's start, and a call written at its own name calls a function.
-    if column > 0 && line.as_bytes().get(column - 1).is_some_and(|&c| is_go_ident_byte(c)) {
+    if column > 0 && line.as_bytes().get(column - 1).is_some_and(|&c| is_word_byte(c)) {
         return None;
     }
     if rest.strip_prefix(name).is_some_and(|after| after.trim_start().starts_with('(')) {

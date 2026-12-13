@@ -4,9 +4,9 @@ use crate::is_php_type_kind::is_php_type_kind;
 use crate::php_ancestry::php_ancestry;
 use crate::php_self_via::PhpSelfVia;
 use crate::php_supertype_qns::php_supertype_qns;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 /// Whether `method` can be what PHP call `r`, written through `via`, means (fork `isPhpMethodInScope`,
 /// `name-matcher.ts:9192-9224`). True for a method with no `::` owner, or when no PHP type in `r`'s file holds its

@@ -5,14 +5,14 @@ use std::collections::HashSet;
 use crate::is_ruby_namespace::is_ruby_namespace;
 use crate::ruby_ancestry::ruby_ancestry;
 use crate::ruby_constant_qn::ruby_constant_qn;
-use crate::ruby_memo::RubyMemo;
+use resolve_type_memo::RubyMemo;
 use crate::ruby_method_kind::RubyMethodKind;
 use crate::ruby_methods_of::ruby_methods_of;
 use crate::ruby_methods_of_kind_first::ruby_methods_of_kind_first;
 use crate::ruby_scope_at::ruby_scope_at;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The instance method `name` a value of the Ruby class written `type_name` where `r` is answers from its ancestors
 /// (fork `rubyInstanceMethodOf`, name-matcher.ts:8977-8996): the class Ruby's constant lookup finds there

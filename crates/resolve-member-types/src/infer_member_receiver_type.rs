@@ -3,10 +3,10 @@
 use resolve_receiver_patterns::binds_name_itself;
 use crate::is_member_class_kind::is_member_class_kind;
 use crate::member_type_through_hierarchy::member_type_through_hierarchy;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The type `receiver` (a `this.`/`self.` prefix aside) has as a field or property of the innermost
 /// class around the call, or of a supertype (`member_type_through_hierarchy`; fork
@@ -22,8 +22,7 @@ pub fn infer_member_receiver_type(
         .strip_prefix("this.")
         .or_else(|| receiver.strip_prefix("self."))
         .unwrap_or(receiver);
-    let identifier = name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+    let identifier = resolve_base_text::is_ascii_identifier(name);
     if !identifier {
         return None;
     }

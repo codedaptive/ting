@@ -1,8 +1,8 @@
 //! `own_method`: a method a class itself declares under a name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The method `cls` itself declares under `name`, static or instance as `is_static` asks (fork `ownMethod`,
 /// `js-super-calls.ts:128-139`): a `method` node of that qualified name in `cls`'s file and lines. Of a TypeScript

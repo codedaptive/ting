@@ -1,7 +1,7 @@
 //! `returns_routine_type`: whether a Pascal function's result is of a routine type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_pascal_outline::{PascalMemo, is_routine};
 use crate::routine_result_type::routine_result_type;

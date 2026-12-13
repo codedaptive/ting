@@ -2,7 +2,7 @@ use super::*;
 
 /// In these languages a bare identifier is a free function only: methods need a receiver (fork `bareFnOnly`).
 pub(super) fn bare_function_only(language: Language) -> bool {
-    use ::shared::language::Language::*;
+    use shared_model::language::Language::*;
     matches!(
         language,
         Typescript | Tsx | Javascript | Jsx | Arkts | Cpp | Python | Php

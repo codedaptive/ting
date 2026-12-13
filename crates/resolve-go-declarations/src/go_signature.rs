@@ -2,7 +2,7 @@
 
 use crate::go_closing::go_closing;
 use crate::go_window::go_window;
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::is_go_type_keyword::is_go_type_keyword;
 use crate::skip_go_blanks::skip_go_blanks;
 
@@ -50,7 +50,7 @@ fn name(code: &str, p: &mut usize) -> bool {
     if !window.first().is_some_and(|&c| c.is_ascii_alphabetic() || c == b'_') {
         return false;
     }
-    let len = window.iter().take_while(|&&c| is_go_ident_byte(c)).count();
+    let len = window.iter().take_while(|&&c| is_word_byte(c)).count();
     if is_go_type_keyword(&code[*p..*p + len]) {
         return false;
     }

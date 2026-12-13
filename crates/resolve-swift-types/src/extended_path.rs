@@ -3,10 +3,10 @@
 use std::sync::OnceLock;
 use regex::Regex;
 use crate::swift_types::SwiftTypes;
-use ::shared::Node;
+use shared_model::Node;
 use resolve_swift_paths::declares_extension;
-use ::shared::Language;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
 use resolve_swift_paths::Chain;
 use resolve_swift_paths::is_type_kind;
 

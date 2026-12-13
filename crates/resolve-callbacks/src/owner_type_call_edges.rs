@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use resolve_syntax::type_reference_edge;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{same_language_family, ResolvedRef, UnresolvedRef};
-use ::shared::{Edge, EdgeKind, Language, NodeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{same_language_family, ResolvedRef, UnresolvedRef};
+use shared_model::{Edge, EdgeKind, Language, NodeKind, ReferenceKind};
 
 fn receiver(o: &UnresolvedRef) -> Option<&str> {
     let separator = match (o.reference_kind, o.language) {

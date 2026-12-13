@@ -4,8 +4,8 @@ use resolve_dart_lexer::is_word_char;
 use crate::dart_code_of::dart_code_of;
 use resolve_dart_chain_text::dart_name_start;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Where `prefix` starts in the blanked code of a call written `prefix.name(…)` (fork `dartPrefixedCallSite`,
 /// `name-matcher.ts:5288-5308`): back from `name` over whitespace a single `.` (not `..` or `?.`), over whitespace

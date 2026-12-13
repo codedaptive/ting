@@ -3,9 +3,9 @@
 use std::sync::OnceLock;
 
 use ::regex::Regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::python_ref_class::python_ref_class;
 

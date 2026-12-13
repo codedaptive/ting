@@ -3,7 +3,7 @@
 
 use resolve_rust_tokens::angle_close;
 use resolve_rust_tokens::skip_space;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 
 /// The offset just past the `)` of the call arguments at `from`, or None where no call's arguments start there.
 pub(crate) fn args_end(s: &RustScopes, from: usize) -> Option<usize> {

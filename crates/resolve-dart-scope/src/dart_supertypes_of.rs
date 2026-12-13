@@ -2,8 +2,8 @@
 
 use crate::dart_head_of::DartHead;
 use crate::dart_type_kinds::DART_TYPE_KINDS;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
 
 /// The simple names every Dart declaration of `type_name` extends, mixes in, implements, or (an extension or mixin)
 /// sits `on`, in order (fork `dartSupertypesOf`, `name-matcher.ts:6157-6172`).

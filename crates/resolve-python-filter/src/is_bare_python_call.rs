@@ -1,13 +1,13 @@
 //! `is_bare_python_call`: whether a Python call is written as a bare name.
 
 use resolve_name_memo::ExactNameMemo;
-use resolve_js_bindings::ref_line;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::is_python_word_char;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_name_memo::ref_line;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::is_python_word_char;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// Whether `r` is a Python `calls` reference to a plain name (`^[A-Za-z_]\w*$`, ASCII) whose line, from `r`'s column,
 /// reads the name then `(` (whitespace between allowed): the fork's `bare` call shape (`pythonCallShape`,

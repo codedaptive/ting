@@ -8,9 +8,9 @@ use resolve_rust_roots::RustModule;
 use crate::rust_use_path_items::rust_use_path_items;
 use resolve_rust_uses::rust_block_at;
 use resolve_rust_context::rust_uses_of;
-use resolve_rust_uses::RustUsePath;
+use resolve_scope_data::RustUsePath;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// How many lookups may be under way at once before the walk gives up.
 const MAX_SEEN: usize = 32;
@@ -53,7 +53,7 @@ fn lookup(
     cx: RustCx,
     seen: &mut HashSet<String>,
     public_only: bool,
-    uses: &resolve_rust_uses::RustUses,
+    uses: &resolve_scope_data::RustUses,
 ) -> Option<Vec<Node>> {
     let declared = rust_declared_items(m, name, cx, public_only);
     if !declared.is_empty() {

@@ -6,4 +6,4 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }

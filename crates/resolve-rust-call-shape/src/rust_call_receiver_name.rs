@@ -1,6 +1,6 @@
 //! `rust_call_receiver_name`: the path and dotted words of a call receiver, read backwards without its arguments.
 
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 
 fn matching_open(src: &[u8], end: usize) -> Option<usize> {
     let close = *src.get(end)?;
@@ -28,7 +28,7 @@ fn matching_open(src: &[u8], end: usize) -> Option<usize> {
 /// composite literal also exposes its type. An unbalanced argument list supplies no receiver evidence.
 pub(crate) fn rust_call_receiver_name(text: &str) -> String {
     // Only the dot suffix consumes surrounding whitespace; otherwise a final space ends the backward reading.
-    let src = rust_captures(r"\s*\.\s*$", text).map_or(text, |m| &text[..text.len() - m[0].len()]);
+    let src = owned_captures(r"\s*\.\s*$", text).map_or(text, |m| &text[..text.len() - m[0].len()]);
     let mut end = src.len();
     let mut out = String::new();
     while let Some(i) = end.checked_sub(1) {
@@ -38,7 +38,7 @@ pub(crate) fn rust_call_receiver_name(text: &str) -> String {
                 return String::new();
             };
             if ch == b')' && out.is_empty() {
-                if let Some(c) = rust_captures(
+                if let Some(c) = owned_captures(
                     r"^\(\s*&?\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\{",
                     &src[open..end],
                 ) {

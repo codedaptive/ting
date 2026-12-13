@@ -3,9 +3,10 @@
 use std::collections::HashMap;
 
 use crate::cpp_macro_memo::CppMacroMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::{posix_normalize, Language};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_text::posix_normalize;
+use shared_model::Language;
 
 impl CppMacroMemo {
     /// The project file `#include "spec"` (`quoted`) or `#include <spec>` in `file` names, remembered per language,

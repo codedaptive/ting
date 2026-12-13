@@ -1,7 +1,7 @@
 //! `pick`: one of several declarations of a C or C++ type, by where it is written.
 
 use resolve_rank::shared_dir_depth;
-use ::shared::Node;
+use shared_model::Node;
 
 /// `path` without its last extension (fork `stem`, `/\.[^./\\]+$/`).
 fn stem(path: &str) -> &str {

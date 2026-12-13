@@ -1,14 +1,14 @@
 //! `scala_exact_name_filter`: the candidates a Scala reference may keep in exact-name matching.
 
 use crate::scala_site::ScalaSite;
-use ::resolve_base::source_text::is_plain_identifier;
+use resolve_base_text::is_plain_identifier;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::ReferenceKind;
 
 /// Fork `scalaBare` (`name-matcher.ts:14566`): a Scala call by a plain name (`is_plain_identifier`).
 fn is_scala_bare_call(r: &UnresolvedRef) -> bool {

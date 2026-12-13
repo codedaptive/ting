@@ -7,17 +7,17 @@ use resolve_rust_scope::rust_shadowing_local;
 use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_items::rust_use_items_at;
 use resolve_rust_items::rust_visible_use_at;
-use resolve_rust_blocks::RustBindingKind;
+use resolve_scope_data::RustBindingKind;
 use resolve_rust_context::RustCx;
 use resolve_rust_context::rust_lines_of;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::ReferenceKind;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::ReferenceKind;
 
 /// The path a `let` holds a function by (`let take = crate::other::take;`, a turbofish and spaces dropped), if its value
 /// is a path.

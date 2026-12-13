@@ -6,8 +6,8 @@ use regex::Regex;
 
 use resolve_swift_paths::strip_generic_args;
 use crate::swift_types::SwiftTypes;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::types::UnresolvedRef;
 
 /// A qualifier segment: a name, its generic arguments, then a dot.
 const SEGMENT: &str = r"[A-Za-z_][A-Za-z0-9_]*(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?\s*\.\s*";

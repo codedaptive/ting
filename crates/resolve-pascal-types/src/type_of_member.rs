@@ -2,8 +2,8 @@
 
 use std::sync::OnceLock;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use regex::Regex;
 
 use resolve_pascal_units::class_named;

@@ -1,8 +1,8 @@
 //! `member_at_path`: what a dotted Pascal name's last link is declared as.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use resolve_pascal_calls::{PathHead, head_of};
 use resolve_pascal_routines::{is_class_kind, routine_keyword};

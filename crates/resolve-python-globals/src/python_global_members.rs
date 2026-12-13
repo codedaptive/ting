@@ -2,9 +2,9 @@
 
 use std::collections::{HashSet, VecDeque};
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 use crate::python_derives_from::python_derives_from;
 use crate::python_external_writes::python_external_writes;

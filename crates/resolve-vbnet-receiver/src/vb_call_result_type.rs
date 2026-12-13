@@ -1,8 +1,8 @@
 //! `vb_call_result_type`: the type of the value a VB.NET call gives.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 use crate::is_vb_me::is_vb_me;
 use crate::vb_member_on::vb_member_on;

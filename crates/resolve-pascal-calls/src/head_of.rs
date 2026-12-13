@@ -1,8 +1,8 @@
 //! `head_of`: what a dotted Pascal name's first link is.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use resolve_pascal_units::{class_named, own_unit_declaration, unit_declaration, unit_file_named, used_unit_files};
 use resolve_pascal_routines::is_class_kind;

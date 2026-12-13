@@ -8,9 +8,9 @@ use crate::cpp_lacks_method::cpp_lacks_method;
 use crate::cpp_method_of::cpp_method_of;
 use crate::cpp_return_class::cpp_return_class;
 use crate::cpp_typed_receiver_method::cpp_typed_receiver_method;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{Node, NodeKind};
 use regex::Regex;
 
 /// The extractor's spelling of a chained call, `<inner>().<method>` (fork `matchCppCallChain`,

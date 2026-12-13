@@ -2,8 +2,8 @@
 
 use std::sync::OnceLock;
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::Node;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::Node;
 use regex::Regex;
 
 use crate::line_text::line_text;

@@ -1,8 +1,8 @@
 //! `go_type_position_target`: what a Go type position names.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::Language;
 
 use resolve_go_packages::{go_import_package_dir, go_package_dir, go_package_types, is_go_type_kind};
 use resolve_go_qualifiers::go_ref_qualification;

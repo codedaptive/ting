@@ -2,8 +2,8 @@
 
 use crate::add_crate::add_crate;
 use resolve_rust_cargo::GraphBuild;
-use ::resolve_base::cargo_manifest::ManifestDependency;
-use ::resolve_base::paths::normalize_path;
+use resolve_base_cargo::ManifestDependency;
+use resolve_base_paths::normalize_path;
 use crate::rust_cx::RustCx;
 
 /// `rel` from the project directory `dir`, as a project directory; `None` when it leaves the project.

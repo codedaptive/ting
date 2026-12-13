@@ -3,8 +3,8 @@
 //! component named after the file, and the route names it with a `calls` reference, as a Next.js page names its
 //! default export.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, ReferenceKind};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, Node, ReferenceKind};
 
 /// A `calls` reference from `route` to its file's component, on line 1 column 0, with the name as its one candidate.
 pub(crate) fn page_component_ref(route: &Node, extension: &str, language: Language) -> UnresolvedRef {

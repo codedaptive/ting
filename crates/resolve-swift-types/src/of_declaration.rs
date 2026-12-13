@@ -3,8 +3,8 @@
 use resolve_swift_paths::declared_in;
 use crate::swift_types::SwiftTypes;
 use resolve_rank::shared_dir_depth;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 impl SwiftTypes<'_> {
     /// The members of the type at `path` (its body's and its extensions') that belong to `decl`'s copy of it (fork

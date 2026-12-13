@@ -1,8 +1,8 @@
 //! `local_search_start`: the first line searched for a navigation call's local (fork frameworks/sveltekit-router.ts:
 //! 159-160 and vue-router.ts:531-532), shared by the SvelteKit and Vue Router resolvers.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::UnresolvedRef;
 
 /// How far above the call its local is looked for when the enclosing node is unknown.
 const LOCAL_LOOKBACK_LINES: u32 = 40;

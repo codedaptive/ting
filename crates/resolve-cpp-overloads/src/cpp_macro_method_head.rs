@@ -1,6 +1,6 @@
 //! `cpp_macro_method_head`: the expanded head a macro-defined C++ method carries as its signature.
 
-use ::shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 
 /// The signature of the method `n` when it is the expanded definition a macro gives it, which writes
 /// `Class::name(`: `inline const FileDescriptor* Descriptor::file() const` for protobuf's

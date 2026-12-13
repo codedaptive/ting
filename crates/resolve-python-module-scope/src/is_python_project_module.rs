@@ -1,6 +1,6 @@
 //! Whether a Python module path names a project file.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Whether some indexed file is the module `a.b`: `a/b.py` or `a/b/__init__.py`, at the root or under any directory
 /// (fork `isPythonProjectModule`, name-matcher.ts:4918-4941, its branch for a context without `resolveModuleFile`,

@@ -5,7 +5,7 @@ use crate::cpp_declared_named::cpp_declared_named;
 use crate::cpp_lookup::CppLookup;
 use resolve_cpp_syntax::cpp_type_segments;
 use crate::lookup_segments::lookup_segments;
-use ::shared::Node;
+use shared_model::Node;
 
 /// The declaration `written` names, looked up from `scopes` (innermost first) by `lookup_segments`, for code at
 /// `lookup`'s site (fork `classNode` of `cppTypeNamed` with `site.declared`, cpp-supertypes.ts:374-415,

@@ -6,8 +6,8 @@ use resolve_framework_syntax::line_at;
 use resolve_framework_syntax::source_site;
 use resolve_framework_syntax::utf16_width;
 use resolve_syntax::is_js_space;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
 

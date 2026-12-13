@@ -1,9 +1,9 @@
 //! `resolve_all_with_progress`: intermediate counts and the unchanged resolution result.
 //! They run a real `ReferenceResolver` (`frameworks_for`'s RefCell cache, `initialize`'s cache clear).
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{context_of, node};
-use ::shared::{EdgeKind, Language, NodeKind, UnresolvedReference};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{context_of, node};
+use ::shared_model::{EdgeKind, Language, NodeKind, UnresolvedReference};
 use resolve_driver::ReferenceResolver;
 
 fn reference(name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {

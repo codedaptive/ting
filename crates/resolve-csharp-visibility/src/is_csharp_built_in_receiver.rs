@@ -1,8 +1,8 @@
 //! `is_csharp_built_in_receiver`: whether a C# receiver is a local of a built-in type.
 
 use resolve_local_types::infer_local_receiver_type;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether the local or parameter `receiver` is declared with a type starting with a lowercase ASCII letter
 /// (`string s`, `int year`; `infer_local_receiver_type`), a C# built-in type, which only an extension method can

@@ -5,11 +5,11 @@ use crate::enclosing_scope_start_line::enclosing_scope_start_line;
 use crate::normalize_inferred_type_name::normalize_inferred_type_name;
 use crate::pascal_pointee::pascal_pointee;
 use crate::pascal_receiver_matcher::pascal_receiver_matcher;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, NodeKind};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, NodeKind};
 
 /// Skip lines over 10,000 UTF-16 units, as the fork does (`line.length`, name-matcher.ts:23621), to bound regex work
 /// on generated statements.

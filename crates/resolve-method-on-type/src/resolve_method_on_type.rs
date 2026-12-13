@@ -1,17 +1,15 @@
 //! `resolve_method_on_type`: a method of a known type, or of a type it extends or conforms to.
 
 use crate::methods_of::methods_of;
-use crate::rust_inherent_methods::rust_inherent_methods;
 use crate::supertype_names::supertype_names;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_rank::prefer_call_site_file;
-use resolve_ruby_scope::{RubyMethodKind, ruby_methods_of_kind_first};
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use crate::TypeSearch;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// How deep the walk through supertypes goes (the fork's `depth < 4`).
 const MAX_SUPERTYPE_DEPTH: u32 = 4;
@@ -37,11 +35,11 @@ pub fn resolve_method_on_type(
     method_name: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    swift: &SwiftMemo,
+    search: TypeSearch<'_>,
     confidence: f64,
     by: ResolvedBy,
 ) -> Option<ResolvedRef> {
-    on_type(type_name, method_name, r, ctx, swift, confidence, by, 0)
+    on_type(type_name, method_name, r, ctx, search, confidence, by, 0)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -50,7 +48,7 @@ fn on_type(
     method_name: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    swift: &SwiftMemo,
+    search: TypeSearch<'_>,
     confidence: f64,
     by: ResolvedBy,
     depth: u32,
@@ -61,17 +59,18 @@ fn on_type(
         if ruby || depth >= MAX_SUPERTYPE_DEPTH {
             return None;
         }
-        return supertype_names(type_name, r.language, ctx, swift)
+        return supertype_names(type_name, r.language, ctx, search)
             .iter()
-            .find_map(|s| on_type(s, method_name, r, ctx, swift, confidence, by, depth + 1));
-    }
-    let matches = rust_inherent_methods(matches, type_name, r.language, ctx);
-    if r.reference_kind == ReferenceKind::FunctionRef && matches.len() != 1 {
-        return None;
+            .find_map(|s| on_type(s, method_name, r, ctx, search, confidence, by, depth + 1));
     }
     let ordered = prefer_call_site_file(matches, &r.file_path);
-    let chosen = ruby_methods_of_kind_first(ordered, ruby.then_some(RubyMethodKind::Instance))
-        .into_iter()
-        .next()?;
+    let methods = match search.resolver {
+        Some(rule) => rule.typed_methods(ordered, type_name, ctx),
+        None => ordered,
+    };
+    if r.reference_kind == ReferenceKind::FunctionRef && methods.len() != 1 {
+        return None;
+    }
+    let chosen = methods.into_iter().next()?;
     Some(ResolvedRef::new(r, &chosen.id, confidence, by))
 }

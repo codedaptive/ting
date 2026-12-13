@@ -2,12 +2,12 @@
 
 use crate::cfml_component_path::resolve_cfml_component_path;
 use crate::match_cfml_constructed_call::match_cfml_constructed_call;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// A CFML or CFScript component reference (fork index.ts:1786-1803): `None` when `r` is not one, so the later steps
 /// run; `Some(answer)` when it is, the answer standing with no fall-through, since the whole path string could only

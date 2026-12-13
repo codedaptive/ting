@@ -5,11 +5,11 @@ use std::rc::Rc;
 
 use crate::cpp_includer_memo::CppIncluderMemo;
 use resolve_qualified::match_by_file_path;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::is_external_import;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_paths_import::is_external_import;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 impl CppIncluderMemo {
     /// Every file that includes `file`, directly or through the files that include it (fork `cppIncluders`,

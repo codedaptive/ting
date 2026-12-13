@@ -1,13 +1,13 @@
 //! `match_lua_require`: a Lua `require` names a module file, or nothing.
 
 use resolve_lua::LuaMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// A Lua or Luau `imports` reference (fork `isLuaRequireRef`, import-resolver.ts:1945-1947): `None` when the reference
 /// is not one; `Some(answer)` when it is, the answer being the file node of the module file `require` loads, at 0.9 by

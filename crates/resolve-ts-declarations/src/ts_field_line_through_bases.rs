@@ -2,14 +2,14 @@
 
 use crate::ts_base_walk_depth::TS_BASE_WALK_DEPTH;
 use crate::ts_field_declaration::ts_field_declaration;
-use crate::ts_field_line::TsFieldLine;
-use crate::ts_field_memo::TsFieldMemo;
+use resolve_type_memo::TsFieldLine;
+use resolve_type_memo::TsFieldMemo;
 use crate::ts_named_class::ts_named_class;
 use resolve_method_owners::declared_supertypes;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use std::collections::HashSet;
 
 /// `field`'s declaration on `cls`, `depth` classes up from where the walk began, with the class it is written in

@@ -3,9 +3,9 @@
 
 use crate::resolve_astro_component::resolve_astro_component;
 use crate::resolve_page_component::resolve_page_component;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, ReferenceKind};
 
 /// astro.ts:16-26, in the fork's order: framework-provided modules, not user code. Matched as plain prefixes
 /// (astro.ts:70), so `astro:assets/utils` matches too.

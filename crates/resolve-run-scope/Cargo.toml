@@ -5,4 +5,4 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
+resolve-base-cache = { path = "../resolve-base-cache" }

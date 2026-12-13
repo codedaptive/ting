@@ -3,8 +3,8 @@
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::cached_regex::cached_regex;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -30,7 +30,7 @@ pub fn rust_derived_names(decl: &Node, cx: RustCx) -> Vec<String> {
     while !scopes.code.is_char_boundary(window) {
         window += 1;
     }
-    let attrs = crate::rust_captures::rust_captures(
+    let attrs = resolve_base_cache::owned_captures(
         r"((?:#\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*)+)(?:pub(?:\s*\([^()]*\))?\s+)?$",
         &scopes.code[window..keyword],
     );

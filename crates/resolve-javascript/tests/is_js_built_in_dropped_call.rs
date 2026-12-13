@@ -1,7 +1,7 @@
 //! JS-family library calls the fork's driver drops before matching.
 
-use ::resolve_base::test_support::uref;
-use ::shared::{EdgeKind, Language};
+use ::resolve_base_model::test_support::uref;
+use ::shared_model::{EdgeKind, Language};
 use resolve_javascript::is_js_built_in_dropped_call;
 
 fn dropped(name: &str, language: Language) -> bool {

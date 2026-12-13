@@ -5,7 +5,7 @@ use crate::rust_written_type::RustWrittenType;
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 pub fn rust_alias_target(alias: &Node, cx: RustCx) -> Option<RustWrittenType> {
     let scopes = rust_scopes_of(&alias.file_path, cx)?;

@@ -11,7 +11,7 @@ use resolve_cpp_syntax::cpp_scopes_within;
 use resolve_cpp_syntax::cpp_type_segments;
 use crate::is_cpp_class::is_cpp_class;
 use resolve_cpp_syntax::split_cpp_top_level;
-use ::resolve_base::context::{file_lines, ResolutionContext};
+use resolve_base_model::context::{file_lines, ResolutionContext};
 use regex::Regex;
 
 /// The access and `virtual` words a base clause writes before a base, each read as a space (fork `baseClassesOf`,

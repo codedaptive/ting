@@ -43,3 +43,42 @@
 - A walk with no module ends at the root → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_ends_at_root_without_module
 - A known folder stops the walk before reading it → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_stops_unread_at_known_folder
 - Starting at a known folder needs no read → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_known_start_reads_nothing
+# Conditions
+- Changed without previous snapshot is empty: tests/cases/changed_module_configs.rs::zut_changed_without_previous_snapshot_is_empty
+- Changed compares digest before first stamp and sorts now keys: tests/cases/changed_module_configs.rs::zut_changed_compares_digest_before_first_stamp_and_sorts_now_keys
+- Changed skips build file segments when old snapshot has no root cargo: tests/cases/changed_module_configs.rs::zut_changed_skips_build_file_segments_when_old_snapshot_has_no_root_cargo
+- Changed includes build files when old snapshot has root cargo even if absent: tests/cases/changed_module_configs.rs::zut_changed_includes_build_files_when_old_snapshot_has_root_cargo_even_if_absent
+- Changed invalid snapshots parse as empty: tests/cases/changed_module_configs.rs::zut_changed_invalid_snapshots_parse_as_empty
+- Digest invalid or scalar json as empty text: tests/cases/module_config_digest.rs::zut_digest_invalid_or_scalar_json_as_empty_text
+- Digest selected fields has the specified sha256 prefix: tests/cases/module_config_digest.rs::zut_digest_selected_fields_has_the_specified_sha256_prefix
+- Digest ignores strict comments whitespace and trailing commas: tests/cases/module_config_digest.rs::zut_digest_ignores_strict_comments_whitespace_and_trailing_commas
+- Digest preserves paths key order: tests/cases/module_config_digest.rs::zut_digest_preserves_paths_key_order
+- Digest changes when base url or extends or paths change: tests/cases/module_config_digest.rs::zut_digest_changes_when_base_url_or_extends_or_paths_change
+- Digest serializes integral numbers like javascript: tests/cases/module_config_digest.rs::zut_digest_serializes_integral_numbers_like_javascript
+- Languages match whole path segments and deduplicate in insertion order: tests/cases/module_config_languages.rs::zut_languages_match_whole_path_segments_and_deduplicate_in_insertion_order
+- Languages other names use esm family in order: tests/cases/module_config_languages.rs::zut_languages_other_names_use_esm_family_in_order
+- Languages append new families without repeating esm: tests/cases/module_config_languages.rs::zut_languages_append_new_families_without_repeating_esm
+- Snapshot strict edit is unchanged but paths edit identifies parent: tests/cases/module_config_snapshot/cargo.rs::zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent
+- Cargo snapshot matches fork stamp: tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_matches_fork_stamp
+- Cargo snapshot nested dependency changes nested digest: tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_nested_dependency_changes_nested_digest
+- Cargo snapshot workspace member changes root digest: tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_workspace_member_changes_root_digest
+- Cargo snapshot ignores version edition and profile: tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_ignores_version_edition_and_profile
+- Cargo snapshot omits member without package name: tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_omits_member_without_package_name
+- Go mod root snapshot marks legacy snapshot as changed: tests/cases/module_config_snapshot.rs::zut_go_mod_root_snapshot_marks_legacy_snapshot_as_changed
+- Snapshot preserves stamped go module digests: tests/cases/module_config_snapshot.rs::zut_snapshot_preserves_stamped_go_module_digests
+- Snapshot records the entire extends chain and absent root candidate: tests/cases/module_config_snapshot.rs::zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate
+- Snapshot retains previous keys and reads their current values: tests/cases/module_config_snapshot.rs::zut_snapshot_retains_previous_keys_and_reads_their_current_values
+- Parse missing invalid and non object snapshots as empty: tests/cases/parse_module_config_snapshot.rs::zut_parse_missing_invalid_and_non_object_snapshots_as_empty
+- Parse keeps only string valued entries: tests/cases/parse_module_config_snapshot.rs::zut_parse_keeps_only_string_valued_entries
+- Resolved go module path edit changes nested key: tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_module_path_edit_changes_nested_key
+- Resolved go root is absent when no go mod exists: tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_root_is_absent_when_no_go_mod_exists
+- Resolved go module under testdata is keyed: tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_module_under_testdata_is_keyed
+- Resolved go root without module directive hashes empty: tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_root_without_module_directive_hashes_empty
+- Resolved cargo snapshot matches fork stamp: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_cargo_snapshot_matches_fork_stamp
+- Resolved module config snapshot records nested config and extends: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_records_nested_config_and_extends
+- Resolved module config snapshot identifies nested paths edit: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_identifies_nested_paths_edit
+- Resolved module config snapshot ignores nested strict edit: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_ignores_nested_strict_edit
+- Resolved module config snapshot excludes unread configs and package: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_excludes_unread_configs_and_package
+- Resolved module config snapshot does not change pre resolution snapshot: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_does_not_change_pre_resolution_snapshot
+- Resolved module config snapshot retains absent previous key: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_retains_absent_previous_key
+- Resolved go fixture matches fork stamp: tests/cases/resolved_module_config_snapshot.rs::zut_resolved_go_fixture_matches_fork_stamp

@@ -3,10 +3,10 @@
 use crate::resolve_vue_navigation::resolve_vue_navigation;
 use resolve_framework_vue_router::route_component;
 use crate::vue_router_framework::VueRouterFramework;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::serde_json::{Map, Value};
-use ::shared::{EdgeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, ReferenceKind};
 
 /// A route's own references first: a `references` ref `layout:<…>` binds to the layout component, with metadata
 /// `{layout: true}`; a `calls` ref binds to the component the route renders, so a `.vue` `Login` view wins over a

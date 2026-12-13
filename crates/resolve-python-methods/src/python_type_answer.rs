@@ -1,6 +1,6 @@
 //! What one piece of Python attribute-type evidence comes to.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// A project class, a runtime type, or unknown/contested (fork `PythonTypeAnswer`, name-matcher.ts:28537-28538,
 /// `Node | 'runtime' | null`).

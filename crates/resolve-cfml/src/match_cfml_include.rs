@@ -2,12 +2,12 @@
 
 use resolve_visibility::gate_language_match;
 use resolve_qualified::match_by_file_path;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// A CFML or CFScript include (fork index.ts:1806-1819): `None` when the reference is not one; `Some(answer)` when it
 /// is, the answer being the template file or nothing.

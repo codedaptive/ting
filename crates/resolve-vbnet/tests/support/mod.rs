@@ -2,10 +2,10 @@
 //! `Win32` read from a class `Caller`, a value `Theme` named like its type, and a type `Box` with a `Shared` member
 //! named like an instance one.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 
 /// A VB.NET node spanning `start..=end`.
 pub(crate) fn vb(id: &str, kind: NodeKind, name: &str, qn: &str, file: &str, start: u32, end: u32) -> Node {

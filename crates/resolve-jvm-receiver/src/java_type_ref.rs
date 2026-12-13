@@ -1,10 +1,10 @@
 //! `java_type_ref`: a Java type written in a file, as the project type it names.
 
 use crate::jvm_type_decls::jvm_type_decls;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_text::extract_import_mappings;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_imports::extract_import_mappings;
+use shared_model::Language;
+use shared_model::Node;
 
 /// A short all-caps name (`T`, `VH`; the fork's `^[A-Z][A-Z0-9]{0,2}$`), taken for a type parameter.
 fn is_short_caps(name: &str) -> bool {

@@ -4,10 +4,10 @@ use crate::php_own_method::php_own_method;
 use crate::php_supertype_qns::php_supertype_qns;
 use crate::php_type_method::php_type_method;
 use crate::php_type_qn::php_type_qn;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The method `name` of the class Laravel facade `facade` hands static calls on to (fork `phpFacadeMethod`,
 /// `name-matcher.ts:9397-9410`): `facade` must have a supertype whose qualified name ends `::Facade` and declare its

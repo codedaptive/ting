@@ -6,9 +6,9 @@ use resolve_swift_paths::pick_declaration;
 use resolve_swift_paths::Scored;
 use crate::swift_types::SwiftTypes;
 use resolve_swift_paths::written_path;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
 
 impl SwiftTypes<'_> {
     /// The project's own declaration of the type a site names, when exactly one fits.

@@ -1,6 +1,6 @@
 //! What a member reached through a Python module global is.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The answer of `python_global_receiver_target` (fork `pythonGlobalReceiverTarget`'s `undefined`, `null` or node,
 /// name-matcher.ts:1387).

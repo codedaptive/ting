@@ -1,7 +1,7 @@
 //! `go_local_value_of`: what a Go parameter or local holds where a reference reads it.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use resolve_go_declarations::GoDecl;
 use resolve_go_types::go_written_type;

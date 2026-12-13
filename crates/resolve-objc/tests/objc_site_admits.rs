@@ -1,6 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_objc::ObjcSite;
 
 fn objc(kind: NodeKind, qualified: &str, file: &str, start: u32, end: u32) -> Node {

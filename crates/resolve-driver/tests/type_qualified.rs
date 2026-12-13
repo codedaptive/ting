@@ -1,6 +1,6 @@
 use resolve_driver::ReferenceResolver;
 
-use ::shared::{EdgeKind, UnresolvedReference};
+use ::shared_model::{EdgeKind, UnresolvedReference};
 
 #[test]
 fn resolved_calls_link_the_caller_to_the_qualifying_type() {
@@ -45,13 +45,13 @@ fn resolved_calls_link_the_caller_to_the_qualifying_type() {
 
 use ::source_model::detect_language;
 use ::extract::extract_file;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 
 
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 /// A `MemoryContext` holding every file and the nodes the kernel extracts from it, with the `extends` / `implements`
 /// edges resolved and recorded (and the unresolved ones parked), as a store does before the other references resolve.

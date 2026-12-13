@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use crate::ruby_memo::RubyMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_type_memo::RubyMemo;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// The classes and modules of `file`, of any language, ordered by their span in lines, smallest first, ties in index
 /// order (fork `RUBY_FILE_SCOPES`, `name-matcher.ts:9033-9036`): the first that holds a line is the innermost around

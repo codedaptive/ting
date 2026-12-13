@@ -1,12 +1,12 @@
 //! `rust_glob_scope`: does one of a file's globs bring a candidate in?
 
-use resolve_rust_modules::is_rust_module_item_kind;
+use resolve_receiver_words::is_rust_module_item_kind;
 use crate::rust_glob_covers::rust_glob_covers;
 use crate::rust_glob_items::rust_glob_items;
-use resolve_rust_uses::RustUses;
+use resolve_scope_data::RustUses;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether one of the globs of `r`'s file brings in `candidate` (the fork's `rustGlobScope`): by the modules they walk
 /// to, when those can be followed and the candidate is a module item; else by the module names they end in

@@ -3,9 +3,9 @@
 use crate::paren_list_after::paren_list_after;
 use crate::swift_argument_labels::swift_argument_labels;
 use crate::swift_labels_fit::swift_labels_fit;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether a Swift `Type.member(…)` call's argument labels fit `decl`'s parameter list (fork `swiftCallFitsLabels`);
 /// `None` when either list cannot be read: a call with no parenthesised arguments, or a member named with backticks.

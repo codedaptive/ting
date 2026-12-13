@@ -1,10 +1,10 @@
 //! `local_declaration_scope`: the function body a variable declaration is local to.
 
 use resolve_lua::is_lua_local;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The lines (first, last) of the innermost multi-line function or method of the candidate's file that holds its
 /// first line, when the declaration is local to it (fork `localDeclarationScope`); `None` for a declaration at file,

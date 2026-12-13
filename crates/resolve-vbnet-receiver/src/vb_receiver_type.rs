@@ -1,7 +1,7 @@
 //! `vb_receiver_type`: what a VB.NET receiver name is declared as where a call or read is.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use crate::vb_call_result_type::vb_call_result_type;
 use crate::vb_member_around::vb_member_around;

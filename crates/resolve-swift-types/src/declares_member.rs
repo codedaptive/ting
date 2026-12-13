@@ -3,9 +3,9 @@
 use resolve_swift_paths::Chain;
 use resolve_swift_paths::is_type_kind;
 use crate::swift_types::SwiftTypes;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Anything a `Type.member` call can name when the project declares it (fork `DECLARED_MEMBER_KINDS`): a method, a
 /// case, a stored or static property (it may hold a closure), or a nested type being constructed.

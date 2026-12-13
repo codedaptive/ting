@@ -6,18 +6,13 @@ use crate::is_csharp_nested_type_in_scope::is_csharp_nested_type_in_scope;
 use resolve_csharp_scope::is_csharp_type_kind;
 use crate::is_csharp_type_visible::is_csharp_type_visible;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::ReferenceKind;
 
-/// The fork's `^[A-Za-z_]\w*$` (`name-matcher.ts:14565`, `14678`), JavaScript's `\w` being ASCII.
-fn is_plain_name(name: &str) -> bool {
-    name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-}
 
 /// The C# and Razor branches of the fork's `matchByExactName` filter: `None` for a reference of another language,
 /// else a predicate that keeps a candidate when it returns true.
@@ -37,7 +32,7 @@ pub fn csharp_exact_name_filter<'a>(
     if !matches!(r.language, Language::Csharp | Language::Razor) {
         return None;
     }
-    let csharp_plain = r.language == Language::Csharp && is_plain_name(&r.reference_name);
+    let csharp_plain = r.language == Language::Csharp && resolve_base_text::is_ascii_identifier(&r.reference_name);
     let bare = csharp_plain
         && matches!(r.reference_kind, ReferenceKind::Edge(EdgeKind::Calls | EdgeKind::References));
     Some(Box::new(move |n: &Node| {

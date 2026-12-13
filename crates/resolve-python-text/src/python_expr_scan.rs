@@ -1,6 +1,6 @@
 //! The top-level shape of a Python expression.
 
-use ::resolve_base::python::text::python_string_close;
+use resolve_base_python::text::python_string_close;
 
 use crate::python_expr_open::PythonExprOpen;
 

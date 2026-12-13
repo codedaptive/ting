@@ -1,6 +1,6 @@
 //! `python_receiver_matcher`: reads a Python receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// The Django manager calls that hand back one instance of the model (`filter` and `all` hand back a QuerySet).
 const MANAGER_CALLS: &str = "create|get|first|last|latest|earliest|get_by_natural_key";

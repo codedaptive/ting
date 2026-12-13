@@ -12,9 +12,9 @@ use crate::dart_universal_rank::DART_UNIVERSAL_RANK;
 use resolve_dart_members_lineage::DartLineage;
 use crate::nearest_to_call::nearest_to_call;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node};
 
 /// The Dart member `name` a value of type `type_name` reaches, as Dart finds it, and whether an extension adds it
 /// (fork `dartMemberOf`, `name-matcher.ts:6302-6350`): the nearest one the type or a type of its lineage

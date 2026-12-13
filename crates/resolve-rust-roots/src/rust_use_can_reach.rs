@@ -3,11 +3,11 @@
 use std::collections::BTreeSet;
 
 use resolve_rust_cargo::rust_crate_dir_of;
-use resolve_rust_cargo::RustCrateGraph;
+use resolve_scope_data::RustCrateGraph;
 use resolve_rust_context::rust_crate_graph_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether `root` is the package spelling of a project crate and the name of none.
 fn package_spelling_only(root: &str, graph: &RustCrateGraph) -> bool {

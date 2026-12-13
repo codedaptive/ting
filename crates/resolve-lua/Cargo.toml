@@ -6,9 +6,12 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-paths-import = { path = "../resolve-base-paths-import" }
+resolve-base-text = { path = "../resolve-base-text" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
-shared = { path = "../shared" }
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

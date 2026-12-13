@@ -5,12 +5,12 @@ use std::sync::Arc;
 use regex::Regex;
 
 use crate::scala_type_kinds::SCALA_TYPE_KINDS;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Fork `SCALA_FUNCTION_KINDS` (`name-matcher.ts:7826`).
 const SCALA_FUNCTION_KINDS: [NodeKind; 2] = [NodeKind::Method, NodeKind::Function];

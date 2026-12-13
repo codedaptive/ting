@@ -1,6 +1,6 @@
 //! `is_go_type_kind`: the node kinds a Go `type` declaration produces.
 
-use ::shared::NodeKind;
+use shared_model::NodeKind;
 
 /// Whether `kind` is one a Go `type` declaration produces: struct, interface or type alias (fork
 /// `src/resolution/name-matcher.ts:25881`, `GO_TYPE_KINDS`).

@@ -2,10 +2,10 @@
 
 use crate::ruby_ancestry::ruby_ancestry;
 use crate::ruby_file_scopes::ruby_file_scopes;
-use crate::ruby_memo::RubyMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_type_memo::RubyMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 /// Whether a bare Ruby call `r` can mean `method` (fork `isRubyMethodInScope`, `name-matcher.ts:8866-8876`): a
 /// receiver-less call is a call on `self`, so written inside a class body it reaches only the methods of that class's

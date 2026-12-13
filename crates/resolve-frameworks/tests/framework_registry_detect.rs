@@ -1,7 +1,7 @@
 mod support;
 use support::Stub;
 use resolve_frameworks::{FrameworkRegistry};
-use ::resolve_base::context::MemoryContext;
+use ::resolve_base_model::context::MemoryContext;
 use std::sync::Arc;
 
 #[test]

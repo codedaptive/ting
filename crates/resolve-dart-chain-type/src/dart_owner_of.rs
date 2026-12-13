@@ -1,7 +1,7 @@
 //! `dart_owner_of`: which of the types named like a chain's value it is.
 
 use crate::dart_value::DartValue;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Which of the types named like `value` it is (fork `dartOwnerOf`, `name-matcher.ts:5710-5712`): the one its `owner`
 /// file declares, when the chain said; `None` takes them all.

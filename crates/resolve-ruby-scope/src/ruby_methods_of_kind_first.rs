@@ -3,7 +3,7 @@
 use std::borrow::Borrow;
 
 use crate::ruby_method_kind::RubyMethodKind;
-use ::shared::{Language, Node};
+use shared_model::{Language, Node};
 
 /// `methods` with the Ruby ones of `kind` first, each part in its own order (fork `rubyMethodsOfKindFirst`,
 /// `name-matcher.ts:31121-31134`): a pick of the first then takes one of the kind wherever there is one, and still the

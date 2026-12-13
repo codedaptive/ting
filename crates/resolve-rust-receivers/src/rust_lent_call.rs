@@ -11,36 +11,36 @@ use resolve_rust_types::rust_path_head;
 use resolve_rust_types::rust_read_type;
 use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_type_lookup::rust_type_text_at;
-use resolve_rust_type_lookup::RustCallResult;
+use resolve_language_api::Decision;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub(crate) fn rust_lent_call(
     mut written: RustWrittenType,
     tried: bool,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> RustCallResult {
+) -> Decision {
     let text = written
         .text
         .trim_start_matches('&')
         .trim_start()
         .trim_start_matches("mut ");
     let Some((_, owner, args)) = rust_path_head(text) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     if !rust_type_lookup(&owner, &[], &written.file, written.at, r, cx)
         .0
         .is_empty()
     {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     }
     if let Some(decided) = owner_decision(&owner, tried, &written, r, cx) {
         return decided;
     }
     written.text = rust_type_text_at(&args).to_string();
-    RustCallResult::Answer(
+    Decision::Answer(
         rust_typed_method_call(
             &rust_read_type(&written, r, cx),
             &r.reference_name,
@@ -61,23 +61,23 @@ fn owner_decision(
     written: &RustWrittenType,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> Option<RustCallResult> {
+) -> Option<Decision> {
     match owner {
         "Pin" => Some(if tried {
-            RustCallResult::NotApplicable
+            Decision::NotApplicable
         } else {
             pinned_call(written, r, cx)
         }),
-        "Option" | "Result" => (!tried).then_some(RustCallResult::Answer(None)),
-        "Box" | "NonNull" | "Rc" | "Arc" | "Cow" => tried.then_some(RustCallResult::NotApplicable),
+        "Option" | "Result" => (!tried).then_some(Decision::Answer(None)),
+        "Box" | "NonNull" | "Rc" | "Arc" | "Cow" => tried.then_some(Decision::NotApplicable),
         _ if rust_is_std_type(owner) || rust_generic_bounds(owner, written, cx).is_some() => {
-            Some(RustCallResult::Answer(None))
+            Some(Decision::Answer(None))
         }
-        _ => Some(RustCallResult::NotApplicable),
+        _ => Some(Decision::NotApplicable),
     }
 }
 
-fn pinned_call(written: &RustWrittenType, r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
+fn pinned_call(written: &RustWrittenType, r: &UnresolvedRef, cx: RustCx) -> Decision {
     let read = rust_read_type(written, r, cx);
     let inner = match &read.kind {
         resolve_rust_types::RustTypeKind::Named { name, .. } => Some(name.as_str()),
@@ -92,7 +92,7 @@ fn pinned_call(written: &RustWrittenType, r: &UnresolvedRef, cx: RustCx) -> Rust
         .filter(|m| !is_rust_trait_impl_method(m, cx))
         .cloned()
         .collect();
-    RustCallResult::Answer(rust_pick_method(
+    Decision::Answer(rust_pick_method(
         if inherent.is_empty() {
             &methods
         } else {

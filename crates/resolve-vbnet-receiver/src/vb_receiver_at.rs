@@ -1,7 +1,7 @@
 //! `vb_receiver_at`: what the first link of a VB.NET receiver path is where a member is read through it.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use crate::is_vb_me::is_vb_me;
 use crate::vb_receiver_type::vb_receiver_type;

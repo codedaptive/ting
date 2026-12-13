@@ -6,10 +6,21 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-cache = { path = "../resolve-base-cache" }
+resolve-base-imports = { path = "../resolve-base-imports" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-call-syntax = { path = "../resolve-call-syntax" }
+resolve-java-scope = { path = "../resolve-java-scope" }
+resolve-language-api = { path = "../resolve-language-api" }
 resolve-member-types = { path = "../resolve-member-types" }
 resolve-method-on-type = { path = "../resolve-method-on-type" }
 resolve-method-owners = { path = "../resolve-method-owners" }
+resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-receiver-patterns = { path = "../resolve-receiver-patterns" }
-resolve-swift-paths = { path = "../resolve-swift-paths" }
-shared = { path = "../shared" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
+resolve-scala-scope = { path = "../resolve-scala-scope" }
+resolve-type-memo = { path = "../resolve-type-memo" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

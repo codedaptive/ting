@@ -1,11 +1,11 @@
 //! `add_crate`: add the crate a directory's manifest declares to the graph being read.
 
 use resolve_rust_cargo::GraphBuild;
-use ::resolve_base::cargo_manifest::parse_crate_name;
-use ::resolve_base::cargo_manifest::parse_package_name;
-use ::resolve_base::cargo_manifest::parse_target_paths;
-use resolve_rust_cargo::RustCrate;
-use ::resolve_base::paths::{escapes_root, normalize_path};
+use resolve_base_cargo::parse_crate_name;
+use resolve_base_cargo::parse_package_name;
+use resolve_base_cargo::parse_target_paths;
+use resolve_scope_data::RustCrate;
+use resolve_base_paths::{escapes_root, normalize_path};
 use crate::rust_cx::RustCx;
 
 /// Adds the crate whose manifest is `dir/Cargo.toml` (`Cargo.toml` for `""`), queued for its dependencies to be read

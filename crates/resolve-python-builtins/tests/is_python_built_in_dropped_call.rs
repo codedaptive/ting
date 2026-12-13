@@ -1,6 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_python_builtins::is_python_built_in_dropped_call;
 
 fn gap3_context(content: &str, function: &str, start: u32, end: u32) -> MemoryContext {

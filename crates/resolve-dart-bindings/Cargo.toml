@@ -8,3 +8,4 @@ publish.workspace = true
 regex.workspace = true
 resolve-dart-blocks = { path = "../resolve-dart-blocks" }
 resolve-dart-lexer = { path = "../resolve-dart-lexer" }
+resolve-dart-memo = { path = "../resolve-dart-memo" }

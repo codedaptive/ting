@@ -6,7 +6,7 @@ use crate::cpp_using::CppUsing;
 use crate::cpp_using_kind::CppUsingKind;
 use crate::js_space_class::JS_SPACE_CLASS;
 use resolve_syntax::is_js_space;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::{Captures, Regex};
 

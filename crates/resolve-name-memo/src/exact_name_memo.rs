@@ -8,8 +8,8 @@ use resolve_dart_memo::DartMemo;
 use crate::python_memo::PythonMemo;
 use crate::file_text::FileText;
 use crate::kotlin_file_scope::KotlinFileScope;
-use resolve_ruby_scope::RubyMemo;
-use resolve_ts_declarations::TsFieldMemo;
+use resolve_type_memo::RubyMemo;
+use resolve_type_memo::TsFieldMemo;
 
 /// What the exact-name candidate filters and the receiver step's guesses read, one per resolver beside `RustMemo` (the
 /// fork's per-context memos of `name-matcher.ts` at 4fdda779): each file's text and lines, read once per path, whether

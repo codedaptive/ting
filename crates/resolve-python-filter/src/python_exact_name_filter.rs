@@ -11,10 +11,10 @@ use crate::is_python_project_module::is_python_project_module;
 use crate::python_file_bound_below::python_file_bound_below;
 use crate::python_memo_from_imports::python_memo_from_imports;
 use resolve_python_fixtures::is_fixture_in_reach_with;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::build_python_module_index;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_paths_import::build_python_module_index;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// For a bare Python call (`is_bare_python_call`), the candidates it can mean (`fits_bare_python_call`, fork
 /// `name-matcher.ts:4661-4669`, applied at `14606`); `None` for any other reference, which gets no Python filter: a call

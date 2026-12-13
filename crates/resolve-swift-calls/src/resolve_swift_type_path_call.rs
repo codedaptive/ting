@@ -1,15 +1,15 @@
 //! `resolve_swift_type_path_call`: resolve `API.PackageController.GetRoute.query` on the type the path names.
 
 use resolve_swift_paths::is_type_kind;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// What a type-path call can name: a method, or a case with associated values (`Gitlab.Error.requestFailed(status:)`).
 fn is_path_member_kind(kind: NodeKind) -> bool {

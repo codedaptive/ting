@@ -7,9 +7,9 @@ use crate::rust_module_items::rust_module_items;
 use resolve_rust_modules::rust_module_within;
 use resolve_rust_modules::rust_walk_modules;
 use resolve_rust_roots::Walked;
-use resolve_rust_uses::RustUsePath;
+use resolve_scope_data::RustUsePath;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// The items named `name` that `globs` bring in, each walked from the module `from_of` gives for it (the fork's
 /// `rustGlobbedItems`): what the module a glob names lets the importer see, all of it from inside (`use super::*`),

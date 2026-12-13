@@ -4,9 +4,9 @@ use crate::is_dart_library_decl::is_dart_library_decl;
 use resolve_dart_library::dart_library_sees;
 use resolve_dart_library::dart_prefix_sees;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether a Dart name written without a receiver — a call, a type — can mean `candidate` when it is declared at the
 /// top level of a library (fork `isDartTopLevelVisible`, `name-matcher.ts:5207-5212`): the caller's own library

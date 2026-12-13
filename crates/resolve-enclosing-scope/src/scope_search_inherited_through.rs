@@ -7,9 +7,9 @@ use crate::callable_first::callable_first;
 use crate::header_of::header_of;
 use crate::scope_search::ScopeSearch;
 use crate::word_positions::word_positions;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// How many supertype levels the walk climbs.
 const MAX_DEPTH: usize = 4;

@@ -3,7 +3,7 @@
 use crate::rust_visible_use::RustVisibleUse;
 use resolve_rust_uses::rust_block_at;
 use resolve_rust_context::rust_uses_of;
-use resolve_rust_uses::RustUsePath;
+use resolve_scope_data::RustUsePath;
 use resolve_rust_context::RustCx;
 
 /// The `use`s that bind `name` at `offset` of `file_path` (the fork's `rustVisibleUse`): those of the innermost block

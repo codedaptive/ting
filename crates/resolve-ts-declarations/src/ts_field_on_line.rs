@@ -1,8 +1,8 @@
 //! `ts_field_on_line`: the first declaration of a field one TS/JS class-body line holds.
 
 use crate::is_ts_token_char::is_ts_token_char;
-use crate::ts_field_line::TsFieldLine;
-use crate::ts_injects_instance::TsInjector;
+use resolve_type_memo::TsFieldLine;
+use resolve_type_memo::TsInjector;
 use regex::{Captures, Regex};
 use std::sync::LazyLock;
 

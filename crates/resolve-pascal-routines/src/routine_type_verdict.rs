@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::{Node, NodeKind};
 use regex::Regex;
 
 use resolve_pascal_outline::{PascalMemo, blank_pascal_comments, pascal_name_index, pascal_named};

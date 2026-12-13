@@ -1,8 +1,8 @@
 //! `php_file_names_class`: whether a PHP file can name a class by its short name.
 
 use crate::php_file_scope::php_file_scope;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Whether `file` names class `candidate` by its short name, under any alias (fork `phpFileNamesClass`,
 /// `name-matcher.ts:9370-9382`): the class is in the file's namespace (or both have none), or a `use` imports it;

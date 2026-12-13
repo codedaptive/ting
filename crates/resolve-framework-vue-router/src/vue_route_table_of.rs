@@ -3,8 +3,8 @@
 use crate::parse_vue_routes::parse_vue_routes;
 use crate::vue_route_table::VueRouteTable;
 use resolve_framework_route_table::{add_route_to, app_root_for};
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::Node;
 use std::collections::HashMap;
 
 /// Each route under its app root, by path. A route's name is not on its node, so each file the routes came from is

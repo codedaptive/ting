@@ -1,9 +1,9 @@
 //! `csharp_written_arity`: how many type arguments a C# type name is written with.
 
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Fork `csharpWrittenArity` (`name-matcher.ts:8223-8241`): how many type arguments the type `r` names is written
 /// with on its line, from its column on: 2 for `Cache<string, List<int>>`, 0 for none (or when the name is not on the

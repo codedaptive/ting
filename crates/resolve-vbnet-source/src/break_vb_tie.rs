@@ -1,8 +1,8 @@
 //! `break_vb_tie`: the one of several equally good VB.NET guesses a call means.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use crate::same_vb_project::same_vb_project;
 use crate::vb_project_of::vb_project_of;

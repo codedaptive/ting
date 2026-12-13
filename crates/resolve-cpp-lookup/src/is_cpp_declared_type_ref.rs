@@ -1,8 +1,8 @@
 //! `is_cpp_declared_type_ref`: whether a reference names the type a C or C++ member or alias is declared with.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 /// Whether `r` is a C or C++ `references` edge written by a class, struct, union or alias (fork
 /// `isCppDeclaredTypeRef`, cpp-supertypes.ts:93-97). Extraction writes no other `references` from these holders: a

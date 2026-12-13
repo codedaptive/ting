@@ -3,11 +3,11 @@
 //! `lookupUnqualified`/`memberOf` (cpp-type-aliases.ts:578-614). No file includes another here; what an includer
 //! decides is the integration tests'.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_cpp_headers::{CMacroRenameMemo, CppIncluderMemo};
 use resolve_cpp_macros::CppMacroMemo;
 use resolve_cpp_templates::{CppBaseMemo, CppTemplateMemo};

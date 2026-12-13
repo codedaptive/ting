@@ -1,6 +1,6 @@
 //! `rust_tuple_receiver`: a receiver ending in a parenthesized list, not a function or macro call.
 
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 
 /// A comma at the outer parentheses' own depth makes a tuple, unless a callee or macro immediately precedes it.
 pub(crate) fn rust_tuple_receiver(text: &str) -> bool {
@@ -16,7 +16,7 @@ pub(crate) fn rust_tuple_receiver(text: &str) -> bool {
             '(' | '[' | '{' => {
                 depth -= 1;
                 if depth == 0 {
-                    return comma && rust_captures(r"[A-Za-z0-9_$>\])!?]\s*$", &src[..i]).is_none();
+                    return comma && owned_captures(r"[A-Za-z0-9_$>\])!?]\s*$", &src[..i]).is_none();
                 }
             }
             ',' if depth == 1 => comma = true,

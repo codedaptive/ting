@@ -7,9 +7,9 @@ use crate::is_receiver_less_dart_call::is_receiver_less_dart_call;
 use crate::nearest_dart_members::nearest_dart_members;
 use crate::prefer_own_dart_library::prefer_own_dart_library;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The Dart branches of the ranking after every exact-name filter (fork `name-matcher.ts:14688-14689`): a bare call
 /// (`dartBare`) keeps its own library's top-level declarations over imported namesakes (`prefer_own_dart_library`),

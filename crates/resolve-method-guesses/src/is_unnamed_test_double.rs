@@ -1,12 +1,12 @@
 //! `is_unnamed_test_double`: a test double's method that nothing at the call names.
 
-use resolve_method_owners::owner_name;
-use resolve_method_owners::receiver_link;
-use resolve_method_owners::says_test_double;
+use resolve_receiver_words::owner_name;
+use resolve_receiver_words::receiver_link;
+use crate::says_test_double::says_test_double;
 use resolve_receiver_words::split_camel_case;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether `method` belongs to a test double (`MockedResponse`, `FakeStore`) that neither the receiver's words nor the
 /// calling file name (fork `isUnnamedTestDouble`): `resp.json()` is not the one `json` of a `MockedResponse`.

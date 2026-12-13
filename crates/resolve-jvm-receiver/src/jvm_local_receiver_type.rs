@@ -5,11 +5,11 @@ use std::sync::Arc;
 
 use crate::jvm_type_name::jvm_type_name;
 use resolve_receiver_patterns::enclosing_scope_start_line;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// A type's optional type arguments (one level of nesting) and array ranks (fork `TYPE_ARGS`,
 /// `name-matcher.ts:22444`; `receiver_type`'s copy in `class_member_type` is private to that file).

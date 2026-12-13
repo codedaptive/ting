@@ -14,10 +14,10 @@ use crate::vue_nav_verb::vue_nav_verb;
 use resolve_framework_syntax::now_millis;
 use resolve_framework_package_deps::depends_on;
 use resolve_framework_api::{FrameworkExtractionResult, FrameworkResolver};
-use resolve_rust_context::RustMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{Language, Node};
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use ::shared_model::{Language, Node};
 use std::sync::Mutex;
 
 #[derive(Default)]

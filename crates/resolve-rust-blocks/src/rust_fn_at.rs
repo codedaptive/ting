@@ -1,7 +1,7 @@
 //! `rust_fn_at`: the innermost function with a body around an offset.
 
-use crate::rust_fn::RustFn;
-use crate::rust_scopes::RustScopes;
+use resolve_scope_data::RustFn;
+use resolve_scope_data::RustScopes;
 
 /// The innermost function with a body whose parameters-to-body span holds `offset` (both ends included), if any (the
 /// fork's `rustFnAt`).

@@ -8,8 +8,8 @@ use crate::function_body_end::function_body_end;
 use crate::match_delim::match_delim;
 use resolve_framework_syntax::extract_tail_ident;
 use resolve_framework_syntax::source_site;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Node};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Node};
 use regex::Regex;
 use std::sync::LazyLock;
 

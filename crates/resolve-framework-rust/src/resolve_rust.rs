@@ -4,10 +4,10 @@ use crate::pick_rust_name::pick_rust_name;
 use crate::resolve_rust_module::resolve_rust_module;
 use resolve_rust_scope::is_rust_name_in_scope;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use ::resolve_base_model::types::ResolvedBy;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::NodeKind;
 
 const HANDLER_DIRS: &[&str] = &["/handlers/", "/handler/", "/api/", "/routes/", "/controllers/"];
 const SERVICE_DIRS: &[&str] = &["/services/", "/service/", "/repository/", "/domain/"];

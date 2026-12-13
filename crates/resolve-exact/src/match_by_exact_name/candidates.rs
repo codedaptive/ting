@@ -26,7 +26,7 @@ pub(super) fn pick_among(
     r: &UnresolvedRef,
     candidates: &[&Node],
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
+    reachable: &dyn Fn(&Node) -> bool,
 ) -> Option<ResolvedRef> {
     let member = (!is_js_super_call_site(r, ctx)).then(|| match_enclosing_scope_member(r, candidates, ctx));
     let pool: Vec<&Node> = match member.flatten() {
@@ -46,6 +46,6 @@ pub(super) fn pick_among(
     if pool.len() > AMBIGUOUS_NAME_CEILING {
         return None;
     }
-    let best = find_best_match(r, &pool).filter(|b| is_cross_file_reachable(b, r, ctx, exact))?;
+    let best = find_best_match(r, &pool).filter(|b| reachable(b))?;
     Some(ResolvedRef::new(r, &best.id, exact_name_confidence(best, r, candidates, ctx), ResolvedBy::ExactMatch))
 }

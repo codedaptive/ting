@@ -1,13 +1,13 @@
 //! `is_rust_item_visible_from`: can a reference's file name this Rust item, by its own `pub`?
 
-use resolve_rust_modules::is_rust_module_item_kind;
+use resolve_receiver_words::is_rust_module_item_kind;
 use resolve_rust_context::rust_file_under;
 use resolve_rust_layout::rust_module_dir;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::Visibility;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::Visibility;
 
 /// Whether `r`'s file can name the Rust item `candidate` (fork 4fdda779 name-matcher.ts:10797-10800). A private one
 /// (no `pub` of any form) is named only in its own module and the modules inside it: a `type Result` in

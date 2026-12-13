@@ -4,8 +4,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Joins every package clause with the qualified name's owners, applying the fork's value-based duplicate filter.
 pub fn owner_path_of(n: &Node, ctx: &dyn ResolutionContext) -> String {

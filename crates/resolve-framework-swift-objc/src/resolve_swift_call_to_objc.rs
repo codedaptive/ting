@@ -3,10 +3,10 @@
 
 use crate::objc_candidates::objc_candidates;
 use crate::swift_objc_framework::SwiftObjcFramework;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::ResolvedBy;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 
 pub(crate) fn resolve_swift_call_to_objc(
     r: &UnresolvedRef,

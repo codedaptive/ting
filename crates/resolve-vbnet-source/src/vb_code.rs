@@ -1,6 +1,6 @@
 //! `vb_code`: a VB.NET line's code, without its comment and with its string literals emptied.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// A VB.NET line's code (fork `vbCode`, vbnet-receivers.ts:176-198): the line up to its comment (a `'`, `‘` or `’`
 /// outside a string literal) or a `\r`, each string literal written as `""`. A doubled quote inside a literal is part

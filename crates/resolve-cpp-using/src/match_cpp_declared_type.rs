@@ -7,9 +7,9 @@ use resolve_cpp_syntax::cpp_parent_scope;
 use resolve_cpp_syntax::cpp_type_segments;
 use resolve_cpp_headers::defined_by_includer;
 use crate::seen_from::seen_from;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{Node, NodeKind};
 
 /// The type `r` names from inside its holder, or None for no edge (fork `matchCppDeclaredType`, cpp-supertypes.ts:
 /// 168-187). Every declared-type reference is answered here; ordinary name matching never sees one.

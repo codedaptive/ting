@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use crate::is_rust_macro_brace::is_rust_macro_brace;
-use crate::rust_use_scope::RustUseScope;
+use resolve_scope_data::RustUseScope;
 
 /// What an open brace is to the `use`s inside it.
 enum Open {

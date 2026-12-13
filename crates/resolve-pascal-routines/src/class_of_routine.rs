@@ -1,7 +1,7 @@
 //! `class_of_routine`: the class a Pascal method belongs to.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 use crate::is_class_kind::is_class_kind;
 use resolve_pascal_outline::{PascalMemo, longest_declaration};

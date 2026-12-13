@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use ::resolve_base::paths::{escapes_root, normalize_path};
+use resolve_base_paths::{escapes_root, normalize_path};
 use ::strip_comments::blank_rust_code;
 use regex::Regex;
 
@@ -10,7 +10,7 @@ use crate::is_rust_target_root::is_rust_target_root;
 use resolve_rust_layout::rust_attributes_before;
 use resolve_rust_layout::rust_join;
 use resolve_rust_layout::rust_parent_dir;
-use resolve_rust_layout::RustPathDecl;
+use resolve_scope_data::RustPathDecl;
 use resolve_rust_uses::rust_block_at;
 use crate::rust_uses_of::rust_uses_of;
 use crate::rust_cx::RustCx;

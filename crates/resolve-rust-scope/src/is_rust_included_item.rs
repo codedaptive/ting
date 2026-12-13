@@ -2,16 +2,16 @@
 
 use std::sync::Arc;
 
-use resolve_rust_modules::is_rust_module_item_kind;
+use resolve_receiver_words::is_rust_module_item_kind;
 use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_context::rust_lines_of;
 use resolve_rust_uses::rust_block_at;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::paths::normalize_path;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_paths::normalize_path;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
 use ::strip_comments::blank_rust_code;
 
 const INCLUDE: &str = "include!(";

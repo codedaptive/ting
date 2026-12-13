@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-framework-api = { path = "../resolve-framework-api" }
 resolve-framework-aspnet = { path = "../resolve-framework-aspnet" }
 resolve-framework-astro = { path = "../resolve-framework-astro" }
@@ -20,8 +20,8 @@ resolve-framework-sveltekit-router = { path = "../resolve-framework-sveltekit-ro
 resolve-framework-swift = { path = "../resolve-framework-swift" }
 resolve-framework-swift-objc = { path = "../resolve-framework-swift-objc" }
 resolve-framework-terraform = { path = "../resolve-framework-terraform" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
-resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-scope-data = { path = "../resolve-scope-data" }

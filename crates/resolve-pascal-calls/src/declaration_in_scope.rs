@@ -1,8 +1,8 @@
 //! `declaration_in_scope`: the first declaration a bare Pascal name reaches from a routine.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use shared_model::Node;
 
 use resolve_pascal_types::member_in_hierarchy;
 use crate::nested_routine_in_scope::nested_routine_in_scope;

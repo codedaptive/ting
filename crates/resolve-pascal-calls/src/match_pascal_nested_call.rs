@@ -1,7 +1,7 @@
 //! `match_pascal_nested_call`: the routine a bare Pascal call reaches where routines nest.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
 
 use resolve_pascal_types::class_of_call;
 use crate::declaration_in_scope::declaration_in_scope;

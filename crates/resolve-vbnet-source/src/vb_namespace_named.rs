@@ -1,7 +1,7 @@
 //! `vb_namespace_named`: the namespace a name written first in a path means where it is written.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use crate::vb_imported_namespaces::vb_imported_namespaces;
 use crate::vb_known_namespaces::vb_known_namespaces;

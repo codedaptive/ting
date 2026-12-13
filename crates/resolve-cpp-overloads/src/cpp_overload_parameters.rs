@@ -2,17 +2,17 @@
 
 use resolve_cpp_syntax::cpp_parent_scope;
 use resolve_cpp_templates::is_cpp_class;
-use resolve_cpp_syntax::split_cpp_arguments;
+use resolve_call_syntax::split_top_level;
 use resolve_cpp_syntax::strip_cpp_template_arguments;
 use crate::cpp_macro_method_head::cpp_macro_method_head;
-use crate::cpp_paren_list_after::cpp_paren_list_after;
-use crate::cpp_paren_list_in::cpp_paren_list_in;
+use resolve_call_syntax::cpp_paren_list_after;
+use resolve_call_syntax::cpp_paren_list_in;
 use crate::cpp_parameter_type::cpp_parameter_type;
 use crate::cpp_without_comments::cpp_without_comments;
 use crate::non_type_tokens::NON_TYPE_TOKENS;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::object_literal::range_within;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_objects::range_within;
+use shared_model::{Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -43,7 +43,7 @@ fn normalize_cpp_type_name(ty: &str) -> Option<String> {
 
 /// Each parameter of the list `list` by its type's last name, or as written when that names no type; `void` dropped.
 fn parameter_types(list: &str) -> Vec<String> {
-    split_cpp_arguments(&cpp_without_comments(list))
+    split_top_level(&cpp_without_comments(list))
         .into_iter()
         .filter(|p| p != "void")
         .map(|p| normalize_cpp_type_name(&cpp_parameter_type(&p)).unwrap_or(p))
@@ -57,7 +57,10 @@ fn declared_with_defaults(class: &Node, name: &str, want: &[String], ctx: &dyn R
     let last = (class.end_line as usize).min(lines.len());
     (class.start_line as usize..=last)
         .filter(|&line| line >= 1 && word.is_match(&lines[line - 1]))
-        .filter_map(|line| cpp_paren_list_after(&class.file_path, u32::try_from(line).ok()?, 0, name, ctx))
+        .filter_map(|line| {
+            let line = u32::try_from(line).ok()?;
+            cpp_paren_list_after(ctx.read_lines(&class.file_path).as_deref(), line, 0, name)
+        })
         .find(|list| list.contains('=') && parameter_types(list) == want)
 }
 
@@ -70,7 +73,7 @@ fn declared_with_defaults(class: &Node, name: &str, want: &[String], ctx: &dyn R
 pub(crate) fn cpp_overload_parameters(n: &Node, name: &str, ctx: &dyn ResolutionContext) -> Option<String> {
     let own = match cpp_macro_method_head(n) {
         Some(head) => cpp_paren_list_in(head, 0, name),
-        None => cpp_paren_list_after(&n.file_path, n.start_line, 0, name, ctx),
+        None => cpp_paren_list_after(ctx.read_lines(&n.file_path).as_deref(), n.start_line, 0, name),
     }?;
     if n.kind != NodeKind::Method {
         return Some(own);

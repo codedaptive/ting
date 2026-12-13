@@ -1,7 +1,7 @@
 //! `is_go_locally_bound`: whether a Go reference's name is a parameter or local where it is written.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use crate::go_ref_local_decl::go_ref_local_decl;
 use resolve_go_memo::GoMemo;

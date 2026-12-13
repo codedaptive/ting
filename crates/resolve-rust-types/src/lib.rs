@@ -2,7 +2,6 @@
 
 mod rust_alias_target;
 mod rust_before_where;
-mod rust_captures;
 mod rust_deref_target;
 mod rust_derived_names;
 mod rust_generic_bounds;
@@ -19,7 +18,6 @@ mod rust_type_read;
 mod rust_written_type;
 
 pub use rust_alias_target::rust_alias_target;
-pub use rust_captures::rust_captures;
 pub use rust_deref_target::rust_deref_target;
 pub use rust_derived_names::rust_derived_names;
 pub use rust_generic_bounds::rust_generic_bounds;

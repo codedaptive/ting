@@ -17,3 +17,5 @@ pub use is_rust_name_in_scope::is_rust_name_in_scope;
 pub use rust_local_use_path::rust_local_use_path;
 pub use rust_scopes_of::rust_scopes_of;
 pub use rust_shadowing_local::rust_shadowing_local;
+mod rust_variant_in_scope;
+mod declares_rust_variant;

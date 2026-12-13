@@ -6,9 +6,9 @@ use crate::dart_member_of::dart_member_of;
 use crate::is_dart_getter::is_dart_getter;
 use crate::is_dart_getter::is_dart_setter;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// The function a bare Dart call `name(…)` at `r` means (fork `dartFunctionNamed`, `name-matcher.ts:5923-5928`): a
 /// member of the type around it, an implicit `this.` (`dart_member_of`, no getter or setter), else of the top-level

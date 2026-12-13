@@ -13,6 +13,7 @@ resolve-base-jsonc = { path = "../resolve-base-jsonc" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-paths = { path = "../resolve-base-paths" }
 resolve-base-paths-import = { path = "../resolve-base-paths-import" }
+resolve-module-walk = { path = "../resolve-module-walk" }
 serde_json.workspace = true
 sha2.workspace = true
 shared = { path = "../shared" }

@@ -5,23 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
+regex.workspace = true
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-call-syntax = { path = "../resolve-call-syntax" }
 resolve-class-calls = { path = "../resolve-class-calls" }
-resolve-csharp-visibility = { path = "../resolve-csharp-visibility" }
-resolve-dart-members = { path = "../resolve-dart-members" }
-resolve-import-scope = { path = "../resolve-import-scope" }
-resolve-javascript = { path = "../resolve-javascript" }
-resolve-lua = { path = "../resolve-lua" }
-resolve-method-owners = { path = "../resolve-method-owners" }
-resolve-name-memo = { path = "../resolve-name-memo" }
-resolve-objc = { path = "../resolve-objc" }
-resolve-php = { path = "../resolve-php" }
-resolve-python-builtins = { path = "../resolve-python-builtins" }
+resolve-language-api = { path = "../resolve-language-api" }
 resolve-rank = { path = "../resolve-rank" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
-resolve-ruby-scope = { path = "../resolve-ruby-scope" }
 resolve-standard-methods = { path = "../resolve-standard-methods" }
-resolve-swift-paths = { path = "../resolve-swift-paths" }
-resolve-vbnet-source = { path = "../resolve-vbnet-source" }
-resolve-visibility = { path = "../resolve-visibility" }
-shared = { path = "../shared" }
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-language-fake = { path = "../resolve-language-fake" }

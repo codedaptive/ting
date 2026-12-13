@@ -5,12 +5,12 @@ use std::sync::LazyLock;
 
 use crate::is_object_literal_owner::is_object_literal_owner;
 use crate::object_literal_owner_of::object_literal_owner_of;
-use resolve_javascript::is_js_family;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::object_literal::line_at;
-use ::resolve_base::object_literal::range_within;
-use ::resolve_base::source_text::rust_byte_column;
-use ::shared::Node;
+use resolve_call_syntax::is_js_family;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_objects::line_at;
+use resolve_base_objects::range_within;
+use resolve_base_text::rust_byte_column;
+use shared_model::Node;
 
 /// An arrow function's text, `(a) =>`, `async (a) =>`, `a =>`, `<T>(a: T) =>`, and not `name(…) {` or `function …`
 /// (fork `ARROW_HEAD`, name-matcher.ts:15751). `\w` spelled out: JavaScript's is ASCII-only.

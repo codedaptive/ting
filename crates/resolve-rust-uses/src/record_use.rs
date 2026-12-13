@@ -3,10 +3,10 @@
 use std::collections::BTreeSet;
 
 use crate::rust_std_roots::RUST_STD_ROOTS;
-use crate::rust_use_path::RustUsePath;
-use crate::rust_use_scope::RustUseScope;
+use resolve_scope_data::RustUsePath;
+use resolve_scope_data::RustUseScope;
 use crate::rust_use_tree_bindings::rust_use_tree_bindings;
-use crate::rust_uses::RustUses;
+use resolve_scope_data::RustUses;
 use crate::use_leaves::use_leaves;
 use crate::use_tree_words::use_tree_words;
 

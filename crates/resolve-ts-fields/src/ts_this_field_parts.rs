@@ -1,7 +1,7 @@
 //! `ts_this_field_parts`: the field and method of a JS-family call written on `this.<field>`.
 
 use regex::Regex;
-use ::shared::Language;
+use shared_model::Language;
 use std::sync::LazyLock;
 
 // Fork `name-matcher.ts`, in its order, with JavaScript's ASCII `\w` written out (Rust's `\w` is Unicode): a private

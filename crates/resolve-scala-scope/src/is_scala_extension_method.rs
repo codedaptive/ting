@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// A line opening an `extension` block.
 static EXTENSION: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*extension(?-u:\b)").ok());

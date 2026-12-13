@@ -3,8 +3,8 @@
 use resolve_rust_members::rust_impl_header_line;
 use crate::rust_lines_of::rust_lines_of;
 use crate::rust_cx::RustCx;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether the Rust method `candidate` sits in an `impl Trait for Type` block (the fork's `isRustTraitImplMethod`):
 /// such a method carries no `pub` (the trait decides its visibility), so the extractor records it as private; it is

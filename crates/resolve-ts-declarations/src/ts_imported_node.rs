@@ -1,10 +1,10 @@
 //! `ts_imported_node`: the node a TS/JS file's import of a written name resolves to.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::driver::ImportStrategy;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Node, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::driver::ImportStrategy;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Node, ReferenceKind};
 
 /// None when `from`'s file imports no binding named `written`'s first `.` segment (or cannot be read); else the node
 /// `written`, the whole dotted text, resolves to through that file's imports as a `references` reference, None

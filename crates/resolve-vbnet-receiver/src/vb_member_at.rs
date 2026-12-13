@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use crate::vb_member_on::vb_member_on;
 use crate::vb_value_member_type::vb_value_member_type;

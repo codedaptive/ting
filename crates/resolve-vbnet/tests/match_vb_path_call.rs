@@ -1,15 +1,15 @@
 use resolve_vbnet::match_vb_path_call;
-use resolve_base::test_support::node;
-use shared::Node;
+use resolve_base_model::test_support::node;
+use shared_model::Node;
 fn vb(id: &str, kind: NodeKind, name: &str, qn: &str, file: &str, start: u32, end: u32) -> Node {
     let mut n = node(id, kind, name, qn, file, Language::Vbnet, start);
     n.end_line = end;
     n
 }
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::uref;
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::uref;
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 // Fork vbnet-receivers.ts:1806-1823: a `With` block's call through a path resolves on the path's value type; a path
 // through a type's name, or a name that is no member path, gives nothing.

@@ -1,8 +1,8 @@
 //! `go_method_result_type`: the type a Go method call gives.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language};
 
 use resolve_go_syntax::is_go_type_literal;
 use resolve_go_types::{GoTypeText, go_named_type_decls};

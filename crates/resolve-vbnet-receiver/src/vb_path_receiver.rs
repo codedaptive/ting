@@ -1,7 +1,7 @@
 //! `vb_path_receiver`: what a whole VB.NET receiver path reaches.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use crate::vb_member_at::vb_member_at;
 use crate::vb_receiver_at::vb_receiver_at;

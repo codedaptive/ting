@@ -1,6 +1,6 @@
 //! `pascal_source_files`: the project's Pascal source files.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::is_pascal_source::is_pascal_source;
 use resolve_pascal_outline::PascalMemo;

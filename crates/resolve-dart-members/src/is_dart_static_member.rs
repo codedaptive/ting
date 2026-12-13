@@ -2,8 +2,8 @@
 
 use resolve_dart_scope::is_dart_constructor;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// Whether the member `m` of a Dart type is reached through the type itself (fork `isDartStaticMember`,
 /// `name-matcher.ts:5914-5916`): a static member, a constant, an enum value, or a named constructor or factory

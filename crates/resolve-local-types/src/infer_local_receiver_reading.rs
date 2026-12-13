@@ -16,10 +16,10 @@ use resolve_receiver_patterns::python_receiver_matcher;
 use resolve_receiver_patterns::ruby_receiver_matcher;
 use resolve_receiver_patterns::rust_receiver_matcher;
 use resolve_receiver_patterns::swift_receiver_matcher;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 
 /// Skip lines over 10,000 units to bound regex work on generated statements. Rust, Python, the JS family,
 /// Objective-C, CFML, Dart, Lua, Luau, Go, PHP, C# and Ruby count UTF-16 units, matching the fork's source strings (`line.length`,
@@ -40,7 +40,7 @@ const MAX_LINE: usize = 10_000;
 /// is read by `php_property_type` instead, through `infer_local_receiver_type`. Every pattern writes the receiver
 /// out, so the fork's line prefilter (a substring test for PHP, name-matcher.ts:23606-23617) drops no line a pattern
 /// would match and is not needed.
-pub(crate) fn infer_local_receiver_reading(
+pub fn infer_local_receiver_reading(
     receiver: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

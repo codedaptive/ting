@@ -9,9 +9,9 @@ use resolve_rust_items::rust_use_items_at;
 use resolve_rust_items::rust_use_path_items;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Kinds a path to a module's item names: a module-level `const` or `static` (extracted as a variable) too, never a
 /// method; the module's own items only, so never an impl's `const` (name-matcher.ts:11145-11150).

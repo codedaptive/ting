@@ -1,9 +1,9 @@
 //! Python member function references.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
-use ::shared::{Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use ::shared_model::{Language, Node, NodeKind, ReferenceKind};
 use resolve_python_builtins::match_python_member_function_ref;
 
 fn py(id: &str, kind: NodeKind, name: &str, qualified: &str, start: u32, end: u32) -> Node {

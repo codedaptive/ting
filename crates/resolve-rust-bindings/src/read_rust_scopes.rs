@@ -8,7 +8,7 @@ use crate::brace_events::brace_events;
 use resolve_rust_tokens::pair_brackets;
 use crate::read_fns::read_fns;
 use resolve_rust_blocks::read_impls;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 
 /// A Rust file read for its bindings (the fork's `readRustScopes`): its blanked text, line starts, paired brackets,
 /// functions with bodies, `impl` and `trait` blocks and brace events. A reader, not a parser: each form is read from

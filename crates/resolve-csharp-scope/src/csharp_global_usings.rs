@@ -6,7 +6,7 @@ use std::sync::{Arc, LazyLock};
 use crate::is_static_word::is_static_word;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 
 // Fork `name-matcher.ts:8130` without its `(?!static\b)` (`is_static_word`); JavaScript's ASCII `\w` written out, and

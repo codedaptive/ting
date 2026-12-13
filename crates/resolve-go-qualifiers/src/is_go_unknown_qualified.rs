@@ -1,7 +1,7 @@
 //! `is_go_unknown_qualified`: whether a Go reference is written through a package the file does not import.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use crate::go_ref_qualification::go_ref_qualification;
 use resolve_go_memo::GoMemo;

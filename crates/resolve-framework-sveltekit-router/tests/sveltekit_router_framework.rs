@@ -1,13 +1,13 @@
 mod support;
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::test_support::uref;
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base_model::test_support::uref;
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, ReferenceKind};
 use resolve_framework_sveltekit_router::SveltekitRouterFramework;
-use resolve_rust_context::RustMemo;
+use resolve_scope_data::RustMemo;
 use support::project;
 
-fn reference(name: &str, line: u32, kind: ReferenceKind) -> ::resolve_base::types::UnresolvedRef {
+fn reference(name: &str, line: u32, kind: ReferenceKind) -> ::resolve_base_model::types::UnresolvedRef {
     let mut r = uref("loader", name, kind, "src/routes/+page.server.js", Language::Javascript, line);
     r.column = 0;
     r

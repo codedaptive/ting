@@ -1,7 +1,7 @@
 mod support;
 use support::Stub;
 use resolve_frameworks::{FrameworkRegistry};
-use ::shared::Language;
+use ::shared_model::Language;
 use std::sync::Arc;
 
 fn names(registry: &FrameworkRegistry) -> Vec<String> {

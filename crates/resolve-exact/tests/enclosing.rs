@@ -1,11 +1,10 @@
-use resolve_base::types::{ResolvedBy, UnresolvedRef};
-use resolve_base::test_support::{node, uref};
-use ::resolve_base::context::MemoryContext;
-use ::shared::{EdgeKind, Language, NodeKind};
+use resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::context::MemoryContext;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_exact::match_by_exact_name;
 use resolve_go_memo::GoMemo;
 use resolve_name_memo::ExactNameMemo;
-use resolve_rust_context::RustMemo;
 
 fn add(ctx: &mut MemoryContext, id: &str, kind: NodeKind, name: &str, qn: &str, file: &str, lang: Language, line: u32, end: u32) {
     let mut n = node(id, kind, name, qn, file, lang, line);
@@ -14,7 +13,7 @@ fn add(ctx: &mut MemoryContext, id: &str, kind: NodeKind, name: &str, qn: &str, 
 }
 
 fn result(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<(String, f64, ResolvedBy)> {
-    match_by_exact_name(r, ctx, &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default())
+    match_by_exact_name(r, ctx, &[], &ExactNameMemo::default(), &GoMemo::default())
         .map(|m| (m.target_node_id, m.confidence, m.resolved_by))
 }
 

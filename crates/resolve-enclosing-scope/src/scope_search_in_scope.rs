@@ -10,10 +10,10 @@ use crate::header_of::header_of;
 use crate::is_member_owner_kind::is_member_owner_kind;
 use crate::scope_search::ScopeSearch;
 use resolve_method_on_type::supertype_names;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::types::same_language_family;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::types::same_language_family;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 impl<'a> ScopeSearch<'a> {
     /// What the qualified scope `scope` (simple name `simple`) answers for the call (fork `name-matcher.ts:14390-14419`):
@@ -38,7 +38,7 @@ impl<'a> ScopeSearch<'a> {
         }
         let view = self.in_view(decls);
         let header = view.iter().map(|d| header_of(d, self.ctx)).collect::<Option<String>>();
-        let all = supertype_names(simple, self.r.language, self.ctx, &SwiftMemo::default());
+        let all = supertype_names(simple, self.r.language, self.ctx, resolve_method_on_type::TypeSearch { memo: &SwiftMemo::default(), resolver: None });
         let supers = direct_supertypes(all, header.as_deref());
         let decl = match view.as_slice() {
             [only] => Some(only),

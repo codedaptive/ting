@@ -2,7 +2,7 @@
 
 use resolve_swift_paths::is_type_kind;
 use crate::swift_types::SwiftTypes;
-use ::shared::Language;
+use shared_model::Language;
 use resolve_swift_paths::Chain;
 
 impl SwiftTypes<'_> {

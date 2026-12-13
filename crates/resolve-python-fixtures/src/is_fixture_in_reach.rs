@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Fork `^(.*?)(?:^|\/)conftest\.py$` (name-matcher.ts:4703): a `conftest.py` and its directory.
 static CONFTEST: LazyLock<Option<Regex>> =

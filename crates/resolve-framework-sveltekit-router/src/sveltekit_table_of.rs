@@ -1,7 +1,7 @@
 //! A SvelteKit route table built from its page routes (fork frameworks/sveltekit-router.ts:70-106).
 
 use resolve_framework_route_table::{RootedRouteTable, add_route_to, app_root_for};
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// Each route under its app root, in order. A route ending in optional parameters (`/a/:b?`, from `[[b]]`) also
 /// serves each shorter path (`/a`), added after every route so a page serving that path itself keeps it.

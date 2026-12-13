@@ -2,20 +2,16 @@
 
 use resolve_class_calls::class_strategy_method;
 use resolve_class_calls::find_own_method;
-use crate::is_kotlin_extension_in_scope::is_kotlin_extension_in_scope;
 use resolve_receiver_words::is_method_owner_kind;
 use resolve_standard_methods::is_std_method_name;
 use resolve_class_calls::reachable_classes;
-use resolve_php::php_file_names_class;
-use resolve_php::php_unnamed_class_method;
-use resolve_ruby_scope::{ruby_constant_qn, ruby_scope_at};
-use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_class_calls::ClassSearch;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
 
 /// Strategy 2 of the fork's `matchMethodCall` (name-matcher.ts:25242-25294): a receiver whose capitalized form names a
 /// class (`permissionEngine` for `PermissionEngine`, `store` for `Store`) calls that class's method or one it inherits,
@@ -33,30 +29,27 @@ pub fn capitalized_receiver_strategy(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
+    search: &ClassSearch<'_>,
+    resolver: &dyn resolve_language_api::LanguageResolver,
 ) -> Option<ResolvedRef> {
     let mut chars = receiver.chars();
     let capitalized: String = chars.next()?.to_uppercase().chain(chars).collect();
     if capitalized == receiver {
         return None;
     }
-    let mut classes = reachable_classes(&capitalized, r, ctx);
-    if r.language == Language::Ruby && classes.len() > 1 {
-        let looked = ruby_constant_qn(&capitalized, &ruby_scope_at(r, ctx, &exact.ruby), ctx);
-        let (found, rest): (Vec<Node>, Vec<Node>) = classes.into_iter().partition(|c| c.qualified_name == looked);
-        classes = found.into_iter().chain(rest).collect();
-    }
+    let classes = reachable_classes(&capitalized, r, ctx, search);
     let own_only = r.language == Language::Csharp && is_std_method_name(Language::Csharp, method);
     let found = if r.language == Language::Php {
-        php_class_method(classes, &capitalized, method, r, ctx, exact)
+        php_class_method(classes, &capitalized, method, r, ctx, resolver, search)
     } else {
+        let classes = resolver.classes(classes, &capitalized, r, ctx, true);
         classes.iter().find_map(|class| {
             let reached = if own_only {
-                find_own_method(class, method, ctx, None)
+                find_own_method(class, method, ctx, resolver, false)
             } else {
-                class_strategy_method(class, method, ctx, &exact.ruby, None)
+                class_strategy_method(class, method, ctx, resolver, false, search)
             };
-            reached.filter(|m| r.language != Language::Kotlin || is_kotlin_extension_in_scope(m, r, ctx, exact))
+            reached.filter(|m| resolver.in_scope(m, r, ctx))
         })
     }?;
     let mut m = ResolvedRef::new(r, &found.id, 0.8, ResolvedBy::InstanceMethod);
@@ -74,7 +67,8 @@ fn php_class_method(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
+    resolver: &dyn resolve_language_api::LanguageResolver,
+    search: &ClassSearch<'_>,
 ) -> Option<Node> {
     let only_of_name = ctx
         .get_nodes_by_name(class_name)
@@ -82,13 +76,8 @@ fn php_class_method(
         .filter(|c| is_method_owner_kind(c) && c.language == Language::Php)
         .count()
         == 1;
-    let (named, rest): (Vec<Node>, Vec<Node>) =
-        classes.into_iter().partition(|c| php_file_names_class(c, &r.file_path, ctx));
-    named
-        .iter()
-        .find_map(|class| class_strategy_method(class, method, ctx, &exact.ruby, None))
-        .or_else(|| {
-            rest.iter()
-                .find_map(|class| php_unnamed_class_method(class, method, only_of_name, ctx))
-        })
+    resolver.classes(classes, class_name, r, ctx, true).iter().find_map(|class| {
+        resolver.unnamed(class, method, only_of_name, r, ctx)
+            .unwrap_or_else(|| class_strategy_method(class, method, ctx, resolver, false, search))
+    })
 }

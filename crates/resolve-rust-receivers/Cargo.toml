@@ -6,9 +6,16 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-cache = { path = "../resolve-base-cache" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-text = { path = "../resolve-base-text" }
+resolve-language-api = { path = "../resolve-language-api" }
+resolve-local-types = { path = "../resolve-local-types" }
+resolve-method-on-type = { path = "../resolve-method-on-type" }
+resolve-method-owners = { path = "../resolve-method-owners" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
 resolve-rust-bindings = { path = "../resolve-rust-bindings" }
-resolve-rust-blocks = { path = "../resolve-rust-blocks" }
 resolve-rust-call-shape = { path = "../resolve-rust-call-shape" }
 resolve-rust-calls = { path = "../resolve-rust-calls" }
 resolve-rust-context = { path = "../resolve-rust-context" }
@@ -22,8 +29,12 @@ resolve-rust-tokens = { path = "../resolve-rust-tokens" }
 resolve-rust-type-lookup = { path = "../resolve-rust-type-lookup" }
 resolve-rust-types = { path = "../resolve-rust-types" }
 resolve-rust-values = { path = "../resolve-rust-values" }
-shared = { path = "../shared" }
+resolve-scope-data = { path = "../resolve-scope-data" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
+resolve-type-memo = { path = "../resolve-type-memo" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
 extract = { path = "../extract" }
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

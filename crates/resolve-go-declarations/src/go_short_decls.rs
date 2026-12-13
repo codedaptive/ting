@@ -8,7 +8,7 @@ use regex::Regex;
 use crate::add_go_decl::add_go_decl;
 use crate::go_capture::go_capture;
 use crate::go_window::go_window;
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::is_go_type_keyword::is_go_type_keyword;
 use crate::go_decl::GoDecl;
 use crate::go_decl_kind::GoDeclKind;
@@ -108,7 +108,7 @@ fn names_before(code: &[u8], at: usize) -> Vec<(usize, usize)> {
     loop {
         p = blank_before(p);
         let mut s = p;
-        while s > 0 && is_go_ident_byte(code[s - 1]) {
+        while s > 0 && is_word_byte(code[s - 1]) {
             s -= 1;
         }
         if s == p || code[s].is_ascii_digit() || (s > 0 && code[s - 1] == b'.') {

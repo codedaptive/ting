@@ -1,7 +1,7 @@
 //! `vb_owners_of`: the project types a VB.NET type names where it is written.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::vb_types_named_at::vb_types_named_at;
 use resolve_vbnet_source::VB_TYPE_KINDS;

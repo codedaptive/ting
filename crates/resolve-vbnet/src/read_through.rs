@@ -1,8 +1,8 @@
 //! `read_through`: a VB.NET read of a member through its type's name, linked to the member and the type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::Node;
 
 /// A read of `member` through one of `owners`, the parts of the type the receiver names (fork `readThrough`,
 /// vbnet-receivers.ts:1563-1588): the member at `confidence` by qualified name, with the type as a second target

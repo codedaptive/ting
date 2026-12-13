@@ -2,8 +2,8 @@
 
 use resolve_go_qualifiers::is_go_qualifier_visible;
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     /// No ordinary name runner-up after visibility rejection; a retained framework, import or scoped retry may answer.
@@ -14,7 +14,7 @@ impl ReferenceResolver<'_> {
         self.match_name(r).filter(|m| {
             self.ctx.get_node_by_id(&m.target_node_id).is_none_or(|target| {
                 is_go_qualifier_visible(&target, r, self.ctx, &self.go)
-                    && self.rust.is_visible_target(&target, r, self.ctx, &self.go)
+                    && resolve_visibility::is_visible_target_with_rust(&target, r, self.ctx, &self.rust, &self.go)
             })
         })
     }

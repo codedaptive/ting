@@ -1,13 +1,13 @@
 //! `resolve_scoped_module_ref`: `module.M:<child>` across the module boundary (fork 4fdda779
 //! src/resolution/frameworks/terraform.ts:124-211; the remote-output branch, :147-185, is `resolve_remote_output`).
 
-use ::resolve_base::paths::dir_of;
+use ::resolve_base_paths::dir_of;
 use crate::join_relative::join_relative;
 use crate::read_node_span_match::read_node_span_match;
 use crate::resolve_remote_output::resolve_remote_output;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
 

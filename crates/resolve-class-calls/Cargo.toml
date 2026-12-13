@@ -6,21 +6,12 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
-resolve-import-scope = { path = "../resolve-import-scope" }
-resolve-javascript = { path = "../resolve-javascript" }
-resolve-local-types = { path = "../resolve-local-types" }
-resolve-member-types = { path = "../resolve-member-types" }
-resolve-method-on-type = { path = "../resolve-method-on-type" }
-resolve-method-owners = { path = "../resolve-method-owners" }
-resolve-objc-members = { path = "../resolve-objc-members" }
-resolve-php = { path = "../resolve-php" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-language-api = { path = "../resolve-language-api" }
 resolve-rank = { path = "../resolve-rank" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
-resolve-ruby-scope = { path = "../resolve-ruby-scope" }
-resolve-rust-calls = { path = "../resolve-rust-calls" }
-resolve-rust-context = { path = "../resolve-rust-context" }
-resolve-rust-modules = { path = "../resolve-rust-modules" }
-resolve-swift-paths = { path = "../resolve-swift-paths" }
-resolve-visibility = { path = "../resolve-visibility" }
-shared = { path = "../shared" }
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-language-fake = { path = "../resolve-language-fake" }

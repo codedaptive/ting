@@ -12,10 +12,10 @@ use crate::dart_initializer_type::dart_initializer_type;
 use crate::dart_non_type_words::DART_NON_TYPE_WORDS;
 use resolve_member_types::{class_member_lines, class_member_type};
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node};
 
 /// The type the Dart class `type_name`, or the nearest type of its lineage (`dart_lineage`), declares a field `name`
 /// with (fork `dartFieldType`, `name-matcher.ts:6129-6154`): its declared type (`final ProviderPointerManager

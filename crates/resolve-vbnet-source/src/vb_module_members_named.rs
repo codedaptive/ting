@@ -1,8 +1,8 @@
 //! `vb_module_members_named`: the members of one name of the project's `Module`s.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node};
 
 use crate::prefer_vb_project::prefer_vb_project;
 use resolve_vbnet_kinds::is_vb_module;

@@ -3,20 +3,20 @@
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_impls::rust_trait_impl_header;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub fn is_rust_path_call_reachable(target: &Node, r: &UnresolvedRef, cx: RustCx) -> bool {
     let segs: Vec<String> = r.reference_name.split("::").map(String::from).collect();
     if segs.len() < 2
         || segs
             .iter()
-            .any(|s| rust_captures(r"^[A-Za-z_]\w*$", s).is_none())
+            .any(|s| owned_captures(r"^[A-Za-z_]\w*$", s).is_none())
     {
         return true;
     }

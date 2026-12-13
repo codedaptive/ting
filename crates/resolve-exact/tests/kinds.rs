@@ -1,12 +1,11 @@
 //! Exact-name matching: eligibility filters, the single-candidate confidences, ranking and the ceiling.
 
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 use resolve_exact::match_by_exact_name;
 use resolve_go_memo::GoMemo;
 use resolve_name_memo::ExactNameMemo;
-use resolve_rust_context::RustMemo;
 
 fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
     uref("caller", name, EdgeKind::Calls.into(), file, language, 5)
@@ -25,7 +24,7 @@ fn func(id: &str, name: &str, file: &str, language: Language, line: u32) -> Node
 }
 
 fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    match_by_exact_name(r, &context_of(nodes), &RustMemo::default(), &ExactNameMemo::default(), &GoMemo::default()).map(|m| {
+    match_by_exact_name(r, &context_of(nodes), &[], &ExactNameMemo::default(), &GoMemo::default()).map(|m| {
         assert_eq!(m.resolved_by, ResolvedBy::ExactMatch);
         (m.target_node_id, m.confidence)
     })

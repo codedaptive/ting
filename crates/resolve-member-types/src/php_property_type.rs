@@ -4,10 +4,10 @@ use resolve_receiver_patterns::normalize_inferred_type_name;
 use crate::php_assigned_property_type::php_assigned_property_type;
 use resolve_receiver_patterns::TYPED;
 use resolve_receiver_patterns::scannable;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The normalized type of property `property` of the class around `r` (fork `inferLocalReceiverType` for a
 /// `$this->prop` receiver, name-matcher.ts:23503-23521, :23713-23727). The property patterns

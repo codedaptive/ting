@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use resolve_cpp_syntax::cpp_scopes_within;
 use resolve_cpp_templates::is_cpp_type;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// The C or C++ class, struct, union or enum `path` (segments joined by `::`) names from `scope` or a scope enclosing
 /// it, when exactly one such definition is in a file of `includers_of_file()`, the files that include the one asking:

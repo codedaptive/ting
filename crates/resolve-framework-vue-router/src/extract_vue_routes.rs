@@ -6,8 +6,8 @@ use crate::vue_file_language::vue_file_language;
 use crate::vue_route_entry::VueRouteEntry;
 use crate::vue_route_id::vue_route_id;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 /// One `route` node per route `parse_vue_routes` reads, named by its path at its `path` field's line. A route
 /// naming a component gets a `calls` reference to it (`Home`, or `import:<spec>#<Tail>` for a lazy import) with the

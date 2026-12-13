@@ -3,7 +3,7 @@
 use resolve_dart_packages::LibraryCx;
 use crate::scope_of::scope_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Whether `decl_file` is a file of the library `from_file` belongs to (fork `inSameDartLibrary`,
 /// `dart-libraries.ts:792-796`); false when that library is unknown (`scope_of`).

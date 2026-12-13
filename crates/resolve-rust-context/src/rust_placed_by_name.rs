@@ -5,7 +5,7 @@ use crate::rust_file_under::rust_files_in;
 use resolve_rust_layout::rust_join;
 use resolve_rust_layout::rust_parent_dir;
 use crate::rust_uses_of::rust_uses_of;
-use resolve_rust_uses::RustModBlock;
+use resolve_scope_data::RustModBlock;
 use crate::rust_cx::RustCx;
 
 /// How many directories the walk tries for an owner whose inline modules lead down to the file: the file's own (a

@@ -5,8 +5,8 @@ use crate::dart_enclosing_type::dart_enclosing_type;
 use crate::is_qualified_member::is_qualified_member;
 use resolve_member_types::class_member_type;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether a parameter or local around byte offset `at` of `r`'s file (`is_dart_locally_bound`), or a member of the
 /// type `r` is written in, is named `name`: it hides a library-level name there, an import prefix among them, as

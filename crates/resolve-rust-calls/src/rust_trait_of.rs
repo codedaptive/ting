@@ -1,8 +1,8 @@
 //! `rust_trait_of`: a trait's own declaration is not an impl on a namesake type.
 
 use resolve_rust_context::RustCx;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub fn rust_trait_of(method: &Node, cx: RustCx) -> Option<Node> {
     let owner = method

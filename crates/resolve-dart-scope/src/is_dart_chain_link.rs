@@ -3,8 +3,8 @@
 use crate::is_plain_dart_call::is_plain_dart_call;
 use crate::is_receiver_less_dart_call::is_receiver_less_dart_call;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether a Dart call by a plain name is a later link of a call chain (fork `isDartChainLink`,
 /// `name-matcher.ts:5365-5368`): `Provider.autoDispose.family(…)`, `events.map(f).transform(…)`,

@@ -1,0 +1,25 @@
+# Conditions
+
+- Zit parameter hides function ref: tests/local_scope/main.rs::zit_parameter_hides_function_ref
+- Zit parameter hides call: tests/local_scope/main.rs::zit_parameter_hides_call
+- Zit block local does not hide before declaration: tests/local_scope/main.rs::zit_block_local_does_not_hide_before_declaration
+- Zit block local hides after declaration: tests/local_scope/main.rs::zit_block_local_hides_after_declaration
+- Zit block local does not hide after block: tests/local_scope/main.rs::zit_block_local_does_not_hide_after_block
+- Zit for variable hides in loop: tests/local_scope/main.rs::zit_for_variable_hides_in_loop
+- Zit catch parameter hides in handler: tests/local_scope/main.rs::zit_catch_parameter_hides_in_handler
+- Zit case pattern variable hides: tests/local_scope/main.rs::zit_case_pattern_variable_hides
+- Zit class field does not hide: tests/local_scope/main.rs::zit_class_field_does_not_hide
+- Zit top level variable does not hide: tests/local_scope/main.rs::zit_top_level_variable_does_not_hide
+- Zit object member keeps answer: tests/local_scope/members.rs::zit_object_member_keeps_answer
+- Zit this member keeps answer: tests/local_scope/members.rs::zit_this_member_keeps_answer
+- Zit cascade member keeps answer: tests/local_scope/members.rs::zit_cascade_member_keeps_answer
+- Zit previous line dot keeps answer: tests/local_scope/members.rs::zit_previous_line_dot_keeps_answer
+- Zit string declaration binds nothing: tests/local_scope/members.rs::zit_string_declaration_binds_nothing
+- Zit comment declaration binds nothing: tests/local_scope/members.rs::zit_comment_declaration_binds_nothing
+- Zit references kind keeps answer: tests/local_scope/members.rs::zit_references_kind_keeps_answer
+- Zit non dart keeps answer: tests/local_scope/members.rs::zit_non_dart_keeps_answer
+- Zit none stays none: tests/local_scope/members.rs::zit_none_stays_none
+- Zit nearest local function keeps answer: tests/local_scope/members.rs::zit_nearest_local_function_keeps_answer
+- Zit qualified name keeps answer: tests/local_scope/members.rs::zit_qualified_name_keeps_answer
+- Zit utf16 call column selects the bare occurrence: tests/local_scope/members.rs::zit_utf16_call_column_selects_the_bare_occurrence
+- Zit utf16 function ref column selects the bare occurrence: tests/local_scope/members.rs::zit_utf16_function_ref_column_selects_the_bare_occurrence

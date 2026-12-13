@@ -1,12 +1,12 @@
 //! `rust_self_type`: the implementing type or trait named by Self at a source site.
 
-use crate::rust_captures::rust_captures;
+use resolve_base_cache::owned_captures;
 use crate::rust_path_head::rust_path_head;
 use resolve_rust_context::rust_lines_of;
 use resolve_rust_impls::parse_rust_impl_header;
 use resolve_rust_impls::rust_impl_line_at;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Name, written path root, implemented trait and whether this is a trait's own body.
 pub fn rust_self_type(
@@ -25,7 +25,7 @@ pub fn rust_self_type(
             break;
         }
     }
-    if let Some(m) = rust_captures(
+    if let Some(m) = owned_captures(
         r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?trait\s+([A-Za-z_]\w*)",
         &text,
     ) {
@@ -33,12 +33,12 @@ pub fn rust_self_type(
     }
     let header = parse_rust_impl_header(&text);
     let m = if header.is_some() {
-        rust_captures(
+        owned_captures(
             r"\sfor\s+(?:&\s*(?:'\w+\s+)?(?:mut\s+)?)?((?:[A-Za-z_]\w*\s*::\s*)*[A-Za-z_]\w*)",
             &text,
         )?
     } else {
-        rust_captures(
+        owned_captures(
             r"\bimpl\b\s*(?:<(?:[^<>]|<[^<>]*>)*>)?\s*((?:[A-Za-z_]\w*\s*::\s*)*[A-Za-z_]\w*)",
             &text,
         )?

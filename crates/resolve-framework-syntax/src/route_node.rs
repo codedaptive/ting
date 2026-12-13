@@ -1,9 +1,9 @@
 //! Construct a route with its original source line and UTF-16 match width; columns start at zero. The caller stamps
 //! `updated_at`.
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 use std::ops::Range;
 
 pub fn route_node(

@@ -1,11 +1,11 @@
 mod support;
 use resolve_swift_calls::resolve_swift_type_path_call;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use support::node_at;
 use support::swift_project;
-use ::resolve_base::test_support::uref;
-use ::shared::EdgeKind;
-use ::shared::Language;
+use ::resolve_base_model::test_support::uref;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
 
 const A: &str = "A.swift";
 const SRC: &str = "enum API {

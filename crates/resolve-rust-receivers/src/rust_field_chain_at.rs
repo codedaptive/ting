@@ -5,7 +5,7 @@ use crate::args_end::args_end;
 use resolve_rust_tokens::angle_close;
 use resolve_rust_tokens::ident_at;
 use resolve_rust_tokens::skip_space;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 
 /// A field chain or a struct literal at `from` in a Rust file's blanked text, read up to `limit`: where it ends, how
 /// many fields it reads (`.inner`, `.0`), and whether its root writes its type. A typed root is a struct literal

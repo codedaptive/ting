@@ -1,6 +1,6 @@
 //! Bridging applies only when both source languages participate in the index.
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 
 pub(crate) fn detect_swift_objc(ctx: &dyn ResolutionContext) -> bool {
     let mut has_swift = false;

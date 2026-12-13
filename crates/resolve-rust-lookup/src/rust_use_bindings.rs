@@ -3,11 +3,11 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
-use resolve_rust_layout::RustUseBinding;
+use resolve_scope_data::RustUseBinding;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_blocks::rust_inner_block_at;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_context::RustCx;
 
 // Reuse the compiled regex to avoid per-file compilation; a compile error yields no bindings.
@@ -83,7 +83,7 @@ fn expand(tree: &str, prefix: &[String], bound: &mut Vec<(String, Vec<String>)>)
         }
         return;
     }
-    let Some(m) = rust_captures(
+    let Some(m) = owned_captures(
         r"^((?:[A-Za-z_]\w*\s*::\s*)*)([A-Za-z_]\w*|\*)(?:\s+as\s+([A-Za-z_]\w*))?$",
         text,
     ) else {

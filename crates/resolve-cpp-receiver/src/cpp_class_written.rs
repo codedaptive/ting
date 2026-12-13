@@ -5,9 +5,9 @@ use resolve_cpp_using::CppDeclaredMemos;
 use resolve_cpp_lookup::CppLookup;
 use resolve_cpp_templates::is_cpp_class;
 use resolve_cpp_using::seen_from;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The class, struct or union `written` names from `scope` in `holder`, for the reference `r` (fork `cppClassWritten`
 /// as `matchCppDeclaredTypeCall` reads it, name-matcher.ts:18462-18490: `found?.exact && CPP_CLASS_KINDS.has(...)`).

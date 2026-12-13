@@ -3,11 +3,11 @@
 use resolve_ts_declarations::ts_imported_node;
 use crate::ts_named::TsNamed;
 use crate::ts_type_declared_in::ts_type_declared_in;
-use resolve_class_calls::ts_outside_type_declaration;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use crate::ts_outside_type_declaration;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 /// What `written` (`Disposable`, `lsp.Emitter`) names in `from`'s file, read in `from`'s language (fork
 /// `tsNamedType`, `name-matcher.ts:30551-30589`, its `at` moved to that file and language), in three branches:

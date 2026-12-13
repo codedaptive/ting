@@ -10,8 +10,8 @@ use resolve_cpp_syntax::cpp_type_segments;
 use resolve_cpp_templates::is_cpp_class;
 use resolve_cpp_syntax::split_cpp_top_level;
 use crate::is_cpp_library_type::is_cpp_library_type;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::Node;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::Node;
 use regex::Regex;
 
 /// How many bases deep the walk follows, as deep as `cpp_method_of` looks (fork `cppBasesKnown`'s `depth >= 4`,

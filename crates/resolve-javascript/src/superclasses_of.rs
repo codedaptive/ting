@@ -1,16 +1,16 @@
 //! `superclasses_of`: the classes a TS/JS class `extends`.
 
 use crate::extends_clause::extends_clause;
-use crate::is_js_super_call_language::is_js_super_call_language;
+use resolve_written_receiver::is_js_super_call_language;
 use crate::js_words::js_words;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::ExportWant;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::ImportMapping;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::ExportWant;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::ImportMapping;
+use shared_model::Node;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 
 /// The lines a class header is read over: its first line and the 30 after it, as `header_of` reads one (fork

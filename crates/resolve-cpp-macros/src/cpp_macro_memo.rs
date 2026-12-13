@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use crate::macro_directive_event::MacroDirectiveEvent;
 use crate::macro_timeline::MacroTimeline;
-use ::shared::Language;
+use shared_model::Language;
 
 /// The walk's caches (fork cpp-macro-visibility.ts `Cache`, :40-49): `summaries`, each file's directives;
 /// `includes`, each include's target per language, including file, quoting and spec; `by_basename`, the indexed files

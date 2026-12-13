@@ -12,12 +12,12 @@ use resolve_rust_roots::rust_use_can_reach;
 use resolve_rust_layout::rust_module_name;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 /// An associated item through a path: `Self::Err` in its impl, `<T as FromStr>::Err`; no module path names one (axum's
 /// `std::error::Error` is std's, not its file's `impl IntoResponseParts`'s `type Error`). A qualified self reads as

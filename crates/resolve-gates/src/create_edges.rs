@@ -2,9 +2,9 @@
 
 use crate::edge_metadata::edge_metadata;
 use crate::promote_edge_kind::promote_edge_kind;
-use resolve_base::context::ResolutionContext;
-use resolve_base::types::ResolvedRef;
-use shared::Edge;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedRef;
+use shared_model::Edge;
 
 /// One edge per resolved reference, plus one per `also_targets` entry sharing the kind and confidence (fork
 /// `createEdges`). The edge runs from the reference's node, at its line and column; its kind is

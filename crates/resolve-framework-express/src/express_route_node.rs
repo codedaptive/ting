@@ -1,8 +1,8 @@
 //! One Express route node (fork 4fdda779 src/resolution/frameworks/express.ts:214-226,252-264).
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// The route `method path` registered at 1-based `line`, spanning columns 0 to `end_column` (UTF-16 units). Its
 /// qualified name is `{file}::{METHOD}:{path}`, unlike the shared `route_node`'s `{file}::route:{path}`. It is

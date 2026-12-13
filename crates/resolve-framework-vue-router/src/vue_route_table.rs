@@ -2,7 +2,7 @@
 //! A type-only unit: it has no function of its own, so no sibling test.
 
 use resolve_framework_route_table::RootedRouteTable;
-use ::shared::Node;
+use ::shared_model::Node;
 use std::collections::HashMap;
 
 /// Each app's routes by path (`routes`), and by name per app root (`by_name`), for `router.push({ name: 'login' })`.

@@ -5,8 +5,8 @@ use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_bindings::rust_bounds_of;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_context::RustCx;
-use ::shared::Language;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 pub(crate) fn rust_trait_implemented(
     trait_name: &str,

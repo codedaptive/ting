@@ -3,7 +3,7 @@
 use resolve_receiver_patterns::normalize_inferred_type_name;
 use resolve_receiver_patterns::php_receiver_matcher;
 use resolve_receiver_patterns::scannable;
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 use regex::Regex;
 
 /// The type of the variable a classic untyped property is assigned from (fork `inferPhpAssignedPropertyType`,

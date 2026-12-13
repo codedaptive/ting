@@ -7,9 +7,9 @@ use crate::dart_call_result::dart_call_result;
 use crate::dart_constant_type::dart_constant_type;
 use crate::dart_value::DartValue;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 /// What the first link after the import prefix `prefix` evaluates to (fork `typeDartPrefixedHead`,
 /// `name-matcher.ts:5779-5795`), read from the top-level declarations the prefixed import brings in

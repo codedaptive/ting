@@ -1,6 +1,6 @@
 //! `word_positions`: where a name is written as a whole word.
 
-use ::resolve_base::source_text::is_js_word_char;
+use resolve_base_text::is_js_word_char;
 
 /// The byte offsets, left to right and not overlapping, at which `word` is written in `text` with no `[\w$]` character
 /// on either side: the matches of the fork's global `(?<![\w$])word(?![\w$])` (`name-matcher.ts:14219`, `:14314`,

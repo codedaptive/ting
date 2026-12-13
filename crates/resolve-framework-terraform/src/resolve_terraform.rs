@@ -1,11 +1,11 @@
 //! `resolve_terraform`: a plain Terraform reference within its module directory (fork 4fdda779
 //! src/resolution/frameworks/terraform.ts:70-111).
 
-use ::resolve_base::paths::dir_of;
+use ::resolve_base_paths::dir_of;
 use crate::nearest_ancestor_match::nearest_ancestor_match;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{Node, NodeKind};
 
 /// The declaration a `var.`, `local.`, `module.`, resource or `provider.` reference names: one in the reference's own
 /// directory (0.95); for a `.tfvars` `var.`, the nearest ancestor directory's (0.9); for a `provider.`, the nearest

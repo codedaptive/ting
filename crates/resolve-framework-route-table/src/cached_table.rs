@@ -1,7 +1,7 @@
 //! `cached_table`: a resolver's route table, rebuilt only when its route nodes change (fork
 //! frameworks/sveltekit-router.ts:75-80 and vue-router.ts:251-256), shared by the SvelteKit and Vue Router resolvers.
 
-use ::shared::Node;
+use ::shared_model::Node;
 use std::sync::{Mutex, MutexGuard};
 
 /// The locked cache, its table current for `nodes`: when they differ from the nodes the table was built from, the

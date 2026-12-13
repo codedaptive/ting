@@ -2,9 +2,9 @@
 
 use resolve_cpp_templates::CppBaseMemo;
 use resolve_cpp_headers::CppIncluderMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_model::Node;
 
 /// The site a declared type is written at and what its lookup reads (the fork's `CppNameSite` with `site.declared`,
 /// cpp-supertypes.ts:208-233, and the `visible` it looks through): the graph, the resolver's memos of class bases and

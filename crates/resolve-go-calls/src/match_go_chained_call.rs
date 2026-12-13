@@ -1,12 +1,12 @@
 //! `match_go_chained_call`: a Go method called on a receiver the extractor keeps no name for.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use resolve_go_syntax::{GoChainLinkKind, go_chain_links};
 use resolve_go_values::{go_method_on_element, go_receiver_chain_type};
-use resolve_go_packages::{is_go_ident, is_go_ident_byte};
+use resolve_base_text::{is_ascii_identifier, is_word_byte};
 use resolve_go_memo::GoMemo;
 
 /// How many characters after the name are read for the `(` that makes it a call written at its own name (the fork's
@@ -28,7 +28,7 @@ pub fn match_go_chained_call(
     go: &GoMemo,
 ) -> Option<Option<ResolvedRef>> {
     let name = r.reference_name.as_str();
-    if r.language != Language::Go || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_go_ident(name) {
+    if r.language != Language::Go || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_ascii_identifier(name) {
         return None;
     }
     let index = go.scopes.index(ctx, &r.file_path)?;
@@ -39,7 +39,7 @@ pub fn match_go_chained_call(
         .unwrap_or(code.len());
     let at = line_start + usize::try_from(r.column).ok()?;
     let bytes = code.as_bytes();
-    if at > 0 && bytes.get(at - 1).is_some_and(|&c| is_go_ident_byte(c)) {
+    if at > 0 && bytes.get(at - 1).is_some_and(|&c| is_word_byte(c)) {
         return None;
     }
     if code.get(at..).is_some_and(|rest| calls_itself(rest, name)) {

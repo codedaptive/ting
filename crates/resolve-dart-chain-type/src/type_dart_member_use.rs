@@ -5,9 +5,9 @@ use resolve_dart_members::{dart_return_type, is_dart_getter};
 use crate::dart_call_result::dart_call_result;
 use crate::dart_value::DartValue;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// What `link` makes of `member` (fork `typeDartMemberUse`, `name-matcher.ts:5825-5832`): a getter read is its declared
 /// return type, and a getter called is that value called (`dart_call_result`); a method called is its declared return

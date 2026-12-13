@@ -7,12 +7,12 @@ use crate::call_receiver_kind::call_receiver_kind;
 use crate::is_member_owner_kind::is_member_owner_kind;
 use crate::receiver_kind::ReceiverKind;
 use crate::scope_search::ScopeSearch;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::ReferenceKind;
 
 /// The candidate a call means as a member of the class it is written in, by the language's scoping rather than by
 /// which namesake sits nearest: a receiver-less call in Java or Scala (where it means `this.m()`), or a `this.`,

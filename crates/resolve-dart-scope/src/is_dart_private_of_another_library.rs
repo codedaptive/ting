@@ -2,11 +2,11 @@
 
 use resolve_dart_library::dart_private_visible;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::Visibility;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::Visibility;
 
 /// Whether `n` is a private Dart declaration in another file that is no file of the reference's library
 /// (`dart_private_visible`), which nothing written in that library can mean (fork `isDartPrivateOfAnotherLibrary`,

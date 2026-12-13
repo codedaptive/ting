@@ -4,11 +4,11 @@ use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::go_package_dir::go_package_dir;
 use crate::go_package_types::go_package_types;
-use crate::is_go_ident::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::go_packages::GoPackages;
 
 // `type Name` anywhere on a line, not as a member (`x.type`); a compile error yields no names.
@@ -42,7 +42,7 @@ impl GoPackages {
 /// Whether `name` is an exported Go identifier: an ASCII capital, then word characters.
 fn is_exported(name: &str) -> bool {
     name.starts_with(|c: char| c.is_ascii_uppercase())
-        && name.bytes().all(is_go_ident_byte)
+        && name.bytes().all(is_word_byte)
 }
 
 /// The names `type` declares anywhere in `lines` outside `//` comments, a function's own types included (fork

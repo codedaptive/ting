@@ -3,12 +3,12 @@
 use crate::class_member_around::class_member_around;
 use crate::inherited_method::inherited_method;
 use crate::writes_class_before::writes_class_before;
-use crate::is_js_super_call_site::is_js_super_call_site;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_written_receiver::is_js_super_call_site;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The method a TS/JS call written `super.name(…)` runs (fork `matchJsSuperCall`, `js-super-calls.ts:46-60`): the
 /// nearest method of that name, static or instance as the calling member is, among the ancestors the class `extends`,

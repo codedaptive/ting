@@ -1,6 +1,6 @@
 //! `go_type_text_at`: a Go type written at a place in a file.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_scope::GoScopeIndex;
 use resolve_go_syntax::go_normalize_type;

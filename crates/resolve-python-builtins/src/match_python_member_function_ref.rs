@@ -1,14 +1,14 @@
 //! Resolving a Python `self.`/`cls.` member function reference to a member of the enclosing class.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
-use crate::is_python_property::is_python_property;
+use resolve_call_syntax::is_python_property;
 use crate::python_members::python_members;
 
 /// Resolves a Python `self.name`/`cls.name` function reference (fork `matchMemberFunctionRef`, name-matcher.ts:296-354,
@@ -34,7 +34,7 @@ pub fn match_python_member_function_ref(
     let taken = pool.next().is_none()
         && matches!(target.kind, NodeKind::Function | NodeKind::Method)
         && target.id != r.from_node_id
-        && !is_python_property(&target, ctx);
+        && !is_python_property(target.language, target.kind, target.start_line, || ctx.read_lines(&target.file_path));
     taken.then(|| ResolvedRef::new(r, &target.id, 0.9, ResolvedBy::FunctionRef))
 }
 

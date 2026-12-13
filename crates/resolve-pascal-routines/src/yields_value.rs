@@ -1,7 +1,7 @@
 //! `yields_value`: whether a Pascal routine gives a value.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::routine_keyword::routine_keyword;
 use resolve_pascal_outline::PascalMemo;

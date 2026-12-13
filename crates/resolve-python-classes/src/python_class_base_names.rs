@@ -1,8 +1,8 @@
 //! The bases a Python class's own `class` line names.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::python_lines::python_lines;
 use resolve_python_text::PYTHON_DOTTED_NAME;

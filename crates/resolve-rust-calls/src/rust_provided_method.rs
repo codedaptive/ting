@@ -5,11 +5,11 @@ use crate::rust_trait_implemented::rust_trait_implemented;
 use crate::rust_trait_in_scope::rust_trait_in_scope;
 use crate::rust_trait_of::rust_trait_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// The fork's `rustProvidedMethod` (11700–11712): impl headers are read from source in `files` and the trait's
 /// own file; derive-only evidence belongs to the written-receiver stage (`rust_derived_trait_method`). `None` means

@@ -2,9 +2,9 @@
 
 use std::sync::LazyLock;
 use regex::Regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// How many lines past its first a declaration's head is read (fork `name-matcher.ts:6188`).
 const HEAD_LINES: u32 = 40;
