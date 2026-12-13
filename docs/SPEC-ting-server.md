@@ -435,3 +435,35 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **Deterministic.** The same index gives the same output, byte for byte, so the difference between two runs is exactly the interface change. `--diff <base> <head>` gives that difference directly, from the indexes of the two revisions (rule 11's copies or layers).
    - **Nothing is committed per change.** The docs pipeline writes the output to a file marked generated, at release only.
 
+
+## Refactor candidates, from the graph
+
+73. **`refactor-candidates` returns the places where the code breaks the house design rule, ranked** (Bob, 2026-12-13;
+    ADR 0115). The rule: every function lives in the lowest kit or library that covers its callers, code reaches a kit
+    or library only through its interface and never around it, nothing is duplicated, and a library with logic
+    depends on interfaces, not on implementations. Code that breaks it is hard to test and slow; Jin's `code slop
+    warning: test too deep.` shows the symptom in tests, and this call finds the cause in the graph. It is a call of
+    its own over MCP (`refactor_candidates`, with `projectPath` as rule 6) and on the CLI (`ccting refactor-candidates
+    [--unit <unit>...] [--all] [--json]`). A unit is a crate or package as rule 67 reads them.
+    - **Kinds**, each computed from the index's units, items and edges (the edges `reachable` counts, rule 60):
+      - **deep**: a unit whose longest chain of unit-to-unit dependencies (its library's, not its tests') has more than
+        3 links. Evidence: the chain. Fix: the first link becomes a dependency on an interface the next unit
+        implements.
+      - **around**: unit A uses items of unit C while A depends on unit B and B depends on C: A reaches under B
+        instead of through it. Evidence: each use, with file and line. Fix: B's interface offers what A needs, or the
+        item moves to the lowest unit both reach.
+      - **duplicate**: two functions in different units whose bodies are the same once names and whitespace are
+        normalised (the clone measure of the slop receipt). Evidence: both places. Fix: one copy, in the lowest unit
+        that covers every caller.
+      - **misplaced**: a public function whose every caller is in one other unit, or whose callers' lowest common
+        dependency is lower than where it lives. Evidence: the callers. Fix: move it there.
+      - **hub**: a unit with side effects (it opens files, a database, a socket or a process, as the index's calls to
+        the standard library show) that other units depend on directly, ranked by how many. Evidence: the dependent
+        units. Fix: an interface unit (traits) the others depend on, with this unit as its implementation, joined by
+        the program.
+    - **Answer**: `{"candidates": [{"kind", "unit", "items", "evidence", "fix", "weight"}], "shown", "total",
+      "completeness"}`, highest weight first. The weight is how many units' tests the place makes deeper or wider
+      (dependent units times the depth or the uses it adds), so the first candidates are the ones whose fix shortens
+      the most tests. The first 50 are shown, with rule 46's cut-short line; `--all` shows every one.
+    - **Deterministic**: the same index gives the same answer, byte for byte. Languages without units in the index
+      answer `{"unsupported": ...}` as rule 67's do; completeness and its reasons are given as rule 45 says.
