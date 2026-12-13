@@ -1,7 +1,7 @@
 use crate::paths::{create_private_dir, layer_path};
 use crate::records::write_record;
 use serde::{Deserialize, Serialize};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::io;
 use std::path::Path;
 use store::schema::{LAYER_KIND_INDEX, LAYER_KIND_OVERLAY};

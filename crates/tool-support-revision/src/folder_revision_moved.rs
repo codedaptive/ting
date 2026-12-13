@@ -4,7 +4,7 @@
 
 use crate::revision_move::RevisionMove;
 use crate::revision_moved::revision_moved;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::Path;
 use store::LayerState;
 

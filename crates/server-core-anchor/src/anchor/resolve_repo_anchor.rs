@@ -1,10 +1,10 @@
 //! The anchor of a launch directory.
 
 use super::RepoAnchor;
-use ::shared::git::canonical_path;
-use ::shared::git::default_vcs;
-use ::shared::git::git_common_dir;
-use ::shared::git::working_copy_root;
+use ::shared_paths::canonical_path;
+use ::shared_git::default_vcs;
+use ::shared_git::git_common_dir;
+use ::shared_git::working_copy_root;
 use std::path::Path;
 
 /// The anchor of `launch_dir`. The directory need not exist (a client can report one that has since gone):

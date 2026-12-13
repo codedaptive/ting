@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use ::shared::git::canonical_path;
+use ::shared_paths::canonical_path;
 use crate::Vcs;
 
 /// The fork's `gitWorktreeRoot`: `Vcs::working_copy_root` asked in `dir`, canonical. The main checkout and each

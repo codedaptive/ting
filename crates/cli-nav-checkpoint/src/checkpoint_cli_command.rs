@@ -8,7 +8,7 @@ use cli_nav_support::warn_rebuild_in_progress;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::repo_state::Vcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
-use ::shared::git::default_vcs;
+use ::shared_git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,

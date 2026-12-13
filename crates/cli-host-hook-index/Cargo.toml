@@ -11,6 +11,7 @@ repo-state = { path = "../repo-state" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 tool-explore = { path = "../tool-explore" }
 tool-support = { path = "../tool-support" }
 

@@ -3,8 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
-use super::{Revision, SiblingWorkingCopy, Vcs, VcsError};
-use ::vcs::{ChangedPath, WorkingCopyFiles};
+use super::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 fn record(fake: &FakeVcs, method: &'static str, dir: &Path) {
     fake.calls.borrow_mut().push((method, dir.to_path_buf()));

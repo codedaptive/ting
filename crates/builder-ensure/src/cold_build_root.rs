@@ -5,7 +5,7 @@ use builder_holds::{HoldKey, ServiceShared, ServiceState};
 use builder_protocol::{EnsureOutcome, UnbuiltDirectory};
 use builder_queue::JobKind;
 use repo_state::git_worktree_root;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::Path;
 use std::sync::MutexGuard;
 

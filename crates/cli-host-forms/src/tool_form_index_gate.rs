@@ -6,7 +6,7 @@ use super::has_files_under::has_files_under;
 use ::repo_state::nested_repository_below;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::CliIndexGate;
-use ::shared::git::default_vcs;
+use ::shared_git::default_vcs;
 use ::tool_support::project::with_indexed_project;
 use std::path::Path;
 

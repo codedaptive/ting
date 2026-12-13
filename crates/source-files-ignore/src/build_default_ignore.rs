@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::build_default_ignore_with::build_default_ignore_with;
 use crate::default_ignore::DefaultIgnore;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 
 /// The fork's `buildDefaultIgnore`: the built-in defaults, then the root `.gitignore`, `.git/info/exclude` and
 /// `core.excludesFile` of `root`, so a negation there (`!vendor/`) overrides a default and the scope matches

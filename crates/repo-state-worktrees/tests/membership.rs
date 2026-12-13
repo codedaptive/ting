@@ -59,3 +59,30 @@ fn listed_by_device_and_inode() {
         assert_eq!(worktree_in_listing(&dir.join(worktree), &listed), expected, "{case}");
     }
 }
+
+#[test]
+fn a_prunable_checkout_does_not_hide_a_live_sibling() {
+    use repo_state_git::fake_vcs::{sibling, FakeVcs};
+    use repo_state_git::{list_git_worktrees, Revision};
+
+    let owner = temp_dir("listing-prunable");
+    let base = owner.to_path_buf();
+    let live = base.join("live");
+    let gone = base.join("gone");
+    fs::create_dir(&live).unwrap();
+    let tree = owner.subdir("live");
+    assert_eq!(tree.as_ref(), live.as_path());
+    let entries = vec![sibling(gone.clone(), None), sibling(live.clone(), Some(Revision("head".into())))];
+    let vcs = FakeVcs {
+        sibling_working_copies: Box::new(move |_| Ok(entries.clone())),
+        ..Default::default()
+    };
+    let listing = list_git_worktrees(&vcs, &tree).unwrap();
+    assert_eq!(listing[0].path, gone);
+    assert_eq!(listing[0].head, None);
+    assert_eq!(listing[1].head.as_deref(), Some("head"));
+    let roots: Vec<_> = listing.into_iter().map(|entry| entry.path).collect();
+    assert_eq!(worktree_in_listing(&tree, &roots), ListingVerdict::Listed);
+    drop(tree);
+    assert!(!base.exists());
+}

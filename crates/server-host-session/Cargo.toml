@@ -15,6 +15,8 @@ serde.workspace = true
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
+shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 

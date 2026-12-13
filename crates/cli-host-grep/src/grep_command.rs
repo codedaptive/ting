@@ -4,7 +4,7 @@ use cli_host_patterns::parse_grep_args;
 use cli_host_forms::command_help;
 use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
 use ::server_core::protocol::CliCommandRequest;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;

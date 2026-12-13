@@ -4,7 +4,7 @@ use crate::records::RegisteredProject;
 use repo_state::{
     list_worktrees_of_common_dir, locate_repository, worktree_in_listing, ListingVerdict, Vcs, WorktreeLink,
 };
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::{Path, PathBuf};
 
 /// The fork's `judgeNow`. `Gone` without asking git when nothing is at the root (lstat NotFound or NotADirectory).

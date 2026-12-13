@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::discover_embedded_repo_roots_with::discover_embedded_repo_roots_with;
 use source_files_paths::ScanConfig;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 
 /// The fork's `discoverEmbeddedRepoRoots`: the embedded repo roots below `root` (root-relative, trailing slash),
 /// found the way the scan finds them, recursively: untracked clones, tracked gitlinks with a checkout that the scope

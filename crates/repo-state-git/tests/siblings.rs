@@ -1,16 +1,7 @@
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use repo_state_git::{pick_nearest_indexed_sibling, CommitDistance, SiblingIndex};
-
-/// Distances from a table keyed by the other commit; a missing key cannot be computed.
-struct Table(HashMap<&'static str, u64>);
-
-impl CommitDistance for Table {
-    fn distance(&self, _own: &str, other: &str) -> Option<u64> {
-        self.0.get(other).copied()
-    }
-}
+use repo_fake::FakeRepo;
+use repo_state_git::{pick_nearest_indexed_sibling, SiblingIndex};
 
 fn entry(path: &str, commit: Option<&str>, indexed: bool) -> SiblingIndex {
     SiblingIndex {
@@ -28,7 +19,10 @@ fn picks_the_indexed_sibling_fewest_commits_away() {
         entry("/r/near", Some("c1"), true),
         entry("/r/nearest-unindexed", Some("c0x"), false),
     ];
-    let table = Table(HashMap::from([("c9", 9), ("c1", 1), ("c0x", 0)]));
+    let mut table = FakeRepo::default();
+    for (other, distance) in [("c9", 9), ("c1", 1), ("c0x", 0)] {
+        table.distances.insert(("c0".into(), other.into()), distance);
+    }
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),
         Some(PathBuf::from("/r/near"))
@@ -43,7 +37,8 @@ fn an_unknown_distance_sorts_last_and_ties_go_to_the_path() {
         entry("/r/b", Some("c2"), true),
         entry("/r/a", Some("c2"), true),
     ];
-    let table = Table(HashMap::from([("c2", 2)]));
+    let mut table = FakeRepo::default();
+    table.distances.insert(("c0".into(), "c2".into()), 2);
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),
         Some(PathBuf::from("/r/a"))
@@ -61,7 +56,7 @@ fn an_unknown_distance_sorts_last_and_ties_go_to_the_path() {
 
 #[test]
 fn never_itself_and_none_without_an_indexed_sibling() {
-    let table = Table(HashMap::new());
+    let table = FakeRepo::default();
     let siblings = [entry("/r/new", Some("c0"), true), entry("/r/other", Some("c1"), false)];
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),

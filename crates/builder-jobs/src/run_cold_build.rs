@@ -4,7 +4,7 @@ use builder_folder::{index_folder, release_writer_lock_in, try_acquire_writer_lo
 use builder_holds::ServiceShared;
 use host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE};
 use index::{IndexOptions, IndexProgress, IndexResult, ProjectIndexError, COLD_BUILD_FILES_PER_BATCH};
-use shared::git::{canonical_path, default_vcs};
+use shared_git::{canonical_path, default_vcs};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;

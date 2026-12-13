@@ -1,6 +1,6 @@
 //! Shared index selection with an injected version-control system for the repository boundary check.
 
-use ::shared::git::{canonical_with_missing_tail, git_root_by_stat};
+use ::shared_git::{canonical_with_missing_tail, git_root_by_stat};
 use ::repo_state::classify_nested_repository_vcs;
 use ::repo_state::NestedVerdict;
 use super::nearest_index_root_in;

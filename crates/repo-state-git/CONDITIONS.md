@@ -1,0 +1,23 @@
+# Worktree listing and selection
+
+- The real worktrees and distance adapter meets the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::worktrees_and_distance
+- list_git_worktrees keeps both heads from a missing child: tests/listing.rs::list_worktrees_carries_heads_and_measures_distance_from_a_missing_subdirectory
+- list_git_worktrees outside → none: tests/listing.rs::list_worktrees_carries_heads_and_measures_distance_from_a_missing_subdirectory
+- GitCommitDistance from a missing folder uses its existing parent: tests/listing.rs::list_worktrees_carries_heads_and_measures_distance_from_a_missing_subdirectory
+- invalid ids → no distance: tests/listing.rs::list_worktrees_carries_heads_and_measures_distance_from_a_missing_subdirectory
+- list_worktrees_of_common_dir accepts the store: tests/listing.rs::the_common_directory_must_be_its_own_store
+- list_worktrees_of_common_dir rejects a nested directory: tests/listing.rs::the_common_directory_must_be_its_own_store
+- pick_nearest_indexed_sibling minimizes distance: tests/siblings.rs::picks_the_indexed_sibling_fewest_commits_away
+- unindexed nearer tree is skipped: tests/siblings.rs::picks_the_indexed_sibling_fewest_commits_away
+- unknown distance sorts last: tests/siblings.rs::an_unknown_distance_sorts_last_and_ties_go_to_the_path
+- equal distances use path order: tests/siblings.rs::an_unknown_distance_sorts_last_and_ties_go_to_the_path
+- all distances unknown → first path: tests/siblings.rs::an_unknown_distance_sorts_last_and_ties_go_to_the_path
+- own tree is excluded: tests/siblings.rs::never_itself_and_none_without_an_indexed_sibling
+- no indexed sibling → none: tests/siblings.rs::never_itself_and_none_without_an_indexed_sibling
+- unknown own commit → first indexed path: tests/siblings.rs::never_itself_and_none_without_an_indexed_sibling
+- git_worktree_root identifies distinct checkouts: ../repo-state-worktrees/tests/borrowed.rs::flags_a_worktree_borrowing_the_main_checkout_index
+- git_worktree_root on failed lookup → none: ../repo-state-worktrees/tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
+- temp_dir owns a fresh scratch tree: ../repo-state-worktrees/tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling
+- TestDir::subdir changes the borrowed path and retains cleanup of the parent: ../repo-state-worktrees/tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling
+- sibling without a revision keeps a prunable checkout in the listing: ../repo-state-worktrees/tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling
+- sibling with a revision keeps its head: ../repo-state-worktrees/tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling

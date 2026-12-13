@@ -1,7 +1,7 @@
 //! `select_index_root_for_call_in`: the shared index selection for the data folder a CLI request names.
 
 use super::select_index_root_with_git::select_index_root_with_git;
-use ::shared::git::default_vcs;
+use ::shared_git::default_vcs;
 use std::path::{Path, PathBuf};
 
 /// `select_index_root_for_call` for the data folder `folder` names (a CLI request's raw `CCTING_DIR`): every

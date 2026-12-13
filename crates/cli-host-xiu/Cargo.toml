@@ -11,7 +11,7 @@ cli-host-replies = { path = "../cli-host-replies" }
 cli-support = { path = "../cli-support" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
-shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]

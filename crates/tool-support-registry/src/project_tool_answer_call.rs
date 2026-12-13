@@ -7,7 +7,7 @@ use repo_state::{detect_worktree_index_mismatch, worktree_mismatch_notice, Workt
 use serde_json::{json, Map, Value};
 use server_core::projects::ProjectHandle;
 use server_core::protocol::{FreshSync, ToolCall, ToolResult};
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use shared::sensitive_path::validate_project_path;
 use std::path::Path;
 use tool_support_arguments::{error_result, OPEN_FAILURE_GUIDANCE};

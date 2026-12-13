@@ -15,6 +15,7 @@ builder-seed = { path = "../builder-seed" }
 host-lock = { path = "../host-lock" }
 repo-state = { path = "../repo-state" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 store = { path = "../store" }
 
 [dev-dependencies]

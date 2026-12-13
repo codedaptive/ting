@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use ::shared::git::canonical_path;
+use ::shared_paths::canonical_path;
 
 use crate::Vcs;
 

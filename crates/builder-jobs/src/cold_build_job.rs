@@ -5,7 +5,7 @@ use builder_folder::release_writer_lock_in;
 use builder_holds::{HoldKey, ServiceShared};
 use host_lock::writer::REBUILD_LOCK_FILE;
 use index::{build_project_index, IndexOptions, IndexProgress, IndexResult, ProjectIndexError};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;

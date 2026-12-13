@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs};
-use ::shared::git::default_vcs;
+use ::shared_git::default_vcs;
 
 use crate::jj_sparse_prefixes;
 

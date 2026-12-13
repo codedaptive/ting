@@ -16,3 +16,18 @@ pub use git_root_by_stat::git_root_by_stat;
 pub use is_same_or_below::is_same_or_below;
 pub use nearest_existing_directory::nearest_existing_directory;
 pub use working_copy_root::working_copy_root;
+
+mod paths;
+pub use paths::GitPaths;
+
+/// Preserve the difference between a missing checkout and a failed or interrupted read.
+pub fn repo_error(error: ccvcslib::VcsError) -> repo_api::RepoError {
+    use ccvcslib::VcsError;
+    use repo_api::RepoError;
+    match error {
+        VcsError::NotAWorkingCopy => RepoError::NotAWorkingCopy,
+        VcsError::Unavailable => RepoError::Unavailable,
+        VcsError::Failed(reason) => RepoError::Failed(reason.to_string()),
+        VcsError::Stopped { .. } => RepoError::Stopped,
+    }
+}

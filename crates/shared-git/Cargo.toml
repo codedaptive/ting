@@ -6,9 +6,11 @@ publish.workspace = true
 
 [dependencies]
 ccvcslib.workspace = true
+repo-api = { path = "../repo-api" }
 shared-paths = { path = "../shared-paths" }
 
 [dev-dependencies]
+repo-contract = { path = "../repo-contract" }
 shared = { path = "../shared", features = ["test-support"] }
 
 [target.'cfg(unix)'.dev-dependencies]

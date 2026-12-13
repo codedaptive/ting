@@ -10,6 +10,7 @@ cli-support = { path = "../cli-support" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }
 tool-node = { path = "../tool-node" }

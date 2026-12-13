@@ -200,6 +200,7 @@ roots = [
     "crates/index-types",
     "crates/index-workers",
     "crates/name-segments",
+    "crates/repo-fake",
     "crates/repo-state-candidates",
     "crates/repo-state-freshness",
     "crates/repo-state-git",

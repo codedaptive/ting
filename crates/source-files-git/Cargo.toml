@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 ccvcslib.workspace = true
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 source-files-ignore = { path = "../source-files-ignore" }
 source-files-paths = { path = "../source-files-paths" }
 

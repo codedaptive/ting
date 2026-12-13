@@ -15,6 +15,7 @@ serde_json.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 
 [dev-dependencies]
 cli-support = { path = "../cli-support", features = ["test-support"] }

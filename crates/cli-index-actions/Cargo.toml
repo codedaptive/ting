@@ -14,6 +14,8 @@ index = { path = "../index" }
 repo-state = { path = "../repo-state" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
+shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 watcher = { path = "../watcher" }

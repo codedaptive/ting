@@ -13,6 +13,7 @@ index = { path = "../index" }
 search = { path = "../search" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 watcher = { path = "../watcher" }

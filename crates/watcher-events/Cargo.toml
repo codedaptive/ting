@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 notify.workspace = true
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 source-files = { path = "../source-files" }
 watcher-bursts = { path = "../watcher-bursts" }
 watcher-policy = { path = "../watcher-policy" }

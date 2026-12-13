@@ -2,7 +2,7 @@ use crate::lock::{with_record_lock, LOCK_WAIT};
 use crate::merge::{merge_record, now_iso, RegisterOptions, PROJECT_FLAG_PINNED};
 use crate::paths::record_path;
 use crate::records::{parse_record, write_record, RegisteredProject};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::io;
 use std::path::Path;
 

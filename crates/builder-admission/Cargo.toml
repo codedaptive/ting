@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }

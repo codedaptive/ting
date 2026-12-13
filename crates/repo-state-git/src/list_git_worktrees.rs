@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use super::GitWorktreeEntry;
-use ::shared::git::canonical_path;
-use ::shared::git::nearest_existing_directory;
+use ::shared_paths::canonical_path;
+use ::shared_git::nearest_existing_directory;
 use crate::Vcs;
 
 /// The fork's `listGitWorktrees`: the main checkout and each linked worktree (prunable ones whose folder is gone

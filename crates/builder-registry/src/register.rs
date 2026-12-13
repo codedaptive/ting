@@ -4,7 +4,7 @@ use crate::merge::{merge_layer, merge_record, now_iso, RegisterOptions, PROJECT_
 use crate::paths::{invalid_input, layer_path, record_path};
 use crate::records::{parse_record, write_record, RegisteredProject};
 use builder_seed::discard_replaced_index;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::io;
 use std::path::Path;
 

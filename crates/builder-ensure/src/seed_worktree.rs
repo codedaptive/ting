@@ -5,7 +5,7 @@ use builder_holds::{await_job_until, hold_root, HoldKey, ServiceShared, ServiceS
 use builder_protocol::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
 use builder_registry::copy_in_applies;
 use repo_state::git_worktree_root;
-use shared::git::{canonical_path, default_vcs};
+use shared_git::{canonical_path, default_vcs};
 use shared::sensitive_path::validate_project_path_with_home;
 use std::path::Path;
 use std::sync::MutexGuard;

@@ -5,7 +5,7 @@ use builder_protocol::EnsureOutcome;
 use builder_queue::JobKind;
 use builder_seed::sibling_indexes;
 use repo_state::{git_worktree_root, list_git_worktrees, pick_nearest_indexed_sibling, GitCommitDistance};
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::{Path, PathBuf};
 
 /// The worktree `path` is in and the sibling worktree nearest it by commits with an index in `folder` (None: the

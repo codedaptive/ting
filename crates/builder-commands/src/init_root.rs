@@ -6,7 +6,7 @@ use builder_holds::{HoldKey, ServiceShared};
 use builder_protocol::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
 use host_lock::writer::WRITER_LOCK_FILE;
 use index::discard_project_index;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::io::ErrorKind;
 use std::path::Path;
 use store::location::{create_directory_in, database_path_in, has_schemaless_db_in};

@@ -12,7 +12,7 @@ use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at
 use ::index::read_index_status_facts;
 use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, WorktreeIndexMismatch};
 use ::server_core::projects::ProjectHandle;
-use ::shared::git::default_vcs;
+use ::shared_git::default_vcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};

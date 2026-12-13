@@ -9,7 +9,6 @@ pub use sensitive_path::{
     validate_project_path, validate_project_path_with_home,
 };
 pub use shared_files::*;
-pub use shared_git as git;
 pub use shared_model::*;
 pub use shared_paths::sensitive_path;
 pub use shared_text::*;

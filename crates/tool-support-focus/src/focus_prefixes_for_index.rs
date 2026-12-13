@@ -2,7 +2,7 @@
 //! No sibling test: the tests in crates/tessera/tests/tools/focus_prefixes.rs prove it over real git repositories.
 
 use ::server_core::focus::session_focus_entries;
-use ::shared::git::{canonical_with_missing_tail, git_root_by_stat};
+use ::shared_git::{canonical_with_missing_tail, git_root_by_stat};
 use std::path::Path;
 
 /// The fork's `focusPrefixesForIndex`: `None` means unfiltered, an empty list means no file of this index

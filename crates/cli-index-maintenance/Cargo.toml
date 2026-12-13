@@ -9,6 +9,7 @@ cli-index-actions = { path = "../cli-index-actions" }
 cli-index-progress = { path = "../cli-index-progress" }
 cli-support = { path = "../cli-support" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 
 [dev-dependencies]
 index = { path = "../index" }

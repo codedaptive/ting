@@ -5,7 +5,7 @@ use builder_registry::{
     layer_path, register_project_over_with, registered_project_of, ProjectKind, RegisterOptions, RegisteredProject,
 };
 use builder_seed::{discard_index_files, discard_replaced_index};
-use shared::git::{canonical_path, default_vcs, git_common_dir};
+use shared_git::{canonical_path, default_vcs, git_common_dir};
 use std::path::Path;
 use store::location::database_path_in;
 use watch_sync::WatchSyncError;

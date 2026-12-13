@@ -1,5 +1,5 @@
 use repo_state_git::*;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use shared::test_repo::{add_worktree, git as run_git, init_repo, TempDir};
 
 #[test]

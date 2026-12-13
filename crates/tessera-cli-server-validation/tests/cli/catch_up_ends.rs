@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use ::shared::git::canonical_path;
+use ::shared_paths::canonical_path;
 
 /// Every catch-up end the builder recorded for `root` in `<state>/builder.log`, oldest first
 /// (`crates/builder/src/builder/format_job_line.rs`). A line ending ` job end catch-up <root key> ok` gives `Ok(())`;

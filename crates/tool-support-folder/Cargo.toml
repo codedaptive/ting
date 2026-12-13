@@ -8,6 +8,7 @@ publish.workspace = true
 ccvcslib.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project" }

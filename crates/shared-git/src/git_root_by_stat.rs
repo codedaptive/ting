@@ -1,7 +1,7 @@
 //! The nearest git entry at or above the real location of a call's path, without spawning git.
 
-use super::{canonical_with_missing_tail, default_vcs};
-use ccvcslib::{OwnRepository, Vcs};
+use super::{default_vcs, GitPaths};
+use repo_api::RepositoryPaths;
 use std::path::{Path, PathBuf};
 
 /// The first ancestor of `project_path` that the program's `Vcs` (`default_vcs`) calls a repository of its own in
@@ -10,14 +10,5 @@ use std::path::{Path, PathBuf};
 /// (a FIFO or a socket) does not mark a root.
 /// Resolve the existing prefix first so a symlink with a missing tail follows its target's ancestors.
 pub fn git_root_by_stat(project_path: &Path) -> Option<PathBuf> {
-    let vcs = default_vcs();
-    canonical_with_missing_tail(project_path)
-        .ancestors()
-        .find(|dir| {
-            matches!(
-                vcs.own_repository(dir),
-                Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)
-            )
-        })
-        .map(Path::to_path_buf)
+    GitPaths(&default_vcs()).root_by_stat(project_path)
 }

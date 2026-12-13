@@ -1,6 +1,6 @@
 //! The cheap gate that keeps reads of an open, held index off the builder's request pipe.
 
-use ::shared::git::git_root_by_stat;
+use ::shared_git::git_root_by_stat;
 use crate::builder::ProjectBuilder;
 use crate::engine::Engine;
 use ::host_lock::writer::writer_pid_path_in;

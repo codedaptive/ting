@@ -1,6 +1,6 @@
 //! The initialized index in a named data folder, for a request that carries its own `CCTING_DIR`.
 
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::store::location::is_initialized_in;
 use std::path::{Path, PathBuf};
 

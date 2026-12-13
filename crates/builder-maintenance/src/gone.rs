@@ -2,7 +2,7 @@ use builder_folder::index_folder;
 use builder_holds::{release_every_hold, release_hold, HoldKey, HoldPhase, ServiceShared};
 use builder_protocol::StepOutcome;
 use builder_registry::sweep_worktrees;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::Path;
 use store::location::database_path_in;
 

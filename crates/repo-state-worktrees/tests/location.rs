@@ -1,6 +1,6 @@
 use repo_state_git::GitVcs;
 use repo_state_worktrees::{locate_repository, LocatedRepository};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use shared::test_repo::{add_worktree, init_repo, TempDir};
 
 #[test]

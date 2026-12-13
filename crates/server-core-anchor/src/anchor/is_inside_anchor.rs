@@ -1,9 +1,9 @@
 //! The inside/outside rule of the repo anchor.
 
 use super::RepoAnchor;
-use ::shared::git::canonical_with_missing_tail;
-use ::shared::git::git_common_dir;
-use ::shared::git::is_same_or_below;
+use ::shared_git::canonical_with_missing_tail;
+use ::shared_git::git_common_dir;
+use ::shared_git::is_same_or_below;
 use std::path::Path;
 
 /// True when `path` (absolute) belongs to the repository `anchor` answers for.

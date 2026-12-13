@@ -13,7 +13,7 @@ use ::server_core::protocol::ToolRegistry;
 use ::server_host::supervise::arm_startup_alarm;
 use ::server_host::supervise::startup_handshake_timeout;
 use ::server_host::supervise::HeardInput;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::io::{BufRead, Write};
 use std::path::Path;
 

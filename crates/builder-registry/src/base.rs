@@ -5,7 +5,7 @@ use crate::records::RegisteredProject;
 use crate::register::register_project_with;
 use builder_seed::discard_replaced_index;
 use repo_state::{Vcs, VcsError};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};

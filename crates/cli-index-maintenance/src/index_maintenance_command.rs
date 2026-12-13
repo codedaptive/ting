@@ -10,7 +10,7 @@ use cli_index_progress::parse_index_args;
 use cli_index_progress::IndexOptions;
 use ::cli_support::{clack_log, ClackLevel, Glyphs};
 use ::cli_support::ServeEnv;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 

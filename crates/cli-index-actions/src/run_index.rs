@@ -10,7 +10,7 @@ use ::cli_support::ServeEnv;
 use super::offer_index_ignored_repos::offer_index_ignored_repos;
 use super::request_index_build::request_index_build;
 use ::shared::unsafe_index_root_reason;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
 use ::index::IndexProgress;

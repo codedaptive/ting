@@ -13,6 +13,7 @@ host-lock = { path = "../host-lock" }
 index = { path = "../index" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 watch-sync = { path = "../watch-sync" }
 
 [features]

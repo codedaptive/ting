@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 server-core-selection = { path = "../server-core-selection" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 store = { path = "../store" }
 
 [dev-dependencies]

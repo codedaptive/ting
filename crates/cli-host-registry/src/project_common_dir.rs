@@ -1,7 +1,7 @@
 //! `project_common_dir`: the git common dir `project pin` records for a root (spec rule 11).
 
 use ::builder::registry::registered_project_of;
-use ::shared::git::git_common_dir;
+use ::shared_git::git_common_dir;
 use std::path::Path;
 
 /// The git common dir to record for `root`: the one its registry record already holds, else `git_common_dir`'s

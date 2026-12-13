@@ -1,6 +1,6 @@
 use builder_protocol::{RefusalReason, RefusedPath};
 use index::{path_scope_in, ScopeVerdict};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::{Component, Path, PathBuf};
 
 /// Splits `paths` into the ones to sync under `root` and the refused ones. A path is outside the root when it is

@@ -11,7 +11,7 @@ use super::write_xiu_answer::write_xiu_answer;
 use super::xiu_form::XiuForm;
 use super::xiu_help::xiu_help;
 use ::cli_support::Glyphs;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use serde_json::{Map, Value};
 use std::io::{Read, Write};
 use std::path::Path;

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use shared::Language;
 use source_files::load_scan_config;
 

@@ -3,7 +3,7 @@
 use ::builder::registry::unregister_project;
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;
 

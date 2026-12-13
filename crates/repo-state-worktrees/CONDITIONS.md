@@ -1,0 +1,35 @@
+# Repository boundaries
+
+- The real checkout relationships adapter meets the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::layout
+- detect_worktree_index_mismatch returns the linked root and its borrowed index: tests/borrowed.rs::flags_a_worktree_borrowing_the_main_checkout_index
+- git_common_dir identifies the shared store: tests/borrowed.rs::flags_a_worktree_borrowing_the_main_checkout_index
+- own root → no warning: tests/borrowed.rs::nothing_when_the_index_is_in_the_same_tree_or_a_subfolder_of_it
+- descendant of own root → no warning: tests/borrowed.rs::nothing_when_the_index_is_in_the_same_tree_or_a_subfolder_of_it
+- unversioned start → no mismatch: tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
+- index outside checkout → none: tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
+- index in subfolder → none: tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
+- different repositories → no mismatch: tests/borrowed.rs::nothing_for_a_nested_repository_the_parent_index_covers
+- git_common_dir on failure → none: tests/borrowed.rs::still_flags_when_a_common_dir_is_unknown
+- unconfirmed common directory still allows a warning: tests/borrowed.rs::still_flags_when_a_common_dir_is_unknown
+- locate_repository prefers a verified link: tests/location.rs::a_linked_checkout_identifies_its_repository_even_with_a_different_record
+- absent checkout with verified record → recorded store: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
+- invalid record → none: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
+- malformed marker prevents fallback: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
+- worktree_in_listing follows symlinks: tests/membership.rs::listed_by_device_and_inode
+- missing listed root is skipped: tests/membership.rs::listed_by_device_and_inode
+- empty list → not listed: tests/membership.rs::listed_by_device_and_inode
+- unverified root → unchecked: tests/membership.rs::listed_by_device_and_inode
+- missing checkout → unchecked: tests/membership.rs::listed_by_device_and_inode
+- line break → unchecked: tests/membership.rs::listed_by_device_and_inode
+- matching identity overrides an unchecked entry: tests/membership.rs::listed_by_device_and_inode
+- classify_nested_repository_vcs keeps the relative prefix on a missing path: tests/nested.rs::an_embedded_clone_below_the_index_root_is_nested_with_its_prefix
+- index root itself → not nested: tests/nested.rs::the_index_roots_own_tree_and_its_linked_worktrees_are_not_nested
+- linked tree sharing store → not nested: tests/nested.rs::the_index_roots_own_tree_and_its_linked_worktrees_are_not_nested
+- ancestor of index → not nested: tests/nested.rs::the_index_roots_own_tree_and_its_linked_worktrees_are_not_nested
+- repository under a plain index → nested: tests/nested.rs::an_index_root_outside_any_repository_counts_as_nested
+- unavailable start → unknown without candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
+- unavailable index → unknown with candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
+- nested_repository_below keeps the candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
+- worktree_mismatch_warning names both paths and the recovery command: tests/messages.rs::warning_names_both_trees_and_the_fix
+- worktree_mismatch_notice gives the remedy on one line: tests/messages.rs::notice_names_both_trees_and_the_fix_on_one_line
+- A prunable entry before a live checkout does not hide its identity: tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling

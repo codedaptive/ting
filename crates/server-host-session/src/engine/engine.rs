@@ -2,7 +2,7 @@
 
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome, UnbuiltDirectory};
 use ::server_core::protocol::building_note::building_note;
-use ::shared::git::canonical_with_missing_tail;
+use ::shared_git::canonical_with_missing_tail;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use crate::maintenance::{wall_clock_ms, LastCall};

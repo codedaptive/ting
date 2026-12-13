@@ -73,6 +73,8 @@ server-host-builder = { path = "../server-host-builder" }
 server-host-daemon = { path = "../server-host-daemon" }
 server-host-session = { path = "../server-host-session" }
 shared = { path = "../shared", features = ["test-support"] }
+shared-git = { path = "../shared-git" }
+shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }

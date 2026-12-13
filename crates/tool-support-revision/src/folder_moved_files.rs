@@ -3,7 +3,7 @@
 //! proves it through explore; `moved_files_tests.rs` proves the rule it applies.
 
 use crate::moved_files::moved_files;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use shared::FileRecord;
 use std::path::Path;
 

@@ -14,7 +14,7 @@ use ::cli_support::{cli_data_folder, clack_intro, clack_log, clack_outro, ClackL
 use ::cli_support::ServeEnv;
 use ::server_host::control::request_project_init;
 use ::shared::unsafe_index_root_reason;
-use ::shared::git::canonical_with_missing_tail;
+use ::shared_git::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
 use ::store::location::index_dir_name;
 use ::store::location::database_path;

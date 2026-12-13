@@ -9,7 +9,7 @@ use tool_orphans_model::{OrphansIo, SearchHits};
 use tool_orphans_report::OrphansReport;
 use tool_orphans_store::orphans_store_over;
 use ::server_core::projects::ProjectHandle;
-use ::shared::git::default_vcs;
+use ::shared_git::default_vcs;
 use ::store::{EdgeReads, FileReads, NodeReads, ReferenceReads, StateRead, StoreError, SyncReads};
 use ::tool_support::completeness::{stale_files, unheld_paths, used_records, NotIndexedCounts};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};

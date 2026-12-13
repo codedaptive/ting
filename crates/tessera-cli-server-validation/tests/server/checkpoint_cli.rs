@@ -18,7 +18,7 @@ use ::host_lock::writer::{
 };
 use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
-use ::shared::git::canonical_with_missing_tail;
+use ::shared_git::canonical_with_missing_tail;
 use ::store::location::database_path;
 use serde_json::Value;
 

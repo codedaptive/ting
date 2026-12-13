@@ -4,9 +4,10 @@ use std::path::{Component, Path};
 
 use super::common_dir_answer::CommonDirAnswer;
 use super::same_directory::same_directory;
-use super::{git_common_dir, git_worktree_root, NestedRepository, NestedVerdict};
-use ::shared::git::canonical_path;
-use ::shared::git::nearest_existing_directory;
+use super::{git_common_dir, NestedRepository, NestedVerdict};
+use ::shared_paths::canonical_path;
+use repo_api::RepositoryPaths;
+use shared_git::GitPaths;
 use crate::Vcs;
 
 /// The fork's `classifyNestedRepository`. The up-walk to the nearest index crosses a nested repository's boundary
@@ -15,10 +16,7 @@ use crate::Vcs;
 /// repository of its nearest existing folder.
 pub fn classify_nested_repository_vcs(vcs: &dyn Vcs, start_path: &Path, index_root: &Path) -> NestedVerdict {
     let unknown = NestedVerdict::Unknown { assumed_nested: None };
-    let Some(dir) = nearest_existing_directory(start_path) else {
-        return unknown;
-    };
-    let Some(repo_root) = git_worktree_root(vcs, &dir) else {
+    let Some(repo_root) = GitPaths(vcs).working_copy_root(start_path) else {
         return unknown;
     };
     let index_real = canonical_path(index_root);

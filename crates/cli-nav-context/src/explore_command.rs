@@ -6,7 +6,7 @@ use cli_nav_support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
 use ::cli_support::{ask_server_tool, cli_data_folder};
 use ::cli_support::ControlFailure;
 use ::cli_support::Glyphs;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::DEFAULT_INDEX_DIR;
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;

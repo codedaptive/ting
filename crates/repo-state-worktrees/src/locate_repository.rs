@@ -3,10 +3,12 @@
 
 use std::path::Path;
 
-use ::shared::git::canonical_path;
+use ::shared_paths::canonical_path;
 
 use super::LocatedRepository;
-use crate::{Vcs, WorktreeLink};
+use crate::Vcs;
+use repo_api::{RepositoryPaths, WorktreeLink};
+use shared_git::GitPaths;
 
 /// The fork's `locateRepository` with `dotGitKind` and `readPrefixedLine` (teardown.ts:223-294, fork 4fdda779).
 /// `vcs.worktree_link` reads `<worktree>/.git`: when it is a `gitdir: ` file whose admin dir's `commondir` names a
@@ -23,7 +25,7 @@ pub fn locate_repository(
     worktree: &Path,
     recorded_common_dir: Option<&Path>,
 ) -> Option<LocatedRepository> {
-    match vcs.worktree_link(worktree).ok()? {
+    match GitPaths(vcs).worktree_link(worktree).ok()? {
         WorktreeLink::Linked { common, .. } => common
             .filter(|dir| is_own_common_dir(vcs, dir))
             .map(|common_dir| LocatedRepository { common_dir, from_git_file: true }),

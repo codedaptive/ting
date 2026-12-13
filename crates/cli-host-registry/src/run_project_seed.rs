@@ -6,7 +6,7 @@ use ::builder_process::{BuilderClient, BuilderClientOptions};
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::server_host::control::request_project_seed;
 use ::server_host::daemon::ServerPaths;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;
 use std::time::Duration;

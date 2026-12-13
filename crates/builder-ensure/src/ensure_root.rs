@@ -6,7 +6,7 @@ use builder_protocol::EnsureOutcome;
 use builder_registry::project_layer_of;
 use builder_seed::is_abandoned_index;
 use repo_state::git_worktree_root;
-use shared::git::{canonical_path, default_vcs};
+use shared_git::{canonical_path, default_vcs};
 use shared::sensitive_path::validate_project_path_with_home;
 use std::path::{Path, PathBuf};
 use store::location::database_path_in;

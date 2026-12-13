@@ -3,7 +3,7 @@ use builder_queue::QueuedJob;
 use builder_registry::{register_project_with, RegisterOptions};
 use builder_seed::{discard_replaced_index, seed_from_sibling, SeedError, SeedMethod, SeedResult};
 use repo_state::git_common_dir;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use store::Store;

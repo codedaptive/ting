@@ -1,4 +1,4 @@
-use shared::git::{canonical_path, git_root_by_stat};
+use shared_git::{canonical_path, git_root_by_stat};
 use shared::sensitive_path::{unsafe_index_root_reason, validate_project_path_with_home};
 use std::path::Path;
 

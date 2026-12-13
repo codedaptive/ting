@@ -1,10 +1,7 @@
-//! The version-control seam of repo-state: `::vcs`'s `Vcs` and `GitVcs`, re-exported for the crates above, which
-//! the worktree functions take, with the types its answers carry (among them `IgnoreRuleFile` and its `IgnoreRole`,
-//! from `ignore_rule_files_by_role`) and `CallControl`, the deadline and cancel handle a `GitVcs::under` call runs
-//! under; and, for tests, `FakeVcs` and the test-folder support (`TestDir`, `temp_dir`). The path helpers
-//! (`canonical_path`, `nearest_existing_directory`) are `::shared::git`'s, used as they are.
+//! Client types retained for callers that supply a Vcs, including deadline-bound Git clients.
+//! Tests can also supply a closure-based client and a temporary checkout.
 
-pub use ::vcs::{
+pub use ccvcslib::{
     CallControl, ChangeKind, ChangedPath, GitVcs, IgnoreRole, IgnoreRuleFile, OwnRepository, Revision,
     SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles, WorktreeLink,
 };
