@@ -1,0 +1,10 @@
+[package]
+name = "cli-index-sync"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+cli-index-progress = { path = "../cli-index-progress" }
+cli-support = { path = "../cli-support" }

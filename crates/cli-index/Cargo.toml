@@ -5,28 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-builder = { path = "../builder" }
-cli-support = { path = "../cli-support" }
-extract-base = { path = "../extract-base" }
-host-lock = { path = "../host-lock" }
-index = { path = "../index" }
-repo-state = { path = "../repo-state" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-server-host = { path = "../server-host" }
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
-watcher = { path = "../watcher" }
-
-[dev-dependencies]
-cli = { path = "../cli" }
-repo-state = { path = "../repo-state", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
-
-[build-dependencies]
-ccvcslib.workspace = true
+cli-index-maintenance = { path = "../cli-index-maintenance" }
+cli-index-small = { path = "../cli-index-small" }
+cli-index-status = { path = "../cli-index-status" }
 
 [features]
 test-support = []

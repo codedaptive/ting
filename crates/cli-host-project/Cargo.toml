@@ -1,0 +1,18 @@
+[package]
+name = "cli-host-project"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-host-project-args = { path = "../cli-host-project-args" }
+cli-host-registry = { path = "../cli-host-registry" }
+cli-support = { path = "../cli-support" }
+server-host = { path = "../server-host" }
+
+[dev-dependencies]
+index = { path = "../index" }
+serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }
+tool-support = { path = "../tool-support", features = ["test-support"] }

@@ -5,15 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-cli-support = { path = "../cli-support" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-server-host = { path = "../server-host" }
-shared = { path = "../shared" }
-
-[dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
+cli-botlink-args = { path = "../cli-botlink-args" }
+cli-botlink-operations = { path = "../cli-botlink-operations" }
+cli-botlink-transport = { path = "../cli-botlink-transport" }
 
 [features]
 test-support = []

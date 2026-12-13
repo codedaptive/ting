@@ -1,0 +1,16 @@
+[package]
+name = "cli-index-maintenance"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-index-actions = { path = "../cli-index-actions" }
+cli-index-progress = { path = "../cli-index-progress" }
+cli-support = { path = "../cli-support" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+index = { path = "../index" }
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }

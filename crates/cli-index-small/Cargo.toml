@@ -1,0 +1,19 @@
+[package]
+name = "cli-index-small"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-index-locks = { path = "../cli-index-locks" }
+cli-index-unlock = { path = "../cli-index-unlock" }
+cli-support = { path = "../cli-support" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+
+[build-dependencies]
+ccvcslib.workspace = true
+cli-index-stamp = { path = "../cli-index-stamp" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

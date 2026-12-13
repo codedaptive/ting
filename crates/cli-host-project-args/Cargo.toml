@@ -1,0 +1,13 @@
+[package]
+name = "cli-host-project-args"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+index = { path = "../index" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

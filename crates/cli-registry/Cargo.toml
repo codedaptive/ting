@@ -1,0 +1,32 @@
+[package]
+name = "cli-registry"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-host = { path = "../cli-host" }
+cli-index = { path = "../cli-index" }
+cli-nav = { path = "../cli-nav" }
+search = { path = "../search" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+tool-blast = { path = "../tool-blast" }
+tool-changed = { path = "../tool-changed" }
+tool-explore = { path = "../tool-explore" }
+tool-grep = { path = "../tool-grep" }
+tool-nav = { path = "../tool-nav" }
+tool-node = { path = "../tool-node" }
+tool-orphans = { path = "../tool-orphans" }
+tool-parse-check = { path = "../tool-parse-check" }
+tool-status = { path = "../tool-status" }
+tool-support = { path = "../tool-support" }
+tool-suspects = { path = "../tool-suspects" }
+tool-symbol = { path = "../tool-symbol" }
+
+[dev-dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }
+tool-status = { path = "../tool-status", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

@@ -5,34 +5,15 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-builder = { path = "../builder" }
-builder-process = { path = "../builder-process" }
-cli-support = { path = "../cli-support" }
-graph = { path = "../graph" }
-host-lock = { path = "../host-lock" }
-index = { path = "../index" }
-regex.workspace = true
-repo-state = { path = "../repo-state" }
-search = { path = "../search" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-server-host = { path = "../server-host" }
-shared = { path = "../shared" }
-store = { path = "../store" }
-tool-blast = { path = "../tool-blast" }
-tool-explore = { path = "../tool-explore" }
-tool-grep = { path = "../tool-grep" }
-tool-orphans = { path = "../tool-orphans" }
-tool-suspects = { path = "../tool-suspects" }
-tool-support = { path = "../tool-support" }
-
-[dev-dependencies]
-cli-support = { path = "../cli-support", features = ["test-support"] }
-host-lock = { path = "../host-lock", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
-server-host = { path = "../server-host", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+cli-host-checks = { path = "../cli-host-checks" }
+cli-host-forms = { path = "../cli-host-forms" }
+cli-host-grep = { path = "../cli-host-grep" }
+cli-host-harness = { path = "../cli-host-harness" }
+cli-host-hook = { path = "../cli-host-hook" }
+cli-host-install = { path = "../cli-host-install" }
+cli-host-project = { path = "../cli-host-project" }
+cli-host-server = { path = "../cli-host-server" }
+cli-host-xiu = { path = "../cli-host-xiu" }
 
 [features]
 test-support = []

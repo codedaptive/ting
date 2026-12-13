@@ -1,0 +1,23 @@
+[package]
+name = "cli-nav-graph"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-nav-answers = { path = "../cli-nav-answers" }
+cli-nav-render = { path = "../cli-nav-render" }
+cli-nav-support = { path = "../cli-nav-support" }
+cli-nav-traversal = { path = "../cli-nav-traversal" }
+cli-support = { path = "../cli-support" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-nav = { path = "../tool-nav" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+cli-nav-support = { path = "../cli-nav-support", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

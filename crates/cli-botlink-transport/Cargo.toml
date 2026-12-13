@@ -1,0 +1,18 @@
+[package]
+name = "cli-botlink-transport"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-botlink-args = { path = "../cli-botlink-args" }
+cli-botlink-operations = { path = "../cli-botlink-operations" }
+cli-support = { path = "../cli-support" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+server-host = { path = "../server-host" }
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }
+server-host = { path = "../server-host", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

@@ -1,0 +1,20 @@
+[package]
+name = "cli-nav-support"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-support = { path = "../cli-support" }
+host-lock = { path = "../host-lock" }
+search = { path = "../search" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+
+[features]
+test-support = ["tool-support/test-support"]

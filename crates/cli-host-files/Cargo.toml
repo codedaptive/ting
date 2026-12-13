@@ -1,0 +1,17 @@
+[package]
+name = "cli-host-files"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-host-harness = { path = "../cli-host-harness" }
+cli-host-json = { path = "../cli-host-json" }
+cli-host-manifest = { path = "../cli-host-manifest" }
+cli-host-toml = { path = "../cli-host-toml" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+
+[dev-dependencies]
+cli-host-harness = { path = "../cli-host-harness", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

@@ -1,0 +1,10 @@
+[package]
+name = "cli-host-validation"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-host-forms = { path = "../cli-host-forms" }
+serde_json.workspace = true
+tool-suspects = { path = "../tool-suspects" }

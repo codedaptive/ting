@@ -1,0 +1,17 @@
+[package]
+name = "cli-host-registry"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+builder-process = { path = "../builder-process" }
+cli-support = { path = "../cli-support" }
+serde_json.workspace = true
+server-host = { path = "../server-host" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

@@ -1,0 +1,22 @@
+[package]
+name = "cli-nav-context"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-nav-support = { path = "../cli-nav-support" }
+cli-support = { path = "../cli-support" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-explore = { path = "../tool-explore" }
+tool-node = { path = "../tool-node" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+index = { path = "../index" }
+search = { path = "../search" }
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

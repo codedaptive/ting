@@ -1,0 +1,20 @@
+[package]
+name = "cli-index-offers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+cli-index-progress = { path = "../cli-index-progress" }
+cli-support = { path = "../cli-support" }
+index = { path = "../index" }
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+watcher = { path = "../watcher" }
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

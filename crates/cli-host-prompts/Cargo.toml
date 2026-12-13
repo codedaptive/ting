@@ -1,0 +1,19 @@
+[package]
+name = "cli-host-prompts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-host-frontload = { path = "../cli-host-frontload" }
+cli-host-text = { path = "../cli-host-text" }
+cli-support = { path = "../cli-support" }
+search = { path = "../search" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+server-host = { path = "../server-host" }
+
+[dev-dependencies]
+index = { path = "../index" }
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }

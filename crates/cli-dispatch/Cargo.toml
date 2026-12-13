@@ -1,0 +1,16 @@
+[package]
+name = "cli-dispatch"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-botlink = { path = "../cli-botlink" }
+cli-host = { path = "../cli-host" }
+cli-index = { path = "../cli-index" }
+cli-nav = { path = "../cli-nav" }
+cli-registry = { path = "../cli-registry" }
+cli-routes = { path = "../cli-routes" }
+cli-support = { path = "../cli-support" }
+server-host = { path = "../server-host" }
+shared = { path = "../shared" }

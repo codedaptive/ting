@@ -1,0 +1,17 @@
+[package]
+name = "cli-host-injection"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-host-frontload = { path = "../cli-host-frontload" }
+cli-host-prompts = { path = "../cli-host-prompts" }
+cli-host-text = { path = "../cli-host-text" }
+cli-support = { path = "../cli-support" }
+shared = { path = "../shared" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

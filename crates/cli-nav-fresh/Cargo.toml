@@ -1,0 +1,15 @@
+[package]
+name = "cli-nav-fresh"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-nav-race = { path = "../cli-nav-race" }
+repo-state = { path = "../repo-state" }
+server-core = { path = "../server-core" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+repo-state = { path = "../repo-state", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

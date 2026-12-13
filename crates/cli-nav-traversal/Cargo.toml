@@ -1,0 +1,17 @@
+[package]
+name = "cli-nav-traversal"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-nav-support = { path = "../cli-nav-support" }
+graph = { path = "../graph" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

@@ -1,0 +1,8 @@
+[package]
+name = "cli-host-layers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }

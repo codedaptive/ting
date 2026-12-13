@@ -1,0 +1,25 @@
+[package]
+name = "cli-nav-server"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-nav-cycles = { path = "../cli-nav-cycles" }
+cli-nav-graph = { path = "../cli-nav-graph" }
+cli-nav-hierarchy = { path = "../cli-nav-hierarchy" }
+cli-nav-listing = { path = "../cli-nav-listing" }
+cli-nav-options = { path = "../cli-nav-options" }
+cli-nav-query = { path = "../cli-nav-query" }
+cli-nav-support = { path = "../cli-nav-support" }
+cli-support = { path = "../cli-support" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+index = { path = "../index" }
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }
+tool-node = { path = "../tool-node" }
+tool-support = { path = "../tool-support", features = ["test-support"] }

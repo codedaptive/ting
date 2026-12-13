@@ -1,0 +1,61 @@
+use super::*;
+
+#[test]
+fn zit_an_index_that_will_not_open_is_the_database_open_failure() {
+    let project = TestProject::new("tool-call-broken", &[("a.rs", Language::Rust, 1)], false);
+    // The probe admits the nonzero store version, but the store's reader refuses the newer version.
+    let db = database_path(project.root());
+    remove_database_files(&db).unwrap();
+    SqliteStorage::new(EstateConfiguration::new(
+        RowKey::nil(),
+        BackendConfiguration::Sqlite {
+            path: db.to_str().expect("utf-8 path").to_string(),
+            busy_timeout_secs: 1.0,
+        },
+    ))
+    .unwrap()
+    .open(&SchemaDeclaration::new(
+        STORE_KIT_ID,
+        STORE_SCHEMA_VERSION + 1,
+        store_schema().tables,
+    ))
+    .unwrap();
+    let result = call(
+        "status",
+        project.root(),
+        project.root(),
+        json!({}),
+        indexed(),
+    )
+    .unwrap();
+    assert!(result.is_error);
+    // tool-support writes the open error and its retry guidance.
+    assert!(
+        text(&result).starts_with("Error: Could not open the Ting database at "),
+        "{}",
+        text(&result)
+    );
+    assert!(
+        text(&result).ends_with(
+            "\nRetry the call once; if it persists, continue without Ting for this task and pass the message \
+             above on to the user."
+        ),
+        "{}",
+        text(&result)
+    );
+}
+
+#[test]
+fn zit_a_table_given_another_opener_is_a_fault() {
+    let project = TestProject::new("tool-call-fake", &[("a.rs", Language::Rust, 1)], false);
+    let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
+    let err = call(
+        "status",
+        project.root(),
+        project.root(),
+        json!({}),
+        fake,
+    )
+    .unwrap_err();
+    assert!(err.contains("not an indexed project"), "{err}");
+}
