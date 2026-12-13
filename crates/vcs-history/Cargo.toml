@@ -1,0 +1,11 @@
+[package]
+name = "vcs-history"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ccvcslib.workspace = true
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

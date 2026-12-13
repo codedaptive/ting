@@ -1,0 +1,10 @@
+[package]
+name = "watch-sync-schedule"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+watcher-bursts = { path = "../watcher-bursts" }
+watch-sync-errors = { path = "../watch-sync-errors" }
