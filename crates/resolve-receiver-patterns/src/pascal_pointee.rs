@@ -1,9 +1,9 @@
 //! `pascal_pointee`: the type a Pascal pointer or class-reference type stands for.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, NodeKind};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, NodeKind};
 
 /// A `//` comment to the end of the line, or a `{ … }` comment. `.` in JavaScript stops at `\r`, U+2028 and U+2029
 /// as well as `\n`.

@@ -1,9 +1,9 @@
 use serde_json::{json, Map};
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Provenance;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Edge;
+use shared_model::EdgeKind;
+use shared_model::Provenance;
 
 pub(crate) const TYPE_QUALIFIED_CALL: &str = "type-qualified-call";
 

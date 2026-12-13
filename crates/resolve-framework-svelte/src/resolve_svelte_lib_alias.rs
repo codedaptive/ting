@@ -1,9 +1,9 @@
 //! SvelteKit's `$lib/` import alias (fork 4fdda779 src/resolution/frameworks/svelte.ts:105-124): `$lib/x` names
 //! `src/lib/x`, tried with the fork's suffixes in order; the first existing file with nodes wins.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, ReferenceKind};
 
 /// svelte.ts:111, in the fork's order: the exact path, then file extensions, then a directory's index.
 const SUFFIXES: [&str; 6] = ["", ".ts", ".js", ".svelte", "/index.ts", "/index.js"];

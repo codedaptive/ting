@@ -7,7 +7,7 @@ use crate::directives_of::directives_of;
 use resolve_dart_packages::LibraryCx;
 use crate::library_of::library_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// At most this many files up a part chain lend their imports (fork `dart-libraries.ts:782`), the bound `scope_of`
 /// keeps too, so a cycle of parts ends.

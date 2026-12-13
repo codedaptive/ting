@@ -4,9 +4,9 @@ use resolve_rust_context::rust_lines_of;
 use resolve_rust_types::rust_name_captures;
 use resolve_rust_type_lookup::rust_type_text_at;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// A field's written type and whether its own declaration has `#[pin]` (fork `rustFieldDeclaration`).
 pub(crate) fn rust_field_declaration(

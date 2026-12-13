@@ -26,11 +26,7 @@ pub mod name_match {
     pub mod match_by_qualified_name {
         pub use resolve_qualified::match_by_qualified_name;
     }
-    pub mod match_reference {
-        pub use resolve_matching::match_reference;
-    }
     pub use resolve_exact::match_by_exact_name;
-    pub use resolve_matching::{gate_language_match, match_reference};
     pub use resolve_name_memo::ExactNameMemo;
     pub use resolve_qualified::{match_by_qualified_name, match_class_method};
     pub use resolve_rank::prefer_call_site_file;
@@ -40,7 +36,6 @@ pub mod objc {
     pub use resolve_objc::{objc_call_shape, ObjcShape, ObjcSite};
 }
 pub mod rust {
-    pub use resolve_rust_context::RustMemo;
     pub use resolve_rust_roots::workspace_crate_map;
 }
 pub mod store_driver {
@@ -76,7 +71,7 @@ pub mod swift {
             resolve_swift_type_path_call, swift_extended_conformances, swift_type_qualified_call_edges,
             swift_unresolved_type_member_edges,
         };
-        pub use resolve_swift_paths::{declares_extension, is_swift_type_path_call, SwiftMemo};
+        pub use resolve_swift_paths::{declares_extension, is_swift_type_path_call};
     }
 }
 pub mod synthesis {

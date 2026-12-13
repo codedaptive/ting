@@ -1,10 +1,10 @@
 //! `php_supertype_qns`: the traits a PHP type uses and the types it extends.
 
 use crate::php_type_qn::php_type_qn;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use std::ops::Range;
 
 /// The qualified names of the traits PHP type `decl` uses, then of those it extends: the order PHP finds a method in

@@ -1,9 +1,9 @@
 //! `swift_implicit_self_methods`: the methods a bare Swift identifier may name through implicit `self`.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The scope part of a qualified name: everything before its last `::`, unless that `::` opens the name.
 fn scope_prefix(qualified_name: &str) -> Option<&str> {

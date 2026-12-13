@@ -3,9 +3,9 @@
 use crate::cpp_macro_memo::CppMacroMemo;
 use crate::macro_timeline::MacroTimeline;
 use crate::macro_walk::MacroWalk;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_model::Language;
 
 /// Directive events one walk may evaluate (fork `WALK_EVENT_BUDGET`, cpp-macro-visibility.ts:54): guards the walk
 /// cannot decide re-enter headers on every inclusion path, exponential in the include graph's depth, so a hard budget

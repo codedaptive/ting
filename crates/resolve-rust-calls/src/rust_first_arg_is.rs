@@ -1,11 +1,11 @@
 //! `rust_first_arg_is`: source evidence selecting a trait impl's concrete argument.
 
 use resolve_rust_context::rust_lines_of;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::rust_name_captures;
 use resolve_rust_context::RustCx;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether the call's first argument is a `ty`: written as one, or a name declared or built as one. Unreadable source
 /// or no argument list leaves the impl selectable.
@@ -21,7 +21,7 @@ pub(crate) fn rust_first_arg_is(ty: &str, r: &UnresolvedRef, cx: RustCx) -> bool
     {
         return true;
     }
-    if rust_captures(r"^[A-Za-z_]\w*$", &arg).is_none() {
+    if owned_captures(r"^[A-Za-z_]\w*$", &arg).is_none() {
         return false;
     }
     declared_as(&lines, line, &arg, ty)
@@ -93,11 +93,11 @@ fn declared_as(lines: &[String], line: usize, arg: &str, ty: &str) -> bool {
         if arg == "self" && l.trim_start().starts_with("impl") {
             return l.contains(ty);
         }
-        if rust_captures(&declared, l).is_some() || rust_captures(&built, l).is_some() {
+        if owned_captures(&declared, l).is_some() || owned_captures(&built, l).is_some() {
             return true;
         }
         if arg != "self"
-            && rust_captures(
+            && owned_captures(
                 r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s",
                 l,
             )

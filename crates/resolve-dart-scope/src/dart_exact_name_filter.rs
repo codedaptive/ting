@@ -14,10 +14,10 @@ use crate::is_dart_type_ref::is_dart_type_value;
 use crate::is_plain_dart_call::is_plain_dart_call;
 use crate::is_receiver_less_dart_call::is_receiver_less_dart_call;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
 
 /// The Dart branches of the fork's `matchByExactName` filter (`name-matcher.ts:14596-14604`): `None` for a reference
 /// in another language, else a predicate that keeps a candidate when it returns true. Every Dart reference drops a

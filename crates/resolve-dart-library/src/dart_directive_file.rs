@@ -3,7 +3,7 @@
 use resolve_dart_packages::LibraryCx;
 use resolve_dart_packages::resolve_dart_uri;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The project file a Dart `import`, `export` or `part` written in `from` names by `uri` (fork `dartDirectiveFile`,
 /// `dart-libraries.ts:550-553`): the file `resolve_dart_uri` gives when it gives exactly one. None for a `dart:`

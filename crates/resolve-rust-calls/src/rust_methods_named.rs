@@ -1,9 +1,9 @@
 //! `rust_methods_named`: methods indexed under a Rust owner name.
 
 use resolve_rust_context::RustCx;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub fn rust_methods_named(owner: &str, name: &str, cx: RustCx) -> Vec<Node> {
     let qualified = format!("{owner}::{name}");

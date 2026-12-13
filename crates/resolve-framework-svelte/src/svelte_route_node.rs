@@ -2,7 +2,7 @@
 //! error and load files emit nothing: a layout or error page shares its page's URL (svelte.ts:162-166).
 
 use crate::svelte_route_path::svelte_route_path;
-use ::shared::{Language, Node, NodeKind};
+use ::shared_model::{Language, Node, NodeKind};
 
 /// svelte.ts:167: of the route files (svelte.ts:243-258), only a page is a URL.
 const PAGE_FILE: &str = "+page.svelte";

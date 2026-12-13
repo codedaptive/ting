@@ -6,7 +6,7 @@ use resolve_cpp_syntax::CppUsing;
 use resolve_cpp_syntax::CppUsingKind;
 use crate::cpp_using_memo::CppUsingMemo;
 use resolve_syntax::is_js_space;
-use ::shared::Node;
+use shared_model::Node;
 
 /// The length of `written`'s first segment as the fork's `/^\s*(?:::\s*)?[A-Za-z_]\w*/` matches it, a leading `::`
 /// and white space included; 0 when it does not match.

@@ -1,8 +1,8 @@
 //! `is_bare_call`: whether a Pascal call named by a bare name is written bare.
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::utf16_prefix;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
+use shared_text::utf16_prefix;
 
 use resolve_pascal_routines::line_text;
 

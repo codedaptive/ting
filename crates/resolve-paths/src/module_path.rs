@@ -1,10 +1,11 @@
 //! `module_path`: how other files name a Rust or Python file's items, for callers outside the crate.
 
 use resolve_rust_modules::rust_module_path;
-use resolve_rust_context::{RustCx, RustMemo};
+use resolve_scope_data::RustMemo;
+use resolve_rust_context::RustCx;
 use resolve_rust_layout::ModulePath;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::{build_python_module_index, python_dotted_name};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_paths_import::{build_python_module_index, python_dotted_name};
 
 /// `file`'s module path in `language` (Tessera's language name): a `.rs` file's for `rust`, walked as the Rust
 /// resolver walks its crate's `mod` declarations; a `.py` file's dotted name for `python`, below the longest root of

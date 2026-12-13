@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use resolve_cpp_syntax::split_cpp_top_level;
 use resolve_cpp_syntax::strip_cpp_template_arguments;
-use ::shared::utf16_prefix;
+use shared_text::utf16_prefix;
 use regex::Regex;
 
 /// A `template <…>` header running to the end of the text, with what may come between it and the declaration:

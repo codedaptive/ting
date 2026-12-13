@@ -5,6 +5,5 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-dart-bindings = { path = "../resolve-dart-bindings" }
-resolve-dart-chain-text = { path = "../resolve-dart-chain-text" }
 resolve-dart-directives = { path = "../resolve-dart-directives" }
+resolve-dart-members-lineage = { path = "../resolve-dart-members-lineage" }

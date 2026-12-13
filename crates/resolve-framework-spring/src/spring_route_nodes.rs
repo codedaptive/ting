@@ -9,7 +9,7 @@ use resolve_framework_syntax::line_at;
 use resolve_framework_syntax::source_site;
 use resolve_framework_syntax::utf16_width;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use regex::Regex;
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -114,7 +114,7 @@ pub(crate) fn spring_route_nodes(
             continue;
         };
         // A class-level mapping is the prefix, not a route.
-        let after = ::shared::utf16_prefix(&safe[annotation.end..], 600);
+        let after = ::shared_text::utf16_prefix(&safe[annotation.end..], 600);
         if ON_CLASS.as_ref().is_some_and(|re| re.is_match(after)) {
             continue;
         }

@@ -9,22 +9,22 @@ use crate::match_rust_self_field_call::match_rust_self_field_call;
 use crate::match_rust_typed_receiver_call::match_rust_typed_receiver_call;
 use crate::match_rust_written_receiver_call::match_rust_written_receiver_call;
 use resolve_rust_members::rust_scoped_key;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::rust_generic_bounds;
-use resolve_rust_type_lookup::RustCallResult;
+use resolve_language_api::Decision;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
-pub fn match_rust_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
+pub fn match_rust_call(r: &UnresolvedRef, cx: RustCx) -> Decision {
     if r.language != Language::Rust || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     }
     let (result, typed) = decision(r, cx);
-    if typed && matches!(&result, RustCallResult::Answer(Some(_))) {
+    if typed && matches!(&result, Decision::Answer(Some(_))) {
         if let Ok(mut marked) = cx.memo.typed.lock() {
             marked.insert(rust_scoped_key(r));
         }
@@ -33,21 +33,21 @@ pub fn match_rust_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
 }
 
 /// The Rust-exclusive answer for the call's written shape, and whether it was typed from a receiver or bound.
-fn decision(r: &UnresolvedRef, cx: RustCx) -> (RustCallResult, bool) {
-    if let Some(m) = rust_captures(r"^([\w.]+)\.(\w+)$", &r.reference_name) {
+fn decision(r: &UnresolvedRef, cx: RustCx) -> (Decision, bool) {
+    if let Some(m) = owned_captures(r"^([\w.]+)\.(\w+)$", &r.reference_name) {
         return receiver_decision(&m[1], &m[2], r, cx);
     }
-    if let Some(m) = rust_captures(r"^(\w+)::(\w+)$", &r.reference_name) {
+    if let Some(m) = owned_captures(r"^(\w+)::(\w+)$", &r.reference_name) {
         return owner_path_decision(&m[1], &m[2], r, cx);
     }
     // Any other path is the import step's (`via_rust_path`, the fork's `resolveRustPathReference`) or the shared
     // strategies': a factory chain (`Foo::new().bar`) the scoped-chain strategy, the rest qualified-name, exact-name
     // and fuzzy matching. The fork has no Rust-exclusive matcher for them.
     if r.reference_name.contains("::") {
-        return (RustCallResult::NotApplicable, false);
+        return (Decision::NotApplicable, false);
     }
     match match_rust_as_mut_chain_call(r, cx) {
-        RustCallResult::NotApplicable => (match_rust_written_receiver_call(r, cx), true),
+        Decision::NotApplicable => (match_rust_written_receiver_call(r, cx), true),
         result => (result, false),
     }
 }
@@ -58,14 +58,14 @@ fn receiver_decision(
     method: &str,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> (RustCallResult, bool) {
+) -> (Decision, bool) {
     match receiver {
         "self" => (
-            RustCallResult::Answer(match_rust_self_call(method, r, cx)),
+            Decision::Answer(match_rust_self_call(method, r, cx)),
             false,
         ),
         _ if receiver.starts_with("self.") => (
-            RustCallResult::Answer(match_rust_self_field_call(&receiver[5..], method, r, cx)),
+            Decision::Answer(match_rust_self_field_call(&receiver[5..], method, r, cx)),
             true,
         ),
         _ => (
@@ -83,7 +83,7 @@ fn owner_path_decision(
     method: &str,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> (RustCallResult, bool) {
+) -> (Decision, bool) {
     if owner == "Self" {
         return (match_rust_self_path(method, r, cx), false);
     }
@@ -95,11 +95,11 @@ fn owner_path_decision(
     };
     if let Some(bounds) = rust_generic_bounds(owner, &written, cx) {
         return (
-            RustCallResult::Answer(
+            Decision::Answer(
                 rust_traits_method_call(&bounds, &written, method, r, cx).flatten(),
             ),
             true,
         );
     }
-    (RustCallResult::NotApplicable, false)
+    (Decision::NotApplicable, false)
 }

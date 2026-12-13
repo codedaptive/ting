@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use resolve_rust_bindings::read_rust_scopes;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 use resolve_rust_context::RustCx;
 
 /// `file_path` read for its blocks, functions and bindings (`read_rust_scopes`, the fork's `rustScopesOf`), once per

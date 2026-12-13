@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::cargo_manifest_fields::cargo_manifest_fields;
-use super::go_mod_module_path;
+use resolve_module_walk::go_mod_module_path;
 use super::module_config_digest::module_config_digest;
 use super::sha256_prefix::sha256_prefix;
 use resolve_base_config::read_compile_db_include_dirs;

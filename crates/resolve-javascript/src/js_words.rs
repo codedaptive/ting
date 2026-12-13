@@ -1,6 +1,6 @@
 //! `js_words`: the identifier words a piece of TS/JS text writes.
 
-use ::resolve_base::source_text::is_js_word_char;
+use resolve_base_text::is_js_word_char;
 
 /// Each maximal run of the fork's `[\w$]` characters (`is_js_word_char`) in `text`, left to right, with the byte
 /// offset it starts at: the places the fork's `(?<![\w$])word(?![\w$])` can match, for every word at once.

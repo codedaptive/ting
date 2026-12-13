@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_syntax::{go_normalize_type, go_result_text};
 use resolve_go_types::GoTypeText;

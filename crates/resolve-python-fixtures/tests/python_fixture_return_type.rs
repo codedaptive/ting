@@ -1,9 +1,9 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_python_fixtures::python_fixture_return_type;
 
-fn fixture(body: &str, signature: &str) -> (MemoryContext, ::resolve_base::types::UnresolvedRef) {
+fn fixture(body: &str, signature: &str) -> (MemoryContext, ::resolve_base_model::types::UnresolvedRef) {
     let mut ctx = MemoryContext::default();
     ctx.add_file("conftest.py", &format!("def runner():\n    {body}\n"));
     let mut f = node("fixture", NodeKind::Function, "runner", "runner", "conftest.py", Language::Python, 1);
@@ -23,7 +23,7 @@ fn add_fixture(ctx: &mut MemoryContext, id: &str, file: &str, start: u32) {
     ctx.add_node(f);
 }
 
-fn add_caller(ctx: &mut MemoryContext, start: u32) -> ::resolve_base::types::UnresolvedRef {
+fn add_caller(ctx: &mut MemoryContext, start: u32) -> ::resolve_base_model::types::UnresolvedRef {
     let mut caller = node("caller", NodeKind::Function, "test_x", "test_x", "tests/test_x.py", Language::Python, start);
     caller.end_line = start + 1;
     ctx.add_node(caller);

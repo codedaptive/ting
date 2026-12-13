@@ -17,7 +17,6 @@ mod go_packages_imports;
 mod go_packages_lines;
 mod go_packages_modules;
 mod go_packages_package_dir;
-mod is_go_ident;
 mod is_go_type_kind;
 
 pub use go_dot_imports::GoDotImports;
@@ -27,6 +26,4 @@ pub use go_module::GoModule;
 pub use go_package_dir::go_package_dir;
 pub use go_package_types::go_package_types;
 pub use go_packages::GoPackages;
-pub use is_go_ident::is_go_ident;
-pub use is_go_ident::is_go_ident_byte;
 pub use is_go_type_kind::is_go_type_kind;

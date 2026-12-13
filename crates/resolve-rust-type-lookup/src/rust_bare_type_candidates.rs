@@ -5,8 +5,8 @@ use resolve_rust_items::rust_glob_scope;
 use resolve_rust_layout::rust_module_dir;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Candidate nodes and whether the name instead belongs to an outside crate.
 pub(crate) fn rust_bare_type_candidates(

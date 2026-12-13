@@ -10,8 +10,8 @@ use crate::dart_expression_value::dart_expression_value;
 use crate::dart_value::DartValue;
 use resolve_name_memo::ExactNameMemo;
 use resolve_syntax::is_js_space;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// A cast ending the parentheses, `x as p.Foo<T>?` (fork `name-matcher.ts:5719`); `\w` is ASCII, as the fork's is.
 static CAST: LazyLock<Option<Regex>> = LazyLock::new(|| {

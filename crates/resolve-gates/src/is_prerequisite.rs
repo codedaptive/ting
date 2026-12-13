@@ -1,8 +1,8 @@
 //! `is_prerequisite`: the reference kinds resolved before every other.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::ReferenceKind;
 
 /// `imports`, `extends` and `implements` resolve first: a dependent reference (a call) reads the edges they make
 /// (fork `isPrerequisite`).

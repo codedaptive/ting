@@ -1,5 +1,6 @@
 //! `ScopeSearch::inherited_by_name`: a member inherited through supertype names.
 
+use resolve_method_on_type::TypeSearch;
 use std::collections::HashSet;
 
 use crate::receiver_kind::ReceiverKind;
@@ -7,10 +8,10 @@ use crate::callable_first::callable_first;
 use crate::is_member_owner_kind::is_member_owner_kind;
 use crate::scope_search::ScopeSearch;
 use resolve_method_on_type::supertype_names;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// How many supertype levels the walk climbs.
 const MAX_DEPTH: usize = 4;
@@ -42,7 +43,7 @@ impl<'a> ScopeSearch<'a> {
                 let supers = if depth == 0 {
                     first_supers.to_vec()
                 } else {
-                    supertype_names(t, self.r.language, self.ctx, &swift)
+                    supertype_names(t, self.r.language, self.ctx, TypeSearch { memo: &swift, resolver: None })
                 };
                 for s in supers {
                     if !seen.insert(s.clone()) {

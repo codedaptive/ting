@@ -5,10 +5,10 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use crate::angle_arguments::angle_arguments;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 fn parameter_name() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

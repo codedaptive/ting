@@ -1,9 +1,9 @@
 //! `is_decisive_same_file_match`: is the best match THE definition in the call site's own file?
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether `best` was picked because it is the one definition in the call site's own file, so the edge deserves a
 /// same-file confidence rather than a directory-proximity one (fork `isDecisiveSameFileMatch`). Decisive only when

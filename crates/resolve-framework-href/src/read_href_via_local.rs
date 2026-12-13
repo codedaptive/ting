@@ -6,7 +6,7 @@ use crate::nth_argument_text::nth_argument_text;
 use crate::parse_href_expression::parse_href_expression;
 use crate::strip_cast_tail::strip_cast_tail;
 use crate::href_literal::HrefLiteral;
-use ::resolve_base::cached_regex::cached_regex;
+use ::resolve_base_cache::cached_regex::cached_regex;
 use regex::Regex;
 
 /// When the call's first argument is a bare identifier, the href of its nearest `const`/`let`/`var` initializer

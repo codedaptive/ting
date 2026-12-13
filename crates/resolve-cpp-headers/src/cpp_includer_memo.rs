@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The includer index (fork `cpp-includers.ts` `Memo`, :33-42): `by_name`, every C and C++ `#include` (its import
 /// node) by the file name it spells (`a/b.h` → `b.h`), read on the first ask; `targets`, the indexed file each import

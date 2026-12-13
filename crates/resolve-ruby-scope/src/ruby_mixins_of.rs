@@ -3,11 +3,11 @@
 use std::sync::Arc;
 
 use crate::ruby_constant_qn::ruby_constant_qn;
-use crate::ruby_memo::RubyMemo;
-use crate::ruby_mixins::RubyMixins;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_type_memo::RubyMemo;
+use resolve_type_memo::RubyMixins;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// Fork `name-matcher.ts:8922`: `class Name < (::)?Super` on the declaration's own line.
 const SUPERCLASS: &str = r"^\s*class\s+[A-Za-z0-9_:]+\s*<\s*(::)?([A-Z][A-Za-z0-9_:]*)";

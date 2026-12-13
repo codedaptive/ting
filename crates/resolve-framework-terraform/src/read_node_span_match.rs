@@ -2,8 +2,8 @@
 //! `readModuleAttr` (:220-222) builds its attribute regex per call; this port's callers hold one compiled regex per
 //! attribute and call this directly.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::Node;
 use regex::Regex;
 
 /// The first capture of `re` on the node's lines (`start_line..=end_line`, 1-based, clamped to the file), read from

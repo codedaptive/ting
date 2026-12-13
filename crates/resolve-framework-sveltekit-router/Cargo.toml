@@ -5,14 +5,14 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-framework-api = { path = "../resolve-framework-api" }
 resolve-framework-href = { path = "../resolve-framework-href" }
 resolve-framework-package-deps = { path = "../resolve-framework-package-deps" }
 resolve-framework-route-table = { path = "../resolve-framework-route-table" }
-resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-scope-data = { path = "../resolve-scope-data" }
 serde_json.workspace = true
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

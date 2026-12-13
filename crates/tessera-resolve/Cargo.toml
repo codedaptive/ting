@@ -22,17 +22,16 @@ resolve-framework-api = { path = "../resolve-framework-api" }
 resolve-frameworks = { path = "../resolve-frameworks" }
 resolve-go-memo = { path = "../resolve-go-memo" }
 resolve-interface = { path = "../resolve-interface" }
-resolve-matching = { path = "../resolve-matching" }
 resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-paths = { path = "../resolve-paths" }
 resolve-qualified = { path = "../resolve-qualified" }
-resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-scope-data = { path = "../resolve-scope-data" }
 resolve-store-driver = { path = "../resolve-store-driver" }
 resolve-store-parallel = { path = "../resolve-store-parallel" }
 resolve-store-results = { path = "../resolve-store-results" }
-resolve-swift-paths = { path = "../resolve-swift-paths" }
 resolve-synthesis = { path = "../resolve-synthesis" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-type-memo = { path = "../resolve-type-memo" }
 rusqlite.workspace = true
 search-writer = { path = "../search-writer" }
 serde_json.workspace = true

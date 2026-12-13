@@ -1,6 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::uref;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::uref;
+use ::shared_model::{EdgeKind, Language, ReferenceKind};
 use resolve_objc::{ObjcShape, objc_call_shape};
 
 const M: &str = "x\n[super init];\n[self helper];\n[[self class] make:1];\nblock();\n[obj run];\n[x done]; done();\nfoo.bar();\n";

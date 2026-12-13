@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::vb_unescaped::vb_unescaped;
 use crate::vb_value_member_type::vb_value_member_type;

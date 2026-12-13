@@ -1,9 +1,9 @@
 //! `rust_binding_at`: the binding of a name in scope at an offset.
 
 use crate::read_rust_bindings::read_rust_bindings;
-use resolve_rust_blocks::RustBinding;
-use resolve_rust_blocks::RustBindingKind;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustBinding;
+use resolve_scope_data::RustBindingKind;
+use resolve_scope_data::RustScopes;
 
 /// The binding of `name` in scope at `offset`, the innermost and latest one, and whether it is ambiguous: a name an
 /// alternative pattern binds more than once over the same span (`A(x) | B(x)`) (the fork's `rustBindingAt`). The

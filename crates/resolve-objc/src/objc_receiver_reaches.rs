@@ -5,10 +5,10 @@ use std::collections::VecDeque;
 
 use resolve_objc_members::objc_declared_property_types;
 use resolve_objc_members::objc_supertypes_of;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Classes the walk up the hierarchy visits before it gives up (the fork's bound).
 const MAX_SEEN: usize = 40;

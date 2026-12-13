@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The methods React calls on a class component (fork `REACT_LIFECYCLE_METHODS`, name-matcher.ts:25582-25586).
 const REACT_LIFECYCLE_METHODS: [&str; 13] = [

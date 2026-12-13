@@ -2,13 +2,13 @@
 
 use crate::is_object_literal_owner::is_object_literal_owner;
 use crate::js_block_index::JsBlockIndex;
-use resolve_javascript::is_js_family;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::object_literal::holder_extent;
-use ::resolve_base::object_literal::range_within;
-use ::resolve_base::source_text::rust_byte_column;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_call_syntax::is_js_family;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_objects::holder_extent;
+use resolve_base_objects::range_within;
+use resolve_base_text::rust_byte_column;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The holder a JS-family function is qualified under (fork `literalPlaceOf`, name-matcher.ts:15685-15700): the
 /// constant or variable its qualified name's parent names, in its file, holding an object literal, and whose range

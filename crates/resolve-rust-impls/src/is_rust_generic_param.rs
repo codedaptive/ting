@@ -3,8 +3,8 @@
 use crate::rust_impl_line_at::rust_impl_line_at;
 use resolve_rust_context::rust_lines_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether `name` (an upper-case word) is a generic type parameter declared between the `impl` / `trait` header around
 /// `r` (or the file's start) and its line (the fork's `isRustGenericParam`): `fn f<V: Visitor>`, `impl<'de, E>`, read as

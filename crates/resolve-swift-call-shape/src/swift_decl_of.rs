@@ -7,8 +7,8 @@ use crate::swift_head_of::swift_head_of;
 use crate::swift_std_supers::swift_std_supers;
 use resolve_run_scope::{RunLruMemo, remembered_in_run};
 use resolve_objc_members::objc_system_super;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 /// Answers one thread keeps for a run. Each is a type name and its few supertypes; a project names
 /// a few thousand types at most, and an evicted answer costs one walk of the type's declarations'

@@ -17,3 +17,7 @@ mod rust_receiver_text;
 
 pub use match_rust_call::match_rust_call;
 pub use is_rust_path_call_reachable::is_rust_path_call_reachable;
+
+mod language;
+pub use language::RustResolver;
+mod rust_shared_receiver_call;

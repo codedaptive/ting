@@ -1,10 +1,10 @@
 //! `objc_declared_type_pool`: the declarations an Objective-C declared-type reference may name, best first.
 
 use crate::is_objc_declared_type_ref::is_objc_declared_type_ref;
-use resolve_objc::is_c_source_file;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_visibility::is_c_source_file;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// What an Objective-C struct's member or an alias can be declared with (fork `OBJC_DECLARED_TYPE_KINDS`,
 /// `name-matcher.ts:2738`).

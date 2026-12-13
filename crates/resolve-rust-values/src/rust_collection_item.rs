@@ -3,8 +3,8 @@
 use resolve_rust_tokens::split_rust_top_level;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_context::RustCx;
-use ::shared::Language;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 pub(crate) fn rust_collection_item(
     text: &str,

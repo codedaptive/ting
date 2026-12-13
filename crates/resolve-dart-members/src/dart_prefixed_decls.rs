@@ -3,9 +3,9 @@
 use resolve_dart_scope::is_dart_library_decl;
 use resolve_dart_library::dart_prefix_sees;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The top-level Dart declarations named `name` that the imports written with `prefix` bring into the library of
 /// `r`'s file (fork `dartPrefixedDecls`, `name-matcher.ts:5284-5286`): each `is_dart_library_decl` that

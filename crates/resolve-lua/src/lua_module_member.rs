@@ -6,9 +6,9 @@ use crate::is_lua_local::is_lua_local;
 use crate::lua_alias_expr::lua_alias_expr;
 use crate::strip_lua_comments::strip_lua_comments;
 use crate::lua_memo::LuaMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// How many re-exports a member is followed through before it names nothing (the fork's `depth >= 3`).
 const MAX_DEPTH: u8 = 3;

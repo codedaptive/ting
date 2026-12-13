@@ -2,8 +2,8 @@
 
 use resolve_base_model::types::is_supertype_target;
 use resolve_base_model::test_support::node;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 fn target(kind: NodeKind, language: Language) -> bool {
     is_supertype_target(&node("n", kind, "X", "a::X", "a", language, 1))

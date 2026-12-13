@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::blank_go_code::blank_go_code;
 use crate::read_go_scopes::read_go_scopes;

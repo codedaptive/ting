@@ -2,8 +2,8 @@
 
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 use regex::Regex;
 
 use resolve_vbnet_source::{VB_TYPE_KINDS, vb_code_lines};

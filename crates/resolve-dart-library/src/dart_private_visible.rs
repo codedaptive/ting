@@ -4,7 +4,7 @@ use resolve_dart_packages::LibraryCx;
 use crate::library_of::library_of;
 use crate::members_of::members_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Whether a private `_name` declared in `decl_file` can be named in `from_file`: both are files of one library, the
 /// library file and its parts (fork `dartPrivateVisible`, `dart-libraries.ts:806-811`). Dart keeps a `_name` to its

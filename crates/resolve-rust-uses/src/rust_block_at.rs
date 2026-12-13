@@ -1,6 +1,6 @@
 //! `rust_block_at`: the innermost inline module around an offset.
 
-use crate::rust_mod_block::RustModBlock;
+use resolve_scope_data::RustModBlock;
 
 /// The index of the innermost inline module whose braces hold `offset` (its `{` included), or `None` for the file's top
 /// level (the fork's `rustBlockAt`). `blocks` are in source order.

@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use crate::cpp_namespace_aliases::cpp_namespace_aliases;
 use crate::cpp_using_memo::CppUsingMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 impl CppUsingMemo {
     /// `cpp_namespace_aliases(ctx)`, read on the first ask and kept.

@@ -1,7 +1,8 @@
 //! `declared_under_condition`: whether a Pascal declaration sits in a conditional-compilation block.
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::{utf16_prefix, Node};
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_text::utf16_prefix;
+use shared_model::Node;
 
 use crate::line_text::line_text;
 

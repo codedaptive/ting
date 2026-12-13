@@ -6,6 +6,6 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-text = { path = "../resolve-base-text" }
 resolve-go-declarations = { path = "../resolve-go-declarations" }
-resolve-go-packages = { path = "../resolve-go-packages" }

@@ -1,18 +1,17 @@
 //! `csharp_receiver_guesses`: a C# member call no typed receiver decided, guessed from the receiver's and method's
 //! names.
 
+use resolve_method_on_type::TypeSearch;
 use crate::csharp_using_alias::csharp_using_alias;
-use resolve_method_guesses::{capitalized_receiver_strategy, class_receiver_strategy, method_name_strategy};
 use resolve_receiver_words::{keeps_type_receiver_open, names_external_type};
 use resolve_method_on_type::resolve_method_on_type;
 use resolve_name_memo::ExactNameMemo;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The keyword types a C# receiver may be written as (`string.Equals(…)`, `object.ReferenceEquals(…)`; fork
 /// name-matcher.ts:25227).
@@ -37,13 +36,13 @@ pub(crate) fn csharp_receiver_guesses(
     ctx: &dyn ResolutionContext,
     exact: &ExactNameMemo,
     swift: &SwiftMemo,
-    imports: &JsImportResolver,
+    search: &resolve_language_api::Searches<'_>,
 ) -> Option<ResolvedRef> {
-    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, exact) {
+    if let Some(found) = (search.by_class)(receiver, method) {
         return Some(found);
     }
     if let Some(aliased) = csharp_using_alias(receiver, r, ctx, exact) {
-        return resolve_method_on_type(&aliased, method, r, ctx, swift, 0.9, ResolvedBy::InstanceMethod);
+        return resolve_method_on_type(&aliased, method, r, ctx, TypeSearch { memo: swift, resolver: None }, 0.9, ResolvedBy::InstanceMethod);
     }
     if names_external_type(receiver, r.language)
         && !ctx.get_nodes_by_name(receiver).iter().any(|n| {
@@ -55,6 +54,6 @@ pub(crate) fn csharp_receiver_guesses(
     if KEYWORD_TYPES.contains(&receiver) {
         return None;
     }
-    let capitalized = if declared { None } else { capitalized_receiver_strategy(receiver, method, r, ctx, exact) };
-    capitalized.or_else(|| method_name_strategy(receiver, method, r, ctx, exact, imports))
+    let capitalized = if declared { None } else { (search.capitalized)(receiver, method) };
+    capitalized.or_else(|| (search.by_method)(receiver, method))
 }

@@ -5,8 +5,8 @@
 use crate::astro_route_path::astro_route_path;
 use crate::page_component_ref::page_component_ref;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 use regex::Regex;
 use std::sync::LazyLock;
 

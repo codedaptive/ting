@@ -1,6 +1,6 @@
 //! `cpp_base_clause`: the base clause a C or C++ class declaration writes.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// How far past a class's first line its base clause may run (fork `HEAD_LINES`, cpp-type-aliases.ts:40).
 const HEAD_LINES: usize = 12;

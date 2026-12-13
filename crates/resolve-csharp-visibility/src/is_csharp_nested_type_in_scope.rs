@@ -3,9 +3,9 @@
 use resolve_csharp_scope::csharp_ancestor_names;
 use resolve_csharp_scope::is_csharp_type_kind;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Fork `isCsharpNestedTypeInScope` (`name-matcher.ts:8262-8276`): a type whose qualified name's owner (before the
 /// last `::`) is a type declared in its file is reached by a bare name only from inside that owner (any partial part,

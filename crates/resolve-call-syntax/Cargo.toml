@@ -1,0 +1,13 @@
+[package]
+name = "resolve-call-syntax"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"
+
+[dependencies]
+regex.workspace = true
+resolve-base-text = { path = "../resolve-base-text" }
+shared-model = { path = "../shared-model" }

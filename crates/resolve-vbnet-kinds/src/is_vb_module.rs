@@ -2,8 +2,8 @@
 
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, NodeKind};
 use regex::Regex;
 
 /// A `Module` head line, after any attribute blocks and access or `Partial` modifiers.

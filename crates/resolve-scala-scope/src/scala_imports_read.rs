@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::scala_imports::ScalaImports;
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// `import a.b.Obj._` / `.*`, `import a.b.Obj.{x, y => z}`, or `import a.b.Obj.x`, one per line.
 static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {

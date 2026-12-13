@@ -1,7 +1,7 @@
 //! The class or function a Python module declares, as seen from a file.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::python_def_node::python_def_node;
 use crate::python_unique::python_unique;

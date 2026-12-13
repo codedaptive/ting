@@ -1,7 +1,7 @@
 //! `java_field_signature_type`: the type a Java field node's signature declares it with.
 
 use crate::jvm_type_name::jvm_type_name;
-use ::shared::Node;
+use shared_model::Node;
 
 /// The type a Java field or constant's signature (`<Type> <name>`) writes before the field's name, spelled by
 /// `jvm_type_name` (fork `fieldSignatureType`, `name-matcher.ts:21406-21419`, its Java branch): `CodeBlock.Builder

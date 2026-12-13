@@ -5,10 +5,10 @@ use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_tokens::angle_close;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_context::RustCx;
-use ::resolve_base::cached_regex::cached_regex;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 use std::collections::HashMap;
@@ -50,7 +50,7 @@ pub(crate) fn rust_declared_fields(decl: &Node, cx: RustCx) -> Option<RustFields
         let text = VISIBILITY.as_ref().ok()?.replace(&no_attr, "");
         if scopes.code.as_bytes()[open] == b'(' {
             fields.tuple.push(text.trim().to_string());
-        } else if let Some(m) = rust_captures(r"^\s*([A-Za-z_]\w*)\s*:\s*([\s\S]+)$", text.trim()) {
+        } else if let Some(m) = owned_captures(r"^\s*([A-Za-z_]\w*)\s*:\s*([\s\S]+)$", text.trim()) {
             fields.named.insert(m[1].clone(), m[2].trim().to_string());
         }
     }

@@ -1,8 +1,8 @@
 //! `scala_type_holder`: what holds a Scala type, as a chain link names it.
 
 use crate::scala_package_clauses::scala_package_clauses;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The simple name of what holds the Scala type `n` (fork `name-matcher.ts:7691-7695`): the segment of its qualified
 /// name before its own, or, for a top-level type (Scala qualified names leave the package out), the last segment of

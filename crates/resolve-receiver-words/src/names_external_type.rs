@@ -1,6 +1,6 @@
 //! `names_external_type`: is a receiver written as a type name?
 
-use ::shared::Language;
+use shared_model::Language;
 
 /// Whether a receiver is written the way the language writes a type (fork `namesExternalType`): one capitalized
 /// identifier; for Pascal a `T`/`E`/`I`-prefixed name or `Exception`; for Rust a name with a lowercase letter that is

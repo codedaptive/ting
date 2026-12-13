@@ -1,6 +1,6 @@
 //! `js_name_at`: `name` at a byte offset of JS/TS source, not followed by a word character.
 
-use ::resolve_base::source_text::is_js_word_char;
+use resolve_base_text::is_js_word_char;
 
 /// Whether `name` sits at `at` in `b` and no `[\w$]` follows it: the fork's `name(?![\w$])` (`name-matcher.ts:14046`,
 /// `14049`, `14065`).

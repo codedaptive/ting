@@ -5,8 +5,8 @@ use std::collections::VecDeque;
 
 use crate::dart_supertypes_of::dart_supertypes_of;
 use crate::dart_type_kinds::DART_TYPE_KINDS;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// How many types the walk records (fork `name-matcher.ts:5150`).
 const HIERARCHY_CAP: usize = 40;

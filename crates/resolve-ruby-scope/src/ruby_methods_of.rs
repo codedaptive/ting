@@ -3,9 +3,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::ruby_memo::RubyMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_type_memo::RubyMemo;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 /// The Ruby methods `name` of the class or module `owner`: those whose qualified name is `<owner>::<name>`, in index
 /// order (fork `rubyMethodsOf`, `name-matcher.ts:8998-9020`). Every Ruby method of the name is grouped by owner once

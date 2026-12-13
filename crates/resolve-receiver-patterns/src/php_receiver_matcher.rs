@@ -1,6 +1,6 @@
 //! `php_receiver_matcher`: reads a PHP receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// A type as PHP writes it, captured, a namespace `\` allowed (`\w` ASCII, as JavaScript's); the property patterns
 /// (`php_property_type`) read the same shape.

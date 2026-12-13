@@ -1,6 +1,6 @@
 //! A parameterized route (fork frameworks/expo-router.ts:599-602).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// A route whose path takes parameters, with that path split into segments after the leading `/`.
 #[derive(Debug, Clone)]

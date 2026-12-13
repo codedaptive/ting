@@ -1,13 +1,13 @@
 //! `match_ts_this_field_call`: resolve a TS/JS call on a field of the caller's own class.
 
 use crate::ts_field_call::ts_field_call;
-use resolve_ts_declarations::TsFieldMemo;
+use resolve_type_memo::TsFieldMemo;
 use resolve_ts_declarations::TsFieldRead;
 use crate::ts_field_through_bases::ts_field_through_bases;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::{same_language_family, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::{same_language_family, ResolvedRef, UnresolvedRef};
+use shared_model::{Node, NodeKind};
 
 /// The type the field is declared with and the class that declares it. The owners are the classes and components
 /// named by the last `::` segment before the caller's own name, in the reference's file and language family, in index

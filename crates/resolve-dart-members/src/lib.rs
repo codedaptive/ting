@@ -35,3 +35,7 @@ pub use is_dart_getter::is_dart_setter;
 pub use is_foreign_unnamed_dart_extension_member::is_foreign_unnamed_dart_extension_member;
 pub use match_dart_member_read::match_dart_member_read;
 pub use match_dart_prefixed_call::match_dart_prefixed_call;
+mod decide_dart_reference;
+
+mod language;
+pub use language::DartResolver;

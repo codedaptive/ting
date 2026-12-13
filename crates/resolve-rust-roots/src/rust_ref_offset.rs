@@ -3,8 +3,8 @@
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::rust_lines_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The byte offset of `r` in its file's text: its byte line start plus its UTF-16 column converted on the original
 /// line (the fork's `rustRefOffset`, adapted to byte-based scans). Stored coordinates are unchanged.

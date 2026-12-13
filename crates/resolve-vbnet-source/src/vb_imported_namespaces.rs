@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 
 use crate::read_vb_project_info::read_vb_project_info;

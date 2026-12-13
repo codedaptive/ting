@@ -3,8 +3,8 @@
 use crate::enclosing_type::enclosing_type;
 use crate::one_owners_method::one_owners_method;
 use crate::one_owners_method::owner_of;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::Node;
 
 fn in_extension(
     node: &Node,
@@ -61,7 +61,7 @@ pub(crate) fn named_handler(
     let tail = type_path.rsplit('.').next()?;
     // Dotted extension nodes may expose only the tail owner; inspect the declaration to recover the full path.
     if type_path.contains('.') {
-        let declared = ::resolve_base::cached_regex::cached_regex(&format!(
+        let declared = ::resolve_base_cache::cached_regex::cached_regex(&format!(
             r"(?-u:\b)extension\s+{}(?-u:\b)",
             type_path
                 .split('.')

@@ -4,8 +4,8 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_go_scope::{blank_go_code, go_statement_end};
 use resolve_go_syntax::{go_closing_bracket, go_split_top_level, go_type_param_list};

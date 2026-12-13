@@ -3,8 +3,8 @@
 use crate::is_php_type_kind::is_php_type_kind;
 use crate::php_own_method::php_own_method;
 use crate::php_supertype_qns::php_supertype_qns;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 use std::collections::HashSet;
 
 /// The method `name` PHP type `decl` reaches past its own (fork `phpAncestorMethod`, `name-matcher.ts:9349-9368`):

@@ -3,11 +3,11 @@
 use crate::reference_resolver::ReferenceResolver;
 use resolve_frameworks::resolving_frameworks;
 use resolve_framework_api::FrameworkResolver;
-use ::shared::Language;
+use shared_model::Language;
 use std::sync::Arc;
 use resolve_gates::{gate_framework_language, higher_confidence};
 use resolve_framework_syntax::FrameworkAttempt;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     pub(crate) fn frameworks_for(&self, language: Language) -> Vec<Arc<dyn FrameworkResolver>> {

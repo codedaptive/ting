@@ -6,7 +6,7 @@ use resolve_rust_bindings::rust_bounds_of;
 use resolve_rust_blocks::rust_impl_at;
 use resolve_rust_tokens::split_rust_top_level;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 fn args(method: &Node, cx: RustCx) -> Option<(String, String)> {
     let scopes = rust_scopes_of(&method.file_path, cx)?;

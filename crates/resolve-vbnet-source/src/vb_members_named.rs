@@ -1,7 +1,7 @@
 //! `vb_members_named`: the members of one name declared directly in a VB.NET type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 use crate::vb_nodes_by_qualified_name::vb_nodes_by_qualified_name;
 use crate::vb_project_of::vb_project_of;

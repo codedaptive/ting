@@ -1,8 +1,8 @@
 //! The project class (or function) a Python type name means in a file.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::python_module_path;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::python_module_path;
+use shared_model::Node;
 
 use crate::python_def_node::python_def_node;
 use crate::python_module_class::python_module_class;

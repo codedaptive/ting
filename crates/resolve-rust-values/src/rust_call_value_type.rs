@@ -5,11 +5,11 @@ use crate::rust_method_return::rust_method_return;
 use crate::rust_path_return::rust_path_return;
 use crate::rust_value_effects::rust_unwrapped;
 use crate::rust_value_type::rust_value_type;
-use resolve_rust_blocks::RustScopes;
-use resolve_rust_types::rust_captures;
+use resolve_scope_data::RustScopes;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -28,7 +28,7 @@ pub(crate) fn rust_call_value_type(
 ) -> Option<RustWrittenType> {
     let (callee, args) = call;
     let (unwraps, awaits) = effects;
-    if let Some(m) = rust_captures(
+    if let Some(m) = owned_captures(
         r"^([\s\S]+?)\s*\.\s*([a-z_]\w*)\s*(?:::\s*<([^()]*)>)?$",
         callee,
     ) {
@@ -36,7 +36,7 @@ pub(crate) fn rust_call_value_type(
         // reaches `clone` as a method (fork 4fdda779 name-matcher.ts:12517-12521).
         if m[2] == "clone"
             && args.trim().is_empty()
-            && rust_captures(r"^[a-z_]\w*$", &m[1]).is_some()
+            && owned_captures(r"^[a-z_]\w*$", &m[1]).is_some()
         {
             return rust_unwrapped(rust_local_type(&m[1], at, scopes, r, cx, depth)?, unwraps);
         }
@@ -59,7 +59,7 @@ pub(crate) fn rust_call_value_type(
         .replace(callee, "")
         .split_whitespace()
         .collect::<String>();
-    if let Some(m) = rust_captures(
+    if let Some(m) = owned_captures(
         r"^(?:(?:std|alloc)::(?:boxed|rc|sync)::)?(Box|Rc|Arc)::(?:new|pin|from)$",
         &normalized,
     ) {
@@ -94,7 +94,7 @@ fn rust_constructor_type(
     let text = match (parts.len(), last) {
         (1, "Some") => "Option<_>".to_string(),
         (1, "Ok" | "Err") => "Result<_, _>".to_string(),
-        _ if last.len() > 1 && rust_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some() => {
+        _ if last.len() > 1 && owned_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some() => {
             return None
         }
         _ => {

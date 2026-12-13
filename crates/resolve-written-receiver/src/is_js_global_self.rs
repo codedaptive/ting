@@ -2,8 +2,8 @@
 //! `name-matcher.ts:4408-4411`).
 
 use crate::is_browser_host_global::is_browser_host_global;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether `head`, the code before a call's `.`, ends with a standalone `self` (the fork's
 /// `/(?:^|[^\w$.])self$/`, ASCII `\w`) that the file uses only as the browser's global object.

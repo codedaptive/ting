@@ -16,7 +16,7 @@ use resolve_cpp_lookup::is_cpp_declared_type_ref;
 use resolve_cpp_using::CppDeclaredMemos;
 use resolve_cpp_using::match_cpp_declared_type;
 use resolve_javascript::match_js_super_call;
-use resolve_matching::gate_language_match;
+use resolve_visibility::gate_language_match;
 use resolve_dart_scope::is_dart_chain_link;
 use resolve_filters::is_objc_declared_type_ref;
 use resolve_exact::match_by_exact_name;
@@ -26,12 +26,12 @@ use resolve_lua::match_lua_bare_call;
 use resolve_rust_lookup::match_rust_use_bound_name;
 use resolve_rust_context::RustCx;
 use resolve_swift_calls::resolve_swift_qualified_supertype;
-use ::resolve_base::types::is_case_insensitive_language;
-use ::resolve_base::types::is_inheritance_ref;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::is_case_insensitive_language;
+use resolve_base_model::types::is_inheritance_ref;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// Try language-specific decisions before filtering by name and routing to frameworks.
@@ -50,7 +50,13 @@ impl ReferenceResolver<'_> {
         }
         // Fork src/resolution/index.ts:1697-1698: an ObjC declared type is a visible type; no other strategy sees it.
         if is_objc_declared_type_ref(r) {
-            return match_by_exact_name(r, self.ctx, &self.rust, &self.exact, &self.go);
+            let rules: &[&dyn resolve_language_api::LanguageResolver] = &[
+                &resolve_objc::ObjcResolver { swift: &self.swift },
+                &resolve_ts_fields::ScriptResolver {
+                    swift: &self.swift, exact: &self.exact, imports: &self.type_imports,
+                },
+            ];
+            return match_by_exact_name(r, self.ctx, rules, &self.exact, &self.go);
         }
         if let Some(answer) = match_dart_member_read(r, self.ctx, &self.exact) {
             return answer;

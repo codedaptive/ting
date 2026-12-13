@@ -6,9 +6,9 @@ use crate::dart_initializer_type::dart_initializer_type;
 use crate::dart_non_type_words::DART_NON_TYPE_WORDS;
 use resolve_syntax::cached_bytes_regex;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// How far from its first line a constant's declaration is looked for, in bytes (the fork's 600 UTF-16 units, the
 /// same on ASCII): room for the annotations and modifiers before it.

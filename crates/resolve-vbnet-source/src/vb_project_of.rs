@@ -1,6 +1,6 @@
 //! `vb_project_of`: the VB.NET project a file belongs to.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The directory of the nearest directory holding a `.vbproj`, at or above `file`'s own directory, project-relative
 /// with `""` for the root (fork `projectOf` and `projectOfDir`, vbnet-receivers.ts:609-635); `None` with no project

@@ -1,8 +1,8 @@
 //! `vb_scope_start_line`: the line a VB.NET reference's own declarations start on.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 /// The 0-based line a reference's own declarations start on (fork `scopeStartLine`, vbnet-receivers.ts:336-349): the
 /// first line of the method, function, property or field it is in when that node is in the reference's file and spans

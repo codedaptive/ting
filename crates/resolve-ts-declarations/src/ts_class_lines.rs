@@ -1,9 +1,13 @@
 //! `ts_class_lines`: a TS/JS class's source lines with their comments removed.
 
-use crate::ts_field_memo::{TS_CLASS_LINES_KEEP, TsFieldMemo};
+use resolve_type_memo::TsFieldMemo;
+
+/// How many class ranges' lines `class_lines` keeps (fork `TS_CLASS_LINES_KEEP`, `name-matcher.ts:30099`, which
+/// counts classes): a minified file's class can be its whole text, so only the latest are kept.
+const TS_CLASS_LINES_KEEP: usize = 32;
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use std::sync::{Arc, LazyLock, PoisonError};
 
 // Fork `name-matcher.ts:30115`: `//.*$` then `/\*.*?\*/` (global). JavaScript's `.` stops at `\r`, U+2028 and U+2029

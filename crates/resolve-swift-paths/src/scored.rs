@@ -1,6 +1,6 @@
 //! `Scored`: a declaration with how deep its scope is.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// A candidate declaration of a type name, and the scope depth at which the site may name it.
 #[derive(Debug, Clone)]

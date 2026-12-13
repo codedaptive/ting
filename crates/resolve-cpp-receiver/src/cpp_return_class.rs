@@ -3,9 +3,9 @@
 use resolve_cpp_using::CppDeclaredMemos;
 use resolve_cpp_templates::is_cpp_class;
 use crate::cpp_class_written::cpp_class_written;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The one class, struct or union the project declares as `name`, when every such node shares one qualified name.
 fn sole_class_named(name: &str, ctx: &dyn ResolutionContext) -> Option<Node> {

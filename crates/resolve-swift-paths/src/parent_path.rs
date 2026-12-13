@@ -1,6 +1,6 @@
 //! `parent_path`: the type path a nested type is declared in.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The type path a nested type is declared in (`AccountsListViewModel` for `AccountsListViewModel::State`), or `None`
 /// at the top level. A framework resolver's node is named after its file (`Sources/App/Home.swift::Home`), not a

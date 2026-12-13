@@ -20,3 +20,6 @@ pub use head_of::head_of;
 pub use is_procedural_data::is_procedural_data;
 pub use pascal_built_in_answer::pascal_built_in_answer;
 pub use path_head::PathHead;
+
+mod language;
+pub use language::PascalResolver;

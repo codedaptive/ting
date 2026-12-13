@@ -3,11 +3,11 @@
 use resolve_receiver_patterns::enclosing_scope_start_line;
 use crate::php_ancestry::php_ancestry;
 use crate::php_type_qn::php_type_qn;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, NodeKind};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, NodeKind};
 
 /// Eloquent's static methods that hand back a model of the class they are called on, as an assignment's value
 /// (fork `ELOQUENT_FACTORY_CALL`, `name-matcher.ts:9433-9434`), `\w` read as ASCII as JavaScript does.

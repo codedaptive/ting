@@ -3,13 +3,13 @@
 use crate::erlang_imported_module::erlang_imported_module;
 use resolve_rank::compute_path_proximity;
 use resolve_rank::find_best_match;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 fn exact(r: &UnresolvedRef, node: &Node, confidence: f64) -> ResolvedRef {
     ResolvedRef::new(r, &node.id, confidence, ResolvedBy::ExactMatch)

@@ -8,8 +8,8 @@ use crate::rust_module_items::rust_module_items;
 use resolve_rust_modules::rust_walk_modules;
 use resolve_rust_roots::Walked;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The items a `use` path names from `from` (the fork's `rustUsePathItems`): its last segment's, in the module the
 /// rest walks to; or, when that segment's parent is an enum the module holds, the enum's variant (`use

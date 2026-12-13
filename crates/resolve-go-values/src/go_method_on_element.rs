@@ -3,8 +3,8 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 
 use resolve_go_syntax::{go_normalize_type, is_go_type_literal};
 use resolve_go_types::{GoTypeText, go_alias_target, go_method_on_type, go_named_type_decls};

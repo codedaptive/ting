@@ -4,12 +4,12 @@ use crate::rust_iterated_element::rust_iterated_element;
 use crate::rust_site_type::rust_site_type;
 use crate::rust_tuple_field::rust_tuple_field;
 use crate::rust_value_type::rust_value_type;
-use resolve_rust_blocks::RustBinding;
-use resolve_rust_blocks::RustBindingKind;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustBinding;
+use resolve_scope_data::RustBindingKind;
+use resolve_scope_data::RustScopes;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub fn rust_binding_type(
     b: &RustBinding,

@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::python_class_base_names::python_class_base_names;
 use crate::python_class_bases::python_class_bases;

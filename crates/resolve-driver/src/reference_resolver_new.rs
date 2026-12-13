@@ -1,8 +1,8 @@
 //! `ReferenceResolver::new`.
 
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
 use resolve_cpp_headers::CMacroRenameMemo;
 use resolve_cpp_templates::CppBaseMemo;
 use resolve_cpp_headers::CppIncluderMemo;
@@ -14,11 +14,11 @@ use resolve_name_memo::ExactNameMemo;
 use resolve_lua::LuaMemo;
 use resolve_go_memo::GoMemo;
 use resolve_pascal_outline::PascalMemo;
-use resolve_rust_context::RustMemo;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::type_parameters::TypeParameterMemo;
+use resolve_scope_data::RustMemo;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_generics::TypeParameterMemo;
 use std::sync::Mutex;
-use ::resolve_base::driver::ImportStrategy;
+use resolve_base_model::driver::ImportStrategy;
 
 impl<'a> ReferenceResolver<'a> {
     /// A resolver over `ctx` with the detected built-in frameworks; add imports with

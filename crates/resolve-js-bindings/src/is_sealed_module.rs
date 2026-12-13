@@ -7,8 +7,8 @@ use crate::has_esm_export::has_esm_export;
 use crate::has_esm_export::has_import_statement;
 use crate::is_esm_family::is_esm_family;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
 /// Whether `n` is in an ESM-family file that is a module exporting nothing (fork `isSealedModule`,

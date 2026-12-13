@@ -4,15 +4,15 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use crate::is_js_global_self::is_js_global_self;
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::is_plain_identifier;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::is_plain_identifier;
 use crate::written_receiver::WrittenReceiver;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::ReferenceKind;
 
 /// A `this`/`super` member chain ending the head, after a character that cannot continue it.
 static THIS_CHAIN: LazyLock<Result<Regex, regex::Error>> =

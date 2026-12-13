@@ -1,11 +1,11 @@
 //! `match_by_file_path`: resolve a path-like reference to the file node it names.
 
 use resolve_rank::compute_path_proximity;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::paths::dir_of;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_paths::dir_of;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{Node, NodeKind};
 
 /// Resolves a path-like reference (fork `matchByFilePath`, `name-matcher.ts:63-126`) to a file node.
 ///

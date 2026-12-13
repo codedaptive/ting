@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// Fork `^\s*from\s+([\w.]+)\s+import\s+\*` with the `m` flag (name-matcher.ts:4724), `\w` ASCII.
 static STAR_IMPORT: LazyLock<Option<Regex>> =

@@ -7,7 +7,7 @@ use crate::scan_call::scan_call;
 use resolve_framework_syntax::line_at;
 use resolve_framework_syntax::utf16_width;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::shared::Language;
+use ::shared_model::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 

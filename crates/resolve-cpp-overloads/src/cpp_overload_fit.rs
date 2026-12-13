@@ -1,12 +1,12 @@
 //! `cpp_overload_fit`: how well a C++ call's arguments fit one overload's parameters.
 
-use resolve_cpp_syntax::split_cpp_arguments;
+use resolve_call_syntax::split_top_level;
 use resolve_cpp_syntax::strip_cpp_template_arguments;
 use crate::cpp_overload_parameters::cpp_overload_parameters;
 use crate::cpp_parameter_type::cpp_parameter_type;
 use crate::cpp_without_comments::cpp_without_comments;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -120,7 +120,7 @@ pub(crate) fn cpp_overload_fit(n: &Node, name: &str, args: &[String], ctx: &dyn 
         return 0;
     };
     let params: Vec<String> =
-        split_cpp_arguments(&cpp_without_comments(&list)).into_iter().filter(|p| p != "void").collect();
+        split_top_level(&cpp_without_comments(&list)).into_iter().filter(|p| p != "void").collect();
     let variadic = params.iter().any(|p| is_parameter_pack(p));
     let required = params.iter().filter(|p| !is_parameter_pack(p) && !p.contains('=')).count();
     let mut score = 0;

@@ -1,10 +1,10 @@
 //! `resolve_razor_using`: a Razor simple name through its file's `@using` namespaces.
 
 use crate::razor_usings::razor_usings;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::Language;
+use shared_model::Node;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 

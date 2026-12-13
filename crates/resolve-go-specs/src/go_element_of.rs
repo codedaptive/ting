@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::NodeKind;
 
 use resolve_go_syntax::{go_closing_bracket, go_normalize_type, is_go_type_literal};
 use resolve_go_types::{GoTypeText, go_named_type_decls};

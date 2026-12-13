@@ -1,6 +1,6 @@
 //! `vb_value_receiver`: a VB.NET receiver holding a value of a type.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::vb_receiver::VbReceiver;
 use resolve_vbnet_lookup::vb_owners_of;

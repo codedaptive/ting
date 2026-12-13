@@ -6,6 +6,11 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
-shared = { path = "../shared" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-text = { path = "../resolve-base-text" }
+resolve-module-walk = { path = "../resolve-module-walk" }
+shared-model = { path = "../shared-model" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-language-fake = { path = "../resolve-language-fake" }

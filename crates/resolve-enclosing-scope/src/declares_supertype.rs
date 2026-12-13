@@ -1,6 +1,6 @@
 //! `declares_supertype`: whether a type's header declares a supertype at all.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// `extends`, `implements` or `with` as a word (JavaScript's ASCII `\b`).
 const KEYWORD: &str = r"(?:^|[^0-9A-Za-z_])(?:extends|implements|with)(?:[^0-9A-Za-z_]|$)";

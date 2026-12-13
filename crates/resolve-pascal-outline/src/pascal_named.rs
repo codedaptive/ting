@@ -1,7 +1,7 @@
 //! `pascal_named`: the Pascal nodes a name names, whatever their case.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::pascal_name_index::pascal_name_index;
 use crate::pascal_memo::PascalMemo;

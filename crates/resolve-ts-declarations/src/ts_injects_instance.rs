@@ -1,10 +1,11 @@
 //! `ts_injects_instance`: whether an injector a TS/JS class calls hands back an instance of what it is given.
 
 use crate::ts_declaration_head::ts_declaration_head;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_model::{Language, Node, NodeKind};
 use regex::Regex;
+use resolve_type_memo::TsInjector;
 use std::sync::LazyLock;
 
 // Fork `name-matcher.ts:30405`: a declaration head returning `InstanceType<…>`. JavaScript's ASCII `\b` is
@@ -39,14 +40,4 @@ pub(crate) fn ts_injects_instance(
                     .is_some_and(|head| INSTANCE_TYPE.as_ref().is_ok_and(|re| re.is_match(&head)))
         }),
     }
-}
-
-/// The injector that hands a field its value (fork `TsInjector`, `name-matcher.ts:30082`); `ts_injects_instance`
-/// decides whether it hands back an instance of the class it is given.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TsInjector {
-    /// `inject(X)` or `inject<X>(KEY)`.
-    Inject,
-    /// `createInstance(X, …)`, on any receiver: `this._instaService.createInstance(X)`.
-    CreateInstance,
 }

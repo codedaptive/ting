@@ -1,10 +1,10 @@
 //! `erlang_arity_name`: the function name and arity of a bare Erlang `f/N` reference.
 
 use crate::is_erlang_arity::is_erlang_arity;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// `(name, arity)` of an unqualified Erlang `calls` or `references` reference written `name/arity` (fork
 /// name-matcher.ts:32726-32733, `^(.+)/(\d{1,3})$`): the name is everything before the last `/` and is never empty,

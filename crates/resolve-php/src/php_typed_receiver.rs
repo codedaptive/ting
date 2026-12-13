@@ -1,5 +1,6 @@
 //! `php_typed_receiver`: a dotted PHP call decided by its receiver's declared type.
 
+use resolve_method_on_type::TypeSearch;
 use resolve_method_owners::is_undeclared_type_name;
 use resolve_local_types::infer_local_receiver_type;
 use resolve_method_on_type::resolve_method_on_type;
@@ -7,9 +8,9 @@ use crate::php_ancestry::php_ancestry;
 use crate::php_model_factory_local_type::php_model_factory_local_type;
 use crate::php_type_method::php_type_method;
 use crate::php_type_qn::php_type_qn;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 
 /// The typed step of `matchMethodCall` as it runs for a dotted PHP call `receiver.method` (fork name-matcher.ts
 /// :24577-24896), and whether a declaration of the receiver's type was found. The first value is the decided answer
@@ -47,7 +48,7 @@ pub fn php_typed_receiver(
         && !php_ancestry(std::slice::from_ref(&qn), ctx).leaves_repo
         && php_type_method(&qn, "__call", ctx).flatten().is_none();
     if !whole {
-        if let Some(found) = resolve_method_on_type(&inferred, method, r, ctx, swift, 0.9, ResolvedBy::InstanceMethod) {
+        if let Some(found) = resolve_method_on_type(&inferred, method, r, ctx, TypeSearch { memo: swift, resolver: None }, 0.9, ResolvedBy::InstanceMethod) {
             return (Some(Some(found)), declared);
         }
     }

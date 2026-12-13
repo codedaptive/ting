@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::is_routine::is_routine;
 use crate::pascal_name_index::pascal_name_index;

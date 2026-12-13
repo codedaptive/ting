@@ -3,7 +3,7 @@
 use resolve_run_scope::next_run_id;
 use crate::reference_resolver::ReferenceResolver;
 use resolve_lua::LuaMemo;
-use ::resolve_base::import_resolver::JsImportResolver;
+use resolve_base_resolver::JsImportResolver;
 use std::sync::PoisonError;
 
 impl ReferenceResolver<'_> {

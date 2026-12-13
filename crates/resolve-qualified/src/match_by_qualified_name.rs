@@ -4,16 +4,16 @@
 
 use resolve_rank::ends_at_scope_boundary;
 use resolve_rank::prefer_call_site_file;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 use resolve_go_memo::GoMemo;
 use crate::match_erlang_qualified::match_erlang_qualified;
 use crate::match_go_qualified::match_go_qualified;

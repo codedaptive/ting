@@ -5,10 +5,10 @@ use std::sync::LazyLock;
 use crate::csharp_declaration_source::csharp_declaration_source;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 use regex::Regex;
 
 // Fork `name-matcher.ts:8207`: a Razor component's `@typeparam` line, U+FEFF counted as space as JavaScript's `\s`

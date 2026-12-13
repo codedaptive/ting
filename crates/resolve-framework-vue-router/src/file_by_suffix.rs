@@ -2,7 +2,7 @@
 //! frameworks/vue-router.ts:383-399).
 
 use resolve_framework_route_table::app_root_for;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;

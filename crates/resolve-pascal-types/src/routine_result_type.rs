@@ -2,7 +2,7 @@
 
 use std::sync::OnceLock;
 
-use ::shared::Node;
+use shared_model::Node;
 use regex::Regex;
 
 fn result_re() -> &'static Regex {

@@ -5,10 +5,10 @@ use crate::scala_member_kinds::SCALA_MEMBER_KINDS;
 use crate::scala_type_holder::scala_type_holder;
 use resolve_scala_types::SCALA_TYPE_KINDS;
 use resolve_receiver_words::shares_receiver_word;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether a Scala name written as a later link of a chain, on `receiver` (`scala_receiver_name`), can mean `n`
 /// (fork `name-matcher.ts:7684-7699`). A candidate in the site's own file is kept. A type or object is kept when

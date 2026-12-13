@@ -5,11 +5,11 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use crate::objc_shape::ObjcShape;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'

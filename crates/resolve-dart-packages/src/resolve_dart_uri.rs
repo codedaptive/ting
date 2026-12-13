@@ -1,6 +1,6 @@
 //! `resolve_dart_uri`: the project files a Dart directive's URI names.
 
-use ::shared::posix_normalize;
+use shared_text::posix_normalize;
 
 use crate::library_cx::LibraryCx;
 use crate::package_of_dir::package_of_dir;

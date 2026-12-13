@@ -1,6 +1,6 @@
 //! `path_dependencies`: where a package's `path:` dependency of one name lives.
 
-use ::shared::posix_normalize;
+use shared_text::posix_normalize;
 
 use crate::library_cx::LibraryCx;
 use resolve_dart_directives::PubPackage;

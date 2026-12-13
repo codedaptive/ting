@@ -8,7 +8,7 @@ use resolve_rust_blocks::rust_inner_block_at;
 use resolve_rust_uses::rust_block_at;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Strict module-path ownership excludes reference impls and bare impls nested in function bodies.
 pub(crate) fn rust_impl_self_items(method: &Node, cx: RustCx) -> Option<Vec<Node>> {

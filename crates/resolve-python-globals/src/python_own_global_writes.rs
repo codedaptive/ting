@@ -1,8 +1,8 @@
 //! The types a Python module writes to its own global.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::module_scope::{python_global_bindings, PythonBinding};
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::module_scope::{python_global_bindings, PythonBinding};
+use shared_model::Node;
 
 use crate::python_constructor_call::python_constructor_call;
 use resolve_python_module_scope::python_dynamic_global_write;

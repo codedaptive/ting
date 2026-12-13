@@ -1,6 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::uref;
-use ::shared::{EdgeKind, Language};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::uref;
+use ::shared_model::{EdgeKind, Language};
 use resolve_swift_call_shape::{SwiftCallKind, read_swift_call};
 
 const SRC: &str = "x

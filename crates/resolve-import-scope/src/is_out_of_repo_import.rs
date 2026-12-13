@@ -1,11 +1,11 @@
 //! `is_out_of_repo_import`: whether an import names a package from outside the repository (4fdda779
 //! index.ts:880-892, the fork context's `isOutOfRepoImport`).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::{is_esm_language, is_external_import, resolve_import_path};
-use ::resolve_base::project_config::ProjectConfig;
-use ::resolve_base::workspace_packages::resolve_workspace_import;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_paths_import::{is_esm_language, is_external_import, resolve_import_path};
+use resolve_base_config::ProjectConfig;
+use resolve_base_packages::resolve_workspace_import;
+use shared_model::Language;
 
 /// Whether `source`, imported by `from_file`, is a package's: it looks external with path-alias prefixes NOT
 /// counted (a catch-all `"*"` alias matches every package), no file the index holds answers it, and the file's

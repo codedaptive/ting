@@ -1,9 +1,9 @@
 //! `is_lua_local`: whether a Lua declaration is a `local`.
 
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether a Lua or Luau variable, constant or function is declared `local` (`local x = …`, `local function f`,
 /// `local a, x = …`): its declaration line starts with the word `local` (fork `isLuaLocal`, name-matcher.ts:2205-2219,

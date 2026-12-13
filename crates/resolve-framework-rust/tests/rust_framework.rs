@@ -1,6 +1,6 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::MemoryContext;
-use ::shared::Language;
+use ::resolve_base_model::context::MemoryContext;
+use ::shared_model::Language;
 use resolve_framework_rust::RustFramework;
 
 #[test]

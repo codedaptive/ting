@@ -4,9 +4,8 @@ use resolve_pascal_calls::{gate_pascal_call, pascal_built_in_answer};
 use resolve_pascal_parenless::{is_pascal_parenless_ref, match_parenless_ref};
 use resolve_run_scope::RunScope;
 use crate::reference_resolver::ReferenceResolver;
-use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates
@@ -24,13 +23,7 @@ impl ReferenceResolver<'_> {
     /// its language gate, the port after `gate_answer`.
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         let _run = RunScope::enter(self.run);
-        if let Some(by_name) = resolve_rust_call_shape::rust_chained_call_by_name(
-            r,
-            RustCx {
-                ctx: self.ctx,
-                memo: &self.rust,
-            },
-        ) {
+        if let Some(by_name) = resolve_rust_call_shape::rust_chained_call_by_name(r, &self.rust) {
             return self.resolve_one(&by_name).map(|mut found| {
                 found.original = r.clone();
                 found

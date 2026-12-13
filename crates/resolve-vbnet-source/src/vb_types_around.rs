@@ -1,7 +1,7 @@
 //! `vb_types_around`: the VB.NET types a line is written inside.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 use crate::vb_type_kinds::VB_TYPE_KINDS;
 

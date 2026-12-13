@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use resolve_name_memo::FileText;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 fn is_project_file(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();

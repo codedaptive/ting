@@ -5,7 +5,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use super::{MemoryContext, ResolutionContext};
-use ::shared::Node;
+use ::shared_model::Node;
 
 impl MemoryContext {
     fn pick(&self, indexes: Option<&Vec<usize>>) -> Vec<Node> {

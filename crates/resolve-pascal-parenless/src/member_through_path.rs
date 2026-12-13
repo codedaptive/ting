@@ -1,8 +1,8 @@
 //! `member_through_path`: the routine a dotted parenless Pascal name reaches.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, UnresolvedRef};
+use shared_model::Node;
 
 use resolve_pascal_outline::{PascalMemo, ScopeFound, is_data_kind, is_routine};
 use resolve_pascal_calls::is_procedural_data;

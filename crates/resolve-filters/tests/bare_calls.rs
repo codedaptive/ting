@@ -1,9 +1,9 @@
 //! Exact-name matching: the C/C++ macro-call, JS/Go receiver-less, PHP, Lua and Python bare call filters.
 
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_filters::exact_name_filter;
-use resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_name_memo::ExactNameMemo;
 
 fn candidate(id: &str, kind: NodeKind, name: &str, qualified: &str, file: &str, lang: Language) -> Node {

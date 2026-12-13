@@ -1,6 +1,6 @@
 //! Whether a Python module path names a project file from some import root.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::is_python_project_module::is_python_project_module;
 

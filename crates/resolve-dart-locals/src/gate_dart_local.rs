@@ -2,13 +2,13 @@
 
 use crate::file_scopes::file_scopes;
 use crate::name_column::name_column;
-use resolve_dart_blocks::Scope;
+use resolve_dart_memo::Scope;
 use resolve_syntax::is_js_space;
-use ::resolve_base::source_text::is_plain_identifier;
+use resolve_base_text::is_plain_identifier;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 /// The answer `found`, or `None` when it is a receiver-less Dart call (or a function passed by name) whose plain name
 /// a parameter, loop variable, local or pattern variable around it binds (fork `gateDartLocal`,

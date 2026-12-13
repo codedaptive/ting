@@ -4,12 +4,12 @@
 use crate::declaration_source_window::declaration_source_window;
 use crate::is_objc_exposed::is_objc_exposed;
 use crate::swift_base_names_for_objc_selector::swift_base_names_for_objc_selector;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::ResolvedBy;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 pub(crate) fn resolve_objc_call_to_swift(
     r: &UnresolvedRef,

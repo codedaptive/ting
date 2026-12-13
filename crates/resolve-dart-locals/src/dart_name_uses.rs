@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, PoisonError};
 
-use resolve_dart_chain_text::DartCode;
+use resolve_dart_memo::DartCode;
 use resolve_dart_lexer::is_word_char;
 use resolve_name_memo::ExactNameMemo;
 

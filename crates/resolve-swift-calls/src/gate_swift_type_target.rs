@@ -1,16 +1,16 @@
 //! `gate_swift_type_target`: check a resolved type target against what the site wrote.
 
 use resolve_swift_paths::is_type_kind;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
 use resolve_swift_paths::written_path;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::is_inheritance_ref;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::is_inheritance_ref;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// A Swift reference's resolved type target, checked against what the site wrote: an extension moves to the
 /// declaration it extends, a qualified name to the type on that path, and a bare name of a nested type out of its scope

@@ -1,9 +1,9 @@
 //! `ReferenceResolver::via_import`: the import strategy's answer.
 
 use crate::reference_resolver::ReferenceResolver;
-use resolve_matching::gate_language_match;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_visibility::gate_language_match;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     /// The import strategy's answer, passed through the language gate: for a Rust path, the item it names through the

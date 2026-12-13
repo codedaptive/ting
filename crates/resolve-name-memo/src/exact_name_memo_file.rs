@@ -4,7 +4,7 @@ use std::sync::{Arc, PoisonError};
 
 use crate::exact_name_memo::ExactNameMemo;
 use crate::file_text::FileText;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 impl ExactNameMemo {
     /// The text and lines of the file at `path`, read with one `ctx.read_file` for the memo's life; `None` when it

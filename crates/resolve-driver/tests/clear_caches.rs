@@ -4,15 +4,15 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use resolve_driver::ReferenceResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::test_support::node;
-use ::resolve_base::test_support::uref;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::test_support::node;
+use ::resolve_base_model::test_support::uref;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 #[derive(Default)]
 struct CountingContext {

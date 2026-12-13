@@ -1,6 +1,6 @@
 //! `needs_arguments`: whether a Pascal routine has a parameter a call must pass.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// Whether the parameter list the signature opens with (`(A: Integer; B: Boolean = False)`) holds a parameter
 /// without a default value; false for a signature that does not start with `(` (the fork's `needsArguments`,

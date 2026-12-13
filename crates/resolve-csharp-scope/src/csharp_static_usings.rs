@@ -8,7 +8,7 @@ use crate::csharp_project_file_usings::csharp_project_file_usings;
 use crate::csharp_project_files::csharp_project_files;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 
 // Fork `name-matcher.ts:8001`, `8018`, JavaScript's ASCII `\w` written out, and its `\s` at a line start with U+FEFF

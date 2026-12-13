@@ -6,9 +6,9 @@ use crate::is_dart_static_member::is_dart_static_member;
 use crate::is_qualified_member::is_qualified_member;
 use crate::nearest_to_call::nearest_to_call;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// The kinds a Dart static member is extracted as (fork `name-matcher.ts:5899`).
 const STATIC_MEMBER_KINDS: [NodeKind; 4] = [NodeKind::Method, NodeKind::Function, NodeKind::Constant, NodeKind::EnumMember];

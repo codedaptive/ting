@@ -2,7 +2,7 @@
 
 use std::sync::PoisonError;
 
-use resolve_dart_chain_text::DartChainMemo;
+use crate::DartChainMemo;
 use crate::dart_memo::DartMemo;
 use resolve_dart_directives::DartLibraries;
 

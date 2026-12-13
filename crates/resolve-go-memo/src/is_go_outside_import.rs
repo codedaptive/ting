@@ -1,6 +1,6 @@
 //! `is_go_outside_import`: whether a Go import names a package from outside the project's modules.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_packages::GoImport;
 use crate::go_memo::GoMemo;

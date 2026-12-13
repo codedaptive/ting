@@ -1,5 +1,6 @@
 //! `match_jvm_receiver_call`: a Java, Kotlin or Scala `receiver.method` call through the receiver's declared type.
 
+use resolve_method_on_type::TypeSearch;
 use crate::java_field_chain_type::java_field_chain_type;
 use crate::java_field_type::java_field_type;
 use crate::java_type_ref::java_type_ref;
@@ -11,14 +12,14 @@ use resolve_method_on_type::resolve_method_on_type;
 use resolve_member_types::infer_member_receiver_type;
 use resolve_member_types::is_member_typed_language;
 use resolve_member_types::type_parameter_bound;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// The confidence of a method found on the receiver's declared type (the fork's value).
 const TYPED_CONFIDENCE: f64 = 0.9;
@@ -80,7 +81,7 @@ fn on_type(
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
 ) -> Option<Option<ResolvedRef>> {
-    if let Some(found) = resolve_method_on_type(chain, method, r, ctx, swift, TYPED_CONFIDENCE, ResolvedBy::InstanceMethod) {
+    if let Some(found) = resolve_method_on_type(chain, method, r, ctx, TypeSearch { memo: swift, resolver: None }, TYPED_CONFIDENCE, ResolvedBy::InstanceMethod) {
         return Some(Some(found));
     }
     let last = chain.rsplit(['.', ':']).next().unwrap_or(chain);

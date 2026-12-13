@@ -1,21 +1,22 @@
 //! Rust calls reached through the public dispatcher.
 
-use ::resolve_base::context::{MemoryContext, ResolutionContext};
-use ::resolve_base::test_support::{declared, source_ref};
-use ::resolve_base::types::ResolvedRef;
-use ::shared::{EdgeKind, ReferenceKind};
-use resolve_rust_context::{RustCx, RustMemo};
+use ::resolve_base_model::context::{MemoryContext, ResolutionContext};
+use ::resolve_base_model::test_support::{declared, source_ref};
+use ::resolve_base_model::types::ResolvedRef;
+use ::shared_model::{EdgeKind, ReferenceKind};
+use resolve_scope_data::RustMemo;
+use resolve_rust_context::RustCx;
 use resolve_rust_receivers::match_rust_call;
-use resolve_rust_type_lookup::RustCallResult;
+use resolve_language_api::Decision;
 
 mod support;
 use support::rust_project;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
-fn target_of(result: RustCallResult) -> Option<String> {
+fn target_of(result: Decision) -> Option<String> {
     match result {
-        RustCallResult::Answer(Some(ResolvedRef { target_node_id, .. })) => Some(target_node_id),
+        Decision::Answer(Some(ResolvedRef { target_node_id, .. })) => Some(target_node_id),
         _ => None,
     }
 }

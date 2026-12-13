@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 use crate::vb_base_type_names_around::vb_base_type_names_around;
 use crate::vb_ends_with::vb_ends_with;

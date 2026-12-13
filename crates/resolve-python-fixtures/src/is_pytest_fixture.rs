@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Fork `(?:^|\.)fixture\b` (name-matcher.ts:4691), `\b` ASCII as in JavaScript.
 static FIXTURE: LazyLock<Option<Regex>> =

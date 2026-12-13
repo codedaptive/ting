@@ -1,6 +1,6 @@
 //! `go_node_lines`: the lines a Go declaration node spans.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The lines from `node`'s first through its last, at least its first, clamped to the file (the fork's
 /// `lines.slice(n.startLine - 1, Math.max(n.startLine, n.endLine))`, `src/resolution/name-matcher.ts:27494, 27643`).

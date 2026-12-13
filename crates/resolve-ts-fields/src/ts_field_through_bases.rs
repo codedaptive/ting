@@ -1,12 +1,12 @@
 //! `ts_field_through_bases`: a TS/JS field's declaration on a class or the nearest class it extends.
 
 use resolve_ts_declarations::ts_field_line_through_bases;
-use resolve_ts_declarations::TsFieldMemo;
+use resolve_type_memo::TsFieldMemo;
 use resolve_ts_declarations::TsFieldRead;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use std::collections::HashSet;
 
 /// `field`'s declaration on `cls` or the nearest class it extends, `depth` classes up from the calling class, with

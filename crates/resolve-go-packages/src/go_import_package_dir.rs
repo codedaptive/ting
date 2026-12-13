@@ -1,6 +1,6 @@
 //! `go_import_package_dir`: the project directory of the package a Go file imports under a name.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::go_packages::GoPackages;
 

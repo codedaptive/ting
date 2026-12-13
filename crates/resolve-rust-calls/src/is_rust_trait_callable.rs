@@ -2,10 +2,10 @@
 
 use crate::rust_trait_in_scope::rust_trait_in_scope;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether a call in `r`'s file can reach `sample`, a method of an impl of `trait_name` (the fork's
 /// `isRustTraitCallable`, name-matcher.ts:13221-13223): the name is no Rust trait the project declares (the fork's

@@ -1,7 +1,7 @@
 //! `vb_namespace_around`: the namespace a line of a VB.NET file is in.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::NodeKind;
 
 use crate::read_vb_project_info::read_vb_project_info;
 use crate::vb_nodes_by_qualified_name::vb_nodes_by_qualified_name;

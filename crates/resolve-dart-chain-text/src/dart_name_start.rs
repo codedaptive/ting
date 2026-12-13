@@ -1,9 +1,9 @@
 //! `dart_name_start`: where a Dart reference's name starts in its file's code.
 
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
-use crate::dart_code::DartCode;
-use ::resolve_base::source_text::rust_byte_column;
+use resolve_dart_memo::DartCode;
+use resolve_base_text::rust_byte_column;
 
 /// The byte offset in `code` where the reference's name starts (fork `dartNameStart`, `name-matcher.ts:5557-5567`).
 /// Its column (UTF-16 units, converted to bytes on its line) sits on the name or just past it; where the name is at

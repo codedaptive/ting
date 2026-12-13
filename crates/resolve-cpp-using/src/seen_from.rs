@@ -1,8 +1,8 @@
 //! `seen_from`: whether a C or C++ declaration is one the code at a name's site can see.
 
 use resolve_cpp_syntax::cpp_parent_scope;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// A C or C++ source file's extensions (fork `SOURCE_FILE`, cpp-supertypes.ts:76, case-insensitive): what such a file
 /// defines belongs to its own translation unit.

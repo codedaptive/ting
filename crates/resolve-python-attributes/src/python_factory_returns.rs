@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::text::{python_blank_string_contents, python_line_at};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::text::{python_blank_string_contents, python_line_at};
+use shared_model::{Node, NodeKind};
 
 use resolve_python_text::{python_bound_in_def, python_joined_value};
 use resolve_python_methods::{PythonTypeAnswer, python_agree};

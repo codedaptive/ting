@@ -1,6 +1,6 @@
 //! `owner_of`: the last name of the type a node is declared on.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The last name of the type `n` is declared on (`ChartViewBase` for `ChartViewBase::reset`, `Inner` for
 /// `Outer::Inner::f`), or `None` for a top-level node.

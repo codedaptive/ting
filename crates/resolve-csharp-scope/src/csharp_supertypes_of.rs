@@ -5,9 +5,9 @@ use std::sync::{Arc, LazyLock};
 use crate::is_csharp_member_kind::is_csharp_type_kind;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
 use regex::Regex;
 
 // Fork `name-matcher.ts:7985`: a dotted name, JavaScript's ASCII `\w` written out. A compile error finds no base.

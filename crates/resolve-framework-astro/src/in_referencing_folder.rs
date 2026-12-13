@@ -2,7 +2,7 @@
 //! a name has several definitions, those in the referencing file's folder or below it come first. The folder is
 //! compared whole, slash included, so `src/ui/` never holds `src/ui-kit/Widget.astro`.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The candidates in `from_file`'s folder or a folder below it, in their given order. A file at the project root has
 /// no folder to prefer, so it gets none: its folder `""` would hold every definition and skip the "only an

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use crate::index_c_macro_renames::index_c_macro_renames;
 use crate::is_c_header_file::is_c_header_file;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// How much header text one pass reads (fork `HEADER_SCAN_BUDGET`, c-macro-renames.ts:38-39: redis has 2 MB of
 /// headers, rocksdb 9 MB, betaflight 109 MB). Counted here in bytes where the fork

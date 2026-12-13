@@ -2,12 +2,12 @@
 
 use regex::Regex;
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
 /// Whether `line` declares the class itself (fork `@interface\s+Name\b(?!\s*\()`, name-matcher.ts:8605): an
 /// `@interface` head that is no category's or class extension's `(…)`.

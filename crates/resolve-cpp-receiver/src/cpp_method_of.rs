@@ -5,9 +5,9 @@ use std::collections::HashSet;
 
 use resolve_cpp_templates::CppBaseMemo;
 use resolve_cpp_overloads::cpp_overload_for;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// How many base classes deep a method is looked for (fork `cppMethodOf`'s `depth >= 4`, name-matcher.ts:18696).
 const MAX_BASE_DEPTH: usize = 4;

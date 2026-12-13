@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use shared_model::Node;
 use regex::Regex;
 
 // Fork `name-matcher.ts:4862`: the line that ends a signature. A compile error ends none.

@@ -5,9 +5,9 @@ use std::collections::HashMap;
 use crate::bind_param::bind_param;
 use resolve_rust_tokens::expression_end;
 use resolve_rust_tokens::opens_closure;
-use resolve_rust_blocks::RustBinding;
-use resolve_rust_blocks::RustBindingKind;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustBinding;
+use resolve_scope_data::RustBindingKind;
+use resolve_scope_data::RustScopes;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::split_top;
 

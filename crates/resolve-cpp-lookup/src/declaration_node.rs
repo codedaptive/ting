@@ -2,7 +2,7 @@
 
 use crate::cpp_lookup::CppLookup;
 use crate::pick::pick;
-use ::shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 
 /// `nodes` without their aliases, or `nodes` when all are aliases.
 fn definitions_first<'a>(nodes: &[&'a Node]) -> Vec<&'a Node> {

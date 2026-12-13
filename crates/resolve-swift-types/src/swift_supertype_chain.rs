@@ -5,9 +5,9 @@ use std::collections::HashSet;
 use resolve_swift_paths::Chain;
 use crate::swift_types::SwiftTypes;
 use resolve_swift_builtins::is_swift_raw_value_type;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 impl SwiftTypes<'_> {
     /// The project supertypes and protocols of the type at `path` whose nodes are `roots`, transitively, nearest first,

@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use resolve_csharp_scope::remember;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Fork's alias pattern (name-matcher.ts:6943), with JavaScript's ASCII `\w` written out: `using A = B.C;`,
 /// `global using A = global::B.C<T>;`, one per line.
@@ -23,8 +23,7 @@ pub(crate) fn csharp_using_alias(
     ctx: &dyn ResolutionContext,
     exact: &ExactNameMemo,
 ) -> Option<String> {
-    let identifier = name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+    let identifier = resolve_base_text::is_ascii_identifier(name);
     if !identifier {
         return None;
     }

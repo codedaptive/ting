@@ -1,7 +1,7 @@
 //! `is_objc_self_send_target`: can a message to `self` or `super` mean this node?
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether a message to `self` (or, with `to_super`, to `super`) sent from inside `hierarchy` (`objc_hierarchy_at`: the
 /// sender's class first, `None` outside any class) from `from_file` can mean `n` (fork `isObjcSelfSendTarget`).

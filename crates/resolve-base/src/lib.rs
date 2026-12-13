@@ -27,7 +27,6 @@ pub use resolve_base_resolver as import_resolver;
 pub use resolve_base_imports as import_text;
 pub use resolve_base_jsonc as jsonc;
 pub use resolve_base_cache::lru_memo;
-pub use resolve_base_cache::memo;
 pub use resolve_base_snapshot as module_config;
 pub use resolve_base_objects as object_literal;
 pub use resolve_base_aliases as path_aliases;

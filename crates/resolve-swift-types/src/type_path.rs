@@ -1,9 +1,9 @@
 //! `SwiftTypes::type_path`: a type's path as `owner_path` writes a member's owner.
 
 use crate::swift_types::SwiftTypes;
-use ::shared::Node;
+use shared_model::Node;
 use resolve_swift_paths::is_type_kind;
-use ::shared::Language;
+use shared_model::Language;
 
 impl SwiftTypes<'_> {
     /// A type's path as `owner_path` writes a member's owner (fork `typePath`): `API::PackageController::GetRoute`.

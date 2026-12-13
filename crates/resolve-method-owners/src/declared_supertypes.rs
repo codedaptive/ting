@@ -1,13 +1,13 @@
 //! `declared_supertypes`: the supertypes a class declaration names, by name.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
 use resolve_rank::ts_class_head;
 use resolve_member_types::class_head_supertypes;
 use resolve_swift_call_shape::swift_decl_of;
-use ::shared::Language;
-use ::shared::Node;
+use shared_model::Language;
+use shared_model::Node;
 
 /// The simple names a class declaration extends or conforms to, read from its source (fork `declaredSupertypes`):
 /// for Swift every declaration and extension of the name (`swift_decl_of`, the standard library's and UIKit's own

@@ -3,7 +3,7 @@
 use crate::scala_chain_admits::scala_chain_admits;
 use crate::scala_shape::ScalaShape;
 use crate::scala_site::ScalaSite;
-use ::shared::Node;
+use shared_model::Node;
 
 impl ScalaSite<'_> {
     /// Whether the bare Scala name can mean `n` at this site (fork `isScalaMemberInScope`, `name-matcher.ts:7677-7728`):

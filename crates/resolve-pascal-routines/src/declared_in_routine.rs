@@ -2,8 +2,8 @@
 
 use std::sync::OnceLock;
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
 use regex::Regex;
 
 use crate::find_word::find_word;

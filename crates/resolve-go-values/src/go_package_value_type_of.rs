@@ -2,8 +2,8 @@
 
 use std::sync::LazyLock;
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 use resolve_go_declarations::is_go_type_keyword;
 use resolve_go_types::is_go_outside_package;
 use resolve_go_packages::{go_import_package_dir, go_package_types};

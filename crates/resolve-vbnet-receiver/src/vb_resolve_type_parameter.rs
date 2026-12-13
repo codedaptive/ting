@@ -1,7 +1,7 @@
 //! `vb_resolve_type_parameter`: what a VB.NET type means where it is written, a type parameter its constraint.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 use resolve_vbnet_lookup::vb_type_parameters_of;
 use resolve_vbnet_source::vb_types_around;

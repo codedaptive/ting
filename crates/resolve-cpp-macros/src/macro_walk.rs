@@ -5,9 +5,9 @@ use std::collections::{HashMap, HashSet};
 use crate::cpp_macro_memo::CppMacroMemo;
 use crate::macro_walk_definition::MacroWalkDefinition;
 use crate::macro_walk_visit::MacroWalkVisit;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::shared::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use shared_model::Language;
 
 /// One walk following the `watched` macro alone (fork `walkTranslationUnit` in its watched mode,
 /// cpp-macro-visibility.ts:284-405). `version` counts every change a later directive could observe (a definition,

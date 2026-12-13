@@ -1,8 +1,8 @@
 //! `match_parenless_ref`: the routine a parenless Pascal name reaches in its scope.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Node};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Node};
 use serde_json::{json, Map};
 
 use crate::assigned_routine_type::assigned_routine_type;

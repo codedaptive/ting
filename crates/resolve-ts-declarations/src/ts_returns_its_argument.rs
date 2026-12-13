@@ -2,8 +2,8 @@
 
 use crate::is_ts_token_char::is_ts_token_char;
 use crate::ts_declaration_head::ts_declaration_head;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 

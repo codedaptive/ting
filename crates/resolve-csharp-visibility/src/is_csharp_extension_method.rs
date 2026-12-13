@@ -2,10 +2,10 @@
 
 use resolve_csharp_scope::{csharp_declaration_source, csharp_past_attributes};
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
+use shared_model::Node;
 
 /// Fork `CSHARP_THIS_PARAMETER` (name-matcher.ts:25822), anchored where the first parameter starts: `this T x`,
 /// `ref this int x`.

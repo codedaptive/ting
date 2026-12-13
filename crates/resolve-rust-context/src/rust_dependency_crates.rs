@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use crate::cargo_workspace_crate_map::cargo_workspace_crate_map;
-use ::resolve_base::cargo_manifest::rust_manifest_dependencies;
+use resolve_base_cargo::rust_manifest_dependencies;
 use crate::rust_crate_graph_of::rust_crate_graph_of;
 use crate::rust_project_crates::rust_project_crates;
 use crate::rust_cx::RustCx;

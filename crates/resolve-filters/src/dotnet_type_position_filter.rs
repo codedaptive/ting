@@ -1,14 +1,14 @@
 //! `dotnet_type_position_filter`: the candidates a C# or VB.NET name written as a type may keep.
 
 use resolve_name_memo::ExactNameMemo;
-use resolve_js_bindings::ref_line;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_name_memo::ref_line;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 use regex::Regex;
 use std::sync::LazyLock;
 

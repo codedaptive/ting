@@ -3,12 +3,12 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ImportMapping;
-use ::resolve_base::python::module_scope::python_member_lines;
-use ::resolve_base::python::{is_python_word_char, python_import_module_path};
-use ::shared::Language;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ImportMapping;
+use resolve_base_python::module_scope::python_member_lines;
+use resolve_base_python::{is_python_word_char, python_import_module_path};
+use shared_model::Language;
 
 use crate::blank_python_strings::blank_python_strings;
 use crate::python_module_files::python_module_files;

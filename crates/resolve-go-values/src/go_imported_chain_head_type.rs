@@ -2,7 +2,7 @@
 
 use std::ops::ControlFlow;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_scope::GoScopeIndex;
 use resolve_go_syntax::{GoChainLink, GoChainLinkKind};

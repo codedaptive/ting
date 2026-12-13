@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::pascal_includer_of::pascal_includer_of;
 use crate::pascal_includes_of::pascal_includes_of;

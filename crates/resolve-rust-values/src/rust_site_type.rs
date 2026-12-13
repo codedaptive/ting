@@ -6,16 +6,16 @@ use crate::rust_value_type::rust_value_type;
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_blocks::RustPatternSite;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustPatternSite;
+use resolve_scope_data::RustScopes;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_types::rust_read_type;
 use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 pub(crate) fn rust_site_type(
     site: &RustPatternSite,
@@ -83,7 +83,7 @@ fn pattern_declaration(
     at: usize,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> Option<(::shared::Node, ::shared::Node)> {
+) -> Option<(shared_model::Node, shared_model::Node)> {
     let last = path.last()?;
     if path.len() == 1 {
         let structs = only_kind(
@@ -121,7 +121,7 @@ fn pattern_declaration(
 }
 
 /// The one node of `kind` among `nodes`; none or several of that kind is no declaration.
-fn only_kind(nodes: Vec<::shared::Node>, kind: NodeKind) -> Option<::shared::Node> {
+fn only_kind(nodes: Vec<shared_model::Node>, kind: NodeKind) -> Option<shared_model::Node> {
     let mut of_kind = nodes.into_iter().filter(|n| n.kind == kind);
     let one = of_kind.next()?;
     of_kind.next().is_none().then_some(one)

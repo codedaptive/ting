@@ -1,7 +1,7 @@
 //! `cpp_member_operator`: the operator a C++ member call is written with.
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
 
 /// How many lines past the call's own a member operator is looked for, when the receiver ends its line
 /// (`symbols_by_parent_` on one line, `.insert(…)` on the next).

@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use resolve_rust_modules::rust_module_at;
 use crate::rust_use_path_items::rust_use_path_items;
-use resolve_rust_uses::RustUsePath;
+use resolve_scope_data::RustUsePath;
 use resolve_rust_context::RustCx;
 
 /// The ids of what the `use` paths `paths` of `file_path` name, each walked from the module it is written in (the

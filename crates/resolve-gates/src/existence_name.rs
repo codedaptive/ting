@@ -1,8 +1,8 @@
 //! `existence_name`: the name the resolver's pre-filter looks up for a reference.
 
 use resolve_qualified::erlang_existence_name;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
 use std::borrow::Cow;
 
 /// The name the existence check looks up (fork index.ts:1866-1883). An ArkTS chained attribute carries one leading dot

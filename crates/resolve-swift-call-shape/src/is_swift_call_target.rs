@@ -8,13 +8,13 @@ use crate::swift_call_kind::SwiftCallKind;
 use crate::swift_decl_of::swift_decl_of;
 use crate::swift_declares_label::swift_declares_label;
 use crate::swift_type_closure::swift_type_closure;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_member_types::infer_member_receiver_type;
 use resolve_receiver_words::shares_receiver_word;
 use resolve_swift_builtins::is_swift_std_method_name;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The capitalized type a chained receiver written `name` or `self.name` has as a member of the class around the call
 /// (fork `isSwiftCallTarget`'s `inferMemberReceiverType` reading); `None` for any other receiver.
@@ -24,8 +24,7 @@ fn typed_property(
     ctx: &dyn ResolutionContext,
 ) -> Option<String> {
     let name = receiver.strip_prefix("self.").unwrap_or(receiver);
-    let plain = name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+    let plain = resolve_base_text::is_ascii_identifier(name);
     if !plain {
         return None;
     }

@@ -6,10 +6,10 @@ use crate::bind_locals::bind_locals;
 use crate::bind_parameters::bind_parameters;
 use resolve_dart_lexer::blank_dart_literals;
 use resolve_dart_lexer::blank_type_arguments;
-use crate::dart_file_scopes::DartFileScopes;
+use resolve_dart_memo::DartFileScopes;
 use resolve_dart_lexer::is_dart_reserved;
 use crate::match_brackets::match_brackets;
-use resolve_dart_blocks::Scope;
+use resolve_dart_memo::Scope;
 
 /// Every parameter, loop variable and local a Dart file binds, with its scope (fork `readScopes`,
 /// `dart-local-scope.ts:122-139`), read from the source with its literals, comments and type arguments blanked. `_`

@@ -8,9 +8,9 @@ use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_tokens::angle_close;
 use resolve_rust_tokens::ident_at;
 use resolve_rust_tokens::skip_space;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 fn field_root(s: &RustScopes, from: usize) -> Option<(usize, bool)> {
     let b = s.code.as_bytes();

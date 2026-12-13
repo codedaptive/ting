@@ -1,5 +1,6 @@
 //! `match_java_static_field_call`: Java's `Type.FIELD.m()`, a call on a value a type holds in a static field.
 
+use resolve_method_on_type::TypeSearch;
 use crate::java_field_signature_type::java_field_signature_type;
 use crate::java_field_type::java_field_type;
 use crate::java_type_ref::java_type_ref;
@@ -7,16 +8,16 @@ use crate::jvm_local_receiver_type::jvm_local_receiver_type;
 use crate::jvm_type_decls::jvm_type_decls;
 use crate::jvm_type_name::jvm_type_name;
 use resolve_method_on_type::resolve_method_on_type;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// `Type.FIELD`, `Outer.Inner.FIELD`, `pkg.Type.FIELD` (fork `JAVA_STATIC_FIELD_RECEIVER`).
 const STATIC_FIELD: &str = r"^((?:[a-z_$][\w$]*\.)*(?:[A-Z][\w$]*\.)*[A-Z][\w$]*)\.([A-Za-z_$][\w$]*)$";
@@ -67,7 +68,7 @@ fn on_enum_constant(
     let segments: Vec<&str> = enum_qualified.split("::").collect();
     let packaged = segments.len() > 1 && segments[0].starts_with(|c: char| c.is_ascii_lowercase());
     let chain = segments[usize::from(packaged)..].join("::");
-    Some(resolve_method_on_type(&chain, method, r, ctx, swift, CONFIDENCE, ResolvedBy::InstanceMethod))
+    Some(resolve_method_on_type(&chain, method, r, ctx, TypeSearch { memo: swift, resolver: None }, CONFIDENCE, ResolvedBy::InstanceMethod))
 }
 
 /// A call `Type.FIELD.method` (fork `matchJavaStaticFieldCall`, `name-matcher.ts:21712-21785`), Java only. `None`,
@@ -115,7 +116,7 @@ pub(crate) fn match_java_static_field_call(
     if field.kind == NodeKind::EnumMember {
         return on_enum_constant(&field, method, r, ctx, swift);
     }
-    let on = |chain: &str| resolve_method_on_type(chain, method, r, ctx, swift, CONFIDENCE, ResolvedBy::InstanceMethod);
+    let on = |chain: &str| resolve_method_on_type(chain, method, r, ctx, TypeSearch { memo: swift, resolver: None }, CONFIDENCE, ResolvedBy::InstanceMethod);
     let built = built_type(&field, ctx).and_then(|t| java_type_ref(&t, &field.file_path, ctx));
     if let Some(found) = built.and_then(|c| on(&c)) {
         return Some(Some(found));

@@ -1,7 +1,7 @@
 //! `rust_path_loaders`: the `#[path]` declarations that load a file the regular rules don't place.
 
 use std::sync::Arc;
-use resolve_rust_layout::RustPathDecl;
+use resolve_scope_data::RustPathDecl;
 use crate::rust_placed_by_name::rust_placed_by_name;
 use crate::rust_cx::RustCx;
 use std::collections::HashMap;

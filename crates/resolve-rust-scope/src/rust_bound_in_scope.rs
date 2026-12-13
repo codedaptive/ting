@@ -2,18 +2,18 @@
 
 use resolve_rust_members::is_rust_prelude_name;
 use resolve_rust_roots::rust_use_can_reach;
-use resolve_rust_modules::is_rust_module_item_kind;
+use resolve_receiver_words::is_rust_module_item_kind;
 use resolve_rust_items::rust_glob_scope;
 use resolve_rust_items::rust_use_items_at;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
 use resolve_syntax::TYPE_MEMBER_KINDS;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 fn is_word(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'_'

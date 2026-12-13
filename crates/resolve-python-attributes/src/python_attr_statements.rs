@@ -3,10 +3,10 @@
 use std::sync::Arc;
 
 use ::regex::Regex;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::text::{python_indent, python_line_at};
-use ::shared::{Node, NodeKind};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::text::{python_indent, python_line_at};
+use shared_model::{Node, NodeKind};
 
 use crate::python_attr_assignment::python_attr_assignment;
 use crate::python_attr_statement_evidence::python_attr_statement_evidence;

@@ -1,8 +1,8 @@
 //! The one subclass of a Python class that defines a method.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{Language, Node, NodeKind};
 
 use resolve_python_globals::python_derives_from;
 

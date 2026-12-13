@@ -25,7 +25,6 @@ pub use cfml_receiver_matcher::cfml_receiver_matcher;
 pub use csharp_receiver_matcher::csharp_receiver_matcher;
 pub use dart_receiver_matcher::dart_receiver_matcher;
 pub use enclosing_scope_start_line::enclosing_scope_start_line;
-pub use go_receiver_matcher::GoReceiverDecl;
 pub use go_receiver_matcher::go_receiver_matcher;
 pub use js_receiver_matcher::js_receiver_matcher;
 pub use lua_receiver_matcher::lua_receiver_matcher;

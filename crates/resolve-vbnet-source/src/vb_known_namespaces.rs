@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, NodeKind};
 
 use crate::read_vb_project_info::read_vb_project_info;
 use crate::vb_full_segments::vb_full_segments;

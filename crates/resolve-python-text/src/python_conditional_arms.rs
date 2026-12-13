@@ -1,6 +1,6 @@
 //! The two arms of a top-level Python conditional expression.
 
-use ::resolve_base::python::text::python_string_close;
+use resolve_base_python::text::python_string_close;
 
 /// The arms of a top-level `A if c else B`, each trimmed, or `None` when `raw` is not one (fork
 /// `pythonConditionalArms`, name-matcher.ts:27974-27994). `if` and `else` count only at bracket depth 0, after a

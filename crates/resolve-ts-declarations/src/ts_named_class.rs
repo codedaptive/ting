@@ -1,11 +1,11 @@
 //! `ts_named_class`: the class a name stands for in a TS/JS class's file.
 
-use crate::ts_field_memo::TsFieldMemo;
+use resolve_type_memo::TsFieldMemo;
 use crate::ts_imported_node::ts_imported_node;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 use std::sync::atomic::Ordering;
 use std::sync::PoisonError;
 

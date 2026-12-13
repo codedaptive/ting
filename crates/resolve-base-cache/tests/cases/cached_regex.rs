@@ -30,3 +30,20 @@ fn zut_cached_regex_repeated_pattern_outlives_a_flood_of_one_offs() {
     .join()
     .unwrap();
 }
+
+#[test]
+fn matches_require_a_valid_expression() {
+    use resolve_base_cache::has_match;
+    assert!(has_match("^foo", "foobar"));
+    assert!(!has_match("^foo", "barfoo"));
+    assert!(!has_match("(", "("));
+}
+
+#[test]
+fn captures_preserve_positions_and_optional_groups() {
+    use resolve_base_cache::owned_captures;
+    assert_eq!(owned_captures("(a)?(b)", "bc").unwrap(), ["b", "", "b"]);
+    assert_eq!(owned_captures("()", ""), Some(vec![String::new(), String::new()]));
+    assert_eq!(owned_captures("(", ""), None);
+    assert_eq!(owned_captures("^z", "abc"), None);
+}

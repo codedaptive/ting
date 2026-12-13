@@ -1,30 +1,18 @@
 //! `match_fuzzy`: the last resort, one callable by the name alone.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_go_memo::GoMemo;
 use crate::is_fuzzy_survivor::is_fuzzy_survivor;
-use resolve_dart_members::dart_extension_decl;
-use resolve_filters::is_cfml_method_in_scope;
-use resolve_standard_methods::rust_std_method_name;
-use resolve_name_memo::ExactNameMemo;
-use resolve_objc::ObjcSite;
-use resolve_rust_call_shape::is_rust_call_target;
-use resolve_rust_call_shape::rust_call_shape;
-use resolve_rust_scope::is_rust_name_in_scope;
-use resolve_rust_types::rust_captures;
-use resolve_rust_context::RustCx;
-use resolve_rust_context::RustMemo;
-use resolve_swift_call_shape::SwiftCallSite;
-use ::resolve_base::types::is_case_insensitive_language;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::is_case_insensitive_language;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 /// Whether `n` may be what `r` names on the fuzzy path: a function, method or class (an `instantiates` never makes a
 /// method), passing the Objective-C site filters (`ObjcSite`: C call syntax, sends to `self`/`super`, a source
@@ -32,9 +20,6 @@ use ::shared::ReferenceKind;
 fn admits(
     n: &Node,
     r: &UnresolvedRef,
-    objc: &ObjcSite,
-    swift: &SwiftCallSite,
-    ctx: &dyn ResolutionContext,
 ) -> bool {
     let value_ref = matches!(
         r.reference_kind,
@@ -45,8 +30,6 @@ fn admits(
         n.kind,
         NodeKind::Function | NodeKind::Method | NodeKind::Class
     ) && !(made && n.kind == NodeKind::Method)
-        && objc.admits(n)
-        && swift.admits(n, ctx)
         && (!value_ref || same_language_family(n.language, r.language))
 }
 
@@ -70,31 +53,23 @@ fn admits(
 pub fn match_fuzzy(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    rust: &RustMemo,
-    exact: &ExactNameMemo,
+    languages: &[&dyn resolve_language_api::LanguageResolver],
     go: &GoMemo,
 ) -> Option<ResolvedRef> {
-    let objc = ObjcSite::read(r, ctx);
-    let swift = SwiftCallSite::read(r, ctx);
-    let rust_bare = r.language == Language::Rust
-        && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
-    let shape = rust_call_shape(r, ctx);
+    let rules = languages.iter().find(|l| l.languages().contains(&r.language))
+        .map(|l| l.name_rules(r, ctx, true)).unwrap_or_default();
     let named = if is_case_insensitive_language(r.language) {
         ctx.shared_nodes_by_lower_name(&r.reference_name)
     } else {
         ctx.shared_nodes_by_name(&r.reference_name)
     };
-    let cfml_bare = matches!(r.language, Language::Cfml | Language::Cfscript)
-        && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
-        && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
-    let cfml_scope = cfml_bare.then(|| is_cfml_method_in_scope(r, ctx, exact));
     let admitted: Vec<&Node> = named
         .iter()
-        .filter(|n| admits(n, r, &objc, &swift, ctx))
-        .filter(|n| n.kind != NodeKind::Method || cfml_scope.as_ref().is_none_or(|in_scope| in_scope(n)))
-        .filter(|n| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust }))
-        .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
-        .filter(|n| dart_extension_decl(n, ctx, exact) != Some(false))
+        .filter(|n| admits(n, r))
+        .filter(|n| r.language == Language::Objc || !resolve_visibility::is_objc_file_local_elsewhere(n, r))
+        .filter(|n| rules.admits.as_ref().is_none_or(|admits| admits(n)))
+        .filter(|n| languages.iter().find(|l| l.languages().contains(&n.language))
+            .is_none_or(|l| l.fuzzy_target(n, ctx)))
         .collect();
     let own = admitted.iter().filter(|n| n.language == r.language).count();
     let mut pool = admitted
@@ -103,7 +78,7 @@ pub fn match_fuzzy(
     let (Some(only), None) = (pool.next(), pool.next()) else {
         return None;
     };
-    if !is_fuzzy_survivor(only, r, ctx, exact, go) {
+    if !is_fuzzy_survivor(only, r, ctx, languages, go) {
         return None;
     }
     let confidence = if same_language_family(only.language, r.language) {

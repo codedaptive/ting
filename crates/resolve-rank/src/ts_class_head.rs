@@ -1,7 +1,7 @@
 //! `ts_class_head`: a TS/JS class's head, with its type parameters left out.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use shared_model::Node;
 
 /// A TS/JS class's (or interface's) head, from its `class` keyword to its body, with type parameter lists and type
 /// arguments left out: the first `extends` in `class EditorPane<M extends object = object> extends Composite<M>` is a

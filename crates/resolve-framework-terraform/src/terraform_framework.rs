@@ -5,10 +5,10 @@
 use crate::resolve_scoped_module_ref::resolve_scoped_module_ref;
 use crate::resolve_terraform::resolve_terraform;
 use resolve_framework_api::FrameworkResolver;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::Language;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use ::shared_model::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 

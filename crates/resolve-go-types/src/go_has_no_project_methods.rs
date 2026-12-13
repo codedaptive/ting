@@ -1,7 +1,7 @@
 //! `go_has_no_project_methods`: whether a named Go type has none of the project's methods.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use resolve_go_packages::go_import_package_dir;
 use resolve_go_memo::GoMemo;

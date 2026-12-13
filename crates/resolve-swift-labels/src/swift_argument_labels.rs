@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::split_top_level::split_top_level;
+use resolve_call_syntax::split_top_level;
 
 /// A Swift call's argument labels from its argument list, `_` for an unlabelled argument (fork `swiftArgumentLabels`):
 /// `(on: db, 3)` gives `on`, `_`. A `::` after the name is no label.

@@ -1,7 +1,7 @@
 //! The fields every Spring node shares (fork 4fdda779 src/resolution/frameworks/java.ts:258-270,360-379,464-477,
 //! 495-508).
 
-use ::shared::{Language, Node, NodeKind};
+use ::shared_model::{Language, Node, NodeKind};
 
 /// A one-line node of `kind` at `line` of `file`, columns 0 to 0, stamped with `updated_at` in epoch milliseconds
 /// (the fork's `Date.now()`, passed in by the caller). Callers fill in its id, names, end column and signature.

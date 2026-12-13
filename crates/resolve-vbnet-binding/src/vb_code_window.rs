@@ -1,6 +1,6 @@
 //! `vb_code_window`: a few of a VB.NET file's code lines joined into one.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_vbnet_source::vb_code_lines;
 

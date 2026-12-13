@@ -2,7 +2,7 @@
 
 use resolve_rust_tokens::angle_close;
 use resolve_rust_tokens::split_rust_top_level;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::rust_path_head;
 use resolve_rust_types::RustWrittenType;
 
@@ -28,7 +28,7 @@ pub(crate) fn rust_future_output(written: RustWrittenType) -> Option<RustWritten
             });
         }
     }
-    let m = rust_captures(
+    let m = owned_captures(
         r"^(?:impl|dyn)\s+(?:(?:std|core)\s*::\s*future\s*::\s*)?(?:Future|IntoFuture)\s*<",
         &text,
     )?;
@@ -36,7 +36,7 @@ pub(crate) fn rust_future_output(written: RustWrittenType) -> Option<RustWritten
     let output = split_rust_top_level(text.get(m[0].len()..end)?, b',')
         .into_iter()
         .find_map(|a| {
-            rust_captures(r"^\s*Output\s*=\s*([\s\S]+)$", a).map(|m| m[1].trim().to_string())
+            owned_captures(r"^\s*Output\s*=\s*([\s\S]+)$", a).map(|m| m[1].trim().to_string())
         })?;
     Some(RustWrittenType {
         text: output,

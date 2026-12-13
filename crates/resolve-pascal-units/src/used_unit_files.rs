@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::pascal_file_outline::pascal_file_outline;
 use crate::unit_file_named::unit_file_named;

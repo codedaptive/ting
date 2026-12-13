@@ -5,8 +5,8 @@ use resolve_dart_lexer::is_word_char;
 use crate::dart_expression_value::dart_expression_value;
 use resolve_name_memo::ExactNameMemo;
 use resolve_syntax::is_js_space;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// How far an initializer is read for where its statement ends, in bytes (the fork's 4000 UTF-16 units, the same on
 /// ASCII): a provider's initializer can hold a long closure.

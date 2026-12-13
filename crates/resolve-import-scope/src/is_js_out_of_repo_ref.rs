@@ -2,15 +2,15 @@
 //! repository, and if so which declarations of the name may still answer it.
 
 use crate::is_out_of_repo_binding::is_out_of_repo_binding;
-use resolve_javascript::is_js_family;
-use resolve_js_bindings::is_receiver_less_call;
+use resolve_call_syntax::is_js_family;
+use resolve_name_memo::is_receiver_less_call;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 /// How exact-name matching treats `r` (fork name-matcher.ts:14506-14538). `None`: `r` is no JS-family reference to a
 /// plain name the file binds from a package outside the repository (`is_out_of_repo_binding`), or it is a `calls`

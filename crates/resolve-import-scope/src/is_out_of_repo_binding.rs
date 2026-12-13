@@ -1,9 +1,9 @@
 //! `is_out_of_repo_binding`: whether a file binds a name by importing it from a package outside the repository.
 
 use crate::is_out_of_repo_import::is_out_of_repo_import;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether `r`'s file has an import mapping (read once per file through `imports`) whose local name is `name` and
 /// whose source `is_out_of_repo_import` calls a package's: `request` in `var request = require('supertest')` with

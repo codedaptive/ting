@@ -7,3 +7,4 @@ publish.workspace = true
 [dependencies]
 regex.workspace = true
 resolve-rust-tokens = { path = "../resolve-rust-tokens" }
+resolve-scope-data = { path = "../resolve-scope-data" }

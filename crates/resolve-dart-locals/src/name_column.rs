@@ -1,7 +1,7 @@
 //! `name_column`: where on its line a reference's name starts.
 
 use resolve_dart_lexer::is_word_char;
-use ::resolve_base::source_text::rust_byte_column;
+use resolve_base_text::rust_byte_column;
 
 /// The byte offset on `line` where the reference's `name` starts as a whole word (fork `nameColumn`,
 /// `dart-local-scope.ts:90-106`). `column` is in UTF-16 units: a Dart call's sits just past the name, a function

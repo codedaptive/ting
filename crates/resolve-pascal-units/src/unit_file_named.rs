@@ -1,7 +1,7 @@
 //! `unit_file_named`: the file of the Pascal unit a name names.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::NodeKind;
 
 use crate::nearest_file::nearest_file;
 use crate::pascal_file_outline::pascal_file_outline;

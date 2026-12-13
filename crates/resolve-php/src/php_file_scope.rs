@@ -1,8 +1,8 @@
 //! `php_file_scope`: a PHP file's namespace and its `use` imports.
 
 use crate::php_file_scope_type::PhpFileScope;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
 
 /// The `namespace` and `use A\B\C [as D];` / `use A\B\{C, D as E};` imports of `file` (fork `phpFileScope`,
 /// `name-matcher.ts:9275-9300`). Imports are read from the text before the first line that opens a type

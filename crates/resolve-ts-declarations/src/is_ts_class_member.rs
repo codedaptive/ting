@@ -1,6 +1,6 @@
 //! `is_ts_class_member`: whether a node is a member a TS/JS class or interface declares itself.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The last segment of the qualifier of `qualified_name` (all before its last `::`), split on `::` or `.`:
 /// `Service` of `Service::register`, `Nested` of `Service::Nested::register`, empty with no `::`.

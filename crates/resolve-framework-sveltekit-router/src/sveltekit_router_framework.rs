@@ -7,12 +7,12 @@ use crate::resolve_sveltekit_navigation::resolve_sveltekit_navigation;
 use resolve_framework_package_deps::depends_on;
 use resolve_framework_route_table::RootedRouteTable;
 use resolve_framework_api::FrameworkResolver;
-use resolve_rust_context::RustMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::Language;
+use ::shared_model::Node;
 use std::sync::Mutex;
 
 #[derive(Default)]

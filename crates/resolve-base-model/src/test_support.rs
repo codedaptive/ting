@@ -1,10 +1,10 @@
 //! Fixtures for the resolve unit tests: a node and a reference with the fields a test does not care about filled in,
 //! and `DiskFake`, a context over in-memory disk files.
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 use super::types::UnresolvedRef;
 pub mod declared;
 pub mod source_ref;

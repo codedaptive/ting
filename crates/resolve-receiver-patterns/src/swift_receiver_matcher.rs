@@ -1,7 +1,7 @@
 //! `swift_receiver_matcher`: reads a Swift receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::cached_regex::ALWAYS_COMPILES_UP_TO;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::ALWAYS_COMPILES_UP_TO;
 use regex::Regex;
 use std::cell::OnceCell;
 use std::sync::Arc;

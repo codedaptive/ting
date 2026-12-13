@@ -2,15 +2,15 @@
 
 use resolve_rust_scope::rust_local_use_path;
 use crate::rust_path_item::rust_path_item;
-use resolve_rust_impls::rust_typed_owner;
-use resolve_rust_impls::TypedOwner;
+use crate::rust_typed_owner::rust_typed_owner;
+use crate::typed_owner::TypedOwner;
 use resolve_rust_modules::rust_module_at;
 use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Node;
+use shared_model::ReferenceKind;
 
 fn is_bare(head: &str) -> bool {
     !matches!(head, "crate" | "self" | "super")

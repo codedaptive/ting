@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::Node;
 
 use resolve_vbnet_binding::{VbExtension, vb_bcl_instance_methods, vb_extension_of, vb_may_extend};
 use resolve_vbnet_lookup::{vb_hierarchy, vb_supertypes_of, vb_types_named_at};

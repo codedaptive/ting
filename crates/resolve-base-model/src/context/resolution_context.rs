@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::file_lines::split_lines;
 use super::file_lines::stem_index;
-use ::shared::{Language, Node, NodeKind};
+use ::shared_model::{Language, Node, NodeKind};
 
 /// What the resolvers read from the graph and from disk. The store crate implements it over the database; tests use
 /// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.

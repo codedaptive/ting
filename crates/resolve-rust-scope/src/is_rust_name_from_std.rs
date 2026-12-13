@@ -6,10 +6,10 @@ use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_modules::rust_submodule;
 use resolve_rust_items::rust_visible_use_at;
 use resolve_rust_context::rust_uses_of;
-use resolve_rust_uses::RustUsePath;
+use resolve_scope_data::RustUsePath;
 use resolve_rust_uses::RUST_STD_ROOTS;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether the bare Rust name where `r` is was brought in from the standard library (the fork's `isRustNameFromStd`):
 /// by the `use` that binds it there, or with none, the file's last `use` of it; unless the crate holds a module by the

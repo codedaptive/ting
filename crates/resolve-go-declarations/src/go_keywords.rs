@@ -1,6 +1,6 @@
 //! `go_keywords`: where a Go keyword stands on its own.
 
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 
 /// The offsets of `keyword` in `code` where no identifier byte or `.` comes before it and no identifier byte after:
 /// the fork's `/(?<![\w.])keyword\b/g` (`src/resolution/name-matcher.ts:3502, 3518`). `x.func` and `myvar` are not it.
@@ -11,7 +11,7 @@ pub(crate) fn go_keywords(code: &str, keyword: &str) -> Vec<usize> {
         .filter(|&at| {
             let before = at.checked_sub(1).map(|p| bytes[p]);
             let after = bytes.get(at + keyword.len()).copied();
-            !before.is_some_and(|c| is_go_ident_byte(c) || c == b'.') && !after.is_some_and(is_go_ident_byte)
+            !before.is_some_and(|c| is_word_byte(c) || c == b'.') && !after.is_some_and(is_word_byte)
         })
         .collect()
 }

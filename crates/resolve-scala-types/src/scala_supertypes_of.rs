@@ -5,9 +5,9 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::scala_type_kinds::SCALA_TYPE_KINDS;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
 
 /// The `extends` clause of a flattened declaration head.
 static EXTENDS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?-u:\b)extends(?-u:\b)(.*)$").ok());

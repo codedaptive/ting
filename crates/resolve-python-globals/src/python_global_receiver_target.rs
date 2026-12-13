@@ -1,9 +1,9 @@
 //! What `receiver.member` reaches through a Python module-level instance.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::module_scope::python_binds_locally;
-use ::resolve_base::types::{same_language_family, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::module_scope::python_binds_locally;
+use resolve_base_model::types::{same_language_family, UnresolvedRef};
+use shared_model::{Node, NodeKind};
 
 use crate::is_python_module_global::is_python_module_global;
 use crate::python_external_writes::python_external_writes;
@@ -11,7 +11,8 @@ use crate::python_global_classes::python_global_classes;
 use crate::python_global_members::python_global_members;
 use crate::python_own_global_writes::python_own_global_writes;
 use crate::global_target::GlobalTarget;
-use resolve_python_builtins::{is_python_property, python_members};
+use resolve_call_syntax::is_python_property;
+use resolve_python_builtins::python_members;
 
 /// What `receiver.member` at `r` reaches through a module-level instance of `r`'s file, `_svc = SceneService()` then
 /// `_svc.delete(obj)` (fork `pythonGlobalReceiverTarget`, name-matcher.ts:1387-1414, without its memo).
@@ -59,7 +60,7 @@ pub fn python_global_receiver_target(
         (Some(target), None)
             if matches!(target.kind, NodeKind::Function | NodeKind::Method)
                 && (call || target.id != r.from_node_id)
-                && !is_python_property(&target, ctx) =>
+                && !is_python_property(target.language, target.kind, target.start_line, || ctx.read_lines(&target.file_path)) =>
         {
             GlobalTarget::Node(target)
         }

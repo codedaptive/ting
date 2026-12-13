@@ -7,9 +7,9 @@ use crate::is_csharp_member_kind::is_csharp_type_kind;
 use crate::remember::remember;
 use crate::split_base_list::split_base_list;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
+use shared_model::Node;
 use regex::Regex;
 
 // Fork `name-matcher.ts:8298-8300`, JavaScript's ASCII `\b` and `\w` written as such. A compile error finds no base.

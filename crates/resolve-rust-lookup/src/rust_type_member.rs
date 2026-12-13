@@ -6,9 +6,9 @@ use resolve_rust_context::rust_crate_graph_of;
 use resolve_rust_items::rust_enum_variants;
 use crate::rust_impl_self_items::rust_impl_self_items;
 use resolve_rust_context::RustCx;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Kinds a type's associated item is extracted as: an impl's functions, a `const`, a variant (name-matcher.ts:11260-11261).
 fn is_member_kind(kind: NodeKind) -> bool {

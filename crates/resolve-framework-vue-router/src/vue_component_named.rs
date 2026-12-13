@@ -1,8 +1,8 @@
 //! `vue_component_named`: the component a route names, by name alone (fork frameworks/vue-router.ts:335-349).
 
 use resolve_framework_route_table::app_root_for;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::{Node, NodeKind};
 
 /// The one component node named `name`, or function of a `.vue` file so named. Several: the one under `from_file`'s
 /// app root, when exactly one is; an ambiguous name resolves to nothing rather than to an arbitrary one.

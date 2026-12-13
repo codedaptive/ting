@@ -1,6 +1,6 @@
 //! `rust_read_type`: strip references and record deref wrappers in order before Rust type lookup.
 
-use crate::rust_captures::rust_captures;
+use resolve_base_cache::owned_captures;
 use crate::rust_is_std_wrapper_path::rust_is_std_wrapper_path;
 use crate::rust_path_head::rust_path_head;
 use crate::rust_read_kind::rust_read_kind;
@@ -8,7 +8,7 @@ use crate::rust_type_read::RustTypeRead;
 use crate::rust_written_type::RustWrittenType;
 use resolve_rust_tokens::split_rust_top_level;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub fn rust_read_type(
     written: &RustWrittenType,
@@ -21,7 +21,7 @@ pub fn rust_read_type(
     // Bound work on deeply nested type text to eight reference/wrapper peeling passes.
     for _ in 0..8 {
         let before = t.clone();
-        if let Some(m) = rust_captures(r"^(?:&\s*(?:'\w+\s+)?(?:mut\s+)?|mut\s+)", &t) {
+        if let Some(m) = owned_captures(r"^(?:&\s*(?:'\w+\s+)?(?:mut\s+)?|mut\s+)", &t) {
             t = t[m[0].len()..].trim().to_string();
         }
         // Qualified project types keep their identity; only bare or std/core/alloc roots use wrapper tables.

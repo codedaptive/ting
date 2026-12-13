@@ -1,8 +1,8 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_javascript::match_js_super_call;
 
 const SHOP: &str = "class Base {\n  run() {}\n  static build() {}\n}\nclass Shop extends Base {\n  handler = () => super.run();\n  static make() { return super.run(); }\n  go() { this.run(); }\n}\nconst lit = { run() { return super.run(); } };\n";

@@ -3,7 +3,7 @@
 use crate::flat_word::flat_word;
 use crate::names_owner_type::names_owner_type;
 use crate::split_camel_case::split_camel_case;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Whether a receiver is named after the owner of `method`, case aside (fork `sharesReceiverWord`): the receiver's last
 /// segment is the owner's name (`names_owner_type`: `cbsecurity` for CBSecurity, a trailing number aside), or they

@@ -1,12 +1,12 @@
 //! `promote_edge_kind`: the edge kind a resolved reference becomes.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 use resolve_go_packages::is_go_type_kind;
 

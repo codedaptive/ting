@@ -1,0 +1,22 @@
+# Conditions
+
+- is_js_family includes scripts and their component languages: tests/calls.rs::script_wrappers_are_language_specific
+- is_js_family excludes Go and ArkTS: tests/calls.rs::script_wrappers_are_language_specific
+- is_receiver_less_at accepts script wrappers only for script languages: tests/calls.rs::script_wrappers_are_language_specific
+- is_receiver_less_at accepts a leading call or one after a keyword: tests/calls.rs::bare_calls_require_the_name_and_an_opener
+- is_receiver_less_at rejects member accesses, name suffixes and missing openers: tests/calls.rs::bare_calls_require_the_name_and_an_opener
+- opens_call accepts ordinary, generic and optional calls with whitespace: tests/calls.rs::bare_calls_require_the_name_and_an_opener
+- opens_call rejects missing or incomplete operators: tests/calls.rs::bare_calls_require_the_name_and_an_opener
+- split_top_level drops a blank or trailing argument: tests/calls.rs::arguments_respect_nested_commas
+- split_top_level keeps nested, quoted and template commas: tests/calls.rs::arguments_respect_nested_commas
+- split_top_level distinguishes comparison from a template: tests/calls.rs::arguments_respect_nested_commas
+- is_cpp_word_char accepts only ASCII letters, digits and underscore: tests/calls.rs::balanced_lists_respect_word_and_column_boundaries
+- cpp_paren_list_in balances nested calls after a whole name with optional type arguments: tests/calls.rs::balanced_lists_respect_word_and_column_boundaries
+- cpp_paren_list_in skips prefixes before the column: tests/calls.rs::balanced_lists_respect_word_and_column_boundaries
+- cpp_paren_list_in rejects an unclosed list and invalid byte offsets: tests/calls.rs::balanced_lists_respect_word_and_column_boundaries
+- cpp_paren_list_after returns nothing for a missing file or past its end: tests/calls.rs::file_search_stops_at_twelve_lines
+- cpp_paren_list_after clamps line zero to the first line: tests/calls.rs::file_search_stops_at_twelve_lines
+- cpp_paren_list_after includes line twelve and excludes line thirteen: tests/calls.rs::file_search_stops_at_twelve_lines
+- is_python_property accepts a cached property in a contiguous decorator block: tests/calls.rs::only_adjacent_property_decorators_count
+- is_python_property rejects missing source, a gap or a foreign language: tests/calls.rs::only_adjacent_property_decorators_count
+- is_python_property skips the file read for functions and other languages: tests/calls.rs::only_adjacent_property_decorators_count

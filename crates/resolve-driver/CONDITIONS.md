@@ -1,0 +1,88 @@
+# Conditions
+
+- The resolver’s file reads are shared until its caches clear: tests/clear_caches.rs::the_resolvers_file_reads_are_shared_until_its_caches_clear
+- Dart capitalizes the receiver to find its class at 0.8: tests/dart/calls.rs::zit_capitalized_receiver
+- Dart keeps a single matching method at 0.7: tests/dart/calls.rs::zit_lone_receiver_guess
+- Dart selects the owner sharing a receiver word at 0.65: tests/dart/calls.rs::zit_receiver_word_guess
+- Dart selects the declared parameter type at 0.9: tests/dart/calls.rs::zit_typed_parameter_receiver
+- Dart uses a local constructor assignment at 0.9: tests/dart/calls.rs::zit_constructor_local_receiver
+- Dart refuses a standard method on an unrelated receiver: tests/dart/calls.rs::zit_std_method_unrelated_receiver
+- Dart keeps a standard method on a receiver naming its owner: tests/dart/calls.rs::zit_std_method_named_receiver
+- Dart rejects an extension guess when the receiver does not name the extended type: tests/dart/extensions.rs::zit_extension_receiver_does_not_name_on_type
+- Dart admits an extension guess when the receiver names its extended type: tests/dart/extensions.rs::zit_extension_receiver_names_on_type
+- Dart rejects unnamed extensions in other libraries: tests/dart/extensions.rs::zit_unnamed_extension_other_library
+- Dart admits an unnamed extension in the same file: tests/dart/extensions.rs::zit_unnamed_extension_same_file
+- Dart drops a type reference to its own declaration: tests/dart/main.rs::zit_dart_type_reference_to_self_is_dropped
+- Dart resolves a property read to its getter: tests/dart/reads.rs::zit_member_read_getter
+- Dart keeps the declared field over an unrelated getter: tests/dart/reads.rs::zit_member_read_field_not_other_getter
+- Dart refuses a property read without a receiver type: tests/dart/reads.rs::zit_member_read_untyped_receiver
+- Resolve one erlang wrong arity is refused: tests/erlang.rs::resolve_one_erlang_wrong_arity_is_refused
+- An import answer in another code family is gated out: tests/import_gate.rs::an_import_answer_in_another_code_family_is_gated_out
+- A function ref takes a function from the import strategy: tests/import_gate.rs::a_function_ref_takes_a_function_from_the_import_strategy
+- A function ref whose import target is no function falls back to the function matcher: tests/import_gate.rs::a_function_ref_whose_import_target_is_no_function_falls_back_to_the_function_matcher
+- Lua follows a member alias from require: tests/lua/bare_calls.rs::zit_lua_require_member_alias
+- Lua recognizes an alias for a library member: tests/lua/bare_calls.rs::zit_lua_library_member_alias
+- Lua permits global function calls: tests/lua/bare_calls.rs::zit_lua_global_calls
+- Lua rejects a local declared in another file: tests/lua/bare_calls.rs::zit_lua_other_files_local_is_not_visible
+- Lua follows Roblox require paths: tests/lua/imports.rs::zit_lua_roblox_require
+- Lua resolves a required module: tests/lua/imports.rs::zit_lua_require
+- Lua resolves a dotted module path: tests/lua/imports.rs::zit_lua_dotted_require
+- Lua rejects a require with mismatched case: tests/lua/imports.rs::zit_lua_require_case_mismatch
+- Luau selects the method of a typed parameter for a colon call: tests/lua/receivers.rs::zit_lua_typed_luau_colon_call
+- Lua recognizes a colon call through self: tests/lua/receivers.rs::zit_lua_self_colon_call
+- Lua resolves a dotted call on a required module: tests/lua/receivers.rs::zit_lua_required_module_dotted_call
+- Lua excludes calls to library functions: tests/lua/receivers.rs::zit_lua_library_calls
+- Each ArkUI decorator binds its function: tests/name_arkui.rs::zut_each_arkui_decorator_binds_its_function
+- Unknown attribute is owned but unresolved: tests/name_arkui.rs::zut_unknown_attribute_is_owned_but_unresolved
+- Undecorated function is not an attribute helper: tests/name_arkui.rs::zut_undecorated_function_is_not_an_attribute_helper
+- Unrelated decorator does not make an attribute helper: tests/name_arkui.rs::zut_unrelated_decorator_does_not_make_an_attribute_helper
+- Decorated function wins over undecorated namesake: tests/name_arkui.rs::zut_decorated_function_wins_over_undecorated_namesake
+- A call site file helper does not break a two way tie: tests/name_arkui.rs::zut_a_call_site_file_helper_does_not_break_a_two_way_tie
+- Decorated method inside struct is not a function: tests/name_arkui.rs::zut_decorated_method_inside_struct_is_not_a_function
+- Decorated typescript function is not an ArkTS helper: tests/name_arkui.rs::zut_decorated_typescript_function_is_not_an_arkts_helper
+- ArkTS reference without dot is not owned: tests/name_arkui.rs::zut_arkts_reference_without_dot_is_not_owned
+- Dotted typescript reference is not owned: tests/name_arkui.rs::zut_dotted_typescript_reference_is_not_owned
+- Does not bind a foreign language name collision: tests/name_dispatch.rs::does_not_bind_a_foreign_language_name_collision
+- A type never inherits from itself: tests/name_dispatch.rs::a_type_never_inherits_from_itself
+- Swift chained and member calls go through the receiver strategies: tests/name_dispatch.rs::swift_chained_and_member_calls_go_through_the_receiver_strategies
+- The admitted languages fall to the fuzzy match when exact name has nothing: tests/name_fuzzy.rs::the_admitted_languages_fall_to_the_fuzzy_match_when_exact_name_has_nothing
+- A language without its fork fuzzy filters ported takes no fuzzy match: tests/name_fuzzy.rs::a_language_without_its_fork_fuzzy_filters_ported_takes_no_fuzzy_match
+- Self inheritance prefers the protocol over the class in the same header: tests/name_inheritance.rs::self_inheritance_prefers_the_protocol_over_the_class_in_the_same_header
+- An ordinary match is not replaced by the fallback: tests/name_inheritance.rs::an_ordinary_match_is_not_replaced_by_the_fallback
+- Js match receiver routes typed calls to instance methods: tests/name_javascript.rs::js_match_receiver_routes_typed_calls_to_instance_methods
+- Js host global called only as receiver takes no project class: tests/name_javascript.rs::js_host_global_called_only_as_receiver_takes_no_project_class
+- Js host global name the file declares is typed: tests/name_javascript.rs::js_host_global_name_the_file_declares_is_typed
+- Swift chained call does not bind to its namesake caller: tests/name_recursion.rs::swift_chained_call_does_not_bind_to_its_namesake_caller
+- Swift bare recursion keeps the caller: tests/name_recursion.rs::swift_bare_recursion_keeps_the_caller
+- Swift self recursion keeps the caller: tests/name_recursion.rs::swift_self_recursion_keeps_the_caller
+- Typescript self field typed owner keeps caller: tests/name_recursion.rs::typescript_self_field_typed_owner_keeps_caller
+- Typescript self field typed other refuses caller: tests/name_recursion.rs::typescript_self_field_typed_other_refuses_caller
+- Typescript two field links refuse caller: tests/name_recursion.rs::typescript_two_field_links_refuse_caller
+- Global self is not the caller: tests/name_recursion.rs::global_self_is_not_the_caller
+- Javascript bound self keeps caller: tests/name_recursion.rs::javascript_bound_self_keeps_caller
+- Pascal distinguishes procedure values from statements needing arguments: tests/pascal/calls.rs::zit_procedure_value_and_argumentless_statement
+- Pascal selects the last matching unit in a uses list: tests/pascal/calls.rs::zit_last_used_unit_wins
+- Pascal looks up a chained method on the declared result type: tests/pascal/chains.rs::zit_chain_on_declared_return_type
+- Pascal uses the constructed type for a chained method: tests/pascal/chains.rs::zit_chain_on_constructor_factory
+- Pascal searches the method on a locally declared type: tests/pascal/chains.rs::zit_local_type_head_resolves_method
+- Pascal matches statement calls without regard to case: tests/pascal/main.rs::zit_statement_call_and_case
+- Pascal resolves a read of a function: tests/pascal/main.rs::zit_read_function
+- Pascal excludes enum members from call targets: tests/pascal/main.rs::zit_call_does_not_resolve_to_enum_member
+- Pascal checks the spelling of a plain call: tests/pascal/main.rs::zit_plain_call_guard
+- Pascal follows fluent calls across used units: tests/pascal/units.rs::zit_fluent_chain_through_used_unit
+- Pascal uses the result of a class function as a receiver: tests/pascal/units.rs::zit_class_function_as_receiver
+- Pascal finds a constructor through the class name: tests/pascal/units.rs::zit_constructor_on_class
+- An admitted reference reaches the import strategy without a node of that name: tests/precedence.rs::an_admitted_reference_reaches_the_import_strategy_without_a_node_of_that_name
+- A confident import answer returns at once: tests/precedence.rs::a_confident_import_answer_returns_at_once
+- A weaker import answer loses to a stronger name match: tests/precedence.rs::a_weaker_import_answer_loses_to_a_stronger_name_match
+- A tie keeps the import answer: tests/precedence.rs::a_tie_keeps_the_import_answer
+- The file and language come from the caller: tests/resolve_all.rs::the_file_and_language_come_from_the_from_node
+- A cross language collision makes no call or constructor edge: tests/resolve_all.rs::a_cross_language_collision_makes_no_call_or_constructor_edge
+- Progress excludes the end at 300 references: tests/resolve_all_with_progress.rs::progress_excludes_the_end_at_300_references
+- Progress counts restart for each call: tests/resolve_all_with_progress.rs::progress_counts_restart_for_each_call
+- Result matches resolve all with prerequisites and missing references: tests/resolve_all_with_progress.rs::result_matches_resolve_all_with_prerequisites_and_missing_references
+- Resolved calls link the caller to the qualifying type: tests/type_qualified.rs::resolved_calls_link_the_caller_to_the_qualifying_type
+- Ruby bare call matches its class and its callers kind: tests/ruby_names.rs::ruby_bare_call_matches_its_class_and_its_callers_kind
+- Ruby bare call outside its class ancestry stays unresolved: tests/ruby_names.rs::ruby_bare_call_outside_its_class_ancestry_stays_unresolved
+- A winner in a sealed module is rejected without promoting a runner up: tests/module_visibility.rs::a_winner_in_a_sealed_module_is_rejected_without_promoting_a_runner_up
+- An imports reference skips a sealed module candidate: tests/module_visibility.rs::an_imports_reference_skips_a_sealed_module_candidate

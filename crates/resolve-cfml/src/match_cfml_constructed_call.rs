@@ -1,15 +1,15 @@
 //! `match_cfml_constructed_call`: a CFML call on a construction names a method of the component it makes.
 
 use crate::cfml_component_path::resolve_cfml_component_path;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 use std::collections::HashSet;
 
 /// How many components a method lookup visits up a supertype chain (fork `cfmlMethodOf`, index.ts:4103).

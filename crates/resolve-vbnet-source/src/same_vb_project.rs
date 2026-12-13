@@ -1,6 +1,6 @@
 //! `same_vb_project`: whether two files are in one VB.NET project.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::vb_project_of::vb_project_of;
 

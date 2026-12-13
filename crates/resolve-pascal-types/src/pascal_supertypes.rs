@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_pascal_outline::PascalMemo;
 use resolve_method_owners::declared_supertypes;

@@ -7,9 +7,9 @@ use crate::dart_owner_of::dart_owner_of;
 use crate::type_dart_chain::type_dart_chain;
 use resolve_name_memo::ExactNameMemo;
 use resolve_syntax::is_js_space;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{Language, Node, NodeKind};
 
 /// The confidence of a chain link's answer (fork `name-matcher.ts:5401-5402`, `:5405`): the member the receiver's
 /// declared type reaches, below an exact or imported match, which name the target itself.

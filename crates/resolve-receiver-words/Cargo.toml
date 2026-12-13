@@ -6,4 +6,7 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-language-fake = { path = "../resolve-language-fake" }

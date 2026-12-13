@@ -1,13 +1,10 @@
 //! `php_receiver_guesses`: a PHP member call no typed receiver decided, guessed from the receiver's and method's names.
 
-use resolve_method_guesses::{capitalized_receiver_strategy, class_receiver_strategy, method_name_strategy};
 use resolve_receiver_words::{keeps_type_receiver_open, names_external_type};
-use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The fork's `matchMethodCall` after its typed step as it runs for PHP (name-matcher.ts:25106-25546), in its order: a
 /// receiver naming a class (`class_receiver_strategy`, :25106-25175); a receiver written as an outside type stops
@@ -21,10 +18,9 @@ pub(crate) fn php_receiver_guesses(
     declared: bool,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
-    imports: &JsImportResolver,
+    search: &resolve_language_api::Searches<'_>,
 ) -> Option<ResolvedRef> {
-    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, exact) {
+    if let Some(found) = (search.by_class)(receiver, method) {
         return Some(found);
     }
     if names_external_type(receiver, r.language)
@@ -34,6 +30,6 @@ pub(crate) fn php_receiver_guesses(
     {
         return None;
     }
-    let capitalized = if declared { None } else { capitalized_receiver_strategy(receiver, method, r, ctx, exact) };
-    capitalized.or_else(|| method_name_strategy(receiver, method, r, ctx, exact, imports))
+    let capitalized = if declared { None } else { (search.capitalized)(receiver, method) };
+    capitalized.or_else(|| (search.by_method)(receiver, method))
 }

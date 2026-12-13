@@ -10,7 +10,7 @@ resolve-rust-context = { path = "../resolve-rust-context" }
 resolve-rust-layout = { path = "../resolve-rust-layout" }
 resolve-rust-roots = { path = "../resolve-rust-roots" }
 resolve-rust-uses = { path = "../resolve-rust-uses" }
-shared = { path = "../shared" }
+resolve-scope-data = { path = "../resolve-scope-data" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model" }

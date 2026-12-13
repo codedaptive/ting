@@ -6,8 +6,8 @@ use crate::bind_closures::bind_closures;
 use crate::bind_fors::bind_fors;
 use crate::bind_lets::bind_lets;
 use crate::bind_matches::bind_matches;
-use resolve_rust_blocks::RustBinding;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustBinding;
+use resolve_scope_data::RustScopes;
 
 /// Every name the file `read_rust_scopes` read binds (the fork's `readRustBindings`), each with its bindings in the
 /// order the passes find them: function and closure parameters, `let`s and `if let` / `while let` conditions, `for`

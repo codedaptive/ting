@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::text::python_line_at;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::text::python_line_at;
+use shared_model::Node;
 
 use crate::python_annotation_evidence::python_annotation_evidence;
 use resolve_python_classes::{PythonDefKind, python_class_named, python_find_method, python_lines};

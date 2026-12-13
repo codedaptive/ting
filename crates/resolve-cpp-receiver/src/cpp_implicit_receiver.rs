@@ -1,7 +1,7 @@
 //! `cpp_implicit_receiver`: how a C++ call recorded by its bare name is written.
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
 
 /// The length of the `this->` or `(*this).` receiver, with any `template` after it, that `text` starts with; 0 when
 /// it has none (fork `CPP_THIS_RECEIVER`, name-matcher.ts:18768).

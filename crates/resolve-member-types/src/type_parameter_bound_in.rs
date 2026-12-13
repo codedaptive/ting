@@ -1,9 +1,9 @@
 //! `type_parameter_bound_in`: what a type parameter of some declarations is bounded by.
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// What `type_name` stands for as a type parameter of one of `decls`, read from each head (its first six lines, up to
 /// `{`; fork `typeParameterBoundIn`): `Some(Some(bound))` for `<T extends Bound>`, `<T : Bound>`, `<T: Bound>` or

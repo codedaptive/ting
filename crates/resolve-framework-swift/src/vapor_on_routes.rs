@@ -5,7 +5,7 @@ use crate::vapor_route_arguments::vapor_route_arguments;
 use resolve_framework_syntax::route_node;
 use resolve_framework_syntax::source_site;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 use regex::Regex;
 use std::collections::HashMap;
 use std::sync::LazyLock;

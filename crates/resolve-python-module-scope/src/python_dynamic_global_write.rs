@@ -3,8 +3,8 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::module_scope::{
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::module_scope::{
     python_assignment, python_main_block_lines, python_member_lines, python_own_lines,
     python_statement_starts,
 };

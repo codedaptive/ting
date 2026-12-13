@@ -2,7 +2,7 @@
 
 use resolve_cpp_syntax::cpp_parent_scope;
 use resolve_cpp_templates::is_cpp_class;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// How many class scopes the lookup passes through at most (fork `cppClassScopesAround`'s `hops < 8`,
 /// name-matcher.ts:19073).

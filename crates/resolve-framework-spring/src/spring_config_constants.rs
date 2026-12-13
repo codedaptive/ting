@@ -1,8 +1,8 @@
 //! The config-key nodes Spring binding resolves against (the stand-in for fork 4fdda779
 //! src/resolution/frameworks/java.ts:78,113 `context.getNodesByKind('constant')`).
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::{Language, Node, NodeKind};
 
 /// Config-file extensions whose nodes are read; compared without case, as `is_spring_config_file` accepts.
 const CONFIG_EXTENSIONS: &[&str] = &[".yml", ".yaml", ".properties"];

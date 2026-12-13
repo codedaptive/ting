@@ -1,11 +1,11 @@
 //! `ObjcSite::admits`.
 
-use crate::is_objc_file_local_elsewhere::is_objc_file_local_elsewhere;
+use resolve_visibility::is_objc_file_local_elsewhere;
 use crate::is_objc_self_send_target::is_objc_self_send_target;
 use crate::objc_shape::ObjcShape;
 use crate::objc_site::ObjcSite;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 impl ObjcSite<'_> {
     /// Whether the site lets `n` be what its name means: C call syntax never names a method, property or field; a

@@ -1,8 +1,8 @@
 //! `go_method_on_type`: a method of a Go type, looked up in the package that declares the type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{Node, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{Node, ReferenceKind};
 
 use resolve_go_packages::{go_package_dir, go_package_types};
 use resolve_go_memo::GoMemo;
@@ -11,7 +11,7 @@ use crate::go_embedded_types::go_embedded_types;
 use crate::go_unread_file_declares::go_unread_file_declares;
 use resolve_method_on_type::{methods_of, resolve_method_on_type};
 use resolve_rank::prefer_call_site_file;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 
 /// How many alias and embedding hops the in-package lookup follows (the fork's `depth >= 4`).
 const MAX_GO_DEPTH: u32 = 4;
@@ -42,7 +42,7 @@ pub fn go_method_on_type(
     if let Some(scoped) = pkg_dir.and_then(|dir| lookup.in_package(type_name, dir)) {
         return scoped;
     }
-    resolve_method_on_type(type_name, method_name, r, ctx, &SwiftMemo::default(), confidence, by)
+    resolve_method_on_type(type_name, method_name, r, ctx, resolve_method_on_type::TypeSearch { memo: &SwiftMemo::default(), resolver: None }, confidence, by)
 }
 
 /// What every step of one lookup shares.

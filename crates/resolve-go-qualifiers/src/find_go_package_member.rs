@@ -1,8 +1,8 @@
 //! `find_go_package_member`: the exported member a Go import's project package declares.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 use resolve_go_packages::{GoImport, go_package_dir};
 use resolve_go_memo::GoMemo;

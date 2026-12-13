@@ -2,22 +2,19 @@
 
 use crate::capitalized_receiver_strategy::capitalized_receiver_strategy;
 use crate::class_receiver_strategy::class_receiver_strategy;
-use crate::is_imported_module_receiver::is_imported_module_receiver;
 use resolve_standard_methods::JS_BUILTIN_METHODS;
 use resolve_receiver_words::keeps_type_receiver_open;
 use crate::method_name_strategy::method_name_strategy;
 use resolve_receiver_words::names_external_type;
-use resolve_javascript::is_js_family;
-use resolve_name_memo::ExactNameMemo;
-use resolve_python_builtins::is_python_built_in_dropped_call;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::same_language_family;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_call_syntax::is_js_family;
+use resolve_class_calls::ClassSearch;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::same_language_family;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// The fork's `matchMethodCall` after its typed step (name-matcher.ts:25106-25546), in its order. A Python built-in
 /// call the fork's driver drops before matching takes no guess (`is_python_built_in_dropped_call`, index.ts
@@ -38,19 +35,17 @@ pub fn receiver_name_guesses(
     dotted: bool,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
-    imports: &JsImportResolver,
+    search: &ClassSearch<'_>,
+    languages: &[&dyn resolve_language_api::LanguageResolver],
+    resolver: &dyn resolve_language_api::LanguageResolver,
 ) -> Option<ResolvedRef> {
-    if is_python_built_in_dropped_call(r, ctx) {
-        return None;
-    }
-    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, exact) {
+    if let Some(found) = class_receiver_strategy(receiver, method, r, ctx, search, resolver) {
         return Some(found);
     }
     if is_js_family(r.language)
         && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
         && ((!matches!(receiver, "this" | "super") && JS_BUILTIN_METHODS.contains(&method))
-            || is_imported_module_receiver(receiver, r, ctx, imports))
+            || resolver.imported(receiver, r, ctx))
     {
         return None;
     }
@@ -67,6 +62,6 @@ pub fn receiver_name_guesses(
     {
         return None;
     }
-    capitalized_receiver_strategy(receiver, method, r, ctx, exact)
-        .or_else(|| method_name_strategy(receiver, method, r, ctx, exact, imports))
+    capitalized_receiver_strategy(receiver, method, r, ctx, search, resolver)
+        .or_else(|| method_name_strategy(receiver, method, r, ctx, search, languages, resolver))
 }

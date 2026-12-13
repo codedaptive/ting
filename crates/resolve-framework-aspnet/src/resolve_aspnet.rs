@@ -1,11 +1,11 @@
 //! ASP.NET's name conventions (fork 4fdda779 src/resolution/frameworks/csharp.ts:71-138, 399-428).
 
-use resolve_framework_api::pick_by_name_and_kind;
+use resolve_visibility::pick_by_name_and_kind;
 use resolve_csharp_scope::csharp_type_arity_fits;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::NodeKind;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::NodeKind;
 
 const CONTROLLER_DIRS: &[&str] = &["/Controllers/"];
 const SERVICE_DIRS: &[&str] = &["/Services/", "/Service/", "/Application/"];

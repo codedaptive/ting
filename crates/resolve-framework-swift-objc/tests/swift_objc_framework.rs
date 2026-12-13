@@ -6,12 +6,12 @@
 //! ones, each node on a line its file's text has.
 
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_framework_swift_objc::SwiftObjcFramework;
-use resolve_rust_context::RustMemo;
+use resolve_scope_data::RustMemo;
 
 fn bridged() -> (MemoryContext, Node, Node) {
     let objc = node(

@@ -19,3 +19,5 @@ mod match_cpp_constructor;
 mod match_cpp_receiver_call;
 
 pub use match_cpp_receiver_call::match_cpp_receiver_call;
+mod language;
+pub use language::CppResolver;

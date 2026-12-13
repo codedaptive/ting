@@ -1,10 +1,10 @@
 //! `this_member_fn_ref`: resolve a `this.<name>` function value to a member of the enclosing type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 /// Kinds whose node is itself the scope a `this.` member lives in (fork `SUPERTYPE_BEARING_KINDS`, plus `module`).
 fn is_scope_kind(kind: NodeKind) -> bool {

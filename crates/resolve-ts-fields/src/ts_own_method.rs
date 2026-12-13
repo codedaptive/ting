@@ -1,8 +1,8 @@
 //! `ts_own_method`: the method a TS/JS class or interface declares itself under a name.
 
 use resolve_ts_declarations::is_ts_class_member;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// The first method named `name` among the nodes of `cls`'s file that are `cls`'s own members (`is_ts_class_member`;
 /// fork `tsMethodUpChain`'s own-member step, `name-matcher.ts:30600-30604`). None when there is none; in

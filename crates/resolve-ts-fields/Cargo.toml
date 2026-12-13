@@ -6,9 +6,24 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
-resolve-class-calls = { path = "../resolve-class-calls" }
+resolve-base-cache = { path = "../resolve-base-cache" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-resolver = { path = "../resolve-base-resolver" }
+resolve-base-text = { path = "../resolve-base-text" }
+resolve-call-syntax = { path = "../resolve-call-syntax" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-javascript = { path = "../resolve-javascript" }
+resolve-js-bindings = { path = "../resolve-js-bindings" }
+resolve-language-api = { path = "../resolve-language-api" }
+resolve-literal-holder = { path = "../resolve-literal-holder" }
+resolve-local-types = { path = "../resolve-local-types" }
 resolve-method-on-type = { path = "../resolve-method-on-type" }
-resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
 resolve-ts-declarations = { path = "../resolve-ts-declarations" }
-shared = { path = "../shared" }
+resolve-type-memo = { path = "../resolve-type-memo" }
+resolve-written-receiver = { path = "../resolve-written-receiver" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

@@ -1,9 +1,10 @@
 //! `workspace_unit`: the workspace unit a file is in, the deepest Cargo crate or JavaScript package folder holding it.
 
 use resolve_rust_context::rust_crate_graph_of;
-use resolve_rust_context::{RustCx, RustMemo};
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::workspace_packages::load_workspace_packages;
+use resolve_scope_data::RustMemo;
+use resolve_rust_context::RustCx;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_packages::load_workspace_packages;
 
 /// Whether `folder` holds `file`: the project root (`""`) holds every file.
 fn holds(folder: &str, file: &str) -> bool {

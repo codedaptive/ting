@@ -1,6 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
-use ::shared::{Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::node;
+use ::shared_model::{Language, NodeKind};
 use resolve_js_code_binds_name::js_code_binds_name;
 
 fn binds(source: &str, line: u32) -> bool {

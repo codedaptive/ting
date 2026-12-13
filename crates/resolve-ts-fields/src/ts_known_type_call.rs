@@ -4,10 +4,10 @@ use crate::ts_method_up_chain::ts_method_up_chain;
 use crate::ts_named::TsNamed;
 use crate::ts_named_type::ts_named_type;
 use crate::ts_type_declared_in::ts_type_declared_in;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The method `method` on the class or interface `type_name` (fork `tsKnownTypeCall`, `name-matcher.ts:30699-30718`).
 /// The type is the one `file` declares (`ts_type_declared_in`), else the one `type_name` names in `at`'s file

@@ -1,6 +1,6 @@
 //! `VbReceiver`: what a VB.NET receiver path reaches.
 
-use ::shared::Node;
+use shared_model::Node;
 
 use resolve_vbnet_types::VbType;
 

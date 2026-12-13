@@ -2,7 +2,7 @@
 
 use crate::insertion_map::InsertionMap;
 use crate::route_entry::RouteEntry;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// Every route path an app serves mapped to its route node (the first route to claim a path keeps it), plus the
 /// parameterized routes in the order they were added. The fork's `source` identity field is not ported: the

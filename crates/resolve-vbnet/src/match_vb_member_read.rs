@@ -1,8 +1,8 @@
 //! `match_vb_member_read`: a VB.NET member read resolved to the member its receiver's type declares or inherits.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Node, NodeKind};
 
 use resolve_vbnet_binding::{is_vb_shared_member, vb_names_without_running};
 use resolve_vbnet_lookup::{vb_module_member_in, vb_types_in_namespace};

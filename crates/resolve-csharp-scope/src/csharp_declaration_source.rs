@@ -2,8 +2,8 @@
 
 use crate::csharp_past_attributes::csharp_past_attributes;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Fork `csharpDeclarationSource` (`name-matcher.ts:8191-8195`): the lines of `node` (start to end, joined by `\n`)
 /// from past the attribute lists it opens with, as a node starts at its attributes. The file is read through `memo`;

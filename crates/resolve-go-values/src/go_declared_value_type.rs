@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_scope::{GoScopeIndex, go_statement_end};
 use resolve_go_declarations::{GoDecl, GoDeclKind, go_window};

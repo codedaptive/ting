@@ -1,28 +1,23 @@
 //! `method_name_strategy`: a member call guessed by its method's name.
 
-use resolve_lua::is_lua_library_call;
 use resolve_standard_methods::go_std_method_name;
 use crate::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
 use resolve_standard_methods::is_std_method_name;
-use resolve_standard_methods::is_swift_std_name_kept;
 use crate::is_unnamed_test_double::is_unnamed_test_double;
 use resolve_class_calls::js_file_assigns_member;
 use crate::method_name_candidates::method_name_candidates;
-use crate::objc_lone_guess_allowed::objc_lone_guess_allowed;
-use crate::php_lone_guess_allowed::php_lone_guess_allowed;
-use resolve_method_owners::receiver_link;
-use resolve_method_owners::receiver_names_owner;
-use resolve_method_owners::receiver_word_guess;
+use resolve_receiver_words::receiver_link;
+use crate::receiver_names_owner::receiver_names_owner;
+use crate::receiver_word_guess::receiver_word_guess;
 use crate::untyped_lone_guess_allowed::untyped_lone_guess_allowed;
-use resolve_javascript::is_js_family;
-use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_call_syntax::is_js_family;
+use resolve_class_calls::ClassSearch;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
 
 fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
     let mut m = ResolvedRef::new(r, &target.id, confidence, ResolvedBy::InstanceMethod);
@@ -48,10 +43,11 @@ pub fn method_name_strategy(
     method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    exact: &ExactNameMemo,
-    imports: &JsImportResolver,
+    search: &ClassSearch<'_>,
+    languages: &[&dyn resolve_language_api::LanguageResolver],
+    resolver: &dyn resolve_language_api::LanguageResolver,
 ) -> Option<ResolvedRef> {
-    let (targets, narrowed, scoped_out) = method_name_candidates(receiver, method, r, ctx, exact, imports)?;
+    let (targets, narrowed, scoped_out) = method_name_candidates(receiver, method, r, ctx, search, languages, resolver)?;
     let python_chain = r.language == Language::Python && receiver.contains('.');
     let own_receiver = matches!(receiver, "self" | "Self" | "this" | "base");
     let std_name = !own_receiver
@@ -60,15 +56,15 @@ pub fn method_name_strategy(
             language => is_std_method_name(language, method),
         };
     if let [only] = targets.as_slice() {
-        if !narrowed && !scoped_out && !python_chain && is_lone_guess(only, receiver, method, std_name, r, ctx) {
-            return (!is_foreign_receiver_self_loop(only, receiver, r, ctx, exact)).then(|| guess(r, only, 0.7));
+        if !narrowed && !scoped_out && !python_chain && is_lone_guess(only, receiver, method, std_name, resolver, r, ctx) {
+            return (!is_foreign_receiver_self_loop(only, receiver, r, ctx, resolver)).then(|| guess(r, only, 0.7));
         }
     }
     let several = targets.len() > 1 || (targets.len() == 1 && (scoped_out || python_chain) && !narrowed);
     if !several || is_ruby_bang_or_predicate(receiver, method, r.language) {
         return None;
     }
-    receiver_word_guess(targets, receiver, std_name, python_chain, r, ctx).map(|best| guess(r, &best, 0.65))
+    receiver_word_guess(targets, receiver, std_name, python_chain, r, ctx, resolver).map(|best| guess(r, &best, 0.65))
 }
 
 /// Whether the one method of the name may be guessed (name-matcher.ts:25415-25435): it is of the reference's
@@ -88,6 +84,7 @@ fn is_lone_guess(
     receiver: &str,
     method: &str,
     std_name: bool,
+    resolver: &dyn resolve_language_api::LanguageResolver,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
 ) -> bool {
@@ -96,12 +93,13 @@ fn is_lone_guess(
             && only.file_path != r.file_path
             && js_file_assigns_member(&r.file_path, method, ctx))
         && !is_unnamed_test_double(only, receiver, r, ctx)
-        && !(matches!(r.language, Language::Lua | Language::Luau) && is_lua_library_call(receiver, method, r, only))
-        && !(std_name && !receiver_names_owner(receiver_link(receiver), only, ctx) && !is_swift_std_name_kept(only, r, ctx))
-        && (r.language != Language::Objc || objc_lone_guess_allowed(receiver, only, ctx))
+        && !resolver.library(receiver, method, r, only)
+        && !(std_name && !receiver_names_owner(receiver_link(receiver), only, ctx) && !resolver.extension(only, r, ctx))
         && (!matches!(r.language, Language::Cfml | Language::Cfscript | Language::Ruby)
             || untyped_lone_guess_allowed(receiver, only))
-        && (r.language != Language::Php || php_lone_guess_allowed(receiver, only, ctx))
+        && (!matches!(r.language, Language::Php | Language::Objc)
+            || untyped_lone_guess_allowed(receiver, only)
+            || resolver.reaches(receiver, only, ctx))
 }
 
 /// The fork's `rubyBangOrPredicate` (:25455): a Ruby method ending in `!` or `?` on a receiver whose link starts with

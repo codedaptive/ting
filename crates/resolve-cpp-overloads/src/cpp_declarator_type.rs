@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use resolve_cpp_syntax::strip_cpp_template_arguments;
-use crate::is_cpp_word_char::is_cpp_word_char;
+use resolve_call_syntax::is_cpp_word_char;
 use crate::non_type_tokens::NON_TYPE_TOKENS;
 use regex::Regex;
 

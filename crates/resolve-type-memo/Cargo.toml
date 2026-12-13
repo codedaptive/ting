@@ -1,0 +1,12 @@
+[package]
+name = "resolve-type-memo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"
+
+[dependencies]
+resolve-scope-data = { path = "../resolve-scope-data" }
+shared-model = { path = "../shared-model" }

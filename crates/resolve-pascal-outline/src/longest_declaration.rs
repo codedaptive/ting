@@ -1,6 +1,6 @@
 //! `longest_declaration`: the class declaration among same-named nodes.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The node spanning the most lines, the first of those that tie: a class declaration rather than its forward
 /// declaration (`TFoo = class;`, which names no members or ancestors) (the fork's `declarationOf`,

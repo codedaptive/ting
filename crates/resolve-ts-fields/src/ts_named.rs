@@ -1,6 +1,6 @@
 //! `TsNamed`: what a written TS/JS type stands for in a file.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// `ts_named_type`'s answer (fork `tsNamedType`'s `Node | 'outside' | null`, `name-matcher.ts:30551-30556`).
 #[derive(Debug, Clone, PartialEq)]

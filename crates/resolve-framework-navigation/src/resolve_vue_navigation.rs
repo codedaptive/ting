@@ -9,9 +9,9 @@ use crate::vue_nav_verb::vue_nav_verb;
 use crate::vue_router_framework::VueRouterFramework;
 use resolve_framework_href::{local_search_start, nth_argument_text, parse_href_expression, read_href_via_local};
 use resolve_framework_route_table::{destinations_for_href, routes_for_file};
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::EdgeKind;
+use ::resolve_base_model::context::{file_lines, ResolutionContext};
+use ::resolve_base_model::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::EdgeKind;
 use serde_json::{Map, Value};
 
 /// The `navigates` resolution of a `calls` reference named for a navigation verb, in TypeScript, JavaScript or

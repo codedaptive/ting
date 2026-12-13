@@ -1,6 +1,6 @@
 //! Whether a node is the kind of Python definition a lookup wants.
 
-use ::shared::{Language, Node, NodeKind};
+use shared_model::{Language, Node, NodeKind};
 
 use crate::python_def_kind::PythonDefKind;
 

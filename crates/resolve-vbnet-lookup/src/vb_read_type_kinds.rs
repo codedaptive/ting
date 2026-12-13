@@ -1,6 +1,6 @@
 //! `VB_READ_TYPE_KINDS`: the VB.NET types a value is read through.
 
-use ::shared::NodeKind;
+use shared_model::NodeKind;
 
 /// The types a value is read through: those a shared call is made on, and an `Enum` (fork `VB_READ_TYPE_KINDS`,
 /// vbnet-receivers.ts:1410-1411).

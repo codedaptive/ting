@@ -1,7 +1,7 @@
 //! `go_ref_local_decl`: the Go parameter or local a name means where a reference is written.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 use resolve_go_scope::go_local_decl;
 use resolve_go_declarations::GoDecl;

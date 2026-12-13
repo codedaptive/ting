@@ -3,10 +3,10 @@
 use std::sync::PoisonError;
 use crate::accessor_tails::accessor_tails;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::rust_byte_column;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::rust_byte_column;
+use shared_model::{Language, Node, NodeKind};
 use resolve_syntax::is_js_space;
 
 /// Whether the Dart method `n` is a getter, declared `get <name>`: a method its readers run (fork `isDartGetter`,

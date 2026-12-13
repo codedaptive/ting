@@ -1,7 +1,7 @@
 //! The nodes and references frameworks extract from one file, and the frameworks whose extraction failed.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 #[derive(Default)]
 pub struct FrameworkExtractionResult {

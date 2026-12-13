@@ -10,9 +10,9 @@ use crate::dart_owner_of::dart_owner_of;
 use crate::dart_value::DartValue;
 use crate::type_dart_member_use::type_dart_member_use;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// What `link` makes of `value` (fork `typeDartLink`, `name-matcher.ts:5798-5822`). A subscript is not typed. On a
 /// type, the link is a static member (`static_link`). On an instance, it is the member, other than a setter, the

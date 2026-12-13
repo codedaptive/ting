@@ -2,8 +2,8 @@
 
 use resolve_rust_types::rust_derived_names;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The derives of the one struct, enum or union among `owners`, the declarations the call's written type selected in
 /// its own context (the fork's `rustDerivedTraitMethod`). No owner or several give no derive evidence: the name is not

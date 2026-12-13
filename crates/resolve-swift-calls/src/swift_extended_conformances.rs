@@ -1,11 +1,11 @@
 //! `swift_extended_conformances`: conformances to a type the project only extends.
 
 use resolve_swift_paths::is_type_kind;
-use resolve_swift_paths::SwiftMemo;
+use resolve_type_memo::SwiftMemo;
 use resolve_swift_types::SwiftTypes;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
+use shared_model::Node;
 
 /// The types a Swift type node's own declaration conforms to that the project only extends: `View` for
 /// `struct HomeView: View` when `extension View {}` is all the index holds of it. Those conformances resolve to nothing

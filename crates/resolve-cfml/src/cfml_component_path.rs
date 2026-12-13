@@ -2,12 +2,12 @@
 
 use crate::cfml_components_named::cfml_components_named;
 use resolve_visibility::is_test_suite_path;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::is_test_path;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_files::is_test_path;
+use shared_model::Node;
 
 /// The CFML component `r`'s name is the path of (fork `resolveCfmlComponentPath`, index.ts:3987-4066), or `None`.
 ///

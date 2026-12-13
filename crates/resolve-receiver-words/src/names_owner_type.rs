@@ -1,7 +1,7 @@
 //! `names_owner_type`: is a receiver's last segment the name of a method's owner?
 
 use crate::flat_word::flat_word;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Whether the receiver's last `.` segment is the name of `method`'s owner (the qualified name's segment before the
 /// method), case and a trailing number aside (fork `namesOwnerType`): `cbsecurity` names a CBSecurity. False for a

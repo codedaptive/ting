@@ -6,10 +6,10 @@ use resolve_rust_impls::rust_trait_impl_header;
 use resolve_rust_type_lookup::rust_is_std_type;
 use resolve_rust_type_lookup::rust_std_methods;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub fn is_rust_foreign_impl_callable(target: &Node, r: &UnresolvedRef, cx: RustCx) -> bool {
     if target.language != Language::Rust || target.kind != NodeKind::Method {

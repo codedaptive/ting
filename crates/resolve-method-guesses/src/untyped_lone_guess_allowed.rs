@@ -2,7 +2,7 @@
 
 use crate::is_sender_receiver::is_sender_receiver;
 use resolve_receiver_words::shares_receiver_word;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Whether the one method of a name, `only`, may be guessed for a CFML, CFScript or Ruby call on `receiver`, which
 /// nothing types (fork name-matcher.ts:25409-25414, 25432-25435, its untyped-receiver gate;

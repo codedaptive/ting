@@ -1,6 +1,6 @@
 //! `is_go_outside_package`: whether a name is a Go file's import of a package from outside the project.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_memo::{GoMemo, is_go_outside_import};
 

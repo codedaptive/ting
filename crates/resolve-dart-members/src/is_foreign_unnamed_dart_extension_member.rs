@@ -3,8 +3,8 @@
 use resolve_dart_library::in_same_dart_library;
 use crate::dart_extension_decl::dart_extension_owner_of;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 /// Whether `method` is a Dart method of an unnamed `extension on X` (fork `isDartUnnamedExtensionMember`,
 /// `name-matcher.ts:6916-6924`, found by `dart_extension_owner_of`) declared outside the library `from_file` belongs

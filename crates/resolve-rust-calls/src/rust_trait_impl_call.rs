@@ -6,9 +6,9 @@ use crate::rust_pick_method::rust_pick_method;
 use crate::rust_specialized::rust_specialized;
 use resolve_rust_impls::rust_trait_impl_header;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 pub fn rust_trait_impl_call(
     own: Vec<Node>,

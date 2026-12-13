@@ -1,6 +1,6 @@
 //! `has_any_possible_match_ignoring_case`: the pre-filter for a language whose names ignore case.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 fn known(name: &str, ctx: &dyn ResolutionContext) -> bool {
     !name.is_empty() && !ctx.shared_nodes_by_lower_name(name).is_empty()

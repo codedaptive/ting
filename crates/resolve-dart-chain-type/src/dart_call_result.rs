@@ -3,9 +3,9 @@
 use resolve_dart_members::{dart_member_of, dart_return_type, is_dart_getter};
 use crate::dart_value::DartValue;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// What calling a value of `type_name` returns (fork `dartCallResult`, `name-matcher.ts:5835-5839`): the declared
 /// return type of the `call` method its lineage declares (a getter named `call` is no call), with `type_args`; `None`

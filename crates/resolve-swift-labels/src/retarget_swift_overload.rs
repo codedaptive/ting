@@ -4,16 +4,16 @@ use crate::paren_list_after::paren_list_after;
 use crate::swift_argument_labels::swift_argument_labels;
 use crate::swift_labels_fit::swift_labels_fit;
 use resolve_go_memo::GoMemo;
-use resolve_rust_context::is_visible_across_files;
+use resolve_visibility::is_visible_across_files;
 use resolve_swift_module::swift_module;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 /// The owner part of a qualified name (`Owner` for `Owner::name`; empty at the top level).
 fn owner(n: &Node) -> &str {

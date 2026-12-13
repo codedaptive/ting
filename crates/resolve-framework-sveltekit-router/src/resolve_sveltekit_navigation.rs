@@ -7,9 +7,9 @@ use crate::sveltekit_href_argument::sveltekit_href_argument;
 use crate::sveltekit_router_framework::SveltekitRouterFramework;
 use resolve_framework_href::{local_search_start, nth_argument_text, parse_href_expression, read_href_via_local};
 use resolve_framework_route_table::{destinations_for_href, routes_for_file};
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base_model::context::{file_lines, ResolutionContext};
+use ::resolve_base_model::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, ReferenceKind};
 use serde_json::{Map, Value};
 
 /// The `navigates` resolution of a navigation call: only a `calls` reference (an import of `redirect` is not a

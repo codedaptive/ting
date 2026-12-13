@@ -9,13 +9,13 @@ use resolve_rust_impls::rust_impl_line_at;
 use resolve_rust_types::rust_self_type;
 use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_context::RustCx;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub(crate) fn match_rust_self_call(
     method: &str,

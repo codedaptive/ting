@@ -1,7 +1,7 @@
 //! `go_written_qualifier`: the package qualifier written before a Go name on its line.
 
 use crate::go_spells_bare::go_spells_bare;
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 
 /// The qualifier a Go name on `line` is written through (fork `src/resolution/name-matcher.ts:3117-3123`): when the
 /// name starts at byte `at`, the identifier ending in the `.` right before it; else, when the line spells the name
@@ -17,14 +17,14 @@ pub(crate) fn go_written_qualifier<'a>(line: &'a str, at: usize, name: &str) -> 
     }
     let bytes = line.as_bytes();
     line.match_indices(name)
-        .filter(|(i, _)| *i > 0 && bytes[i - 1] == b'.' && bytes.get(i + name.len()).is_none_or(|b| !is_go_ident_byte(*b)))
+        .filter(|(i, _)| *i > 0 && bytes[i - 1] == b'.' && bytes.get(i + name.len()).is_none_or(|b| !is_word_byte(*b)))
         .find_map(|(i, _)| qualifier_ending(&line[..i - 1]))
 }
 
 /// The qualifier `prefix` ends with, under the start rules above: the whole word run before its end, since a word
 /// character before it would fail the start rule.
 fn qualifier_ending(prefix: &str) -> Option<&str> {
-    let start = prefix.trim_end_matches(|c: char| u8::try_from(c).is_ok_and(is_go_ident_byte)).len();
+    let start = prefix.trim_end_matches(|c: char| u8::try_from(c).is_ok_and(is_word_byte)).len();
     let (before, word) = prefix.split_at(start);
     let opens = !before.ends_with('.') || before.ends_with("...");
     (opens && word.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')).then_some(word)

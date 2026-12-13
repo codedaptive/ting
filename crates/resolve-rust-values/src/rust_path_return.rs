@@ -11,8 +11,8 @@ use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 pub(crate) fn rust_path_return(
     callee: &str,
@@ -115,7 +115,7 @@ fn free_functions(
     at: usize,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> Option<Vec<::shared::Node>> {
+) -> Option<Vec<shared_model::Node>> {
     let all: Vec<_> = cx
         .ctx
         .get_nodes_by_name(method)

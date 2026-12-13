@@ -3,8 +3,8 @@
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::python::text::{python_assign_targets, python_def_statements, python_target_binds};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_python::text::{python_assign_targets, python_def_statements, python_target_binds};
 
 /// Fork `\((.*)\)` (name-matcher.ts:28218).
 static PARAMS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\((.*)\)").ok());

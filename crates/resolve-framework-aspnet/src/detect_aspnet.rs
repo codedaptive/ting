@@ -1,6 +1,6 @@
 //! Whether a project uses ASP.NET (fork 4fdda779 src/resolution/frameworks/csharp.ts:20-69).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 use std::sync::LazyLock;
 

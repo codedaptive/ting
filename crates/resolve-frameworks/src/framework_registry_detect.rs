@@ -2,7 +2,7 @@
 
 use crate::framework_registry::FrameworkRegistry;
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use std::sync::Arc;
 
 impl FrameworkRegistry {

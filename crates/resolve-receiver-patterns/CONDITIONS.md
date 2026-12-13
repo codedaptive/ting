@@ -1,0 +1,23 @@
+# Conditions
+
+- cfml_receiver_matcher recognizes a constructor for the requested receiver: tests/boundaries.rs::declarations
+- csharp_receiver_matcher recognizes an assigned constructor: tests/boundaries.rs::declarations
+- dart_receiver_matcher recognizes an assigned class: tests/boundaries.rs::declarations
+- go_receiver_matcher reads a pointer composite literal: tests/boundaries.rs::declarations
+- js_receiver_matcher reads a new expression: tests/boundaries.rs::declarations
+- lua_receiver_matcher reads a table constructor: tests/boundaries.rs::declarations
+- objc_receiver_matcher accepts pointer declarations and excludes calls: tests/boundaries.rs::declarations
+- php_receiver_matcher reads dollar-prefixed variables: tests/boundaries.rs::declarations
+- python_receiver_matcher excludes comparison expressions: tests/boundaries.rs::declarations
+- ruby_receiver_matcher recognizes class construction: tests/boundaries.rs::declarations
+- rust_receiver_matcher reads unannotated mutable bindings immediately followed by =: tests/boundaries.rs::declarations
+- rust_receiver_matcher rejects whitespace before = for an unannotated binding: tests/boundaries.rs::declarations
+- rust_receiver_matcher accepts whitespace before = after a type annotation: tests/boundaries.rs::declarations
+- swift_receiver_matcher recognizes a typed binding: tests/boundaries.rs::declarations
+- All receiver readers reject declarations for other variables: tests/boundaries.rs::declarations
+- normalize_inferred_type_name strips paths, pointer markers and generic arguments: tests/boundaries.rs::text_limits
+- normalize_inferred_type_name rejects empty and reserved spellings: tests/boundaries.rs::text_limits
+- scannable accepts up to 10000 UTF-16 units and refuses empty or longer lines: tests/boundaries.rs::text_limits
+- enclosing_scope_start_line defaults to one and selects the enclosing routine: tests/boundaries.rs::lexical_scope
+- binds_name_itself requires a local binding within the function span: tests/boundaries.rs::lexical_scope
+- pascal_local_receiver_reading returns no answer for missing source and the original line for a declaration: tests/boundaries.rs::lexical_scope

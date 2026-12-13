@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use crate::member_line_text::member_line_text;
 use resolve_run_scope::{RunLruMemo, remembered_in_run};
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Classes one thread keeps for a run. An entry is one class's member lines, a small copy of part
 /// of its file; a large repo asks the same few classes thousands of times (every member reference

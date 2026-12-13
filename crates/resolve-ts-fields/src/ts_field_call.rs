@@ -2,13 +2,13 @@
 
 use crate::ts_declared_method::ts_declared_method;
 use crate::ts_known_type_call::ts_known_type_call;
-use resolve_class_calls::{ts_imported_type_file, ts_outside_type_declaration};
+use crate::{ts_imported_type_file, ts_outside_type_declaration};
 use resolve_method_on_type::resolve_method_on_pinned_type;
-use resolve_swift_paths::SwiftMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Node;
+use resolve_type_memo::SwiftMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::Node;
 
 /// The confidence of every this-field answer (fork `tsFieldCall`, `name-matcher.ts:31041-31068`).
 const CONFIDENCE: f64 = 0.85;
@@ -65,7 +65,7 @@ pub(crate) fn ts_field_call(
         method,
         r,
         ctx,
-        &SwiftMemo::default(),
+        resolve_method_on_type::TypeSearch { memo: &SwiftMemo::default(), resolver: None },
         CONFIDENCE,
         ResolvedBy::InstanceMethod,
         imported.as_deref(),

@@ -1,6 +1,6 @@
 //! `rust_crate_dir_of`: the directory of the crate a file is in.
 
-use crate::rust_crate_graph::RustCrateGraph;
+use resolve_scope_data::RustCrateGraph;
 
 /// The directory of the crate `file_path` is in: the deepest crate directory that holds it, else the root package's
 /// (`""`), else `None` for a file in no crate the manifests name (the fork's `rustCrateDirOf`).

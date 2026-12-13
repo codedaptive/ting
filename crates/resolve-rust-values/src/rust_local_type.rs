@@ -2,10 +2,10 @@
 
 use crate::rust_binding_type::rust_binding_type;
 use resolve_rust_bindings::rust_binding_at;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub(crate) fn rust_local_type(
     name: &str,

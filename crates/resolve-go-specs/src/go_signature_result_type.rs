@@ -1,7 +1,7 @@
 //! `go_signature_result_type`: one result type of a Go function or method node.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use resolve_go_syntax::{go_normalize_type, go_result_text};
 use resolve_go_types::GoTypeText;

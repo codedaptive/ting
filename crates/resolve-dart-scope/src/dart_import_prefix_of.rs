@@ -1,10 +1,10 @@
 //! `dart_import_prefix_of`: the import prefix a Dart type name is written through.
 
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether `name` stands at byte `at` of `line` as a whole word.
 fn is_word_at(line: &str, name: &str, at: usize) -> bool {

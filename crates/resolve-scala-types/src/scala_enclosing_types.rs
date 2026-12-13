@@ -6,8 +6,8 @@ use std::collections::VecDeque;
 use crate::scala_anonymous_bases::scala_anonymous_bases;
 use crate::scala_supertypes_of::scala_supertypes_of;
 use crate::scala_type_kinds::SCALA_TYPE_KINDS;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// How many type names the walk visits (fork `name-matcher.ts:7720`).
 const TYPE_CAP: usize = 60;

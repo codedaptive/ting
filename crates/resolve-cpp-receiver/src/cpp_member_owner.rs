@@ -2,8 +2,8 @@
 
 use resolve_cpp_syntax::cpp_parent_scope;
 use resolve_cpp_templates::is_cpp_class;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use shared_model::{Node, NodeKind};
 use regex::Regex;
 
 /// Whether the first three lines of `caller` (a function node) write its head as a member of the class whose last

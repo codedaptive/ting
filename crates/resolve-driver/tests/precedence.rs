@@ -1,10 +1,10 @@
 //! `resolve_one`: the pre-filter, the import escape, and the confidence contest between import and name match.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::driver::ImportStrategy;
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::driver::ImportStrategy;
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_driver::ReferenceResolver;
 
 struct Fixed {

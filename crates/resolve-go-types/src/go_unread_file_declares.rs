@@ -1,6 +1,6 @@
 //! `go_unread_file_declares`: whether a Go method is declared in a file of its package the index couldn't read.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use resolve_go_memo::GoMemo;
 use crate::go_unread_file_methods::go_unread_file_methods;

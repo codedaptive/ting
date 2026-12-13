@@ -2,8 +2,8 @@
 
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 use regex::Regex;
 
 /// `AddressOf ` or `NameOf(` ending the text before a reference.

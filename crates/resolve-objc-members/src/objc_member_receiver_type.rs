@@ -6,16 +6,11 @@ use crate::objc_file_members::objc_file_members;
 use crate::objc_hierarchy_at::objc_hierarchy_at;
 use crate::objc_ivar_type::objc_ivar_type;
 use crate::objc_property_line::objc_property_type;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
-/// Fork `/^[A-Za-z_]\w*$/` (name-matcher.ts:8632), `\w` ASCII as in JavaScript.
-fn is_identifier(name: &str) -> bool {
-    name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-}
 
 /// The class an Objective-C receiver is declared as when it is an instance variable of the class around the call, or
 /// a property read through `self.` (fork `objcMemberReceiverType`, name-matcher.ts:8618-8667): ObjFW's
@@ -36,7 +31,7 @@ pub fn objc_member_receiver_type(
         Some(name) => (true, name),
         None => (false, receiver),
     };
-    if !is_identifier(name) || matches!(name, "self" | "super") {
+    if !resolve_base_text::is_ascii_identifier(name) || matches!(name, "self" | "super") {
         return None;
     }
     let shut = if via_self {

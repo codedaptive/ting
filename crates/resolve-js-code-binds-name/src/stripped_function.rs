@@ -3,8 +3,8 @@
 
 use std::cell::RefCell;
 use std::sync::{Arc, Weak};
-use ::resolve_base::lru_memo::LruMemo;
-use ::shared::Node;
+use resolve_base_cache::lru_memo::LruMemo;
+use shared_model::Node;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
 /// Stripped functions one thread keeps, as the fork's `JS_FN_CODE_KEEP`: a minified bundle's calls fall in few

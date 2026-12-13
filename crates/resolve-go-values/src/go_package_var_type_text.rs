@@ -1,7 +1,7 @@
 //! `go_package_var_type_text`: the type of a Go package-level variable or constant.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, NodeKind};
 
 use resolve_go_packages::go_package_dir;
 use resolve_go_memo::GoMemo;

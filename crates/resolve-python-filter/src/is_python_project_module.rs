@@ -3,7 +3,7 @@
 use std::sync::PoisonError;
 
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::import_path::{resolve_python_module, PythonModuleIndex};
+use resolve_base_paths_import::{resolve_python_module, PythonModuleIndex};
 
 /// Whether some project file is the module `module` (`a.b`) as `from_file` imports it (fork `isPythonProjectModule`,
 /// `name-matcher.ts:4918-4941`): `resolve_python_module` finds it over the project's module index. The index is made

@@ -1,0 +1,12 @@
+[package]
+name = "resolve-module-walk"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"
+
+[dependencies]
+regex.workspace = true
+resolve-base-paths = { path = "../resolve-base-paths" }

@@ -1,6 +1,6 @@
 //! `higher_confidence`: the driver's ordinary candidate comparison.
 
-use ::resolve_base::types::ResolvedRef;
+use resolve_base_model::types::ResolvedRef;
 
 /// The higher confidence wins; the first of two equal ones stays (the fork's `reduce`).
 pub fn higher_confidence(

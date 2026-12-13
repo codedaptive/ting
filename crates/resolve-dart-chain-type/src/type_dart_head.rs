@@ -7,9 +7,9 @@ use crate::dart_value::DartValue;
 use crate::dart_variable_type::dart_variable_type;
 use resolve_dart_chain_text::DartChainHead;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// What the named head evaluates to (fork `typeDartHead`, `name-matcher.ts:5738-5770`). `this` and `super` are the
 /// type around the call; a name written after `const`, `new` or `as` is an instance of it, one after `is` nothing. A

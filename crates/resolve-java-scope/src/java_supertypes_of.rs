@@ -1,9 +1,9 @@
 //! `java_supertypes_of`: the simple names a Java type's declarations extend or implement.
 
 use crate::is_java_type_kind::is_java_type_kind;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Language;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 

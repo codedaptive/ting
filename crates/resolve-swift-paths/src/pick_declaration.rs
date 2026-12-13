@@ -2,8 +2,8 @@
 
 use crate::scored::Scored;
 use resolve_rank::shared_dir_depth;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Of scored declarations, the one a site means: the innermost scope (Swift looks a bare name up innermost first),
 /// then the same file, then the nearest directory; a tie is none. One declaration per file counts: a framework

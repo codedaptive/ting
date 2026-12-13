@@ -2,7 +2,7 @@
 
 use crate::deep_script_directories::deep_script_directories;
 use crate::max_manifests::MAX_MANIFESTS;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use std::collections::BTreeSet;
 
 /// The dependency groups whose names count (package-deps.ts:82).

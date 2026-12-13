@@ -1,6 +1,6 @@
 //! `is_member_owner_kind`: whether a node kind declares members a call inside it can name.
 
-use ::shared::NodeKind;
+use shared_model::NodeKind;
 
 /// The fork's `MEMBER_OWNER_KINDS` (`name-matcher.ts:14202`): class, struct, interface, trait, protocol, enum, union
 /// and module.

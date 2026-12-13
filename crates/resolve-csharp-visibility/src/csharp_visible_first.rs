@@ -2,10 +2,10 @@
 
 use crate::is_csharp_type_visible::is_csharp_type_visible;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
 
 /// Fork name-matcher.ts:25115-25119: `classes` reordered so that those a C# call written `receiver.…` can see by
 /// namespace (`is_csharp_type_visible`, asked of the receiver as the type name) and those of other languages come

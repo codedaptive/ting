@@ -1,6 +1,6 @@
 //! `pascal_includer_of`: the Pascal file that includes an include file.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::pascal_includes_of::pascal_includes_of;
 use crate::pascal_source_files::pascal_source_files;

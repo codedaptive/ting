@@ -8,7 +8,7 @@ use resolve_rust_layout::rust_parent_dir;
 use resolve_rust_context::rust_path_claim;
 use crate::rust_super_module::rust_super_module;
 use resolve_rust_context::rust_uses_of;
-use resolve_rust_uses::RustModBlock;
+use resolve_scope_data::RustModBlock;
 use resolve_rust_context::RustCx;
 
 /// How many directories above a file's own the walk tries for an owner whose inline modules lead down to it;

@@ -1,6 +1,6 @@
 //! `rust_receiver_matcher`: the fork's two shared Rust receiver patterns, in declaration-pattern order.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// Tries constructed `let` before annotation/parameter, reading only the capitalized head, not binding identity.
 /// Match fork name-matcher.ts:20264 literally: an unannotated binding has no whitespace before `=`.

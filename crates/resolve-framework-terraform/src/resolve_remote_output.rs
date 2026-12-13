@@ -1,11 +1,11 @@
 //! `resolve_remote_output`: the cloudposse/atmos remote-state bridge, `module.M:remote-output.X` to another
 //! component's `output "X"` (fork 4fdda779 src/resolution/frameworks/terraform.ts:147-185).
 
-use ::resolve_base::paths::dir_of;
+use ::resolve_base_paths::dir_of;
 use crate::read_node_span_match::read_node_span_match;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::Node;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::Node;
 use regex::Regex;
 use std::sync::LazyLock;
 

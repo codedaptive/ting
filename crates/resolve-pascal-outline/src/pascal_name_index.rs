@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 use crate::pascal_memo::PascalMemo;
 

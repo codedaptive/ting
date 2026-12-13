@@ -1,7 +1,7 @@
 //! `go_chain_links`: the operand, selectors, assertions, calls and indexes of a Go expression.
 
 use crate::go_closing_bracket::go_closing_bracket;
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::go_chain_link::GoChainLink;
 use crate::go_chain_link_kind::GoChainLinkKind;
 
@@ -77,7 +77,7 @@ fn name<'t>(text: &'t str, i: &mut usize) -> Option<&'t str> {
     }
     let start = *i;
     let mut end = start + 1;
-    while bytes.get(end).is_some_and(|&c| is_go_ident_byte(c)) {
+    while bytes.get(end).is_some_and(|&c| is_word_byte(c)) {
         end += 1;
     }
     *i = end;

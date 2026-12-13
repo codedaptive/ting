@@ -8,7 +8,6 @@ mod cpp_using_kind;
 mod cpp_usings_in;
 mod is_cpp_identifier;
 mod js_space_class;
-mod split_cpp_arguments;
 mod split_cpp_top_level;
 mod strip_cpp_template_arguments;
 
@@ -19,6 +18,5 @@ pub use cpp_using::CppUsing;
 pub use cpp_using_kind::CppUsingKind;
 pub use cpp_usings_in::cpp_usings_in;
 pub use js_space_class::JS_SPACE_CLASS;
-pub use split_cpp_arguments::split_cpp_arguments;
 pub use split_cpp_top_level::split_cpp_top_level;
 pub use strip_cpp_template_arguments::strip_cpp_template_arguments;

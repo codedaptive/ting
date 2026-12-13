@@ -1,9 +1,9 @@
 //! A route's outgoing reference retains the route registration's source site.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Node;
+use shared_model::ReferenceKind;
 
 pub fn source_site(route: &Node, name: String, kind: EdgeKind) -> UnresolvedRef {
     UnresolvedRef {

@@ -1,6 +1,6 @@
 //! `FileOutline`: what the Pascal scope lookups need of one file's nodes.
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// A file's classes, its Pascal `uses` imports by line then column, and how far its own routines are indented at
 /// most (`u32::MAX`, any, in a file with a module node) (the fork's `outlineOf`, pascal-scope.ts:817-838). `headed`

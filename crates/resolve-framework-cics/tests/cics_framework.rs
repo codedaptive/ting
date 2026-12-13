@@ -2,12 +2,12 @@
 //! of `cics-transid:` calls, and `clear_caches` emptying the index.
 
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::{ResolvedBy, ResolvedRef};
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_framework_cics::CicsFramework;
-use resolve_rust_context::RustMemo;
+use resolve_scope_data::RustMemo;
 
 fn owner_context() -> MemoryContext {
     let mut field = node("owner-tranid", NodeKind::Field, "WS-TRANID", "WS-TRANID", "app/OWNER.cbl", Language::Cobol, 5);

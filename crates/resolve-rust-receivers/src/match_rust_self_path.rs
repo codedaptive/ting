@@ -5,16 +5,16 @@ use resolve_rust_calls::rust_trait_of;
 use resolve_rust_context::is_rust_trait_impl_method;
 use resolve_rust_types::rust_self_type;
 use resolve_rust_type_lookup::rust_type_lookup;
-use resolve_rust_type_lookup::RustCallResult;
+use resolve_language_api::Decision;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::NodeKind;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::NodeKind;
 
-pub(crate) fn match_rust_self_path(method: &str, r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
+pub(crate) fn match_rust_self_path(method: &str, r: &UnresolvedRef, cx: RustCx) -> Decision {
     let Some((name, path, trait_name, is_trait)) = rust_self_type(r, cx) else {
-        return RustCallResult::NotApplicable;
+        return Decision::NotApplicable;
     };
     let outside = !is_trait && rust_type_lookup(&name, &path, &r.file_path, 0, r, cx).1;
     let pick = |owner: &str, in_trait: bool| {
@@ -65,7 +65,7 @@ pub(crate) fn match_rust_self_path(method: &str, r: &UnresolvedRef, cx: RustCx) 
         .ctx
         .get_node_by_id(&r.from_node_id)
         .is_some_and(|m| m.name == method);
-    RustCallResult::Answer(own.or_else(|| {
+    Decision::Answer(own.or_else(|| {
         trait_name
             .as_ref()
             .filter(|_| !outside && !delegates)

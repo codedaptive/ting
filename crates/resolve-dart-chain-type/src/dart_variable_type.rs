@@ -6,9 +6,9 @@ use crate::dart_constant_type::dart_constant_type;
 use crate::dart_local_type::dart_local_type;
 use resolve_member_types::infer_member_receiver_type;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 /// The declared type of the Dart variable `name` a chain at `r` starts from (fork `dartVariableType`,
 /// `name-matcher.ts:5962-5972`), the first of: a local or parameter the function around the call declares

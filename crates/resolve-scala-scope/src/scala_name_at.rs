@@ -1,6 +1,6 @@
 //! `scala_name_at`: where a Scala site's line writes the referenced name.
 
-use ::resolve_base::source_text::is_js_word_char;
+use resolve_base_text::is_js_word_char;
 
 /// JavaScript's `\w`: ASCII letters, digits and `_`.
 fn is_word(c: char) -> bool {

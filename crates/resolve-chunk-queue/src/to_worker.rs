@@ -1,6 +1,6 @@
 //! `ToWorker`: what the pool sends a worker.
 
-use ::shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 
 /// What a worker takes from the pool's queue (`WorkerInbox::recv`): a `ForgetSupertypes` reaches the worker after
 /// every chunk it takes that was queued before it, and before any chunk queued after it, whichever batch that chunk

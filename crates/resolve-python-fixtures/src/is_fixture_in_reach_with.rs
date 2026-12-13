@@ -1,7 +1,7 @@
 //! Whether a pytest fixture is in a test file's reach, with the fixture predicates wired together.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 use crate::is_decorated_fixture::is_decorated_fixture;
 use crate::is_fixture_in_reach::is_fixture_in_reach;

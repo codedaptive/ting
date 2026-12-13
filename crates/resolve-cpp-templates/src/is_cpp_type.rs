@@ -1,6 +1,6 @@
 //! `is_cpp_type`: whether a node is a C or C++ type a member or an alias can be declared with.
 
-use ::shared::{Language, Node, NodeKind};
+use shared_model::{Language, Node, NodeKind};
 
 /// What a member's type can name (fork `TYPE_KINDS`, cpp-supertypes.ts:73): a class, struct, union, enum or alias.
 const TYPE_KINDS: [NodeKind; 5] = [

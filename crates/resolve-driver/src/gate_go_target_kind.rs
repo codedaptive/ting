@@ -5,14 +5,14 @@ use resolve_go_calls::go_type_position_target;
 use resolve_go_packages::is_go_type_kind;
 use resolve_go_memo::GoMemo;
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::is_inheritance_ref;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::is_inheritance_ref;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// The Go branches of the fork's `gateTargetKind` (`src/resolution/index.ts:4369-4449`), in its order:

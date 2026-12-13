@@ -1,14 +1,14 @@
 //! `rust_declared_items`: the items a module declares under a name at its own level.
 
-use resolve_rust_modules::is_rust_module_item_kind;
+use resolve_receiver_words::is_rust_module_item_kind;
 use resolve_rust_roots::RustModule;
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_uses::rust_block_at;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::Visibility;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::Visibility;
 
 /// The items `m` declares as `name` at its own level (the fork's `rustDeclaredItems`): not in a module it declares
 /// inline, nor inside a function (an item in a function body is qualified by it, `outer::Inner`; an inline module adds

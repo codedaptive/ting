@@ -1,10 +1,10 @@
 //! `is_collapsed_self_recursion`: whether a `this.<field>.m()` call is recursion through a field of the caller's own
 //! class (fork `name-matcher.ts:4429-4445`).
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 /// The class that owns the reference's caller and spans its line, by the last `::` segment before the caller's own
 /// name (`:4432-4437`), with that class's source lines joined by `\n` (`:4439-4440`).

@@ -1,7 +1,7 @@
 //! The transaction id -> owning program module map (fork cics.ts:34-54 `buildIndex`).
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::{Language, Node, NodeKind};
 use regex::Regex;
 use std::collections::HashMap;
 use std::sync::LazyLock;

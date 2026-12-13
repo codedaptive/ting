@@ -4,10 +4,10 @@ use std::cmp::Reverse;
 use std::sync::LazyLock;
 
 use ::regex::Regex;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::{file_lines, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::{file_lines, ResolutionContext};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 use crate::is_fixture_in_reach_with::is_fixture_in_reach_with;
 

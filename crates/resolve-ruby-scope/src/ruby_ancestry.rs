@@ -4,10 +4,10 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::is_ruby_namespace::is_ruby_namespace;
-use crate::ruby_memo::RubyMemo;
-use crate::ruby_mixins::RubyMixins;
+use resolve_type_memo::RubyMemo;
+use resolve_type_memo::RubyMixins;
 use crate::ruby_mixins_of::ruby_mixins_of;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// How many names one walk visits at most (fork `name-matcher.ts:8962`): a bound on a walk through a very wide or
 /// cyclic hierarchy.

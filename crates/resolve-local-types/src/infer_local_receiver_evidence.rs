@@ -1,8 +1,8 @@
 //! `infer_local_receiver_evidence`: a receiver's type, read from its declaration, with the line that supplied it.
 
 use crate::infer_local_receiver_reading::infer_local_receiver_reading;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// The normalized type and 1-based line `infer_local_receiver_reading` finds for the receiver, in the same languages
 /// (Swift, Rust, Python, the JS family, Objective-C, CFML, CFScript, Dart, Lua, Luau, Go, Pascal, PHP, C# and Ruby).

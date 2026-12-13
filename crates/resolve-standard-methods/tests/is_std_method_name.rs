@@ -1,6 +1,6 @@
 //! Standard-library method names.
 
-use ::shared::Language;
+use shared_model::Language;
 use resolve_standard_methods::{is_std_method_name, is_std_method_name as public_is_std_method_name};
 
 #[test]
@@ -35,4 +35,14 @@ fn vbnet_answers_from_csharps_list_in_any_case() {
     ] {
         assert_eq!(is_std_method_name(language, name), std, "{language:?} {name}");
     }
+}
+
+#[test]
+fn go_names_are_specific_to_receiver_guesses() {
+    use resolve_standard_methods::{go_std_method_name, rust_std_method_name};
+    assert!(go_std_method_name("String"));
+    assert!(!go_std_method_name("Get"));
+    assert!(!is_std_method_name(Language::Go, "String"));
+    assert!(rust_std_method_name("unwrap"));
+    assert!(!rust_std_method_name("get"));
 }

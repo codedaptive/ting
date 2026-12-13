@@ -1,8 +1,8 @@
 //! `is_dart_library_decl`: is a node declared at the top level of a Dart library?
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// What a Dart library declares at its top level (fork `DART_LIBRARY_DECL_KINDS`, `name-matcher.ts:5190`): a
 /// function, a type, a typedef, a top-level `final` / `const`. The fork's `mixin` and `extension` are no node kinds

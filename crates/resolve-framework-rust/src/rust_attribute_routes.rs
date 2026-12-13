@@ -3,8 +3,8 @@
 use resolve_framework_syntax::route_node;
 use resolve_framework_syntax::source_site;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::shared::EdgeKind;
-use ::shared::Language;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 

@@ -1,9 +1,9 @@
 //! `php_self_receiver`: how a bare PHP method name was written at its call site.
 
 use crate::php_self_via::PhpSelfVia;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 /// How PHP `calls` reference `r` to a plain name (`^\w+$`) was written on `line`, the text of its line (fork
 /// `phpSelfReceiver`, `name-matcher.ts:9177-9190`): `\$this\s*\??->\s*name\s*\(` (`$this`, optional whitespace, an

@@ -4,11 +4,11 @@ use std::cell::RefCell;
 use std::collections::{BTreeSet, HashSet};
 
 use super::config_file_digest;
-use super::go_mod_walk_end::GoModWalkEnd;
+use resolve_module_walk::GoModWalkEnd;
 use super::module_config_snapshot::module_config_snapshot;
 use super::parse_module_config_snapshot::parse_module_config_snapshot;
 use super::recording_context::RecordingContext;
-use super::walk_to_go_module::walk_to_go_module;
+use resolve_module_walk::walk_to_go_module;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_aliases::load_project_aliases;
 use resolve_base_paths::{dir_of, join_path};
@@ -79,7 +79,7 @@ fn go_mod_keys(ctx: &dyn ResolutionContext) -> BTreeSet<String> {
     let mut keys = BTreeSet::new();
     let mut visited = HashSet::new();
     for start in starts {
-        let (end, walked) = walk_to_go_module(ctx, start, |dir| visited.contains(dir));
+        let (end, walked) = walk_to_go_module(|path| ctx.read_file(path), start, |dir| visited.contains(dir));
         visited.extend(walked);
         if let GoModWalkEnd::Found { dir, .. } = end {
             keys.insert(join_path(dir, "go.mod"));

@@ -1,8 +1,8 @@
 //! A CFML include through `match_cfml_include`.
 
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_cfml::match_cfml_include;
 
 fn file(id: &str, name: &str, path: &str, language: Language) -> Node {

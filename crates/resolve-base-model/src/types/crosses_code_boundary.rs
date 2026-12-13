@@ -1,6 +1,6 @@
 //! `crosses_code_boundary`: do these two languages belong to different code families?
 
-use ::shared::Language;
+use ::shared_model::Language;
 use super::same_language_family::language_family;
 
 /// True when both are code languages of different families (fork `crossesCodeBoundary`); config and markup never
@@ -12,7 +12,7 @@ pub fn crosses_code_boundary(a: Language, b: Language) -> bool {
 /// The family of a code language: its `language_family`, else its own name's family for the standalone code
 /// languages. `None` for config and markup (yaml, xml, liquid, ...), whose transitions stay open.
 pub(crate) fn code_family(language: Language) -> Option<&'static str> {
-    use ::shared::language::Language::*;
+    use ::shared_model::language::Language::*;
     if let Some(family) = language_family(language) {
         return Some(family);
     }

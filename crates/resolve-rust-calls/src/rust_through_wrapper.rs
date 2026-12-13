@@ -5,7 +5,7 @@ use resolve_rust_call_shape::rust_self_wrapper;
 use resolve_rust_impls::rust_trait_impl_header;
 use resolve_rust_type_lookup::rust_std_methods;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Candidates after wrapper lookup; empty includes std's own methods, which have no project target.
 pub fn rust_through_wrapper(

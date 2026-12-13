@@ -1,6 +1,6 @@
 //! `ruby_receiver_matcher`: reads a Ruby receiver's type off a line that declares it.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// The raw types a Ruby line declares `receiver` with, one per fork pattern that matches
 /// (`buildLocalReceiverTypePatterns`, name-matcher.ts:22868-22871): `receiver = Type.new` (`lg = Logger.new`,

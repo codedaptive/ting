@@ -3,7 +3,7 @@
 use crate::swift_types::SwiftTypes;
 use resolve_swift_module::swift_module;
 use resolve_swift_module::swift_module_identity;
-use ::shared::Node;
+use shared_model::Node;
 
 impl SwiftTypes<'_> {
     /// Can code in `caller_file` name the type `decl` declares, by Swift's module rule? Yes when `decl`'s SwiftPM

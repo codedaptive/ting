@@ -2,11 +2,11 @@
 
 use crate::is_ruby_bare_call::is_ruby_bare_call;
 use crate::is_ruby_method_in_scope::is_ruby_method_in_scope;
-use crate::ruby_memo::RubyMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_type_memo::RubyMemo;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The Ruby branch of the fork's `matchByExactName` filter (`name-matcher.ts:14589`): `None` when `r` is no bare Ruby
 /// call (`is_ruby_bare_call`, fork `14557`), else a predicate that keeps a method only when the call can reach it

@@ -1,4 +1,4 @@
-use ::resolve_base::context::MemoryContext;
+use ::resolve_base_model::context::MemoryContext;
 use resolve_paths::module_path;
 
 #[test]

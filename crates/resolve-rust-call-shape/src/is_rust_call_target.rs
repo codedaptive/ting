@@ -2,8 +2,8 @@
 
 use crate::rust_call_shape_kind::RustCallShapeKind;
 use resolve_receiver_words::shares_receiver_word;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// A bare call rejects methods; a chained call rejects free functions, and the tuple sentinel rejects all candidates.
 /// Std-named methods additionally require `self`, `Self`, or a receiver sharing the owner's word. The caller supplies

@@ -1,6 +1,6 @@
 //! `GoPackages::package_dir`.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 use crate::go_dir_of::go_dir_of;
 use crate::find_go_module_for_import::find_go_module_for_import;

@@ -1,12 +1,12 @@
 //! `is_dart_constructor`: is a Dart method a named constructor?
 
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::rust_byte_column;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::rust_byte_column;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The modifiers the fork lets stand before a named constructor's `Owner.name`.
 const MODIFIERS: [&str; 3] = ["const", "factory", "external"];

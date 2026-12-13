@@ -3,9 +3,9 @@
 use regex::Regex;
 use std::sync::LazyLock;
 
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::is_plain_identifier;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::is_plain_identifier;
+use resolve_base_model::context::ResolutionContext;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
 /// `{ … } = App` or `= window.App.utils`: a pattern destructured off a plain path (fork `DESTRUCTURED_OFF_PATH`,

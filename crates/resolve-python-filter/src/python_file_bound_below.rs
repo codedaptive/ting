@@ -6,9 +6,9 @@ use resolve_name_memo::ExactNameMemo;
 use crate::python_bound_below::python_bound_below;
 use crate::python_memo_from_imports::python_memo_from_imports;
 use crate::python_statement_starts::python_statement_starts;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
 /// `python_bound_below` for `r`'s name in `func` (`None`: the module), over `r`'s file: its lines with comments and

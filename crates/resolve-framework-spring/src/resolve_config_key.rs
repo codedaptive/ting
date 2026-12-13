@@ -2,9 +2,9 @@
 
 use crate::canonical_config_key::canonical_config_key;
 use crate::spring_config_constants::spring_config_constants;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, ReferenceKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, Language, Node, ReferenceKind};
 use regex::Regex;
 use std::sync::LazyLock;
 

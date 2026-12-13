@@ -1,6 +1,6 @@
 //! A Python file's lines with comments and docstrings blanked, or none for an unreadable file.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
 /// The lines of `file_path` with comments and docstrings blanked in place, or `None` when the file cannot be read

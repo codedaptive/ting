@@ -10,8 +10,8 @@ use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustTypeRead;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Outer `None` leaves the decision open: unread type, ambiguous owners, unlocated trait or incomplete alias lookup;
 /// `Some(None)` authoritatively names no project method.

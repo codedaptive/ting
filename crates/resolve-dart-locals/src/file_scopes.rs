@@ -2,10 +2,10 @@
 
 use std::sync::{Arc, PoisonError};
 
-use resolve_dart_bindings::DartFileScopes;
+use resolve_dart_memo::DartFileScopes;
 use resolve_dart_bindings::read_scopes;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The parameters and locals the Dart file at `path` binds, `None` when it cannot be read (fork `fileScopes`,
 /// `dart-local-scope.ts:108-120`). Kept in `memo.dart` for the memo's life (the fork's per-context `memos`, `:43`);

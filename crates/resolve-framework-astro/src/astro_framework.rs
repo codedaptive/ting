@@ -8,10 +8,10 @@ use crate::extract_astro_routes::extract_astro_routes;
 use crate::resolve_astro::resolve_astro;
 use resolve_framework_syntax::now_millis;
 use resolve_framework_api::{FrameworkExtractionResult, FrameworkResolver};
-use resolve_rust_context::RustMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_scope_data::RustMemo;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 
 pub struct AstroFramework;
 

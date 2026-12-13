@@ -2,10 +2,10 @@
 
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
-use resolve_rust_types::rust_captures;
+use resolve_base_cache::owned_captures;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 pub(crate) fn rust_signature_type(node: &Node, cx: RustCx) -> Option<RustWrittenType> {
     let signature = node.signature.as_deref()?;
@@ -26,7 +26,7 @@ pub(crate) fn rust_signature_type(node: &Node, cx: RustCx) -> Option<RustWritten
         }
         None
     })?;
-    let text = rust_captures(r"^\s*->\s*([\s\S]+)$", signature.get(end + 1..)?)?[1]
+    let text = owned_captures(r"^\s*->\s*([\s\S]+)$", signature.get(end + 1..)?)?[1]
         .trim()
         .to_string();
     let scopes = rust_scopes_of(&node.file_path, cx)?;

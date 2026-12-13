@@ -5,15 +5,19 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
+resolve-base-generics = { path = "../resolve-base-generics" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-callbacks = { path = "../resolve-callbacks" }
 resolve-cfml = { path = "../resolve-cfml" }
+resolve-class-calls = { path = "../resolve-class-calls" }
 resolve-cpp-headers = { path = "../resolve-cpp-headers" }
 resolve-cpp-lookup = { path = "../resolve-cpp-lookup" }
 resolve-cpp-macros = { path = "../resolve-cpp-macros" }
 resolve-cpp-receiver = { path = "../resolve-cpp-receiver" }
 resolve-cpp-templates = { path = "../resolve-cpp-templates" }
 resolve-cpp-using = { path = "../resolve-cpp-using" }
+resolve-csharp-receiver = { path = "../resolve-csharp-receiver" }
 resolve-dart-chain-type = { path = "../resolve-dart-chain-type" }
 resolve-dart-locals = { path = "../resolve-dart-locals" }
 resolve-dart-members = { path = "../resolve-dart-members" }
@@ -29,13 +33,26 @@ resolve-go-memo = { path = "../resolve-go-memo" }
 resolve-go-packages = { path = "../resolve-go-packages" }
 resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
 resolve-javascript = { path = "../resolve-javascript" }
+resolve-js-bindings = { path = "../resolve-js-bindings" }
+resolve-jvm-receiver = { path = "../resolve-jvm-receiver" }
+resolve-language-api = { path = "../resolve-language-api" }
+resolve-local-types = { path = "../resolve-local-types" }
 resolve-lua = { path = "../resolve-lua" }
+resolve-lua-receiver = { path = "../resolve-lua-receiver" }
 resolve-matching = { path = "../resolve-matching" }
+resolve-method-guesses = { path = "../resolve-method-guesses" }
+resolve-method-on-type = { path = "../resolve-method-on-type" }
+resolve-method-owners = { path = "../resolve-method-owners" }
 resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-objc = { path = "../resolve-objc" }
 resolve-pascal-calls = { path = "../resolve-pascal-calls" }
 resolve-pascal-outline = { path = "../resolve-pascal-outline" }
 resolve-pascal-parenless = { path = "../resolve-pascal-parenless" }
+resolve-php-receiver = { path = "../resolve-php-receiver" }
+resolve-python-attributes = { path = "../resolve-python-attributes" }
 resolve-qualified = { path = "../resolve-qualified" }
+resolve-receiver = { path = "../resolve-receiver" }
+resolve-ruby-scope = { path = "../resolve-ruby-scope" }
 resolve-run-scope = { path = "../resolve-run-scope" }
 resolve-rust-call-shape = { path = "../resolve-rust-call-shape" }
 resolve-rust-calls = { path = "../resolve-rust-calls" }
@@ -43,14 +60,18 @@ resolve-rust-context = { path = "../resolve-rust-context" }
 resolve-rust-lookup = { path = "../resolve-rust-lookup" }
 resolve-rust-receivers = { path = "../resolve-rust-receivers" }
 resolve-rust-scope = { path = "../resolve-rust-scope" }
+resolve-scope-data = { path = "../resolve-scope-data" }
 resolve-standard-methods = { path = "../resolve-standard-methods" }
 resolve-swift-calls = { path = "../resolve-swift-calls" }
 resolve-swift-labels = { path = "../resolve-swift-labels" }
-resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-ts-fields = { path = "../resolve-ts-fields" }
+resolve-type-memo = { path = "../resolve-type-memo" }
 resolve-vbnet = { path = "../resolve-vbnet" }
-shared = { path = "../shared" }
+resolve-visibility = { path = "../resolve-visibility" }
+resolve-written-receiver = { path = "../resolve-written-receiver" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
 extract = { path = "../extract" }
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 source-model = { path = "../source-model" }

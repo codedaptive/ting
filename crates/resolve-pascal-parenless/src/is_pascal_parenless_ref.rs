@@ -1,7 +1,7 @@
 //! `is_pascal_parenless_ref`: whether a reference is a parenless Pascal name.
 
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use crate::parse_parenless::parse_parenless;
 

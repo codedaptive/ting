@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use ::resolve_base::context::file_lines;
+use resolve_base_model::context::file_lines;
 use crate::rust_cx::RustCx;
 
 /// The lines of `file_path` as written (the fork's `getFileLines`), read once per memo; `None` for a file the context

@@ -3,10 +3,10 @@
 use std::sync::PoisonError;
 
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether the function around `r`, or its module at top level, binds `r`'s name above `r`'s line (fork
 /// `isPythonLocallyBound`/`pythonLocalBinding`, `name-matcher.ts:4809-4835`): the binding's 0-based line is before

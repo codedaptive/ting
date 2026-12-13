@@ -1,8 +1,8 @@
 //! `class_member_around`: the class member a call is made in, and its class.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// How many arrow functions deep a call may sit in its member (fork `js-super-calls.ts:71`).
 const MAX_ARROW_DEPTH: usize = 4;

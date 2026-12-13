@@ -2,7 +2,7 @@ mod support;
 use support::Stub;
 use resolve_framework_api::FrameworkResolver;
 use resolve_frameworks::{applicable_frameworks};
-use ::shared::Language;
+use ::shared_model::Language;
 use std::sync::Arc;
 
 #[test]

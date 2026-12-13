@@ -8,7 +8,7 @@ use resolve_swift_paths::blank_string_literals;
 use resolve_swift_paths::strip_generic_args;
 use resolve_swift_paths::head_text;
 use crate::swift_types::SwiftTypes;
-use ::shared::Node;
+use shared_model::Node;
 
 fn clause() -> &'static Regex {
     static PATTERN: OnceLock<Regex> = OnceLock::new();

@@ -1,6 +1,6 @@
 //! A Python method's signature, possibly over several lines.
 
-use ::resolve_base::python::text::{python_line_at, PYTHON_HEADER_END};
+use resolve_base_python::text::{python_line_at, PYTHON_HEADER_END};
 
 /// The signature of the `def` on 1-based line `ln`: its trimmed text, joined after a space with each next line
 /// trimmed until it ends `):` or `) -> T:` or line `end` is reached (fork name-matcher.ts:28296-28299).

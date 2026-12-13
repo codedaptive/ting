@@ -1,7 +1,7 @@
 //! `RunLruMemo::for_run`.
 
 use crate::run_lru_memo::RunLruMemo;
-use ::resolve_base::lru_memo::LruMemo;
+use resolve_base_cache::lru_memo::LruMemo;
 
 impl<V> RunLruMemo<V> {
     /// The answers of `run`: when the memo holds another run's, it drops them for an empty memo of

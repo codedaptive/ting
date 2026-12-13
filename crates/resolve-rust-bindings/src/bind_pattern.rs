@@ -3,10 +3,10 @@
 use std::collections::HashMap;
 
 use crate::is_binding_name::is_binding_name;
-use resolve_rust_blocks::RustBinding;
-use resolve_rust_blocks::RustBindingKind;
-use resolve_rust_blocks::RustPatternSite;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustBinding;
+use resolve_scope_data::RustBindingKind;
+use resolve_scope_data::RustPatternSite;
+use resolve_scope_data::RustScopes;
 use resolve_rust_blocks::simple_binding;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::split_top;

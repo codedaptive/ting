@@ -7,10 +7,10 @@
 use resolve_rust_context::rust_project_crates;
 use resolve_rust_context::rust_uses_of;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 pub(crate) fn rust_trait_in_scope(
     name: &str,

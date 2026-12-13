@@ -2,9 +2,9 @@
 //! src/resolution/frameworks/page-component.ts:37-44). Only the same file's component counts: every `index.astro` is a
 //! component named `index`, so a same-named one elsewhere is never the page.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::shared_model::{EdgeKind, NodeKind, ReferenceKind};
 
 /// The fork's confidence (page-component.ts:43): the target is pinned to the reference's own file.
 const PAGE_CONFIDENCE: f64 = 0.95;

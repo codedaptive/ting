@@ -1,10 +1,10 @@
 //! The fork's name heuristic with same-directory ranking disabled and Rust scope acceptance.
 
-use resolve_framework_api::is_name_pick_eligible;
+use resolve_visibility::is_name_pick_eligible;
 use resolve_rust_scope::is_rust_name_in_scope;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use ::resolve_base_model::types::UnresolvedRef;
+use ::shared_model::{Node, NodeKind};
 
 /// Shares eligibility with pick_by_name_and_kind, adding Rust scope acceptance and omitting
 /// the same-directory rank: Rust siblings are separate modules.

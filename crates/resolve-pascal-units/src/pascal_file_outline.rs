@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, NodeKind};
 
 use resolve_pascal_routines::is_class_kind;
 use resolve_pascal_outline::{FileOutline, PascalMemo};

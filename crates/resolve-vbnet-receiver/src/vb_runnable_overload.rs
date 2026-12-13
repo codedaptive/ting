@@ -1,8 +1,8 @@
 //! `vb_runnable_overload`: the overload of a VB.NET method that runs where it is named without parentheses.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Language, Node, NodeKind};
 
 use resolve_vbnet_binding::vb_takes_no_arguments;
 use resolve_vbnet_source::{VB_TYPE_KINDS, vb_members_named, vb_project_of};

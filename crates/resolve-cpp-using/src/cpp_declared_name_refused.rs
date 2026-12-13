@@ -2,8 +2,8 @@
 
 use resolve_cpp_templates::CppTemplateMemo;
 use resolve_cpp_syntax::cpp_type_segments;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Whether `name`, written in `holder`, is refused before lookup: not a plain type name (`cpp_type_segments`,
 /// cpp-supertypes.ts:264-265), or a name not `::`-global starting with a template parameter in scope at the holder

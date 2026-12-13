@@ -1,8 +1,8 @@
 //! The innermost class, struct, enum or protocol in a file spanning the given lines, optionally of one name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 pub(crate) fn enclosing_type(
     file: &str,

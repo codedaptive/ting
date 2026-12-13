@@ -10,8 +10,8 @@ use crate::dart_initializer_type::dart_initializer_type;
 use crate::dart_non_type_words::DART_NON_TYPE_WORDS;
 use resolve_receiver_patterns::enclosing_scope_start_line;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 
 /// How far before a use its declared type is looked for, in bytes (the fork's 120 UTF-16 units, the same on ASCII):
 /// room for a type with its arguments. The windows are byte slices, so the patterns read bytes; `\w` is ASCII, as the

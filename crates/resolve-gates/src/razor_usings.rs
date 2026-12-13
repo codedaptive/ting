@@ -1,6 +1,6 @@
 //! `razor_usings`: the namespaces a Razor file's `@using` lines bring in.
 
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use regex::Regex;
 use std::sync::LazyLock;
 

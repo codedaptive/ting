@@ -2,9 +2,9 @@
 
 use resolve_base_model::types::is_inheritance_ref;
 use resolve_base_model::test_support::uref;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 
 fn of_kind(kind: ReferenceKind) -> bool {
     is_inheritance_ref(&uref("a", "B", kind, "a.ts", Language::Typescript, 1))

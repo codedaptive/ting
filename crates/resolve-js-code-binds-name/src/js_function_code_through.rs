@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use ::shared::Node;
+use shared_model::Node;
 
 use crate::stripped_function::stripped_function;
 

@@ -1,7 +1,7 @@
 //! `ruby_constant_qn`: the class or module a Ruby constant names where it is written.
 
 use crate::is_ruby_namespace::is_ruby_namespace;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// The class or module a constant `name` written inside `scope` names: the nearest enclosing namespace that declares
 /// `<namespace>::<name>` as a Ruby class or module, else `name` itself (fork `rubyConstantQn`,

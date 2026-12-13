@@ -5,7 +5,7 @@ use std::sync::{Arc, PoisonError};
 
 use resolve_name_memo::ExactNameMemo;
 use crate::python_from_imports::python_from_imports;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// `python_from_imports` of the file at `path` as read (`None`: empty), kept per file in `memo.python` (the fork's
 /// `PY_IMPORTS`, `name-matcher.ts:4886`). The file is read through `memo`.

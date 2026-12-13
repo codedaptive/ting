@@ -5,10 +5,10 @@ use resolve_rust_types::rust_path_head;
 use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 /// Outer `None` means no project trait declaration was located; `Some(None)` is an authoritative no-target.
 pub fn rust_traits_method_call(

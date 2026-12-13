@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::rust_mod_block::RustModBlock;
+use resolve_scope_data::RustModBlock;
 use resolve_rust_tokens::ident_at;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::word_hits;

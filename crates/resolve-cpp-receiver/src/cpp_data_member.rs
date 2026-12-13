@@ -7,8 +7,8 @@ use resolve_cpp_templates::is_cpp_class;
 use resolve_cpp_overloads::cpp_code_lines;
 use resolve_cpp_overloads::cpp_declarator_type;
 use crate::cpp_receiver_decl::CppReceiverDecl;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// How many base classes deep a data member is looked for (fork `cppInheritedDataMember`'s `depth >= 4`,
 /// name-matcher.ts:17559).

@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node, NodeKind};
 
 use crate::python_class_bases::python_class_bases;
 

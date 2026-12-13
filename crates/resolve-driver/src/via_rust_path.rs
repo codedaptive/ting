@@ -3,16 +3,16 @@
 use crate::reference_resolver::ReferenceResolver;
 use resolve_rust_lookup::rust_path_target;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Language;
-use ::resolve_base::context::ResolutionContext;
-use resolve_matching::gate_language_match;
-use resolve_matching::match_scoped_call_chain;
-use resolve_swift_paths::SwiftMemo;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::types::ResolvedBy;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Language;
+use resolve_base_model::context::ResolutionContext;
+use resolve_visibility::gate_language_match;
+use resolve_method_on_type::match_scoped_call_chain;
+use resolve_type_memo::SwiftMemo;
+use shared_model::EdgeKind;
+use shared_model::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// A Rust reference written as a path (`crate::m::Item`, `self::sub::Item`, `super::m::func`) as the item the path
@@ -41,5 +41,7 @@ pub(crate) fn match_rust_scoped_fallback(
     if r.language != Language::Rust || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
         return None;
     }
-    gate_language_match(match_scoped_call_chain(r, ctx, swift), r, ctx)
+    let rule = resolve_rust_receivers::RustResolver { swift, rust: &Default::default() };
+    let search = resolve_method_on_type::TypeSearch { memo: swift, resolver: Some(&rule) };
+    gate_language_match(match_scoped_call_chain(r, ctx, search), r, ctx)
 }

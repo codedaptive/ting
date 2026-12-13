@@ -3,3 +3,6 @@ name = "resolve-rust-cargo"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[dependencies]
+resolve-scope-data = { path = "../resolve-scope-data" }

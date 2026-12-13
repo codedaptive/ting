@@ -2,11 +2,11 @@
 
 use std::collections::HashSet;
 use std::rc::Rc;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use crate::go_dir_of::go_dir_of;
 use crate::go_module::GoModule;
 use crate::go_packages::GoPackages;
-use ::resolve_base::module_config::{walk_to_go_module, GoModWalkEnd};
+use resolve_module_walk::{walk_to_go_module, GoModWalkEnd};
 
 impl GoPackages {
     /// The project's Go modules: the root's nearest `go.mod`, and the nearest `go.mod` of every directory holding an
@@ -50,7 +50,7 @@ impl GoPackages {
     /// and answers from the memo; every directory it reads is memoized, so each is read at most once (fork
     /// `src/resolution/index.ts:791-805`, `nearestGoModule`).
     pub fn nearest_module(&self, ctx: &dyn ResolutionContext, dir: &str) -> Option<Rc<GoModule>> {
-        let (end, walked) = walk_to_go_module(ctx, dir, |d| self.module_by_dir.borrow().contains_key(d));
+        let (end, walked) = walk_to_go_module(|path| ctx.read_file(path), dir, |d| self.module_by_dir.borrow().contains_key(d));
         let found = match end {
             GoModWalkEnd::Found { dir, module_path } => {
                 Some(Rc::new(GoModule { module_path, root_dir: dir.to_string() }))

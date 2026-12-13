@@ -3,7 +3,7 @@
 //! in the index. A manifest that is not JSON, or whose root is not an object, falls through to the file check.
 
 use resolve_framework_syntax::is_truthy;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use serde_json::{Map, Value};
 
 pub(crate) fn detect_astro(ctx: &dyn ResolutionContext) -> bool {

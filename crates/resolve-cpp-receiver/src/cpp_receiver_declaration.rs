@@ -6,10 +6,10 @@ use crate::cpp_data_member::cpp_data_member;
 use resolve_cpp_overloads::cpp_declarator_type;
 use crate::cpp_member_owner::cpp_member_owner;
 use crate::cpp_receiver_decl::CppReceiverDecl;
-use resolve_cpp_overloads::is_cpp_word_char;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use resolve_call_syntax::is_cpp_word_char;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::{Node, NodeKind};
 
 /// An `auto` declaration's initializer: the text after the first `=` behind the word `receiver` on `line`, up to
 /// `;`, trimmed (fork `cppAutoInitializer`, name-matcher.ts:20539-20543). None with no `=` there: `for (auto &x : xs)`.

@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::context::{MemoryContext, ResolutionContext};
 use resolve_base_paths::escapes_root;

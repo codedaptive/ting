@@ -1,12 +1,12 @@
 //! `ReferenceResolver::create_edges`: the edges of resolved references.
 
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::types::ResolvedRef;
-use ::shared::Edge;
+use resolve_base_model::types::ResolvedRef;
+use shared_model::Edge;
 use resolve_callbacks::owner_type_call_edges;
 use resolve_swift_calls::swift_type_qualified_call_edges;
 use resolve_swift_calls::swift_unresolved_type_member_edges;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     /// One edge per resolved reference, plus one per `also_targets` entry sharing the kind and confidence (fork

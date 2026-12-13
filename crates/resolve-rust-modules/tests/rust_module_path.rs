@@ -1,5 +1,6 @@
-use ::resolve_base::context::MemoryContext;
-use resolve_rust_context::{RustCx, RustMemo};
+use ::resolve_base_model::context::MemoryContext;
+use resolve_scope_data::RustMemo;
+use resolve_rust_context::RustCx;
 use resolve_rust_modules::rust_module_path;
 
 #[test]

@@ -6,7 +6,7 @@ use std::cell::OnceCell;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The Lua steps' memos for one `ResolutionContext`: the project's `.lua` and `.luau` files, listed once from
 /// `get_all_files` (the fork's `luaBasenameIndex`, import-resolver.ts), and each module member an alias names, keyed

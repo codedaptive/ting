@@ -1,7 +1,7 @@
 //! `type_declarations`: the C and C++ declarations of a name that can stand for a type or a scope.
 
 use crate::cpp_lookup::CppLookup;
-use ::shared::{Language, Node, NodeKind};
+use shared_model::{Language, Node, NodeKind};
 
 /// What declares a type name in a scope, besides an alias (fork `DECLARING_KINDS`, cpp-type-aliases.ts:30-32).
 const DECLARING_KINDS: [NodeKind; 7] = [

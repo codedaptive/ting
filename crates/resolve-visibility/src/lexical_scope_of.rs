@@ -1,8 +1,8 @@
 //! `lexical_scope_of`: the function body that scopes a declaration.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The lines (first, last) of the innermost function or method body that scopes the candidate, walking out through
 /// its qualified name (`test_x::Request::has_perm` up to `test_x`), the container in the same file and holding the

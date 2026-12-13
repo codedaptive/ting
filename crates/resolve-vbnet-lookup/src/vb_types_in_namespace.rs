@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use crate::vb_read_type_kinds::VB_READ_TYPE_KINDS;
 use resolve_vbnet_source::{same_vb_project, vb_full_segments, vb_project_of, vb_project_types_named};

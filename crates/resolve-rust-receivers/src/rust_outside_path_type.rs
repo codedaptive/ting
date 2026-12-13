@@ -5,7 +5,7 @@ use resolve_rust_context::rust_dependency_crates;
 use resolve_rust_context::rust_project_crates;
 use resolve_rust_roots::rust_ref_offset;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 pub(crate) fn rust_outside_path_type(
     ty: &str,

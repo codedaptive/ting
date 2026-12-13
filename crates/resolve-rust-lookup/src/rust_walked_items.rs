@@ -3,7 +3,7 @@
 use resolve_rust_modules::rust_module_at;
 use resolve_rust_items::rust_use_path_items;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 use std::collections::HashSet;
 
 /// The module walk's items; `None` preserves its distinction from an authoritative empty result.

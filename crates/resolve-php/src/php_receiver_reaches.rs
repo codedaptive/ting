@@ -3,8 +3,8 @@
 use resolve_receiver_words::split_camel_case;
 use crate::is_php_type_kind::is_php_type_kind;
 use crate::php_ancestry::php_ancestry;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Language, Node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Language, Node};
 
 /// Whether `receiver` is named after a PHP type whose ancestry holds `method`'s owner (fork `phpReceiverReaches`,
 /// `name-matcher.ts:9226-9246`): the receiver's last `.` segment, its `$` dropped, and that name's last camel-case

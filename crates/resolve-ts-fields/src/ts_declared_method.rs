@@ -1,9 +1,9 @@
 //! `ts_declared_method`: one of several same-named TS/JS types' declarations of a method, by import or nearness.
 
 use resolve_method_on_type::methods_of;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// How many leading directories `path` shares with `call_dirs`.
 fn shared_dirs(path: &str, call_dirs: &[&str]) -> usize {

@@ -6,13 +6,13 @@ use crate::holder_path::holder_path;
 use crate::object_literal_owner_of::object_literal_owner_of;
 use crate::this_object_of::this_object_of;
 use resolve_written_receiver::bare_call_receiver;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::object_literal::line_at;
-use ::resolve_base::source_text::is_js_word_char;
-use ::resolve_base::source_text::rust_byte_column;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_objects::line_at;
+use resolve_base_text::is_js_word_char;
+use resolve_base_text::rust_byte_column;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Whether (line, column) falls inside `n`'s source range, its end column excluded (fork `positionWithin`,
 /// name-matcher.ts:15797-15802).

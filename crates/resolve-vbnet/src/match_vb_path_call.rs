@@ -1,7 +1,7 @@
 //! `match_vb_path_call`: a VB.NET `With` block's call through a receiver path, resolved through the path's type.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
 
 use crate::vb_call_on_value::vb_call_on_value;
 use resolve_vbnet_receiver::{vb_path_receiver, vb_unescaped};

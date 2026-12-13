@@ -1,9 +1,9 @@
 //! `erlang_imported_module`: the module an Erlang file imports a function from.
 
 use ::regex::Regex;
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
 use std::sync::LazyLock;
 
 /// A line-anchored `-import(Mod, [f/1, g/2]).`, the module optionally quoted. `\w` is spelled out as ASCII, as the

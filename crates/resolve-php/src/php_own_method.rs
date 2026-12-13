@@ -1,7 +1,7 @@
 //! `php_own_method`: a PHP type's own method of a name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::{Node, NodeKind};
 
 /// The method `name` declared on `cls`, among the methods of that name in `cls`'s file: the one qualified
 /// `<cls qn>::<name>` first, then one qualified `<cls name>::<name>` alone or at the end (fork `findOwnMethod` over

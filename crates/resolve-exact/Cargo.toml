@@ -5,28 +5,17 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-base = { path = "../resolve-base" }
-resolve-dart-members = { path = "../resolve-dart-members" }
-resolve-dart-scope = { path = "../resolve-dart-scope" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-enclosing-scope = { path = "../resolve-enclosing-scope" }
 resolve-filters = { path = "../resolve-filters" }
 resolve-go-memo = { path = "../resolve-go-memo" }
-resolve-javascript = { path = "../resolve-javascript" }
-resolve-js-bindings = { path = "../resolve-js-bindings" }
-resolve-js-code-binds-name = { path = "../resolve-js-code-binds-name" }
+resolve-language-api = { path = "../resolve-language-api" }
 resolve-name-memo = { path = "../resolve-name-memo" }
-resolve-objc = { path = "../resolve-objc" }
 resolve-rank = { path = "../resolve-rank" }
-resolve-ruby-scope = { path = "../resolve-ruby-scope" }
-resolve-rust-call-shape = { path = "../resolve-rust-call-shape" }
-resolve-rust-context = { path = "../resolve-rust-context" }
-resolve-rust-scope = { path = "../resolve-rust-scope" }
-resolve-rust-types = { path = "../resolve-rust-types" }
-resolve-standard-methods = { path = "../resolve-standard-methods" }
-resolve-swift-call-shape = { path = "../resolve-swift-call-shape" }
 resolve-visibility = { path = "../resolve-visibility" }
 resolve-written-receiver = { path = "../resolve-written-receiver" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-language-fake = { path = "../resolve-language-fake" }

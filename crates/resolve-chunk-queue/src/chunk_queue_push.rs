@@ -4,7 +4,7 @@ use std::sync::PoisonError;
 
 use crate::chunk_queue::ChunkQueue;
 use crate::to_worker::ToWorker;
-use ::shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 
 impl ChunkQueue {
     /// Appends `chunks` as batch `batch`'s: chunk i becomes `ToWorker::Chunk { batch, index: i, .. }` with the next

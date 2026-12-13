@@ -5,8 +5,8 @@ use crate::rust_typed_method_call::rust_typed_method_call;
 use resolve_rust_types::rust_deref_target;
 use resolve_rust_types::rust_read_type;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 /// `name` is the type's declared name, past any `use … as`, and `files` its selected owners' files (the fork's
 /// `lookup.name` and `typeFiles`). A Deref target's own answer is returned as it is (fork 12003): an unread target

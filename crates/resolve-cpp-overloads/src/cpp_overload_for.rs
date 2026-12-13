@@ -3,9 +3,9 @@
 use crate::cpp_call_arguments::cpp_call_arguments;
 use crate::cpp_overload_fit::cpp_overload_fit;
 use crate::is_cpp_deleted_function::is_cpp_deleted_function;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Of one class's overloads `candidates` of `name` (in preference order), the one the call `r`'s arguments fit best by
 /// their count and string literals (`cpp_overload_fit`), the first of those that fit alike. A deleted overload

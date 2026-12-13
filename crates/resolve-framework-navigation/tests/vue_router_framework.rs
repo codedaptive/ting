@@ -1,10 +1,10 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 use resolve_framework_navigation::VueRouterFramework;
-use resolve_rust_context::RustMemo;
+use resolve_scope_data::RustMemo;
 
 const FILE: &str = "src/router/index.ts";
 
@@ -29,7 +29,7 @@ fn project(view: &str) -> MemoryContext {
     ctx
 }
 
-fn nav(view: &str, name: &str) -> Option<::resolve_base::types::ResolvedRef> {
+fn nav(view: &str, name: &str) -> Option<::resolve_base_model::types::ResolvedRef> {
     let ctx = project(view);
     let mut reference = uref("caller", name, ReferenceKind::Edge(EdgeKind::Calls), "src/views/Caller.vue", Language::Vue, 1);
     reference.column = 0;

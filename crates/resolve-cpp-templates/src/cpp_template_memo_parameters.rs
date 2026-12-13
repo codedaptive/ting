@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use crate::cpp_template_memo::CppTemplateMemo;
 use crate::template_parameters_around::template_parameters_around;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 impl CppTemplateMemo {
     /// `template_parameters_around(node, ctx)`, read on the first ask for `node`'s id and kept (fork

@@ -2,7 +2,7 @@
 
 use regex::Regex;
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// The first match of `pattern` in `line` whose text after it does not open a call, tried from each start in turn as
 /// the fork's `(?!\s*\()` look-ahead (name-matcher.ts:22823) makes a backtracking engine do: `Foo *rs(void);`

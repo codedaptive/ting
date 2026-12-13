@@ -8,9 +8,9 @@ use crate::cpp_implicit_this_method::cpp_implicit_this_method;
 use crate::cpp_typed_receiver_method::cpp_typed_receiver_method;
 use crate::match_cpp_call_chain::match_cpp_call_chain;
 use crate::match_cpp_constructor::match_cpp_constructor;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, Node, ReferenceKind};
 use regex::Regex;
 
 /// A call on a one-name receiver, `recv.method` (the extractor spells `->` as `.` too; fork `matchMethodCall`'s

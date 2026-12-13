@@ -1,6 +1,6 @@
 //! `RustVisibleUse`: the `use`s that bind a name where a reference is.
 
-use resolve_rust_uses::RustUsePath;
+use resolve_scope_data::RustUsePath;
 
 /// The `use`s that bind a name at an offset (the fork's `RustVisibleUse`), as `rust_visible_use_at` finds them.
 #[derive(Debug, Clone, PartialEq)]

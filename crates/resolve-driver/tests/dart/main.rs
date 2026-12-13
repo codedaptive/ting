@@ -1,9 +1,9 @@
 //! Dart receiver decisions through the resolution driver.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_base_model::types::ResolvedBy;
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_driver::ReferenceResolver;
 
 fn dart_node(id: &str, kind: NodeKind, name: &str, qualified: &str, file: &str, line: u32) -> Node {

@@ -6,14 +6,14 @@ use crate::rust_tuple_field::rust_tuple_field;
 use crate::rust_value_type::rust_value_type;
 use resolve_rust_roots::rust_node_offset;
 use resolve_rust_scope::rust_scopes_of;
-use resolve_rust_blocks::RustScopes;
+use resolve_scope_data::RustScopes;
 use resolve_rust_types::rust_read_type;
 use resolve_rust_type_lookup::rust_type_lookup;
 use resolve_rust_types::RustTypeKind;
 use resolve_rust_types::RustWrittenType;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 pub fn rust_field_value(
     receiver: &str,

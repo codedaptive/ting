@@ -2,10 +2,10 @@
 
 use std::collections::BTreeSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::python::module_scope::python_binds_locally;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{Node, NodeKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_python::module_scope::python_binds_locally;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{Node, NodeKind};
 
 use crate::python_attr_call_on::python_attr_call_on;
 use resolve_python_classes::{PythonDefKind, python_class_named};

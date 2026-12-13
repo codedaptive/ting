@@ -1,6 +1,6 @@
 //! `jvm_type_name`: a Java type as a declaration writes it, spelled for lookup.
 
-use ::resolve_base::cached_regex::cached_regex;
+use resolve_base_cache::cached_regex::cached_regex;
 
 /// The capitalized words a type position can hold without naming a type (the capitalized part of the fork's
 /// `NON_TYPE_RECEIVER_TOKENS`; its lowercase words never form a class chain, which starts capitalized).

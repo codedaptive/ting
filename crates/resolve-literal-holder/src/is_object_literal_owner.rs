@@ -1,8 +1,8 @@
 //! `is_object_literal_owner`: whether a node holds an object literal (fork name-matcher.ts:15667).
 
-use resolve_javascript::is_js_family;
-use ::shared::Node;
-use ::shared::NodeKind;
+use resolve_call_syntax::is_js_family;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Whether `n` holds an object literal its members can belong to (fork `isObjectLiteralOwner`,
 /// name-matcher.ts:15667-15669): a JS-family constant or variable whose signature starts `=`, optional whitespace,

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use ::resolve_base::cargo_manifest::read_cargo_crate_map;
+use resolve_base_cargo::read_cargo_crate_map;
 use crate::rust_cx::RustCx;
 
 /// The one workspace crate map for scope and framework resolution, matching the fork's `getCargoWorkspaceCrateMap`

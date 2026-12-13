@@ -6,7 +6,7 @@ use std::sync::{Arc, PoisonError};
 use resolve_dart_scope::dart_supertypes_of;
 use resolve_dart_members_lineage::DartLineage;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 /// How many types a lineage records (fork `name-matcher.ts:6223`): the walk stops once it holds this many, so a deep
 /// or cyclic hierarchy stays bounded.

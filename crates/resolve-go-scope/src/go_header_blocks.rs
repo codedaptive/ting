@@ -1,7 +1,7 @@
 //! `go_header_blocks`: the blocks an `if` / `for` / `switch` header's names live in.
 
 use resolve_go_declarations::go_window;
-use resolve_go_packages::is_go_ident_byte;
+use resolve_base_text::is_word_byte;
 use crate::go_scope_index::GoScopeIndex;
 
 /// The blocks of the statement whose header declares at `at`, as `(open, close)` (fork `goHeaderBlocks`,
@@ -45,7 +45,7 @@ fn ends_line(window: &str) -> bool {
 /// The length of a leading `else` with its blanks around: `^[ \t]*else\b[ \t]*`.
 fn else_len(window: &str) -> Option<usize> {
     let rest = window.trim_start_matches([' ', '\t']).strip_prefix("else")?;
-    if rest.as_bytes().first().is_some_and(|&c| is_go_ident_byte(c)) {
+    if rest.as_bytes().first().is_some_and(|&c| is_word_byte(c)) {
         return None;
     }
     Some(window.len() - rest.trim_start_matches([' ', '\t']).len())

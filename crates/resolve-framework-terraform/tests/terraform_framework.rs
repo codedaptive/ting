@@ -1,7 +1,7 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::uref;
-use ::shared::{EdgeKind, Language};
+use ::resolve_base_model::context::MemoryContext;
+use ::resolve_base_model::test_support::uref;
+use ::shared_model::{EdgeKind, Language};
 use resolve_framework_terraform::TerraformFramework;
 
 #[test]

@@ -6,7 +6,7 @@ use ::strip_comments::is_ident_char;
 
 use crate::is_binding_name::is_binding_name;
 use resolve_rust_blocks::read_path;
-use resolve_rust_blocks::RustPatternSite;
+use resolve_scope_data::RustPatternSite;
 use resolve_rust_blocks::simple_binding;
 use resolve_rust_tokens::skip_space;
 use resolve_rust_tokens::split_top;

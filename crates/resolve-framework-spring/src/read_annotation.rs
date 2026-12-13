@@ -2,7 +2,7 @@
 
 use crate::skip_group::skip_group;
 use resolve_framework_object_literal::skip_js_space;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The byte offset past a dotted name (`a.b.Name`) starting at `from`, or `None` when no identifier starts a part.
 fn read_name(s: &str, from: usize) -> Option<usize> {

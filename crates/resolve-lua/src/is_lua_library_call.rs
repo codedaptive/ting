@@ -1,8 +1,8 @@
 //! `is_lua_library_call`: whether a Lua call is a library's rather than a project method's.
 
 use crate::lua_library_tables::LUA_LIBRARY_TABLES;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// Lua's string methods, reached with `s:find(…)` on any string (fork `LUA_STRING_METHODS`,
 /// name-matcher.ts:31776-31779).

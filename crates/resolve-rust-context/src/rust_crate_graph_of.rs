@@ -6,11 +6,11 @@ use std::sync::Arc;
 use crate::add_crate::add_crate;
 use crate::cargo_workspace_crate_map::cargo_workspace_crate_map;
 use crate::crate_dependency_dir::crate_dependency_dir;
-use ::resolve_base::cargo_manifest::DependencyKind;
+use resolve_base_cargo::DependencyKind;
 use resolve_rust_cargo::GraphBuild;
-use ::resolve_base::cargo_manifest::ManifestDependency;
-use resolve_rust_cargo::RustCrateGraph;
-use ::resolve_base::cargo_manifest::rust_manifest_dependencies;
+use resolve_base_cargo::ManifestDependency;
+use resolve_scope_data::RustCrateGraph;
+use resolve_base_cargo::rust_manifest_dependencies;
 use crate::rust_cx::RustCx;
 
 /// Each crate's directory → itself and every crate it reaches through `[dependencies]`, transitively.

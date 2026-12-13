@@ -12,3 +12,9 @@ mod match_jvm_receiver_call;
 mod names_method_owner;
 
 pub use match_jvm_receiver_call::match_jvm_receiver_call;
+mod retarget_self_overload;
+
+mod language;
+pub use language::JvmResolver;
+mod is_kotlin_extension_in_scope;
+mod is_kotlin_number_bitwise;

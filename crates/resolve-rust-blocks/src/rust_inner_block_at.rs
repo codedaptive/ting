@@ -1,7 +1,7 @@
 //! `rust_inner_block_at`: the innermost block of a read file around an offset.
 
 use crate::block_at::block_at;
-use crate::rust_scopes::RustScopes;
+use resolve_scope_data::RustScopes;
 
 /// The innermost `{…}` of a file read by `read_rust_scopes` holding `offset`, as `(open, close)`; `None` outside every
 /// block (the fork's `rustInnerBlockAt`).

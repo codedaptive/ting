@@ -4,7 +4,7 @@ use resolve_rust_context::rust_project_crates;
 use resolve_rust_layout::rust_module_path;
 use resolve_rust_lookup::rust_walked_items;
 use resolve_rust_context::RustCx;
-use ::shared::Node;
+use shared_model::Node;
 
 pub(crate) fn rust_path_type_candidates(
     mut nodes: Vec<Node>,

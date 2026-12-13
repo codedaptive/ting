@@ -1,8 +1,8 @@
 //! `gate_pascal_call`: re-decide a Pascal call another strategy resolved to data or to a nested routine.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 use resolve_pascal_types::class_of_call;
 use crate::declaration_in_scope::declaration_in_scope;

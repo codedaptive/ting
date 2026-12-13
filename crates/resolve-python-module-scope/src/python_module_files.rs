@@ -1,7 +1,7 @@
 //! The repo files a Python module path can name.
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::NodeKind;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::NodeKind;
 
 /// The indexed files the Python module path `dotted` can name from `from_file` (fork `pythonModuleFiles`,
 /// name-matcher.ts:1173-1188): `<rel>.py`, `<rel>.pyi` or `<rel>/__init__.py`, where `<rel>` is the path's names

@@ -1,8 +1,8 @@
 //! `vb_head_member_of`: the field, property or Module variable the bare name before a VB.NET dot reads.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 use crate::is_vb_me::is_vb_me;
 use crate::is_vb_outside_namesake::is_vb_outside_namesake;

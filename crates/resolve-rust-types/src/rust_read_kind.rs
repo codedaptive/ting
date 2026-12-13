@@ -1,6 +1,6 @@
 //! `rust_read_kind`: a written type names a type, bounds, outside value or unread projection.
 
-use crate::rust_captures::rust_captures;
+use resolve_base_cache::owned_captures;
 use crate::rust_generic_bounds::rust_generic_bounds;
 use crate::rust_is_primitive_type::rust_is_primitive_type;
 use crate::rust_path_head::rust_path_head;
@@ -10,7 +10,7 @@ use crate::rust_written_type::RustWrittenType;
 use resolve_rust_scope::rust_scopes_of;
 use resolve_rust_tokens::split_rust_top_level;
 use resolve_rust_context::RustCx;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::types::UnresolvedRef;
 
 fn traits(text: &str) -> Vec<String> {
     split_rust_top_level(text, b'+')
@@ -58,7 +58,7 @@ fn shape_kind(text: &str) -> Option<RustTypeKind> {
     if matches!(text, "" | "_" | "!") {
         return Some(RustTypeKind::Unread);
     }
-    if let Some(m) = rust_captures(r"^(dyn|impl)\s+([\s\S]+)$", text) {
+    if let Some(m) = owned_captures(r"^(dyn|impl)\s+([\s\S]+)$", text) {
         let ts = traits(&m[2]);
         return Some(if ts.is_empty() {
             RustTypeKind::Outside(m[1].clone())

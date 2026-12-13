@@ -6,4 +6,4 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-go-packages = { path = "../resolve-go-packages" }
+resolve-base-text = { path = "../resolve-base-text" }

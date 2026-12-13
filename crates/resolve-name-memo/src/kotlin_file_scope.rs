@@ -1,7 +1,7 @@
 //! `kotlin_file_scope`: a Kotlin file's `package` and what its `import`s bring in, read from its header.
 
 use crate::exact_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use std::collections::HashSet;
 use std::sync::{Arc, PoisonError};
 

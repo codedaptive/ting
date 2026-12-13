@@ -1,13 +1,13 @@
 //! `is_bare_php_call`: whether a PHP call is a function call, written with no receiver.
 
 use resolve_name_memo::ExactNameMemo;
-use resolve_js_bindings::opens_call;
-use resolve_js_bindings::ref_line;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use resolve_call_syntax::opens_call;
+use resolve_name_memo::ref_line;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::ReferenceKind;
 
 /// Whether `r` is a PHP `calls` reference to a plain name (`^\w+$`) written bare at its column (fork `isBarePhpCall`,
 /// `name-matcher.ts:4522-4537`): `redirect($url)`, `\view('x')`, not `$this->redirect()` or `Foo::view()`. PHP has no

@@ -1,9 +1,9 @@
 //! `binds_name_itself`: does a function body bind a name of its own?
 
-use ::resolve_base::cached_regex::cached_regex;
-use ::resolve_base::context::file_lines;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_cache::cached_regex::cached_regex;
+use resolve_base_model::context::file_lines;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// Whether `func`'s body binds `name` itself (fork `bindsNameItself`): a `var`/`val`/`let`, an `out` variable, a
 /// `foreach` or `for (… name :` loop variable, or a lambda parameter (`name =>`, `(a, name) =>`, `name ->`). Such a

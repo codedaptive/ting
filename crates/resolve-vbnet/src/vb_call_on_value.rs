@@ -1,8 +1,8 @@
 //! `vb_call_on_value`: what a VB.NET call on a value of a known type reaches.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Node};
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use shared_model::{EdgeKind, Node};
 
 use crate::vb_extension_for::vb_extension_for;
 use resolve_vbnet_receiver::vb_member_on;

@@ -4,13 +4,13 @@ use crate::csharp_declared_arity::csharp_declared_arity;
 use crate::csharp_written_arity::csharp_written_arity;
 use crate::is_csharp_member_kind::is_csharp_type_kind;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
+use shared_model::ReferenceKind;
 
 /// Fork `csharpTypeArityFits` (`name-matcher.ts:8249-8254`): a `references` or `instantiates` name written with type
 /// arguments means a type (of `is_csharp_type_kind`, or a Razor component) declaring as many:

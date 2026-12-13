@@ -1,8 +1,8 @@
 //! `is_import_binding`: is a member call's receiver one of the file's imports?
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_resolver::JsImportResolver;
+use resolve_base_model::types::UnresolvedRef;
 
 /// Whether the root of `receiver` (`CameraManager` in `CameraManager.isAvailableAsync`) is a local name the calling
 /// file imports (fork `isImportBinding`, name-matcher.ts:25624-25627). Such a receiver is another module's value, so a

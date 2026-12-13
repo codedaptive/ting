@@ -4,8 +4,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use ::resolve_base::context::ResolutionContext;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use shared_model::Node;
 
 /// The head of `decl` (up to 20 lines from its first) with comments dropped, then everything inside `<…>` and `(…)`
 /// dropped, up to the body's `{`.

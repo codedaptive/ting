@@ -4,9 +4,9 @@ use crate::is_dart_library_decl::is_dart_library_decl;
 use resolve_dart_library::in_same_dart_library;
 use resolve_visibility::is_lexically_reachable;
 use resolve_name_memo::ExactNameMemo;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::Node;
+use resolve_base_model::context::ResolutionContext;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::Node;
 
 /// The candidates left once a library's own top-level declaration shadows every import of its name (fork
 /// `preferOwnDartLibrary`, `name-matcher.ts:5253-5258`): with two or more top-level declarations among them, those in

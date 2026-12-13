@@ -1,9 +1,9 @@
 //! `ReferenceResolver::resolve_member_chain`: resolve a script member chain (`a.b.c()`).
 
 use crate::reference_resolver::ReferenceResolver;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
-use ::shared::NodeKind;
+use resolve_base_model::types::ResolvedRef;
+use resolve_base_model::types::UnresolvedRef;
+use shared_model::NodeKind;
 
 impl ReferenceResolver<'_> {
     /// `a.b.c()` in script: through the import only when `a` is a namespace import and the target is a callable or a

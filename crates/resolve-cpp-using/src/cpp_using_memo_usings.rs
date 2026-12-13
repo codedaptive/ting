@@ -5,7 +5,7 @@ use std::rc::Rc;
 use resolve_cpp_syntax::CppUsing;
 use crate::cpp_using_memo::CppUsingMemo;
 use resolve_cpp_syntax::cpp_usings_in;
-use ::resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 
 impl CppUsingMemo {
     /// `cpp_usings_in(file, ctx)`, read on the first ask for `file` and kept.
