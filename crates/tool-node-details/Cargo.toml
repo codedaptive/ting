@@ -1,0 +1,16 @@
+[package]
+name = "tool-node-details"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+search = { path = "../search" }
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+tool-node-file = { path = "../tool-node-file" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+tool-support = { path = "../tool-support", features = ["test-support"] }

@@ -58,10 +58,8 @@ pub fn answer_symbol(
 /// copied in (rule 55).
 fn revision_moved_now(project: &IndexedProject) -> bool {
     let nothing = |_: &IndexedProject| OneStateAnswer::Answer {
-        body: String::new(),
-        tail: String::new(),
-        completeness: None,
-        used: Vec::new(),
+        body: String::new(), tail: String::new(),
+        completeness: None, used: Vec::new(),
     };
     matches!(read_moved_caught_up(project, false, None, nothing), Ok((_, _, Some(_))))
 }

@@ -1,6 +1,5 @@
-//! The integration tests of the `symbol` and `symbols_in` handlers over a real index.
-
 mod indexed_repo;
+mod state;
 mod xiu_session;
 mod xiu_symbol;
 mod xiu_symbols_in;

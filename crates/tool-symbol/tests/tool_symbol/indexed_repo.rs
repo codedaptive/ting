@@ -36,8 +36,7 @@ impl IndexedRepo {
             threads: 1,
             ..IndexOptions::default()
         };
-        let result =
-            index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
+        let result = index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
         assert!(result.success);
         store.close().unwrap();
         let opener: ProjectOpener = Arc::new(open_indexed_project);

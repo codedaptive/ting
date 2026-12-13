@@ -1,0 +1,20 @@
+[package]
+name = "tool-blast-handler"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-blast-radius = { path = "../tool-blast-radius" }
+tool-blast-render = { path = "../tool-blast-render" }
+tool-support = { path = "../tool-support" }
+vcs = { path = "../vcs" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

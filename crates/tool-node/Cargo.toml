@@ -5,16 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-graph = { path = "../graph" }
-repo-state = { path = "../repo-state" }
-search = { path = "../search" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-tool-support = { path = "../tool-support" }
-
-[dev-dependencies]
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-node-details = { path = "../tool-node-details" }
+tool-node-file = { path = "../tool-node-file" }
+tool-node-handler = { path = "../tool-node-handler" }
 
 [features]
 test-support = []

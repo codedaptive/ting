@@ -1,0 +1,17 @@
+[package]
+name = "tool-node-handler"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+tool-node-details = { path = "../tool-node-details" }
+tool-node-file = { path = "../tool-node-file" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+tool-support = { path = "../tool-support", features = ["test-support"] }

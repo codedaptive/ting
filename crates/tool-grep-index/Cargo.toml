@@ -1,0 +1,20 @@
+[package]
+name = "tool-grep-index"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-support = { path = "../tool-support" }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }

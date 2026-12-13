@@ -1,0 +1,13 @@
+[package]
+name = "tool-grep-render"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+tool-grep-index = { path = "../tool-grep-index" }
+
+[dev-dependencies]
+serde_json.workspace = true
+tool-support = { path = "../tool-support" }

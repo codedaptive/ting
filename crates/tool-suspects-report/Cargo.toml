@@ -1,0 +1,11 @@
+[package]
+name = "tool-suspects-report"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+shared = { path = "../shared" }
+tool-support = { path = "../tool-support" }
+tool-suspects-rank = { path = "../tool-suspects-rank" }

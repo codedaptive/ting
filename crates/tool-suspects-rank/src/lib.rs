@@ -1,0 +1,37 @@
+//! Rank candidate call edges using the resolver facts supplied by the caller.
+
+mod candidate_row;
+mod cargo_member;
+mod cargo_members;
+mod compare_code_units;
+mod compare_edges;
+mod compare_targets;
+mod edge_flags;
+mod facts_cache;
+mod facts_cache_new;
+mod missing_import;
+mod module_of;
+mod rank_suspects;
+mod rust_crate;
+mod suspect;
+mod suspect_edge;
+mod suspect_facts;
+mod suspect_flag;
+mod suspect_options;
+pub use candidate_row::CandidateRow;
+pub use rank_suspects::rank_suspects;
+pub use suspect::Suspect;
+pub use suspect_edge::SuspectEdge;
+pub use suspect_facts::SuspectFacts;
+pub use suspect_flag::SuspectFlag;
+pub use suspect_options::SuspectOptions;
+use cargo_member::CargoMember;
+use cargo_members::cargo_members;
+use compare_code_units::compare_code_units;
+use compare_edges::compare_edges;
+use compare_targets::compare_targets;
+use edge_flags::edge_flags;
+use facts_cache::FactsCache;
+use missing_import::missing_import;
+use module_of::module_of;
+use rust_crate::rust_crate;

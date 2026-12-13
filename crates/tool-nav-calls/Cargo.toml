@@ -1,0 +1,18 @@
+[package]
+name = "tool-nav-calls"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-nav-json = { path = "../tool-nav-json" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+tool-support = { path = "../tool-support", features = ["test-support"] }

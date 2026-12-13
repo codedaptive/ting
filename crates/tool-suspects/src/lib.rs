@@ -4,5 +4,10 @@
 //! `suspects` reads candidate rows from the store, ranks and prints them; `handlers` holds the tool's arguments, its
 //! definition, its handler and the `SuspectsTool` that serves it.
 
-pub mod handlers;
-pub mod suspects;
+pub use tool_suspects_handler::handlers;
+
+pub mod suspects {
+    pub use tool_suspects_rank::*;
+    pub use tool_suspects_report::*;
+    pub use tool_suspects_store::*;
+}
