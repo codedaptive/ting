@@ -8,50 +8,8 @@ publish.workspace = true
 name = "ccting"
 path = "src/main.rs"
 
-# Its own binary: no other test in the process touches the partial-index cache.
-[[test]]
-name = "server_partial_index_listing"
-path = "tests/server/partial_index_one_listing.rs"
-
 [dependencies]
 cli = { path = "../cli" }
-
-[dev-dependencies]
-builder = { path = "../builder", features = ["test-support"] }
-cli-host = { path = "../cli-host" }
-cli-index = { path = "../cli-index" }
-cli-nav = { path = "../cli-nav" }
-cli-support = { path = "../cli-support" }
-extract = { path = "../extract" }
-extract-base = { path = "../extract-base" }
-fts-tokens = { path = "../fts-tokens" }
-graph = { path = "../graph", features = ["test-support"] }
-host-lock = { path = "../host-lock" }
-index = { path = "../index", features = ["test-support"] }
-kernel = { path = "../kernel" }
-regex.workspace = true
-repo-state = { path = "../repo-state", features = ["test-support"] }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
-rusqlite.workspace = true
-search = { path = "../search", features = ["test-support"] }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-server-host = { path = "../server-host" }
-shared = { path = "../shared", features = ["test-support"] }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-tool-explore = { path = "../tool-explore", features = ["test-support"] }
-tool-nav = { path = "../tool-nav", features = ["test-support"] }
-tool-node = { path = "../tool-node", features = ["test-support"] }
-tool-orphans = { path = "../tool-orphans" }
-tool-support = { path = "../tool-support", features = ["test-support"] }
-watch-sync = { path = "../watch-sync", features = ["test-support"] }
-watcher = { path = "../watcher", features = ["test-support"] }
-
-# The unix tests call libc (signals, process probes).
-[target.'cfg(unix)'.dev-dependencies]
-libc.workspace = true
 
 [features]
 test-support = []

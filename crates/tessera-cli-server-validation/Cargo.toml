@@ -1,0 +1,95 @@
+[package]
+name = "tessera-cli-server-validation"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Build the shipped entry point under a distinct name so Cargo supplies its path
+# to the process fixtures without colliding with the workspace's ccting binary.
+[[bin]]
+name = "ccting-accept"
+path = "../tessera/src/main.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "ccting-accept-builder"
+path = "tests/fixtures/builder.rs"
+test = false
+bench = false
+
+# Nothing else in this process may touch the partial-index cache.
+[[test]]
+name = "server_partial_index_listing"
+path = "tests/server/partial_index_one_listing.rs"
+
+[dependencies]
+cli = { path = "../cli" }
+
+[dev-dependencies]
+ccsrv-ipc.workspace = true
+ccsrv-relay.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+builder-protocol = { path = "../builder-protocol" }
+builder-registry = { path = "../builder-registry" }
+cli-host-grep = { path = "../cli-host-grep" }
+cli-host-project = { path = "../cli-host-project" }
+cli-host-server = { path = "../cli-host-server" }
+cli-index-maintenance = { path = "../cli-index-maintenance" }
+cli-nav-server = { path = "../cli-nav-server" }
+cli-support-server = { path = "../cli-support-server" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+extract = { path = "../extract" }
+extract-base = { path = "../extract-base" }
+graph-lookup = { path = "../graph-lookup" }
+graph-reader = { path = "../graph-reader" }
+graph-store = { path = "../graph-store" }
+graph-traversal = { path = "../graph-traversal" }
+host-lock = { path = "../host-lock" }
+index-build = { path = "../index-build" }
+index-engine = { path = "../index-engine" }
+index-git = { path = "../index-git" }
+index-overlay = { path = "../index-overlay" }
+index-project = { path = "../index-project" }
+index-search = { path = "../index-search" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+repo-state = { path = "../repo-state", features = ["test-support"] }
+resolve-base = { path = "../resolve-base" }
+resolve-driver = { path = "../resolve-driver" }
+resolve-frameworks = { path = "../resolve-frameworks" }
+resolve-store-driver = { path = "../resolve-store-driver" }
+resolve-synthesis = { path = "../resolve-synthesis" }
+search-rank = { path = "../search-rank" }
+search-writer = { path = "../search-writer" }
+server-core-allowlist = { path = "../server-core-allowlist" }
+server-core-anchor = { path = "../server-core-anchor" }
+server-core-projects = { path = "../server-core-projects" }
+server-core-selection = { path = "../server-core-selection" }
+server-core-tools = { path = "../server-core-tools" }
+server-core-wire = { path = "../server-core-wire" }
+server-host-builder = { path = "../server-host-builder" }
+server-host-daemon = { path = "../server-host-daemon" }
+server-host-session = { path = "../server-host-session" }
+shared = { path = "../shared", features = ["test-support"] }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-explore = { path = "../tool-explore" }
+tool-nav = { path = "../tool-nav" }
+tool-node = { path = "../tool-node" }
+tool-orphans = { path = "../tool-orphans" }
+tool-support = { path = "../tool-support", features = ["test-support"] }
+watch-sync = { path = "../watch-sync" }
+watcher = { path = "../watcher" }
+
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true
+fts-tokens = { path = "../fts-tokens" }
+search-bm25 = { path = "../search-bm25" }
+search-catalog = { path = "../search-catalog" }
+search-query = { path = "../search-query" }
+search-reader = { path = "../search-reader" }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+regex.workspace = true

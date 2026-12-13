@@ -18,10 +18,10 @@
 
 // The scorecard uses the real predicate. Linking all of tool-support here would
 // register every parity test on the index, extraction and resolution crates.
-#[path = "../../../tool-support/src/queries_shared/declared_instance_confidence.rs"]
+#[path = "../../../tool-support-edges/src/declared_instance_confidence.rs"]
 mod declared_instance_confidence;
 use declared_instance_confidence::DECLARED_INSTANCE_CONFIDENCE;
-#[path = "../../../tool-support/src/queries_shared/is_candidate_edge.rs"]
+#[path = "../../../tool-support-edges/src/is_candidate_edge.rs"]
 mod is_candidate_edge;
 
 #[macro_use]
