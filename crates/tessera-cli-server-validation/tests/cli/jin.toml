@@ -1,0 +1,7 @@
+# Integration checks for the standalone acceptance package.
+
+[[check]]
+id     = "tessera-cli"
+run    = "cargo test --manifest-path ../../Cargo.toml --test cli -- --skip unit::"
+covers = "package"
+level  = "integration"

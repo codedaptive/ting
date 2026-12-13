@@ -1,0 +1,14 @@
+# Integration checks for the standalone acceptance package.
+
+[[check]]
+id     = "tessera-server"
+run    = "cargo test --manifest-path ../../Cargo.toml --test server -- --skip unit::"
+covers = "package"
+level  = "integration"
+
+# Its own binary: no other test touches the process-wide partial-index cache.
+[[check]]
+id     = "tessera-server-partial-index-listing"
+run    = "cargo test --manifest-path ../../Cargo.toml --test server_partial_index_listing"
+covers = "package"
+level  = "integration"

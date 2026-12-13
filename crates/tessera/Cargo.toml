@@ -8,24 +8,14 @@ publish.workspace = true
 name = "ccting"
 path = "src/main.rs"
 
-# Its own binary: no other test in the process touches the partial-index cache.
-[[test]]
-name = "server_partial_index_listing"
-path = "tests/server/partial_index_one_listing.rs"
-
 [dependencies]
 cli = { path = "../cli" }
 
 [dev-dependencies]
 builder = { path = "../builder", features = ["test-support"] }
 builder-process = { path = "../builder-process", features = ["test-support"] }
-cli-host = { path = "../cli-host" }
-cli-index = { path = "../cli-index" }
-cli-nav = { path = "../cli-nav" }
-cli-support = { path = "../cli-support" }
 extract = { path = "../extract" }
 extract-base = { path = "../extract-base" }
-fts-tokens = { path = "../fts-tokens" }
 graph = { path = "../graph", features = ["test-support"] }
 host-lock = { path = "../host-lock" }
 index = { path = "../index", features = ["test-support"] }

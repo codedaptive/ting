@@ -1,0 +1,26 @@
+//! Exit codes from the public dispatcher. The navigation tests also compare
+//! complete output for the colour flags, which are removed before dispatch.
+
+pub(super) fn exit_codes() {
+    let rows: &[(&str, i32)] = &[
+        ("no command", 1),
+        ("bogus", 1),
+        ("--mcp", 1),
+        ("serve", 0), // Without --mcp, serve must not read stdin.
+        ("botlink fetch", 64),
+        ("--no-color", 1),
+        ("--color --no-color", 1),
+        ("bogus --color", 1),
+        ("--help", 0),
+        ("-h", 0),
+        ("help", 0),
+        ("help node", 0),
+        ("help bogus", 1),
+        ("status --help", 0),
+        ("checkpoint --help", 0),
+    ];
+    crate::cases::table(rows, |words, &code| {
+        let args = if words == "no command" { Vec::new() } else { words.split_whitespace().map(String::from).collect() };
+        assert_eq!(::cli::run(args), code);
+    });
+}
