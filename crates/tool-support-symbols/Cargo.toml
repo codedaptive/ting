@@ -1,0 +1,26 @@
+[package]
+name = "tool-support-symbols"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-focus = { path = "../tool-support-focus" }
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-lookup = { path = "../tool-support-lookup" }
+tool-support-project = { path = "../tool-support-project" }
+tool-support-savings = { path = "../tool-support-savings" }
+tool-support-state = { path = "../tool-support-state" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+store = { path = "../store" }
+tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

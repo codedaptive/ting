@@ -1,0 +1,9 @@
+[package]
+name = "tool-support-hits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+tool-support-text = { path = "../tool-support-text" }

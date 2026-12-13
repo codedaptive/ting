@@ -1,0 +1,11 @@
+[package]
+name = "tool-support-segments"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+
+[dev-dependencies]
+serde_json.workspace = true

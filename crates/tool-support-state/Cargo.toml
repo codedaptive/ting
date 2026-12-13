@@ -1,0 +1,13 @@
+[package]
+name = "tool-support-state"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-project = { path = "../tool-support-project" }
+tool-support-revision = { path = "../tool-support-revision" }

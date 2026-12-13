@@ -1,0 +1,11 @@
+[package]
+name = "tool-explore-guards"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+kernel = { path = "../kernel" }
+regex.workspace = true
+search = { path = "../search" }
+tree-sitter.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "tool-support-focus"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+tool-support-project = { path = "../tool-support-project" }
+
+[dev-dependencies]
+tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

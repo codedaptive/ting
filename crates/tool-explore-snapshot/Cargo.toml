@@ -1,0 +1,17 @@
+[package]
+name = "tool-explore-snapshot"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+server-core = { path = "../server-core" }
+tool-explore-dedup = { path = "../tool-explore-dedup" }
+tool-support-project = { path = "../tool-support-project" }
+tool-support-revision = { path = "../tool-support-revision" }
+tool-support-state = { path = "../tool-support-state" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

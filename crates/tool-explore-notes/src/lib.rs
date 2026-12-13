@@ -1,0 +1,41 @@
+//! Describe gaps, elided definitions and follow-up queries.
+
+mod bias_header_symbols;
+mod cluster_header;
+mod elided_body_note;
+mod elided_symbol_ref;
+mod elided_wanted_spans;
+mod epilogue_options;
+mod explore_completeness_notes;
+mod explore_partial_file;
+mod explore_wanted_span;
+mod file_section_header;
+mod fit_explore_epilogue;
+mod fitted_epilogue;
+mod format_gap_marker;
+mod header_symbols;
+mod join_parts_with_named_gaps;
+mod room_for_lines;
+mod shortest_unique_suffixes;
+mod symbols_between_ranges;
+mod symbols_not_in_ranges;
+
+pub use bias_header_symbols::bias_header_symbols;
+pub use cluster_header::cluster_header;
+pub use elided_body_note::elided_body_note;
+pub use elided_symbol_ref::ElidedSymbolRef;
+pub use elided_wanted_spans::elided_wanted_spans;
+pub use epilogue_options::EpilogueOptions;
+pub use explore_completeness_notes::explore_completeness_notes;
+pub use explore_partial_file::ExplorePartialFile;
+pub use explore_wanted_span::ExploreWantedSpan;
+pub use file_section_header::file_section_header;
+pub use fit_explore_epilogue::fit_explore_epilogue;
+pub use fitted_epilogue::FittedEpilogue;
+pub use format_gap_marker::format_gap_marker;
+pub use header_symbols::HeaderSymbols;
+pub use join_parts_with_named_gaps::join_parts_with_named_gaps;
+pub use room_for_lines::room_for_lines;
+pub use shortest_unique_suffixes::shortest_unique_suffixes;
+pub use symbols_between_ranges::symbols_between_ranges;
+pub use symbols_not_in_ranges::symbols_not_in_ranges;

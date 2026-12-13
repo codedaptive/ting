@@ -1,0 +1,28 @@
+[package]
+name = "tool-explore-delivery"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+search = { path = "../search" }
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+tool-explore-budget = { path = "../tool-explore-budget" }
+tool-explore-dedup = { path = "../tool-explore-dedup" }
+tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
+tool-explore-gather = { path = "../tool-explore-gather" }
+tool-explore-notes = { path = "../tool-explore-notes" }
+tool-explore-rank = { path = "../tool-explore-rank" }
+tool-explore-session = { path = "../tool-explore-session" }
+tool-explore-snapshot = { path = "../tool-explore-snapshot" }
+tool-explore-source = { path = "../tool-explore-source" }
+tool-explore-summary = { path = "../tool-explore-summary" }
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-project = { path = "../tool-support-project" }
+
+[dev-dependencies]
+graph = { path = "../graph" }
+source-files = { path = "../source-files" }
+tool-explore-flow = { path = "../tool-explore-flow" }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

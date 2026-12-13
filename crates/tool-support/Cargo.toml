@@ -5,23 +5,26 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-ccvcslib.workspace = true
-fts-tokens = { path = "../fts-tokens" }
-graph = { path = "../graph" }
-regex.workspace = true
-repo-state = { path = "../repo-state" }
-search = { path = "../search" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-sha2.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-
-[dev-dependencies]
-persistence-kit.workspace = true
-rusqlite.workspace = true
-shared = { path = "../shared", features = ["test-support"] }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-checkpoint = { path = "../tool-support-checkpoint" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-diff = { path = "../tool-support-diff" }
+tool-support-edges = { path = "../tool-support-edges" }
+tool-support-focus = { path = "../tool-support-focus" }
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-grep = { path = "../tool-support-grep" }
+tool-support-hits = { path = "../tool-support-hits" }
+tool-support-lookup = { path = "../tool-support-lookup" }
+tool-support-pattern = { path = "../tool-support-pattern" }
+tool-support-project = { path = "../tool-support-project" }
+tool-support-registry = { path = "../tool-support-registry" }
+tool-support-revision = { path = "../tool-support-revision" }
+tool-support-savings = { path = "../tool-support-savings" }
+tool-support-state = { path = "../tool-support-state" }
+tool-support-symbols = { path = "../tool-support-symbols" }
+tool-support-text = { path = "../tool-support-text" }
+tool-support-xiu = { path = "../tool-support-xiu" }
 
 [features]
-test-support = ["shared/test-support"]
+test-support = ["tool-support-arguments/test-support", "tool-support-project/test-support", "tool-support-registry/test-support"]

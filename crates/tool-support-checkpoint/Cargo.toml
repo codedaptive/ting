@@ -1,0 +1,20 @@
+[package]
+name = "tool-support-checkpoint"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ccvcslib.workspace = true
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+sha2.workspace = true
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-support-project = { path = "../tool-support-project" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

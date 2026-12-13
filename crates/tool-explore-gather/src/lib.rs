@@ -1,0 +1,41 @@
+//! Call-local query evidence and focus-safe named source seeds.
+
+mod add_explore_glue;
+mod entry_connection_ids;
+mod expand_explore_anchors;
+mod explore_file_exists;
+mod explore_gather;
+mod explore_query_tokens;
+mod explore_seed_substrings;
+mod focus_explore_gather;
+mod gather_explore;
+mod is_c_member_type_edge;
+mod is_identifier_shaped_token;
+mod is_interface_owned_member;
+mod is_low_value_file;
+mod is_precise_token;
+mod is_seed_test_path;
+mod is_type_kind;
+mod normalize_query_spelling;
+mod seed_explore_names;
+mod select_explore_name_seeds;
+
+use add_explore_glue::add_explore_glue;
+pub use entry_connection_ids::entry_connection_ids;
+use expand_explore_anchors::expand_explore_anchors;
+use explore_file_exists::explore_file_exists;
+pub use explore_gather::ExploreGather;
+pub use explore_query_tokens::explore_query_tokens;
+use explore_seed_substrings::explore_seed_substrings;
+use focus_explore_gather::focus_explore_gather;
+pub use gather_explore::gather_explore;
+pub use is_c_member_type_edge::is_c_member_type_edge;
+pub use is_identifier_shaped_token::is_identifier_shaped_token;
+pub use is_interface_owned_member::is_interface_owned_member;
+pub use is_low_value_file::is_low_value_file;
+pub use is_precise_token::is_precise_token;
+use is_seed_test_path::is_seed_test_path;
+pub use is_type_kind::is_type_kind;
+use normalize_query_spelling::normalize_query_spelling;
+use seed_explore_names::seed_explore_names;
+use select_explore_name_seeds::select_explore_name_seeds;

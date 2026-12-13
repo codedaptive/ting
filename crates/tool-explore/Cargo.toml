@@ -5,25 +5,17 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-graph = { path = "../graph" }
-kernel = { path = "../kernel" }
-regex.workspace = true
-repo-state = { path = "../repo-state" }
-search = { path = "../search" }
-serde.workspace = true
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-strip-comments = { path = "../strip-comments" }
-tool-support = { path = "../tool-support" }
-tree-sitter.workspace = true
-
-[dev-dependencies]
-rusqlite.workspace = true
-shared = { path = "../shared", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-explore-context = { path = "../tool-explore-context" }
+tool-explore-controller = { path = "../tool-explore-controller" }
+tool-explore-dedup = { path = "../tool-explore-dedup" }
+tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
+tool-explore-dynamic = { path = "../tool-explore-dynamic" }
+tool-explore-notes = { path = "../tool-explore-notes" }
+tool-explore-registry = { path = "../tool-explore-registry" }
+tool-explore-report = { path = "../tool-explore-report" }
+tool-explore-retrieval = { path = "../tool-explore-retrieval" }
+tool-explore-session = { path = "../tool-explore-session" }
+tool-explore-source = { path = "../tool-explore-source" }
 
 [features]
 test-support = []

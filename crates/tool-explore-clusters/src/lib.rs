@@ -1,0 +1,41 @@
+//! Group nearby source ranges and fit them to the file budget.
+
+mod assemble_cluster_parts;
+mod build_cluster_plan;
+mod build_cluster_section;
+mod cluster_focus_lines;
+mod cluster_plan;
+mod cluster_ranges;
+mod exact_importance;
+mod explore_cluster;
+mod explore_range;
+mod note_cut_bodies;
+mod parts_of_members;
+mod plan_explore_edge_ranges;
+mod plan_file_ranges;
+mod render_cluster;
+mod rendered_members_cost;
+mod section_ranges_of;
+mod select_source_clusters;
+mod shrink_cluster;
+mod spine_window_of;
+
+use assemble_cluster_parts::assemble_cluster_parts;
+use build_cluster_plan::build_cluster_plan;
+pub use build_cluster_section::build_cluster_section;
+use cluster_focus_lines::cluster_focus_lines;
+use cluster_plan::ClusterPlan;
+use cluster_ranges::cluster_ranges;
+use exact_importance::EXACT_IMPORTANCE;
+use explore_cluster::ExploreCluster;
+use explore_range::ExploreRange;
+use note_cut_bodies::note_cut_bodies;
+use parts_of_members::parts_of_members;
+use plan_explore_edge_ranges::plan_explore_edge_ranges;
+use plan_file_ranges::plan_file_ranges;
+use render_cluster::render_cluster;
+use rendered_members_cost::rendered_members_cost;
+use section_ranges_of::section_ranges_of;
+use select_source_clusters::select_source_clusters;
+use shrink_cluster::shrink_cluster;
+use spine_window_of::spine_window_of;

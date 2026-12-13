@@ -1,0 +1,10 @@
+[package]
+name = "tool-support-diff"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ccvcslib.workspace = true
+regex.workspace = true
+search = { path = "../search" }

@@ -1,0 +1,16 @@
+[package]
+name = "tool-support-folder"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ccvcslib.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-support-project = { path = "../tool-support-project" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

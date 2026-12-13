@@ -1,0 +1,17 @@
+[package]
+name = "tool-explore-retrieval"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+regex.workspace = true
+search = { path = "../search" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-support-project = { path = "../tool-support-project" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

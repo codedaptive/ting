@@ -1,0 +1,11 @@
+[package]
+name = "tool-support-pattern"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,9 @@
+[package]
+name = "tool-explore-report"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+tool-explore-decimal = { path = "../tool-explore-decimal" }

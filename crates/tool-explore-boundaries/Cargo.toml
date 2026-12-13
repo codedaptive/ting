@@ -1,0 +1,20 @@
+[package]
+name = "tool-explore-boundaries"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph = { path = "../graph" }
+search = { path = "../search" }
+shared = { path = "../shared" }
+tool-explore-dynamic = { path = "../tool-explore-dynamic" }
+tool-explore-session = { path = "../tool-explore-session" }
+tool-explore-snapshot = { path = "../tool-explore-snapshot" }
+tool-explore-source = { path = "../tool-explore-source" }
+tool-support-focus = { path = "../tool-support-focus" }
+tool-support-project = { path = "../tool-support-project" }
+
+[dev-dependencies]
+store = { path = "../store" }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
