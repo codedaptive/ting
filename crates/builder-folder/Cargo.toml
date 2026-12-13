@@ -8,6 +8,9 @@ publish.workspace = true
 host-lock = { path = "../host-lock" }
 store = { path = "../store" }
 
+[features]
+test-support = []
+
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }
 serde_json.workspace = true

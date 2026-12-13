@@ -97,3 +97,16 @@ pub(crate) fn when_up<'a>(
         state = shared.wait(state, deadline - now);
     }
 }
+
+/// Run the restart timer over successive child lifetimes without sleeping or spawning a child.
+#[cfg(feature = "test-support")]
+pub fn restart_delays(timings: &BuilderClientTimings, runs: &[Duration]) -> Vec<Duration> {
+    let mut state = ClientState::new(timings.restart_min);
+    let now = Instant::now();
+    runs.iter()
+        .map(|&ran| {
+            schedule_restart(&mut state, Some(ran), now, timings);
+            state.restart_at.take().unwrap() - now
+        })
+        .collect()
+}

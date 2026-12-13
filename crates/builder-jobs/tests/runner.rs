@@ -49,3 +49,45 @@ fn a_panicking_build_fails_its_waiters_and_the_runner_finishes_the_next_job() {
     assert!(result.unwrap_err().message().contains("fixture panic"));
     assert!(finished.is_ok());
 }
+
+#[test]
+fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
+    use builder_folder::live_holder::LiveHolder;
+    use builder_holds::HoldKey;
+    use builder_jobs::job_with;
+    use host_lock::writer::REBUILD_LOCK_FILE;
+    use index::new_index_result;
+    use std::cell::Cell;
+    use watch_sync::WatchSyncError;
+
+    let root = temp_dir("cold-build-busy-repo");
+    std::fs::write(root.join("a.rs"), "pub fn a() {}").unwrap();
+    let other = LiveHolder::start();
+    let shared = fixture();
+    other.holds(&root, REBUILD_LOCK_FILE);
+    let key = HoldKey::of(&root, None);
+    shared.lock().building.insert(key.clone());
+    let looked_up = Cell::new(false);
+    let waited = Cell::new(false);
+    let composed = Cell::new(false);
+    let built = job_with(
+        &shared,
+        "job-1",
+        &key.root,
+        |name| {
+            looked_up.set(true);
+            (name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
+        },
+        |_| waited.set(true),
+        |_, _, _, _, _, _| {
+            composed.set(true);
+            Ok(new_index_result(0, 0.0))
+        },
+    );
+    assert_eq!(built, Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into())));
+    assert!(!looked_up.get(), "a rebuild.pid not taken never reads the knob");
+    assert!(!waited.get(), "nor waits");
+    assert!(!composed.get(), "nor builds");
+    let state = shared.lock();
+    assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
+}

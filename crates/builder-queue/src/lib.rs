@@ -17,3 +17,6 @@ pub use job::{JobKind, QueuedJob, MAINTENANCE_ROOT};
 pub use lease::BUILDER_LEASE_TTL;
 pub use queue::{BuilderQueue, BUILDER_QUEUE_FILENAME};
 pub use state::QueueState;
+
+#[cfg(feature = "test-support")]
+pub mod test_support;

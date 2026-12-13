@@ -22,11 +22,15 @@ struct Service {
 
 impl Service {
     fn start() -> Self {
+        Self::start_with(|_| {})
+    }
+
+    fn start_with(configure: impl FnOnce(&mut BuilderServiceOptions)) -> Self {
         let state = temp_dir("service");
         let (send, messages) = mpsc::channel();
         let (job_log, jobs) = mpsc::channel();
         let (log, logs) = mpsc::channel();
-        let options = BuilderServiceOptions {
+        let mut options = BuilderServiceOptions {
             state_dir: state.to_path_buf(),
             clock: Arc::new(SystemClock),
             timing: Default::default(),
@@ -49,6 +53,7 @@ impl Service {
                 WatchSyncOptions { watch, ..Default::default() }
             }),
         };
+        configure(&mut options);
         Self { builder: BuilderService::start(options).unwrap(), messages, jobs, logs }
     }
 
@@ -78,6 +83,7 @@ impl Service {
     }
 }
 
+mod maintenance;
 mod requests;
 mod watching;
 

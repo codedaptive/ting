@@ -17,6 +17,11 @@ impl BuilderQueue {
     /// the newest one read, so a job written after a restart is stamped after the jobs read back. A claim that
     /// succeeds clears the `unclaimed` flag; one that fails leaves it set for the next lease to try again.
     pub(crate) fn intake(&mut self) -> Result<(), BuilderQueueError> {
+        #[cfg(feature = "test-support")]
+        if self.unclaimed && self.fail_submit_at == Some(self.submits) {
+            self.fail_submit_at = None;
+            return Err(BuilderQueueError::Kit("injected submit failure".into()));
+        }
         let claimed = self.kit_call(|backend| backend.drain_available_for_stream(&builder_stream(), usize::MAX))?;
         for (row, _session) in claimed {
             let stamp = (row.submitted_at.physical_time, row.submitted_at.logical_count);
@@ -47,6 +52,10 @@ impl BuilderQueue {
         let row = kit_job(&job, stamp)?;
         self.kit_call(|backend| backend.write(&row))?;
         self.unclaimed = true;
+        #[cfg(feature = "test-support")]
+        {
+            self.submits += 1;
+        }
         Ok(job.id)
     }
 }

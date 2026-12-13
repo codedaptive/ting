@@ -12,7 +12,12 @@ search = { path = "../search" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 
+[features]
+test-support = []
+
 [dev-dependencies]
+builder-seed = { path = ".", features = ["test-support"] }
+builder-folder = { path = "../builder-folder", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 serde_json.workspace = true

@@ -19,4 +19,5 @@ watch-sync = { path = "../watch-sync" }
 test-support = []
 
 [dev-dependencies]
+builder-process-client = { path = ".", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }

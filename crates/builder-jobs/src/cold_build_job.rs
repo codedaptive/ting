@@ -109,3 +109,29 @@ where
     shared.notify();
     outcome.unwrap_or_else(|refusal| Err(WatchSyncError::Failed(refusal)))
 }
+
+/// Lets tests drive `job` of the default folder with a fake knob lookup, sleep and build; its admission reads
+/// `shared`'s home.
+#[cfg(feature = "test-support")]
+pub fn job_with<L, S, F>(
+    shared: &ServiceShared,
+    id: &str,
+    root: &str,
+    lookup: L,
+    sleep: S,
+    compose: F,
+) -> Result<(), WatchSyncError>
+where
+    L: FnOnce(&str) -> Option<String>,
+    S: FnOnce(Duration),
+    F: FnOnce(
+        &Path,
+        &Path,
+        &IndexOptions<'_>,
+        Duration,
+        &mut dyn FnMut(&IndexProgress),
+        Option<&AtomicBool>,
+    ) -> Result<IndexResult, ProjectIndexError>,
+{
+    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose)
+}

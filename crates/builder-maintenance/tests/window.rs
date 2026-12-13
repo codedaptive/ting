@@ -50,3 +50,23 @@ fn a_vanished_index_releases_the_held_folder_but_keeps_an_opening_one_and_an_exi
     assert!(state.holds.contains_key(&key("live")));
     assert!(state.holds.contains_key(&key("opening")));
 }
+
+#[test]
+fn a_hold_another_process_owns_is_a_failed_step_naming_its_root() {
+    let shared = fixture();
+    let root = temp_dir("truncate-not-owner");
+    let key = HoldKey::of(&root, None);
+    let mut hold = Hold::opening(1);
+    hold.phase = HoldPhase::Held;
+    hold.owner = false;
+    hold.store = Some(Arc::new(Store::open_writer(&database_path_in(&root, None)).unwrap()));
+    let mut state = shared.lock();
+    state.holds.insert(key.clone(), hold);
+    state.queue.enqueue(JobKind::MaintainTruncateWal, &key.root, None, &[]).unwrap();
+    let job = state.queue.lease().unwrap();
+    drop(state);
+
+    let message = format!("{} is not held for writing by the index builder", key.root);
+    assert_eq!(maintenance_job(&shared, &job), Err(watch_sync::WatchSyncError::Failed(message.clone())));
+    assert_eq!(shared.lock().maintenance[&job.id], StepOutcome::Failed(message));
+}

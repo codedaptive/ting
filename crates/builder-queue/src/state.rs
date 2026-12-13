@@ -54,6 +54,13 @@ impl BuilderQueue {
     /// it returns 0, deletes nothing and touches no Kit table, so done rows accumulate. The maintenance
     /// window's first step and `BuilderClient::clean_up_queue` both call it.
     pub fn clean_up(&mut self) -> Result<usize, BuilderQueueError> {
+        #[cfg(feature = "test-support")]
+        {
+            self.clean_ups += 1;
+            if let Some(error) = self.clean_up_error.clone() {
+                return Err(error);
+            }
+        }
         Ok(0)
     }
 }

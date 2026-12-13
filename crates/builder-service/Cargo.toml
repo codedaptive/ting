@@ -20,6 +20,8 @@ watch-sync = { path = "../watch-sync" }
 test-support = []
 
 [dev-dependencies]
+builder-service = { path = ".", features = ["test-support"] }
+builder-queue = { path = "../builder-queue", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 store = { path = "../store" }
 watcher = { path = "../watcher" }

@@ -13,5 +13,9 @@ sha2.workspace = true
 shared = { path = "../shared" }
 watch-sync = { path = "../watch-sync" }
 
+[features]
+test-support = []
+
 [dev-dependencies]
+builder-queue = { path = ".", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }

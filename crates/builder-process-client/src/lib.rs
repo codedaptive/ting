@@ -19,3 +19,6 @@ mod tracking;
 pub use client::BuilderClient;
 pub use layers::LayerReadiness;
 pub use options::{BuilderClientOptions, BuilderClientTimings};
+
+#[cfg(feature = "test-support")]
+pub use restart::restart_delays;

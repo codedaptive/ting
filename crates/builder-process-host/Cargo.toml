@@ -16,6 +16,10 @@ watcher = { path = "../watcher" }
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
 
+[features]
+test-support = []
+
 [dev-dependencies]
+builder-process-host = { path = ".", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 builder = { path = "../builder", features = ["test-support"] }

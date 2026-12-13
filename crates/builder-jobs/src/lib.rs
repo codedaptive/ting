@@ -13,3 +13,6 @@ mod search;
 mod seed;
 mod sync_job;
 pub use runner::run_jobs;
+
+#[cfg(feature = "test-support")]
+pub use cold_build_job::job_with;

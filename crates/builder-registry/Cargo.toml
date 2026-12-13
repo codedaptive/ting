@@ -16,4 +16,5 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 
 [dev-dependencies]
+builder-folder = { path = "../builder-folder", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }

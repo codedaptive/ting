@@ -33,6 +33,19 @@ pub struct BuilderQueue {
     pub(crate) last_stamp: (i64, i32),
     /// Released when the queue is dropped: its heartbeat thread stops and releases the Kit lease.
     pub(crate) _lease: BuilderLease,
+    #[cfg(feature = "test-support")]
+    pub clean_ups: usize,
+    /// Test-only: how many jobs `write` has written since the queue was opened.
+    #[cfg(feature = "test-support")]
+    pub submits: usize,
+    /// Test-only fault hook: once the write whose count (`submits`, from 1) equals this has left its job unclaimed,
+    /// the next `intake` returns a `Kit` error instead of claiming it, the error-after-the-write case. It fires
+    /// once, so a later claim takes the job.
+    #[cfg(feature = "test-support")]
+    pub fail_submit_at: Option<usize>,
+    /// Test-only fault hook: when set, `clean_up` returns this error instead of its count.
+    #[cfg(feature = "test-support")]
+    pub clean_up_error: Option<BuilderQueueError>,
 }
 
 impl BuilderQueue {
@@ -61,6 +74,14 @@ impl BuilderQueue {
             unclaimed: false,
             last_stamp: (0, 0),
             _lease: lease,
+            #[cfg(feature = "test-support")]
+            clean_ups: 0,
+            #[cfg(feature = "test-support")]
+            submits: 0,
+            #[cfg(feature = "test-support")]
+            fail_submit_at: None,
+            #[cfg(feature = "test-support")]
+            clean_up_error: None,
         };
         queue.intake()?;
         Ok(queue)

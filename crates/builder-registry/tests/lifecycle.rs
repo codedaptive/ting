@@ -77,3 +77,31 @@ fn recovery_replaces_a_stale_lock_but_leaves_a_new_owners_lock_alone() {
         with_record_lock(&state, root, Duration::ZERO, || -> io::Result<()> { panic!("fresh lock taken") }).is_err()
     );
 }
+
+#[test]
+fn rit_a_lock_a_live_other_process_holds_is_an_error_and_is_left_byte_for_byte() {
+    use builder_folder::live_holder::LiveHolder;
+    use std::cell::Cell;
+
+    let dir = temp_dir("record-lock-live-other");
+    let root = "/x/worktree";
+    let holder = LiveHolder::start();
+    let mut name = record_path(&dir, root).into_os_string();
+    name.push(".lock");
+    let lock = std::path::PathBuf::from(name);
+    fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let body = format!("{}\n2026-11-13T00:00:00.000Z", holder.pid());
+    fs::write(&lock, &body).unwrap();
+    let ran = Cell::new(false);
+    let error = with_record_lock(&dir, root, Duration::from_millis(50), || {
+        ran.set(true);
+        Ok(())
+    })
+    .unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        format!("The project registry record of {root} is locked by another process ({})", lock.display())
+    );
+    assert!(!ran.get(), "nothing runs under another process's lock");
+    assert_eq!(fs::read_to_string(&lock).unwrap(), body);
+}

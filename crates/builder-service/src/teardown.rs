@@ -53,3 +53,10 @@ pub(crate) fn record_stop_grace(grace: Duration, teardown_wait: Duration) {
 pub fn take_stop_graces() -> Vec<StopGrace> {
     STOP_GRACES.with(|graces| std::mem::take(&mut *graces.borrow_mut()))
 }
+
+impl BuilderService {
+    /// Observe job registrations and wakeups while the service runner is active.
+    pub fn shared(&self) -> &builder_holds::ServiceShared {
+        &self.shared
+    }
+}

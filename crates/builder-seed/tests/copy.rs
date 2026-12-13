@@ -99,3 +99,22 @@ fn an_interrupted_build_is_discarded_only_before_the_schema_and_after_the_rebuil
     assert!(!discard_abandoned_index(&root, &|_| false, None));
     assert!(db.exists());
 }
+
+#[test]
+fn rit_a_target_lock_a_live_other_process_holds_is_target_locked_and_installs_nothing() {
+    use builder_folder::live_holder::LiveHolder;
+    use host_lock::writer::writer_pid_path;
+
+    use store::location::{database_path, index_dir, DATABASE_FILENAME};
+
+    let target = temp_dir("install-live-other");
+    let dir = index_dir(&target);
+    fs::create_dir_all(&dir).unwrap();
+    let staged = dir.join(format!("{DATABASE_FILENAME}.seed-1-00.tmp"));
+    Store::open_writer(&staged).unwrap().close().unwrap();
+    let holder = LiveHolder::start();
+    let record = holder.holds(&target, WRITER_LOCK_FILE);
+    assert_eq!(install_staged(&target, staged), Err(SeedError::TargetLocked(target.to_path_buf())));
+    assert!(!database_path(&target).exists(), "no database is installed under another holder's lock");
+    assert_eq!(fs::read(writer_pid_path(&target, WRITER_LOCK_FILE)).unwrap(), record);
+}

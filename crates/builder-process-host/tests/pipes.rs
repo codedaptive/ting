@@ -122,3 +122,20 @@ fn a_stop_interrupts_the_queue_wait_without_sending_ready() {
     assert!(out.messages().is_empty());
     assert!(!dir.join("builder.pid").exists());
 }
+
+#[test]
+fn rit_a_lock_replaced_by_another_builder_is_not_removed_on_drop() {
+    let dir = temp_dir("state-lock-replaced");
+    let lock = builder_process_host::test_support::state_lock(&dir);
+    let path = dir.join("builder.pid");
+    fs::remove_file(&path).unwrap();
+    fs::write(&path, "a newer builder").unwrap();
+    drop(lock);
+    assert_eq!(fs::read_to_string(path).unwrap(), "a newer builder");
+}
+
+#[test]
+fn bytes_that_are_not_utf8_are_replaced_and_reading_goes_on() {
+    let events = builder_process_host::test_support::events_of(&b"a\xffb\nnext\n"[..]);
+    assert_eq!(events, [Some("a\u{fffd}b".into()), Some("next".into()), None]);
+}

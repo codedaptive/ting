@@ -83,3 +83,11 @@ fn a_silent_builder_cannot_hold_ensure_or_cleanup_open_forever() {
     assert!(matches!(client.ensure("/r", None), EnsureOutcome::NoIndex { .. }));
     assert!(client.clean_up_queue().unwrap_err().message().contains("within"));
 }
+
+#[test]
+fn quick_failures_double_the_wait_up_to_the_maximum() {
+    use builder_process_client::{restart_delays, BuilderClientTimings};
+    let ms = Duration::from_millis;
+    let delays = restart_delays(&BuilderClientTimings::default(), &[ms(50); 7]);
+    assert_eq!(delays, [200, 400, 800, 1600, 3200, 5000, 5000].map(ms));
+}

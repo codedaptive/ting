@@ -71,3 +71,47 @@ fn a_finished_retry_wins_over_the_deadline_and_the_last_waiter_releases_both_ids
     assert!(matches!(result, Ok(None)));
     assert!(state.waiters.is_empty() && state.outcomes.is_empty() && state.retries.is_empty());
 }
+
+#[test]
+fn rit_a_release_waits_out_the_job_running_on_the_root_and_then_frees_writer_pid_and_hold() {
+    use builder_holds::release_root;
+    use host_lock::writer::{read_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
+    use store::{location::database_path, Store};
+
+    let root = temp_dir("release-root-running-repo");
+    let shared = fixture();
+    let key = HoldKey::of(&root, None);
+    let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
+    assert!(matches!(taken, WriterAcquire::Acquired { .. }));
+    let mut hold = Hold::opening(1);
+    hold.phase = HoldPhase::Held;
+    hold.owner = true;
+    hold.store = Some(Arc::new(Store::open_writer(&database_path(&root)).unwrap()));
+    let job = {
+        let mut state = shared.lock();
+        state.holds.insert(key.clone(), hold);
+        state.queue.enqueue(JobKind::Sync, &key.root, None, &[]).unwrap();
+        state.queue.lease().unwrap()
+    };
+    let releasing = {
+        let (shared, key) = (shared.clone(), key.clone());
+        std::thread::spawn(move || release_root(&shared, &key.root, None))
+    };
+    let mut state = shared.lock();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while !state.holds[&key].closed {
+        let left = deadline.saturating_duration_since(Instant::now());
+        assert!(!left.is_zero(), "release never marked the hold closed");
+        state = shared.wait(state, left);
+    }
+    // Closed, and waiting for the job: it cannot return while the job runs.
+    assert!(!releasing.is_finished());
+    assert!(state.holds[&key].store.is_some(), "the index stays open for the job");
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
+    state.queue.complete(&job.id).unwrap();
+    drop(state);
+    shared.notify();
+    releasing.join().unwrap();
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+    assert!(shared.lock().holds.is_empty());
+}

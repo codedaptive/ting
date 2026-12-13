@@ -23,5 +23,10 @@ store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 watcher = { path = "../watcher" }
 
+[features]
+test-support = []
+
 [dev-dependencies]
+builder-folder = { path = "../builder-folder", features = ["test-support"] }
+builder-jobs = { path = ".", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
