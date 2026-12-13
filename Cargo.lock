@@ -134,17 +134,82 @@ dependencies = [
 name = "builder"
 version = "1.0.0"
 dependencies = [
- "builder-process",
+ "builder-folder",
+ "builder-holds",
+ "builder-layers",
+ "builder-protocol",
+ "builder-queue",
+ "builder-registry",
+ "builder-seed",
+ "builder-service",
+]
+
+[[package]]
+name = "builder-admission"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "shared",
+]
+
+[[package]]
+name = "builder-commands"
+version = "1.0.0"
+dependencies = [
+ "builder-ensure",
+ "builder-folder",
+ "builder-holds",
+ "builder-protocol",
+ "builder-queue",
+ "builder-registry",
+ "builder-seed",
  "host-lock",
  "index",
- "persistence-kit",
- "queuekit",
  "repo-state",
- "rusqlite",
- "search",
- "serde",
+ "shared",
+ "store",
+ "watch-sync",
+]
+
+[[package]]
+name = "builder-ensure"
+version = "1.0.0"
+dependencies = [
+ "builder-admission",
+ "builder-folder",
+ "builder-holds",
+ "builder-protocol",
+ "builder-queue",
+ "builder-registry",
+ "builder-seed",
+ "host-lock",
+ "repo-state",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "builder-folder"
+version = "1.0.0"
+dependencies = [
+ "host-lock",
+ "repo-state",
  "serde_json",
- "sha2 0.10.9",
+ "store",
+]
+
+[[package]]
+name = "builder-holds"
+version = "1.0.0"
+dependencies = [
+ "builder-folder",
+ "builder-protocol",
+ "builder-queue",
+ "host-lock",
+ "index",
+ "repo-state",
+ "search",
+ "serde_json",
  "shared",
  "store",
  "watch-sync",
@@ -152,16 +217,167 @@ dependencies = [
 ]
 
 [[package]]
+name = "builder-jobs"
+version = "1.0.0"
+dependencies = [
+ "builder-admission",
+ "builder-folder",
+ "builder-holds",
+ "builder-jobs",
+ "builder-layers",
+ "builder-maintenance",
+ "builder-protocol",
+ "builder-queue",
+ "builder-registry",
+ "builder-seed",
+ "host-lock",
+ "index",
+ "repo-state",
+ "search",
+ "shared",
+ "store",
+ "watch-sync",
+ "watcher",
+]
+
+[[package]]
+name = "builder-layers"
+version = "1.0.0"
+dependencies = [
+ "builder-folder",
+ "builder-registry",
+ "index",
+ "repo-state",
+ "store",
+]
+
+[[package]]
+name = "builder-maintenance"
+version = "1.0.0"
+dependencies = [
+ "builder-folder",
+ "builder-holds",
+ "builder-protocol",
+ "builder-queue",
+ "builder-registry",
+ "repo-state",
+ "shared",
+ "store",
+ "watch-sync",
+]
+
+[[package]]
 name = "builder-process"
 version = "1.0.0"
 dependencies = [
+ "builder-process-client",
+ "builder-process-host",
+]
+
+[[package]]
+name = "builder-process-client"
+version = "1.0.0"
+dependencies = [
+ "builder-folder",
+ "builder-layers",
+ "builder-process-client",
+ "builder-protocol",
+ "builder-registry",
+ "host-lock",
+ "index",
+ "repo-state",
+ "serde_json",
+ "shared",
+ "watch-sync",
+]
+
+[[package]]
+name = "builder-process-host"
+version = "1.0.0"
+dependencies = [
  "builder",
+ "builder-process-host",
  "host-lock",
  "index",
  "libc",
  "repo-state",
  "serde_json",
  "shared",
+ "watch-sync",
+ "watcher",
+]
+
+[[package]]
+name = "builder-protocol"
+version = "1.0.0"
+dependencies = [
+ "builder-registry",
+ "index",
+ "serde",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "builder-queue"
+version = "1.0.0"
+dependencies = [
+ "builder-queue",
+ "persistence-kit",
+ "queuekit",
+ "repo-state",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared",
+ "watch-sync",
+]
+
+[[package]]
+name = "builder-registry"
+version = "1.0.0"
+dependencies = [
+ "builder-folder",
+ "builder-seed",
+ "host-lock",
+ "repo-state",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "builder-seed"
+version = "1.0.0"
+dependencies = [
+ "builder-folder",
+ "builder-seed",
+ "host-lock",
+ "repo-state",
+ "search",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "builder-service"
+version = "1.0.0"
+dependencies = [
+ "builder-commands",
+ "builder-ensure",
+ "builder-holds",
+ "builder-jobs",
+ "builder-maintenance",
+ "builder-protocol",
+ "builder-queue",
+ "builder-service",
+ "index",
+ "repo-state",
+ "serde_json",
+ "store",
  "watch-sync",
  "watcher",
 ]
@@ -508,15 +724,880 @@ dependencies = [
 name = "cli"
 version = "1.0.0"
 dependencies = [
+ "cli-dispatch",
+ "cli-registry",
+ "cli-routes",
+]
+
+[[package]]
+name = "cli-botlink"
+version = "1.0.0"
+dependencies = [
+ "cli-botlink-args",
+ "cli-botlink-operations",
+ "cli-botlink-transport",
+]
+
+[[package]]
+name = "cli-botlink-args"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "cli-botlink-operations"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "cli-botlink-transport"
+version = "1.0.0"
+dependencies = [
+ "cli-botlink-args",
+ "cli-botlink-operations",
+ "cli-support",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-dispatch"
+version = "1.0.0"
+dependencies = [
  "cli-botlink",
  "cli-host",
  "cli-index",
  "cli-nav",
+ "cli-registry",
+ "cli-routes",
  "cli-support",
- "persistence-kit",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host"
+version = "1.0.0"
+dependencies = [
+ "cli-host-checks",
+ "cli-host-forms",
+ "cli-host-grep",
+ "cli-host-harness",
+ "cli-host-hook",
+ "cli-host-install",
+ "cli-host-project",
+ "cli-host-server",
+ "cli-host-xiu",
+]
+
+[[package]]
+name = "cli-host-checks"
+version = "1.0.0"
+dependencies = [
+ "cli-host-forms",
+ "cli-host-replies",
+ "cli-host-validation",
+ "cli-support",
+ "server-core",
+ "shared",
+ "tool-orphans",
+]
+
+[[package]]
+name = "cli-host-config"
+version = "1.0.0"
+dependencies = [
+ "cli-host-harness",
+ "cli-host-json",
+ "cli-host-manifest",
+ "cli-host-toml",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-engine"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "cli-host-hook-index",
+ "cli-host-injection",
+ "cli-host-layers",
+ "cli-support",
+ "host-lock",
+ "index",
  "serde_json",
  "server-core",
  "server-host",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-files"
+version = "1.0.0"
+dependencies = [
+ "cli-host-harness",
+ "cli-host-json",
+ "cli-host-manifest",
+ "cli-host-toml",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-forms"
+version = "1.0.0"
+dependencies = [
+ "cli-support",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-frontload"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-host-grep"
+version = "1.0.0"
+dependencies = [
+ "cli-host-forms",
+ "cli-host-patterns",
+ "cli-support",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-grep",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-harness"
+version = "1.0.0"
+dependencies = [
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-hook"
+version = "1.0.0"
+dependencies = [
+ "cli-host-engine",
+ "cli-host-frontload",
+ "cli-host-injection",
+ "cli-host-prompts",
+ "cli-support",
+ "index",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-hook-index"
+version = "1.0.0"
+dependencies = [
+ "cli-host-injection",
+ "graph",
+ "index",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-explore",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-injection"
+version = "1.0.0"
+dependencies = [
+ "cli-host-frontload",
+ "cli-host-prompts",
+ "cli-host-text",
+ "cli-support",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-install"
+version = "1.0.0"
+dependencies = [
+ "cli-host-files",
+ "cli-host-harness",
+ "cli-host-json",
+ "cli-host-manifest",
+ "cli-host-service",
+ "cli-host-toml",
+ "cli-host-wiring",
+ "serde_json",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-json"
+version = "1.0.0"
+dependencies = [
+ "cli-host-manifest",
+ "serde_json",
+]
+
+[[package]]
+name = "cli-host-layers"
+version = "1.0.0"
+dependencies = [
+ "builder",
+]
+
+[[package]]
+name = "cli-host-manifest"
+version = "1.0.0"
+dependencies = [
+ "cli-host-harness",
+ "host-lock",
+ "serde_json",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-patterns"
+version = "1.0.0"
+dependencies = [
+ "cli-support",
+ "store",
+ "tool-grep",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-project"
+version = "1.0.0"
+dependencies = [
+ "cli-host-project-args",
+ "cli-host-registry",
+ "cli-support",
+ "index",
+ "serde_json",
+ "server-host",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-project-args"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "index",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-prompts"
+version = "1.0.0"
+dependencies = [
+ "cli-host-frontload",
+ "cli-host-text",
+ "cli-support",
+ "index",
+ "search",
+ "serde_json",
+ "server-core",
+ "server-host",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-host-registry"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "builder-process",
+ "cli-support",
+ "serde_json",
+ "server-host",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-render"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-replies"
+version = "1.0.0"
+dependencies = [
+ "cli-support",
+ "server-core",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-server"
+version = "1.0.0"
+dependencies = [
+ "builder-process",
+ "cli-host-engine",
+ "cli-host-forms",
+ "cli-support",
+ "host-lock",
+ "index",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-service"
+version = "1.0.0"
+dependencies = [
+ "cli-host-files",
+ "cli-host-harness",
+ "cli-host-manifest",
+ "server-core",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-text"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-host-toml"
+version = "1.0.0"
+dependencies = [
+ "cli-host-manifest",
+]
+
+[[package]]
+name = "cli-host-validation"
+version = "1.0.0"
+dependencies = [
+ "cli-host-forms",
+ "serde_json",
+ "tool-suspects",
+]
+
+[[package]]
+name = "cli-host-wiring"
+version = "1.0.0"
+dependencies = [
+ "cli-host-config",
+ "cli-host-files",
+ "cli-host-harness",
+ "cli-host-json",
+ "cli-host-manifest",
+ "cli-host-service",
+ "serde_json",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host-xiu"
+version = "1.0.0"
+dependencies = [
+ "cli-host-forms",
+ "cli-host-render",
+ "cli-host-replies",
+ "cli-support",
+ "serde_json",
+ "server-core",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-index"
+version = "1.0.0"
+dependencies = [
+ "cli-index-maintenance",
+ "cli-index-small",
+ "cli-index-status",
+]
+
+[[package]]
+name = "cli-index-actions"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "cli-index-notices",
+ "cli-index-offers",
+ "cli-index-progress",
+ "cli-support",
+ "index",
+ "repo-state",
+ "server-host",
+ "shared",
+ "source-files",
+ "store",
+ "watcher",
+]
+
+[[package]]
+name = "cli-index-holder"
+version = "1.0.0"
+dependencies = [
+ "host-lock",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "cli-index-locks"
+version = "1.0.0"
+dependencies = [
+ "cli-index-holder",
+ "host-lock",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-index-maintenance"
+version = "1.0.0"
+dependencies = [
+ "cli-index-actions",
+ "cli-index-progress",
+ "cli-support",
+ "index",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-index-notices"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "cli-index-progress",
+ "cli-index-sync",
+ "cli-support",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-index-offers"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "cli-index-progress",
+ "cli-support",
+ "index",
+ "repo-state",
+ "serde_json",
+ "shared",
+ "source-files",
+ "watcher",
+]
+
+[[package]]
+name = "cli-index-progress"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "cli-support",
+ "index",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-index-report"
+version = "1.0.0"
+dependencies = [
+ "cli-index-progress",
+ "cli-support",
+ "extract-base",
+ "index",
+ "repo-state",
+ "serde_json",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-index-small"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "cli-index-locks",
+ "cli-index-stamp",
+ "cli-index-unlock",
+ "cli-support",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "cli-index-stamp"
+version = "1.0.0"
+
+[[package]]
+name = "cli-index-status"
+version = "1.0.0"
+dependencies = [
+ "cli-index-report",
+ "cli-support",
+ "extract-base",
+ "host-lock",
+ "index",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+ "watcher",
+]
+
+[[package]]
+name = "cli-index-sync"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "cli-index-progress",
+ "cli-support",
+]
+
+[[package]]
+name = "cli-index-unlock"
+version = "1.0.0"
+dependencies = [
+ "cli-index-holder",
+ "cli-support",
+ "shared",
+]
+
+[[package]]
+name = "cli-nav"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-affected",
+ "cli-nav-checkpoint",
+ "cli-nav-context",
+ "cli-nav-cycles",
+ "cli-nav-hierarchy",
+ "cli-nav-listing",
+ "cli-nav-server",
+ "cli-nav-snapshot",
+ "cli-nav-support",
+]
+
+[[package]]
+name = "cli-nav-affected"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-reach",
+ "cli-nav-support",
+ "cli-support",
+ "index",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-answers"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-support",
+ "cli-support",
+ "serde_json",
+ "shared",
+ "store",
+ "tool-nav",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-checkpoint"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-fresh",
+ "cli-nav-snapshot",
+ "cli-nav-support",
+ "cli-support",
+ "index",
+ "repo-state",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-context"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-support",
+ "cli-support",
+ "index",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-explore",
+ "tool-node",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-cycles"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-answers",
+ "cli-nav-options",
+ "cli-nav-support",
+ "cli-support",
+ "graph",
+ "serde",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-fresh"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-race",
+ "repo-state",
+ "server-core",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-graph"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-answers",
+ "cli-nav-render",
+ "cli-nav-support",
+ "cli-nav-traversal",
+ "cli-support",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-nav",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-hierarchy"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-answers",
+ "cli-nav-options",
+ "cli-nav-support",
+ "cli-support",
+ "graph",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-nav",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-listing"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-answers",
+ "cli-nav-options",
+ "cli-nav-support",
+ "cli-support",
+ "serde",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-nav",
+ "tool-node",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-options"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-support",
+ "cli-support",
+ "serde_json",
+ "server-core",
+]
+
+[[package]]
+name = "cli-nav-query"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-answers",
+ "cli-nav-support",
+ "cli-support",
+ "graph",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-race"
+version = "1.0.0"
+dependencies = [
+ "server-core",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-reach"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-support",
+ "cli-support",
+ "globset",
+ "graph",
+ "serde",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-render"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-answers",
+ "cli-nav-support",
+ "cli-nav-traversal",
+ "cli-support",
+ "graph",
+ "serde_json",
+ "shared",
+ "tool-nav",
+]
+
+[[package]]
+name = "cli-nav-server"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-cycles",
+ "cli-nav-graph",
+ "cli-nav-hierarchy",
+ "cli-nav-listing",
+ "cli-nav-options",
+ "cli-nav-query",
+ "cli-nav-support",
+ "cli-support",
+ "index",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-node",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-snapshot"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-support"
+version = "1.0.0"
+dependencies = [
+ "cli-support",
+ "host-lock",
+ "search",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-nav-traversal"
+version = "1.0.0"
+dependencies = [
+ "cli-nav-support",
+ "graph",
+ "serde_json",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-registry"
+version = "1.0.0"
+dependencies = [
+ "cli-host",
+ "cli-index",
+ "cli-nav",
+ "persistence-kit",
+ "search",
+ "serde_json",
+ "server-core",
  "shared",
  "store",
  "tool-blast",
@@ -534,100 +1615,60 @@ dependencies = [
 ]
 
 [[package]]
-name = "cli-botlink"
+name = "cli-routes"
 version = "1.0.0"
 dependencies = [
+ "cli-host",
+ "cli-index",
+ "cli-nav",
  "cli-support",
- "repo-state",
- "serde_json",
- "server-core",
- "server-host",
  "shared",
-]
-
-[[package]]
-name = "cli-host"
-version = "1.0.0"
-dependencies = [
- "builder",
- "builder-process",
- "cli-support",
- "graph",
- "host-lock",
- "index",
- "regex",
- "repo-state",
- "search",
- "serde_json",
- "server-core",
- "server-host",
- "shared",
- "store",
- "tool-blast",
- "tool-explore",
- "tool-grep",
- "tool-orphans",
- "tool-support",
- "tool-suspects",
-]
-
-[[package]]
-name = "cli-index"
-version = "1.0.0"
-dependencies = [
- "builder",
- "ccvcslib",
- "cli",
- "cli-support",
- "extract-base",
- "host-lock",
- "index",
- "repo-state",
- "serde_json",
- "server-core",
- "server-host",
- "shared",
- "source-files",
- "store",
- "tool-support",
- "watcher",
-]
-
-[[package]]
-name = "cli-nav"
-version = "1.0.0"
-dependencies = [
- "cli-support",
- "globset",
- "graph",
- "host-lock",
- "index",
- "repo-state",
- "search",
- "serde",
- "serde_json",
- "server-core",
- "server-host",
- "shared",
- "source-files",
- "store",
- "tool-explore",
- "tool-nav",
- "tool-node",
- "tool-support",
- "vcs",
 ]
 
 [[package]]
 name = "cli-support"
 version = "1.0.0"
 dependencies = [
- "serde",
+ "cli-support-help",
+ "cli-support-requests",
+ "cli-support-server",
+ "cli-support-terminal",
+ "server-host",
+]
+
+[[package]]
+name = "cli-support-help"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "cli-support-requests"
+version = "1.0.0"
+dependencies = [
+ "cli-support-server",
  "serde_json",
+ "server-core",
+ "server-host",
+]
+
+[[package]]
+name = "cli-support-server"
+version = "1.0.0"
+dependencies = [
  "server-core",
  "server-host",
  "shared",
  "tool-support",
+]
+
+[[package]]
+name = "cli-support-terminal"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -918,26 +1959,23 @@ dependencies = [
 name = "extract"
 version = "1.0.0"
 dependencies = [
- "extract-arkts",
- "extract-base",
- "extract-cfml",
- "extract-erlang",
- "extract-nix",
- "extract-objc",
- "extract-pascal",
- "extract-preparse",
- "extract-solidity",
- "extract-terraform",
- "jsonc-parser",
+ "extract-arg-side-effects",
+ "extract-check",
+ "extract-imports",
+ "extract-inline-facts",
+ "extract-kernel",
+ "extract-language",
+ "extract-markup",
+]
+
+[[package]]
+name = "extract-arg-side-effects"
+version = "1.0.0"
+dependencies = [
+ "extract-xiu",
  "kernel",
- "kernel-grammars",
- "regex",
- "serde",
- "serde_json",
  "shared",
- "source-files",
  "tree-sitter",
- "tree-sitter-language",
 ]
 
 [[package]]
@@ -952,27 +1990,471 @@ dependencies = [
 ]
 
 [[package]]
+name = "extract-astro"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-sfc",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
 name = "extract-base"
 version = "1.0.0"
 dependencies = [
+ "extract-base-commonjs",
+ "extract-base-context",
+ "extract-base-control",
+ "extract-base-cpp",
+ "extract-base-dart",
+ "extract-base-decode",
+ "extract-base-javascript",
+ "extract-base-lua",
+ "extract-base-markup",
+ "extract-base-members",
+ "extract-base-positions",
+ "extract-base-python",
+ "extract-base-receivers",
+ "extract-base-records",
+ "extract-base-rust",
+ "extract-base-swift",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "extract-base-walker",
+]
+
+[[package]]
+name = "extract-base-body"
+version = "1.0.0"
+dependencies = [
+ "extract-base-calls",
+ "extract-base-context",
+ "extract-base-cpp",
+ "extract-base-imports",
+ "extract-base-members",
+ "extract-base-objects",
+ "extract-base-positions",
+ "extract-base-receivers",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "extract-base-walker",
  "kernel",
- "kernel-grammars",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-calls"
+version = "1.0.0"
+dependencies = [
+ "extract-base-cpp",
+ "extract-base-positions",
+ "extract-base-receivers",
+ "extract-base-syntax",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-commonjs"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-base-context"
+version = "1.0.0"
+dependencies = [
+ "extract-base-control",
+ "extract-base-cpp",
+ "extract-base-markup",
+ "extract-base-positions",
+ "extract-base-references",
+ "extract-base-syntax",
+ "kernel",
+ "serde_json",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-control"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "extract-base-cpp"
+version = "1.0.0"
+dependencies = [
+ "source-files",
+]
+
+[[package]]
+name = "extract-base-dart"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-declarations"
+version = "1.0.0"
+dependencies = [
+ "extract-base-body",
+ "extract-base-context",
+ "extract-base-imports",
+ "extract-base-members",
+ "extract-base-objects",
+ "extract-base-pascal",
+ "extract-base-positions",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "extract-base-variables",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-decode"
+version = "1.0.0"
+dependencies = [
+ "extract-base-control",
+ "kernel",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "extract-base-imports"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-inheritance"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-cpp",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-javascript"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-lua"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-markup"
+version = "1.0.0"
+dependencies = [
+ "kernel",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-base-members"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-cpp",
+ "extract-base-positions",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "extract-base-types",
+ "kernel",
+ "regex",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-objects"
+version = "1.0.0"
+dependencies = [
+ "extract-base-calls",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "kernel",
+ "regex",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-pascal"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-markup",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "kernel",
+ "regex",
+ "shared",
+ "source-files",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-positions"
+version = "1.0.0"
+dependencies = [
+ "kernel",
+ "tree-sitter",
+ "tree-sitter-rust",
+]
+
+[[package]]
+name = "extract-base-python"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-receivers"
+version = "1.0.0"
+dependencies = [
+ "extract-base-positions",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-records"
+version = "1.0.0"
+dependencies = [
+ "kernel",
  "regex",
  "serde_json",
  "shared",
  "source-files",
+]
+
+[[package]]
+name = "extract-base-references"
+version = "1.0.0"
+dependencies = [
+ "extract-base-positions",
+ "kernel",
+ "shared",
  "tree-sitter",
- "tree-sitter-erlang",
- "tree-sitter-language",
- "tree-sitter-pascal",
+]
+
+[[package]]
+name = "extract-base-rust"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-control",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "regex",
+ "serde_json",
+ "shared",
+ "tree-sitter",
  "tree-sitter-rust",
+]
+
+[[package]]
+name = "extract-base-swift"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "extract-base-walker",
+ "kernel",
+ "regex",
+ "serde_json",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-symbols"
+version = "1.0.0"
+dependencies = [
+ "extract-base-calls",
+ "extract-base-context",
+ "extract-base-inheritance",
+ "extract-base-markup",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-syntax"
+version = "1.0.0"
+dependencies = [
+ "extract-base-positions",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-types"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-markup",
+ "extract-base-positions",
+ "extract-base-syntax",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-variables"
+version = "1.0.0"
+dependencies = [
+ "extract-base-context",
+ "extract-base-objects",
+ "extract-base-positions",
+ "extract-base-symbols",
+ "extract-base-syntax",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-base-walker"
+version = "1.0.0"
+dependencies = [
+ "extract-base-body",
+ "extract-base-commonjs",
+ "extract-base-context",
+ "extract-base-control",
+ "extract-base-declarations",
+ "extract-base-imports",
+ "extract-base-markup",
+ "extract-base-objects",
+ "extract-base-pascal",
+ "extract-base-positions",
+ "extract-base-symbols",
+ "extract-base-types",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-pascal",
 ]
 
 [[package]]
 name = "extract-cfml"
 version = "1.0.0"
 dependencies = [
+ "extract-cfml-query",
+ "extract-cfml-script",
+ "extract-cfml-tags",
+]
+
+[[package]]
+name = "extract-cfml-blocks"
+version = "1.0.0"
+dependencies = [
  "extract-base",
+ "shared",
+]
+
+[[package]]
+name = "extract-cfml-query"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-cfml-script"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-cfml-tags"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-cfml-blocks",
+ "extract-cfml-query",
+ "extract-cfml-script",
  "kernel",
  "kernel-grammars",
  "shared",
@@ -982,10 +2464,62 @@ dependencies = [
 ]
 
 [[package]]
-name = "extract-erlang"
+name = "extract-check"
 version = "1.0.0"
 dependencies = [
  "extract-base",
+ "extract-preparse-text",
+ "extract-walkers",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-cobol"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "regex",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-discovery"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-erlang"
+version = "1.0.0"
+dependencies = [
+ "extract-erlang-walker",
+]
+
+[[package]]
+name = "extract-erlang-facts"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "tree-sitter",
+ "tree-sitter-erlang",
+]
+
+[[package]]
+name = "extract-erlang-walker"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-erlang-facts",
  "kernel",
  "shared",
  "source-files",
@@ -994,7 +2528,135 @@ dependencies = [
 ]
 
 [[package]]
+name = "extract-fallback"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+ "shared",
+]
+
+[[package]]
+name = "extract-imports"
+version = "1.0.0"
+dependencies = [
+ "extract-xiu",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-inline-facts"
+version = "1.0.0"
+dependencies = [
+ "extract-xiu",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-kernel"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-kernel-errors",
+ "extract-preparse-methods",
+ "extract-preparse-text",
+ "kernel",
+ "serde",
+ "serde_json",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-kernel-errors"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+]
+
+[[package]]
+name = "extract-language"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-kernel",
+ "extract-markup",
+ "extract-recovery",
+ "extract-rust-refs",
+ "serde",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "extract-liquid"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "jsonc-parser",
+ "kernel",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-markup"
+version = "1.0.0"
+dependencies = [
+ "extract-astro",
+ "extract-base",
+ "extract-cfml",
+ "extract-liquid",
+ "extract-mybatis",
+ "extract-pascal",
+ "extract-razor",
+ "extract-svelte",
+ "extract-vue",
+ "extract-walkers",
+ "serde",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "extract-mybatis"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+ "regex",
+ "serde_json",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-native"
+version = "1.0.0"
+dependencies = [
+ "extract-arkts",
+ "extract-base",
+ "extract-erlang",
+ "extract-nix",
+ "extract-solidity",
+ "serde",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
 name = "extract-nix"
+version = "1.0.0"
+dependencies = [
+ "extract-nix-walker",
+]
+
+[[package]]
+name = "extract-nix-imports"
 version = "1.0.0"
 dependencies = [
  "extract-base",
@@ -1005,23 +2667,79 @@ dependencies = [
 ]
 
 [[package]]
-name = "extract-objc"
+name = "extract-nix-walker"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-preparse",
- "kernel-grammars",
+ "extract-nix-imports",
  "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-nix",
+]
+
+[[package]]
+name = "extract-objc"
+version = "1.0.0"
+dependencies = [
+ "extract-objc-walker",
+]
+
+[[package]]
+name = "extract-objc-names"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
  "tree-sitter",
  "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-objc-walker"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-objc-names",
+ "extract-preparse",
+ "shared",
+ "tree-sitter",
 ]
 
 [[package]]
 name = "extract-pascal"
 version = "1.0.0"
 dependencies = [
+ "extract-pascal-forms",
+ "extract-pascal-preparse",
+ "extract-pascal-walker",
+]
+
+[[package]]
+name = "extract-pascal-forms"
+version = "1.0.0"
+dependencies = [
  "extract-base",
  "kernel",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-pascal-preparse"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "tree-sitter",
+ "tree-sitter-pascal",
+]
+
+[[package]]
+name = "extract-pascal-walker"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-pascal-preparse",
  "shared",
  "source-files",
  "tree-sitter",
@@ -1032,14 +2750,163 @@ dependencies = [
 name = "extract-preparse"
 version = "1.0.0"
 dependencies = [
- "extract",
+ "extract-preparse-ccpp",
+ "extract-preparse-common",
+ "extract-preparse-csharp",
+ "extract-preparse-kotlin",
+ "extract-preparse-methods",
+ "extract-preparse-pointers",
+ "extract-preparse-text",
+]
+
+[[package]]
+name = "extract-preparse-c"
+version = "1.0.0"
+dependencies = [
+ "extract-preparse-common",
+ "source-files",
+]
+
+[[package]]
+name = "extract-preparse-ccpp"
+version = "1.0.0"
+dependencies = [
  "extract-base",
+ "extract-preparse-methods",
+ "extract-preparse-text",
  "kernel",
  "regex",
  "serde_json",
  "shared",
- "source-files",
  "tree-sitter",
+]
+
+[[package]]
+name = "extract-preparse-common"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "source-files",
+]
+
+[[package]]
+name = "extract-preparse-cpp"
+version = "1.0.0"
+dependencies = [
+ "extract-preparse-common",
+ "regex",
+ "source-files",
+]
+
+[[package]]
+name = "extract-preparse-csharp"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-preparse-text",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-preparse-kotlin"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-preparse-text",
+ "kernel",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-preparse-methods"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-preparse-text",
+ "kernel",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-preparse-pointers"
+version = "1.0.0"
+dependencies = [
+ "kernel",
+]
+
+[[package]]
+name = "extract-preparse-text"
+version = "1.0.0"
+dependencies = [
+ "extract-preparse-c",
+ "extract-preparse-cpp",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-razor"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-kernel",
+ "extract-sfc",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-recovery"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-fallback",
+ "extract-kernel",
+ "extract-preparse-ccpp",
+ "extract-preparse-csharp",
+ "extract-preparse-kotlin",
+ "extract-preparse-methods",
+ "extract-preparse-text",
+ "serde",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "extract-rust-calls"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+]
+
+[[package]]
+name = "extract-rust-refs"
+version = "1.0.0"
+dependencies = [
+ "extract-kernel",
+ "extract-rust-calls",
+ "kernel",
+ "shared",
+]
+
+[[package]]
+name = "extract-sfc"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-kernel",
+ "kernel",
+ "regex",
+ "shared",
+ "source-files",
 ]
 
 [[package]]
@@ -1055,14 +2922,102 @@ dependencies = [
 ]
 
 [[package]]
+name = "extract-svelte"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-sfc",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
 name = "extract-terraform"
+version = "1.0.0"
+dependencies = [
+ "extract-terraform-blocks",
+]
+
+[[package]]
+name = "extract-terraform-blocks"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-terraform-expressions",
+ "shared",
+ "tree-sitter",
+]
+
+[[package]]
+name = "extract-terraform-expressions"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-vbnet"
 version = "1.0.0"
 dependencies = [
  "extract-base",
  "kernel-grammars",
  "shared",
+ "source-files",
  "tree-sitter",
  "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-vue"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "extract-sfc",
+ "extract-vue-template",
+ "kernel",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-vue-template"
+version = "1.0.0"
+dependencies = [
+ "extract-sfc",
+ "regex",
+ "source-files",
+]
+
+[[package]]
+name = "extract-walkers"
+version = "1.0.0"
+dependencies = [
+ "extract-arkts",
+ "extract-base",
+ "extract-cfml",
+ "extract-cobol",
+ "extract-erlang",
+ "extract-nix",
+ "extract-objc",
+ "extract-pascal",
+ "extract-solidity",
+ "extract-terraform",
+ "extract-vbnet",
+ "shared",
+]
+
+[[package]]
+name = "extract-xiu"
+version = "1.0.0"
+dependencies = [
+ "kernel",
+ "shared",
+ "tree-sitter",
 ]
 
 [[package]]
@@ -1246,12 +3201,119 @@ dependencies = [
 name = "graph"
 version = "1.0.0"
 dependencies = [
+ "graph-copybooks",
+ "graph-disk",
+ "graph-go",
+ "graph-hierarchy",
+ "graph-hops",
+ "graph-lookup",
+ "graph-queries",
+ "graph-reader",
+ "graph-sites",
+ "graph-store",
+ "graph-test-code",
+ "graph-traversal",
+]
+
+[[package]]
+name = "graph-copybooks"
+version = "1.0.0"
+dependencies = [
+ "graph-reader",
  "regex",
- "search",
+ "shared",
+]
+
+[[package]]
+name = "graph-disk"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "graph-go"
+version = "1.0.0"
+dependencies = [
+ "graph-disk",
+ "shared",
+]
+
+[[package]]
+name = "graph-hierarchy"
+version = "1.0.0"
+dependencies = [
+ "graph-reader",
  "serde_json",
  "shared",
+]
+
+[[package]]
+name = "graph-hops"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "graph-lookup"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "shared",
+]
+
+[[package]]
+name = "graph-queries"
+version = "1.0.0"
+dependencies = [
+ "graph-reader",
+ "graph-traversal",
+ "regex",
+ "shared",
+]
+
+[[package]]
+name = "graph-reader"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "graph-sites"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "graph-store"
+version = "1.0.0"
+dependencies = [
+ "graph-lookup",
+ "graph-reader",
+ "search",
+ "shared",
  "store",
+]
+
+[[package]]
+name = "graph-test-code"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "shared",
  "strip-comments",
+]
+
+[[package]]
+name = "graph-traversal"
+version = "1.0.0"
+dependencies = [
+ "graph-reader",
+ "shared",
 ]
 
 [[package]]
@@ -1292,12 +3354,40 @@ name = "host-lock"
 version = "1.0.0"
 dependencies = [
  "ccsrv-lock",
- "libc",
+ "host-lock-index",
+ "host-lock-rebuild",
+ "host-lock-writer",
+]
+
+[[package]]
+name = "host-lock-index"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "host-lock-rebuild"
+version = "1.0.0"
+dependencies = [
+ "ccsrv-lock",
+ "host-lock-index",
+ "host-lock-writer",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "host-lock-writer"
+version = "1.0.0"
+dependencies = [
+ "ccsrv-lock",
+ "host-lock-index",
  "serde",
  "serde_json",
  "shared",
  "store",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1353,8 +3443,74 @@ dependencies = [
 name = "index"
 version = "1.0.0"
 dependencies = [
- "extract",
+ "index-build",
+ "index-changes",
+ "index-engine",
+ "index-extract",
+ "index-frameworks",
+ "index-git",
+ "index-hooks",
+ "index-overlay",
+ "index-pool",
+ "index-project",
+ "index-search",
+ "index-status",
+ "index-sync",
+ "index-types",
+ "index-workers",
+]
+
+[[package]]
+name = "index-build"
+version = "1.0.0"
+dependencies = [
  "extract-base",
+ "index-build",
+ "index-extract",
+ "index-frameworks",
+ "index-git",
+ "index-resolution",
+ "index-search",
+ "index-stamps",
+ "index-status",
+ "index-types",
+ "index-workers",
+ "repo-state",
+ "resolve",
+ "search",
+ "shared",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "index-changes"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "index-workers",
+ "repo-state",
+ "shared",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "index-engine"
+version = "1.0.0"
+dependencies = [
+ "index-build",
+ "index-changes",
+ "index-frameworks",
+ "index-git",
+ "index-rebind",
+ "index-replacement",
+ "index-resolution",
+ "index-search",
+ "index-stamps",
+ "index-status",
+ "index-sync",
+ "index-types",
  "repo-state",
  "resolve",
  "resolve-base",
@@ -1364,6 +3520,205 @@ dependencies = [
  "source-files",
  "store",
  "watcher",
+]
+
+[[package]]
+name = "index-extract"
+version = "1.0.0"
+dependencies = [
+ "extract",
+ "extract-base",
+ "index-extract",
+ "index-types",
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "shared",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "index-frameworks"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "index-git"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "serde_json",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "index-hooks"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "shared",
+]
+
+[[package]]
+name = "index-overlay"
+version = "1.0.0"
+dependencies = [
+ "index-changes",
+ "index-engine",
+ "index-git",
+ "index-project",
+ "index-search",
+ "index-stamps",
+ "index-status",
+ "index-sync",
+ "index-types",
+ "repo-state",
+ "search",
+ "serde_json",
+ "source-files",
+ "store",
+ "watcher",
+]
+
+[[package]]
+name = "index-pool"
+version = "1.0.0"
+dependencies = [
+ "index-pool",
+]
+
+[[package]]
+name = "index-project"
+version = "1.0.0"
+dependencies = [
+ "index-build",
+ "index-changes",
+ "index-engine",
+ "index-git",
+ "index-search",
+ "index-sync",
+ "index-types",
+ "search",
+ "shared",
+ "source-files",
+ "store",
+ "watcher",
+]
+
+[[package]]
+name = "index-rebind"
+version = "1.0.0"
+dependencies = [
+ "index-resolution",
+ "index-sync",
+ "index-types",
+ "resolve",
+ "resolve-base",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "index-replacement"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "index-build",
+ "index-extract",
+ "index-frameworks",
+ "index-sync",
+ "index-types",
+ "index-workers",
+ "resolve-base",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "index-resolution"
+version = "1.0.0"
+dependencies = [
+ "index-extract",
+ "index-pool",
+ "index-types",
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "store",
+]
+
+[[package]]
+name = "index-search"
+version = "1.0.0"
+dependencies = [
+ "search",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "index-stamps"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "index-frameworks",
+ "index-git",
+ "index-status",
+ "index-types",
+ "repo-state",
+ "resolve-base",
+ "serde_json",
+ "shared",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "index-status"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "index-frameworks",
+ "index-git",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "index-sync"
+version = "1.0.0"
+dependencies = [
+ "index-types",
+ "resolve",
+ "store",
+]
+
+[[package]]
+name = "index-types"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "repo-state",
+ "resolve",
+ "shared",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "index-workers"
+version = "1.0.0"
+dependencies = [
+ "index-workers",
 ]
 
 [[package]]
@@ -1979,37 +4334,2633 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "repo-state"
 version = "1.0.0"
 dependencies = [
- "index",
+ "repo-state-candidates",
+ "repo-state-freshness",
+ "repo-state-git",
+ "repo-state-worktrees",
+]
+
+[[package]]
+name = "repo-state-candidates"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "repo-state-freshness"
+version = "1.0.0"
+dependencies = [
+ "repo-state-candidates",
  "shared",
  "source-files",
  "store",
+]
+
+[[package]]
+name = "repo-state-git"
+version = "1.0.0"
+dependencies = [
+ "shared",
  "vcs",
+]
+
+[[package]]
+name = "repo-state-worktrees"
+version = "1.0.0"
+dependencies = [
+ "repo-state-git",
+ "shared",
 ]
 
 [[package]]
 name = "resolve"
 version = "1.0.0"
 dependencies = [
- "extract",
- "regex",
- "resolve-base",
- "serde_json",
- "shared",
- "source-files",
- "store",
- "strip-comments",
+ "resolve-const-alias",
+ "resolve-driver",
+ "resolve-exact",
+ "resolve-framework-api",
+ "resolve-frameworks",
+ "resolve-go-memo",
+ "resolve-interface",
+ "resolve-js-code-binds-name",
+ "resolve-jsx-candidates",
+ "resolve-jsx-code",
+ "resolve-jsx-files",
+ "resolve-jsx-tags",
+ "resolve-matching",
+ "resolve-mybatis",
+ "resolve-name-memo",
+ "resolve-objc",
+ "resolve-pascal-form",
+ "resolve-paths",
+ "resolve-qualified",
+ "resolve-rank",
+ "resolve-react-components",
+ "resolve-react-loaders",
+ "resolve-rust-context",
+ "resolve-rust-layout",
+ "resolve-rust-roots",
+ "resolve-standard-methods",
+ "resolve-store-driver",
+ "resolve-store-parallel",
+ "resolve-store-results",
+ "resolve-sveltekit",
+ "resolve-swift-call-shape",
+ "resolve-swift-calls",
+ "resolve-swift-module",
+ "resolve-swift-paths",
+ "resolve-synthesis",
+ "resolve-synthesis-graph",
+ "resolve-test-request",
 ]
 
 [[package]]
 name = "resolve-base"
 version = "1.0.0"
 dependencies = [
+ "resolve-base-aliases",
+ "resolve-base-cache",
+ "resolve-base-cargo",
+ "resolve-base-config",
+ "resolve-base-generics",
+ "resolve-base-imports",
+ "resolve-base-jsonc",
+ "resolve-base-model",
+ "resolve-base-objects",
+ "resolve-base-packages",
+ "resolve-base-paths",
+ "resolve-base-paths-import",
+ "resolve-base-python",
+ "resolve-base-resolver",
+ "resolve-base-resurrect",
+ "resolve-base-snapshot",
+ "resolve-base-store",
+ "resolve-base-text",
+]
+
+[[package]]
+name = "resolve-base-aliases"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-jsonc",
+ "resolve-base-model",
+ "resolve-base-paths",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-cache"
+version = "1.0.0"
+dependencies = [
  "regex",
+]
+
+[[package]]
+name = "resolve-base-cargo"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-glob",
+ "resolve-base-model",
+ "resolve-base-paths",
+]
+
+[[package]]
+name = "resolve-base-config"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-aliases",
+ "resolve-base-jsonc",
+ "resolve-base-model",
+ "resolve-base-packages",
+ "resolve-base-paths",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-disk"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-base-exports"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-model",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-generics"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-model",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-glob"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-glob-vm",
+]
+
+[[package]]
+name = "resolve-base-glob-vm"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-base-imports"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-base-jsonc"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-model",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "resolve-base-jvm"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-imports",
+ "resolve-base-model",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-model"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-model",
+ "resolve-base-paths",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-base-modules"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-model",
+ "resolve-base-paths",
+]
+
+[[package]]
+name = "resolve-base-objects"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-model",
+ "resolve-base-text",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-base-packages"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-jsonc",
+ "resolve-base-model",
+ "resolve-base-paths",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "resolve-base-paths"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-base-paths-import"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-aliases",
+ "resolve-base-config",
+ "resolve-base-model",
+ "resolve-base-modules",
+ "resolve-base-packages",
+ "resolve-base-paths",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-python"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-python-scope",
+ "resolve-base-python-text",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-python-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-cache",
+ "resolve-base-model",
+ "resolve-base-python-text",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-base-python-text"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-model",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-resolver"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-config",
+ "resolve-base-exports",
+ "resolve-base-imports",
+ "resolve-base-jvm",
+ "resolve-base-model",
+ "resolve-base-objects",
+ "resolve-base-paths",
+ "resolve-base-paths-import",
+ "resolve-base-python",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-resurrect"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-base-snapshot"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base-aliases",
+ "resolve-base-cargo",
+ "resolve-base-config",
+ "resolve-base-jsonc",
+ "resolve-base-model",
+ "resolve-base-paths",
+ "resolve-base-paths-import",
  "serde_json",
  "sha2 0.10.9",
  "shared",
+]
+
+[[package]]
+name = "resolve-base-store"
+version = "1.0.0"
+dependencies = [
+ "resolve-base-cache",
+ "resolve-base-disk",
+ "resolve-base-model",
+ "resolve-base-paths",
+ "resolve-base-timing",
+ "shared",
  "store",
+]
+
+[[package]]
+name = "resolve-base-text"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-base-timing"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-callbacks"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-qualifiers",
+ "resolve-import-scope",
+ "resolve-javascript",
+ "resolve-python-builtins",
+ "resolve-standard-methods",
+ "resolve-syntax",
+ "resolve-visibility",
+ "shared",
+]
+
+[[package]]
+name = "resolve-cfml"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-lua",
+ "resolve-qualified",
+ "resolve-visibility",
+ "shared",
+]
+
+[[package]]
+name = "resolve-chunk-queue"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "resolve-class-calls"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-import-scope",
+ "resolve-javascript",
+ "resolve-local-types",
+ "resolve-member-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
+ "resolve-objc-members",
+ "resolve-php",
+ "resolve-rank",
+ "resolve-receiver-words",
+ "resolve-ruby-scope",
+ "resolve-rust-calls",
+ "resolve-rust-context",
+ "resolve-rust-modules",
+ "resolve-swift-paths",
+ "resolve-visibility",
+ "shared",
+]
+
+[[package]]
+name = "resolve-const-alias"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-object-literal",
+ "resolve-import-scope",
+ "resolve-jsx-candidates",
+ "resolve-literal-holder",
+ "resolve-react-bindings",
+ "resolve-syntax",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+ "store",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-cpp-headers"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-macros",
+ "resolve-cpp-syntax",
+ "resolve-cpp-templates",
+ "resolve-qualified",
+ "shared",
+]
+
+[[package]]
+name = "resolve-cpp-lookup"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-cpp-headers",
+ "resolve-cpp-syntax",
+ "resolve-cpp-templates",
+ "resolve-rank",
+ "shared",
+]
+
+[[package]]
+name = "resolve-cpp-macros"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-syntax",
+ "resolve-syntax",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "resolve-cpp-overloads"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-syntax",
+ "resolve-cpp-templates",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-cpp-receiver"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-headers",
+ "resolve-cpp-lookup",
+ "resolve-cpp-macros",
+ "resolve-cpp-overloads",
+ "resolve-cpp-syntax",
+ "resolve-cpp-templates",
+ "resolve-cpp-using",
+ "shared",
+]
+
+[[package]]
+name = "resolve-cpp-syntax"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-syntax",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-cpp-templates"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-cpp-using"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-headers",
+ "resolve-cpp-lookup",
+ "resolve-cpp-macros",
+ "resolve-cpp-syntax",
+ "resolve-cpp-templates",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-csharp-memo"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-csharp-receiver"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-class-calls",
+ "resolve-csharp-scope",
+ "resolve-csharp-visibility",
+ "resolve-method-guesses",
+ "resolve-method-on-type",
+ "resolve-name-memo",
+ "resolve-receiver-words",
+ "resolve-swift-paths",
+]
+
+[[package]]
+name = "resolve-csharp-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-csharp-memo",
+ "resolve-js-bindings",
+ "resolve-name-memo",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-csharp-visibility"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-csharp-scope",
+ "resolve-local-types",
+ "resolve-name-memo",
+ "shared",
+]
+
+[[package]]
+name = "resolve-dart-bindings"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-dart-blocks",
+ "resolve-dart-lexer",
+]
+
+[[package]]
+name = "resolve-dart-blocks"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-dart-lexer",
+]
+
+[[package]]
+name = "resolve-dart-chain-text"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-dart-lexer",
+ "resolve-dart-members-lineage",
+ "resolve-swift-labels",
+ "resolve-syntax",
+]
+
+[[package]]
+name = "resolve-dart-chain-type"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-dart-chain-text",
+ "resolve-dart-lexer",
+ "resolve-dart-library",
+ "resolve-dart-locals",
+ "resolve-dart-members",
+ "resolve-dart-scope",
+ "resolve-member-types",
+ "resolve-name-memo",
+ "resolve-receiver-patterns",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-dart-directives"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-dart-lexer"
+version = "1.0.0"
+dependencies = [
+ "resolve-syntax",
+]
+
+[[package]]
+name = "resolve-dart-library"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-dart-directives",
+ "resolve-dart-packages",
+ "resolve-name-memo",
+]
+
+[[package]]
+name = "resolve-dart-locals"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-dart-bindings",
+ "resolve-dart-blocks",
+ "resolve-dart-chain-text",
+ "resolve-dart-lexer",
+ "resolve-name-memo",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-dart-members"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-dart-chain-text",
+ "resolve-dart-lexer",
+ "resolve-dart-library",
+ "resolve-dart-locals",
+ "resolve-dart-members-lineage",
+ "resolve-dart-scope",
+ "resolve-local-types",
+ "resolve-member-types",
+ "resolve-name-memo",
+ "resolve-rank",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-dart-members-lineage"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-dart-memo"
+version = "1.0.0"
+dependencies = [
+ "resolve-dart-bindings",
+ "resolve-dart-chain-text",
+ "resolve-dart-directives",
+]
+
+[[package]]
+name = "resolve-dart-packages"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-dart-directives",
+ "resolve-name-memo",
+ "shared",
+]
+
+[[package]]
+name = "resolve-dart-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-dart-library",
+ "resolve-name-memo",
+ "resolve-visibility",
+ "shared",
+]
+
+[[package]]
+name = "resolve-driver"
+version = "1.0.0"
+dependencies = [
+ "extract",
+ "resolve-base",
+ "resolve-callbacks",
+ "resolve-cfml",
+ "resolve-cpp-headers",
+ "resolve-cpp-lookup",
+ "resolve-cpp-macros",
+ "resolve-cpp-receiver",
+ "resolve-cpp-templates",
+ "resolve-cpp-using",
+ "resolve-dart-chain-type",
+ "resolve-dart-locals",
+ "resolve-dart-members",
+ "resolve-dart-scope",
+ "resolve-exact",
+ "resolve-filters",
+ "resolve-framework-api",
+ "resolve-framework-syntax",
+ "resolve-frameworks",
+ "resolve-gates",
+ "resolve-go-calls",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-qualifiers",
+ "resolve-javascript",
+ "resolve-lua",
+ "resolve-matching",
+ "resolve-name-memo",
+ "resolve-pascal-calls",
+ "resolve-pascal-outline",
+ "resolve-pascal-parenless",
+ "resolve-qualified",
+ "resolve-run-scope",
+ "resolve-rust-call-shape",
+ "resolve-rust-calls",
+ "resolve-rust-context",
+ "resolve-rust-lookup",
+ "resolve-rust-receivers",
+ "resolve-rust-scope",
+ "resolve-standard-methods",
+ "resolve-swift-calls",
+ "resolve-swift-labels",
+ "resolve-swift-paths",
+ "resolve-vbnet",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "resolve-enclosing-scope"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-method-on-type",
+ "resolve-swift-paths",
+ "resolve-written-receiver",
+ "shared",
+]
+
+[[package]]
+name = "resolve-exact"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-dart-members",
+ "resolve-dart-scope",
+ "resolve-enclosing-scope",
+ "resolve-filters",
+ "resolve-go-memo",
+ "resolve-javascript",
+ "resolve-js-bindings",
+ "resolve-js-code-binds-name",
+ "resolve-name-memo",
+ "resolve-objc",
+ "resolve-rank",
+ "resolve-ruby-scope",
+ "resolve-rust-call-shape",
+ "resolve-rust-context",
+ "resolve-rust-scope",
+ "resolve-rust-types",
+ "resolve-standard-methods",
+ "resolve-swift-call-shape",
+ "resolve-visibility",
+ "resolve-written-receiver",
+ "shared",
+]
+
+[[package]]
+name = "resolve-filters"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-csharp-visibility",
+ "resolve-dart-scope",
+ "resolve-java-scope",
+ "resolve-javascript",
+ "resolve-js-bindings",
+ "resolve-name-memo",
+ "resolve-objc",
+ "resolve-php",
+ "resolve-python-filter",
+ "resolve-ruby-scope",
+ "resolve-scala-scope",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-api"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-rust-context",
+ "resolve-visibility",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-aspnet"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-csharp-scope",
+ "resolve-framework-api",
+ "resolve-name-memo",
+ "resolve-rust-context",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-astro"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-cics"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-rust-context",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-express"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-package-deps",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-framework-go"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-framework-href"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+]
+
+[[package]]
+name = "resolve-framework-navigation"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-href",
+ "resolve-framework-package-deps",
+ "resolve-framework-route-table",
+ "resolve-framework-syntax",
+ "resolve-framework-vue-router",
+ "resolve-rust-context",
+ "resolve-syntax",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-object-literal"
+version = "1.0.0"
+dependencies = [
+ "resolve-framework-syntax",
+ "resolve-syntax",
+]
+
+[[package]]
+name = "resolve-framework-package-deps"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "serde_json",
+]
+
+[[package]]
+name = "resolve-framework-route-table"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-href",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-rust"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "resolve-rust-scope",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-framework-spring"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-object-literal",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "resolve-syntax",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-framework-svelte"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-sveltekit-router"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-href",
+ "resolve-framework-package-deps",
+ "resolve-framework-route-table",
+ "resolve-rust-context",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-swift"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-syntax",
+ "resolve-rust-context",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-framework-swift-objc"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-rust-context",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-syntax"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-terraform"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-rust-context",
+ "shared",
+]
+
+[[package]]
+name = "resolve-framework-vue-router"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-href",
+ "resolve-framework-object-literal",
+ "resolve-framework-route-table",
+ "resolve-import-scope",
+ "resolve-syntax",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-frameworks"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-framework-api",
+ "resolve-framework-aspnet",
+ "resolve-framework-astro",
+ "resolve-framework-cics",
+ "resolve-framework-express",
+ "resolve-framework-go",
+ "resolve-framework-navigation",
+ "resolve-framework-rust",
+ "resolve-framework-spring",
+ "resolve-framework-svelte",
+ "resolve-framework-sveltekit-router",
+ "resolve-framework-swift",
+ "resolve-framework-swift-objc",
+ "resolve-framework-terraform",
+ "resolve-rust-context",
+ "shared",
+]
+
+[[package]]
+name = "resolve-gates"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-filters",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-qualifiers",
+ "resolve-go-types",
+ "resolve-go-values",
+ "resolve-javascript",
+ "resolve-qualified",
+ "resolve-visibility",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-calls"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-qualifiers",
+ "resolve-go-syntax",
+ "resolve-go-types",
+ "resolve-go-values",
+ "resolve-rank",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-declarations"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-go-packages",
+]
+
+[[package]]
+name = "resolve-go-implements"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-qualifiers",
+ "resolve-go-standard",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-go-memo"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-go-packages",
+ "resolve-go-scope",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-method-contains"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-packages"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-go-qualifiers"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-declarations",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-scope",
+ "resolve-js-bindings",
+ "resolve-rank",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-declarations",
+ "resolve-go-packages",
+]
+
+[[package]]
+name = "resolve-go-specs"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-scope",
+ "resolve-go-syntax",
+ "resolve-go-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-standard"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-syntax"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-go-declarations",
+ "resolve-go-packages",
+ "resolve-go-scope",
+]
+
+[[package]]
+name = "resolve-go-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-method-on-type",
+ "resolve-rank",
+ "resolve-swift-paths",
+ "shared",
+]
+
+[[package]]
+name = "resolve-go-values"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-declarations",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-qualifiers",
+ "resolve-go-scope",
+ "resolve-go-specs",
+ "resolve-go-syntax",
+ "resolve-go-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-import-scope"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-javascript",
+ "resolve-js-bindings",
+ "resolve-name-memo",
+ "shared",
+]
+
+[[package]]
+name = "resolve-interface"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-implements",
+ "resolve-go-standard",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-java-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-name-memo",
+ "shared",
+]
+
+[[package]]
+name = "resolve-javascript"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-js-bindings"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-framework-object-literal",
+ "resolve-javascript",
+ "resolve-name-memo",
+ "resolve-syntax",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-js-code-binds-name"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-object-literal",
+ "resolve-syntax",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-jsx-candidates"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "resolve-jsx-code"
+version = "1.0.0"
+dependencies = [
+ "resolve-jsx-tokens",
+]
+
+[[package]]
+name = "resolve-jsx-files"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-import-scope",
+ "resolve-jsx-scopes",
+ "resolve-react-components",
+ "shared",
+]
+
+[[package]]
+name = "resolve-jsx-scopes"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-jsx-candidates",
+ "resolve-jsx-syntax",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-jsx-syntax"
+version = "1.0.0"
+dependencies = [
+ "resolve-syntax",
+]
+
+[[package]]
+name = "resolve-jsx-tags"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-import-scope",
+ "resolve-js-code-binds-name",
+ "resolve-jsx-candidates",
+ "resolve-jsx-code",
+ "resolve-jsx-files",
+ "resolve-jsx-scopes",
+ "resolve-react-loaders",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-jsx-tokens"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-jvm-receiver"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-member-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
+ "resolve-receiver-patterns",
+ "resolve-swift-paths",
+ "shared",
+]
+
+[[package]]
+name = "resolve-literal-holder"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-javascript",
+ "resolve-js-code-binds-name",
+ "resolve-written-receiver",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-local-types"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-go-declarations",
+ "resolve-go-memo",
+ "resolve-go-qualifiers",
+ "resolve-go-syntax",
+ "resolve-go-types",
+ "resolve-go-values",
+ "resolve-member-types",
+ "resolve-receiver-patterns",
+ "shared",
+]
+
+[[package]]
+name = "resolve-lua"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-receiver-words",
+ "shared",
+]
+
+[[package]]
+name = "resolve-lua-receiver"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-class-calls",
+ "resolve-method-guesses",
+ "resolve-name-memo",
+ "resolve-qualified",
+ "resolve-receiver-words",
+ "resolve-swift-paths",
+]
+
+[[package]]
+name = "resolve-matching"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-cpp-overloads",
+ "resolve-cpp-syntax",
+ "resolve-dart-library",
+ "resolve-dart-members",
+ "resolve-exact",
+ "resolve-go-memo",
+ "resolve-import-scope",
+ "resolve-javascript",
+ "resolve-jvm-receiver",
+ "resolve-method-on-type",
+ "resolve-name-memo",
+ "resolve-qualified",
+ "resolve-rank",
+ "resolve-receiver",
+ "resolve-receiver-words",
+ "resolve-rust-context",
+ "resolve-rust-receivers",
+ "resolve-rust-type-lookup",
+ "resolve-standard-methods",
+ "resolve-swift-paths",
+ "resolve-ts-fields",
+ "resolve-visibility",
+ "resolve-written-receiver",
+ "shared",
+]
+
+[[package]]
+name = "resolve-member-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-receiver-patterns",
+ "resolve-run-scope",
+ "shared",
+]
+
+[[package]]
+name = "resolve-merge-chunks"
+version = "1.0.0"
+dependencies = [
+ "resolve-store-results",
+]
+
+[[package]]
+name = "resolve-method-guesses"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-class-calls",
+ "resolve-csharp-visibility",
+ "resolve-dart-members",
+ "resolve-import-scope",
+ "resolve-javascript",
+ "resolve-lua",
+ "resolve-method-owners",
+ "resolve-name-memo",
+ "resolve-objc",
+ "resolve-php",
+ "resolve-python-builtins",
+ "resolve-rank",
+ "resolve-receiver-words",
+ "resolve-ruby-scope",
+ "resolve-standard-methods",
+ "resolve-swift-paths",
+ "resolve-vbnet-source",
+ "resolve-visibility",
+ "shared",
+]
+
+[[package]]
+name = "resolve-method-on-type"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-rank",
+ "resolve-ruby-scope",
+ "resolve-rust-context",
+ "resolve-rust-modules",
+ "resolve-swift-calls",
+ "resolve-swift-paths",
+ "shared",
+]
+
+[[package]]
+name = "resolve-method-owners"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-member-types",
+ "resolve-rank",
+ "resolve-receiver-words",
+ "resolve-swift-call-shape",
+ "resolve-vbnet-source",
+ "shared",
+]
+
+[[package]]
+name = "resolve-mybatis"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-name-memo"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-csharp-memo",
+ "resolve-dart-memo",
+ "resolve-ruby-scope",
+ "resolve-ts-declarations",
+]
+
+[[package]]
+name = "resolve-objc"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-objc-members",
+ "shared",
+]
+
+[[package]]
+name = "resolve-objc-members"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-calls"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-pascal-outline",
+ "resolve-pascal-routines",
+ "resolve-pascal-types",
+ "resolve-pascal-units",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-form"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-outline"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-parenless"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-pascal-calls",
+ "resolve-pascal-outline",
+ "resolve-pascal-routines",
+ "resolve-pascal-types",
+ "resolve-pascal-units",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-routines"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-pascal-outline",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-method-owners",
+ "resolve-pascal-outline",
+ "resolve-pascal-routines",
+ "resolve-pascal-units",
+ "shared",
+]
+
+[[package]]
+name = "resolve-pascal-units"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-pascal-outline",
+ "resolve-pascal-routines",
+ "shared",
+]
+
+[[package]]
+name = "resolve-paths"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-rust-context",
+ "resolve-rust-layout",
+ "resolve-rust-modules",
+]
+
+[[package]]
+name = "resolve-php"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-local-types",
+ "resolve-method-on-type",
+ "resolve-method-owners",
+ "resolve-receiver-patterns",
+ "resolve-receiver-words",
+ "resolve-swift-paths",
+ "shared",
+]
+
+[[package]]
+name = "resolve-php-receiver"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-local-types",
+ "resolve-method-guesses",
+ "resolve-method-on-type",
+ "resolve-name-memo",
+ "resolve-php",
+ "resolve-receiver-words",
+ "resolve-swift-paths",
+]
+
+[[package]]
+name = "resolve-python-attributes"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-python-builtins",
+ "resolve-python-classes",
+ "resolve-python-methods",
+ "resolve-python-module-scope",
+ "resolve-python-text",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-python-builtins"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-import-scope",
+ "resolve-python-classes",
+ "resolve-python-module-scope",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-python-classes"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-python-module-scope",
+ "resolve-python-text",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-python-filter"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-js-bindings",
+ "resolve-name-memo",
+ "resolve-python-fixtures",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-python-fixtures"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-python-globals"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-python-builtins",
+ "resolve-python-module-scope",
+ "shared",
+]
+
+[[package]]
+name = "resolve-python-methods"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-python-globals",
+ "shared",
+]
+
+[[package]]
+name = "resolve-python-module-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-import-scope",
+ "shared",
+]
+
+[[package]]
+name = "resolve-python-text"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+]
+
+[[package]]
+name = "resolve-qualified"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-qualifiers",
+ "resolve-rank",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rank"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-react-bindings"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-object-literal",
+ "resolve-syntax",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-react-components"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-import-scope",
+ "resolve-react-bindings",
+ "resolve-react-loaders",
+ "resolve-react-scopes",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-react-loaders"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-object-literal",
+ "resolve-react-bindings",
+ "resolve-react-scopes",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-react-scopes"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-framework-object-literal",
+ "resolve-react-bindings",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-receiver"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-class-calls",
+ "resolve-csharp-receiver",
+ "resolve-go-memo",
+ "resolve-go-qualifiers",
+ "resolve-go-values",
+ "resolve-literal-holder",
+ "resolve-local-types",
+ "resolve-lua-receiver",
+ "resolve-method-guesses",
+ "resolve-method-on-type",
+ "resolve-method-owners",
+ "resolve-name-memo",
+ "resolve-php-receiver",
+ "resolve-python-attributes",
+ "resolve-python-builtins",
+ "resolve-python-fixtures",
+ "resolve-python-globals",
+ "resolve-python-module-scope",
+ "resolve-qualified",
+ "resolve-receiver-words",
+ "resolve-standard-methods",
+ "resolve-swift-paths",
+ "resolve-vbnet",
+ "resolve-written-receiver",
+ "shared",
+]
+
+[[package]]
+name = "resolve-receiver-patterns"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-receiver-words"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "shared",
+]
+
+[[package]]
+name = "resolve-resolver-pool"
+version = "1.0.0"
+dependencies = [
+ "resolve-chunk-queue",
+ "resolve-merge-chunks",
+ "resolve-store-results",
+ "shared",
+]
+
+[[package]]
+name = "resolve-ruby-scope"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-run-scope"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+]
+
+[[package]]
+name = "resolve-rust-bindings"
+version = "1.0.0"
+dependencies = [
+ "resolve-rust-blocks",
+ "resolve-rust-tokens",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-rust-blocks"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-rust-tokens",
+]
+
+[[package]]
+name = "resolve-rust-call-shape"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-receiver-words",
+ "resolve-rust-context",
+ "resolve-rust-members",
+ "resolve-rust-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-calls"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-bindings",
+ "resolve-rust-blocks",
+ "resolve-rust-call-shape",
+ "resolve-rust-context",
+ "resolve-rust-impls",
+ "resolve-rust-items",
+ "resolve-rust-roots",
+ "resolve-rust-scope",
+ "resolve-rust-tokens",
+ "resolve-rust-type-lookup",
+ "resolve-rust-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-cargo"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-rust-context"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-lua",
+ "resolve-objc",
+ "resolve-rust-blocks",
+ "resolve-rust-cargo",
+ "resolve-rust-layout",
+ "resolve-rust-members",
+ "resolve-rust-uses",
+ "resolve-visibility",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-rust-dispatch"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-rust-call-shape",
+ "resolve-rust-calls",
+ "resolve-rust-context",
+ "resolve-rust-impls",
+ "resolve-rust-type-lookup",
+ "resolve-rust-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-impls"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-context",
+ "resolve-rust-items",
+ "resolve-rust-members",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-items"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-rust-context",
+ "resolve-rust-layout",
+ "resolve-rust-modules",
+ "resolve-rust-roots",
+ "resolve-rust-uses",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-layout"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-rust-lookup"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-blocks",
+ "resolve-rust-cargo",
+ "resolve-rust-context",
+ "resolve-rust-impls",
+ "resolve-rust-items",
+ "resolve-rust-layout",
+ "resolve-rust-members",
+ "resolve-rust-modules",
+ "resolve-rust-roots",
+ "resolve-rust-scope",
+ "resolve-rust-tokens",
+ "resolve-rust-types",
+ "resolve-rust-uses",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-members"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-modules"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-rust-cargo",
+ "resolve-rust-context",
+ "resolve-rust-layout",
+ "resolve-rust-roots",
+ "resolve-rust-uses",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-receivers"
+version = "1.0.0"
+dependencies = [
+ "extract",
+ "regex",
+ "resolve-base",
+ "resolve-rust-bindings",
+ "resolve-rust-blocks",
+ "resolve-rust-call-shape",
+ "resolve-rust-calls",
+ "resolve-rust-context",
+ "resolve-rust-dispatch",
+ "resolve-rust-impls",
+ "resolve-rust-lookup",
+ "resolve-rust-members",
+ "resolve-rust-roots",
+ "resolve-rust-scope",
+ "resolve-rust-tokens",
+ "resolve-rust-type-lookup",
+ "resolve-rust-types",
+ "resolve-rust-values",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-roots"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-cargo",
+ "resolve-rust-context",
+ "resolve-rust-layout",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-bindings",
+ "resolve-rust-blocks",
+ "resolve-rust-context",
+ "resolve-rust-impls",
+ "resolve-rust-items",
+ "resolve-rust-layout",
+ "resolve-rust-members",
+ "resolve-rust-modules",
+ "resolve-rust-roots",
+ "resolve-rust-uses",
+ "resolve-syntax",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-rust-tokens"
+version = "1.0.0"
+dependencies = [
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-rust-type-lookup"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-rust-context",
+ "resolve-rust-items",
+ "resolve-rust-layout",
+ "resolve-rust-lookup",
+ "resolve-rust-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-bindings",
+ "resolve-rust-blocks",
+ "resolve-rust-context",
+ "resolve-rust-impls",
+ "resolve-rust-roots",
+ "resolve-rust-scope",
+ "resolve-rust-tokens",
+ "shared",
+]
+
+[[package]]
+name = "resolve-rust-uses"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-rust-tokens",
+]
+
+[[package]]
+name = "resolve-rust-values"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rust-bindings",
+ "resolve-rust-blocks",
+ "resolve-rust-calls",
+ "resolve-rust-context",
+ "resolve-rust-dispatch",
+ "resolve-rust-lookup",
+ "resolve-rust-roots",
+ "resolve-rust-scope",
+ "resolve-rust-tokens",
+ "resolve-rust-type-lookup",
+ "resolve-rust-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-scala-scope"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-name-memo",
+ "resolve-receiver-words",
+ "resolve-scala-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-scala-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-standard-methods"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-go-qualifiers",
+ "resolve-go-syntax",
+ "resolve-go-types",
+ "resolve-go-values",
+ "resolve-local-types",
+ "resolve-method-owners",
+ "resolve-python-builtins",
+ "resolve-rank",
+ "resolve-receiver-patterns",
+ "resolve-receiver-words",
+ "resolve-swift-builtins",
+ "resolve-swift-call-shape",
+ "resolve-swift-labels",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-store-driver"
+version = "1.0.0"
+dependencies = [
+ "extract",
+ "resolve-base",
+ "resolve-driver",
+ "resolve-resolver-pool",
+ "resolve-store-results",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-store-parallel"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-chunk-queue",
+ "resolve-driver",
+ "resolve-resolver-pool",
+ "resolve-store-driver",
+ "resolve-store-results",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-store-results"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-sveltekit"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-href",
+ "resolve-framework-route-table",
+ "resolve-framework-sveltekit-router",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-swift-builtins"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-swift-call-shape"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-member-types",
+ "resolve-objc-members",
+ "resolve-receiver-words",
+ "resolve-run-scope",
+ "resolve-swift-builtins",
+ "shared",
+]
+
+[[package]]
+name = "resolve-swift-calls"
+version = "1.0.0"
+dependencies = [
+ "extract",
+ "regex",
+ "resolve-base",
+ "resolve-rank",
+ "resolve-swift-paths",
+ "resolve-swift-types",
+ "resolve-syntax",
+ "serde_json",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "resolve-swift-labels"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-rust-context",
+ "resolve-swift-module",
+ "shared",
+]
+
+[[package]]
+name = "resolve-swift-module"
+version = "1.0.0"
+
+[[package]]
+name = "resolve-swift-paths"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rank",
+ "resolve-swift-module",
+ "shared",
+]
+
+[[package]]
+name = "resolve-swift-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-rank",
+ "resolve-swift-builtins",
+ "resolve-swift-module",
+ "resolve-swift-paths",
+ "shared",
+]
+
+[[package]]
+name = "resolve-syntax"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "resolve-synthesis"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-const-alias",
+ "resolve-go-implements",
+ "resolve-go-method-contains",
+ "resolve-interface",
+ "resolve-jsx-candidates",
+ "resolve-jsx-files",
+ "resolve-jsx-tags",
+ "resolve-mybatis",
+ "resolve-pascal-form",
+ "resolve-react-components",
+ "resolve-sveltekit",
+ "resolve-synthesis-graph",
+ "resolve-test-request",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-synthesis-graph"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "resolve-test-request"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-framework-object-literal",
+ "resolve-syntax",
+ "resolve-synthesis-graph",
+ "serde_json",
+ "shared",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-ts-declarations"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-method-owners",
+ "resolve-rank",
+ "shared",
+]
+
+[[package]]
+name = "resolve-ts-fields"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-class-calls",
+ "resolve-method-on-type",
+ "resolve-swift-paths",
+ "resolve-ts-declarations",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-vbnet-binding",
+ "resolve-vbnet-lookup",
+ "resolve-vbnet-receiver",
+ "resolve-vbnet-source",
+ "resolve-vbnet-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet-binding"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-vbnet-source",
+ "resolve-vbnet-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet-kinds"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet-lookup"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-vbnet-kinds",
+ "resolve-vbnet-source",
+ "resolve-vbnet-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet-receiver"
+version = "1.0.0"
+dependencies = [
+ "resolve-base",
+ "resolve-vbnet-binding",
+ "resolve-vbnet-kinds",
+ "resolve-vbnet-lookup",
+ "resolve-vbnet-source",
+ "resolve-vbnet-types",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet-source"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-vbnet-kinds",
+ "shared",
+]
+
+[[package]]
+name = "resolve-vbnet-types"
+version = "1.0.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
+name = "resolve-visibility"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-go-memo",
+ "resolve-go-packages",
+ "resolve-literal-holder",
+ "resolve-lua",
+ "resolve-syntax",
+ "shared",
+]
+
+[[package]]
+name = "resolve-written-receiver"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "resolve-base",
+ "resolve-javascript",
+ "resolve-syntax",
+ "shared",
  "strip-comments",
 ]
 
@@ -2083,13 +7034,124 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 name = "search"
 version = "1.0.0"
 dependencies = [
+ "search-bm25",
+ "search-catalog",
+ "search-paths",
+ "search-query",
+ "search-rank",
+ "search-reader",
+ "search-scoring",
+ "search-segments",
+ "search-sidecar",
+ "search-text",
+ "search-writer",
+]
+
+[[package]]
+name = "search-bm25"
+version = "1.0.0"
+dependencies = [
+ "fts-tokens",
+ "shared",
+]
+
+[[package]]
+name = "search-catalog"
+version = "1.0.0"
+dependencies = [
+ "name-segments",
+ "search-query",
+ "search-segments",
+ "search-text",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "search-paths"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "search-text",
+]
+
+[[package]]
+name = "search-query"
+version = "1.0.0"
+dependencies = [
+ "search-text",
+ "shared",
+]
+
+[[package]]
+name = "search-rank"
+version = "1.0.0"
+dependencies = [
+ "fts-tokens",
+ "search-bm25",
+ "search-catalog",
+ "search-query",
+ "search-reader",
+ "search-scoring",
+ "search-text",
+ "search-writer",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "search-reader"
+version = "1.0.0"
+dependencies = [
  "corpus-kit",
  "fts-tokens",
- "name-segments",
  "persistence-kit",
- "regex",
  "rusqlite",
+ "search-bm25",
+ "search-sidecar",
+ "search-writer",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "search-scoring"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "search-text",
  "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "search-segments"
+version = "1.0.0"
+dependencies = [
+ "name-segments",
+ "regex",
+ "search-text",
+]
+
+[[package]]
+name = "search-sidecar"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+]
+
+[[package]]
+name = "search-text"
+version = "1.0.0"
+
+[[package]]
+name = "search-writer"
+version = "1.0.0"
+dependencies = [
+ "corpus-kit",
+ "persistence-kit",
+ "search-sidecar",
  "shared",
  "store",
 ]
@@ -2172,38 +7234,244 @@ dependencies = [
 name = "server-core"
 version = "1.0.0"
 dependencies = [
- "builder",
- "repo-state",
- "serde",
+ "server-core-allowlist",
+ "server-core-anchor",
+ "server-core-focus",
+ "server-core-projects",
+ "server-core-selection",
+ "server-core-tools",
+ "server-core-wire",
+]
+
+[[package]]
+name = "server-core-allowlist"
+version = "1.0.0"
+
+[[package]]
+name = "server-core-anchor"
+version = "1.0.0"
+dependencies = [
  "serde_json",
- "server-host",
+ "shared",
+]
+
+[[package]]
+name = "server-core-focus"
+version = "1.0.0"
+
+[[package]]
+name = "server-core-fresh"
+version = "1.0.0"
+dependencies = [
+ "builder",
+]
+
+[[package]]
+name = "server-core-projects"
+version = "1.0.0"
+dependencies = [
+ "server-core-selection",
  "shared",
  "store",
+]
+
+[[package]]
+name = "server-core-selection"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "server-core-tools"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "server-core-allowlist",
+ "server-core-anchor",
+ "server-core-fresh",
+ "server-core-projects",
+ "server-core-wire",
+]
+
+[[package]]
+name = "server-core-wire"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "shared",
 ]
 
 [[package]]
 name = "server-host"
 version = "1.0.0"
 dependencies = [
- "builder",
- "builder-process",
  "ccsrv-daemon",
  "ccsrv-ipc",
- "ccsrv-mcp",
- "ccsrv-relay",
- "ccvcslib",
+ "server-host-builder",
+ "server-host-control",
+ "server-host-daemon",
+ "server-host-hook",
+ "server-host-housekeeping",
+ "server-host-maintenance",
+ "server-host-pinned",
+ "server-host-proxy",
+ "server-host-session",
+ "server-host-transport",
+]
+
+[[package]]
+name = "server-host-builder"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "builder-process",
+ "server-core-fresh",
+ "watch-sync",
+]
+
+[[package]]
+name = "server-host-control"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "ccsrv-ipc",
  "host-lock",
- "index",
+ "serde_json",
+ "server-core-wire",
+ "server-host-exchange",
+ "server-host-launch",
+ "server-host-proxy",
+ "shared",
+]
+
+[[package]]
+name = "server-host-daemon"
+version = "1.0.0"
+dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "server-core",
+ "server-core-projects",
+ "server-host-housekeeping",
+ "server-host-maintenance",
+ "server-host-session",
+ "server-host-transport",
+ "shared",
+]
+
+[[package]]
+name = "server-host-exchange"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "serde_json",
+ "server-core-wire",
+]
+
+[[package]]
+name = "server-host-hook"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "server-host-housekeeping"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "repo-state",
+ "server-core",
+ "server-core-projects",
+ "server-host-builder",
+ "server-host-pinned",
+ "server-host-session",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "server-host-launch"
+version = "1.0.0"
+dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "host-lock",
  "libc",
+ "server-host-proxy",
+ "shared",
+]
+
+[[package]]
+name = "server-host-maintenance"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "serde",
+ "serde_json",
+ "server-host-builder",
+ "shared",
+ "watch-sync",
+]
+
+[[package]]
+name = "server-host-pinned"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "server-host-proxy"
+version = "1.0.0"
+dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-relay",
+ "serde",
+ "serde_json",
+ "server-core-focus",
+]
+
+[[package]]
+name = "server-host-session"
+version = "1.0.0"
+dependencies = [
+ "builder",
+ "ccsrv-mcp",
+ "host-lock",
  "repo-state",
  "serde",
  "serde_json",
  "server-core",
- "sha2 0.10.9",
+ "server-host-builder",
+ "server-host-maintenance",
  "shared",
  "store",
  "watch-sync",
- "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "server-host-transport"
+version = "1.0.0"
+dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-mcp",
+ "serde_json",
+ "server-core",
+ "server-host-maintenance",
+ "server-host-proxy",
+ "server-host-session",
+ "shared",
 ]
 
 [[package]]
@@ -2238,13 +7506,50 @@ dependencies = [
 name = "shared"
 version = "1.0.0"
 dependencies = [
- "ccvcslib",
+ "shared-files",
+ "shared-git",
+ "shared-model",
+ "shared-paths",
+ "shared-text",
+]
+
+[[package]]
+name = "shared-files"
+version = "1.0.0"
+dependencies = [
  "ignore",
- "kernel",
  "regex",
+]
+
+[[package]]
+name = "shared-git"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "libc",
+ "shared",
+ "shared-paths",
+]
+
+[[package]]
+name = "shared-model"
+version = "1.0.0"
+dependencies = [
+ "kernel",
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "shared-paths"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "shared-text"
+version = "1.0.0"
 
 [[package]]
 name = "shlex"
@@ -2293,15 +7598,143 @@ dependencies = [
 name = "source-files"
 version = "1.0.0"
 dependencies = [
- "ccvcslib",
- "ignore",
- "libc",
- "regex",
+ "source-files-config",
+ "source-files-content",
+ "source-files-cpp",
+ "source-files-discovery",
+ "source-files-git",
+ "source-files-ignore",
+ "source-files-js",
+ "source-files-language",
+ "source-files-limits",
+ "source-files-liquid",
+ "source-files-pascal",
+ "source-files-paths",
+ "source-files-validation",
+ "source-files-walk",
+]
+
+[[package]]
+name = "source-files-config"
+version = "1.0.0"
+dependencies = [
  "serde_json",
- "sha2 0.10.9",
  "shared",
+ "source-files-liquid",
+ "source-files-paths",
+ "source-files-validation",
+]
+
+[[package]]
+name = "source-files-content"
+version = "1.0.0"
+dependencies = [
+ "sha2 0.10.9",
+ "source-files-language",
+ "source-files-limits",
+]
+
+[[package]]
+name = "source-files-cpp"
+version = "1.0.0"
+dependencies = [
+ "source-files-js",
+]
+
+[[package]]
+name = "source-files-discovery"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "shared",
+ "source-files-git",
+ "source-files-ignore",
+ "source-files-language",
+ "source-files-paths",
+ "source-files-walk",
+]
+
+[[package]]
+name = "source-files-git"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "shared",
+ "source-files-ignore",
+ "source-files-paths",
+]
+
+[[package]]
+name = "source-files-ignore"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "shared",
+ "source-files-content",
+]
+
+[[package]]
+name = "source-files-js"
+version = "1.0.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
+name = "source-files-language"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "shared",
+]
+
+[[package]]
+name = "source-files-limits"
+version = "1.0.0"
+dependencies = [
+ "libc",
+ "shared",
+ "source-files-limits",
  "tree-sitter",
  "tree-sitter-rust",
+]
+
+[[package]]
+name = "source-files-liquid"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "source-files-pascal"
+version = "1.0.0"
+
+[[package]]
+name = "source-files-paths"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "source-files-validation"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "source-files-js",
+ "source-files-liquid",
+]
+
+[[package]]
+name = "source-files-walk"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "shared",
+ "source-files-ignore",
+ "source-files-language",
+ "source-files-paths",
 ]
 
 [[package]]
@@ -2317,15 +7750,378 @@ dependencies = [
 name = "store"
 version = "1.0.0"
 dependencies = [
+ "store-bm25",
+ "store-handle",
+ "store-kit",
+ "store-location",
+ "store-overlay",
+ "store-row",
+ "store-schema",
+ "store-tails",
+ "store-traits",
+ "store-types",
+ "store-wal",
+]
+
+[[package]]
+name = "store-bm25"
+version = "1.0.0"
+dependencies = [
  "fts-tokens",
- "libc",
- "name-segments",
+ "persistence-kit",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-row",
+ "store-types",
+]
+
+[[package]]
+name = "store-connection"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "rusqlite",
+ "shared",
+ "store-kit",
+ "store-query",
+ "store-revisions",
+ "store-schema",
+ "store-types",
+ "store-wal",
+]
+
+[[package]]
+name = "store-counts"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-row",
+ "store-types",
+ "store-writes",
+]
+
+[[package]]
+name = "store-explore"
+version = "1.0.0"
+dependencies = [
  "persistence-kit",
  "regex",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-reads",
+ "store-row",
+ "store-types",
+]
+
+[[package]]
+name = "store-handle"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
  "rusqlite",
+ "shared",
+ "store-bm25",
+ "store-connection",
+ "store-counts",
+ "store-explore",
+ "store-jobs",
+ "store-kit",
+ "store-parking",
+ "store-query",
+ "store-reads",
+ "store-resolve",
+ "store-revisions",
+ "store-row",
+ "store-schema",
+ "store-synthesis",
+ "store-traits",
+ "store-types",
+ "store-vocab",
+ "store-wal",
+ "store-writes",
+]
+
+[[package]]
+name = "store-jobs"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-reads",
+ "store-revisions",
+ "store-row",
+ "store-schema",
+ "store-types",
+ "store-writes",
+]
+
+[[package]]
+name = "store-kit"
+version = "1.0.0"
+dependencies = [
+ "libc",
+ "persistence-kit",
+ "shared",
+ "store-row",
+]
+
+[[package]]
+name = "store-location"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "rusqlite",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-schema",
+]
+
+[[package]]
+name = "store-merge"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-explore",
+ "store-handle",
+ "store-kit",
+ "store-query",
+ "store-row",
+ "store-shadow",
+ "store-traits",
+ "store-types",
+]
+
+[[package]]
+name = "store-overlay"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "serde_json",
+ "shared",
+ "store-bm25",
+ "store-connection",
+ "store-counts",
+ "store-handle",
+ "store-jobs",
+ "store-kit",
+ "store-merge",
+ "store-overrides",
+ "store-parking",
+ "store-reads",
+ "store-resolve",
+ "store-revisions",
+ "store-row",
+ "store-schema",
+ "store-shadow",
+ "store-synthesis",
+ "store-tails",
+ "store-traits",
+ "store-types",
+ "store-vocab",
+ "store-writes",
+]
+
+[[package]]
+name = "store-overrides"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-handle",
+ "store-kit",
+ "store-parking",
+ "store-query",
+ "store-row",
+ "store-shadow",
+ "store-traits",
+ "store-types",
+ "store-writes",
+]
+
+[[package]]
+name = "store-parking"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-row",
+ "store-tails",
+]
+
+[[package]]
+name = "store-query"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-kit",
+ "store-row",
+]
+
+[[package]]
+name = "store-reads"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
  "serde",
  "serde_json",
  "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-row",
+ "store-types",
+]
+
+[[package]]
+name = "store-resolve"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-reads",
+ "store-row",
+ "store-types",
+]
+
+[[package]]
+name = "store-revisions"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "store-kit",
+ "store-query",
+ "store-row",
+]
+
+[[package]]
+name = "store-row"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "serde",
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "store-schema"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "store-row",
+]
+
+[[package]]
+name = "store-shadow"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-handle",
+ "store-kit",
+ "store-query",
+ "store-revisions",
+ "store-row",
+ "store-schema",
+ "store-traits",
+ "store-types",
+ "store-writes",
+]
+
+[[package]]
+name = "store-synthesis"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "serde_json",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-types",
+ "store-writes",
+]
+
+[[package]]
+name = "store-tails"
+version = "1.0.0"
+
+[[package]]
+name = "store-traits"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "store-counts",
+ "store-kit",
+ "store-row",
+ "store-types",
+]
+
+[[package]]
+name = "store-types"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "store-kit",
+]
+
+[[package]]
+name = "store-vocab"
+version = "1.0.0"
+dependencies = [
+ "name-segments",
+ "persistence-kit",
+ "shared",
+ "store-connection",
+ "store-kit",
+ "store-query",
+ "store-row",
+]
+
+[[package]]
+name = "store-wal"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "store-kit",
+]
+
+[[package]]
+name = "store-writes"
+version = "1.0.0"
+dependencies = [
+ "persistence-kit",
+ "shared",
+ "store-bm25",
+ "store-connection",
+ "store-kit",
+ "store-parking",
+ "store-query",
+ "store-revisions",
+ "store-row",
+ "store-schema",
+ "store-tails",
+ "store-types",
+ "store-vocab",
 ]
 
 [[package]]
@@ -2347,6 +8143,23 @@ dependencies = [
 
 [[package]]
 name = "strip-comments"
+version = "1.0.0"
+dependencies = [
+ "strip-comments-languages",
+ "strip-comments-rust",
+ "strip-comments-strings",
+]
+
+[[package]]
+name = "strip-comments-languages"
+version = "1.0.0"
+
+[[package]]
+name = "strip-comments-rust"
+version = "1.0.0"
+
+[[package]]
+name = "strip-comments-strings"
 version = "1.0.0"
 dependencies = [
  "regex",
@@ -2516,15 +8329,57 @@ dependencies = [
 name = "tool-blast"
 version = "1.0.0"
 dependencies = [
- "regex",
+ "tool-blast-handler",
+ "tool-blast-radius",
+ "tool-blast-render",
+]
+
+[[package]]
+name = "tool-blast-handler"
+version = "1.0.0"
+dependencies = [
  "repo-state",
- "search",
  "serde_json",
  "server-core",
  "shared",
  "store",
+ "tool-blast-radius",
+ "tool-blast-render",
  "tool-support",
  "vcs",
+]
+
+[[package]]
+name = "tool-blast-radius"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "search",
+ "shared",
+ "store",
+ "tool-blast-seeds",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-blast-render"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "tool-blast-radius",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-blast-seeds"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "search",
+ "shared",
+ "store",
+ "tool-support",
 ]
 
 [[package]]
@@ -2544,35 +8399,468 @@ dependencies = [
 name = "tool-explore"
 version = "1.0.0"
 dependencies = [
+ "tool-explore-context",
+ "tool-explore-controller",
+ "tool-explore-dedup",
+ "tool-explore-diagnostics",
+ "tool-explore-dynamic",
+ "tool-explore-notes",
+ "tool-explore-registry",
+ "tool-explore-report",
+ "tool-explore-retrieval",
+ "tool-explore-session",
+ "tool-explore-source",
+]
+
+[[package]]
+name = "tool-explore-adaptive"
+version = "1.0.0"
+dependencies = [
  "graph",
- "kernel",
- "regex",
- "repo-state",
- "rusqlite",
+ "search",
+ "shared",
+ "tool-explore-budget",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-notes",
+ "tool-explore-parts",
+ "tool-explore-rank",
+ "tool-explore-session",
+ "tool-explore-source",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-boundaries"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "shared",
+ "store",
+ "tool-explore-dynamic",
+ "tool-explore-session",
+ "tool-explore-snapshot",
+ "tool-explore-source",
+ "tool-support-focus",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-budget"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "serde_json",
+ "shared",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-notes",
+ "tool-explore-rank",
+ "tool-explore-session",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-clusters"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "shared",
+ "tool-explore-budget",
+ "tool-explore-dedup",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-notes",
+ "tool-explore-parts",
+ "tool-explore-rank",
+ "tool-explore-session",
+ "tool-explore-source",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-context"
+version = "1.0.0"
+dependencies = [
+ "graph",
  "search",
  "serde",
+ "serde_json",
+ "shared",
+ "tool-explore-decimal",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-controller"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "repo-state",
+ "search",
  "serde_json",
  "server-core",
  "shared",
  "source-files",
  "store",
+ "tool-explore-budget",
+ "tool-explore-dedup",
+ "tool-explore-delivery",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-narrative",
+ "tool-explore-rank",
+ "tool-explore-render",
+ "tool-explore-session",
+ "tool-explore-summary",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-focus",
+ "tool-support-project",
+ "tool-support-revision",
+ "tool-support-savings",
+ "tool-support-state",
+]
+
+[[package]]
+name = "tool-explore-decimal"
+version = "1.0.0"
+
+[[package]]
+name = "tool-explore-dedup"
+version = "1.0.0"
+dependencies = [
+ "search",
+ "shared",
+ "source-files",
+ "tool-explore-session",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-delivery"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "server-core",
+ "shared",
+ "source-files",
+ "tool-explore-budget",
+ "tool-explore-dedup",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-notes",
+ "tool-explore-rank",
+ "tool-explore-session",
+ "tool-explore-snapshot",
+ "tool-explore-source",
+ "tool-explore-summary",
+ "tool-support-folder",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-diagnostics"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "shared",
+ "tool-explore-report",
+ "tool-explore-session",
+]
+
+[[package]]
+name = "tool-explore-dynamic"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "search",
+ "shared",
  "strip-comments",
- "tool-support",
+]
+
+[[package]]
+name = "tool-explore-flow"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-explore-gather",
+ "tool-explore-guards",
+ "tool-explore-snapshot",
+ "tool-support-edges",
+ "tool-support-focus",
+ "tool-support-lookup",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-gather"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "regex",
+ "search",
+ "server-core",
+ "shared",
+ "store",
+ "tool-explore-retrieval",
+ "tool-explore-session",
+ "tool-support-arguments",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-lookup",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-guards"
+version = "1.0.0"
+dependencies = [
+ "kernel",
+ "regex",
+ "search",
  "tree-sitter",
+]
+
+[[package]]
+name = "tool-explore-narrative"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "shared",
+ "store",
+ "tool-explore-boundaries",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-support-focus",
+ "tool-support-project",
+ "tool-support-text",
+]
+
+[[package]]
+name = "tool-explore-notes"
+version = "1.0.0"
+dependencies = [
+ "search",
+ "shared",
+ "tool-explore-dedup",
+ "tool-explore-session",
+ "tool-explore-source",
+ "tool-support-text",
+]
+
+[[package]]
+name = "tool-explore-parts"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "shared",
+ "tool-explore-budget",
+ "tool-explore-dedup",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-notes",
+ "tool-explore-rank",
+ "tool-explore-session",
+ "tool-explore-source",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-rank"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "shared",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-support-focus",
+ "tool-support-lookup",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-registry"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "tool-explore-controller",
+ "tool-explore-session",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-project",
+ "tool-support-registry",
+]
+
+[[package]]
+name = "tool-explore-render"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "shared",
+ "store",
+ "tool-explore-adaptive",
+ "tool-explore-budget",
+ "tool-explore-clusters",
+ "tool-explore-dedup",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-notes",
+ "tool-explore-parts",
+ "tool-explore-rank",
+ "tool-explore-session",
+ "tool-explore-snapshot",
+ "tool-explore-source",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-report"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "tool-explore-decimal",
+]
+
+[[package]]
+name = "tool-explore-retrieval"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "regex",
+ "rusqlite",
+ "search",
+ "shared",
+ "store",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-explore-session"
+version = "1.0.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "tool-explore-snapshot"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "server-core",
+ "shared",
+ "tool-explore-dedup",
+ "tool-support-project",
+ "tool-support-revision",
+ "tool-support-state",
+]
+
+[[package]]
+name = "tool-explore-source"
+version = "1.0.0"
+dependencies = [
+ "search",
+ "tool-explore-session",
+ "tool-support-text",
+]
+
+[[package]]
+name = "tool-explore-summary"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "tool-explore-budget",
+ "tool-explore-diagnostics",
+ "tool-explore-flow",
+ "tool-explore-gather",
+ "tool-explore-session",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-project",
 ]
 
 [[package]]
 name = "tool-grep"
 version = "1.0.0"
 dependencies = [
+ "tool-grep-handler",
+ "tool-grep-index",
+ "tool-grep-render",
+]
+
+[[package]]
+name = "tool-grep-handler"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-grep-query",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-grep-index"
+version = "1.0.0"
+dependencies = [
  "libc",
- "regex",
- "repo-state",
  "serde_json",
  "server-core",
  "shared",
  "source-files",
  "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-grep-query"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-grep-index",
+ "tool-grep-render",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-grep-render"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "tool-grep-index",
  "tool-support",
 ]
 
@@ -2580,14 +8868,70 @@ dependencies = [
 name = "tool-nav"
 version = "1.0.0"
 dependencies = [
+ "tool-nav-calls",
+ "tool-nav-files",
+ "tool-nav-impact",
+ "tool-nav-json",
+ "tool-nav-search",
+]
+
+[[package]]
+name = "tool-nav-calls"
+version = "1.0.0"
+dependencies = [
  "graph",
  "repo-state",
- "rusqlite",
- "search",
  "serde_json",
  "server-core",
  "shared",
  "store",
+ "tool-nav-json",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-nav-files"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-nav-impact"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-nav-json",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-nav-json"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-nav-search"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
  "tool-support",
 ]
 
@@ -2595,12 +8939,44 @@ dependencies = [
 name = "tool-node"
 version = "1.0.0"
 dependencies = [
+ "tool-node-details",
+ "tool-node-file",
+ "tool-node-handler",
+]
+
+[[package]]
+name = "tool-node-details"
+version = "1.0.0"
+dependencies = [
  "graph",
- "repo-state",
  "search",
+ "server-core",
+ "shared",
+ "tool-node-file",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-node-file"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "search",
+ "server-core",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-node-handler"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
  "serde_json",
  "server-core",
  "shared",
+ "tool-node-details",
+ "tool-node-file",
  "tool-support",
 ]
 
@@ -2608,26 +8984,267 @@ dependencies = [
 name = "tool-orphans"
 version = "1.0.0"
 dependencies = [
- "extract",
- "extract-base",
- "graph",
+ "tool-orphans-find",
+ "tool-orphans-freshness",
+ "tool-orphans-handler",
+ "tool-orphans-inline-check",
+ "tool-orphans-io",
+ "tool-orphans-mentions",
+ "tool-orphans-model",
+ "tool-orphans-orphaned-by",
+ "tool-orphans-parse",
+ "tool-orphans-reachable",
+ "tool-orphans-references",
+ "tool-orphans-render",
+ "tool-orphans-report",
+ "tool-orphans-rules",
+ "tool-orphans-run",
+ "tool-orphans-store",
+]
+
+[[package]]
+name = "tool-orphans-find"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "store",
+ "tool-orphans-graph",
+ "tool-orphans-mentions",
+ "tool-orphans-model",
+ "tool-orphans-report",
+ "tool-orphans-rules",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-freshness"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-graph"
+version = "1.0.0"
+dependencies = [
  "regex",
+ "store",
+ "tool-orphans-model",
+ "tool-orphans-parse",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-handler"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-orphans-io",
+ "tool-orphans-model",
+ "tool-orphans-render",
+ "tool-orphans-report",
+ "tool-orphans-run",
+ "tool-orphans-store",
+ "tool-support",
+ "vcs",
+]
+
+[[package]]
+name = "tool-orphans-inline-check"
+version = "1.0.0"
+dependencies = [
+ "extract",
+ "graph",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "tool-orphans-io",
+ "tool-orphans-references",
+ "tool-orphans-store",
+ "tool-orphans-verdict",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-io"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "shared",
+ "store",
+ "tool-orphans-model",
+ "tool-support",
+ "vcs",
+]
+
+[[package]]
+name = "tool-orphans-mentions"
+version = "1.0.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
+name = "tool-orphans-model"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-orphaned-by"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-orphans-find",
+ "tool-orphans-graph",
+ "tool-orphans-io",
+ "tool-orphans-mentions",
+ "tool-orphans-model",
+ "tool-orphans-report",
+ "tool-orphans-rules",
+ "tool-orphans-store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-parse"
+version = "1.0.0"
+dependencies = [
+ "extract-base",
+ "source-files",
+ "tree-sitter",
+]
+
+[[package]]
+name = "tool-orphans-reachable"
+version = "1.0.0"
+dependencies = [
+ "graph",
  "repo-state",
  "resolve",
  "resolve-base",
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "store",
+ "tool-orphans-graph",
+ "tool-orphans-io",
+ "tool-orphans-model",
+ "tool-orphans-rules",
+ "tool-orphans-store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-references"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
  "store",
  "strip-comments",
+ "tool-orphans-graph",
+ "tool-orphans-io",
+ "tool-orphans-mentions",
+ "tool-orphans-model",
+ "tool-orphans-rules",
+ "tool-orphans-store",
  "tool-support",
- "tree-sitter",
+]
+
+[[package]]
+name = "tool-orphans-render"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "store",
+ "tool-orphans-report",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-report"
+version = "1.0.0"
+dependencies = [
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-rules"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "store",
+ "tool-orphans-graph",
+ "tool-orphans-model",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-run"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "source-files",
+ "store",
+ "tool-orphans-find",
+ "tool-orphans-freshness",
+ "tool-orphans-model",
+ "tool-orphans-report",
+ "tool-support",
  "vcs",
 ]
 
 [[package]]
+name = "tool-orphans-store"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "store",
+ "tool-orphans-model",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-orphans-verdict"
+version = "1.0.0"
+dependencies = [
+ "extract",
+]
+
+[[package]]
 name = "tool-parse-check"
+version = "1.0.0"
+dependencies = [
+ "tool-parse-check-paths",
+ "tool-parse-check-syntax",
+]
+
+[[package]]
+name = "tool-parse-check-paths"
 version = "1.0.0"
 dependencies = [
  "extract",
@@ -2637,6 +9254,19 @@ dependencies = [
  "resolve",
  "resolve-base",
  "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-parse-check-syntax"
+version = "1.0.0"
+dependencies = [
+ "extract",
  "serde_json",
  "server-core",
  "shared",
@@ -2649,15 +9279,35 @@ dependencies = [
 name = "tool-status"
 version = "1.0.0"
 dependencies = [
+ "tool-status-report",
+]
+
+[[package]]
+name = "tool-status-facts"
+version = "1.0.0"
+dependencies = [
  "extract-base",
  "index",
+ "repo-state",
+ "rusqlite",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-status-report"
+version = "1.0.0"
+dependencies = [
  "repo-state",
  "rusqlite",
  "serde_json",
  "server-core",
  "shared",
- "source-files",
  "store",
+ "tool-status-facts",
  "tool-support",
 ]
 
@@ -2665,34 +9315,353 @@ dependencies = [
 name = "tool-support"
 version = "1.0.0"
 dependencies = [
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-completeness",
+ "tool-support-diff",
+ "tool-support-edges",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-grep",
+ "tool-support-hits",
+ "tool-support-lookup",
+ "tool-support-pattern",
+ "tool-support-project",
+ "tool-support-registry",
+ "tool-support-revision",
+ "tool-support-savings",
+ "tool-support-state",
+ "tool-support-symbols",
+ "tool-support-text",
+ "tool-support-xiu",
+]
+
+[[package]]
+name = "tool-support-answers"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-project",
+ "tool-support-revision",
+ "tool-support-state",
+ "tool-support-text",
+]
+
+[[package]]
+name = "tool-support-arguments"
+version = "1.0.0"
+dependencies = [
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-checkpoint"
+version = "1.0.0"
+dependencies = [
  "ccvcslib",
- "fts-tokens",
- "graph",
- "persistence-kit",
- "regex",
  "repo-state",
  "rusqlite",
- "search",
  "serde_json",
  "server-core",
  "sha2 0.10.9",
  "shared",
  "source-files",
  "store",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-completeness"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support-edges",
+ "tool-support-folder",
+ "tool-support-lookup",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-diff"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "regex",
+ "search",
+]
+
+[[package]]
+name = "tool-support-edges"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "tool-support-focus"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "server-core",
+ "shared",
+ "tool-support-arguments",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-folder"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-grep"
+version = "1.0.0"
+dependencies = [
+ "server-core",
+ "shared",
+ "tool-support-focus",
+ "tool-support-hits",
+ "tool-support-pattern",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-hits"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "tool-support-text",
+]
+
+[[package]]
+name = "tool-support-lookup"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "rusqlite",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support-arguments",
+ "tool-support-folder",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-pattern"
+version = "1.0.0"
+dependencies = [
+ "regex",
+ "serde_json",
+]
+
+[[package]]
+name = "tool-support-project"
+version = "1.0.0"
+dependencies = [
+ "fts-tokens",
+ "graph",
+ "regex",
+ "rusqlite",
+ "search",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support-segments",
+]
+
+[[package]]
+name = "tool-support-registry"
+version = "1.0.0"
+dependencies = [
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-project",
+ "tool-support-savings",
+]
+
+[[package]]
+name = "tool-support-revision"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "server-core",
+ "sha2 0.10.9",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support-checkpoint",
+ "tool-support-project",
+]
+
+[[package]]
+name = "tool-support-savings"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support-answers",
+ "tool-support-project",
+ "tool-support-revision",
+ "tool-support-text",
+]
+
+[[package]]
+name = "tool-support-segments"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+]
+
+[[package]]
+name = "tool-support-state"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "store",
+ "tool-support-completeness",
+ "tool-support-project",
+ "tool-support-revision",
+]
+
+[[package]]
+name = "tool-support-symbols"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "rusqlite",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-lookup",
+ "tool-support-project",
+ "tool-support-savings",
+ "tool-support-state",
+]
+
+[[package]]
+name = "tool-support-text"
+version = "1.0.0"
+dependencies = [
+ "search",
+]
+
+[[package]]
+name = "tool-support-xiu"
+version = "1.0.0"
+dependencies = [
+ "graph",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "tool-support-lookup",
+ "tool-support-project",
+ "tool-support-revision",
+ "tool-support-state",
 ]
 
 [[package]]
 name = "tool-suspects"
 version = "1.0.0"
 dependencies = [
+ "tool-suspects-handler",
+ "tool-suspects-rank",
+ "tool-suspects-report",
+ "tool-suspects-store",
+]
+
+[[package]]
+name = "tool-suspects-handler"
+version = "1.0.0"
+dependencies = [
  "repo-state",
- "resolve",
  "resolve-base",
  "serde_json",
  "server-core",
  "shared",
  "store",
  "tool-support",
+ "tool-suspects-rank",
+ "tool-suspects-report",
+ "tool-suspects-store",
+]
+
+[[package]]
+name = "tool-suspects-rank"
+version = "1.0.0"
+dependencies = [
+ "resolve",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-suspects-report"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared",
+ "tool-support",
+ "tool-suspects-rank",
+]
+
+[[package]]
+name = "tool-suspects-store"
+version = "1.0.0"
+dependencies = [
+ "resolve",
+ "resolve-base",
+ "serde_json",
+ "shared",
+ "store",
+ "tool-support",
+ "tool-suspects-rank",
 ]
 
 [[package]]
@@ -2953,6 +9922,22 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 name = "vcs"
 version = "1.0.0"
 dependencies = [
+ "vcs-history",
+ "vcs-worktree",
+]
+
+[[package]]
+name = "vcs-history"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "shared",
+]
+
+[[package]]
+name = "vcs-worktree"
+version = "1.0.0"
+dependencies = [
  "ccvcslib",
  "shared",
 ]
@@ -3054,25 +10039,147 @@ dependencies = [
 name = "watch-sync"
 version = "1.0.0"
 dependencies = [
- "index",
+ "watch-sync-driver",
+ "watch-sync-errors",
+ "watch-sync-hooks",
+ "watch-sync-metadata",
+ "watch-sync-schedule",
+ "watch-sync-store",
+]
+
+[[package]]
+name = "watch-sync-driver"
+version = "1.0.0"
+dependencies = [
+ "index-sync",
+ "index-types",
+ "shared",
+ "source-files",
+ "watch-sync-driver",
+ "watch-sync-hooks",
+ "watch-sync-schedule",
+ "watcher",
+]
+
+[[package]]
+name = "watch-sync-errors"
+version = "1.0.0"
+dependencies = [
  "persistence-kit",
- "repo-state",
+ "store-kit",
+]
+
+[[package]]
+name = "watch-sync-hooks"
+version = "1.0.0"
+dependencies = [
+ "index-sync",
+ "index-types",
+ "shared",
+ "watch-sync-metadata",
+ "watch-sync-schedule",
+ "watcher-policy",
+]
+
+[[package]]
+name = "watch-sync-metadata"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "watch-sync-schedule"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "watch-sync-errors",
+ "watcher-bursts",
+]
+
+[[package]]
+name = "watch-sync-store"
+version = "1.0.0"
+dependencies = [
+ "index",
  "search",
  "shared",
  "source-files",
  "store",
+ "watch-sync-driver",
+ "watch-sync-errors",
+ "watch-sync-hooks",
  "watcher",
+ "watcher-bursts",
 ]
 
 [[package]]
 name = "watcher"
 version = "1.0.0"
 dependencies = [
+ "watcher-bursts",
+ "watcher-events",
+ "watcher-policy",
+ "watcher-runtime",
+ "watcher-scope",
+]
+
+[[package]]
+name = "watcher-bursts"
+version = "1.0.0"
+dependencies = [
+ "shared",
+]
+
+[[package]]
+name = "watcher-events"
+version = "1.0.0"
+dependencies = [
  "notify",
- "repo-state",
  "shared",
  "source-files",
- "vcs",
+ "watcher-bursts",
+ "watcher-policy",
+ "watcher-scope",
+]
+
+[[package]]
+name = "watcher-policy"
+version = "1.0.0"
+dependencies = [
+ "source-files",
+]
+
+[[package]]
+name = "watcher-runtime"
+version = "1.0.0"
+dependencies = [
+ "notify",
+ "shared",
+ "source-files",
+ "watcher-bursts",
+ "watcher-events",
+ "watcher-policy",
+ "watcher-worker",
+]
+
+[[package]]
+name = "watcher-scope"
+version = "1.0.0"
+dependencies = [
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "watcher-worker"
+version = "1.0.0"
+dependencies = [
+ "notify",
+ "shared",
+ "watcher-events",
+ "watcher-policy",
 ]
 
 [[package]]
