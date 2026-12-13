@@ -8,6 +8,7 @@ pub(crate) mod builtins;
 pub(crate) mod class_members;
 pub(crate) mod fixtures;
 pub(crate) mod module_scope;
+pub(crate) mod path_loads;
 mod match_python_member_function_ref;
 pub(crate) use match_python_member_function_ref::match_python_member_function_ref;
 #[cfg(test)]

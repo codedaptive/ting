@@ -24,6 +24,9 @@ mod python_import_keys;
 mod python_module_aliases;
 mod python_module_files;
 mod python_own_global_writes;
+mod declared_python_receivers;
+mod path_glob_matches;
+mod python_declared_receiver_call;
 mod python_statement_text;
 pub(crate) use blank_python_strings::blank_python_strings;
 pub(crate) use external_writes::ExternalWrites;
@@ -46,6 +49,9 @@ pub(crate) use python_import_keys::python_import_keys;
 pub(crate) use python_module_aliases::python_module_aliases;
 pub(crate) use python_module_files::python_module_files;
 pub(crate) use python_own_global_writes::python_own_global_writes;
+use declared_python_receivers::declared_python_receivers;
+use path_glob_matches::path_glob_matches;
+pub(crate) use python_declared_receiver_call::python_declared_receiver_call;
 pub(crate) use python_statement_text::python_statement_text;
 #[cfg(test)]
 mod blank_python_strings_tests;
@@ -81,5 +87,11 @@ mod python_module_aliases_tests;
 mod python_module_files_tests;
 #[cfg(test)]
 mod python_own_global_writes_tests;
+#[cfg(test)]
+mod declared_python_receivers_tests;
+#[cfg(test)]
+mod path_glob_matches_tests;
+#[cfg(test)]
+mod python_declared_receiver_call_tests;
 #[cfg(test)]
 mod python_statement_text_tests;

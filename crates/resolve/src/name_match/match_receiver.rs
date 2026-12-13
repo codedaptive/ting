@@ -15,6 +15,7 @@ use super::receiver_type::{infer_local_receiver_type, python_receiver_call};
 use super::exact_name_memo::ExactNameMemo;
 use crate::driver::go::GoMemo;
 use crate::python::attr_call::match_python_factory_chain;
+use crate::python::path_loads::python_path_loaded_call;
 use crate::swift::type_visibility::SwiftMemo;
 use crate::vbnet::call::match_vb_typed_call;
 use ::resolve_base::context::ResolutionContext;
@@ -249,9 +250,6 @@ fn js_object_literal_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, import
     match_object_path_member(receiver, method, r, ctx, imports).flatten()
 }
 
-/// A Python dotted call's decided answer: from `python_receiver_call` for a receiver that is one name; for one with a
-/// `.` of its own, none when the driver drops the call as built-in (`is_python_built_in_dropped_call`), else what
-/// `match_python_attr_call` decides. `None` leaves the call open.
 fn python_typed_receiver(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -263,6 +261,9 @@ fn python_typed_receiver(
         return None;
     }
     if !receiver.contains('.') {
+        if let Some(decided) = python_path_loaded_call(receiver, method, r, ctx) {
+            return Some(decided);
+        }
         return python_receiver_call(receiver, method, r, ctx, swift, imports);
     }
     if crate::python::builtins::is_python_built_in_dropped_call(r, ctx) {

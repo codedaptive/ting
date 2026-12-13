@@ -93,7 +93,7 @@ impl Graph {
             if path.ends_with(".toml")
                 || std::path::Path::new(path)
                     .file_name()
-                    .is_some_and(|name| name == "pubspec.yaml")
+                    .is_some_and(|name| name == "pubspec.yaml" || name == "ccting.json")
             {
                 ctx.add_disk_file(path, content);
                 continue;
