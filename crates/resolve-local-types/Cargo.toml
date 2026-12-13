@@ -1,0 +1,17 @@
+[package]
+name = "resolve-local-types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-go-declarations = { path = "../resolve-go-declarations" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
+resolve-go-syntax = { path = "../resolve-go-syntax" }
+resolve-go-types = { path = "../resolve-go-types" }
+resolve-go-values = { path = "../resolve-go-values" }
+resolve-member-types = { path = "../resolve-member-types" }
+resolve-receiver-patterns = { path = "../resolve-receiver-patterns" }
+shared = { path = "../shared" }

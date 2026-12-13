@@ -1,0 +1,20 @@
+[package]
+name = "resolve-dart-chain-type"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-dart-chain-text = { path = "../resolve-dart-chain-text" }
+resolve-dart-lexer = { path = "../resolve-dart-lexer" }
+resolve-dart-library = { path = "../resolve-dart-library" }
+resolve-dart-locals = { path = "../resolve-dart-locals" }
+resolve-dart-members = { path = "../resolve-dart-members" }
+resolve-dart-scope = { path = "../resolve-dart-scope" }
+resolve-member-types = { path = "../resolve-member-types" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-receiver-patterns = { path = "../resolve-receiver-patterns" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }

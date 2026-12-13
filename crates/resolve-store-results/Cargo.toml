@@ -1,0 +1,10 @@
+[package]
+name = "resolve-store-results"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+shared = { path = "../shared" }
+store = { path = "../store" }

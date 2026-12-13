@@ -1,0 +1,25 @@
+[package]
+name = "resolve-filters"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-csharp-visibility = { path = "../resolve-csharp-visibility" }
+resolve-dart-scope = { path = "../resolve-dart-scope" }
+resolve-java-scope = { path = "../resolve-java-scope" }
+resolve-javascript = { path = "../resolve-javascript" }
+resolve-js-bindings = { path = "../resolve-js-bindings" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-objc = { path = "../resolve-objc" }
+resolve-php = { path = "../resolve-php" }
+resolve-python-filter = { path = "../resolve-python-filter" }
+resolve-ruby-scope = { path = "../resolve-ruby-scope" }
+resolve-scala-scope = { path = "../resolve-scala-scope" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

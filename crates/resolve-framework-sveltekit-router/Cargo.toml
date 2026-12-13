@@ -1,0 +1,18 @@
+[package]
+name = "resolve-framework-sveltekit-router"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-framework-href = { path = "../resolve-framework-href" }
+resolve-framework-package-deps = { path = "../resolve-framework-package-deps" }
+resolve-framework-route-table = { path = "../resolve-framework-route-table" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

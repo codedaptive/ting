@@ -1,0 +1,10 @@
+[package]
+name = "resolve-synthesis-graph"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+shared = { path = "../shared" }
+store = { path = "../store" }

@@ -1,0 +1,17 @@
+[package]
+name = "resolve-store-driver"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-driver = { path = "../resolve-driver" }
+resolve-resolver-pool = { path = "../resolve-resolver-pool" }
+resolve-store-results = { path = "../resolve-store-results" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
+extract = { path = "../extract" }

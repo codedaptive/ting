@@ -1,0 +1,13 @@
+[package]
+name = "resolve-cpp-lookup"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-cpp-headers = { path = "../resolve-cpp-headers" }
+resolve-cpp-syntax = { path = "../resolve-cpp-syntax" }
+resolve-cpp-templates = { path = "../resolve-cpp-templates" }
+resolve-rank = { path = "../resolve-rank" }
+shared = { path = "../shared" }

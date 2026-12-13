@@ -1,0 +1,16 @@
+[package]
+name = "resolve-js-code-binds-name"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-framework-object-literal = { path = "../resolve-framework-object-literal" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

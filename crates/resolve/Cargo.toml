@@ -5,14 +5,40 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-regex.workspace = true
-resolve-base = { path = "../resolve-base" }
-serde_json.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-strip-comments = { path = "../strip-comments" }
-
-[dev-dependencies]
-extract = { path = "../extract" }
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-const-alias = { path = "../resolve-const-alias" }
+resolve-driver = { path = "../resolve-driver" }
+resolve-exact = { path = "../resolve-exact" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-frameworks = { path = "../resolve-frameworks" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-interface = { path = "../resolve-interface" }
+resolve-js-code-binds-name = { path = "../resolve-js-code-binds-name" }
+resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
+resolve-jsx-code = { path = "../resolve-jsx-code" }
+resolve-jsx-files = { path = "../resolve-jsx-files" }
+resolve-jsx-tags = { path = "../resolve-jsx-tags" }
+resolve-matching = { path = "../resolve-matching" }
+resolve-mybatis = { path = "../resolve-mybatis" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-objc = { path = "../resolve-objc" }
+resolve-pascal-form = { path = "../resolve-pascal-form" }
+resolve-paths = { path = "../resolve-paths" }
+resolve-qualified = { path = "../resolve-qualified" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-react-components = { path = "../resolve-react-components" }
+resolve-react-loaders = { path = "../resolve-react-loaders" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-layout = { path = "../resolve-rust-layout" }
+resolve-rust-roots = { path = "../resolve-rust-roots" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
+resolve-store-driver = { path = "../resolve-store-driver" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+resolve-store-results = { path = "../resolve-store-results" }
+resolve-sveltekit = { path = "../resolve-sveltekit" }
+resolve-swift-call-shape = { path = "../resolve-swift-call-shape" }
+resolve-swift-calls = { path = "../resolve-swift-calls" }
+resolve-swift-module = { path = "../resolve-swift-module" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-synthesis = { path = "../resolve-synthesis" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-test-request = { path = "../resolve-test-request" }

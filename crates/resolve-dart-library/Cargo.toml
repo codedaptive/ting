@@ -1,0 +1,11 @@
+[package]
+name = "resolve-dart-library"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-dart-directives = { path = "../resolve-dart-directives" }
+resolve-dart-packages = { path = "../resolve-dart-packages" }
+resolve-name-memo = { path = "../resolve-name-memo" }

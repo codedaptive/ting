@@ -1,0 +1,14 @@
+[package]
+name = "resolve-rust-type-lookup"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-items = { path = "../resolve-rust-items" }
+resolve-rust-layout = { path = "../resolve-rust-layout" }
+resolve-rust-lookup = { path = "../resolve-rust-lookup" }
+resolve-rust-types = { path = "../resolve-rust-types" }
+shared = { path = "../shared" }

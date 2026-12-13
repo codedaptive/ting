@@ -1,0 +1,27 @@
+[package]
+name = "resolve-frameworks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-framework-aspnet = { path = "../resolve-framework-aspnet" }
+resolve-framework-astro = { path = "../resolve-framework-astro" }
+resolve-framework-cics = { path = "../resolve-framework-cics" }
+resolve-framework-express = { path = "../resolve-framework-express" }
+resolve-framework-go = { path = "../resolve-framework-go" }
+resolve-framework-navigation = { path = "../resolve-framework-navigation" }
+resolve-framework-rust = { path = "../resolve-framework-rust" }
+resolve-framework-spring = { path = "../resolve-framework-spring" }
+resolve-framework-svelte = { path = "../resolve-framework-svelte" }
+resolve-framework-sveltekit-router = { path = "../resolve-framework-sveltekit-router" }
+resolve-framework-swift = { path = "../resolve-framework-swift" }
+resolve-framework-swift-objc = { path = "../resolve-framework-swift-objc" }
+resolve-framework-terraform = { path = "../resolve-framework-terraform" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-rust-context = { path = "../resolve-rust-context" }

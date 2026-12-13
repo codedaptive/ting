@@ -1,0 +1,15 @@
+[package]
+name = "resolve-import-scope"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-javascript = { path = "../resolve-javascript" }
+resolve-js-bindings = { path = "../resolve-js-bindings" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

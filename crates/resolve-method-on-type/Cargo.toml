@@ -1,0 +1,15 @@
+[package]
+name = "resolve-method-on-type"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-ruby-scope = { path = "../resolve-ruby-scope" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-modules = { path = "../resolve-rust-modules" }
+resolve-swift-calls = { path = "../resolve-swift-calls" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+shared = { path = "../shared" }

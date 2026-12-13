@@ -1,0 +1,11 @@
+[package]
+name = "resolve-resolver-pool"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-chunk-queue = { path = "../resolve-chunk-queue" }
+resolve-merge-chunks = { path = "../resolve-merge-chunks" }
+resolve-store-results = { path = "../resolve-store-results" }
+shared = { path = "../shared" }

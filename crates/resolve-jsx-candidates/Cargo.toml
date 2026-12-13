@@ -1,0 +1,8 @@
+[package]
+name = "resolve-jsx-candidates"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }

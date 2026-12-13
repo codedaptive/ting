@@ -1,0 +1,12 @@
+[package]
+name = "resolve-enclosing-scope"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-method-on-type = { path = "../resolve-method-on-type" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-written-receiver = { path = "../resolve-written-receiver" }
+shared = { path = "../shared" }

@@ -1,0 +1,13 @@
+[package]
+name = "resolve-jsx-scopes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
+resolve-jsx-syntax = { path = "../resolve-jsx-syntax" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }

@@ -1,0 +1,13 @@
+[package]
+name = "resolve-scala-scope"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
+resolve-scala-types = { path = "../resolve-scala-types" }
+shared = { path = "../shared" }

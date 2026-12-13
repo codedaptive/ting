@@ -1,0 +1,9 @@
+[package]
+name = "resolve-rust-blocks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-rust-tokens = { path = "../resolve-rust-tokens" }

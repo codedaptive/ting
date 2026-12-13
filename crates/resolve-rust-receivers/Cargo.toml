@@ -1,0 +1,29 @@
+[package]
+name = "resolve-rust-receivers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-rust-bindings = { path = "../resolve-rust-bindings" }
+resolve-rust-blocks = { path = "../resolve-rust-blocks" }
+resolve-rust-call-shape = { path = "../resolve-rust-call-shape" }
+resolve-rust-calls = { path = "../resolve-rust-calls" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-dispatch = { path = "../resolve-rust-dispatch" }
+resolve-rust-impls = { path = "../resolve-rust-impls" }
+resolve-rust-lookup = { path = "../resolve-rust-lookup" }
+resolve-rust-members = { path = "../resolve-rust-members" }
+resolve-rust-roots = { path = "../resolve-rust-roots" }
+resolve-rust-scope = { path = "../resolve-rust-scope" }
+resolve-rust-tokens = { path = "../resolve-rust-tokens" }
+resolve-rust-type-lookup = { path = "../resolve-rust-type-lookup" }
+resolve-rust-types = { path = "../resolve-rust-types" }
+resolve-rust-values = { path = "../resolve-rust-values" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+extract = { path = "../extract" }
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

@@ -1,0 +1,13 @@
+[package]
+name = "resolve-rust-impls"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-items = { path = "../resolve-rust-items" }
+resolve-rust-members = { path = "../resolve-rust-members" }
+shared = { path = "../shared" }

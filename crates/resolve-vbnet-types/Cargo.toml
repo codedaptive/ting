@@ -1,0 +1,8 @@
+[package]
+name = "resolve-vbnet-types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true

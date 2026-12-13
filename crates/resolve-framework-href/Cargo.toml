@@ -1,0 +1,9 @@
+[package]
+name = "resolve-framework-href"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }

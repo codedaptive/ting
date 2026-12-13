@@ -1,0 +1,11 @@
+[package]
+name = "resolve-go-scope"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-go-declarations = { path = "../resolve-go-declarations" }
+resolve-go-packages = { path = "../resolve-go-packages" }

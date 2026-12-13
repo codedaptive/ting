@@ -1,0 +1,18 @@
+[package]
+name = "resolve-react-components"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-react-bindings = { path = "../resolve-react-bindings" }
+resolve-react-loaders = { path = "../resolve-react-loaders" }
+resolve-react-scopes = { path = "../resolve-react-scopes" }
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

@@ -1,0 +1,13 @@
+[package]
+name = "resolve-python-classes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-python-module-scope = { path = "../resolve-python-module-scope" }
+resolve-python-text = { path = "../resolve-python-text" }
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }

@@ -1,0 +1,34 @@
+[package]
+name = "resolve-receiver"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-class-calls = { path = "../resolve-class-calls" }
+resolve-csharp-receiver = { path = "../resolve-csharp-receiver" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
+resolve-go-values = { path = "../resolve-go-values" }
+resolve-literal-holder = { path = "../resolve-literal-holder" }
+resolve-local-types = { path = "../resolve-local-types" }
+resolve-lua-receiver = { path = "../resolve-lua-receiver" }
+resolve-method-guesses = { path = "../resolve-method-guesses" }
+resolve-method-on-type = { path = "../resolve-method-on-type" }
+resolve-method-owners = { path = "../resolve-method-owners" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-php-receiver = { path = "../resolve-php-receiver" }
+resolve-python-attributes = { path = "../resolve-python-attributes" }
+resolve-python-builtins = { path = "../resolve-python-builtins" }
+resolve-python-fixtures = { path = "../resolve-python-fixtures" }
+resolve-python-globals = { path = "../resolve-python-globals" }
+resolve-python-module-scope = { path = "../resolve-python-module-scope" }
+resolve-qualified = { path = "../resolve-qualified" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-vbnet = { path = "../resolve-vbnet" }
+resolve-written-receiver = { path = "../resolve-written-receiver" }
+shared = { path = "../shared" }

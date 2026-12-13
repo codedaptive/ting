@@ -1,0 +1,12 @@
+[package]
+name = "resolve-name-memo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-csharp-memo = { path = "../resolve-csharp-memo" }
+resolve-dart-memo = { path = "../resolve-dart-memo" }
+resolve-ruby-scope = { path = "../resolve-ruby-scope" }
+resolve-ts-declarations = { path = "../resolve-ts-declarations" }

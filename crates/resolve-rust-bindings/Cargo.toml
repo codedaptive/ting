@@ -1,0 +1,10 @@
+[package]
+name = "resolve-rust-bindings"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-rust-blocks = { path = "../resolve-rust-blocks" }
+resolve-rust-tokens = { path = "../resolve-rust-tokens" }
+strip-comments = { path = "../strip-comments" }

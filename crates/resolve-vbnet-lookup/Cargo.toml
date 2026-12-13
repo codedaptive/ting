@@ -1,0 +1,13 @@
+[package]
+name = "resolve-vbnet-lookup"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-vbnet-kinds = { path = "../resolve-vbnet-kinds" }
+resolve-vbnet-source = { path = "../resolve-vbnet-source" }
+resolve-vbnet-types = { path = "../resolve-vbnet-types" }
+shared = { path = "../shared" }

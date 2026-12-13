@@ -1,0 +1,11 @@
+[package]
+name = "resolve-syntax"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+serde_json.workspace = true
+shared = { path = "../shared" }

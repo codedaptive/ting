@@ -1,0 +1,15 @@
+[package]
+name = "resolve-method-owners"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-member-types = { path = "../resolve-member-types" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
+resolve-swift-call-shape = { path = "../resolve-swift-call-shape" }
+resolve-vbnet-source = { path = "../resolve-vbnet-source" }
+shared = { path = "../shared" }

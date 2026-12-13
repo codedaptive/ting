@@ -1,0 +1,23 @@
+[package]
+name = "resolve-const-alias"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-framework-object-literal = { path = "../resolve-framework-object-literal" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
+resolve-literal-holder = { path = "../resolve-literal-holder" }
+resolve-react-bindings = { path = "../resolve-react-bindings" }
+resolve-syntax = { path = "../resolve-syntax" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+store = { path = "../store" }
+strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

@@ -1,0 +1,19 @@
+[package]
+name = "resolve-go-calls"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-go-packages = { path = "../resolve-go-packages" }
+resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
+resolve-go-syntax = { path = "../resolve-go-syntax" }
+resolve-go-types = { path = "../resolve-go-types" }
+resolve-go-values = { path = "../resolve-go-values" }
+resolve-rank = { path = "../resolve-rank" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

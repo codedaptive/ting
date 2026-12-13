@@ -1,0 +1,12 @@
+[package]
+name = "resolve-pascal-units"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-pascal-outline = { path = "../resolve-pascal-outline" }
+resolve-pascal-routines = { path = "../resolve-pascal-routines" }
+shared = { path = "../shared" }

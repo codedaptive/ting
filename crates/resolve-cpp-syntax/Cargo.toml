@@ -1,0 +1,11 @@
+[package]
+name = "resolve-cpp-syntax"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-syntax = { path = "../resolve-syntax" }
+strip-comments = { path = "../strip-comments" }

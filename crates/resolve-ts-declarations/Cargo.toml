@@ -1,0 +1,12 @@
+[package]
+name = "resolve-ts-declarations"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-method-owners = { path = "../resolve-method-owners" }
+resolve-rank = { path = "../resolve-rank" }
+shared = { path = "../shared" }

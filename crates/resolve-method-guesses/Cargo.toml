@@ -1,0 +1,27 @@
+[package]
+name = "resolve-method-guesses"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-class-calls = { path = "../resolve-class-calls" }
+resolve-csharp-visibility = { path = "../resolve-csharp-visibility" }
+resolve-dart-members = { path = "../resolve-dart-members" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-javascript = { path = "../resolve-javascript" }
+resolve-lua = { path = "../resolve-lua" }
+resolve-method-owners = { path = "../resolve-method-owners" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-objc = { path = "../resolve-objc" }
+resolve-php = { path = "../resolve-php" }
+resolve-python-builtins = { path = "../resolve-python-builtins" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
+resolve-ruby-scope = { path = "../resolve-ruby-scope" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-vbnet-source = { path = "../resolve-vbnet-source" }
+resolve-visibility = { path = "../resolve-visibility" }
+shared = { path = "../shared" }

@@ -1,0 +1,11 @@
+[package]
+name = "resolve-python-methods"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-python-globals = { path = "../resolve-python-globals" }
+shared = { path = "../shared" }

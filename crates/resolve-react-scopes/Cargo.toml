@@ -1,0 +1,12 @@
+[package]
+name = "resolve-react-scopes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-framework-object-literal = { path = "../resolve-framework-object-literal" }
+resolve-react-bindings = { path = "../resolve-react-bindings" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }

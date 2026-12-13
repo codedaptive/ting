@@ -1,0 +1,13 @@
+[package]
+name = "resolve-dart-scope"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-dart-library = { path = "../resolve-dart-library" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-visibility = { path = "../resolve-visibility" }
+shared = { path = "../shared" }

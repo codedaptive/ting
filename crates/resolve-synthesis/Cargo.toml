@@ -1,0 +1,27 @@
+[package]
+name = "resolve-synthesis"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-const-alias = { path = "../resolve-const-alias" }
+resolve-go-implements = { path = "../resolve-go-implements" }
+resolve-go-method-contains = { path = "../resolve-go-method-contains" }
+resolve-interface = { path = "../resolve-interface" }
+resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
+resolve-jsx-files = { path = "../resolve-jsx-files" }
+resolve-jsx-tags = { path = "../resolve-jsx-tags" }
+resolve-mybatis = { path = "../resolve-mybatis" }
+resolve-pascal-form = { path = "../resolve-pascal-form" }
+resolve-react-components = { path = "../resolve-react-components" }
+resolve-sveltekit = { path = "../resolve-sveltekit" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-test-request = { path = "../resolve-test-request" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

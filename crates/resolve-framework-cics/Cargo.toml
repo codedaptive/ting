@@ -1,0 +1,15 @@
+[package]
+name = "resolve-framework-cics"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

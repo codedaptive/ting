@@ -1,0 +1,12 @@
+[package]
+name = "resolve-jsx-files"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-jsx-scopes = { path = "../resolve-jsx-scopes" }
+resolve-react-components = { path = "../resolve-react-components" }
+shared = { path = "../shared" }

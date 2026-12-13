@@ -1,0 +1,11 @@
+[package]
+name = "resolve-cpp-templates"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-cpp-syntax = { path = "../resolve-cpp-syntax" }
+shared = { path = "../shared" }

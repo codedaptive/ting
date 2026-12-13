@@ -1,0 +1,20 @@
+[package]
+name = "resolve-callbacks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-javascript = { path = "../resolve-javascript" }
+resolve-python-builtins = { path = "../resolve-python-builtins" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
+resolve-syntax = { path = "../resolve-syntax" }
+resolve-visibility = { path = "../resolve-visibility" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

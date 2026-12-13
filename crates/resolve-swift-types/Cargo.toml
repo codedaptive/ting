@@ -1,0 +1,14 @@
+[package]
+name = "resolve-swift-types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-swift-builtins = { path = "../resolve-swift-builtins" }
+resolve-swift-module = { path = "../resolve-swift-module" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+shared = { path = "../shared" }

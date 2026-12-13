@@ -1,0 +1,8 @@
+[package]
+name = "resolve-rust-tokens"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+strip-comments = { path = "../strip-comments" }

@@ -1,0 +1,16 @@
+[package]
+name = "resolve-csharp-receiver"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-class-calls = { path = "../resolve-class-calls" }
+resolve-csharp-scope = { path = "../resolve-csharp-scope" }
+resolve-csharp-visibility = { path = "../resolve-csharp-visibility" }
+resolve-method-guesses = { path = "../resolve-method-guesses" }
+resolve-method-on-type = { path = "../resolve-method-on-type" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }

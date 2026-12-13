@@ -1,0 +1,12 @@
+[package]
+name = "resolve-dart-chain-text"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-dart-lexer = { path = "../resolve-dart-lexer" }
+resolve-dart-members-lineage = { path = "../resolve-dart-members-lineage" }
+resolve-swift-labels = { path = "../resolve-swift-labels" }
+resolve-syntax = { path = "../resolve-syntax" }

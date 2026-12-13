@@ -1,0 +1,9 @@
+[package]
+name = "resolve-dart-blocks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-dart-lexer = { path = "../resolve-dart-lexer" }

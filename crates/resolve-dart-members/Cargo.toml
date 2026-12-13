@@ -1,0 +1,21 @@
+[package]
+name = "resolve-dart-members"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-dart-chain-text = { path = "../resolve-dart-chain-text" }
+resolve-dart-lexer = { path = "../resolve-dart-lexer" }
+resolve-dart-library = { path = "../resolve-dart-library" }
+resolve-dart-locals = { path = "../resolve-dart-locals" }
+resolve-dart-members-lineage = { path = "../resolve-dart-members-lineage" }
+resolve-dart-scope = { path = "../resolve-dart-scope" }
+resolve-local-types = { path = "../resolve-local-types" }
+resolve-member-types = { path = "../resolve-member-types" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }

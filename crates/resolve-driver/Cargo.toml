@@ -1,0 +1,56 @@
+[package]
+name = "resolve-driver"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-callbacks = { path = "../resolve-callbacks" }
+resolve-cfml = { path = "../resolve-cfml" }
+resolve-cpp-headers = { path = "../resolve-cpp-headers" }
+resolve-cpp-lookup = { path = "../resolve-cpp-lookup" }
+resolve-cpp-macros = { path = "../resolve-cpp-macros" }
+resolve-cpp-receiver = { path = "../resolve-cpp-receiver" }
+resolve-cpp-templates = { path = "../resolve-cpp-templates" }
+resolve-cpp-using = { path = "../resolve-cpp-using" }
+resolve-dart-chain-type = { path = "../resolve-dart-chain-type" }
+resolve-dart-locals = { path = "../resolve-dart-locals" }
+resolve-dart-members = { path = "../resolve-dart-members" }
+resolve-dart-scope = { path = "../resolve-dart-scope" }
+resolve-exact = { path = "../resolve-exact" }
+resolve-filters = { path = "../resolve-filters" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-framework-syntax = { path = "../resolve-framework-syntax" }
+resolve-frameworks = { path = "../resolve-frameworks" }
+resolve-gates = { path = "../resolve-gates" }
+resolve-go-calls = { path = "../resolve-go-calls" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-go-packages = { path = "../resolve-go-packages" }
+resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
+resolve-javascript = { path = "../resolve-javascript" }
+resolve-lua = { path = "../resolve-lua" }
+resolve-matching = { path = "../resolve-matching" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-pascal-calls = { path = "../resolve-pascal-calls" }
+resolve-pascal-outline = { path = "../resolve-pascal-outline" }
+resolve-pascal-parenless = { path = "../resolve-pascal-parenless" }
+resolve-qualified = { path = "../resolve-qualified" }
+resolve-run-scope = { path = "../resolve-run-scope" }
+resolve-rust-call-shape = { path = "../resolve-rust-call-shape" }
+resolve-rust-calls = { path = "../resolve-rust-calls" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-lookup = { path = "../resolve-rust-lookup" }
+resolve-rust-receivers = { path = "../resolve-rust-receivers" }
+resolve-rust-scope = { path = "../resolve-rust-scope" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
+resolve-swift-calls = { path = "../resolve-swift-calls" }
+resolve-swift-labels = { path = "../resolve-swift-labels" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-vbnet = { path = "../resolve-vbnet" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+extract = { path = "../extract" }
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
+source-files = { path = "../source-files" }

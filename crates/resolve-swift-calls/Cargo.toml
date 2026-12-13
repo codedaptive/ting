@@ -1,0 +1,20 @@
+[package]
+name = "resolve-swift-calls"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-rank = { path = "../resolve-rank" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-swift-types = { path = "../resolve-swift-types" }
+resolve-syntax = { path = "../resolve-syntax" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+
+[dev-dependencies]
+extract = { path = "../extract" }
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
+source-files = { path = "../source-files" }

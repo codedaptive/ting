@@ -1,0 +1,13 @@
+[package]
+name = "resolve-framework-route-table"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-framework-href = { path = "../resolve-framework-href" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

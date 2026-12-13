@@ -1,0 +1,17 @@
+[package]
+name = "resolve-python-builtins"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-import-scope = { path = "../resolve-import-scope" }
+resolve-python-classes = { path = "../resolve-python-classes" }
+resolve-python-module-scope = { path = "../resolve-python-module-scope" }
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

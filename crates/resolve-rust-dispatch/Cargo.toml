@@ -1,0 +1,15 @@
+[package]
+name = "resolve-rust-dispatch"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-rust-call-shape = { path = "../resolve-rust-call-shape" }
+resolve-rust-calls = { path = "../resolve-rust-calls" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-rust-impls = { path = "../resolve-rust-impls" }
+resolve-rust-type-lookup = { path = "../resolve-rust-type-lookup" }
+resolve-rust-types = { path = "../resolve-rust-types" }
+shared = { path = "../shared" }

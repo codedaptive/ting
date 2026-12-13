@@ -1,0 +1,13 @@
+[package]
+name = "resolve-csharp-visibility"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-csharp-scope = { path = "../resolve-csharp-scope" }
+resolve-local-types = { path = "../resolve-local-types" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+shared = { path = "../shared" }

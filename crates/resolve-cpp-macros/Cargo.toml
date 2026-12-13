@@ -1,0 +1,13 @@
+[package]
+name = "resolve-cpp-macros"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-cpp-syntax = { path = "../resolve-cpp-syntax" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }

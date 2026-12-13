@@ -1,0 +1,12 @@
+[package]
+name = "resolve-member-types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+resolve-receiver-patterns = { path = "../resolve-receiver-patterns" }
+resolve-run-scope = { path = "../resolve-run-scope" }
+shared = { path = "../shared" }

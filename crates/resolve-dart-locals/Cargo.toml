@@ -1,0 +1,15 @@
+[package]
+name = "resolve-dart-locals"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+resolve-dart-bindings = { path = "../resolve-dart-bindings" }
+resolve-dart-blocks = { path = "../resolve-dart-blocks" }
+resolve-dart-chain-text = { path = "../resolve-dart-chain-text" }
+resolve-dart-lexer = { path = "../resolve-dart-lexer" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-syntax = { path = "../resolve-syntax" }
+shared = { path = "../shared" }

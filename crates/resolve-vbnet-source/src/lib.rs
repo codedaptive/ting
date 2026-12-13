@@ -1,0 +1,40 @@
+//! Vbnet source for reference resolution.
+
+mod break_vb_tie;
+mod prefer_vb_project;
+mod read_vb_project_info;
+mod same_vb_project;
+mod vb_code;
+mod vb_enclosing_type;
+mod vb_full_segments;
+mod vb_header_lines;
+mod vb_imported_namespaces;
+mod vb_known_namespaces;
+mod vb_members_named;
+mod vb_module_members_named;
+mod vb_namespace_around;
+mod vb_namespace_named;
+mod vb_nodes_by_qualified_name;
+mod vb_project_of;
+mod vb_project_types_named;
+mod vb_type_kinds;
+mod vb_types_around;
+
+pub use break_vb_tie::break_vb_tie;
+pub use prefer_vb_project::prefer_vb_project;
+pub use read_vb_project_info::read_vb_project_info;
+pub use same_vb_project::same_vb_project;
+pub use vb_code::vb_code_lines;
+pub use vb_enclosing_type::vb_enclosing_type;
+pub use vb_full_segments::vb_full_segments;
+pub use vb_header_lines::vb_header_lines;
+pub use vb_imported_namespaces::vb_imported_namespaces;
+pub use vb_known_namespaces::vb_known_namespaces;
+pub use vb_members_named::vb_members_named;
+pub use vb_module_members_named::vb_module_members_named;
+pub use vb_namespace_named::vb_namespace_named;
+pub use vb_project_of::VbProjectInfo;
+pub use vb_project_of::vb_project_of;
+pub use vb_project_types_named::vb_project_types_named;
+pub use vb_type_kinds::VB_TYPE_KINDS;
+pub use vb_types_around::vb_types_around;

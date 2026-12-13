@@ -1,0 +1,8 @@
+[package]
+name = "resolve-chunk-queue"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }

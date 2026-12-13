@@ -1,0 +1,11 @@
+[package]
+name = "resolve-go-packages"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base = { path = "../resolve-base" }
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }

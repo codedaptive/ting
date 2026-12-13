@@ -1,0 +1,9 @@
+[package]
+name = "resolve-framework-package-deps"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve-base = { path = "../resolve-base" }
+serde_json.workspace = true
