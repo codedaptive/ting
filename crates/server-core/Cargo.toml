@@ -5,16 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-builder = { path = "../builder" }
-repo-state = { path = "../repo-state" }
-serde.workspace = true
-serde_json.workspace = true
-shared = { path = "../shared" }
-store = { path = "../store" }
-
-[dev-dependencies]
-server-host = { path = "../server-host", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
+server-core-selection = { path = "../server-core-selection" }
+server-core-allowlist = { path = "../server-core-allowlist" }
+server-core-anchor = { path = "../server-core-anchor" }
+server-core-focus = { path = "../server-core-focus" }
+server-core-projects = { path = "../server-core-projects" }
+server-core-tools = { path = "../server-core-tools" }
+server-core-wire = { path = "../server-core-wire" }
 
 [features]
-test-support = []
+test-support = ["server-core-tools/test-support"]

@@ -1,11 +1,12 @@
-//! Server protocol types, project handles, focus, repository anchors, tool policy, serve environment variables and
-//! the per-session tokens-saved seam.
+//! The server's session policy, project handles and tool protocol.
 
-pub mod allowlist;
-pub mod anchor;
-pub mod focus;
-pub mod instructions;
-pub mod projects;
-pub mod protocol;
-pub mod savings;
-pub mod serve_env;
+pub use server_core_allowlist::allowlist;
+/// The session's repository boundary and the indexes it can use.
+pub mod anchor {
+    pub use server_core_anchor::anchor::*;
+    pub use server_core_selection::anchor::*;
+}
+pub use server_core_focus::focus;
+pub use server_core_projects::projects;
+pub use server_core_tools::{protocol, savings};
+pub use server_core_wire::{instructions, serve_env};

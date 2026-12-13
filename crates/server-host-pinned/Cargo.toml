@@ -1,0 +1,12 @@
+[package]
+name = "server-host-pinned"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+store = { path = "../store" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

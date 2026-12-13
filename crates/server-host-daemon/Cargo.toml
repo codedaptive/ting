@@ -1,0 +1,18 @@
+[package]
+name = "server-host-daemon"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-host-housekeeping = { path = "../server-host-housekeeping" }
+server-host-maintenance = { path = "../server-host-maintenance" }
+server-core-projects = { path = "../server-core-projects" }
+server-host-session = { path = "../server-host-session" }
+server-host-transport = { path = "../server-host-transport" }
+ccsrv-daemon.workspace = true
+ccsrv-ipc.workspace = true
+
+[dev-dependencies]
+server-core = { path = "../server-core" }
+shared = { path = "../shared", features = ["test-support"] }

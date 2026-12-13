@@ -1,0 +1,10 @@
+[package]
+name = "server-host-exchange"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+server-core-wire = { path = "../server-core-wire" }
+serde_json.workspace = true

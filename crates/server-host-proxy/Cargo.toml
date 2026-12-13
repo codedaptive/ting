@@ -1,0 +1,13 @@
+[package]
+name = "server-host-proxy"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-core-focus = { path = "../server-core-focus" }
+ccsrv-daemon.workspace = true
+ccsrv-ipc.workspace = true
+ccsrv-relay.workspace = true
+serde.workspace = true
+serde_json.workspace = true

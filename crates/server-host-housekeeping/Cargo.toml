@@ -1,0 +1,19 @@
+[package]
+name = "server-host-housekeeping"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-host-session = { path = "../server-host-session" }
+server-host-pinned = { path = "../server-host-pinned" }
+server-core-projects = { path = "../server-core-projects" }
+store = { path = "../store" }
+
+[dev-dependencies]
+builder = { path = "../builder" }
+repo-state = { path = "../repo-state", features = ["test-support"] }
+server-core = { path = "../server-core" }
+server-host-builder = { path = "../server-host-builder" }
+server-host-session = { path = "../server-host-session", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

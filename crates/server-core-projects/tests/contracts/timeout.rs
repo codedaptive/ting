@@ -1,0 +1,13 @@
+use server_core_projects::projects::project_idle_timeout;
+use std::time::Duration;
+
+#[test]
+fn ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never() {
+    let ten = Some(Duration::from_secs(600));
+    assert_eq!(project_idle_timeout(None), ten);
+    assert_eq!(project_idle_timeout(Some("")), ten);
+    assert_eq!(project_idle_timeout(Some("abc")), ten);
+    assert_eq!(project_idle_timeout(Some("-5")), ten);
+    assert_eq!(project_idle_timeout(Some("250.7")), Some(Duration::from_millis(250)));
+    assert_eq!(project_idle_timeout(Some("0")), None);
+}

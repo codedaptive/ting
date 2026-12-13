@@ -1,0 +1,60 @@
+use super::fixture::{assert_text, call, ensures, fresh, marker, HANDLER_TEXT};
+use super::harness::Harness;
+use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
+use serde_json::{json, Value};
+use server_host_builder::builder::ProjectEnsureOutcome;
+use shared::test_repo::{init_repo, TempDir};
+
+#[test]
+fn sessions_share_the_hold_until_it_is_lost_or_the_project_is_released() {
+    let tmp = TempDir::new("ensure-first-open");
+    let root = init_repo(&tmp.join("repo"));
+    marker(&root);
+    let h = Harness::new(&root, Some(&root));
+    h.outcome(ProjectEnsureOutcome::Ready { root: root.clone() });
+    *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
+
+    // A pushed hold is not enough: the server must first have opened the selected index itself.
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
+    assert_eq!(h.engine.projects.roots(), [root.clone()]);
+    let second = h.another_session(&root.join("src"));
+    assert_text(call(&second, &root.join("src/deep")), HANDLER_TEXT);
+    assert_eq!(ensures(&h.builder), [format!("ensure {} {}", root.display(), root.display())]);
+    assert_eq!(*h.seen_ensures.lock().unwrap(), [1, 1]);
+    assert_eq!(h.count(), 2);
+
+    *h.builder.fresh.lock().unwrap() = None;
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
+    assert_eq!(ensures(&h.builder).len(), 2);
+    *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
+    assert_eq!(ensures(&h.builder).len(), 2);
+
+    let release = json!({
+        "jsonrpc": "2.0", "id": 72, "method": "ccting/releaseProject", "params": {"root": root}
+    });
+    let released: Value = serde_json::from_str(&h.session.handle_line(&release.to_string()).unwrap()).unwrap();
+    assert_eq!(released["result"], json!({"released": true}));
+    assert!(h.engine.projects.roots().is_empty());
+    assert!(h.builder.asked().contains(&format!("release {}", root.display())));
+    // Even a last pushed freshness value still present after release cannot stand in for an open handle.
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
+    assert_eq!(ensures(&h.builder).len(), 3);
+}
+
+#[test]
+fn a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold() {
+    let tmp = TempDir::new("ensure-rebuild-stat");
+    let root = init_repo(&tmp.join("repo"));
+    marker(&root);
+    let h = Harness::new(&root, Some(&root));
+    h.outcome(ProjectEnsureOutcome::Ready { root: root.clone() });
+    *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
+    std::fs::write(writer_pid_path(&root, REBUILD_LOCK_FILE), b"not a decoded lock").unwrap();
+    h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
+    // The selected index is at the Building root, so the call answers from it (spec rule 56).
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
+    assert_eq!(ensures(&h.builder).len(), 2);
+    assert_eq!(h.count(), 2);
+}

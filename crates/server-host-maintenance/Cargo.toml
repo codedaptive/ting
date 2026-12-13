@@ -1,0 +1,15 @@
+[package]
+name = "server-host-maintenance"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-host-builder = { path = "../server-host-builder" }
+builder = { path = "../builder" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+watch-sync = { path = "../watch-sync" }

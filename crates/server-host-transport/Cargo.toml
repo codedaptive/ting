@@ -1,0 +1,19 @@
+[package]
+name = "server-host-transport"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-host-maintenance = { path = "../server-host-maintenance" }
+server-host-proxy = { path = "../server-host-proxy" }
+server-host-session = { path = "../server-host-session" }
+ccsrv-daemon.workspace = true
+ccsrv-ipc.workspace = true
+ccsrv-mcp.workspace = true
+server-core = { path = "../server-core" }
+
+[dev-dependencies]
+serde_json.workspace = true
+server-core = { path = "../server-core", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

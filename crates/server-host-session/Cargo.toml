@@ -1,0 +1,29 @@
+[package]
+name = "server-host-session"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-host-builder = { path = "../server-host-builder" }
+server-host-maintenance = { path = "../server-host-maintenance" }
+builder = { path = "../builder" }
+ccsrv-mcp.workspace = true
+host-lock = { path = "../host-lock" }
+repo-state = { path = "../repo-state" }
+serde.workspace = true
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+watch-sync = { path = "../watch-sync" }
+
+[dev-dependencies]
+server-host-builder = { path = "../server-host-builder", features = ["test-support"] }
+host-lock = { path = "../host-lock", features = ["test-support"] }
+repo-state = { path = "../repo-state", features = ["test-support"] }
+server-core = { path = "../server-core", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
+
+[features]
+test-support = ["repo-state/test-support", "shared/test-support", "server-host-builder/test-support", "server-core/test-support"]

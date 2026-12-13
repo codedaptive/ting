@@ -5,40 +5,18 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+server-host-builder = { path = "../server-host-builder" }
+server-host-control = { path = "../server-host-control" }
+server-host-daemon = { path = "../server-host-daemon" }
+server-host-hook = { path = "../server-host-hook" }
+server-host-housekeeping = { path = "../server-host-housekeeping" }
+server-host-maintenance = { path = "../server-host-maintenance" }
+server-host-pinned = { path = "../server-host-pinned" }
+server-host-proxy = { path = "../server-host-proxy" }
+server-host-session = { path = "../server-host-session" }
+server-host-transport = { path = "../server-host-transport" }
 ccsrv-daemon.workspace = true
 ccsrv-ipc.workspace = true
-ccsrv-mcp.workspace = true
-ccsrv-relay.workspace = true
-builder = { path = "../builder" }
-builder-process = { path = "../builder-process" }
-ccvcslib.workspace = true
-host-lock = { path = "../host-lock" }
-index = { path = "../index", optional = true }
-repo-state = { path = "../repo-state" }
-serde.workspace = true
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-sha2.workspace = true
-shared = { path = "../shared" }
-store = { path = "../store" }
-watch-sync = { path = "../watch-sync" }
-
-[target.'cfg(unix)'.dependencies]
-libc.workspace = true
-
-[target.'cfg(windows)'.dependencies]
-# windows-sys compiles CreateFileW, CreateNamedPipeW and CreateEventW only with Win32_Security, since each takes
-# a SECURITY_ATTRIBUTES pointer; Win32_Security_Authorization reads a pipe's security back in
-# local_ipc/windows/create_pipe_instance_tests (GetSecurityInfo). The owner-only descriptor itself is host-lock's.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
-
-[dev-dependencies]
-host-lock = { path = "../host-lock", features = ["test-support"] }
-index = { path = "../index" }
-repo-state = { path = "../repo-state", features = ["test-support"] }
-server-core = { path = "../server-core", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }
 
 [features]
-test-support = ["dep:index", "repo-state/test-support", "server-core/test-support", "shared/test-support"]
+test-support = ["server-host-session/test-support", "server-host-builder/test-support"]

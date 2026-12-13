@@ -1,0 +1,13 @@
+[package]
+name = "server-core-projects"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+server-core-selection = { path = "../server-core-selection" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
