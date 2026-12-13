@@ -5,19 +5,25 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-kernel = { path = "../kernel" }
-regex.workspace = true
-serde_json.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-tree-sitter.workspace = true
-
-[dev-dependencies]
-kernel-grammars.workspace = true
-tree-sitter-erlang.workspace = true
-tree-sitter-language.workspace = true
-tree-sitter-pascal.workspace = true
-tree-sitter-rust.workspace = true
+extract-base-commonjs = { path = "../extract-base-commonjs" }
+extract-base-context = { path = "../extract-base-context" }
+extract-base-control = { path = "../extract-base-control" }
+extract-base-cpp = { path = "../extract-base-cpp" }
+extract-base-dart = { path = "../extract-base-dart" }
+extract-base-decode = { path = "../extract-base-decode" }
+extract-base-javascript = { path = "../extract-base-javascript" }
+extract-base-lua = { path = "../extract-base-lua" }
+extract-base-markup = { path = "../extract-base-markup" }
+extract-base-members = { path = "../extract-base-members" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-python = { path = "../extract-base-python" }
+extract-base-receivers = { path = "../extract-base-receivers" }
+extract-base-records = { path = "../extract-base-records" }
+extract-base-rust = { path = "../extract-base-rust" }
+extract-base-swift = { path = "../extract-base-swift" }
+extract-base-symbols = { path = "../extract-base-symbols" }
+extract-base-syntax = { path = "../extract-base-syntax" }
+extract-base-walker = { path = "../extract-base-walker" }
 
 [features]
 test-support = []

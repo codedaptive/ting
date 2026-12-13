@@ -1,0 +1,23 @@
+[package]
+name = "extract-base-declarations"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base-body = { path = "../extract-base-body" }
+extract-base-context = { path = "../extract-base-context" }
+extract-base-imports = { path = "../extract-base-imports" }
+extract-base-members = { path = "../extract-base-members" }
+extract-base-objects = { path = "../extract-base-objects" }
+extract-base-pascal = { path = "../extract-base-pascal" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-symbols = { path = "../extract-base-symbols" }
+extract-base-syntax = { path = "../extract-base-syntax" }
+extract-base-variables = { path = "../extract-base-variables" }
+kernel = { path = "../kernel" }
+shared = { path = "../shared" }
+tree-sitter.workspace = true
+
+[dev-dependencies]
+extract-base-walker = { path = "../extract-base-walker" }

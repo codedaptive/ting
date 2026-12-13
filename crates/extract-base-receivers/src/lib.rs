@@ -1,0 +1,36 @@
+//! Which written receivers the resolver can follow.
+
+mod call_result_name;
+mod is_js_member_chain;
+mod is_unresolved_ts_js_chain;
+mod is_word_name;
+mod keeps_bare_ts_js_receiver;
+mod peel_swift_call_wrappers;
+mod peel_ts_js_receiver;
+mod peel_ts_prefixed_callee;
+mod quoted_identifier;
+mod receiver_call_name;
+mod rust_receiver_chain;
+mod rust_receiver_chain_max_links;
+mod strip_rust_turbofish;
+mod swift_unwrapped_text;
+mod swift_wrapped_operand;
+mod ts_js_receiver_name;
+mod ts_this_subscript_receiver;
+pub(crate) use call_result_name::call_result_name;
+pub use is_js_member_chain::is_js_member_chain;
+pub(crate) use is_unresolved_ts_js_chain::is_unresolved_ts_js_chain;
+pub use is_word_name::is_word_name;
+pub(crate) use keeps_bare_ts_js_receiver::keeps_bare_ts_js_receiver;
+pub use peel_swift_call_wrappers::peel_swift_call_wrappers;
+pub use peel_ts_js_receiver::peel_ts_js_receiver;
+pub use peel_ts_prefixed_callee::peel_ts_prefixed_callee;
+pub use quoted_identifier::quoted_identifier;
+pub use receiver_call_name::receiver_call_name;
+pub(crate) use rust_receiver_chain::rust_receiver_chain;
+pub use rust_receiver_chain_max_links::RUST_RECEIVER_CHAIN_MAX_LINKS;
+pub use strip_rust_turbofish::strip_rust_turbofish;
+pub(crate) use swift_unwrapped_text::swift_unwrapped_text;
+pub(crate) use swift_wrapped_operand::swift_wrapped_operand;
+pub(crate) use ts_js_receiver_name::ts_js_receiver_name;
+pub(crate) use ts_this_subscript_receiver::ts_this_subscript_receiver;

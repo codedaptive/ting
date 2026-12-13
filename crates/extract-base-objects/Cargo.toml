@@ -1,0 +1,16 @@
+[package]
+name = "extract-base-objects"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base-calls = { path = "../extract-base-calls" }
+extract-base-context = { path = "../extract-base-context" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-symbols = { path = "../extract-base-symbols" }
+extract-base-syntax = { path = "../extract-base-syntax" }
+kernel = { path = "../kernel" }
+regex.workspace = true
+shared = { path = "../shared" }
+tree-sitter.workspace = true

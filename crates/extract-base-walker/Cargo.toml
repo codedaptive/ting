@@ -1,0 +1,26 @@
+[package]
+name = "extract-base-walker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base-body = { path = "../extract-base-body" }
+extract-base-commonjs = { path = "../extract-base-commonjs" }
+extract-base-context = { path = "../extract-base-context" }
+extract-base-control = { path = "../extract-base-control" }
+extract-base-declarations = { path = "../extract-base-declarations" }
+extract-base-imports = { path = "../extract-base-imports" }
+extract-base-markup = { path = "../extract-base-markup" }
+extract-base-objects = { path = "../extract-base-objects" }
+extract-base-pascal = { path = "../extract-base-pascal" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-symbols = { path = "../extract-base-symbols" }
+extract-base-types = { path = "../extract-base-types" }
+kernel = { path = "../kernel" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+tree-sitter.workspace = true
+
+[dev-dependencies]
+tree-sitter-pascal.workspace = true
