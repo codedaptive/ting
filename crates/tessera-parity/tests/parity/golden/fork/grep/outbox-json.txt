@@ -1,0 +1,511 @@
+{
+  "pattern": "OutboxStore",
+  "filesSearched": 87,
+  "totalHits": 51,
+  "groups": [
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/ApplyInbound.swift#CloudKitStateActor.applyInbound",
+        "name": "CloudKitStateActor.applyInbound",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/ApplyInbound.swift",
+        "span": "L31-L370"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/ApplyInbound.swift",
+      "inDegree": 63,
+      "hits": [
+        {
+          "line": 69,
+          "text": "_ = try? await OutboxStore.deleteMatchingParked("
+        },
+        {
+          "line": 120,
+          "text": "_ = try? await OutboxStore.deleteMatchingParked("
+        },
+        {
+          "line": 174,
+          "text": "_ = try? await OutboxStore.deleteMatchingParked("
+        }
+      ],
+      "questionableInDegree": 12
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift#FederationStateActor.applyInbound",
+        "name": "FederationStateActor.applyInbound",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+        "span": "L1040-L1312"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+      "inDegree": 54,
+      "hits": [
+        {
+          "line": 1074,
+          "text": "_ = try? await OutboxStore.deleteMatchingParked("
+        },
+        {
+          "line": 1118,
+          "text": "_ = try? await OutboxStore.deleteMatchingParked("
+        },
+        {
+          "line": 1165,
+          "text": "_ = try? await OutboxStore.deleteMatchingParked("
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift#FederationStateActor",
+        "name": "FederationStateActor",
+        "kind": "class",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+        "span": "L307-L1970"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+      "inDegree": 28,
+      "hits": [
+        {
+          "line": 319,
+          "text": "// See FedOutboxStore.swift. recordOutbound now appends a JSON-encoded SyncRecord"
+        },
+        {
+          "line": 320,
+          "text": "// to _fed_outbox via FedOutboxStore.append. push() reads from _fed_outbox and"
+        },
+        {
+          "line": 1375,
+          "text": "///       `hlc_wire` (FedOutboxStore.swift). All three tables are"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift#FederationStateActor.ensureFedSyncMetaTable",
+        "name": "FederationStateActor.ensureFedSyncMetaTable",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+        "span": "L1385-L1578"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+      "inDegree": 8,
+      "hits": [
+        {
+          "line": 1486,
+          "text": "//   the newest-wins coalescing comparison (FedOutboxStore.append)."
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift#OutboxEntry",
+        "name": "OutboxEntry",
+        "kind": "struct",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift",
+        "span": "L30-L113"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift",
+      "inDegree": 7,
+      "hits": [
+        {
+          "line": 79,
+          "text": "/// error. Incremented by OutboxStore.incrementRetryCount after each failed"
+        },
+        {
+          "line": 86,
+          "text": "/// OutboxStore.parkedEntries(from:). The column is `is_parked` (Int 0/1)"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CKErrorTaxonomy.swift#CKErrorClass",
+        "name": "CKErrorClass",
+        "kind": "enum",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CKErrorTaxonomy.swift",
+        "span": "L30-L51"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CKErrorTaxonomy.swift",
+      "inDegree": 2,
+      "hits": [
+        {
+          "line": 49,
+          "text": "/// future push batches; surface via OutboxStore.parkedEntries for diagnostics."
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift#CloudKitStateActor.enable",
+        "name": "CloudKitStateActor.enable",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+        "span": "L168-L409"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+      "inDegree": 2,
+      "hits": [
+        {
+          "line": 284,
+          "text": "let leftovers = try await OutboxStore.drainLeftovers(from: storage)"
+        },
+        {
+          "line": 345,
+          "text": "try await OutboxStore.remintAll(from: storage, newNodeID: newNodeID, nowMillis: nowMillis())"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift#CloudKitStateActor.push",
+        "name": "CloudKitStateActor.push",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift",
+        "span": "L38-L236"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift",
+      "inDegree": 2,
+      "hits": [
+        {
+          "line": 73,
+          "text": "let batch = try await OutboxStore.readBatch(from: storage)"
+        },
+        {
+          "line": 204,
+          "text": "try await OutboxStore.confirm(ids: outcome.confirmedIDs, from: storage)"
+        },
+        {
+          "line": 209,
+          "text": "try? await OutboxStore.park(id: id, from: storage)"
+        },
+        {
+          "line": 215,
+          "text": "try? await OutboxStore.incrementRetryCount(id: id, from: storage)"
+        }
+      ],
+      "questionableInDegree": 1
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift#FederationStateActor.enable",
+        "name": "FederationStateActor.enable",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+        "span": "L338-L420"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+      "inDegree": 2,
+      "hits": [
+        {
+          "line": 357,
+          "text": "let leftoverCount = (try? await FedOutboxStore.count("
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift#FederationStateActor.recordOutbound",
+        "name": "FederationStateActor.recordOutbound",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+        "span": "L450-L617"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+      "inDegree": 2,
+      "hits": [
+        {
+          "line": 569,
+          "text": "// Coalescing by (table_name, row_key) newest-HLC in FedOutboxStore.append"
+        },
+        {
+          "line": 570,
+          "text": "// bounds hot-row growth in high-write workloads — mirrors CloudKit OutboxStore."
+        },
+        {
+          "line": 576,
+          "text": "// truncated `HLC.packed`. See FedOutboxStore.swift's file header."
+        },
+        {
+          "line": 609,
+          "text": "try await FedOutboxStore.append(entry: entry, to: txn, table: Self.fedOutboxTable)"
+        },
+        {
+          "line": 612,
+          "text": "try await FedOutboxStore.append(entry: entry, to: storage, table: Self.fedOutboxTable)"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift#CloudKitStateActor",
+        "name": "CloudKitStateActor",
+        "kind": "class",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+        "span": "L76-L693"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+      "inDegree": 1,
+      "hits": [
+        {
+          "line": 136,
+          "text": "/// each successful OutboxStore.append, and the trigger fires push() once the"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift#CloudKitStateActor.recordOutbound",
+        "name": "CloudKitStateActor.recordOutbound",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+        "span": "L478-L635"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+      "inDegree": 1,
+      "hits": [
+        {
+          "line": 492,
+          "text": "// storm. Killing the entry here, before OutboxStore.append, ensures"
+        },
+        {
+          "line": 622,
+          "text": "try await OutboxStore.append(entry: entry, to: txn)"
+        },
+        {
+          "line": 625,
+          "text": "try await OutboxStore.append(entry: entry, to: storage)"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift#CloudKitStateActor.reenroll",
+        "name": "CloudKitStateActor.reenroll",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+        "span": "L648-L685"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+      "inDegree": 1,
+      "hits": [
+        {
+          "line": 671,
+          "text": "try await OutboxStore.remintAll(from: storage, newNodeID: newNodeID, nowMillis: nowMillis())"
+        }
+      ],
+      "questionableInDegree": 1
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushResults.swift#PushOutcome",
+        "name": "PushOutcome",
+        "kind": "struct",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushResults.swift",
+        "span": "L34-L59"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushResults.swift",
+      "inDegree": 1,
+      "hits": [
+        {
+          "line": 36,
+          "text": "/// OutboxStore.confirm(ids:from:) to remove these from the outbox."
+        },
+        {
+          "line": 40,
+          "text": "/// error. PushCycle calls OutboxStore.incrementRetryCount(id:from:) for"
+        },
+        {
+          "line": 45,
+          "text": "/// PushCycle calls OutboxStore.park(id:from:) for each. The entries stay"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift#FederationStateActor.push",
+        "name": "FederationStateActor.push",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+        "span": "L750-L854"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift",
+      "inDegree": 1,
+      "hits": [
+        {
+          "line": 765,
+          "text": "let outboxEntries = try await FedOutboxStore.readBatch("
+        },
+        {
+          "line": 847,
+          "text": "try await FedOutboxStore.confirm(ids: entryIDs, from: storage, table: Self.fedOutboxTable)"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift#FedOutboxStore.append",
+        "name": "FedOutboxStore.append",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+        "span": "L176-L231"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "inDegree": 1,
+      "hits": [
+        {
+          "line": 209,
+          "text": "assertionFailure(\"FedOutboxStore.append: entry.hlcWireBytes failed to decode\")"
+        }
+      ]
+    },
+    {
+      "symbol": null,
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 1,
+          "text": "// OutboxStore.swift"
+        },
+        {
+          "line": 5,
+          "text": "// OutboxStore is transport-agnostic: it knows how to persist, coalesce, read,"
+        },
+        {
+          "line": 30,
+          "text": "// MARK: - OutboxStore"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift#OutboxStore",
+        "name": "OutboxStore",
+        "kind": "enum",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+        "span": "L38-L530"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 38,
+          "text": "public enum OutboxStore {"
+        },
+        {
+          "line": 254,
+          "text": "/// OutboxStore does not apply a retry cap; callers decide when to give up"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift#OutboxStore.append",
+        "name": "OutboxStore.append",
+        "kind": "method",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+        "span": "L76-L171"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 104,
+          "text": "assertionFailure(\"OutboxStore.append: entry.hlcWireBytes failed to decode\")"
+        }
+      ]
+    },
+    {
+      "symbol": null,
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Projection.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 12,
+          "text": "//   Outbound: strip before OutboxStore.append (CloudKit) or before"
+        }
+      ]
+    },
+    {
+      "symbol": null,
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/SideSchema.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 33,
+          "text": "//                                  (CVK-WB5 perf Q3). Accelerates OutboxStore.append's"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/SideSchema.swift#CKSideSchema.declaration",
+        "name": "CKSideSchema.declaration",
+        "kind": "constant",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/SideSchema.swift",
+        "span": "L159-L464"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/SideSchema.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 353,
+          "text": "// OutboxStore.append issues a WHERE (table_name = ?, row_key = ?) query per"
+        },
+        {
+          "line": 442,
+          "text": "//   new column NULL; `ColumnHLCStore.readAll`/`OutboxStore.decodeRow`"
+        }
+      ]
+    },
+    {
+      "symbol": null,
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 1,
+          "text": "// FedOutboxStore.swift"
+        },
+        {
+          "line": 116,
+          "text": "// MARK: - FedOutboxStore"
+        }
+      ]
+    },
+    {
+      "symbol": {
+        "id": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift#FedOutboxStore",
+        "name": "FedOutboxStore",
+        "kind": "enum",
+        "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+        "span": "L129-L375"
+      },
+      "path": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "inDegree": 0,
+      "hits": [
+        {
+          "line": 129,
+          "text": "public enum FedOutboxStore {"
+        },
+        {
+          "line": 143,
+          "text": "/// WHY no column HLC merge (unlike CloudKit OutboxStore.append):"
+        },
+        {
+          "line": 247,
+          "text": "/// multi-byte integers. Mirrors CloudKit `OutboxStore.readBatch`'s"
+        }
+      ]
+    }
+  ],
+  "truncated": {
+    "files": 0,
+    "hits": 0
+  },
+  "saved": {
+    "files": 11,
+    "baselineChars": 274446
+  }
+}
+--- exit 0 ---

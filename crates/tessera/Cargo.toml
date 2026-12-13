@@ -54,8 +54,7 @@ vcs = { path = "../vcs" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher", features = ["test-support"] }
 
-# The unix tests call libc (signals, process probes). Parity's cleanup tests (tests/parity/cleanup)
-# call it too, with no unix gate, so the parity target builds on unix only.
+# The unix tests call libc (signals, process probes).
 [target.'cfg(unix)'.dev-dependencies]
 libc.workspace = true
 
