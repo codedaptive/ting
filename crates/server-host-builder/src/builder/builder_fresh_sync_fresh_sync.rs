@@ -1,8 +1,8 @@
 //! `BuilderFreshSync` as a tool's `FreshSync`: `hold`, `sync_now`, `sync_within`, `sync_racing` and `sync_paths`.
 
 use super::{sync_files_changed, BuilderFreshSync, ProjectBuilder};
-use ::builder::PathsSync;
-use ::server_core_fresh::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use ::tool_protocol::PathsSync;
+use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
 use std::sync::mpsc::{self, RecvTimeoutError};

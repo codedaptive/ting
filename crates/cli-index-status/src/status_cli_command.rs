@@ -12,9 +12,9 @@ use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at
 use ::index::read_index_status_facts;
 use repo_state_freshness::count_changes_since_index;
 use repo_state_worktrees::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use shared_git::default_vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::tool_support::completeness::{unsettled_json, unsettled_text};

@@ -9,7 +9,7 @@ use super::serve_through_server::serve_through_server;
 use ::cli_support::ServeEnv;
 use ::cli_support::ServeMode;
 use ::server_core::focus::normalise_focus_args;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::server_host::supervise::arm_startup_alarm;
 use ::server_host::supervise::startup_handshake_timeout;
 use ::server_host::supervise::HeardInput;

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-nav-cycles = { path = "../cli-nav-cycles" }
 cli-nav-graph = { path = "../cli-nav-graph" }
 cli-nav-hierarchy = { path = "../cli-nav-hierarchy" }
@@ -14,10 +15,10 @@ cli-nav-query = { path = "../cli-nav-query" }
 cli-nav-support = { path = "../cli-nav-support" }
 cli-support = { path = "../cli-support" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+server-core = { path = "../server-core" }
 index = { path = "../index" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

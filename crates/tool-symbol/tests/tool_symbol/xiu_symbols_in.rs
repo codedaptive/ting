@@ -1,4 +1,4 @@
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;

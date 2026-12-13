@@ -1,4 +1,4 @@
-use ::server_core::protocol::FreshSyncError;
+use ::tool_protocol::FreshSyncError;
 use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;
@@ -16,6 +16,8 @@ pub fn index_state(repo: &IndexedRepo, writes: u64) -> Value {
 #[test]
 fn zit_symbol_single_match() {
     let repo = IndexedRepo::new("xiu-symbol-single", &[("src/a.rs", ALPHA)]);
+    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync::default(), repo.root(), Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&MissedFreshSync::new(Ok(0)), repo.root(), Ok(0));
     for (name, query, expected) in [(
         "by-name",
         "alpha",
@@ -111,7 +113,7 @@ fn zit_symbol_stale_past_bound() {
             json!({"symbol":"alpha"}),
             missed
                 .as_ref()
-                .map(|sync| sync as &dyn ::server_core::protocol::FreshSync),
+                .map(|sync| sync as &dyn ::tool_protocol::FreshSync),
         ))
         .unwrap();
         assert_eq!(

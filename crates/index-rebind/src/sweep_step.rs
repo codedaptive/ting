@@ -3,7 +3,7 @@
 use crate::summed_resolution::summed_resolution;
 use index_sync::SyncRun;
 use index_resolution::resolve_step;
-use index_types::IndexProgress;
+use index_data::IndexProgress;
 use index_types::IndexResult;
 use index_types::ResolutionOutcome;
 

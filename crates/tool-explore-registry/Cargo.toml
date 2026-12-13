@@ -6,8 +6,8 @@ publish.workspace = true
 
 [dependencies]
 repo-state-worktrees = { path = "../repo-state-worktrees" }
+tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 tool-explore-controller = { path = "../tool-explore-controller" }
 tool-explore-session = { path = "../tool-explore-session" }
 tool-support-arguments = { path = "../tool-support-arguments" }
@@ -16,6 +16,8 @@ tool-support-project = { path = "../tool-support-project" }
 tool-support-registry = { path = "../tool-support-registry" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+server-core-allowlist = { path = "../server-core-allowlist" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 tool-support-registry = { path = "../tool-support-registry", features = ["test-support"] }

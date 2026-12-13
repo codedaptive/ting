@@ -5,7 +5,7 @@ use rusqlite::Connection;
 
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::store::location::database_path;

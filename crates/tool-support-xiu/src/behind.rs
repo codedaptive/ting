@@ -8,7 +8,7 @@
 
 use crate::{file_stale, SymbolId};
 use graph::disk::path_within_root;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::Node;
 use std::path::PathBuf;
 use tool_support_project::IndexedProject;

@@ -36,9 +36,8 @@ resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 rusqlite.workspace = true
 search-writer = { path = "../search-writer" }
 serde_json.workspace = true
-server-core-anchor = { path = "../server-core-anchor" }
 server-core-projects = { path = "../server-core-projects" }
-server-core-tools = { path = "../server-core-tools" }
+tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared", features = ["test-support"] }
 shared-model = { path = "../shared-model" }
 source-model = { path = "../source-model" }

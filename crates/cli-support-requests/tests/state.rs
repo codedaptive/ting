@@ -1,5 +1,5 @@
 use cli_support_requests::{ask_server_command, ask_server_tool};
-use server_core::protocol::CliCommandRequest;
+use tool_protocol::CliCommandRequest;
 use server_host::control::ControlFailure;
 use std::path::Path;
 

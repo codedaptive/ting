@@ -5,9 +5,9 @@ pub use super::git_repo::BlastRepo;
 use std::sync::Arc;
 
 use serde_json::Value;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
-use ::server_core::protocol::{Tool, ToolCall, ToolResult};
+use ::tool_protocol::{Tool, ToolCall, ToolResult};
 use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
 use ::tool_support::project::{open_indexed_project, IndexedProject};
 use ::tool_support::registry::ProjectTool;

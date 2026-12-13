@@ -2,7 +2,7 @@
 
 use super::cli_command_answer::cli_command_answer;
 use super::ControlFailure;
-use ::server_core_wire::protocol::{CliCommandAnswer, CliCommandRequest};
+use ::tool_protocol::{CliCommandAnswer, CliCommandRequest};
 use std::path::Path;
 
 /// `ask_cli_command` with the launcher's notices going nowhere: reaching, replacing or starting the server writes

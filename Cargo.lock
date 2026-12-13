@@ -167,10 +167,13 @@ dependencies = [
  "builder-seed",
  "host-lock",
  "index",
+ "index-data",
+ "resolve-store-results",
  "shared",
  "shared-git",
  "shared-paths",
  "store",
+ "tool-protocol",
  "vcs-worktree",
  "watch-sync",
 ]
@@ -187,6 +190,7 @@ dependencies = [
  "builder-registry",
  "builder-seed",
  "host-lock",
+ "index-data",
  "repo-state-git",
  "shared",
  "shared-git",
@@ -239,6 +243,7 @@ dependencies = [
  "builder-seed",
  "host-lock",
  "index",
+ "index-data",
  "search",
  "shared",
  "shared-git",
@@ -256,6 +261,7 @@ dependencies = [
  "builder-folder",
  "builder-registry",
  "index",
+ "index-data",
  "shared",
  "store",
 ]
@@ -294,9 +300,11 @@ dependencies = [
  "builder-registry",
  "host-lock",
  "index",
+ "index-data",
  "serde_json",
  "shared",
  "shared-paths",
+ "tool-protocol",
  "watch-sync",
 ]
 
@@ -319,11 +327,9 @@ dependencies = [
 name = "builder-protocol"
 version = "1.0.0"
 dependencies = [
- "builder-registry",
- "index",
+ "index-data",
  "serde",
  "serde_json",
- "shared",
 ]
 
 [[package]]
@@ -349,6 +355,7 @@ dependencies = [
  "builder-seed",
  "ccvcslib",
  "host-lock",
+ "index-data",
  "repo-state-git",
  "repo-state-worktrees",
  "serde",
@@ -357,6 +364,8 @@ dependencies = [
  "shared",
  "shared-paths",
  "store",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -646,6 +655,7 @@ name = "ccting"
 version = "1.0.0"
 dependencies = [
  "cli",
+ "index-data",
 ]
 
 [[package]]
@@ -736,10 +746,14 @@ dependencies = [
  "cli-botlink-args",
  "cli-botlink-operations",
  "cli-support",
+ "project-fake",
  "serde_json",
  "server-core",
+ "server-core-tools",
+ "server-core-wire",
  "server-host",
  "shared",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -780,10 +794,10 @@ dependencies = [
  "cli-host-replies",
  "cli-host-validation",
  "cli-support",
- "server-core",
  "shared",
  "shared-paths",
  "tool-orphans",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -809,11 +823,14 @@ dependencies = [
  "cli-support",
  "host-lock",
  "index",
+ "index-data",
  "serde_json",
  "server-core",
+ "server-core-tools",
  "server-host",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -839,6 +856,7 @@ dependencies = [
  "server-core",
  "shared",
  "shared-git",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -863,6 +881,7 @@ dependencies = [
  "shared-paths",
  "store",
  "tool-grep",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -888,6 +907,7 @@ dependencies = [
  "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -900,11 +920,11 @@ dependencies = [
  "index",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "shared-git",
  "store",
  "tool-explore",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -949,6 +969,7 @@ name = "cli-host-layers"
 version = "1.0.0"
 dependencies = [
  "builder",
+ "index-data",
 ]
 
 [[package]]
@@ -991,8 +1012,8 @@ dependencies = [
 name = "cli-host-project-args"
 version = "1.0.0"
 dependencies = [
- "builder",
  "index",
+ "index-data",
  "shared",
 ]
 
@@ -1006,10 +1027,10 @@ dependencies = [
  "index",
  "search",
  "serde_json",
- "server-core",
  "server-host",
  "shared",
  "store",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -1019,6 +1040,7 @@ dependencies = [
  "builder",
  "builder-process",
  "cli-support",
+ "index-data",
  "serde_json",
  "server-host",
  "shared",
@@ -1042,7 +1064,7 @@ name = "cli-host-replies"
 version = "1.0.0"
 dependencies = [
  "cli-support",
- "server-core",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1056,11 +1078,14 @@ dependencies = [
  "cli-support",
  "host-lock",
  "index",
+ "project-fake",
  "serde_json",
  "server-core",
+ "server-core-tools",
  "server-host",
  "shared",
  "shared-paths",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -1122,9 +1147,9 @@ dependencies = [
  "cli-host-replies",
  "cli-support",
  "serde_json",
- "server-core",
  "shared",
  "shared-paths",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1148,6 +1173,7 @@ dependencies = [
  "cli-index-progress",
  "cli-support",
  "index",
+ "index-data",
  "server-host",
  "shared",
  "shared-paths",
@@ -1194,10 +1220,10 @@ dependencies = [
 name = "cli-index-notices"
 version = "1.0.0"
 dependencies = [
- "builder",
  "cli-index-progress",
  "cli-index-sync",
  "cli-support",
+ "index-data",
  "shared",
  "store",
 ]
@@ -1206,11 +1232,11 @@ dependencies = [
 name = "cli-index-offers"
 version = "1.0.0"
 dependencies = [
- "builder",
  "ccvcslib",
  "cli-index-progress",
  "cli-support",
  "index",
+ "index-data",
  "serde_json",
  "shared",
  "source-data",
@@ -1224,9 +1250,8 @@ dependencies = [
 name = "cli-index-progress"
 version = "1.0.0"
 dependencies = [
- "builder",
  "cli-support",
- "index",
+ "index-data",
  "shared",
  "store",
 ]
@@ -1281,6 +1306,7 @@ dependencies = [
  "shared-git",
  "shared-paths",
  "store",
+ "tool-protocol",
  "tool-support",
  "watcher",
 ]
@@ -1289,9 +1315,9 @@ dependencies = [
 name = "cli-index-sync"
 version = "1.0.0"
 dependencies = [
- "builder",
  "cli-index-progress",
  "cli-support",
+ "index-data",
 ]
 
 [[package]]
@@ -1331,6 +1357,7 @@ dependencies = [
  "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1364,6 +1391,7 @@ dependencies = [
  "shared-git",
  "shared-paths",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1382,6 +1410,7 @@ dependencies = [
  "store",
  "tool-explore",
  "tool-node",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1396,9 +1425,9 @@ dependencies = [
  "graph",
  "serde",
  "serde_json",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1408,7 +1437,7 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "cli-nav-race",
- "server-core",
+ "tool-protocol",
  "tool-support",
  "vcs-fake",
 ]
@@ -1423,10 +1452,10 @@ dependencies = [
  "cli-nav-traversal",
  "cli-support",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-nav",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1440,10 +1469,10 @@ dependencies = [
  "cli-support",
  "graph",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-nav",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1457,11 +1486,11 @@ dependencies = [
  "cli-support",
  "serde",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-nav",
  "tool-node",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1472,7 +1501,7 @@ dependencies = [
  "cli-nav-support",
  "cli-support",
  "serde_json",
- "server-core",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -1485,9 +1514,9 @@ dependencies = [
  "graph",
  "search",
  "serde_json",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1495,7 +1524,7 @@ dependencies = [
 name = "cli-nav-race"
 version = "1.0.0"
 dependencies = [
- "server-core",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1509,9 +1538,9 @@ dependencies = [
  "graph",
  "serde",
  "serde_json",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1547,6 +1576,7 @@ dependencies = [
  "shared",
  "store",
  "tool-node",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -1594,9 +1624,11 @@ dependencies = [
  "cli-index",
  "cli-nav",
  "persistence-kit",
+ "project-fake",
  "search",
  "serde_json",
  "server-core",
+ "server-core-tools",
  "shared",
  "store",
  "tool-blast",
@@ -1607,6 +1639,7 @@ dependencies = [
  "tool-node",
  "tool-orphans",
  "tool-parse-check",
+ "tool-protocol",
  "tool-status",
  "tool-support",
  "tool-suspects",
@@ -1648,8 +1681,8 @@ version = "1.0.0"
 dependencies = [
  "cli-support-server",
  "serde_json",
- "server-core",
  "server-host",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -1660,6 +1693,7 @@ dependencies = [
  "server-host",
  "shared",
  "shared-paths",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -3504,6 +3538,7 @@ dependencies = [
  "ccvcslib",
  "extract-base",
  "index-build",
+ "index-data",
  "index-extract",
  "index-frameworks",
  "index-git",
@@ -3539,12 +3574,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "index-data"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "shared-model",
+]
+
+[[package]]
 name = "index-engine"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "index-build",
  "index-changes",
+ "index-data",
  "index-frameworks",
  "index-git",
  "index-rebind",
@@ -3574,6 +3619,7 @@ version = "1.0.0"
 dependencies = [
  "extract",
  "extract-base",
+ "index-data",
  "index-extract",
  "index-types",
  "resolve",
@@ -3626,6 +3672,7 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "index-changes",
+ "index-data",
  "index-engine",
  "index-git",
  "index-project",
@@ -3658,6 +3705,7 @@ version = "1.0.0"
 dependencies = [
  "index-build",
  "index-changes",
+ "index-data",
  "index-engine",
  "index-git",
  "index-search",
@@ -3674,6 +3722,7 @@ dependencies = [
 name = "index-rebind"
 version = "1.0.0"
 dependencies = [
+ "index-data",
  "index-resolution",
  "index-sync",
  "index-types",
@@ -3689,6 +3738,7 @@ version = "1.0.0"
 dependencies = [
  "extract-base",
  "index-build",
+ "index-data",
  "index-extract",
  "index-frameworks",
  "index-sync",
@@ -3703,6 +3753,7 @@ dependencies = [
 name = "index-resolution"
 version = "1.0.0"
 dependencies = [
+ "index-data",
  "index-extract",
  "index-pool",
  "index-types",
@@ -3727,6 +3778,7 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "extract-base",
+ "index-data",
  "index-frameworks",
  "index-git",
  "index-status",
@@ -3754,6 +3806,7 @@ dependencies = [
 name = "index-sync"
 version = "1.0.0"
 dependencies = [
+ "index-data",
  "index-types",
  "resolve",
  "store",
@@ -3765,8 +3818,8 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "extract-base",
- "resolve",
- "shared",
+ "index-data",
+ "resolve-store-results",
  "shared-model",
  "source-data",
  "store",
@@ -4292,6 +4345,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "project-fake"
+version = "1.0.0"
+dependencies = [
+ "tool-protocol",
 ]
 
 [[package]]
@@ -7076,6 +7136,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "savings-fake"
+version = "1.0.0"
+dependencies = [
+ "tool-protocol",
+]
+
+[[package]]
 name = "schannel"
 version = "0.1.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7299,13 +7366,15 @@ dependencies = [
  "server-core-focus",
  "server-core-projects",
  "server-core-selection",
- "server-core-tools",
  "server-core-wire",
 ]
 
 [[package]]
 name = "server-core-allowlist"
 version = "1.0.0"
+dependencies = [
+ "tool-protocol",
+]
 
 [[package]]
 name = "server-core-anchor"
@@ -7315,6 +7384,7 @@ dependencies = [
  "shared",
  "shared-git",
  "shared-paths",
+ "tool-protocol",
  "vcs-worktree",
 ]
 
@@ -7323,19 +7393,14 @@ name = "server-core-focus"
 version = "1.0.0"
 
 [[package]]
-name = "server-core-fresh"
-version = "1.0.0"
-dependencies = [
- "builder",
-]
-
-[[package]]
 name = "server-core-projects"
 version = "1.0.0"
 dependencies = [
+ "project-fake",
  "server-core-selection",
  "shared",
  "store",
+ "tool-protocol",
  "vcs-worktree",
 ]
 
@@ -7356,19 +7421,15 @@ dependencies = [
 name = "server-core-tools"
 version = "1.0.0"
 dependencies = [
+ "project-fake",
  "serde_json",
- "server-core-allowlist",
- "server-core-anchor",
- "server-core-fresh",
- "server-core-projects",
- "server-core-wire",
+ "tool-protocol",
 ]
 
 [[package]]
 name = "server-core-wire"
 version = "1.0.0"
 dependencies = [
- "serde",
  "serde_json",
  "shared",
 ]
@@ -7397,7 +7458,8 @@ version = "1.0.0"
 dependencies = [
  "builder",
  "builder-process",
- "server-core-fresh",
+ "index-data",
+ "tool-protocol",
  "watch-sync",
 ]
 
@@ -7408,12 +7470,13 @@ dependencies = [
  "builder",
  "ccsrv-ipc",
  "host-lock",
+ "index-data",
  "serde_json",
- "server-core-wire",
  "server-host-exchange",
  "server-host-launch",
  "server-host-proxy",
  "shared",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -7422,8 +7485,10 @@ version = "1.0.0"
 dependencies = [
  "ccsrv-daemon",
  "ccsrv-ipc",
+ "project-fake",
  "server-core",
  "server-core-projects",
+ "server-core-tools",
  "server-host-housekeeping",
  "server-host-maintenance",
  "server-host-session",
@@ -7435,7 +7500,7 @@ dependencies = [
 name = "server-host-exchange"
 version = "1.0.0"
 dependencies = [
- "builder",
+ "index-data",
  "serde_json",
  "server-core-wire",
 ]
@@ -7456,13 +7521,16 @@ name = "server-host-housekeeping"
 version = "1.0.0"
 dependencies = [
  "builder",
+ "project-fake",
  "server-core",
  "server-core-projects",
+ "server-core-tools",
  "server-host-builder",
  "server-host-pinned",
  "server-host-session",
  "shared",
  "store",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -7517,16 +7585,21 @@ dependencies = [
  "builder",
  "ccsrv-mcp",
  "host-lock",
+ "index-data",
+ "project-fake",
  "repo-state-freshness",
  "serde",
  "serde_json",
  "server-core",
+ "server-core-tools",
+ "server-core-wire",
  "server-host-builder",
  "server-host-maintenance",
  "shared",
  "shared-git",
  "shared-paths",
  "store",
+ "tool-protocol",
  "vcs-worktree",
  "watch-sync",
 ]
@@ -7538,12 +7611,15 @@ dependencies = [
  "ccsrv-daemon",
  "ccsrv-ipc",
  "ccsrv-mcp",
+ "project-fake",
  "serde_json",
  "server-core",
+ "server-core-tools",
  "server-host-maintenance",
  "server-host-proxy",
  "server-host-session",
  "shared",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -8300,6 +8376,7 @@ dependencies = [
  "graph-traversal",
  "host-lock",
  "index-build",
+ "index-data",
  "index-engine",
  "index-git",
  "index-overlay",
@@ -8308,6 +8385,7 @@ dependencies = [
  "index-sync",
  "index-types",
  "libc",
+ "project-fake",
  "regex",
  "resolve-base",
  "resolve-driver",
@@ -8343,6 +8421,7 @@ dependencies = [
  "tool-nav",
  "tool-node",
  "tool-orphans",
+ "tool-protocol",
  "tool-support",
  "vcs-worktree",
  "watch-sync",
@@ -8395,14 +8474,13 @@ dependencies = [
  "rusqlite",
  "search-writer",
  "serde_json",
- "server-core-anchor",
  "server-core-projects",
- "server-core-tools",
  "shared",
  "shared-model",
  "source-model",
  "store",
  "tool-explore",
+ "tool-protocol",
  "tool-support",
  "watcher",
 ]
@@ -8430,6 +8508,7 @@ dependencies = [
  "host-lock",
  "index-build",
  "index-changes",
+ "index-data",
  "index-engine",
  "index-frameworks",
  "index-git",
@@ -8465,6 +8544,7 @@ dependencies = [
  "store-location",
  "store-overlay",
  "store-schema",
+ "tool-protocol",
  "vcs-fake",
  "vcs-steps",
  "vcs-worktree",
@@ -8495,6 +8575,7 @@ dependencies = [
  "repo-state-freshness",
  "repo-state-worktrees",
  "rusqlite",
+ "savings-fake",
  "search-bm25",
  "search-catalog",
  "search-rank",
@@ -8504,6 +8585,7 @@ dependencies = [
  "search-writer",
  "serde_json",
  "server-core",
+ "server-core-tools",
  "server-host-session",
  "shared",
  "source-data",
@@ -8517,6 +8599,7 @@ dependencies = [
  "tool-nav",
  "tool-node",
  "tool-orphans",
+ "tool-protocol",
  "tool-status",
  "tool-support",
 ]
@@ -8607,12 +8690,14 @@ dependencies = [
  "ccvcslib",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "shared",
  "shared-git",
  "store",
  "tool-blast-radius",
  "tool-blast-render",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -8653,12 +8738,13 @@ dependencies = [
 name = "tool-changed"
 version = "1.0.0"
 dependencies = [
- "builder",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -8772,7 +8858,6 @@ dependencies = [
  "repo-state-worktrees",
  "search",
  "serde_json",
- "server-core",
  "shared",
  "source-model",
  "store",
@@ -8787,6 +8872,7 @@ dependencies = [
  "tool-explore-render",
  "tool-explore-session",
  "tool-explore-summary",
+ "tool-protocol",
  "tool-support-answers",
  "tool-support-arguments",
  "tool-support-focus",
@@ -8817,7 +8903,6 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "search",
- "server-core",
  "shared",
  "source-model",
  "tool-explore-budget",
@@ -8831,6 +8916,7 @@ dependencies = [
  "tool-explore-snapshot",
  "tool-explore-source",
  "tool-explore-summary",
+ "tool-protocol",
  "tool-support-folder",
  "tool-support-project",
 ]
@@ -8862,7 +8948,6 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "serde_json",
- "server-core",
  "shared",
  "source-files-limits",
  "source-model",
@@ -8870,6 +8955,7 @@ dependencies = [
  "tool-explore-gather",
  "tool-explore-guards",
  "tool-explore-snapshot",
+ "tool-protocol",
  "tool-support-edges",
  "tool-support-focus",
  "tool-support-lookup",
@@ -8883,11 +8969,11 @@ dependencies = [
  "graph",
  "regex",
  "search",
- "server-core",
  "shared",
  "store",
  "tool-explore-retrieval",
  "tool-explore-session",
+ "tool-protocol",
  "tool-support-arguments",
  "tool-support-focus",
  "tool-support-folder",
@@ -8970,10 +9056,11 @@ version = "1.0.0"
 dependencies = [
  "repo-state-worktrees",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
  "shared",
  "tool-explore-controller",
  "tool-explore-session",
+ "tool-protocol",
  "tool-support-arguments",
  "tool-support-checkpoint",
  "tool-support-project",
@@ -9037,9 +9124,9 @@ name = "tool-explore-snapshot"
 version = "1.0.0"
 dependencies = [
  "graph",
- "server-core",
  "shared",
  "tool-explore-dedup",
+ "tool-protocol",
  "tool-support-project",
  "tool-support-revision",
  "tool-support-state",
@@ -9061,7 +9148,6 @@ dependencies = [
  "graph",
  "search",
  "serde_json",
- "server-core",
  "shared",
  "source-model",
  "tool-explore-budget",
@@ -9069,6 +9155,7 @@ dependencies = [
  "tool-explore-flow",
  "tool-explore-gather",
  "tool-explore-session",
+ "tool-protocol",
  "tool-support-focus",
  "tool-support-folder",
  "tool-support-project",
@@ -9088,10 +9175,12 @@ name = "tool-grep-handler"
 version = "1.0.0"
 dependencies = [
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "shared",
  "store",
  "tool-grep-query",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9101,11 +9190,11 @@ version = "1.0.0"
 dependencies = [
  "libc",
  "serde_json",
- "server-core",
  "shared",
  "source-data",
  "source-model",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9115,11 +9204,14 @@ version = "1.0.0"
 dependencies = [
  "repo-state-worktrees",
  "serde_json",
- "server-core",
+ "server-core-anchor",
+ "server-core-projects",
+ "server-core-selection",
  "shared",
  "store",
  "tool-grep-index",
  "tool-grep-render",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9151,10 +9243,10 @@ dependencies = [
  "graph",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-nav-json",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9164,8 +9256,8 @@ version = "1.0.0"
 dependencies = [
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9176,10 +9268,10 @@ dependencies = [
  "graph",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-nav-json",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9199,8 +9291,8 @@ dependencies = [
  "repo-state-worktrees",
  "search",
  "serde_json",
- "server-core",
  "shared",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9219,9 +9311,9 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "search",
- "server-core",
  "shared",
  "tool-node-file",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9231,8 +9323,8 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "search",
- "server-core",
  "shared",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9242,10 +9334,10 @@ version = "1.0.0"
 dependencies = [
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "tool-node-details",
  "tool-node-file",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9314,7 +9406,8 @@ dependencies = [
  "ccvcslib",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "shared",
  "shared-git",
  "store",
@@ -9324,6 +9417,7 @@ dependencies = [
  "tool-orphans-report",
  "tool-orphans-run",
  "tool-orphans-store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9335,12 +9429,12 @@ dependencies = [
  "graph",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "tool-orphans-io",
  "tool-orphans-references",
  "tool-orphans-store",
  "tool-orphans-verdict",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9382,7 +9476,6 @@ dependencies = [
  "graph",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-orphans-find",
@@ -9393,6 +9486,7 @@ dependencies = [
  "tool-orphans-report",
  "tool-orphans-rules",
  "tool-orphans-store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9415,7 +9509,6 @@ dependencies = [
  "resolve",
  "resolve-base",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "tool-orphans-graph",
@@ -9423,6 +9516,7 @@ dependencies = [
  "tool-orphans-model",
  "tool-orphans-rules",
  "tool-orphans-store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9433,7 +9527,6 @@ dependencies = [
  "graph",
  "repo-state-worktrees",
  "serde_json",
- "server-core",
  "shared",
  "store",
  "strip-comments",
@@ -9443,6 +9536,7 @@ dependencies = [
  "tool-orphans-model",
  "tool-orphans-rules",
  "tool-orphans-store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9531,10 +9625,10 @@ dependencies = [
  "resolve-base",
  "search",
  "serde_json",
- "server-core",
  "shared",
  "source-files",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9544,12 +9638,26 @@ version = "1.0.0"
 dependencies = [
  "extract",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-anchor",
+ "server-core-projects",
  "shared",
  "source-data",
  "source-files",
  "store",
+ "tool-protocol",
  "tool-support",
+]
+
+[[package]]
+name = "tool-protocol"
+version = "1.0.0"
+dependencies = [
+ "project-fake",
+ "savings-fake",
+ "serde",
+ "serde_json",
+ "tool-protocol",
 ]
 
 [[package]]
@@ -9567,11 +9675,11 @@ dependencies = [
  "index",
  "repo-state-freshness",
  "rusqlite",
- "server-core",
  "shared",
  "source-data",
  "source-files",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 
@@ -9583,9 +9691,9 @@ dependencies = [
  "repo-state-worktrees",
  "rusqlite",
  "serde_json",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-status-facts",
  "tool-support",
 ]
@@ -9621,10 +9729,10 @@ name = "tool-support-answers"
 version = "1.0.0"
 dependencies = [
  "serde_json",
- "server-core",
  "shared",
  "source-model",
  "store",
+ "tool-protocol",
  "tool-support-arguments",
  "tool-support-completeness",
  "tool-support-project",
@@ -9639,10 +9747,10 @@ version = "1.0.0"
 dependencies = [
  "search",
  "serde_json",
- "server-core",
  "shared",
  "source-model",
  "store",
+ "tool-protocol",
  "tool-support-project",
 ]
 
@@ -9654,12 +9762,12 @@ dependencies = [
  "repo-state-freshness",
  "rusqlite",
  "serde_json",
- "server-core",
  "sha2 0.10.9",
  "shared-git",
  "source-data",
  "source-files",
  "store",
+ "tool-protocol",
  "tool-support-project",
  "vcs-fake",
  "vcs-steps",
@@ -9671,10 +9779,10 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "serde_json",
- "server-core",
  "shared",
  "source-files",
  "store",
+ "tool-protocol",
  "tool-support-edges",
  "tool-support-folder",
  "tool-support-lookup",
@@ -9707,9 +9815,10 @@ name = "tool-support-focus"
 version = "1.0.0"
 dependencies = [
  "serde_json",
- "server-core",
+ "server-core-focus",
  "shared",
  "shared-git",
+ "tool-protocol",
  "tool-support-arguments",
  "tool-support-project",
  "vcs-worktree",
@@ -9720,12 +9829,12 @@ name = "tool-support-folder"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "server-core",
  "shared",
  "shared-git",
  "source-files",
  "source-model",
  "store",
+ "tool-protocol",
  "tool-support-project",
 ]
 
@@ -9733,8 +9842,8 @@ dependencies = [
 name = "tool-support-grep"
 version = "1.0.0"
 dependencies = [
- "server-core",
  "shared",
+ "tool-protocol",
  "tool-support-focus",
  "tool-support-hits",
  "tool-support-pattern",
@@ -9755,9 +9864,9 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "rusqlite",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support-arguments",
  "tool-support-folder",
  "tool-support-project",
@@ -9777,15 +9886,17 @@ version = "1.0.0"
 dependencies = [
  "fts-tokens",
  "graph",
+ "project-fake",
  "regex",
  "rusqlite",
  "search",
- "server-core",
+ "server-core-projects",
  "shared",
  "shared-paths",
  "source-data",
  "source-files",
  "store",
+ "tool-protocol",
  "tool-support-segments",
 ]
 
@@ -9795,10 +9906,14 @@ version = "1.0.0"
 dependencies = [
  "repo-state-worktrees",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-anchor",
+ "server-core-projects",
+ "server-core-selection",
  "shared",
  "shared-git",
  "store",
+ "tool-protocol",
  "tool-support-arguments",
  "tool-support-checkpoint",
  "tool-support-focus",
@@ -9812,13 +9927,13 @@ name = "tool-support-revision"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "server-core",
  "sha2 0.10.9",
  "shared",
  "shared-git",
  "source-files-limits",
  "source-model",
  "store",
+ "tool-protocol",
  "tool-support-checkpoint",
  "tool-support-project",
  "vcs-fake",
@@ -9829,10 +9944,11 @@ dependencies = [
 name = "tool-support-savings"
 version = "1.0.0"
 dependencies = [
+ "savings-fake",
  "serde_json",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support-answers",
  "tool-support-project",
  "tool-support-revision",
@@ -9866,9 +9982,9 @@ dependencies = [
  "graph",
  "rusqlite",
  "serde_json",
- "server-core",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support-answers",
  "tool-support-arguments",
  "tool-support-completeness",
@@ -9893,10 +10009,10 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "serde_json",
- "server-core",
  "shared",
  "source-data",
  "source-files",
+ "tool-protocol",
  "tool-support-lookup",
  "tool-support-project",
  "tool-support-revision",
@@ -9920,9 +10036,11 @@ dependencies = [
  "repo-state-worktrees",
  "resolve-base",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
  "tool-suspects-rank",
  "tool-suspects-report",
@@ -9969,9 +10087,11 @@ dependencies = [
  "repo-state-worktrees",
  "search",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "shared",
  "store",
+ "tool-protocol",
  "tool-support",
 ]
 

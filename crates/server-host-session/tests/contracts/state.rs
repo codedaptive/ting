@@ -1,11 +1,11 @@
 use ::server_core::anchor::resolve_repo_anchor;
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::SessionCall;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::SessionCall;
+use ::tool_protocol::Tool;
+use ::tool_protocol::ToolCall;
+use ::server_core_tools::protocol::ToolRegistry;
+use ::tool_protocol::ToolResult;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
@@ -55,6 +55,7 @@ impl Tool for SessionProbe {
 fn probe_engine(drops: Arc<AtomicUsize>) -> Engine {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(SessionProbe { drops }));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     Engine::new(registry, OpenProjects::new(open_fake_project(), None))
 }
 

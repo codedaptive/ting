@@ -1,6 +1,6 @@
 //! `read_orphaned_by_args`: the symbol arguments of one `orphaned_by` call.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::error_result;
 use serde_json::{Map, Value};
 

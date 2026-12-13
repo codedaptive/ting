@@ -1,7 +1,7 @@
 // Real git repositories and a real store: integration.
 mod integration {
     use tool_orphans_handler::handle_orphans;
-    use ::server_core::protocol::ToolResult;
+    use ::tool_protocol::ToolResult;
     use ::shared::test_repo::init_repo;
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;

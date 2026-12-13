@@ -4,7 +4,7 @@ mod integration {
     use index::{index_repo, IndexOptions};
     use search::search::corpus::SearchWriter;
     use server_core::projects::OpenProjects;
-    use server_core::protocol::{
+    use tool_protocol::{
         CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSync, FreshSyncError, FreshSyncRace,
     };
     use shared::test_support::TempDir;
@@ -95,6 +95,7 @@ mod integration {
             matches!(lines.as_slice(), [checkpoint, index] if checkpoint.starts_with("Checkpoint: ") && *index == index_line),
             "the Index line ends the text answer: {text:?}"
         );
+        tool_protocol::contracts::fresh_sync::paths(&NoSyncExpected, &dir.path, &[], Err(FreshSyncError::NoBuilder));
         let fresh = answer(&dir.path, &["--fresh", "-j"], &[], Some(Arc::new(NoSyncExpected)));
         assert_eq!((fresh.exit_code, fresh.stderr.as_str()), (0, ""), "{fresh:?}");
         let no_builder = answer(&dir.path, &["--fresh"], &[], None);
@@ -112,6 +113,9 @@ mod integration {
         // The bound leaves the first count of pending files room on a loaded machine, so a sync is always raced; the
         // fake then takes the time left, and the 1 ms settle cap runs out on its sender that never sends.
         let env = [("CCTING_FRESH_TIMEOUT_MS", "5000"), ("CCTING_FRESH_SETTLE_TIMEOUT_MS", "1")];
+        drop(tool_protocol::contracts::fresh_sync::pending(
+            &NeverEnds { running: Mutex::default() }, &dir.path, Duration::ZERO,
+        ));
         let never_ends = Arc::new(NeverEnds { running: Mutex::new(Vec::new()) });
 
         let fresh = answer(&dir.path, &["--fresh"], &env, Some(never_ends.clone()));

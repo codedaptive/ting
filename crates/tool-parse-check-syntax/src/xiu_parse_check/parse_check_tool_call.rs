@@ -1,7 +1,7 @@
 //! `Tool` methods: `handle_parse_check` on the call's arguments, from the root `admit_call_root` admits.
 
 use super::{handle_parse_check, parse_check_definition, parse_check_tool::ParseCheckTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::sensitive_path::validate_project_path;
 use ::tool_support::registry::admit_call_root;
 use serde_json::Value;

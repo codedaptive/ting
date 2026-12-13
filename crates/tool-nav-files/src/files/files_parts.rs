@@ -1,6 +1,6 @@
 //! `files_parts`: the parts of a `files` answer, read in one state of the index.
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::FileRecord;
 use ::shared::PROGRAM_NAME;
 use ::tool_support::folder::{is_outside_folder, outside_folder_text};

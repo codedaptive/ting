@@ -13,7 +13,7 @@ use ::index_engine::sync_paths;
 use ::index_engine::sync_repo;
 use ::watcher::ChangeSet;
 use ::index_types::IndexOptions;
-use ::index_types::IndexProgress;
+use index_data::IndexProgress;
 use ::index_search::NoSearchSink;
 use ::index_search::RecordingSearchSink;
 use ::search_writer::SearchSink;

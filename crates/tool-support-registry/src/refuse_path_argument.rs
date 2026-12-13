@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value};
 
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use tool_support_arguments::error_result;
 
 /// The longest path-shaped argument, in UTF-16 units (the fork's `MAX_PATH_LENGTH`).

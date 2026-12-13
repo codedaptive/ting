@@ -3,8 +3,9 @@
 
 use ::builder_registry::{
     copy_in_applies, layer_path, project_layer_of, record_path, register_project,
-    unregister_project, ProjectKind, RegisterOptions,
+    unregister_project, RegisterOptions,
 };
+use index_data::ProjectKind;
 use shared::test_repo::TempDir;
 use std::path::Path;
 

@@ -8,7 +8,7 @@ use cli_support::{GlyphChoice, ASCII_GLYPHS};
 use index::{build_project_index, IndexOptions};
 use serde_json::{json, Value};
 use server_core::projects::OpenProjects;
-use server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use shared::test_support::TempDir;
 use std::path::Path;
 use std::sync::Arc;

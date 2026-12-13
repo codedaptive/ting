@@ -3,11 +3,11 @@
 use super::control_request_with_progress::control_request_with_progress;
 use server_host_exchange::routed_write_result;
 use super::ControlFailure;
-use ::builder::{BuildProgress, BuildAnswer};
+use index_data::{IndexProgress, IndexResult};
 use serde_json::json;
 use std::path::Path;
 
-/// The builder's `BuildAnswer` for a full rebuild of `root` in the data folder `folder` (the CLI's raw
+/// The builder's `IndexResult` for a full rebuild of `root` in the data folder `folder` (the CLI's raw
 /// `CCTING_DIR`, the key left out when None) from the machine server of `state_dir`
 /// (`control_request_with_progress`, which reaches or starts it, its notices on stderr when `print_notices`): one
 /// `ccting/indexWrite` `{op: "index", root, folder, quiet}` request, answered when the build is done; each
@@ -15,7 +15,7 @@ use std::path::Path;
 /// builder leave `errors.log` alone. Err is the sentence the command prints: a `Failed` message of
 /// `control_request_with_progress` (the builder's
 /// error message, such as a held writer lock) or of `routed_write_result`, or that the routed result is not a
-/// `BuildAnswer`. The server answers an index write with no `NOT_INITIALIZED` error, so its `NotInitialized`
+/// `IndexResult`. The server answers an index write with no `NOT_INITIALIZED` error, so its `NotInitialized`
 /// becomes a plain sentence too and callers have no not-initialized case to handle.
 pub fn request_project_index(
     state_dir: &Path,
@@ -23,8 +23,8 @@ pub fn request_project_index(
     folder: Option<&str>,
     quiet: bool,
     print_notices: bool,
-    progress: &mut dyn FnMut(BuildProgress),
-) -> Result<BuildAnswer, String> {
+    progress: &mut dyn FnMut(IndexProgress),
+) -> Result<IndexResult, String> {
     let mut params = json!({"op": "index", "root": root, "quiet": quiet});
     if let Some(folder) = folder {
         params["folder"] = json!(folder);

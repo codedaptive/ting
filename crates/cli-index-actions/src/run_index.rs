@@ -3,7 +3,7 @@
 
 use ::cli_support::effective_home;
 use ::cli_support::index_commands::resolve_project_path;
-use cli_index_progress::{index_result_from_build_answer, print_index_result, verbose_progress};
+use cli_index_progress::{print_index_result, verbose_progress};
 use cli_index_progress::{IndexOptions, LogStyle};
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
@@ -13,7 +13,7 @@ use ::shared::unsafe_index_root_reason;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
-use ::index::IndexProgress;
+use index_data::IndexProgress;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 
@@ -50,7 +50,7 @@ pub fn run_index(
     let verbose = options.verbose && !options.quiet;
     let build = request_index_build(&state, &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err)?;
     if options.quiet { return Ok(i32::from(!build.success)); }
-    print_index_result(&index_result_from_build_answer(&build), true, LogStyle::Plain, g, out)?;
+    print_index_result(&build, true, LogStyle::Plain, g, out)?;
     let build = if build.nodes_created == 0 {
         let mut reindex =
             |out: &mut dyn Write| request_index_build(&state, &root, folder.as_deref(), false, &mut printer(verbose, g), g, out, err);

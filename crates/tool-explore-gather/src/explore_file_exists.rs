@@ -1,6 +1,6 @@
 //! Missing path pins are ordinary misses; failed filesystem probes are not.
 use graph::disk::path_within_root;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use tool_support_project::IndexedProject;
 pub(crate) fn explore_file_exists(project: &IndexedProject, path: &str) -> Result<bool, String> {
     match std::fs::metadata(project.root().join(path)) {

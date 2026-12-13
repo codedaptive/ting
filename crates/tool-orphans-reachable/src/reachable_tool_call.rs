@@ -4,7 +4,7 @@
 //! test calls `answer_reachable` directly.
 
 use super::{answer_reachable, handle_reachable, ReachableTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

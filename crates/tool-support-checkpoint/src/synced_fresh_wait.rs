@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 
 use crate::{wait_for_fresh, FreshWait};
 

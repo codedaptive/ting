@@ -1,7 +1,8 @@
 use std::path::Path;
 
 use ::index_build::index_repo;
-use ::index_types::{IndexOptions, IndexPhase};
+use ::index_types::IndexOptions;
+use index_data::IndexPhase;
 use ::index_search::NoSearchSink;
 use ::index_status::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
 use ::store_handle::Store;

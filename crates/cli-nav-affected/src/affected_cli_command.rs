@@ -5,7 +5,7 @@ use super::normalize_index_path::normalize_index_path;
 use super::parse_affected_command::{parse_affected_command, FAILURE};
 use cli_nav_support::nav_error;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use std::io::Write;
 use std::path::Path;
 

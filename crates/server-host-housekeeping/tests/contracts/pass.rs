@@ -1,4 +1,6 @@
-use ::server_core_projects::projects::{open_fake_project, OpenProjects};
+use tool_protocol::Projects;
+use ::server_core_projects::projects::OpenProjects;
+use project_fake::open_fake_project;
 use ::shared::test_repo::TempDir;
 use server_host_housekeeping::housekeeping::run_housekeeping_pass;
 use std::path::{Path, PathBuf};

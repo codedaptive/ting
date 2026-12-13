@@ -4,9 +4,9 @@ use std::process::Command;
 use std::sync::Arc;
 
 use ::cli_registry::tool_registry;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
-use ::server_core::protocol::{ToolCall, ToolResult};
+use ::tool_protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::shared::{Language, NodeKind};
 use ::store::location::database_path;

@@ -1,8 +1,9 @@
 //! `admit_call_root`: the root a tool call is answered from, or the call's refusal.
 
 use crate::{refuse_path_argument, refuse_sensitive_path};
-use ::server_core::anchor::{index_root_admission, select_index_root_for_call_in, server_data_folder};
-use ::server_core::protocol::{ToolCall, ToolResult};
+use ::server_core_anchor::anchor::index_root_admission;
+use ::server_core_selection::anchor::{select_index_root_for_call_in, server_data_folder};
+use ::tool_protocol::{ToolCall, ToolResult};
 use std::path::{Path, PathBuf};
 use tool_support_arguments::error_result;
 

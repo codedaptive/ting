@@ -5,7 +5,7 @@
 
 use cli_support_server::cli_data_folder;
 use cli_support_server::command_state_dir;
-use ::server_core::protocol::CliCommandRequest;
+use ::tool_protocol::CliCommandRequest;
 use ::server_host::control::{ask_cli_command, ControlFailure};
 use std::io::Write;
 

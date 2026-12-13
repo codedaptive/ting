@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `handle_suspects` on the project it opened.
 
 use super::{handle_suspects, SuspectsTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

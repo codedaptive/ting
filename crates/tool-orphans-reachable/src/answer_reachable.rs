@@ -7,7 +7,7 @@
 
 use super::read_reachable::read_reachable;
 use crate::reach::FolderShape;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::folder::is_partial_index;
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{

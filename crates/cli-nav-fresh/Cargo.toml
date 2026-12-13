@@ -7,9 +7,10 @@ publish.workspace = true
 [dependencies]
 ccvcslib.workspace = true
 cli-nav-race = { path = "../cli-nav-race" }
-server-core = { path = "../server-core" }
+tool-protocol = { path = "../tool-protocol" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }

@@ -1,6 +1,9 @@
-use ::builder::{BuildAnswer, InitAnswer, SeedOutcome, SyncAnswer};
-use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
+use tool_protocol::Projects;
+use ::builder::{InitAnswer, SeedOutcome};
+use index_data::{IndexResult, SyncResult};
+use project_fake::open_fake_project;
+use server_core::projects::OpenProjects;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -13,7 +16,7 @@ use std::time::Duration;
 
 #[derive(Default)]
 pub(super) struct FakeBuilder {
-    pub(super) answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
+    pub(super) answer: Option<Result<Option<SyncResult>, WatchSyncError>>,
     pub(super) seed_answer: Option<SeedOutcome>,
     pub(super) roots: Mutex<Vec<PathBuf>>,
     /// Each `sync_in` or `seed_in` asked: (method, root, folder key).
@@ -71,7 +74,7 @@ impl ProjectBuilder for FakeBuilder {
     }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
@@ -79,7 +82,7 @@ impl ProjectBuilder for FakeBuilder {
         self.roots.lock().unwrap().push(project_path.to_owned());
         self.seed_answer.clone()
     }
-    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         self.asked_in.lock().unwrap().push(("sync_in", root.to_owned(), folder.map(str::to_string)));
         self.sync(root)
     }
@@ -95,7 +98,7 @@ impl ProjectBuilder for FakeBuilder {
         root: &Path,
         folder: Option<&str>,
         quiet: bool,
-    ) -> Option<Result<BuildAnswer, WatchSyncError>> {
+    ) -> Option<Result<IndexResult, WatchSyncError>> {
         self.write("index", root, folder, quiet, serde_json::from_value(build_json()).unwrap())
     }
     fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, WatchSyncError>> {

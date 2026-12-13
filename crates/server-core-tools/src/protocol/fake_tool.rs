@@ -1,6 +1,6 @@
 //! Test-only tools for the protocol's unit tests: one that echoes the call it receives, one that fails.
 
-use super::{Tool, ToolCall, ToolResult};
+use tool_protocol::{Tool, ToolCall, ToolResult};
 use serde_json::{json, Value};
 
 /// Echoes its `ToolCall` as JSON text: `{"projectPath", "focus", "args", "anchorRoot"}`.
@@ -57,6 +57,7 @@ impl Tool for FailingTool {
     }
 }
 
+/// Builds an echo tool with the supplied registration name.
 pub fn echo(name: &str) -> Box<dyn Tool> {
     Box::new(EchoTool { name: name.to_string() })
 }

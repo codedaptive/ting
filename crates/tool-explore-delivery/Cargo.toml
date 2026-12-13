@@ -5,8 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 search = { path = "../search" }
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 tool-explore-budget = { path = "../tool-explore-budget" }
 tool-explore-dedup = { path = "../tool-explore-dedup" }

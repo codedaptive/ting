@@ -1,6 +1,6 @@
 use ::tool_support::checkpoint::fresh_checkpoint;
 use ::tool_support::project::test_project::TestProject;
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -21,6 +21,7 @@ mod integration {
     fn rit_fresh_checkpoint_syncs_pending_root_and_remeasures() {
         let project = TestProject::new("fresh-checkpoint-sync", &[], false);
         std::fs::write(project.root().join("pending.rs"), "fn pending() {}\n").unwrap();
+        tool_protocol::contracts::fresh_sync::paths(&RecordingSync::default(), project.root(), &[], Err(FreshSyncError::NoBuilder));
         let sync = RecordingSync::default();
 
         let checkpoint = fresh_checkpoint(&project.open(), Some(&sync));

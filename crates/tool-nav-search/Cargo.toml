@@ -8,7 +8,7 @@ publish.workspace = true
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 search = { path = "../search" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
+tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared" }
 tool-support = { path = "../tool-support" }
 

@@ -3,8 +3,8 @@
 
 use super::imports_json;
 use crate::xiu_module_path::{in_one_state, unsupported};
-use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::ProjectHandle;
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::shared::Language;
 use ::source_files::detect_language;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};

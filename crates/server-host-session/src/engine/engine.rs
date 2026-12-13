@@ -1,13 +1,14 @@
 //! The state one server shares between its sessions.
 
+use tool_protocol::Projects;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome, UnbuiltDirectory};
-use ::server_core::protocol::building_note::building_note;
+use ::server_core_wire::protocol::building_note::building_note;
 use vcs_worktree::canonical_with_missing_tail;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use crate::maintenance::{wall_clock_ms, LastCall};
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use std::sync::{Arc, Mutex};
 
 /// The heavyweight, shared part of a server (the fork's `MCPEngine`): the tool registry, the open-project

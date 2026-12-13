@@ -32,7 +32,7 @@ fn print_header(root: &Path, selected_dir: &Path, g: &Glyphs, out: &mut dyn Writ
 /// The build's header unless `header_printed` (no progress report came), the builder's warnings on `err`, and the
 /// build's summary.
 pub(super) fn report_build(
-    root: &Path, selected_dir: &Path, build: &BuildAnswer, header_printed: bool, g: &Glyphs, out: &mut dyn Write,
+    root: &Path, selected_dir: &Path, build: &IndexResult, header_printed: bool, g: &Glyphs, out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> io::Result<()> {
     if !header_printed {
@@ -41,5 +41,5 @@ pub(super) fn report_build(
     for warning in &build.warnings {
         writeln!(err, "{} {warning}", g.warn)?;
     }
-    print_index_result(&index_result_from_build_answer(build), true, LogStyle::Clack, g, out)
+    print_index_result(build, true, LogStyle::Clack, g, out)
 }

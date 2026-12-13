@@ -1,6 +1,8 @@
-use ::server_core::protocol::ToolRegistry;
+use super::fixture::engine;
+use ::server_core_tools::protocol::ToolRegistry;
 use server_host_session::protocol::frame_awaits_reply;
 use server_host_session::protocol::Session;
+use std::sync::Arc;
 
 /// Each row is checked twice: against its expected answer, and against whether a real `Session::handle_line`
 /// writes a reply for the same frame.
@@ -21,7 +23,7 @@ fn a_frame_awaits_a_reply_exactly_when_the_machine_server_writes_one() {
         ("v2 notification", r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#, false),
         ("v2 initialized sent with an id", r#"{"jsonrpc":"2.0","id":1,"method":"initialized"}"#, false),
     ];
-    let session = Session::new(None, &[], ToolRegistry::new());
+    let session = Session::shared(None, &[], Arc::new(engine(ToolRegistry::new())));
     let wrong: Vec<&str> = rows
         .iter()
         .filter(|(_, frame, expected)| frame_awaits_reply(frame) != *expected)

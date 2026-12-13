@@ -7,7 +7,7 @@ use super::parse_checkpoint_args::parse_checkpoint_args;
 use cli_nav_support::warn_rebuild_in_progress;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ccvcslib::Vcs;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
 use shared_git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{

@@ -5,11 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-host-forms = { path = "../cli-host-forms" }
 cli-host-replies = { path = "../cli-host-replies" }
 cli-host-validation = { path = "../cli-host-validation" }
 cli-support = { path = "../cli-support" }
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 tool-orphans = { path = "../tool-orphans" }

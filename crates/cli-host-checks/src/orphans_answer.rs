@@ -1,7 +1,7 @@
 //! `orphans_answer`: the server's `orphans` answer as `<program> orphans` writes it
 //! (fork orphans/extension.ts:58-60).
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 
 /// The start of `tool_failure`'s text (crates/tool-support/src/handlers/tool_failure.rs), which the tool answers
 /// a failed store read with.

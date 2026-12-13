@@ -1,6 +1,6 @@
 //! `call_data_folder`: the data folder a tool call opens its index root in (grep also picks in it).
 
-use server_core::anchor::server_data_folder;
+use server_core_selection::anchor::server_data_folder;
 use std::path::Path;
 
 /// The data folder a tool call uses (server spec rule 39): on a CLI call (`cli_index_root` is `Some`), the folder

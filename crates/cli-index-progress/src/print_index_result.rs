@@ -8,7 +8,7 @@ use super::log_style::LogStyle;
 use ::cli_support::format_duration;
 use ::cli_support::{ClackLevel, Glyphs};
 use ::shared::Severity;
-use ::index::IndexResult;
+use index_data::IndexResult;
 use std::io::{self, Write};
 
 /// Prints the fork's result branches in `style`, each line at the level of the fork's `clack.log` call. The

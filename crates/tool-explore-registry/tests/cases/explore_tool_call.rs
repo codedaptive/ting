@@ -1,6 +1,6 @@
 use serde_json::json;
 
-use server_core::protocol::Tool;
+use tool_protocol::Tool;
 use shared::test_repo::init_repo;
 use shared::test_support::TempDir;
 use tool_explore_controller::{explore_definition, handle_explore};
@@ -22,8 +22,8 @@ pub(crate) fn explore() -> ExploreTool {
 
 mod integration {
     use super::*;
-    use ::server_core::allowlist::ToolAllowlist;
-    use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+    use ::server_core_allowlist::allowlist::ToolAllowlist;
+    use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
 
@@ -50,6 +50,8 @@ mod integration {
     #[test]
     fn tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();

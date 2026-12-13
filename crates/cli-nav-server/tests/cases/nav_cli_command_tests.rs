@@ -4,10 +4,11 @@
 //! `request_with_projects` lets consecutive requests share a table.
 
 pub(crate) mod integration {
+    use tool_protocol::Projects;
     use cli_nav_server::NavCliCommand;
     use ::cli_support::{GlyphChoice, UNICODE_GLYPHS};
     use ::server_core::projects::OpenProjects;
-    use ::server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
+    use ::tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
     use ::shared::test_support::TempDir;
     use ::shared::Language;
     use ::tool_support::project::{open_indexed_project, open_indexed_project_in};

@@ -7,7 +7,7 @@ use super::server_stop_backstop::SERVER_STOP_BACKSTOP;
 use ::cli_support::ServeEnv;
 use ::host_lock::lockfile::is_process_alive;
 use ::server_core::projects::project_idle_timeout;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::server_host::control::{judge_lock_holder, probe_server_identity, LockHolder};
 use ::server_host::daemon::{
     arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir,

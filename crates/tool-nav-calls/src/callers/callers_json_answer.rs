@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 
 use ::graph::graph::symbol_lookup::group_definitions;
 use ::graph::graph::traversal::{CallSiteDirection, GraphTraverser};
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::tool_support::completeness::{callers_completeness, not_found_completeness, used_records, Completeness};
 use ::tool_support::folder::is_outside_folder;

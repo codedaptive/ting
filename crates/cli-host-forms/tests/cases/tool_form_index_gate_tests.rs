@@ -1,7 +1,7 @@
 mod integration {
     use cli_host_forms::ToolFormIndexGate;
     use server_core::projects::OpenProjects;
-    use server_core::protocol::CliIndexGate;
+    use tool_protocol::contracts;
     use shared::{test_repo::init_repo, Language};
     use std::sync::Arc;
     use tool_support::project::open_indexed_project;
@@ -31,8 +31,11 @@ mod integration {
         for (tool, covered, start, expected) in rows {
             let p = nested(covered);
             let projects = OpenProjects::new(Arc::new(open_indexed_project), None);
-            let uncovered = ToolFormIndexGate.uncovered(tool, &p.root().join(start), p.root(), None, &projects);
-            assert_eq!(uncovered, expected, "{tool} covered={covered} {start}");
+            contracts::cli_index_gate(&ToolFormIndexGate, &projects, p.root(), &[
+                (tool, &p.root().join(start), None, expected),
+                (tool, p.root(), None, false),
+                (tool, &p.root().join(start), Some(".missing"), false),
+            ]);
         }
     }
 }

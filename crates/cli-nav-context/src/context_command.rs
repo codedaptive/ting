@@ -4,7 +4,7 @@
 use super::parse_context_command::{parse_context_command, FAILURE};
 use cli_nav_support::{nav_error, nav_start, not_initialized_text};
 use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
-use ::server_core::protocol::CliCommandRequest;
+use ::tool_protocol::CliCommandRequest;
 use std::io::Write;
 use std::path::Path;
 

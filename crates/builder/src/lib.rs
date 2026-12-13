@@ -17,7 +17,7 @@ pub mod registry {
         copy_in_applies, is_stale_record_lock, judge_root, layer_path, list_registered_projects, merge_record,
         next_pause, parse_record, pin_project, project_layer_of, record_path, register_project, register_project_over,
         registered_project_of, registry_dir, settle_project_if_unchanged, sweep_worktrees, tear_down_root,
-        unpin_project, unregister_project, with_record_lock, ProjectKind, ProjectLayer, RecordSettlement,
+        unpin_project, unregister_project, with_record_lock, ProjectLayer, RecordSettlement,
         RegisterOptions, RegisteredProject, SettleOutcome, SweepReport, TeardownVerdict, PROJECT_FLAG_PINNED,
         PROJECT_FLAG_SEEDED,
     };

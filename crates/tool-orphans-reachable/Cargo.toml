@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 graph = { path = "../graph" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-orphans-graph = { path = "../tool-orphans-graph" }

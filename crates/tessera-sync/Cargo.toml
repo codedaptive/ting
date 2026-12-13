@@ -6,6 +6,8 @@ publish.workspace = true
 
 [dev-dependencies]
 graph-data = { path = "../graph-data" }
+index-data = { path = "../index-data" }
+tool-protocol = { path = "../tool-protocol" }
 builder-folder = { path = "../builder-folder" }
 builder-holds = { path = "../builder-holds" }
 builder-layers = { path = "../builder-layers" }
@@ -55,7 +57,6 @@ vcs-steps = { path = "../vcs-steps" }
 vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher" }
-
 regex.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true

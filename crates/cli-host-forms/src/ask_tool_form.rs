@@ -11,7 +11,7 @@
 //! crates/tessera/tests/server/xiu_part_c.rs.
 
 use ::cli_support::{ask_server_tool, ControlFailure};
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::shared::PROGRAM_NAME;
 use serde_json::{Map, Value};
 use std::io::Write;

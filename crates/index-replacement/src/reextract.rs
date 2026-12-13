@@ -21,8 +21,8 @@ use index_types::pool_shape;
 use index_workers::run_extraction_pool;
 use index_extract::FileBundle;
 use index_extract::FileOutcome;
-use index_types::IndexPhase;
-use index_types::IndexProgress;
+use index_data::IndexPhase;
+use index_data::IndexProgress;
 
 /// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one_with` on
 /// `run_extraction_pool`'s threads with the detected `frameworks` rebuilt per file, then handed over in order

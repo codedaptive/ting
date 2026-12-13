@@ -1,7 +1,7 @@
 //! `ToolRegistry::definitions`: every tool's definition as `tools/list` shows it, before the allowlist.
 
 use super::ToolRegistry;
-use crate::allowlist::ToolAllowlist;
+use tool_protocol::ToolListing;
 use serde_json::Value;
 
 impl ToolRegistry {
@@ -48,7 +48,7 @@ impl ToolRegistry {
     /// `definitions` (registration order, `projectPath` required) of the tools `allowlist` lists: the ones it
     /// names, or the default surface when it names none. A tool left out is absent from the list, not merely
     /// refused when called.
-    pub fn listed_definitions(&self, allowlist: &ToolAllowlist) -> Vec<Value> {
+    pub fn listed_definitions(&self, allowlist: &dyn ToolListing) -> Vec<Value> {
         self.tools
             .iter()
             .zip(self.definitions())

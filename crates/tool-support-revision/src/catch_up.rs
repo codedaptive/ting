@@ -1,7 +1,7 @@
 //! `catch_up`: one bounded sync of the project's root before an answer reads a stale file or a moved revision.
 
-use server_core::projects::ProjectHandle;
-use server_core::protocol::FreshSync;
+use tool_protocol::ProjectHandle;
+use tool_protocol::FreshSync;
 use std::time::Duration;
 use tool_support_checkpoint::resolve_fresh_timeout_ms;
 use tool_support_project::IndexedProject;

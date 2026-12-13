@@ -3,12 +3,12 @@
 use ::server_host::daemon::Daemon;
 use ::server_host::daemon::ServerPaths;
 use ::server_host::engine::Engine;
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::Tool;
+use ::tool_protocol::ToolCall;
+use ::server_core_tools::protocol::ToolRegistry;
+use ::tool_protocol::ToolResult;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -52,7 +52,9 @@ pub fn start(state: &Path, version: &str) -> Daemon {
     std::fs::create_dir_all(state).unwrap();
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(Echo));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     registry.register(Box::new(Refuses));
+    tool_protocol::contracts::tool(registry.get("node").unwrap());
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
     let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, version, None).unwrap()

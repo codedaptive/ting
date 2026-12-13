@@ -73,7 +73,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         // Fault only this fixture's actual SQLite persistence at the public resolving boundary. No graph rows are invented.
         let db = rusqlite::Connection::open(index.store.path()).unwrap();
         let mut injected = false;
-        let mut progress = |p: &::index_types::IndexProgress| {
+        let mut progress = |p: &index_data::IndexProgress| {
             if p.phase == IndexPhase::Resolving && !injected {
                 db.execute_batch("CREATE TRIGGER rit_reject_nested_call BEFORE INSERT ON edges WHEN NEW.kind = 'calls' BEGIN SELECT RAISE(ABORT, 'rit nested resolution refused'); END;").unwrap();
                 injected = true;

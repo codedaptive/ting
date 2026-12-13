@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use ::builder_protocol::{PathsSync, RefusalReason, RefusedPath};
-use ::server_core_tools::protocol::FreshSync;
+use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
+use tool_protocol::FreshSync;
 use ::server_host_builder::builder::{BuilderFreshSync, BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::store::{location::database_path, Store};
 

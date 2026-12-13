@@ -11,7 +11,7 @@ use ::cli_support::Glyphs;
 use ::graph::graph::symbol_lookup::SymbolLookupHost;
 use ::search::search::query::parse_query;
 use ::search::search::rank::SearchResult;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, NodeKind};
 use ::store::StateRead;
 use ::tool_support::completeness::{

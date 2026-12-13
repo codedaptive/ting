@@ -5,11 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-host-injection = { path = "../cli-host-injection" }
 graph = { path = "../graph" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 tool-explore = { path = "../tool-explore" }

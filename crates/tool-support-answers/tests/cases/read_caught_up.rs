@@ -1,4 +1,4 @@
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::{FileRecord, Language};
 use source_model::hash_content;
 use std::path::Path;
@@ -36,6 +36,9 @@ fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
 
 #[test]
 fn read_caught_up_catch_up_rows_and_stale_fallback() {
+    tool_protocol::contracts::fresh_sync::immediate(
+        &RecordingSync { syncs: Mutex::new(0), catches_up: false }, Path::new("/repo"), Ok(1),
+    );
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, answer)
         (

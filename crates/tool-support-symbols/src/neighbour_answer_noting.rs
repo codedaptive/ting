@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use crate::neighbour_parts::neighbour_parts;
 use crate::neighbour_side::NeighbourSide;
 use serde_json::{Map, Value};
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use tool_support_arguments::required_string;
 use tool_support_project::IndexedProject;
 use tool_support_savings::answer_noting_in_one_state;

@@ -4,7 +4,7 @@
 //! tests call `answer_references` directly.
 
 use super::{answer_references, handle_references, references_tool::ReferencesTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

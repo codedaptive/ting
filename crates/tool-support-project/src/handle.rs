@@ -2,7 +2,7 @@
 use crate::IndexStat;
 use crate::IndexedProject;
 use graph::graph::store_reader::StoreGraph;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use std::collections::HashSet;
 use std::path::Path;
 use std::sync::PoisonError;

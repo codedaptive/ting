@@ -5,11 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-host-forms = { path = "../cli-host-forms" }
 cli-host-patterns = { path = "../cli-host-patterns" }
 cli-support = { path = "../cli-support" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
@@ -17,5 +17,6 @@ tool-grep = { path = "../tool-grep" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

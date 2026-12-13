@@ -1,8 +1,8 @@
 //! The ignored-repositories offer for a known list of repositories: warning, hint, prompt and re-index (part of the
 //! fork's `offerIndexIgnoredRepos`, `codegraph.ts:559-635`).
 
-use cli_index_progress::{format_number, index_result_from_build_answer, log_line, print_index_result, LogStyle};
-use ::builder::BuildAnswer;
+use cli_index_progress::{format_number, log_line, print_index_result, LogStyle};
+use index_data::IndexResult;
 use ::cli_support::{ClackLevel, Glyphs};
 use ::source_files::add_include_ignored_patterns;
 use ::source_model::include_ignored_pattern_for;
@@ -20,9 +20,9 @@ const SHOWN: usize = 6;
 /// `out`, prints its result and answers it.
 pub fn offer_for_repos(
     root: &Path, repos: &[String], interactive: bool, style: LogStyle,
-    reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<BuildAnswer>, input: &mut dyn BufRead, g: &Glyphs,
+    reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<IndexResult>, input: &mut dyn BufRead, g: &Glyphs,
     out: &mut dyn Write,
-) -> io::Result<Option<BuildAnswer>> {
+) -> io::Result<Option<IndexResult>> {
     let line = |level: ClackLevel, message: &str, out: &mut dyn Write| log_line(style, level, message, g, out);
     let one = repos.len() == 1;
     let count = format_number(repos.len());
@@ -35,7 +35,7 @@ pub fn offer_for_repos(
     };
     line(ClackLevel::Warn, &format!("Your .gitignore excludes {what} here, so {were} not indexed: {names}{extra}."), out)?;
     let patterns: Vec<String> = repos.iter().map(|r| include_ignored_pattern_for(r)).collect();
-    let hint = |out: &mut dyn Write| -> io::Result<Option<BuildAnswer>> {
+    let hint = |out: &mut dyn Write| -> io::Result<Option<IndexResult>> {
         print_hint(one, &patterns, style, g, out)?;
         Ok(None)
     };
@@ -53,7 +53,7 @@ pub fn offer_for_repos(
     line(ClackLevel::Success,
         &format!("Added {} {entries} to {PROJECT_CONFIG_FILENAME} {} re-indexing…", format_number(added), g.dash), out)?;
     let build = reindex(out)?;
-    print_index_result(&index_result_from_build_answer(&build), true, style, g, out)?;
+    print_index_result(&build, true, style, g, out)?;
     Ok(Some(build))
 }
 

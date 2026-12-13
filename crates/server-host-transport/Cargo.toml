@@ -14,6 +14,8 @@ ccsrv-mcp.workspace = true
 server-core = { path = "../server-core" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 serde_json.workspace = true
-server-core = { path = "../server-core", features = ["test-support"] }
+server-core-tools = { path = "../server-core-tools", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

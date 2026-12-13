@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use repo_state_freshness::PendingChangeCounts;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use source_data::ScanConfig;
 use store::{IndexCompletion, Store, StoreError};
 

@@ -5,9 +5,9 @@
 //! zit_interactive_index_yes_writes_ccting_json_and_reindexes in
 //! crates/tessera/tests/cli/ignored_repo_offer.rs cover it.
 
-use ::builder::BuildAnswer;
+use index_data::IndexResult;
 use ::cli_support::Glyphs;
-use ::index::IndexProgress;
+use index_data::IndexProgress;
 use ::server_host::control::request_project_index;
 use std::io::{self, Write};
 use std::path::Path;
@@ -21,12 +21,12 @@ pub(crate) fn request_index_build(
     state: &Path, root: &Path, folder: Option<&str>, quiet: bool,
     print: &mut dyn FnMut(&IndexProgress, f64, &mut dyn Write) -> io::Result<()>, g: &Glyphs, out: &mut dyn Write,
     err: &mut dyn Write,
-) -> io::Result<BuildAnswer> {
+) -> io::Result<IndexResult> {
     let start = Instant::now();
     let mut print_error = None;
     let build = request_project_index(state, root, folder, quiet, !quiet, &mut |report| {
         if print_error.is_none() {
-            print_error = print(&IndexProgress::from(report), start.elapsed().as_secs_f64(), out).err();
+            print_error = print(&report, start.elapsed().as_secs_f64(), out).err();
         }
     }).map_err(io::Error::other)?;
     if let Some(error) = print_error {

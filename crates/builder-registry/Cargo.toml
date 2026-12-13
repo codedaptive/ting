@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-data = { path = "../index-data" }
 builder-folder = { path = "../builder-folder" }
 builder-seed = { path = "../builder-seed" }
 ccvcslib.workspace = true
@@ -21,3 +22,5 @@ store = { path = "../store" }
 [dev-dependencies]
 builder-folder = { path = "../builder-folder", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

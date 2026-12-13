@@ -1,7 +1,7 @@
 use serde_json::json;
-use server_core::allowlist::ToolAllowlist;
-use server_core::protocol::SessionCall;
-use server_core::protocol::Tool;
+use server_core_allowlist::allowlist::ToolAllowlist;
+use tool_protocol::SessionCall;
+use tool_protocol::Tool;
 use tool_explore_session::ExploreSessionState;
 use tool_support_project::test_project::TestProject;
 use tool_support_registry::index_root_fixture_tests::{open_table, wire_call};

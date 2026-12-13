@@ -1,4 +1,4 @@
-use ::server_core::protocol::{ToolContent, ToolResult};
+use ::tool_protocol::{ToolContent, ToolResult};
 
 use tool_support_folder::append_partial_index_sign;
 

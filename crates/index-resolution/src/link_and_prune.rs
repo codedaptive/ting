@@ -4,7 +4,8 @@ use std::path::Path;
 
 use crate::resolve_step::resolve_step;
 use crate::synthesis_step::synthesis_step;
-use index_types::{IndexOptions, IndexProgress, IndexResult, ResolutionOutcome};
+use index_types::{IndexOptions, IndexResult, ResolutionOutcome};
+use index_data::IndexProgress;
 use ::resolve::synthesis::{synthesize_store, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::store::Store;

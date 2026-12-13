@@ -1,5 +1,5 @@
 use cli_host_replies::write_suspects_result;
-use server_core::protocol::{ToolContent, ToolResult};
+use tool_protocol::{ToolContent, ToolResult};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
 
 fn write(text: &str, is_error: bool) -> (i32, String, String) {

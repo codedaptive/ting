@@ -2,7 +2,6 @@
 
 mod format_number;
 mod index_options;
-mod index_result_from_build_answer;
 mod log_line;
 mod log_style;
 mod parse_index_args;
@@ -14,7 +13,6 @@ mod verbose_progress;
 
 pub use format_number::format_number;
 pub use index_options::IndexOptions;
-pub use index_result_from_build_answer::index_result_from_build_answer;
 pub use log_line::log_line;
 pub use log_style::LogStyle;
 pub use parse_index_args::parse_index_args;

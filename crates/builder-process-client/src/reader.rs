@@ -79,7 +79,7 @@ pub(crate) fn apply_message(state: &mut ClientState, message: BuilderToServer) -
         }
         BuilderToServer::Push(BuilderPush::Progress { request, progress }) => {
             if let Some(buffered) = state.progress.get_mut(&request) {
-                buffered.push(progress.into());
+                buffered.push(progress);
             }
             false
         }

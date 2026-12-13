@@ -2,8 +2,8 @@
 //! No sibling test: it reads a real store. The integration tests of crates/tessera/tests/tools/tool_index_state_all.rs
 //! and `zit_stale_pin_answers_guidance` (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) prove it.
 
-use server_core::projects::ProjectHandle;
-use server_core::protocol::ToolResult;
+use tool_protocol::ProjectHandle;
+use tool_protocol::ToolResult;
 use store::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;

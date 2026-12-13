@@ -1,4 +1,4 @@
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
 
 use tool_support_answers::*;

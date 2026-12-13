@@ -3,7 +3,7 @@ use crate::{explore_allocation_candidates, explore_focus_note, observe_explore_s
 use graph::graph::reader::GraphReader;
 use search::search::js_length;
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use tool_explore_budget::{allocate_explore_budget, ExploreAnswer, RenderContext};
 use tool_explore_dedup::explore_dedup_requested;
 use tool_explore_delivery::{explore_epilogue_reserve, finish_explore};

@@ -13,11 +13,11 @@ use ::store_handle::Store;
 use ::index_project::build_project_index;
 use ::index_project::sync_project_index;
 use ::index_types::IndexOptions;
-use ::index_types::IndexPhase;
-use ::index_types::IndexProgress;
+use index_data::IndexPhase;
+use index_data::IndexProgress;
 use ::index_types::IndexResult;
 use ::index_types::ResolutionOutcome;
-use ::index_types::UnsupportedExtensionCount;
+use index_data::UnsupportedExtensionCount;
 
 use crate::support::{temp_tree, write};
 

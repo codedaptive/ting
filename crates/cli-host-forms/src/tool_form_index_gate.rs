@@ -4,8 +4,8 @@
 
 use super::has_files_under::has_files_under;
 use repo_state_worktrees::nested_repository_below;
-use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::CliIndexGate;
+use ::tool_protocol::Projects;
+use ::tool_protocol::CliIndexGate;
 use shared_git::default_vcs;
 use ::tool_support::project::with_indexed_project;
 use std::path::Path;
@@ -25,7 +25,7 @@ impl CliIndexGate for ToolFormIndexGate {
         start: &Path,
         index_root: &Path,
         folder: Option<&str>,
-        projects: &OpenProjects,
+        projects: &dyn Projects,
     ) -> bool {
         if !matches!(tool, "blast" | "orphans") {
             return false;

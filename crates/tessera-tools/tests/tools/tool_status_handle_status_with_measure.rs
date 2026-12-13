@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use serde_json::{json, Map};
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::shared::Language;
 use ::store::StoreError;
 use repo_state_freshness::PendingChangeCounts;

@@ -10,8 +10,4 @@ server-core-allowlist = { path = "../server-core-allowlist" }
 server-core-anchor = { path = "../server-core-anchor" }
 server-core-focus = { path = "../server-core-focus" }
 server-core-projects = { path = "../server-core-projects" }
-server-core-tools = { path = "../server-core-tools" }
 server-core-wire = { path = "../server-core-wire" }
-
-[features]
-test-support = ["server-core-tools/test-support"]

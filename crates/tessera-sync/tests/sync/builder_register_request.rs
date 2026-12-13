@@ -5,7 +5,8 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use ::builder_registry::{layer_path, project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions, PROJECT_FLAG_SEEDED};
+use ::builder_registry::{layer_path, project_layer_of, register_project, registered_project_of, RegisterOptions, PROJECT_FLAG_SEEDED};
+use index_data::ProjectKind;
 use ::builder_seed::{read_seed_nonce, seed_from_sibling, SEED_NONCE_KEY};
 use ::builder_queue::{BuilderQueue, SystemClock};
 use ::builder_protocol::EnsureOutcome;

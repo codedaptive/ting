@@ -6,7 +6,7 @@ publish.workspace = true
 
 [dependencies]
 serde_json.workspace = true
-server-core = { path = "../server-core" }
+tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support-answers = { path = "../tool-support-answers" }
@@ -15,4 +15,5 @@ tool-support-revision = { path = "../tool-support-revision" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+savings-fake = { path = "../savings-fake" }
 shared = { path = "../shared", features = ["test-support"] }

@@ -6,7 +6,7 @@
 
 use crate::{root_relative, SymbolId};
 use graph::disk::path_within_root;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use std::path::PathBuf;
 use tool_support_project::IndexedProject;
 

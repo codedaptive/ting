@@ -1,7 +1,7 @@
 use cli_nav_fresh::fresh_checkpoint;
 use vcs_fake::Repository;
 use ccvcslib::Vcs;
-use server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -79,6 +79,12 @@ fn zut_fresh_checkpoint_waits_syncs_and_reports() {
         head: Some(head.0.clone()), dirty: Dirty::None, pending, fresh: pending == Some(0),
         waited_ms, timed_out, sync_error: None,
     };
+    let sync = ScriptedSync {
+        held: Mutex::default(), races: Mutex::new([FreshSyncRace::Done(Ok(3))].into()),
+        passed: Mutex::default(), clock: AtomicU64::new(0),
+    };
+    sync.hold(Path::new("/project"));
+    tool_protocol::contracts::fresh_sync::done(&sync, Path::new("/project"), Duration::ZERO, Ok(3));
     let ms = Duration::from_millis;
     let contended = || FreshSyncRace::Done(Err(FreshSyncError::LockContended("held".into())));
     let (_running, still_running) = mpsc::channel();

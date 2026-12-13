@@ -1,6 +1,6 @@
 //! `one_state_json`: a tool's JSON answer from its one-state read, ending with the state it was read from.
 
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use store::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;

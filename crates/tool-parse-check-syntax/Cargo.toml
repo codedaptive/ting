@@ -5,14 +5,17 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 extract = { path = "../extract" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 tool-support = { path = "../tool-support" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 
 [dev-dependencies]
+server-core-allowlist = { path = "../server-core-allowlist" }
+server-core-anchor = { path = "../server-core-anchor" }
+server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

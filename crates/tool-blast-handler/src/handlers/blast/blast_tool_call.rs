@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `handle_blast` on the project it opened.
 
 use super::{blast_tool::BlastTool, handle_blast};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

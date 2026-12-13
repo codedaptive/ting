@@ -28,6 +28,8 @@ cli = { path = "../cli" }
 
 [dev-dependencies]
 source-files-limits = { path = "../source-files-limits" }
+project-fake = { path = "../project-fake" }
+index-data = { path = "../index-data" }
 ccsrv-ipc.workspace = true
 ccsrv-relay.workspace = true
 ccvcslib.workspace = true
@@ -69,6 +71,7 @@ server-core-anchor = { path = "../server-core-anchor" }
 server-core-projects = { path = "../server-core-projects" }
 server-core-selection = { path = "../server-core-selection" }
 server-core-tools = { path = "../server-core-tools" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-wire = { path = "../server-core-wire" }
 server-host-builder = { path = "../server-host-builder" }
 server-host-daemon = { path = "../server-host-daemon" }

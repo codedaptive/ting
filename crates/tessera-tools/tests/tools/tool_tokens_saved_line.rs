@@ -1,5 +1,6 @@
 //! Savings lines on real tool answers.
-use super::tokens_saved_session::{answer_chars, args, baseline_chars, call, repo, tokens, TestSavings};
+use savings_fake::TestSavings;
+use super::tokens_saved_session::{answer_chars, args, baseline_chars, call, repo, tokens};
 
 fn line_case(name: &str, expect_comma: bool) {
     let repo = repo();

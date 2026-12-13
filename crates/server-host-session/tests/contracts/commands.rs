@@ -1,6 +1,8 @@
 use super::fixture::{assert_no_data_dir_env, marker, marker_in};
-use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
+use project_fake::open_fake_project;
+use server_core::projects::OpenProjects;
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -93,6 +95,9 @@ fn cli_command_picks_the_root_in_the_requests_folder() {
             "callers",
             Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)), own_index: false, own_root: None }),
         );
+        tool_protocol::contracts::cli_command(registry.cli_command("callers").unwrap(),
+            &serde_json::from_value(json!({"command":"callers", "args":[], "start":sub_path, "launchDir":root})).unwrap(),
+            false, None);
         let engine =
             Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);

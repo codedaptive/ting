@@ -5,10 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 extract-base = { path = "../extract-base" }
 index = { path = "../index" }
 repo-state-freshness = { path = "../repo-state-freshness" }
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }

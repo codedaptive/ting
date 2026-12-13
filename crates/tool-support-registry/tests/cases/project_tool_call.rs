@@ -1,4 +1,4 @@
-use ::server_core::protocol::{Tool, ToolResult};
+use ::tool_protocol::{Tool, ToolResult};
 use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{json, Map, Value};
 use tool_support_project::IndexedProject;
@@ -25,8 +25,8 @@ mod integration {
     use super::*;
     use crate::index_root_fixture_tests::open_table;
     use crate::index_root_fixture_tests::wire_call;
-    use ::server_core::allowlist::ToolAllowlist;
-    use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall};
+    use ::server_core_allowlist::allowlist::ToolAllowlist;
+    use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall};
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
     use tool_support_project::test_project::TestProject;
@@ -51,6 +51,8 @@ mod integration {
     #[test]
     fn tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
         let project = pending_project("tool-fresh-session");
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), pending_project("sync-contract").root(),
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
         let call = wire_call(project.root(), project.root(), json!({"fresh": true}), &open_table());

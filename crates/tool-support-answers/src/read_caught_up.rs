@@ -1,6 +1,6 @@
 //! `read_caught_up`: a tool's read in one state of the index, caught up once first when the read used a stale file.
 
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::store::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;

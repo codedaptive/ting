@@ -1,5 +1,5 @@
 //! Branch annotations require a real, unchanged indexed caller and never hide a failed source/store read.
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::{Edge, Node};
 use tool_explore_guards::{branch_guard_label, branch_guards_in_source, branch_rules_for};
 use tool_explore_snapshot::read_explore_file;

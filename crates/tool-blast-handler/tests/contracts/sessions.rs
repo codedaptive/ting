@@ -1,7 +1,7 @@
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall};
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::tool_protocol::RepoAnchor;
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
+use ::tool_protocol::{SessionCall, Tool, ToolCall};
 use ::shared::test_repo::init_repo;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
@@ -15,7 +15,7 @@ use tool_blast_handler::handlers::blast::{blast_definition, handle_blast, BlastT
 // Real git repositories and a real store: integration.
 mod integration {
     use super::*;
-    use ::server_core::protocol::{FreshSync, FreshSyncError};
+    use ::tool_protocol::{FreshSync, FreshSyncError};
     use ::shared::test_repo::git;
     use ::store::StoreBatch;
     use std::path::{Path, PathBuf};
@@ -70,6 +70,8 @@ mod integration {
         for key in ["fresh", "checkpoint"] {
             assert_eq!(schema["inputSchema"]["properties"][key]["type"], "boolean");
         }
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();

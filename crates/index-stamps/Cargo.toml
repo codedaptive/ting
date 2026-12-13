@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 ccvcslib.workspace = true
+index-data = { path = "../index-data" }
 extract-base = { path = "../extract-base" }
 index-frameworks = { path = "../index-frameworks" }
 index-git = { path = "../index-git" }

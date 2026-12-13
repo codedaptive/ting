@@ -6,8 +6,8 @@ publish.workspace = true
 
 [dependencies]
 source-files-limits = { path = "../source-files-limits" }
+tool-protocol = { path = "../tool-protocol" }
 graph = { path = "../graph" }
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 tool-explore-gather = { path = "../tool-explore-gather" }
 tool-explore-guards = { path = "../tool-explore-guards" }

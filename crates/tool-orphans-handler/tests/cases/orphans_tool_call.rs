@@ -1,5 +1,5 @@
 use tool_orphans_handler::{handle_orphans, orphans_definition, OrphansTool};
-use ::server_core::protocol::Tool;
+use ::tool_protocol::Tool;
 use ::tool_support::registry::ProjectTool;
 use serde_json::json;
 
@@ -16,10 +16,10 @@ fn orphans_definition_includes_answer_checkpoint_properties() {
 // Real git repositories and a real store: integration.
 mod integration {
     use super::*;
-    use ::server_core::allowlist::ToolAllowlist;
-    use ::server_core::anchor::RepoAnchor;
-    use ::server_core::projects::{OpenProjects, ProjectOpener};
-    use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+    use ::server_core_allowlist::allowlist::ToolAllowlist;
+    use ::tool_protocol::RepoAnchor;
+    use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
+    use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
     use ::shared::test_repo::git;
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
@@ -65,6 +65,8 @@ mod integration {
     #[test]
     fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();

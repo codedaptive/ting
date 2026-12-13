@@ -3,7 +3,7 @@
 //! `crates/tessera/tests/tools/tool_source_branch_switch.rs` and `tool_explore_branch_switch.rs` prove the moved case,
 //! and `tool_explore_copied_in.rs` proves the copied-in case through explore's settled read.
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::store::{LayerState, StoreError};
 
 use tool_support_project::IndexedProject;

@@ -7,7 +7,8 @@ use crate::process_slot::process_slot;
 use crate::project_register_command::worktree;
 use crate::repo::Repo;
 use crate::cli_server::Server;
-use ::builder_registry::{project_layer_of, registered_project_of, ProjectKind, ProjectLayer};
+use ::builder_registry::{project_layer_of, registered_project_of, ProjectLayer};
+use index_data::ProjectKind;
 use std::path::Path;
 
 /// Runs `<program> project register <folder> --base <base>` with ASCII glyphs and no colour:

@@ -1,8 +1,7 @@
 //! `new_index_result`: a build's result before its first file.
 
-use crate::index_result::IndexResult;
-use crate::index_timings::IndexTimings;
-use crate::resolution_outcome::ResolutionOutcome;
+use crate::{IndexResult, ResolutionOutcome};
+use index_data::IndexTimings;
 
 /// The result a build or a sync's re-extraction starts from: `files_discovered` files to extract, discovery's time
 /// as `scan_ms`, every outcome and row count zero, no discovery skip summary, resolution not run yet.

@@ -1,6 +1,7 @@
 use builder_holds::ServiceShared;
 use builder_protocol::{BuilderPush, BuilderToServer};
-use index::{IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+use index::{IndexResult, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 use std::time::{Duration, Instant};
 use store::StoreError;
 use watch_sync::{classify_store_error, WatchSyncError};
@@ -66,7 +67,7 @@ impl ProgressThinning {
 pub(crate) fn push_build_progress(shared: &ServiceShared, job: &str, progress: &IndexProgress) {
     let requests = shared.lock().progress_requests.get(job).cloned().unwrap_or_default();
     for request in requests {
-        (shared.options.send)(&BuilderToServer::Push(BuilderPush::Progress { request, progress: progress.into() }));
+        (shared.options.send)(&BuilderToServer::Push(BuilderPush::Progress { request, progress: progress.clone() }));
     }
 }
 

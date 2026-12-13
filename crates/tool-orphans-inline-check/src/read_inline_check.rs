@@ -8,7 +8,7 @@
 use super::facts_answer::facts_answer;
 use ::extract::{inline_facts, FunctionPosition, InlineFactsAnswer};
 use ::graph::disk::path_within_root;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{Language, Node, NodeKind};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::xiu::{bytes_hash, file_stale, SymbolId};

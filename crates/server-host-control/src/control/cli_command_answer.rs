@@ -2,7 +2,7 @@
 
 use super::control_request_with_progress::control_request;
 use super::ControlFailure;
-use ::server_core_wire::protocol::{CliCommandAnswer, CliCommandRequest};
+use ::tool_protocol::{CliCommandAnswer, CliCommandRequest};
 use std::path::Path;
 
 /// The id of the one request it sends.

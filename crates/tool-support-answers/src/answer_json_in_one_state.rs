@@ -2,7 +2,7 @@
 //! No sibling test: it reads a real store. `zit_index_state_json_answers` and `zit_index_state_blast_answers`
 //! (crates/tessera/tests/tools/tool_index_state_all.rs) prove it.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::one_state_json::one_state_json;

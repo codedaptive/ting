@@ -1,6 +1,6 @@
 //! The inside/outside rule of the repo anchor.
 
-use super::RepoAnchor;
+use tool_protocol::RepoAnchor;
 use vcs_worktree::canonical_with_missing_tail;
 use vcs_worktree::common_dir as checkout_store;
 use vcs_worktree::is_same_or_below;

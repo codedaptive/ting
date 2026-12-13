@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 
 use search::search::js_length;
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 
 use crate::error_result::error_result;
 

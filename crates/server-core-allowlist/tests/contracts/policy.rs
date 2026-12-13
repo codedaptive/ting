@@ -1,3 +1,4 @@
+use tool_protocol::ToolListing;
 use server_core_allowlist::allowlist::ToolAllowlist;
 
 #[test]

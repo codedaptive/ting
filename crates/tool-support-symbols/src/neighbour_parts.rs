@@ -7,7 +7,7 @@ use crate::unlinked_suffix;
 use ::shared::{Edge, Node};
 use graph::graph::symbol_lookup::group_definitions;
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use tool_support_answers::OneStateAnswer;
 use tool_support_arguments::{clamped_number, tool_failure};
 use tool_support_completeness::{callers_completeness, not_found_completeness};

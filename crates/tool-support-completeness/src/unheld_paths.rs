@@ -5,7 +5,7 @@
 //! `rit_unlinked_read_failure_is_a_tool_failure` (handlers/symbols/neighbour_answer_tests.rs) proves it keeps the
 //! answer's pending store error.
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 
 use tool_support_folder::{is_partial_index, unheld_path_counts, NotIndexedCounts};
 use tool_support_project::IndexedProject;

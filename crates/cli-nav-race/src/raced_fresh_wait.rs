@@ -2,7 +2,7 @@
 //! src/extensions/host/fresh/checkpoint.ts:332-376, waitForFreshTracked).
 
 use super::fresh_outcome::FreshOutcome;
-use ::server_core::protocol::FreshSyncRace;
+use ::tool_protocol::FreshSyncRace;
 use ::tool_support::checkpoint::wait_for_fresh;
 use std::time::Duration;
 

@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value};
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};

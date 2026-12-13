@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 
 use crate::printed_files::printed_files;
 use crate::settled_files::settled_files;

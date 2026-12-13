@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-builder = { path = "../builder" }
+index-data = { path = "../index-data" }
 index = { path = "../index" }
 shared = { path = "../shared" }
 

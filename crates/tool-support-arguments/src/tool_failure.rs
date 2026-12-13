@@ -1,6 +1,6 @@
 //! `tool_failure`: the answer to a call that failed inside a handler.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 
 use crate::error_result::error_result;
 

@@ -1,26 +1,19 @@
 //! The machine server's HTTP transport alongside its Unix-socket transport.
 
 mod ports;
-use ports::*;
 mod sessions;
-use sessions::*;
+use {ports::*, sessions::*};
 
-use super::fake_tool::EchoTool;
-#[cfg(unix)]
-use super::fixture::init_repo;
-use super::fixture::TempDir;
-use serde_json::{json, Value};
-use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream, UdpSocket};
+use super::{fake_tool::EchoTool, fixture::{init_repo, TempDir}};
 #[cfg(unix)]
 use std::os::unix::net::UnixStream;
-use std::path::Path;
-use std::sync::atomic::AtomicUsize;
-use std::sync::Arc;
-use std::time::Duration;
-use ::server_core_projects::projects::{open_fake_project, OpenProjects};
-use ::server_core_tools::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+use serde_json::{json, Value};
+use std::{collections::HashMap, io::{BufRead, BufReader, Read, Write}};
+use std::{net::{TcpListener, TcpStream, UdpSocket}, path::Path, sync::{atomic::AtomicUsize, Arc}, time::Duration};
+use ::server_core_projects::projects::OpenProjects;
+use project_fake::open_fake_project;
+use server_core_tools::protocol::ToolRegistry;
+use tool_protocol::{Tool, ToolCall, ToolResult};
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 
@@ -31,7 +24,6 @@ use ::server_host_session::engine::Engine;
 const HTTP_TEST_PORTS: std::ops::Range<u32> = 20000..32768;
 
 struct StatusTool;
-
 impl Tool for StatusTool {
     fn name(&self) -> &str { "status" }
     fn definition(&self) -> Value {
@@ -48,7 +40,9 @@ impl Server {
     fn start(state: &Path) -> Self {
         let mut registry = ToolRegistry::new();
         registry.register(Box::new(EchoTool { calls: Arc::new(AtomicUsize::new(0)) }));
+        tool_protocol::contracts::tool(registry.get("explore").unwrap());
         registry.register(Box::new(StatusTool));
+        tool_protocol::contracts::tool(registry.get("status").unwrap());
         let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
         let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, state).unwrap();
         Self(Daemon::start(&paths, engine, "test", None).unwrap())

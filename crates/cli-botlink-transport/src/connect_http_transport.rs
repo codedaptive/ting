@@ -7,7 +7,7 @@ use cli_botlink_args::BotHttp;
 use cli_botlink_operations::BotTransport;
 use super::http_session::HttpSession;
 use ::cli_support::ServeEnv;
-use ::server_core::protocol::PROTOCOL_VERSION;
+use ::server_core_wire::protocol::PROTOCOL_VERSION;
 use ::server_host::http::find_header;
 use ::server_host::http::HttpResponse;
 use serde_json::{json, Value};

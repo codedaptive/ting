@@ -5,7 +5,7 @@ use super::log_line::log_line;
 use super::log_style::LogStyle;
 use ::cli_support::{clack_note, ClackLevel, Glyphs};
 use ::shared::Severity;
-use ::index::IndexResult;
+use index_data::IndexResult;
 use ::store::location::DEFAULT_INDEX_DIR;
 use std::io::{self, Write};
 

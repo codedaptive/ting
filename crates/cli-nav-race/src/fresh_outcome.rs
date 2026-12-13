@@ -1,7 +1,7 @@
 //! `FreshOutcome`: what a `--fresh` wait ended with (fork 4fdda779 checkpoint.ts:332-343, waitForFreshTracked's
 //! checkpoint fields and `settled`).
 
-use ::server_core::protocol::FreshSyncError;
+use ::tool_protocol::FreshSyncError;
 use ::tool_support::checkpoint::FreshWait;
 use std::sync::mpsc::Receiver;
 

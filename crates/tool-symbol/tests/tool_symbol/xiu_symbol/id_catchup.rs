@@ -41,11 +41,11 @@ fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
         IdCatchup::Zero => Some(MissedFreshSync::new(Ok(0))),
         _ => None,
     };
-    let sync: Option<&dyn ::server_core::protocol::FreshSync> = match mode {
+    let sync: Option<&dyn ::tool_protocol::FreshSync> = match mode {
         IdCatchup::Caught => Some(&syncing),
         _ => missed
             .as_ref()
-            .map(|sync| sync as &dyn ::server_core::protocol::FreshSync),
+            .map(|sync| sync as &dyn ::tool_protocol::FreshSync),
     };
     let expected = match mode {
         IdCatchup::Caught => fresh_answer,

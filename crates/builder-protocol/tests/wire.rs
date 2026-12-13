@@ -1,5 +1,5 @@
 use builder_protocol::*;
-use index::{new_index_result, IndexPhase, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 use serde_json::{json, Value};
 
 #[test]
@@ -21,6 +21,7 @@ fn every_root_operation_keeps_a_named_folder_and_omits_a_default_folder() {
         request["id"] = json!(27);
         let mut input = request.clone();
         input["folder"] = Value::Null;
+        assert_eq!(BuilderRequest::from_line(&request.to_string()).unwrap().id(), 27);
         let default = BuilderRequest::from_line(&input.to_string()).unwrap();
         assert_eq!(default.id(), 27);
         assert_eq!(serde_json::to_value(default).unwrap(), request);
@@ -42,7 +43,7 @@ fn malformed_requests_fail_but_a_non_string_anchor_is_ignored() {
 #[test]
 fn a_progress_push_identifies_its_request_without_becoming_a_reply() {
     let progress =
-        BuildProgress { phase: IndexPhase::Parsing, current: 2, total: 3, current_file: Some("x\ny".into()) };
+        IndexProgress { phase: IndexPhase::Parsing, current: 2, total: 3, current_file: Some("x\ny".into()) };
     let push = BuilderToServer::Push(BuilderPush::Progress { request: 7, progress });
     let line = push.to_line();
     assert!(line.ends_with('\n'));
@@ -58,14 +59,29 @@ fn a_progress_push_identifies_its_request_without_becoming_a_reply() {
 }
 
 #[test]
-fn only_failed_resolution_carries_an_error_in_a_build_answer() {
-    for (outcome, message) in [
-        (ResolutionOutcome::Failed { error: "locked".into() }, Some("locked")),
-        (ResolutionOutcome::Ran(Default::default()), None),
-        (ResolutionOutcome::NotRun { reason: "cancelled".into() }, None),
+fn rootless_requests() {
+    for op in ["cleanUpQueue", "runMaintenance"] {
+        for id in [0, u64::MAX] {
+            let value = json!({"op":op,"id":id});
+            let request = BuilderRequest::from_line(&format!("  {value}\n")).unwrap();
+            assert_eq!(request.id(), id);
+            assert_eq!(serde_json::to_value(request).unwrap(), value);
+        }
+    }
+}
+
+#[test]
+fn reply_lines() {
+    for value in [
+        json!({"id":0,"ok":true}),
+        json!({"id":7,"ok":true,"result":{"path":"a\nb"}}),
+        json!({"id":8,"ok":false,"error":"x\ny","errorName":"NotHeldError"}),
     ] {
-        let mut result = new_index_result(5, 1.0);
-        result.resolution = outcome;
-        assert_eq!(BuildAnswer::from(&result).resolution_error.as_deref(), message);
+        let reply: BuilderToServer = serde_json::from_value(value.clone()).unwrap();
+        assert!(matches!(reply, BuilderToServer::Reply(_)));
+        let line = reply.to_line();
+        assert!(line.ends_with('\n'));
+        assert_eq!(line.lines().count(), 1);
+        assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), value);
     }
 }

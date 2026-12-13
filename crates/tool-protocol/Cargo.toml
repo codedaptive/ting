@@ -1,0 +1,20 @@
+[package]
+name = "tool-protocol"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "interface"
+
+[features]
+contracts = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+project-fake = { path = "../project-fake" }
+savings-fake = { path = "../savings-fake" }
+tool-protocol = { path = ".", features = ["contracts"] }

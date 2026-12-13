@@ -34,6 +34,7 @@ fn zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required(
         ]
     );
     for definition in &definitions {
+        tool_protocol::contracts::tool(registry.get(definition["name"].as_str().unwrap()).unwrap());
         let required = definition["inputSchema"]["required"].as_array().unwrap();
         assert!(
             required.contains(&serde_json::json!("projectPath")),
@@ -61,6 +62,12 @@ mod integration {
     fn zit_prompt_hook_is_a_cli_command_that_picks_its_own_index() {
         let registry = tool_registry();
         let command = registry.cli_command("prompt-hook").expect("prompt-hook is registered");
+        for name in registry.cli_command_names() {
+            tool_protocol::contracts::cli_command(registry.cli_command(name).unwrap(),
+                &serde_json::from_value(serde_json::json!({
+                    "command": name, "args": [], "start": "/repo", "launchDir": "/repo"
+                })).unwrap(), name == "prompt-hook", None);
+        }
         assert!(command.picks_its_own_index());
     }
 }

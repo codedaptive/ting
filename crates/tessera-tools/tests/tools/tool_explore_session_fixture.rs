@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_host_session::engine::Engine;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
@@ -62,6 +62,7 @@ pub fn engine() -> Arc<Engine> {
 pub fn engine_with_drops(drops: Arc<AtomicUsize>) -> Arc<Engine> {
     let mut registry = tool_registry();
     registry.register(Box::new(SlotProbe { drops }));
+    tool_protocol::contracts::tool(registry.get(PROBE).unwrap());
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     Arc::new(Engine::new(registry, OpenProjects::new(opener, None)))
 }

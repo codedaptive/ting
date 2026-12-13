@@ -2,7 +2,7 @@ use ::cli_support::test_out::SharedOut;
 use cli_host_server::serve_through_server;
 use ::cli_support::ServeEnv;
 use ::cli_support::ServeMode;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use std::io::Cursor;
 
 const IGNORED: &str = "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.\n";

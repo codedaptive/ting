@@ -6,7 +6,7 @@
 use cli_support_server::cli_data_folder;
 use cli_support_server::command_state_dir;
 use cli_support_server::open_failure_reason;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::server_host::control::{call_tool, ControlFailure};
 use serde_json::{Map, Value};
 use std::io::Write;

@@ -1,5 +1,5 @@
 use cli_nav_race::raced_fresh_wait;
-use server_core::protocol::{FreshSyncError, FreshSyncRace};
+use tool_protocol::{FreshSyncError, FreshSyncRace};
 use std::{cell::Cell, collections::VecDeque, sync::mpsc, time::Duration};
 use tool_support::checkpoint::FreshWait;
 

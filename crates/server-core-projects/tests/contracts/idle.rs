@@ -1,3 +1,4 @@
+use tool_protocol::Projects;
 use super::opener::{counting_opener, Counts};
 use ::shared::test_repo::TempDir;
 use server_core_projects::projects::OpenProjects;

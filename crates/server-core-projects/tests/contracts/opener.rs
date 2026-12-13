@@ -1,6 +1,7 @@
 //! Test-only: an opener whose projects count their opens and closes, so a test sees when the table lets go.
 
-use server_core_projects::projects::{ProjectHandle, ProjectOpener, ProjectOpenerIn};
+use tool_protocol::ProjectHandle;
+use server_core_projects::projects::{ProjectOpener, ProjectOpenerIn};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -36,12 +37,12 @@ impl Drop for Counted {
 }
 
 /// An opener for other data folders that counts into `counts` and records each folder name it is asked for in
-/// `names`; its handle's root is the root joined with that name, so a test sees which opener made it.
+/// `names`; the handle keeps the canonical project root in every folder.
 pub fn counting_opener_in(counts: Arc<Counts>, names: Arc<Mutex<Vec<String>>>) -> ProjectOpenerIn {
     Arc::new(move |root: &Path, name: &str| {
         names.lock().unwrap().push(name.to_string());
         counts.opened.fetch_add(1, Ordering::SeqCst);
-        Ok(Arc::new(Counted { root: root.join(name), counts: counts.clone() }) as Arc<dyn ProjectHandle>)
+        Ok(Arc::new(Counted { root: root.to_owned(), counts: counts.clone() }) as Arc<dyn ProjectHandle>)
     })
 }
 

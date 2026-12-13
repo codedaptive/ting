@@ -1,6 +1,8 @@
 use crate::client::BuilderClient;
 use crate::rpc::client_rpc;
-use builder_protocol::{BuilderRequest, PathsSync, SyncAnswer};
+use builder_protocol::BuilderRequest;
+use index_data::SyncResult;
+use tool_protocol::PathsSync;
 use watch_sync::WatchSyncError;
 
 impl BuilderClient {
@@ -37,7 +39,7 @@ impl BuilderClient {
 
 impl BuilderClient {
     /// `sync_result_in` in the default index folder.
-    pub fn sync_result(&self, root: &str) -> Result<Option<SyncAnswer>, WatchSyncError> {
+    pub fn sync_result(&self, root: &str) -> Result<Option<SyncResult>, WatchSyncError> {
         self.sync_result_in(root, None)
     }
 }
@@ -48,8 +50,8 @@ impl BuilderClient {
     /// `Some` for a sync that ran, `None` when the reply has no `sync`, since another process owns the root and syncs
     /// it. Fails with the builder's failure, its message kept (`NotHeld` when the builder does not hold the root in
     /// that folder, `LockUnavailable` for contention); `Failed` when the reply carries no result object or a `sync`
-    /// that is not a `SyncAnswer`, or when the builder is down past the up wait, exits or is stopped first.
-    pub fn sync_result_in(&self, root: &str, folder: Option<&str>) -> Result<Option<SyncAnswer>, WatchSyncError> {
+    /// that is not a `SyncResult`, or when the builder is down past the up wait, exits or is stopped first.
+    pub fn sync_result_in(&self, root: &str, folder: Option<&str>) -> Result<Option<SyncResult>, WatchSyncError> {
         let not_a_sync = || WatchSyncError::Failed("the index builder's sync reply is not a sync result".into());
         let request = |id| BuilderRequest::Sync { id, root: root.to_string(), folder: folder.map(str::to_string) };
         let result = client_rpc(&self.shared, request, None)?;

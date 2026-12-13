@@ -1,7 +1,8 @@
 //! `OpenProjects::open_in`.
 
 use super::open_projects_folder_key::folder_key;
-use super::{OpenProject, OpenProjects, ProjectHandle, ProjectTable};
+use super::{OpenProject, OpenProjects, ProjectTable};
+use tool_protocol::{ProjectHandle, Projects};
 use vcs_worktree::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
@@ -11,7 +12,7 @@ use crate::anchor::server_data_folder;
 /// The answer to an open once `close_all` has run.
 const SHUTTING_DOWN: &str = "The server is shutting down.";
 
-impl OpenProjects {
+impl Projects for OpenProjects {
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
     /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
     /// keyed by canonical root and `folder_key`: the server's own folder opens with the table's opener, another
@@ -22,7 +23,7 @@ impl OpenProjects {
     /// root meanwhile is used. While `release_fenced_in` fences the root and folder, this waits for the fence to
     /// lift before it opens or uses anything, each time it takes the lock. `Err` is the opener's message, the
     /// refusal, or the shutdown text once `close_all` has run (also while waiting on a fence).
-    pub fn open_in(
+    fn open_in(
         &self,
         root: &Path,
         folder: Option<&str>,
@@ -59,6 +60,15 @@ impl OpenProjects {
         Ok(handle)
     }
 
+    /// The project at `root` (any spelling) from the server's own data folder (the process's `CCTING_DIR`),
+    /// as `open_in` gives it: the row keyed by its canonical root and the server's folder, opened now with the
+    /// table's opener if the table does not hold it, and marked used now.
+    fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
+        self.open_in(root, server_data_folder().as_deref())
+    }
+}
+
+impl OpenProjects {
     /// The table, locked, once no fence holds the canonical `root` in the folder `key`: it waits on `changed`,
     /// which lifting a fence signals. `Err` is the shutdown text once `close_all` has run.
     fn unfenced_table(
@@ -87,12 +97,5 @@ impl OpenProjects {
                 "This server cannot open an index in the folder {name}."
             )),
         }
-    }
-
-    /// The project at `root` (any spelling) from the server's own data folder (the process's `CCTING_DIR`),
-    /// as `open_in` gives it: the row keyed by its canonical root and the server's folder, opened now with the
-    /// table's opener if the table does not hold it, and marked used now.
-    pub fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
-        self.open_in(root, server_data_folder().as_deref())
     }
 }

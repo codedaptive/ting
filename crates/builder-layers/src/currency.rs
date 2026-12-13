@@ -1,6 +1,7 @@
 use crate::open_layer_base::open_layer_base;
 use builder_folder::index_folder;
-use builder_registry::{project_layer_of, ProjectKind};
+use builder_registry::project_layer_of;
+use index_data::ProjectKind;
 use index::overlay::{base_claim, overlay_currency_of, OverlayCurrency, OverlayError};
 use std::path::Path;
 use store::location::database_path_in;

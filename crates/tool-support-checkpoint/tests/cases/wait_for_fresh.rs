@@ -1,4 +1,4 @@
-use server_core::protocol::FreshSyncError;
+use tool_protocol::FreshSyncError;
 use std::cell::{Cell, RefCell};
 use std::time::Duration;
 use tool_support_checkpoint::{wait_for_fresh, FreshWait};

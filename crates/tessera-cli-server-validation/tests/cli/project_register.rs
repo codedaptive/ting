@@ -4,7 +4,8 @@
 use crate::process_slot::process_slot;
 use crate::project_register_command::worktree;
 use crate::cli_server::Server;
-use ::builder_registry::{project_layer_of, registered_project_of, ProjectKind, ProjectLayer, PROJECT_FLAG_PINNED};
+use ::builder_registry::{project_layer_of, registered_project_of, ProjectLayer, PROJECT_FLAG_PINNED};
+use index_data::ProjectKind;
 use std::path::Path;
 use std::process::Command;
 

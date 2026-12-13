@@ -1,4 +1,4 @@
-use builder_registry::ProjectKind;
+use index_data::ProjectKind;
 use serde::{Deserialize, Deserializer, Serialize};
 
 /// One request, a JSON object `{ "id", "op", ...args }` on one line, answered by exactly one `BuilderReply` with the
@@ -38,7 +38,7 @@ pub enum BuilderRequest {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
     },
-    /// Sync a held root at sync priority; the reply's result is `{ "filesChanged": n, "sync": <SyncAnswer> }`, with
+    /// Sync a held root at sync priority; the reply's result is `{ "filesChanged": n, "sync": <SyncResult> }`, with
     /// `sync` absent and `n` 0 for a root another process owns.
     Sync {
         id: u64,
@@ -94,7 +94,7 @@ pub enum BuilderRequest {
         folder: Option<String>,
     },
     /// Tessera's own op: rebuild the index of the initialized `root` from nothing and answer when it is done; the
-    /// reply's result is its `BuildAnswer`. With `quiet` set, the rebuild neither writes nor removes the index
+    /// reply's result is its `IndexResult`. With `quiet` set, the rebuild neither writes nor removes the index
     /// folder's `errors.log`, as the CLI's `index --quiet`; it is left out of the line when false, and an absent
     /// `quiet` reads as false.
     Index {

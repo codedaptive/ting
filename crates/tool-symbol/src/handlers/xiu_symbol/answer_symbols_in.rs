@@ -1,8 +1,8 @@
 //! `answer_symbols_in`: Xiu's A2 answer, the symbols of one file.
 
 use ::graph::disk::path_within_root;
-use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::ProjectHandle;
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;

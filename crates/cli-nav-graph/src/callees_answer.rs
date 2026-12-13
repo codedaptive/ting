@@ -5,7 +5,7 @@ use cli_nav_render::{graph_json, print_graph_text};
 use cli_nav_answers::{guidance_answer, not_found_line, print_graph_json, state_member_lines, state_members, suggested_names, unsettled_answer, write_answer_end};
 use cli_nav_traversal::{read_graph_answer, GraphAnswer};
 use ::cli_support::Glyphs;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, state_completeness, used_records};

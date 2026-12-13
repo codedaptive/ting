@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use crate::neighbour_answer_noting::neighbour_answer_noting;
 use crate::neighbour_side::NeighbourSide;
 use serde_json::{Map, Value};
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use tool_support_project::IndexedProject;
 
 /// The callers or callees answer of `neighbour_answer_noting`, for a caller that keeps no tokens-saved estimate:

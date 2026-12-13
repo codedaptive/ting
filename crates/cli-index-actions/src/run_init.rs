@@ -6,10 +6,11 @@ use cli_index_notices::{foreign_db_remedy, init_data_dir_notice};
 use super::offer_index_ignored_repos::offer_index_ignored_repos;
 use cli_index_offers::offer_watch_fallback;
 use super::request_index_build::request_index_build;
-use cli_index_progress::{index_result_from_build_answer, phase_line, print_index_result, verbose_progress};
+use cli_index_progress::{phase_line, print_index_result, verbose_progress};
 use cli_index_progress::{IndexOptions, LogStyle};
-use ::builder::{BuildAnswer, InitAnswer};
-use ::index::{IndexPhase, IndexProgress};
+use ::builder::InitAnswer;
+use index_data::IndexResult;
+use index_data::{IndexPhase, IndexProgress};
 use ::cli_support::{cli_data_folder, clack_intro, clack_log, clack_outro, ClackLevel, Glyphs};
 use ::cli_support::ServeEnv;
 use ::server_host::control::request_project_init;
@@ -71,7 +72,6 @@ pub fn run_init(
     let answer = request_project_init(&state, root, folder.as_deref(), true, &mut |report| {
         if progress.error.is_none() {
             let elapsed = start.elapsed().as_secs_f64();
-            let report = IndexProgress::from(report);
             progress.error = print_report(&mut progress, &report, elapsed, root, &selected_dir, g, out).err();
         }
     }).map_err(io::Error::other)?;

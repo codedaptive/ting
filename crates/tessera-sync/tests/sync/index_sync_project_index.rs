@@ -8,7 +8,7 @@ use ::store_handle::Store;
 use ::index_project::build_project_index;
 use ::index_project::sync_project_index;
 use ::index_types::IndexOptions;
-use ::index_types::IndexPhase;
+use index_data::IndexPhase;
 use ::search_sidecar::search_sidecar_path;
 use ::search_writer::SearchWriter;
 

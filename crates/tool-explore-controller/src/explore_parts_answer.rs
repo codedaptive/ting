@@ -1,7 +1,7 @@
 //! `answer`: the tool answer of the read `explore_parts` answers from.
 
 use crate::explore_parts::Settled;
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use std::cell::RefCell;
 use std::path::Path;
 use store::StateRead;

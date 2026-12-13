@@ -56,7 +56,7 @@ mod integration {
         ] {
             let recorder = std::sync::Arc::new(ReleaseRecorder::default());
             let engine = cli_host_engine::serve_engine(
-                ::server_core::protocol::ToolRegistry::new(),
+                ::server_core_tools::protocol::ToolRegistry::new(),
                 None,
                 Some(recorder.clone()),
                 &tmp.path.join("state"),

@@ -58,3 +58,35 @@ fn a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold()
     assert_eq!(ensures(&h.builder).len(), 2);
     assert_eq!(h.count(), 2);
 }
+
+#[test]
+fn pinned_lifecycle() {
+    use super::fixture::engine;
+    use server_core_tools::protocol::ToolRegistry;
+    use server_host_builder::builder::test_builder::RecordingBuilder;
+    use std::sync::Arc;
+
+    let tmp = TempDir::new("pin");
+    let root = &tmp.path;
+    let engine = engine(ToolRegistry::new());
+    assert!(engine.builder.is_none());
+    assert!(engine.open_pinned(root).is_err());
+    assert!(!engine.is_pinned_open(root));
+    let builder = Arc::new(RecordingBuilder::default());
+    let engine = engine.with_builder(builder.clone());
+    *builder.outcome.lock().unwrap() = ProjectEnsureOutcome::Building { root: root.clone() };
+    assert!(engine.open_pinned(root).unwrap_err().contains(&root.display().to_string()));
+    assert!(engine.projects.roots().is_empty());
+    *builder.outcome.lock().unwrap() = ProjectEnsureOutcome::Ready { root: root.clone() };
+    engine.open_pinned(root).unwrap();
+    assert_eq!(ensures(&builder), vec![format!("ensure {} {}", root.display(), root.display()); 2]);
+    assert!(!engine.is_pinned_open(root));
+    *builder.fresh.lock().unwrap() = Some(fresh(root));
+    assert!(engine.is_pinned_open(&root.join(".")));
+    engine.stop();
+    engine.stop();
+    assert!(!engine.is_pinned_open(root));
+    assert!(engine.open_pinned(root).is_err());
+    assert_eq!(builder.asked().last(), Some(&format!("release {}", root.display())));
+    assert!(!builder.asked().contains(&"stop".to_owned()));
+}

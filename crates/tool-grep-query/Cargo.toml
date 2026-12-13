@@ -6,14 +6,17 @@ publish.workspace = true
 
 [dependencies]
 repo-state-worktrees = { path = "../repo-state-worktrees" }
+server-core-anchor = { path = "../server-core-anchor" }
+server-core-selection = { path = "../server-core-selection" }
+tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 tool-grep-index = { path = "../tool-grep-index" }
 tool-grep-render = { path = "../tool-grep-render" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
 tool-support = { path = "../tool-support", features = ["test-support"] }

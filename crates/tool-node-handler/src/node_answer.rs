@@ -5,7 +5,7 @@ use std::cell::RefCell;
 
 use serde_json::{Map, Value};
 
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;
 use ::tool_support::handlers::{
     one_state_text, one_state_text_with_folder, read_caught_up, read_moved_caught_up, required_string, OneStateAnswer,

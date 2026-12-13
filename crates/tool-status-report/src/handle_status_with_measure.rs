@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
 use repo_state_worktrees::WorktreeIndexMismatch;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::store::Store;
 use ::store::StoreError;
 use ::tool_support::handlers::answer_in_one_state;

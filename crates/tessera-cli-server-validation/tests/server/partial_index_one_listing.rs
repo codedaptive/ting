@@ -12,7 +12,7 @@ use cli_host_grep::GrepCliCommand;
 use cli_nav_server::NavCliCommand;
 use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
 use server_core_projects::projects::OpenProjects;
-use server_core_tools::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
+use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use shared::{Language, NodeKind};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
 use tool_support::handlers::test_graph::symbol;
@@ -73,7 +73,7 @@ fn zit_partial_index_two_answers_share_one_read() {
         let answer = handler.answer(&CliCommandCall {
             request: &request,
             index_root: root.to_path_buf(),
-            projects: Arc::clone(&projects),
+            projects: projects.clone(),
             fresh_sync: None,
         });
         assert_eq!(answer.exit_code, 0, "{command}: {} {}", answer.stdout, answer.stderr);

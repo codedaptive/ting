@@ -3,6 +3,7 @@ use super::*;
 fn registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(Echo));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     registry
 }
 

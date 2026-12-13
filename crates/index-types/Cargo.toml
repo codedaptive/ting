@@ -7,8 +7,8 @@ publish.workspace = true
 [dependencies]
 ccvcslib.workspace = true
 extract-base = { path = "../extract-base" }
-resolve = { path = "../resolve" }
-shared = { path = "../shared" }
+index-data = { path = "../index-data" }
+resolve-store-results = { path = "../resolve-store-results" }
 store = { path = "../store" }
 source-data = { path = "../source-data" }
 

@@ -1,6 +1,3 @@
-pub mod protocol;
-pub mod savings;
+//! Registry and lifecycle guidance for server sessions.
 
-use server_core_allowlist::allowlist;
-use server_core_anchor::anchor;
-use server_core_projects::projects;
+pub mod protocol;

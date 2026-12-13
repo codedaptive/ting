@@ -1,5 +1,6 @@
 use builder_folder::index_folder;
-use builder_registry::{project_layer_of, ProjectKind};
+use builder_registry::project_layer_of;
+use index_data::ProjectKind;
 use std::path::Path;
 use store::location::database_path_in;
 use store::{LayeredStore, OverlayBase, Store, StoreError};

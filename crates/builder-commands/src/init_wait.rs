@@ -22,7 +22,7 @@ pub(crate) fn await_init(
     root: &Path,
     key: HoldKey,
     request: u64,
-) -> Result<InitAnswer, WatchSyncError> {
+) -> Result<InitAnswer<resolve_store_results::StoreResolution>, WatchSyncError> {
     let attached = attach_to_explicit_build(&mut state, &key, request);
     let detach = |state: &mut ServiceState| {
         if let Some(job) = &attached {

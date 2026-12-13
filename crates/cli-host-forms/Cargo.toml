@@ -5,14 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-support = { path = "../cli-support" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

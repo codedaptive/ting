@@ -2,14 +2,15 @@
 
 use super::seed_worktree_index_in::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
-use ::server_core::protocol::ErrorCode;
+use ::server_core_wire::protocol::ErrorCode;
 use super::Session;
 use crate::builder::BuilderFreshSync;
-use ::server_core::protocol::SessionCall;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::SessionCall;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::server_core::anchor::session_call_guard;
-use ::server_core::anchor::{resolve_repo_anchor, RepoAnchor};
+use ::server_core::anchor::resolve_repo_anchor;
+use ::tool_protocol::RepoAnchor;
 use serde_json::{Map, Value};
 use std::path::Path;
 

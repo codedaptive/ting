@@ -2,7 +2,7 @@
 
 use graph::graph::go_package::GoPackageReader;
 use graph::graph::symbol_lookup::{is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::Node;
 use tool_support_project::IndexedProject;
 

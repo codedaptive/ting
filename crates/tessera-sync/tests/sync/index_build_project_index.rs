@@ -8,7 +8,7 @@ use ::store_location::DATABASE_FILENAME;
 use ::store_handle::Store;
 use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
-use ::index_types::IndexPhase;
+use index_data::IndexPhase;
 use ::index_types::ResolutionOutcome;
 use ::search_sidecar::search_sidecar_path;
 use ::search_writer::SearchWriter;
@@ -23,7 +23,7 @@ fn write_files(root: &TempDir, count: usize) {
 }
 
 /// The `current` of every `Storing` report: the files written so far, once per store transaction.
-fn storing(reports: &[::index_types::IndexProgress]) -> Vec<usize> {
+fn storing(reports: &[index_data::IndexProgress]) -> Vec<usize> {
     // A pulse (total 0, `IndexProgress`) is no store transaction.
     reports.iter().filter(|p| p.phase == IndexPhase::Storing && p.total > 0).map(|p| p.current).collect()
 }

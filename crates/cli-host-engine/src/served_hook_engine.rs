@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use ::host_lock::writer::is_rebuild_in_progress_in;
-use ::server_core::projects::OpenProjects;
+use ::tool_protocol::Projects;
 use ::tool_support::project::IndexedProject;
 
 use cli_host_injection::HookEngine;
@@ -18,7 +18,7 @@ use cli_host_hook_index::IndexedHookIndex;
 /// request's raw `CCTING_DIR`, None when unset. A root the table cannot open, or holds as another kind of project,
 /// is no index.
 pub struct ServedHookEngine<'a> {
-    pub projects: &'a OpenProjects,
+    pub projects: &'a dyn Projects,
     pub folder: Option<&'a str>,
 }
 

@@ -67,6 +67,10 @@ pub(super) fn run_case(case: &str) {
         anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
+    tool_protocol::contracts::fresh_sync::immediate(
+        &RevisionSync { fail: true, ..Default::default() }, Path::new("/repo"),
+        Err(FreshSyncError::Failed("sync failed".into())),
+    );
     let sync = RevisionSync { fail: matches!(case, "failing-sync" | "no-revision"), ..RevisionSync::default() };
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();

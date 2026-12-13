@@ -1,7 +1,8 @@
 use index_build::{engine_test_support::put, index_repo_with, IndexSeams};
 use index_extract::extract_one;
 use index_search::NoSearchSink;
-use index_types::{IndexOptions, IndexPhase, IndexProgress};
+use index_types::IndexOptions;
+use index_data::{IndexPhase, IndexProgress};
 use index_workers::VirtualClock;
 use shared::test_repo::TempDir;
 use shared::{ExtractionError, Severity};

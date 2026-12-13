@@ -1,6 +1,7 @@
 use serde_json::{json, Value};
-use server_core::projects::{open_fake_project, OpenProjects};
-use server_core::protocol::{fake_tool::echo, ToolRegistry};
+use server_core::projects::OpenProjects;
+use project_fake::open_fake_project;
+use server_core_tools::protocol::{fake_tool::echo, ToolRegistry};
 use server_host_session::engine::Engine;
 use server_host_transport::http::{HttpApp, TingHttp};
 use shared::test_repo::{init_repo, TempDir};

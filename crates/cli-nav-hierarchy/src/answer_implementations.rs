@@ -12,7 +12,7 @@ use ::cli_support::Glyphs;
 use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, state_completeness, used_records};

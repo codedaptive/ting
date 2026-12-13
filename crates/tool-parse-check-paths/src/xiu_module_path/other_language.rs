@@ -1,7 +1,7 @@
 use shared::{FileRecord, Language};
 use source_files::detect_language;
 use tool_support::project::IndexedProject;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 
 /// Why `rel`, on disk when `on_disk`, is not a `language` file, in plain words: its `record` reads it as another
 /// language, or it has no record and Tessera would index it (`indexed`) as another. None for a file not on disk, and

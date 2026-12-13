@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 source-files-limits = { path = "../source-files-limits" }
+index-data = { path = "../index-data" }
 extract = { path = "../extract" }
 extract-base = { path = "../extract-base" }
 index-types = { path = "../index-types" }

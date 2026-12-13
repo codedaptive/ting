@@ -1,5 +1,5 @@
 use crate::explore_test_fixture::{project, SOURCE};
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use std::cell::RefCell;
 use std::path::Path;
 use std::sync::Mutex;
@@ -27,6 +27,9 @@ impl FreshSync for RecordingSync {
 
 #[test]
 fn explore_parts_catch_up_rows_and_stale_fallback() {
+    tool_protocol::contracts::fresh_sync::immediate(
+        &RecordingSync { syncs: Mutex::new(0), catches_up: false }, Path::new("/repo"), Ok(1),
+    );
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, source shown, `Stale:` line)
         ("stale, catch_up brings it level: source shown", EDITED, Some(true), 1, true, false),

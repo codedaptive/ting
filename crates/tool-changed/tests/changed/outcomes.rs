@@ -45,6 +45,11 @@ fn zit_changed_json_answers() {
             ], "changed": 0, "indexState": state.clone()}),
         ),
     ] {
+        tool_protocol::contracts::fresh_sync::paths(
+            &PathsFreshSync { result: result.clone(), asked: Mutex::default(), roots: Mutex::default() },
+            repo.root(), &paths.iter().map(|p| p.to_string()).collect::<Vec<_>>(), result.clone(),
+        );
+        tool_protocol::contracts::fresh_sync::immediate(&WritingFreshSync("unused"), repo.root(), Ok(0));
         let sync = PathsFreshSync { result, asked: Mutex::new(vec![]), roots: Mutex::new(vec![]) };
         let answer = repo.call(&changed_tool(), json!({"paths": paths}), Some(&sync));
         assert!(!answer.is_error, "{name}");

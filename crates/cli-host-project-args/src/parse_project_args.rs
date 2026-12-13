@@ -3,7 +3,7 @@
 
 use super::project_args::ProjectArgs;
 use super::project_help::project_help;
-use ::builder::registry::ProjectKind;
+use index_data::ProjectKind;
 
 const SUBCOMMANDS: [&str; 6] = ["list", "seed", "register", "pin", "unpin", "remove"];
 

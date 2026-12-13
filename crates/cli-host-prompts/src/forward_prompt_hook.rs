@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use ::cli_support::{cli_data_folder, command_state_dir, GlyphChoice, Glyphs};
-use ::server_core::protocol::CliCommandRequest;
+use ::tool_protocol::CliCommandRequest;
 use ::server_host::control::ask_cli_command_quietly;
 use serde_json::json;
 

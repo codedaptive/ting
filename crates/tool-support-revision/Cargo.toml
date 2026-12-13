@@ -6,8 +6,8 @@ publish.workspace = true
 
 [dependencies]
 source-files-limits = { path = "../source-files-limits" }
+tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
-server-core = { path = "../server-core" }
 sha2.workspace = true
 shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
@@ -17,6 +17,7 @@ tool-support-project = { path = "../tool-support-project" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
 vcs-steps = { path = "../vcs-steps" }

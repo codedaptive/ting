@@ -3,7 +3,7 @@
 use ::shared::{EdgeKind, Node, NodeKind};
 use ::store::StoreError;
 use graph::graph::reader::GraphReader;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use source_files::load_scan_config;
 
 use crate::{dispatch_reachable, reason_details, unheld_paths, Completeness, ReasonKind};

@@ -7,7 +7,7 @@ use crate::sync_repo_counted::sync_repo_counted;
 use ::store::Store;
 use ::store::StoreError;
 use index_types::IndexOptions;
-use index_types::IndexProgress;
+use index_data::IndexProgress;
 use ::search::SearchSink;
 use index_sync::SyncResult;
 

@@ -5,7 +5,7 @@
 
 use super::orphaned_by_read::orphaned_by_read;
 use super::read_orphaned_by_args::read_orphaned_by_args;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{answer_json_in_one_state_caught_up, OneStateAnswer};
 use ::tool_support::project::IndexedProject;

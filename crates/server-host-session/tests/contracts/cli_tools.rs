@@ -1,6 +1,8 @@
 use super::fixture::{assert_no_data_dir_env, marker, marker_in};
-use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::{CliIndexGate, SessionCall, Tool, ToolCall, ToolRegistry, ToolResult};
+use project_fake::open_fake_project;
+use server_core::projects::OpenProjects;
+use ::tool_protocol::{CliIndexGate, SessionCall, Tool, ToolCall, ToolResult};
+use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use server_host_session::engine::Engine;
@@ -43,7 +45,7 @@ impl Tool for RootProbe {
 struct UncoveredAt(PathBuf, Option<&'static str>);
 
 impl CliIndexGate for UncoveredAt {
-    fn uncovered(&self, tool: &str, start: &Path, _: &Path, folder: Option<&str>, _: &OpenProjects) -> bool {
+    fn uncovered(&self, tool: &str, start: &Path, _: &Path, folder: Option<&str>, _: &dyn tool_protocol::Projects) -> bool {
         tool == "explore" && start == self.0 && folder == self.1
     }
 }
@@ -52,7 +54,11 @@ fn session(control: bool, gate: Option<UncoveredAt>) -> (Session, Arc<AtomicUsiz
     let calls = Arc::new(AtomicUsize::new(0));
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(RootProbe { calls: calls.clone() }));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     if let Some(gate) = gate {
+        tool_protocol::contracts::cli_index_gate(&gate, &project_fake::Table, &gate.0, &[
+            ("explore", &gate.0, gate.1, true), ("node", &gate.0, gate.1, false),
+        ]);
         registry.set_cli_index_gate(Box::new(gate));
     }
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));

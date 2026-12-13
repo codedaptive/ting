@@ -5,10 +5,12 @@
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use ::builder_registry::{list_registered_projects, project_layer_of, register_project, registered_project_of, ProjectKind, ProjectLayer, RegisterOptions};
+use ::builder_registry::{list_registered_projects, project_layer_of, register_project, registered_project_of, ProjectLayer, RegisterOptions};
+use index_data::ProjectKind;
 use ::cli_support_server::ServeEnv;
 use ::cli_support_terminal::ASCII_GLYPHS;
-use ::server_core_projects::projects::{open_fake_project, OpenProjects};
+use ::server_core_projects::projects::OpenProjects;
+use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::server_host_builder::builder::{BuilderOnDemand, ProjectBuilder};
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};

@@ -3,8 +3,8 @@ use std::sync::Mutex;
 
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 use ::search::search::corpus::SearchWriter;
-use ::server_core::protocol::ToolResult;
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::ToolResult;
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::test_support::TempDir;
 use ::store::{location::database_path, Store};
 use ::tool_support::project::IndexedProject;

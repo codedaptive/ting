@@ -23,7 +23,7 @@ use ::builder_queue::JobKind;
 use ::builder_protocol::MaintenanceReport;
 use ::builder_queue::QueueState;
 use ::builder_protocol::StepOutcome;
-use ::builder_protocol::SyncAnswer;
+use index_data::SyncResult;
 use ::builder_queue::MAINTENANCE_ROOT;
 
 use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, CHILD_STATE_DIR};

@@ -13,9 +13,9 @@ use ::index_search::NoSearchSink;
 use ::ccvcslib::{GitVcs, Vcs};
 use ::search_writer::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use ::store::{location::database_path, location::DEFAULT_INDEX_DIR, schema::INDEXED_AT_COMMIT_KEY, Store};
 use ::tool_support::project::open_indexed_project;
 
@@ -116,6 +116,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(second.as_str()));
     let after = store.write_count().unwrap();
     store.close().unwrap();
+    tool_protocol::contracts::fresh_sync::immediate(&RecordingSync::default(), &target, Ok(0));
     git(&target, &["checkout", "-q", "--detach", &first]);
     let result = tool.call(&call).unwrap();
     assert!(!result.is_error, "{:?}", result.content);

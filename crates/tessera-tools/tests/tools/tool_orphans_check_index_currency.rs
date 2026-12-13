@@ -1,7 +1,7 @@
 // Real files and a real store: integration.
 mod integration {
     use ::tool_orphans::freshness::check_index_currency;
-    use ::server_core::projects::ProjectHandle;
+    use ::tool_protocol::ProjectHandle;
     use ::shared::test_support::TempDir;
     use ::shared::{FileRecord, Language};
     use ::store::location::database_path;

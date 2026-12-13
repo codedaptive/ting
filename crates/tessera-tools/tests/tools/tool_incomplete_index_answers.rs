@@ -5,9 +5,9 @@
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
-use ::server_core::protocol::{ToolCall, ToolResult};
+use ::tool_protocol::{ToolCall, ToolResult};
 use ::store::{location::database_path, Store};
 use ::tool_explore::handlers::explore::handle_explore::handle_explore;
 use ::tool_grep::handlers::grep::handle_grep::handle_grep;

@@ -9,6 +9,9 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
+savings-fake = { path = "../savings-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+server-core-tools = { path = "../server-core-tools" }
 ccvcslib.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true

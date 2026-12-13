@@ -6,6 +6,10 @@ publish.workspace = true
 
 [dependencies]
 repo-state-freshness = { path = "../repo-state-freshness" }
+index-data = { path = "../index-data" }
+tool-protocol = { path = "../tool-protocol" }
+server-core-tools = { path = "../server-core-tools" }
+server-core-wire = { path = "../server-core-wire" }
 server-host-builder = { path = "../server-host-builder" }
 server-host-maintenance = { path = "../server-host-maintenance" }
 builder = { path = "../builder" }
@@ -22,10 +26,12 @@ vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-host-builder = { path = "../server-host-builder", features = ["test-support"] }
 host-lock = { path = "../host-lock", features = ["test-support"] }
-server-core = { path = "../server-core", features = ["test-support"] }
+server-core-tools = { path = "../server-core-tools", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 
 [features]
-test-support = ["repo-state-freshness/test-support", "shared/test-support", "server-host-builder/test-support", "server-core/test-support"]
+test-support = ["repo-state-freshness/test-support", "shared/test-support", "server-host-builder/test-support", "server-core-tools/test-support"]

@@ -1,4 +1,15 @@
 use super::*;
+use project_fake::open_fake_project;
+use server_core_projects::projects::OpenProjects;
+use server_host_session::engine::Engine;
+
+fn session(anchor: Option<tool_protocol::RepoAnchor>, focus: &[String], registry: ToolRegistry) -> Session {
+    Session::shared(
+        anchor,
+        focus,
+        Arc::new(Engine::new(registry, OpenProjects::new(open_fake_project(), None))),
+    )
+}
 
 pub(super) fn the_server_answers_a_client_over_a_pipe() {
     let tmp = TempDir::new("pipe");
@@ -18,7 +29,7 @@ pub(super) fn the_server_answers_a_client_over_a_pipe() {
         .iter()
         .map(|s| s.to_string())
         .collect();
-    let mut client = Client::start(Session::new(
+    let mut client = Client::start(session(
         Some(resolve_repo_anchor(&repo.join("src"))),
         &focus,
         registry,
@@ -85,7 +96,7 @@ pub(super) fn the_server_answers_a_client_over_a_pipe() {
 
 #[test]
 fn a_line_that_is_not_json_gets_a_parse_error_and_the_session_goes_on() {
-    let mut client = Client::start(Session::new(None, &[], ToolRegistry::new()));
+    let mut client = Client::start(session(None, &[], ToolRegistry::new()));
     let writer = client.to_server.as_mut().unwrap();
     writeln!(writer, "{{oops").unwrap();
     let mut answer = String::new();

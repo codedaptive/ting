@@ -1,5 +1,6 @@
 use builder_layers::{open_layer_base, read_layer_currency};
-use builder_registry::{register_project, ProjectKind, RegisterOptions};
+use builder_registry::{register_project, RegisterOptions};
+use index_data::ProjectKind;
 use shared::test_repo::TempDir;
 use store::{location::database_path_in, Store, StoreError};
 

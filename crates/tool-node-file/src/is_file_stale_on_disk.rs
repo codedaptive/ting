@@ -1,6 +1,6 @@
 //! `is_file_stale_on_disk`: whether a file on disk differs from its index record (rule 33's hash test) or is gone.
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::tool_support::completeness::stale_files;
 use ::tool_support::project::IndexedProject;
 

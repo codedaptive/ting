@@ -2,7 +2,7 @@
 use crate::project_tool::ProjectTool;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
-use server_core::protocol::{SessionCall, ToolCall, ToolResult};
+use tool_protocol::{SessionCall, ToolCall, ToolResult};
 use tool_support_project::IndexedProject;
 
 impl ProjectTool {

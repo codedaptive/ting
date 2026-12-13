@@ -5,10 +5,11 @@ use super::builder_write_answer::index_write_event_line;
 use super::builder_write_answer::sync_answer;
 use super::Session;
 use crate::builder::ProjectBuilder;
-use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
+use ::builder::SeedOutcome;
+use index_data::{IndexProgress, SyncResult};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::{folder_key, OpenProjects};
-use ::server_core::protocol::ErrorCode;
+use ::server_core_wire::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -98,7 +99,7 @@ fn builder_write(
     quiet: bool,
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
-    let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
+    let mut progress = |report: &IndexProgress| events(&index_write_event_line(report));
     match op {
         "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
         "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress)),
@@ -121,7 +122,7 @@ fn held_sync(
     builder: &dyn ProjectBuilder,
     root: &Path,
     folder: Option<&str>,
-) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
     match builder.sync_in(root, folder) {
         Some(Err(WatchSyncError::NotHeld(_))) => {
             builder.ensure_in(root, root, folder);

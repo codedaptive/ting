@@ -4,14 +4,15 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use ::builder_registry::{register_project_over, ProjectKind, RegisterOptions};
+use ::builder_registry::{register_project_over, RegisterOptions};
+use index_data::ProjectKind;
 use ::builder_layers::read_layer_currency;
 use ::builder_protocol::EnsureOutcome;
 use ::builder_process_client::LayerReadiness;
 use ::index_overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurrency, OverlayError, FOLD_IN_KEY, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use ::index_build::index_repo;
 use ::index_status::read_index_build_facts;
-use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
+use {index_types::IndexOptions, index_data::{IndexPhase, IndexProgress}};
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{GitVcs, Revision};

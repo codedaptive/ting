@@ -5,13 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-nav-answers = { path = "../cli-nav-answers" }
 cli-nav-render = { path = "../cli-nav-render" }
 cli-nav-support = { path = "../cli-nav-support" }
 cli-nav-traversal = { path = "../cli-nav-traversal" }
 cli-support = { path = "../cli-support" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-nav = { path = "../tool-nav" }

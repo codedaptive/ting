@@ -7,8 +7,8 @@
 use crate::{answer_of, behind, candidates_json, id_file, not_found, symbol_lookup};
 use graph::disk::path_within_root;
 use serde_json::Value;
-use server_core::projects::ProjectHandle;
-use server_core::protocol::FreshSync;
+use tool_protocol::ProjectHandle;
+use tool_protocol::FreshSync;
 use shared::Node;
 use tool_support_project::IndexedProject;
 use tool_support_revision::catch_up;

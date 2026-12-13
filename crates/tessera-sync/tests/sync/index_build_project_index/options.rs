@@ -59,7 +59,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let previous = fs::metadata(&config).unwrap().modified().unwrap();
         let options = IndexOptions { threads: 1, window: 1, indexed_at: Some(41), ..IndexOptions::default() };
         let first_db = root.join("first.db");
-        let mut edit_after_snapshot = |progress: &::index_types::IndexProgress| {
+        let mut edit_after_snapshot = |progress: &index_data::IndexProgress| {
             if progress.phase == IndexPhase::Scanning {
                 fs::write(&config, r#"{"exclude":["b.tmpl"],"extensions":{".tmpl":"typescript"}}"#).unwrap();
                 // Advance by an hour so the next build invalidates the mtime cache without waiting.

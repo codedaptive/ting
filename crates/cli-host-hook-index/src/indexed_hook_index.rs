@@ -4,8 +4,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use ::graph::graph::symbol_lookup::SymbolLookupHost;
+
 use repo_state_worktrees::{detect_worktree_index_mismatch, worktree_mismatch_notice};
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use shared_git::default_vcs;
 use ::tool_explore::handlers::explore::handle_explore;
 use ::tool_support::{folder::{is_partial_index, PARTIAL_INDEX_SIGN}, text::trim_js_whitespace};

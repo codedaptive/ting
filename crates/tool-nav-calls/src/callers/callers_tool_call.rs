@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `callers`' answer on the project it opened.
 
 use super::{callers_tool::CallersTool, handle_callers_noting::handle_callers_noting};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

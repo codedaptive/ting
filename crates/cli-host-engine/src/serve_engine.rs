@@ -9,7 +9,7 @@ use ::server_host::engine::Engine;
 use ::server_host::pinned_open::root_is_pinned;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::tool_support::checkpoint::resolve_fresh_timeout_ms;
 use ::tool_support::project::{open_indexed_project_over, open_indexed_project_over_in};
 use std::path::Path;

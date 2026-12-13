@@ -2,7 +2,7 @@
 
 use super::answer_symbols_in;
 use repo_state_worktrees::WorktreeIndexMismatch;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 

@@ -4,7 +4,7 @@
 //! (`zit_xiu_references_rust`, `zit_xiu_references_python`, `zit_xiu_references_stale_file_omits_places`) proves it.
 
 use super::read_references::read_references;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{
     answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, required_string, OneStateAnswer,

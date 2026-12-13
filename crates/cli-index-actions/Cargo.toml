@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 source-files-git = { path = "../source-files-git" }
+index-data = { path = "../index-data" }
 builder = { path = "../builder" }
 ccvcslib.workspace = true
 cli-index-notices = { path = "../cli-index-notices" }

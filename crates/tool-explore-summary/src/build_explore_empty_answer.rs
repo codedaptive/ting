@@ -1,7 +1,7 @@
 use crate::build_explore_miss::build_explore_miss;
 use search::search::js_length;
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use tool_explore_budget::ExploreAnswer;
 use tool_explore_diagnostics::ExploreDiagnostics;
 use tool_explore_gather::ExploreGather;

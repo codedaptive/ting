@@ -1,6 +1,6 @@
 //! The tools and CLI commands a server answers.
 
-use super::{CliCommand, CliIndexGate, Tool};
+use tool_protocol::{CliCommand, CliIndexGate, Tool};
 
 /// The tools a session lists and calls, in registration order, one per name; the CLI-only commands the CLI's
 /// control connection asks for (`ccting/cliCommand`), in registration order, one per name, never listed; and

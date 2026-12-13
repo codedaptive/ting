@@ -4,7 +4,7 @@ use builder_commands::{
 use builder_ensure::{ensure_root, seed_worktree};
 use builder_holds::{caught_up, release_root, ServiceShared};
 use builder_maintenance::run_maintenance;
-use builder_protocol::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer, SyncAnswer};
+use builder_protocol::{BuilderReply, BuilderRequest, BuilderToServer};
 use index::SyncResult;
 use std::path::Path;
 use std::time::Duration;
@@ -62,7 +62,7 @@ pub(crate) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
             init_root(shared, &root, folder.as_deref(), id).map(|answer| serde_json::to_value(answer).ok())
         }
         BuilderRequest::Index { root, folder, quiet, .. } => index_root(shared, &root, folder.as_deref(), quiet, id)
-            .map(|result| serde_json::to_value(BuildAnswer::from(&result)).ok()),
+            .map(|result| serde_json::to_value(result).ok()),
         BuilderRequest::RemoveIndex { root, folder, .. } => remove_index_root(shared, &root, folder.as_deref())
             .map(|removed| Some(serde_json::json!({ "removed": removed }))),
     };
@@ -75,7 +75,7 @@ fn sync_reply(synced: Option<&SyncResult>) -> serde_json::Value {
     match synced {
         Some(result) => serde_json::json!({
             "filesChanged": result.added.len() + result.modified.len() + result.removed.len(),
-            "sync": SyncAnswer::from(result),
+            "sync": result,
         }),
         None => serde_json::json!({ "filesChanged": 0 }),
     }

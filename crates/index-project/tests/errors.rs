@@ -3,7 +3,7 @@ use ::shared::ExtractionError;
 use ::shared::Severity;
 use index_project::update_index_error_log;
 use index_types::IndexResult;
-use index_types::IndexTimings;
+use index_data::IndexTimings;
 use index_types::ResolutionOutcome;
 
 fn result(errors: Vec<ExtractionError>, hard: usize) -> IndexResult {

@@ -1,6 +1,6 @@
 //! The anchor of a launch directory.
 
-use super::RepoAnchor;
+use tool_protocol::RepoAnchor;
 use ::shared_paths::canonical_path;
 use shared_git::default_vcs;
 use vcs_worktree::common_dir;

@@ -1,5 +1,7 @@
-use server_core::projects::{open_fake_project, OpenProjects};
-use server_core::protocol::ToolRegistry;
+use tool_protocol::Projects;
+use server_core::projects::OpenProjects;
+use project_fake::open_fake_project;
+use server_core_tools::protocol::ToolRegistry;
 use server_host_housekeeping::DaemonHousekeeping;
 use server_host_session::engine::shutdown_settles_measurement::shutdown_settles_measurement;
 use server_host_session::engine::Engine;

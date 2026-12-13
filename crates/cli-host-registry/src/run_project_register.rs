@@ -3,7 +3,7 @@
 //! crates/tessera/tests/cli/project_register_base_check.rs, crates/tessera/tests/cli/project_register.rs and
 //! crates/tessera/tests/cli/project_register_command.rs.
 
-use ::builder::registry::ProjectKind;
+use index_data::ProjectKind;
 use ::cli_support::Glyphs;
 use ::server_host::control::{request_project_register, ControlFailure};
 use ::shared_paths::{canonical_path, resolve_path};

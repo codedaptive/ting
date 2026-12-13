@@ -4,7 +4,7 @@ mod integration {
     use cli_host_grep::GrepCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};
     use server_core::projects::OpenProjects;
-    use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
+    use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
     use shared::Language;
     use store::StateRead;
     use std::path::Path;

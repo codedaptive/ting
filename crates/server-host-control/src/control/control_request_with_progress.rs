@@ -2,7 +2,7 @@
 //! the server streams before the reply.
 
 use super::{reach_or_start_server, ControlFailure};
-use ::builder::BuildProgress;
+use index_data::IndexProgress;
 use server_host_exchange::exchange;
 use serde_json::{json, Value};
 use std::io::BufReader;
@@ -21,7 +21,7 @@ pub(super) fn control_request_with_progress(
     id: &str,
     params: Value,
     print_notices: bool,
-    progress: &mut dyn FnMut(BuildProgress),
+    progress: &mut dyn FnMut(IndexProgress),
 ) -> Result<Value, ControlFailure> {
     let version = env!("CARGO_PKG_VERSION");
     let hello = json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});

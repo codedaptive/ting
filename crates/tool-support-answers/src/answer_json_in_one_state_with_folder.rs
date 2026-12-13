@@ -3,7 +3,7 @@
 //! No sibling test: it reads a real store and runs the real `Vcs`. The symbol rows of
 //! `crates/tessera/tests/tools/tool_source_branch_switch.rs` prove it.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::one_state_json_with_folder::one_state_json_with_folder;

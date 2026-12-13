@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use ::server_core::protocol::{ToolContent, ToolResult};
-use ::server_core::savings::SavingsSession;
+use ::tool_protocol::{ToolContent, ToolResult};
+use ::tool_protocol::SavingsSession;
 
-use crate::count_tokens_saved::TestSavings;
+use savings_fake::TestSavings;
 use tool_support_savings::with_tokens_saved;
 
 const SAVED_ZEROS: &str = "{\n  \"a\": 1,\n  \"saved\": {\n    \"files\": 0,\n    \"baseline_chars\": 0,\n    \"output_chars\": 0,\n    \"baseline_tokens\": 0,\n    \"output_tokens\": 0,\n    \"tokens_saved\": 0,\n    \"percent\": 0\n  }\n}";
@@ -41,6 +41,6 @@ fn with_tokens_saved_adds_saved_to_json_objects_and_records_once() {
             session.as_ref().map(|s| s as &dyn SavingsSession),
         );
         assert_eq!(answered, result(&expected), "{name}");
-        assert_eq!(session.map(|s| s.records()).unwrap_or_default(), expected_records, "{name}");
+        assert_eq!(session.map(|s| s.records.into_inner().unwrap()).unwrap_or_default(), expected_records, "{name}");
     }
 }

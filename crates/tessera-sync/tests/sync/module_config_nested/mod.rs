@@ -8,7 +8,8 @@ use std::sync::atomic::AtomicBool;
 
 use ::index_build::index_repo;
 use ::index_engine::sync_paths;
-use ::index_types::{IndexOptions, IndexPhase, ResolutionOutcome};
+use ::index_types::{IndexOptions, ResolutionOutcome};
+use index_data::IndexPhase;
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;

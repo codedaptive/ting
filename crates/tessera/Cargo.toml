@@ -13,3 +13,6 @@ cli = { path = "../cli" }
 
 [features]
 test-support = []
+
+[dev-dependencies]
+index-data = { path = "../index-data" }

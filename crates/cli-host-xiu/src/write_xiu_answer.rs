@@ -1,7 +1,7 @@
 //! `write_xiu_answer`: a Xiu tool's answer to the streams, as JSON under `--json` and as lines without it.
 
 use cli_host_replies::write_tool_form_result;
-use ::server_core::protocol::{ToolContent, ToolResult};
+use ::tool_protocol::{ToolContent, ToolResult};
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use serde_json::Value;
 use std::io::Write;

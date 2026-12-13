@@ -1,6 +1,6 @@
 use serde_json::{json, Map, Value};
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::shared::{Language, PROGRAM_NAME};
 use ::tool_support::project::test_project::TestProject;
 

@@ -6,10 +6,10 @@ publish.workspace = true
 
 [dependencies]
 source-data = { path = "../source-data" }
+tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
 repo-state-freshness = { path = "../repo-state-freshness" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 sha2.workspace = true
 shared-git = { path = "../shared-git" }
 store = { path = "../store" }

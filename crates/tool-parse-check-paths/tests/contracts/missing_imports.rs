@@ -37,6 +37,8 @@ fn zit_xiu_imports_deleted_synced() {
     let args = json!({"file":"src/orphan.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
     assert!(sync.0.lock().unwrap().contains(&repo.dir.path));
+    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync::default(), &repo.dir.path, Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&RecordingFreshSync::default(), &repo.dir.path, Ok(0));
     assert_missing(&result, "src/orphan.rs", false);
     assert!(result.get("completeness").is_none(), "{result}");
     assert!(result.get("staleFiles").is_none(), "{result}");
