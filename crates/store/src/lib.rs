@@ -19,58 +19,35 @@
 //! pinned to the base content revision it was built over; `StoreError::StaleLayer` refuses its reads once the base
 //! moves on.
 
-mod database;
-pub mod location;
-pub mod reference_tail;
-pub mod row;
-pub mod schema;
-pub mod wsl;
-pub use database::checkpoint_wal_only;
-pub use database::node_search_tokens;
-pub use database::resolve_wal_heal_bytes;
-pub use database::BatchReport;
-pub use database::CatalogNode;
-pub use database::CatalogReads;
-pub use database::CountReads;
-pub use database::DominantFileResult;
-pub use database::EdgeKey;
-pub use database::EdgeReads;
-pub use database::EdgeWrites;
-pub use database::FileReads;
-pub use database::FileWrites;
-pub use database::GraphCounts;
-pub use database::ImportInto;
-pub use database::IndexCompletion;
-pub use database::LayerState;
-pub use database::IndexLayer;
-pub use database::IndexRead;
-pub use database::IndexWrite;
-pub use database::LayeredStore;
-pub use database::LayerId;
-pub use database::MetadataWrites;
-pub use database::NameSubstringMatch;
-pub use database::NameSubstringOptions;
-pub use database::NodeReads;
-pub use database::OverlayBase;
-pub use database::ReferenceKey;
-pub use database::ReferenceReads;
-pub use database::ReferenceWrites;
-pub use database::ReplaceReport;
-pub use database::ResolveBatchReport;
-pub use database::SegmentVocabReads;
-pub use database::StateRead;
-pub use database::STATE_READ_TRIES;
-pub use database::ResolutionEdge;
-pub use database::SearchTotals;
-pub use database::Store;
-pub use database::StoreBatch;
-pub use database::StatsReads;
-pub use database::StoreError;
-pub use database::SynthesisReplaceReport;
-pub use database::SynthesisWrites;
-pub use database::SyncReads;
-pub use database::TopLevelSignatureReads;
-pub use database::TruncateOutcome;
-pub use database::WAL_HEAL_THRESHOLD_BYTES;
-#[cfg(test)]
-mod test_dir;
+pub use store_kit::wsl;
+pub use store_location as location;
+pub use store_tails as reference_tail;
+pub mod schema {
+    pub use ::store_schema::{
+        store_schema, BASE_CONTENT_REVISION_KEY, COPIED_IN_KEY, INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY,
+        LAYER_KIND_INDEX, LAYER_KIND_KEY, LAYER_KIND_OVERLAY, STORE_KIT_ID, STORE_SCHEMA_VERSION, WRITE_COUNT_KEY,
+    };
+}
+pub mod row {
+    pub use store_row::{
+        catalog_node_from_row, edge_from_row, edge_to_columns, file_record_from_row, file_record_to_columns,
+        node_from_row, node_to_columns, sql_row, storage_values, unresolved_reference_from_row,
+        unresolved_reference_to_columns, ColumnSource, KitRow, RowError, SqlValue, ABSENT_COORDINATE,
+    };
+}
+pub use store_bm25::node_search_tokens;
+pub use store_handle::Store;
+pub use store_kit::{LayerId, StoreError};
+pub use store_overlay::LayeredStore;
+pub use store_row::CatalogNode;
+pub use store_traits::{
+    CatalogReads, CountReads, EdgeReads, EdgeWrites, FileReads, FileWrites, IndexLayer, IndexRead, IndexWrite,
+    MetadataWrites, NodeReads, OverlayBase, ReferenceReads, ReferenceWrites, SegmentVocabReads, StatsReads, SyncReads,
+    SynthesisWrites, TopLevelSignatureReads,
+};
+pub use store_types::{
+    BatchReport, DominantFileResult, EdgeKey, GraphCounts, ImportInto, IndexCompletion, LayerState, NameSubstringMatch,
+    NameSubstringOptions, ReferenceKey, ReplaceReport, ResolutionEdge, ResolveBatchReport, SearchTotals, StateRead,
+    StoreBatch, SynthesisReplaceReport, STATE_READ_TRIES,
+};
+pub use store_wal::{checkpoint_wal_only, resolve_wal_heal_bytes, TruncateOutcome, WAL_HEAL_THRESHOLD_BYTES};

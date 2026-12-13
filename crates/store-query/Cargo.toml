@@ -1,0 +1,11 @@
+[package]
+name = "store-query"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-kit = { path = "../store-kit" }
+store-row = { path = "../store-row" }

@@ -1,0 +1,16 @@
+[package]
+name = "store-location"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-kit = { path = "../store-kit" }
+store-schema = { path = "../store-schema" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+store-connection = { path = "../store-connection" }

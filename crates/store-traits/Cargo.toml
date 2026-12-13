@@ -1,0 +1,12 @@
+[package]
+name = "store-traits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+store-counts = { path = "../store-counts" }
+store-kit = { path = "../store-kit" }
+store-row = { path = "../store-row" }
+store-types = { path = "../store-types" }

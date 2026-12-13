@@ -1,0 +1,18 @@
+[package]
+name = "store-overrides"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-parking = { path = "../store-parking" }
+store-query = { path = "../store-query" }
+store-row = { path = "../store-row" }
+store-shadow = { path = "../store-shadow" }
+store-traits = { path = "../store-traits" }
+store-types = { path = "../store-types" }
+store-writes = { path = "../store-writes" }

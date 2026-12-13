@@ -1,0 +1,19 @@
+[package]
+name = "store-jobs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+store-connection = { path = "../store-connection" }
+store-kit = { path = "../store-kit" }
+store-reads = { path = "../store-reads" }
+store-revisions = { path = "../store-revisions" }
+store-row = { path = "../store-row" }
+store-schema = { path = "../store-schema" }
+store-types = { path = "../store-types" }
+store-writes = { path = "../store-writes" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

@@ -1,0 +1,15 @@
+[package]
+name = "store-bm25"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+fts-tokens = { path = "../fts-tokens" }
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-connection = { path = "../store-connection" }
+store-kit = { path = "../store-kit" }
+store-query = { path = "../store-query" }
+store-row = { path = "../store-row" }
+store-types = { path = "../store-types" }

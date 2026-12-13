@@ -1,0 +1,32 @@
+[package]
+name = "store-handle"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-bm25 = { path = "../store-bm25" }
+store-connection = { path = "../store-connection" }
+store-counts = { path = "../store-counts" }
+store-explore = { path = "../store-explore" }
+store-jobs = { path = "../store-jobs" }
+store-kit = { path = "../store-kit" }
+store-parking = { path = "../store-parking" }
+store-query = { path = "../store-query" }
+store-reads = { path = "../store-reads" }
+store-resolve = { path = "../store-resolve" }
+store-revisions = { path = "../store-revisions" }
+store-row = { path = "../store-row" }
+store-schema = { path = "../store-schema" }
+store-synthesis = { path = "../store-synthesis" }
+store-traits = { path = "../store-traits" }
+store-types = { path = "../store-types" }
+store-vocab = { path = "../store-vocab" }
+store-wal = { path = "../store-wal" }
+store-writes = { path = "../store-writes" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+shared = { path = "../shared", features = ["test-support"] }

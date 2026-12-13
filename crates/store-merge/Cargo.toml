@@ -1,0 +1,17 @@
+[package]
+name = "store-merge"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-explore = { path = "../store-explore" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-query = { path = "../store-query" }
+store-row = { path = "../store-row" }
+store-shadow = { path = "../store-shadow" }
+store-traits = { path = "../store-traits" }
+store-types = { path = "../store-types" }

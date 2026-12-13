@@ -1,0 +1,18 @@
+[package]
+name = "store-connection"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+store-kit = { path = "../store-kit" }
+store-query = { path = "../store-query" }
+store-revisions = { path = "../store-revisions" }
+store-schema = { path = "../store-schema" }
+store-types = { path = "../store-types" }
+store-wal = { path = "../store-wal" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+shared = { path = "../shared", features = ["test-support"] }

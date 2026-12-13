@@ -1,0 +1,15 @@
+mod atomic_replace;
+mod explore;
+mod failed_commit;
+mod index_state;
+mod maintenance;
+mod reader_lock;
+mod resolution;
+mod revisions;
+mod round_trip;
+mod rows;
+mod search_reads;
+mod statistics;
+mod temp_dir;
+mod tools_reads;
+mod unknown_flags;

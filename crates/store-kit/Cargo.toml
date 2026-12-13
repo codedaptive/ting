@@ -1,0 +1,11 @@
+[package]
+name = "store-kit"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+libc.workspace = true
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-row = { path = "../store-row" }

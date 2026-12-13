@@ -1,0 +1,34 @@
+[package]
+name = "store-overlay"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+serde_json.workspace = true
+shared = { path = "../shared" }
+store-bm25 = { path = "../store-bm25" }
+store-connection = { path = "../store-connection" }
+store-counts = { path = "../store-counts" }
+store-handle = { path = "../store-handle" }
+store-jobs = { path = "../store-jobs" }
+store-kit = { path = "../store-kit" }
+store-merge = { path = "../store-merge" }
+store-overrides = { path = "../store-overrides" }
+store-parking = { path = "../store-parking" }
+store-reads = { path = "../store-reads" }
+store-resolve = { path = "../store-resolve" }
+store-revisions = { path = "../store-revisions" }
+store-row = { path = "../store-row" }
+store-schema = { path = "../store-schema" }
+store-shadow = { path = "../store-shadow" }
+store-synthesis = { path = "../store-synthesis" }
+store-tails = { path = "../store-tails" }
+store-traits = { path = "../store-traits" }
+store-types = { path = "../store-types" }
+store-vocab = { path = "../store-vocab" }
+store-writes = { path = "../store-writes" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

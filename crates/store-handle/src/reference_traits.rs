@@ -1,0 +1,91 @@
+use crate::Store;
+use shared::Language;
+use shared::Node;
+use shared::ReferenceKind;
+use shared::UnresolvedReference;
+use std::collections::BTreeSet;
+use store_kit::StoreError;
+use store_traits::EdgeWrites;
+use store_traits::ReferenceReads;
+use store_traits::ReferenceWrites;
+use store_types::EdgeKey;
+use store_types::ReferenceKey;
+
+/// Each method calls the inherent method of the same name.
+impl ReferenceReads for Store {
+    fn references_from(&self, node_id: &str, kinds: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        Store::references_from(self, node_id, kinds)
+    }
+
+    fn pending_references_after(
+        &self,
+        after: i64,
+        limit: usize,
+        prerequisites: Option<bool>,
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        Store::pending_references_after(self, after, limit, prerequisites)
+    }
+
+    fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
+        Store::failed_references_named(self, tails)
+    }
+
+    fn failed_references_from_nodes(
+        &self,
+        ids: &[&str],
+        kinds: &[ReferenceKind],
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        Store::failed_references_from_nodes(self, ids, kinds)
+    }
+}
+
+/// Each method calls the inherent method of the same name.
+impl ReferenceWrites for Store {
+    fn park_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
+        Store::park_references_by_key(self, keys)
+    }
+
+    fn delete_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
+        Store::delete_references_by_key(self, keys)
+    }
+
+    fn requeue_parked_references(&self, names: Option<&[&str]>) -> Result<usize, StoreError> {
+        Store::requeue_parked_references(self, names)
+    }
+
+    fn requeue_parked_references_by_language(
+        &self,
+        language: Language,
+        segments: Option<&[&str]>,
+    ) -> Result<(usize, BTreeSet<String>), StoreError> {
+        Store::requeue_parked_references_by_language(self, language, segments)
+    }
+
+    fn requeue_retryable_parked_references(
+        &self,
+        names: &[&str],
+        per_name_ceiling: usize,
+        per_module_ceiling: usize,
+    ) -> Result<usize, StoreError> {
+        Store::requeue_retryable_parked_references(self, names, per_name_ceiling, per_module_ceiling)
+    }
+
+    fn replace_edges_by_key_with_references(
+        &self,
+        edge_keys: &[EdgeKey],
+        references: &[UnresolvedReference],
+    ) -> Result<usize, StoreError> {
+        Store::replace_edges_by_key_with_references(self, edge_keys, references)
+    }
+}
+
+/// Each method calls the inherent method of the same name.
+impl EdgeWrites for Store {
+    fn delete_edges_by_key(&self, keys: &[EdgeKey]) -> Result<usize, StoreError> {
+        Store::delete_edges_by_key(self, keys)
+    }
+
+    fn max_edge_id(&self) -> Result<i64, StoreError> {
+        Store::max_edge_id(self)
+    }
+}

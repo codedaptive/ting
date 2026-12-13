@@ -1,0 +1,20 @@
+[package]
+name = "store-writes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+shared = { path = "../shared" }
+store-bm25 = { path = "../store-bm25" }
+store-connection = { path = "../store-connection" }
+store-kit = { path = "../store-kit" }
+store-parking = { path = "../store-parking" }
+store-query = { path = "../store-query" }
+store-revisions = { path = "../store-revisions" }
+store-row = { path = "../store-row" }
+store-schema = { path = "../store-schema" }
+store-tails = { path = "../store-tails" }
+store-types = { path = "../store-types" }
+store-vocab = { path = "../store-vocab" }

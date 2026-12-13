@@ -1,0 +1,9 @@
+[package]
+name = "store-schema"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true
+store-row = { path = "../store-row" }

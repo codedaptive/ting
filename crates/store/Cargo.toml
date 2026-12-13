@@ -5,17 +5,17 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-fts-tokens = { path = "../fts-tokens" }
-libc.workspace = true
-name-segments = { path = "../name-segments" }
-persistence-kit.workspace = true
-regex.workspace = true
-serde.workspace = true
-serde_json.workspace = true
-shared = { path = "../shared" }
-
-[dev-dependencies]
-rusqlite.workspace = true
+store-location = { path = "../store-location" }
+store-tails = { path = "../store-tails" }
+store-bm25 = { path = "../store-bm25" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-overlay = { path = "../store-overlay" }
+store-row = { path = "../store-row" }
+store-schema = { path = "../store-schema" }
+store-traits = { path = "../store-traits" }
+store-types = { path = "../store-types" }
+store-wal = { path = "../store-wal" }
 
 [features]
 test-support = []
