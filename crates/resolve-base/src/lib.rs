@@ -18,37 +18,28 @@
 //! context (`source_text`), memoization, compiled regexes cached per thread (`cached_regex`), and
 //! reference resurrection.
 
-pub mod cached_regex;
-mod cached_regex_segments;
-mod cached_regex_segments_lookup;
-pub mod cargo_manifest;
-pub mod context;
-pub mod driver;
-pub mod import_path;
-pub mod import_resolver;
-pub mod import_text;
-pub mod jsonc;
-pub mod lru_memo;
-pub mod memo;
-pub mod module_config;
-pub mod object_literal;
-pub mod path_aliases;
-pub mod paths;
-pub mod project_config;
-pub mod python;
-pub mod resurrect_ref;
-pub mod source_text;
-pub mod store_context;
-pub mod type_parameters;
-pub mod types;
-pub mod workspace_packages;
-/// Export readers that work on a file's text alone, with no resolution context.
-pub use import_resolver::default_export_binding;
-/// Export readers that work on a file's text alone, with no resolution context.
-pub use import_resolver::local_export_aliases;
-#[cfg(test)]
-mod cached_regex_tests;
-#[cfg(test)]
-mod cached_regex_segments_lookup_tests;
-#[cfg(any(test, feature = "test-support"))]
-pub mod test_support;
+pub use resolve_base_cache::cached_regex;
+pub use resolve_base_cargo as cargo_manifest;
+pub use resolve_base_model::context;
+pub use resolve_base_model::driver;
+pub use resolve_base_paths_import as import_path;
+pub use resolve_base_resolver as import_resolver;
+pub use resolve_base_imports as import_text;
+pub use resolve_base_jsonc as jsonc;
+pub use resolve_base_cache::lru_memo;
+pub use resolve_base_cache::memo;
+pub use resolve_base_snapshot as module_config;
+pub use resolve_base_objects as object_literal;
+pub use resolve_base_aliases as path_aliases;
+pub use resolve_base_paths as paths;
+pub use resolve_base_config as project_config;
+pub use resolve_base_python as python;
+pub use resolve_base_resurrect as resurrect_ref;
+pub use resolve_base_text as source_text;
+pub use resolve_base_store as store_context;
+#[cfg(feature = "test-support")]
+pub use resolve_base_model::test_support;
+pub use resolve_base_generics as type_parameters;
+pub use resolve_base_model::types;
+pub use resolve_base_packages as workspace_packages;
+pub use import_resolver::{default_export_binding, local_export_aliases};

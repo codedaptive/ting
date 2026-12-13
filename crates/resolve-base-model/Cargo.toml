@@ -1,0 +1,17 @@
+[package]
+name = "resolve-base-model"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+shared = { path = "../shared" }
+store = { path = "../store", optional = true }
+resolve-base-paths = { path = "../resolve-base-paths", optional = true }
+
+[features]
+test-support = ["dep:store", "dep:resolve-base-paths"]
+
+[dev-dependencies]
+resolve-base-model = { path = ".", features = ["test-support"] }

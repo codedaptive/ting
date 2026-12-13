@@ -1,0 +1,15 @@
+[package]
+name = "resolve-base-objects"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-text = { path = "../resolve-base-text" }
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

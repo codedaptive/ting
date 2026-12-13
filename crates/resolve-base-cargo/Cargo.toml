@@ -1,0 +1,14 @@
+[package]
+name = "resolve-base-cargo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+resolve-base-glob = { path = "../resolve-base-glob" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-paths = { path = "../resolve-base-paths" }
+
+[dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

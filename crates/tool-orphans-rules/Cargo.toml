@@ -1,0 +1,12 @@
+[package]
+name = "tool-orphans-rules"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+store = { path = "../store" }
+tool-orphans-graph = { path = "../tool-orphans-graph" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-support = { path = "../tool-support" }

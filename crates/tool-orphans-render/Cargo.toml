@@ -1,0 +1,13 @@
+[package]
+name = "tool-orphans-render"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+tool-orphans-report = { path = "../tool-orphans-report" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+store = { path = "../store" }

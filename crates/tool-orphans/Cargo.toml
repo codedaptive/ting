@@ -5,22 +5,19 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-extract = { path = "../extract" }
-extract-base = { path = "../extract-base" }
-graph = { path = "../graph" }
-regex.workspace = true
-repo-state = { path = "../repo-state" }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-strip-comments = { path = "../strip-comments" }
-tool-support = { path = "../tool-support" }
-tree-sitter.workspace = true
-vcs = { path = "../vcs" }
-
-[dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
+tool-orphans-find = { path = "../tool-orphans-find" }
+tool-orphans-freshness = { path = "../tool-orphans-freshness" }
+tool-orphans-handler = { path = "../tool-orphans-handler" }
+tool-orphans-inline-check = { path = "../tool-orphans-inline-check" }
+tool-orphans-io = { path = "../tool-orphans-io" }
+tool-orphans-mentions = { path = "../tool-orphans-mentions" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-orphans-orphaned-by = { path = "../tool-orphans-orphaned-by" }
+tool-orphans-parse = { path = "../tool-orphans-parse" }
+tool-orphans-reachable = { path = "../tool-orphans-reachable" }
+tool-orphans-references = { path = "../tool-orphans-references" }
+tool-orphans-render = { path = "../tool-orphans-render" }
+tool-orphans-report = { path = "../tool-orphans-report" }
+tool-orphans-rules = { path = "../tool-orphans-rules" }
+tool-orphans-run = { path = "../tool-orphans-run" }
+tool-orphans-store = { path = "../tool-orphans-store" }

@@ -1,0 +1,8 @@
+[package]
+name = "tool-orphans-verdict"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract = { path = "../extract" }
