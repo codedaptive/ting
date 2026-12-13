@@ -97,3 +97,12 @@ fn dominant_file_excludes_generated_files_and_keeps_a_runner_up_below_the_floor(
     writer.delete_file_rows("d.rs").unwrap();
     assert_eq!(reader.dominant_file().unwrap(), None);
 }
+
+#[test]
+fn explore_reads_propagate_database_errors_instead_of_empty_answers() {
+    let dir = TempDir::new("explore-read-error");
+    let store = Store::open_writer(&dir.index()).unwrap();
+    Connection::open(dir.index()).unwrap().execute_batch("DROP TABLE nodes").unwrap();
+    assert!(store.nodes_by_name_substring("x", &Default::default()).is_err());
+    assert!(store.dominant_file().is_err());
+}

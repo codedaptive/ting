@@ -42,3 +42,39 @@ fn the_reader_checks_the_version_recorded_under_the_stores_kit_id() {
     let rows = kit(&dir.join("index.db"), 1.0).row_store();
     assert!(rows.count("nodes", None).is_err(), "the writer wrote its tables into a newer file");
 }
+
+#[test]
+fn zit_a_write_behind_another_writers_transaction_is_busy_and_fails_fast() {
+    use std::time::{Duration, Instant};
+
+    let dir = TempDir::new("busy-write");
+    let path = dir.join("index.db");
+    let first = Database::open_writer(&path).unwrap();
+    let second = Database::open_writer_with_busy_timeout(&path, Duration::from_millis(100)).unwrap();
+    let write = || second.write_transaction(|_| Ok(()));
+    first
+        .write_transaction(|_| {
+            let start = Instant::now();
+            let error = write().expect_err("the first writer holds the lock");
+            assert!(error.is_busy(), "{error:?}");
+            assert!(start.elapsed() < Duration::from_secs(5), "{:?}", start.elapsed());
+            Ok(())
+        })
+        .unwrap();
+    write().expect("the lock is free again");
+}
+
+#[test]
+fn zit_a_store_with_a_corrupt_first_page_is_unreadable() {
+    let dir = TempDir::new("reader-corrupt");
+    let path = dir.join("corrupt.db");
+    Database::open_writer(&path).unwrap().close().unwrap();
+    let mut bytes = std::fs::read(&path).unwrap();
+    // Leave the header intact but give the first b-tree page an invalid type.
+    bytes[100] = 0;
+    std::fs::write(&path, bytes).unwrap();
+    let fixture = store_kit::kit_storage(&path, 1.0).err().expect("malformed first page").to_string();
+    assert!(fixture.contains("malformed") && !fixture.contains("file is not a database"), "{fixture}");
+    let error = Database::open_reader(&path).err().expect("a corrupt store is refused");
+    assert!(matches!(error, StoreError::Unreadable { .. }), "{error:?}");
+}
