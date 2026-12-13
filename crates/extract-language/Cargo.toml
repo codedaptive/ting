@@ -1,0 +1,17 @@
+[package]
+name = "extract-language"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+extract-kernel = { path = "../extract-kernel" }
+extract-markup = { path = "../extract-markup" }
+extract-recovery = { path = "../extract-recovery" }
+extract-rust-refs = { path = "../extract-rust-refs" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "extract-preparse-methods"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+kernel = { path = "../kernel" }
+regex.workspace = true
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+
+[dev-dependencies]
+extract-preparse-text = { path = "../extract-preparse-text" }

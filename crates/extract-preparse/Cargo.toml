@@ -5,17 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-extract-base = { path = "../extract-base" }
-kernel = { path = "../kernel" }
-regex.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-tree-sitter.workspace = true
-
-[dev-dependencies]
-extract = { path = "../extract" }
-serde_json.workspace = true
-tree-sitter.workspace = true
+extract-preparse-ccpp = { path = "../extract-preparse-ccpp" }
+extract-preparse-common = { path = "../extract-preparse-common" }
+extract-preparse-csharp = { path = "../extract-preparse-csharp" }
+extract-preparse-kotlin = { path = "../extract-preparse-kotlin" }
+extract-preparse-methods = { path = "../extract-preparse-methods" }
+extract-preparse-pointers = { path = "../extract-preparse-pointers" }
+extract-preparse-text = { path = "../extract-preparse-text" }
 
 [features]
 test-support = []

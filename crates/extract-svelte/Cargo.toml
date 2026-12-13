@@ -1,0 +1,12 @@
+[package]
+name = "extract-svelte"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+extract-sfc = { path = "../extract-sfc" }
+regex.workspace = true
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }

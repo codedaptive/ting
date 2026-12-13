@@ -1,0 +1,22 @@
+[package]
+name = "extract-markup"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-astro = { path = "../extract-astro" }
+extract-base = { path = "../extract-base" }
+extract-cfml = { path = "../extract-cfml" }
+extract-liquid = { path = "../extract-liquid" }
+extract-mybatis = { path = "../extract-mybatis" }
+extract-pascal = { path = "../extract-pascal" }
+extract-razor = { path = "../extract-razor" }
+extract-svelte = { path = "../extract-svelte" }
+extract-vue = { path = "../extract-vue" }
+extract-walkers = { path = "../extract-walkers" }
+shared = { path = "../shared" }
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

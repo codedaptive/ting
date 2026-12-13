@@ -80,18 +80,23 @@ answers directory. The harness prints `Wrote 104 answers` on completion.
 
 ## 4. Run the corpus comparison
 
+The `extract-language` integration test
+`defer_fallback::deferred_files_match_the_forks_walkers_in_emission_order`
+always compares the checked-in fixtures. To extend that run to the 104 external
+files, set both directories before recording with cjin. Supplying only one
+directory fails the test.
+
 ```sh
-DEFER_CORPUS_CLONE=/tmp/defer-followups-corpus DEFER_CORPUS_ANSWERS=/tmp/defer-followups-answers make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS='defer_fallback_corpus_compares_fork_answers -- --ignored'
+export DEFER_CORPUS_CLONE=/tmp/defer-followups-corpus
+export DEFER_CORPUS_ANSWERS=/tmp/defer-followups-answers
+cjin prove --record
 ```
 
-The test record key **does not include these environment variables**. A cached
-record replays even if you change the clone or answers directory. Leave the
-inputs unchanged, or establish which inputs produced the record before citing
-it. `WAITING` is not a result: wait for the run
-until the record reports PASS or FAIL.
+Use a fresh cjin state directory for the comparison and include
+`crates/extract-language` in the runner roots. A cached result from a run
+without the external inputs gives no evidence about the corpus.
+Check the comparison output for the file count and exact matches.
 
-The test uses the existing `a harness step:` ignore convention because its
-external inputs must first be prepared here; it does not claim `final:`.
 It reports per-file matches and mismatches and totals `files`, `ok`, `nodes`,
 `edges`, `refs`, and `exact`. Extraction errors, panics or a count other than
 104 fail the test. The recorded run was `files=104 ok=104 nodes=4955 edges=5317

@@ -1,0 +1,10 @@
+[package]
+name = "extract-xiu"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+kernel = { path = "../kernel" }
+shared = { path = "../shared" }
+tree-sitter.workspace = true

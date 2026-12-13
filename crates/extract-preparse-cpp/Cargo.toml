@@ -1,0 +1,10 @@
+[package]
+name = "extract-preparse-cpp"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-preparse-common = { path = "../extract-preparse-common" }
+regex.workspace = true
+source-files = { path = "../source-files" }
