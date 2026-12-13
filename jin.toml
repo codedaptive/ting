@@ -360,6 +360,7 @@ roots = [
     "crates/store-counts",
     "crates/store-handle",
     "crates/store-jobs",
+    "crates/store-kit",
     "crates/store-location",
     "crates/store-overlay",
     "crates/store-row",

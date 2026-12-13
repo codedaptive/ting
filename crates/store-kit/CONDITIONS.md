@@ -19,3 +19,18 @@ and the SQLite reader and pin cases in [store](../store/CONDITIONS.md).
 - kit_refused_foreign_file excludes empty files → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
 - kit_refused_foreign_file recognizes both key messages on nonempty readable files → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
 - kit_refused_foreign_file ignores unrelated failures → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
+
+## Conversions into graph-api's GraphError (moved from store-graph-adapter)
+
+The tests use the public From implementations in store-kit. The SQLite handles exercise the other
+categories through [store](../store/CONDITIONS.md).
+
+- GraphError::from keeps the bad row diagnosis in InvalidRow → tests/graph_errors.rs::diagnostic_categories
+- GraphError::from marks SQLite lock contention Busy and keeps the driver text → tests/graph_errors.rs::diagnostic_categories
+- GraphError::from keeps the original diagnostic for other failures in Backend → tests/graph_errors.rs::diagnostic_categories
+- StoreError::from preserves read-only refusal → tests/graph_errors.rs::graph_base_failures_survive_store_operations
+- StoreError::from preserves pin refusal → tests/graph_errors.rs::graph_base_failures_survive_store_operations
+- StoreError::from keeps the stale layer identity and both revisions → tests/graph_errors.rs::graph_base_failures_survive_store_operations
+- StoreError::from exposes the original graph error as the cause of diagnostic failures → tests/graph_errors.rs::graph_base_failures_survive_store_operations
+- StoreError::is_busy recognizes graph contention and rejects other graph errors → tests/graph_errors.rs::graph_base_failures_survive_store_operations
+- GraphError::from returns graph failures unchanged through a store operation → tests/graph_errors.rs::graph_base_failures_survive_store_operations

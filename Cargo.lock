@@ -3179,12 +3179,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "graph-api"
+version = "1.0.0"
+dependencies = [
+ "graph-data",
+ "shared-model",
+]
+
+[[package]]
 name = "graph-copybooks"
 version = "1.0.0"
 dependencies = [
  "graph-reader",
  "regex",
  "shared",
+]
+
+[[package]]
+name = "graph-data"
+version = "1.0.0"
+dependencies = [
+ "fts-tokens",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -3225,6 +3242,16 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "shared",
+]
+
+[[package]]
+name = "graph-memory"
+version = "1.0.0"
+dependencies = [
+ "graph-api",
+ "graph-data",
+ "shared-model",
+ "store-tails",
 ]
 
 [[package]]
@@ -7713,7 +7740,9 @@ dependencies = [
 name = "store"
 version = "1.0.0"
 dependencies = [
- "store-bm25",
+ "graph-api",
+ "graph-data",
+ "shared",
  "store-handle",
  "store-kit",
  "store-location",
@@ -7721,7 +7750,6 @@ dependencies = [
  "store-row",
  "store-schema",
  "store-tails",
- "store-traits",
  "store-types",
  "store-wal",
 ]
@@ -7730,20 +7758,20 @@ dependencies = [
 name = "store-bm25"
 version = "1.0.0"
 dependencies = [
- "fts-tokens",
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-connection",
  "store-kit",
  "store-query",
  "store-row",
- "store-types",
 ]
 
 [[package]]
 name = "store-connection"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "rusqlite",
  "shared",
@@ -7751,7 +7779,6 @@ dependencies = [
  "store-query",
  "store-revisions",
  "store-schema",
- "store-types",
  "store-wal",
 ]
 
@@ -7759,13 +7786,14 @@ dependencies = [
 name = "store-counts"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
  "store-row",
- "store-types",
  "store-writes",
 ]
 
@@ -7773,6 +7801,7 @@ dependencies = [
 name = "store-explore"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "regex",
  "shared",
@@ -7781,13 +7810,14 @@ dependencies = [
  "store-query",
  "store-reads",
  "store-row",
- "store-types",
 ]
 
 [[package]]
 name = "store-handle"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-data",
  "persistence-kit",
  "rusqlite",
  "shared",
@@ -7805,7 +7835,6 @@ dependencies = [
  "store-row",
  "store-schema",
  "store-synthesis",
- "store-traits",
  "store-types",
  "store-vocab",
  "store-wal",
@@ -7816,6 +7845,7 @@ dependencies = [
 name = "store-jobs"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-connection",
@@ -7832,6 +7862,7 @@ dependencies = [
 name = "store-kit"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "libc",
  "persistence-kit",
  "shared",
@@ -7854,22 +7885,23 @@ dependencies = [
 name = "store-merge"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-data",
  "persistence-kit",
  "shared",
- "store-explore",
  "store-handle",
  "store-kit",
  "store-query",
  "store-row",
  "store-shadow",
- "store-traits",
- "store-types",
 ]
 
 [[package]]
 name = "store-overlay"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-data",
  "persistence-kit",
  "serde_json",
  "shared",
@@ -7890,7 +7922,6 @@ dependencies = [
  "store-shadow",
  "store-synthesis",
  "store-tails",
- "store-traits",
  "store-types",
  "store-vocab",
  "store-writes",
@@ -7900,6 +7931,8 @@ dependencies = [
 name = "store-overrides"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-handle",
@@ -7908,8 +7941,6 @@ dependencies = [
  "store-query",
  "store-row",
  "store-shadow",
- "store-traits",
- "store-types",
  "store-writes",
 ]
 
@@ -7917,6 +7948,7 @@ dependencies = [
 name = "store-parking"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-connection",
@@ -7930,6 +7962,7 @@ dependencies = [
 name = "store-query"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-kit",
@@ -7940,6 +7973,7 @@ dependencies = [
 name = "store-reads"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "serde",
  "serde_json",
@@ -7979,10 +8013,11 @@ dependencies = [
 name = "store-row"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "serde",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -7997,6 +8032,8 @@ dependencies = [
 name = "store-shadow"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-handle",
@@ -8005,8 +8042,6 @@ dependencies = [
  "store-revisions",
  "store-row",
  "store-schema",
- "store-traits",
- "store-types",
  "store-writes",
 ]
 
@@ -8014,13 +8049,13 @@ dependencies = [
 name = "store-synthesis"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "serde_json",
  "shared",
  "store-connection",
  "store-kit",
  "store-query",
- "store-types",
  "store-writes",
 ]
 
@@ -8029,22 +8064,11 @@ name = "store-tails"
 version = "1.0.0"
 
 [[package]]
-name = "store-traits"
-version = "1.0.0"
-dependencies = [
- "shared",
- "store-counts",
- "store-kit",
- "store-row",
- "store-types",
-]
-
-[[package]]
 name = "store-types"
 version = "1.0.0"
 dependencies = [
- "shared",
- "store-kit",
+ "graph-data",
+ "shared-model",
 ]
 
 [[package]]
@@ -8072,6 +8096,7 @@ dependencies = [
 name = "store-writes"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "persistence-kit",
  "shared",
  "store-bm25",
@@ -8362,6 +8387,8 @@ dependencies = [
  "cli-host-server",
  "cli-support-server",
  "extract-base",
+ "graph-api",
+ "graph-data",
  "host-lock",
  "index-build",
  "index-changes",
@@ -8403,8 +8430,6 @@ dependencies = [
  "store-location",
  "store-overlay",
  "store-schema",
- "store-traits",
- "store-types",
  "watch-sync",
  "watcher",
 ]
