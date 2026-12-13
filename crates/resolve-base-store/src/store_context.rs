@@ -5,12 +5,12 @@ use std::sync::atomic::AtomicU64;
 use std::sync::Mutex;
 use super::context_memo::ContextMemo;
 use super::ContextProfile;
-use ::store::Store;
-use ::store::StoreError;
+use graph_api::{IndexRead, SyncReads};
+use resolve_base_model::ReadErrors;
 use super::{MemoBounds};
 
 /// The `ResolutionContext` a build resolves against (the fork's store-backed context): the graph reads go to the
-/// index database, the file reads (`read_file`, `file_exists`, `is_directory`, `list_directories`) to the project
+/// graph interface, the file reads (`read_file`, `file_exists`, `is_directory`, `list_directories`) to the project
 /// root on disk, indexed or not. `file_exists` answers true first for an indexed file, when it remembers them
 /// (the fork's `knownFiles`, `src/resolution/index.ts`:1017-1019); on disk it answers false for a path that
 /// leaves the root lexically, without resolving symlinks, and a directory counts. The other file reads are unguarded,
@@ -27,12 +27,14 @@ use super::{MemoBounds};
 /// from its own reader, and it holds for the run because the store driver writes no nodes.
 ///
 /// The trait's reads cannot fail, so a store error makes the read answer empty and is kept: the first one waits in
-/// `take_error`, which the store driver checks after each batch. Every call and every read behind it is counted
+/// `errors.take()`, which the store driver checks after each batch. Every call and every read behind it is counted
 /// in `profile`.
 pub struct StoreContext<'a> {
-    pub(super) store: &'a Store,
+    pub(super) store: &'a dyn IndexRead,
+    pub(super) sync: &'a dyn SyncReads,
     pub(super) root: PathBuf,
-    pub(super) error: Mutex<Option<StoreError>>,
+    /// Check for failed reads before committing the batch.
+    pub errors: ReadErrors,
     pub(super) profile: Mutex<ContextProfile>,
     pub(super) memo: Mutex<ContextMemo>,
     pub(super) supertype_generation: AtomicU64,
@@ -41,7 +43,7 @@ pub struct StoreContext<'a> {
 impl<'a> StoreContext<'a> {
     /// A context over `store`, reading files under `root` (the project root the store's paths are relative to),
     /// with the default memo sizes (`MemoBounds::default()`, the fork's).
-    pub fn new(store: &'a Store, root: impl Into<PathBuf>) -> Self {
+    pub fn new(store: &'a (impl IndexRead + SyncReads), root: impl Into<PathBuf>) -> Self {
         StoreContext::with_memo_bounds(store, root, MemoBounds::default())
     }
 }
@@ -49,11 +51,12 @@ impl<'a> StoreContext<'a> {
 impl<'a> StoreContext<'a> {
     /// A context over `store`, reading files under `root` (the project root the store's paths are relative to),
     /// its memos sized by `bounds` (`MemoBounds::none()` for none), at supertype generation 0.
-    pub fn with_memo_bounds(store: &'a Store, root: impl Into<PathBuf>, bounds: MemoBounds) -> Self {
+    pub fn with_memo_bounds(store: &'a (impl IndexRead + SyncReads), root: impl Into<PathBuf>, bounds: MemoBounds) -> Self {
         StoreContext {
             store,
+            sync: store,
             root: root.into(),
-            error: Default::default(),
+            errors: Default::default(),
             profile: Default::default(),
             memo: Mutex::new(ContextMemo::new(&bounds)),
             supertype_generation: Default::default(),

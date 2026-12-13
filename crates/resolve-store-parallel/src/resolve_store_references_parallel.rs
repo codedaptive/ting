@@ -8,7 +8,8 @@ use resolve_resolver_pool::ResolverPool;
 use crate::store_worker::store_worker;
 use resolve_store_results::StoreResolution;
 use ::store::Store;
-use ::store::StoreError;
+use graph_api::GraphError;
+use resolve_base_store::StoreContext;
 
 /// The fewest references a batch holds for the pool to take it (resolver-pool.ts:47 `MIN_PARALLEL_BATCH`,
 /// :322-324 `worthParallel`): a smaller batch costs more to fan out than to resolve here.
@@ -42,10 +43,11 @@ pub fn resolve_store_references_parallel(
     options: ParallelResolve,
     batch_size: usize,
     progress: &mut dyn FnMut(usize),
-) -> Result<StoreResolution, StoreError> {
+) -> Result<StoreResolution, GraphError> {
     drive_parallel(
-        store,
-        root,
+        &crate::store_writer(store),
+        &StoreContext::new(store, root),
+        &|| Ok(store.fold_wal()?),
         options,
         batch_size,
         FAN_OUT_FROM,

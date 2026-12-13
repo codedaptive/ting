@@ -2,11 +2,11 @@
 //!
 //! The framework over an in-memory graph: `types` (the resolver's types), `context` (the read
 //! interface the resolvers call, and its in-memory implementation), and `driver`. The `::resolve`
-//! crate supplies `name_match` and the resolution drivers, including `store_driver`, which resolves
+//! crate supplies `name_match` and the resolution drivers, alongside the index driver, which resolves
 //! pending references batch by batch and writes the outcome back: the core of the fork's
 //! `resolveAndPersistBatched`.
 //! ES-module import resolution includes `import_text`, `path_aliases`, `workspace_packages`,
-//! `project_config`, `import_path` and `import_resolver`. Over the index database, `store_context`
+//! `project_config`, `import_path` and `import_resolver`. Over a graph, `resolve_base_store`
 //! supplies the read interface over the store and the project root on disk. The resolver guide
 //! (docs/lanes/resolve.md) maps the resolvers to the fork. `module_config` snapshots the
 //! module-config files so a sync can tell which config edits move imports. `cargo_manifest` reads
@@ -36,7 +36,6 @@ pub use resolve_base_config as project_config;
 pub use resolve_base_python as python;
 pub use resolve_base_resurrect as resurrect_ref;
 pub use resolve_base_text as source_text;
-pub use resolve_base_store as store_context;
 #[cfg(feature = "test-support")]
 pub use resolve_base_model::test_support;
 pub use resolve_base_generics as type_parameters;

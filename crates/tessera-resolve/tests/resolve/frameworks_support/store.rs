@@ -15,7 +15,7 @@ use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_frameworks::extract_frameworks;
 use ::resolve_frameworks::FrameworkRegistry;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared_model::Edge;
@@ -203,7 +203,7 @@ pub fn store_run_with_refs(
         .pending_references_after(0, 100_000, None)
         .expect("read the pending references");
     let ctx = StoreContext::new(&store, root);
-    resolve_store_references(&store, &ctx, None, 100).expect("resolve the store");
+    resolve_store_references(&resolve_store_parallel::store_writer(&store), &ctx, None, 100).expect("resolve the store");
     let pending_after = store
         .pending_references_after(0, 100_000, None)
         .expect("read the pending references");

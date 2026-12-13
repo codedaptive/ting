@@ -13,7 +13,7 @@ pub(crate) mod go_stdlib_package_gate;
 
 use fixture::Indexed;
 use resolve_synthesis::synthesize_store;
-use resolve_base::store_context::StoreContext;
+use resolve_base_store::StoreContext;
 use shared_model::{EdgeKind, Node, NodeKind, Provenance};
 
 fn assert_owner_edge(index: &Indexed, owner: &Node, method: &Node, line: u32) {

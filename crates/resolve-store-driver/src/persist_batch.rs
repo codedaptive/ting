@@ -1,20 +1,20 @@
 use resolve_store_results::ChunkOut;
-use resolve_store_results::persist_resolved;
+use crate::persist_resolved::persist_resolved;
 use resolve_store_results::StoreResolution;
 use resolve_driver::ReferenceResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::shared::UnresolvedReference;
-use ::store::Store;
-use ::store::StoreError;
+use ::resolve_base_store::StoreContext;
+use ::shared_model::UnresolvedReference;
+use crate::ResolutionWriter;
+use graph_api::GraphError;
 
 pub(crate) fn persist_batch(
-    store: &Store,
+    store: &ResolutionWriter<'_>,
     ctx: &StoreContext<'_>,
     resolver: &ReferenceResolver<'_>,
     batch: &[UnresolvedReference],
     out: &mut StoreResolution,
     progress: &mut dyn FnMut(usize),
-) -> Result<Vec<String>, StoreError> {
+) -> Result<Vec<String>, GraphError> {
     let base = out.stats.total;
     let result = resolver.resolve_all_with_progress(batch, &mut |n| progress(base + n));
     let resolved = ChunkOut {
@@ -28,7 +28,7 @@ pub(crate) fn persist_batch(
         unresolved: result.unresolved,
         stats: result.stats,
     };
-    if let Some(err) = ctx.take_error() {
+    if let Some(err) = ctx.errors.take() {
         return Err(err);
     }
     let ids = persist_resolved(store, batch, resolved, out)?;

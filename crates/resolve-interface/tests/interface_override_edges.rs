@@ -45,10 +45,10 @@ fn go_types_pair_by_method_key_through_interfaces_only() {
         supertype.provenance = sup.3.then_some(Provenance::Heuristic);
         edges.push(supertype);
         let temp = seed(&nodes, &edges);
-        let graph = StoreSynthesisGraph::new(&temp.store);
+        let graph = StoreSynthesisGraph::new(&temp);
         let result = interface_override_edges(&graph, &MemoryContext::default());
         let pairs: Vec<_> = result.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect();
         assert_eq!(pairs, expected, "{types:?}");
-        assert!(graph.take_error().is_none());
+        assert!(graph.errors.take().is_none());
     }
 }

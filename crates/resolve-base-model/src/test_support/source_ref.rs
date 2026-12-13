@@ -2,8 +2,8 @@
 
 use super::uref;
 use crate::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 
 /// A reference named `name`, from node `from`, written at the first occurrence of `text` in `source` (`file`): its line
 /// and its column (bytes from the line start) are where the text starts.

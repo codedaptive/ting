@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 regex.workspace = true
 resolve-base = { path = "../resolve-base" }
 resolve-framework-object-literal = { path = "../resolve-framework-object-literal" }
@@ -16,8 +17,8 @@ resolve-syntax = { path = "../resolve-syntax" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-store = { path = "../store" }
 strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
+graph-memory = { path = "../graph-memory" }
 resolve-base = { path = "../resolve-base", features = ["test-support"] }

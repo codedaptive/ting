@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base::test_support::node;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use ::store::StoreBatch;
 
@@ -35,7 +35,7 @@ fn edge(source: &str, target: &str, kind: EdgeKind, line: Option<u32>) -> Edge {
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_store_reads_preserve_node_and_edge_orders_and_kind_filters", || {
-        let temp = TempStore::new("synthesis-store-order");
+        let temp = crate::support::temp_store("synthesis-store-order");
         let nodes = [
             node(
                 "z",
@@ -136,10 +136,10 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
         assert!(graph.edges_out("z", &[EdgeKind::Contains]).is_empty());
         assert!(graph.file_languages().is_empty());
-        assert!(graph.take_error().is_none());
+        assert!(graph.errors.take().is_none());
     }),
     ("rit_languages_come_from_files_even_when_there_are_no_nodes", || {
-        let temp = TempStore::new("synthesis-store-languages");
+        let temp = crate::support::temp_store("synthesis-store-languages");
         temp.store
             .write_batch(&StoreBatch {
                 files: &[
@@ -155,6 +155,6 @@ pub(crate) const CASES: &[crate::Case] = &[
             graph.file_languages(),
             BTreeSet::from([Language::Rust, Language::Swift])
         );
-        assert!(graph.take_error().is_none());
+        assert!(graph.errors.take().is_none());
     }),
 ];

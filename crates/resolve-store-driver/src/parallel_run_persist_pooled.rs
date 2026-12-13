@@ -2,10 +2,10 @@
 
 use resolve_store_results::ChunkOut;
 use crate::parallel_run::ParallelRun;
-use resolve_store_results::persist_resolved;
+use crate::persist_resolved::persist_resolved;
 use resolve_resolver_pool::BatchInFlight;
-use ::shared::UnresolvedReference;
-use ::store::StoreError;
+use ::shared_model::UnresolvedReference;
+use graph_api::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// Writes `resolved`, the pool's output for `batch`, with `persist_resolved` and gives the node ids whose
@@ -19,8 +19,8 @@ impl ParallelRun<'_, '_> {
         batch: &[UnresolvedReference],
         resolved: ChunkOut,
         discarded: Option<BatchInFlight>,
-    ) -> Result<Vec<String>, StoreError> {
-        if let Some(err) = self.ctx.take_error() {
+    ) -> Result<Vec<String>, GraphError> {
+        if let Some(err) = self.ctx.errors.take() {
             return Err(err);
         }
         let ids = persist_resolved(self.store, batch, resolved, &mut self.out)?;

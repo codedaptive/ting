@@ -4,15 +4,16 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
-use crate::context::{MemoryContext, ResolutionContext};
+use resolve_base_model::context::{MemoryContext, ResolutionContext};
 use resolve_base_paths::escapes_root;
 
 /// A `ResolutionContext` over in-memory files and directories, their paths relative to `root`; a path that leaves
 /// the root (`../`) can be read but never exists (`file_exists` false). Built with `DiskFake::new`.
 pub struct DiskFake {
-    pub(super) files: MemoryContext,
+    /// Populate the indexed graph and disk before passing the fixture to a resolver.
+    pub files: MemoryContext,
     pub(super) dirs: HashSet<String>,
     pub(super) root: PathBuf,
 }
@@ -24,6 +25,14 @@ impl ResolutionContext for DiskFake {
 
     fn get_nodes_by_name(&self, name: &str) -> Vec<Node> {
         self.files.get_nodes_by_name(name)
+    }
+
+    fn shared_nodes_by_lower_name(&self, name: &str) -> std::sync::Arc<[Node]> {
+        self.files.shared_nodes_by_lower_name(name)
+    }
+
+    fn supertype_generation(&self) -> u64 {
+        self.files.supertype_generation()
     }
 
     fn get_nodes_by_qualified_name(&self, name: &str) -> Vec<Node> {

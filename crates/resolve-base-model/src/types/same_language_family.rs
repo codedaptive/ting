@@ -1,6 +1,6 @@
 //! `same_language_family`: may a same-language reference resolve across these two languages?
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// True when the languages are equal or share a family (fork `sameLanguageFamily`).
 pub fn same_language_family(a: Language, b: Language) -> bool {
@@ -13,7 +13,7 @@ pub fn same_language_family(a: Language, b: Language) -> bool {
 /// The family of a language that shares one with others (a Kotlin `Foo.BAR` can name a Java `Foo`); `None` for a
 /// language that is its own family.
 pub(crate) fn language_family(language: Language) -> Option<&'static str> {
-    use ::shared::language::Language::*;
+    use ::shared_model::language::Language::*;
     match language {
         Java | Kotlin | Scala => Some("jvm"),
         Swift | Objc | C | Cpp => Some("native"),

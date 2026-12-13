@@ -117,7 +117,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(ctx.get_all_files(), ["src/a.ts", "src/b.ts"]);
         assert!(ctx.is_indexed_file("src/a.ts"));
         assert!(!ctx.is_indexed_file("tsconfig.json"));
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("zit_nodes_by_lower_name_match_any_spelling_from_one_memo_entry", || {
         let t = project();
@@ -140,6 +140,6 @@ pub(crate) const CASES: &[crate::Case] = &[
             assert_eq!(profile.reads["nodes_by_lower_name"].calls, reads, "{name} reads");
             assert_eq!(profile.methods["get_nodes_by_lower_name"].memo_hits, hits, "{name} memo hits");
         }
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
 ];

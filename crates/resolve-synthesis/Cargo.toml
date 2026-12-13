@@ -5,6 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-base-store = { path = "../resolve-base-store" }
+graph-api = { path = "../graph-api" }
 regex.workspace = true
 resolve-base = { path = "../resolve-base" }
 resolve-const-alias = { path = "../resolve-const-alias" }
@@ -21,7 +23,8 @@ resolve-sveltekit = { path = "../resolve-sveltekit" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 resolve-test-request = { path = "../resolve-test-request" }
 shared = { path = "../shared" }
-store = { path = "../store" }
 
 [dev-dependencies]
+resolve-test-project = { path = "../resolve-test-project" }
+graph-memory = { path = "../graph-memory" }
 resolve-base = { path = "../resolve-base", features = ["test-support"] }

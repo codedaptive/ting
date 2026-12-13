@@ -1,20 +1,15 @@
 //! Fixtures for the resolve unit tests: a node and a reference with the fields a test does not care about filled in,
-//! and `DiskFake`, a context over in-memory disk files.
+//! and helpers to populate a context.
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 use super::types::UnresolvedRef;
 pub mod declared;
 pub mod source_ref;
-pub mod disk_fake;
-pub use disk_fake::DiskFake;
-mod disk_fake_new;
-mod temp_store;
 pub use declared::declared;
 pub use source_ref::source_ref;
-pub use temp_store::TempStore;
 
 /// A node with default flags; `start_line` is the only position a test sets.
 pub fn node(

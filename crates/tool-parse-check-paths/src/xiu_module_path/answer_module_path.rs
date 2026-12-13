@@ -5,7 +5,7 @@ use super::other_language::other_language;
 use super::{inside_root, module_path_json, unsupported};
 use ::graph::disk::path_within_root;
 use ::resolve::module_path;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;

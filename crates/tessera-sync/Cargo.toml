@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dev-dependencies]
+resolve-base-store = { path = "../resolve-base-store" }
 graph-data = { path = "../graph-data" }
 builder-folder = { path = "../builder-folder" }
 builder-holds = { path = "../builder-holds" }

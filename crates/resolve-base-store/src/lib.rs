@@ -1,4 +1,4 @@
-//! `StoreContext`: the `ResolutionContext` over the index database (`::store`) and the project root on disk,
+//! `StoreContext`: the `ResolutionContext` over graph reads and the project root on disk,
 //! with bounded per-run memos of its answers (`MemoBounds`) and the counts of its own work (`ContextProfile`,
 //! `ReadCounts`).
 
@@ -15,7 +15,6 @@ mod store_context_known_file;
 mod store_context_memoized;
 mod store_context_profile;
 mod store_context_resolution;
-mod store_context_take_error;
 pub use context_profile::ContextProfile;
 pub use memo_bounds::MemoBounds;
 pub use context_profile::ReadCounts;

@@ -1,50 +1,7 @@
-use ::resolve_base::context::{MemoryContext, ResolutionContext};
+use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
-use ::shared::{Language, Node, NodeKind};
+use ::shared::{Language, FileRecord, NodeKind};
 use resolve_synthesis::synthesis_inputs;
-
-struct MissingFileContext {
-    inner: MemoryContext,
-}
-
-impl ResolutionContext for MissingFileContext {
-    fn get_all_files(&self) -> Vec<String> {
-        vec!["a-missing.go".into(), "b-present.rs".into()]
-    }
-    fn read_file(&self, path: &str) -> Option<String> {
-        self.inner.read_file(path)
-    }
-    fn get_nodes_in_file(&self, path: &str) -> Vec<Node> {
-        self.inner.get_nodes_in_file(path)
-    }
-    fn get_nodes_by_name(&self, name: &str) -> Vec<Node> {
-        self.inner.get_nodes_by_name(name)
-    }
-    fn get_nodes_by_qualified_name(&self, name: &str) -> Vec<Node> {
-        self.inner.get_nodes_by_qualified_name(name)
-    }
-    fn get_node_by_id(&self, id: &str) -> Option<Node> {
-        self.inner.get_node_by_id(id)
-    }
-    fn is_indexed_file(&self, path: &str) -> bool {
-        self.get_all_files().iter().any(|file| file == path)
-    }
-    fn file_exists(&self, path: &str) -> bool {
-        self.inner.file_exists(path)
-    }
-    fn is_directory(&self, path: &str) -> bool {
-        self.inner.is_directory(path)
-    }
-    fn list_directories(&self, path: &str) -> Vec<String> {
-        self.inner.list_directories(path)
-    }
-    fn get_supertype_nodes(&self, id: &str) -> Vec<Node> {
-        self.inner.get_supertype_nodes(id)
-    }
-    fn get_unresolved_supertype_names(&self, id: &str) -> Vec<String> {
-        self.inner.get_unresolved_supertype_names(id)
-    }
-}
 
 #[test]
 fn imported_tag_module_is_recorded_after_its_rendering_file() {
@@ -100,9 +57,15 @@ fn synthesis_wiring_inputs_include_matching_indexed_files_in_context_order() {
 
 #[test]
 fn synthesis_wiring_inputs_exclude_unreadable_files_even_when_go() {
-    let mut inner = MemoryContext::default();
-    inner.add_file("b-present.rs", "trait T {}");
-    let ctx = MissingFileContext { inner };
+    use graph_api::{FileWrites, StoreBatch};
+    let t = resolve_test_project::TempProject::new("missing-input", |_| graph_memory::MemoryGraph::default());
+    t.write("b-present.rs", "trait T {}");
+    let files = ["a-missing.go", "b-present.rs"].map(|path| FileRecord {
+        path: path.into(), language: Language::Unknown, content_hash: "h".into(), size: 0,
+        modified_at: 0, indexed_at: 0, node_count: 0, errors: None, generated: None,
+    });
+    t.store.write_batch(&StoreBatch { files: &files, ..Default::default() }).unwrap();
+    let ctx = resolve_base_store::StoreContext::new(&t.store, t.root());
 
     assert_eq!(synthesis_inputs(&ctx), vec!["b-present.rs"]);
 }

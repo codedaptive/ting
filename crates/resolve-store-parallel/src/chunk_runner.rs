@@ -1,7 +1,7 @@
 //! `ChunkRunner`: what a worker runs each message against.
 
 use resolve_store_results::ChunkOut;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 /// A worker resolves chunks and clears cached supertype answers between batches.
 pub(crate) trait ChunkRunner {

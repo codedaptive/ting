@@ -4,7 +4,7 @@ use crate::owned_chunks::owned_chunks;
 use resolve_store_results::ChunkOut;
 use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::BatchInFlight;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 impl ParallelRun<'_, '_> {
     /// `batch` resolved on the pool: `begun`, its batch already begun there, finished; else, for a batch of at least

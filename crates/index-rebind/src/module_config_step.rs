@@ -5,11 +5,11 @@ use std::collections::HashSet;
 use index_sync::open_synthesis;
 use crate::plan_rebind::plan_rebind;
 use index_sync::SyncRun;
-use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
+use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base::module_config::{
     changed_module_configs, module_config_languages, module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
 };
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::store::StoreError;
 
 /// The fork's module-config check on every sync (fork `4fdda779`, `src/index.ts`:1324-1345): the snapshot of the

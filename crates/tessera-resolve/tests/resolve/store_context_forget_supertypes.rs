@@ -3,9 +3,8 @@
 //! including its generation contract (pinned fork resolution/index.ts:436-443, :1106-1145).
 
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::resolve_base::test_support::node;
-use ::resolve_base::test_support::TempStore;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
@@ -52,7 +51,7 @@ pub(crate) mod generation;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_a_supertype_answer_is_read_again_once_forgotten", || {
-        let t = TempStore::new("forget-supertypes");
+        let t = crate::support::temp_store("forget-supertypes");
         let nodes = [class("A"), class("B"), class("C")];
         let batch = StoreBatch {
             nodes: &nodes,

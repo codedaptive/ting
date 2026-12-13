@@ -31,3 +31,10 @@ pub use top_level_signature_nodes::*;
 #[cfg(feature = "contracts")]
 #[path = "../tests/contract/mod.rs"]
 pub mod contract;
+
+/// Commit one resolution batch atomically. Delete and park by row id, even for identical reference keys.
+pub type CommitResolution<'a> = dyn Fn(
+    &[Edge],
+    &[i64],
+    &[UnresolvedReference],
+) -> Result<store_types::ResolveBatchReport, GraphError> + 'a;

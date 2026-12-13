@@ -1,7 +1,7 @@
 //! `synthesis_step`: callback-edge synthesis after a cold build's resolution.
 
 use index_types::{IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
-use ::resolve::synthesis::synth_passes;
+use ::resolve_synthesis::synth_passes;
 use ::store::StoreError;
 
 /// When `result.resolution` is `Ran`, calls `synthesize` once (the edges it wrote); when it succeeded, `settle` once

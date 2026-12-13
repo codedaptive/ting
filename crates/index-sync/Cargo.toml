@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-synthesis = { path = "../resolve-synthesis" }
 index-types = { path = "../index-types" }
-resolve = { path = "../resolve" }
 store = { path = "../store" }

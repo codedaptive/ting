@@ -7,8 +7,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::resolve_import_path;
 use ::resolve_base::path_aliases::load_project_aliases;
 use ::resolve_base::project_config::ProjectConfig;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
 use ::shared_model::Language;
 
 pub(crate) const CASES: &[crate::Case] = &[
@@ -36,7 +35,7 @@ pub(crate) const CASES: &[crate::Case] = &[
             .as_deref(),
             Some("src/utils")
         );
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_resolve_fileexists_deleted_indexed_file_still_resolves_from_known_files", || {
         let (repo, store) = indexed(
@@ -62,10 +61,10 @@ pub(crate) const CASES: &[crate::Case] = &[
             .as_deref(),
             Some("src/gone.ts")
         );
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_resolve_fileexists_absolute_extends_outside_root_inherits_paths", || {
-        let t = TempStore::new("rit-fileexists-absolute");
+        let t = crate::support::temp_store("rit-fileexists-absolute");
         t.write(
             "../base.json",
             r#"{"compilerOptions":{"paths":{"@base/*":["lib/*"]}}}"#,
@@ -87,10 +86,10 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(aliases.patterns[0].prefix, "@base/");
         assert_eq!(aliases.patterns[0].replacements, ["lib/*"]);
         assert!(aliases.patterns[0].has_wildcard);
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_resolve_fileexists_package_extends_walks_node_modules_above_project_root", || {
-        let t = TempStore::new("rit-fileexists-package");
+        let t = crate::support::temp_store("rit-fileexists-package");
         t.write("tsconfig.json", r#"{"extends":"@config/base"}"#);
         t.write(
             "../node_modules/@config/base/tsconfig.json",
@@ -104,6 +103,6 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(aliases.patterns[0].prefix, "@pkg/");
         assert_eq!(aliases.patterns[0].replacements, ["src/*"]);
         assert!(aliases.patterns[0].has_wildcard);
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
 ];

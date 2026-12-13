@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
 use ::extract::extract_language_source;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
 use ::shared::{Edge, FileRecord, NodeKind};
 use ::store::location::DATABASE_FILENAME;
@@ -81,7 +81,7 @@ impl SynthIndex {
                 .expect("write the file's batch");
         }
         let index = SynthIndex { store, root, _dir: dir };
-        resolve_store_references(&index.store, &index.ctx(), None, 1000).expect("resolve");
+        resolve_store_references(&resolve_store_parallel::store_writer(&index.store), &index.ctx(), None, 1000).expect("resolve");
         index
     }
 

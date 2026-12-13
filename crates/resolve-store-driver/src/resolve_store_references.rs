@@ -2,10 +2,10 @@
 
 use crate::resolve_store_references_with_progress::resolve_store_references_with_progress;
 use resolve_store_results::StoreResolution;
-use ::resolve_base::driver::ImportStrategy;
-use ::resolve_base::store_context::StoreContext;
-use ::store::Store;
-use ::store::StoreError;
+use ::resolve_base_model::driver::ImportStrategy;
+use ::resolve_base_store::StoreContext;
+use crate::ResolutionWriter;
+use graph_api::GraphError;
 
 /// Resolves the store's pending references over `ctx` (a `StoreContext` on the same `store`), with `imports` asked
 /// first when given, and persists each batch before reading on (the fork's `resolveAndPersistBatched`, the core).
@@ -21,10 +21,10 @@ use ::store::StoreError;
 ///
 /// Errors: the first store error, after the batches before it were persisted.
 pub fn resolve_store_references(
-    store: &Store,
+    store: &ResolutionWriter<'_>,
     ctx: &StoreContext<'_>,
     imports: Option<&dyn ImportStrategy>,
     batch_size: usize,
-) -> Result<StoreResolution, StoreError> {
+) -> Result<StoreResolution, GraphError> {
     resolve_store_references_with_progress(store, ctx, imports, batch_size, &mut |_| {})
 }

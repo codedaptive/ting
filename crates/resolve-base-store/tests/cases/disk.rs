@@ -1,10 +1,12 @@
-use resolve_base_model::{context::ResolutionContext, test_support::TempStore};
+use graph_memory::MemoryGraph;
+use resolve_test_project::TempProject;
+use resolve_base_model::context::ResolutionContext;
 use resolve_base_store::{MemoBounds, StoreContext};
 use std::sync::Arc;
 
 #[test]
 fn existence_is_rooted_lexically_but_config_reads_can_leave_the_project() {
-    let t = TempStore::new("root");
+    let t = TempProject::new("root", |_| MemoryGraph::default());
     t.write("../outside/config", "base");
     t.write("src/lib.rs", "fn f() {}");
     let ctx = StoreContext::new(&t.store, t.root());
@@ -26,7 +28,7 @@ fn existence_is_rooted_lexically_but_config_reads_can_leave_the_project() {
 
 #[test]
 fn directories_are_sorted_and_invalid_utf8_file_contents_are_unreadable() {
-    let t = TempStore::new("listing");
+    let t = TempProject::new("listing", |_| MemoryGraph::default());
     t.write("z/a", "");
     t.write("a/b", "");
     std::fs::write(t.root().join("file"), [0xff]).unwrap();
@@ -37,7 +39,7 @@ fn directories_are_sorted_and_invalid_utf8_file_contents_are_unreadable() {
 
 #[test]
 fn line_reads_are_shared_until_memoization_is_disabled() {
-    let t = TempStore::new("lines");
+    let t = TempProject::new("lines", |_| MemoryGraph::default());
     t.write("f", "a\r\nb\n");
     let cached = StoreContext::new(&t.store, t.root());
     let live = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());
@@ -51,7 +53,7 @@ fn line_reads_are_shared_until_memoization_is_disabled() {
 
 #[test]
 fn forgetting_supertypes_refreshes_only_the_named_nodes_and_always_advances_generation() {
-    let t = TempStore::new("supertypes");
+    let t = TempProject::new("supertypes", |_| MemoryGraph::default());
     let ctx = StoreContext::new(&t.store, t.root());
     let read = || {
         for id in ["a", "b"] {

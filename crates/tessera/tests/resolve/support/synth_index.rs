@@ -13,9 +13,10 @@ use ::source_model::detect_language;
 use ::extract::extract_language_source;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve::store_driver::resolve_store_references;
-use ::resolve::synthesis::{synthesize_store, StoreSynthesisGraph, SynthesisGraph};
+use ::resolve_base_store::StoreContext;
+use ::resolve_store_driver::resolve_store_references;
+use ::resolve_synthesis::synthesize_store;
+use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
 use ::resolve::frameworks::{extract_frameworks, FrameworkRegistry, FrameworkResolver};
 use ::resolve_base::context::MemoryContext;
 use std::sync::Arc;
@@ -23,7 +24,7 @@ use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, UnresolvedReference};
 use ::store::location::DATABASE_FILENAME;
 use ::store::{Store, StoreBatch};
 
-/// One synthesis pass, as `::resolve::synthesis::SynthPass::run` holds it.
+/// One synthesis pass, as `::resolve_synthesis_graph::SynthPass::run` holds it.
 pub type PassFn = fn(&dyn SynthesisGraph, &dyn ResolutionContext) -> Vec<Edge>;
 
 /// A temp folder holding `root/` and `index/` with the store's database file (`DATABASE_FILENAME`), removed on drop.
@@ -148,7 +149,7 @@ impl SynthIndex {
         let imports = JsImportResolver::new();
         let imports: Option<&dyn ::resolve_base::driver::ImportStrategy> =
             with_imports.then_some(&imports as _);
-        resolve_store_references(&index.store, &index.ctx(), imports, 1000).expect("resolve");
+        resolve_store_references(&resolve_store_parallel::store_writer(&index.store), &index.ctx(), imports, 1000).expect("resolve");
         index
     }
 

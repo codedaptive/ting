@@ -3,7 +3,7 @@ use resolve_base_snapshot::{
     parse_module_config_snapshot,
 };
 use resolve_base_model::context::MemoryContext;
-use resolve_base_model::test_support::DiskFake;
+use resolve_test_project::DiskFake;
 use std::collections::BTreeMap;
 
 const ROOT: &str = r#"{"extends":"./tsconfig.base.json"}"#;

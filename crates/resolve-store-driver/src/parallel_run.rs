@@ -6,13 +6,14 @@ use crate::parallel_resolve::ParallelResolve;
 use resolve_resolver_pool::ResolverPool;
 use resolve_store_results::StoreResolution;
 use resolve_driver::ReferenceResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::store::Store;
+use ::resolve_base_store::StoreContext;
+use crate::ResolutionWriter;
 
 /// What `drive_parallel` carries from batch to batch, all on the calling thread: the writer's own context and
 /// resolver (sequential batches, and every write), the pool while it lives, and what adaptive engagement measures.
 pub(crate) struct ParallelRun<'r, 'scope> {
-    pub(crate) store: &'r Store,
+    pub(crate) store: &'r ResolutionWriter<'r>,
+    pub(crate) idle: &'r dyn Fn() -> Result<(), graph_api::GraphError>,
     pub(crate) ctx: &'r StoreContext<'r>,
     pub(crate) resolver: &'r ReferenceResolver<'r>,
     pub(crate) options: ParallelResolve,

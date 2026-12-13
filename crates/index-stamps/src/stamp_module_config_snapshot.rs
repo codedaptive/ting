@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::store::Store;
 
 /// A successful cold build's module-config stamp, written after resolution (fork `4fdda779`, `src/index.ts`:1020-1025,

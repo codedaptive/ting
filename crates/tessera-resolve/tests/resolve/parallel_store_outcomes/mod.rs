@@ -12,8 +12,9 @@ use ::resolve_store_parallel::resolve_store_references_parallel;
 use ::resolve_store_driver::{resolve_store_references_with_progress, ParallelResolve};
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base_store::StoreContext;
+use ::resolve_base::test_support::node;
+use crate::support::TempStore;
 use ::shared_model::{EdgeKind, Language, NodeKind, UnresolvedReference};
 use ::store::StoreBatch;
 use rusqlite::{types::Value, Connection};
@@ -33,7 +34,7 @@ fn reference(from: &str, name: &str, kind: EdgeKind, line: u32) -> UnresolvedRef
 }
 
 fn seed(label: &str, references: &[UnresolvedReference]) -> TempStore {
-    let t = TempStore::new(label);
+    let t = crate::support::temp_store(label);
     let nodes = [
         node(
             "caller",
@@ -114,7 +115,7 @@ fn parallel(
 fn sequential(t: &TempStore, batch: usize) -> StoreResolution {
     let ctx = StoreContext::new(&t.store, t.root());
     let imports = JsImportResolver::new();
-    resolve_store_references_with_progress(&t.store, &ctx, Some(&imports), batch, &mut |_| {})
+    resolve_store_references_with_progress(&resolve_store_parallel::store_writer(&t.store), &ctx, Some(&imports), batch, &mut |_| {})
         .unwrap()
 }
 
@@ -174,7 +175,7 @@ fn assert_progress(reports: &[usize], total: usize) {
 // Real extraction supplies the Rust symbols. Explicit stored references control prerequisite ordering,
 // including a probe that observes Tool before its Base edge exists (the original resolve fixture).
 fn inheritance(label: &str, copies: usize, probe: bool) -> TempStore {
-    let t = TempStore::new(label);
+    let t = crate::support::temp_store(label);
     let path = "chain.rs";
     let text = "struct Base;\nimpl Base { fn inherited(&self) {} }\nstruct Tool;\nimpl Tool { fn new() -> Tool { Tool } }\nfn caller() {}\n";
     t.write(path, text);

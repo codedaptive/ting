@@ -1,0 +1,17 @@
+[package]
+name = "resolve-test-project"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
+resolve-base-paths = { path = "../resolve-base-paths" }
+shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model", features = ["contracts"] }

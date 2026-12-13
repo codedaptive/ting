@@ -27,6 +27,8 @@ path = "tests/server/partial_index_one_listing.rs"
 cli = { path = "../cli" }
 
 [dev-dependencies]
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+resolve-base-store = { path = "../resolve-base-store" }
 source-files-limits = { path = "../source-files-limits" }
 ccsrv-ipc.workspace = true
 ccsrv-relay.workspace = true

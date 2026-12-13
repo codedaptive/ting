@@ -9,7 +9,7 @@ use index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use index_stamps::NOT_INDEXED_REMOVED_KEYS;
 use ccvcslib::Vcs;
 use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::store::{Store, StoreBatch, StoreError};
 
 /// The end of a sync (server spec rules 52 and 56). A sync that did not succeed (cancelled, or resolution failed)

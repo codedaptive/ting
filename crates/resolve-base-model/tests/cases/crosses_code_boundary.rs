@@ -1,7 +1,7 @@
 //! Code families: web, native, python and the like cross; config and markup never do.
 
 use resolve_base_model::types::crosses_code_boundary;
-use ::shared::Language::*;
+use ::shared_model::Language::*;
 
 #[test]
 fn only_distinct_code_families_cross_boundaries() {

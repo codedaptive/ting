@@ -2,10 +2,10 @@
 
 use resolve_base_model::context::{MemoryContext, ResolutionContext};
 use resolve_base_model::test_support::node;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
-fn class(id: &str) -> ::shared::Node {
+fn class(id: &str) -> ::shared_model::Node {
     node(id, NodeKind::Class, id, id, "a.swift", Language::Swift, 1)
 }
 

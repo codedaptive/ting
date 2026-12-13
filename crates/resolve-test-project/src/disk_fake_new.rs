@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use super::DiskFake;
-use crate::context::MemoryContext;
+use resolve_base_model::context::MemoryContext;
 
 impl DiskFake {
     /// `files` are (path, content) pairs and `dirs` directories that exist without a file in them, paths relative to

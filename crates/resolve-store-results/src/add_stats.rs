@@ -1,6 +1,6 @@
 //! `add_stats`: one batch's counts added to a run's.
 
-use ::resolve_base::types::ResolutionStats;
+use ::resolve_base_model::types::ResolutionStats;
 
 /// Adds `batch` to `total`: the totals, and `by_method` key by key (the fork's aggregate in
 /// `resolveAndPersistBatched`).

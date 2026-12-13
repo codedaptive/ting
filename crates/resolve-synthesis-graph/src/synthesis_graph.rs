@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 /// Read-only graph surface for the fork's synthesis passes (4fdda779).
 pub trait SynthesisGraph {

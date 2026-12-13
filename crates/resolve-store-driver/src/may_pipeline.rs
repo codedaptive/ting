@@ -1,7 +1,7 @@
 //! `may_pipeline`: whether the next batch's run, begun before this one is written, may stand.
 
 use resolve_store_results::ChunkOut;
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 
 /// Whether the batch after the one that gave `out` may resolve on the pool before `out` is written, so a run of it
 /// begun ahead is kept: only in the dependents phase (`dependents_phase`), and only when neither of `out`'s edge

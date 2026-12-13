@@ -1,7 +1,7 @@
 //! Members that live inside a type are never importable.
 
 use resolve_base_model::types::is_importable_kind;
-use ::shared::NodeKind::*;
+use ::shared_model::NodeKind::*;
 
 #[test]
 fn only_top_level_kinds_can_be_imported() {

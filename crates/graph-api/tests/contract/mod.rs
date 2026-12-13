@@ -15,3 +15,29 @@ pub use layers::*;
 pub use references::*;
 pub use signatures::*;
 pub use sync::*;
+
+/// Distinguish identical pending rows and commit their outcomes with the surviving edge.
+pub fn commit_resolution(graph: &(impl crate::IndexRead + crate::FileWrites), commit: &crate::CommitResolution<'_>) {
+    use fixtures::{edge, node, reference};
+    let r = reference("run");
+    graph.write_batch(&crate::StoreBatch {
+        nodes: &[node("a", "A", "a.rs"), node("b", "run", "b.rs")],
+        references: &[r.clone(), r.clone(), r],
+        ..Default::default()
+    }).unwrap();
+    let pending = || graph.pending_references_after(0, 10, None).unwrap();
+    let rows = pending();
+    let id = rows[0].row_id.unwrap();
+    let e = edge("a", "b", 2);
+    let report = commit(&[e.clone(), e.clone()], &[id, id], &rows[1..2]).unwrap();
+    assert_eq!((report.written.edges, report.written.duplicate_edges), (1, 1));
+    assert_eq!((report.deleted, report.parked), (1, 1));
+    assert_eq!(pending(), rows[2..]);
+    assert_eq!(graph.edges_out("a", &[]).unwrap(), [e]);
+    let failed = graph.failed_references_named(&["run"]).unwrap();
+    assert_eq!(failed.len(), 1);
+    assert_eq!(failed[0].0.row_id, rows[1].row_id);
+    let report = commit(&[], &[id], &[shared_model::UnresolvedReference::default()]).unwrap();
+    assert_eq!(report, Default::default());
+    assert_eq!(pending(), rows[2..]);
+}

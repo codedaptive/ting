@@ -10,7 +10,8 @@ use ::index_search::NoSearchSink;
 use ::resolve_store_parallel::resolve_store_references_parallel;
 use ::resolve_store_driver::{resolve_store_references_with_progress, ParallelResolve};
 use ::resolve_store_results::StoreResolution;
-use ::resolve_base::{import_resolver::JsImportResolver, store_context::StoreContext};
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_store::StoreContext;
 use ::shared::EdgeKind;
 use ::store_handle::Store;
 
@@ -72,13 +73,13 @@ fn build(
             let ctx = StoreContext::new(&store, root);
             let imports = JsImportResolver::new();
             let result = resolve_store_references_with_progress(
-                &store,
+                &resolve_store_parallel::store_writer(&store),
                 &ctx,
                 Some(&imports),
                 batch,
                 &mut report,
             );
-            assert!(ctx.take_error().is_none());
+            assert!(ctx.errors.take().is_none());
             result
         }
     }

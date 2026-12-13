@@ -9,11 +9,11 @@ use crate::resolve_step::DEFAULT_RESOLVE_BATCH;
 use crate::parallel_resolve_for::parallel_resolve_for;
 use index_types::{IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
 use index_pool::read_pool_machine;
-use ::resolve::store_driver::resolve_store_references_in_files_with_progress;
-use ::resolve::store_driver::resolve_store_references_parallel;
-use ::resolve::store_driver::resolve_store_references_with_progress;
+use ::resolve_store_driver::resolve_store_references_in_files_with_progress;
+use ::resolve_store_parallel::resolve_store_references_parallel;
+use ::resolve_store_driver::resolve_store_references_with_progress;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::store::Store;
 
 /// Resolves the pending references in `store` when the build was not cancelled and `options.resolve` is set: with
@@ -28,7 +28,7 @@ use ::store::Store;
 /// caches hold for this one run). The edges written are added to `result.edges_created` and the time is
 /// `result.timings.resolve_ms`. Otherwise says why it did not run.
 ///
-/// A store error, returned by the driver or kept by the sequential drivers' context after the run (`take_error`), is
+/// A store error, returned by the driver or kept by the sequential drivers' context after the run (`errors.take()`), is
 /// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
 /// one for each report the driver makes (at least every 100 references tried inside a batch, and after each batch
 /// it persists), with the references tried so far in the run, out of `result.references_stored`; a run stopped by
@@ -85,16 +85,16 @@ pub fn resolve_scoped_step(
             let imports = JsImportResolver::new();
             let run = match files {
                 Some(files) => resolve_store_references_in_files_with_progress(
-                    store,
+                    &resolve_store_parallel::store_writer(store),
                     &ctx,
                     Some(&imports),
                     files,
                     batch,
                     &mut report,
                 ),
-                None => resolve_store_references_with_progress(store, &ctx, Some(&imports), batch, &mut report),
+                None => resolve_store_references_with_progress(&resolve_store_parallel::store_writer(store), &ctx, Some(&imports), batch, &mut report),
             };
-            match (run, ctx.take_error()) {
+            match (run, ctx.errors.take()) {
                 (Err(err), _) | (Ok(_), Some(err)) => ResolutionOutcome::Failed { error: err.to_string() },
                 (Ok(run), None) => {
                     result.edges_created += run.edges;

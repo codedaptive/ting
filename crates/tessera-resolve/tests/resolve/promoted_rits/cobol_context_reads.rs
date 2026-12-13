@@ -4,7 +4,7 @@ use super::fixture::Indexed;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 

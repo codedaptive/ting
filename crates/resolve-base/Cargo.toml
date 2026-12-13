@@ -21,7 +21,6 @@ resolve-base-python = { path = "../resolve-base-python" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-base-resurrect = { path = "../resolve-base-resurrect" }
 resolve-base-snapshot = { path = "../resolve-base-snapshot" }
-resolve-base-store = { path = "../resolve-base-store" }
 resolve-base-text = { path = "../resolve-base-text" }
 
 [features]

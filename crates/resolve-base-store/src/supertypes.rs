@@ -1,6 +1,6 @@
 //! The edges and pending references a supertype walk follows.
 use super::StoreContext;
-use shared::{EdgeKind, Node, ReferenceKind};
+use shared_model::{EdgeKind, Node, ReferenceKind};
 /// The edges a supertype walk follows (the fork's `RESOLUTION_READ_EDGE_KINDS`).
 const SUPERTYPE_KINDS: [EdgeKind; 2] = [EdgeKind::Extends, EdgeKind::Implements];
 

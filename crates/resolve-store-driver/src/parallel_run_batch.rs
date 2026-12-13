@@ -4,8 +4,8 @@ use crate::idle_every_batches::IDLE_EVERY_BATCHES;
 use crate::may_pipeline::may_pipeline;
 use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::BatchInFlight;
-use ::shared::UnresolvedReference;
-use ::store::StoreError;
+use ::shared_model::UnresolvedReference;
+use graph_api::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// Resolves `batch` (whose last row id is `last`) on the pool when it takes it and writes the outcome
@@ -36,7 +36,7 @@ impl ParallelRun<'_, '_> {
         begun: Option<BatchInFlight>,
         last: i64,
         limit: usize,
-    ) -> Result<Option<(Vec<UnresolvedReference>, Option<BatchInFlight>)>, StoreError> {
+    ) -> Result<Option<(Vec<UnresolvedReference>, Option<BatchInFlight>)>, GraphError> {
         let begun = if dependents { self.begin_pooled(batch, begun) } else { begun };
         let mut ahead = match begun {
             Some(_) => Some(self.read_ahead(last, limit)?),
@@ -74,7 +74,7 @@ impl ParallelRun<'_, '_> {
         // WAL and the pool has no reader reopen; the fork recycles its workers' connections at this boundary for that
         // reason (resolver-pool.ts:387-422, index.ts:3027-3048).
         if self.pool.is_none() || !matches!(ahead, Some((_, Some(_)))) {
-            self.store.fold_wal()?;
+            (self.idle)()?;
         }
         (self.progress)(self.out.stats.total);
         Ok(ahead)

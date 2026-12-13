@@ -1,6 +1,6 @@
 //! `is_case_insensitive_language`: do this language's identifiers resolve regardless of case?
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// True for the languages whose identifiers resolve regardless of case (fork `CASE_INSENSITIVE_LANGUAGES`,
 /// name-matcher.ts:4302).

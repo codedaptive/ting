@@ -5,7 +5,7 @@ use resolve_base_aliases::load_project_aliases;
 mod lexical_root_flow {
     use super::*;
     use resolve_base_model::context::ResolutionContext;
-    use resolve_base_model::test_support::DiskFake;
+    use resolve_test_project::DiskFake;
 
     #[test]
     fn zut_parity_extends_absolute_base_inherits_paths() {

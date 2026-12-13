@@ -4,7 +4,7 @@
 
 use crate::support::pending_index::PendingIndex;
 use ::resolve_store_driver::resolve_store_references;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::shared_model::{EdgeKind, NodeKind, ReferenceKind};
 
 fn assert_pending(index: &PendingIndex, file: &str, caller: &str, name: &str, kind: EdgeKind) {
@@ -25,9 +25,9 @@ fn assert_pending(index: &PendingIndex, file: &str, caller: &str, name: &str, ki
 
 fn resolve(index: &PendingIndex) {
     let ctx = StoreContext::new(&index.store, index.root.clone());
-    resolve_store_references(&index.store, &ctx, None, 1000)
+    resolve_store_references(&resolve_store_parallel::store_writer(&index.store), &ctx, None, 1000)
         .expect("resolve the actual extracted references");
-    assert!(ctx.take_error().is_none());
+    assert!(ctx.errors.take().is_none());
 }
 
 fn target_files(index: &PendingIndex, caller: &str, name: &str, kind: EdgeKind) -> Vec<String> {

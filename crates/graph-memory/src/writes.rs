@@ -5,6 +5,7 @@ use std::collections::HashSet;
 impl Rows {
     fn delete(&mut self, path: &str) -> usize {
         let file = self.files.remove(path);
+        self.inputs.remove(path);
         let mut ids = HashSet::new();
         self.nodes.retain(|(_, n)| {
             if n.file_path != path {
@@ -30,7 +31,7 @@ impl Rows {
         before - self.edges.len()
     }
 
-    fn write(&mut self, batch: &StoreBatch) -> BatchReport {
+    pub(super) fn write(&mut self, batch: &StoreBatch) -> BatchReport {
         let mut report = BatchReport::default();
         for (i, n) in batch.nodes.iter().enumerate() {
             if n.id.is_empty()

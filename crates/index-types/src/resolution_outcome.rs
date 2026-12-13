@@ -1,6 +1,6 @@
 //! `ResolutionOutcome`: whether a cold build or a sync resolved its references, and what came of it.
 
-use ::resolve::store_driver::StoreResolution;
+use ::resolve_store_results::StoreResolution;
 
 /// The resolution step's result in an `IndexResult`.
 #[derive(Debug, Clone, PartialEq)]

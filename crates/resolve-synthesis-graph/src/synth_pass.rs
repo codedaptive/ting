@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use crate::synthesis_graph::SynthesisGraph;
-use ::resolve_base::context::ResolutionContext;
-use ::shared::{Edge, Language};
+use ::resolve_base_model::context::ResolutionContext;
+use ::shared_model::{Edge, Language};
 
 /// A registry row: its name, language gate and read-only edge producer (4fdda779).
 pub struct SynthPass {

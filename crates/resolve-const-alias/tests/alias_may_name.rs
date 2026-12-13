@@ -1,12 +1,13 @@
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};
-use ::store::{GraphError, StoreError, TopLevelSignatureReads};
+use graph_api::{FileWrites, GraphError, StoreBatch, TopLevelSignatureReads};
+use graph_memory::MemoryGraph;
 use resolve_const_alias::alias_may_name;
 use std::cell::RefCell;
 
 #[derive(Default)]
-struct CannedReads {
-    signatures: Vec<String>,
+struct ObservedReads {
+    graph: MemoryGraph,
     fail: bool,
     calls: RefCell<Vec<(Vec<NodeKind>, Vec<Language>, Vec<String>)>>,
 }
@@ -15,7 +16,7 @@ fn definition(name: &str, kind: NodeKind, language: Language) -> Node {
     node(name, kind, name, name, "a.ts", language, 1)
 }
 
-impl TopLevelSignatureReads for CannedReads {
+impl TopLevelSignatureReads for ObservedReads {
     fn top_level_signatures_mentioning(
         &self,
         kinds: &[NodeKind],
@@ -30,7 +31,7 @@ impl TopLevelSignatureReads for CannedReads {
         if self.fail {
             Err(GraphError::ReadOnly)
         } else {
-            Ok(self.signatures.clone())
+            self.graph.top_level_signatures_mentioning(kinds, languages, names)
         }
     }
 }
@@ -61,7 +62,10 @@ fn alias_gate() {
         ("variable", vec![definition("join", NodeKind::Variable, Language::Typescript)], "= fns.join", true, true),
     ];
     for (label, defined, signature, expected, asked) in rows {
-        let reads = CannedReads { signatures: vec![signature.into()], ..Default::default() };
+        let reads = ObservedReads::default();
+        let mut alias = definition("alias", NodeKind::Constant, Language::Typescript);
+        alias.signature = Some(signature.into());
+        reads.graph.write_batch(&StoreBatch { nodes: &[alias], ..Default::default() }).unwrap();
         assert_eq!(alias_may_name(&reads, &defined).unwrap(), expected, "{label}");
         let calls = reads.calls.borrow();
         assert_eq!(calls.len(), usize::from(asked), "{label}");
@@ -77,8 +81,29 @@ fn alias_gate() {
             assert_eq!(names, expected_names, "{label}");
         }
     }
-    let reads = CannedReads { fail: true, ..Default::default() };
+    let reads = ObservedReads { fail: true, ..Default::default() };
     let defined = [definition("join", NodeKind::Function, Language::Typescript)];
-    assert!(matches!(alias_may_name(&reads, &defined), Err(StoreError::ReadOnly)), "store error");
+    assert!(matches!(alias_may_name(&reads, &defined), Err(GraphError::ReadOnly)), "store error");
     assert_eq!(reads.calls.borrow().len(), 1, "store error");
+}
+
+#[test]
+fn aliases_link_functions_but_not_cycles_or_calls() {
+    use resolve_const_alias::{const_alias_edges, has_const_alias_shape};
+    use resolve_synthesis_graph::StoreSynthesisGraph;
+    let mut nodes = vec![definition("run", NodeKind::Function, Language::Typescript)];
+    for (name, signature) in [("alias", "= run"), ("left", "= right"), ("right", "= left")] {
+        let mut n = definition(name, NodeKind::Constant, Language::Typescript);
+        n.signature = Some(signature.into());
+        nodes.push(n);
+    }
+    let db = MemoryGraph::default();
+    db.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
+    let ctx = resolve_base::test_support::context_of(nodes);
+    let edges = const_alias_edges(&StoreSynthesisGraph::new(&db), &ctx);
+    assert_eq!(edges.len(), 1);
+    assert_eq!((edges[0].source.as_str(), edges[0].target.as_str()), ("alias", "run"));
+    assert!(has_const_alias_shape("a.ts", "export const alias = run;"));
+    assert!(!has_const_alias_shape("a.ts", "const alias = run();"));
+    assert!(!has_const_alias_shape("a.py", "const alias = run;"));
 }

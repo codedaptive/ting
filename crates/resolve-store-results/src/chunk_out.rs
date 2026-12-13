@@ -1,5 +1,5 @@
-use ::resolve_base::types::{ResolutionStats, ResolvedRef, UnresolvedRef};
-use ::shared::Edge;
+use ::resolve_base_model::types::{ResolutionStats, ResolvedRef, UnresolvedRef};
+use ::shared_model::Edge;
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ChunkOut {

@@ -3,8 +3,8 @@
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::path_aliases::load_project_aliases;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
+use crate::support::TempStore;
 
 const SIBLING_CONFIG: &str = r#"{"compilerOptions":{"paths":{"@sibling/*":["lib/*"]}}}"#;
 const WRONG_CONFIG: &str = r#"{"compilerOptions":{"paths":{"@wrong/*":["wrong/*"]}}}"#;
@@ -32,12 +32,12 @@ fn assert_sibling_paths(t: &TempStore) {
     assert_eq!(inherited.suffix, "");
     assert!(inherited.has_wildcard);
     assert_eq!(inherited.replacements, ["lib/*"]);
-    assert!(ctx.take_error().is_none());
+    assert!(ctx.errors.take().is_none());
 }
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_store_context_root_target_extends_absolute_root_inherits_sibling_json_paths", || {
-        let t = TempStore::new("root-target-extends-absolute");
+        let t = crate::support::temp_store("root-target-extends-absolute");
         assert!(t.root().is_absolute());
         t.write(
             "tsconfig.json",
@@ -46,7 +46,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_sibling_paths(&t);
     }),
     ("rit_store_context_root_target_extends_dot_slash_inherits_sibling_json_paths", || {
-        let t = TempStore::new("root-target-extends-relative");
+        let t = crate::support::temp_store("root-target-extends-relative");
         t.write("tsconfig.json", r#"{"extends":"./"}"#);
         assert_sibling_paths(&t);
     }),

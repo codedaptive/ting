@@ -4,14 +4,14 @@
 pub(crate) mod disk;
 pub(crate) mod known_files;
 
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
+use crate::support::TempStore;
 use ::shared_model::{FileRecord, Language};
 use ::store::StoreBatch;
 
 // Only file catalogue rows are needed: these cases do not fabricate any nodes, references or edges.
 fn indexed(paths: &[&str]) -> TempStore {
-    let t = TempStore::new("rit-fileexists-groups");
+    let t = crate::support::temp_store("rit-fileexists-groups");
     let files: Vec<_> = paths
         .iter()
         .map(|path| FileRecord {

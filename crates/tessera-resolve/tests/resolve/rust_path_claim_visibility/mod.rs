@@ -3,7 +3,7 @@
 
 use crate::support::pending_index::PendingIndex;
 use ::resolve_store_driver::resolve_store_references;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::shared_model::{Edge, EdgeKind, NodeKind, ReferenceKind, UnresolvedReference, Visibility};
 
 fn fixture() -> PendingIndex {
@@ -62,8 +62,8 @@ fn pending_call(
 
 fn resolve(index: &PendingIndex) {
     let ctx = StoreContext::new(&index.store, index.root.clone());
-    resolve_store_references(&index.store, &ctx, None, 1000).expect("resolve extracted references");
-    assert!(ctx.take_error().is_none());
+    resolve_store_references(&resolve_store_parallel::store_writer(&index.store), &ctx, None, 1000).expect("resolve extracted references");
+    assert!(ctx.errors.take().is_none());
 }
 
 fn calls_at(index: &PendingIndex, reference: &UnresolvedReference) -> Vec<Edge> {

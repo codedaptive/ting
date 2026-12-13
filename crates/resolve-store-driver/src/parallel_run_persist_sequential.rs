@@ -6,8 +6,8 @@ use crate::parallel_run::ParallelRun;
 use crate::persist_batch::persist_batch;
 use crate::should_engage_adaptively::should_engage_adaptively;
 use crate::should_engage_adaptively::workers_worth_starting;
-use ::shared::UnresolvedReference;
-use ::store::StoreError;
+use ::shared_model::UnresolvedReference;
+use graph_api::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// `persist_batch` on the writer's context, giving the node ids whose supertype answers its writes changed.
@@ -24,7 +24,7 @@ impl ParallelRun<'_, '_> {
     pub(crate) fn persist_sequential(
         &mut self,
         batch: &[UnresolvedReference],
-    ) -> Result<Vec<String>, StoreError> {
+    ) -> Result<Vec<String>, GraphError> {
         let started = Instant::now();
         let ids = persist_batch(self.store, self.ctx, self.resolver, batch, &mut self.out, &mut *self.progress)?;
         if self.engage_tried || self.options.workers < 2 {

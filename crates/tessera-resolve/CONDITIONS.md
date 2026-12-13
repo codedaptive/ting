@@ -1,0 +1,42 @@
+# tessera-resolve
+
+- A failed framework detector excludes only that framework → tests/resolve/frameworks_registry.rs::rit_a_detect_error_leaves_only_that_framework_out
+- Colliding paths are skipped and cleanup removes owned folders only → tests/resolve/frameworks_support/store.rs::frameworks_store_collision_is_skipped_and_only_owned_folders_are_removed
+- Objective-C exploration keeps the function source window → tests/resolve/objc_indexed_rits/explore.rs::rit_objc_indexed_explore_keeps_function_source_instead_of_struct_member_window
+- Adding the header on sync resolves the Objective-C member type → tests/resolve/objc_indexed_rits/incremental.rs::rit_objc_indexed_incremental_sync_resolves_member_type_when_its_header_is_added
+- Missing reader paths trigger sequential resolution → tests/resolve/parallel_store_outcomes/fallback.rs::rit_public_driver_resolves_when_its_reader_database_path_is_absent
+- Reader startup failure still parks all unresolved rows → tests/resolve/parallel_store_outcomes/fallback.rs::rit_public_driver_parks_every_unresolved_row_when_no_reader_can_open
+- Sequential and pooled idle boundaries fold the WAL → tests/resolve/parallel_store_outcomes/fold_wal.rs::zit_fold_wal_after_sequential_and_pooled_batches
+- An active read-ahead batch postpones the fold → tests/resolve/parallel_store_outcomes/fold_wal.rs::zit_fold_wal_skips_kept_ahead_run
+- Inherited calls see prerequisite commits despite earlier probes → tests/resolve/parallel_store_outcomes/hierarchy.rs::rit_pooled_inherited_calls_resolve_after_earlier_prerequisite_probes_and_writes
+- Pooled supertype writes replace pending prerequisites → tests/resolve/parallel_store_outcomes/hierarchy.rs::rit_pooled_supertype_writes_replace_pending_prerequisites_with_stored_extends_edges
+- Worker, chunk and batch choices preserve rows and statistics → tests/resolve/parallel_store_outcomes/matrix.rs::rit_public_driver_batch_worker_chunk_matrix_matches_sequential_rows_and_statistics
+- Pooled results agree with sequential resolution → tests/resolve/parallel_store_outcomes/matrix.rs::rit_public_pooled_batches_match_sequential_rows_and_statistics
+- Read-ahead and a short final batch leave no gaps → tests/resolve/parallel_store_outcomes/phases.rs::rit_read_ahead_sized_dependents_and_short_tail_persist_without_skips
+- Progress increases by at most 100 and reaches the total → tests/resolve/parallel_store_outcomes/phases.rs::rit_public_pooled_progress_is_strict_bounded_and_finishes_at_total
+- A refused parking operation rolls back the full transaction → tests/resolve/parallel_store_outcomes/transactions.rs::rit_refused_parking_rolls_back_the_entire_public_driver_batch
+- Non-ASCII implementation headers allow associated-type resolution → tests/resolve/rust_review_regressions.rs::rit_a_non_ascii_impl_header_does_not_panic_associated_type_resolution
+- Failed node reads are retained and retried → tests/resolve/store_context_base_contracts/mod.rs::rit_store_context_keeps_failed_store_reads_without_memoizing_them
+- The first read failure is taken only once → tests/resolve/store_context_base_contracts/mod.rs::rit_store_context_keeps_the_first_store_error_and_takes_it_once
+- A later failure preserves previously committed batches → tests/resolve/store_refs_in_files.rs::rit_a_store_error_stops_the_run_after_the_batches_before_it_were_persisted
+- Registered frameworks dispatch to the expected resolvers → tests/resolve/suites/frameworks.rs::framework_dispatch
+- Route fixtures link handlers to their declarations → tests/resolve/suites/frameworks.rs::framework_routes
+- Swift and Objective-C bridge calls resolve across languages → tests/resolve/suites/frameworks.rs::swift_and_objective_c_bridge
+- C and C++ fixtures preserve declaration and call matches → tests/resolve/suites/languages.rs::c_and_cpp_resolution
+- COBOL and CFML fixtures preserve module lookup → tests/resolve/suites/languages.rs::cobol_and_cfml
+- The .NET fixtures preserve overload and receiver selection → tests/resolve/suites/languages.rs::dotnet_resolution
+- Go fixtures preserve package and method lookup → tests/resolve/suites/languages.rs::go_resolution
+- JavaScript and TypeScript calls resolve in the expected scope → tests/resolve/suites/languages.rs::javascript_and_typescript_calls
+- Objective-C fixtures preserve selector and member matches → tests/resolve/suites/languages.rs::objective_c_resolution
+- Python fixtures preserve imports and calls → tests/resolve/suites/languages.rs::python_imports_and_calls
+- Receiver fixtures preserve method dispatch → tests/resolve/suites/languages.rs::receiver_lookup
+- Cargo workspace fixtures preserve crate boundaries → tests/resolve/suites/rust.rs::cargo_workspaces
+- Rust receiver fixtures preserve method lookup → tests/resolve/suites/rust.rs::rust_receivers
+- Rust scope and path fixtures preserve visibility → tests/resolve/suites/rust.rs::rust_scope_and_paths
+- Synthesis fixtures preserve edge choice, order and replacement → tests/resolve/suites/store.rs::edge_synthesis
+- Graph context fixtures preserve reads, caching and invalidation → tests/resolve/suites/store.rs::store_context
+- Sequential and parallel drivers preserve stored outcomes and progress → tests/resolve/suites/store.rs::store_resolution
+- Matcher fixtures preserve candidate choice and confidence → tests/resolve/suites.rs::name_matching_and_confidence
+- Import and export fixtures preserve project configuration lookup → tests/resolve/suites.rs::imports_exports_and_project_config
+- Read failure leaves the synthesis set and pending flag intact → tests/resolve/synthesis_refresh.rs::rit_a_read_error_leaves_the_set_and_the_key
+- A context failure prevents an otherwise nonempty publication → tests/resolve/synthesize_store.rs::rit_a_context_read_error_prevents_an_otherwise_nonempty_write

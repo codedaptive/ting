@@ -2,7 +2,7 @@
 
 use super::indexed;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use std::path::PathBuf;
 
 pub(crate) const CASES: &[crate::Case] = &[
@@ -25,7 +25,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(ctx.list_directories("node_modules"), ["lib"]);
         assert!(ctx.list_directories("src").is_empty());
         assert!(ctx.list_directories("nowhere").is_empty());
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_store_context_groups_lexical_guard_rejects_escape_but_collapses_missing_parent", || {
         let t = indexed(&[]);
@@ -36,7 +36,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(!ctx.file_exists("../outside.ts"));
         assert!(ctx.file_exists("missing/../src/a.ts"));
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     #[cfg(unix)]
     ("rit_store_context_groups_in_root_symlink_can_point_outside_without_realpath_guard", || {
@@ -45,7 +45,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         std::os::unix::fs::symlink(t.root().join("../outside.ts"), t.root().join("link.ts")).unwrap();
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(ctx.file_exists("link.ts"));
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_store_context_groups_absolute_outside_file_fails_existence_probe", || {
         let t = indexed(&[]);
@@ -54,7 +54,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert!(outside.is_absolute() && outside.is_file());
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(!ctx.file_exists(outside.to_str().unwrap()));
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_store_context_groups_directory_counts_only_inside_lexical_root", || {
         let t = indexed(&[]);
@@ -65,7 +65,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(ctx.file_exists("src"));
         assert!(!ctx.file_exists("../outside"));
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_store_context_groups_read_file_is_not_held_to_lexical_root", || {
         let t = indexed(&[]);
@@ -75,13 +75,13 @@ pub(crate) const CASES: &[crate::Case] = &[
             ctx.read_file("../outside.ts").as_deref(),
             Some("export const outside = 1;\n")
         );
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_store_context_groups_new_context_retains_store_catalogue_and_project_root", || {
         let t = indexed(&["src/a.ts"]);
         let ctx = StoreContext::new(&t.store, PathBuf::from("/work/app"));
         assert_eq!(ctx.project_root(), Some(PathBuf::from("/work/app")));
         assert_eq!(ctx.get_all_files(), ["src/a.ts"]);
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
 ];

@@ -1,5 +1,5 @@
 use resolve_base_model::types::same_ranking_language;
-use ::shared::Language::*;
+use ::shared_model::Language::*;
 
 #[test]
 fn zut_cpp_ranking_language_truth_table() {

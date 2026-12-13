@@ -1,0 +1,21 @@
+# resolve-store-driver
+
+- drive_parallel retries a failed first batch on the writer → tests/fallback.rs::the_writer_replays_failed_batches_and_keeps_prior_commits
+- A later failure preserves earlier commits and monotone progress → tests/fallback.rs::the_writer_replays_failed_batches_and_keeps_prior_commits
+- Final edges and parked references agree with sequential resolution → tests/fallback.rs::the_writer_replays_failed_batches_and_keeps_prior_commits
+- ParallelResolve defaults to four workers, chunks of 500 and a 150000 reference gate → tests/fallback.rs::idle_failure_follows_the_commit_and_precedes_the_final_report
+- Small batches stay on the writer → tests/fallback.rs::idle_failure_follows_the_commit_and_precedes_the_final_report
+- An idle failure follows the commit and suppresses the final tick → tests/fallback.rs::idle_failure_follows_the_commit_and_precedes_the_final_report
+- resolve_store_references_with_progress refuses a batch with a retained read error → tests/persistence.rs::a_read_error_stops_at_the_last_successfully_reported_batch
+- An error after one report leaves the preceding commit intact → tests/persistence.rs::a_read_error_stops_at_the_last_successfully_reported_batch
+- The driver drains the error once → tests/persistence.rs::a_read_error_stops_at_the_last_successfully_reported_batch
+- Prerequisites publish supertype edges before dependent reads → tests/persistence.rs::prerequisite_writes_invalidate_both_cached_supertype_answers
+- Successful writes invalidate cached targets and pending names → tests/persistence.rs::prerequisite_writes_invalidate_both_cached_supertype_answers
+- Deleted and parked counts match the resolver statistics → tests/persistence.rs::prerequisite_writes_invalidate_both_cached_supertype_answers
+- resolve_store_references_in_files_with_progress skips an empty scope → tests/scope.rs::scoped_resolution_persists_only_selected_files_and_reports_after_each_batch
+- Selected paths alone are processed → tests/scope.rs::scoped_resolution_persists_only_selected_files_and_reports_after_each_batch
+- Progress includes the hundredth reference and each commit → tests/scope.rs::scoped_resolution_persists_only_selected_files_and_reports_after_each_batch
+- Counts cover the whole graph → tests/scope.rs::scoped_resolution_persists_only_selected_files_and_reports_after_each_batch
+- A refused commit reports no success and changes no pending row → tests/scope.rs::no_progress_driver_clamps_zero_and_commit_failure_reports_nothing
+- resolve_store_references clamps zero to one → tests/scope.rs::no_progress_driver_clamps_zero_and_commit_failure_reports_nothing
+- A second run over no pending rows tries nothing → tests/scope.rs::no_progress_driver_clamps_zero_and_commit_failure_reports_nothing

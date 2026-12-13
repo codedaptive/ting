@@ -1,7 +1,6 @@
 //! Chunked writes and duplicate counts (fork 4fdda779, callback-synthesizer.ts:5712-5719).
 
 use ::resolve_synthesis::write_synthesized_edges;
-use ::resolve_base::test_support::TempStore;
 use ::shared_model::{Edge, EdgeKind, Provenance};
 
 fn edge(line: u32) -> Edge {
@@ -21,12 +20,12 @@ pub(crate) mod integration {
 
     pub(crate) const CASES: &[crate::Case] = &[
         ("rit_writing_empty_edges_returns_zero_and_stores_nothing", || {
-            let temp = TempStore::new("synthesis-write-empty");
+            let temp = crate::support::temp_store("synthesis-write-empty");
             assert_eq!(write_synthesized_edges(&temp.store, &[], &[]).unwrap(), 0);
             assert!(temp.store.edges_out("dispatch", &[]).unwrap().is_empty());
         }),
         ("rit_duplicate_edges_count_twice_but_are_stored_once", || {
-            let temp = TempStore::new("synthesis-write-duplicates");
+            let temp = crate::support::temp_store("synthesis-write-duplicates");
             assert_eq!(
                 write_synthesized_edges(&temp.store, &[edge(1), edge(1)], &[]).unwrap(),
                 2
@@ -37,7 +36,7 @@ pub(crate) mod integration {
             );
         }),
         ("rit_a_second_chunk_is_written_and_its_duplicate_still_counts", || {
-            let temp = TempStore::new("synthesis-write-chunks");
+            let temp = crate::support::temp_store("synthesis-write-chunks");
             let mut edges: Vec<Edge> = (1..=2001).map(edge).collect();
             edges.push(edge(1));
             assert_eq!(

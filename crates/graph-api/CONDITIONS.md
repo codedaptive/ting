@@ -138,9 +138,12 @@ The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite h
 - A write through IndexWrite is visible through IndexRead and OverlayBase trait objects → contract::overlay_base
 - IndexRead exposes distinct layer identities for independent graphs → contract::index_read
 - A reader shared across threads sees committed rows and leaves other instances empty → contract::index_read
-
+## CommitResolution
+- Duplicate edges count separately from successful inserts → contract::commit_resolution
+- Deleting one repeated row id leaves equal-key siblings intact → contract::commit_resolution
+- Parking one sibling makes it discoverable by tail and leaves the other pending → contract::commit_resolution
+- A missing deletion and a failure without a row id change nothing → contract::commit_resolution
 ## Wave 2 removes
-
 - `Store`'s inherent methods that share their names with graph-api's trait methods (the 107 consumers of the concrete
   `store` still call them; they move to the traits in wave 2, and then the inherent copies go).
 - `From<GraphError> for StoreError` and `StoreError::Graph`, which exist only for those inherent methods.

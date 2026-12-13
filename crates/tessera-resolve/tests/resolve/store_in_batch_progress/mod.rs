@@ -3,14 +3,14 @@
 //! store; pending-row snapshots distinguish in-batch pulses from reports after the batch's writes. No clock.
 
 use ::resolve_store_driver::{resolve_store_references_in_files_with_progress, resolve_store_references_with_progress};
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
+use crate::support::TempStore;
 use ::shared_model::{EdgeKind, Language, UnresolvedReference};
 use ::store::StoreBatch;
 
 /// Calls only: no prerequisite phase, no declared target; all 250 rows must be tried and then parked.
 fn project() -> TempStore {
-    let t = TempStore::new("in-batch-progress");
+    let t = crate::support::temp_store("in-batch-progress");
     let references: Vec<_> = (1..=250)
         .map(|line| UnresolvedReference {
             from_node_id: "caller".into(),
@@ -43,7 +43,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let ctx = StoreContext::new(&t.store, t.root());
         let mut reports = Vec::new();
         let mut pending = Vec::new();
-        let out = resolve_store_references_with_progress(&t.store, &ctx, None, 120, &mut |n| {
+        let out = resolve_store_references_with_progress(&resolve_store_parallel::store_writer(&t.store), &ctx, None, 120, &mut |n| {
             reports.push(n);
             pending.push(
                 t.store
@@ -72,7 +72,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let mut reports = Vec::new();
         let mut pending = Vec::new();
         let out = resolve_store_references_in_files_with_progress(
-            &t.store,
+            &resolve_store_parallel::store_writer(&t.store),
             &ctx,
             None,
             &["a.ts".into()],

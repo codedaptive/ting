@@ -13,3 +13,10 @@ cli = { path = "../cli" }
 
 [features]
 test-support = []
+
+[dev-dependencies]
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+resolve-synthesis = { path = "../resolve-synthesis" }
+resolve-store-driver = { path = "../resolve-store-driver" }
+resolve-base-store = { path = "../resolve-base-store" }

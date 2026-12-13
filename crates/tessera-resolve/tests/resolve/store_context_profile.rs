@@ -2,12 +2,11 @@
 //! without time.
 
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_each_call_counts_the_method_and_its_reads", || {
-        let t = TempStore::new("profile-calls");
+        let t = crate::support::temp_store("profile-calls");
         let ctx = StoreContext::new(&t.store, t.root());
         ctx.get_nodes_by_name("a");
         ctx.get_nodes_by_name("b");
@@ -30,7 +29,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
     }),
     ("zit_a_nested_method_call_adds_no_time", || {
-        let t = TempStore::new("profile-nested");
+        let t = crate::support::temp_store("profile-nested");
         t.write("src/a.ts", "a\nb\n");
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(ctx.read_lines("src/a.ts").is_some());

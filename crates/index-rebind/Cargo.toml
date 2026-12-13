@@ -5,10 +5,14 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
+resolve-const-alias = { path = "../resolve-const-alias" }
+resolve-store-results = { path = "../resolve-store-results" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-base-store = { path = "../resolve-base-store" }
 index-resolution = { path = "../index-resolution" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 shared = { path = "../shared" }
 store = { path = "../store" }
