@@ -4,5 +4,3 @@
 
 mod split_identifier_segments;
 pub use split_identifier_segments::split_identifier_segments;
-#[cfg(test)]
-mod split_identifier_segments_tests;

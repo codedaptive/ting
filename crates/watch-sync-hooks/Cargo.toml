@@ -1,0 +1,16 @@
+[package]
+name = "watch-sync-hooks"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+shared = { path = "../shared" }
+watch-sync-metadata = { path = "../watch-sync-metadata" }
+watch-sync-schedule = { path = "../watch-sync-schedule" }
+watcher-policy = { path = "../watcher-policy" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

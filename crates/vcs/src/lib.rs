@@ -1,10 +1,7 @@
-//! The version-control seam: the part of ccvcslib v0.6.8's public surface this workspace uses, re-exported. That is
-//! the trait `Vcs`, its implementation `GitVcs`, the environment policy `GitEnvPolicy`, the ignore-rule answer types
-//! `IgnoreRuleFile` and `IgnoreRole`, the call control `CallControl` (a deadline and a cancel handle), and the types
-//! the questions answer with, `VcsError` and its `VcsFailure` among them.
+//! Version control for Ting. Both sets of questions use the same Git client and error types.
 
-pub use ccvcslib::{
-    CallControl, ChangeKind, ChangedPath, Changes, ChangesSince, GitEnvPolicy, GitVcs, IgnoreRole, IgnoreRuleFile,
-    OwnRepository, PathContent, Revision, SiblingWorkingCopy, UncommittedPath, Vcs, VcsError, VcsFailure,
-    WorkingCopyFiles, WorktreeLink,
+pub use vcs_history::{ChangeKind, ChangedPath, Changes, ChangesSince, Revision};
+pub use vcs_worktree::{
+    CallControl, GitEnvPolicy, GitVcs, IgnoreRole, IgnoreRuleFile, OwnRepository, PathContent,
+    SiblingWorkingCopy, UncommittedPath, Vcs, VcsError, VcsFailure, WorkingCopyFiles, WorktreeLink,
 };

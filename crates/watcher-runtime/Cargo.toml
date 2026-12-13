@@ -1,0 +1,16 @@
+[package]
+name = "watcher-runtime"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+watcher-worker = { path = "../watcher-worker" }
+notify.workspace = true
+source-files = { path = "../source-files" }
+watcher-bursts = { path = "../watcher-bursts" }
+watcher-events = { path = "../watcher-events" }
+watcher-policy = { path = "../watcher-policy" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

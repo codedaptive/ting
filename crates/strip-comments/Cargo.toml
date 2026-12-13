@@ -5,7 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-regex.workspace = true
+strip-comments-languages = { path = "../strip-comments-languages" }
+strip-comments-rust = { path = "../strip-comments-rust" }
+strip-comments-strings = { path = "../strip-comments-strings" }
 
 [features]
 test-support = []

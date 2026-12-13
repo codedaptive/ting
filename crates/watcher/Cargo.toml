@@ -5,13 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-notify.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-vcs = { path = "../vcs" }
-
-[dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+watcher-bursts = { path = "../watcher-bursts" }
+watcher-events = { path = "../watcher-events" }
+watcher-policy = { path = "../watcher-policy" }
+watcher-runtime = { path = "../watcher-runtime" }
+watcher-scope = { path = "../watcher-scope" }
 
 [features]
 test-support = []
