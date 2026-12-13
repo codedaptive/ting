@@ -5,12 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-extract-base = { path = "../extract-base" }
-kernel = { path = "../kernel" }
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-tree-sitter.workspace = true
-tree-sitter-erlang.workspace = true
+extract-erlang-walker = { path = "../extract-erlang-walker" }
 
 [features]
 test-support = []

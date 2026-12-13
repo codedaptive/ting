@@ -1,3 +1,3 @@
 //! Objective-C extraction hooks for the shared native tree-sitter walker.
 
-pub mod objc;
+pub use extract_objc_walker as objc;

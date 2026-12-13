@@ -1,3 +1,3 @@
 //! Terraform (HCL) extraction hooks for the shared native tree-sitter walker.
 
-pub mod terraform;
+pub use extract_terraform_blocks as terraform;

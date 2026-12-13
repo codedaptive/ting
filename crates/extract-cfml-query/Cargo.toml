@@ -1,0 +1,12 @@
+[package]
+name = "extract-cfml-query"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+kernel-grammars.workspace = true
+shared = { path = "../shared" }
+tree-sitter.workspace = true
+tree-sitter-language.workspace = true
