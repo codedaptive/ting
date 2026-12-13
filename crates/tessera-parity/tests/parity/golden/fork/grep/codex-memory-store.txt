@@ -1,0 +1,34 @@
+"CodexMemoryStore" — 20 hits in 6 symbols across 4 files (searched 103 indexed files)
+
+EnableCommand.enableCodexMemory · method · apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift:L73-L153 · 1 in-edges
+  L89: let previous = CodexMemoryStore.load(homeDirectory: home)
+  L144: try CodexMemoryStore.save(configuration, homeDirectory: home)
+
+DisableCommand.disableCodexMemory · method · apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift:L337-L357 · 1 in-edges
+  L340: guard var feature = CodexMemoryStore.load(homeDirectory: home), feature.enabled else {
+  L355: try CodexMemoryStore.save(feature, homeDirectory: home)
+
+CodexMemoryStore · enum · apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:L110-L150 · 0 in-edges
+  L110: public enum CodexMemoryStore {
+
+CodexHookCommand.run · method · apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift:L15-L101 · 0 in-edges
+  L22: var state = CodexMemoryStore.loadState(sessionID: sessionID, homeDirectory: home)
+  L28: try? CodexMemoryStore.saveState(state, sessionID: sessionID, homeDirectory: home)
+  L37: try? CodexMemoryStore.saveState(state, sessionID: sessionID, homeDirectory: home)
+  L41: try? CodexMemoryStore.saveState(state, sessionID: sessionID, homeDirectory: home)
+  L54: try? CodexMemoryStore.saveState(state, sessionID: sessionID, homeDirectory: home)
+  L63: try? CodexMemoryStore.saveState(state, sessionID: sessionID, homeDirectory: home)
+  L64: guard let config = CodexMemoryStore.load(homeDirectory: home),
+  L88: try? CodexMemoryStore.saveState(state, sessionID: sessionID, homeDirectory: home)
+  L96: CodexMemoryStore.removeState(sessionID: sessionID, homeDirectory: home)
+
+CodexMemoryDoctorCommand.run · method · apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift:L128-L190 · 0 in-edges
+  L133: let feature = CodexMemoryStore.load(homeDirectory: home)
+
+CodexMemoryTests.secureState · method · apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift:L41-L57 · 0 in-edges
+  L45: try CodexMemoryStore.save(CodexMemoryConfiguration(), homeDirectory: home)
+  L48: try CodexMemoryStore.saveState(state, sessionID: "thread/unsafe", homeDirectory: home)
+  L49: #expect(CodexMemoryStore.load(homeDirectory: home)?.mode == .augment)
+  L50: #expect(CodexMemoryStore.loadState(sessionID: "thread/unsafe", homeDirectory: home).observedMOOTWrite)
+  L55: CodexMemoryStore.removeState(sessionID: "thread/unsafe", homeDirectory: home)
+--- exit 0 ---

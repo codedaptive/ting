@@ -1,0 +1,44 @@
+"insertEntry" — 20 hits in 11 symbols across 2 files (searched 1808 indexed files)
+
+OutboxStore.remintAll · method · packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:L396-L437 · 5 in-edges
+  L435: try await insertEntry(reminted, to: storage)
+
+OutboxStore.insertEntry · method · packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:L444-L446 · 5 in-edges
+  L444: static func insertEntry(_ entry: OutboxEntry, to storage: any Storage) async throws {
+  L445: try await insertEntry(entry, to: storage.rowStore)
+
+FedOutboxStore.insertEntry · method · packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:L313-L319 · 4 in-edges
+  L313: static func insertEntry(
+  L318: try await insertEntry(entry, to: storage.rowStore, table: table)
+
+OutboxStore.insertEntry · method · packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:L450-L452 · 1 in-edges
+  L450: static func insertEntry(_ entry: OutboxEntry, to transaction: any StorageTransaction) async throws {
+  L451: try await insertEntry(entry, to: transaction.rowStore)
+
+FedOutboxStore.append · method · packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:L176-L231 · 1 in-edges
+  L202: try await insertEntry(entry, to: rowStore, table: table)
+  L225: try await insertEntry(entry, to: rowStore, table: table)
+  L230: try await insertEntry(entry, to: rowStore, table: table)
+
+FedOutboxStore.insertEntry · method · packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:L323-L329 · 1 in-edges
+  L323: static func insertEntry(
+  L328: try await insertEntry(entry, to: transaction.rowStore, table: table)
+
+OutboxStore.append · method · packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:L76-L171 · 0 in-edges
+  L97: try await insertEntry(entry, to: rowStore)
+  L165: try await insertEntry(entryToInsert, to: rowStore)
+  L170: try await insertEntry(entry, to: rowStore)
+
+OutboxStore · enum · packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:L38-L530 · 0 in-edges
+  L441: // insertEntry is internal (not private) so remintAll and future within-module
+  L448: /// Transactional variant of `insertEntry(_:to:)`. See `append(entry:to
+
+OutboxStore.insertEntry · method · packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:L460-L482 · 0 in-edges
+  L460: private static func insertEntry(_ entry: OutboxEntry, to rowStore: any RowStore) async throws {
+
+FedOutboxStore · enum · packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:L129-L375 · 0 in-edges
+  L321: /// Transactional variant of `insertEntry(_:to:table:)`. See `append(entry:to
+
+FedOutboxStore.insertEntry · method · packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:L338-L354 · 0 in-edges
+  L338: private static func insertEntry(
+--- exit 0 ---
