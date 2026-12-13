@@ -8,6 +8,7 @@ publish.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]

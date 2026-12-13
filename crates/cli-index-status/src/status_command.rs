@@ -5,7 +5,7 @@ use super::parse_status_args::parse_status_args;
 use cli_index_report::render_not_initialized;
 use ::cli_support::{ask_server_command, cli_data_folder, ControlFailure, GlyphChoice, Glyphs};
 use ::server_core::protocol::CliCommandRequest;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::index_dir_in;
 use std::collections::BTreeMap;

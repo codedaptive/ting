@@ -11,4 +11,4 @@ resolve-base = { path = "../resolve-base" }
 shared = { path = "../shared" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

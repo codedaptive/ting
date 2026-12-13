@@ -1,14 +1,14 @@
 use index_git::INDEXED_AT_COMMIT_KEY;
 use index_overlay::{base_claim, overlay_changes, OverlayError, FOLD_IN_KEY};
-use repo_state::{
-    git::{fake_vcs::FakeVcs, temp_dir},
-    ChangeKind, ChangedPath, Revision,
-};
+use vcs_fake::Repository;
+use shared::test_repo::TempDir;
+use ccvcslib::Vcs;
+use vcs_steps::Step;
 use store::Store;
 
 #[test]
 fn a_fold_prevents_a_new_base_claim_and_an_incomplete_job_is_reported() {
-    let dir = temp_dir("base");
+    let dir = TempDir::new("base");
     let store = Store::open_writer(&dir.join("base.db")).unwrap();
     assert!(matches!(base_claim(&store), Err(OverlayError::BaseMoving)));
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "head", 1).unwrap();
@@ -22,19 +22,23 @@ fn a_fold_prevents_a_new_base_claim_and_an_incomplete_job_is_reported() {
 
 #[test]
 fn an_absent_sparse_path_stays_in_the_base_while_deleted_or_dirty_paths_are_removed() {
-    let vcs = FakeVcs {
-        revision: Box::new(|_| Ok(Revision("head".into()))),
-        changed_between: Box::new(|_, _, _| {
-            Ok(vec![
-                ChangedPath { path: "sparse".into(), kind: ChangeKind::Changed },
-                ChangedPath { path: "edited".into(), kind: ChangeKind::Changed },
-                ChangedPath { path: "deleted".into(), kind: ChangeKind::Deleted },
-            ])
-        }),
-        dirty_paths: Box::new(|_| Ok(vec!["edited".into(), "gone".into(), "added".into()])),
-        ..FakeVcs::default()
-    };
-    let changes = overlay_changes(&vcs, std::path::Path::new("."), &Revision("base".into()), &|p| {
+    let vcs = Repository::default();
+    let root = std::path::Path::new(".");
+    vcs.make_repository(root).unwrap();
+    for path in ["sparse", "edited", "deleted", "gone"] {
+        vcs.apply(root, Step::Write(path, "original")).unwrap();
+    }
+    vcs.stage_all(root).unwrap();
+    let base = vcs.commit_index(root, "a", "a@b", "base").unwrap();
+    for step in [Step::Write("sparse", "new"), Step::Write("edited", "new"), Step::Remove("deleted")] {
+        vcs.apply(root, step).unwrap();
+    }
+    vcs.stage_all(root).unwrap();
+    vcs.commit_index(root, "a", "a@b", "head").unwrap();
+    for step in [Step::LeaveOut("sparse"), Step::Write("edited", "dirty"), Step::Remove("gone"), Step::Write("added", "new")] {
+        vcs.apply(root, step).unwrap();
+    }
+    let changes = overlay_changes(&vcs, root, &base, &|p| {
         matches!(p, "added" | "edited")
     })
     .unwrap();
@@ -60,20 +64,20 @@ fn fold_skips_the_environment_folder_without_scan_settings() {
         return;
     }
 
-    let dir = temp_dir("fold-folder");
+    let dir = TempDir::new("fold-folder");
     let root = dir.join("project");
     std::fs::create_dir(&root).unwrap();
     let store = Store::open_writer(&dir.join("base.db")).unwrap();
-    let vcs = FakeVcs {
-        revision: Box::new(|_| Ok(Revision("head".into()))),
-        changed_between: Box::new(|_, _, _| Ok(vec![])),
-        dirty_paths: Box::new(|_| Ok(vec![".side-index/data.rs".into()])),
-        ..FakeVcs::default()
-    };
+    let vcs = Repository::default();
+    vcs.make_repository(&root).unwrap();
+    let base = vcs.commit_index(&root, "a", "a@b", "base").unwrap();
+    vcs.commit_index(&root, "a", "a@b", "head").unwrap();
+    vcs.apply(&root, Step::Write(".side-index/data.rs", "fn data() {}")).unwrap();
     let digest = scope_digest(&vcs, &root);
+    let dirty = serde_json::json!({"commit": base.0, "paths": []}).to_string();
     let metadata = [
-        (INDEXED_AT_COMMIT_KEY, "base"),
-        (INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"base","paths":[]}"#),
+        (INDEXED_AT_COMMIT_KEY, base.0.as_str()),
+        (INDEXED_DIRTY_PATHS_KEY, &dirty),
         (SCOPE_DIGEST_KEY, &digest),
     ];
     store.finish_index_job(&Default::default(), &metadata, 1).unwrap();

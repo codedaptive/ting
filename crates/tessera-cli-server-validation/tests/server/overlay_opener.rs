@@ -11,7 +11,7 @@ use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
-use ::repo_state::{GitVcs, Revision};
+use ccvcslib::{GitVcs, Revision};
 use ::store::{location::{database_path, DEFAULT_INDEX_DIR}, LayeredStore, Store};
 use serde_json::Value;
 

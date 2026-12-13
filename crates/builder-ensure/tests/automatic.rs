@@ -1,10 +1,10 @@
 use builder_holds::{BuilderServiceOptions, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::sync::Arc;
 
 fn fixture() -> Arc<ServiceShared> {
-    let state = temp_dir("builder-fixture");
+    let state = TempDir::new("builder-fixture");
     let queue = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     let options = BuilderServiceOptions {
         state_dir: state.to_path_buf(),
@@ -30,7 +30,7 @@ use store::{location::database_path_in, Store};
 #[test]
 fn repeated_requests_share_the_build_but_another_folder_gets_its_own_job() {
     let shared = fixture();
-    let root = temp_dir("ensure");
+    let root = TempDir::new("ensure");
     let path = root.to_str().unwrap();
     for folder in [None, None, Some("alternate")] {
         assert!(matches!(ensure_root(&shared, path, folder), EnsureOutcome::Building { .. }));
@@ -46,7 +46,7 @@ fn repeated_requests_share_the_build_but_another_folder_gets_its_own_job() {
 fn disabling_automatic_seeding_prevents_cold_builds_but_explicit_seed_checks_the_chosen_folder() {
     let mut shared = fixture();
     Arc::get_mut(&mut shared).unwrap().options.env = Arc::new(|key| (key == "CCTING_NO_AUTO_SEED").then(|| "1".into()));
-    let root = temp_dir("explicit-seed");
+    let root = TempDir::new("explicit-seed");
     Store::open_writer(&database_path_in(&root, Some("alternate"))).unwrap().close().unwrap();
     assert!(matches!(ensure_root(&shared, root.to_str().unwrap(), None), EnsureOutcome::NoIndex { .. }));
     assert_eq!(seed_worktree(&shared, &root, None), SeedOutcome::NoSibling);

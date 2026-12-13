@@ -1,7 +1,7 @@
 //! `handle_module_path`: C1's answer in the shape `ProjectTool` serves.
 
 use super::answer_module_path;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};

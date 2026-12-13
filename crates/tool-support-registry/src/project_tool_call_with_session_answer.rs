@@ -1,6 +1,6 @@
 //! `ProjectTool::call_with_session_answer`: the shared project path with a session's trusted context.
 use crate::project_tool::ProjectTool;
-use repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use server_core::protocol::{SessionCall, ToolCall, ToolResult};
 use tool_support_project::IndexedProject;

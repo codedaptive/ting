@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) fn cases(cases: &mut crate::Cases) {
     cases.check("rit_first_sync_records_a_snapshot_and_reopens_nothing", move || {
-        let root = temp_dir("config-first-sync-public");
+        let root = TempDir::new("config-first-sync-public");
         let store = Store::open_writer(&root.join("index.db")).unwrap();
         let nodes = [hand_node("a", "a.rs"), hand_node("b", "b.rs")];
         let metadata = serde_json::json!({"refName": "b", "refKind": "calls"}).as_object().unwrap().clone();

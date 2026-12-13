@@ -7,7 +7,7 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ::index_status::INDEX_STATE_KEY;
-use ::repo_state_git::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 use ::store_location::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
 use ::graph_data::{IndexCompletion, StoreBatch};

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccvcslib.workspace = true
 index-changes = { path = "../index-changes" }
 index-frameworks = { path = "../index-frameworks" }
 index-git = { path = "../index-git" }
@@ -16,7 +17,7 @@ index-stamps = { path = "../index-stamps" }
 index-status = { path = "../index-status" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-repo-state = { path = "../repo-state" }
+repo-state-candidates = { path = "../repo-state-candidates" }
 resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 search = { path = "../search" }
@@ -29,5 +30,4 @@ source-model = { path = "../source-model" }
 
 [dev-dependencies]
 index-build = { path = "../index-build", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
-shared = { path = "../shared" }
+shared = { path = "../shared", features = ["test-support"] }

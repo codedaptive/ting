@@ -18,7 +18,7 @@ use index_engine::sync_paths;
 use index_search::NoSearchSink;
 use index_sync::SyncResult;
 use index_git::INDEXED_AT_COMMIT_KEY;
-use ::repo_state::{Revision, Vcs};
+use ccvcslib::{Revision, Vcs};
 use ::source_data::ScanSkipStats;
 use ::store::{Store, StoreBatch};
 use ::watcher::ChangeSet;

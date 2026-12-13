@@ -4,7 +4,7 @@ use builder_queue::{JobKind, QueuedJob};
 use index::overlay::sync_base;
 use index::project_index::sync_project_with_store;
 use index::{new_index_result, IndexOptions, SyncResult};
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::Path;
 use std::sync::Arc;
 use store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};

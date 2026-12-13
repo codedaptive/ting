@@ -8,6 +8,6 @@ use std::path::PathBuf;
 pub struct SiblingIndex {
     /// Canonical, as `list_git_worktrees` reports it.
     pub worktree: PathBuf,
-    pub commit: Option<String>,
+    pub commit: Option<ccvcslib::Revision>,
     pub indexed: bool,
 }

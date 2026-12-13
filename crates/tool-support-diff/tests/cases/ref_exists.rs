@@ -1,14 +1,18 @@
-use crate::fake_vcs::FakeVcs;
-use ::ccvcslib::{Revision, VcsError};
+use ccvcslib::{Vcs, VcsError};
 use std::path::Path;
 use tool_support_diff::ref_exists;
+use vcs_fake::Repository;
+use vcs_steps::Step;
 
 #[test]
 fn ref_exists_requires_a_resolved_revision() {
-    for (resolution, expected) in
-        [(Ok(Some(Revision("object-id".into()))), true), (Ok(None), false), (Err(VcsError::Unavailable), false)]
-    {
-        let vcs = FakeVcs { resolution, ..Default::default() };
-        assert_eq!(ref_exists(&vcs, Path::new("/repo"), "main"), expected);
-    }
+    let root = Path::new("/repo");
+    let vcs = Repository::default();
+    vcs.make_repository(root).unwrap();
+    vcs.commit_index(root, "a", "a@b", "init").unwrap();
+    vcs.apply(root, Step::Tag("main")).unwrap();
+    assert!(ref_exists(&vcs, root, "main"));
+    assert!(!ref_exists(&vcs, root, "missing"));
+    vcs.apply(root, Step::Fail("resolve_revision", VcsError::Unavailable)).unwrap();
+    assert!(!ref_exists(&vcs, root, "main"));
 }

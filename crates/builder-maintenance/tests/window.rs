@@ -1,10 +1,10 @@
 use builder_holds::{BuilderServiceOptions, HoldKey, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::sync::Arc;
 
 fn fixture() -> Arc<ServiceShared> {
-    let state = temp_dir("builder-fixture");
+    let state = TempDir::new("builder-fixture");
     let queue = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     let options = BuilderServiceOptions {
         state_dir: state.to_path_buf(),
@@ -31,7 +31,7 @@ use store::{location::database_path_in, Store};
 #[test]
 fn a_vanished_index_releases_the_held_folder_but_keeps_an_opening_one_and_an_existing_index() {
     let shared = fixture();
-    let root = temp_dir("gone");
+    let root = TempDir::new("gone");
     Store::open_writer(&database_path_in(&root, Some("live"))).unwrap().close().unwrap();
     let key = |name| HoldKey::of(&root, Some(name));
     let mut state = shared.lock();
@@ -54,7 +54,7 @@ fn a_vanished_index_releases_the_held_folder_but_keeps_an_opening_one_and_an_exi
 #[test]
 fn a_hold_another_process_owns_is_a_failed_step_naming_its_root() {
     let shared = fixture();
-    let root = temp_dir("truncate-not-owner");
+    let root = TempDir::new("truncate-not-owner");
     let key = HoldKey::of(&root, None);
     let mut hold = Hold::opening(1);
     hold.phase = HoldPhase::Held;

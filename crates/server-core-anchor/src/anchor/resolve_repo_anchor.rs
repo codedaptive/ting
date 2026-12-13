@@ -1,10 +1,10 @@
 //! The anchor of a launch directory.
 
 use super::RepoAnchor;
-use ::shared::git::canonical_path;
-use ::shared::git::default_vcs;
-use ::shared::git::git_common_dir;
-use ::shared::git::working_copy_root;
+use ::shared_paths::canonical_path;
+use shared_git::default_vcs;
+use vcs_worktree::common_dir;
+use vcs_worktree::working_copy_root;
 use std::path::Path;
 
 /// The anchor of `launch_dir`. The directory need not exist (a client can report one that has since gone):
@@ -13,7 +13,7 @@ use std::path::Path;
 /// directory the inside check (same common dir) could not recognise.
 pub fn resolve_repo_anchor(launch_dir: &Path) -> RepoAnchor {
     let launch_dir = canonical_path(launch_dir);
-    let common_dir = git_common_dir(&launch_dir);
+    let common_dir = common_dir(&shared_git::default_vcs(), &launch_dir);
     let root = match (&common_dir, working_copy_root(&default_vcs(), &launch_dir)) {
         (Some(_), Some(root)) => root,
         _ => launch_dir.clone(),

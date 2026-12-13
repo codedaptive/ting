@@ -1,4 +1,4 @@
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::nearest_index_root_in;
 use ::server_core::projects::ProjectHandle;

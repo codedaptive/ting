@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{classify_nested_repository_vcs, NestedRepository, NestedVerdict};
-use crate::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `nestedRepositoryBelow`: `classify_nested_repository_vcs`'s repository when it is nested, or when the
 /// version-control system failed only on the index root's side after the path's repository was found nested; `None`

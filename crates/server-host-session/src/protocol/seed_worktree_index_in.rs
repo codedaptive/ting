@@ -3,7 +3,8 @@
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
-use ::shared::git::{canonical_path, git_root_by_stat};
+use shared_paths::canonical_path;
+use vcs_worktree::root_by_stat;
 use ::server_core::anchor::{RepoAnchor, index_root_admission, select_index_root_for_call};
 use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
 use ::server_core::protocol::unseeded_worktree_note::unseeded_worktree_note;
@@ -86,7 +87,7 @@ fn ensure_and_remember(
     let (worktree, unbuilt) = match outcome {
         ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
         ProjectEnsureOutcome::None { worktree, unbuilt: None } => {
-            (worktree.or_else(|| git_root_by_stat(project_path)), None)
+            (worktree.or_else(|| root_by_stat(&shared_git::default_vcs(), project_path)), None)
         }
         ProjectEnsureOutcome::Ready { .. } => (None, None),
         ProjectEnsureOutcome::Building { .. } => unreachable!(),

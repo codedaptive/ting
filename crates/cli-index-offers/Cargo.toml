@@ -6,10 +6,10 @@ publish.workspace = true
 
 [dependencies]
 builder = { path = "../builder" }
+ccvcslib.workspace = true
 cli-index-progress = { path = "../cli-index-progress" }
 cli-support = { path = "../cli-support" }
 index = { path = "../index" }
-repo-state = { path = "../repo-state" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 watcher = { path = "../watcher" }
@@ -18,5 +18,5 @@ source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }

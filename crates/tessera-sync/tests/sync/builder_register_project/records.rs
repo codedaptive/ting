@@ -2,8 +2,8 @@ use super::*;
 
 pub(super) fn cases(cases: &mut crate::Cases) {
     cases.check("zit_s124_first_registration_writes_the_record", move || {
-        let state = temp_dir("registry-first-state");
-        let root = temp_dir("registry-first-root");
+        let state = TempDir::new("registry-first-state");
+        let root = TempDir::new("registry-first-root");
         let record = first_registration(&state, &root);
         let stored: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(record_path(&state, root.to_str().unwrap())).unwrap(),
@@ -29,8 +29,8 @@ pub(super) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check("zit_s124_empty_options_preserve_existing_registration", move || {
-        let state = temp_dir("registry-preserve-state");
-        let root = temp_dir("registry-preserve-root");
+        let state = TempDir::new("registry-preserve-state");
+        let root = TempDir::new("registry-preserve-root");
         let first = first_registration(&state, &root);
         let next = register_project(&state, &root, &RegisterOptions::default()).unwrap();
         assert_eq!(next.registered_at, first.registered_at);
@@ -40,8 +40,8 @@ pub(super) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check("zit_s124_new_nonce_and_common_dir_replace_existing_values", move || {
-        let state = temp_dir("registry-replace-state");
-        let root = temp_dir("registry-replace-root");
+        let state = TempDir::new("registry-replace-state");
+        let root = TempDir::new("registry-replace-root");
         let first = first_registration(&state, &root);
         let next = register_project(&state, &root, &RegisterOptions {
             seeded: false,
@@ -56,8 +56,8 @@ pub(super) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check("zit_s124_registration_leaves_no_temporary_or_lock_files", move || {
-        let state = temp_dir("registry-clean-state");
-        let root = temp_dir("registry-clean-root");
+        let state = TempDir::new("registry-clean-state");
+        let root = TempDir::new("registry-clean-root");
         first_registration(&state, &root);
         register_project(&state, &root, &RegisterOptions::default()).unwrap();
         let entries: Vec<_> = std::fs::read_dir(state.join("projects"))
@@ -69,8 +69,8 @@ pub(super) fn cases(cases: &mut crate::Cases) {
 
     #[cfg(unix)]
     cases.check("zit_s124_registration_stores_canonical_root_through_symlink", move || {
-        let state = temp_dir("registry-symlink-state");
-        let root = temp_dir("registry-symlink-root");
+        let state = TempDir::new("registry-symlink-state");
+        let root = TempDir::new("registry-symlink-root");
         let link = state.join("root-link");
         std::os::unix::fs::symlink(&root, &link).unwrap();
         let record = first_registration(&state, &link);

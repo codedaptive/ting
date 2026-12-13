@@ -1,10 +1,10 @@
 use builder_registry::*;
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::{fs, io, time::Duration};
 
 #[test]
 fn repinning_and_reregistration_preserve_the_seed_and_original_registration() {
-    let dir = temp_dir("pin");
+    let dir = TempDir::new("pin");
     let options = RegisterOptions {
         seeded: true,
         seed_nonce: Some("original".into()),
@@ -22,7 +22,7 @@ fn repinning_and_reregistration_preserve_the_seed_and_original_registration() {
 
 #[test]
 fn settlement_refuses_a_changed_record_and_removes_an_unchanged_layer_with_its_record() {
-    let dir = temp_dir("settle");
+    let dir = TempDir::new("settle");
     let options = RegisterOptions { kind: Some(ProjectKind::Index), base: Some("/base".into()), ..Default::default() };
     let old = register_project(&dir, &dir, &options).unwrap();
     let pinned = pin_project(&dir, &dir).unwrap();
@@ -45,8 +45,8 @@ fn settlement_refuses_a_changed_record_and_removes_an_unchanged_layer_with_its_r
 
 #[test]
 fn replacing_an_index_rolls_back_a_failed_drop_and_fixes_the_base_after_success() {
-    let state = temp_dir("layer");
-    let root = temp_dir("layer-root");
+    let state = TempDir::new("layer");
+    let root = TempDir::new("layer-root");
     let opts = RegisterOptions { kind: Some(ProjectKind::Overlay), base: Some("/base".into()), ..Default::default() };
     let error = register_project_with(&state, &root, &opts, &|_| Err(io::Error::other("busy"))).unwrap_err();
     assert_eq!(error.to_string(), "busy");
@@ -62,7 +62,7 @@ fn replacing_an_index_rolls_back_a_failed_drop_and_fixes_the_base_after_success(
 
 #[test]
 fn recovery_replaces_a_stale_lock_but_leaves_a_new_owners_lock_alone() {
-    let state = temp_dir("recover-lock");
+    let state = TempDir::new("recover-lock");
     let root = "/root";
     fs::create_dir_all(registry_dir(&state)).unwrap();
     let lock = record_path(&state, root).with_extension("json.lock");
@@ -83,7 +83,7 @@ fn rit_a_lock_a_live_other_process_holds_is_an_error_and_is_left_byte_for_byte()
     use builder_folder::live_holder::LiveHolder;
     use std::cell::Cell;
 
-    let dir = temp_dir("record-lock-live-other");
+    let dir = TempDir::new("record-lock-live-other");
     let root = "/x/worktree";
     let holder = LiveHolder::start();
     let mut name = record_path(&dir, root).into_os_string();

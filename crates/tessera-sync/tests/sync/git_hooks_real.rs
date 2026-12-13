@@ -8,7 +8,7 @@ use ::index_hooks::install_git_sync_hook_vcs;
 use ::index_hooks::is_git_repo_vcs;
 use ::index_hooks::is_sync_hook_installed_vcs;
 use ::index_hooks::remove_git_sync_hook_vcs;
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::index_hooks::DEFAULT_SYNC_HOOKS;
 
 use crate::support::{git, temp_tree, write};

@@ -10,27 +10,38 @@ use std::time::{Duration, Instant};
 use store::{Store, StoreError};
 use workers::{wait_until, Project, LIMIT, LONG};
 
+// A join drops its unused worker closure before waiting on the existing answer.
+// The zero budget and panic clock ensure that only a join can succeed.
+fn join(root: &std::path::Path, database: &std::path::Path, signal: mpsc::Sender<()>)
+    -> Result<Option<PendingChangeCounts>, StoreError>
+{
+    let reader = Store::open_reader(database).unwrap();
+    let options = ChangesSinceIndexOptions {
+        timeout: Duration::ZERO,
+        clock: &|| panic!("joiners inherit the owner's clock"),
+        ..Default::default()
+    };
+    changes_since_index_with_phases(root, &reader, &options, Arc::new(move |_, _| {
+        let _ = &signal;
+        panic!("joiner started a second scan");
+    }))
+}
+
 #[test]
 fn rit_shared_measurement_store_error_reaches_every_caller() {
-    let _guard = measurement_test_lock();
+    let _guard = crate::MEASUREMENTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let project = Project::new("shared-measurement-error");
     let root = &project.root;
     let database = project.db.path();
     let mut owner = project.hold(MeasurementPhase::Reader, false);
     let (first, second) = std::thread::scope(|scope| {
         // Open both callers' readers before removing the index. Only the worker will see it gone.
-        let joiner = scope.spawn(|| {
-            let reader = Store::open_reader(database).unwrap();
-            let options = ChangesSinceIndexOptions {
-                timeout: Duration::ZERO,
-                ..Default::default()
-            };
-            changes_since_index(root, &reader, &options)
-        });
-        let joined = wait_until(|| waiters(root) == 2);
+        let (signal, dropped) = mpsc::channel();
+        let joiner = scope.spawn(move || join(root, database, signal));
+        let joined = dropped.recv_timeout(LIMIT);
         let removed = std::fs::remove_file(database);
         owner.release();
-        assert!(joined);
+        assert_eq!(joined, Err(mpsc::RecvTimeoutError::Disconnected));
         removed.unwrap();
         (owner.answer().unwrap_err(), joiner.join().unwrap().unwrap_err())
     });
@@ -53,7 +64,7 @@ fn rit_shared_measurement_store_error_reaches_every_caller() {
 
 #[test]
 fn a_late_old_settlement_does_not_remove_a_new_pending_entry_for_the_same_root() {
-    let _guard = measurement_test_lock();
+    let _guard = crate::MEASUREMENTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let project = Project::new("late-settlement");
     let root = &project.root;
     let database = project.db.path();
@@ -90,17 +101,18 @@ fn a_late_old_settlement_does_not_remove_a_new_pending_entry_for_the_same_root()
         ready.recv_timeout(LONG).unwrap();
         end_freshness_measurements();
         let mut new = project.hold(MeasurementPhase::Hashes, false);
-        assert_eq!(waiters(root), 1);
         drop(resume);
         assert_eq!(old.join().unwrap().unwrap(), None);
-        assert_eq!(
-            waiters(root),
-            1,
-            "the new entry must survive the old owner's settlement"
-        );
+        let (signal, dropped) = mpsc::channel();
+        let joiner = scope.spawn(move || join(root, database, signal));
+        let joined = dropped.recv_timeout(LIMIT);
         new.release();
+        assert_eq!(joined, Err(mpsc::RecvTimeoutError::Disconnected));
+        assert_eq!(joiner.join().unwrap().unwrap(), Some(PendingChangeCounts::default()));
         assert_eq!(new.answer().unwrap(), Some(PendingChangeCounts::default()));
     });
 }
 
 mod slots;
+
+static MEASUREMENTS: std::sync::Mutex<()> = std::sync::Mutex::new(());

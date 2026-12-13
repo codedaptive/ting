@@ -20,15 +20,16 @@ search = { path = "../search" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 
-repo-state = { path = "../repo-state", optional = true }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [features]
-test-support = ["repo-state/test-support"]
+test-support = ["shared/test-support"]
 
 [dev-dependencies]
+ccvcslib.workspace = true
 index-build = { path = ".", features = ["test-support"] }
 index-workers = { path = "../index-workers", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }

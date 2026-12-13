@@ -13,7 +13,7 @@ use crate::overlay_build_key::FOLD_IN_KEY;
 use index_project::{settle_search, sync_project_with_store_counted};
 use index_types::{now_ms, IndexOptions, IndexProgress};
 use index_sync::SyncResult;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 use ::search::search::corpus::SearchWriter;
 use ::source_files::env_index_folder;
 use ::store::{Store, StoreError};

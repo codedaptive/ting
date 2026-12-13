@@ -3,10 +3,10 @@
 use std::fs;
 use std::path::Path;
 
-use ::repo_state::engine::path_change::PathChange;
-use ::source_model::{hash_content, indexed_text};
-use ::source_files_limits::{read_bounded_source, stat_of};
+use ::repo_state_candidates::path_change::PathChange;
 use ::source_data::SourceStat;
+use ::source_files_limits::{read_bounded_source, stat_of};
+use ::source_model::{hash_content, indexed_text};
 
 /// The fork's per-path reconcile in `sync` for `root`/`path`: `tracked_hash` is the stored content hash (`None` when
 /// not indexed), `tracked_stat` its optional size and whole-ms mtime, `never_parsed` whether its grammar failed

@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 
 use ::server_core::protocol::ToolResult;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_support::project::IndexedProject;
 
 use super::handle_node_js_offset::handle_node_js_offset;

@@ -6,7 +6,7 @@ use cli_host_validation::ORPHANS_OPTIONS;
 use cli_host_validation::orphans_tool_args;
 use cli_host_validation::parse_orphans_cli_args;
 use ::cli_support::Glyphs;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::tool_orphans::orphans::base_required;
 use std::io::Write;
 use std::path::Path;

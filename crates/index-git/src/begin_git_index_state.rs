@@ -10,7 +10,7 @@ use crate::indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
 use crate::indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
 use ::store::Store;
 use ::store::StoreError;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `beginGitIndexState`, run before a build (`full`, every file) or a sync (`full` for a whole-tree
 /// reconcile, not for named paths) reads a file. Takes HEAD (`vcs.revision`, empty when it cannot answer), the

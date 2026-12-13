@@ -1,7 +1,7 @@
 //! Sync integration tests for seeding from a sibling worktree.
 
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
-use ::repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use serde_json::json;
 use ::store_location::{database_path, index_dir, is_initialized};
 use ::store_schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};

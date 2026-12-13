@@ -8,7 +8,7 @@ use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_rep
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{ErrorCode, ToolResult};
-use ::shared::git::{canonical_path, resolve_path};
+use ::shared_paths::{canonical_path, resolve_path};
 use serde_json::{json, Value};
 use std::path::Path;
 

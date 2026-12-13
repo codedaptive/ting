@@ -5,10 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-repo-state = { path = "../repo-state" }
+ccvcslib.workspace = true
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 store = { path = "../store" }
 tool-orphans-io = { path = "../tool-orphans-io" }
 tool-orphans-model = { path = "../tool-orphans-model" }
@@ -17,7 +19,6 @@ tool-orphans-report = { path = "../tool-orphans-report" }
 tool-orphans-run = { path = "../tool-orphans-run" }
 tool-orphans-store = { path = "../tool-orphans-store" }
 tool-support = { path = "../tool-support" }
-vcs = { path = "../vcs" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

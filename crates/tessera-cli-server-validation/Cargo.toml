@@ -30,6 +30,7 @@ cli = { path = "../cli" }
 source-files-limits = { path = "../source-files-limits" }
 ccsrv-ipc.workspace = true
 ccsrv-relay.workspace = true
+ccvcslib.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true
 builder-protocol = { path = "../builder-protocol" }
@@ -56,7 +57,6 @@ index-project = { path = "../index-project" }
 index-search = { path = "../index-search" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-repo-state = { path = "../repo-state", features = ["test-support"] }
 resolve-base = { path = "../resolve-base" }
 resolve-driver = { path = "../resolve-driver" }
 resolve-frameworks = { path = "../resolve-frameworks" }
@@ -74,12 +74,15 @@ server-host-builder = { path = "../server-host-builder" }
 server-host-daemon = { path = "../server-host-daemon" }
 server-host-session = { path = "../server-host-session" }
 shared = { path = "../shared", features = ["test-support"] }
+shared-git = { path = "../shared-git" }
+shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }
 tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
 tool-orphans = { path = "../tool-orphans" }
 tool-support = { path = "../tool-support", features = ["test-support"] }
+vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync" }
 watcher = { path = "../watcher" }
 source-data = { path = "../source-data" }

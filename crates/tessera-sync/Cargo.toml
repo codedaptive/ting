@@ -16,6 +16,7 @@ builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
 builder-seed = { path = "../builder-seed" }
 builder-service = { path = "../builder-service", features = ["test-support"] }
+ccvcslib.workspace = true
 extract-base = { path = "../extract-base" }
 host-lock = { path = "../host-lock" }
 index-build = { path = "../index-build", features = ["test-support"] }
@@ -32,7 +33,7 @@ index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 repo-state-candidates = { path = "../repo-state-candidates" }
 repo-state-freshness = { path = "../repo-state-freshness", features = ["test-support"] }
-repo-state-git = { path = "../repo-state-git", features = ["test-support"] }
+repo-state-git = { path = "../repo-state-git" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 resolve-base = { path = "../resolve-base" }
 resolve-store-driver = { path = "../resolve-store-driver" }
@@ -49,6 +50,9 @@ store-location = { path = "../store-location" }
 store-overlay = { path = "../store-overlay" }
 store-schema = { path = "../store-schema" }
 graph-api = { path = "../graph-api" }
+vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }
+vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher" }
 

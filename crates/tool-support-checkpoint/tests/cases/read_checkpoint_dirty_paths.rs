@@ -2,41 +2,27 @@ use super::*;
 
 #[test]
 fn dirty_hash_keeps_raw_paths_and_vcs_order() {
-    for (entries, expected) in [
-        (
-            vec![
-                UncommittedPath { path: b"c.rs".to_vec(), content: PathContent::Folder },
-                UncommittedPath { path: b"b.rs".to_vec(), content: PathContent::Missing },
-                UncommittedPath {
-                    path: b"a.rs".to_vec(),
-                    content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()),
-                },
-            ],
-            "301cde28b741a7c1f0ad638143f7e1c69ceb7974fab9a3fb2c39f747b1bcd53b",
-        ),
-        (
-            vec![UncommittedPath {
-                path: b"\xff.rs".to_vec(),
-                content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()),
-            }],
-            "7012faa7652be8c25c06da7dc3e243f8374d2c6a41167f9377529f02340ec5af",
-        ),
-        (
-            vec![
-                UncommittedPath {
-                    path: "～".as_bytes().to_vec(),
-                    content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()),
-                },
-                UncommittedPath {
-                    path: "😀".as_bytes().to_vec(),
-                    content: PathContent::Id("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb".into()),
-                },
-            ],
-            "bbf3594ab8c9fc02125590fef2da21cb6a2f3f4c81b738fedd3e119af36fc564",
-        ),
+    let root = Path::new("/project");
+    let nested = root.join("c.rs");
+    let vcs = project();
+    vcs.make_repository(&nested).unwrap();
+    let pin = vcs.commit_index(&nested, "a", "a@b", "first").unwrap();
+    vcs.record_nested_repository(root, "c.rs", &pin).unwrap();
+    vcs.apply(root, Step::Write("b.rs", "remove")).unwrap();
+    vcs.stage_all(root).unwrap();
+    vcs.commit_index(root, "a", "a@b", "pin").unwrap();
+    vcs.commit_index(&nested, "a", "a@b", "advance").unwrap();
+    vcs.apply(root, Step::Remove("b.rs")).unwrap();
+    vcs.apply(root, Step::Write("a.rs", "a")).unwrap();
+    for (steps, expected) in [
+        (vec![], "49171f9cf25e4fc391005079851d8621a784d02c7d227bfc6cdd37286935784a"),
+        (vec![Step::WriteRaw(b"\xff.rs", "a")], "dc425b6855ea77cf4eb662c5fc71179c67842368212e19e978748c950549a5f4"),
+        (vec![Step::Write("～", "a"), Step::Write("😀", "b")], "d845557a03967987d6f2cdff054f75bd9ffbec4e5e4c0d71a092f0fbf4d803b2"),
     ] {
-        let vcs = fake(Ok(Revision("head".into())), Ok(entries));
-        let checkpoint = read_checkpoint(Path::new("/project"), &vcs, || Some(0));
+        let fresh = project();
+        let client = if steps.is_empty() { &vcs } else { &fresh };
+        for step in steps { client.apply(root, step).unwrap(); }
+        let checkpoint = read_checkpoint(root, client, || Some(0));
         assert_eq!(checkpoint.dirty, Dirty::Hash(expected.into()));
     }
 }

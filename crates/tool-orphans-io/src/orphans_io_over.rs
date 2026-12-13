@@ -2,7 +2,7 @@
 
 use tool_orphans_model::SearchHits;
 use std::path::Path;
-use vcs::{Revision, Vcs};
+use ccvcslib::{Revision, Vcs};
 
 /// The pre-image from `vcs` at `merge_base`, the current text from the files under `root`, and the text-mention
 /// search through `search` (pattern, hit cap). Owns nothing but the merge-base id.

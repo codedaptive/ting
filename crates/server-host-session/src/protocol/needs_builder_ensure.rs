@@ -1,6 +1,6 @@
 //! The cheap gate that keeps reads of an open, held index off the builder's request pipe.
 
-use ::shared::git::git_root_by_stat;
+use vcs_worktree::root_by_stat;
 use crate::builder::ProjectBuilder;
 use crate::engine::Engine;
 use ::host_lock::writer::writer_pid_path_in;
@@ -27,6 +27,6 @@ pub(super) fn needs_builder_ensure(
     if writer_pid_path_in(root, folder, REBUILD_LOCK_FILE).exists() {
         return true;
     }
-    git_root_by_stat(project_path)
+    root_by_stat(&shared_git::default_vcs(), project_path)
         .is_some_and(|git_root| git_root.as_path() != root && git_root.starts_with(root))
 }

@@ -9,7 +9,7 @@ use ::index_engine::{sync_paths, sync_repo};
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::{INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
 use ::watcher::ChangeSet;

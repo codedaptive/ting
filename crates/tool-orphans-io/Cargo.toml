@@ -5,11 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccvcslib.workspace = true
 graph = { path = "../graph" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-support = { path = "../tool-support" }
-vcs = { path = "../vcs" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
+vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

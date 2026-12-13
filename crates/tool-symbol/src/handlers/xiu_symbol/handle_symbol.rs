@@ -1,7 +1,7 @@
 //! `handle_symbol`: A1's answer for a caller with no fresh-sync handle.
 
 use super::answer_symbol;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};

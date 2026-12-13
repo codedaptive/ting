@@ -1,6 +1,6 @@
 //! `fold_is_idle`: whether a fold with no mark of its own has nothing to do, so `fold_start` returns no plan.
 
-use ::repo_state::ChangedPath;
+use ccvcslib::ChangedPath;
 
 /// True when no fold is under way (`unmarked`) and either the scope digest changed (`scope_changed`), or no path
 /// changed between the base's commit and the revision checked out (`committed`, empty for a commit whose tree changes

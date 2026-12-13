@@ -27,7 +27,7 @@ fn init_reports_progress_and_a_second_init_preserves_the_original_index() {
     if run_build_in_child() {
         return;
     }
-    let root = temp_dir("explicit");
+    let root = TempDir::new("explicit");
     fs::write(root.join("a.rs"), "pub fn first() {}").unwrap();
     let service = Service::start();
     let path = root.to_str().unwrap();
@@ -46,7 +46,7 @@ fn init_reports_progress_and_a_second_init_preserves_the_original_index() {
 
 #[test]
 fn maintenance_truncates_owned_indexes_in_order_and_stop_releases_each_folder() {
-    let root = temp_dir("holds");
+    let root = TempDir::new("holds");
     let service = Service::start();
     let path = root.to_str().unwrap();
     for folder in ["first", "second"] {

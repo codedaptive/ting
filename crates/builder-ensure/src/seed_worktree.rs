@@ -4,8 +4,9 @@ use builder_folder::{index_folder, is_rebuild_in_progress_in};
 use builder_holds::{await_job_until, hold_root, HoldKey, ServiceShared, ServiceState};
 use builder_protocol::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
 use builder_registry::copy_in_applies;
-use repo_state::git_worktree_root;
-use shared::git::{canonical_path, default_vcs};
+use vcs_worktree::working_copy_root;
+use shared_paths::canonical_path;
+use shared_git::default_vcs;
 use shared::sensitive_path::validate_project_path_with_home;
 use std::path::Path;
 use std::sync::MutexGuard;
@@ -40,7 +41,7 @@ pub fn seed_worktree(shared: &ServiceShared, path: &Path, folder: Option<&str>) 
     if !path.is_dir() {
         return SeedOutcome::NoSibling;
     }
-    let worktree = git_worktree_root(&default_vcs(), &path);
+    let worktree = working_copy_root(&default_vcs(), &path);
     let root = worktree.clone().unwrap_or(path);
     if let Some(message) = validate_project_path_with_home(&root, shared.options.home.as_deref()) {
         return SeedOutcome::Failed { message };

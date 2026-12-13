@@ -11,8 +11,9 @@ builder-protocol = { path = "../builder-protocol" }
 builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

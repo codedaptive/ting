@@ -4,7 +4,7 @@ use peer::options;
 
 use builder_process_client::BuilderClient;
 use builder_protocol::{EnsureOutcome, InitAnswer, SeedOutcome};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::{
     sync::{mpsc, Arc},
     time::Duration,
@@ -14,7 +14,7 @@ use watch_sync::WatchSyncError;
 #[test]
 fn restart_replays_held_roots_and_builds_with_their_original_folder_and_anchor() {
     let mut opts = options("restart");
-    let dir = temp_dir("restart");
+    let dir = TempDir::new("restart");
     opts.envs.push(("STAGE".into(), dir.join("started").into_os_string()));
     let (tx, rx) = mpsc::channel();
     opts.log = Arc::new(move |line| {

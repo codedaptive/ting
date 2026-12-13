@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
-use ::repo_state::GitVcs;
+use ccvcslib::GitVcs;
 use ::search_writer::SearchWriter;
 use ::server_core_projects::projects::OpenProjects;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};

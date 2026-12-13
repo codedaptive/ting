@@ -1,15 +1,16 @@
 use std::fs;
 use std::path::PathBuf;
 
-use ::repo_state_git::fake_vcs::FakeVcs;
+use vcs_fake::Repository;
 use ::repo_state_worktrees::{locate_repository, LocatedRepository};
-use ::repo_state_git::{temp_dir, GitVcs};
+use shared::test_repo::TempDir;
+use ccvcslib::GitVcs;
 
 use crate::support::git;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     cases.check("locates_from_the_git_file_else_the_recorded_common_dir", move || {
-        let dir = temp_dir("locate-repository");
+        let dir = TempDir::new("locate-repository");
         let write = |path: &str, text: &str| {
             let file = dir.join(path);
             fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -60,8 +61,10 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
                 failures.push((case, actual, expected));
             }
         }
+        let unavailable = Repository::default();
+        unavailable.apply(&dir.join("wt-rel"), vcs_steps::Step::Fail("worktree_link", ccvcslib::VcsError::Unavailable)).unwrap();
         assert_eq!(
-            locate_repository(&FakeVcs::default(), &dir.join("wt-rel"), recorded.as_deref()),
+            locate_repository(&unavailable, &dir.join("wt-rel"), recorded.as_deref()),
             None,
             "a vcs that cannot answer: nothing located, not even the record",
         );
@@ -70,7 +73,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
 
     #[cfg(unix)]
     cases.check("a_dangling_git_link_locates_nothing", move || {
-        let dir = temp_dir("locate-repository-dangling");
+        let dir = TempDir::new("locate-repository-dangling");
         fs::create_dir_all(dir.join("recorded")).unwrap();
         fs::create_dir_all(dir.join("dangling")).unwrap();
         std::os::unix::fs::symlink(dir.join("nowhere"), dir.join("dangling/.git")).unwrap();

@@ -10,10 +10,13 @@ cli-support = { path = "../cli-support" }
 extract-base = { path = "../extract-base" }
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
-repo-state = { path = "../repo-state" }
+repo-state-freshness = { path = "../repo-state-freshness" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
+shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 watcher = { path = "../watcher" }

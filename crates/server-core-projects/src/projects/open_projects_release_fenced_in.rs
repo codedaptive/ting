@@ -2,7 +2,7 @@
 
 use super::open_projects_folder_key::folder_key;
 use super::OpenProjects;
-use ::shared::git::canonical_with_missing_tail;
+use vcs_worktree::canonical_with_missing_tail;
 use std::path::{Path, PathBuf};
 
 impl OpenProjects {

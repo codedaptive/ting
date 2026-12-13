@@ -1,11 +1,8 @@
 //! Locate repositories and distinguish linked worktrees from nested repositories.
 
-use repo_state_git::{git_worktree_root, Vcs, VcsError, WorktreeLink};
 mod classify_nested_repository_vcs;
-mod common_dir_answer;
 mod detect_worktree_index_mismatch;
 mod directory_identity;
-mod git_common_dir;
 mod identity_of;
 mod listing_verdict;
 mod locate_repository;
@@ -19,9 +16,9 @@ mod worktree_in_listing;
 mod worktree_index_mismatch;
 mod worktree_mismatch_notice;
 mod worktree_mismatch_warning;
+
 pub use classify_nested_repository_vcs::classify_nested_repository_vcs;
 pub use detect_worktree_index_mismatch::detect_worktree_index_mismatch;
-pub use git_common_dir::git_common_dir;
 pub use listing_verdict::ListingVerdict;
 pub use locate_repository::locate_repository;
 pub use located_repository::LocatedRepository;

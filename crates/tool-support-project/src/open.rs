@@ -6,7 +6,7 @@ use graph::graph::store_reader::StoreGraph;
 use search::search::corpus::SearchReader;
 use search::search::rank::{NodeCatalog, SearchOptions};
 use search::search::scoring::derive_project_name_tokens;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use store::location::{database_path, database_path_in};

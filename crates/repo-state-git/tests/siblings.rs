@@ -1,34 +1,34 @@
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use repo_state_git::{pick_nearest_indexed_sibling, CommitDistance, SiblingIndex};
+use vcs_fake::Repository;
+use ccvcslib::{Revision, Vcs};
+use repo_state_git::{pick_nearest_indexed_sibling, SiblingIndex};
 
-/// Distances from a table keyed by the other commit; a missing key cannot be computed.
-struct Table(HashMap<&'static str, u64>);
-
-impl CommitDistance for Table {
-    fn distance(&self, _own: &str, other: &str) -> Option<u64> {
-        self.0.get(other).copied()
-    }
+fn history(count: usize) -> (Repository, Vec<Revision>) {
+    let repo = Repository::default();
+    let root = Path::new("/r/new");
+    repo.make_repository(root).unwrap();
+    let revisions = (0..count).map(|_| repo.commit_index(root, "a", "a@b", "next").unwrap()).collect();
+    (repo, revisions)
 }
 
-fn entry(path: &str, commit: Option<&str>, indexed: bool) -> SiblingIndex {
+fn entry(path: &str, commit: Option<&Revision>, indexed: bool) -> SiblingIndex {
     SiblingIndex {
         worktree: PathBuf::from(path),
-        commit: commit.map(String::from),
+        commit: commit.cloned(),
         indexed,
     }
 }
 
 #[test]
 fn picks_the_indexed_sibling_fewest_commits_away() {
+    let (table, revisions) = history(10);
     let siblings = [
-        entry("/r/new", Some("c0"), false),
-        entry("/r/far", Some("c9"), true),
-        entry("/r/near", Some("c1"), true),
-        entry("/r/nearest-unindexed", Some("c0x"), false),
+        entry("/r/new", Some(&revisions[0]), false),
+        entry("/r/far", Some(&revisions[9]), true),
+        entry("/r/near", Some(&revisions[1]), true),
+        entry("/r/nearest-unindexed", Some(&revisions[0]), false),
     ];
-    let table = Table(HashMap::from([("c9", 9), ("c1", 1), ("c0x", 0)]));
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),
         Some(PathBuf::from("/r/near"))
@@ -37,20 +37,21 @@ fn picks_the_indexed_sibling_fewest_commits_away() {
 
 #[test]
 fn an_unknown_distance_sorts_last_and_ties_go_to_the_path() {
+    let (table, revisions) = history(3);
+    let unknown = Revision("unknown".into());
     let siblings = [
-        entry("/r/new", Some("c0"), false),
-        entry("/r/0-unknown", Some("cx"), true),
-        entry("/r/b", Some("c2"), true),
-        entry("/r/a", Some("c2"), true),
+        entry("/r/new", Some(&revisions[0]), false),
+        entry("/r/0-unknown", Some(&unknown), true),
+        entry("/r/b", Some(&revisions[2]), true),
+        entry("/r/a", Some(&revisions[2]), true),
     ];
-    let table = Table(HashMap::from([("c2", 2)]));
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),
         Some(PathBuf::from("/r/a"))
     );
     let only_unknown = [
-        entry("/r/new", Some("c0"), false),
-        entry("/r/z", Some("cx"), true),
+        entry("/r/new", Some(&revisions[0]), false),
+        entry("/r/z", Some(&unknown), true),
         entry("/r/y", None, true),
     ];
     assert_eq!(
@@ -61,14 +62,14 @@ fn an_unknown_distance_sorts_last_and_ties_go_to_the_path() {
 
 #[test]
 fn never_itself_and_none_without_an_indexed_sibling() {
-    let table = Table(HashMap::new());
-    let siblings = [entry("/r/new", Some("c0"), true), entry("/r/other", Some("c1"), false)];
+    let (table, revisions) = history(3);
+    let siblings = [entry("/r/new", Some(&revisions[0]), true), entry("/r/other", Some(&revisions[1]), false)];
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),
         None
     );
     // Without its own commit (a worktree git did not list) every distance is unknown: the path decides.
-    let siblings = [entry("/r/b", Some("c1"), true), entry("/r/a", Some("c2"), true)];
+    let siblings = [entry("/r/b", Some(&revisions[1]), true), entry("/r/a", Some(&revisions[2]), true)];
     assert_eq!(
         pick_nearest_indexed_sibling(Path::new("/r/new"), &siblings, &table),
         Some(PathBuf::from("/r/a"))

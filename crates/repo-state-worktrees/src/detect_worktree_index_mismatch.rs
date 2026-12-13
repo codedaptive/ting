@@ -3,9 +3,10 @@
 use std::path::Path;
 
 use super::same_directory::same_directory;
-use super::{git_common_dir, git_worktree_root, WorktreeIndexMismatch};
-use ::shared::git::canonical_path;
-use crate::Vcs;
+use super::WorktreeIndexMismatch;
+use vcs_worktree::working_copy_root;
+use ::shared_paths::canonical_path;
+use ccvcslib::Vcs;
 
 /// The fork's `detectWorktreeIndexMismatch`: `start_path` lives in one git working tree but the index it resolved
 /// (`index_root`) belongs to a different one, so answers reflect that tree's code (often another branch).
@@ -20,18 +21,18 @@ pub fn detect_worktree_index_mismatch(
     start_path: &Path,
     index_root: &Path,
 ) -> Option<WorktreeIndexMismatch> {
-    let worktree_root = git_worktree_root(vcs, start_path)?;
+    let worktree_root = working_copy_root(vcs, start_path)?;
     let index_root = canonical_path(index_root);
     if same_directory(&worktree_root, &index_root) {
         return None;
     }
-    let index_worktree_root = git_worktree_root(vcs, &index_root)?;
+    let index_worktree_root = working_copy_root(vcs, &index_root)?;
     if !same_directory(&index_worktree_root, &index_root) {
         return None;
     }
-    let worktree_common = git_common_dir(vcs, &worktree_root);
-    let index_common = git_common_dir(vcs, &index_root);
-    if let (Some(a), Some(b)) = (&worktree_common, &index_common) {
+    let worktree_common = vcs.shared_store(&worktree_root);
+    let index_common = vcs.shared_store(&index_root);
+    if let (Ok(a), Ok(b)) = (&worktree_common, &index_common) {
         if !same_directory(a, b) {
             return None;
         }

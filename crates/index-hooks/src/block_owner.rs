@@ -4,7 +4,7 @@ use std::cell::OnceCell;
 use std::path::Path;
 
 use crate::root_key::root_key;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `ownerFor`: the block naming the project's root, and, for the working copy's top-level project only,
 /// a block that names no root (which syncs from the folder git runs hooks in). The

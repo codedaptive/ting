@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use ::repo_state::ChangesSinceIndexOptions;
-use ::repo_state::PendingChangeCounts;
+use repo_state_freshness::ChangesSinceIndexOptions;
+use repo_state_freshness::PendingChangeCounts;
 use ::store::Store;
 use ::store::StoreError;
 use ::tool_support::project::stat_index;

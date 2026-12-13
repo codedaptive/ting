@@ -38,10 +38,6 @@ pub(super) fn measurement_admission(
             return Admission::Unknown;
         }
         if let Some((_, pending)) = state.pending.iter().find(|(key, _)| *key == root) {
-            #[cfg(any(debug_assertions, feature = "test-support"))]
-            pending
-                .waiters
-                .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             return Admission::Joined(pending.clone());
         }
         admit_owner(&mut state, root, database, timeout, work)

@@ -9,7 +9,7 @@ use ::index_project::sync_project_with_store;
 use ::index_project::{build_project_index, sync_project_index};
 use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
 use ::index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::search_sidecar::search_sidecar_path;
 use ::search_writer::SearchWriter;

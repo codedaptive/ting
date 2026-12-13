@@ -1,5 +1,6 @@
 use cli_nav_fresh::fresh_checkpoint;
-use repo_state::{fake_vcs::FakeVcs, Revision};
+use vcs_fake::Repository;
+use ccvcslib::Vcs;
 use server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -38,25 +39,20 @@ impl FreshSync for ScriptedSync {
     }
 }
 
-fn checkpoint(pending: Option<usize>, waited_ms: u64, timed_out: bool) -> AnswerCheckpoint {
-    let fresh = pending == Some(0);
-    AnswerCheckpoint { head: Some("abc123".into()), dirty: Dirty::None, pending, fresh, waited_ms, timed_out, sync_error: None }
-}
-
 /// Runs the wait from clock 100 with the `timeout` bound: its checkpoint (or error), whether a still-running sync
 /// was handed back, the times each sync was passed, and the sleeps.
 fn run(
+    vcs: &Repository,
     measures: &[Option<usize>],
     races: Vec<FreshSyncRace>,
     timeout: u64,
 ) -> (Result<(AnswerCheckpoint, bool), String>, Vec<Duration>, Vec<u64>) {
-    let vcs = FakeVcs { revision: Box::new(|_| Ok(Revision("abc123".into()))), dirty_paths: Box::new(|_| Ok(vec![])), ..FakeVcs::default() };
     let sync = ScriptedSync { held: Mutex::new(Vec::new()), races: Mutex::new(races.into()), passed: Mutex::new(Vec::new()), clock: AtomicU64::new(100) };
     let mut measures: VecDeque<_> = measures.iter().copied().collect();
     let mut sleeps = Vec::new();
     let result = fresh_checkpoint(
         Path::new("/project"),
-        &vcs,
+        vcs,
         &mut || measures.pop_front().expect("unexpected measure"),
         &sync,
         timeout,
@@ -75,6 +71,14 @@ fn run(
 
 #[test]
 fn zut_fresh_checkpoint_waits_syncs_and_reports() {
+    let vcs = Repository::default();
+    let root = Path::new("/project");
+    vcs.make_repository(root).unwrap();
+    let head = vcs.commit_index(root, "a", "a@b", "init").unwrap();
+    let checkpoint = |pending, waited_ms, timed_out| AnswerCheckpoint {
+        head: Some(head.0.clone()), dirty: Dirty::None, pending, fresh: pending == Some(0),
+        waited_ms, timed_out, sync_error: None,
+    };
     let ms = Duration::from_millis;
     let contended = || FreshSyncRace::Done(Err(FreshSyncError::LockContended("held".into())));
     let (_running, still_running) = mpsc::channel();
@@ -94,6 +98,6 @@ fn zut_fresh_checkpoint_waits_syncs_and_reports() {
             Err("this session holds the index read-only".into()), vec![ms(1000)], vec![]),
     ];
     for (name, measures, races, timeout, expected, passed, sleeps) in rows {
-        assert_eq!(run(&measures, races, timeout), (expected, passed, sleeps), "{name}");
+        assert_eq!(run(&vcs, &measures, races, timeout), (expected, passed, sleeps), "{name}");
     }
 }

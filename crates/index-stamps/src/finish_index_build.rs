@@ -10,7 +10,7 @@ use crate::stamp_module_config_snapshot::stamp_module_config_snapshot;
 use index_types::IndexResult;
 use index_git::{finish_git_index_state, GitIndexSnapshot, SCOPE_DIGEST_KEY};
 use crate::not_indexed_removed_keys::NOT_INDEXED_REMOVED_KEYS;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 use ::store::{Store, StoreBatch, StoreError};
 
 /// The end of a cold build that succeeded (server spec rules 52 and 56): collects, in this order, the module-config

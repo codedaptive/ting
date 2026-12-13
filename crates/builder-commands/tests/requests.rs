@@ -1,10 +1,10 @@
 use builder_holds::{BuilderServiceOptions, HoldKey, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::{sync::Arc, time::Duration};
 
 fn fixture() -> Arc<ServiceShared> {
-    let state = temp_dir("builder-fixture");
+    let state = TempDir::new("builder-fixture");
     let queue = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     let options = BuilderServiceOptions {
         state_dir: state.to_path_buf(),
@@ -41,7 +41,7 @@ fn hold(shared: &ServiceShared, root: &Path) {
 #[test]
 fn a_timed_out_catch_up_runs_later_and_a_new_call_joins_the_waiting_job() {
     let shared = fixture();
-    let root = temp_dir("timeout");
+    let root = TempDir::new("timeout");
     let path = root.to_str().unwrap();
     assert!(matches!(sync_root(&shared, path, None), Err(WatchSyncError::NotHeld(_))));
     hold(&shared, &root);
@@ -56,7 +56,7 @@ fn a_timed_out_catch_up_runs_later_and_a_new_call_joins_the_waiting_job() {
 #[test]
 fn rejected_paths_never_queue_a_full_rescan() {
     let shared = fixture();
-    let root = temp_dir("guard");
+    let root = TempDir::new("guard");
     hold(&shared, &root);
     let paths = vec!["../x.rs".into(), "src/../x.rs".into(), root.join("file.rs").to_string_lossy().into_owned()];
     let answer = sync_paths_root(&shared, root.to_str().unwrap(), &paths, None).unwrap();
@@ -69,7 +69,7 @@ fn rejected_paths_never_queue_a_full_rescan() {
 #[test]
 fn init_refuses_a_non_index_without_changing_the_file_or_keeping_the_writer_lock() {
     let shared = fixture();
-    let root = temp_dir("non-index");
+    let root = TempDir::new("non-index");
     let db = database_path_in(&root, Some("alt"));
     fs::create_dir(db.parent().unwrap()).unwrap();
     fs::write(&db, "keep me").unwrap();
@@ -82,7 +82,7 @@ fn init_refuses_a_non_index_without_changing_the_file_or_keeping_the_writer_lock
 #[test]
 fn removing_a_named_index_leaves_the_default_and_the_registration_intact() {
     let shared = fixture();
-    let root = temp_dir("remove");
+    let root = TempDir::new("remove");
     let path = root.to_str().unwrap();
     let state = &shared.options.state_dir;
     let pinned = pin_project(state, &root).unwrap();

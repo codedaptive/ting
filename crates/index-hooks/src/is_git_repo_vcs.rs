@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `isGitRepo`: `vcs` finds a working-copy root for `project_root`. False on any error (not a working
 /// copy, the system missing or failing).

@@ -11,6 +11,7 @@ regex.workspace = true
 search = { path = "../search" }
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }

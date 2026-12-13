@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 
 use crate::project_tool::ProjectTool;
-use repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use server_core::projects::ProjectHandle;
 use server_core::protocol::{SessionCall, ToolCall, ToolResult};

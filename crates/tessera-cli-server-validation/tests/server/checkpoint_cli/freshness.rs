@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
     // Built as `ccting index` builds, recording HEAD, so the answer's state names that revision.
-    let tmp = indexed_with("checkpoint-synced", Some(&::shared::git::default_vcs()));
+    let tmp = indexed_with("checkpoint-synced", Some(&::shared_git::default_vcs()));
     let root = tmp.path.join("repo");
     let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
     assert_eq!(code, 0, "{out}{err}");

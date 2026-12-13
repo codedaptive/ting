@@ -11,7 +11,7 @@ fn cold_build_and_queued_path_sync_share_the_projects_excludes() {
     if run_build_in_child() {
         return;
     }
-    let repo = temp_dir("edits");
+    let repo = TempDir::new("edits");
     fs::create_dir(repo.join("gen")).unwrap();
     fs::write(repo.join("gen/b.rs"), "pub fn ignored() {}").unwrap();
     fs::write(repo.join("a.rs"), "pub fn before() {}").unwrap();

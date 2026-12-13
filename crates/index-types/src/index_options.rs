@@ -1,7 +1,7 @@
 //! `IndexOptions`: how `index_repo` runs a cold build.
 
+use ccvcslib::Vcs;
 use ::source_data::ScanConfig;
-use ::repo_state::Vcs;
 use ::store::StoreError;
 
 use crate::parallel_resolve_from_env::parallel_resolve_from_env;

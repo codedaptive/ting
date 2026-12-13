@@ -1,7 +1,7 @@
 //! Upward index resolution for commands that adopt an initialized ancestor.
 
 use ::server_core::anchor::nearest_index_root;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::path::{Path, PathBuf};
 
 /// Resolves a path against `cwd`, adopting the nearest schema-bearing index if one exists.

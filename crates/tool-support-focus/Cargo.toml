@@ -8,7 +8,9 @@ publish.workspace = true
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 tool-support-project = { path = "../tool-support-project" }
+vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
 tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }

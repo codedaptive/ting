@@ -4,13 +4,13 @@ fn put(root: &std::path::Path, rel: &str, body: &str) {
     std::fs::write(path, body).unwrap();
 }
 
-use ::repo_state::engine::sync_candidate::SyncCandidate;
+use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use index_changes::reconcile;
 
-use ::repo_state::git::temp_dir;
-use ::source_model::hash_content;
-use ::source_files_limits::stat_of;
+use shared::test_repo::TempDir;
 use ::source_data::SourceStat;
+use ::source_files_limits::stat_of;
+use ::source_model::hash_content;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: hash, tracked_stat: None, never_parsed: false, in_scope }
@@ -18,7 +18,7 @@ fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate 
 
 #[test]
 fn verdicts_are_gathered_in_candidate_order_on_several_threads() {
-    let root = temp_dir("reconcile");
+    let root = TempDir::new("reconcile");
     for name in ["a.rs", "b.rs", "c.rs", "d.rs"] {
         put(&root, name, &format!("fn {}() {{}}\n", &name[..1]));
     }
@@ -45,7 +45,7 @@ fn verdicts_are_gathered_in_candidate_order_on_several_threads() {
 
 #[test]
 fn matching_bytes_refresh_changed_stats_but_retry_cancelled_parses() {
-    let root = temp_dir("reconcile-restat");
+    let root = TempDir::new("reconcile-restat");
     put(&root, "a.rs", "fn a() {}\n");
     put(&root, "b.rs", "fn b() {}\n");
     let on_disk = |rel: &str| {
@@ -80,7 +80,7 @@ fn matching_bytes_refresh_changed_stats_but_retry_cancelled_parses() {
 
 #[test]
 fn rit_a_recorded_mtime_of_zero_is_never_trusted() {
-    let root = temp_dir("classify-path-zero-mtime");
+    let root = TempDir::new("classify-path-zero-mtime");
     put(&root, "a.rs", "fn a() {}\n");
     let file = std::fs::File::options().write(true).open(root.join("a.rs")).unwrap();
     file.set_modified(std::time::UNIX_EPOCH).unwrap();

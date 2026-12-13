@@ -5,7 +5,7 @@ use cli_host_validation::parse_suspects_cli_args;
 use cli_host_validation::suspects_handler_args;
 use cli_host_replies::write_suspects_result;
 use ::cli_support::{ask_server_tool, ControlFailure, Glyphs};
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;

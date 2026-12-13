@@ -6,7 +6,7 @@ use host_lock::lockfile::is_process_alive;
 use host_lock::writer::{writer_lock_held_message, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use index::overlay::{catch_up_overlay, OverlayError};
 use index::{IndexOptions, SyncResult};
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 use std::path::Path;
 use store::location::database_path_in;
 use store::Store;

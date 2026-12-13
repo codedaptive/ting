@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccvcslib.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
@@ -14,8 +15,9 @@ tool-orphans-freshness = { path = "../tool-orphans-freshness" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-report = { path = "../tool-orphans-report" }
 tool-support = { path = "../tool-support" }
-vcs = { path = "../vcs" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
 tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

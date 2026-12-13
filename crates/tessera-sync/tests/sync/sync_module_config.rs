@@ -12,7 +12,7 @@ use ::index_engine::sync_paths;
 use ::index_types::{IndexOptions, IndexPhase, ResolutionOutcome};
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
-use ::repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
@@ -25,7 +25,7 @@ const CONFIG_B: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*
 const CONFIG_STRICT: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]},"strict":true}}"#;
 const LOGGER: &str = "export class Logger { info() {} }\n";
 
-fn project(name: &str) -> (::repo_state_git::git::test_dir::TestDir, Store) {
+fn project(name: &str) -> (::shared::test_repo::TempDir, Store) {
     built(name, &[
         ("package.json", "{}"),
         ("packages/a/package.json", r#"{"name":"a"}"#),

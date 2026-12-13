@@ -14,7 +14,7 @@ use ::index_status::read_index_build_facts;
 use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
-use ::repo_state_git::{GitVcs, Revision};
+use ccvcslib::{GitVcs, Revision};
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use ::store_location::{database_path, DEFAULT_INDEX_DIR};
 use ::store_overlay::LayeredStore;

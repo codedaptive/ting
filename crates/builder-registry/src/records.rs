@@ -2,7 +2,7 @@ use crate::paths::{record_path, registry_dir};
 use host_lock::lockfile::write_exclusive_temp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::io;
 use std::path::Path;
 

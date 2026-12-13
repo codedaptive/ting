@@ -19,7 +19,7 @@ pub(super) fn refused_base_cases(cases: &mut crate::Cases) {
             git(&main, &["add", "."]);
             git(&main, &["commit", "-q", "-m", "one"]);
             let main = std::fs::canonicalize(main).unwrap();
-            let vcs = ::repo_state_git::GitVcs::default();
+            let vcs = ::ccvcslib::GitVcs::default();
             let mut previous_layer = None;
             let base = match scenario {
                 "self" => main.clone(),

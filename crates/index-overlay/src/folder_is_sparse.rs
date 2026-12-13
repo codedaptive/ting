@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::repo_state::{Vcs, VcsError};
+use ccvcslib::{Vcs, VcsError};
 
 /// Asks `vcs` whether `folder` is a sparse checkout. `Ok(false)` is `Whole`, and so is `NotAWorkingCopy`: a folder
 /// with no version control has no sparse checkout. `Ok(true)` is `Sparse`. Any other error is `Unknown`.

@@ -11,6 +11,7 @@ cli-host-validation = { path = "../cli-host-validation" }
 cli-support = { path = "../cli-support" }
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 tool-orphans = { path = "../tool-orphans" }
 
 [dev-dependencies]

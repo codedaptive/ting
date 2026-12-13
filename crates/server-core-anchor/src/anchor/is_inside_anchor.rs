@@ -1,9 +1,9 @@
 //! The inside/outside rule of the repo anchor.
 
 use super::RepoAnchor;
-use ::shared::git::canonical_with_missing_tail;
-use ::shared::git::git_common_dir;
-use ::shared::git::is_same_or_below;
+use vcs_worktree::canonical_with_missing_tail;
+use vcs_worktree::common_dir as checkout_store;
+use vcs_worktree::is_same_or_below;
 use std::path::Path;
 
 /// True when `path` (absolute) belongs to the repository `anchor` answers for.
@@ -14,7 +14,7 @@ use std::path::Path;
 /// compared in canonical form (a link inside it that points outside is outside).
 pub fn is_inside_anchor(anchor: &RepoAnchor, path: &Path) -> bool {
     match &anchor.common_dir {
-        Some(common_dir) => git_common_dir(path).as_ref() == Some(common_dir),
+        Some(common_dir) => checkout_store(&shared_git::default_vcs(), path).as_ref() == Some(common_dir),
         None => is_same_or_below(&anchor.root, &canonical_with_missing_tail(path)),
     }
 }

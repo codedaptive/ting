@@ -1,8 +1,8 @@
 use ::index_build::engine_test_support::put;
 use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use ::repo_state_candidates::whole_tree_candidates::whole_tree_candidates;
+use shared::test_repo::TempDir;
 use ::source_data::ScanConfig;
-use ::repo_state_git::git::temp_dir;
 
 fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: tracked_hash.map(str::to_string), tracked_stat: None, never_parsed: false, in_scope }
@@ -10,7 +10,7 @@ fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCand
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     cases.check("rit_discovered_files_are_in_scope_and_tracked_files_discovery_drops_are_not", move || {
-        let root = temp_dir("whole-tree-candidates");
+        let root = TempDir::new("whole-tree-candidates");
         put(&root, "b.rs", "fn b() {}\n");
         put(&root, "a.rs", "fn a() {}\n");
         put(&root, "skip/c.rs", "fn c() {}\n");

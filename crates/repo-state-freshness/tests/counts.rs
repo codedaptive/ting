@@ -77,7 +77,8 @@ fn inline_reads_the_open_connection_while_the_worker_reports_a_missing_index() {
             .added,
         1
     );
-    let error = changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap_err();
+    let options = ChangesSinceIndexOptions::default();
+    let error = changes_since_index(&root, &reader, &options).unwrap_err();
     assert!(matches!(error, store::StoreError::NoIndex {path: p} if p == path));
     assert!(!path.exists());
 }

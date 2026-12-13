@@ -13,6 +13,7 @@ host-lock = { path = "../host-lock" }
 index = { path = "../index" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 watch-sync = { path = "../watch-sync" }
 
 [features]
@@ -20,4 +21,4 @@ test-support = []
 
 [dev-dependencies]
 builder-process-client = { path = ".", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

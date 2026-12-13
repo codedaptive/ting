@@ -9,6 +9,7 @@ cli-support = { path = "../cli-support" }
 host-lock = { path = "../host-lock" }
 search = { path = "../search" }
 shared = { path = "../shared" }
+shared-paths = { path = "../shared-paths" }
 source-model = { path = "../source-model" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }

@@ -11,7 +11,7 @@ use crate::overlay_build_key::FOLD_IN_KEY;
 use index_changes::heal_zero_node_rows;
 use index_git::scope_digest;
 use index_git::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
-use ::repo_state::{ChangedPath, Revision, Vcs};
+use ccvcslib::{ChangedPath, Revision, Vcs};
 use ::store::{IndexCompletion, Store};
 use ::watcher::{is_in_data_folder, is_scope_file, ChangeSet};
 

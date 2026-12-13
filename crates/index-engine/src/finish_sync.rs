@@ -7,7 +7,7 @@ use index_git::{finish_git_index_state, GitIndexSnapshot};
 use index_sync::SyncResult;
 use index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use index_stamps::NOT_INDEXED_REMOVED_KEYS;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::store::{Store, StoreBatch, StoreError};

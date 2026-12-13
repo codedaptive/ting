@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use server_core::projects::ProjectHandle;
 use server_core::protocol::FreshSync;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
 
 use crate::synced_fresh_wait::synced_fresh_wait;
 use crate::{checkpoint_of_wait, measure_pending, resolve_fresh_timeout_ms, AnswerCheckpoint};

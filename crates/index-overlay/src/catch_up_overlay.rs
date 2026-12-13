@@ -15,7 +15,7 @@ use crate::overlay_build_key::LAYER_SCOPE_DIGEST_KEY;
 use index_git::scope_digest;
 use index_types::{now_ms, IndexOptions, IndexProgress};
 use index_sync::SyncResult;
-use ::repo_state::{Revision, Vcs};
+use ccvcslib::{Revision, Vcs};
 use ::store::{LayeredStore, OverlayBase, Store};
 
 /// Brings the overlay at `overlay_path` over `base` up to date with the working copy at `folder`, and returns its

@@ -1,6 +1,6 @@
 //! Where a navigation command starts looking for its index.
 
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::path::{Path, PathBuf};
 
 /// `path` (the `--path` option, or `cycles`' positional) resolved against `cwd`, or `cwd` itself when `path` is

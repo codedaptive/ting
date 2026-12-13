@@ -16,8 +16,6 @@ struct Settled {
 
 pub(super) struct MeasurementPending {
     pub(super) stop: MeasurementStop,
-    #[cfg(any(debug_assertions, feature = "test-support"))]
-    pub(super) waiters: std::sync::atomic::AtomicUsize,
     database: PathBuf,
     settled: Mutex<Option<Settled>>,
     changed: Condvar,
@@ -27,8 +25,6 @@ impl MeasurementPending {
     pub(super) fn new(database: PathBuf) -> Self {
         Self {
             stop: MeasurementStop::default(),
-            #[cfg(any(debug_assertions, feature = "test-support"))]
-            waiters: std::sync::atomic::AtomicUsize::new(1),
             database,
             settled: Mutex::new(None),
             changed: Condvar::new(),

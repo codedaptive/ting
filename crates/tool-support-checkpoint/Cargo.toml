@@ -7,11 +7,11 @@ publish.workspace = true
 [dependencies]
 source-data = { path = "../source-data" }
 ccvcslib.workspace = true
-repo-state = { path = "../repo-state" }
+repo-state-freshness = { path = "../repo-state-freshness" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 sha2.workspace = true
-shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project" }
 source-files = { path = "../source-files" }
@@ -19,3 +19,5 @@ source-files = { path = "../source-files" }
 [dev-dependencies]
 rusqlite.workspace = true
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

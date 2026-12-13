@@ -1,7 +1,4 @@
-//! Test-only fixtures shared by the crates' tests, unit and integration: a temporary directory removed on drop, and
-//! real git repositories inside it. Real `git` because the anchor, the hook and the worktree logic are defined by what
-//! git answers. Several small helpers in one test-only file on purpose (the one-symbol-per-file rule applies to source
-//! files; test fixtures stay together).
+//! Temporary checkouts with a fixed Git identity and isolated configuration.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -128,4 +125,18 @@ pub fn add_worktree(repo: &Path, at: &Path) {
             at.to_str().expect("utf-8 path"),
         ],
     );
+}
+
+/// `git <args>` in `cwd`, its stdout trimmed; panics when git fails.
+pub fn git_out(cwd: &Path, args: &[&str]) -> String {
+    let out = shielded_git(cwd).args(args).output().expect("git runs");
+    assert!(out.status.success(), "git {args:?} failed in {}", cwd.display());
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+/// Stages everything in `repo`, commits it as `message`, and returns the new revision id.
+pub fn commit_all(repo: &Path, message: &str) -> String {
+    git(repo, &["add", "-A"]);
+    git(repo, &["commit", "-q", "-m", message]);
+    git_out(repo, &["rev-parse", "HEAD"])
 }

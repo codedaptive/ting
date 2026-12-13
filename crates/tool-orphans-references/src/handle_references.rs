@@ -4,7 +4,7 @@
 //! crates/tessera/tests/tools/xiu_references.rs prove.
 
 use super::answer_references;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};

@@ -1,7 +1,7 @@
 //! The worktree hook's decision for one PreToolUse payload.
 
-use ::shared::git::default_vcs;
-use ::shared::git::working_copy_root;
+use shared_git::default_vcs;
+use vcs_worktree::working_copy_root;
 use serde_json::{json, Value};
 use std::path::Path;
 

@@ -3,12 +3,12 @@
 use std::fs;
 use std::path::PathBuf;
 
-use repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use repo_state_worktrees::{worktree_in_listing, ListingVerdict};
 
 #[test]
 fn listed_by_device_and_inode() {
-    let dir = temp_dir("worktree-in-listing");
+    let dir = TempDir::new("worktree-in-listing");
     for folder in ["a", "b", "c\nd"] {
         fs::create_dir(dir.join(folder)).unwrap();
     }
@@ -58,4 +58,13 @@ fn listed_by_device_and_inode() {
     for (case, worktree, listed, expected) in rows {
         assert_eq!(worktree_in_listing(&dir.join(worktree), &listed), expected, "{case}");
     }
+}
+
+#[test]
+fn a_prunable_checkout_does_not_hide_a_live_sibling() {
+    let owner = TempDir::new("listing-prunable");
+    let live = owner.join("live");
+    fs::create_dir(&live).unwrap();
+    let roots = [owner.join("gone"), live.clone()];
+    assert_eq!(worktree_in_listing(&live, &roots), ListingVerdict::Listed);
 }

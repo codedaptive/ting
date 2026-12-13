@@ -7,7 +7,7 @@ publish.workspace = true
 [dependencies]
 extract-base = { path = "../extract-base" }
 index = { path = "../index" }
-repo-state = { path = "../repo-state" }
+repo-state-freshness = { path = "../repo-state-freshness" }
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }

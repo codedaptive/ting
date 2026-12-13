@@ -1,4 +1,5 @@
-use shared::git::{canonical_path, git_root_by_stat};
+use shared_paths::canonical_path;
+use vcs_worktree::root_by_stat;
 use shared::sensitive_path::{unsafe_index_root_reason, validate_project_path_with_home};
 use std::path::Path;
 
@@ -15,7 +16,7 @@ pub fn admit_cold_build(root: &Path, plain: bool, home: Option<&Path>) -> Result
         let (root, real) = (root.display(), real.display());
         return Err(refused(format!("{root} now resolves to {real}, not {root} as when the build was approved")));
     }
-    if plain && git_root_by_stat(root).is_some() {
+    if plain && root_by_stat(&shared_git::default_vcs(), root).is_some() {
         let reason = format!("{} is now inside a git repository", root.display());
         return Err(ColdBuildRefusal { git: true, reason });
     }

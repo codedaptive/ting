@@ -1,0 +1,24 @@
+# Resolving paths through Vcs
+
+- root_by_stat outside → none: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
+- root_by_stat below a folder marker → its checkout: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
+- root_by_stat below pointer files → nearest checkout: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
+- canonical_with_missing_tail follows an existing linked prefix before appending missing components: tests/roots.rs::resolves_a_symlink_before_walking_a_missing_tail
+- nearest_existing_directory skips missing components: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- working_copy_root returns linked root: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- working_copy_root outside → none: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- common_dir returns shared store: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- is_same_or_below accepts equality: tests/roots.rs::containment_compares_whole_components
+- is_same_or_below accepts descendants: tests/roots.rs::containment_compares_whole_components
+- is_same_or_below rejects sibling prefixes: tests/roots.rs::containment_compares_whole_components
+- nearest_existing_directory on a file → parent directory: tests/roots.rs::files_resolve_to_their_parent_and_unavailable_reads_have_no_root
+- working_copy_root on unavailable client → none: tests/roots.rs::files_resolve_to_their_parent_and_unavailable_reads_have_no_root
+- common_dir on unavailable client → none: tests/roots.rs::files_resolve_to_their_parent_and_unavailable_reads_have_no_root
+- is_common_store accepts a verified store: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- is_common_store rejects a descendant: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- is_common_store rejects a failed read: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- working_copy_root on an existing file → main checkout: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- common_dir in the main checkout → canonical store: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- common_dir outside → none: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- root_by_stat on a file → nearest marker: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- root_by_stat on a missing linked path → linked root: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store

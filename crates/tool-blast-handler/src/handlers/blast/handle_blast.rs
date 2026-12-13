@@ -1,8 +1,8 @@
 use super::{blast_parts, check_blast, focus_dirs_text, read_blast_args, BlastArgs, BlastFocus};
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
-use ::shared::git::default_vcs;
+use shared_git::default_vcs;
 use ::tool_support::handlers::focus::{focus_prefixes_of_call, SESSION_FOCUS_ARG};
 use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
 use ::tool_support::project::IndexedProject;

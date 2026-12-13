@@ -4,7 +4,7 @@ use builder_folder::{index_folder, release_writer_lock_in};
 use builder_holds::{HoldKey, ServiceShared};
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use index::{discard_project_index, IndexResult};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::Path;
 use store::location::{database_path_in, is_initialized_in};
 use watch_sync::WatchSyncError;

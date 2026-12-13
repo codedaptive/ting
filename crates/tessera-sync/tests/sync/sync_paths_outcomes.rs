@@ -10,7 +10,7 @@ use ::index_engine::sync_paths;
 use ::index_types::IndexOptions;
 use ::index_search::RecordingSearchSink;
 use ::index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
-use ::repo_state_git::git::fake_vcs::FakeVcs;
+use vcs_fake::Repository;
 use ::watcher::ChangeSet;
 
 const A: &str = "pub fn a() {}\n";
@@ -54,7 +54,9 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         store.set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
         store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"c1","paths":[]}"#, 1).unwrap();
         std::fs::create_dir_all(root.join("dir.rs")).unwrap();
-        let git = FakeVcs { dirty_paths: Box::new(|_| Ok(vec!["new.rs".into()])), ..FakeVcs::default() };
+        let git = Repository::default();
+        ccvcslib::Vcs::make_repository(&git, &root).unwrap();
+        git.apply(&root, vcs_steps::Step::Write("new.rs", "pub fn n() {}")).unwrap();
         let options = IndexOptions { git: Some(&git), indexed_at: Some(2), ..IndexOptions::default() };
         let mut changes = changes(&root);
         changes.added.push("dir.rs".into());

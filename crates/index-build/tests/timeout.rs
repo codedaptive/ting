@@ -3,7 +3,7 @@ use index_extract::extract_one;
 use index_search::NoSearchSink;
 use index_types::{IndexOptions, IndexPhase, IndexProgress};
 use index_workers::VirtualClock;
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use shared::{ExtractionError, Severity};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
@@ -25,7 +25,7 @@ fn timeout_entry(path: &str) -> ExtractionError {
 
 #[test]
 fn rit_a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result_dropped() {
-    let dir = temp_dir("index-repo-cold-build-timeout");
+    let dir = TempDir::new("index-repo-cold-build-timeout");
     let root = dir.join("project");
     put(&root, "src/a.rs", "pub fn a() {}\n");
     put(&root, "src/slow.rs", SLOW_TEXT);

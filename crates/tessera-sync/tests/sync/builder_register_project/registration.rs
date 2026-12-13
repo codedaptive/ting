@@ -12,8 +12,8 @@ pub(super) fn refused_overlay_change_cases(cases: &mut crate::Cases) {
         }),
     ] {
         cases.check(name, move || {
-            let state = temp_dir("registry-overlay-refusal-state");
-            let root = temp_dir("registry-overlay-refusal-root");
+            let state = TempDir::new("registry-overlay-refusal-state");
+            let root = TempDir::new("registry-overlay-refusal-root");
             let root_str = root.to_str().unwrap();
             register_project(&state, &root, &RegisterOptions {
                 kind: Some(ProjectKind::Overlay),
@@ -52,8 +52,8 @@ pub(super) fn unreadable_layer_cases(cases: &mut crate::Cases) {
         }, false),
     ] {
         cases.check(name, move || {
-            let state = temp_dir("registry-unreadable-state");
-            let root = temp_dir("registry-unreadable-root");
+            let state = TempDir::new("registry-unreadable-state");
+            let root = TempDir::new("registry-unreadable-root");
             register_project(&state, &root, &RegisterOptions::default()).unwrap();
             let canonical = std::fs::canonicalize(&root).unwrap();
             let layer_file = layer_path(&state, canonical.to_str().unwrap());
@@ -90,8 +90,8 @@ pub(super) fn refused_registration_cases(cases: &mut crate::Cases) {
         }),
     ] {
         cases.check(name, move || {
-            let state = temp_dir("registry-refused-state");
-            let root = temp_dir("registry-refused-root");
+            let state = TempDir::new("registry-refused-state");
+            let root = TempDir::new("registry-refused-root");
             let error = register_project(&state, &root, &options).unwrap_err();
             assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
             assert!(!record_path(&state, root.to_str().unwrap()).exists());
@@ -112,8 +112,8 @@ pub(super) fn copy_in_cases(cases: &mut crate::Cases) {
         ("unparsable_layer", Some(RegisterOptions::default()), true, false),
     ] {
         cases.check(name, move || {
-            let state = temp_dir("registry-copy-in-state");
-            let root = temp_dir("registry-copy-in-root");
+            let state = TempDir::new("registry-copy-in-state");
+            let root = TempDir::new("registry-copy-in-root");
             if let Some(opts) = options {
                 register_project(&state, &root, &opts).unwrap();
             }

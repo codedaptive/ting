@@ -6,10 +6,12 @@ publish.workspace = true
 
 [dependencies]
 builder-folder = { path = "../builder-folder" }
+ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
-repo-state = { path = "../repo-state" }
+repo-state-git = { path = "../repo-state-git" }
 search = { path = "../search" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 store = { path = "../store" }
 
 [features]
@@ -18,6 +20,5 @@ test-support = []
 [dev-dependencies]
 builder-seed = { path = ".", features = ["test-support"] }
 builder-folder = { path = "../builder-folder", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 serde_json.workspace = true

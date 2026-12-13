@@ -148,8 +148,10 @@ dependencies = [
 name = "builder-admission"
 version = "1.0.0"
 dependencies = [
- "repo-state",
  "shared",
+ "shared-git",
+ "shared-paths",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -165,9 +167,11 @@ dependencies = [
  "builder-seed",
  "host-lock",
  "index",
- "repo-state",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
+ "vcs-worktree",
  "watch-sync",
 ]
 
@@ -183,9 +187,12 @@ dependencies = [
  "builder-registry",
  "builder-seed",
  "host-lock",
- "repo-state",
+ "repo-state-git",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -193,8 +200,8 @@ name = "builder-folder"
 version = "1.0.0"
 dependencies = [
  "host-lock",
- "repo-state",
  "serde_json",
+ "shared",
  "store",
 ]
 
@@ -207,10 +214,10 @@ dependencies = [
  "builder-queue",
  "host-lock",
  "index",
- "repo-state",
  "search",
  "serde_json",
  "shared",
+ "shared-paths",
  "store",
  "watch-sync",
  "watcher",
@@ -232,10 +239,12 @@ dependencies = [
  "builder-seed",
  "host-lock",
  "index",
- "repo-state",
  "search",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
+ "vcs-worktree",
  "watch-sync",
  "watcher",
 ]
@@ -247,7 +256,7 @@ dependencies = [
  "builder-folder",
  "builder-registry",
  "index",
- "repo-state",
+ "shared",
  "store",
 ]
 
@@ -260,8 +269,8 @@ dependencies = [
  "builder-protocol",
  "builder-queue",
  "builder-registry",
- "repo-state",
  "shared",
+ "shared-git",
  "store",
  "watch-sync",
 ]
@@ -285,9 +294,9 @@ dependencies = [
  "builder-registry",
  "host-lock",
  "index",
- "repo-state",
  "serde_json",
  "shared",
+ "shared-paths",
  "watch-sync",
 ]
 
@@ -300,7 +309,6 @@ dependencies = [
  "host-lock",
  "index",
  "libc",
- "repo-state",
  "serde_json",
  "shared",
  "watch-sync",
@@ -325,11 +333,11 @@ dependencies = [
  "builder-queue",
  "persistence-kit",
  "queuekit",
- "repo-state",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "shared",
+ "shared-paths",
  "watch-sync",
 ]
 
@@ -339,12 +347,15 @@ version = "1.0.0"
 dependencies = [
  "builder-folder",
  "builder-seed",
+ "ccvcslib",
  "host-lock",
- "repo-state",
+ "repo-state-git",
+ "repo-state-worktrees",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "shared",
+ "shared-paths",
  "store",
 ]
 
@@ -354,11 +365,13 @@ version = "1.0.0"
 dependencies = [
  "builder-folder",
  "builder-seed",
+ "ccvcslib",
  "host-lock",
- "repo-state",
+ "repo-state-git",
  "search",
  "serde_json",
  "shared",
+ "shared-git",
  "store",
 ]
 
@@ -375,8 +388,8 @@ dependencies = [
  "builder-queue",
  "builder-service",
  "index",
- "repo-state",
  "serde_json",
+ "shared",
  "store",
  "watch-sync",
  "watcher",
@@ -723,7 +736,6 @@ dependencies = [
  "cli-botlink-args",
  "cli-botlink-operations",
  "cli-support",
- "repo-state",
  "serde_json",
  "server-core",
  "server-host",
@@ -770,6 +782,7 @@ dependencies = [
  "cli-support",
  "server-core",
  "shared",
+ "shared-paths",
  "tool-orphans",
 ]
 
@@ -821,10 +834,11 @@ name = "cli-host-forms"
 version = "1.0.0"
 dependencies = [
  "cli-support",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
  "tool-support",
 ]
 
@@ -846,6 +860,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
+ "shared-paths",
  "store",
  "tool-grep",
  "tool-support",
@@ -883,10 +898,11 @@ dependencies = [
  "cli-host-injection",
  "graph",
  "index",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
  "store",
  "tool-explore",
  "tool-support",
@@ -1006,7 +1022,10 @@ dependencies = [
  "serde_json",
  "server-host",
  "shared",
+ "shared-git",
+ "shared-paths",
  "tool-support",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -1037,11 +1056,11 @@ dependencies = [
  "cli-support",
  "host-lock",
  "index",
- "repo-state",
  "serde_json",
  "server-core",
  "server-host",
  "shared",
+ "shared-paths",
 ]
 
 [[package]]
@@ -1105,6 +1124,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
+ "shared-paths",
  "tool-support",
 ]
 
@@ -1122,16 +1142,19 @@ name = "cli-index-actions"
 version = "1.0.0"
 dependencies = [
  "builder",
+ "ccvcslib",
  "cli-index-notices",
  "cli-index-offers",
  "cli-index-progress",
  "cli-support",
  "index",
- "repo-state",
  "server-host",
  "shared",
+ "shared-paths",
  "source-files",
+ "source-files-git",
  "store",
+ "vcs-worktree",
  "watcher",
 ]
 
@@ -1163,6 +1186,7 @@ dependencies = [
  "cli-support",
  "index",
  "shared",
+ "shared-paths",
  "store",
 ]
 
@@ -1183,13 +1207,16 @@ name = "cli-index-offers"
 version = "1.0.0"
 dependencies = [
  "builder",
+ "ccvcslib",
  "cli-index-progress",
  "cli-support",
  "index",
- "repo-state",
  "serde_json",
  "shared",
+ "source-data",
  "source-files",
+ "source-model",
+ "vcs-fake",
  "watcher",
 ]
 
@@ -1212,7 +1239,8 @@ dependencies = [
  "cli-support",
  "extract-base",
  "index",
- "repo-state",
+ "repo-state-freshness",
+ "repo-state-worktrees",
  "serde_json",
  "shared",
  "store",
@@ -1245,10 +1273,13 @@ dependencies = [
  "extract-base",
  "host-lock",
  "index",
- "repo-state",
+ "repo-state-freshness",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
  "tool-support",
  "watcher",
@@ -1320,16 +1351,18 @@ dependencies = [
 name = "cli-nav-checkpoint"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "cli-nav-fresh",
  "cli-nav-snapshot",
  "cli-nav-support",
  "cli-support",
  "index",
- "repo-state",
  "search",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
  "tool-support",
 ]
@@ -1345,6 +1378,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
+ "shared-paths",
  "store",
  "tool-explore",
  "tool-node",
@@ -1372,10 +1406,11 @@ dependencies = [
 name = "cli-nav-fresh"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "cli-nav-race",
- "repo-state",
  "server-core",
  "tool-support",
+ "vcs-fake",
 ]
 
 [[package]]
@@ -1533,7 +1568,8 @@ dependencies = [
  "host-lock",
  "search",
  "shared",
- "source-files",
+ "shared-paths",
+ "source-model",
  "store",
  "tool-support",
 ]
@@ -1623,6 +1659,7 @@ dependencies = [
  "server-core",
  "server-host",
  "shared",
+ "shared-paths",
  "tool-support",
 ]
 
@@ -1960,7 +1997,7 @@ dependencies = [
  "extract-sfc",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2026,7 +2063,7 @@ name = "extract-base-commonjs"
 version = "1.0.0"
 dependencies = [
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2056,7 +2093,7 @@ dependencies = [
 name = "extract-base-cpp"
 version = "1.0.0"
 dependencies = [
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2112,7 +2149,7 @@ dependencies = [
  "extract-base-walker",
  "kernel",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
 ]
 
@@ -2153,7 +2190,7 @@ dependencies = [
  "extract-base-walker",
  "kernel",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
 ]
 
@@ -2163,7 +2200,7 @@ version = "1.0.0"
 dependencies = [
  "kernel",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2208,7 +2245,7 @@ dependencies = [
  "kernel",
  "regex",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
 ]
 
@@ -2252,7 +2289,8 @@ dependencies = [
  "regex",
  "serde_json",
  "shared",
- "source-files",
+ "source-data",
+ "source-model",
 ]
 
 [[package]]
@@ -2366,7 +2404,8 @@ dependencies = [
  "extract-base-types",
  "kernel",
  "shared",
- "source-files",
+ "source-files-limits",
+ "source-model",
  "tree-sitter",
  "tree-sitter-pascal",
 ]
@@ -2421,7 +2460,8 @@ dependencies = [
  "kernel",
  "kernel-grammars",
  "shared",
- "source-files",
+ "source-files-limits",
+ "source-model",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -2447,7 +2487,7 @@ dependencies = [
  "kernel-grammars",
  "regex",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -2458,7 +2498,11 @@ version = "1.0.0"
 dependencies = [
  "serde_json",
  "shared",
+ "source-data",
  "source-files",
+ "source-files-git",
+ "source-files-ignore",
+ "source-model",
 ]
 
 [[package]]
@@ -2485,7 +2529,7 @@ dependencies = [
  "extract-erlang-facts",
  "kernel",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-erlang",
 ]
@@ -2531,6 +2575,8 @@ dependencies = [
  "serde_json",
  "shared",
  "source-files",
+ "source-files-limits",
+ "source-model",
 ]
 
 [[package]]
@@ -2563,7 +2609,8 @@ dependencies = [
  "kernel",
  "regex",
  "shared",
- "source-files",
+ "source-data",
+ "source-model",
 ]
 
 [[package]]
@@ -2594,7 +2641,7 @@ dependencies = [
  "regex",
  "serde_json",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2624,7 +2671,7 @@ version = "1.0.0"
 dependencies = [
  "extract-base",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-nix",
 ]
@@ -2636,7 +2683,7 @@ dependencies = [
  "extract-base",
  "extract-nix-imports",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-nix",
 ]
@@ -2685,7 +2732,7 @@ dependencies = [
  "extract-base",
  "kernel",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2704,7 +2751,7 @@ dependencies = [
  "extract-base",
  "extract-pascal-preparse",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-pascal",
 ]
@@ -2727,7 +2774,7 @@ name = "extract-preparse-c"
 version = "1.0.0"
 dependencies = [
  "extract-preparse-common",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2749,7 +2796,7 @@ name = "extract-preparse-common"
 version = "1.0.0"
 dependencies = [
  "regex",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2758,7 +2805,7 @@ version = "1.0.0"
 dependencies = [
  "extract-preparse-common",
  "regex",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2792,7 +2839,7 @@ dependencies = [
  "kernel",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2810,7 +2857,7 @@ dependencies = [
  "extract-preparse-cpp",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2822,7 +2869,7 @@ dependencies = [
  "extract-sfc",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2869,7 +2916,7 @@ dependencies = [
  "kernel",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2879,7 +2926,7 @@ dependencies = [
  "extract-base",
  "kernel-grammars",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -2892,7 +2939,7 @@ dependencies = [
  "extract-sfc",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2929,7 +2976,7 @@ dependencies = [
  "extract-base",
  "kernel-grammars",
  "shared",
- "source-files",
+ "source-model",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -2944,7 +2991,7 @@ dependencies = [
  "kernel",
  "regex",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -2953,7 +3000,7 @@ version = "1.0.0"
 dependencies = [
  "extract-sfc",
  "regex",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -3454,6 +3501,7 @@ dependencies = [
 name = "index-build"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "extract-base",
  "index-build",
  "index-extract",
@@ -3465,12 +3513,14 @@ dependencies = [
  "index-status",
  "index-types",
  "index-workers",
- "repo-state",
  "resolve",
  "search",
  "shared",
+ "source-data",
  "source-files",
+ "source-model",
  "store",
+ "vcs-fake",
 ]
 
 [[package]]
@@ -3479,9 +3529,12 @@ version = "1.0.0"
 dependencies = [
  "extract-base",
  "index-workers",
- "repo-state",
+ "repo-state-candidates",
  "shared",
+ "source-data",
  "source-files",
+ "source-files-limits",
+ "source-model",
  "store",
 ]
 
@@ -3489,6 +3542,7 @@ dependencies = [
 name = "index-engine"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "index-build",
  "index-changes",
  "index-frameworks",
@@ -3501,13 +3555,15 @@ dependencies = [
  "index-status",
  "index-sync",
  "index-types",
- "repo-state",
+ "repo-state-candidates",
  "resolve",
  "resolve-base",
  "search",
  "serde_json",
  "shared",
+ "source-data",
  "source-files",
+ "source-model",
  "store",
  "watcher",
 ]
@@ -3520,11 +3576,13 @@ dependencies = [
  "extract-base",
  "index-extract",
  "index-types",
- "repo-state",
  "resolve",
  "resolve-base",
  "shared",
+ "source-data",
  "source-files",
+ "source-files-limits",
+ "source-model",
  "store",
 ]
 
@@ -3532,35 +3590,41 @@ dependencies = [
 name = "index-frameworks"
 version = "1.0.0"
 dependencies = [
- "repo-state",
  "resolve",
  "resolve-base",
  "shared",
- "source-files",
+ "source-files-limits",
 ]
 
 [[package]]
 name = "index-git"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "ccvcslib",
  "serde_json",
- "source-files",
+ "shared",
+ "source-data",
+ "source-model",
  "store",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
 name = "index-hooks"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "ccvcslib",
  "shared",
+ "shared-paths",
+ "vcs-fake",
 ]
 
 [[package]]
 name = "index-overlay"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "index-changes",
  "index-engine",
  "index-git",
@@ -3570,11 +3634,14 @@ dependencies = [
  "index-status",
  "index-sync",
  "index-types",
- "repo-state",
  "search",
  "serde_json",
+ "shared",
+ "source-data",
  "source-files",
  "store",
+ "vcs-fake",
+ "vcs-steps",
  "watcher",
 ]
 
@@ -3639,9 +3706,9 @@ dependencies = [
  "index-extract",
  "index-pool",
  "index-types",
- "repo-state",
  "resolve",
  "resolve-base",
+ "shared",
  "store",
 ]
 
@@ -3658,16 +3725,16 @@ dependencies = [
 name = "index-stamps"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "extract-base",
  "index-frameworks",
  "index-git",
  "index-status",
  "index-types",
- "repo-state",
  "resolve-base",
  "serde_json",
  "shared",
- "source-files",
+ "source-data",
  "store",
 ]
 
@@ -3696,11 +3763,12 @@ dependencies = [
 name = "index-types"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "extract-base",
- "repo-state",
  "resolve",
  "shared",
- "source-files",
+ "shared-model",
+ "source-data",
  "store",
 ]
 
@@ -4321,20 +4389,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
-name = "repo-state"
-version = "1.0.0"
-dependencies = [
- "repo-state-candidates",
- "repo-state-freshness",
- "repo-state-git",
- "repo-state-worktrees",
-]
-
-[[package]]
 name = "repo-state-candidates"
 version = "1.0.0"
 dependencies = [
  "shared",
+ "source-data",
  "source-files",
 ]
 
@@ -4344,7 +4403,10 @@ version = "1.0.0"
 dependencies = [
  "repo-state-candidates",
  "shared",
+ "source-data",
  "source-files",
+ "source-files-limits",
+ "source-model",
  "store",
 ]
 
@@ -4352,16 +4414,24 @@ dependencies = [
 name = "repo-state-git"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "shared",
- "vcs",
+ "shared-paths",
+ "vcs-fake",
+ "vcs-steps",
+ "vcs-worktree",
 ]
 
 [[package]]
 name = "repo-state-worktrees"
 version = "1.0.0"
 dependencies = [
- "repo-state-git",
+ "ccvcslib",
  "shared",
+ "shared-paths",
+ "vcs-fake",
+ "vcs-steps",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -4804,7 +4874,7 @@ dependencies = [
  "resolve-cpp-syntax",
  "resolve-syntax",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -5100,7 +5170,7 @@ dependencies = [
  "resolve-swift-paths",
  "resolve-vbnet",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -6729,7 +6799,7 @@ dependencies = [
  "resolve-syntax",
  "serde_json",
  "shared",
- "source-files",
+ "source-model",
 ]
 
 [[package]]
@@ -7243,6 +7313,9 @@ version = "1.0.0"
 dependencies = [
  "serde_json",
  "shared",
+ "shared-git",
+ "shared-paths",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -7263,15 +7336,20 @@ dependencies = [
  "server-core-selection",
  "shared",
  "store",
+ "vcs-worktree",
 ]
 
 [[package]]
 name = "server-core-selection"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "ccvcslib",
+ "repo-state-worktrees",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -7369,6 +7447,8 @@ dependencies = [
  "ccvcslib",
  "serde_json",
  "shared",
+ "shared-git",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -7376,7 +7456,6 @@ name = "server-host-housekeeping"
 version = "1.0.0"
 dependencies = [
  "builder",
- "repo-state",
  "server-core",
  "server-core-projects",
  "server-host-builder",
@@ -7438,14 +7517,17 @@ dependencies = [
  "builder",
  "ccsrv-mcp",
  "host-lock",
- "repo-state",
+ "repo-state-freshness",
  "serde",
  "serde_json",
  "server-core",
  "server-host-builder",
  "server-host-maintenance",
  "shared",
+ "shared-git",
+ "shared-paths",
  "store",
+ "vcs-worktree",
  "watch-sync",
 ]
 
@@ -7497,7 +7579,6 @@ name = "shared"
 version = "1.0.0"
 dependencies = [
  "shared-files",
- "shared-git",
  "shared-model",
  "shared-paths",
  "shared-text",
@@ -7518,7 +7599,8 @@ dependencies = [
  "ccvcslib",
  "libc",
  "shared",
- "shared-paths",
+ "vcs-contract",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -7585,63 +7667,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "source-api"
+version = "1.0.0"
+dependencies = [
+ "shared-model",
+ "source-data",
+]
+
+[[package]]
+name = "source-data"
+version = "1.0.0"
+dependencies = [
+ "shared-model",
+]
+
+[[package]]
 name = "source-files"
 version = "1.0.0"
 dependencies = [
- "source-files-config",
- "source-files-content",
- "source-files-cpp",
- "source-files-discovery",
- "source-files-git",
- "source-files-ignore",
- "source-files-js",
- "source-files-language",
- "source-files-limits",
- "source-files-liquid",
- "source-files-pascal",
- "source-files-paths",
- "source-files-validation",
- "source-files-walk",
-]
-
-[[package]]
-name = "source-files-config"
-version = "1.0.0"
-dependencies = [
+ "ccvcslib",
  "serde_json",
  "shared",
- "source-files-liquid",
- "source-files-paths",
- "source-files-validation",
-]
-
-[[package]]
-name = "source-files-content"
-version = "1.0.0"
-dependencies = [
- "sha2 0.10.9",
- "source-files-language",
- "source-files-limits",
-]
-
-[[package]]
-name = "source-files-cpp"
-version = "1.0.0"
-dependencies = [
- "source-files-js",
-]
-
-[[package]]
-name = "source-files-discovery"
-version = "1.0.0"
-dependencies = [
- "ccvcslib",
- "shared",
+ "shared-files",
+ "shared-git",
+ "shared-model",
+ "source-api",
+ "source-data",
  "source-files-git",
  "source-files-ignore",
- "source-files-language",
- "source-files-paths",
- "source-files-walk",
+ "source-files-limits",
+ "source-model",
+ "tempfile",
 ]
 
 [[package]]
@@ -7650,8 +7706,11 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "shared",
+ "shared-files",
+ "shared-git",
+ "source-data",
  "source-files-ignore",
- "source-files-paths",
+ "source-model",
 ]
 
 [[package]]
@@ -7660,22 +7719,8 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "shared",
- "source-files-content",
-]
-
-[[package]]
-name = "source-files-js"
-version = "1.0.0"
-dependencies = [
- "regex",
-]
-
-[[package]]
-name = "source-files-language"
-version = "1.0.0"
-dependencies = [
- "regex",
- "shared",
+ "shared-git",
+ "source-model",
 ]
 
 [[package]]
@@ -7684,47 +7729,33 @@ version = "1.0.0"
 dependencies = [
  "libc",
  "shared",
+ "source-data",
  "source-files-limits",
+ "source-model",
  "tree-sitter",
  "tree-sitter-rust",
 ]
 
 [[package]]
-name = "source-files-liquid"
+name = "source-memory"
 version = "1.0.0"
 dependencies = [
- "shared",
+ "shared-model",
+ "source-api",
+ "source-data",
+ "source-model",
 ]
 
 [[package]]
-name = "source-files-pascal"
-version = "1.0.0"
-
-[[package]]
-name = "source-files-paths"
+name = "source-model"
 version = "1.0.0"
 dependencies = [
- "shared",
-]
-
-[[package]]
-name = "source-files-validation"
-version = "1.0.0"
-dependencies = [
- "shared",
- "source-files-js",
- "source-files-liquid",
-]
-
-[[package]]
-name = "source-files-walk"
-version = "1.0.0"
-dependencies = [
- "ccvcslib",
- "shared",
- "source-files-ignore",
- "source-files-language",
- "source-files-paths",
+ "regex",
+ "sha2 0.10.9",
+ "shared-files",
+ "shared-model",
+ "shared-text",
+ "source-data",
 ]
 
 [[package]]
@@ -8251,6 +8282,7 @@ dependencies = [
  "builder-registry",
  "ccsrv-ipc",
  "ccsrv-relay",
+ "ccvcslib",
  "cli",
  "cli-host-grep",
  "cli-host-project",
@@ -8277,7 +8309,6 @@ dependencies = [
  "index-types",
  "libc",
  "regex",
- "repo-state",
  "resolve-base",
  "resolve-driver",
  "resolve-frameworks",
@@ -8301,13 +8332,19 @@ dependencies = [
  "server-host-daemon",
  "server-host-session",
  "shared",
+ "shared-git",
+ "shared-paths",
+ "source-data",
  "source-files",
+ "source-files-limits",
+ "source-model",
  "store",
  "tool-explore",
  "tool-nav",
  "tool-node",
  "tool-orphans",
  "tool-support",
+ "vcs-worktree",
  "watch-sync",
  "watcher",
 ]
@@ -8363,7 +8400,7 @@ dependencies = [
  "server-core-tools",
  "shared",
  "shared-model",
- "source-files-language",
+ "source-model",
  "store",
  "tool-explore",
  "tool-support",
@@ -8384,6 +8421,7 @@ dependencies = [
  "builder-registry",
  "builder-seed",
  "builder-service",
+ "ccvcslib",
  "cli-host-server",
  "cli-support-server",
  "extract-base",
@@ -8419,17 +8457,17 @@ dependencies = [
  "search-writer",
  "serde_json",
  "shared",
- "source-files-config",
- "source-files-content",
- "source-files-discovery",
- "source-files-limits",
- "source-files-paths",
- "source-files-validation",
+ "source-data",
+ "source-files",
+ "source-model",
  "store-handle",
  "store-kit",
  "store-location",
  "store-overlay",
  "store-schema",
+ "vcs-fake",
+ "vcs-steps",
+ "vcs-worktree",
  "watch-sync",
  "watcher",
 ]
@@ -8468,11 +8506,10 @@ dependencies = [
  "server-core",
  "server-host-session",
  "shared",
- "source-files-config",
- "source-files-content",
+ "source-data",
+ "source-files",
  "source-files-limits",
- "source-files-paths",
- "source-files-validation",
+ "source-model",
  "store",
  "tool-blast",
  "tool-explore",
@@ -8567,15 +8604,16 @@ dependencies = [
 name = "tool-blast-handler"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "ccvcslib",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
  "store",
  "tool-blast-radius",
  "tool-blast-render",
  "tool-support",
- "vcs",
 ]
 
 [[package]]
@@ -8616,7 +8654,7 @@ name = "tool-changed"
 version = "1.0.0"
 dependencies = [
  "builder",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -8731,12 +8769,12 @@ name = "tool-explore-controller"
 version = "1.0.0"
 dependencies = [
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "search",
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "source-model",
  "store",
  "tool-explore-budget",
  "tool-explore-dedup",
@@ -8768,7 +8806,7 @@ version = "1.0.0"
 dependencies = [
  "search",
  "shared",
- "source-files",
+ "source-model",
  "tool-explore-session",
  "tool-support-project",
 ]
@@ -8781,7 +8819,7 @@ dependencies = [
  "search",
  "server-core",
  "shared",
- "source-files",
+ "source-model",
  "tool-explore-budget",
  "tool-explore-dedup",
  "tool-explore-diagnostics",
@@ -8826,7 +8864,8 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "source-files-limits",
+ "source-model",
  "store",
  "tool-explore-gather",
  "tool-explore-guards",
@@ -8929,7 +8968,7 @@ dependencies = [
 name = "tool-explore-registry"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9024,7 +9063,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "source-model",
  "tool-explore-budget",
  "tool-explore-diagnostics",
  "tool-explore-flow",
@@ -9064,7 +9103,8 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "source-data",
+ "source-model",
  "store",
  "tool-support",
 ]
@@ -9073,7 +9113,7 @@ dependencies = [
 name = "tool-grep-query"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9109,7 +9149,7 @@ name = "tool-nav-calls"
 version = "1.0.0"
 dependencies = [
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9122,7 +9162,7 @@ dependencies = [
 name = "tool-nav-files"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9134,7 +9174,7 @@ name = "tool-nav-impact"
 version = "1.0.0"
 dependencies = [
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9156,7 +9196,7 @@ dependencies = [
 name = "tool-nav-search"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "search",
  "serde_json",
  "server-core",
@@ -9200,7 +9240,7 @@ dependencies = [
 name = "tool-node-handler"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9250,7 +9290,8 @@ name = "tool-orphans-freshness"
 version = "1.0.0"
 dependencies = [
  "shared",
- "source-files",
+ "source-files-limits",
+ "source-model",
  "store",
  "tool-support",
 ]
@@ -9270,10 +9311,12 @@ dependencies = [
 name = "tool-orphans-handler"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "ccvcslib",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
  "store",
  "tool-orphans-io",
  "tool-orphans-model",
@@ -9282,7 +9325,6 @@ dependencies = [
  "tool-orphans-run",
  "tool-orphans-store",
  "tool-support",
- "vcs",
 ]
 
 [[package]]
@@ -9291,7 +9333,7 @@ version = "1.0.0"
 dependencies = [
  "extract",
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9306,12 +9348,14 @@ dependencies = [
 name = "tool-orphans-io"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "graph",
  "shared",
  "store",
  "tool-orphans-model",
  "tool-support",
- "vcs",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -9336,7 +9380,7 @@ name = "tool-orphans-orphaned-by"
 version = "1.0.0"
 dependencies = [
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9357,7 +9401,8 @@ name = "tool-orphans-parse"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "source-files",
+ "source-files-limits",
+ "source-model",
  "tree-sitter",
 ]
 
@@ -9366,7 +9411,7 @@ name = "tool-orphans-reachable"
 version = "1.0.0"
 dependencies = [
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "resolve",
  "resolve-base",
  "serde_json",
@@ -9386,7 +9431,7 @@ name = "tool-orphans-references"
 version = "1.0.0"
 dependencies = [
  "graph",
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
@@ -9434,6 +9479,7 @@ dependencies = [
 name = "tool-orphans-run"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "serde_json",
  "shared",
  "source-files",
@@ -9443,7 +9489,8 @@ dependencies = [
  "tool-orphans-model",
  "tool-orphans-report",
  "tool-support",
- "vcs",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -9479,7 +9526,7 @@ dependencies = [
  "extract",
  "graph",
  "index",
- "repo-state",
+ "repo-state-worktrees",
  "resolve",
  "resolve-base",
  "search",
@@ -9499,6 +9546,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
+ "source-data",
  "source-files",
  "store",
  "tool-support",
@@ -9517,10 +9565,11 @@ version = "1.0.0"
 dependencies = [
  "extract-base",
  "index",
- "repo-state",
+ "repo-state-freshness",
  "rusqlite",
  "server-core",
  "shared",
+ "source-data",
  "source-files",
  "store",
  "tool-support",
@@ -9530,7 +9579,8 @@ dependencies = [
 name = "tool-status-report"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-freshness",
+ "repo-state-worktrees",
  "rusqlite",
  "serde_json",
  "server-core",
@@ -9573,7 +9623,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "source-model",
  "store",
  "tool-support-arguments",
  "tool-support-completeness",
@@ -9591,7 +9641,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
- "source-files",
+ "source-model",
  "store",
  "tool-support-project",
 ]
@@ -9601,15 +9651,18 @@ name = "tool-support-checkpoint"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "repo-state",
+ "repo-state-freshness",
  "rusqlite",
  "serde_json",
  "server-core",
  "sha2 0.10.9",
- "shared",
+ "shared-git",
+ "source-data",
  "source-files",
  "store",
  "tool-support-project",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -9635,6 +9688,8 @@ dependencies = [
  "ccvcslib",
  "regex",
  "search",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -9654,8 +9709,10 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
  "tool-support-arguments",
  "tool-support-project",
+ "vcs-worktree",
 ]
 
 [[package]]
@@ -9665,7 +9722,9 @@ dependencies = [
  "ccvcslib",
  "server-core",
  "shared",
+ "shared-git",
  "source-files",
+ "source-model",
  "store",
  "tool-support-project",
 ]
@@ -9723,6 +9782,8 @@ dependencies = [
  "search",
  "server-core",
  "shared",
+ "shared-paths",
+ "source-data",
  "source-files",
  "store",
  "tool-support-segments",
@@ -9732,10 +9793,11 @@ dependencies = [
 name = "tool-support-registry"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "serde_json",
  "server-core",
  "shared",
+ "shared-git",
  "store",
  "tool-support-arguments",
  "tool-support-checkpoint",
@@ -9753,10 +9815,14 @@ dependencies = [
  "server-core",
  "sha2 0.10.9",
  "shared",
- "source-files",
+ "shared-git",
+ "source-files-limits",
+ "source-model",
  "store",
  "tool-support-checkpoint",
  "tool-support-project",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -9829,6 +9895,7 @@ dependencies = [
  "serde_json",
  "server-core",
  "shared",
+ "source-data",
  "source-files",
  "tool-support-lookup",
  "tool-support-project",
@@ -9850,7 +9917,7 @@ dependencies = [
 name = "tool-suspects-handler"
 version = "1.0.0"
 dependencies = [
- "repo-state",
+ "repo-state-worktrees",
  "resolve-base",
  "serde_json",
  "server-core",
@@ -9899,12 +9966,11 @@ version = "1.0.0"
 dependencies = [
  "graph",
  "index",
- "repo-state",
+ "repo-state-worktrees",
  "search",
  "serde_json",
  "server-core",
  "shared",
- "source-files",
  "store",
  "tool-support",
 ]
@@ -10148,20 +10214,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
-name = "vcs"
-version = "1.0.0"
-dependencies = [
- "vcs-history",
- "vcs-worktree",
-]
-
-[[package]]
-name = "vcs-history"
+name = "vcs-contract"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "shared",
+ "vcs-steps",
 ]
+
+[[package]]
+name = "vcs-fake"
+version = "1.0.0"
+dependencies = [
+ "ccvcslib",
+ "sha1_smol",
+ "vcs-contract",
+ "vcs-steps",
+]
+
+[[package]]
+name = "vcs-steps"
+version = "1.0.0"
 
 [[package]]
 name = "vcs-worktree"
@@ -10169,6 +10241,9 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "shared",
+ "shared-paths",
+ "vcs-fake",
+ "vcs-steps",
 ]
 
 [[package]]
@@ -10283,7 +10358,7 @@ dependencies = [
  "index-sync",
  "index-types",
  "shared",
- "source-files",
+ "source-model",
  "watch-sync-driver",
  "watch-sync-hooks",
  "watch-sync-schedule",
@@ -10315,7 +10390,8 @@ name = "watch-sync-metadata"
 version = "1.0.0"
 dependencies = [
  "shared",
- "source-files",
+ "source-data",
+ "source-files-limits",
 ]
 
 [[package]]
@@ -10334,7 +10410,9 @@ dependencies = [
  "index",
  "search",
  "shared",
+ "source-data",
  "source-files",
+ "source-model",
  "store",
  "watch-sync-driver",
  "watch-sync-errors",
@@ -10365,9 +10443,12 @@ dependencies = [
 name = "watcher-events"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "notify",
  "shared",
- "source-files",
+ "shared-git",
+ "source-data",
+ "source-model",
  "watcher-bursts",
  "watcher-policy",
  "watcher-scope",
@@ -10377,7 +10458,8 @@ dependencies = [
 name = "watcher-policy"
 version = "1.0.0"
 dependencies = [
- "source-files",
+ "shared-model",
+ "source-data",
 ]
 
 [[package]]
@@ -10386,7 +10468,8 @@ version = "1.0.0"
 dependencies = [
  "notify",
  "shared",
- "source-files",
+ "source-data",
+ "source-model",
  "watcher-bursts",
  "watcher-events",
  "watcher-policy",
@@ -10398,7 +10481,9 @@ name = "watcher-scope"
 version = "1.0.0"
 dependencies = [
  "shared",
+ "source-data",
  "source-files",
+ "source-model",
 ]
 
 [[package]]

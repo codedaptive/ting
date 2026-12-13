@@ -8,3 +8,7 @@ publish.workspace = true
 ccvcslib.workspace = true
 regex.workspace = true
 search = { path = "../search" }
+
+[dev-dependencies]
+vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

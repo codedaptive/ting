@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use crate::classify_path::classify_path;
-use ::repo_state::engine::path_change::PathChange;
-use ::repo_state::engine::sync_candidate::SyncCandidate;
+use ::repo_state_candidates::path_change::PathChange;
+use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use crate::sync_plan::SyncPlan;
 use index_workers::run_extraction_pool;
 

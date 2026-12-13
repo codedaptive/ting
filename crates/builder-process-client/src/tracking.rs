@@ -2,7 +2,7 @@ use crate::rpc::client_rpc;
 use crate::state::{BuildAsk, ClientShared, ClientState};
 use builder_folder::folder_key;
 use builder_protocol::{BuilderRequest, EnsureOutcome};
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::Path;
 use watch_sync::WatchSyncError;
 

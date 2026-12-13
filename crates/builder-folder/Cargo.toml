@@ -12,5 +12,5 @@ store = { path = "../store" }
 test-support = []
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
 serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }

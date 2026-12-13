@@ -1,7 +1,7 @@
 //! `handle_orphans`: one `orphans` call on an opened project (fork index.ts `orphansToolHandler`).
 
 use super::{orphans_text, read_orphans_args};
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolResult;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::project::IndexedProject;

@@ -2,7 +2,7 @@ use crate::error::BuilderQueueError;
 use crate::identity::new_job_id;
 use crate::job::{JobKind, QueuedJob};
 use crate::queue::BuilderQueue;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::Path;
 
 impl BuilderQueue {

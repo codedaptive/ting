@@ -4,7 +4,7 @@ use crate::records::{list_registered_projects, RegisteredProject};
 use crate::settle::{settle_project_if_unchanged, RecordSettlement, SettleOutcome};
 use builder_folder::index_folder;
 use builder_seed::read_seed_nonce;
-use repo_state::Vcs;
+use ccvcslib::Vcs;
 use std::io;
 use std::path::Path;
 use store::location::remove_directory_in;

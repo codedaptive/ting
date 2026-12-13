@@ -6,7 +6,7 @@
 use ::builder::registry::ProjectKind;
 use ::cli_support::Glyphs;
 use ::server_host::control::{request_project_register, ControlFailure};
-use ::shared::git::{canonical_path, resolve_path};
+use ::shared_paths::{canonical_path, resolve_path};
 use std::io::Write;
 use std::path::Path;
 

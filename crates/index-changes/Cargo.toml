@@ -8,7 +8,7 @@ publish.workspace = true
 source-files-limits = { path = "../source-files-limits" }
 extract-base = { path = "../extract-base" }
 index-workers = { path = "../index-workers" }
-repo-state = { path = "../repo-state" }
+repo-state-candidates = { path = "../repo-state-candidates" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 source-data = { path = "../source-data" }
@@ -16,4 +16,4 @@ source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

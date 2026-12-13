@@ -7,7 +7,7 @@ use ::index::install_sync_hook_in;
 use ::index::is_git_repo_vcs;
 use ::index::sync_hook_installed_in;
 use ::watcher::watch_disabled_reason;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 use ::index::GitHookName;
 use ::index::GitHookResult;
 use ::watcher::WatchProbe;

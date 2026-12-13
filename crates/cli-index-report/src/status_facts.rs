@@ -1,6 +1,7 @@
 //! `StatusFacts`: what `status` reports about an initialized project.
 
-use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
+use repo_state_freshness::PendingChangeCounts;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use std::path::PathBuf;
 
 /// The facts `status` prints: `StatusCliCommand` assembles them, `read_status_facts` fills the graph statistics and

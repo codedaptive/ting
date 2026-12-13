@@ -1,6 +1,7 @@
 use builder_folder::{index_folder, lock_path_in};
 use host_lock::writer::REBUILD_LOCK_FILE;
-use repo_state::{GitWorktreeEntry, SiblingIndex};
+use ccvcslib::SiblingWorkingCopy;
+use repo_state_git::SiblingIndex;
 use std::path::Path;
 use store::location::{database_path_in, is_initialized_in};
 use store::{Store, StoreError};
@@ -29,7 +30,7 @@ pub fn is_seed_source(
 /// `folder` None is the default folder (`index_folder`). The fork's `hasCompleteIndex` filter (seed.ts:223-235,
 /// :368), with `is_seed_source`'s rule in place of `index_state = complete`.
 pub fn sibling_indexes(
-    entries: &[GitWorktreeEntry],
+    entries: &[SiblingWorkingCopy],
     rebuild_held: &dyn Fn(&Path) -> bool,
     folder: Option<&str>,
 ) -> Vec<SiblingIndex> {
@@ -38,14 +39,14 @@ pub fn sibling_indexes(
     entries
         .iter()
         .map(|entry| {
-            let database = database_path_in(&entry.path, data_folder);
+            let database = database_path_in(&entry.root, data_folder);
             let has_database = database.is_file();
-            let initialized = is_initialized_in(&entry.path, data_folder);
-            let held = rebuild_held(&entry.path);
-            let rebuilding = lock_path_in(&entry.path, folder, REBUILD_LOCK_FILE).exists();
+            let initialized = is_initialized_in(&entry.root, data_folder);
+            let held = rebuild_held(&entry.root);
+            let rebuilding = lock_path_in(&entry.root, folder, REBUILD_LOCK_FILE).exists();
             SiblingIndex {
-                worktree: entry.path.clone(),
-                commit: entry.head.clone(),
+                worktree: entry.root.clone(),
+                commit: entry.revision.clone(),
                 indexed: is_seed_source(
                     has_database,
                     initialized,

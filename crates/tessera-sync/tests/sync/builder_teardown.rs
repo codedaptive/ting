@@ -9,7 +9,7 @@ use ::builder_registry::{
 };
 use ::builder_protocol::{MaintenanceReport, StepOutcome};
 use ::host_lock::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::store_location::{database_path, DEFAULT_INDEX_DIR};
 use serde_json::json;
 

@@ -1,6 +1,7 @@
 use cli_index_report::render_status_json;
 use crate::render_status_text_tests::{facts, layer};
-use repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
+use repo_state_freshness::PendingChangeCounts;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use store::IndexCompletion;
 
 #[test]

@@ -2,7 +2,7 @@ use builder_holds::BuilderServiceOptions;
 use builder_protocol::{BuilderPush, BuilderReply, BuilderRequest, BuilderToServer};
 use builder_queue::SystemClock;
 use builder_service::BuilderService;
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::{
     fs,
@@ -26,7 +26,7 @@ impl Service {
     }
 
     fn start_with(configure: impl FnOnce(&mut BuilderServiceOptions)) -> Self {
-        let state = temp_dir("service");
+        let state = TempDir::new("service");
         let (send, messages) = mpsc::channel();
         let (job_log, jobs) = mpsc::channel();
         let (log, logs) = mpsc::channel();

@@ -1,6 +1,6 @@
 //! `FoldPlan`: what one fold syncs.
 
-use ::repo_state::Revision;
+use ccvcslib::Revision;
 use ::watcher::ChangeSet;
 
 /// What `fold_start` hands the fold: the revision it lands, the paths it syncs, the dirty paths and scope digest

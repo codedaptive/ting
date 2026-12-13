@@ -18,7 +18,7 @@ use ::host_lock::writer::{
 };
 use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
-use ::shared::git::canonical_with_missing_tail;
+use vcs_worktree::canonical_with_missing_tail;
 use ::store::location::database_path;
 use serde_json::Value;
 
@@ -58,7 +58,7 @@ fn indexed(tag: &str) -> TempDir {
 
 /// As `indexed`, with `git` the version control the build records its revision through (`ccting index` passes
 /// `default_vcs()`); `None` records no revision.
-fn indexed_with(tag: &str, git: Option<&dyn ::repo_state::Vcs>) -> TempDir {
+fn indexed_with(tag: &str, git: Option<&dyn ::ccvcslib::Vcs>) -> TempDir {
     let tmp = TempDir::new(tag);
     let root = init_repo(&tmp.path.join("repo"));
     // As `init` does: the data directory with its own `.gitignore`. The repository's `.git/info/exclude` also names

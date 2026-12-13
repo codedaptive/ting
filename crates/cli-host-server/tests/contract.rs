@@ -18,3 +18,5 @@ mod serve_through_server_tests;
 mod stop_within_tests;
 #[path = "cases/worktree_hook_command_tests.rs"]
 mod worktree_hook_command_tests;
+
+static MEASUREMENTS: std::sync::Mutex<()> = std::sync::Mutex::new(());

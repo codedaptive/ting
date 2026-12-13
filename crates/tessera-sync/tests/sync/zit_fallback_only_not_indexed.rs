@@ -3,7 +3,7 @@
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::shared::Severity;
 use ::store_handle::Store;
 

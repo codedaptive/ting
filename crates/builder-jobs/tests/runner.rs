@@ -1,10 +1,10 @@
 use builder_holds::{BuilderServiceOptions, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::{sync::Arc, time::Duration};
 
 fn fixture() -> Arc<ServiceShared> {
-    let state = temp_dir("builder-fixture");
+    let state = TempDir::new("builder-fixture");
     let queue = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     let options = BuilderServiceOptions {
         state_dir: state.to_path_buf(),
@@ -31,7 +31,7 @@ use std::time::Instant;
 fn a_panicking_build_fails_its_waiters_and_the_runner_finishes_the_next_job() {
     let mut shared = fixture();
     Arc::get_mut(&mut shared).unwrap().options.env = Arc::new(|_| panic!("fixture panic"));
-    let root = temp_dir("job-panic");
+    let root = TempDir::new("job-panic");
     let mut state = shared.lock();
     let path = root.to_str().unwrap();
     let job = state.queue.enqueue(JobKind::ColdBuild, path, None, &[]).unwrap();
@@ -60,7 +60,7 @@ fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
     use std::cell::Cell;
     use watch_sync::WatchSyncError;
 
-    let root = temp_dir("cold-build-busy-repo");
+    let root = TempDir::new("cold-build-busy-repo");
     std::fs::write(root.join("a.rs"), "pub fn a() {}").unwrap();
     let other = LiveHolder::start();
     let shared = fixture();

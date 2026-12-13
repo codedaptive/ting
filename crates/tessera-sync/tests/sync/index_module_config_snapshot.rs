@@ -7,14 +7,14 @@
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use ::store_handle::Store;
 
 use crate::support::write;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     cases.check("rit_stamps_the_root_config_snapshot", move || {
-        let dir = temp_dir("stamp-root-config-public");
+        let dir = TempDir::new("stamp-root-config-public");
         let root = dir.join("project");
         write(&root, "tsconfig.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["src/*"]}}}"#);
         write(&root, "src/a.ts", "export function a() {}\n");
@@ -37,7 +37,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check("rit_cold_build_stamps_module_config_snapshot", move || {
-        let dir = temp_dir("cold-build-module-config-snapshot");
+        let dir = TempDir::new("cold-build-module-config-snapshot");
         let root = dir.join("project");
         write(&root, "tsconfig.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["src/*"]}}}"#);
         write(&root, "src/a.ts", "export function a() {}\n");

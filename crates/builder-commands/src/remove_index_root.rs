@@ -4,7 +4,7 @@ use builder_holds::{release_hold, HoldKey, ServiceShared};
 use builder_protocol::REBUILD_IN_PROGRESS_MESSAGE;
 use builder_registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
 use host_lock::writer::WRITER_LOCK_FILE;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::io;
 use std::path::Path;
 use store::location::{index_dir_in, remove_directory_in};

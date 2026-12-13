@@ -1,7 +1,7 @@
 use builder_folder::folder_key;
 use builder_protocol::BuilderFreshness;
 use search::search::corpus::SearchWriter;
-use shared::git::canonical_path;
+use shared_paths::canonical_path;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;

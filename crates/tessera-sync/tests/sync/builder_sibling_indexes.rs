@@ -1,14 +1,16 @@
 //! Tests of `sibling_indexes`: unit cases.
 
 use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use ::repo_state_git::{temp_dir, GitWorktreeEntry, SiblingIndex};
+use shared::test_repo::TempDir;
+use ccvcslib::SiblingWorkingCopy;
+use repo_state_git::SiblingIndex;
 use ::store_location::database_path;
 use ::store_handle::Store;
 use ::builder_seed::sibling_indexes;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     cases.check("rit_s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexed", move || {
-        let root = temp_dir("siblings");
+        let root = TempDir::new("siblings");
         let indexed = root.join("indexed");
         let missing = root.join("missing");
         let foreign = root.join("foreign");
@@ -25,21 +27,21 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         std::fs::write(foreign_db, b"not a store").unwrap();
         std::fs::write(writer_pid_path(&rebuilding, REBUILD_LOCK_FILE), b"rebuilding").unwrap();
         let entries = vec![
-            GitWorktreeEntry { path: indexed.clone(), head: Some("abc".into()) },
-            GitWorktreeEntry { path: missing.clone(), head: None },
-            GitWorktreeEntry { path: foreign.clone(), head: Some("def".into()) },
-            GitWorktreeEntry { path: rebuilding.clone(), head: Some("ghi".into()) },
+            SiblingWorkingCopy { branch: None, root: indexed.clone(), revision: Some(ccvcslib::Revision("abc".into())) },
+            SiblingWorkingCopy { branch: None, root: missing.clone(), revision: None },
+            SiblingWorkingCopy { branch: None, root: foreign.clone(), revision: Some(ccvcslib::Revision("def".into())) },
+            SiblingWorkingCopy { branch: None, root: rebuilding.clone(), revision: Some(ccvcslib::Revision("ghi".into())) },
         ];
         assert_eq!(sibling_indexes(&entries, &|_| false, None), vec![
-            SiblingIndex { worktree: indexed, commit: Some("abc".into()), indexed: true },
+            SiblingIndex { worktree: indexed, commit: Some(ccvcslib::Revision("abc".into())), indexed: true },
             SiblingIndex { worktree: missing, commit: None, indexed: false },
-            SiblingIndex { worktree: foreign, commit: Some("def".into()), indexed: false },
-            SiblingIndex { worktree: rebuilding, commit: Some("ghi".into()), indexed: false },
+            SiblingIndex { worktree: foreign, commit: Some(ccvcslib::Revision("def".into())), indexed: false },
+            SiblingIndex { worktree: rebuilding, commit: Some(ccvcslib::Revision("ghi".into())), indexed: false },
         ]);
     });
 
     cases.check("rit_s124_a_complete_store_the_rebuild_closure_holds_is_not_indexed", move || {
-        let root = temp_dir("siblings-held");
+        let root = TempDir::new("siblings-held");
         let free = root.join("free");
         let held = root.join("held");
         for path in [&free, &held] {
@@ -48,13 +50,13 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
             store.set_metadata("fixture", "value", 1).unwrap();
         }
         let entries = vec![
-            GitWorktreeEntry { path: free.clone(), head: Some("abc".into()) },
-            GitWorktreeEntry { path: held.clone(), head: Some("def".into()) },
+            SiblingWorkingCopy { branch: None, root: free.clone(), revision: Some(ccvcslib::Revision("abc".into())) },
+            SiblingWorkingCopy { branch: None, root: held.clone(), revision: Some(ccvcslib::Revision("def".into())) },
         ];
         let held_root = held.clone();
         assert_eq!(sibling_indexes(&entries, &|path| path == held_root.as_path(), None), vec![
-            SiblingIndex { worktree: free, commit: Some("abc".into()), indexed: true },
-            SiblingIndex { worktree: held, commit: Some("def".into()), indexed: false },
+            SiblingIndex { worktree: free, commit: Some(ccvcslib::Revision("abc".into())), indexed: true },
+            SiblingIndex { worktree: held, commit: Some(ccvcslib::Revision("def".into())), indexed: false },
         ]);
     });
 }

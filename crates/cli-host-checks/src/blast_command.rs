@@ -6,7 +6,7 @@ use cli_host_validation::blast_handler_args;
 use cli_host_validation::parse_blast_argv;
 use cli_host_validation::blast_asks_help;
 use ::cli_support::Glyphs;
-use ::shared::git::resolve_path;
+use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;
 

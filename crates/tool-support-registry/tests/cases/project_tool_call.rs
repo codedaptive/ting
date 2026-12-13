@@ -1,5 +1,5 @@
 use ::server_core::protocol::{Tool, ToolResult};
-use repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{json, Map, Value};
 use tool_support_project::IndexedProject;
 use tool_support_registry::ProjectTool;

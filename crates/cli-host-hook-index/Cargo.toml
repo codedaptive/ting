@@ -7,10 +7,11 @@ publish.workspace = true
 [dependencies]
 cli-host-injection = { path = "../cli-host-injection" }
 graph = { path = "../graph" }
-repo-state = { path = "../repo-state" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+shared-git = { path = "../shared-git" }
 tool-explore = { path = "../tool-explore" }
 tool-support = { path = "../tool-support" }
 

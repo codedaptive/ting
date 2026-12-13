@@ -19,7 +19,7 @@ source-model = { path = "../source-model" }
 
 [dev-dependencies]
 index-extract = { path = ".", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
 
 [features]
 test-support = []

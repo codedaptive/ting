@@ -4,9 +4,9 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use ::repo_state::ChangesSinceIndexOptions;
-use ::repo_state::PendingChangeCounts;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_freshness::ChangesSinceIndexOptions;
+use repo_state_freshness::PendingChangeCounts;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolResult;
 use ::store::Store;
 use ::store::StoreError;

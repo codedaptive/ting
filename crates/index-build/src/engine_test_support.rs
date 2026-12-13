@@ -1,8 +1,7 @@
 //! Build small test projects and compare the rows stored for them.
 
 use crate::index_repo;
-use ::repo_state::git::temp_dir;
-use ::repo_state::git::test_dir::TestDir;
+use shared::test_repo::TempDir;
 use ::store::Store;
 use index_search::NoSearchSink;
 use index_types::IndexOptions;
@@ -20,8 +19,8 @@ pub fn put(root: &Path, rel: &str, body: &str) {
 }
 
 /// A temporary project cold-built with `indexed_at` 1 and its references resolved. Returns the project root and the store.
-pub fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
-    let dir = temp_dir(name);
+pub fn built(name: &str, files: &[(&str, &str)]) -> (TempDir, Store) {
+    let dir = TempDir::new(name);
     let root = dir.join("project");
     for (rel, body) in files {
         put(&root, rel, body);
