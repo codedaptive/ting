@@ -1,6 +1,6 @@
 //! `block_comment_end`: past a C++ `/* … */` comment.
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 
 /// Past the `*/` at or after `from` in `view` (`from` just after the `/*`); the text's length when the comment is
 /// not closed. The fork's `end < 0 ? n : end + 2`.

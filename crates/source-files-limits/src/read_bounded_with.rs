@@ -4,7 +4,8 @@ use std::fs::{self, File, Metadata};
 use std::io::{self, Read};
 use std::path::Path;
 
-use super::{stat_of, BoundedSource, MAX_SOURCE_FILE_SIZE_BYTES};
+use super::stat_of;
+use source_data::{BoundedSource, MAX_SOURCE_FILE_SIZE_BYTES};
 
 /// Checks the path before calling `open`, then checks the handle and reads at most the limit plus one byte.
 /// The supplied opener is a test seam for changes between the path check and open; callers choose its blocking
@@ -33,7 +34,7 @@ pub fn read_bounded_with(
     Ok(BoundedSource { stat: stat_of(&after, after.len()), bytes: Some(bytes) })
 }
 
-fn regular_file(metadata: Metadata) -> io::Result<Metadata> {
+pub(super) fn regular_file(metadata: Metadata) -> io::Result<Metadata> {
     if metadata.is_file() {
         Ok(metadata)
     } else {

@@ -1,5 +1,5 @@
 use extract_sfc::body_elements;
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 
 #[test]
 fn keeps_whole_elements_in_source_order_including_empty_bodies() {

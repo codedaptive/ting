@@ -4,7 +4,7 @@
 
 use crate::{extract_hooked_import, extract_inline_imports, import_source};
 use ::shared::NodeKind;
-use ::source_files::js::js_trim_units;
+use ::source_model::js::js_trim_units;
 use ::tree_sitter::Node;
 use extract_base_context::{ExtractorContext, ImportHookOutcome, NodeExtra};
 use extract_base_positions::WalkSource;

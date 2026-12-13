@@ -7,8 +7,9 @@ publish.workspace = true
 [dependencies]
 repo-state = { path = "../repo-state" }
 serde_json.workspace = true
-source-files = { path = "../source-files" }
 store = { path = "../store" }
+source-data = { path = "../source-data" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }

@@ -1,7 +1,7 @@
 //! `rewrite_cpp_access_macros`: the fork's `rewriteCppAccessMacros`.
 
-use ::source_files::js::is_line_start;
-use ::source_files::js::js_view;
+use ::source_model::js::is_line_start;
+use ::source_model::js::js_view;
 
 /// Rewrite an access specifier spelled as a macro on its own line (nlohmann/json's `JSON_PRIVATE_UNLESS_TESTED:`,
 /// Qt's `Q_SIGNALS:`) to the keyword it stands for, padded to the same length: a name with `PRIVATE` reads

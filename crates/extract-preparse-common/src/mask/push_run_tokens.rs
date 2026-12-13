@@ -1,7 +1,7 @@
 //! `push_run_tokens`: the fork's `pushCppRunTokens`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::paren_group_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::paren_group_end;
 
 /// Add a span for each macro of the run `code[start..end]`, with its arguments, leaving what lies between them: the
 /// matches of the fork's `CPP_RUN_TOKEN_RE`, `[A-Z][A-Z0-9_]*(?:\s*\(…\))?` with parentheses nested at most three

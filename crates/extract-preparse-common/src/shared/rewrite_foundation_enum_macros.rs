@@ -5,12 +5,12 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::super::mask::mask_cpp_code;
-use ::source_files::js::blank_units;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::blank_units;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 const MACROS: [&[u8]; 7] =
     [b"NS_ENUM", b"NS_OPTIONS", b"NS_CLOSED_ENUM", b"NS_ERROR_ENUM", b"CF_ENUM", b"CF_OPTIONS", b"CF_CLOSED_ENUM"];

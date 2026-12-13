@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use ::index_project::{open_hold_search, sync_project_with_store};
 use ::shared::test_support::TempDir;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_location::database_path;
 use ::store_location::DATABASE_FILENAME;
 use ::store_handle::Store;

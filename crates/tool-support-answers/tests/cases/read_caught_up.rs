@@ -1,6 +1,6 @@
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::shared::{FileRecord, Language};
-use source_files::hash_content;
+use source_model::hash_content;
 use std::path::Path;
 use std::sync::Mutex;
 use tool_support_answers::{one_state_text, read_caught_up, OneStateAnswer};

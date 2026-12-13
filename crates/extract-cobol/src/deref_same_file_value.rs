@@ -4,7 +4,7 @@ use super::js_view_of;
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::regex::bytes::Regex;
 use ::shared::NodeKind;
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use std::sync::LazyLock;
 
 /// The VALUE literal in a data item's signature (`PIC X(04) VALUE 'CB00'`).

@@ -7,7 +7,8 @@ publish.workspace = true
 [dependencies]
 regex.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-data = { path = "../source-data" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 kernel = { path = "../kernel" }

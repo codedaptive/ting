@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::index_of;
-use ::source_files::js::js_regex;
+use ::source_model::js::index_of;
+use ::source_model::js::js_regex;
 use super::{quoted_attr, MapperRoot};
 
 static MAPPER: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<mapper\b([^>]*)>", ""));

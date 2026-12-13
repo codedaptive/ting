@@ -1,4 +1,4 @@
-use ::source_files::ScanSkipStats;
+use ::source_data::ScanSkipStats;
 use index_stamps::not_indexed_pairs;
 use index_stamps::stamp_index_state;
 use index_types::{new_index_result, IndexResult};

@@ -9,5 +9,5 @@ use ::tool_support::project::test_project::file_record;
 
 /// The record of `path` with `symbols` symbols in `language`, matching an empty file.
 pub fn empty_file_record(path: &str, language: Language, symbols: u32) -> FileRecord {
-    FileRecord { content_hash: ::source_files::hash_content(""), size: 0, ..file_record(path, language, symbols) }
+    FileRecord { content_hash: ::source_model::hash_content(""), size: 0, ..file_record(path, language, symbols) }
 }

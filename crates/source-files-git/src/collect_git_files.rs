@@ -2,17 +2,17 @@
 
 use std::path::Path;
 
-use source_files_ignore::build_default_ignore_with;
 use crate::classify_git_dir::classify_git_dir;
-use crate::git_dir_kind::GitDirKind;
-use source_files_ignore::defaults_only_ignore;
 use crate::find_ignored_embedded_repos::find_ignored_embedded_repos;
-use ::shared::GitignoreRules;
-use crate::gitlink_embedded_repo_skipped::gitlink_embedded_repo_skipped;
-use source_files_paths::has_git_or_index_part;
-use source_files_paths::normalize_path;
-use source_files_paths::UniquePaths;
+use crate::git_dir_kind::GitDirKind;
 use ccvcslib::Vcs;
+use shared_files::GitignoreRules;
+use source_data::UniquePaths;
+use source_files_ignore::build_default_ignore_with;
+use source_model::defaults_only_ignore;
+use source_model::gitlink_embedded_repo_skipped;
+use source_model::has_git_or_index_part;
+use source_model::normalize_path;
 
 /// The fork's `collectGitFiles`: adds to `files`, each path prefixed with `prefix` so it stays relative to the scan
 /// root, the tracked files of `repo_dir` (active submodules expanded) and its untracked, not-ignored files; then

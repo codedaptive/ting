@@ -5,11 +5,11 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Operator keywords a name after the run may not be (`a * FOO_X and b`).
 const ALT_OPERATORS: &[&[u8]] =

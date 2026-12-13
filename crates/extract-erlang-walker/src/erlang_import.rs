@@ -3,7 +3,7 @@
 use super::{atom_text, collapsed_text};
 use ::extract_base::tree_sitter::ImportInfo;
 use ::extract_base::tree_sitter::WalkSource;
-use ::source_files::js::js_trim_units;
+use ::source_model::js::js_trim_units;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_import(node: Node, source: &WalkSource<'_>) -> Option<ImportInfo> {

@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use source_files_paths::normalize_path;
 use ccvcslib::Vcs;
+use source_model::normalize_path;
 
 /// The fork's `listGitIgnoredDirectories`: the collapsed ignored entries `vcs` lists in `root` (`ignored_folders`),
 /// each relative to `root` (also when `root` is a subfolder of the repo) with a trailing slash, an ignored file's too.

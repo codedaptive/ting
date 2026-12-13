@@ -1,6 +1,6 @@
 //! `IndexOptions`: how `index_repo` runs a cold build.
 
-use ::source_files::ScanConfig;
+use ::source_data::ScanConfig;
 use ::repo_state::Vcs;
 use ::store::StoreError;
 

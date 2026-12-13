@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
 
 /// The attributes the extractor reads. The fork's backreference `\1` has no `regex` form; as the value excludes
 /// both quote characters, `"([^"']+)"|'([^"']+)'` matches exactly what it matches.

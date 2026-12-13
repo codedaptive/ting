@@ -1,6 +1,6 @@
 //! `body_open_after`: the fork's `bodyOpenAfter`.
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 use super::super::lex::{ident_end, matching, skip_blank};
 
 /// Whether `word` is an attribute macro's name: `^[A-Z][A-Z0-9]*_[A-Z0-9_]*$`.

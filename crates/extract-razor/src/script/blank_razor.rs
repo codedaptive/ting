@@ -4,7 +4,7 @@ use super::{
     blank_control::blank_control, blanking::blank_span, past_bracket::past_bracket,
     past_expression::past_expression,
 };
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 

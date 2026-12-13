@@ -1,9 +1,9 @@
 //! `blank_cpp_api_prefix_macros`: the fork's `blankCppApiPrefixMacros`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Blank an export or visibility macro in front of a member or method declaration (`ENGINE_API virtual void
 /// Tick(…)`, `static ENGINE_API void Add(…)`): an ALL-CAPS word ending `_API`, `_EXPORT` or `_ABI`, followed by

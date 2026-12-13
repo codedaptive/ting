@@ -3,7 +3,7 @@ mod integration {
     use cli_index_progress::LogStyle;
     use ::cli_support::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
-    use ::source_files::PROJECT_CONFIG_FILENAME;
+    use ::source_data::PROJECT_CONFIG_FILENAME;
     use std::io::Cursor;
 
     const ONE_WARN: &str = "[!] Your .gitignore excludes a nested git repository here, so it was not indexed: child.\n";

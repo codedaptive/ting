@@ -1,0 +1,20 @@
+# MemorySource
+
+The shared trait conditions are in ../source-api/CONDITIONS.md.
+
+- insert stores bytes at distinct paths → tests/contract.rs::reads
+- insert preserves the supplied timestamp → tests/contract.rs::replace_file
+- insert replaces bytes and timestamp at an existing path → tests/contract.rs::replace_file
+- inserted settings are visible only under their own root → tests/contract.rs::settings
+- inserted markers determine the language of neighboring files → tests/contract.rs::languages
+- inserted paths form a tree for discovery → tests/contract.rs::discovery
+- inserted files and their ancestors can be queried for membership → tests/contract.rs::scope
+- inserted ignore files inform reusable matchers → tests/contract.rs::ignores
+- inserted .git/HEAD entries mark embedded repositories → tests/contract.rs::repositories
+- settings edits are visible to subsequent reads → tests/contract.rs::edit_settings
+- in-memory suggestions stop at 100 repositories → tests/contract.rs::suggestion_limit
+- inserted nested rules affect their subtree and invalid rule files have no effect → tests/contract.rs::rules
+- track keeps a path in the Git listing despite a nested ignore rule → tests/contract.rs::git_tree
+- track leaves root exclusions in force → tests/contract.rs::git_tree
+- symlink resolves file targets for reads and discovery → tests/contract.rs::links
+- symlink leaves missing targets unreadable and outside discovery → tests/contract.rs::links

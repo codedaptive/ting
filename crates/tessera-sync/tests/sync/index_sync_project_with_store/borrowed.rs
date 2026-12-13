@@ -109,11 +109,11 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         assert!(!store.nodes_by_name("edited").unwrap().is_empty());
         assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 77);
         assert!(matches!(next.extraction.resolution, ::index_types::ResolutionOutcome::NotRun { .. }));
-        let empty = IndexOptions { scan: Some(::source_files_paths::ScanConfig::default()), ..options.clone() };
+        let empty = IndexOptions { scan: Some(::source_data::ScanConfig::default()), ..options.clone() };
         let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &empty, &mut |_| {}, None).unwrap();
         assert_eq!(explicit.removed, ["page.tmpl"], "an empty override discards the root's extension map");
         let excluding = IndexOptions {
-            scan: Some(::source_files_paths::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
+            scan: Some(::source_data::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
             ..options.clone()
         };
         let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &excluding, &mut |_| {}, None).unwrap();

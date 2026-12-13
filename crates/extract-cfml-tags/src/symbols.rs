@@ -6,7 +6,7 @@ use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::UnresolvedReference;
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 use ::tree_sitter::Point;
 
 // The node object literal the fork's tag walk writes for a component, interface, function or include tag.

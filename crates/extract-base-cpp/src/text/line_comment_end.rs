@@ -1,6 +1,6 @@
 //! `line_comment_end`: where a C++ `//` comment ends (the fork's `lineCommentEnd`).
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 
 /// The end of a `//` comment whose text starts at or before `from` in `view`: the offset of its newline, a `\` at a
 /// line's end (before a `\r` too) carrying it on to the next line; the text's length when no newline ends it.

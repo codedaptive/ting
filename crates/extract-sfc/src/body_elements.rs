@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 
 // One alternative per name gives the backreference's matches: the names differ at their first letter.
 static ELEMENT: LazyLock<Option<Regex>> = LazyLock::new(|| {

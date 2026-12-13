@@ -7,10 +7,10 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 use ::shared::UnresolvedReference;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_trim;
-use ::source_files::js::js_view;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_trim;
+use ::source_model::js::js_view;
 
 /// The `imports` references a CommonJS `require('…')` makes, read from the source after extraction as the fork reads
 /// them beside the kernel's tables: one per distinct local specifier (a relative or rooted path, or a project alias

@@ -1,5 +1,5 @@
 use serde_json::json;
-use source_files_limits::MAX_SOURCE_FILE_SIZE_BYTES;
+use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use tool_nav::handlers::callers::handle_callers::handle_callers;
 use tool_nav::handlers::impact::handle_impact::handle_impact;
 use tool_orphans::handlers::orphans::handle_orphans;
@@ -42,7 +42,7 @@ fn configured_index(repo: &BlastRepo) {
     let store = store::Store::open_writer(&db).unwrap();
     let mut search = search_writer::SearchWriter::open(&db).unwrap();
     let options = index_types::IndexOptions {
-        scan: Some(source_files_config::load_scan_config(&repo.root)), threads: 1, ..Default::default()
+        scan: Some(source_files::load_scan_config(&repo.root)), threads: 1, ..Default::default()
     };
     assert!(index_build::index_repo(&repo.root, &store, &options, &mut search, &mut |_| {}, None).unwrap().success);
     store.close().unwrap();

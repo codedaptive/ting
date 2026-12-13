@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::ThreadId;
 use std::time::Duration;
 
-use ::source_files_discovery::scan_directory;
-use ::source_files_paths::ScanConfig;
+use ::source_files::scan_directory;
+use ::source_data::ScanConfig;
 use ::store_handle::Store;
 use ::index_project::build_project_index;
 use ::index_project::sync_project_index;

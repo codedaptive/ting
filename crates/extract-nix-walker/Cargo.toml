@@ -8,6 +8,6 @@ publish.workspace = true
 extract-base = { path = "../extract-base" }
 extract-nix-imports = { path = "../extract-nix-imports" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 tree-sitter.workspace = true
 tree-sitter-nix.workspace = true

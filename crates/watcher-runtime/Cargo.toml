@@ -7,10 +7,11 @@ publish.workspace = true
 [dependencies]
 watcher-worker = { path = "../watcher-worker" }
 notify.workspace = true
-source-files = { path = "../source-files" }
 watcher-bursts = { path = "../watcher-bursts" }
 watcher-events = { path = "../watcher-events" }
 watcher-policy = { path = "../watcher-policy" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
+source-data = { path = "../source-data" }

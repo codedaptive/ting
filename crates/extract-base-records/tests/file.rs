@@ -3,9 +3,9 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::Severity;
-use ::source_files::hash_content;
-use ::source_files::size_exceeded_error;
-use ::source_files::SourceStat;
+use ::source_model::hash_content;
+use ::source_model::size_exceeded_error;
+use ::source_data::SourceStat;
 use extract_base_records::build_file_record;
 
 fn stat() -> SourceStat {

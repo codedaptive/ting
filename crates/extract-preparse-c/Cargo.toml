@@ -6,4 +6,4 @@ publish.workspace = true
 
 [dependencies]
 extract-preparse-common = { path = "../extract-preparse-common" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

@@ -9,5 +9,8 @@ extract-base = { path = "../extract-base" }
 repo-state = { path = "../repo-state" }
 resolve = { path = "../resolve" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
+source-data = { path = "../source-data" }
+
+[dev-dependencies]
+shared-model = { path = "../shared-model" }

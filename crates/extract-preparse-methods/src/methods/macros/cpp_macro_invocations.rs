@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 use super::super::lex::{literal_close, skip_blank_and_comments};
 use super::{cpp_code_scan, without_comments, MacroCall};
 

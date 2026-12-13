@@ -1,7 +1,7 @@
 //! `type_names`: the fork's `RazorExtractor.typeNames`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_trim;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_trim;
 
 /// The capitalized type names in the type expression `expr` (a `js_view`): split at runs of `<`, `>`, `,` and
 /// spaces (`Bar<Foo, Baz>` gives `Bar`, `Foo`, `Baz`), each reduced to its `last_segment`, kept when it matches

@@ -5,7 +5,7 @@ use tool_support::project::test_project::TestProject;
 fn rit_tools_status_changes_excludes_configured_folder_from_added_count() {
     let project = TestProject::new("status-changes-scan-config", &[], false);
     std::fs::write(
-        project.root().join(::source_files::PROJECT_CONFIG_FILENAME),
+        project.root().join(::source_data::PROJECT_CONFIG_FILENAME),
         r#"{"exclude":["generated/"]}"#,
     )
     .unwrap();

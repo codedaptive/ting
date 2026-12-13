@@ -1,7 +1,8 @@
 //! `is_stale`: whether a file on disk is behind its index record.
 
 use ::shared::FileRecord;
-use ::source_files::{hash_content, indexed_hash_input, stat_of};
+use ::source_model::{hash_content, indexed_hash_input};
+use ::source_files_limits::stat_of;
 use std::io::ErrorKind;
 use std::path::Path;
 

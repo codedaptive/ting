@@ -11,7 +11,7 @@
 //! then recorded before the remaining references, so inherited-member calls can read them; unresolved supertypes are
 //! recorded by name. This supplies batch-level prerequisite ordering, not dependency ordering within that first batch.
 
-use ::source_files_language::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_driver::ReferenceResolver;
@@ -100,7 +100,7 @@ impl Project {
         let mut edges: Vec<Edge> = Vec::new();
         let mut kernel_refs: Vec<UnresolvedReference> = Vec::new();
         for (path, content) in &self.src {
-            let language = detect_language(path, Some(content), None, None);
+            let language = detect_language(path, Some(content), None);
             let found = extract_file(path, content, language)
                 .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
             ctx.add_file(path, content);
@@ -123,7 +123,7 @@ impl Project {
             .map(|r| UnresolvedRef::from_reference(r, &ctx))
             .collect();
         for (path, content) in &self.src {
-            let language = detect_language(path, Some(content), None, None);
+            let language = detect_language(path, Some(content), None);
             let found = extract_frameworks(path, content, language, &detected);
             for n in found.nodes {
                 ctx.add_node(n.clone());

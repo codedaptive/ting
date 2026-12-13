@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ::source_files::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_language_source;
 use ::resolve_base::store_context::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
@@ -34,7 +34,7 @@ fn record(path: &str, content: &str, extraction: &::shared::ExtractionResult) ->
     FileRecord {
         path: path.into(),
         content_hash: format!("{:x}", content.len()),
-        language: detect_language(path, Some(content), None, None),
+        language: detect_language(path, Some(content), None),
         size: content.len() as u64,
         modified_at: 0,
         indexed_at: 0,
@@ -61,7 +61,7 @@ impl SynthIndex {
             let full = root.join(path);
             std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");
             std::fs::write(&full, content).expect("write the file");
-            let language = detect_language(path, Some(content), None, None);
+            let language = detect_language(path, Some(content), None);
             let mut found = extract_language_source(path, content, language)
                 .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
             // As `store_index` (the fork's builder, `extraction/index.ts`): each reference is stored with its file and

@@ -1,8 +1,8 @@
 use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_replace_all;
-use ::source_files::js::js_trim_units;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_replace_all;
+use ::source_model::js::js_trim_units;
+use ::source_model::js::js_view;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 use super::body_open_after;

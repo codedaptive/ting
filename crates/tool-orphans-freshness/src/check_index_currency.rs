@@ -1,7 +1,8 @@
 //! `check_index_currency`: the changed files whose content on disk the index has not caught up with.
 
 use super::{is_inside_root, unsynced_files};
-use ::source_files::{hash_content, indexed_hash_input, read_bounded_source};
+use ::source_model::{hash_content, indexed_hash_input};
+use ::source_files_limits::read_bounded_source;
 use ::store::{FileReads, StoreError};
 use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
 use std::collections::HashMap;

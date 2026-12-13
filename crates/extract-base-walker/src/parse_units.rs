@@ -4,7 +4,7 @@
 use ::shared::ExtractionError;
 use ::shared::ExtractionResult;
 use ::shared::Severity;
-use ::source_files::{parse_timeout_result, resolve_parse_budget_ms};
+use ::source_model::{parse_timeout_result, resolve_parse_budget_ms};
 use ::tree_sitter::{ParseOptions, ParseState, Tree};
 use extract_base_control::{ExtractCancel, KernelError};
 use std::time::{Duration, Instant};

@@ -6,8 +6,8 @@ use ::shared::ExtractionResult;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::shared::Severity;
-use ::source_files::hash_content;
-use ::source_files::SourceStat;
+use ::source_model::hash_content;
+use ::source_data::SourceStat;
 
 /// The fork's `buildFileRecord` (`src/extraction/index.ts`). `content` is the text that was extracted, from
 /// `indexed_text` (so an oversize file's is its stamp); `stat` is from `read_bounded_source`; `indexed_at` is the

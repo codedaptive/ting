@@ -1,6 +1,6 @@
 //! `parse_check_definition`: the MCP definition of `parse_check` (Xiu's A3).
 
-use ::source_files::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::tool_support::handlers::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
 

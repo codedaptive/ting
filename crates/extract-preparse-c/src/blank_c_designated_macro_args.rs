@@ -1,10 +1,10 @@
 //! `blank_c_designated_macro_args`: the fork's `blankCDesignatedMacroArgs`.
 
-use ::source_files::cpp::RawStrings;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_line_start;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::cpp::RawStrings;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_line_start;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Blank the argument list of a statement-level `MACRO( … );` whose arguments are designated initializers
 /// (betaflight's `RESET_CONFIG(pidProfile_t, pidProfile, .pid = { … }, …);`, #1729): tree-sitter-c has no rule for

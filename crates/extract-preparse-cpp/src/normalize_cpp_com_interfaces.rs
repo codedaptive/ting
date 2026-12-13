@@ -1,11 +1,11 @@
 //! `normalize_cpp_com_interfaces`: the fork's `normalizeCppComInterfaces`.
 
 use extract_preparse_common::mask::mask_comments_and_literals;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_line_start;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_line_start;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Rewrite MSVC's COM `interface` keyword to `struct` (padded to its length) where it opens a type definition:
 /// `interface IFoo : IBase {`, `interface IFoo { virtual … }`, or any `interface Name {` in a file that writes

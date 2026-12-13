@@ -5,8 +5,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_regex;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_regex;
 
 /// The fork's `/<(\/?)template(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/g` without the lookahead: a space or `/`
 /// after the name is the first unit of the attributes, and a `>` ends the tag at once, which is what the lookahead

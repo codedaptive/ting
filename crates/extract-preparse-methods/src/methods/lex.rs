@@ -1,9 +1,9 @@
 //! The lexing helpers of the fork's `cpp-macro-methods.ts`, on a `js_view` with UTF-16 offsets.
 
 use ::extract_base::cppmacro::text::block_comment_end;
-use ::source_files::js::index_of;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
+use ::source_model::js::index_of;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
 
 /// The end of the ASCII identifier (`[A-Za-z_]\w*`) starting at `at` in `view`, or None when none starts there.
 pub(crate) fn ident_end(view: &[u8], at: usize) -> Option<usize> {

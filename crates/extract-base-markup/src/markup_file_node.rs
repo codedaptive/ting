@@ -6,7 +6,7 @@ use ::kernel::ids::node_id;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::source_files::js::line_ranges;
+use ::source_model::js::line_ranges;
 
 /// The file node of `file_path`, read as `language`, whose text has `js_view` `view`. Its id is the hashed
 /// `node_id(path, "file", path, 1)`, not the kernel's `file:<path>`; its name is the path's last `/` segment (the

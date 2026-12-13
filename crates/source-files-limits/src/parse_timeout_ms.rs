@@ -1,6 +1,6 @@
 //! Read the base indexing parse timeout from the environment.
 
-use super::resolve_parse_timeout_ms;
+use source_model::resolve_parse_timeout_ms;
 
 /// The base per-parse timeout from the `CCTING_PARSE_TIMEOUT_MS` environment variable, through
 /// `resolve_parse_timeout_ms`; a value that is not UTF-8 counts as unset. This is the one place the lane reads the

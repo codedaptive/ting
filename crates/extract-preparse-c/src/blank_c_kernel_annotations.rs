@@ -1,9 +1,9 @@
 //! `blank_c_kernel_annotations`: the fork's `blankCKernelAnnotations`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// The Linux kernel and sparse annotations that sit between storage or type tokens and the declarator: a curated
 /// list, since `__u32 count` (a typedef) and `__init foo` (an annotation) look the same.

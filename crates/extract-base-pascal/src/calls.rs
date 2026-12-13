@@ -3,7 +3,7 @@ use crate::{
     visit_pascal_block,
 };
 use ::shared::EdgeKind;
-use ::source_files::pascal::is_pascal_system_name;
+use ::source_model::pascal::is_pascal_system_name;
 use ::tree_sitter::Node;
 use extract_base_context::ExtractorContext;
 

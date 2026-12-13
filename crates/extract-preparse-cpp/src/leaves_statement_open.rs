@@ -1,8 +1,8 @@
 //! `leaves_statement_open`: the `mid` test of the fork's `flattenMidStatementConditionals`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_trim;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_trim;
 
 /// Whether `last`, the last code line before a `#if` (trimmed, not empty), leaves a statement or declaration open:
 /// it does not end in `;`, `{`, `}` or `*/`, is no label (`^[\w\s]*:$`), no access specifier, and no statement

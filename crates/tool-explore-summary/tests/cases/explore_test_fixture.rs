@@ -3,7 +3,7 @@
 use tool_explore_gather::ExploreGather;
 
 use shared::{FileRecord, Language, NodeKind};
-use source_files::hash_content;
+use source_model::hash_content;
 
 use graph::graph::traversal::Subgraph;
 use tool_support_project::test_project::{file_record, node, TestProject};

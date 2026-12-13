@@ -5,8 +5,8 @@ use std::time::Instant;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
 use ::extract_base::markup::now_ms;
 use extract_sfc::{
     extract_script_block, fold_script_result, script_blocks, sfc_script_language, sfc_skeleton, ScriptFold,

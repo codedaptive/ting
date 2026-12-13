@@ -1,4 +1,4 @@
-use ::source_files::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 
 use watcher_scope::is_scope_file;
 

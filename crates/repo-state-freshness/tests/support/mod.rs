@@ -1,5 +1,5 @@
 use shared::{FileRecord, Language};
-use source_files::hash_content;
+use source_model::hash_content;
 
 pub fn tracked(path: &str) -> FileRecord {
     let text = "fn a() {}\n";

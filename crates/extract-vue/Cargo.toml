@@ -11,4 +11,4 @@ extract-vue-template = { path = "../extract-vue-template" }
 kernel = { path = "../kernel" }
 regex.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

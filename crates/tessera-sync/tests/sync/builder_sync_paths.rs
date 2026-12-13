@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ::builder_protocol::{EnsureOutcome, PathsSync, RefusalReason, RefusedPath};
 use ::builder_process_client::{BuilderClient, BuilderClientOptions};
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_location::database_path;
 use ::store_handle::Store;
 use ::watch_sync::WatchSyncError;

@@ -1,0 +1,119 @@
+//! A tree of owned bytes and explicit timestamps. Directories exist when they have children.
+
+mod discovery;
+mod scope;
+
+use shared_model::Language;
+use source_api::{SourceLanguage, SourceRead, SourceSettings};
+use source_data::{BoundedSource, SourceStat, MAX_SOURCE_FILE_SIZE_BYTES};
+use source_data::{ParsedConfig, PROJECT_CONFIG_FILENAME};
+use source_data::ScanConfig;
+use source_model::{decode_settings, project_language, project_source};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::io;
+use std::path::{Path, PathBuf};
+
+/// A source tree independent of the host's current directory and file system.
+#[derive(Default)]
+pub struct MemorySource {
+    files: BTreeMap<PathBuf, (Vec<u8>, i64)>,
+    links: BTreeMap<PathBuf, PathBuf>,
+    tracked: HashSet<PathBuf>,
+}
+
+impl MemorySource {
+    /// Add or replace a file at its full path. Time is in milliseconds since the epoch.
+    pub fn insert(&mut self, path: impl Into<PathBuf>, bytes: impl Into<Vec<u8>>, modified_at: i64) {
+        let path = path.into();
+        self.links.remove(&path);
+        self.files.insert(path, (bytes.into(), modified_at));
+    }
+
+    /// Mark a full path as tracked by its repository, even when a nested rule ignores it.
+    pub fn track(&mut self, path: impl Into<PathBuf>) {
+        self.tracked.insert(path.into());
+    }
+
+    /// Replace a file with a symbolic link. Both paths are full paths in this tree.
+    pub fn symlink(&mut self, path: impl Into<PathBuf>, target: impl Into<PathBuf>) {
+        let path = path.into();
+        self.files.remove(&path);
+        self.links.insert(path, target.into());
+    }
+
+    fn entry(&self, path: &Path) -> io::Result<&(Vec<u8>, i64)> {
+        let mut path = path;
+        let mut remaining = self.links.len();
+        while let Some(target) = self.links.get(path) {
+            remaining = remaining.checked_sub(1).ok_or(io::ErrorKind::NotFound)?;
+            path = target;
+        }
+        self.files.get(path).ok_or_else(|| {
+            if self.files.keys().chain(self.links.keys()).any(|file| file.starts_with(path)) {
+                io::ErrorKind::InvalidInput.into()
+            } else {
+                io::ErrorKind::NotFound.into()
+            }
+        })
+    }
+
+    fn settings(&self, root: &Path) -> ParsedConfig {
+        self.files
+            .get(&root.join(PROJECT_CONFIG_FILENAME))
+            .and_then(|(bytes, _)| decode_settings(bytes).map(|(config, _)| config))
+            .unwrap_or_default()
+    }
+
+    fn markers<'a>(&'a self, root: &'a Path) -> impl Fn(&str) -> bool + 'a {
+        move |marker| self.files.contains_key(&root.join(marker))
+    }
+}
+
+impl SourceRead for MemorySource {
+    fn stat(&self, path: &Path) -> io::Result<SourceStat> {
+        let (bytes, modified_at) = self.entry(path)?;
+        Ok(SourceStat {
+            size: bytes.len() as u64,
+            modified_at: *modified_at,
+        })
+    }
+
+    fn read_bounded_source(&self, path: &Path) -> io::Result<BoundedSource> {
+        let stat = self.stat(path)?;
+        let bytes = if stat.size <= MAX_SOURCE_FILE_SIZE_BYTES {
+            Some(self.entry(path)?.0.clone())
+        } else {
+            None
+        };
+        Ok(BoundedSource { stat, bytes })
+    }
+}
+
+impl SourceSettings for MemorySource {
+    fn load_scan_config(&self, root: &Path) -> ScanConfig {
+        self.settings(root).scan
+    }
+
+    fn load_deprioritize_patterns(&self, root: &Path) -> Vec<String> {
+        self.settings(root).deprioritize
+    }
+}
+
+impl SourceLanguage for MemorySource {
+    fn is_source_file(&self, root: &Path, relative: &str, overrides: Option<&HashMap<String, Language>>) -> bool {
+        project_source(relative, overrides, self.markers(root))
+    }
+
+    fn detect_language(
+        &self,
+        root: &Path,
+        relative: &str,
+        source: Option<&str>,
+        overrides: Option<&HashMap<String, Language>>,
+    ) -> Language {
+        project_language(relative, source, overrides, self.markers(root))
+    }
+}
+
+mod project;
+mod write;

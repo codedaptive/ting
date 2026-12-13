@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
-use ::source_files::js::line_number;
+use ::source_model::js::js_regex;
+use ::source_model::js::line_number;
 use super::{add_liquid_node, liquid_position, schema_name, silent_region_at, LiquidOut};
 use ::shared::NodeKind;
 

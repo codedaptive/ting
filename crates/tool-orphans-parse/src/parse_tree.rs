@@ -3,7 +3,8 @@
 use std::time::Duration;
 
 use extract_base::tree_sitter::LanguageExtractor;
-use source_files::{parse_within_budget, REQUEST_PARSE_BUDGET_MS};
+use source_files_limits::parse_within_budget;
+use source_model::REQUEST_PARSE_BUDGET_MS;
 use tree_sitter::{Parser, Tree};
 
 /// The parse of `source` with `extractor`'s grammar, or `None` when the grammar cannot be set on a parser or the

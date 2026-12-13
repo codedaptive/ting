@@ -1,8 +1,8 @@
 //! `closes_parameter_list`: the fork's `closesParameterList`.
 
 use super::is_cpp_paren_keyword;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
 
 /// Whether the `)` at `code[close]` closes a function declarator's parameter list: the `(` it matches (within 4000
 /// units, no `;`, `{` or `}` between) follows a function name or an `operator…`, not a keyword (`if (x)`), a cast

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::sync_candidate::SyncCandidate;
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 
 /// Every discovered path is in scope; tracked paths discovery omits are out of scope. Sort by path and keep each
 /// path once. Tracked tuples carry `(path, hash, optional stat, never_parsed)`, including tracked-only paths.

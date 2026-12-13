@@ -1,6 +1,7 @@
 use repo_state_candidates::{merge_candidates::merge_candidates, whole_tree_candidates::whole_tree_candidates};
 use shared::test_support::TempDir;
-use source_files::{ScanConfig, SourceStat};
+use source_data::ScanConfig;
+use source_data::SourceStat;
 
 #[test]
 fn merging_keeps_one_sorted_entry_per_path_with_its_index_history() {

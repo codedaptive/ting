@@ -1,7 +1,7 @@
 //! Small call-local fixtures for controller sections and delivery proof.
 use graph::graph::traversal::Subgraph;
 use shared::{FileRecord, Language, NodeKind};
-use source_files::hash_content;
+use source_model::hash_content;
 use tool_explore_budget::{FileSection, RenderContext, RenderLedger};
 use tool_explore_dedup::file_fingerprint;
 use tool_explore_diagnostics::{get_explore_output_budget, ExploreCandidateMeta};

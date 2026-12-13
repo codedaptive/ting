@@ -6,7 +6,7 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 use ::shared::NodeKind;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::tool_explore::explore::context::find_relevant_context;
 use ::tool_explore::explore::context::FindRelevantContextOptions;
 use ::tool_support::project::IndexedProject;

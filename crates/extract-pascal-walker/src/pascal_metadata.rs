@@ -5,7 +5,7 @@ use super::PascalExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
 use ::extract_base::tree_sitter::WalkSource;
 use ::shared::Visibility;
-use ::source_files::js::{is_word, js_trim_units};
+use ::source_model::js::{is_word, js_trim_units};
 use ::tree_sitter::Node;
 
 impl MetadataHooks for PascalExtractor {

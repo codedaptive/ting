@@ -19,7 +19,7 @@ use index_search::NoSearchSink;
 use index_sync::SyncResult;
 use index_git::INDEXED_AT_COMMIT_KEY;
 use ::repo_state::{Revision, Vcs};
-use ::source_files::ScanSkipStats;
+use ::source_data::ScanSkipStats;
 use ::store::{Store, StoreBatch};
 use ::watcher::ChangeSet;
 

@@ -1,6 +1,6 @@
 //! `SyncPlan`: the reconcile's verdicts, gathered.
 
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 
 /// The paths a reconcile found, each list in candidate order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

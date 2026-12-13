@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use ::shared::Language;
 
 static TS_LANG_ATTR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r#"lang\s*=\s*["'](ts|typescript)["']"#, ""));

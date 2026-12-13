@@ -1,6 +1,6 @@
 //! `SyncRunner`: the sync a `WatchSync` runs for each change set.
 
-use ::source_files::ScopeIgnore;
+use ::source_model::ScopeIgnore;
 use ::watcher::ChangeSet;
 use index_sync::SyncResult;
 

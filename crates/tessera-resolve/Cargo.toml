@@ -41,7 +41,7 @@ server-core-projects = { path = "../server-core-projects" }
 server-core-tools = { path = "../server-core-tools" }
 shared = { path = "../shared", features = ["test-support"] }
 shared-model = { path = "../shared-model" }
-source-files-language = { path = "../source-files-language" }
+source-model = { path = "../source-model" }
 store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }
 tool-support = { path = "../tool-support" }

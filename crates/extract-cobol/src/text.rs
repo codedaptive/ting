@@ -1,4 +1,4 @@
-use ::source_files::js::{is_js_space, js_view};
+use ::source_model::js::{is_js_space, js_view};
 
 /// `text`'s `js_view`: offsets into it are JavaScript string offsets, and ASCII stays ASCII, so a capture of an
 /// ASCII-only class reads back as the text it matched.

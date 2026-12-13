@@ -8,7 +8,7 @@ use ::store_schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
 use ::store_kit::StoreError;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::builder_service::BuilderService;
 use ::builder_protocol::SeedOutcome;
 use ::builder_registry::{registered_project_of, PROJECT_FLAG_SEEDED};

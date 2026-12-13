@@ -1,7 +1,7 @@
 //! `summarize_scan_skips`: discovery's unsupported-file total and most frequent extensions.
 
 use index_types::UnsupportedExtensionCount;
-use ::source_files::ScanSkipStats;
+use ::source_data::ScanSkipStats;
 use ::shared::locale_compare;
 
 /// Omits a zero tally; otherwise ranks by descending count, then `locale_compare` to match the fork on printable

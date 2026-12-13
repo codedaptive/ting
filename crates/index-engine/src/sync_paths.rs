@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use crate::sync_paths_counted::sync_paths_counted;
-use ::source_files::ScopeIgnore;
+use ::source_model::ScopeIgnore;
 use ::store::Store;
 use ::store::StoreError;
 use ::watcher::ChangeSet;

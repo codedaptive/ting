@@ -5,8 +5,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::index_of;
-use ::source_files::js::js_regex;
+use ::source_model::js::index_of;
+use ::source_model::js::js_regex;
 use super::{
     directive_kind, element_bindings, parse_open_tag, scan_expression, Directive, MarkupFrame, VueTemplateCall,
     VOID_ELEMENTS,

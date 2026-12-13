@@ -9,8 +9,9 @@ extract = { path = "../extract" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 tool-support = { path = "../tool-support" }
+source-data = { path = "../source-data" }
+source-files = { path = "../source-files" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 
 use crate::classify_git_dir::classify_git_dir;
 use crate::git_dir_kind::GitDirKind;
-use source_files_ignore::defaults_only_ignore;
-use source_files_paths::is_index_folder;
 use ccvcslib::Vcs;
+use source_model::defaults_only_ignore;
+use source_model::skip_folder;
 
 /// Folders searched below the start for nested `.git` roots.
 const EMBEDDED_REPO_SEARCH_DEPTH: usize = 4;
@@ -51,7 +51,7 @@ pub(crate) fn find_nested_git_repos(
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) || name == ".git" || is_index_folder(&name, folder) {
+            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) || skip_folder(&name, folder) {
                 continue;
             }
             let child_rel = format!("{rel}{name}/");

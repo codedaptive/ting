@@ -1,6 +1,6 @@
 use std::time::{Duration, UNIX_EPOCH};
 
-use ::source_files_content::hash_content;
+use ::source_model::hash_content;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::tool_support::project::test_project::file_record;

@@ -33,7 +33,7 @@
 
 use std::sync::Arc;
 
-use ::source_files_language::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -67,7 +67,7 @@ fn index(files: &[(&str, &str)]) -> Indexed {
             ctx.add_disk_file(path, content);
             continue;
         }
-        let language = detect_language(path, Some(content), None, None);
+        let language = detect_language(path, Some(content), None);
         let found = extract_file(path, content, language).unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         ctx.add_file(path, content);
         for n in found.nodes {

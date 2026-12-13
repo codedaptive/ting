@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::source_files::js::index_of;
-use ::source_files::js::is_js_space;
+use ::source_model::js::index_of;
+use ::source_model::js::is_js_space;
 use super::{is_ident_start, skip_regex, skip_string, skip_template_literal, ExprScan, PrevToken, VueTemplateCall};
 
 /// Appends to `out` the calls in the template expression `s[start..end]` (a `js_view` of the masked component

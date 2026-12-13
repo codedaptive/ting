@@ -1,6 +1,6 @@
 //! `liquid_position`: the fork's `getLineNumber` and `index - getLineStart(line)`.
 
-use ::source_files::js::line_number;
+use ::source_model::js::line_number;
 
 /// The 1-based line and 0-based column (UTF-16 units) of `index`, given the text's `line_starts`: the line is one
 /// more than the `\n`s before `index`, the column its distance from that line's start.

@@ -5,7 +5,8 @@
 //! `zit_xiu_module_path_ignored_missing` (xiu_module_path.rs); the on-disk branch by `zit_xiu_imports_ignored_on_disk`,
 //! `zit_xiu_module_path_ignored_on_disk` (tool-parse-check) and `zit_symbols_in_without_index_record` (tool-symbol).
 
-use ::source_files::{build_scope_ignore, is_source_file, load_scan_config, would_index, IndexAnswer};
+use ::source_files::{build_scope_ignore, is_source_file, load_scan_config, would_index};
+use ::source_data::IndexAnswer;
 use std::path::Path;
 
 /// What the Xiu answers say of a file `indexes_path` rejects (server spec rule 35). The words cover each reason the

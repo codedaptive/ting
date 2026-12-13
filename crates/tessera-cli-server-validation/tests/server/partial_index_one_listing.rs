@@ -34,7 +34,7 @@ fn git(root: &Path, args: &[&str]) {
 fn zit_partial_index_two_answers_share_one_read() {
     let source = "pub fn alpha() {}\n";
     let mut file = file_record("inside/a.rs", Language::Rust, 1);
-    file.content_hash = source_files::hash_content(source);
+    file.content_hash = source_model::hash_content(source);
     file.size = source.len() as u64;
     let fixture = TestProject::with_rows(
         "partial-listing",

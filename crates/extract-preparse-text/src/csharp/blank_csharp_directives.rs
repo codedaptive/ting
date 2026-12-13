@@ -1,8 +1,8 @@
 //! `blank_csharp_directives`: the fork's `blankCsharpPreprocessorDirectives` (`languages/csharp.ts`), C#'s `preParse`.
 
-use ::source_files::js::is_line_start;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_line_start;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Blank C#'s conditional-compilation directive lines (`#if`, `#elif`, `#else`, `#endif`), keeping the code they
 /// guard. tree-sitter-c-sharp misparses a `#if` inside an enum member list, and the error can detach the enclosing

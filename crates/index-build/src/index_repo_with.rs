@@ -12,7 +12,7 @@ use crate::rebuild_search_beside::rebuild_search_beside;
 use crate::scan_index_paths::scan_index_paths;
 use ::extract_base::ExtractCancel;
 use ::search::SearchSink;
-use ::source_files::ScanSkipStats;
+use ::source_data::ScanSkipStats;
 use ::store::Store;
 use ::store::StoreError;
 use index_extract::flush_bundles;

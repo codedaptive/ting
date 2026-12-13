@@ -2,7 +2,7 @@
 
 use super::cpp_macro_methods;
 use super::macros::may_define_cpp_macro_methods;
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 use ::shared::ExtractionResult;
 
 /// Add to `result` (a C++ file's extraction) the methods the file's own function-like macros define where the file

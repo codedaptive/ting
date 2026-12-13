@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 
 /// `/\{%[-]?\s*(\w+|#)([\s\S]*?)[-]?%\}/g` of `LiquidExtractor.silentRegions` and `findTagOccurrences`: a tag from
 /// `{%` to the first `%}`, its name (a word, or `#` for an inline comment) in group 1 and the rest of its body in

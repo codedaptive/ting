@@ -2,7 +2,8 @@
 
 use super::{cfml_grammar, CfmlExtractor};
 use ::shared::{ExtractionError, Severity};
-use ::source_files::{parse_timeout_message, parse_within_budget, resolve_parse_budget_ms};
+use ::source_model::{parse_timeout_message, resolve_parse_budget_ms};
+use ::source_files_limits::parse_within_budget;
 use std::time::Duration;
 use tree_sitter::{Parser, Tree};
 

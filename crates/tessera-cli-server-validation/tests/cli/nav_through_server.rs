@@ -15,7 +15,7 @@ fn fixture() -> TestProject {
     let sources = [("src/a.rs", "pub fn alpha() { beta(); }\n"), ("src/b.rs", "pub fn beta() {}\n")];
     let files = sources.map(|(path, source)| {
         let mut file = file_record(path, Language::Rust, 1);
-        file.content_hash = ::source_files::hash_content(source);
+        file.content_hash = ::source_model::hash_content(source);
         file.size = source.len() as u64;
         file
     });

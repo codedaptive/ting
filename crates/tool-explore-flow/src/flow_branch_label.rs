@@ -26,7 +26,7 @@ pub fn flow_branch_label(project: &IndexedProject, caller: &Node, edge: &Edge) -
     let path = ::graph::disk::path_within_root(project.root(), &caller.file_path)
         .ok_or_else(|| format!("unreadable branch source `{}`", caller.file_path))?;
     let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
-    let stat = ::source_files::stat_of(&meta, meta.len());
+    let stat = ::source_files_limits::stat_of(&meta, meta.len());
     if stat.size != record.size || stat.modified_at != record.modified_at {
         return Ok(String::new());
     }

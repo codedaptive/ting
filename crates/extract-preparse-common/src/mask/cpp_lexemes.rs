@@ -1,6 +1,6 @@
 //! `cpp_lexemes`: the matches of the fork's `CPP_COMMENT_OR_LITERAL_RE` (`languages/c-cpp.ts`).
 
-use ::source_files::cpp::literal_end;
+use ::source_model::cpp::literal_end;
 
 /// The comments and the string and character literals of `view`, in order, as `(start, end, is_comment)`: the
 /// matches of the fork's global regex

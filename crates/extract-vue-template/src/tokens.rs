@@ -1,4 +1,4 @@
-use ::source_files::js::is_js_space;
+use ::source_model::js::is_js_space;
 
 /// The class of the token before, as the expression lexer needs it: what may follow, and what a `/` means.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

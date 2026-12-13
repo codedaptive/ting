@@ -1,8 +1,8 @@
 //! `blank_c_sandwiched_annotations`: the fork's `blankCSandwichedAnnotations`.
 
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 const ANNOTATIONS: [&[u8]; 5] = [b"noinline_for_stack", b"nokprobe_inline", b"noinline", b"notrace", b"noinstr"];
 

@@ -37,7 +37,7 @@ pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> TestProject
     let files: Vec<FileRecord> = paths
         .iter()
         .map(|p| FileRecord {
-            content_hash: ::source_files::hash_content(GRAPH_FILE_TEXT),
+            content_hash: ::source_model::hash_content(GRAPH_FILE_TEXT),
             size: GRAPH_FILE_TEXT.len() as u64,
             modified_at: 1_000,
             ..file_record(p, Language::Rust, nodes.iter().filter(|n| n.file_path == *p).count() as u32)
@@ -59,7 +59,7 @@ pub fn source_project(label: &str, sources: &[(&str, &str)], nodes: &[Node], edg
     let files: Vec<FileRecord> = sources
         .iter()
         .map(|(path, text)| FileRecord {
-            content_hash: ::source_files::hash_content(text),
+            content_hash: ::source_model::hash_content(text),
             size: text.len() as u64,
             modified_at: 1_000,
             ..file_record(path, Language::Rust, 1)

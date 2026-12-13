@@ -39,7 +39,7 @@ pub(super) fn no_extractor(tool: &str, parse_failed: bool, source_unparsed: bool
     let store = ::store::Store::open_writer(&db).unwrap();
     let mut search = ::search_writer::SearchWriter::open(&db).unwrap();
     let options = ::index_types::IndexOptions {
-        scan: Some(::source_files_paths::ScanConfig {
+        scan: Some(::source_data::ScanConfig {
             overrides: std::collections::HashMap::from([
                 (".txt".to_string(), ::shared::Language::Unknown),
                 (".abap".to_string(), ::shared::Language::Unknown),

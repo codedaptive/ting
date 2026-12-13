@@ -1,7 +1,7 @@
 //! Pins the fork's Windows metadata guard on any host: it is a pure function of the stat and the record.
 
 use watch_sync_metadata::is_file_state_current;
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 use ::shared::FileRecord;
 use ::shared::Language;
 

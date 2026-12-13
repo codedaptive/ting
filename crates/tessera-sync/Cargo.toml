@@ -43,12 +43,6 @@ search-reader = { path = "../search-reader" }
 search-sidecar = { path = "../search-sidecar" }
 search-writer = { path = "../search-writer" }
 shared = { path = "../shared", features = ["test-support"] }
-source-files-config = { path = "../source-files-config" }
-source-files-content = { path = "../source-files-content" }
-source-files-discovery = { path = "../source-files-discovery" }
-source-files-limits = { path = "../source-files-limits" }
-source-files-paths = { path = "../source-files-paths" }
-source-files-validation = { path = "../source-files-validation" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
 store-location = { path = "../store-location" }
@@ -61,6 +55,9 @@ watcher = { path = "../watcher" }
 regex.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true
+source-data = { path = "../source-data" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [target.'cfg(unix)'.dev-dependencies]
 cli-host-server = { path = "../cli-host-server" }

@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::Once;
 
 use ::source_files::scan_directory;
-use ::source_files::ScanConfig;
+use ::source_data::ScanConfig;
 use ::shared::test_support::TempDir;
 
 static GIT_ENV: Once = Once::new();

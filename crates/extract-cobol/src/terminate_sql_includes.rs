@@ -2,7 +2,7 @@
 
 use super::js_view_of;
 use ::regex::bytes::Regex;
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use std::borrow::Cow;
 use std::sync::LazyLock;
 

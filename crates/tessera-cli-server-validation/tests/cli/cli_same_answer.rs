@@ -32,7 +32,7 @@ fn fixture() -> TestProject {
     ];
     let files = sources.map(|(path, source)| {
         let mut file = file_record(path, Language::Typescript, 1);
-        file.content_hash = ::source_files::hash_content(source);
+        file.content_hash = ::source_model::hash_content(source);
         file.size = source.len() as u64;
         file
     });

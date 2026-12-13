@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::source_files::ScanConfig;
+use ::source_data::ScanConfig;
 
 use super::project_scan_config;
 

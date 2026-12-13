@@ -27,7 +27,7 @@ fn zit_parse_check_reads_the_cli_root_or_picks_in_the_servers_folder() {
     for db in [database_path_in(&project, None), database_path_in(&sub, Some("cli-data"))] {
         Store::open_writer(&db).unwrap().close().unwrap();
     }
-    std::fs::write(sub.join(::source_files::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    std::fs::write(sub.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
     let parses = json!({"parses": true});
     let unsupported = json!({"parses": false, "errors": [], "unsupported": "Ting does not parse this kind of file."});
     let rows: [(&str, Option<&Path>, Value); 2] = [

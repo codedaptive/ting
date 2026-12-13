@@ -5,7 +5,7 @@ use ::shared::Language;
 /// extension, case-insensitively, `detect_language` maps to Razor, Vue, Svelte or Astro.
 pub(crate) fn is_template_view_file(path: &str) -> bool {
     matches!(
-        ::source_files::detect_language(path, None, None, None),
+        ::source_model::detect_language(path, None, None),
         Language::Razor | Language::Vue | Language::Svelte | Language::Astro
     )
 }

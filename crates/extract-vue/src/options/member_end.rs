@@ -1,6 +1,6 @@
 //! `member_end`: where a member ends, the `k` loop of the fork's `objectMembers` (`src/extraction/vue-options-api.ts`).
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 use super::{match_close, skip_quoted};
 
 /// The offset of the first depth-0 `,` in `s[from..close]` (a `js_view`), or `close`: strings, template literals,

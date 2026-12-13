@@ -14,7 +14,7 @@ fn zit_parse_check_tool() {
     let dir = ::shared::test_support::TempDir::new("parse-check-mapping");
     let root = &dir.path;
     ::store::Store::open_writer(&::store::location::database_path(root)).unwrap().close().unwrap();
-    fs::write(root.join(::source_files::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    fs::write(root.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
     let projects = Arc::new(OpenProjects::new(Arc::new(|_| Err("project must not be opened".into())), None));
     let tool = ParseCheckTool;
     assert_eq!(tool.name(), "parse_check");

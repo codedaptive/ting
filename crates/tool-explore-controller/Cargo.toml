@@ -32,5 +32,5 @@ tool-support-savings = { path = "../tool-support-savings" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

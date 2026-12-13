@@ -1,4 +1,4 @@
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 use extract_base_cpp::{strip_cpp_template_args, text::*, NestedIntervals};
 
 fn any(_: &[u8]) -> bool {

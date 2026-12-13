@@ -1,8 +1,8 @@
 //! `restore_directive_lines`: the fork's `restoreDirectiveLines`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_view;
-use ::source_files::js::line_ranges;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_view;
+use ::source_model::js::line_ranges;
 
 /// `blanked` with each preprocessor directive line of `original` (and each `\` continuation line of one) copied
 /// back. The token blanks match on shape, not context, so a macro name inside a directive gets blanked too, and

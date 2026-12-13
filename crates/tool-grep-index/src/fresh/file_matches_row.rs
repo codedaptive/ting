@@ -1,7 +1,7 @@
 use ::shared::FileRecord;
-use ::source_files::hash_content;
-use ::source_files::oversize_stamp;
-use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
+use ::source_model::hash_content;
+use ::source_model::oversize_stamp;
+use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read};
 #[cfg(unix)]

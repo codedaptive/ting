@@ -1,0 +1,17 @@
+[package]
+name = "source-memory"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+shared-model = { path = "../shared-model" }
+source-api = { path = "../source-api" }
+source-data = { path = "../source-data" }
+source-model = { path = "../source-model" }
+
+[dev-dependencies]
+source-api = { path = "../source-api", features = ["contracts"] }

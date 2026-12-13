@@ -3,9 +3,9 @@
 
 use std::time::Instant;
 
-use ::source_files::js::js_view;
-use ::source_files::js::line_number;
-use ::source_files::js::line_starts;
+use ::source_model::js::js_view;
+use ::source_model::js::line_number;
+use ::source_model::js::line_starts;
 use ::extract_base::markup::bare_ref;
 use ::extract_base::markup::contains_edge;
 use ::extract_base::markup::markup_file_node;

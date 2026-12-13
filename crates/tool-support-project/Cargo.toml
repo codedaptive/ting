@@ -18,6 +18,7 @@ tool-support-segments = { path = "../tool-support-segments" }
 [dev-dependencies]
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
+source-data = { path = "../source-data" }
 
 [features]
 test-support = ["shared/test-support"]

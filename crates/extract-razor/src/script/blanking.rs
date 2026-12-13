@@ -1,4 +1,4 @@
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 use super::blank_razor::blank_razor;
 
 /// Blank the UTF-16 span, keeping carriage returns and newlines at their offsets.

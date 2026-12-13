@@ -10,7 +10,7 @@ search = { path = "../search" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 tool-explore-budget = { path = "../tool-explore-budget" }
 tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
 tool-explore-flow = { path = "../tool-explore-flow" }

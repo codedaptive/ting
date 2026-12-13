@@ -39,11 +39,6 @@ search-writer = { path = "../search-writer" }
 server-core = { path = "../server-core" }
 server-host-session = { path = "../server-host-session" }
 shared = { path = "../shared" }
-source-files-config = { path = "../source-files-config" }
-source-files-content = { path = "../source-files-content" }
-source-files-limits = { path = "../source-files-limits" }
-source-files-paths = { path = "../source-files-paths" }
-source-files-validation = { path = "../source-files-validation" }
 store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
 tool-explore = { path = "../tool-explore" }
@@ -53,3 +48,7 @@ tool-node = { path = "../tool-node" }
 tool-orphans = { path = "../tool-orphans" }
 tool-status = { path = "../tool-status", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }
+source-data = { path = "../source-data" }
+source-files = { path = "../source-files" }
+source-files-limits = { path = "../source-files-limits" }
+source-model = { path = "../source-model" }

@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::index_of;
-use ::source_files::js::js_regex;
+use ::source_model::js::index_of;
+use ::source_model::js::js_regex;
 
 /// Whether the C++ text (`view`, its `js_view`) may define a method with a macro of its own: a function-like
 /// `#define` whose replacement, on any of its lines, writes `::` and a `{`. A cheap test of the raw text, read past

@@ -96,7 +96,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             let result = index_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None)
                 .unwrap_or_else(|error| panic!("{name}: index_repo failed: {error}"));
             assert!(result.success, "{name}: {result:?}");
-            assert_eq!(store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap(), ::source_files_content::hash_content(framed), "{name}");
+            assert_eq!(store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap(), ::source_model::hash_content(framed), "{name}");
         }
     });
 

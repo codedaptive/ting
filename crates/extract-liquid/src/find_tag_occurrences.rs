@@ -1,6 +1,6 @@
 //! `find_tag_occurrences`: the fork's `LiquidExtractor.findTagOccurrences`.
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use super::{liquid_block_tags, silent_region_at, TagOccurrence, LIQUID_TAGS};
 
 /// Every occurrence in `view` of a tag named by `tag_pattern` whose arguments match `arg_pattern` (both JavaScript

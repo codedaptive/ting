@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::event_filter::EventFilter;
 use ::source_files::build_scope_ignore;
-use ::source_files::ScanConfig;
+use ::source_data::ScanConfig;
 
 impl EventFilter {
     /// Loads the settings from `source` and builds the scope for `root`.

@@ -3,7 +3,7 @@
 use super::{dfm_component, dfm_event, dfm_object, is_dfm_end, multi_line_close};
 use ::extract_base::markup::{bare_ref, contains_edge, markup_file_node, now_ms};
 use ::shared::{EdgeKind, ExtractionResult, Language};
-use ::source_files::js::{is_js_space, js_view, line_ranges};
+use ::source_model::js::{is_js_space, js_view, line_ranges};
 use std::time::Instant;
 
 /// The extraction of the DFM or FMX form `file_path` with text `source`, read line by line (split at `\n`): a file

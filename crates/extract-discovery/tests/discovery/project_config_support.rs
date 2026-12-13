@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::SystemTime;
 
 use serde_json::Value;
-use ::source_files::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::shared::Language;
 
 static CACHE_LOCK: Mutex<()> = Mutex::new(());

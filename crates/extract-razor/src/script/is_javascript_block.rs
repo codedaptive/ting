@@ -1,7 +1,7 @@
 //! `is_javascript_block`: the fork's `isJavaScriptBlock` in `src/extraction/razor-script.ts`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_regex;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_regex;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 

@@ -9,8 +9,8 @@ use ::index_build::index_repo;
 use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::source_files_config::load_scan_config;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_files::load_scan_config;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_handle::Store;
 
 use crate::support::{temp_tree, write};

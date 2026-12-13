@@ -1,0 +1,85 @@
+# Source contracts
+
+Each case runs in both source-files and source-memory. The test calls the
+same named generic function in source_api::contracts.
+
+- stat returns the byte length and the modification time used by the read → tests/contract.rs::reads
+- stat rejects a directory as InvalidInput → tests/contract.rs::reads
+- stat reports a missing path as NotFound → tests/contract.rs::reads
+- read_bounded_source returns an empty vector for an empty file → tests/contract.rs::reads
+- read_bounded_source preserves arbitrary bytes → tests/contract.rs::reads
+- read_bounded_source includes every byte exactly at the limit → tests/contract.rs::reads
+- read_bounded_source gives size and time without bytes one byte over → tests/contract.rs::reads
+- read_bounded_source rejects directories as InvalidInput → tests/contract.rs::reads
+- read_bounded_source reports missing paths as NotFound → tests/contract.rs::reads
+- load_scan_config trims include, exclude and includeIgnored in order → tests/contract.rs::settings
+- load_scan_config drops invalid entries without losing valid ones → tests/contract.rs::settings
+- load_scan_config normalizes extension keys and validates languages → tests/contract.rs::settings
+- load_scan_config defaults for a missing file or root → tests/contract.rs::settings
+- load_scan_config defaults for malformed JSON → tests/contract.rs::settings
+- load_scan_config defaults for non-object JSON → tests/contract.rs::settings
+- load_scan_config keeps the index folder across roots → tests/contract.rs::settings
+- load_deprioritize_patterns trims valid entries and drops nonstrings → tests/contract.rs::settings
+- load_deprioritize_patterns returns no patterns for missing settings → tests/contract.rs::settings
+- load_deprioritize_patterns returns no patterns for malformed or non-object JSON → tests/contract.rs::settings
+- detect_language recognizes a nested template with a sibling theme marker → tests/contract.rs::languages
+- detect_language leaves an unrelated template unknown → tests/contract.rs::languages
+- detect_language uses a built-in extension without supplied text → tests/contract.rs::languages
+- detect_language refines JavaScript with a Flow pragma → tests/contract.rs::languages
+- detect_language honors overrides regardless of extension case → tests/contract.rs::languages
+- scan_directory returns no sources for a missing root → tests/contract.rs::discovery
+- scan_directory returns no sources for a tree with only unsupported files → tests/contract.rs::discovery
+- scan_directory gives the same paths as scan_directory_with_options → tests/contract.rs::discovery
+- scan_directory_with_options gives relative slash-separated names once → tests/contract.rs::discovery
+- scan_directory_with_options recognizes overrides and theme markers → tests/contract.rs::discovery
+- scan_directory_with_options skips index folders and built-in exclusions → tests/contract.rs::discovery
+- scan_directory_with_options applies ignore rules and explicit exclusions → tests/contract.rs::discovery
+- scan_directory_with_options restores explicitly included ignored files → tests/contract.rs::discovery
+- scan_directory_with_options numbers progress from one before the walk's final include union → tests/contract.rs::discovery
+- scan_directory_with_options adds extension and data counts without clearing previous counts → tests/contract.rs::discovery
+- scan_directory_with_options counts pruned folders once and excludes restored files from ignored counts → tests/contract.rs::discovery
+- would_index resolves dot and parent steps within the root → tests/contract.rs::scope
+- would_index rejects parent steps outside the root → tests/contract.rs::scope
+- would_index reports absent files as Missing → tests/contract.rs::scope
+- would_index reports a directory as NotAFile → tests/contract.rs::scope
+- would_index reports explicit exclusions before checking the language → tests/contract.rs::scope
+- would_index reports ignored sources as Ignored → tests/contract.rs::scope
+- would_index reports unsupported files as NotSource → tests/contract.rs::scope
+- is_source_file recognizes a built-in language with no overrides → tests/contract.rs::languages
+- is_source_file recognizes marked templates and rejects unmarked templates → tests/contract.rs::languages
+- is_source_file accepts an unknown suffix only when explicitly mapped → tests/contract.rs::languages
+- build_default_ignore combines built-in exclusions and root rules → tests/contract.rs::ignores
+- build_default_ignore leaves ordinary source paths visible → tests/contract.rs::ignores
+- build_scope_ignore restores included files and their parent directories → tests/contract.rs::ignores
+- build_scope_ignore keeps default exclusions and explicit excludes ahead of includes → tests/contract.rs::ignores
+- build_scope_ignore uses an embedded root's rules and keeps its ancestors accessible → tests/contract.rs::ignores
+- discover_embedded_repo_roots returns no roots for a missing project → tests/contract.rs::repositories
+- discover_embedded_repo_roots lists visible repositories with trailing slashes → tests/contract.rs::repositories
+- discover_embedded_repo_roots skips built-in exclusions and restores opted-in repositories → tests/contract.rs::repositories
+- find_unindexed_ignored_repos returns no suggestions for a missing project → tests/contract.rs::repositories
+- find_unindexed_ignored_repos offers only ignored repositories outside built-in exclusions → tests/contract.rs::repositories
+- find_unindexed_ignored_repos removes opted-in repositories from the suggestions → tests/contract.rs::repositories
+- add_include_ignored_patterns adds distinct new entries once and preserves unrelated settings → tests/contract.rs::edit_settings
+- add_include_ignored_patterns reports zero additions on repetition → tests/contract.rs::edit_settings
+- add_include_ignored_patterns creates settings when absent and replaces non-objects → tests/contract.rs::edit_settings
+- add_include_ignored_patterns leaves invalid JSON intact and returns InvalidData → tests/contract.rs::edit_settings
+- add_include_ignored_patterns reports NotFound for an absent root → tests/contract.rs::edit_settings
+- find_unindexed_ignored_repos caps 101 ignored repositories at 100 distinct suggestions → tests/contract.rs::suggestion_limit
+- would_index accepts an absolute path under the root → tests/contract.rs::scope
+- would_index treats the root itself as a directory → tests/contract.rs::scope
+- add_include_ignored_patterns accepts an empty request without losing existing settings → tests/contract.rs::edit_settings
+- add_include_ignored_patterns preserves unrelated lone UTF-16 surrogate escapes → tests/contract.rs::edit_settings
+- add_include_ignored_patterns retains existing duplicate strings and removes nonstrings → tests/contract.rs::edit_settings
+- add_include_ignored_patterns terminates the written object with a newline → tests/contract.rs::edit_settings
+- load_scan_config returns the expected index folder for the implementation → tests/contract.rs::settings
+- scan_directory scopes a nested .gitignore to its subtree → tests/contract.rs::rules
+- scan_directory skips the whole rule file on invalid UTF-8 → tests/contract.rs::rules
+- build_default_ignore applies .git/info/exclude to matching paths only → tests/contract.rs::git_tree
+- scan_directory skips paths in .git/info/exclude → tests/contract.rs::git_tree
+- scan_directory skips an ignored child repository until opted in → tests/contract.rs::git_tree
+- scan_directory applies the child repository's rules instead of the parent's inside it → tests/contract.rs::git_tree
+- scan_directory retains tracked files ignored by nested rules and skips their untracked peers → tests/contract.rs::git_tree
+- scan_directory still applies root ignore rules to tracked files → tests/contract.rs::git_tree
+- scan_directory follows file symlinks and skips broken links on a walk → tests/contract.rs::links
+- read_bounded_source reads the symlink target's bytes and metadata → tests/contract.rs::links
+- would_index treats a broken symlink as missing on a walk → tests/contract.rs::links

@@ -1,6 +1,6 @@
 //! `statement_macro_close`: find the end of a C statement-macro call, including wrapped arguments.
 
-use ::source_files::js::quoted_paren_close;
+use ::source_model::js::quoted_paren_close;
 
 /// The closing `(line, column)` on the head line or within five continuation lines; a continuation's `;` or brace
 /// before the close rejects the call. A balanced head line is accepted even when its arguments contain those tokens.

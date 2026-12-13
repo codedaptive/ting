@@ -15,7 +15,7 @@ fn usage_project(label: &str) -> TestProject {
 /// Write `ccting.json` under `root`, its mtime at `secs` after the epoch, so a reload is seen
 /// without a sleep.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join(::source_files::PROJECT_CONFIG_FILENAME);
+    let path = root.join(::source_data::PROJECT_CONFIG_FILENAME);
     std::fs::write(&path, body).unwrap();
     let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
     std::fs::OpenOptions::new()

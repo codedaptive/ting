@@ -1,6 +1,6 @@
 //! `strip_cpp_template_args`: the fork's `stripCppTemplateArgs` (`languages/c-cpp.ts`).
 
-use ::source_files::js::js_trim_units;
+use ::source_model::js::js_trim_units;
 
 /// `name` without its balanced `<…>` groups, wherever they stand and however deep (`ns::Tpl<Foo<int>>` is
 /// `ns::Tpl`, `Outer<int>::Inner` is `Outer::Inner`), then trimmed; a stray `>` is dropped too. A name with no `<`
