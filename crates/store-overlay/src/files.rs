@@ -1,4 +1,9 @@
 use crate::LayeredStore;
+use graph_api::FileWrites;
+use graph_data::BatchReport;
+use graph_data::GraphError;
+use graph_data::ReplaceReport;
+use graph_data::StoreBatch;
 use persistence_kit::StoragePredicate;
 use std::sync::Arc;
 use store_kit::StoreError;
@@ -9,10 +14,6 @@ use store_overrides::write_merged_rows;
 use store_revisions::now_millis;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_schema::OVERLAY_TABLES;
-use store_graph_adapter::native::FileWrites;
-use store_types::BatchReport;
-use store_types::ReplaceReport;
-use store_types::StoreBatch;
 use store_writes::check_removed_metadata;
 use store_writes::delete_metadata;
 use store_writes::upsert_metadata;
@@ -22,10 +23,10 @@ use store_writes::upsert_metadata;
 /// (`write_shadow`).
 impl FileWrites for LayeredStore {
     /// The batch's rows into the overlay (`write_merged_rows`).
-    fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {
+    fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, GraphError> {
         let shadow = self.stack.write_shadow()?;
-        store_handle::database(&self.stack.overlay)
-            .write_transaction(|rows| write_merged_rows(rows, &*self.stack.base, &shadow, batch))
+        Ok(store_handle::database(&self.stack.overlay)
+            .write_transaction(|rows| write_merged_rows(rows, &*self.stack.base, &shadow, batch))?)
     }
 
     /// Each path dropped from the merged view in the order given (`drop_merged_file`), then the batch written;
@@ -34,9 +35,9 @@ impl FileWrites for LayeredStore {
     /// or that is already shadowed, is tombstoned, so a same-hash `files` row the batch writes there is never a stat
     /// record (`stat_paths`): the base's nodes, edges and references at the path stay hidden, as a single index has
     /// none there after the same replace. A path given twice deletes nothing the second time, as in a single index.
-    fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport, StoreError> {
+    fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport, GraphError> {
         let mut shadow = self.stack.write_shadow()?;
-        store_handle::database(&self.stack.overlay).write_transaction(|rows| {
+        Ok(store_handle::database(&self.stack.overlay).write_transaction(|rows| {
             let (content, _) = content_paths(&*self.stack.base, batch)?;
             let mut deleted_nodes = 0;
             for path in paths {
@@ -46,14 +47,14 @@ impl FileWrites for LayeredStore {
             }
             let written = write_merged_rows(rows, &*self.stack.base, &shadow, batch)?;
             Ok(ReplaceReport { deleted_nodes, written })
-        })
+        })?)
     }
 
     /// The path dropped from the merged view (`drop_merged_file`, tombstoned); the merged nodes it had.
-    fn delete_file_rows(&self, path: &str) -> Result<usize, StoreError> {
+    fn delete_file_rows(&self, path: &str) -> Result<usize, GraphError> {
         let shadow = self.stack.write_shadow()?;
-        store_handle::database(&self.stack.overlay)
-            .write_transaction(|rows| drop_merged_file(rows, &*self.stack.base, &shadow, path, false))
+        Ok(store_handle::database(&self.stack.overlay)
+            .write_transaction(|rows| drop_merged_file(rows, &*self.stack.base, &shadow, path, false))?)
     }
 }
 
@@ -62,7 +63,7 @@ impl LayeredStore {
     /// tombstones, edge and reference overrides and segment vocabulary, its pin, and its metadata row for each key
     /// of `removed`, in one overlay write transaction: all of it or none. A reserved key in `removed` is
     /// `StoreError::ReservedMetadataKey` before anything is deleted. The layer kind and other metadata stay, so the
-    /// file is still an overlay, now unpinned, and reads are `StoreError::StaleLayer` until `write_batch_pinned` (or a
+    /// file is still an overlay, now unpinned, and graph reads return `GraphError::StaleLayer` until `write_batch_pinned` (or a
     /// `write_batch_with_metadata` carrying the pin) sets a pin. The base is not touched, so a removed key's merged
     /// read falls through to the base (server spec rule 11: the sync writes only to the overlay).
     pub fn clear_overlay_removing(&self, removed: &[&str]) -> Result<(), StoreError> {

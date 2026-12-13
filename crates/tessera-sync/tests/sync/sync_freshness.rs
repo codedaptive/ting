@@ -16,7 +16,7 @@ use ::search_writer::SearchWriter;
 use ::shared::{FileRecord, Language};
 use ::store_location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use ::store_location::database_path;
-use ::store_types::{IndexCompletion, StoreBatch};
+use ::graph_data::{IndexCompletion, StoreBatch};
 use ::store_handle::Store;
 use ::watcher::ChangeSet;
 use serde_json::json;

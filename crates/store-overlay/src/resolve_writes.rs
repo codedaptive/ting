@@ -1,4 +1,6 @@
 use crate::LayeredStore;
+use graph_api::ReferenceWrites;
+use graph_data::StoreBatch;
 use shared::Edge;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
@@ -7,9 +9,7 @@ use store_overrides::overlay_reference_ids;
 use store_overrides::overlay_references;
 use store_overrides::write_merged_rows;
 use store_parking::park_reference_rows;
-use store_graph_adapter::native::ReferenceWrites;
 use store_types::ResolveBatchReport;
-use store_types::StoreBatch;
 use store_writes::delete_reference_rows;
 
 impl LayeredStore {
@@ -82,6 +82,6 @@ impl LayeredStore {
         references: &[UnresolvedReference],
     ) -> Result<usize, StoreError> {
         let keys = layered_edge_keys(&self.stack, &*self.stack.write_shadow()?, edge_ids)?;
-        ReferenceWrites::replace_edges_by_key_with_references(self, &keys, references)
+        Ok(ReferenceWrites::replace_edges_by_key_with_references(self, &keys, references)?)
     }
 }

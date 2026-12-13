@@ -1,7 +1,5 @@
 # Graph contracts
 The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite handles and each supported memory interface.
-## Shared data
-- Public payloads have the same type identity as their graph-data definitions → tests/values.rs::graph_payloads_have_one_identity
 ## NodeReads
 - node_by_id returns None for an absent id → contract::node_reads
 - node_by_id returns the complete stored node → contract::node_reads
@@ -134,11 +132,9 @@ The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite h
 - term_document_counts and prefix_document_counts include zero for misses and return empty maps for no terms → contract::stats_reads
 ## TopLevelSignatureNodes
 - top_level_signature_nodes returns matching whole nodes and rejects wrong languages, kinds and empty names → contract::top_level_signature_nodes
-## TopLevelSignatureReads, composite bounds and failures
+## TopLevelSignatureReads, composite bounds
 - top_level_signatures_mentioning requires a top-level signature and case-sensitive substring and avoids duplicate hits → contract::top_level_signature_reads
 - top_level_signatures_mentioning returns nothing when any input list is empty → contract::top_level_signature_reads
 - A write through IndexWrite is visible through IndexRead and OverlayBase trait objects → contract::overlay_base
-- A reader rejects file, edge, reference, synthesis and metadata writes → store/tests/errors.rs::read_only_and_unbuilt_counts
-- Unbuilt statistics return Unreadable → store/tests/errors.rs::read_only_and_unbuilt_counts
-- Direct writes to an overlay pin return ReservedPin → store/tests/errors.rs::reserved_and_stale_pin
-- An unpinned layer reports StaleLayer with its identity → store/tests/errors.rs::reserved_and_stale_pin
+- IndexRead exposes distinct layer identities for independent graphs → contract::index_read
+- A reader shared across threads sees committed rows and leaves other instances empty → contract::index_read

@@ -19,7 +19,7 @@ impl SuspectFacts for StoreFacts<'_> {
 
     /// Fork `definitionsStmt`: function and method nodes with this name and language.
     fn definitions(&self, name: &str, language: &str) -> usize {
-        let nodes = neutral(&self.error, self.reads.nodes_by_name(name));
+        let nodes = neutral(&self.error, self.reads.nodes_by_name(name).map_err(StoreError::from));
         nodes
             .iter()
             .filter(|node| node.language.as_str() == language)
@@ -29,7 +29,7 @@ impl SuspectFacts for StoreFacts<'_> {
 
     /// Fork `importsStmt`: the names of the file's import nodes, in read order.
     fn imports(&self, file: &str) -> Vec<String> {
-        let nodes = neutral(&self.error, self.reads.nodes_by_file(file));
+        let nodes = neutral(&self.error, self.reads.nodes_by_file(file).map_err(StoreError::from));
         nodes.into_iter().filter(|node| node.kind == NodeKind::Import).map(|node| node.name).collect()
     }
 }

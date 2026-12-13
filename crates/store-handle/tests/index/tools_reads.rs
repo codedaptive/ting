@@ -6,8 +6,8 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
+use graph_data::StoreBatch;
 use store_handle::Store;
-use store_types::StoreBatch;
 
 use crate::rows::{node, reference};
 use crate::temp_dir::TempDir;

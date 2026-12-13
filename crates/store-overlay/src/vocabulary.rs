@@ -1,10 +1,11 @@
 use crate::LayeredStore;
+use graph_api::CatalogReads;
+use graph_api::CountReads;
+use graph_api::SegmentVocabReads;
+use graph_data::GraphError;
 use std::collections::BTreeSet;
 use std::collections::HashSet;
 use store_kit::StoreError;
-use store_graph_adapter::native::CatalogReads;
-use store_graph_adapter::native::CountReads;
-use store_graph_adapter::native::SegmentVocabReads;
 use store_vocab::any_name_has_segment;
 use store_vocab::delete_uncarried_vocab_names;
 use store_vocab::insert_name_segments;
@@ -19,7 +20,7 @@ impl SegmentVocabReads for LayeredStore {
         &self,
         after: Option<(&str, &str)>,
         limit: usize,
-    ) -> Result<Vec<(String, String)>, StoreError> {
+    ) -> Result<Vec<(String, String)>, GraphError> {
         self.stack.require_current_pin()?;
         let base = self.stack.base.name_segment_vocab_after(after, limit)?;
         let overlay = self.stack.overlay.name_segment_vocab_after(after, limit)?;

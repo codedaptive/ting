@@ -1,8 +1,8 @@
 use crate::rows::node;
 use crate::temp_dir::TempDir;
+use graph_data::StoreBatch;
 use store_handle::Store;
 use store_kit::StoreError;
-use store_types::StoreBatch;
 use store_wal::TruncateOutcome;
 #[test]
 fn a_failed_vocab_hook_writes_nothing_and_a_retry_rebuilds_from_live_names() {

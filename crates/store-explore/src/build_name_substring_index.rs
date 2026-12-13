@@ -1,6 +1,7 @@
 use crate::dominant_file_candidates;
-use crate::is_low_value_file;
 use crate::NAME_SUBSTRING_KINDS;
+use graph_data::useful_file;
+use graph_data::DominantFileResult;
 use persistence_kit::Column;
 use persistence_kit::OrderClause;
 use persistence_kit::StoragePredicate;
@@ -10,7 +11,6 @@ use std::sync::Mutex;
 use store_connection::Database;
 use store_connection::NameSubstringIndex;
 use store_kit::StoreError;
-use store_types::DominantFileResult;
 
 /// None means a name or key cannot be indexed exactly; SQL remains the authority for that revision.
 /// A malformed candidate outside a query's hits must not introduce a new decoding error for that query.
@@ -75,24 +75,13 @@ pub fn compute_dominant_file(store: &Database) -> Result<Option<DominantFileResu
         let paths: Vec<_> = batch.iter().map(|(path, _)| path.as_str()).collect();
         let generated = crate::generated_paths_among(store, &paths)?;
         for (path, count) in batch {
-            if !is_low_value_file(path, &generated) {
-                kept.push((path, *count));
+            if useful_file(path, generated.contains(path)) {
+                kept.push((path.as_str(), *count));
                 if kept.len() == 2 {
                     break 'batches;
                 }
             }
         }
     }
-    let Some((path, count)) = kept.first() else {
-        return Ok(None);
-    };
-    // Fewer than 20 internal edges is not a meaningful core, but the runner-up has no floor of its own.
-    if *count < 20 {
-        return Ok(None);
-    }
-    Ok(Some(DominantFileResult {
-        file_path: (*path).clone(),
-        edge_count: *count,
-        next_edge_count: kept.get(1).map_or(0, |(_, count)| *count),
-    }))
+    Ok(graph_data::dominant_file(kept))
 }

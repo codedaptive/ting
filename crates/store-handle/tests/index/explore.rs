@@ -1,9 +1,9 @@
 use crate::rows::{call, file, node};
 use crate::temp_dir::TempDir;
+use graph_data::{DominantFileResult, NameSubstringOptions, StoreBatch};
 use rusqlite::{params_from_iter, types::Value, Connection};
 use shared::{Language, NodeKind};
 use store_handle::Store;
-use store_types::{DominantFileResult, NameSubstringOptions, StoreBatch};
 #[test]
 fn substring_matches_sql_scan_ties_filters_and_wildcards_across_commits() {
     let dir = TempDir::new("names");

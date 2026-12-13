@@ -11,12 +11,15 @@ pub fn edge_reads<G: EdgeReads + FileWrites>(make: impl Fn() -> G) {
     let b = Edge { line: None, ..a.clone() };
     let c = Edge { kind: Contains, ..a.clone() };
     let d = edge("b", "a", 1);
-    let edges = [c.clone(), d.clone(), a.clone(), b.clone()];
+    let out = edge("a", "z", 1);
+    let incoming = edge("z", "b", 1);
+    let col = Edge { column: Some(0), ..a.clone() };
+    let edges = [out.clone(), incoming.clone(), c.clone(), d.clone(), col.clone(), a.clone(), b.clone()];
     g.write_batch(&StoreBatch { edges: &edges, ..Default::default() }).unwrap();
     assert_eq!(g.edges_of_kind(&[]).unwrap(), edges);
     assert_eq!(g.edges_of_kind(&[Contains, Contains]).unwrap(), [c.clone()]);
-    assert_eq!(g.edges_out("a", &[]).unwrap(), [b.clone(), a.clone(), c.clone()]);
-    assert_eq!(g.edges_in("b", &[]).unwrap(), [b.clone(), a.clone(), c.clone()]);
+    assert_eq!(g.edges_out("a", &[]).unwrap(), [b.clone(), a.clone(), col.clone(), out.clone(), c.clone()]);
+    assert_eq!(g.edges_in("b", &[]).unwrap(), [b.clone(), a.clone(), col.clone(), incoming.clone(), c.clone()]);
     assert_eq!(g.edges_out("a", &[Contains]).unwrap(), [c.clone()]);
     assert_eq!(g.edges_in("b", &[Contains]).unwrap(), [c.clone()]);
     assert!(g.edges_out("missing", &[]).unwrap().is_empty());
@@ -24,8 +27,8 @@ pub fn edge_reads<G: EdgeReads + FileWrites>(make: impl Fn() -> G) {
     assert!(g.edges_out_of(&[], &[]).unwrap().is_empty());
     assert!(g.edges_into(&[], &[]).unwrap().is_empty());
     let ids = ["b", "a", "a", "unknown"];
-    assert_eq!(g.edges_out_of(&ids, &[]).unwrap(), [a.clone(), b.clone(), c.clone(), d.clone()]);
-    assert_eq!(g.edges_into(&ids, &[]).unwrap(), [d.clone(), a.clone(), b.clone(), c.clone()]);
+    assert_eq!(g.edges_out_of(&ids, &[]).unwrap(), [out, col.clone(), a.clone(), b.clone(), c.clone(), d.clone()]);
+    assert_eq!(g.edges_into(&ids, &[]).unwrap(), [d, incoming, col, a, b, c.clone()]);
     assert_eq!(g.edges_into(&ids, &[Contains]).unwrap(), [c.clone()]);
     assert_eq!(g.edges_out_of(&ids, &[Contains]).unwrap(), [c]);
 }

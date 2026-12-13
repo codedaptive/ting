@@ -1,6 +1,7 @@
 use crate::Store;
+use graph_api::SegmentVocabReads;
+use graph_data::GraphError;
 use store_kit::StoreError;
-use store_graph_adapter::native::SegmentVocabReads;
 
 impl Store {
     /// True when `name_segment_vocab` has no row (the fork's `isNameSegmentVocabEmpty`, queries.ts:1124): an index
@@ -31,7 +32,7 @@ impl Store {
         limit: usize,
     ) -> Result<Vec<(String, String)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return SegmentVocabReads::name_segment_vocab_after(layer, after, limit);
+            return Ok(SegmentVocabReads::name_segment_vocab_after(layer, after, limit)?);
         }
         store_vocab::name_segment_vocab_after(self.db(), after, limit)
     }
@@ -104,7 +105,7 @@ impl SegmentVocabReads for Store {
         &self,
         after: Option<(&str, &str)>,
         limit: usize,
-    ) -> Result<Vec<(String, String)>, StoreError> {
-        Store::name_segment_vocab_after(self, after, limit)
+    ) -> Result<Vec<(String, String)>, GraphError> {
+        Ok(Store::name_segment_vocab_after(self, after, limit)?)
     }
 }

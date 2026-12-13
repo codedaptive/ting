@@ -1,3 +1,4 @@
+use graph_data::CatalogNode;
 use persistence_kit::Column;
 use persistence_kit::OrderClause;
 use persistence_kit::RowStore;
@@ -12,7 +13,6 @@ use store_query::text_eq;
 use store_row::catalog_node_from_row;
 use store_row::node_from_row;
 use store_row::sql_row;
-use store_row::CatalogNode;
 
 /// The upper bound the fork appends to a prefix (`prefix + '￿'`): every name that starts with the prefix and
 /// continues with a character below U+FFFF sorts under it. Kept as the fork has it, so both find the same names.

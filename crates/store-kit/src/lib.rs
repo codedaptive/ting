@@ -1,10 +1,9 @@
 //! Open a PersistenceKit connection and translate its errors for the index.
 
 mod display;
-mod layer_id;
-pub mod wsl;
-pub use layer_id::LayerId;
+mod graph_error;
 mod store_error;
+pub mod wsl;
 pub use store_error::StoreError;
 mod kit_storage;
 pub use kit_storage::kit_storage;

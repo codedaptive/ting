@@ -15,5 +15,13 @@ pub use query::{EdgeKey, NameSubstringMatch, NameSubstringOptions};
 pub use reports::*;
 pub use results::*;
 
-/// The path identifying one layer of an index.
-pub type LayerId = std::path::PathBuf;
+mod layer_id;
+pub use layer_id::LayerId;
+mod search;
+pub use search::{dominant_file, node_search_tokens, useful_file};
+
+/// The reference kinds resolution settles before the others (the fork's `getUnresolvedReferencesBatchAfter`, #1577).
+pub const PREREQUISITE_KINDS: [&str; 3] = ["imports", "extends", "implements"];
+
+mod retry;
+pub use retry::{receiver_name, retryable_ids};

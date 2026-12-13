@@ -1,9 +1,9 @@
 use crate::fixtures::{file, writer};
+use graph_api::FileReads;
+use graph_data::StoreBatch;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_overlay::LayeredStore;
-use store_graph_adapter::native::FileReads;
-use store_types::StoreBatch;
 #[test]
 fn a_moving_base_invalidates_reads_until_a_new_pin_is_committed() {
     let (dir, base) = writer("changed-base");
@@ -11,9 +11,9 @@ fn a_moving_base_invalidates_reads_until_a_new_pin_is_committed() {
     let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
     assert!(layer.all_files().unwrap().is_empty());
     other.write_batch(&StoreBatch { files: &[file("base.ts", "b")], ..Default::default() }).unwrap();
-    assert!(matches!(layer.all_files(), Err(StoreError::StaleLayer { pinned: Some(_), .. })));
+    assert!(matches!(layer.all_files(), Err(graph_data::GraphError::StaleLayer { pinned: Some(_), .. })));
     layer.clear_overlay_removing(&[]).unwrap();
-    assert!(matches!(layer.all_files(), Err(StoreError::StaleLayer { pinned: None, .. })));
+    assert!(matches!(layer.all_files(), Err(graph_data::GraphError::StaleLayer { pinned: None, .. })));
     layer
         .write_batch_pinned(
             &StoreBatch { files: &[file("local.ts", "l")], ..Default::default() },

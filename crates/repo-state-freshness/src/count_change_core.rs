@@ -30,7 +30,7 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
     mut checkpoint: impl FnMut(CountPhase<'_>) -> Result<(), E>,
 ) -> Result<PendingChangeCounts, E> {
     checkpoint(CountPhase::Hashes)?;
-    let tracked = reader.file_hashes()?;
+    let tracked = reader.file_hashes().map_err(StoreError::from)?;
     checkpoint(CountPhase::Discovery)?;
     let (candidates, _) = whole_tree_candidates(root, tracked, scan);
     checkpoint(CountPhase::Discovered)?;

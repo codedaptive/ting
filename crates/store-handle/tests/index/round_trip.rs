@@ -1,7 +1,7 @@
 //! Write, close, reopen and read; a second connection reads what the writer committed.
 
+use graph_data::StoreBatch;
 use store_handle::Store;
-use store_types::StoreBatch;
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;

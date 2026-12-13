@@ -1,10 +1,10 @@
+use graph_api::OverlayBase;
+use graph_data::NameSubstringMatch;
+use graph_data::NameSubstringOptions;
 use shared::Node;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_shadow::ShadowedReads;
-use store_graph_adapter::native::OverlayBase;
-use store_types::NameSubstringMatch;
-use store_types::NameSubstringOptions;
 
 /// `nodes_by_name_prefix` over the stack: at most `limit` nodes, by name, ties base rows first. The base is asked
 /// for `limit` plus every base node row the overlay hides, so after those are dropped it still holds the first

@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use ::shared::{EdgeKind, FileRecord, Node, ReferenceKind, UnresolvedReference};
-use ::store_types::{IndexCompletion, StoreBatch};
+use ::graph_data::{IndexCompletion, StoreBatch};
 use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_engine::sync_repo;

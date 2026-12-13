@@ -1,4 +1,9 @@
 use crate::Store;
+use graph_api::FailedReferencesBase;
+use graph_api::LayerDepth;
+use graph_api::LayeredRowIds;
+use graph_api::OverlayBase;
+use graph_data::GraphError;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
@@ -11,32 +16,28 @@ use store_query::text_in_chunks;
 use store_reads::id_and_edge;
 use store_row::unresolved_reference_from_row;
 use store_row::SqlValue;
-use store_graph_adapter::native::FailedReferencesBase;
-use graph_api::LayerDepth;
-use graph_api::backend::LayeredRowIds;
-use store_graph_adapter::native::OverlayBase;
 
 /// A single layer at depth 0: its layered ids are its SQLite row ids, and every row it holds is shown. Each call reads
 /// this store's own file, never routing through `Store::layer`. The stores that answer it are the bottom of a stack
 /// and a `LayeredStore`'s own overlay file, neither of which is an overlay write handle (`LayeredStore::into_store`);
 /// a handle stacked under a `LayeredStore` would answer from its overlay file alone. The edge lists
 /// and the node row ids read one query per `IN_CHUNK` endpoints or ids (`text_in_chunks`), in no particular order.
-impl LayeredRowIds<StoreError> for Store {
-    fn edges_out_of_with_ids(&self, sources: &[&str]) -> Result<Vec<(i64, Edge)>, StoreError> {
-        edges_with_ids(self, "source", sources)
+impl LayeredRowIds for Store {
+    fn edges_out_of_with_ids(&self, sources: &[&str]) -> Result<Vec<(i64, Edge)>, GraphError> {
+        Ok(edges_with_ids(self, "source", sources)?)
     }
 
-    fn edges_into_with_ids(&self, targets: &[&str]) -> Result<Vec<(i64, Edge)>, StoreError> {
-        edges_with_ids(self, "target", targets)
+    fn edges_into_with_ids(&self, targets: &[&str]) -> Result<Vec<(i64, Edge)>, GraphError> {
+        Ok(edges_with_ids(self, "target", targets)?)
     }
 
-    fn edge_by_row_id(&self, id: i64) -> Result<Option<Edge>, StoreError> {
+    fn edge_by_row_id(&self, id: i64) -> Result<Option<Edge>, GraphError> {
         let rows = self.db().rows();
         let found = query_mapped(rows.as_ref(), "edges", Some(&id_is("edges", id)), &[], Some(1), id_and_edge)?;
         Ok(found.into_iter().next().map(|(_, edge)| edge))
     }
 
-    fn reference_by_row_id(&self, id: i64) -> Result<Option<UnresolvedReference>, StoreError> {
+    fn reference_by_row_id(&self, id: i64) -> Result<Option<UnresolvedReference>, GraphError> {
         let rows = self.db().rows();
         let predicate = id_is("unresolved_refs", id);
         let found = query_mapped(
@@ -50,7 +51,7 @@ impl LayeredRowIds<StoreError> for Store {
         Ok(found.into_iter().next())
     }
 
-    fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, StoreError> {
+    fn node_row_ids(&self, ids: &[&str]) -> Result<Vec<(i64, String)>, GraphError> {
         let rows = self.db().rows();
         let mut found = Vec::new();
         for predicate in text_in_chunks("nodes", "id", ids) {
@@ -90,18 +91,18 @@ impl LayerDepth for Store {
 /// A full index answers its own failed references by tail or full name, unpaired (the inherent reads); an overlay
 /// write handle (`LayeredStore::into_store`) answers its stack's merged ones, as its other reads do.
 impl FailedReferencesBase for Store {
-    fn failed_references_by_tail_unpaired(&self, tails: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
+    fn failed_references_by_tail_unpaired(&self, tails: &[&str]) -> Result<Vec<UnresolvedReference>, GraphError> {
         if let Some(layer) = self.layer() {
             return layer.failed_references_by_tail_unpaired(tails);
         }
-        store_resolve::failed_references_by_tail(self.db(), tails)
+        Ok(store_resolve::failed_references_by_tail(self.db(), tails)?)
     }
 
-    fn failed_references_by_full_name_unpaired(&self, names: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
+    fn failed_references_by_full_name_unpaired(&self, names: &[&str]) -> Result<Vec<UnresolvedReference>, GraphError> {
         if let Some(layer) = self.layer() {
             return layer.failed_references_by_full_name_unpaired(names);
         }
-        store_resolve::failed_references_by_full_name(self.db(), names)
+        Ok(store_resolve::failed_references_by_full_name(self.db(), names)?)
     }
 }
 

@@ -1,4 +1,5 @@
 use crate::NameSubstringIndex;
+use graph_data::DominantFileResult;
 use persistence_kit::RowStore;
 use persistence_kit::SqliteStorage;
 use persistence_kit::Storage;
@@ -11,7 +12,6 @@ use std::sync::MutexGuard;
 use std::sync::PoisonError;
 use store_kit::StoreError;
 use store_schema::STORE_KIT_ID;
-use store_types::DominantFileResult;
 use store_wal::WalHealThread;
 
 /// A single index or overlay file. Its row handles share one SQLite connection.

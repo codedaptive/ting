@@ -6,17 +6,22 @@ fn marked(file: &FileRecord, code: &str) -> bool {
     file.errors.iter().flatten().any(|e| e.code.as_deref() == Some(code))
 }
 
-/// A warning marks a file without nodes or a parse failure as unsupported.
+/// The indexer's `kernel_error_entry` writes `no_extractor` when neither the kernel nor a
+/// hand-written extractor supports the language.
+/// Count it only for files without nodes or a parse failure.
 pub fn is_no_extractor(file: &FileRecord) -> bool {
     file.node_count == 0 && marked(file, "no_extractor") && missing_symbols(file).is_none()
 }
 
-/// Count fallback results even with nodes, after parse failures and unsupported files.
+/// `build_file_record` writes `fallback_only` when only the fallback walker ran.
+/// Count it even with nodes, after parse failures and unsupported files.
 pub fn is_fallback_only(file: &FileRecord) -> bool {
     marked(file, "fallback_only") && missing_symbols(file).is_none() && !is_no_extractor(file)
 }
 
-/// Count a size warning only when the file has no nodes and no higher priority issue.
+/// The source reader calls `size_exceeded_error` to record `size_exceeded` when a file exceeds its size limit.
+/// Count only files with no nodes and no higher priority issue. SPEC rule 46 counts only source
+/// files, so callers check the full path, including extensionless names, before reporting it.
 pub fn is_size_exceeded(file: &FileRecord) -> bool {
     file.node_count == 0
         && marked(file, "size_exceeded")

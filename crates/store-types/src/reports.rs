@@ -1,4 +1,4 @@
-use crate::BatchReport;
+use graph_data::BatchReport;
 
 /// The counts of one resolve batch, one per step it runs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

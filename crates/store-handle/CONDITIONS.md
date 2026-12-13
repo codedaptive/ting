@@ -1,0 +1,96 @@
+# SQLite handle
+
+The [graph contracts](../graph-api/CONDITIONS.md) cover the graph methods.
+
+- node_catalog_of_file returns only the requested path in insertion order → tests/index/search_reads.rs::a_reader_pages_the_catalog_in_row_order_and_sees_the_revision_move_per_commit
+- A failed batch rolls back rows and revision → tests/index/search_reads.rs::a_reader_pages_the_catalog_in_row_order_and_sees_the_revision_move_per_commit
+- A rewritten file moves to the end of the catalog → tests/index/search_reads.rs::a_reader_pages_the_catalog_in_row_order_and_sees_the_revision_move_per_commit
+- schema_version advances on writer migration → tests/index/migrations.rs::zit_bm25_populated_v2_open_keeps_flag_and_fill_builds_counts
+- fill_search_counts clears the pending flag and builds lengths and distinct terms → tests/index/migrations.rs::zit_bm25_populated_v2_open_keeps_flag_and_fill_builds_counts
+- open_writer preserves custom metadata while upgrading overlay tables → tests/index/migrations.rs::zit_overlay_upgrade_from_v3_preserves_rows_and_records_current_version
+- open_reader refuses a legacy version → tests/index/migrations.rs::zit_segment_vocab_v4_reader_refused_writer_migrates_without_backfill
+- open_writer adds vocabulary without backfilling legacy rows → tests/index/migrations.rs::zit_segment_vocab_v4_reader_refused_writer_migrates_without_backfill
+- Substring ties and wildcard results match a fresh SQL scan across commits → tests/index/explore.rs::substring_matches_sql_scan_ties_filters_and_wildcards_across_commits
+- A cached dominant file changes when the graph revision moves → tests/index/explore.rs::dominant_file_excludes_generated_files_and_keeps_a_runner_up_below_the_floor
+- Substring lookup propagates database errors → tests/index/explore.rs::explore_reads_propagate_database_errors_instead_of_empty_answers
+- Dominant file lookup propagates database errors → tests/index/explore.rs::explore_reads_propagate_database_errors_instead_of_empty_answers
+- close and reopen preserve nodes, edges, files and pending reference ids → tests/index/round_trip.rs::what_is_written_reads_back_after_reopening
+- open_reader sees committed changes and cascaded deletions from another connection → tests/index/round_trip.rs::a_second_connection_reads_what_the_writer_commits
+- A failed commit frees the lock and permits a new transaction → tests/index/failed_commit.rs::after_a_failed_commit_the_next_write_commits_and_the_lock_is_free
+- resolution_edges_by_target_name reports source paths and matching edges → tests/index/resolution.rs::stale_resolution_edges_go_back_to_pending_references
+- replace_edges_with_references restores pending rows → tests/index/resolution.rs::stale_resolution_edges_go_back_to_pending_references
+- park_references marks assigned ids across files → tests/index/resolution.rs::parked_references_are_reopened_all_or_by_tail_across_files
+- Reopening by tail leaves unrelated rows parked → tests/index/resolution.rs::parked_references_are_reopened_all_or_by_tail_across_files
+- Replacing one path keeps unrelated nodes and references → tests/index/resolution.rs::replacing_one_file_leaves_the_others_and_their_references
+- Unbuilt statistics refuse totals, terms and prefixes → tests/index/statistics.rs::pending_counts_refuse_reads_until_filled
+- fill_search_counts enables incremental replacement of term counts → tests/index/statistics.rs::pending_counts_refuse_reads_until_filled
+- completion is unrecorded before the first finished job → tests/index/index_state.rs::an_index_written_before_the_rule_is_unrecorded_until_a_job_finishes
+- write_count begins at zero → tests/index/index_state.rs::an_index_written_before_the_rule_is_unrecorded_until_a_job_finishes
+- begin_index_job marks the job incomplete → tests/index/index_state.rs::a_finished_job_clears_the_mark_and_raises_the_count_by_one
+- finish_index_job clears the mark and increments write_count once → tests/index/index_state.rs::a_finished_job_clears_the_mark_and_raises_the_count_by_one
+- An interrupted job leaves the prior count and the incomplete mark → tests/index/index_state.rs::a_job_cut_short_leaves_the_mark_and_the_count
+- read_one_state retries when another connection commits → tests/index/index_state.rs::read_one_state_reads_again_after_a_write_on_another_connection
+- A stable read returns its layer identity in one attempt → tests/index/index_state.rs::read_one_state_reads_again_after_a_write_on_another_connection
+- read_one_state returns Unsettled at the retry limit → tests/index/index_state.rs::read_one_state_gives_up_when_every_try_sees_a_write
+- Concurrent readers see whole file versions → tests/index/atomic_replace.rs::a_second_reader_never_sees_a_half_replaced_file
+- Absent node and generated flags read as false → tests/index/unknown_flags.rs::none_flags_read_back_as_some_false_through_a_reader
+- A second reader preserves ordering for kind, stem, name and edge queries → tests/index/tools_reads.rs::a_reader_sees_the_new_reads_in_their_orders
+- delete_references_by_row_id removes the selected id alone → tests/index/tools_reads.rs::deleting_by_row_id_leaves_the_rest_for_the_next_read
+- with_cold_build keeps committed rows and incomplete status after a crash → tests/index/recovery.rs::zit_cold_build_crash_reopens_committed_rows
+- open_writer recreates indexes left missing by a crash → tests/index/recovery.rs::zit_bulk_index_window_crash_is_healed_by_writer_open
+- Busy index recreation retries without repeating the write closure → tests/index/recovery.rs::zit_recreate_busy_retries_without_rerunning_closure
+- open_writer heals an oversized WAL → tests/index/wal_heal.rs::a_writer_open_heals_an_oversized_wal
+- open_reader leaves oversized WAL files intact → tests/index/wal_heal.rs::a_reader_open_leaves_an_oversized_wal_and_the_database_alone
+- Dropping the writer waits for WAL maintenance → tests/index/wal_heal.rs::zit_dropping_a_writer_store_waits_for_its_heal
+- Stat-only writes move only revision → tests/index/revisions.rs::file_stats_move_only_the_write_revision_and_content_moves_once_per_batch
+- Content changes move content_revision once per batch → tests/index/revisions.rs::file_stats_move_only_the_write_revision_and_content_moves_once_per_batch
+- with_cold_build recovers after closure failure and panic → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- wal_size_bytes reports zero after a successful recovery → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- Opening a second reader preserves existing POSIX locks → tests/index/reader_lock.rs::opening_another_reader_preserves_the_live_readers_posix_lock
+- heal_segment_vocab_if_empty_before aborts on hook failure → tests/index/maintenance.rs::a_failed_vocab_hook_writes_nothing_and_a_retry_rebuilds_from_live_names
+- Retry rebuilds live names and skips the hook once populated → tests/index/maintenance.rs::a_failed_vocab_hook_writes_nothing_and_a_retry_rebuilds_from_live_names
+- prune_name_segment_vocab discards deleted names → tests/index/maintenance.rs::a_failed_vocab_hook_writes_nothing_and_a_retry_rebuilds_from_live_names
+- with_bulk_index_window refuses readers before running the closure → tests/index/maintenance.rs::a_failed_bulk_window_restores_indexes_and_readers_cannot_open_it
+- A failed bulk window restores indexes → tests/index/maintenance.rs::a_failed_bulk_window_restores_indexes_and_readers_cannot_open_it
+- truncate_wal refuses a reader → tests/index/maintenance.rs::a_failed_bulk_window_restores_indexes_and_readers_cannot_open_it
+- open_reader refuses a missing file → tests/index/operations.rs::metadata_and_copy_state
+- database, from_database and path retain the opened database path → tests/index/operations.rs::metadata_and_copy_state
+- mark_copied_in makes copied_in true → tests/index/operations.rs::metadata_and_copy_state
+- record_caught_up writes metadata and clears the copy mark without incrementing write_count → tests/index/operations.rs::metadata_and_copy_state
+- finish_index_job_removing deletes selected keys and sets own_completion → tests/index/operations.rs::metadata_and_copy_state
+- fold_wal and close succeed on an idle writer → tests/index/operations.rs::metadata_and_copy_state
+- open_writer_with_busy_timeout creates a writer → tests/index/operations.rs::reads_specific_to_one_database
+- generated_paths_among returns nothing for no paths → tests/index/operations.rs::reads_specific_to_one_database
+- generated_paths_among drops duplicates, absent and unmarked files → tests/index/operations.rs::reads_specific_to_one_database
+- write_batch_with_metadata commits metadata alongside rows → tests/index/operations.rs::reads_specific_to_one_database
+- imports_into excludes the specified file → tests/index/operations.rs::reads_specific_to_one_database
+- references_from_nodes requires kinds and deduplicates ids → tests/index/operations.rs::reads_specific_to_one_database
+- failed_references_with_full_name matches full names only → tests/index/operations.rs::reads_specific_to_one_database
+- clear_name_segment_vocab makes is_name_segment_vocab_empty true → tests/index/operations.rs::reads_specific_to_one_database
+- resolution_edges_by_source_language returns the matching source rows → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- resolution_edges_through reports the source file and resolved edge → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- persist_resolve_batch records the edge and removes the resolved id → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- delete_edges_by_id hides the selected edge without changing the base → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- from_layer routes writes to the overlay and closes it without changing the base → ../store-overlay/tests/stack/handle.rs::handle_writes_land_only_in_overlay
+
+## LayerOps through a handle over an overlay
+- overlay supplies the handle path → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- copied_in reads the overlay flag → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- begin_index_job sets only the overlay incomplete → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- own_completion returns the overlay result when the base is unrecorded → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- completion includes an unrecorded base → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- write_batch_with_metadata publishes the supplied key → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- finish_index_job_removing removes a local key and completes the job → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- write_count advances for the finished overlay job → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- close_overlay permits reopening the committed layer → ../store-overlay/tests/stack/handle.rs::handle_writes_land_only_in_overlay
+- heal_segment_vocab_if_empty restores the merged names without writing the base → ../store-overlay/tests/stack/handle.rs::handle_writes_land_only_in_overlay
+- prune_name_segment_vocab keeps base names and drops deleted local names → ../store-overlay/tests/stack/handle.rs::handle_prune_keeps_names_the_merged_view_carries
+- layered_resolution_edges_by_source_language includes a matching base edge → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_resolution_edges_by_target_name returns the base id for a matching target → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_resolution_edges_through returns the source file of a newly resolved edge → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_failed_references_with_full_name rejects partial names and pairs a parked row with its source → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_park_references parks a base row without modifying the base → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_delete_edges_by_id removes a resolved edge using the returned id → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_delete_references_by_row_id removes a pending overlay id → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_persist_resolve_batch inserts a replacement edge and removes the pending reference → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- layered_replace_edges_with_references hides a base edge and adds pending rows → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base

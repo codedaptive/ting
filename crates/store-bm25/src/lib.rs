@@ -2,7 +2,7 @@
 
 mod build;
 use build::count_net_of_shadowed;
-pub use build::{clear_search_counts_pending, delete_node_search_counts, fill_search_counts, node_search_tokens};
+pub use build::{clear_search_counts_pending, delete_node_search_counts, fill_search_counts};
 mod prefixes;
 pub use prefixes::{prefix_document_counts, prefix_upper_bound, require_search_counts, search_counts_pending};
 mod statistics;

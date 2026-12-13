@@ -17,7 +17,7 @@ use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use ::store_handle::Store;
-use ::store_types::StoreBatch;
+use ::graph_data::StoreBatch;
 use ::watcher::ChangeSet;
 
 const CONFIG_A: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]}}}"#;

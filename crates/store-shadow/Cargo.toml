@@ -5,8 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
-store-graph-adapter = { path = "../store-graph-adapter" }
 persistence-kit.workspace = true
 shared = { path = "../shared" }
 store-handle = { path = "../store-handle" }
@@ -15,5 +15,4 @@ store-query = { path = "../store-query" }
 store-revisions = { path = "../store-revisions" }
 store-row = { path = "../store-row" }
 store-schema = { path = "../store-schema" }
-store-types = { path = "../store-types" }
 store-writes = { path = "../store-writes" }

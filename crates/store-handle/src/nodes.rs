@@ -1,11 +1,12 @@
 use crate::Store;
+use graph_api::NodeReads;
+use graph_api::SyncReads;
+use graph_api::{TopLevelSignatureNodes, TopLevelSignatureReads};
+use graph_data::GraphError;
 use shared::Language;
 use shared::Node;
 use shared::NodeKind;
 use store_kit::StoreError;
-use store_graph_adapter::native::NodeReads;
-use store_graph_adapter::native::SyncReads;
-use store_graph_adapter::native::{TopLevelSignatureNodes, TopLevelSignatureReads};
 
 impl Store {
     /// The node with id `id`, or `None` (the fork's `getNodeById`; the primary key).
@@ -13,7 +14,7 @@ impl Store {
     /// it answers the stack's merged view (`NodeReads for LayeredStore`).
     pub fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::node_by_id(layer, id);
+            return Ok(NodeReads::node_by_id(layer, id)?);
         }
         store_reads::node_by_id(self.db(), id)
     }
@@ -24,7 +25,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn nodes_by_ids(&self, ids: &[&str]) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_ids(layer, ids);
+            return Ok(NodeReads::nodes_by_ids(layer, ids)?);
         }
         store_reads::nodes_by_ids(self.db(), ids)
     }
@@ -35,7 +36,7 @@ impl Store {
     /// it answers the stack's merged view (`NodeReads for LayeredStore`).
     pub fn nodes_by_name(&self, name: &str) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_name(layer, name);
+            return Ok(NodeReads::nodes_by_name(layer, name)?);
         }
         store_reads::nodes_by_name(self.db(), name)
     }
@@ -47,7 +48,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn nodes_by_lower_name(&self, name: &str) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_lower_name(layer, name);
+            return Ok(NodeReads::nodes_by_lower_name(layer, name)?);
         }
         store_reads::nodes_by_lower_name(self.db(), name)
     }
@@ -58,7 +59,7 @@ impl Store {
     /// it answers the stack's merged view (`NodeReads for LayeredStore`).
     pub fn nodes_by_qualified_name(&self, qualified_name: &str) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_qualified_name(layer, qualified_name);
+            return Ok(NodeReads::nodes_by_qualified_name(layer, qualified_name)?);
         }
         store_reads::nodes_by_qualified_name(self.db(), qualified_name)
     }
@@ -69,7 +70,7 @@ impl Store {
     /// it answers the stack's merged view (`NodeReads for LayeredStore`).
     pub fn nodes_by_kind(&self, kind: NodeKind) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_kind(layer, kind);
+            return Ok(NodeReads::nodes_by_kind(layer, kind)?);
         }
         store_reads::nodes_by_kind(self.db(), kind)
     }
@@ -79,7 +80,7 @@ impl Store {
     /// it answers the stack's merged view (`NodeReads for LayeredStore`).
     pub fn nodes_by_file(&self, file_path: &str) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_file(layer, file_path);
+            return Ok(NodeReads::nodes_by_file(layer, file_path)?);
         }
         store_reads::nodes_by_file(self.db(), file_path)
     }
@@ -91,7 +92,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn nodes_by_name_prefix(&self, prefix: &str, limit: usize) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_name_prefix(layer, prefix, limit);
+            return Ok(NodeReads::nodes_by_name_prefix(layer, prefix, limit)?);
         }
         store_reads::nodes_by_name_prefix(self.db(), prefix, limit)
     }
@@ -103,7 +104,7 @@ impl Store {
     /// LayeredStore`).
     pub fn distinct_node_names(&self) -> Result<Vec<String>, StoreError> {
         if let Some(layer) = self.layer() {
-            return SyncReads::distinct_node_names(layer);
+            return Ok(SyncReads::distinct_node_names(layer)?);
         }
         store_reads::distinct_node_names(self.db())
     }
@@ -118,11 +119,11 @@ impl TopLevelSignatureNodes for Store {
         kinds: &[NodeKind],
         languages: &[Language],
         names: &[&str],
-    ) -> Result<Vec<Node>, StoreError> {
+    ) -> Result<Vec<Node>, GraphError> {
         if let Some(layer) = self.layer() {
             return TopLevelSignatureNodes::top_level_signature_nodes(layer, kinds, languages, names);
         }
-        store_reads::top_level_signature_nodes(self.db(), kinds, languages, names)
+        Ok(store_reads::top_level_signature_nodes(self.db(), kinds, languages, names)?)
     }
 }
 
@@ -133,7 +134,7 @@ impl TopLevelSignatureReads for Store {
         kinds: &[NodeKind],
         languages: &[Language],
         names: &[&str],
-    ) -> Result<Vec<String>, StoreError> {
+    ) -> Result<Vec<String>, GraphError> {
         let nodes = self.top_level_signature_nodes(kinds, languages, names)?;
         Ok(nodes.into_iter().filter_map(|node| node.signature).collect())
     }

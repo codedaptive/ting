@@ -1,25 +1,51 @@
-//! A single, initially empty graph for callers that need no persistent index.
+//! An initially empty graph for callers that need no persistent index.
 
 mod counts;
 mod edges;
 mod files;
+mod layer;
 mod nodes;
+mod parking;
+mod references;
+mod statistics;
 mod writes;
 
-use shared_model::{Edge, FileRecord, Node};
-use std::cell::RefCell;
+use graph_data::LayerId;
+use shared_model::{Edge, FileRecord, Node, UnresolvedReference};
 use std::collections::BTreeMap;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
-/// A small graph. Each instance owns its rows and assigns positive catalog and edge ids.
-#[derive(Default)]
-pub struct MemoryGraph(RefCell<Rows>);
+/// An independent graph with positive catalog, reference and edge ids.
+pub struct MemoryGraph {
+    id: LayerId,
+    rows: Mutex<Rows>,
+}
 
 #[derive(Default)]
 struct Rows {
     nodes: Vec<(i64, Node)>,
     edges: Vec<(i64, Edge)>,
     files: BTreeMap<String, FileRecord>,
-    pending: Vec<String>,
+    references: Vec<Reference>,
+    revision: u64,
+    content: u64,
+}
+
+struct Reference {
+    value: UnresolvedReference,
+    parked: Option<String>,
+}
+
+impl MemoryGraph {
+    fn rows(&self) -> MutexGuard<'_, Rows> {
+        self.rows.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn commit<T>(&self, write: impl FnOnce(&mut Rows) -> T) -> Result<T> {
+        let mut rows = self.rows();
+        rows.revision += 1;
+        Ok(write(&mut rows))
+    }
 }
 
 type Result<T> = std::result::Result<T, graph_api::GraphError>;

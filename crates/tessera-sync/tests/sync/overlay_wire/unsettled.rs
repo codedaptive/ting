@@ -18,13 +18,13 @@ pub(super) fn current_over_unsettled(name: &str, incomplete: bool) -> Fixture {
 
 pub(super) fn unsettled_base_cases(cases: &mut crate::Cases) {
     for (name, incomplete, completion) in [
-        ("incomplete_base", true, ::store_types::IndexCompletion::Incomplete),
-        ("unrecorded_base", false, ::store_types::IndexCompletion::Unrecorded),
+        ("incomplete_base", true, ::graph_data::IndexCompletion::Incomplete),
+        ("unrecorded_base", false, ::graph_data::IndexCompletion::Unrecorded),
     ] {
         cases.check(&format!("{name}/currency_uses_the_layer_completion"), move || {
             let f = current_over_unsettled(name, incomplete);
             let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap();
-            assert_eq!(layer.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+            assert_eq!(layer.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
             assert_eq!(layer.completion().unwrap(), completion);
             assert_eq!(::index_overlay::overlay_currency_of(&layer).unwrap(), OverlayCurrency::Current);
         });
@@ -57,7 +57,7 @@ pub(super) fn unsettled_base_cases(cases: &mut crate::Cases) {
             assert!(result.success);
             assert_eq!(result.files_checked, 1);
             assert_eq!(handle.write_count().unwrap(), count + 1);
-            assert_eq!(handle.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+            assert_eq!(handle.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
             assert_eq!(handle.completion().unwrap(), completion);
             // Rule 52: a sync that writes no row sets no mark and raises no count; it may still move `revision`.
             let before = (handle.content_revision().unwrap(), handle.write_count().unwrap());
@@ -65,7 +65,7 @@ pub(super) fn unsettled_base_cases(cases: &mut crate::Cases) {
                 None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
             assert!(result.success);
             assert_eq!(result.files_checked, 0);
-            assert_eq!(handle.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+            assert_eq!(handle.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
             assert_eq!((handle.content_revision().unwrap(), handle.write_count().unwrap()), before);
         });
     }

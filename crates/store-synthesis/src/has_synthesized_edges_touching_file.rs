@@ -1,4 +1,6 @@
 use crate::synthesized_edges;
+use graph_data::BatchReport;
+use graph_data::SynthesisReplaceReport;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
@@ -10,8 +12,6 @@ use store_connection::Database;
 use store_kit::StoreError;
 use store_query::text_eq;
 use store_query::text_in_chunks;
-use store_types::BatchReport;
-use store_types::SynthesisReplaceReport;
 use store_writes::delete_edge_rows;
 use store_writes::insert_edges;
 

@@ -48,8 +48,7 @@ impl EdgeReads for MemoryGraph {
 
     fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>> {
         Ok(self
-            .0
-            .borrow()
+            .rows()
             .edges
             .iter()
             .filter(|(_, e)| kinds.is_empty() || kinds.contains(&e.kind))

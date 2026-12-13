@@ -1,4 +1,7 @@
 use crate::record_finished_job;
+use graph_data::BatchReport;
+use graph_data::IndexCompletion;
+use graph_data::StoreBatch;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::StorageRow;
@@ -10,9 +13,6 @@ use store_row::RowError;
 use store_schema::COPIED_IN_KEY;
 use store_schema::INDEX_INCOMPLETE_KEY;
 use store_schema::WRITE_COUNT_KEY;
-use store_types::BatchReport;
-use store_types::IndexCompletion;
-use store_types::StoreBatch;
 use store_writes::check_removed_metadata;
 use store_writes::delete_metadata;
 use store_writes::upsert_metadata;

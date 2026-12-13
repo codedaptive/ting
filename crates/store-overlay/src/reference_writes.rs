@@ -1,6 +1,10 @@
 //! `ReferenceWrites for LayeredStore`: the reference writes over a stack.
 
 use crate::LayeredStore;
+use graph_api::ReferenceWrites;
+use graph_data::EdgeKey;
+use graph_data::GraphError;
+use graph_data::ReferenceKey;
 use shared::Language;
 use shared::UnresolvedReference;
 use std::collections::BTreeSet;
@@ -14,9 +18,6 @@ use store_shadow::visible_base_references;
 use store_shadow::ShadowedReads;
 use store_tails::member_tail;
 use store_tails::reference_name_tail;
-use store_graph_adapter::native::ReferenceWrites;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 use store_writes::reference_key_rows;
 use store_writes::reference_values;
 
@@ -27,10 +28,10 @@ use store_writes::reference_values;
 /// own requeue, so their selection and counts are the single index's over the merged view. Writes do not check the
 /// pin (`write_shadow`).
 impl ReferenceWrites for LayeredStore {
-    fn park_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
+    fn park_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, GraphError> {
         let shadow = self.stack.write_shadow()?;
         let base_rows = base_rows_by_key(self, &shadow, keys)?;
-        store_handle::database(&self.stack.overlay).write_transaction(|rows| {
+        Ok(store_handle::database(&self.stack.overlay).write_transaction(|rows| {
             let mut changed = 0;
             for (key, base) in keys.iter().zip(&base_rows) {
                 let values = parked_values(&key.reference_name, key.reference_kind);
@@ -38,13 +39,13 @@ impl ReferenceWrites for LayeredStore {
                 changed += copy_base_references(rows, base, |_| true)?;
             }
             Ok(changed)
-        })
+        })?)
     }
 
-    fn delete_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
+    fn delete_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, GraphError> {
         let shadow = self.stack.write_shadow()?;
         let base_rows = base_rows_by_key(self, &shadow, keys)?;
-        store_handle::database(&self.stack.overlay).write_transaction(|rows| {
+        Ok(store_handle::database(&self.stack.overlay).write_transaction(|rows| {
             let mut removed = 0;
             for (key, base) in keys.iter().zip(&base_rows) {
                 removed += rows.delete("unresolved_refs", &reference_key_rows(key)).map_err(StoreError::Kit)?;
@@ -54,26 +55,26 @@ impl ReferenceWrites for LayeredStore {
                 }
             }
             Ok(removed)
-        })
+        })?)
     }
 
-    fn requeue_parked_references(&self, names: Option<&[&str]>) -> Result<usize, StoreError> {
+    fn requeue_parked_references(&self, names: Option<&[&str]>) -> Result<usize, GraphError> {
         store_overrides::copy_parked_base_references(&self.stack, |reference| {
             names.map_or(true, |names| names.contains(&tail(reference).as_str()))
         })?;
-        self.stack.overlay.requeue_parked_references(names)
+        Ok(self.stack.overlay.requeue_parked_references(names)?)
     }
 
     fn requeue_parked_references_by_language(
         &self,
         language: Language,
         segments: Option<&[&str]>,
-    ) -> Result<(usize, BTreeSet<String>), StoreError> {
+    ) -> Result<(usize, BTreeSet<String>), GraphError> {
         store_overrides::copy_parked_base_references(&self.stack, |reference| {
             reference.language == Some(language)
                 && segments.map_or(true, |parts| reference.reference_name.split('.').any(|part| parts.contains(&part)))
         })?;
-        self.stack.overlay.requeue_parked_references_by_language(language, segments)
+        Ok(self.stack.overlay.requeue_parked_references_by_language(language, segments)?)
     }
 
     /// The copy takes every parked row any of the selection's lookups could match (its tail, or for a row parked
@@ -84,7 +85,7 @@ impl ReferenceWrites for LayeredStore {
         names: &[&str],
         per_name_ceiling: usize,
         per_module_ceiling: usize,
-    ) -> Result<usize, StoreError> {
+    ) -> Result<usize, GraphError> {
         store_overrides::copy_parked_base_references(&self.stack, |reference| {
             let tail = tail(reference);
             let name = reference.reference_name.as_str();
@@ -94,7 +95,7 @@ impl ReferenceWrites for LayeredStore {
                         || names.contains(&member_tail(name))
                         || names.iter().any(|receiver| name.starts_with(&format!("{receiver}.")))))
         })?;
-        self.stack.overlay.requeue_retryable_parked_references(names, per_name_ceiling, per_module_ceiling)
+        Ok(self.stack.overlay.requeue_retryable_parked_references(names, per_name_ceiling, per_module_ceiling)?)
     }
 
     /// The edges deleted from the merged view (`delete_merged_edges`) and `references` stored pending in the
@@ -103,15 +104,15 @@ impl ReferenceWrites for LayeredStore {
         &self,
         edge_keys: &[EdgeKey],
         references: &[UnresolvedReference],
-    ) -> Result<usize, StoreError> {
+    ) -> Result<usize, GraphError> {
         let shadow = self.stack.write_shadow()?;
-        store_handle::database(&self.stack.overlay).write_transaction(|rows| {
+        Ok(store_handle::database(&self.stack.overlay).write_transaction(|rows| {
             let removed = delete_merged_edges(rows, &*self.stack.base, &shadow, edge_keys)?;
             for reference in references {
                 rows.insert("unresolved_refs", reference_values(reference)?).map_err(StoreError::Kit)?;
             }
             Ok(removed)
-        })
+        })?)
     }
 }
 

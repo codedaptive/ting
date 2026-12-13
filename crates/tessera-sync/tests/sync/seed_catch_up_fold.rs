@@ -10,7 +10,7 @@ use ::index_status::INDEX_STATE_KEY;
 use ::repo_state_git::{GitVcs, Vcs};
 use ::store_location::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
-use ::store_types::{IndexCompletion, StoreBatch};
+use ::graph_data::{IndexCompletion, StoreBatch};
 use ::store_handle::Store;
 use std::path::Path;
 use std::time::Duration;

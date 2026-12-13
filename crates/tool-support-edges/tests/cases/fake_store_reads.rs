@@ -2,7 +2,7 @@ use std::cell::Cell;
 
 use serde_json::json;
 use shared::{Edge, EdgeKind, Node, NodeKind};
-use store::{EdgeReads, NameSubstringMatch, NameSubstringOptions, NodeReads, StoreError};
+use store::{EdgeReads, NameSubstringMatch, NameSubstringOptions, NodeReads, GraphError};
 
 #[derive(Default)]
 pub(super) struct Reads {
@@ -12,50 +12,50 @@ pub(super) struct Reads {
 }
 
 impl NodeReads for Reads {
-    fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
+    fn node_by_id(&self, id: &str) -> Result<Option<Node>, GraphError> {
         Ok(self.nodes.iter().find(|n| n.id == id).cloned())
     }
-    fn nodes_by_ids(&self, ids: &[&str]) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_ids(&self, ids: &[&str]) -> Result<Vec<Node>, GraphError> {
         Ok(self.nodes.iter().filter(|n| ids.contains(&n.id.as_str())).cloned().collect())
     }
-    fn nodes_by_file(&self, path: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_file(&self, path: &str) -> Result<Vec<Node>, GraphError> {
         Ok(self.nodes.iter().filter(|n| n.file_path == path).cloned().collect())
     }
-    fn nodes_by_name(&self, _: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_name(&self, _: &str) -> Result<Vec<Node>, GraphError> {
         unimplemented!()
     }
-    fn nodes_by_qualified_name(&self, _: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_qualified_name(&self, _: &str) -> Result<Vec<Node>, GraphError> {
         unimplemented!()
     }
-    fn nodes_by_lower_name(&self, _: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_lower_name(&self, _: &str) -> Result<Vec<Node>, GraphError> {
         unimplemented!()
     }
-    fn nodes_by_kind(&self, _: NodeKind) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_kind(&self, _: NodeKind) -> Result<Vec<Node>, GraphError> {
         unimplemented!()
     }
-    fn nodes_by_name_prefix(&self, _: &str, _: usize) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_name_prefix(&self, _: &str, _: usize) -> Result<Vec<Node>, GraphError> {
         unimplemented!()
     }
     fn nodes_by_name_substring(
         &self,
         _: &str,
         _: &NameSubstringOptions,
-    ) -> Result<Vec<NameSubstringMatch>, StoreError> {
+    ) -> Result<Vec<NameSubstringMatch>, GraphError> {
         unimplemented!()
     }
 }
 
 impl EdgeReads for Reads {
-    fn edges_out(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_out(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         unimplemented!()
     }
-    fn edges_in(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_in(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         unimplemented!()
     }
-    fn edges_out_of(&self, _: &[&str], _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_out_of(&self, _: &[&str], _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         unimplemented!()
     }
-    fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         self.edge_calls.set(self.edge_calls.get() + 1);
         Ok(self
             .edges
@@ -64,7 +64,7 @@ impl EdgeReads for Reads {
             .cloned()
             .collect())
     }
-    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         Ok(self.edges.iter().filter(|e| kinds.is_empty() || kinds.contains(&e.kind)).cloned().collect())
     }
 }

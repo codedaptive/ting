@@ -1,13 +1,13 @@
 use crate::ShadowedReads;
 use crate::Stack;
+use graph_api::OverlayBase;
+use graph_data::EdgeKey;
+use graph_data::ReferenceKey;
 use shared::UnresolvedReference;
 use std::collections::BTreeSet;
 use std::collections::HashSet;
 use std::sync::Arc;
 use store_kit::StoreError;
-use store_graph_adapter::native::OverlayBase;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 
 /// The keys of the base's edges out of any of `sources` (every kind) that `shadow` does not hide: the edges a merged
 /// read shows from the base. A key's source is its edge's, so the keys a write names are all among the edges out of

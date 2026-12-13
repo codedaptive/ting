@@ -1,9 +1,9 @@
 use crate::fixtures::*;
+use graph_data::{IndexCompletion, StoreBatch};
 use shared::test_support::TempDir as TestDir;
 use shared::EdgeKind;
 use store_handle::Store;
 use store_overlay::LayeredStore;
-use store_types::{IndexCompletion, StoreBatch};
 pub(super) fn base(label: &str) -> (TestDir, Store) {
     let (dir, base) = writer(label);
     let nodes = [node("a1", "alpha", "a.ts", 1), node("a2", "beta", "a.ts", 2)];

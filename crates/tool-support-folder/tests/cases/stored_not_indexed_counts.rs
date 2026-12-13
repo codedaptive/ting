@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use ::shared::{FileRecord, Node, UnresolvedReference};
-use ::store::{DominantFileResult, FileReads, StoreError, SyncReads};
+use ::store::{DominantFileResult, FileReads, GraphError, StoreError, SyncReads};
 
 use tool_support_folder::*;
 
@@ -16,40 +16,40 @@ struct Reads {
 }
 
 impl FileReads for Reads {
-    fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
+    fn all_files(&self) -> Result<Vec<FileRecord>, GraphError> {
         Ok(Vec::new())
     }
-    fn file_by_path(&self, _path: &str) -> Result<Option<FileRecord>, StoreError> {
+    fn file_by_path(&self, _path: &str) -> Result<Option<FileRecord>, GraphError> {
         Ok(None)
     }
-    fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
+    fn file_hashes(&self) -> Result<Vec<(String, String)>, GraphError> {
         Ok(Vec::new())
     }
-    fn cobol_files_by_stem(&self, _member: &str) -> Result<Vec<Node>, StoreError> {
+    fn cobol_files_by_stem(&self, _member: &str) -> Result<Vec<Node>, GraphError> {
         Ok(Vec::new())
     }
-    fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
+    fn dominant_file(&self) -> Result<Option<DominantFileResult>, GraphError> {
         Ok(None)
     }
-    fn failed_parse_count(&self) -> Result<usize, StoreError> {
+    fn failed_parse_count(&self) -> Result<usize, GraphError> {
         Ok(self.failed_parse)
     }
-    fn no_extractor_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
+    fn no_extractor_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, GraphError> {
         Ok(self.no_extractor.clone())
     }
-    fn fallback_only_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
+    fn fallback_only_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, GraphError> {
         Ok(self.fallback_only.clone())
     }
 }
 
 impl SyncReads for Reads {
-    fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
+    fn metadata(&self, key: &str) -> Result<Option<String>, GraphError> {
         if self.metadata_error {
-            return Err(StoreError::ReadOnly);
+            return Err(GraphError::ReadOnly);
         }
         Ok(self.metadata.get(key).cloned())
     }
-    fn distinct_node_names(&self) -> Result<Vec<String>, StoreError> {
+    fn distinct_node_names(&self) -> Result<Vec<String>, GraphError> {
         Ok(Vec::new())
     }
     fn pending_references_in_files_after(
@@ -58,13 +58,13 @@ impl SyncReads for Reads {
         _: i64,
         _: usize,
         _: Option<bool>,
-    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+    ) -> Result<Vec<UnresolvedReference>, GraphError> {
         Ok(Vec::new())
     }
-    fn has_synthesized_edges_touching_file(&self, _: &str) -> Result<bool, StoreError> {
+    fn has_synthesized_edges_touching_file(&self, _: &str) -> Result<bool, GraphError> {
         Ok(false)
     }
-    fn was_synthesis_input(&self, _: &str) -> Result<bool, StoreError> {
+    fn was_synthesis_input(&self, _: &str) -> Result<bool, GraphError> {
         Ok(false)
     }
 }

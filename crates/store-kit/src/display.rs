@@ -4,6 +4,7 @@ use std::fmt;
 impl fmt::Display for StoreError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            StoreError::Graph(error) => error.fmt(f),
             StoreError::Kit(err) => write!(f, "index database: {err}"),
             StoreError::Row(err) => write!(f, "index row: {err}"),
             StoreError::Wsl(err) => write!(f, "{err}"),
@@ -64,6 +65,7 @@ impl fmt::Display for StoreError {
 impl std::error::Error for StoreError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
+            StoreError::Graph(error) => Some(error),
             StoreError::Kit(err) => Some(err),
             StoreError::Row(err) => Some(err),
             StoreError::Wsl(err) => Some(err),

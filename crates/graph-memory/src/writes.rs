@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 impl Rows {
     fn delete(&mut self, path: &str) -> usize {
-        self.files.remove(path);
+        let file = self.files.remove(path);
         let mut ids = HashSet::new();
         self.nodes.retain(|(_, n)| {
             if n.file_path != path {
@@ -14,8 +14,20 @@ impl Rows {
             false
         });
         self.edges.retain(|(_, e)| !ids.contains(&e.source) && !ids.contains(&e.target));
-        self.pending.retain(|from| !ids.contains(from));
+        self.references.retain(|r| !ids.contains(&r.value.from_node_id));
+        if file.is_some() || !ids.is_empty() {
+            self.content = self.revision;
+        }
         ids.len()
+    }
+
+    pub(super) fn delete_edges(&mut self, keys: &[EdgeKey]) -> usize {
+        let before = self.edges.len();
+        self.edges.retain(|(_, e)| !keys.contains(&EdgeKey::from(e)));
+        if before != self.edges.len() {
+            self.content = self.revision;
+        }
+        before - self.edges.len()
     }
 
     fn write(&mut self, batch: &StoreBatch) -> BatchReport {
@@ -49,13 +61,23 @@ impl Rows {
                 report.duplicate_edges += 1;
             }
         }
-        self.pending.extend(batch.references.iter().map(|r| r.from_node_id.clone()));
+        if report.nodes + report.edges > 0 {
+            self.content = self.revision;
+        }
+        self.insert_references(batch.references);
         report.references = batch.references.len();
         for f in batch.files {
             let mut file = f.clone();
             file.size = file.size.min(i64::MAX as u64);
             file.generated = Some(file.generated.unwrap_or(false));
-            self.files.insert(file.path.clone(), file);
+            let mut previous = self.files.insert(file.path.clone(), file.clone());
+            if let Some(old) = &mut previous {
+                old.size = file.size;
+                old.modified_at = file.modified_at;
+            }
+            if previous.as_ref() != Some(&file) {
+                self.content = self.revision;
+            }
             report.files += 1;
         }
         report
@@ -64,29 +86,27 @@ impl Rows {
 
 impl FileWrites for MemoryGraph {
     fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport> {
-        Ok(self.0.borrow_mut().write(batch))
+        self.commit(|rows| rows.write(batch))
     }
 
     fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport> {
-        let mut rows = self.0.borrow_mut();
-        let deleted_nodes = paths.iter().map(|p| rows.delete(p)).sum();
-        Ok(ReplaceReport { deleted_nodes, written: rows.write(batch) })
+        self.commit(|rows| {
+            let deleted_nodes = paths.iter().map(|p| rows.delete(p)).sum();
+            ReplaceReport { deleted_nodes, written: rows.write(batch) }
+        })
     }
 
     fn delete_file_rows(&self, path: &str) -> Result<usize> {
-        Ok(self.0.borrow_mut().delete(path))
+        self.commit(|rows| rows.delete(path))
     }
 }
 
 impl EdgeWrites for MemoryGraph {
     fn delete_edges_by_key(&self, keys: &[EdgeKey]) -> Result<usize> {
-        let mut rows = self.0.borrow_mut();
-        let before = rows.edges.len();
-        rows.edges.retain(|(_, e)| !keys.contains(&EdgeKey::from(e)));
-        Ok(before - rows.edges.len())
+        self.commit(|rows| rows.delete_edges(keys))
     }
 
     fn max_edge_id(&self) -> Result<i64> {
-        Ok(self.0.borrow().edges.last().map_or(0, |(id, _)| *id))
+        Ok(self.rows().edges.last().map_or(0, |(id, _)| *id))
     }
 }

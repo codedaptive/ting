@@ -1,4 +1,6 @@
 use crate::reference_key_rows;
+use graph_data::BatchReport;
+use graph_data::ReferenceKey;
 use persistence_kit::Column;
 use persistence_kit::OrderClause;
 use persistence_kit::RowStore;
@@ -17,8 +19,6 @@ use store_parking::park_reference_rows;
 use store_parking::parked_values;
 use store_row::node_to_columns;
 use store_row::storage_values;
-use store_types::BatchReport;
-use store_types::ReferenceKey;
 use store_vocab::insert_name_segments;
 use store_vocab::is_segmentable_kind;
 

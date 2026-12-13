@@ -6,9 +6,9 @@ use std::path::Path;
 
 use ::shared::Language;
 use ::shared::NodeKind;
+use graph_data::CatalogNode;
+use graph_data::StoreBatch;
 use store_handle::Store;
-use store_row::CatalogNode;
-use store_types::StoreBatch;
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

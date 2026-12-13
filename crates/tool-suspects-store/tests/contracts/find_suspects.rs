@@ -1,7 +1,7 @@
 use crate::test_reads::{edge, node, FakeReads};
 use resolve_base::context::MemoryContext;
 use serde_json::json;
-use store::StoreError;
+use store::{GraphError, StoreError};
 use tool_suspects_rank::{SuspectFlag, SuspectOptions};
 use tool_suspects_store::find_suspects;
 
@@ -59,5 +59,5 @@ fn unit_a_find_suspects_returns_fact_read_error() {
     reads.fail_name = true;
     let context = MemoryContext::default();
     assert!(matches!(find_suspects(&reads, &context, &SuspectOptions::default()),
-        Err(StoreError::NoIndex { path }) if path == std::path::Path::new("name-error")));
+        Err(StoreError::Graph(GraphError::Backend(message))) if message == (StoreError::NoIndex { path: "name-error".into() }).to_string()));
 }

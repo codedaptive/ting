@@ -1,10 +1,10 @@
 use crate::Store;
+use graph_api::ReferenceWrites;
+use graph_data::EdgeKey;
 use shared::Edge;
 use shared::Language;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_graph_adapter::native::ReferenceWrites;
-use store_types::EdgeKey;
 use store_types::ResolutionEdge;
 use store_types::ResolveBatchReport;
 
@@ -117,7 +117,7 @@ impl Store {
         references: &[UnresolvedReference],
     ) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceWrites::replace_edges_by_key_with_references(layer, edge_keys, references);
+            return Ok(ReferenceWrites::replace_edges_by_key_with_references(layer, edge_keys, references)?);
         }
         store_writes::replace_edges_by_key_with_references(self.db(), edge_keys, references)
     }

@@ -14,31 +14,31 @@ fn groups<T: Copy + Eq>(values: &[T], rows: impl Iterator<Item = T> + Clone) -> 
 
 impl CountReads for MemoryGraph {
     fn counts(&self) -> Result<GraphCounts> {
-        let rows = self.0.borrow();
+        let rows = self.rows();
         Ok(GraphCounts {
             nodes: rows.nodes.len(),
             edges: rows.edges.len(),
             files: rows.files.len(),
-            pending_references: rows.pending.len(),
+            pending_references: rows.references.iter().filter(|r| r.parked.is_none()).count(),
         })
     }
 
     fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>> {
-        Ok(groups(NodeKind::ALL, self.0.borrow().nodes.iter().map(|(_, n)| n.kind)))
+        Ok(groups(NodeKind::ALL, self.rows().nodes.iter().map(|(_, n)| n.kind)))
     }
 
     fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>> {
-        Ok(groups(EdgeKind::ALL, self.0.borrow().edges.iter().map(|(_, e)| e.kind)))
+        Ok(groups(EdgeKind::ALL, self.rows().edges.iter().map(|(_, e)| e.kind)))
     }
 
     fn file_language_counts(&self) -> Result<Vec<(Language, usize)>> {
-        Ok(groups(Language::ALL, self.0.borrow().files.values().map(|f| f.language)))
+        Ok(groups(Language::ALL, self.rows().files.values().map(|f| f.language)))
     }
 
     fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>> {
-        let rows = self.0.borrow();
+        let rows = self.rows();
         let mut counts = vec![];
-        for (language, total) in self.file_language_counts()? {
+        for (language, total) in groups(Language::ALL, rows.files.values().map(|f| f.language)) {
             let parsed = rows
                 .files
                 .values()

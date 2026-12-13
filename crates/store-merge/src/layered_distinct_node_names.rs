@@ -1,3 +1,6 @@
+use graph_api::OverlayBase;
+use graph_data::EdgeKey;
+use graph_data::ReferenceKey;
 use shared::Edge;
 use shared::FileRecord;
 use shared::UnresolvedReference;
@@ -8,9 +11,6 @@ use store_kit::StoreError;
 use store_shadow::every_reference_kind;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_graph_adapter::native::OverlayBase;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 
 /// The distinct names of the stack's node rows, each once, in ascending byte order: the overlay's names, and the
 /// base's names that keep at least one base node row the overlay does not leave out (`hides_node_row`). Only a

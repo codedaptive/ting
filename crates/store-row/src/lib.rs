@@ -23,7 +23,6 @@ mod unresolved_reference_to_columns;
 mod write;
 
 pub use catalog_node::catalog_node_from_row;
-pub use graph_data::CatalogNode;
 pub use column_source::ColumnSource;
 pub use edge_from_row::edge_from_row;
 pub use edge_to_columns::{edge_to_columns, ABSENT_COORDINATE};

@@ -20,7 +20,7 @@ pub fn retryable_receiver_rows(
 ) -> Result<Vec<BTreeMap<String, SqlValue>>, StoreError> {
     let mut found = Vec::new();
     for name in names.iter().copied().collect::<BTreeSet<_>>() {
-        if !receiver_name(name) {
+        if !graph_data::receiver_name(name) {
             continue;
         }
         let reference_name = Column::new("unresolved_refs", "reference_name");
@@ -40,11 +40,4 @@ pub fn retryable_receiver_rows(
         }
     }
     Ok(found)
-}
-
-/// The supplied JavaScript `/^[A-Za-z_$][\w$]*$/`: no Unicode word class, path, dot or module-key syntax.
-fn receiver_name(name: &str) -> bool {
-    let mut bytes = name.bytes();
-    bytes.next().is_some_and(|b| b.is_ascii_alphabetic() || b"_$".contains(&b))
-        && bytes.all(|b| b.is_ascii_alphanumeric() || b"_$".contains(&b))
 }

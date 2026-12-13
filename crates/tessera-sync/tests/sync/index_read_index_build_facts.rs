@@ -3,7 +3,7 @@ use ::index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY}
 use ::repo_state_git::git::temp_dir;
 use ::shared::{FileRecord, Language};
 use ::store_handle::Store;
-use ::store_types::StoreBatch;
+use ::graph_data::StoreBatch;
 
 macro_rules! store_in {
     ($name:expr) => {{

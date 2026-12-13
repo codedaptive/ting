@@ -1,14 +1,14 @@
 use crate::Store;
+use graph_api::FileReads;
+use graph_api::NodeReads;
+use graph_api::StatsReads;
+use graph_data::DominantFileResult;
+use graph_data::NameSubstringMatch;
+use graph_data::NameSubstringOptions;
+use graph_data::SearchTotals;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use store_kit::StoreError;
-use store_graph_adapter::native::FileReads;
-use store_graph_adapter::native::NodeReads;
-use store_graph_adapter::native::StatsReads;
-use store_types::DominantFileResult;
-use store_types::NameSubstringMatch;
-use store_types::NameSubstringOptions;
-use store_types::SearchTotals;
 
 impl Store {
     /// The first useful file ranked by in-file edges (descending), then path, with its useful runner-up's count.
@@ -23,7 +23,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::dominant_file(layer);
+            return Ok(FileReads::dominant_file(layer)?);
         }
         store_explore::dominant_file(self.db())
     }
@@ -46,7 +46,7 @@ impl Store {
         options: &NameSubstringOptions,
     ) -> Result<Vec<NameSubstringMatch>, StoreError> {
         if let Some(layer) = self.layer() {
-            return NodeReads::nodes_by_name_substring(layer, substring, options);
+            return Ok(NodeReads::nodes_by_name_substring(layer, substring, options)?);
         }
         store_explore::nodes_by_name_substring(self.db(), substring, options)
     }
@@ -70,7 +70,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn search_totals(&self, shadowed: &[&str]) -> Result<SearchTotals, StoreError> {
         if let Some(layer) = self.layer() {
-            return StatsReads::search_totals(layer, shadowed);
+            return Ok(StatsReads::search_totals(layer, shadowed)?);
         }
         store_bm25::search_totals(self.db(), shadowed)
     }
@@ -84,7 +84,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn term_document_counts(&self, terms: &[&str], shadowed: &[&str]) -> Result<BTreeMap<String, u64>, StoreError> {
         if let Some(layer) = self.layer() {
-            return StatsReads::term_document_counts(layer, terms, shadowed);
+            return Ok(StatsReads::term_document_counts(layer, terms, shadowed)?);
         }
         store_bm25::term_document_counts(self.db(), terms, shadowed)
     }
@@ -103,7 +103,7 @@ impl Store {
         shadowed: &[&str],
     ) -> Result<BTreeMap<String, u64>, StoreError> {
         if let Some(layer) = self.layer() {
-            return StatsReads::prefix_document_counts(layer, prefixes, shadowed);
+            return Ok(StatsReads::prefix_document_counts(layer, prefixes, shadowed)?);
         }
         store_bm25::prefix_document_counts(self.db(), prefixes, shadowed)
     }

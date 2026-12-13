@@ -1,4 +1,8 @@
 use crate::LayeredStore;
+use graph_api::LayeredRowIds;
+use graph_api::NodeReads;
+use graph_api::SyncReads;
+use graph_data::GraphError;
 use shared::EdgeKind;
 use shared::Provenance;
 use shared::UnresolvedReference;
@@ -7,9 +11,6 @@ use std::collections::HashSet;
 use store_kit::StoreError;
 use store_reads::json_ref_name;
 use store_resolve::through_names;
-use store_graph_adapter::native::SyncReads;
-use graph_api::backend::LayeredRowIds;
-use store_graph_adapter::native::NodeReads;
 use store_types::ResolutionEdge;
 
 /// Each read runs the pin check first (`shadowed_reads` or `require_current_pin`). `metadata` answers the overlay's
@@ -19,7 +20,7 @@ use store_types::ResolutionEdge;
 /// that an overlay synthesis replace hid or left out still does (the overlay's `synthesis_inputs` cannot name a base
 /// file), so the checks err toward synthesis being due.
 impl SyncReads for LayeredStore {
-    fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
+    fn metadata(&self, key: &str) -> Result<Option<String>, GraphError> {
         self.stack.require_current_pin()?;
         match self.stack.overlay.metadata(key)? {
             Some(value) => Ok(Some(value)),
@@ -27,8 +28,8 @@ impl SyncReads for LayeredStore {
         }
     }
 
-    fn distinct_node_names(&self) -> Result<Vec<String>, StoreError> {
-        store_merge::layered_distinct_node_names(&self.stack)
+    fn distinct_node_names(&self) -> Result<Vec<String>, GraphError> {
+        Ok(store_merge::layered_distinct_node_names(&self.stack)?)
     }
 
     fn pending_references_in_files_after(
@@ -37,17 +38,17 @@ impl SyncReads for LayeredStore {
         after: i64,
         limit: usize,
         prerequisites: Option<bool>,
-    ) -> Result<Vec<UnresolvedReference>, StoreError> {
-        self.layered_pending_references_in_files_after(files, after, limit, prerequisites)
+    ) -> Result<Vec<UnresolvedReference>, GraphError> {
+        Ok(self.layered_pending_references_in_files_after(files, after, limit, prerequisites)?)
     }
 
-    fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, StoreError> {
+    fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, GraphError> {
         let shadow = self.stack.shadowed_reads()?;
         Ok(self.stack.overlay.has_synthesized_edges_touching_file(path)?
             || (!shadow.hides_content(path) && self.stack.base.has_synthesized_edges_touching_file(path)?))
     }
 
-    fn was_synthesis_input(&self, path: &str) -> Result<bool, StoreError> {
+    fn was_synthesis_input(&self, path: &str) -> Result<bool, GraphError> {
         let shadow = self.stack.shadowed_reads()?;
         Ok(self.stack.overlay.was_synthesis_input(path)?
             || (!shadow.hides_content(path) && self.stack.base.was_synthesis_input(path)?))

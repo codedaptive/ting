@@ -4,6 +4,10 @@ use crate::delete_reference_rows;
 use crate::delete_rows_of_file;
 use crate::upsert_metadata;
 use crate::write_rows;
+use graph_data::EdgeKey;
+use graph_data::ReferenceKey;
+use graph_data::ReplaceReport;
+use graph_data::StoreBatch;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
@@ -17,11 +21,7 @@ use store_query::text_eq;
 use store_row::storage_values;
 use store_row::unresolved_reference_to_columns;
 use store_tails::member_tail;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
-use store_types::ReplaceReport;
 use store_types::ResolveBatchReport;
-use store_types::StoreBatch;
 
 /// Commit resolved edges, delete resolved references and park failed references together.
 pub fn persist_resolve_batch(

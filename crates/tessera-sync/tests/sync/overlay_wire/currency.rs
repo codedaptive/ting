@@ -30,7 +30,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let layer = LayeredStore::open_reader(&existing, f.base_reader()).unwrap();
         let before_pin = layer.own_metadata(::store_schema::BASE_CONTENT_REVISION_KEY).unwrap();
         assert!(before_pin.is_some());
-        assert_eq!(layer.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+        assert_eq!(layer.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
         drop(layer);
         f.base.begin_index_job(2_000).unwrap();
         let before = std::fs::read(&existing).unwrap();
@@ -42,7 +42,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
                 assert_eq!(std::fs::read(path).unwrap(), before);
                 let layer = LayeredStore::open_reader(path, f.base_reader()).unwrap();
                 assert_eq!(layer.own_metadata(::store_schema::BASE_CONTENT_REVISION_KEY).unwrap(), before_pin);
-                assert_eq!(layer.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+                assert_eq!(layer.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
                 assert_eq!(snapshot(&layer.into_store()), before_rows);
             } else {
                 assert!(!path.exists());
@@ -79,7 +79,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             [f.base.content_revision().unwrap().to_string()]).unwrap();
         drop(raw);
         let layer = LayeredStore::open_reader(&path, f.base_reader()).unwrap();
-        assert_eq!(layer.own_completion().unwrap(), ::store_types::IndexCompletion::Incomplete);
+        assert_eq!(layer.own_completion().unwrap(), ::graph_data::IndexCompletion::Incomplete);
     });
 
     cases.check("zit_writer_open_finishes_a_stopped_overlay_build", move || {

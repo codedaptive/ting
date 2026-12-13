@@ -99,7 +99,7 @@ fn every_edge_into<R: EdgeReads + ?Sized>(reads: &R, target_ids: &[String]) -> R
     if target_ids.is_empty() {
         return Ok(Vec::new());
     }
-    reads.edges_into(&as_strs(target_ids), &[])
+    Ok(reads.edges_into(&as_strs(target_ids), &[])?)
 }
 
 /// The file path of each id's node; an id with no node is absent, as SQL's NULL.

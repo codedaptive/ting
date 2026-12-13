@@ -1,4 +1,6 @@
 use crate::reference_key_rows;
+use graph_data::BatchReport;
+use graph_data::ReferenceKey;
 use persistence_kit::RowStore;
 use persistence_kit::StorageError;
 use persistence_kit::TypedValue;
@@ -11,8 +13,6 @@ use store_query::text_in_chunks;
 use store_query::IN_CHUNK;
 use store_row::edge_to_columns;
 use store_row::storage_values;
-use store_types::BatchReport;
-use store_types::ReferenceKey;
 
 /// Delete the `unresolved_refs` rows whose row id is in `row_ids` on `rows` (the caller's transaction), one
 /// `DELETE ... WHERE id IN (...)` per `IN_CHUNK` ids in the order given. Returns the number of rows removed: an

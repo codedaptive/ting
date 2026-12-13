@@ -1,10 +1,10 @@
 use crate::Store;
+use graph_api::ReferenceWrites;
+use graph_data::ReferenceKey;
 use shared::Language;
 use shared::UnresolvedReference;
 use std::collections::BTreeSet;
 use store_kit::StoreError;
-use store_graph_adapter::native::ReferenceWrites;
-use store_types::ReferenceKey;
 
 impl Store {
     /// Mark each of `references` failed by its `row_id`, one transaction for all (the fork's
@@ -30,7 +30,7 @@ impl Store {
     /// (`ReferenceWrites for LayeredStore`).
     pub fn park_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceWrites::park_references_by_key(layer, keys);
+            return Ok(ReferenceWrites::park_references_by_key(layer, keys)?);
         }
         store_writes::park_references_by_key(self.db(), keys)
     }
@@ -43,7 +43,7 @@ impl Store {
     /// (`ReferenceWrites for LayeredStore`).
     pub fn delete_references_by_key(&self, keys: &[ReferenceKey]) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceWrites::delete_references_by_key(layer, keys);
+            return Ok(ReferenceWrites::delete_references_by_key(layer, keys)?);
         }
         store_writes::delete_references_by_key(self.db(), keys)
     }
@@ -74,7 +74,7 @@ impl Store {
     /// (`ReferenceWrites for LayeredStore`).
     pub fn requeue_parked_references(&self, names: Option<&[&str]>) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceWrites::requeue_parked_references(layer, names);
+            return Ok(ReferenceWrites::requeue_parked_references(layer, names)?);
         }
         store_parking::requeue_parked_references(self.db(), names)
     }
@@ -91,7 +91,7 @@ impl Store {
         segments: Option<&[&str]>,
     ) -> Result<(usize, BTreeSet<String>), StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceWrites::requeue_parked_references_by_language(layer, language, segments);
+            return Ok(ReferenceWrites::requeue_parked_references_by_language(layer, language, segments)?);
         }
         store_parking::requeue_parked_references_by_language(self.db(), language, segments)
     }
@@ -110,12 +110,12 @@ impl Store {
         per_module_ceiling: usize,
     ) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceWrites::requeue_retryable_parked_references(
+            return Ok(ReferenceWrites::requeue_retryable_parked_references(
                 layer,
                 names,
                 per_name_ceiling,
                 per_module_ceiling,
-            );
+            )?);
         }
         store_parking::requeue_retryable_parked_references(self.db(), names, per_name_ceiling, per_module_ceiling)
     }

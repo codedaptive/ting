@@ -1,4 +1,5 @@
 use crate::delete_rows_of_file;
+use graph_data::EdgeKey;
 use persistence_kit::Column;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
@@ -17,7 +18,6 @@ use store_schema::INDEXED_AT_COMMIT_KEY;
 use store_schema::INDEX_INCOMPLETE_KEY;
 use store_schema::LAYER_KIND_KEY;
 use store_schema::WRITE_COUNT_KEY;
-use store_types::EdgeKey;
 
 /// The metadata keys the store reads or maintains as state; a removal list never deletes them.
 const RESERVED_KEYS: [&str; 9] = [

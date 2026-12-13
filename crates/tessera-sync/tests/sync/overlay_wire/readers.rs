@@ -56,11 +56,11 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         assert!(result.cancelled);
         assert!(!result.success);
         assert!(cancel.load(Ordering::SeqCst));
-        assert_eq!(handle.own_completion().unwrap(), ::store_types::IndexCompletion::Incomplete);
+        assert_eq!(handle.own_completion().unwrap(), ::graph_data::IndexCompletion::Incomplete);
         let result = ::index_engine::sync_paths(&f.worktree, &handle, &Default::default(), &options(&vcs),
             None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(result.success);
         assert_eq!(result.files_checked, 4);
-        assert_eq!(handle.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+        assert_eq!(handle.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
     });
 }

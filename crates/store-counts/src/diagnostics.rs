@@ -1,6 +1,6 @@
-use crate::is_no_extractor;
-use crate::tally_by_extension;
 use crate::value_counts;
+use graph_data::health::is_no_extractor;
+use graph_data::health::tally_by_extension;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;

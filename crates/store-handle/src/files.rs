@@ -1,13 +1,13 @@
 use crate::Store;
+use graph_api::FileReads;
+use graph_api::FileWrites;
+use graph_api::IndexLayer;
+use graph_data::BatchReport;
+use graph_data::ReplaceReport;
+use graph_data::StoreBatch;
 use shared::FileRecord;
 use shared::Node;
 use store_kit::StoreError;
-use store_graph_adapter::native::FileReads;
-use store_graph_adapter::native::FileWrites;
-use store_graph_adapter::native::IndexLayer;
-use store_types::BatchReport;
-use store_types::ReplaceReport;
-use store_types::StoreBatch;
 
 impl Store {
     /// The record of the file at `path`, or `None` (the fork's `getFileByPath`; the primary key).
@@ -15,7 +15,7 @@ impl Store {
     /// it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::file_by_path(layer, path);
+            return Ok(FileReads::file_by_path(layer, path)?);
         }
         store_reads::file_by_path(self.db(), path)
     }
@@ -26,7 +26,7 @@ impl Store {
     /// it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::file_hashes(layer);
+            return Ok(FileReads::file_hashes(layer)?);
         }
         store_reads::file_hashes(self.db())
     }
@@ -36,7 +36,7 @@ impl Store {
     /// it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::all_files(layer);
+            return Ok(FileReads::all_files(layer)?);
         }
         store_reads::all_files(self.db())
     }
@@ -49,7 +49,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::cobol_files_by_stem(layer, member);
+            return Ok(FileReads::cobol_files_by_stem(layer, member)?);
         }
         store_reads::cobol_files_by_stem(self.db(), member)
     }
@@ -59,7 +59,7 @@ impl Store {
     /// it answers the stack's merged view (`IndexLayer for LayeredStore`).
     pub fn last_indexed_at(&self) -> Result<Option<i64>, StoreError> {
         if let Some(layer) = self.layer() {
-            return IndexLayer::last_indexed_at(layer);
+            return Ok(IndexLayer::last_indexed_at(layer)?);
         }
         store_reads::last_indexed_at(self.db())
     }
@@ -73,7 +73,7 @@ impl Store {
     /// it writes the overlay only, never the base (`FileWrites for LayeredStore`).
     pub fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileWrites::write_batch(layer, batch);
+            return Ok(FileWrites::write_batch(layer, batch)?);
         }
         store_writes::write_batch(self.db(), batch)
     }
@@ -108,7 +108,7 @@ impl Store {
     /// it writes the overlay only, never the base (`FileWrites for LayeredStore`).
     pub fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileWrites::replace_file_rows(layer, paths, batch);
+            return Ok(FileWrites::replace_file_rows(layer, paths, batch)?);
         }
         store_writes::replace_file_rows(self.db(), paths, batch)
     }
@@ -121,7 +121,7 @@ impl Store {
     /// it writes the overlay only, never the base (`FileWrites for LayeredStore`).
     pub fn delete_file_rows(&self, path: &str) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileWrites::delete_file_rows(layer, path);
+            return Ok(FileWrites::delete_file_rows(layer, path)?);
         }
         store_writes::delete_file_rows(self.db(), path)
     }

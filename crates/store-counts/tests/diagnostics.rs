@@ -44,3 +44,12 @@ fn overlapping_diagnostics_count_once_in_priority_order() {
     assert_eq!(fallback_only_counts_by_extension(&db).unwrap(), [("ts".into(), 1)].into());
     assert_eq!(size_exceeded_paths(&db).unwrap(), ["huge.ts"]);
 }
+
+#[test]
+fn extension_counts_merge_without_losing_either_side() {
+    let mut counts = [("rs".into(), 2), ("c".into(), 1)].into();
+    merge_extension_counts(&mut counts, Default::default());
+    assert_eq!(counts.len(), 2);
+    merge_extension_counts(&mut counts, [("rs".into(), 1), ("go".into(), 3)].into());
+    assert_eq!(counts, [("rs".into(), 3), ("c".into(), 1), ("go".into(), 3)].into());
+}

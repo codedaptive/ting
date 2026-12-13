@@ -1,11 +1,12 @@
 use crate::fixtures::writer;
 use ::store_schema::{store_schema, BASE_CONTENT_REVISION_KEY, LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
+use graph_api::ReferenceReads;
+use graph_data::GraphError;
 use persistence_kit::{Storage, TypedValue};
 use shared::{EdgeKind, ReferenceKind};
 use std::collections::BTreeMap;
-use store_kit::{kit_storage, StoreError};
+use store_kit::kit_storage;
 use store_overlay::LayeredStore;
-use store_graph_adapter::native::ReferenceReads;
 use store_writes::upsert_metadata;
 
 #[test]
@@ -39,7 +40,7 @@ fn zit_a_version_eight_overlay_with_an_override_is_cleared_unpinned_and_stale() 
     let layer = LayeredStore::open(&path, Box::new(base)).unwrap();
     assert_eq!(layer.base_pin().unwrap(), None);
     let read = layer.references_from("a", &[ReferenceKind::Edge(EdgeKind::Calls)]);
-    assert!(matches!(read, Err(StoreError::StaleLayer { pinned: None, .. })), "{read:?}");
+    assert!(matches!(read, Err(GraphError::StaleLayer { pinned: None, .. })), "{read:?}");
     let handle = layer.into_store();
     let db = store_handle::database(&handle);
     assert_eq!(store_reads::metadata(db, LAYER_KIND_KEY).unwrap().as_deref(), Some(LAYER_KIND_OVERLAY));

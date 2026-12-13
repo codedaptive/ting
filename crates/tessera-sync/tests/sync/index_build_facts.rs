@@ -5,7 +5,7 @@ use ::index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY}
 use ::shared::{FileRecord, Language};
 use ::store_location::database_path;
 use ::store_handle::Store;
-use ::store_types::StoreBatch;
+use ::graph_data::StoreBatch;
 
 use crate::support::temp_tree;
 

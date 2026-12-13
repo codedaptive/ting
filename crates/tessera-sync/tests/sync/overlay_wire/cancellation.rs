@@ -53,13 +53,13 @@ pub(super) fn cancelled_catch_up_cases(cases: &mut crate::Cases) {
                 kind == "refresh", &options(&vcs), &mut progress, Some(&cancel)).unwrap();
             assert!(result.unwrap().cancelled);
             assert!(cancel.load(Ordering::SeqCst));
-            assert_eq!(handle.own_completion().unwrap(), ::store_types::IndexCompletion::Incomplete);
+            assert_eq!(handle.own_completion().unwrap(), ::graph_data::IndexCompletion::Incomplete);
             assert_eq!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().as_deref(), Some("1"));
             drop(handle);
             let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
                 false, &options(&vcs), &mut |_| {}, None).unwrap();
             assert!(result.unwrap().success);
-            assert_eq!(handle.own_completion().unwrap(), ::store_types::IndexCompletion::Complete);
+            assert_eq!(handle.own_completion().unwrap(), ::graph_data::IndexCompletion::Complete);
             assert!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
         });
     }

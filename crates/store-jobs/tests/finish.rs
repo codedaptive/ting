@@ -1,8 +1,8 @@
+use graph_data::{IndexCompletion, StoreBatch};
 use shared::test_support::TempDir;
 use store_connection::Database;
 use store_jobs::*;
 use store_kit::StoreError;
-use store_types::{IndexCompletion, StoreBatch};
 
 #[test]
 fn only_a_valid_finish_replaces_metadata_and_clears_copy_and_incomplete_marks() {

@@ -17,6 +17,7 @@ impl StoreError {
     /// failure. A caller retrying with backoff tests this rather than the message.
     pub fn is_busy(&self) -> bool {
         match self {
+            StoreError::Graph(graph_data::GraphError::Busy(_)) => true,
             StoreError::Kit(StorageError::BackendError { underlying }) => underlying.contains(SQLITE_BUSY_MESSAGE),
             _ => false,
         }

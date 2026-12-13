@@ -1,5 +1,8 @@
 use crate::hide_base_edge;
 use crate::tombstone_path;
+use graph_api::LayeredRowIds;
+use graph_api::OverlayBase;
+use graph_data::EdgeKey;
 use persistence_kit::RowStore;
 use shared::Edge;
 use store_kit::StoreError;
@@ -9,9 +12,6 @@ use store_shadow::decode;
 use store_shadow::visible_base_edge_keys;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use graph_api::backend::LayeredRowIds;
-use store_graph_adapter::native::OverlayBase;
-use store_types::EdgeKey;
 use store_writes::delete_edge_rows_by_key;
 use store_writes::delete_rows_of_file;
 

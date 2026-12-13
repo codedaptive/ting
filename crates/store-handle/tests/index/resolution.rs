@@ -1,6 +1,6 @@
 use ::shared::UnresolvedReference;
+use graph_data::StoreBatch;
 use store_handle::Store;
-use store_types::StoreBatch;
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;

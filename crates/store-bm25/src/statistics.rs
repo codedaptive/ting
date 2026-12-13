@@ -1,5 +1,6 @@
 use crate::count_net_of_shadowed;
-use crate::node_search_tokens;
+use graph_data::node_search_tokens;
+use graph_data::SearchTotals;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
@@ -13,7 +14,6 @@ use store_query::text_eq;
 use store_query::text_in_chunks;
 use store_row::RowError;
 use store_row::SqlValue;
-use store_types::SearchTotals;
 
 /// `search_totals`: this layer's BM25 collection totals, net of shadowed files.
 pub fn search_totals(db: &Database, shadowed: &[&str]) -> Result<SearchTotals, StoreError> {

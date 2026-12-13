@@ -1,6 +1,6 @@
+use graph_data::CatalogNode;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_row::CatalogNode;
 use store_shadow::belongs_to_base;
 use store_shadow::decode;
 use store_shadow::encode;

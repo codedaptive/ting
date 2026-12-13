@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 use shared::{Edge, EdgeKind, Node, NodeKind};
-use store::{EdgeReads, NameSubstringMatch, NameSubstringOptions, NodeReads, StoreError};
+use store::{EdgeReads, NameSubstringMatch, NameSubstringOptions, NodeReads, GraphError, StoreError};
 
 #[derive(Default)]
 pub(crate) struct FakeReads {
@@ -13,12 +13,12 @@ pub(crate) struct FakeReads {
 }
 
 impl NodeReads for FakeReads {
-    fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
+    fn node_by_id(&self, id: &str) -> Result<Option<Node>, GraphError> {
         Ok(self.nodes.iter().find(|n| n.id == id).cloned())
     }
-    fn nodes_by_ids(&self, ids: &[&str]) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_ids(&self, ids: &[&str]) -> Result<Vec<Node>, GraphError> {
         if self.fail_ids {
-            return Err(StoreError::ReadOnly);
+            return Err(GraphError::ReadOnly);
         }
         Ok(self
             .nodes
@@ -27,61 +27,61 @@ impl NodeReads for FakeReads {
             .cloned()
             .collect())
     }
-    fn nodes_by_file(&self, file: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_file(&self, file: &str) -> Result<Vec<Node>, GraphError> {
         if self.fail_file {
             return Err(StoreError::InvalidPath {
                 path: "file-error".into(),
-            });
+            }.into());
         }
         Ok(self.nodes.iter().filter(|n| n.file_path == file).cloned().collect())
     }
-    fn nodes_by_name(&self, name: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_name(&self, name: &str) -> Result<Vec<Node>, GraphError> {
         if self.fail_name {
             return Err(StoreError::NoIndex {
                 path: "name-error".into(),
-            });
+            }.into());
         }
         Ok(self.nodes.iter().filter(|n| n.name == name).cloned().collect())
     }
-    fn nodes_by_qualified_name(&self, _: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_qualified_name(&self, _: &str) -> Result<Vec<Node>, GraphError> {
         Ok(vec![])
     }
-    fn nodes_by_lower_name(&self, _: &str) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_lower_name(&self, _: &str) -> Result<Vec<Node>, GraphError> {
         Ok(vec![])
     }
-    fn nodes_by_kind(&self, _: NodeKind) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_kind(&self, _: NodeKind) -> Result<Vec<Node>, GraphError> {
         Ok(vec![])
     }
-    fn nodes_by_name_prefix(&self, _: &str, _: usize) -> Result<Vec<Node>, StoreError> {
+    fn nodes_by_name_prefix(&self, _: &str, _: usize) -> Result<Vec<Node>, GraphError> {
         Ok(vec![])
     }
     fn nodes_by_name_substring(
         &self,
         _: &str,
         _: &NameSubstringOptions,
-    ) -> Result<Vec<NameSubstringMatch>, StoreError> {
+    ) -> Result<Vec<NameSubstringMatch>, GraphError> {
         Ok(vec![])
     }
 }
 
 impl EdgeReads for FakeReads {
-    fn edges_out(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_out(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         Ok(vec![])
     }
-    fn edges_in(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_in(&self, _: &str, _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         Ok(vec![])
     }
-    fn edges_out_of(&self, _: &[&str], _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_out_of(&self, _: &[&str], _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         Ok(vec![])
     }
-    fn edges_into(&self, _: &[&str], _: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_into(&self, _: &[&str], _: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         Ok(vec![])
     }
-    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, GraphError> {
         if self.fail_edges {
             return Err(StoreError::InvalidPath {
                 path: "edge-error".into(),
-            });
+            }.into());
         }
         Ok(self
             .edges

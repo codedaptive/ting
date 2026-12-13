@@ -1,4 +1,7 @@
 use crate::LayeredStore;
+use graph_data::BatchReport;
+use graph_data::IndexCompletion;
+use graph_data::StoreBatch;
 use shared::Edge;
 use shared::Language;
 use shared::Node;
@@ -6,11 +9,8 @@ use shared::UnresolvedReference;
 use store_handle::LayerOps;
 use store_handle::Store;
 use store_kit::StoreError;
-use store_types::BatchReport;
-use store_types::IndexCompletion;
 use store_types::ResolutionEdge;
 use store_types::ResolveBatchReport;
-use store_types::StoreBatch;
 
 impl LayerOps for LayeredStore {
     fn overlay(&self) -> &Store {

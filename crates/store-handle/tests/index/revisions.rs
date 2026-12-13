@@ -1,9 +1,9 @@
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;
+use graph_data::{IndexCompletion, StoreBatch};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use store_handle::Store;
 use store_kit::StoreError;
-use store_types::{IndexCompletion, StoreBatch};
 #[test]
 fn file_stats_move_only_the_write_revision_and_content_moves_once_per_batch() {
     let dir = TempDir::new("file-stats");

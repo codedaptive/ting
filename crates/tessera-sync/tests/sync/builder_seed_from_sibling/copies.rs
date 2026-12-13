@@ -37,7 +37,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
                     if mid_job.is_none() {
                         let reader = Store::open_reader(&db).unwrap();
                         let completion = reader.completion().unwrap();
-                        if completion == ::store_types::IndexCompletion::Incomplete {
+                        if completion == ::graph_data::IndexCompletion::Incomplete {
                             mid_job = Some((completion, reader.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap()));
                         }
                         reader.close().unwrap();
@@ -46,8 +46,8 @@ pub(super) fn cases(cases: &mut crate::Cases) {
                 let result = ::index_overlay::sync_base(&target, &store, &mut None, &vcs, &options, &mut progress, None).unwrap();
                 assert!(result.success && !result.cancelled, "{name}: {result:?}");
                 assert!(mid_job.is_some(), "{name}: no progress event observed an incomplete job");
-                assert_eq!(mid_job, Some((::store_types::IndexCompletion::Incomplete, Some(source_head))), "{name}: mid-job revision");
-                assert_eq!(store.completion().unwrap(), ::store_types::IndexCompletion::Complete, "{name}");
+                assert_eq!(mid_job, Some((::graph_data::IndexCompletion::Incomplete, Some(source_head))), "{name}: mid-job revision");
+                assert_eq!(store.completion().unwrap(), ::graph_data::IndexCompletion::Complete, "{name}");
                 assert_eq!(store.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap(), Some(target_head), "{name}");
                 assert_eq!(store.write_count().unwrap(), source_count + 1, "{name}");
                 store.close().unwrap();

@@ -2,8 +2,8 @@
 //! `is_abstract` (stored 1 or 0 and read `== 1`, the fork's convention) and a file's `generated` (the store always
 //! holds a known value; `FileRecord::generated`'s doc says so).
 
+use graph_data::StoreBatch;
 use store_handle::Store;
-use store_types::StoreBatch;
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

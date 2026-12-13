@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use ::shared::{FileRecord, Language, Node};
-use ::store::{DominantFileResult, FileReads, StoreError};
+use ::store::{DominantFileResult, FileReads, GraphError};
 
 use tool_support_folder::*;
 
@@ -12,22 +12,22 @@ struct Oversize {
 }
 
 impl FileReads for Oversize {
-    fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
+    fn all_files(&self) -> Result<Vec<FileRecord>, GraphError> {
         Ok(Vec::new())
     }
-    fn file_by_path(&self, _path: &str) -> Result<Option<FileRecord>, StoreError> {
+    fn file_by_path(&self, _path: &str) -> Result<Option<FileRecord>, GraphError> {
         Ok(None)
     }
-    fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
+    fn file_hashes(&self) -> Result<Vec<(String, String)>, GraphError> {
         Ok(Vec::new())
     }
-    fn cobol_files_by_stem(&self, _member: &str) -> Result<Vec<Node>, StoreError> {
+    fn cobol_files_by_stem(&self, _member: &str) -> Result<Vec<Node>, GraphError> {
         Ok(Vec::new())
     }
-    fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
+    fn dominant_file(&self) -> Result<Option<DominantFileResult>, GraphError> {
         Ok(None)
     }
-    fn size_exceeded_paths(&self) -> Result<Vec<String>, StoreError> {
+    fn size_exceeded_paths(&self) -> Result<Vec<String>, GraphError> {
         Ok(self.paths.clone())
     }
 }

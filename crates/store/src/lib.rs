@@ -16,8 +16,8 @@
 //! `SynthesisWrites`): the writes a writer makes, naming rows by key, path or name, never by rowid, with `Store` as a
 //! single layer. `Store`'s own methods outside it may take row ids.
 //! `LayeredStore` is an overlay store file stacked over a base (`OverlayBase`: a `Store` or another `LayeredStore`),
-//! pinned to the base content revision it was built over; `StoreError::StaleLayer` refuses its reads once the base
-//! moves on.
+//! pinned to the base content revision it was built over. Graph reads return `GraphError::StaleLayer` once the
+//! base moves on. Concrete store operations report the same failure as `StoreError::StaleLayer`.
 
 pub use store_kit::wsl;
 pub use store_location as location;
@@ -35,19 +35,21 @@ pub mod row {
         unresolved_reference_to_columns, ColumnSource, KitRow, RowError, SqlValue, ABSENT_COORDINATE,
     };
 }
-pub use store_bm25::node_search_tokens;
+pub use graph_api::{
+    CatalogReads, CountReads, EdgeReads, EdgeWrites, FailedParseCountAt, FailedReferencesBase, FileReads, FileWrites,
+    IndexLayer, IndexRead, IndexWrite, LayerDepth, LayerStamps, LayeredRowIds, MetadataWrites, NodeReads, OverlayBase,
+    ReferenceReads, ReferenceWrites, SegmentVocabReads, StatsReads, SyncReads, SynthesisWrites, TopLevelSignatureNodes,
+    TopLevelSignatureReads,
+};
+pub use graph_data::node_search_tokens;
+pub use graph_data::CatalogNode;
+pub use graph_data::{
+    BatchReport, DominantFileResult, EdgeKey, GraphCounts, IndexCompletion, LayerState, NameSubstringMatch,
+    NameSubstringOptions, ReferenceKey, ReplaceReport, SearchTotals, StoreBatch, SynthesisReplaceReport,
+};
+pub use graph_data::{GraphError, LayerId};
 pub use store_handle::Store;
-pub use store_kit::{LayerId, StoreError};
+pub use store_kit::StoreError;
 pub use store_overlay::LayeredStore;
-pub use store_row::CatalogNode;
-pub use store_graph_adapter::native::{
-    CatalogReads, CountReads, EdgeReads, EdgeWrites, FileReads, FileWrites, IndexLayer, IndexRead, IndexWrite,
-    MetadataWrites, NodeReads, OverlayBase, ReferenceReads, ReferenceWrites, SegmentVocabReads, StatsReads, SyncReads,
-    SynthesisWrites, TopLevelSignatureReads,
-};
-pub use store_types::{
-    BatchReport, DominantFileResult, EdgeKey, GraphCounts, ImportInto, IndexCompletion, LayerState, NameSubstringMatch,
-    NameSubstringOptions, ReferenceKey, ReplaceReport, ResolutionEdge, ResolveBatchReport, SearchTotals, StateRead,
-    StoreBatch, SynthesisReplaceReport, STATE_READ_TRIES,
-};
+pub use store_types::{ImportInto, ResolutionEdge, ResolveBatchReport, StateRead, STATE_READ_TRIES};
 pub use store_wal::{checkpoint_wal_only, resolve_wal_heal_bytes, TruncateOutcome, WAL_HEAL_THRESHOLD_BYTES};

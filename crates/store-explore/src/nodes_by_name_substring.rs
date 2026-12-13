@@ -1,5 +1,7 @@
 //! `Store::nodes_by_name_substring`: the reader's substring index, with the native LIKE scan as fallback.
 
+use graph_data::NameSubstringMatch;
+use graph_data::NameSubstringOptions;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
@@ -8,8 +10,6 @@ use store_kit::StoreError;
 use store_query::text_column;
 use store_row::node_from_row;
 use store_row::sql_row;
-use store_types::NameSubstringMatch;
-use store_types::NameSubstringOptions;
 
 /// `nodes_by_name_substring`: the reader's substring index, with the native LIKE scan as fallback.
 pub fn nodes_by_name_substring(

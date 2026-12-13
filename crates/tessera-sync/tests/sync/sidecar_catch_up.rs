@@ -17,7 +17,7 @@ use ::search_reader::SearchReader;
 use ::search_writer::SearchWriter;
 use ::store_location::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
-use ::store_types::IndexCompletion;
+use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
 use serde_json::json;
 

@@ -1,6 +1,8 @@
 use crate::insert_edges;
 use crate::insert_nodes;
 use crate::reference_values;
+use graph_data::BatchReport;
+use graph_data::StoreBatch;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
 use std::collections::BTreeMap;
@@ -8,8 +10,6 @@ use store_connection::Database;
 use store_kit::StoreError;
 use store_row::file_record_to_columns;
 use store_row::storage_values;
-use store_types::BatchReport;
-use store_types::StoreBatch;
 
 /// Set `key` to `value`, stamped `updated_at`, on `rows`, replacing any earlier value. It writes no revision and
 /// checks no writer; callers do.

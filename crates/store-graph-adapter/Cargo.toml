@@ -7,9 +7,8 @@ publish.workspace = true
 [package.metadata.ting]
 kind = "implementation"
 
-[dependencies]
+[dev-dependencies]
 graph-data = { path = "../graph-data" }
-graph-api = { path = "../graph-api" }
-shared-model = { path = "../shared-model" }
 store-kit = { path = "../store-kit" }
-store-types = { path = "../store-types" }
+store-row = { path = "../store-row" }
+persistence-kit.workspace = true

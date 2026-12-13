@@ -1,5 +1,9 @@
 use crate::Stack;
 use graph_api::LayerDepth;
+use graph_api::OverlayBase;
+use graph_data::EdgeKey;
+use graph_data::LayerId;
+use graph_data::ReferenceKey;
 use persistence_kit::TypedValue;
 use shared::Node;
 use std::collections::BTreeSet;
@@ -8,11 +12,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::Mutex;
 use store_handle::Store;
-use store_kit::LayerId;
 use store_kit::StoreError;
-use store_graph_adapter::native::OverlayBase;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 
 impl Stack {
     /// The layer of `overlay` over `base`: one deeper than the base, with no `ShadowedReads` built yet.

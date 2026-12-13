@@ -8,4 +8,6 @@ publish.workspace = true
 kind = "data"
 
 [dependencies]
+fts-tokens = { path = "../fts-tokens" }
+shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }

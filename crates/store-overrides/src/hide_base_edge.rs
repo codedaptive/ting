@@ -1,4 +1,6 @@
 use crate::copy_base_key_groups;
+use graph_data::EdgeKey;
+use graph_data::ReferenceKey;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
 use shared::UnresolvedReference;
@@ -13,8 +15,6 @@ use store_shadow::decode;
 use store_shadow::in_place_pairs;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 
 /// Insert-or-ignore the `edge_overrides` row of `key` on `rows` (the caller's overlay transaction), its columns as
 /// the `edges` key stores them (an absent coordinate as `ABSENT_COORDINATE`). Returns whether a row was inserted.

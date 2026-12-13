@@ -5,8 +5,7 @@ use shared_model::{Node, NodeKind};
 impl CatalogReads for MemoryGraph {
     fn node_catalog_after(&self, after: i64, limit: usize) -> Result<Vec<CatalogNode>> {
         Ok(self
-            .0
-            .borrow()
+            .rows()
             .nodes
             .iter()
             .filter(|(id, _)| *id > after)
@@ -26,7 +25,7 @@ impl CatalogReads for MemoryGraph {
 
 impl MemoryGraph {
     pub(crate) fn matching(&self, keep: impl Fn(&Node) -> bool) -> Vec<Node> {
-        let mut nodes: Vec<_> = self.0.borrow().nodes.iter().filter(|(_, n)| keep(n)).map(|(_, n)| n.clone()).collect();
+        let mut nodes: Vec<_> = self.rows().nodes.iter().filter(|(_, n)| keep(n)).map(|(_, n)| n.clone()).collect();
         nodes.sort_by(|a, b| (&a.file_path, a.start_line, &a.id).cmp(&(&b.file_path, b.start_line, &b.id)));
         nodes
     }
@@ -34,7 +33,7 @@ impl MemoryGraph {
 
 impl NodeReads for MemoryGraph {
     fn node_by_id(&self, id: &str) -> Result<Option<Node>> {
-        Ok(self.0.borrow().nodes.iter().find(|(_, n)| n.id == id).map(|(_, n)| n.clone()))
+        Ok(self.rows().nodes.iter().find(|(_, n)| n.id == id).map(|(_, n)| n.clone()))
     }
     fn nodes_by_ids(&self, ids: &[&str]) -> Result<Vec<Node>> {
         Ok(self.matching(|n| ids.contains(&n.id.as_str())))
@@ -67,7 +66,7 @@ impl NodeReads for MemoryGraph {
         options: &NameSubstringOptions,
     ) -> Result<Vec<NameSubstringMatch>> {
         let mut hits = vec![];
-        for (_, node) in &self.0.borrow().nodes {
+        for (_, node) in &self.rows().nodes {
             if !options.kinds.is_empty() && !options.kinds.contains(&node.kind)
                 || !options.languages.is_empty() && !options.languages.contains(&node.language)
             {

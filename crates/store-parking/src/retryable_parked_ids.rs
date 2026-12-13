@@ -44,21 +44,7 @@ pub fn retryable_parked_ids(
             }
         }
     }
-    let mut ids = BTreeSet::new();
-    for (lookup, by_key) in groups.iter().enumerate() {
-        for (key, candidates) in by_key {
-            let module_tail = lookup == 0 && key.starts_with("module:");
-            let population = if lookup == 1 || module_tail {
-                candidates.len()
-            } else {
-                groups[0].get(key).map_or(0, Vec::len).saturating_add(groups[2].get(key).map_or(0, Vec::len))
-            };
-            let ceiling = if module_tail { per_module_ceiling } else { per_name_ceiling };
-            if population <= ceiling {
-                ids.extend(candidates);
-            }
-        }
-    }
+    let mut ids = graph_data::retryable_ids(&groups, per_name_ceiling, per_module_ceiling);
     // Receiver ranges have their own ceiling, unaffected by any tail/member population above.
     for row in retryable_receiver_rows(rows, names, per_name_ceiling)? {
         ids.insert(row_id(&row)?);

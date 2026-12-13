@@ -11,7 +11,7 @@ use ::repo_state_git::GitVcs;
 use ::source_files_validation::PROJECT_CONFIG_FILENAME;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
-use ::store_types::StoreBatch;
+use ::graph_data::StoreBatch;
 
 use crate::support::{git, temp_tree, write, TempTree};
 

@@ -1,7 +1,7 @@
 use crate::test_reads::{edge, node, FakeReads};
 use serde_json::json;
 use shared::EdgeKind;
-use store::StoreError;
+use store::{GraphError, StoreError};
 use tool_suspects_rank::CandidateRow;
 use tool_suspects_store::candidate_rows;
 
@@ -127,7 +127,7 @@ fn unit_a_candidate_read_errors_are_returned() {
     let mut reads = fixture();
     reads.fail_edges = true;
     assert!(
-        matches!(candidate_rows(&reads), Err(StoreError::InvalidPath { path }) if path == std::path::Path::new("edge-error"))
+        matches!(candidate_rows(&reads), Err(StoreError::Graph(GraphError::Backend(message))) if message == (StoreError::InvalidPath { path: "edge-error".into() }).to_string())
     );
     reads.fail_edges = false;
     reads.fail_ids = true;

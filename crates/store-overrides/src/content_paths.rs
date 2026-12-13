@@ -1,5 +1,8 @@
 use crate::hide_base_reference;
 use crate::parked_base_references;
+use graph_api::OverlayBase;
+use graph_data::ReferenceKey;
+use graph_data::StoreBatch;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
 use shared::UnresolvedReference;
@@ -10,9 +13,6 @@ use store_parking::parked_values;
 use store_shadow::visible_base_references;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_graph_adapter::native::OverlayBase;
-use store_types::ReferenceKey;
-use store_types::StoreBatch;
 use store_writes::reference_values;
 
 /// The paths of `batch`'s `files` rows over `base`, split as `(content, stat)`, one entry per row in batch order. A

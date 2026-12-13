@@ -1,4 +1,4 @@
-use crate::is_size_exceeded;
+use graph_data::health::is_size_exceeded;
 use persistence_kit::Column;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;

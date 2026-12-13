@@ -1,8 +1,8 @@
 use crate::Store;
+use graph_data::BatchReport;
+use graph_data::IndexCompletion;
+use graph_data::StoreBatch;
 use store_kit::StoreError;
-use store_types::BatchReport;
-use store_types::IndexCompletion;
-use store_types::StoreBatch;
 
 impl Store {
     /// Set the incomplete mark (`INDEX_INCOMPLETE_KEY`) to `updated_at` (milliseconds since the epoch, the caller's

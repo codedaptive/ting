@@ -1,5 +1,7 @@
 use crate::ShadowedReads;
 use crate::Stack;
+use graph_api::OverlayBase;
+use graph_data::ReferenceKey;
 use persistence_kit::RowStore;
 use shared::EdgeKind;
 use shared::ReferenceKind;
@@ -15,8 +17,6 @@ use store_row::KitRow;
 use store_row::RowError;
 use store_row::SqlValue;
 use store_schema::BASE_CONTENT_REVISION_KEY;
-use store_graph_adapter::native::OverlayBase;
-use store_types::ReferenceKey;
 use store_writes::reference_key_rows;
 
 impl Stack {

@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 persistence-kit.workspace = true
 store-kit = { path = "../store-kit" }
 store-query = { path = "../store-query" }
 store-revisions = { path = "../store-revisions" }
 store-schema = { path = "../store-schema" }
-store-types = { path = "../store-types" }
 store-wal = { path = "../store-wal" }
 
 [dev-dependencies]

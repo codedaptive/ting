@@ -1,10 +1,10 @@
 use crate::Store;
+use graph_api::ReferenceReads;
+use graph_api::SyncReads;
 use shared::Node;
 use shared::ReferenceKind;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_graph_adapter::native::ReferenceReads;
-use store_graph_adapter::native::SyncReads;
 
 impl Store {
     /// The `unresolved_refs` rows whose `from_node_id` is `node_id` and whose kind is any of `kinds`, pending and
@@ -19,7 +19,7 @@ impl Store {
         kinds: &[ReferenceKind],
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceReads::references_from(layer, node_id, kinds);
+            return Ok(ReferenceReads::references_from(layer, node_id, kinds)?);
         }
         store_resolve::references_from(self.db(), node_id, kinds)
     }
@@ -49,7 +49,7 @@ impl Store {
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceReads::pending_references_after(layer, after, limit, prerequisites);
+            return Ok(ReferenceReads::pending_references_after(layer, after, limit, prerequisites)?);
         }
         store_resolve::pending_references_after(self.db(), after, limit, prerequisites)
     }
@@ -69,7 +69,7 @@ impl Store {
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer() {
-            return SyncReads::pending_references_in_files_after(layer, files, after, limit, prerequisites);
+            return Ok(SyncReads::pending_references_in_files_after(layer, files, after, limit, prerequisites)?);
         }
         store_resolve::pending_references_in_files_after(self.db(), files, after, limit, prerequisites)
     }
@@ -82,7 +82,7 @@ impl Store {
     /// (`ReferenceReads for LayeredStore`).
     pub fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceReads::failed_references_named(layer, tails);
+            return Ok(ReferenceReads::failed_references_named(layer, tails)?);
         }
         store_resolve::failed_references_named(self.db(), tails)
     }
@@ -119,7 +119,7 @@ impl Store {
         kinds: &[ReferenceKind],
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         if let Some(layer) = self.layer() {
-            return ReferenceReads::failed_references_from_nodes(layer, ids, kinds);
+            return Ok(ReferenceReads::failed_references_from_nodes(layer, ids, kinds)?);
         }
         store_resolve::failed_references_from_nodes(self.db(), ids, kinds)
     }

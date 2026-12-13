@@ -25,3 +25,4 @@ The individual method conditions are in [graph-api](../../CONDITIONS.md).
 - `top_level_signature_nodes` exercises TopLevelSignatureNodes on a fresh graph → ../../../store/tests/contract.rs::top_level_signature_nodes
 - `top_level_signature_reads` exercises TopLevelSignatureReads on a fresh graph → ../../../store/tests/contract.rs::top_level_signature_reads
 - `overlay_base` exercises OverlayBase, IndexRead and IndexWrite on a fresh graph → ../../../store/tests/contract.rs::overlay_base
+- `index_read` exercises the shared IndexRead object → ../../../store/tests/contract.rs::index_read

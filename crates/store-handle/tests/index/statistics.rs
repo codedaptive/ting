@@ -1,8 +1,8 @@
 use crate::rows::search_node;
 use crate::temp_dir::TempDir;
+use graph_data::StoreBatch;
 use store_handle::Store;
 use store_kit::StoreError;
-use store_types::StoreBatch;
 
 #[test]
 fn pending_counts_refuse_reads_until_filled() {

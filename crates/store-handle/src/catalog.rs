@@ -1,15 +1,16 @@
 use crate::Store;
+use graph_api::CatalogReads;
+use graph_api::IndexLayer;
+use graph_api::LayerStamps;
+use graph_data::CatalogNode;
+use graph_data::GraphError;
+use graph_data::LayerId;
+use graph_data::LayerState;
 use store_jobs::read_settled;
-use store_kit::LayerId;
 use store_kit::StoreError;
 use store_revisions::read_revision;
-use store_row::CatalogNode;
 use store_schema::COPIED_IN_KEY;
 use store_schema::INDEXED_AT_COMMIT_KEY;
-use store_graph_adapter::native::CatalogReads;
-use store_graph_adapter::native::IndexLayer;
-use store_graph_adapter::native::LayerStamps;
-use store_types::LayerState;
 use store_types::StateRead;
 
 impl Store {
@@ -25,7 +26,7 @@ impl Store {
     /// pin check (`IndexLayer for LayeredStore`).
     pub fn content_revision(&self) -> Result<u64, StoreError> {
         if let Some(layer) = self.layer() {
-            return layer.content_revision();
+            return Ok(layer.content_revision()?);
         }
         self.db().content_revision()
     }
@@ -46,7 +47,7 @@ impl Store {
     /// LayeredStore`).
     pub fn revision(&self) -> Result<u64, StoreError> {
         if let Some(layer) = self.layer() {
-            return layer.revision();
+            return Ok(layer.revision()?);
         }
         self.db().revision()
     }
@@ -63,7 +64,7 @@ impl Store {
     /// (`CatalogReads for LayeredStore`).
     pub fn node_catalog_after(&self, after_row_id: i64, limit: usize) -> Result<Vec<CatalogNode>, StoreError> {
         if let Some(layer) = self.layer() {
-            return CatalogReads::node_catalog_after(layer, after_row_id, limit);
+            return Ok(CatalogReads::node_catalog_after(layer, after_row_id, limit)?);
         }
         store_reads::node_catalog_after(self.db(), after_row_id, limit)
     }
@@ -79,7 +80,7 @@ impl Store {
 /// Otherwise one entry from this store's own rows: its revision counter (0 before any commit), its state and its
 /// copied-in mark.
 impl LayerStamps for Store {
-    fn layer_stamps(&self) -> Result<Vec<(u64, LayerState, bool)>, StoreError> {
+    fn layer_stamps(&self) -> Result<Vec<(u64, LayerState, bool)>, GraphError> {
         if let Some(layer) = self.layer() {
             return layer.layer_stamps();
         }
@@ -107,7 +108,7 @@ impl Store {
         &self,
         mut read: impl FnMut(&Store) -> Result<T, StoreError>,
     ) -> Result<StateRead<T>, StoreError> {
-        read_settled(|| self.layer_stamps(), || read(self))
+        read_settled(|| Ok(self.layer_stamps()?), || read(self))
     }
 }
 
@@ -117,15 +118,15 @@ impl IndexLayer for Store {
         LayerId::new(Store::path(self))
     }
 
-    fn revision(&self) -> Result<u64, StoreError> {
-        Store::revision(self)
+    fn revision(&self) -> Result<u64, GraphError> {
+        Ok(Store::revision(self)?)
     }
 
-    fn content_revision(&self) -> Result<u64, StoreError> {
-        Store::content_revision(self)
+    fn content_revision(&self) -> Result<u64, GraphError> {
+        Ok(Store::content_revision(self)?)
     }
 
-    fn last_indexed_at(&self) -> Result<Option<i64>, StoreError> {
-        Store::last_indexed_at(self)
+    fn last_indexed_at(&self) -> Result<Option<i64>, GraphError> {
+        Ok(Store::last_indexed_at(self)?)
     }
 }

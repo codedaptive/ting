@@ -1,3 +1,4 @@
+use graph_data::LayerState;
 use persistence_kit::RowStore;
 use store_connection::Database;
 use store_kit::StoreError;
@@ -5,7 +6,6 @@ use store_revisions::read_counter;
 use store_schema::COPIED_IN_KEY;
 use store_schema::INDEX_INCOMPLETE_KEY;
 use store_schema::WRITE_COUNT_KEY;
-use store_types::LayerState;
 use store_types::StateRead;
 use store_types::STATE_READ_TRIES;
 use store_writes::delete_metadata;

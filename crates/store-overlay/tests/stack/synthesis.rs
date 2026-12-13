@@ -1,10 +1,10 @@
 use crate::compare::compare_reads;
 use crate::fixtures::*;
+use graph_api::{FileWrites, SynthesisWrites};
+use graph_data::StoreBatch;
 use shared::{Edge, EdgeKind};
 use store_handle::Store;
 use store_overlay::LayeredStore;
-use store_graph_adapter::native::{FileWrites, SynthesisWrites};
-use store_types::StoreBatch;
 fn synthesized(source: &str, target: &str, line: u32) -> Edge {
     let mut result = edge(source, target, EdgeKind::Calls, Some(line));
     result.metadata = Some(serde_json::json!({"synthesizedBy":"test"}).as_object().unwrap().clone());

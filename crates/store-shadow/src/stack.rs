@@ -1,6 +1,9 @@
 use crate::in_place_references;
 use crate::shadowed_paths;
 use crate::ShadowedReads;
+use graph_api::OverlayBase;
+use graph_data::EdgeKey;
+use graph_data::ReferenceKey;
 use persistence_kit::TypedValue;
 use shared::FileRecord;
 use std::collections::BTreeSet;
@@ -13,9 +16,6 @@ use store_query::query_mapped;
 use store_query::text_eq;
 use store_row::edge_from_row;
 use store_row::unresolved_reference_from_row;
-use store_graph_adapter::native::OverlayBase;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 
 /// The paths of `overlay`'s `files` rows that are stat records over `base`: the row's `content_hash` equals the
 /// base's record at the path (`base.file_by_path`), the overlay holds no nodes there, and the path is not

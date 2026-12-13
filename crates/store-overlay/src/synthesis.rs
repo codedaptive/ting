@@ -1,4 +1,10 @@
 use crate::LayeredStore;
+use graph_api::SynthesisWrites;
+use graph_api::{TopLevelSignatureNodes, TopLevelSignatureReads};
+use graph_data::BatchReport;
+use graph_data::EdgeKey;
+use graph_data::GraphError;
+use graph_data::SynthesisReplaceReport;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
 use shared::Edge;
@@ -10,11 +16,6 @@ use store_kit::StoreError;
 use store_overrides::hide_base_edge;
 use store_shadow::ShadowedReads;
 use store_synthesis::is_synthesized;
-use store_graph_adapter::native::SynthesisWrites;
-use store_graph_adapter::native::{TopLevelSignatureNodes, TopLevelSignatureReads};
-use store_types::BatchReport;
-use store_types::EdgeKey;
-use store_types::SynthesisReplaceReport;
 use store_writes::delete_edge_rows_by_key;
 use store_writes::insert_edges;
 
@@ -31,7 +32,7 @@ impl SynthesisWrites for LayeredStore {
         &self,
         edges: &[Edge],
         input_files: &[&str],
-    ) -> Result<SynthesisReplaceReport, StoreError> {
+    ) -> Result<SynthesisReplaceReport, GraphError> {
         let shadow = self.stack.write_shadow()?;
         let base: Vec<Edge> =
             self.stack.base.edges_of_kind(&[])?.into_iter().filter(|edge| !shadow.hides_edge(edge)).collect();
@@ -51,7 +52,7 @@ impl SynthesisWrites for LayeredStore {
             edges.iter().partition(|edge| kept.contains(&EdgeKey::from(*edge)));
         let fresh: Vec<Edge> = fresh.into_iter().cloned().collect();
         let (inputs, recorded) = merged_inputs(self, &shadow, input_files)?;
-        store_handle::database(&self.stack.overlay).write_transaction(|rows| {
+        Ok(store_handle::database(&self.stack.overlay).write_transaction(|rows| {
             for edge in &synthesized {
                 hide_base_edge(rows, &EdgeKey::from(*edge))?;
             }
@@ -69,7 +70,7 @@ impl SynthesisWrites for LayeredStore {
                 duplicate_edges: written.duplicate_edges + held.len(),
                 inputs,
             })
-        })
+        })?)
     }
 }
 
@@ -113,7 +114,7 @@ impl TopLevelSignatureNodes for LayeredStore {
         kinds: &[NodeKind],
         languages: &[Language],
         names: &[&str],
-    ) -> Result<Vec<Node>, StoreError> {
+    ) -> Result<Vec<Node>, GraphError> {
         let shadow = self.stack.shadowed_reads()?;
         let base = self.stack.base.top_level_signature_nodes(kinds, languages, names)?;
         let mut nodes: Vec<Node> = base.into_iter().filter(|node| !shadow.hides_node_row(&node.id)).collect();
@@ -129,7 +130,7 @@ impl TopLevelSignatureReads for LayeredStore {
         kinds: &[NodeKind],
         languages: &[Language],
         names: &[&str],
-    ) -> Result<Vec<String>, StoreError> {
+    ) -> Result<Vec<String>, GraphError> {
         let nodes = self.top_level_signature_nodes(kinds, languages, names)?;
         Ok(nodes.into_iter().filter_map(|node| node.signature).collect())
     }

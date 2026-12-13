@@ -17,11 +17,11 @@ use ::store::OverlayBase;
 /// mark, else its base's, so a layer over a base mid-job reports a job under way too. Store errors are
 /// `OverlayError::Store`.
 pub fn base_claim(base: &dyn OverlayBase) -> Result<ClaimedBase, OverlayError> {
-    let pin = base.content_revision().map_err(OverlayError::Store)?;
-    let commit = base.metadata(INDEXED_AT_COMMIT_KEY).map_err(OverlayError::Store)?.unwrap_or_default();
-    let fold = base.metadata(FOLD_IN_KEY).map_err(OverlayError::Store)?.unwrap_or_default();
-    let job_under_way = base.metadata(INDEX_INCOMPLETE_KEY).map_err(OverlayError::Store)?.is_some();
-    let after = base.content_revision().map_err(OverlayError::Store)?;
+    let pin = base.content_revision().map_err(|error| OverlayError::Store(error.into()))?;
+    let commit = base.metadata(INDEXED_AT_COMMIT_KEY).map_err(|error| OverlayError::Store(error.into()))?.unwrap_or_default();
+    let fold = base.metadata(FOLD_IN_KEY).map_err(|error| OverlayError::Store(error.into()))?.unwrap_or_default();
+    let job_under_way = base.metadata(INDEX_INCOMPLETE_KEY).map_err(|error| OverlayError::Store(error.into()))?.is_some();
+    let after = base.content_revision().map_err(|error| OverlayError::Store(error.into()))?;
     if commit.is_empty() || !fold.is_empty() || after != pin {
         return Err(OverlayError::BaseMoving);
     }

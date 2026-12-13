@@ -1,11 +1,12 @@
 use crate::Store;
+use graph_api::MetadataWrites;
+use graph_api::SyncReads;
+use graph_api::SynthesisWrites;
+use graph_data::GraphError;
+use graph_data::SynthesisReplaceReport;
 use shared::Edge;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_graph_adapter::native::MetadataWrites;
-use store_graph_adapter::native::SyncReads;
-use store_graph_adapter::native::SynthesisWrites;
-use store_types::SynthesisReplaceReport;
 
 impl Store {
     /// The value of `key`, or `None` when it was never set (the fork's `getMetadata`).
@@ -13,7 +14,7 @@ impl Store {
     /// LayeredStore`).
     pub fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
         if let Some(layer) = self.layer() {
-            return SyncReads::metadata(layer, key);
+            return Ok(SyncReads::metadata(layer, key)?);
         }
         store_reads::metadata(self.db(), key)
     }
@@ -26,7 +27,7 @@ impl Store {
     /// `StoreError::PinBySetMetadata` (`MetadataWrites for LayeredStore`); a store with no layer writes that key.
     pub fn set_metadata(&self, key: &str, value: &str, updated_at: i64) -> Result<(), StoreError> {
         if let Some(layer) = self.layer() {
-            return MetadataWrites::set_metadata(layer, key, value, updated_at);
+            return Ok(MetadataWrites::set_metadata(layer, key, value, updated_at)?);
         }
         store_writes::set_metadata(self.db(), key, value, updated_at)
     }
@@ -40,7 +41,7 @@ impl Store {
     /// LayeredStore`).
     pub fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, StoreError> {
         if let Some(layer) = self.layer() {
-            return SyncReads::has_synthesized_edges_touching_file(layer, path);
+            return Ok(SyncReads::has_synthesized_edges_touching_file(layer, path)?);
         }
         store_synthesis::has_synthesized_edges_touching_file(self.db(), path)
     }
@@ -60,7 +61,7 @@ impl Store {
         input_files: &[&str],
     ) -> Result<SynthesisReplaceReport, StoreError> {
         if let Some(layer) = self.layer() {
-            return SynthesisWrites::replace_synthesized_edges(layer, edges, input_files);
+            return Ok(SynthesisWrites::replace_synthesized_edges(layer, edges, input_files)?);
         }
         store_synthesis::replace_synthesized_edges(self.db(), edges, input_files)
     }
@@ -71,7 +72,7 @@ impl Store {
     /// LayeredStore`).
     pub fn was_synthesis_input(&self, path: &str) -> Result<bool, StoreError> {
         if let Some(layer) = self.layer() {
-            return SyncReads::was_synthesis_input(layer, path);
+            return Ok(SyncReads::was_synthesis_input(layer, path)?);
         }
         store_synthesis::was_synthesis_input(self.db(), path)
     }
@@ -79,12 +80,12 @@ impl Store {
 
 /// Each method calls the inherent method of the same name.
 impl SyncReads for Store {
-    fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
-        Store::metadata(self, key)
+    fn metadata(&self, key: &str) -> Result<Option<String>, GraphError> {
+        Ok(Store::metadata(self, key)?)
     }
 
-    fn distinct_node_names(&self) -> Result<Vec<String>, StoreError> {
-        Store::distinct_node_names(self)
+    fn distinct_node_names(&self) -> Result<Vec<String>, GraphError> {
+        Ok(Store::distinct_node_names(self)?)
     }
 
     fn pending_references_in_files_after(
@@ -93,23 +94,23 @@ impl SyncReads for Store {
         after: i64,
         limit: usize,
         prerequisites: Option<bool>,
-    ) -> Result<Vec<UnresolvedReference>, StoreError> {
-        Store::pending_references_in_files_after(self, files, after, limit, prerequisites)
+    ) -> Result<Vec<UnresolvedReference>, GraphError> {
+        Ok(Store::pending_references_in_files_after(self, files, after, limit, prerequisites)?)
     }
 
-    fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, StoreError> {
-        Store::has_synthesized_edges_touching_file(self, path)
+    fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool, GraphError> {
+        Ok(Store::has_synthesized_edges_touching_file(self, path)?)
     }
 
-    fn was_synthesis_input(&self, path: &str) -> Result<bool, StoreError> {
-        Store::was_synthesis_input(self, path)
+    fn was_synthesis_input(&self, path: &str) -> Result<bool, GraphError> {
+        Ok(Store::was_synthesis_input(self, path)?)
     }
 }
 
 /// The method calls the inherent method of the same name.
 impl MetadataWrites for Store {
-    fn set_metadata(&self, key: &str, value: &str, updated_at: i64) -> Result<(), StoreError> {
-        Store::set_metadata(self, key, value, updated_at)
+    fn set_metadata(&self, key: &str, value: &str, updated_at: i64) -> Result<(), GraphError> {
+        Ok(Store::set_metadata(self, key, value, updated_at)?)
     }
 }
 
@@ -119,7 +120,7 @@ impl SynthesisWrites for Store {
         &self,
         edges: &[Edge],
         input_files: &[&str],
-    ) -> Result<SynthesisReplaceReport, StoreError> {
-        Store::replace_synthesized_edges(self, edges, input_files)
+    ) -> Result<SynthesisReplaceReport, GraphError> {
+        Ok(Store::replace_synthesized_edges(self, edges, input_files)?)
     }
 }

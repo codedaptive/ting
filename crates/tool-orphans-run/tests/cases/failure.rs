@@ -1,6 +1,6 @@
 use crate::{fake_file_reads_tests::FakeFileReads, fake_vcs_tests::FakeVcs};
 use std::path::Path;
-use store::StoreError;
+use store::{GraphError, StoreError};
 use tool_orphans_model::test_support::FakeStore;
 use tool_orphans_run::{run_orphans, OrphansArgs};
 use vcs::{ChangeKind, ChangedPath, Changes};
@@ -17,6 +17,6 @@ fn a_failed_currency_read_returns_the_original_error_before_search() {
     let args = OrphansArgs { base: Some("main".into()), format: None };
     let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads,
         &|_| panic!("unexpected search"), Path::new("/fixture"), &args, Default::default());
-    assert!(matches!(result, Err(StoreError::Unreadable { path, reason })
-        if path == Path::new("/fake/index") && reason == "currency read failed"));
+    assert!(matches!(result, Err(StoreError::Graph(GraphError::Unreadable(message)))
+        if message == (StoreError::Unreadable { path: "/fake/index".into(), reason: "currency read failed".into() }).to_string()));
 }

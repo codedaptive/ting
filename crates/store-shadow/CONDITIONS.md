@@ -1,0 +1,24 @@
+# Shadowing and pins
+
+- Stack::new retains the base and overlay → ../store-overlay/tests/stack/pins.rs::a_moving_base_invalidates_reads_until_a_new_pin_is_committed
+- require_current_pin rejects absent and out-of-date pins → ../store-overlay/tests/stack/pins.rs::a_moving_base_invalidates_reads_until_a_new_pin_is_committed
+- shadowed_reads accepts a new pin after a stale read → ../store-overlay/tests/stack/pins.rs::a_moving_base_invalidates_reads_until_a_new_pin_is_committed
+- write_shadow permits a writer to update a stale layer → ../store-overlay/tests/stack/pins.rs::a_moving_base_invalidates_reads_until_a_new_pin_is_committed
+- unpinned_shadow can rebuild visibility before repinning → ../store-overlay/tests/stack/pins.rs::a_moving_base_invalidates_reads_until_a_new_pin_is_committed
+- base_pin reports the stored revision before the first write → ../store-overlay/tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+- stat_paths keeps same-hash stat changes separate → ../store-overlay/tests/stack/handle.rs::same_hash_stat_row_keeps_base_rows
+- shadowed_paths includes replaced files → ../store-overlay/tests/stack/handle.rs::same_hash_stat_row_keeps_base_rows
+- with_stat_paths and hides_content preserve base rows for stat-only changes → ../store-overlay/tests/stack/handle.rs::same_hash_stat_row_keeps_base_rows
+- hides_path still hides the base file record → ../store-overlay/tests/stack/handle.rs::same_hash_stat_row_keeps_base_rows
+- with_replaced and replaces_node identify a replacement outside a shadowed path → ../store-overlay/tests/stack/changes.rs::upserting_base_node_id_at_unshadowed_path_matches_full_store
+- hides_node_row drops replaced rows while hides_node retains live endpoints → ../store-overlay/tests/stack/changes.rs::upserting_base_node_id_at_unshadowed_path_matches_full_store
+- hides_edge keeps edges of replaced ids → ../store-overlay/tests/stack/changes.rs::upserting_base_node_id_at_unshadowed_path_matches_full_store
+- ShadowedReads::new tracks hidden keys → ../store-overlay/tests/stack/changes.rs::repeating_base_overrides_matches_full_store
+- visible_base_edge_keys omits already hidden edges → ../store-overlay/tests/stack/changes.rs::repeating_base_overrides_matches_full_store
+- visible_base_references omits hidden rows → ../store-overlay/tests/stack/changes.rs::repeating_base_overrides_matches_full_store
+- hides_reference excludes overridden references → ../store-overlay/tests/stack/changes.rs::repeating_base_overrides_matches_full_store
+- with_in_place, in_place_pairs and in_place_local retain the original cursor after a copy → ../store-overlay/tests/stack/changes.rs::repeating_base_overrides_matches_full_store
+- encode and decode recover local ids from the correct layer → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- belongs_to_base separates base and overlay ids → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- every_reference_kind includes calls when selecting visible references → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+- write_shadow rejects a reader before mutation → ../store/tests/errors.rs::read_only_and_unbuilt_counts

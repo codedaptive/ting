@@ -1,21 +1,10 @@
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::is_generated_file;
-use shared::is_test_file;
-use std::collections::BTreeSet;
 use std::sync::PoisonError;
 use store_connection::Database;
 use store_connection::NameSubstringIndex;
 use store_kit::StoreError;
-
-/// Indexed generated content, the shared wide test/example filter, singular `__test__/`, or generated path.
-pub fn is_low_value_file(path: &str, generated: &BTreeSet<String>) -> bool {
-    generated.contains(path)
-        || is_test_file(path)
-        || path.to_ascii_lowercase().split('/').rev().skip(1).any(|part| part == "__test__")
-        || is_generated_file(path)
-}
 
 pub(crate) const NAME_SUBSTRING_KINDS: [&str; 13] = [
     "class",

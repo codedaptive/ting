@@ -1,11 +1,11 @@
 use crate::layered_page;
+use graph_data::CatalogNode;
+use graph_data::EdgeKey;
 use shared::Edge;
 use std::collections::HashSet;
 use store_kit::StoreError;
-use store_row::CatalogNode;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_types::EdgeKey;
 
 /// The `base` rows whose edge (`edge` of the row) `shadow` does not hide, then the `overlay` rows whose edge's key is
 /// not among them: the edges table keeps the first row of a key (`insert_edges`), so an edge both layers hold answers

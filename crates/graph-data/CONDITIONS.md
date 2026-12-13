@@ -33,3 +33,31 @@
 - extension_key uses the last suffix and folds only ASCII → tests/health.rs::extension_uses_the_last_filename_component
 - tally_by_extension returns an empty map for no files → tests/health.rs::extension_tally_counts_each_record
 - tally_by_extension combines case variants and skips files without a suffix → tests/health.rs::extension_tally_counts_each_record
+
+## Layer identity
+- LayerId::new and path preserve an empty path → tests/values.rs::identity_keeps_the_supplied_path
+- LayerId::new and path preserve relative components without canonicalizing → tests/values.rs::identity_keeps_the_supplied_path
+- LayerId::new and path preserve absolute paths → tests/values.rs::identity_keeps_the_supplied_path
+
+## Search
+- useful_file keeps ordinary source → tests/search.rs::useful_paths
+- useful_file excludes indexed generated content even with ordinary names → tests/search.rs::useful_paths
+- useful_file excludes generated names even without an indexed flag → tests/search.rs::useful_paths
+- useful_file excludes tests and examples → tests/search.rs::useful_paths
+- useful_file excludes singular __test__ directories regardless of case but keeps that basename → tests/search.rs::useful_paths
+- dominant_file returns None without candidates → tests/search.rs::winner_and_runner_up
+- dominant_file rejects a winner with nineteen internal edges → tests/search.rs::winner_and_runner_up
+- dominant_file accepts twenty and uses zero for no runner-up → tests/search.rs::winner_and_runner_up
+- dominant_file reports the second count below the floor and ignores later counts → tests/search.rs::winner_and_runner_up
+- node_search_tokens keeps duplicate tokens in column order without joining adjacent columns → tests/search.rs::search_columns_are_separate
+- node_search_tokens skips missing optional text and ignores file paths → tests/search.rs::search_columns_are_separate
+- node_search_tokens includes documentation before signature tokens → tests/search.rs::search_columns_are_separate
+
+## Reopening references
+- receiver_name accepts ASCII letters, underscores and dollar signs with later digits → tests/retry.rs::ascii_receivers
+- receiver_name excludes empty names and leading digits → tests/retry.rs::ascii_receivers
+- receiver_name excludes non-ASCII names, paths, dotted names and module keys → tests/retry.rs::ascii_receivers
+- retryable_ids selects nothing for empty groups or zero ceilings → tests/retry.rs::independent_limits
+- retryable_ids combines tail and member populations and accepts equality → tests/retry.rs::independent_limits
+- retryable_ids limits whole names independently → tests/retry.rs::independent_limits
+- retryable_ids applies the separate module ceiling and deduplicates ids → tests/retry.rs::independent_limits

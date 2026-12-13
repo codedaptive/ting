@@ -70,7 +70,7 @@ fn zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_ma
     assert!(cancel.load(Ordering::SeqCst), "the first file was not written");
     assert!(result.is_some_and(|r| r.cancelled));
     assert_eq!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(built), "the last finished revision, kept mid-fold");
-    assert_eq!(base.completion().unwrap(), ::store_types::IndexCompletion::Incomplete);
+    assert_eq!(base.completion().unwrap(), ::graph_data::IndexCompletion::Incomplete);
     assert!(!base.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
     assert!(matches!(::index_overlay::base_claim(&base), Err(::index_overlay::OverlayError::BaseMoving)));
     assert!(matches!(layer.file_by_path("keep.rs"), Err(StoreError::StaleLayer { .. })));

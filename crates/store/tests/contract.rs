@@ -41,3 +41,4 @@ contracts!(
     top_level_signature_reads,
     overlay_base
 );
+contracts!(index_read);

@@ -107,7 +107,7 @@ impl LayeredStore {
             &in_place,
             after,
             limit,
-            |after, limit| self.stack.base.pending_references_in_files_after(files, after, limit, prerequisites),
+            |after, limit| Ok(self.stack.base.pending_references_in_files_after(files, after, limit, prerequisites)?),
             |after, limit| self.stack.overlay.pending_references_in_files_after(files, after, limit, prerequisites),
         )
     }

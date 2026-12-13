@@ -1,4 +1,7 @@
 use crate::LayeredStore;
+use graph_api::NodeReads;
+use graph_api::ReferenceReads;
+use graph_data::GraphError;
 use shared::Node;
 use shared::ReferenceKind;
 use shared::UnresolvedReference;
@@ -6,8 +9,6 @@ use std::collections::HashMap;
 use store_kit::StoreError;
 use store_shadow::encode;
 use store_tails::reference_name_tail;
-use store_graph_adapter::native::NodeReads;
-use store_graph_adapter::native::ReferenceReads;
 
 /// Each read runs the pin check (`shadowed_reads`) and drops the base references the overlay hides (from a hidden
 /// node, or with an overridden key). Row ids are layered (`encode`): a base row's id unchanged, an overlay
@@ -16,7 +17,7 @@ use store_graph_adapter::native::ReferenceReads;
 /// index makes in place acts on) answers with that base row's id, at its position, and only there. The two failed-reference
 /// reads delegate to `layered_failed_references_named` and `layered_failed_references_from_nodes`.
 impl ReferenceReads for LayeredStore {
-    fn references_from(&self, node_id: &str, kinds: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>, StoreError> {
+    fn references_from(&self, node_id: &str, kinds: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>, GraphError> {
         let shadow = self.stack.shadowed_reads()?;
         let mut references: Vec<_> = self
             .stack
@@ -41,29 +42,29 @@ impl ReferenceReads for LayeredStore {
         after: i64,
         limit: usize,
         prerequisites: Option<bool>,
-    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+    ) -> Result<Vec<UnresolvedReference>, GraphError> {
         let shadow = self.stack.shadowed_reads()?;
         let in_place = store_merge::pending_in_place(&self.stack, &shadow, prerequisites)?;
-        self.layered_pending(
+        Ok(self.layered_pending(
             &shadow,
             &in_place,
             after,
             limit,
-            |after, limit| self.stack.base.pending_references_after(after, limit, prerequisites),
+            |after, limit| Ok(self.stack.base.pending_references_after(after, limit, prerequisites)?),
             |after, limit| self.stack.overlay.pending_references_after(after, limit, prerequisites),
-        )
+        )?)
     }
 
-    fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
-        self.layered_failed_references_named(tails)
+    fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, GraphError> {
+        Ok(self.layered_failed_references_named(tails)?)
     }
 
     fn failed_references_from_nodes(
         &self,
         ids: &[&str],
         kinds: &[ReferenceKind],
-    ) -> Result<Vec<UnresolvedReference>, StoreError> {
-        self.layered_failed_references_from_nodes(ids, kinds)
+    ) -> Result<Vec<UnresolvedReference>, GraphError> {
+        Ok(self.layered_failed_references_from_nodes(ids, kinds)?)
     }
 }
 

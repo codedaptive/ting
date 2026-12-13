@@ -1,4 +1,5 @@
 use crate::LayeredStore;
+use graph_api::OverlayBase;
 use std::path::Path;
 use std::time::Duration;
 use store_bm25::clear_search_counts_pending;
@@ -9,7 +10,6 @@ use store_revisions::now_millis;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_schema::LAYER_KIND_KEY;
 use store_schema::LAYER_KIND_OVERLAY;
-use store_graph_adapter::native::OverlayBase;
 
 impl LayeredStore {
     /// Create an overlay file at `overlay_path` over `base`: a new store file (and its folder when missing), marked
@@ -58,9 +58,8 @@ impl LayeredStore {
     ///   migrate an older overlay; its writer, `LayeredStore::open`, does);
     /// - contention past the reader busy timeout: a retryable `StoreError::Kit`.
     ///
-    /// The overlay is opened with `writable` false, and every layered write reaches `require_writer` before it reads
-    /// the base (`write_shadow`) or writes, so every write through it is `StoreError::ReadOnly`. Whether the pin still
-    /// matches `base` is not checked here: each read checks it (`StoreError::StaleLayer`).
+    /// Graph writes fail with `GraphError::ReadOnly` and concrete writes with `StoreError::ReadOnly`.
+    /// Graph reads check the pin when they run and return `GraphError::StaleLayer` if the base moved.
     pub fn open_reader(overlay_path: &Path, base: Box<dyn OverlayBase>) -> Result<LayeredStore, StoreError> {
         let overlay = store_connection::Database::open_layer_reader(overlay_path, true)?;
         Ok(LayeredStore::new(store_handle::from_database(overlay), base))

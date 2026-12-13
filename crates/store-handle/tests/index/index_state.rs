@@ -4,10 +4,11 @@
 
 use std::cell::Cell;
 
+use graph_api::IndexLayer;
+use graph_data::{IndexCompletion, StoreBatch};
 use store_handle::Store;
 use store_kit::StoreError;
-use store_graph_adapter::native::IndexLayer;
-use store_types::{IndexCompletion, StateRead, StoreBatch, STATE_READ_TRIES};
+use store_types::{StateRead, STATE_READ_TRIES};
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

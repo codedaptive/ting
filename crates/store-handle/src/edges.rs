@@ -1,10 +1,10 @@
 use crate::Store;
+use graph_api::EdgeReads;
+use graph_api::EdgeWrites;
+use graph_data::EdgeKey;
 use shared::Edge;
 use shared::EdgeKind;
 use store_kit::StoreError;
-use store_graph_adapter::native::EdgeReads;
-use store_graph_adapter::native::EdgeWrites;
-use store_types::EdgeKey;
 use store_types::ImportInto;
 
 impl Store {
@@ -14,7 +14,7 @@ impl Store {
     /// it answers the stack's merged view (`EdgeReads for LayeredStore`).
     pub fn edges_in(&self, id: &str, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeReads::edges_in(layer, id, kinds);
+            return Ok(EdgeReads::edges_in(layer, id, kinds)?);
         }
         store_reads::edges_in(self.db(), id, kinds)
     }
@@ -28,7 +28,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeReads::edges_into(layer, ids, kinds);
+            return Ok(EdgeReads::edges_into(layer, ids, kinds)?);
         }
         store_reads::edges_into(self.db(), ids, kinds)
     }
@@ -39,7 +39,7 @@ impl Store {
     /// it answers the stack's merged view (`EdgeReads for LayeredStore`).
     pub fn edges_out(&self, id: &str, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeReads::edges_out(layer, id, kinds);
+            return Ok(EdgeReads::edges_out(layer, id, kinds)?);
         }
         store_reads::edges_out(self.db(), id, kinds)
     }
@@ -54,7 +54,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn edges_out_of(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeReads::edges_out_of(layer, ids, kinds);
+            return Ok(EdgeReads::edges_out_of(layer, ids, kinds)?);
         }
         store_reads::edges_out_of(self.db(), ids, kinds)
     }
@@ -65,7 +65,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeReads::edges_of_kind(layer, kinds);
+            return Ok(EdgeReads::edges_of_kind(layer, kinds)?);
         }
         store_reads::edges_of_kind(self.db(), kinds)
     }
@@ -82,7 +82,7 @@ impl Store {
     /// LayeredStore`): a layered id in the space the handle's resolution-edge reads hand out.
     pub fn max_edge_id(&self) -> Result<i64, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeWrites::max_edge_id(layer);
+            return Ok(EdgeWrites::max_edge_id(layer)?);
         }
         store_reads::max_edge_id(self.db())
     }
@@ -107,7 +107,7 @@ impl Store {
     /// (`EdgeWrites for LayeredStore`).
     pub fn delete_edges_by_key(&self, keys: &[EdgeKey]) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return EdgeWrites::delete_edges_by_key(layer, keys);
+            return Ok(EdgeWrites::delete_edges_by_key(layer, keys)?);
         }
         store_writes::delete_edges_by_key(self.db(), keys)
     }

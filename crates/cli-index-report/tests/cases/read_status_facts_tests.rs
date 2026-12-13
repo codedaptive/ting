@@ -1,36 +1,36 @@
 use cli_index_report::read_status_facts;
 use cli_index_report::StatusFacts;
 use ::shared::{EdgeKind, Language, NodeKind};
-use ::store::{CountReads, GraphCounts, IndexLayer, LayerId, StoreError};
+use ::store::{CountReads, GraphCounts, IndexLayer, LayerId, GraphError, StoreError};
 
 struct FakeReader {
     fail_counts: bool,
 }
 
 impl CountReads for FakeReader {
-    fn counts(&self) -> Result<GraphCounts, StoreError> {
+    fn counts(&self) -> Result<GraphCounts, GraphError> {
         if self.fail_counts {
             return Err(StoreError::Unreadable {
                 path: "/reader-error".into(),
                 reason: "counts unavailable".into(),
-            });
+            }.into());
         }
         Ok(GraphCounts { files: 11, nodes: 23, edges: 37, pending_references: 41 })
     }
 
-    fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, StoreError> {
+    fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, GraphError> {
         Ok(vec![(NodeKind::TypeAlias, 43), (NodeKind::Class, 47), (NodeKind::EnumMember, 53)])
     }
 
-    fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>, StoreError> {
+    fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>, GraphError> {
         unimplemented!()
     }
 
-    fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError> {
+    fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, GraphError> {
         Ok(vec![(Language::Rust, 59), (Language::Javascript, 61), (Language::Go, 67)])
     }
 
-    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, GraphError> {
         Ok(vec![(Language::Go, 3, 2), (Language::Rust, 5, 0), (Language::Yaml, 4, 0), (Language::Xml, 1, 0)])
     }
 }
@@ -40,15 +40,15 @@ impl IndexLayer for FakeReader {
         unimplemented!()
     }
 
-    fn revision(&self) -> Result<u64, StoreError> {
+    fn revision(&self) -> Result<u64, GraphError> {
         unimplemented!()
     }
 
-    fn content_revision(&self) -> Result<u64, StoreError> {
+    fn content_revision(&self) -> Result<u64, GraphError> {
         unimplemented!()
     }
 
-    fn last_indexed_at(&self) -> Result<Option<i64>, StoreError> {
+    fn last_indexed_at(&self) -> Result<Option<i64>, GraphError> {
         Ok(Some(71))
     }
 }
@@ -67,9 +67,10 @@ fn status_uses_one_snapshot_with_sorted_counts_and_parsed_languages_in_reader_or
 fn counts_error_is_returned_without_replacement() {
     let result = read_status_facts(&FakeReader { fail_counts: true }, StatusFacts::default());
     match result {
-        Err(StoreError::Unreadable { path, reason }) => {
-            assert_eq!(path, std::path::PathBuf::from("/reader-error"));
-            assert_eq!(reason, "counts unavailable");
+        Err(StoreError::Graph(GraphError::Unreadable(message))) => {
+            assert_eq!(message, StoreError::Unreadable {
+                path: "/reader-error".into(), reason: "counts unavailable".into()
+            }.to_string());
         }
         other => panic!("expected the counts error, got {other:?}"),
     }

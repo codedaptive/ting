@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use serde_json::json;
 use ::store_location::database_path;
-use ::store_types::IndexCompletion;
+use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
 
 use crate::builder_service_support::{in_process_with, EVENT_HANG_GUARD};

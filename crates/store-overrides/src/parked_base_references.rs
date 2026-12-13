@@ -1,3 +1,5 @@
+use graph_api::LayeredRowIds;
+use graph_api::OverlayBase;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
 use shared::UnresolvedReference;
@@ -10,8 +12,6 @@ use store_shadow::decode;
 use store_shadow::every_reference_kind;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use graph_api::backend::LayeredRowIds;
-use store_graph_adapter::native::OverlayBase;
 
 /// Rows read per page of the base's node catalog and pending references.
 const PAGE: usize = 1000;

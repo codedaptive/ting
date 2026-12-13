@@ -9,7 +9,7 @@ use ::index_types::IndexOptions;
 use ::repo_state_git::GitVcs;
 use ::store_location::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
-use ::store_types::IndexCompletion;
+use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
 
 use crate::support::{git, temp_tree, write, TempTree};

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 builder-folder = { path = "../builder-folder" }
 builder-holds = { path = "../builder-holds" }
 builder-layers = { path = "../builder-layers" }
@@ -54,7 +55,6 @@ store-location = { path = "../store-location" }
 store-overlay = { path = "../store-overlay" }
 store-schema = { path = "../store-schema" }
 graph-api = { path = "../graph-api" }
-store-types = { path = "../store-types" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher" }
 

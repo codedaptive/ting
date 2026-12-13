@@ -1,8 +1,8 @@
 //! `search_name_substring`: one search over distinct ASCII-folded names, then ordered matching entries.
 
+use graph_data::NameSubstringOptions;
 use regex::Regex;
 use store_connection::NameSubstringIndex;
-use store_types::NameSubstringOptions;
 
 /// None retains SQLite if its wildcard pattern cannot be represented by the regex engine.
 /// Literal words use string search; `_` consumes one Unicode scalar, never the NUL name separator.

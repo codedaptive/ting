@@ -5,11 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-graph-api = { path = "../graph-api" }
-store-graph-adapter = { path = "../store-graph-adapter" }
-store-location = { path = "../store-location" }
 store-tails = { path = "../store-tails" }
-store-bm25 = { path = "../store-bm25" }
+graph-data = { path = "../graph-data" }
+graph-api = { path = "../graph-api" }
+store-location = { path = "../store-location" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
 store-overlay = { path = "../store-overlay" }
@@ -24,4 +23,3 @@ test-support = []
 [dev-dependencies]
 graph-api = { path = "../graph-api", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }
-persistence-kit.workspace = true

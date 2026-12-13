@@ -1,4 +1,4 @@
-use crate::LayerState;
+use graph_data::LayerState;
 
 /// The outcome of `Store::read_one_state` and `LayeredStore::read_one_state` (server spec rule 54). In both arms
 /// `states` holds one `LayerState` per layer, top layer first.

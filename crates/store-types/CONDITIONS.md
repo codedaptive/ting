@@ -1,5 +1,4 @@
-# Store values
+# Store-specific values
 
-The public store names expose [graph-data values](../graph-data/CONDITIONS.md).
-That crate checks key construction and search defaults. The store adds no functions to those types.
-The [graph contracts](../graph-api/CONDITIONS.md) cover their use by both SQLite handles.
+ImportInto, ResolutionEdge, ResolveBatchReport and StateRead carry data and declare no public functions.
+The shared graph types and their conditions live in [graph-data](../graph-data/CONDITIONS.md).

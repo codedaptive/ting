@@ -1,12 +1,12 @@
 use crate::Store;
+use graph_api::CountReads;
+use graph_api::FileReads;
+use graph_data::GraphCounts;
 use shared::EdgeKind;
 use shared::Language;
 use shared::NodeKind;
 use std::collections::BTreeMap;
 use store_kit::StoreError;
-use store_graph_adapter::native::CountReads;
-use store_graph_adapter::native::FileReads;
-use store_types::GraphCounts;
 
 impl Store {
     /// The number of nodes, edges, files and pending references: four `COUNT(*)`s, the last on the partial `idx_unresolved_pending_id`.
@@ -14,7 +14,7 @@ impl Store {
     /// it answers the stack's merged view (`CountReads for LayeredStore`).
     pub fn counts(&self) -> Result<GraphCounts, StoreError> {
         if let Some(layer) = self.layer() {
-            return CountReads::counts(layer);
+            return Ok(CountReads::counts(layer)?);
         }
         store_counts::counts(self.db())
     }
@@ -24,7 +24,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return CountReads::node_kind_counts(layer);
+            return Ok(CountReads::node_kind_counts(layer)?);
         }
         store_counts::node_kind_counts(self.db())
     }
@@ -34,7 +34,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return CountReads::edge_kind_counts(layer);
+            return Ok(CountReads::edge_kind_counts(layer)?);
         }
         store_counts::edge_kind_counts(self.db())
     }
@@ -45,7 +45,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return CountReads::file_language_counts(layer);
+            return Ok(CountReads::file_language_counts(layer)?);
         }
         store_counts::file_language_counts(self.db())
     }
@@ -59,7 +59,7 @@ impl Store {
     /// for LayeredStore`).
     pub fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
         if let Some(layer) = self.layer() {
-            return CountReads::parsed_file_counts(layer);
+            return Ok(CountReads::parsed_file_counts(layer)?);
         }
         store_counts::parsed_file_counts(self.db())
     }
@@ -71,7 +71,7 @@ impl Store {
     /// (`FileReads for LayeredStore`).
     pub fn failed_parse_count(&self) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::failed_parse_count(layer);
+            return Ok(FileReads::failed_parse_count(layer)?);
         }
         store_counts::failed_parse_count(self.db())
     }
@@ -82,7 +82,7 @@ impl Store {
     /// (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn no_extractor_count(&self) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::no_extractor_count(layer);
+            return Ok(FileReads::no_extractor_count(layer)?);
         }
         store_counts::no_extractor_count(self.db())
     }
@@ -92,7 +92,7 @@ impl Store {
     /// (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn no_extractor_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::no_extractor_counts_by_extension(layer);
+            return Ok(FileReads::no_extractor_counts_by_extension(layer)?);
         }
         store_counts::no_extractor_counts_by_extension(self.db())
     }
@@ -103,7 +103,7 @@ impl Store {
     /// (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn fallback_only_count(&self) -> Result<usize, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::fallback_only_count(layer);
+            return Ok(FileReads::fallback_only_count(layer)?);
         }
         store_counts::fallback_only_count(self.db())
     }
@@ -113,7 +113,7 @@ impl Store {
     /// (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn fallback_only_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::fallback_only_counts_by_extension(layer);
+            return Ok(FileReads::fallback_only_counts_by_extension(layer)?);
         }
         store_counts::fallback_only_counts_by_extension(self.db())
     }
@@ -122,7 +122,7 @@ impl Store {
     /// (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads for LayeredStore`).
     pub fn size_exceeded_paths(&self) -> Result<Vec<String>, StoreError> {
         if let Some(layer) = self.layer() {
-            return FileReads::size_exceeded_paths(layer);
+            return Ok(FileReads::size_exceeded_paths(layer)?);
         }
         store_counts::size_exceeded_paths(self.db())
     }

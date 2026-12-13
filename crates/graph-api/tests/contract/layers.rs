@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 pub fn index_layer<G: IndexLayer + FileWrites>(make: impl Fn() -> G) {
     let g = make();
     let layer = g.layer_id();
-    assert!(!layer.as_os_str().is_empty());
+    assert!(!layer.path().as_os_str().is_empty());
     let rev = g.revision().unwrap();
     let content = g.content_revision().unwrap();
     assert_eq!(g.last_indexed_at().unwrap(), None);
@@ -87,4 +87,23 @@ pub fn failed_parse_count_at<G: FailedParseCountAt + FileWrites>(make: impl Fn()
         assert_eq!(g.no_extractor_counts_by_extension_at(paths).unwrap(), counts("c"));
         assert_eq!(g.fallback_only_counts_by_extension_at(paths).unwrap(), counts("rs"));
     }
+}
+
+/// A shared reader sees a committed write through the composite interface.
+pub fn index_read<G: crate::IndexRead + FileWrites + Send + Sync>(make: impl Fn() -> G) {
+    let g = make();
+    let reader: &(dyn crate::IndexRead + Send + Sync) = &g;
+    let other = make();
+    assert_ne!(reader.layer_id(), other.layer_id());
+    g.write_batch(&StoreBatch { files: &[file("shared.rs")], ..Default::default() }).unwrap();
+    std::thread::scope(|scope| {
+        scope
+            .spawn(|| {
+                assert_eq!(reader.counts().unwrap().files, 1);
+                assert_eq!(reader.file_by_path("shared.rs").unwrap(), Some(file("shared.rs")));
+            })
+            .join()
+            .unwrap();
+    });
+    assert_eq!(other.counts().unwrap().files, 0);
 }

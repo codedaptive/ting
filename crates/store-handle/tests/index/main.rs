@@ -16,3 +16,4 @@ mod temp_dir;
 mod tools_reads;
 mod unknown_flags;
 mod wal_heal;
+mod operations;

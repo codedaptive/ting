@@ -1,27 +1,24 @@
 use crate::merged_by_edge_key;
+use graph_api::LayeredRowIds;
+use graph_data::useful_file;
+use graph_data::DominantFileResult;
 use shared::Edge;
 use shared::FileRecord;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
-use store_explore::is_low_value_file;
 use store_kit::StoreError;
 use store_shadow::encode;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use graph_api::backend::LayeredRowIds;
-use store_types::DominantFileResult;
 
 /// Catalog rows read per page while mapping node ids to files.
 const CATALOG_PAGE: usize = 10_000;
-
-/// Fewer in-file edges than this is not a meaningful core (`compute_dominant_file`'s floor).
-const EDGE_FLOOR: usize = 20;
 
 /// `Store::dominant_file`'s answer for one index holding the stack's merged rows. A per-file count does not
 /// split across layers (an edge counts only when both its endpoints are in one file, and those nodes may come
 /// from either layer), so it is computed again here: every merged edge whose endpoints are merged nodes of one
 /// file counts for that file; files rank by count descending, then path; the first two that are not low-value
-/// (`is_low_value_file`, with `files` giving the generated flags) are kept, and the first must reach 20.
+/// (`useful_file`, with `files` giving the generated flags) are kept, and the first must reach 20.
 pub fn merged_dominant_file(
     layer: &Stack,
     shadow: &ShadowedReads,
@@ -41,15 +38,7 @@ pub fn merged_dominant_file(
     ranked.sort_unstable_by(|(left, a), (right, b)| b.cmp(a).then_with(|| left.cmp(right)));
     let generated: BTreeSet<String> =
         files.iter().filter(|file| file.generated == Some(true)).map(|file| file.path.clone()).collect();
-    let mut kept = ranked.into_iter().filter(|(path, _)| !is_low_value_file(path, &generated));
-    let Some((path, edge_count)) = kept.next().filter(|(_, count)| *count >= EDGE_FLOOR) else {
-        return Ok(None);
-    };
-    Ok(Some(DominantFileResult {
-        file_path: path.to_string(),
-        edge_count,
-        next_edge_count: kept.next().map_or(0, |(_, count)| count),
-    }))
+    Ok(graph_data::dominant_file(ranked.into_iter().filter(|(path, _)| useful_file(path, generated.contains(*path)))))
 }
 
 /// Each merged node's file, by node id, read from the merged catalog page by page.

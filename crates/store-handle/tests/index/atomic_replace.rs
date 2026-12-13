@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use ::shared::Edge;
 use ::shared::Node;
 
+use graph_data::StoreBatch;
 use store_handle::Store;
-use store_types::StoreBatch;
 
 use crate::rows::{call, file, node};
 use crate::temp_dir::TempDir;

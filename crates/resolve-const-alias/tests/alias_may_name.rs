@@ -1,6 +1,6 @@
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};
-use ::store::{StoreError, TopLevelSignatureReads};
+use ::store::{GraphError, StoreError, TopLevelSignatureReads};
 use resolve_const_alias::alias_may_name;
 use std::cell::RefCell;
 
@@ -21,14 +21,14 @@ impl TopLevelSignatureReads for CannedReads {
         kinds: &[NodeKind],
         languages: &[Language],
         names: &[&str],
-    ) -> Result<Vec<String>, StoreError> {
+    ) -> Result<Vec<String>, GraphError> {
         self.calls.borrow_mut().push((
             kinds.to_vec(),
             languages.to_vec(),
             names.iter().map(|name| (*name).to_owned()).collect(),
         ));
         if self.fail {
-            Err(StoreError::ReadOnly)
+            Err(GraphError::ReadOnly)
         } else {
             Ok(self.signatures.clone())
         }

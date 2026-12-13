@@ -1,0 +1,87 @@
+use crate::{MemoryGraph, Reference, Result, Rows};
+use graph_api::ReferenceReads;
+use graph_data::PREREQUISITE_KINDS;
+use shared_model::{Language, Node, ReferenceKind, UnresolvedReference};
+
+impl Rows {
+    pub(super) fn insert_references(&mut self, references: &[UnresolvedReference]) {
+        let mut id = self.references.last().and_then(|r| r.value.row_id).unwrap_or(0);
+        for mut value in references.iter().cloned() {
+            id += 1;
+            value.row_id = Some(id);
+            value.file_path.get_or_insert_with(String::new);
+            value.language.get_or_insert(Language::Unknown);
+            self.references.push(Reference { value, parked: None });
+            self.content = self.revision;
+        }
+    }
+}
+
+impl ReferenceReads for MemoryGraph {
+    fn references_from(&self, node_id: &str, kinds: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>> {
+        let mut found: Vec<_> = self
+            .rows()
+            .references
+            .iter()
+            .map(|r| &r.value)
+            .filter(|r| r.from_node_id == node_id && kinds.contains(&r.reference_kind))
+            .cloned()
+            .collect();
+        found.sort_by(|a, b| a.reference_name.cmp(&b.reference_name));
+        Ok(found)
+    }
+
+    fn pending_references_after(
+        &self,
+        after: i64,
+        limit: usize,
+        prerequisites: Option<bool>,
+    ) -> Result<Vec<UnresolvedReference>> {
+        Ok(self
+            .rows()
+            .references
+            .iter()
+            .filter(|r| r.parked.is_none())
+            .map(|r| &r.value)
+            .filter(|r| {
+                r.row_id > Some(after)
+                    && prerequisites
+                        .is_none_or(|wanted| PREREQUISITE_KINDS.contains(&r.reference_kind.as_str()) == wanted)
+            })
+            .take(limit)
+            .cloned()
+            .collect())
+    }
+
+    fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>> {
+        let rows = self.rows();
+        let mut matches: Vec<_> = rows
+            .references
+            .iter()
+            .filter_map(|r| {
+                let tail = r.parked.as_deref()?;
+                if !tails.contains(&tail) {
+                    return None;
+                }
+                let (_, n) = rows.nodes.iter().find(|(_, n)| n.id == r.value.from_node_id)?;
+                Some((tail, &r.value, n))
+            })
+            .collect();
+        matches.sort_by_key(|&(tail, ..)| tail);
+        Ok(matches.into_iter().map(|(_, r, n)| (r.clone(), n.clone())).collect())
+    }
+
+    fn failed_references_from_nodes(&self, ids: &[&str], kinds: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>> {
+        let mut found: Vec<_> = self
+            .rows()
+            .references
+            .iter()
+            .filter(|r| r.parked.is_some())
+            .map(|r| &r.value)
+            .filter(|r| ids.contains(&r.from_node_id.as_str()) && kinds.contains(&r.reference_kind))
+            .cloned()
+            .collect();
+        found.sort_by(|a, b| a.from_node_id.cmp(&b.from_node_id));
+        Ok(found)
+    }
+}

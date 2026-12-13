@@ -21,6 +21,11 @@ fn handle_row_id_calls_answer_without_writing_the_base() {
     let pending = handle.pending_references_after(0, 10, None).unwrap();
     let named = |name: &str| pending.iter().find(|found| found.reference_name == name).unwrap().clone();
     assert_eq!(handle.park_references(&[named("missing")]).unwrap(), 1);
+    assert!(handle.failed_references_with_full_name(&["miss"]).unwrap().is_empty());
+    let failed = handle.failed_references_with_full_name(&["missing"]).unwrap();
+    assert_eq!(failed.len(), 1);
+    assert_eq!(failed[0].0.reference_name, "missing");
+    assert_eq!(failed[0].1.id, "a1");
     assert_eq!(handle.delete_references_by_row_id(&[named("gamma").row_id.unwrap()]).unwrap(), 1);
 
     let ref_name = serde_json::Map::from_iter([("refName".to_string(), serde_json::Value::from("beta"))]);

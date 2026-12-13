@@ -2,20 +2,20 @@
 
 use std::path::{Path, PathBuf};
 
-/// One layer of the index, named by its database file. A layer reports it through `IndexLayer::layer_id`, so a
-/// reader stacked over several layers can say which layer below it a value came from.
+/// A layer's identity, reported through `IndexLayer::layer_id`. A persistent layer uses its
+/// database path. An in-memory graph supplies a path unique to that instance.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct LayerId {
     path: PathBuf,
 }
 
 impl LayerId {
-    /// The layer whose database file is at `path`.
+    /// Keep the supplied path as the layer's identity.
     pub fn new(path: impl Into<PathBuf>) -> Self {
         Self { path: path.into() }
     }
 
-    /// The layer's database file.
+    /// The path that identifies this layer.
     pub fn path(&self) -> &Path {
         &self.path
     }

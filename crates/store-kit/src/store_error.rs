@@ -5,12 +5,14 @@ use std::path::PathBuf;
 use persistence_kit::StorageError;
 
 use crate::wsl::WslSharedIndexError;
-use crate::LayerId;
+use graph_data::{GraphError, LayerId};
 use store_row::RowError;
 
 /// A failed store call.
 #[derive(Debug)]
 pub enum StoreError {
+    /// A graph supplied as a base rejected a request without exposing driver details.
+    Graph(GraphError),
     /// PersistenceKit or SQLite failed.
     Kit(StorageError),
     /// A row could not be converted to or from a shared type.

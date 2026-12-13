@@ -1,12 +1,12 @@
 //! Run the same test in a child so an abrupt exit skips every SQLite destructor.
 use crate::temp_dir::TempDir;
+use graph_data::IndexCompletion;
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 use store_handle::Store;
 use store_schema::BULK_WINDOW_INDEXES;
-use store_types::IndexCompletion;
 
 pub(crate) const MIB: u64 = 1024 * 1024;
 const CRASH: i32 = 86;

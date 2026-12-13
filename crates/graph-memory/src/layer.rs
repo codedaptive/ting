@@ -1,0 +1,30 @@
+use crate::{MemoryGraph, Result};
+use graph_api::IndexLayer;
+use graph_data::LayerId;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+impl Default for MemoryGraph {
+    fn default() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        let id = LayerId::new(format!("memory/{}", NEXT.fetch_add(1, Ordering::Relaxed)));
+        Self { id, rows: Default::default() }
+    }
+}
+
+impl IndexLayer for MemoryGraph {
+    fn layer_id(&self) -> LayerId {
+        self.id.clone()
+    }
+
+    fn revision(&self) -> Result<u64> {
+        Ok(self.rows().revision)
+    }
+
+    fn content_revision(&self) -> Result<u64> {
+        Ok(self.rows().content)
+    }
+
+    fn last_indexed_at(&self) -> Result<Option<i64>> {
+        Ok(self.rows().files.values().map(|f| f.indexed_at).max())
+    }
+}

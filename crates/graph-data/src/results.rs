@@ -39,9 +39,9 @@ pub enum IndexCompletion {
 /// What one layer of the index showed about its state when an answer was read from it (server spec rules 52 to 54).
 /// `StateRead` carries one per layer, so an answer can say which state of which layer it was read from.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LayerState<Id = LayerId> {
+pub struct LayerState {
     /// The layer: its database file.
-    pub layer: Id,
+    pub layer: LayerId,
     /// The version-control revision the layer records under `INDEXED_AT_COMMIT_KEY`, as stored; `None` when none was
     /// ever recorded. The index writes it empty while a full write is in flight.
     pub recorded_revision: Option<String>,

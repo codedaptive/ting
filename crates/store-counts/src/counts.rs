@@ -1,7 +1,7 @@
-use crate::is_fallback_only;
 use crate::missing_symbols_count;
-use crate::tally_by_extension;
 use crate::value_counts;
+use graph_data::health::is_fallback_only;
+use graph_data::health::tally_by_extension;
 use graph_data::GraphCounts;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;

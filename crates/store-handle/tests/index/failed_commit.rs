@@ -4,11 +4,11 @@
 
 use std::path::Path;
 
+use graph_data::StoreBatch;
 use persistence_kit::Storage;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_schema::store_schema;
-use store_types::StoreBatch;
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

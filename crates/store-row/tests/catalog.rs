@@ -16,7 +16,7 @@ fn row() -> [(&'static str, SqlValue); 7] {
 
 #[test]
 fn catalog_decodes_directly_into_graph_data() {
-    let node: store_row::CatalogNode = catalog_node_from_row(&row()[..]).unwrap();
+    let node: graph_data::CatalogNode = catalog_node_from_row(&row()[..]).unwrap();
     assert_eq!(
         node,
         CatalogNode {

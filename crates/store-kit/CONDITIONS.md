@@ -1,0 +1,21 @@
+# Store connections and errors
+
+The public error conversions are checked in [store-graph-adapter](../store-graph-adapter/CONDITIONS.md)
+and the SQLite reader and pin cases in [store](../store/CONDITIONS.md).
+
+- kit_storage opens a new UTF-8 path → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
+- kit_storage rejects non-UTF-8 paths on Unix before opening → tests/connection.rs::invalid_paths_fail_before_opening
+- kit_storage preserves a corrupt database error → ../store-connection/tests/access.rs::zit_a_store_with_a_corrupt_first_page_is_unreadable
+- kit_error keeps ordinary driver errors → tests/connection.rs::driver_categories
+- kit_error turns disk I/O errors on WSL Windows drives under the default index directory into WSL guidance → tests/connection.rs::driver_categories
+- kit_error keeps disk I/O errors outside the shared directory → tests/connection.rs::driver_categories
+- is_wsl_windows_drive excludes local paths → tests/connection.rs::driver_categories
+- is_wsl_windows_drive recognizes a drive mount only under WSL → tests/connection.rs::driver_categories
+- WslSharedIndexError::fmt gives the failing directory, reason and separate-index setting → tests/connection.rs::driver_categories
+- StoreError::is_busy accepts a prefixed lock failure and excludes other driver failures → tests/connection.rs::driver_categories
+- StoreError::is_not_a_database accepts a prefixed database rejection → tests/connection.rs::driver_categories
+- StoreError::is_not_a_database excludes lock and read-only failures → tests/connection.rs::driver_categories
+- kit_refused_foreign_file excludes missing files and directories → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
+- kit_refused_foreign_file excludes empty files → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
+- kit_refused_foreign_file recognizes both key messages on nonempty readable files → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
+- kit_refused_foreign_file ignores unrelated failures → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file

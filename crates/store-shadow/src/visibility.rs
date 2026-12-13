@@ -1,12 +1,12 @@
 use crate::ShadowedReads;
+use graph_data::EdgeKey;
+use graph_data::ReferenceKey;
 use shared::Edge;
 use shared::Node;
 use shared::UnresolvedReference;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;
-use store_types::EdgeKey;
-use store_types::ReferenceKey;
 
 impl ShadowedReads {
     /// Whether the base edge is hidden: an endpoint is hidden by its path, or its key is overridden.

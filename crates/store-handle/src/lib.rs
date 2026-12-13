@@ -1,10 +1,11 @@
 //! Route each store operation to its own database or to the merged stack.
 
+use graph_api::{IndexWrite, OverlayBase};
+use graph_data::{BatchReport, IndexCompletion, StoreBatch};
 use shared::{Edge, Language, Node, UnresolvedReference};
 use store_connection::Database;
 use store_kit::StoreError;
-use store_graph_adapter::native::{IndexWrite, OverlayBase};
-use store_types::{BatchReport, IndexCompletion, ResolutionEdge, ResolveBatchReport, StoreBatch};
+use store_types::{ResolutionEdge, ResolveBatchReport};
 
 mod bulk;
 mod bulk_retry;
@@ -137,5 +138,3 @@ pub trait LayerOps: OverlayBase + IndexWrite {
         before_write: Box<dyn FnOnce() -> Result<(), StoreError> + '_>,
     ) -> Result<bool, StoreError>;
 }
-
-store_graph_adapter::implement_graph!(crate::Store);

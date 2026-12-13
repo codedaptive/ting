@@ -25,6 +25,15 @@ The individual method conditions are in [graph-api](../graph-api/CONDITIONS.md).
 - Both SQLite handles satisfy TopLevelSignatureNodes through graph-api → tests/contract.rs::top_level_signature_nodes
 - Both SQLite handles satisfy TopLevelSignatureReads through graph-api → tests/contract.rs::top_level_signature_reads
 - Both SQLite handles satisfy OverlayBase, IndexRead and IndexWrite through graph-api → tests/contract.rs::overlay_base
-- Read-only and unavailable statistics failures retain their categories → tests/errors.rs::read_only_and_unbuilt_counts
-- Protected and stale pins retain their categories → tests/errors.rs::reserved_and_stale_pin
-- Driver failures retain their original diagnostics and actionable category → tests/errors.rs::diagnostic_categories
+- Both SQLite handles support a shared IndexRead object → tests/contract.rs::index_read
+
+## SQLite errors
+- A single-store reader rejects file writes, replacements and deletions → tests/errors.rs::read_only_and_unbuilt_counts
+- An overlay reader rejects file writes, replacements and deletions → tests/errors.rs::read_only_and_unbuilt_counts
+- Both readers reject edge deletion even with empty keys → tests/errors.rs::read_only_and_unbuilt_counts
+- Both readers reject reference deletion even with empty keys → tests/errors.rs::read_only_and_unbuilt_counts
+- Both readers reject synthesis replacement even with empty inputs → tests/errors.rs::read_only_and_unbuilt_counts
+- Both readers reject metadata writes → tests/errors.rs::read_only_and_unbuilt_counts
+- Unbuilt statistics return Unreadable → tests/errors.rs::read_only_and_unbuilt_counts
+- Direct writes to an overlay pin return ReservedPin → tests/errors.rs::reserved_and_stale_pin
+- An unpinned layer reports StaleLayer with its identity → tests/errors.rs::reserved_and_stale_pin

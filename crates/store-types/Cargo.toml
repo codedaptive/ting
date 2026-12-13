@@ -7,4 +7,3 @@ publish.workspace = true
 [dependencies]
 graph-data = { path = "../graph-data" }
 shared-model = { path = "../shared-model" }
-store-kit = { path = "../store-kit" }

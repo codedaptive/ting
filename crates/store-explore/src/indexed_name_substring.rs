@@ -4,6 +4,8 @@ use crate::build_name_substring_index;
 use crate::name_substring_scan_order;
 use crate::search_name_substring;
 use crate::NAME_SUBSTRING_KINDS;
+use graph_data::NameSubstringMatch;
+use graph_data::NameSubstringOptions;
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -12,8 +14,6 @@ use std::sync::PoisonError;
 use store_connection::Database;
 use store_connection::NameSubstringIndex;
 use store_kit::StoreError;
-use store_types::NameSubstringMatch;
-use store_types::NameSubstringOptions;
 
 /// The memo entry: None when empty, else a revision and its index, which is None when that revision's names cannot
 /// be indexed.

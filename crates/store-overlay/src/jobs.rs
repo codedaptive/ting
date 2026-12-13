@@ -1,11 +1,11 @@
 use crate::LayeredStore;
+use graph_api::LayerStamps;
+use graph_data::BatchReport;
+use graph_data::IndexCompletion;
+use graph_data::StoreBatch;
 use store_jobs::record_finished_job;
 use store_kit::StoreError;
 use store_overrides::write_merged_rows;
-use store_graph_adapter::native::LayerStamps;
-use store_types::BatchReport;
-use store_types::IndexCompletion;
-use store_types::StoreBatch;
 use store_writes::check_removed_metadata;
 use store_writes::delete_metadata;
 use store_writes::upsert_metadata;

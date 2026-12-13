@@ -2,15 +2,15 @@
 
 use crate::content_paths;
 use crate::shadow_with_paths;
+use graph_api::OverlayBase;
+use graph_data::BatchReport;
+use graph_data::EdgeKey;
+use graph_data::StoreBatch;
 use persistence_kit::RowStore;
 use shared::Edge;
 use store_kit::StoreError;
 use store_shadow::visible_base_edge_keys;
 use store_shadow::ShadowedReads;
-use store_graph_adapter::native::OverlayBase;
-use store_types::BatchReport;
-use store_types::EdgeKey;
-use store_types::StoreBatch;
 use store_writes::write_rows;
 
 /// Write `batch` on `rows` (the caller's overlay transaction) as `write_rows` does, over a base of which `shadow`

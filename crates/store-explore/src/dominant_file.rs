@@ -1,4 +1,5 @@
 use crate::compute_dominant_file;
+use graph_data::DominantFileResult;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use std::collections::HashMap;
@@ -8,7 +9,6 @@ use store_connection::Database;
 use store_kit::StoreError;
 use store_query::projected;
 use store_query::text_column;
-use store_types::DominantFileResult;
 
 /// `dominant_file`: the complete store-owned dominant-file heuristic, with its reader memo.
 pub fn dominant_file(db: &Database) -> Result<Option<DominantFileResult>, StoreError> {

@@ -1,12 +1,13 @@
 //! `StatsReads for LayeredStore`: the BM25 statistics of a stack.
 
 use crate::LayeredStore;
+use graph_api::StatsReads;
+use graph_data::node_search_tokens;
+use graph_data::GraphError;
+use graph_data::SearchTotals;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
-use store_bm25::node_search_tokens;
 use store_kit::StoreError;
-use store_graph_adapter::native::StatsReads;
-use store_types::SearchTotals;
 
 /// Layers combine by addition: each answer is the base's, net of `shadowed` and of this overlay's own
 /// content-shadowed paths (a stat path keeps the base's counts, `ShadowedReads::hides_content`), plus the overlay's,
@@ -15,7 +16,7 @@ use store_types::SearchTotals;
 /// (`node_search_tokens`, the tokens its BM25 counts were written from), as a single index's node write replaces its
 /// counts. Each runs the pin check (`shadowed_reads`) first.
 impl StatsReads for LayeredStore {
-    fn search_totals(&self, shadowed: &[&str]) -> Result<SearchTotals, StoreError> {
+    fn search_totals(&self, shadowed: &[&str]) -> Result<SearchTotals, GraphError> {
         let below = Below::of(self, shadowed)?;
         let base = self.stack.base.search_totals(&below.path_strs())?;
         let overlay = self.stack.overlay.search_totals(shadowed)?;
@@ -27,7 +28,7 @@ impl StatsReads for LayeredStore {
         })
     }
 
-    fn term_document_counts(&self, terms: &[&str], shadowed: &[&str]) -> Result<BTreeMap<String, u64>, StoreError> {
+    fn term_document_counts(&self, terms: &[&str], shadowed: &[&str]) -> Result<BTreeMap<String, u64>, GraphError> {
         let below = Below::of(self, shadowed)?;
         let base = self.stack.base.term_document_counts(terms, &below.path_strs())?;
         let base = below.less_replaced(base, |tokens, term| tokens.iter().any(|token| token == term));
@@ -38,7 +39,7 @@ impl StatsReads for LayeredStore {
         &self,
         prefixes: &[&str],
         shadowed: &[&str],
-    ) -> Result<BTreeMap<String, u64>, StoreError> {
+    ) -> Result<BTreeMap<String, u64>, GraphError> {
         let below = Below::of(self, shadowed)?;
         let base = self.stack.base.prefix_document_counts(prefixes, &below.path_strs())?;
         let base = below.less_replaced(base, |tokens, prefix| {

@@ -112,7 +112,7 @@ fn nodes<R: NodeReads + ?Sized>(reads: &R, ids: &[String]) -> Result<Vec<Node>, 
     if ids.is_empty() {
         return Ok(Vec::new());
     }
-    reads.nodes_by_ids(&as_strs(ids))
+    Ok(reads.nodes_by_ids(&as_strs(ids))?)
 }
 
 /// The values of `pairs` listed under their keys, in read order.

@@ -1,4 +1,6 @@
 use crate::LayeredStore;
+use graph_api::LayeredRowIds;
+use graph_api::{CatalogReads, NodeReads};
 use shared::EdgeKind;
 use shared::Language;
 use shared::Provenance;
@@ -6,8 +8,6 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use store_kit::StoreError;
 use store_resolve::ranked_resolution_edges;
-use graph_api::backend::LayeredRowIds;
-use store_graph_adapter::native::{CatalogReads, NodeReads};
 use store_types::ResolutionEdge;
 
 /// How many catalog rows one page of the merged node catalog reads while collecting the language's nodes.

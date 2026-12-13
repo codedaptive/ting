@@ -8,9 +8,10 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+store-tails = { path = "../store-tails" }
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }
-shared-files = { path = "../shared-files" }
 
 [dev-dependencies]
 graph-api = { path = "../graph-api", features = ["contracts"] }
