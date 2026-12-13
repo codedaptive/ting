@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use tool_protocol::contracts::TestSavings;
+use savings_fake::TestSavings;
 
 use serde_json::json;
 use tool_protocol::SavingsSession;

@@ -1,62 +1,12 @@
 use crate::SavingsSession;
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
-
-pub type Credit = Vec<(String, String)>;
-pub type Record = (PathBuf, String, u64, u64);
-
-/// A session that observes credit requests and answers without writing to disk.
-#[derive(Default)]
-pub struct TestSavings {
-    pub counted: bool,
-    pub line_on: bool,
-    seen: Mutex<HashSet<(String, String)>>,
-    pub credits: Mutex<Vec<Credit>>,
-    pub records: Mutex<Vec<Record>>,
-}
-
-impl TestSavings {
-    /// Start a counted session with the requested display setting and an empty history.
-    pub fn new(line_on: bool) -> Self {
-        Self {
-            counted: true,
-            line_on,
-            ..Self::default()
-        }
-    }
-}
-
-impl SavingsSession for TestSavings {
-    fn counts(&self) -> bool {
-        self.counted
-    }
-    fn line_on(&self) -> bool {
-        self.line_on
-    }
-    fn credit(&self, files: &[(String, String)]) -> Vec<String> {
-        self.credits.lock().unwrap().push(files.to_vec());
-        let mut seen = self.seen.lock().unwrap();
-        files
-            .iter()
-            .filter(|pair| seen.insert((*pair).clone()))
-            .map(|pair| pair.0.clone())
-            .collect()
-    }
-    fn record(&self, folder: &Path, verb: &str, output: u64, baseline: u64) {
-        self.records
-            .lock()
-            .unwrap()
-            .push((folder.to_owned(), verb.into(), output, baseline));
-    }
-}
 
 /// Check an empty account, including the history visible to its owner after two answers.
 pub fn savings_session(
     session: &dyn SavingsSession,
     counted: bool,
     visible: bool,
-    records: impl FnOnce() -> Vec<Record>,
+    records: impl FnOnce() -> Vec<(PathBuf, String, u64, u64)>,
 ) {
     assert_eq!((session.counts(), session.line_on()), (counted, visible));
     if counted {
@@ -65,6 +15,10 @@ pub fn savings_session(
         assert_eq!(session.credit(&files), ["b", "a"]);
         assert!(session.credit(&files).is_empty());
         assert_eq!(session.credit(&[("a".into(), "2".into())]), ["a"]);
+        let batch: Vec<_> = (0..8).map(|n| (n.to_string(), "1".into())).collect();
+        assert_eq!(session.credit(&batch), ["0", "1", "2", "3", "4", "5", "6", "7"]);
+        let pair = ("new".into(), "hash".into());
+        assert_eq!(session.credit(&[pair.clone(), pair]), ["new"]);
     }
     let folder = Path::new("/repo");
     session.record(folder, "search", 1, 2);

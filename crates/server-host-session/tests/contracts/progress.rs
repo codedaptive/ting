@@ -1,13 +1,11 @@
+use super::fixture::engine;
 use super::writer::build_json;
 use ::builder::InitAnswer;
 use index_data::{IndexResult, IndexProgress};
-use project_fake::open_fake_project;
-use server_core::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::Value;
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use server_host_session::engine::Engine;
 use server_host_session::protocol::serve_lines;
 use server_host_session::protocol::Session;
 use std::io::Cursor;
@@ -62,14 +60,13 @@ impl ProjectBuilder for ProgressBuilder {
 
 /// A control session over an engine whose builder is `builder`.
 fn builder_session(builder: Arc<dyn ProjectBuilder>) -> Session {
-    let engine =
-        Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder);
+    let engine = engine(ToolRegistry::new()).with_builder(builder);
     Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
 }
 
 #[test]
 fn a_line_that_is_not_utf8_gets_a_parse_error_and_the_session_goes_on() {
-    let session = Session::new(None, &[], ToolRegistry::new());
+    let session = Session::shared(None, &[], Arc::new(engine(ToolRegistry::new())));
     let mut input = b"{\"jsonrpc\":\"2.0\",\"id\":1,\xff}\r\n".to_vec();
     input.extend_from_slice(b"{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"ping\"}\r\n");
     let mut out = Vec::new();
@@ -93,4 +90,40 @@ fn each_event_line_is_written_before_the_reply_in_order() {
     let mut expected: Vec<Value> = PROGRESS_LINES.iter().map(|l| serde_json::from_str(l).unwrap()).collect();
     expected.push(reply);
     assert_eq!(lines, expected);
+}
+
+#[test]
+fn stream_boundaries() {
+    use std::io::{self, BufReader, Read, Write};
+
+    struct Broken;
+    impl Read for Broken {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Err(io::ErrorKind::InvalidData.into())
+        }
+    }
+    impl Write for Broken {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Err(io::ErrorKind::BrokenPipe.into())
+        }
+    }
+
+    let session = builder_session(Arc::new(ProgressBuilder));
+    let mut out = Vec::new();
+    serve_lines(&session, &b"\n{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}"[..], &mut out).unwrap();
+    assert!(out.is_empty());
+    let error = serve_lines(&session, BufReader::new(Broken), &mut out).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    for request in [
+        r#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#,
+        r#"{"jsonrpc":"2.0","id":1,"method":"ccting/indexWrite","params":{"root":"/r","op":"index"}}"#,
+    ] {
+        let error = serve_lines(&session, request.as_bytes(), Broken).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::BrokenPipe);
+        let error = serve_lines(&session, request.as_bytes(), &mut [][..]).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::WriteZero);
+    }
 }

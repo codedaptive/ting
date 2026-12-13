@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use server_core::allowlist::ToolAllowlist;
 use tool_protocol::RepoAnchor;
 use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use tool_protocol::contracts::{Credit, TestSavings};
+use savings_fake::{Credit, TestSavings};
 use tool_explore::handlers::explore::{explore_definition, handle_explore};
 use tool_explore::registry::explore_tool::ExploreTool;
 use tool_nav::handlers::callers::{callers_definition, handle_callers, CallersTool};

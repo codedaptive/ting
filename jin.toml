@@ -304,6 +304,7 @@ roots = [
     "crates/resolve-synthesis-graph",
     "crates/resolve-test-request",
     "crates/resolve-vbnet",
+    "crates/savings-fake",
     "crates/search-bm25",
     "crates/search-catalog",
     "crates/search-paths",

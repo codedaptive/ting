@@ -4,8 +4,6 @@ use crate::engine::Engine;
 use ::server_core::allowlist::ToolAllowlist;
 use ::tool_protocol::RepoAnchor;
 use ::server_core::focus::session_focus_entries;
-use ::server_core::projects::OpenProjects;
-use ::server_core_tools::protocol::ToolRegistry;
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
@@ -30,13 +28,6 @@ pub struct Session {
 }
 
 impl Session {
-    /// Serve tools that need no project from a private engine. Use `Session::shared` to supply a
-    /// project opener. The default allowlist can be changed with `with_allowlist`.
-    pub fn new(anchor: Option<RepoAnchor>, focus: &[String], registry: impl Into<Arc<ToolRegistry>>) -> Session {
-        let projects = OpenProjects::new(Arc::new(|_| Err("No project opener configured.".into())), None);
-        Session::shared(anchor, focus, Arc::new(Engine::new(registry, projects)))
-    }
-
     /// A session for `anchor` with `focus` (the `--focus` values; kept as `session_focus_entries` reads them:
     /// normalised, deduplicated, empty when one is `.`) served from `engine`, which other sessions may share.
     /// Its opaque tool-state slot starts empty and belongs only to this session, not the shared engine.

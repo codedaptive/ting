@@ -1,4 +1,4 @@
-use tool_protocol::contracts::TestSavings;
+use savings_fake::TestSavings;
 use shared::test_support::TempDir;
 use tool_support_savings::count_tokens_saved;
 #[test]

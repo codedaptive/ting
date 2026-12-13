@@ -61,9 +61,11 @@ The tests for the real services and their stand-ins supply the fixture and expec
 - Tool::call distinguishes a normal answer, an error answer and a fault → tests/contracts/tools.rs::calls
 - Default call_in_session passes the same arguments and returns each answer or fault unmodified → tests/contracts/tools.rs::calls
 - ToolListing::is_listed checks exact names and rejects absent names → tests/contracts/session.rs::initial
-- Projects::open returns a handle for the process folder or reports failure → tests/contracts/projects.rs::opens
-- Projects::open_in distinguishes unset, named and unavailable request folders → tests/contracts/projects.rs::opens
-- ProjectHandle::root matches each path opened, including a second root and named folders → tests/contracts/projects.rs::opens
+- Projects::open returns a handle for the process folder → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
+- Projects::open fails for a closed root regardless of the diagnostic → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
+- Projects::open_in accepts unset and available named folders → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
+- Projects::open_in fails for an unavailable folder regardless of the diagnostic → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
+- ProjectHandle::root matches each path opened, including a second root and named folders → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
 - Each registered tool supplies a definition under its invocation name, with projectPath required on listing → ../cli-registry/tests/cases/tool_registry_tests.rs::zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required
 
 - A registry may replace a stale definition name while the tool key stays stable → ../server-core-tools/tests/contracts/schemas.rs::replacement_keeps_the_registered_name_and_position
@@ -80,12 +82,13 @@ The tests for the real services and their stand-ins supply the fixture and expec
 
 ## SavingsSession
 
-- TestSavings::new starts counted, with the chosen line setting and no records → tests/contracts/savings.rs::accounts
-- counts distinguishes counted from uncounted sessions → tests/contracts/savings.rs::accounts
-- line_on reports the display switch independently → tests/contracts/savings.rs::accounts
-- credit returns no paths for an empty list, then new paths in rank order → tests/contracts/savings.rs::accounts
-- credit skips repeated path and hash pairs and credits changed content → tests/contracts/savings.rs::accounts
-- record accepts each answer with folder, verb and counts, including zero → tests/contracts/savings.rs::accounts
+- counts reports whether the session counts savings → ../savings-fake/tests/savings.rs::accounts
+- line_on reports the display switch independently → ../savings-fake/tests/savings.rs::accounts
+- credit returns no paths for an empty list, then new paths in rank order → ../savings-fake/tests/savings.rs::accounts
+- credit skips repeated path and hash pairs and credits changed content → ../savings-fake/tests/savings.rs::accounts
+- credit handles eight ranked files in one request → ../savings-fake/tests/savings.rs::accounts
+- credit counts a repeated pair only once within a request → ../savings-fake/tests/savings.rs::accounts
+- record accepts each answer with folder, verb and counts, including zero → ../savings-fake/tests/savings.rs::accounts
 
 ## Wave 2 removes
 

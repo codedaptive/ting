@@ -1,11 +1,19 @@
 use builder::BuilderFreshness;
 use serde_json::{json, Value};
 use server_host_builder::builder::test_builder::RecordingBuilder;
+use project_fake::open_fake_project;
+use server_core::projects::OpenProjects;
+use server_core_tools::protocol::ToolRegistry;
+use server_host_session::engine::Engine;
 use server_host_session::protocol::Session;
 use std::path::Path;
 use store::location::database_path;
 
 pub(super) const HANDLER_TEXT: &str = "the handler ran";
+
+pub(super) fn engine(registry: ToolRegistry) -> Engine {
+    Engine::new(registry, OpenProjects::new(open_fake_project(), None))
+}
 
 pub(super) fn marker(root: &Path) {
     let path = database_path(root);

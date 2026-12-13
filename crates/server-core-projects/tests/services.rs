@@ -54,7 +54,7 @@ fn opens() {
     let table = OpenProjects::new(
         Arc::new(move |root| {
             if root.ends_with("closed") {
-                Err("closed".into())
+                Err(format!("Cannot open {}", root.display()))
             } else {
                 opener(root)
             }
@@ -63,7 +63,7 @@ fn opens() {
     )
     .with_opener_in(Arc::new(|root, name| {
         if name == "bad" {
-            Err("unavailable: bad".into())
+            Err(format!("No opener for {name}"))
         } else {
             open_fake_project()(root)
         }

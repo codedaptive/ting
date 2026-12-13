@@ -1,6 +1,6 @@
 //! Each tool records one estimate, independent of the line switch.
 use serde_json::json;
-use tool_protocol::contracts::TestSavings;
+use savings_fake::TestSavings;
 use super::tokens_saved_session::{args, baseline_chars, call, repo, tokens};
 
 fn record_case(name: &str, line_on: bool) {

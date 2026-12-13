@@ -15,5 +15,5 @@ tool-support-revision = { path = "../tool-support-revision" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
-tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+savings-fake = { path = "../savings-fake" }
 shared = { path = "../shared", features = ["test-support"] }

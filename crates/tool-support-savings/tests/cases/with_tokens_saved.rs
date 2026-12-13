@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use ::tool_protocol::{ToolContent, ToolResult};
 use ::tool_protocol::SavingsSession;
 
-use tool_protocol::contracts::TestSavings;
+use savings_fake::TestSavings;
 use tool_support_savings::with_tokens_saved;
 
 const SAVED_ZEROS: &str = "{\n  \"a\": 1,\n  \"saved\": {\n    \"files\": 0,\n    \"baseline_chars\": 0,\n    \"output_chars\": 0,\n    \"baseline_tokens\": 0,\n    \"output_tokens\": 0,\n    \"tokens_saved\": 0,\n    \"percent\": 0\n  }\n}";

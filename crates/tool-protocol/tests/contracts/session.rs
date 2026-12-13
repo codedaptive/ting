@@ -1,4 +1,5 @@
-use tool_protocol::contracts::{self, TestSavings};
+use savings_fake::TestSavings;
+use tool_protocol::contracts;
 use std::path::Path;
 use std::sync::Mutex;
 use tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolListing};

@@ -5,26 +5,23 @@ use std::path::Path;
 
 pub mod fresh_sync;
 mod savings;
-pub use savings::{savings_session, Credit, Record, TestSavings};
+pub use savings::savings_session;
 
 /// A handle identifies the root supplied to the opener, independent of its data folder.
 pub fn project_handle(handle: &dyn ProjectHandle, root: &Path) {
     assert_eq!(handle.root(), root);
 }
 
-/// The fixture opens two canonical paths, refuses a closed child and rejects the bad folder.
+/// The fixture opens two canonical paths and rejects a closed child or unavailable folder.
 pub fn projects(table: &dyn Projects, root: &Path) {
     for path in [root, &root.join("child")] {
         project_handle(table.open(path).unwrap().as_ref(), path);
         for folder in [None, Some("other")] {
             project_handle(table.open_in(path, folder).unwrap().as_ref(), path);
         }
-        assert_eq!(
-            table.open_in(path, Some("bad")).err().as_deref(),
-            Some("unavailable: bad")
-        );
+        assert!(table.open_in(path, Some("bad")).is_err());
     }
-    assert_eq!(table.open(&root.join("closed")).err().as_deref(), Some("closed"));
+    assert!(table.open(&root.join("closed")).is_err());
 }
 
 /// Exact membership includes supplied names and excludes absent, empty and differently cased names.

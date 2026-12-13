@@ -1,3 +1,4 @@
+use super::fixture::engine;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
@@ -8,6 +9,7 @@ use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use server_host_session::protocol::Session;
+use std::sync::Arc;
 
 fn call(session: &Session, params: Value) -> Value {
     let line = json!({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": params}).to_string();
@@ -25,7 +27,7 @@ fn allow_session(repo: &std::path::Path, allowlist: ToolAllowlist) -> Session {
     registry.register(Box::new(FailingTool));
     tool_protocol::contracts::tool(registry.get("explore").unwrap());
     tool_protocol::contracts::tool(registry.get("fail").unwrap());
-    Session::new(Some(resolve_repo_anchor(repo)), &[], registry).with_allowlist(allowlist)
+    Session::shared(Some(resolve_repo_anchor(repo)), &[], Arc::new(engine(registry))).with_allowlist(allowlist)
 }
 
 fn allow_call(session: &Session, name: &str, arguments: Value) -> Value {
@@ -60,4 +62,27 @@ fn an_allowed_tool_runs_and_with_no_allowlist_an_unlisted_tool_runs_too() {
     let open = allow_session(&repo, ToolAllowlist::told(""));
     let reply = allow_call(&open, "fail", json!({"projectPath": repo}));
     assert_eq!(reply["error"]["message"], json!("Internal error: boom"));
+}
+
+#[test]
+fn session_scope() {
+    let tmp = TempDir::new("scope");
+    let repo = init_repo(&tmp.join("repo"));
+    let mut registry = ToolRegistry::new();
+    registry.register(echo("explore"));
+    let engine = Arc::new(engine(registry));
+    for (focus, expected) in [
+        (vec!["src/", "lib", "src"], json!(["src", "lib"])),
+        (vec!["src", "."], json!([])),
+        (vec![], json!([])),
+    ] {
+        let entries = focus.into_iter().map(String::from).collect::<Vec<_>>();
+        let s = Session::shared(Some(resolve_repo_anchor(&repo)), &entries, engine.clone());
+        let args = json!({"projectPath":repo,"__cgSessionFocus":["wrong"],"__cgSessionTools":1,"_cgExploreSession":2});
+        let echo: Value = serde_json::from_str(&text_of(&allow_call(&s, "explore", args))).unwrap();
+        assert_eq!(echo["focus"], expected);
+        assert_eq!(echo["args"], json!({"projectPath":repo}));
+        assert_eq!(echo["anchorRoot"], json!(repo));
+        assert!(engine.projects.roots().is_empty());
+    }
 }

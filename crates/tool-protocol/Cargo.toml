@@ -16,4 +16,5 @@ serde_json.workspace = true
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
+savings-fake = { path = "../savings-fake" }
 tool-protocol = { path = ".", features = ["contracts"] }

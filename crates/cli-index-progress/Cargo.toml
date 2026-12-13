@@ -7,7 +7,6 @@ publish.workspace = true
 [dependencies]
 index-data = { path = "../index-data" }
 cli-support = { path = "../cli-support" }
-index = { path = "../index" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 

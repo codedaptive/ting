@@ -1,6 +1,6 @@
 //! JSON callers savings, including the checkpoint wrapper.
 use serde_json::{json, Value};
-use tool_protocol::contracts::TestSavings;
+use savings_fake::TestSavings;
 use super::tokens_saved_session::{call, repo, tokens};
 
 fn json_case(line_on: bool, checkpoint: bool, has_savings: bool) {

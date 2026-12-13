@@ -58,7 +58,8 @@ fn answers() {
         assert_eq!((answer.stdout.as_str(), answer.exit_code), ("/repo", 0));
         call.index_root = "/closed".into();
         let answer = command.answer(&call);
-        assert_eq!((answer.stderr.as_str(), answer.exit_code), ("closed", 1));
+        assert_eq!(answer.exit_code, 1);
+        assert_eq!(answer.stderr, call.projects.open(&call.index_root).err().unwrap());
     }
 }
 
