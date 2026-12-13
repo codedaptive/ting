@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 builder-ensure = { path = "../builder-ensure" }
 builder-folder = { path = "../builder-folder" }
 builder-holds = { path = "../builder-holds" }

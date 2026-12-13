@@ -1,9 +1,9 @@
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
-use ::server_core::protocol::fake_tool::echo;
-use ::server_core::protocol::fake_tool::FailingTool;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::fake_tool::echo;
+use ::server_core_tools::protocol::fake_tool::FailingTool;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};

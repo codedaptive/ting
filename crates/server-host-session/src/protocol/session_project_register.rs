@@ -3,7 +3,7 @@
 use super::absolute_param::absolute_param;
 use super::Session;
 use ::builder::registry::ProjectKind;
-use ::server_core::protocol::ErrorCode;
+use ::server_core_wire::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;

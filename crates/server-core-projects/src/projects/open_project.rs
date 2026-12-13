@@ -1,6 +1,6 @@
 //! One row of the open-project table.
 
-use super::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

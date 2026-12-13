@@ -1,6 +1,6 @@
 //! `absolute_param`: an absolute path a CLI control request carries.
 
-use ::server_core::protocol::{ErrorCode, NOT_INITIALIZED};
+use ::server_core_wire::protocol::{ErrorCode, NOT_INITIALIZED};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use ::host_lock::writer::{RebuildInProgress, rebuild_in_progress_in};

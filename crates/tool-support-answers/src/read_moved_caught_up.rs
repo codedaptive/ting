@@ -3,7 +3,7 @@
 //! No sibling test: it reads a real store and runs the real `Vcs`. The node rows of
 //! `crates/tessera/tests/tools/tool_source_branch_switch.rs` prove it.
 
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::read_one_state_moved::{read_one_state_moved, MovedRead};

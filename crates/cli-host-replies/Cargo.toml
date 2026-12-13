@@ -5,8 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-support = { path = "../cli-support" }
-server-core = { path = "../server-core" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]

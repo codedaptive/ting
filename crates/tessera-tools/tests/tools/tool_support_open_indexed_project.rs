@@ -1,3 +1,4 @@
+use tool_protocol::Projects;
 use std::sync::Arc;
 
 use ::server_core::projects::OpenProjects;

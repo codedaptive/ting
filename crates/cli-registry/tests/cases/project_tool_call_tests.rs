@@ -6,12 +6,12 @@ use persistence_kit::{
 };
 use serde_json::{json, Map, Value};
 
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::shared::test_repo::init_repo;
 use ::shared::test_support::TempDir;
 use ::shared::Language;

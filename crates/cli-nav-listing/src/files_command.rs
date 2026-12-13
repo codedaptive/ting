@@ -6,7 +6,7 @@ use super::print_files_json::print_files_json;
 use super::render_files::render_files;
 use ::cli_support::Glyphs;
 use ::shared::FileRecord;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::PROGRAM_NAME;
 use ::store::{LayerState, StateRead, StoreError};
 use ::tool_nav::handlers::files::glob_matches;

@@ -7,7 +7,7 @@
 
 use crate::{file_stale, symbol_answer_of, SymbolAnswer};
 use graph::disk::path_within_root;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::Node;
 use tool_support_project::IndexedProject;
 use tool_support_revision::bytes_hash;

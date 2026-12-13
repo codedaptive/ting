@@ -4,10 +4,12 @@ use super::absolute_param::absolute_param;
 use super::absolute_param::first_build_root;
 use super::absolute_param::not_initialized_error;
 use super::Session;
-use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
+use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor};
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::building_note::building_note;
-use ::server_core::protocol::{ErrorCode, ToolResult};
+use ::server_core_wire::protocol::building_note::building_note;
+use ::server_core_wire::protocol::ErrorCode;
+use ::tool_protocol::ToolResult;
 use ::shared::git::{canonical_path, resolve_path};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -57,7 +59,7 @@ impl Session {
         if let Some(gate) = self.engine.registry.cli_index_gate() {
             let tool = params["name"].as_str().unwrap_or_default();
             let gate_start = project_path.map(Path::new).filter(|path| path.is_absolute()).unwrap_or(&index_root);
-            if gate.uncovered(tool, gate_start, &index_root, folder, &self.engine.projects) {
+            if gate.uncovered(tool, gate_start, &index_root, folder, self.engine.projects.as_ref()) {
                 return Err(not_initialized_error(gate_start));
             }
         }

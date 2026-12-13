@@ -1,9 +1,9 @@
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::Tool;
+use ::tool_protocol::ToolCall;
+use ::server_core_tools::protocol::ToolRegistry;
+use ::tool_protocol::ToolResult;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};

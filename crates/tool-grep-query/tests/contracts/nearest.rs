@@ -1,5 +1,6 @@
 use tool_grep_query::answer_from_nearest;
-use server_core::{anchor::RepoAnchor, projects::{OpenProjects, ProjectOpener, ProjectOpenerIn}, protocol::ToolCall};
+use server_core_projects::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
+use tool_protocol::{RepoAnchor, ToolCall};
 use shared::test_support::TempDir;
 use store::{location::{database_path, database_path_in}, Store};
 use tool_support::project::{open_indexed_project, open_indexed_project_in};

@@ -4,10 +4,11 @@ use std::fs;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::{index_root_admission, RepoAnchor};
-use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::server_core_anchor::anchor::index_root_admission;
+use ::tool_protocol::RepoAnchor;
+use ::server_core_projects::projects::OpenProjects;
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::sensitive_path::validate_project_path;
 use ::tool_parse_check_syntax::xiu_parse_check::ParseCheckTool;
 use ::tool_support::handlers::error_result;

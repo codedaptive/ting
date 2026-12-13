@@ -1,5 +1,5 @@
 use crate::fixtures::{edge, node};
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::{Store, StoreBatch};

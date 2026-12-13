@@ -1,6 +1,7 @@
 //! The opener of the stand-in project.
 
-use super::{FakeProject, ProjectHandle, ProjectOpener};
+use super::{FakeProject, ProjectOpener};
+use tool_protocol::ProjectHandle;
 use std::path::Path;
 use std::sync::Arc;
 

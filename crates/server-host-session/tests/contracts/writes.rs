@@ -2,7 +2,7 @@ use super::fixture::assert_no_data_dir_env;
 use super::writer::{build_json, reply, session, FakeBuilder};
 use serde_json::json;
 use server_core::projects::{open_fake_project, OpenProjects};
-use server_core::protocol::ToolRegistry;
+use server_core_tools::protocol::ToolRegistry;
 use server_host_session::{engine::Engine, protocol::Session};
 use std::path::PathBuf;
 use std::sync::Arc;

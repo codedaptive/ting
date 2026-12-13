@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use server_core::anchor::index_root_admission;
-use server_core::protocol::ToolResult;
+use server_core_anchor::anchor::index_root_admission;
+use tool_protocol::ToolResult;
 use shared::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
 use store::location::database_path_in;

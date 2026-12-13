@@ -2,9 +2,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use ::index::{sync_repo, IndexOptions, NoSearchSink};
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall, ToolResult};
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::tool_protocol::RepoAnchor;
+use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall, ToolResult};
 use ::store::location::database_path;
 use ::store::Store;
 use ::tool_support::registry::ProjectTool;

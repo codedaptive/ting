@@ -1,6 +1,7 @@
 //! Registered explore through the server's `Tool` over real temporary indexes: the answer's structure and text, and the
 //! focus a session's call carries. MCP markup follows pinned f2b04c92 tools.ts. The parity query IDs memory-store,
 //! outbox-insert and mcp-client are goldens of a different, pinned repository, so they are not run here.
+use tool_protocol::Projects;
 use serde_json::json;
 
 use super::indexed_repo::IndexedRepo;

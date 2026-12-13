@@ -3,8 +3,8 @@
 //! No sibling test: it reads a real store and runs the real `Vcs`. The integration tests
 //! `crates/tessera/tests/tools/tool_source_branch_switch.rs` prove it through symbol and node.
 
-use server_core::projects::ProjectHandle;
-use server_core::protocol::ToolResult;
+use tool_protocol::ProjectHandle;
+use tool_protocol::ToolResult;
 use store::StateRead;
 
 use crate::folder_move::folder_move;

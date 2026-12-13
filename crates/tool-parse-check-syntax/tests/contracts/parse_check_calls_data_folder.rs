@@ -5,10 +5,10 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{SessionCall, Tool, ToolCall};
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::tool_protocol::RepoAnchor;
+use ::server_core_projects::projects::OpenProjects;
+use ::tool_protocol::{SessionCall, Tool, ToolCall};
 use ::shared::test_support::TempDir;
 use ::store::location::database_path_in;
 use ::store::Store;

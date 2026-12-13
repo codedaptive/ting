@@ -5,22 +5,15 @@ use ports::*;
 mod sessions;
 use sessions::*;
 
-use super::fake_tool::EchoTool;
+use super::{fake_tool::EchoTool, fixture::TempDir};
 #[cfg(unix)]
-use super::fixture::init_repo;
-use super::fixture::TempDir;
+use {super::fixture::init_repo, std::os::unix::net::UnixStream};
 use serde_json::{json, Value};
-use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream, UdpSocket};
-#[cfg(unix)]
-use std::os::unix::net::UnixStream;
-use std::path::Path;
-use std::sync::atomic::AtomicUsize;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{collections::HashMap, io::{BufRead, BufReader, Read, Write}};
+use std::{net::{TcpListener, TcpStream, UdpSocket}, path::Path, sync::{atomic::AtomicUsize, Arc}, time::Duration};
 use ::server_core_projects::projects::{open_fake_project, OpenProjects};
-use ::server_core_tools::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+use server_core_tools::protocol::ToolRegistry;
+use tool_protocol::{Tool, ToolCall, ToolResult};
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 

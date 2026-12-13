@@ -2,7 +2,7 @@
 //! session's fresh-sync handle, on the project it opened.
 
 use super::{answer_module_path, handle_module_path, module_path_tool::ModulePathTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

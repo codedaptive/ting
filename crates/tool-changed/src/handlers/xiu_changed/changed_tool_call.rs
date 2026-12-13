@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `answer_changed` on the project it opened.
 
 use super::{answer_changed, changed_tool::ChangedTool, handle_changed};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

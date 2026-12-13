@@ -1,5 +1,5 @@
 use cli_support_server::open_failure_reason;
-use ::server_core::protocol::{ToolContent, ToolResult};
+use ::tool_protocol::{ToolContent, ToolResult};
 use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
 
 fn answer(texts: &[String], is_error: bool) -> ToolResult {

@@ -5,9 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-support-server = { path = "../cli-support-server" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 
 [dev-dependencies]

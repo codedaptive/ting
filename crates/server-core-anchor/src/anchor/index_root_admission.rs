@@ -1,6 +1,7 @@
 //! The session's admission check of the index a call would be answered from.
 
-use super::{is_inside_anchor, RepoAnchor};
+use super::is_inside_anchor;
+use tool_protocol::RepoAnchor;
 use std::path::Path;
 
 /// None when the index rooted at `index_root` belongs to the anchor's repository; otherwise the guidance to

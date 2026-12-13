@@ -2,7 +2,7 @@
 //! No sibling test: it reads a real store. `zit_index_state_unsettled_has_no_rows` and the callers rows of
 //! crates/tessera/tests/tools/tool_index_state.rs prove it.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::one_state_text::one_state_text;

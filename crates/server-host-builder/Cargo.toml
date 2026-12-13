@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-server-core-fresh = { path = "../server-core-fresh" }
+tool-protocol = { path = "../tool-protocol" }
 builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
 watch-sync = { path = "../watch-sync" }

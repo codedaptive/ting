@@ -6,9 +6,9 @@
 
 use serde_json::{json, Map, Value};
 use ::repo_state_worktrees::WorktreeIndexMismatch;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::RepoAnchor;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::project_tool::ProjectTool;
 use ::cli_registry::tool_registry;

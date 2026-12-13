@@ -1,12 +1,12 @@
 //! `Session::dispatch`: the reply to one JSON-RPC message by its method.
 
-use ::server_core::protocol::error_reply;
-use ::server_core::protocol::error_reply_named;
-use ::server_core::protocol::result_reply;
-use ::server_core::protocol::server_info;
-use ::server_core::protocol::ErrorCode;
+use ::server_core_wire::protocol::error_reply;
+use ::server_core_wire::protocol::error_reply_named;
+use ::server_core_wire::protocol::result_reply;
+use ::server_core_wire::protocol::server_info;
+use ::server_core_wire::protocol::ErrorCode;
 use super::Session;
-use ::server_core::protocol::PROTOCOL_VERSION;
+use ::server_core_wire::protocol::PROTOCOL_VERSION;
 use ::server_core::instructions::SERVER_INSTRUCTIONS;
 use serde_json::{json, Value};
 

@@ -4,7 +4,7 @@ mod integration {
     use index::{index_repo, IndexOptions};
     use search::search::corpus::SearchWriter;
     use server_core::projects::OpenProjects;
-    use server_core::protocol::{
+    use tool_protocol::{
         CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSync, FreshSyncError, FreshSyncRace,
     };
     use shared::test_support::TempDir;

@@ -1,6 +1,6 @@
 //! `not_found_completeness`: whether an answer for a symbol not found may be missing it.
 
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use source_files::load_scan_config;
 use store::reference_tail::reference_name_tail;
 use store::StoreError;

@@ -1,6 +1,6 @@
 //! `file_view_parts`: the parts of a `node` file answer, read in one state.
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{Node, PROGRAM_NAME};
 use ::graph::disk::path_within_root;
 use ::graph::graph::reader::GraphReader;

@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+server-core-tools = { path = "../server-core-tools" }
 cli-host = { path = "../cli-host" }
 cli-index = { path = "../cli-index" }
 cli-nav = { path = "../cli-nav" }
 search = { path = "../search" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 tool-blast = { path = "../tool-blast" }
 tool-changed = { path = "../tool-changed" }
 tool-explore = { path = "../tool-explore" }
@@ -25,6 +25,8 @@ tool-suspects = { path = "../tool-suspects" }
 tool-symbol = { path = "../tool-symbol" }
 
 [dev-dependencies]
+server-core = { path = "../server-core" }
+tool-protocol = { path = "../tool-protocol" }
 persistence-kit.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

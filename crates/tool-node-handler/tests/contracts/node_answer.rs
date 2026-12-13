@@ -1,4 +1,4 @@
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::{Node, NodeKind};
 use ::tool_support::handlers::test_graph::{source_project, symbol};
 use serde_json::{json, Map, Value};

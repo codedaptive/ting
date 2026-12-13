@@ -3,7 +3,7 @@
 use serde_json::{Map, Value};
 
 use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::answer_in_one_state;
 use ::tool_support::project::IndexedProject;
 

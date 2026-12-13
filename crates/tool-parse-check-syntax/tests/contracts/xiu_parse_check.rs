@@ -3,9 +3,9 @@
 use std::fs;
 use std::sync::Arc;
 
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{Tool, ToolCall};
+use ::tool_protocol::RepoAnchor;
+use ::server_core_projects::projects::OpenProjects;
+use ::tool_protocol::{Tool, ToolCall};
 use ::tool_parse_check_syntax::xiu_parse_check::{parse_check_definition, ParseCheckTool};
 use serde_json::{json, Value};
 

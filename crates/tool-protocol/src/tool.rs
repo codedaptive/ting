@@ -1,7 +1,9 @@
-//! The one trait a tool implements to be served: the seam between the server and the tools lane.
+//! The interface and guarded inputs for one MCP tool.
 
-use super::{SessionCall, ToolCall, ToolResult};
-use serde_json::Value;
+use crate::{Projects, RepoAnchor, SessionCall, ToolResult};
+use serde_json::{Map, Value};
+use std::path::PathBuf;
+use std::sync::Arc;
 
 /// One MCP tool. The server lists its definition and hands it every call that passed the session's guard
 /// (required `projectPath`, repo anchor), so a tool never sees a call outside the session's repository. The
@@ -26,4 +28,24 @@ pub trait Tool: Send + Sync {
     fn call_in_session(&self, call: &ToolCall, _session: &SessionCall<'_>) -> Result<ToolResult, String> {
         self.call(call)
     }
+}
+
+/// A guarded call that lets a tool open projects through the host's interface.
+#[derive(Clone)]
+pub struct ToolCall {
+    /// The call's `projectPath`, absolute: resolved against the session's launch directory, inside the anchor.
+    pub project_path: PathBuf,
+    /// The session's focus: normalised directories relative to the repository root, empty for none. A tool
+    /// resolves them against the root of the worktree its index belongs to, so one spelling holds in every
+    /// worktree of the repository.
+    pub focus: Vec<String>,
+    /// The call's wire arguments with `projectPath` replaced by `project_path` (so every layer below sees one
+    /// spelling) and the fork's internal session keys removed (a client cannot set them).
+    pub args: Map<String, Value>,
+    /// The session's anchor, for the admission check of the index a call is answered from
+    /// (`server::anchor::index_root_admission`).
+    pub anchor: RepoAnchor,
+    /// The server's open-project table: a tool opens the project it answers from here (`Projects::open`),
+    /// so every session of the server shares one handle per project and the idle close applies to it.
+    pub projects: Arc<dyn Projects>,
 }

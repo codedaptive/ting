@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use serde_json::{Map, Value};
 
 use ::graph::graph::traversal::Subgraph;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::focus::focus_prefixes_of_call;

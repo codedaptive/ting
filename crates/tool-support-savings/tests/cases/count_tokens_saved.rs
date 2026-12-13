@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use serde_json::json;
-use server_core::savings::SavingsSession;
+use tool_protocol::SavingsSession;
 
 use tool_support_savings::count_tokens_saved;
 

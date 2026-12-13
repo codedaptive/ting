@@ -3,7 +3,7 @@
 
 use crate::explore_parts::{ExploreRead, Settled};
 use ::store::{StateRead, StoreError};
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use tool_explore_session::ExploreEmission;
 use tool_support_answers::{folder_move, stale_layer_read};
 use tool_support_arguments::tool_failure;

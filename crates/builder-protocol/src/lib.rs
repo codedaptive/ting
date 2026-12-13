@@ -14,4 +14,4 @@ pub use maintenance::{MaintenanceReport, MaintenanceStep, StepOutcome};
 pub use messages::{BuilderFreshness, BuilderPush, BuilderReply, BuilderToServer};
 pub use outcomes::{CatchUpOutcome, EnsureOutcome, SeedOutcome, UnbuiltDirectory, REBUILD_IN_PROGRESS_MESSAGE};
 pub use progress::BuildProgress;
-pub use sync::{PathsSync, RefusalReason, RefusedPath, SyncAnswer};
+pub use sync::SyncAnswer;

@@ -2,10 +2,10 @@
 
 use crate::engine::Engine;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::focus::session_focus_entries;
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 

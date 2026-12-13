@@ -1,12 +1,13 @@
 //! The server's ensure gate and the lifecycle guidance a call must answer before its handler runs, in one folder.
 
-use ::server_core::protocol::building_note::building_note;
-use ::server_core::protocol::insert_bounded::insert_bounded;
+use ::server_core_wire::protocol::building_note::building_note;
+use ::server_core_tools::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
 use ::shared::git::{canonical_path, git_root_by_stat};
-use ::server_core::anchor::{RepoAnchor, index_root_admission, select_index_root_for_call};
-use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
-use ::server_core::protocol::unseeded_worktree_note::unseeded_worktree_note;
+use ::tool_protocol::RepoAnchor;
+use ::server_core::anchor::{index_root_admission, select_index_root_for_call};
+use ::server_core_wire::protocol::unbuilt_directory_note::unbuilt_directory_note;
+use ::server_core_wire::protocol::unseeded_worktree_note::unseeded_worktree_note;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::host_lock::writer::REBUILD_LOCK_FILE;

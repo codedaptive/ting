@@ -1,5 +1,5 @@
 use super::sync::synced;
-use ::server_core_fresh::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
 use builder::SyncAnswer;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};

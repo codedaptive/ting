@@ -3,7 +3,7 @@
 //! same writes), and the last step of `write_xiu_answer` for every Xiu command.
 
 use ::cli_support::write_partial_index_sign;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 

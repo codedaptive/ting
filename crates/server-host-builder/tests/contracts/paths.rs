@@ -1,5 +1,5 @@
-use ::builder::{PathsSync, RefusalReason, RefusedPath};
-use ::server_core_fresh::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
+use tool_protocol::{FreshSync, FreshSyncError};
 use ::watch_sync::WatchSyncError;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::{Path, PathBuf};

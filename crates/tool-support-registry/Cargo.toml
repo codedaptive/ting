@@ -5,9 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+server-core-allowlist = { path = "../server-core-allowlist", optional = true }
+server-core-anchor = { path = "../server-core-anchor" }
+server-core-projects = { path = "../server-core-projects", optional = true }
+server-core-selection = { path = "../server-core-selection" }
+tool-protocol = { path = "../tool-protocol" }
 repo-state = { path = "../repo-state" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support-arguments = { path = "../tool-support-arguments" }
@@ -18,8 +22,10 @@ tool-support-project = { path = "../tool-support-project" }
 tool-support-savings = { path = "../tool-support-savings" }
 
 [dev-dependencies]
+server-core-projects = { path = "../server-core-projects" }
+server-core-allowlist = { path = "../server-core-allowlist" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 
 [features]
-test-support = ["shared/test-support", "tool-support-arguments/test-support", "tool-support-project/test-support"]
+test-support = ["dep:server-core-projects", "dep:server-core-allowlist", "shared/test-support", "tool-support-arguments/test-support", "tool-support-project/test-support"]

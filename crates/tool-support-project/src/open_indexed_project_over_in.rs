@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 
 use crate::indexed_project::IndexedProject;
 

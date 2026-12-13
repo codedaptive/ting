@@ -1,6 +1,6 @@
 //! `append_partial_index_sign`: the partial-index sign added to a partial folder's answer.
 
-use ::server_core::protocol::{ToolContent, ToolResult};
+use ::tool_protocol::{ToolContent, ToolResult};
 
 use crate::PARTIAL_INDEX_SIGN;
 

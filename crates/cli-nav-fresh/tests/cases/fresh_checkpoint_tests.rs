@@ -1,6 +1,6 @@
 use cli_nav_fresh::fresh_checkpoint;
 use repo_state::{fake_vcs::FakeVcs, Revision};
-use server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};

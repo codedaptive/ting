@@ -1,6 +1,6 @@
 //! `refusal_words`: why the builder refused a path, in plain words.
 
-use ::builder::RefusalReason;
+use ::tool_protocol::RefusalReason;
 
 /// The plain sentence `changed` answers for a refused path's reason (server spec rule 38).
 pub fn refusal_words(reason: RefusalReason) -> &'static str {

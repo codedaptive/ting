@@ -1,58 +1,35 @@
 use serde_json::{json, Value};
-use server_core_wire::protocol::CliCommandRequest;
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+use server_core_wire::protocol::{error_reply, error_reply_named, result_reply, server_info, ErrorCode};
 
 #[test]
-fn cli_command_request_wire_shape() {
-    let full = json!({"command": "callers", "args": ["main", "--json"], "launchDir": "/l", "start": "/l/s",
-                      "startIsRoot": true, "glyphs": {"unicode": true}, "env": {"NO_COLOR": "1"}, "stdin": "x"});
-    let request = CliCommandRequest {
-        command: "callers".into(),
-        args: vec!["main".into(), "--json".into()],
-        launch_dir: PathBuf::from("/l"),
-        start: PathBuf::from("/l/s"),
-        start_is_root: true,
-        folder: None,
-        glyphs: json!({"unicode": true}),
-        env: BTreeMap::from([("NO_COLOR".to_string(), "1".to_string())]),
-        stdin: Some("x".into()),
-    };
-    assert_eq!(serde_json::to_value(&request).unwrap(), full);
-    assert_eq!(serde_json::from_value::<CliCommandRequest>(full).unwrap(), request);
-
-    let bare = json!({"command": "files", "args": [], "launchDir": "/l", "start": "/l"});
-    let defaulted = serde_json::from_value::<CliCommandRequest>(bare).unwrap();
-    assert_eq!(
-        (defaulted.start_is_root, defaulted.glyphs, defaulted.env.len(), defaulted.stdin),
-        (false, json!(null), 0, None)
-    );
-    assert!(serde_json::from_value::<CliCommandRequest>(json!({"command": "files"})).is_err());
+fn errors() {
+    for (code, number) in [
+        (ErrorCode::ParseError, -32700),
+        (ErrorCode::InvalidRequest, -32600),
+        (ErrorCode::MethodNotFound, -32601),
+        (ErrorCode::InvalidParams, -32602),
+        (ErrorCode::InternalError, -32603),
+    ] {
+        for id in [Value::Null, json!(0), json!("id")] {
+            let mut expected = json!({"jsonrpc":"2.0","id":id,"error":{"code":number,"message":"Ω\n"}});
+            assert_eq!(error_reply(id.clone(), code, "Ω\n"), expected);
+            expected["error"]["data"] = json!({"errorName":"Locked"});
+            assert_eq!(error_reply_named(id, code, "Ω\n", "Locked"), expected);
+        }
+    }
 }
 
 #[test]
-fn cli_command_request_folder_wire_form() {
-    let base = || json!({"command": "files", "args": [], "launchDir": "/l", "start": "/l"});
-    let with = |folder: Value| {
-        let mut params = base();
-        params["folder"] = folder;
-        params
-    };
-    // (case, params read, folder read)
-    let reads = [
-        ("absent", base(), None),
-        ("null", with(Value::Null), None),
-        ("named", with(json!(".custom")), Some(".custom")),
-    ];
-    for (case, params, folder) in reads {
-        let request = serde_json::from_value::<CliCommandRequest>(params).unwrap();
-        assert_eq!(request.folder.as_deref(), folder, "{case}");
+fn replies() {
+    for result in [Value::Null, json!({"text":"a\nb"}), json!([])] {
+        assert_eq!(
+            result_reply(json!("id"), result.clone()),
+            json!({"jsonrpc":"2.0","id":"id","result":result})
+        );
     }
-    // (case, folder written, the wire's `folder` key)
-    let writes = [("None", None, None), ("Some", Some(".custom"), Some(json!(".custom")))];
-    for (case, folder, key) in writes {
-        let mut request = serde_json::from_value::<CliCommandRequest>(base()).unwrap();
-        request.folder = folder.map(String::from);
-        assert_eq!(serde_json::to_value(&request).unwrap().get("folder").cloned(), key, "{case}");
-    }
+}
+
+#[test]
+fn identity() {
+    assert_eq!(server_info(), json!({"name":"ccting","version":env!("CARGO_PKG_VERSION")}));
 }

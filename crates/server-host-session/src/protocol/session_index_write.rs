@@ -8,7 +8,7 @@ use crate::builder::ProjectBuilder;
 use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::{folder_key, OpenProjects};
-use ::server_core::protocol::ErrorCode;
+use ::server_core_wire::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;

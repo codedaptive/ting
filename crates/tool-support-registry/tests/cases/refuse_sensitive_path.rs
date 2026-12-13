@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use server_core::anchor::select_index_root_for_call;
+use server_core_selection::anchor::select_index_root_for_call;
 use shared::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
 

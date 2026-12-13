@@ -5,7 +5,7 @@
 //! through the tool registry.
 
 use super::{answer_inline_check, handle_inline_check, inline_check_tool::InlineCheckTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

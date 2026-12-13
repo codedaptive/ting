@@ -1,7 +1,7 @@
 //! Read failures are tool failures; no graph or filesystem error is disguised as a successful miss.
 use crate::FileSnapshot;
 use graph::disk::path_within_root;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use tool_explore_dedup::file_fingerprint;
 use tool_support_project::IndexedProject;
 use tool_support_revision::is_stale;

@@ -7,8 +7,8 @@ use cli_nav_options::nav_command_form;
 use super::signed_answer::signed_answer;
 use cli_nav_support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
 use ::cli_support::{GlyphChoice, Glyphs};
-use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::tool_protocol::Projects;
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::tool_support::project::with_indexed_project;
 use std::io::Write;
 use std::path::Path;
@@ -37,7 +37,7 @@ impl CliCommand for NavCliCommand {
                 &request.args,
                 &call.index_root,
                 request.folder.as_deref(),
-                &call.projects,
+                call.projects.as_ref(),
                 &choice.glyphs(),
                 &mut out,
                 &mut err,
@@ -60,7 +60,7 @@ fn answer_command(
     args: &[String],
     root: &Path,
     folder: Option<&str>,
-    projects: &OpenProjects,
+    projects: &dyn Projects,
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,

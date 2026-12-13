@@ -1,6 +1,6 @@
 //! `in_one_state`: a C1 or C2 JSON answer given with the index state it is read in.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::{answer_json_in_one_state, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};

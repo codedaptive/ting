@@ -6,7 +6,7 @@ use super::print_cycles_json::print_cycles_json;
 use super::print_cycles_text::print_cycles_text;
 use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::store::StateRead;
 use ::tool_support::completeness::{
     stale_files, state_completeness, unsettled_json, unsettled_text, used_records,

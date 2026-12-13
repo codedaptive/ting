@@ -1,6 +1,7 @@
 use super::fixture::{assert_no_data_dir_env, marker, marker_in};
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};

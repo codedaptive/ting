@@ -1,7 +1,7 @@
 use super::writer::reply;
 use ::builder::{SeedOutcome, SyncAnswer};
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::json;
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};

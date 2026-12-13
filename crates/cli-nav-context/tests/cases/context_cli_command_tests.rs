@@ -5,7 +5,7 @@ use ::cli_support::{GlyphChoice, ASCII_GLYPHS};
 use ::index::{index_repo, IndexOptions};
 use ::search::search::corpus::SearchWriter;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
+use ::tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use ::shared::test_support::TempDir;
 use ::store::{location::database_path, Store};
 use ::tool_explore::explore::context::{

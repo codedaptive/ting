@@ -68,6 +68,7 @@ server-core-anchor = { path = "../server-core-anchor" }
 server-core-projects = { path = "../server-core-projects" }
 server-core-selection = { path = "../server-core-selection" }
 server-core-tools = { path = "../server-core-tools" }
+tool-protocol = { path = "../tool-protocol" }
 server-core-wire = { path = "../server-core-wire" }
 server-host-builder = { path = "../server-host-builder" }
 server-host-daemon = { path = "../server-host-daemon" }

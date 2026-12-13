@@ -2,7 +2,7 @@
 
 use super::control_request_with_progress::control_request;
 use super::ControlFailure;
-use ::server_core_wire::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 

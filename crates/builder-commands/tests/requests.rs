@@ -25,7 +25,8 @@ fn fixture() -> Arc<ServiceShared> {
 
 use builder_commands::{catch_up_layer, init_root, remove_index_root, sync_paths_root, sync_root};
 use builder_holds::{Hold, HoldPhase};
-use builder_protocol::{CatchUpOutcome, RefusalReason};
+use builder_protocol::CatchUpOutcome;
+use tool_protocol::RefusalReason;
 use builder_registry::{pin_project, registered_project_of};
 use std::{fs, path::Path};
 use store::{location::database_path_in, Store};

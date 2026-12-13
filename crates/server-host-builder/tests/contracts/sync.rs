@@ -1,5 +1,5 @@
 use ::builder::{BuildAnswer, SyncAnswer};
-use ::server_core_fresh::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
+use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::{Path, PathBuf};

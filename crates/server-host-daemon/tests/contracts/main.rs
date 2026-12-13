@@ -1,5 +1,5 @@
 use server_core::projects::{open_fake_project, OpenProjects};
-use server_core::protocol::ToolRegistry;
+use server_core_tools::protocol::ToolRegistry;
 use server_host_daemon::daemon::{Daemon, DaemonStartError, ServerLock, ServerPaths, TING};
 use server_host_session::engine::Engine;
 use shared::test_repo::TempDir;

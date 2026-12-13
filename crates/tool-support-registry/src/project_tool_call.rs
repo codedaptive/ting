@@ -1,7 +1,7 @@
 //! `Tool` requires these methods in one implementation; project execution is shared in `answer_call`.
 use crate::project_tool::ProjectTool;
 use serde_json::Value;
-use server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use tool_support_checkpoint::with_answer_checkpoint_properties;
 
 impl Tool for ProjectTool {

@@ -1,6 +1,6 @@
 use crate::guard_paths::guard_paths;
 use builder_holds::{await_job, HoldKey, ServiceShared, ServiceState, SyncHold};
-use builder_protocol::PathsSync;
+use tool_protocol::PathsSync;
 use builder_queue::JobKind;
 use index::SyncResult;
 use std::path::Path;

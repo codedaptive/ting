@@ -13,9 +13,9 @@ use ::index_search::NoSearchSink;
 use ::ccvcslib::{GitVcs, Vcs};
 use ::search_writer::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use ::store::{location::database_path, location::DEFAULT_INDEX_DIR, schema::INDEXED_AT_COMMIT_KEY, Store};
 use ::tool_support::project::open_indexed_project;
 

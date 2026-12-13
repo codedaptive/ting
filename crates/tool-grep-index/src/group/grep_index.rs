@@ -1,5 +1,5 @@
 use super::{assign_ids::assign_ids, group_hits::group_hits, saved_for::saved_for};
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use crate::fresh::check_paths;
 use crate::result::GrepResult;
 use ::tool_support::text_search::search_stage;

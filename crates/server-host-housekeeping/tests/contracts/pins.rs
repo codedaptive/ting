@@ -1,5 +1,6 @@
+use tool_protocol::Projects;
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use server_host_housekeeping::DaemonHousekeeping;

@@ -1,4 +1,4 @@
-//! The server's session policy, project handles and tool protocol.
+//! The server's session policy, project table and launch settings.
 
 pub use server_core_allowlist::allowlist;
 /// The session's repository boundary and the indexes it can use.
@@ -8,5 +8,4 @@ pub mod anchor {
 }
 pub use server_core_focus::focus;
 pub use server_core_projects::projects;
-pub use server_core_tools::{protocol, savings};
 pub use server_core_wire::{instructions, serve_env};

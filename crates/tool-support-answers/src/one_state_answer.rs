@@ -1,7 +1,7 @@
 //! `OneStateAnswer`: what a tool's read in one state of the index gives, before its footer is added.
 //! No sibling test: a plain type. `one_state_text_tests.rs` proves how each arm is answered.
 
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use shared::FileRecord;
 
 use tool_support_completeness::Completeness;

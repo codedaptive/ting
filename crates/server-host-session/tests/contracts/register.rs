@@ -1,6 +1,6 @@
 use ::builder::registry::{ProjectKind, RegisteredProject};
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};

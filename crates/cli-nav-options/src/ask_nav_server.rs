@@ -5,7 +5,7 @@
 use super::nav_command_form::nav_command_form;
 use cli_nav_support::{nav_error, not_initialized_text};
 use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
-use ::server_core::protocol::CliCommandRequest;
+use ::tool_protocol::CliCommandRequest;
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;

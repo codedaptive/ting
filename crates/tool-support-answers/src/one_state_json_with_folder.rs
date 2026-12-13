@@ -2,7 +2,7 @@
 //! and, when the folder's revision has moved, the folder's own revision.
 
 use serde_json::{json, Value};
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use store::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;

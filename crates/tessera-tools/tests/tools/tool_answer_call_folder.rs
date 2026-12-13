@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 use ::repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
-use ::server_core::protocol::{SessionCall, ToolResult};
+use ::tool_protocol::{SessionCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
 use ::store::Store;

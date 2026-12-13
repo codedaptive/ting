@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::server_core::savings::SavingsSession;
+use ::tool_protocol::SavingsSession;
 
 use crate::read_baseline_files::read_baseline_files;
 use crate::saved_line::saved_line;

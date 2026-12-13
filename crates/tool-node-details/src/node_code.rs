@@ -1,6 +1,6 @@
 //! `node_code`: a node's source lines as they are on disk now.
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::graph::disk::path_within_root;
 use ::tool_support::project::IndexedProject;

@@ -9,7 +9,7 @@
 use crate::indexes_path;
 use graph::disk::path_within_root;
 use serde_json::{json, Value};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use std::collections::BTreeSet;
 use std::path::Path;
 use tool_support_project::IndexedProject;

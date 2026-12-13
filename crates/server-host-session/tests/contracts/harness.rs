@@ -3,10 +3,10 @@
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::Tool;
+use ::tool_protocol::ToolCall;
+use ::server_core_tools::protocol::ToolRegistry;
+use ::tool_protocol::ToolResult;
 use serde_json::{json, Value};
 use server_host_builder::builder::test_builder::RecordingBuilder;
 use server_host_builder::builder::ProjectBuilder;

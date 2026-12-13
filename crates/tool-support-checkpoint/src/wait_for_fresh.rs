@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use ::server_core::protocol::FreshSyncError;
+use ::tool_protocol::FreshSyncError;
 
 use crate::{FreshWait, READ_ONLY_SYNC_ERROR};
 

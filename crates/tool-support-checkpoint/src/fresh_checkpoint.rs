@@ -3,8 +3,8 @@
 
 use std::time::{Duration, Instant};
 
-use server_core::projects::ProjectHandle;
-use server_core::protocol::FreshSync;
+use tool_protocol::ProjectHandle;
+use tool_protocol::FreshSync;
 use shared::git::default_vcs;
 
 use crate::synced_fresh_wait::synced_fresh_wait;

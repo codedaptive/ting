@@ -1,4 +1,4 @@
-use ::server_core::protocol::{Tool, ToolResult};
+use ::tool_protocol::{Tool, ToolResult};
 use repo_state::WorktreeIndexMismatch;
 use serde_json::{json, Map, Value};
 use tool_support_project::IndexedProject;
@@ -25,8 +25,8 @@ mod integration {
     use super::*;
     use crate::index_root_fixture_tests::open_table;
     use crate::index_root_fixture_tests::wire_call;
-    use ::server_core::allowlist::ToolAllowlist;
-    use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall};
+    use ::server_core_allowlist::allowlist::ToolAllowlist;
+    use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall};
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
     use tool_support_project::test_project::TestProject;

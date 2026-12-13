@@ -1,3 +1,4 @@
+use tool_protocol::Projects;
 use ::server_core_projects::projects::{open_fake_project, OpenProjects};
 use ::shared::test_repo::TempDir;
 use server_host_housekeeping::housekeeping::run_housekeeping_pass;

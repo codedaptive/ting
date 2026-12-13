@@ -5,7 +5,7 @@ use crate::build_explore_with_capabilities::build_explore_with_capabilities;
 use crate::explore_parts::ExploreRead;
 use ::store::{StateRead, StoreError};
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use tool_explore_session::ExploreProjectState;
 use tool_support_answers::folder_move;
 use tool_support_project::IndexedProject;

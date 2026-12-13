@@ -1,5 +1,5 @@
 use cli_nav_fresh::settle_fresh_sync;
-use server_core::protocol::FreshSyncError;
+use tool_protocol::FreshSyncError;
 use std::sync::mpsc;
 
 #[test]

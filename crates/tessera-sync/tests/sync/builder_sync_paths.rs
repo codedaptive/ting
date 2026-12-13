@@ -4,7 +4,8 @@ use std::path::Path;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use ::builder_protocol::{EnsureOutcome, PathsSync, RefusalReason, RefusedPath};
+use ::builder_protocol::EnsureOutcome;
+use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
 use ::builder_process_client::{BuilderClient, BuilderClientOptions};
 use ::source_files_validation::PROJECT_CONFIG_FILENAME;
 use ::store_location::database_path;

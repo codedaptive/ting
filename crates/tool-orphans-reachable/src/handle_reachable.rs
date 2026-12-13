@@ -5,7 +5,7 @@
 
 use super::answer_reachable;
 use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 

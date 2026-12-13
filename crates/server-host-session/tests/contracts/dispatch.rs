@@ -1,8 +1,8 @@
 use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
 use ::server_core::instructions::SERVER_INSTRUCTIONS;
-use ::server_core::protocol::fake_tool::echo;
-use ::server_core::protocol::ToolRegistry;
-use ::server_core::protocol::PROTOCOL_VERSION;
+use ::server_core_tools::protocol::fake_tool::echo;
+use ::server_core_tools::protocol::ToolRegistry;
+use ::server_core_wire::protocol::PROTOCOL_VERSION;
 use serde_json::{json, Value};
 use server_host_session::protocol::Session;
 

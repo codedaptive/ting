@@ -4,7 +4,7 @@
 //! integration tests call `answer_orphaned_by` directly.
 
 use super::{answer_orphaned_by, handle_orphaned_by, OrphanedByTool};
-use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 

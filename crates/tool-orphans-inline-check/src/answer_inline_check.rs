@@ -6,7 +6,7 @@
 //! `zit_xiu_inline_check_stale_call_site` and the rest) proves it.
 
 use super::read_inline_check::read_inline_check;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{
     answer_json_in_one_state, answer_json_in_one_state_caught_up, required_string, OneStateAnswer,

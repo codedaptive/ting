@@ -12,8 +12,8 @@ use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+use ::tool_protocol::RepoAnchor;
+use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use ::store::location::database_path;
 use ::store::Store;
 

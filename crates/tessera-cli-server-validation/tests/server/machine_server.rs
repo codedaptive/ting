@@ -17,10 +17,10 @@ use ::server_host_daemon::daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use ::server_core_projects::projects::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;
-use ::server_core_tools::protocol::Tool;
-use ::server_core_tools::protocol::ToolCall;
+use tool_protocol::Tool;
+use tool_protocol::ToolCall;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_core_tools::protocol::ToolResult;
+use tool_protocol::ToolResult;
 
 /// Opens the call's project through the server's table and answers its root and the session's focus.
 struct OpensProject;

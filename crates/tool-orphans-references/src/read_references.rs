@@ -7,7 +7,7 @@ use tool_orphans_io::{search_project, ProjectIo};
 use crate::references::{find_references, Place};
 use tool_orphans_store::orphans_store_over;
 use ::graph::disk::path_within_root;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, used_records};
 use ::tool_support::handlers::xiu::{file_stale, files_json, SymbolId};

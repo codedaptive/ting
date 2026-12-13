@@ -1,10 +1,10 @@
 use std::sync::Arc;
 use serde_json::json;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::shared::Language;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::test_project::TestProject;

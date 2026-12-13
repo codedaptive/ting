@@ -3,9 +3,9 @@
 use super::ProjectEnsureOutcome;
 use ::builder::registry::{ProjectKind, RegisteredProject};
 use ::builder::{
-    BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, MaintenanceReport, PathsSync, SeedOutcome,
-    SyncAnswer,
+    BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, MaintenanceReport, SeedOutcome, SyncAnswer,
 };
+use ::tool_protocol::PathsSync;
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
 use std::time::Duration;

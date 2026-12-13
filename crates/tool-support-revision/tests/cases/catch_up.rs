@@ -1,5 +1,5 @@
-use ::server_core::protocol::{FreshSync, FreshSyncError};
-use server_core::projects::ProjectHandle;
+use ::tool_protocol::{FreshSync, FreshSyncError};
+use tool_protocol::ProjectHandle;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tool_support_project::test_project::TestProject;

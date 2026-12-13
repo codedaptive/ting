@@ -5,10 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 server-host-exchange = { path = "../server-host-exchange" }
 server-host-launch = { path = "../server-host-launch" }
 server-host-proxy = { path = "../server-host-proxy" }
-server-core-wire = { path = "../server-core-wire" }
 builder = { path = "../builder" }
 ccsrv-ipc.workspace = true
 host-lock = { path = "../host-lock" }

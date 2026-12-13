@@ -5,6 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
+server-core-tools = { path = "../server-core-tools" }
+server-core-wire = { path = "../server-core-wire" }
 server-host-builder = { path = "../server-host-builder" }
 server-host-maintenance = { path = "../server-host-maintenance" }
 builder = { path = "../builder" }
@@ -22,8 +25,8 @@ watch-sync = { path = "../watch-sync" }
 server-host-builder = { path = "../server-host-builder", features = ["test-support"] }
 host-lock = { path = "../host-lock", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
-server-core = { path = "../server-core", features = ["test-support"] }
+server-core-tools = { path = "../server-core-tools", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 
 [features]
-test-support = ["repo-state/test-support", "shared/test-support", "server-host-builder/test-support", "server-core/test-support"]
+test-support = ["repo-state/test-support", "shared/test-support", "server-host-builder/test-support", "server-core-tools/test-support"]

@@ -7,7 +7,7 @@ publish.workspace = true
 [dependencies]
 repo-state = { path = "../repo-state" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
+tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared" }
 tool-node-details = { path = "../tool-node-details" }
 tool-node-file = { path = "../tool-node-file" }

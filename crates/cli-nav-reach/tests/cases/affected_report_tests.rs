@@ -4,7 +4,7 @@
 use cli_nav_reach::affected_report;
 use cli_nav_support::NavArgs;
 use ::cli_support::ASCII_GLYPHS;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::store::{IndexCompletion, StateRead};
 use cli_nav_support::{empty_file_record, write_empty_files};

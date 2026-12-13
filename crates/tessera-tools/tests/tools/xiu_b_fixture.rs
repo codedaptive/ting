@@ -1,7 +1,7 @@
 //! Real indexed files shared by the Xiu Part B tests.
 
 use serde_json::{Map, Value};
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 
 use crate::indexed_repo::IndexedRepo;
@@ -22,7 +22,7 @@ pub fn repo() -> IndexedRepo {
     IndexedRepo::new("xiu-b", FILES)
 }
 
-pub type Answer = fn(&IndexedProject, &Map<String, Value>, Option<&dyn ::server_core::protocol::FreshSync>) -> ToolResult;
+pub type Answer = fn(&IndexedProject, &Map<String, Value>, Option<&dyn ::tool_protocol::FreshSync>) -> ToolResult;
 
 pub fn answer(repo: &IndexedRepo, handler: Answer, args: Value) -> Value {
     let project = repo.project();

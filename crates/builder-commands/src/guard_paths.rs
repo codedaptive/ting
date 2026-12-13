@@ -1,4 +1,4 @@
-use builder_protocol::{RefusalReason, RefusedPath};
+use tool_protocol::{RefusalReason, RefusedPath};
 use index::{path_scope_in, ScopeVerdict};
 use shared::git::canonical_path;
 use std::path::{Component, Path, PathBuf};

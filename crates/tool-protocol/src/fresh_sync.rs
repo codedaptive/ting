@@ -1,7 +1,7 @@
-//! `FreshSync`: a handle a tool uses to have a root synced before it answers.
+//! How a tool requests a sync and receives its outcome.
 
-use super::{FreshSyncError, FreshSyncRace};
 use std::path::Path;
+use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
 /// A way to bring one root's index up to date on demand, lent to a tool for one call through `SessionCall`: the
@@ -34,7 +34,25 @@ pub trait FreshSync: Send + Sync {
     /// the refused ones each with its reason, and how many files the sync added, changed or removed. The accepted
     /// and refused lists are the shape `changed` answers in (server spec rule 38). The default, for a handle with no
     /// builder, is `NoBuilder`.
-    fn sync_paths(&self, _root: &Path, _paths: &[String]) -> Result<::builder::PathsSync, FreshSyncError> {
+    fn sync_paths(&self, _root: &Path, _paths: &[String]) -> Result<crate::PathsSync, FreshSyncError> {
         Err(FreshSyncError::NoBuilder)
     }
+}
+
+/// Why a fresh sync did not run to completion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FreshSyncError {
+    /// Another writer holds the root's lock; its message is kept.
+    LockContended(String),
+    /// The builder failed or is down; its message is kept.
+    Failed(String),
+    /// No builder can sync this session's roots.
+    NoBuilder,
+}
+
+/// `Done`: the sync's answer came within the bound, as `sync_now` answers. `StillRunning`: the bound passed first;
+/// the sync keeps running, and the receiver yields its answer when it ends, or disconnects if it ends with none.
+pub enum FreshSyncRace {
+    Done(Result<usize, FreshSyncError>),
+    StillRunning(Receiver<Result<usize, FreshSyncError>>),
 }

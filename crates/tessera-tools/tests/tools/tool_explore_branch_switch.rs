@@ -25,9 +25,9 @@ use ::index_search::NoSearchSink;
 use ::ccvcslib::GitVcs;
 use ::search_writer::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
-use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use ::store::{location::database_path, schema::{INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY}, Store};
 use ::tool_support::project::open_indexed_project;
 

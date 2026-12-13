@@ -3,7 +3,7 @@
 use cli_nav_affected::AffectedCliCommand;
 use ::cli_support::{GlyphChoice, ASCII_GLYPHS};
 use ::server_core::projects::OpenProjects;
-use ::server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
+use ::tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use ::tool_support::project::open_indexed_project;
 use std::sync::Arc;
 use ::index::{index_repo, IndexOptions};

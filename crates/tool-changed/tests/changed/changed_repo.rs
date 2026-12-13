@@ -5,10 +5,10 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
-use ::server_core::protocol::{FreshSync, SessionCall, Tool, ToolCall, ToolResult};
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::tool_protocol::RepoAnchor;
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
+use ::tool_protocol::{FreshSync, SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::{Store, StoreBatch};

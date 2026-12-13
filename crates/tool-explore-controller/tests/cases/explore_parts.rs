@@ -1,5 +1,5 @@
 use crate::explore_test_fixture::{project, SOURCE};
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use std::cell::RefCell;
 use std::path::Path;
 use std::sync::Mutex;

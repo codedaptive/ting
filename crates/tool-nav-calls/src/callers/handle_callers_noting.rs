@@ -4,7 +4,7 @@ use std::cell::RefCell;
 
 use serde_json::{Map, Value};
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::clamped_number;
 use ::tool_support::handlers::required_string;
 use ::tool_support::handlers::symbols::neighbour_answer_noting;

@@ -9,7 +9,7 @@ use tool_orphans_verdict::call_site_side_effects;
 use tool_orphans_references::references::Place;
 use ::extract::{arg_side_effects, CallPosition};
 use ::graph::disk::path_within_root;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::Language;
 use ::tool_support::project::IndexedProject;
 use std::collections::HashMap;

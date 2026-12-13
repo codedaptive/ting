@@ -432,6 +432,7 @@ roots = [
     "crates/tool-orphans-verdict",
     "crates/tool-parse-check-paths",
     "crates/tool-parse-check-syntax",
+    "crates/tool-protocol",
     "crates/tool-status-facts",
     "crates/tool-status-report",
     "crates/tool-support-answers",

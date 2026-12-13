@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 
-use ::server_core::protocol::CliCommandRequest;
+use ::tool_protocol::CliCommandRequest;
 
 use super::planned::Planned;
 

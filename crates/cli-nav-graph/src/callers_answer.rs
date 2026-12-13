@@ -7,7 +7,7 @@ use cli_nav_answers::{guidance_answer, not_found_line, print_graph_json, state_m
 use cli_nav_traversal::{read_graph_answer, GraphAnswer};
 use super::unlinked_callers_text::unlinked_callers_text;
 use ::cli_support::Glyphs;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{

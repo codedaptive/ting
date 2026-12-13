@@ -1,6 +1,6 @@
 //! The inside/outside rule of the repo anchor.
 
-use super::RepoAnchor;
+use tool_protocol::RepoAnchor;
 use ::shared::git::canonical_with_missing_tail;
 use ::shared::git::git_common_dir;
 use ::shared::git::is_same_or_below;

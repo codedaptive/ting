@@ -1,5 +1,5 @@
 use crate::{normalize_grep_prefix, rank_paths, searchable_paths, GrepOptions, GrepTruncated, RawSearchResult};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use std::collections::HashMap;
 use tool_support_focus::in_focus;
 use tool_support_hits::{line_hits, line_regex, text_bytes, CappedHits, GrepError};

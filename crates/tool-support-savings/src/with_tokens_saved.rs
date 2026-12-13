@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use serde_json::Value;
-use server_core::protocol::ToolResult;
-use server_core::savings::SavingsSession;
+use tool_protocol::ToolResult;
+use tool_protocol::SavingsSession;
 
 use crate::count_tokens_saved::count_tokens_saved;
 

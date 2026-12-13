@@ -1,4 +1,4 @@
-use ::server_core::protocol::{ToolContent, ToolResult};
+use ::tool_protocol::{ToolContent, ToolResult};
 use serde_json::{json, Map, Value};
 use tool_support_checkpoint::{append_checkpoint_footer, AnswerCheckpoint, Dirty};
 

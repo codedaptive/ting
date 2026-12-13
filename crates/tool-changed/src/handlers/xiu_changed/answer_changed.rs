@@ -1,8 +1,8 @@
 //! `answer_changed`: Xiu's A4 answer, the accepted paths re-read into the index now.
 
 use super::{changed_json, refusal_words};
-use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{FreshSync, FreshSyncError, ToolResult};
+use ::tool_protocol::ProjectHandle;
+use ::tool_protocol::{FreshSync, FreshSyncError, ToolResult};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
 use ::tool_support::project::IndexedProject;

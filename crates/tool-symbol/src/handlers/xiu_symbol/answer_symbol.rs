@@ -1,8 +1,8 @@
 //! `answer_symbol`: Xiu's A1 answer, one symbol's place, byte span, file hash and source, caught up first when its
 //! file is behind or the folder's revision moved.
 
-use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::ProjectHandle;
+use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::symbols::SymbolMatches;
 use ::tool_support::handlers::xiu::{

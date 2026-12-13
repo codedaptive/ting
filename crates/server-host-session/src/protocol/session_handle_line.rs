@@ -1,7 +1,7 @@
 //! `Session::handle_line`: one line of the wire in, at most one line out.
 
 use super::Session;
-use ::server_core::protocol::{error_reply, ErrorCode};
+use ::server_core_wire::protocol::{error_reply, ErrorCode};
 use serde_json::Value;
 
 impl Session {

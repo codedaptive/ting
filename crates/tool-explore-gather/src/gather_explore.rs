@@ -3,7 +3,7 @@ use crate::{explore_file_exists, normalize_query_spelling, seed_explore_names, E
 use graph::graph::cobol_copybooks::find_named_copybooks;
 use graph::graph::reader::GraphReader;
 use search::search::paths::{extract_query_paths, QueryPathOptions};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::NodeKind;
 use std::collections::{HashMap, HashSet};
 use tool_explore_retrieval::{find_relevant_context, FindRelevantContextOptions};

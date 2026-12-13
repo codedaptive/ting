@@ -2,9 +2,9 @@
 //! session focus or without, and the text of an answer that is not an error.
 
 use serde_json::Value;
-use ::server_core_anchor::anchor::RepoAnchor;
-use ::server_core_tools::protocol::ToolCall;
-use ::server_core_tools::protocol::ToolResult;
+use ::tool_protocol::RepoAnchor;
+use tool_protocol::ToolCall;
+use tool_protocol::ToolResult;
 use ::cli::registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;

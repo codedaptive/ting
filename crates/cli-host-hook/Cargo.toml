@@ -5,16 +5,17 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 cli-host-engine = { path = "../cli-host-engine" }
 cli-host-frontload = { path = "../cli-host-frontload" }
 cli-host-injection = { path = "../cli-host-injection" }
 cli-host-prompts = { path = "../cli-host-prompts" }
 cli-support = { path = "../cli-support" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 
 [dev-dependencies]
+server-core = { path = "../server-core" }
 index = { path = "../index" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

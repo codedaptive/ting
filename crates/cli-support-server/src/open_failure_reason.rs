@@ -1,6 +1,6 @@
 //! The reason in a server answer that says the index exists but could not be opened.
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
 
 // The line the server appends to an index it cannot open (`call.projects.open` failing in

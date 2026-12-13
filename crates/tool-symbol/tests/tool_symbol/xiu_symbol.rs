@@ -1,4 +1,4 @@
-use ::server_core::protocol::FreshSyncError;
+use ::tool_protocol::FreshSyncError;
 use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;
@@ -111,7 +111,7 @@ fn zit_symbol_stale_past_bound() {
             json!({"symbol":"alpha"}),
             missed
                 .as_ref()
-                .map(|sync| sync as &dyn ::server_core::protocol::FreshSync),
+                .map(|sync| sync as &dyn ::tool_protocol::FreshSync),
         ))
         .unwrap();
         assert_eq!(

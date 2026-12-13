@@ -1,7 +1,7 @@
 //! `tool_registry`: the tools the server serves.
 
 mod xiu;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
 use ::tool_changed::handlers::xiu_changed::{changed_definition, handle_changed, ChangedTool};
 use ::tool_nav::handlers::callees::callees_definition;

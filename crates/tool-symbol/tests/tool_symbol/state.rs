@@ -1,7 +1,7 @@
 use crate::indexed_repo::IndexedRepo;
 use crate::xiu_session::{call, symbol_tool, symbols_in_tool, ALPHA};
 use serde_json::{json, Value};
-use server_core::protocol::Tool;
+use tool_protocol::Tool;
 
 #[test]
 fn invalid_operands_are_refused_before_the_index_read() {

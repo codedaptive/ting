@@ -1,7 +1,7 @@
 mod integration {
     use cli_host_forms::ToolFormIndexGate;
     use server_core::projects::OpenProjects;
-    use server_core::protocol::CliIndexGate;
+    use tool_protocol::CliIndexGate;
     use shared::{test_repo::init_repo, Language};
     use std::sync::Arc;
     use tool_support::project::open_indexed_project;

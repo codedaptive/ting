@@ -1,4 +1,4 @@
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use server_host_session::protocol::frame_awaits_reply;
 use server_host_session::protocol::Session;
 

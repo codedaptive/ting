@@ -1,6 +1,7 @@
 use crate::client::BuilderClient;
 use crate::rpc::client_rpc;
-use builder_protocol::{BuilderRequest, PathsSync, SyncAnswer};
+use builder_protocol::{BuilderRequest, SyncAnswer};
+use tool_protocol::PathsSync;
 use watch_sync::WatchSyncError;
 
 impl BuilderClient {

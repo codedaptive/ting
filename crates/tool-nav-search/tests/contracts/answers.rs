@@ -1,6 +1,6 @@
 use serde_json::{json, Map, Value};
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::shared::NodeKind;
 use ::tool_support::handlers::test_graph::graph_project;
 use ::tool_support::handlers::test_graph::symbol;

@@ -1,6 +1,7 @@
 //! The one call guard of a session: the required `projectPath` and the repo anchor (spec items 4 and 6).
 
-use super::{is_inside_anchor, RepoAnchor, MISSING_PROJECT_PATH_TEXT};
+use super::{is_inside_anchor, MISSING_PROJECT_PATH_TEXT};
+use tool_protocol::RepoAnchor;
 use ::shared::git::resolve_path;
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};

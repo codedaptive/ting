@@ -2,7 +2,7 @@
 
 use super::cli_command_answer::cli_command_answer;
 use super::ControlFailure;
-use ::server_core_wire::protocol::{CliCommandAnswer, CliCommandRequest};
+use ::tool_protocol::{CliCommandAnswer, CliCommandRequest};
 use std::path::Path;
 
 /// The output and exit code the machine server of `state_dir` computes for `request` (`cli_command_answer`, which

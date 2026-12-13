@@ -2,7 +2,7 @@
 
 use super::{orphans_text, read_orphans_args};
 use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};

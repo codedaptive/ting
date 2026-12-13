@@ -7,7 +7,7 @@ publish.workspace = true
 [dependencies]
 search = { path = "../search" }
 serde_json.workspace = true
-server-core = { path = "../server-core" }
+tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared", optional = true }
 source-files = { path = "../source-files", optional = true }
 store = { path = "../store" }

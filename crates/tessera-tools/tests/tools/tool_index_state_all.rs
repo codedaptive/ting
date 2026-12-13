@@ -1,7 +1,7 @@
 //! Index-state text and JSON answers and stale-source behavior through the tools' public handlers.
 
 use serde_json::{json, Value};
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use tool_explore::handlers::explore::handle_explore::handle_explore;
 use tool_grep::handlers::grep::handle_grep::handle_grep;
 use tool_nav::handlers::files::handle_files::handle_files;

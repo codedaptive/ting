@@ -7,11 +7,11 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use serde_json::Value;
-use ::server_core::anchor::RepoAnchor;
+use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::Store;

@@ -2,7 +2,8 @@ use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Map, Value};
-use server_core_anchor::anchor::{resolve_repo_anchor, session_call_guard, RepoAnchor, MISSING_PROJECT_PATH_TEXT};
+use server_core_anchor::anchor::{resolve_repo_anchor, session_call_guard, MISSING_PROJECT_PATH_TEXT};
+use tool_protocol::RepoAnchor;
 use std::path::PathBuf;
 
 fn args(value: Value) -> Map<String, Value> {

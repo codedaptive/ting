@@ -1,8 +1,8 @@
 //! Build an answer from a session's history and record its completed emission.
 use repo_state::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
-use server_core::protocol::{SessionCall, ToolResult};
+use tool_protocol::ProjectHandle;
+use tool_protocol::{SessionCall, ToolResult};
 use std::cell::RefCell;
 use tool_explore_controller::{explore_parts, handle_explore_with_capabilities};
 use tool_explore_session::{view_for_project, ExploreSessionState};

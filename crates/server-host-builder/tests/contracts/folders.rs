@@ -1,5 +1,6 @@
-use ::builder::{PathsSync, SyncAnswer};
-use ::server_core_fresh::protocol::FreshSync;
+use ::tool_protocol::PathsSync;
+use ::builder::SyncAnswer;
+use tool_protocol::FreshSync;
 use ::watch_sync::WatchSyncError;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::Path;

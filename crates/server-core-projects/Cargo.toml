@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 server-core-selection = { path = "../server-core-selection" }
 shared = { path = "../shared" }
 store = { path = "../store" }

@@ -1,11 +1,11 @@
 use tool_grep_handler::{grep_definition, GrepTool, handle_grep};
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::projects::OpenProjects;
-use ::server_core::projects::ProjectOpener;
-use ::server_core::protocol::SessionCall;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::tool_protocol::RepoAnchor;
+use ::server_core_projects::projects::OpenProjects;
+use ::server_core_projects::projects::ProjectOpener;
+use ::tool_protocol::SessionCall;
+use ::tool_protocol::Tool;
+use ::tool_protocol::ToolCall;
 
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 
 mod integration {
     use super::*;
-    use ::server_core::protocol::{FreshSync, FreshSyncError};
+    use ::tool_protocol::{FreshSync, FreshSyncError};
     use ::store::StoreBatch;
     use std::path::{Path, PathBuf};
 

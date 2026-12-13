@@ -3,9 +3,9 @@
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use ::server_core_tools::protocol::Tool;
-use ::server_core_tools::protocol::ToolCall;
-use ::server_core_tools::protocol::ToolResult;
+use tool_protocol::Tool;
+use tool_protocol::ToolCall;
+use tool_protocol::ToolResult;
 
 pub struct EchoTool {
     pub calls: Arc<AtomicUsize>,

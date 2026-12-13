@@ -2,9 +2,9 @@
 //! focus. tests/validation includes this file by path for its botlink tests.
 
 use serde_json::{json, Value};
-use ::server_core_tools::protocol::Tool;
-use ::server_core_tools::protocol::ToolCall;
-use ::server_core_tools::protocol::ToolResult;
+use tool_protocol::Tool;
+use tool_protocol::ToolCall;
+use tool_protocol::ToolResult;
 
 pub(crate) struct Echo;
 

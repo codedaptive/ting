@@ -1,9 +1,9 @@
 use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::anchor::index_root_admission;
-use ::server_core::anchor::nearest_index_root_in;
-use ::server_core::projects::ProjectHandle;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::server_core_anchor::anchor::index_root_admission;
+use ::server_core_selection::anchor::nearest_index_root_in;
+use ::tool_protocol::ProjectHandle;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::error_result;
 use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
 use ::tool_support::project::with_indexed_project;

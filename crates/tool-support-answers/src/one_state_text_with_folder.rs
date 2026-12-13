@@ -1,7 +1,7 @@
 //! `one_state_text_with_folder`: a tool's text answer from its one-state read, ending with the state it was read from
 //! and, when the folder's revision has moved, the folder's own revision.
 
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use store::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;

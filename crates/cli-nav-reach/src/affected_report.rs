@@ -11,7 +11,7 @@ use super::print_affected::print_affected;
 use cli_nav_support::{answer_stale_layer, js_parse_int, warn_rebuild_in_progress, NavArgs};
 use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::shared::{is_test_path, Edge, FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};

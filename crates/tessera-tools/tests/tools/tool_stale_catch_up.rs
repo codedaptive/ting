@@ -6,8 +6,8 @@ use std::sync::Mutex;
 use serde_json::{json, Value};
 use ::cli_registry::tool_registry;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall};
+use ::tool_protocol::RepoAnchor;
+use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall};
 
 use crate::indexed_repo::IndexedRepo;
 use crate::tool_fresh::SyncingFreshSync;

@@ -4,7 +4,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 
 use ::cli_support::GlyphChoice;
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 
 use cli_host_frontload::{FrontloadProbes, StoreProbes};
 use cli_host_prompts::hook_plan;
@@ -75,7 +75,7 @@ impl PromptHookCliCommand {
             &mut request.stdin.as_deref().unwrap_or_default().as_bytes(),
             planned,
             probes,
-            &ServedHookEngine { projects: &call.projects, folder: request.folder.as_deref() },
+            &ServedHookEngine { projects: call.projects.as_ref(), folder: request.folder.as_deref() },
             &choice.glyphs(),
             &mut out,
             &mut err,

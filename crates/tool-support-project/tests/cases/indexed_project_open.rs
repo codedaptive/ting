@@ -1,5 +1,5 @@
 use graph::graph::reader::GraphReader;
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::test_support::TempDir;
 use shared::Language;
 use store::location::database_path;

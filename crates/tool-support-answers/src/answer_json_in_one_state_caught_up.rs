@@ -5,7 +5,7 @@
 //! (`zit_xiu_references_stale_file_omits_places` among them), xiu_reachable.rs, xiu_orphaned_by.rs and
 //! xiu_inline_check.rs.
 
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::one_state_json::one_state_json;

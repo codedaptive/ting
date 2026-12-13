@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use ::server_core::protocol::{ToolContent, ToolResult};
-use ::server_core::savings::SavingsSession;
+use ::tool_protocol::{ToolContent, ToolResult};
+use ::tool_protocol::SavingsSession;
 
 use crate::count_tokens_saved::TestSavings;
 use tool_support_savings::with_tokens_saved;

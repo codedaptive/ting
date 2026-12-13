@@ -3,7 +3,7 @@
 
 use cli_nav_race::raced_fresh_wait;
 use ::repo_state::Vcs;
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::tool_support::checkpoint::{checkpoint_of_wait, AnswerCheckpoint};
 use std::path::Path;
 use std::sync::mpsc::Receiver;

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use ::source_files::load_scan_config;
 use ::store::Store;
 use ::store::StoreError;

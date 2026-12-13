@@ -1,7 +1,7 @@
 //! `settle_fresh_sync`: after the checkpoint, wait for a sync still running at the `--fresh` bound (fork 4fdda779
 //! cli.ts:165-187, finishFreshWait).
 
-use ::server_core::protocol::FreshSyncError;
+use ::tool_protocol::FreshSyncError;
 use std::io::Write;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;

@@ -2,7 +2,7 @@
 use crate::handle_explore_with_capabilities::handle_explore_with_capabilities;
 use repo_state::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
-use server_core::protocol::ToolResult;
+use tool_protocol::ToolResult;
 use std::cell::RefCell;
 use tool_support_project::IndexedProject;
 

@@ -96,7 +96,7 @@ fn check_deleted_id(label: &str, caught: bool) {
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
     let syncing = SyncingFreshSync::default();
     let missed = MissedFreshSync::new(Ok(0));
-    let sync: &dyn ::server_core::protocol::FreshSync = if caught { &syncing } else { &missed };
+    let sync: &dyn ::tool_protocol::FreshSync = if caught { &syncing } else { &missed };
     let answer: Value =
         serde_json::from_str(&text(&repo, &symbol_tool(), json!({"symbol":"src/a.rs::alpha"}), Some(sync))).unwrap();
     if caught {

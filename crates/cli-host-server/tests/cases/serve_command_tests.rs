@@ -2,7 +2,7 @@ use ::cli_support::test_out::SharedOut;
 use ::cli_support::glyphs_for_terminal;
 use cli_host_server::serve_command;
 use ::cli_support::ServeEnv;
-use ::server_core::protocol::ToolRegistry;
+use ::server_core_tools::protocol::ToolRegistry;
 use std::io::Cursor;
 use std::path::Path;
 

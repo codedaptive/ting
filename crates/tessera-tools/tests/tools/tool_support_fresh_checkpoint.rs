@@ -1,6 +1,6 @@
 use ::tool_support::checkpoint::fresh_checkpoint;
 use ::tool_support::project::test_project::TestProject;
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 

@@ -10,9 +10,9 @@ use std::path::Path;
 
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
-use ::server_core::anchor::RepoAnchor;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::RepoAnchor;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::cli_registry::tool_registry;

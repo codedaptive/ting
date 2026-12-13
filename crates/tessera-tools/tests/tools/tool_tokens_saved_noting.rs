@@ -2,7 +2,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::store::location::database_path;
 use ::store::schema::INDEXED_AT_COMMIT_KEY;
 use ::store::{Store, StoreBatch};

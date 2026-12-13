@@ -1,6 +1,7 @@
 //! Test-only: an opener whose projects count their opens and closes, so a test sees when the table lets go.
 
-use server_core_projects::projects::{ProjectHandle, ProjectOpener, ProjectOpenerIn};
+use tool_protocol::ProjectHandle;
+use server_core_projects::projects::{ProjectOpener, ProjectOpenerIn};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};

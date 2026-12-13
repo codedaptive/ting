@@ -1,7 +1,7 @@
 //! `handle_parse_check`: A3's answer from the call's arguments and the project's language mappings.
 
 use super::parse_check_json;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::{error_result, required_string};
 use serde_json::{Map, Value};
 use std::path::Path;

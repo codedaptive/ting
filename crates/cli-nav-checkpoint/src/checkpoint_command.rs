@@ -5,7 +5,7 @@ use super::checkpoint_help::checkpoint_help;
 use super::failed::failed;
 use super::parse_checkpoint_args::parse_checkpoint_args;
 use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
-use ::server_core::protocol::CliCommandRequest;
+use ::tool_protocol::CliCommandRequest;
 use ::shared::git::resolve_path;
 use std::io::Write;
 use std::path::Path;

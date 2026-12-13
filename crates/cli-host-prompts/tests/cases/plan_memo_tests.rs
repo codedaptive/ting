@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use server_core::protocol::CliCommandRequest;
+use tool_protocol::CliCommandRequest;
 
 use cli_host_frontload::FrontloadPlan;
 use cli_host_prompts::Gate;

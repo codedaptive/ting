@@ -4,9 +4,9 @@
 use crate::explore_parts_answer::answer;
 use crate::explore_parts_read::read_explore;
 use crate::explore_parts_settled::settled;
-use ::server_core::protocol::{FreshSync, ToolResult};
+use ::tool_protocol::{FreshSync, ToolResult};
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use shared::FileRecord;
 use std::cell::RefCell;
 use store::StateRead;

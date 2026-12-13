@@ -3,7 +3,7 @@
 use crate::explore_tool::ExploreTool;
 use crate::handle_explore_in_session::handle_explore_in_session;
 use serde_json::Value;
-use server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use tool_support_checkpoint::with_answer_checkpoint_properties;
 
 impl Tool for ExploreTool {

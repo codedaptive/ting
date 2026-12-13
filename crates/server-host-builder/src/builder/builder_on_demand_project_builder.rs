@@ -5,9 +5,8 @@ use super::builder_slot::{client, running, slot, BuilderSlot};
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{
-    BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer,
-};
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, SeedOutcome, SyncAnswer};
+use ::tool_protocol::PathsSync;
 use std::path::Path;
 use std::time::Duration;
 

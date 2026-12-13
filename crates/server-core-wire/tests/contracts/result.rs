@@ -1,21 +1,32 @@
-use serde_json::json;
-use server_core_wire::protocol::{ToolContent, ToolResult};
+use server_core_wire::protocol::building_note::building_note;
+use server_core_wire::protocol::unbuilt_directory_note::unbuilt_directory_note;
+use server_core_wire::protocol::unseeded_worktree_note::unseeded_worktree_note;
+use std::path::Path;
 
 #[test]
-fn is_error_is_on_the_wire_only_when_set() {
-    let ok = ToolResult { content: vec![ToolContent { kind: "text".into(), text: "a".into() }], is_error: false };
-    assert_eq!(serde_json::to_value(&ok).unwrap(), json!({"content": [{"type": "text", "text": "a"}]}));
-    let err = ToolResult { is_error: true, ..ok.clone() };
-    assert_eq!(
-        serde_json::to_value(&err).unwrap(),
-        json!({"content": [{"type": "text", "text": "a"}], "isError": true})
-    );
+fn pending() {
+    let note = building_note(Path::new("/repo"));
+    assert!(note.contains("/repo") && note.contains("retry Ting here later"));
+    assert!(note.contains("Read/Grep/Glob"));
 }
 
 #[test]
-fn reads_back_with_or_without_is_error() {
-    let r: ToolResult = serde_json::from_value(json!({"content": []})).unwrap();
-    assert!(!r.is_error);
-    let r: ToolResult = serde_json::from_value(json!({"content": [], "isError": true})).unwrap();
-    assert!(r.is_error);
+fn failed_or_refused() {
+    let note = |reason| unbuilt_directory_note(Path::new("/requested"), Path::new("/outer"), reason);
+    let failed = note(None);
+    assert_eq!(failed, note(Some("")));
+    assert!(failed.contains("failed") && failed.contains("restarts"));
+    let refused = note(Some("private"));
+    assert!(refused.contains("private") && !refused.contains("failed"));
+    for text in [failed, refused] {
+        assert!(text.contains("/requested") && text.contains("/outer"));
+        assert!(text.contains("Read/Grep/Glob") && text.contains(" init"));
+    }
+}
+
+#[test]
+fn unseeded() {
+    let note = unseeded_worktree_note(Path::new("/requested"), Path::new("/worktree"));
+    assert!(note.contains("/requested") && note.contains("/worktree"));
+    assert!(note.contains("tries again") && note.contains(" init"));
 }

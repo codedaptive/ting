@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use crate::project_tool::ProjectTool;
 use repo_state::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
-use server_core::projects::ProjectHandle;
-use server_core::protocol::{SessionCall, ToolCall, ToolResult};
+use tool_protocol::ProjectHandle;
+use tool_protocol::{SessionCall, ToolCall, ToolResult};
 use tool_support_project::IndexedProject;
 use tool_support_savings::with_tokens_saved;
 

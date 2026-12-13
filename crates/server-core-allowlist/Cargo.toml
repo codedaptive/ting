@@ -3,3 +3,6 @@ name = "server-core-allowlist"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[dependencies]
+tool-protocol = { path = "../tool-protocol" }

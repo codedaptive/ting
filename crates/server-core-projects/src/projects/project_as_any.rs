@@ -1,6 +1,6 @@
 //! A project handle as `Any`, so a caller can reach the concrete handle behind the trait object.
 
-use super::ProjectHandle;
+use tool_protocol::ProjectHandle;
 use std::any::Any;
 
 /// The handle upcast to `&dyn Any` (`Any` is a supertrait of `ProjectHandle`). The caller downcasts it to the

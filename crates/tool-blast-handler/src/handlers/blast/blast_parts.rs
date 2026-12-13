@@ -2,7 +2,7 @@
 
 use super::{run_blast, BlastArgs, CheckedBlast};
 use tool_blast_radius::BlastReport;
-use ::server_core::projects::ProjectHandle;
+use ::tool_protocol::ProjectHandle;
 use crate::jin::{jin_json, jin_lines, jin_tests_for, JinTest};
 use tool_blast_render::{json_report, markdown_report, text_report};
 use ::tool_support::completeness::used_records;

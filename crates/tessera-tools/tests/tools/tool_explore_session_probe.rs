@@ -7,10 +7,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
-use ::server_core::protocol::SessionCall;
-use ::server_core::protocol::Tool;
-use ::server_core::protocol::ToolCall;
-use ::server_core::protocol::ToolResult;
+use ::tool_protocol::SessionCall;
+use ::tool_protocol::Tool;
+use ::tool_protocol::ToolCall;
+use ::tool_protocol::ToolResult;
 use ::tool_explore::explore::session::ExploreEmission;
 use ::tool_explore::explore::session::ExploreSessionState;
 

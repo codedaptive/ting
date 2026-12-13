@@ -2,8 +2,8 @@ mod changed_repo;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use ::builder::{PathsSync, RefusalReason, RefusedPath};
-use ::server_core::protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
+use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::{FileRecord, Language};
 use ::store::location::database_path;
 use ::store::{Store, StoreBatch};
