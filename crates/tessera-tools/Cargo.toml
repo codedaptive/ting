@@ -1,0 +1,55 @@
+[package]
+name = "tessera-tools"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# The two 20,000-node release measurements are opt-in.
+measurements = []
+
+[dev-dependencies]
+ccvcslib.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+builder-seed = { path = "../builder-seed", features = ["test-support"] }
+cli-registry = { path = "../cli-registry" }
+graph-hierarchy = { path = "../graph-hierarchy" }
+graph-lookup = { path = "../graph-lookup" }
+graph-queries = { path = "../graph-queries" }
+graph-reader = { path = "../graph-reader" }
+graph-store = { path = "../graph-store" }
+graph-traversal = { path = "../graph-traversal" }
+index-build = { path = "../index-build" }
+index-engine = { path = "../index-engine" }
+index-git = { path = "../index-git" }
+index-overlay = { path = "../index-overlay" }
+index-project = { path = "../index-project" }
+index-search = { path = "../index-search" }
+index-types = { path = "../index-types" }
+repo-state-freshness = { path = "../repo-state-freshness" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
+search-bm25 = { path = "../search-bm25" }
+search-catalog = { path = "../search-catalog" }
+search-rank = { path = "../search-rank" }
+search-reader = { path = "../search-reader" }
+search-sidecar = { path = "../search-sidecar" }
+search-text = { path = "../search-text" }
+search-writer = { path = "../search-writer" }
+server-core = { path = "../server-core" }
+server-host-session = { path = "../server-host-session" }
+shared = { path = "../shared" }
+source-files-config = { path = "../source-files-config" }
+source-files-content = { path = "../source-files-content" }
+source-files-limits = { path = "../source-files-limits" }
+source-files-paths = { path = "../source-files-paths" }
+source-files-validation = { path = "../source-files-validation" }
+store = { path = "../store" }
+tool-blast = { path = "../tool-blast" }
+tool-explore = { path = "../tool-explore" }
+tool-grep = { path = "../tool-grep" }
+tool-nav = { path = "../tool-nav" }
+tool-node = { path = "../tool-node" }
+tool-orphans = { path = "../tool-orphans" }
+tool-status = { path = "../tool-status", features = ["test-support"] }
+tool-support = { path = "../tool-support", features = ["test-support"] }
