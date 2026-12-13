@@ -1,0 +1,15 @@
+[package]
+name = "source-files-limits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+tree-sitter.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tree-sitter-rust.workspace = true

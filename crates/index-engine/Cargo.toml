@@ -1,0 +1,31 @@
+[package]
+name = "index-engine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+index-changes = { path = "../index-changes" }
+index-frameworks = { path = "../index-frameworks" }
+index-git = { path = "../index-git" }
+index-rebind = { path = "../index-rebind" }
+index-replacement = { path = "../index-replacement" }
+index-resolution = { path = "../index-resolution" }
+index-search = { path = "../index-search" }
+index-stamps = { path = "../index-stamps" }
+index-status = { path = "../index-status" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+repo-state = { path = "../repo-state" }
+resolve = { path = "../resolve" }
+resolve-base = { path = "../resolve-base" }
+search = { path = "../search" }
+serde_json.workspace = true
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+watcher = { path = "../watcher" }
+
+[dev-dependencies]
+index-build = { path = "../index-build", features = ["test-support"] }
+repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared" }

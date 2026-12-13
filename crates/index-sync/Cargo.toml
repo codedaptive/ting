@@ -1,0 +1,10 @@
+[package]
+name = "index-sync"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+index-types = { path = "../index-types" }
+resolve = { path = "../resolve" }
+store = { path = "../store" }

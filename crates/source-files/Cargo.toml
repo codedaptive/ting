@@ -5,20 +5,20 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-ccvcslib.workspace = true
-ignore.workspace = true
-regex.workspace = true
-sha2.workspace = true
-shared = { path = "../shared" }
-tree-sitter.workspace = true
-
-[target.'cfg(unix)'.dependencies]
-libc.workspace = true
-
-[dev-dependencies]
-serde_json.workspace = true
-shared = { path = "../shared", features = ["test-support"] }
-tree-sitter-rust.workspace = true
+source-files-config = { path = "../source-files-config" }
+source-files-content = { path = "../source-files-content" }
+source-files-cpp = { path = "../source-files-cpp" }
+source-files-discovery = { path = "../source-files-discovery" }
+source-files-git = { path = "../source-files-git" }
+source-files-ignore = { path = "../source-files-ignore" }
+source-files-js = { path = "../source-files-js" }
+source-files-language = { path = "../source-files-language" }
+source-files-limits = { path = "../source-files-limits" }
+source-files-liquid = { path = "../source-files-liquid" }
+source-files-pascal = { path = "../source-files-pascal" }
+source-files-paths = { path = "../source-files-paths" }
+source-files-validation = { path = "../source-files-validation" }
+source-files-walk = { path = "../source-files-walk" }
 
 [features]
 test-support = []

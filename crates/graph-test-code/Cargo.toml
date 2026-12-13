@@ -1,0 +1,10 @@
+[package]
+name = "graph-test-code"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+shared = { path = "../shared" }
+strip-comments = { path = "../strip-comments" }

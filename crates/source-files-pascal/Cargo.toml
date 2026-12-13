@@ -1,0 +1,5 @@
+[package]
+name = "source-files-pascal"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

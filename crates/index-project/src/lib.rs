@@ -1,0 +1,29 @@
+//! Build, sync and discard a project index under caller-owned locks.
+
+mod build_project_index;
+mod cold_build_files_per_batch;
+pub mod compact_search;
+mod discard_project_index;
+pub mod open_hold_search;
+mod path_scope_in;
+mod project_index_error;
+mod project_index_error_display;
+mod project_index_error_source;
+pub mod settle_search;
+mod sync_project_index;
+pub mod sync_project_with_store;
+mod sync_project_with_store_counted;
+mod update_index_error_log;
+
+pub use build_project_index::build_project_index;
+pub use cold_build_files_per_batch::COLD_BUILD_FILES_PER_BATCH;
+pub use compact_search::compact_search;
+pub use discard_project_index::discard_project_index;
+pub use open_hold_search::open_hold_search;
+pub use path_scope_in::path_scope_in;
+pub use project_index_error::ProjectIndexError;
+pub use settle_search::settle_search;
+pub use sync_project_index::sync_project_index;
+pub use sync_project_with_store::sync_project_with_store;
+pub use sync_project_with_store_counted::sync_project_with_store_counted;
+pub use update_index_error_log::update_index_error_log;

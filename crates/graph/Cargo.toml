@@ -5,15 +5,18 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-regex.workspace = true
-search = { path = "../search" }
-serde_json.workspace = true
-shared = { path = "../shared" }
-store = { path = "../store" }
-strip-comments = { path = "../strip-comments" }
-
-[dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
+graph-copybooks = { path = "../graph-copybooks" }
+graph-disk = { path = "../graph-disk" }
+graph-go = { path = "../graph-go" }
+graph-hierarchy = { path = "../graph-hierarchy" }
+graph-hops = { path = "../graph-hops" }
+graph-lookup = { path = "../graph-lookup" }
+graph-queries = { path = "../graph-queries" }
+graph-reader = { path = "../graph-reader" }
+graph-sites = { path = "../graph-sites" }
+graph-store = { path = "../graph-store" }
+graph-test-code = { path = "../graph-test-code" }
+graph-traversal = { path = "../graph-traversal" }
 
 [features]
 test-support = []

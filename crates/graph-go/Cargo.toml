@@ -1,0 +1,9 @@
+[package]
+name = "graph-go"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph-disk = { path = "../graph-disk" }
+shared = { path = "../shared" }

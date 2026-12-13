@@ -1,0 +1,10 @@
+[package]
+name = "source-files-validation"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+source-files-js = { path = "../source-files-js" }
+source-files-liquid = { path = "../source-files-liquid" }

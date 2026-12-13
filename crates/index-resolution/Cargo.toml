@@ -1,0 +1,16 @@
+[package]
+name = "index-resolution"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+index-pool = { path = "../index-pool" }
+index-types = { path = "../index-types" }
+resolve = { path = "../resolve" }
+resolve-base = { path = "../resolve-base" }
+store = { path = "../store" }
+
+[dev-dependencies]
+index-extract = { path = "../index-extract" }
+repo-state = { path = "../repo-state", features = ["test-support"] }

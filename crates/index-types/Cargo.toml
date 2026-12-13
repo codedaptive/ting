@@ -1,0 +1,13 @@
+[package]
+name = "index-types"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+repo-state = { path = "../repo-state" }
+resolve = { path = "../resolve" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }

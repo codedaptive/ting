@@ -1,0 +1,9 @@
+[package]
+name = "graph-traversal"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+graph-reader = { path = "../graph-reader" }
+shared = { path = "../shared" }

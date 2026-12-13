@@ -5,20 +5,21 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-extract = { path = "../extract" }
-extract-base = { path = "../extract-base" }
-repo-state = { path = "../repo-state" }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
-search = { path = "../search" }
-serde_json.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-watcher = { path = "../watcher" }
-
-[dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+index-build = { path = "../index-build" }
+index-changes = { path = "../index-changes" }
+index-engine = { path = "../index-engine" }
+index-extract = { path = "../index-extract" }
+index-frameworks = { path = "../index-frameworks" }
+index-git = { path = "../index-git" }
+index-hooks = { path = "../index-hooks" }
+index-overlay = { path = "../index-overlay" }
+index-pool = { path = "../index-pool" }
+index-project = { path = "../index-project" }
+index-search = { path = "../index-search" }
+index-status = { path = "../index-status" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+index-workers = { path = "../index-workers" }
 
 [features]
-test-support = ["repo-state/test-support"]
+test-support = ["index-build/test-support"]
