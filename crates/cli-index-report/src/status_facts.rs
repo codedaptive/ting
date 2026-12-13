@@ -1,6 +1,6 @@
 //! `StatusFacts`: what `status` reports about an initialized project.
 
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use std::path::PathBuf;
 

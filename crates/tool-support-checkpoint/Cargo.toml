@@ -12,7 +12,6 @@ server-core = { path = "../server-core" }
 sha2.workspace = true
 shared-git = { path = "../shared-git" }
 source-files = { path = "../source-files" }
-source-index-api = { path = "../source-index-api" }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project" }
 
@@ -20,3 +19,4 @@ tool-support-project = { path = "../tool-support-project" }
 rusqlite.workspace = true
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

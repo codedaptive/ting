@@ -11,7 +11,6 @@ repo-state-freshness = { path = "../repo-state-freshness" }
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
-source-index-api = { path = "../source-index-api" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 

@@ -20,3 +20,4 @@ tool-support = { path = "../tool-support" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

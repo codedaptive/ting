@@ -1,6 +1,5 @@
 use repo_state_freshness::measurement_test_support::*;
 use repo_state_freshness::*;
-use source_index_api::PendingChangeCounts;
 use shared::test_support::TempDir;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};

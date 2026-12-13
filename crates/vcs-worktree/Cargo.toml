@@ -14,6 +14,4 @@ shared-paths = { path = "../shared-paths" }
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
-
-[target.'cfg(unix)'.dev-dependencies]
-libc.workspace = true
+vcs-steps = { path = "../vcs-steps" }

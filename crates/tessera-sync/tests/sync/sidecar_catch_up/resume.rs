@@ -22,13 +22,19 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         drop(search);
         let mut search = Some(SearchWriter::open(&db).unwrap());
         assert_ne!(search.as_mut().unwrap().stamped().unwrap(), Some(store.content_revision().unwrap()), "interrupted sidecar must lag");
-        let observer = FinishObserver { db: db.clone(), last: Mutex::new(None) };
-        let resumed = fold_in(&root, &store, &observer, &options, &mut search, &mut |_| {}, None).unwrap().unwrap();
-        assert!(resumed.success && !resumed.cancelled, "{resumed:?}");
+        // Stop precisely when the finish transaction attempts to publish the landed commit.
+        let raw = rusqlite::Connection::open(&db).unwrap();
+        raw.execute_batch(&format!("CREATE TRIGGER cut_finish BEFORE INSERT ON project_metadata
+            WHEN NEW.key = '{INDEXED_AT_COMMIT_KEY}'
+            BEGIN SELECT RAISE(ABORT, 'cut at fold finish'); END;")).unwrap();
+        let cut = fold_in(&root, &store, &vcs, &options, &mut search, &mut |_| {}, None).unwrap_err();
+        assert!(format!("{cut:?}").contains("cut at fold finish"), "{cut:?}");
         let content = store.content_revision().unwrap();
-        let (stamp, completion) = observer.last.lock().unwrap().take().unwrap();
-        assert_eq!(completion, IndexCompletion::Incomplete, "finish has not written yet");
-        assert_eq!(stamp, Some(content), "the sidecar must be stamped before the finish; resumed={resumed:?}");
+        assert_eq!(store.completion().unwrap(), IndexCompletion::Incomplete, "finish has not written yet");
+        assert_eq!(search.as_mut().unwrap().stamped().unwrap(), Some(content), "stamp precedes finish");
+        raw.execute_batch("DROP TRIGGER cut_finish").unwrap();
+        let resumed = fold_in(&root, &store, &vcs, &options, &mut search, &mut |_| {}, None).unwrap().unwrap();
+        assert!(resumed.success && !resumed.cancelled, "{resumed:?}");
         assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
         assert_eq!(search.as_mut().unwrap().stamped().unwrap(), Some(content));
         drop(search);

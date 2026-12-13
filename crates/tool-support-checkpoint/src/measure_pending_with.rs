@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use server_core::projects::ProjectHandle;
 use source_files::ScanConfig;
 use store::{IndexCompletion, Store, StoreError};

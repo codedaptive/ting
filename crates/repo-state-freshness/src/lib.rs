@@ -22,11 +22,8 @@ pub use changes_since_index_options::ChangesSinceIndexOptions;
 pub use count_changes_since_index::count_changes_since_index;
 pub use default_measurement_timeout::set_default_measurement_timeout;
 pub use end_freshness_measurements::end_freshness_measurements;
-use source_index_api::PendingChangeCounts;
-#[cfg(any(debug_assertions, feature = "test-support"))]
-mod measurement_test_lock;
-#[cfg(any(debug_assertions, feature = "test-support"))]
-pub use measurement_test_lock::probe as measurement_test_lock;
+mod pending_change_counts;
+pub use pending_change_counts::PendingChangeCounts;
 
 // Integration tests link the library without cfg(test). Release builds opt in via test-support.
 #[cfg(any(debug_assertions, feature = "test-support"))]

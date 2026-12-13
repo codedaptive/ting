@@ -1,7 +1,7 @@
 use cli_index_report::render_status_text;
 use cli_index_report::StatusFacts;
 use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use shared::PROGRAM_NAME;
 use store::{IndexCompletion, LayerId, LayerState};
 

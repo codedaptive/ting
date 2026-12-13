@@ -2,7 +2,8 @@ use index_git::INDEXED_AT_COMMIT_KEY;
 use index_overlay::{base_claim, overlay_changes, OverlayError, FOLD_IN_KEY};
 use vcs_fake::Repository;
 use shared::test_repo::TempDir;
-use ccvcslib::{ChangeKind, ChangedPath, Revision};
+use ccvcslib::Vcs;
+use vcs_steps::Step;
 use store::Store;
 
 #[test]
@@ -21,19 +22,23 @@ fn a_fold_prevents_a_new_base_claim_and_an_incomplete_job_is_reported() {
 
 #[test]
 fn an_absent_sparse_path_stays_in_the_base_while_deleted_or_dirty_paths_are_removed() {
-    let vcs = Repository {
-        revision: Some(Ok(Revision("head".into()))),
-        changed_between: Some(Box::new(|_, _, _| {
-            Ok(vec![
-                ChangedPath { path: "sparse".into(), kind: ChangeKind::Changed },
-                ChangedPath { path: "edited".into(), kind: ChangeKind::Changed },
-                ChangedPath { path: "deleted".into(), kind: ChangeKind::Deleted },
-            ])
-        })),
-        dirty_paths: Some(Ok(vec!["edited".into(), "gone".into(), "added".into()])),
-        ..Repository::default()
-    };
-    let changes = overlay_changes(&vcs, std::path::Path::new("."), &Revision("base".into()), &|p| {
+    let vcs = Repository::default();
+    let root = std::path::Path::new(".");
+    vcs.make_repository(root).unwrap();
+    for path in ["sparse", "edited", "deleted", "gone"] {
+        vcs.apply(root, Step::Write(path, "original")).unwrap();
+    }
+    vcs.stage_all(root).unwrap();
+    let base = vcs.commit_index(root, "a", "a@b", "base").unwrap();
+    for step in [Step::Write("sparse", "new"), Step::Write("edited", "new"), Step::Remove("deleted")] {
+        vcs.apply(root, step).unwrap();
+    }
+    vcs.stage_all(root).unwrap();
+    vcs.commit_index(root, "a", "a@b", "head").unwrap();
+    for step in [Step::LeaveOut("sparse"), Step::Write("edited", "dirty"), Step::Remove("gone"), Step::Write("added", "new")] {
+        vcs.apply(root, step).unwrap();
+    }
+    let changes = overlay_changes(&vcs, root, &base, &|p| {
         matches!(p, "added" | "edited")
     })
     .unwrap();

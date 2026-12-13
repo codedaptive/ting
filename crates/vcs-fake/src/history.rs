@@ -25,6 +25,9 @@ impl Model {
     pub(crate) fn resolve(&self, dir: &Path, name: &str) -> Answer<Option<Revision>> {
         let tree = self.tree(dir)?;
         if name == "HEAD" { return Ok(tree.head.clone()); }
+        if let Some(id) = self.tags.get(&(tree.store.clone(), name.into())) {
+            return Ok(Some(id.clone()));
+        }
         let id = Revision(name.into());
         Ok(self.snapshot(dir, &id).is_ok().then_some(id))
     }
@@ -69,23 +72,14 @@ impl Model {
             }
         };
         let before = self.snapshot(dir, base)?;
-        let paths = diff(before, &files);
-        let mut patch = String::new();
-        for change in &paths {
-            let p = &change.path;
-            let old = before.get(p);
-            let new = files.get(p);
-            let a = old.map_or("/dev/null".into(), |_| format!("a/{p}"));
-            let b = new.map_or("/dev/null".into(), |_| format!("b/{p}"));
-            patch.push_str(&format!("diff --git a/{p} b/{p}\n--- {a}\n+++ {b}\n"));
-            let lines = |s: Option<&String>| s.map_or(0, |s| s.lines().count());
-            patch.push_str(&format!("@@ -1,{} +1,{} @@\n", lines(old), lines(new)));
-            for (sign, text) in [('-', old), ('+', new)] {
-                for line in text.into_iter().flat_map(|s| s.lines()) {
-                    patch.push_str(&format!("{sign}{line}\n"));
-                }
-            }
-        }
+        let prefix = dir.strip_prefix(&self.tree(dir)?.root).unwrap();
+        let local = |files: &Files| -> Files {
+            files.iter().filter_map(|(name, text)| {
+                let path = Path::new(name).strip_prefix(prefix).ok()?;
+                Some((path.to_string_lossy().into_owned(), text.clone()))
+            }).collect()
+        };
+        let (paths, patch) = crate::patch::changes(&local(before), &local(&files));
         Ok(Some(Changes { paths, patch: Some(patch) }))
     }
 }

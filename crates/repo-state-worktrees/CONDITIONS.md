@@ -30,11 +30,17 @@
 - worktree_mismatch_warning names both paths and the recovery command: tests/messages.rs::warning_names_both_trees_and_the_fix
 - worktree_mismatch_notice gives the remedy on one line: tests/messages.rs::notice_names_both_trees_and_the_fix_on_one_line
 - A prunable entry before a live checkout does not hide its identity: tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling
-- nested_repository_below returns a confirmed nested checkout: ../vcs-contract/tests/contract/main.rs::in_memory
-- nested_repository_below returns none for the same checkout: ../vcs-contract/tests/contract/main.rs::in_memory
-- nested_repository_below returns none without a candidate: ../vcs-contract/tests/contract/main.rs::in_memory
-- a broken index marker preserves the assumed repository: ../vcs-contract/tests/contract/main.rs::in_memory
+- nested_repository_below returns a confirmed nested checkout: tests/nested.rs::an_embedded_clone_below_the_index_root_is_nested_with_its_prefix
+- nested_repository_below returns none for the same checkout: tests/nested.rs::an_embedded_clone_below_the_index_root_is_nested_with_its_prefix
+- nested_repository_below returns none without a candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
+- a broken index marker preserves the assumed repository: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
 - locate_repository rejects an unavailable marker: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
 - locate_repository rejects a link without a common directory: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
 - locate_repository rejects a different store even with a good record: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
 - classify_nested_repository_vcs loses the candidate when its own store fails: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
+- locate plain checkout with valid record → recorded store: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
+- locate without record or link → none: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
+- locate with unverified record → none: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
+- stopped checkout lookup → unknown without a candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
+- outside any checkout → no nested root: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
+- relative listing entry without a match → unchecked: tests/membership.rs::listed_by_device_and_inode

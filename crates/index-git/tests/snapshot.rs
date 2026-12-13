@@ -2,7 +2,8 @@
 
 use vcs_fake::Repository;
 use shared::test_repo::TempDir;
-use ccvcslib::{Revision, VcsError};
+use ccvcslib::{Vcs, VcsError};
+use vcs_steps::Step;
 use ::store::Store;
 use index_git::*;
 use std::path::Path;
@@ -13,14 +14,19 @@ fn store(name: &str) -> (TempDir, Store) {
     (dir, store)
 }
 
-fn git(head: &'static str, paths: Option<&'static [&'static str]>) -> Repository {
-    Repository {
-        revision: Some(paths.map(|_| Revision(head.into())).ok_or(VcsError::Unavailable)),
-        dirty_paths: Some({
-            paths.map(|paths| paths.iter().map(|path| (*path).to_string()).collect()).ok_or(VcsError::Unavailable)
-        }),
-        ..Repository::default()
+fn git(message: &str, paths: Option<&[&str]>) -> Repository {
+    let vcs = Repository::default();
+    let root = Path::new(ROOT);
+    vcs.make_repository(root).unwrap();
+    vcs.commit_index(root, "a", "a@b", message).unwrap();
+    if let Some(paths) = paths {
+        for path in paths { vcs.apply(root, Step::Write(path, "dirty")).unwrap(); }
+    } else {
+        for method in ["revision", "dirty_paths"] {
+            vcs.apply(root, Step::Fail(method, VcsError::Unavailable)).unwrap();
+        }
     }
+    vcs
 }
 
 const ROOT: &str = "/r";
@@ -33,7 +39,7 @@ fn only_a_partial_write_carries_forward_the_prior_dirty_paths() {
     let full = git("head1", Some(&["new.rs"]));
     let snapshot = begin_git_index_state(&store, &full, Path::new(ROOT), true, false, 2).unwrap();
     let expected =
-        GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["new.rs".into()]), clear: true };
+        GitIndexSnapshot { head: full.revision(Path::new(ROOT)).unwrap().0, stamp: "old".into(), dirty: Some(vec!["new.rs".into()]), clear: true };
     assert_eq!(snapshot, expected);
 
     let git = git("head1", Some(&["new.rs", "kept.rs"]));

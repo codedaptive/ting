@@ -13,7 +13,7 @@ use ::repo_state_freshness::set_default_measurement_timeout;
 use ::repo_state_freshness::ChangesSinceIndexOptions;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 
 use crate::support::{git, temp_tree, write};
 

@@ -9,3 +9,8 @@ kind = "implementation"
 
 [dependencies]
 ccvcslib.workspace = true
+sha1_smol = "1"
+vcs-steps = { path = "../vcs-steps" }
+
+[dev-dependencies]
+vcs-contract = { path = "../vcs-contract" }

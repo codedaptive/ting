@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
-use vcs_fake::{Repository, Step};
+use vcs_fake::Repository;
+use vcs_steps::Step;
 use shared::test_repo::TempDir;
 use ccvcslib::{Vcs, VcsError};
 use repo_state_worktrees::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
@@ -74,10 +75,8 @@ fn nothing_for_a_nested_repository_the_parent_index_covers() {
 #[test]
 fn still_flags_when_a_common_dir_is_unknown() {
     let l = layout("mismatch-unknown-common");
-    let git = Repository {
-        shared_store: Some(Box::new(|_| Err(VcsError::Unavailable))),
-        ..Repository::default()
-    };
+    let git = Repository::default();
+    git.apply(&l.worktree, Step::Fail("shared_store", VcsError::Unavailable)).unwrap();
     git.make_repository(&l.main).unwrap();
     git.apply(&l.main, Step::Link(&l.worktree)).unwrap();
     assert!(detect_worktree_index_mismatch(&git, &l.worktree, &l.main).is_some());

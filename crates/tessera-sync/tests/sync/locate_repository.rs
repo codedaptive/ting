@@ -61,8 +61,10 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
                 failures.push((case, actual, expected));
             }
         }
+        let unavailable = Repository::default();
+        unavailable.apply(&dir.join("wt-rel"), vcs_steps::Step::Fail("worktree_link", ccvcslib::VcsError::Unavailable)).unwrap();
         assert_eq!(
-            locate_repository(&Repository::default(), &dir.join("wt-rel"), recorded.as_deref()),
+            locate_repository(&unavailable, &dir.join("wt-rel"), recorded.as_deref()),
             None,
             "a vcs that cannot answer: nothing located, not even the record",
         );

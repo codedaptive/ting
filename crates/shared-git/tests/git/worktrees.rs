@@ -67,3 +67,19 @@ fn hooks_dir_is_the_shared_hooks_folder_or_core_hooks_path() {
     git(&repo, &["config", "core.hooksPath", custom.to_str().unwrap()]);
     assert_eq!(vcs.hooks_dir(&repo), Ok(custom));
 }
+
+#[cfg(unix)]
+#[test]
+fn a_git_fifo_is_not_a_marker() {
+    let vcs = GitVcs::default();
+    let tmp = TempDir::new("gs");
+    std::fs::create_dir_all(tmp.join(".git")).unwrap();
+    let below = tmp.join("s");
+    std::fs::create_dir_all(&below).unwrap();
+    use std::os::unix::ffi::OsStrExt;
+    let path = std::ffi::CString::new(below.join(".git").as_os_str().as_bytes()).unwrap();
+    // SAFETY: the NUL-terminated path stays alive for the call.
+    let result = unsafe { libc::mkfifo(path.as_ptr(), 0o600) };
+    assert_eq!(result, 0, "{}", std::io::Error::last_os_error());
+    assert_eq!(vcs.own_repository(&below), Ok(ccvcslib::OwnRepository::None));
+}

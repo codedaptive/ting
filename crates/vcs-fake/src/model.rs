@@ -14,21 +14,25 @@ pub(crate) struct Tree {
     pub index: Files,
     pub skipped: BTreeSet<String>,
     pub ignored: BTreeSet<String>,
+    pub raw: BTreeMap<Vec<u8>, String>,
+    pub removed: bool,
+    pub bare: bool,
     pub pins: BTreeMap<String, Revision>,
 }
 
 /// Trees share commits but have independent files, staging areas and heads.
 #[derive(Default)]
-pub struct Model {
+pub(crate) struct Model {
     pub(crate) trees: BTreeMap<PathBuf, Tree>,
     pub(crate) commits: Vec<(PathBuf, Option<Revision>, Files)>,
+    pub(crate) tags: BTreeMap<(PathBuf, String), Revision>,
+    common: BTreeMap<PathBuf, Option<PathBuf>>,
     broken: BTreeSet<PathBuf>,
 }
 
 impl Model {
     pub(crate) fn tree(&self, path: &Path) -> Answer<&Tree> {
         if self.broken.contains(path) { return Err(VcsError::Failed("broken marker".into())); }
-        if self.trees.is_empty() { return Err(VcsError::Unavailable); }
         path.ancestors().find_map(|p| self.trees.get(p)).ok_or(VcsError::NotAWorkingCopy)
     }
 
@@ -38,13 +42,26 @@ impl Model {
         });
     }
 
-    pub(crate) fn apply(&mut self, root: &Path, step: Step<'_>) -> Answer<()> {
+    pub(crate) fn apply(&mut self, root: &Path, step: Step<'_, VcsError>) -> Answer<()> {
         if matches!(step, Step::BrokenMarker) {
             self.broken.insert(root.to_owned());
             return Ok(());
         }
         let tree = self.trees.get_mut(root).ok_or(VcsError::NotAWorkingCopy)?;
         match step {
+            Step::WriteRaw(path, text) => { tree.raw.insert(path.into(), text.into()); }
+            Step::Tag(name) => {
+                let head = tree.head.clone().ok_or_else(|| VcsError::Failed("unborn".into()))?;
+                self.tags.insert((tree.store.clone(), name.into()), head);
+            }
+            Step::Orphan => tree.head = None,
+            Step::MissingCommon => { self.common.insert(root.into(), None); }
+            Step::RedirectCommon(path) => { self.common.insert(root.into(), Some(path.into())); }
+            Step::RemoveCheckout => {
+                tree.head = None;
+                tree.removed = true;
+            }
+            Step::Bare => tree.bare = true,
             Step::Write(path, text) => { tree.disk.insert(path.into(), text.into()); }
             Step::Remove(path) => { tree.disk.remove(path); }
             Step::Ignore(folder) => { tree.ignored.insert(folder.into()); }
@@ -57,10 +74,10 @@ impl Model {
                 let disk = self.tree(root)?.head.as_ref().map(|id| self.snapshot(root, id)).transpose()?
                     .cloned().unwrap_or_default();
                 let copy = Tree { root: path.to_owned(), disk: disk.clone(), index: disk,
-                    skipped: Default::default(), ..self.tree(root)?.clone() };
+                    bare: false, raw: Default::default(), skipped: Default::default(), ..self.tree(root)?.clone() };
                 self.trees.insert(path.to_owned(), copy);
             }
-            Step::BrokenMarker => unreachable!(),
+            Step::BrokenMarker | Step::Fail(..) => unreachable!(),
         }
         Ok(())
     }
@@ -91,17 +108,20 @@ impl Model {
         match self.trees.get(dir) {
             None => WorktreeLink::Absent,
             Some(t) if dir.join(".git") == t.store => WorktreeLink::Folder,
-            Some(t) => WorktreeLink::Linked { admin: t.admin(), common: Some(t.store.clone()) },
+            Some(t) => WorktreeLink::Linked {
+                admin: t.admin(),
+                common: self.common.get(dir).cloned().unwrap_or_else(|| Some(t.store.clone())),
+            },
         }
     }
 
     pub(crate) fn siblings(&self, dir: &Path) -> Answer<Vec<SiblingWorkingCopy>> {
         let store = &self.tree(dir)?.store;
-        let mut copies: Vec<_> = self.trees.values().filter(|t| t.store == *store).collect();
+        let mut copies: Vec<_> = self.trees.values().filter(|t| t.store == *store && !t.bare).collect();
         copies.sort_by_key(|t| t.root.join(".git") != *store);
         Ok(copies.into_iter().map(|t| SiblingWorkingCopy {
             root: t.root.clone(), revision: t.head.clone(),
-            branch: t.root.file_name().map(|n| format!("refs/heads/{}", n.to_string_lossy())),
+            branch: t.root.file_name().filter(|_| !t.removed).map(|n| format!("refs/heads/{}", n.to_string_lossy())),
         }).collect())
     }
 }

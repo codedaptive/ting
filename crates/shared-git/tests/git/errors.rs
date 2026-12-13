@@ -1,23 +1,16 @@
-use ccvcslib::{CallControl, CancelHandle, GitVcs, Stop, Vcs, VcsError};
-use repo_state_worktrees::{classify_nested_repository_vcs, NestedVerdict};
+use vcs_contract::{contract, Scenario};
+use ccvcslib::{CallControl, CancelHandle, GitVcs, Stop, VcsError};
 use shared::test_repo::TempDir;
 use std::path::Path;
 use std::time::Duration;
-use vcs_fake::Repository;
-
-fn failed_read(vcs: &impl Vcs, dir: &Path, error: VcsError) {
-    assert_eq!(vcs.revision(dir), Err(error));
-    assert_eq!(classify_nested_repository_vcs(vcs, dir, dir), NestedVerdict::Unknown { assumed_nested: None });
-}
 
 #[test]
 fn unavailable() {
     // Git discovery caches the executable per process. Isolate PATH from the other tests.
     if std::env::var_os("TING_NO_GIT_CHILD").is_some() {
-        failed_read(&GitVcs::default(), Path::new("."), VcsError::Unavailable);
+        contract(&GitVcs::default(), Path::new("."), Scenario::Failure(VcsError::Unavailable));
         return;
     }
-    failed_read(&Repository::default(), Path::new("."), VcsError::Unavailable);
     let child = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "errors::unavailable"])
         .env("TING_NO_GIT_CHILD", "1")
@@ -39,13 +32,6 @@ fn stopped() {
         (CallControl::default().cancel(&handle), Stop::Cancelled),
     ] {
         let error = VcsError::Stopped { stop, locks_left: vec![] };
-        failed_read(&GitVcs::default().under(control), &dir, error.clone());
-        let fail = error.clone();
-        let fake = Repository {
-            revision: Some(Err(error.clone())),
-            working_copy_root: Some(Box::new(move |_| Err(fail.clone()))),
-            ..Default::default()
-        };
-        failed_read(&fake, &dir, error);
+        contract(&GitVcs::default().under(control), &dir, Scenario::Failure(error));
     }
 }

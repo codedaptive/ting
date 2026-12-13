@@ -6,7 +6,7 @@ use serde_json::{json, Map};
 use ::server_core::protocol::ToolResult;
 use ::shared::Language;
 use ::store::StoreError;
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use ::repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_support::project::test_project::TestProject;
 

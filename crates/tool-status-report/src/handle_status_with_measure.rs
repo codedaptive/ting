@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::{Map, Value};
 
 use repo_state_freshness::ChangesSinceIndexOptions;
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolResult;
 use ::store::Store;

@@ -49,7 +49,6 @@ source-files-discovery = { path = "../source-files-discovery" }
 source-files-limits = { path = "../source-files-limits" }
 source-files-paths = { path = "../source-files-paths" }
 source-files-validation = { path = "../source-files-validation" }
-source-index-api = { path = "../source-index-api" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
 store-location = { path = "../store-location" }
@@ -58,6 +57,7 @@ store-schema = { path = "../store-schema" }
 store-traits = { path = "../store-traits" }
 store-types = { path = "../store-types" }
 vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }
 vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher" }

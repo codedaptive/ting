@@ -30,7 +30,6 @@ cli = { path = "../cli" }
 ccsrv-ipc.workspace = true
 ccsrv-relay.workspace = true
 ccvcslib.workspace = true
-repo-state-freshness = { path = "../repo-state-freshness", features = ["test-support"] }
 rusqlite.workspace = true
 serde_json.workspace = true
 builder-protocol = { path = "../builder-protocol" }

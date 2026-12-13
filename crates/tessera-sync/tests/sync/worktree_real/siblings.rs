@@ -41,28 +41,20 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         git(&main, &["worktree", "add", "-q", ".claude/worktrees/x"]);
         let wt = main.join(".claude/worktrees/x");
         println!("[worktree_real trace] env after setup: {}", git_env_presence());
-        let recorder = RecordingVcs::default();
-        recorder.enter("borrowed_detect");
-        let detected = detect_worktree_index_mismatch(&recorder, &wt, &main);
-        recorder.print_trace("borrowed_detect");
+        let vcs = GitVcs::default();
+        let detected = detect_worktree_index_mismatch(&vcs, &wt, &main);
         let mismatch = detected.expect("borrowed");
         assert_eq!((mismatch.worktree_root, mismatch.index_root), (wt.clone(), main.clone()));
 
         let clone = main.join("vendor/lib");
         fs::create_dir_all(&clone).unwrap();
         git(&clone, &["init", "-q"]);
-        recorder.enter("clone_detect");
-        let clone_mismatch = detect_worktree_index_mismatch(&recorder, &clone, &main);
-        recorder.print_trace("clone_detect");
+        let clone_mismatch = detect_worktree_index_mismatch(&vcs, &clone, &main);
         assert_eq!(clone_mismatch, None);
-        recorder.enter("clone_nested");
-        let nested_found = nested_repository_below(&recorder, &clone.join("src/x.rs"), &main);
-        recorder.print_trace("clone_nested");
+        let nested_found = nested_repository_below(&vcs, &clone.join("src/x.rs"), &main);
         let nested = nested_found.expect("nested");
         assert_eq!(nested.rel_path, "vendor/lib");
-        recorder.enter("worktree_nested");
-        let worktree_nested = nested_repository_below(&recorder, &wt, &main);
-        recorder.print_trace("worktree_nested");
+        let worktree_nested = nested_repository_below(&vcs, &wt, &main);
         assert_eq!(worktree_nested, None, "a linked worktree is the same repository");
     });
 }

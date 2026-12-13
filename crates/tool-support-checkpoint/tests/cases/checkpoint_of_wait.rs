@@ -1,29 +1,28 @@
-use ::ccvcslib::{PathContent, UncommittedPath};
-use ccvcslib::{Revision};
+use ccvcslib::Vcs;
+use vcs_steps::Step;
 use std::path::Path;
 use vcs_fake::Repository;
 use tool_support_checkpoint::{checkpoint_of_wait, format_checkpoint_text, AnswerCheckpoint, Dirty, FreshWait};
 
 fn fixture() -> Repository {
-    Repository {
-        revision: Some(Ok(Revision(" abc123 \n".into()))),
-        uncommitted: Some(Ok(vec![UncommittedPath {
-            path: b"changed.rs".to_vec(),
-            content: PathContent::Id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into()),
-        }])),
-        ..Default::default()
-    }
+    let root = Path::new("/project");
+    let vcs = Repository::default();
+    vcs.make_repository(root).unwrap();
+    vcs.commit_index(root, "a", "a@b", "first").unwrap();
+    vcs.apply(root, Step::Write("changed.rs", "a")).unwrap();
+    vcs
 }
 
 #[test]
 fn carries_wait_fields_and_reads_head_and_dirty() {
     let wait = FreshWait { pending: Some(3), waited_ms: 27, timed_out: true, sync_error: Some("boom".into()) };
+    let vcs = fixture();
+    let root = Path::new("/project");
     assert_eq!(
-        checkpoint_of_wait(Path::new("/project"), &fixture(), wait),
+        checkpoint_of_wait(root, &vcs, wait),
         AnswerCheckpoint {
-            // dirty input: changed.rs\0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n
-            head: Some("abc123".into()),
-            dirty: Dirty::Hash("f6ff0a4c3e28fe57cbd7c938feb5d869ffd604511b22faa1f356a2fa89dd19e6".into()),
+            head: Some(vcs.revision(root).unwrap().0),
+            dirty: Dirty::Hash("a93386ceb76628e15f74d16386f7ccad881fd20e7017d4abf6e7f708de2d541b".into()),
             pending: Some(3),
             fresh: false,
             waited_ms: 27,

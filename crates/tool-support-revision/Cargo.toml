@@ -18,3 +18,4 @@ tool-support-project = { path = "../tool-support-project" }
 [dev-dependencies]
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

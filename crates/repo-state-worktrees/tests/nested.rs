@@ -1,5 +1,6 @@
 use ccvcslib::{Vcs, VcsError};
-use vcs_fake::{Repository, Step};
+use vcs_fake::Repository;
+use vcs_steps::Step;
 use shared::test_repo::TempDir;
 use repo_state_worktrees::{
     classify_nested_repository_vcs, nested_repository_below, NestedRepository, NestedVerdict,
@@ -13,6 +14,8 @@ fn an_embedded_clone_below_the_index_root_is_nested_with_its_prefix() {
     let git = Repository::default();
     git.make_repository(&base).unwrap();
     git.make_repository(&clone).unwrap();
+    assert_eq!(nested_repository_below(&git, &clone, &base).unwrap().root, clone);
+    assert_eq!(nested_repository_below(&git, &base, &base), None);
     let expected = NestedVerdict::Nested(NestedRepository {
         root: clone.clone(),
         rel_path: "vendor/lib".into(),
@@ -65,23 +68,29 @@ fn git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_sid
     let base = TempDir::new("nested-unknown");
     let repo = base.join("repo");
     std::fs::create_dir_all(&repo).unwrap();
-    let silent = Repository::default();
-    assert_eq!(
-        classify_nested_repository_vcs(&silent, &repo, &base),
-        NestedVerdict::Unknown { assumed_nested: None }
-    );
-    let index = base.path.clone();
-    let git = Repository {
-        shared_store: Some(Box::new(move |dir| {
-            if dir == index { Err(VcsError::Unavailable) } else { Ok(dir.join(".git")) }
-        })),
-        ..Default::default()
-    };
+    assert_eq!(nested_repository_below(&Repository::default(), &base, &repo), None);
+    for error in [
+        VcsError::Unavailable,
+        VcsError::Stopped { stop: ccvcslib::Stop::DeadlinePassed, locks_left: vec![] },
+        VcsError::Stopped { stop: ccvcslib::Stop::Cancelled, locks_left: vec![] },
+    ] {
+        let silent = Repository::default();
+        silent.make_repository(&repo).unwrap();
+        silent.apply(&repo, Step::Fail("working_copy_root", error)).unwrap();
+        assert_eq!(classify_nested_repository_vcs(&silent, &repo, &base),
+            NestedVerdict::Unknown { assumed_nested: None });
+    }
+    let git = Repository::default();
+    git.apply(&base, Step::Fail("shared_store", VcsError::Unavailable)).unwrap();
     git.make_repository(&repo).unwrap();
     let assumed = NestedRepository {
         root: repo.clone(),
         rel_path: "repo".into(),
     };
+    let broken = Repository::default();
+    broken.apply(&base, Step::BrokenMarker).unwrap();
+    broken.make_repository(&repo).unwrap();
+    assert_eq!(nested_repository_below(&broken, &repo, &base), Some(assumed.clone()));
     assert_eq!(nested_repository_below(&git, &repo, &base), Some(assumed.clone()));
     assert_eq!(
         classify_nested_repository_vcs(&git, &repo, &base),

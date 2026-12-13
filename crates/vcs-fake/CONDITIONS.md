@@ -12,6 +12,23 @@ The steps below supply filesystem changes between calls.
 - distance between two children counts both sides: tests/model.rs::commit_reads_the_index_and_branches_keep_separate_heads
 - apply outside a checkout → NotAWorkingCopy: tests/model.rs::invalid_steps_do_not_create_files
 - apply LeaveOut on an untracked path → failure without a new file: tests/model.rs::invalid_steps_do_not_create_files
-- apply Ignore excludes the matching folder: ../vcs-contract/tests/contract/main.rs::in_memory
-- apply LeaveOut hides a tracked path without deleting the index entry: ../vcs-contract/tests/contract/main.rs::in_memory
-- apply BrokenMarker marks an unreadable checkout even without a tree: ../vcs-contract/tests/contract/main.rs::in_memory
+- apply Ignore excludes the matching folder: tests/contract.rs::in_memory
+- apply LeaveOut hides a tracked path without deleting the index entry: tests/contract.rs::in_memory
+- apply BrokenMarker marks an unreadable checkout even without a tree: tests/contract.rs::in_memory
+- apply Tag pins the commit as HEAD moves: tests/contract.rs::in_memory
+- apply Orphan starts a separate history: tests/contract.rs::in_memory
+- apply Fail can make an existing checkout unavailable: tests/contract.rs::unavailable_and_stopped
+- apply Fail preserves the stop reason and lock list: tests/contract.rs::unavailable_and_stopped
+- an empty model reports NotAWorkingCopy: tests/model.rs::invalid_steps_do_not_create_files
+- tag before first commit → error: tests/model.rs::invalid_steps_do_not_create_files
+- failed writes do not change the index: tests/model.rs::failures_are_local_to_the_operation_and_directory
+- another checkout remains available: tests/model.rs::failures_are_local_to_the_operation_and_directory
+- a failed patch still supplies changed paths: tests/model.rs::failures_are_local_to_the_operation_and_directory
+- a failed last-revision read leaves other diffs available: tests/model.rs::failures_are_local_to_the_operation_and_directory
+- missing commondir leaves an incomplete link: tests/model.rs::checkout_metadata_changes_independently_of_the_store
+- redirecting commondir changes the marker: tests/model.rs::checkout_metadata_changes_independently_of_the_store
+- removed checkout remains listed without its revision: tests/model.rs::checkout_metadata_changes_independently_of_the_store
+- bare store has no working trees: tests/model.rs::checkout_metadata_changes_independently_of_the_store
+- WriteRaw preserves undecodable path bytes: tests/model.rs::raw_names_and_unicode_order_are_preserved
+- uncommitted names sort by UTF-16 code units: tests/model.rs::raw_names_and_unicode_order_are_preserved
+- file contents have Git blob ids: tests/model.rs::raw_names_and_unicode_order_are_preserved

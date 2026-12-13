@@ -1,7 +1,6 @@
 mod support;
 
 use repo_state_freshness::*;
-use source_index_api::PendingChangeCounts;
 use shared::test_support::TempDir;
 use source_files::{scan_directory, ScanConfig, MPEG_TS_SNIFF_BYTES};
 use std::fs;

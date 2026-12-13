@@ -16,3 +16,5 @@ mod recorded_http_url_tests;
 mod socket_exchange_tests;
 #[path = "cases/test_daemon.rs"]
 mod test_daemon;
+
+static MEASUREMENTS: std::sync::Mutex<()> = std::sync::Mutex::new(());

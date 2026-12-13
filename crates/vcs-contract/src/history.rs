@@ -33,8 +33,50 @@ pub(super) fn history(vcs: &impl Vcs, dir: &Path, first: &Revision, next: &Revis
         Ok(Some(Changes { paths: vec![], patch: Some(String::new()) })));
     assert!(matches!(vcs.changes(dir, &ChangesSince::Revision(option)), Err(VcsError::Failed(_))));
     assert!(matches!(vcs.files_at_revision(dir, &head), Err(VcsError::Failed(_))));
+    let unknown = |name: &str| Revision(name.into());
+    assert_eq!(vcs.revision_distance(dir, &unknown("missing-a"), &unknown("missing-b")).ok(), None);
     assert_eq!(vcs.revision_distance(dir, first, next), Ok(1));
     assert_eq!(vcs.revision_distance(dir, next, first), Ok(1));
     assert_eq!(vcs.revision_distance(dir, next, next), Ok(0));
     assert!(matches!(vcs.revision_distance(dir, &head, next), Err(VcsError::Failed(_))));
+}
+
+pub(super) fn edits(vcs: &impl Vcs, dir: &Path, apply: &dyn Fn(&Path, vcs_steps::Step<'_, VcsError>)) {
+    use vcs_steps::Step;
+    apply(dir, Step::Write("sub/file", "original\n"));
+    apply(dir, Step::Write("old", "move\n"));
+    apply(dir, Step::Write("edit", "same\nold\nmiddle\nlost\n"));
+    vcs.stage_all(dir).unwrap();
+    let base = super::commit(vcs, dir);
+    apply(dir, Step::Tag("base"));
+    apply(dir, Step::Remove("old"));
+    apply(dir, Step::Write("moved", "move\n"));
+    apply(dir, Step::Write("edit", "same\none\ntwo\nmiddle\n"));
+    vcs.stage_all(dir).unwrap();
+    let delta = vcs.changes(dir, &ChangesSince::Revision(base.clone())).unwrap().unwrap();
+    assert_eq!(delta.paths, [
+        ChangedPath { path: "edit".into(), kind: ChangeKind::Changed },
+        ChangedPath { path: "moved".into(), kind: ChangeKind::Renamed { from: "old".into() } },
+    ]);
+    let patch = delta.patch.unwrap();
+    assert!(patch.contains("@@ -2 +2,2 @@") && patch.contains("@@ -4 +4,0 @@"), "{patch}");
+    let sub = dir.join("sub");
+    assert_eq!(vcs.file_at_revision(&sub, &base, "file").unwrap().as_deref(), Some("original\n"));
+    assert_eq!(vcs.file_at_revision(&sub, &base, "old"), Ok(None));
+    assert_eq!(vcs.tracked_changes(&sub), Ok(false));
+    apply(dir, Step::Write("sub/file", "a"));
+    assert_eq!(vcs.dirty_paths(&sub), Ok(vec!["file".into()]));
+    assert_eq!(vcs.tracked_changes(&sub), Ok(true));
+    let entries = vcs.uncommitted_paths(&sub).unwrap();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].path, b"sub/file");
+    if base.0.len() == 40 {
+        assert_eq!(entries[0].content, ccvcslib::PathContent::Id("2e65efe2a145dda7ee51d1741299f848e5bf752e".into()));
+    }
+    let local = vcs.changes(&sub, &ChangesSince::Revision(base.clone())).unwrap().unwrap();
+    assert_eq!(local.paths, [ChangedPath { path: "file".into(), kind: ChangeKind::Changed }]);
+    assert_eq!(vcs.resolve_revision(dir, "base"), Ok(Some(base)));
+    apply(dir, Step::Orphan);
+    super::commit(vcs, dir);
+    assert_eq!(vcs.common_ancestor(dir, "base"), Ok(None));
 }

@@ -2,9 +2,12 @@ use super::*;
 
 #[test]
 fn unavailable_last_revision_gives_empty_working_tree_set() {
-    for last in [Ok(None), Err(VcsError::Unavailable)] {
+    for fail in [false, true] {
         let vcs = checkout();
-        vcs.answers.borrow_mut().extend([answer(vec![], Some("")), last]);
+        if fail {
+            commit(&vcs);
+            vcs.apply(root(), Step::Fail("changes.last_revision", VcsError::Unavailable)).unwrap();
+        }
         let set = changed_files(&vcs, root(), None).unwrap();
         assert_eq!(set.basis, "working tree vs HEAD");
         assert!(set.files.is_empty());
@@ -20,34 +23,41 @@ fn option_like_base_is_rejected_without_asking_vcs() {
 
 #[test]
 fn missing_or_failed_merge_base_is_rejected() {
-    for ancestor in [Ok(None), Err(VcsError::Unavailable)] {
-        let vcs = Repository { ancestor: Some(ancestor), ..checkout() };
+    for fail in [false, true] {
+        let vcs = checkout();
+        if fail {
+            vcs.apply(root(), Step::Fail("common_ancestor", VcsError::Unavailable)).unwrap();
+        } else {
+            vcs.apply(root(), Step::Orphan).unwrap();
+            commit(&vcs);
+        }
         assert!(changed_files(&vcs, root(), Some("main")).is_none());
     }
 }
 
 #[test]
-fn missing_or_failed_changes_are_rejected() {
+fn failed_changes_are_rejected() {
     for base in [None, Some("main")] {
-        for reply in [Ok(None), Err(VcsError::Unavailable)] {
-            let vcs = checkout();
-            vcs.answers.borrow_mut().push_back(reply);
-            assert!(changed_files(&vcs, root(), base).is_none());
-        }
+        let vcs = checkout();
+        vcs.apply(root(), Step::Fail("changes", VcsError::Unavailable)).unwrap();
+        assert!(changed_files(&vcs, root(), base).is_none());
     }
 }
 
 #[test]
 fn tracked_changes_error_rejects_base_diff() {
-    let vcs = Repository { tracked: Some(Err(VcsError::Unavailable)), ..checkout() };
-    vcs.answers.borrow_mut().push_back(answer(paths(), Some("")));
+    let vcs = checkout();
+    stage_edits(&vcs);
+    vcs.apply(root(), Step::Fail("tracked_changes", VcsError::Unavailable)).unwrap();
     assert!(changed_files(&vcs, root(), Some("main")).is_none());
 }
 
 #[test]
 fn unresolved_or_failed_head_rejects_diff() {
-    for resolution in [Ok(None), Err(VcsError::Unavailable)] {
-        let vcs = Repository { resolution: Some(resolution), ..Default::default() };
+    for fail in [false, true] {
+        let vcs = Repository::default();
+        vcs.make_repository(root()).unwrap();
+        if fail { vcs.apply(root(), Step::Fail("resolve_revision", VcsError::Unavailable)).unwrap(); }
         assert!(changed_files(&vcs, root(), None).is_none());
     }
 }
@@ -55,38 +65,38 @@ fn unresolved_or_failed_head_rejects_diff() {
 #[test]
 fn maps_statuses_and_rename_source_in_order() {
     let vcs = checkout();
-    vcs.answers.borrow_mut().push_back(answer(paths(), Some("")));
+    stage_edits(&vcs);
     let files = changed_files(&vcs, root(), Some("main")).unwrap().files;
     assert_eq!(
         files.iter().map(|f| (f.path.as_str(), f.status, f.old_path.as_deref())).collect::<Vec<_>>(),
         vec![
-            ("new", ChangeStatus::Added, None),
             ("edit", ChangeStatus::Modified, None),
             ("gone", ChangeStatus::Deleted, None),
             ("moved", ChangeStatus::Renamed, Some("old")),
+            ("new", ChangeStatus::Added, None),
         ]
     );
-    assert!(files.iter().all(|f| f.ranges.is_empty() && f.hunks.is_empty() && !f.ranges_unread));
+    assert!(files.iter().all(|f| !f.ranges_unread));
 }
 
 #[test]
 fn patch_attaches_post_image_ranges_and_hunks() {
     let vcs = checkout();
-    let patch = "diff --git a/edit b/edit\n--- a/edit\n+++ b/edit\n@@ -2 +2,2 @@\n-old\n+one\n+two\n@@ -8,2 +9,0 @@\n-x\n-y\n";
-    vcs.answers.borrow_mut().push_back(answer(paths(), Some(patch)));
+    stage_edits(&vcs);
     let files = changed_files(&vcs, root(), Some("main")).unwrap().files;
     assert_eq!(
-        files[1].ranges,
+        files[0].ranges,
         vec![LineRange { start: 2, end: 3, deletion: false }, LineRange { start: 9, end: 9, deletion: true }]
     );
-    assert_eq!(files[1].hunks.len(), 2);
-    assert!(!files[1].ranges_unread);
+    assert_eq!(files[0].hunks.len(), 2);
+    assert!(!files[0].ranges_unread);
 }
 
 #[test]
 fn missing_patch_marks_every_file_unread() {
     let vcs = checkout();
-    vcs.answers.borrow_mut().push_back(answer(paths(), None));
+    stage_edits(&vcs);
+    vcs.apply(root(), Step::Fail("patch", VcsError::Failed("missing blob".into()))).unwrap();
     let files = changed_files(&vcs, root(), Some("main")).unwrap().files;
     assert_eq!(files.len(), 4);
     assert!(files.iter().all(|f| f.ranges_unread && f.ranges.is_empty() && f.hunks.is_empty()));

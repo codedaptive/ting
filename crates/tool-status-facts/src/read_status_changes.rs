@@ -7,7 +7,7 @@ use ::source_files::load_scan_config;
 use ::store::Store;
 use ::store::StoreError;
 use repo_state_freshness::ChangesSinceIndexOptions;
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use ::tool_support::project::IndexedProject;
 
 use super::change_counts::ChangeCounts;

@@ -10,7 +10,7 @@ use ::index_status::{read_index_build_facts, read_index_status_facts, IndexState
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use repo_state_freshness::{count_changes_since_index, ChangesSinceIndexOptions};
-use source_index_api::PendingChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 use ccvcslib::{GitVcs, Revision};
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;

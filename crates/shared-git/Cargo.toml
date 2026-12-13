@@ -12,4 +12,8 @@ ccvcslib.workspace = true
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
-vcs-worktree = { path = "../vcs-worktree" }
+vcs-contract = { path = "../vcs-contract" }
+vcs-steps = { path = "../vcs-steps" }
+
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true

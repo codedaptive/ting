@@ -1,7 +1,6 @@
 //! Catch-up keeps a folded or seeded worktree's search sidecar without a whole-corpus rebuild.
 
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::path::Path;
 
 use ::builder_seed::seed_from_sibling;
 use ::index_overlay::{fold_in, sync_base};
@@ -11,7 +10,7 @@ use ::index_engine::sync_repo;
 use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
-use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use ccvcslib::GitVcs;
 use ::search_sidecar::search_sidecar_path;
 use ::search_reader::SearchReader;
 use ::search_writer::SearchWriter;
@@ -77,56 +76,6 @@ fn base_files(root: &Path) -> Vec<String> {
     }).filter(|name| name.starts_with(&prefix) && name.ends_with(".db")).collect();
     files.sort();
     files
-}
-
-struct FinishObserver {
-    db: PathBuf,
-    last: Mutex<Option<(Option<u64>, IndexCompletion)>>,
-}
-
-impl Vcs for FinishObserver {
-    fn revision(&self, dir: &Path) -> Result<Revision, VcsError> {
-        GitVcs::default().revision(dir)
-    }
-    fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
-        GitVcs::default().changed_between(dir, from, to)
-    }
-    fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
-        let stamp = SearchWriter::open(&self.db).unwrap().stamped().unwrap();
-        let completion = Store::open_reader(&self.db).unwrap().completion().unwrap();
-        *self.last.lock().unwrap() = Some((stamp, completion));
-        GitVcs::default().dirty_paths(dir)
-    }
-    fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> {
-        GitVcs::default().files(dir)
-    }
-    fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError> {
-        GitVcs::default().is_ignored(dir, path)
-    }
-    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
-        GitVcs::default().ignored_folders(dir)
-    }
-    fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
-        GitVcs::default().ignore_rule_files(dir)
-    }
-    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
-        GitVcs::default().nested_repositories(dir)
-    }
-    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
-        GitVcs::default().untracked_folders(dir)
-    }
-    fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
-        GitVcs::default().shared_store(dir)
-    }
-    fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
-        GitVcs::default().sibling_working_copies(dir)
-    }
-    fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> {
-        GitVcs::default().working_copy_root(dir)
-    }
-    fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
-        GitVcs::default().revision_distance(dir, a, b)
-    }
 }
 
 mod resume;

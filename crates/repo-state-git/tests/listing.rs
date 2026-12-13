@@ -1,8 +1,9 @@
 use repo_state_git::*;
-use ccvcslib::{SiblingWorkingCopy, Vcs};
+use ccvcslib::{Vcs, VcsError};
 use shared_paths::canonical_path;
 use shared::test_repo::TempDir;
-use vcs_fake::{Repository, Step};
+use vcs_fake::Repository;
+use vcs_steps::Step;
 
 #[test]
 fn listing_from_a_missing_subdirectory_keeps_both_heads() {
@@ -22,6 +23,8 @@ fn listing_from_a_missing_subdirectory_keeps_both_heads() {
     assert_eq!(trees[1].root, canonical_path(&linked));
     assert_eq!(trees[0].revision, Some(first));
     assert_eq!(trees[1].revision, Some(next));
+    assert_eq!(trees[1].branch.as_deref(), Some("refs/heads/linked"));
+    assert_eq!(list_worktrees_of_common_dir(&vcs, &repo.join(".git")), Some(vec![repo, linked]));
     assert_eq!(list_git_worktrees(&vcs, &tmp.path), None);
 }
 
@@ -43,17 +46,14 @@ fn missing_and_empty_listings_are_distinct() {
     let absent = Repository::default();
     assert_eq!(list_git_worktrees(&absent, &dir), None);
     assert_eq!(list_worktrees_of_common_dir(&absent, &dir), None);
-    let git = Repository {
-        sibling_working_copies: Some(Box::new(|_| Err(ccvcslib::VcsError::Unavailable))),
-        ..Default::default()
-    };
+    let git = Repository::default();
     git.make_repository(&dir).unwrap();
     let store = dir.join(".git");
+    git.apply(&store, Step::Fail("sibling_working_copies", VcsError::Unavailable)).unwrap();
     assert_eq!(list_worktrees_of_common_dir(&git, &store), None);
-    let empty = Repository {
-        sibling_working_copies: Some(Box::new(|_| Ok(vec![]))),
-        ..git
-    };
+    let empty = Repository::default();
+    empty.make_repository(&dir).unwrap();
+    empty.apply(&dir, Step::Bare).unwrap();
     assert_eq!(list_worktrees_of_common_dir(&empty, &store), Some(vec![]));
 }
 
@@ -61,16 +61,13 @@ fn missing_and_empty_listings_are_distinct() {
 fn a_prunable_checkout_retains_its_path_without_a_head() {
     let dir = TempDir::new("listing-prunable");
     let gone = dir.join("gone");
-    let entries = vec![
-        SiblingWorkingCopy { root: gone.clone(), revision: None, branch: None },
-        SiblingWorkingCopy { root: dir.path.clone(), revision: Some(ccvcslib::Revision("head".into())), branch: None },
-    ];
-    let vcs = Repository {
-        sibling_working_copies: Some(Box::new(move |_| Ok(entries.clone()))),
-        ..Default::default()
-    };
+    let vcs = Repository::default();
+    vcs.make_repository(&dir).unwrap();
+    let head = vcs.commit_index(&dir, "a", "a@b", "initial").unwrap();
+    vcs.apply(&dir, Step::Link(&gone)).unwrap();
+    vcs.apply(&gone, Step::RemoveCheckout).unwrap();
     let listing = list_git_worktrees(&vcs, &dir).unwrap();
-    assert_eq!(listing[0].root, gone);
-    assert_eq!(listing[0].revision, None);
-    assert_eq!(listing[1].revision.as_ref().map(|id| id.0.as_str()), Some("head"));
+    assert_eq!(listing[1].root, gone);
+    assert_eq!(listing[1].revision, None);
+    assert_eq!(listing[0].revision, Some(head));
 }

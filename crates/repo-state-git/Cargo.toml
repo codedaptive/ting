@@ -15,3 +15,4 @@ vcs-worktree = { path = "../vcs-worktree" }
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
+vcs-steps = { path = "../vcs-steps" }

@@ -18,3 +18,5 @@
 - list_worktrees_of_common_dir rejects an unavailable store: tests/listing.rs::missing_and_empty_listings_are_distinct
 - list_worktrees_of_common_dir rejects a failed listing of a verified store: tests/listing.rs::missing_and_empty_listings_are_distinct
 - a verified store with no checkouts returns an empty listing: tests/listing.rs::missing_and_empty_listings_are_distinct
+- list_git_worktrees preserves the linked branch name: tests/listing.rs::listing_from_a_missing_subdirectory_keeps_both_heads
+- list_worktrees_of_common_dir returns both roots in order: tests/listing.rs::listing_from_a_missing_subdirectory_keeps_both_heads

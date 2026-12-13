@@ -8,16 +8,9 @@ use std::path::{Path, PathBuf};
 
 /// A fake whose working-copy root is `toplevel`.
 fn repo_vcs(toplevel: PathBuf) -> ::vcs_fake::Repository {
-    ::vcs_fake::Repository {
-        working_copy_root: Some(Box::new(move |cwd| {
-            if cwd.starts_with(&toplevel) {
-                Ok(toplevel.clone())
-            } else {
-                Err(::ccvcslib::VcsError::NotAWorkingCopy)
-            }
-        })),
-        ..::vcs_fake::Repository::default()
-    }
+    let vcs = ::vcs_fake::Repository::default();
+    ::ccvcslib::Vcs::make_repository(&vcs, &toplevel).unwrap();
+    vcs
 }
 
 /// The hook file's text.

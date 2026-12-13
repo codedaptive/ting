@@ -31,7 +31,7 @@ fn answer_with_pid(stream: TcpStream, pid: u32) {
 
 #[test]
 fn zit_the_http_line_says_who_serves_the_recorded_port() {
-    let _measurements = ::repo_state_freshness::measurement_test_lock();
+    let _measurements = crate::MEASUREMENTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let tmp = TempDir::new("daemon-cmd-http");
     let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));

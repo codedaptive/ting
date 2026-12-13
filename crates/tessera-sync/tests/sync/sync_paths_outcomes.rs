@@ -54,7 +54,9 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         store.set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
         store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"c1","paths":[]}"#, 1).unwrap();
         std::fs::create_dir_all(root.join("dir.rs")).unwrap();
-        let git = Repository { dirty_paths: Some(Ok(vec!["new.rs".into()])), ..Repository::default() };
+        let git = Repository::default();
+        ccvcslib::Vcs::make_repository(&git, &root).unwrap();
+        git.apply(&root, vcs_steps::Step::Write("new.rs", "pub fn n() {}")).unwrap();
         let options = IndexOptions { git: Some(&git), indexed_at: Some(2), ..IndexOptions::default() };
         let mut changes = changes(&root);
         changes.added.push("dir.rs".into());
