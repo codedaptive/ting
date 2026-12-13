@@ -49,3 +49,16 @@ fn the_resolution_scope_distinguishes_all_no_and_named_files() {
         assert_eq!(result.edges_created - before, count, "{scope:?}");
     }
 }
+
+#[test]
+fn rit_a_store_error_is_a_failed_resolution_not_an_empty_one() {
+    let (root, writer, mut result) = pending("resolve-step-fails");
+    let pending = writer.counts().unwrap().pending_references;
+    let reader = Store::open_reader(writer.path()).unwrap();
+    let outcome = index_resolution::resolve_step(&reader, &root, &IndexOptions::default(), &mut result, &mut |_| {});
+    let ResolutionOutcome::Failed { error } = outcome else {
+        panic!("{outcome:?}")
+    };
+    assert!(error.contains("opened for reading"), "{error}");
+    assert_eq!(writer.counts().unwrap().pending_references, pending, "nothing was resolved away");
+}

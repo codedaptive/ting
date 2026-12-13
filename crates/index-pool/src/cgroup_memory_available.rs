@@ -6,7 +6,7 @@ const V1_UNLIMITED: u64 = 1 << 60;
 /// read (the fork's `cgroupMemoryAvailable`, over `read`, which returns a file's text or `None`). Reclaimable page
 /// cache (`inactive_file`) is credited back: the limit's usage counts it, but the kernel reclaims it on demand, and
 /// after a bulk parse it holds the database's own pages (the working-set convention `docker stats` uses).
-pub(crate) fn cgroup_memory_available(read: &dyn Fn(&str) -> Option<String>) -> Option<u64> {
+pub fn cgroup_memory_available(read: &dyn Fn(&str) -> Option<String>) -> Option<u64> {
     if let Some(limit) = read_bytes(read, "/sys/fs/cgroup/memory.max") {
         let current = read_bytes(read, "/sys/fs/cgroup/memory.current").unwrap_or(0);
         return Some(headroom(limit, current, inactive_file(read, "/sys/fs/cgroup/memory.stat")));

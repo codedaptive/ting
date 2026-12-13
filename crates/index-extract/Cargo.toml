@@ -15,4 +15,8 @@ source-files = { path = "../source-files" }
 store = { path = "../store" }
 
 [dev-dependencies]
+index-extract = { path = ".", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
+
+[features]
+test-support = []

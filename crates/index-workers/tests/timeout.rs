@@ -121,3 +121,14 @@ fn zero_budget_abandons_blocked_work_and_drops_its_late_result() {
     assert_eq!(events.log.iter().filter(|e| matches!(e, Event::Late(0, _) | Event::Abandoned(0, _))).count(), 2);
     assert_eq!(events.log.iter().filter(|e| **e == Event::Budget(0)).count(), 1);
 }
+
+#[test]
+fn a_worker_panic_is_raised_again() {
+    let outcome = std::panic::catch_unwind(|| {
+        let mut events = Events::default();
+        let work = Arc::new(|i| if i == 5 { panic!("item 5") } else { i });
+        run_watched_pool(20, 3, 4, work, Arc::new(SystemClock::new()), &mut events)
+    });
+    let panic = outcome.expect_err("the worker panic must reach the caller");
+    assert_eq!(panic.downcast_ref::<&str>(), Some(&"item 5"));
+}

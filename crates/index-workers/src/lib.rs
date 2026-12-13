@@ -22,3 +22,8 @@ pub use pool_events::PoolEvents;
 pub use run_extraction_pool::run_extraction_pool;
 pub use run_watched_pool::run_watched_pool;
 pub use system_clock::SystemClock;
+
+#[cfg(feature = "test-support")]
+mod virtual_clock;
+#[cfg(feature = "test-support")]
+pub use virtual_clock::VirtualClock;

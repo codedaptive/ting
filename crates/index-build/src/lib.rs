@@ -13,3 +13,8 @@ pub use index_repo::index_repo;
 
 #[cfg(feature = "test-support")]
 pub mod engine_test_support;
+
+#[cfg(feature = "test-support")]
+pub use index_repo_with::index_repo_with;
+#[cfg(feature = "test-support")]
+pub use index_seams::IndexSeams;

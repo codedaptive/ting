@@ -40,3 +40,26 @@ fn an_opt_in_refreshes_a_cached_scan_even_at_the_same_mtime() {
     fs::File::options().write(true).open(path).unwrap().set_modified(before).unwrap();
     assert_eq!(load_scan_config(&dir.path).include_ignored, ["a/", "b/"]);
 }
+
+#[test]
+fn concurrent_writers_merge_without_losing_each_others_patterns() {
+    let dir = TempDir::new("add-concurrent");
+    let barrier = std::sync::Barrier::new(3);
+    std::thread::scope(|scope| {
+        let writers = ["a/", "b/"].map(|pattern| {
+            let barrier = &barrier;
+            let root = &dir.path;
+            scope.spawn(move || {
+                barrier.wait();
+                add_include_ignored_patterns(root, &[pattern.into()]).unwrap()
+            })
+        });
+        barrier.wait();
+        for writer in writers {
+            assert_eq!(writer.join().unwrap(), 1);
+        }
+    });
+    let mut patterns = load_include_ignored_patterns(&dir.path);
+    patterns.sort();
+    assert_eq!(patterns, ["a/", "b/"]);
+}

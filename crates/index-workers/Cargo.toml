@@ -3,3 +3,9 @@ name = "index-workers"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[features]
+test-support = []
+
+[dev-dependencies]
+index-workers = { path = ".", features = ["test-support"] }

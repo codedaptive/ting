@@ -9,7 +9,7 @@ use crate::memory_budget::memory_budget;
 /// `/proc/meminfo` text bounded by the cgroup headroom read through `cgroup`; on `"macos"`, the reclaimable-inclusive
 /// figure from the `vm_stat` text; elsewhere 0, so the automatic pool size is no pool. Each source is read only for
 /// its own OS. An unreadable `/proc/meminfo` counts as 0 free memory, so no pool, where the fork's freemem never fails.
-pub(crate) fn memory_budget_from_sources(
+pub fn memory_budget_from_sources(
     os: &str,
     meminfo: &dyn Fn() -> Option<String>,
     cgroup: &dyn Fn(&str) -> Option<String>,

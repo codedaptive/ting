@@ -9,7 +9,7 @@ use ::shared::{ExtractionError, ExtractionResult, Language, Severity};
 /// Append nodes, converted references and failure warnings in their supplied order, as in the fork's
 /// framework block (`4fdda779`, `src/extraction/tree-sitter.ts`:10269-10284). Language contributions stay
 /// intact, including edges and duration; each framework failure adds a warning without discarding other output.
-pub(crate) fn append_frameworks(
+pub fn append_frameworks(
     result: &mut ExtractionResult,
     file_path: &str,
     content: &str,

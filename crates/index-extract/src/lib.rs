@@ -30,3 +30,6 @@ pub use kernel_error_entry::kernel_error_entry;
 pub use timed_out_bundle::timed_out_bundle;
 pub use with_bundle_batch::with_bundle_batch;
 pub use write_bundles::write_bundles;
+
+#[cfg(feature = "test-support")]
+pub use append_frameworks::append_frameworks;

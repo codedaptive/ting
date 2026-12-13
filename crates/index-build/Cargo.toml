@@ -27,4 +27,6 @@ repo-state = { path = "../repo-state", optional = true }
 test-support = ["repo-state/test-support"]
 
 [dev-dependencies]
+index-build = { path = ".", features = ["test-support"] }
+index-workers = { path = "../index-workers", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }

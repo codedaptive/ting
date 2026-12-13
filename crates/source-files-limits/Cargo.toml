@@ -12,4 +12,8 @@ tree-sitter.workspace = true
 libc.workspace = true
 
 [dev-dependencies]
+source-files-limits = { path = ".", features = ["test-support"] }
 tree-sitter-rust.workspace = true
+
+[features]
+test-support = []

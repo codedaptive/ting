@@ -75,3 +75,17 @@ fn matching_bytes_refresh_changed_stats_but_retry_cancelled_parses() {
     retry.never_parsed = true;
     assert_eq!(reconcile(&root, &[retry], 1, 1).modified, ["b.rs"]);
 }
+
+#[test]
+fn rit_a_recorded_mtime_of_zero_is_never_trusted() {
+    let root = temp_dir("classify-path-zero-mtime");
+    put(&root, "a.rs", "fn a() {}\n");
+    let file = std::fs::File::options().write(true).open(root.join("a.rs")).unwrap();
+    file.set_modified(std::time::UNIX_EPOCH).unwrap();
+    let metadata = file.metadata().unwrap();
+    let recorded = stat_of(&metadata, metadata.len());
+    assert_eq!(recorded.modified_at, 0, "the file's own mtime is the epoch, so the stats are equal");
+    let mut tracked = candidate("a.rs", Some("not-the-content-hash".into()), true);
+    tracked.tracked_stat = Some(recorded);
+    assert_eq!(reconcile(&root, &[tracked], 1, 1).modified, ["a.rs"]);
+}

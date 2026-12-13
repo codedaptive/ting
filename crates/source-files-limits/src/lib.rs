@@ -34,3 +34,8 @@ pub use resolve_parse_timeout_ms::resolve_parse_timeout_ms;
 pub use size_exceeded_error::size_exceeded_error;
 pub use source_stat::SourceStat;
 pub use stat_of::stat_of;
+
+#[cfg(feature = "test-support")]
+pub use open_source::open_source;
+#[cfg(feature = "test-support")]
+pub use read_bounded_with::read_bounded_with;

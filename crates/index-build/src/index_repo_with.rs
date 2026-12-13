@@ -37,7 +37,7 @@ use index_types::{IndexOptions, IndexProgress, IndexResult};
 use index_workers::run_watched_pool;
 
 /// Run the cold build with the supplied extraction function, budget and clock.
-pub(crate) fn index_repo_with(
+pub fn index_repo_with(
     root: &Path,
     store: &Store,
     options: &IndexOptions,

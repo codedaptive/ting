@@ -81,3 +81,22 @@ fn every_start_but_a_trusted_partial_one_writes_nothing_and_owes_a_clear_of_a_st
 
 #[path = "support/finish.rs"]
 mod finish;
+
+#[test]
+fn rit_nothing_stored_another_commit_or_a_bad_value_is_not_trusted() {
+    let (_dir, store) = store("dirty-untrusted");
+    assert_eq!(indexed_dirty_paths(&store, "abc").unwrap(), None);
+    for state in [
+        "",
+        "null",
+        r#"{"commit":"other","paths":[]}"#,
+        r#"{"commit":"abc"}"#,
+        r#"{"commit":"abc","paths":[""]}"#,
+        r#"{"commit":"abc","paths":["/etc/passwd"]}"#,
+        r#"{"commit":"abc","paths":["a/../../b"]}"#,
+        r#"{"commit":"abc","paths":[3]}"#,
+    ] {
+        store.set_metadata(INDEXED_DIRTY_PATHS_KEY, state, 1).unwrap();
+        assert_eq!(indexed_dirty_paths(&store, "abc").unwrap(), None, "{state}");
+    }
+}

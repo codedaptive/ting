@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::path::Path;
+use std::time::Duration;
 
 use ::repo_state::git::temp_dir;
 use ::shared::Language;
@@ -7,7 +8,7 @@ use ::shared::NodeKind;
 use ::shared::Severity;
 use ::source_files::hash_content;
 use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
-use index_extract::{extract_one, FileOutcome};
+use index_extract::{extract_one, timed_out_bundle, FileOutcome};
 
 fn write(root: &Path, rel: &str, body: &[u8]) {
     let path = root.join(rel);
@@ -113,4 +114,12 @@ fn missing_files_and_video_have_no_row_but_only_a_read_failure_reports_an_error(
     let bundle = one(&root, "clip.ts");
     assert_eq!(bundle.outcome, FileOutcome::Skipped);
     assert!(bundle.record.is_none() && bundle.errors.is_empty());
+}
+
+#[test]
+fn rit_a_timed_out_file_that_is_gone_is_a_read_error_with_no_record() {
+    let dir = temp_dir("timed-out-bundle-gone");
+    let bundle = timed_out_bundle(&dir, "src/gone.rs", &HashMap::new(), 7, Duration::from_secs(30));
+    assert_eq!(bundle.outcome, FileOutcome::ReadError);
+    assert!(bundle.record.is_none());
 }

@@ -10,7 +10,7 @@ use super::{stat_of, BoundedSource, MAX_SOURCE_FILE_SIZE_BYTES};
 /// The supplied opener is a test seam for changes between the path check and open; callers choose its blocking
 /// behavior. Non-regular paths or handles return `InvalidInput`; an oversize pre-stat skips the opener.
 /// After reading, the handle is re-statted and oversize results contain no bytes.
-pub(super) fn read_bounded_with(
+pub fn read_bounded_with(
     path: &Path,
     open: impl FnOnce(&Path) -> io::Result<File>,
 ) -> io::Result<BoundedSource> {
