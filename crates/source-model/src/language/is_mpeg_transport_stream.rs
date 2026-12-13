@@ -1,5 +1,6 @@
 //! `is_mpeg_transport_stream`: whether a `.ts` file's head is video rather than TypeScript.
 
+
 /// The MPEG-TS sync byte every packet opens with (the letter `G`).
 const MPEG_TS_SYNC_BYTE: u8 = 0x47;
 
@@ -18,16 +19,10 @@ pub fn is_mpeg_transport_stream(head: &[u8]) -> bool {
     if head.len() <= last_sync {
         return false;
     }
-    if (0..=last_sync)
-        .step_by(MPEG_TS_PACKET_SIZE)
-        .any(|offset| head[offset] != MPEG_TS_SYNC_BYTE)
-    {
+    if (0..=last_sync).step_by(MPEG_TS_PACKET_SIZE).any(|offset| head[offset] != MPEG_TS_SYNC_BYTE) {
         return false;
     }
-    let control = head
-        .iter()
-        .filter(|&&b| b < 0x20 && !(0x09..=0x0d).contains(&b))
-        .count();
+    let control = head.iter().filter(|&&b| b < 0x20 && !(0x09..=0x0d).contains(&b)).count();
     control as f64 >= head.len() as f64 * MPEG_TS_MIN_CONTROL_SHARE
 }
 

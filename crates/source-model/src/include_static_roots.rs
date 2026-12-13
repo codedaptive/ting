@@ -16,11 +16,7 @@ pub fn include_static_roots(patterns: &[String]) -> Vec<String> {
             text = &text[..text.len() - 1];
         }
         let segments: Vec<&str> = text.split('/').filter(|segment| !segment.is_empty()).collect();
-        let mut lead: Vec<&str> = segments
-            .iter()
-            .copied()
-            .take_while(|segment| !segment.contains(GLOB_META))
-            .collect();
+        let mut lead: Vec<&str> = segments.iter().copied().take_while(|segment| !segment.contains(GLOB_META)).collect();
         let had_wildcard = lead.len() < segments.len();
         if !had_wildcard && !trailing_slash {
             lead.pop();
@@ -33,9 +29,5 @@ pub fn include_static_roots(patterns: &[String]) -> Vec<String> {
             roots.push(root);
         }
     }
-    roots
-        .iter()
-        .filter(|r| !roots.iter().any(|other| other != *r && r.starts_with(other.as_str())))
-        .cloned()
-        .collect()
+    roots.iter().filter(|r| !roots.iter().any(|other| other != *r && r.starts_with(other.as_str()))).cloned().collect()
 }

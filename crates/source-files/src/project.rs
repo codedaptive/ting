@@ -1,11 +1,11 @@
 use crate::DiskSource;
 use source_api::{IgnoreMatcher, SourceIgnore, SourceRepositories, SourceSettingsWrite};
-use source_model::ScanConfig;
+use source_data::ScanConfig;
 use std::{io, path::Path};
 
 impl SourceIgnore for DiskSource {
     fn build_default_ignore(&self, root: &Path) -> IgnoreMatcher {
-        let rules = crate::build_default_ignore(root);
+        let rules = source_files_ignore::build_default_ignore(root);
         Box::new(move |rel| rules.ignores(rel))
     }
 
@@ -17,11 +17,11 @@ impl SourceIgnore for DiskSource {
 
 impl SourceRepositories for DiskSource {
     fn discover_embedded_repo_roots(&self, root: &Path, config: &ScanConfig) -> Vec<String> {
-        crate::discover_embedded_repo_roots(root, config)
+        source_files_git::discover_embedded_repo_roots(root, config)
     }
 
     fn find_unindexed_ignored_repos(&self, root: &Path, config: &ScanConfig) -> Vec<String> {
-        crate::find_unindexed_ignored_repos(root, config)
+        source_files_git::find_unindexed_ignored_repos(root, config)
     }
 }
 

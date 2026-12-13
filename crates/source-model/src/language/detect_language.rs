@@ -25,9 +25,7 @@ pub fn detect_language(
         return Language::Erlang;
     }
     let overridden = overrides.and_then(|map| map.get(&ext)).copied();
-    let language = overridden
-        .or_else(|| extension_language(&ext))
-        .unwrap_or(Language::Unknown);
+    let language = overridden.or_else(|| extension_language(&ext)).unwrap_or(Language::Unknown);
     let Some(source) = source.filter(|text| !text.is_empty()) else {
         return language;
     };

@@ -41,16 +41,10 @@ pub(crate) fn next_json_token(units: &[u16], mut pos: usize, jsonc: bool) -> Opt
         0x22 => scan_json_string(units, start).map(|(value, end)| (JsonToken::String(value), start, end)),
         0x2D | 0x30..=0x39 => {
             let end = number_end(units, start)?;
-            Some((
-                JsonToken::Number(String::from_utf16_lossy(&units[start..end])),
-                start,
-                end,
-            ))
+            Some((JsonToken::Number(String::from_utf16_lossy(&units[start..end])), start, end))
         }
         _ => {
-            let end = (start..units.len())
-                .find(|&i| ends_word(units[i]))
-                .unwrap_or(units.len());
+            let end = (start..units.len()).find(|&i| ends_word(units[i])).unwrap_or(units.len());
             let token = match String::from_utf16_lossy(&units[start..end]).as_str() {
                 "true" => JsonToken::True,
                 "false" => JsonToken::False,
@@ -64,10 +58,7 @@ pub(crate) fn next_json_token(units: &[u16], mut pos: usize, jsonc: bool) -> Opt
 
 /// Whether `unit` ends the npm scanner's run of unknown content: trivia, punctuation, a quote or a slash.
 fn ends_word(unit: u16) -> bool {
-    matches!(
-        unit,
-        0x20 | 0x09 | 0x0D | 0x0A | 0x7B | 0x7D | 0x5B | 0x5D | 0x22 | 0x3A | 0x2C | 0x2F
-    )
+    matches!(unit, 0x20 | 0x09 | 0x0D | 0x0A | 0x7B | 0x7D | 0x5B | 0x5D | 0x22 | 0x3A | 0x2C | 0x2F)
 }
 
 /// The end of the number starting at `start`, or None when the grammar fails partway (`-x`, `1.`, `1e`).

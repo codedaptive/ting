@@ -15,11 +15,7 @@ impl ScopeIgnore {
         if let Some(include) = &self.include {
             if !self.defaults.ignores(rel) {
                 if rel.ends_with('/') {
-                    if self
-                        .include_roots
-                        .iter()
-                        .any(|root| root.starts_with(rel) || rel.starts_with(root.as_str()))
-                    {
+                    if self.include_roots.iter().any(|root| root.starts_with(rel) || rel.starts_with(root.as_str())) {
                         return false;
                     }
                 } else if include.ignores(rel) {
@@ -41,8 +37,6 @@ impl ScopeIgnore {
     /// Whether `rel` is one of the folders git reported as ignored, or lies inside one.
     fn in_git_ignored_dir(&self, rel: &str) -> bool {
         !self.git_ignored_dirs.is_empty()
-            && rel
-                .match_indices('/')
-                .any(|(at, _)| self.git_ignored_dirs.contains(&rel[..=at]))
+            && rel.match_indices('/').any(|(at, _)| self.git_ignored_dirs.contains(&rel[..=at]))
     }
 }

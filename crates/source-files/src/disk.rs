@@ -3,7 +3,7 @@
 use shared_model::Language;
 use source_api::{SourceDiscovery, SourceLanguage, SourceRead, SourceSettings};
 use source_data::{BoundedSource, ScanSkipStats, SourceStat};
-use source_model::ScanConfig;
+use source_data::ScanConfig;
 use std::collections::HashMap;
 use std::io;
 use std::path::Path;
@@ -18,7 +18,7 @@ impl SourceRead for DiskSource {
     }
 
     fn read_bounded_source(&self, path: &Path) -> io::Result<BoundedSource> {
-        crate::read_bounded_source(path)
+        source_files_limits::read_bounded_source(path)
     }
 }
 

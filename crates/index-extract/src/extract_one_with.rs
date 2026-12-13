@@ -16,7 +16,7 @@ use crate::file_outcome::FileOutcome;
 use ::extract_base::ExtractCancel;
 use ::source_files::detect_language;
 use ::source_model::indexed_text;
-use ::source_files::read_bounded_source;
+use ::source_files_limits::read_bounded_source;
 use ::source_model::size_exceeded_error;
 use ::resolve::frameworks::FrameworkResolver;
 use ::shared::ExtractionResult;

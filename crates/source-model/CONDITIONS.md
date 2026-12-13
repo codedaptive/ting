@@ -1,7 +1,5 @@
 # Pure source operations
 
-## Language and content
-
 - detect_language matches every built-in extension case-insensitively → tests/classification.rs::names_and_overrides
 - detect_language returns Unknown for unrecognized and empty names → tests/classification.rs::names_and_overrides
 - detect_language recognizes Play and Erlang names before ordinary suffixes → tests/classification.rs::names_and_overrides
@@ -33,9 +31,6 @@
 - utf16_prefix_lossy replaces a split surrogate pair → tests/limits.rs::text_boundaries
 - utf16_prefix_lossy handles zero and past-end limits → tests/limits.rs::text_boundaries
 - is_valid_utf8 accepts empty input and a BOM and rejects invalid bytes → tests/limits.rs::text_boundaries
-
-## Limits
-
 - oversize_stamp formats zero through the largest byte count → tests/limits.rs::stamps_and_hash_input
 - indexed_hash_input requests contents through the inclusive limit → tests/limits.rs::stamps_and_hash_input
 - indexed_hash_input never requests contents above the limit → tests/limits.rs::stamps_and_hash_input
@@ -46,10 +41,8 @@
 - resolve_parse_budget_ms caps scaling without lowering a larger base or overflowing → tests/limits.rs::budgets
 - resolve_parse_timeout_ms defaults missing, empty, invalid, nonpositive and infinite inputs → tests/limits.rs::budgets
 - resolve_parse_timeout_ms floors positive fractions including values below one → tests/limits.rs::budgets
+- resolve_parse_timeout_ms accepts decimal exponents and surrounding spaces → tests/limits.rs::budgets
 - resolve_parse_timeout_ms reads radix prefixes and saturates large numbers → tests/limits.rs::budgets
-
-## Paths and settings
-
 - normalize_path converts backslashes and preserves empty names → tests/paths.rs::forms
 - lexical_path resolves dots, repeated separators and parent steps → tests/paths.rs::forms
 - lexical_path returns empty at the root and rejects escapes → tests/paths.rs::forms
@@ -78,9 +71,6 @@
 - decode_settings fills the shared scan settings and defaults the index folder → tests/settings.rs::settings_and_warnings
 - ordered_properties sorts integer keys first and keeps the last duplicate value → tests/settings.rs::properties_and_values
 - config_property returns the last definition or none for absent keys and non-objects → tests/settings.rs::properties_and_values
-
-## Text helpers
-
 - js_view preserves ASCII offsets and maps Unicode spaces separately from other units → tests/strings.rs::matching_boundaries
 - is_js_space accepts only JS whitespace bytes → tests/strings.rs::spaces_and_words
 - is_word accepts only ASCII letters, digits and underscore → tests/strings.rs::spaces_and_words
@@ -101,15 +91,12 @@
 - js_replace_all replaces nonoverlapping matches and preserves unmatched input → tests/strings.rs::matching_boundaries
 - paren_group_end rejects excess depth and missing closers and returns past a closed group → tests/strings.rs::matching_boundaries
 - quoted_paren_close skips quoted parentheses and rejects unterminated groups → tests/strings.rs::matching_boundaries
-- literal_end accepts prefixed characters and rejects digit separators → tests/settings.rs::language_helpers
 - RawStrings::mask blanks literal spans only → tests/settings.rs::language_helpers
 - RawStrings::restore preserves edits, falls back on length changes and passes through unmasked input → tests/settings.rs::language_helpers
-- is_pascal_system_name accepts lowercase intrinsics and rejects mixed case or unknown names → tests/settings.rs::language_helpers
+- is_pascal_system_name rejects mixed case or unknown names → tests/settings.rs::language_helpers
 - parse_json reads strict values, rejects empty input and allows comments and trailing commas only in JSONC → tests/settings.rs::properties_and_values
 - js_truthy distinguishes empty scalars from containers and nonempty values → tests/settings.rs::properties_and_values
 - js_value_string renders null alone and as an empty array field and joins nested values → tests/settings.rs::properties_and_values
-
-## Shared decisions
 - project_language gives a marked template priority over a mapping → tests/ownership.rs::marker_precedence
 - project_language falls back to overrides and content without a marker → tests/ownership.rs::marker_precedence
 - project_source accepts marked templates and rejects unmarked ones → tests/ownership.rs::marker_precedence
@@ -140,3 +127,20 @@
 - config_warning truncates file names over 10000 UTF-16 units → tests/ownership.rs::warning_context
 - js_value_string joins arrays through 256 levels and drops deeper arrays → tests/ownership.rs::array_depth
 - decode_settings renders nested diagnostic arrays beyond the Liquid limit → tests/ownership.rs::array_depth
+- RawStrings::mask accepts every prefix and keeps line endings → tests/literals.rs::masks_raw_literals_with_any_prefix_keeping_line_endings
+- RawStrings::mask skips comments, literals and words → tests/literals.rs::skips_openers_in_comments_literals_and_words
+- RawStrings::mask runs to the end on missing closers → tests/literals.rs::an_unterminated_literal_runs_to_the_end_and_a_long_delimiter_opens_none
+- RawStrings::mask ignores overlong delimiters → tests/literals.rs::an_unterminated_literal_runs_to_the_end_and_a_long_delimiter_opens_none
+- literal_end reads strings and prefixed character literals → tests/literals.rs::reads_strings_and_prefixed_character_literals
+- literal_end rejects digit separators and dangling escapes → tests/literals.rs::a_digit_separator_or_a_trailing_backslash_is_no_literal
+- js_regex handles Unicode spaces and carriage returns → tests/matching.rs::space_class_takes_the_unicode_spaces_and_dot_stops_at_carriage_return
+- js_regex keeps escaped spaces and brackets in classes → tests/matching.rs::classes_keep_space_escapes_and_literal_brackets
+- js_regex uses ASCII words and multiline boundaries → tests/matching.rs::word_and_boundary_are_ascii_and_m_reads_lines
+- js_replace_all preserves non-ASCII units and matches their whitespace → tests/matching.rs::keeps_non_ascii_units_and_reads_their_spaces
+- quoted_paren_close skips literals and escaped characters → tests/matching.rs::skips_literals_and_escapes
+- parse_json stores child offsets and puts the root last → tests/parsing.rs::reads_nested_values_with_offsets_and_the_root_last
+- parse_json retains duplicate keys in order → tests/parsing.rs::keeps_duplicate_keys_in_order
+- parse_json rejects malformed strings, containers and numbers → tests/parsing.rs::every_other_error_npm_jsonc_parser_reports_fails
+- parse_json preserves lone surrogates → tests/parsing.rs::a_lone_surrogate_escape_reads
+- parse_json reads deeply nested containers without recursion → tests/parsing.rs::no_nesting_depth_overflows_it
+- is_pascal_system_name accepts intrinsics, library routines and types → tests/intrinsics.rs::intrinsics_sysutils_routines_and_typecast_types_are_system_names

@@ -1,7 +1,8 @@
 use crate::MemorySource;
 use source_api::{IgnoreMatcher, SourceIgnore, SourceRepositories};
+use source_data::ScanConfig;
 use source_model::{
-    defaults_only_ignore, has_git_or_index_part, optional_rules, relative_path, DefaultIgnore, ScanConfig, ScopeIgnore,
+    defaults_only_ignore, has_git_or_index_part, optional_rules, relative_path, DefaultIgnore, ScopeIgnore,
 };
 use std::path::Path;
 

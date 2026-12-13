@@ -32,9 +32,7 @@ static SIGNALS: LazyLock<Vec<Option<Regex>>> = LazyLock::new(|| {
     vec![
         // A compiler directive with an argument, a bare `{$ELSE}`/`{$ENDIF}`/`{$IFEND}`, a switch (`{$R-}`), or
         // the `{%MainUnit x.pp}` line Lazarus opens its include files with.
-        pascal_line(
-            r"\{(?:\$(?:[a-z][0-9A-Za-z_]*[ \t]+[^\s}]|(?:else|endif|ifend)[ \t]*\}|[a-z][+-][,}])|%MainUnit(?-u:\b))",
-        ),
+        pascal_line(r"\{(?:\$(?:[a-z][0-9A-Za-z_]*[ \t]+[^\s}]|(?:else|endif|ifend)[ \t]*\}|[a-z][+-][,}])|%MainUnit(?-u:\b))"),
         // A routine header closed by `;`; a function's result type after its parameters.
         pascal_line(&format!(
             r"(?:class[ \t]+)?(?:(?:procedure|constructor|destructor)[ \t]+{QNAME}[ \t]*(?:\([^()]*\)[ \t]*)?|function[ \t]+{QNAME}[ \t]*(?:(?:\([^()]*\)[ \t]*)?:[ \t]*[0-9A-Za-z_.]+(?:<[^>\n]*>)?[ \t]*)?);"

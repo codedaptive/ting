@@ -4,7 +4,7 @@ use super::extract_file_within;
 use ::extract_base::KernelError;
 use ::shared::ExtractionResult;
 use ::shared::Language;
-use ::source_files::parse_timeout_ms;
+use ::source_files_limits::parse_timeout_ms;
 
 /// `extract_file_within` with the base parse timeout from `CCTING_PARSE_TIMEOUT_MS` (else 10 s); see it for the
 /// rest.

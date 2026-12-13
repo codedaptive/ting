@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use crate::scan_config::ScanConfig;
 
-impl<Language> Default for ScanConfig<Language> {
+impl Default for ScanConfig {
     fn default() -> Self {
         ScanConfig {
             include: Vec::new(),

@@ -39,11 +39,7 @@ pub fn collect_git_files(
 
     let defaults = defaults_only_ignore();
     let mut embedded = Vec::new();
-    for rel in listed
-        .untracked
-        .into_iter()
-        .filter(|rel| !has_git_or_index_part(rel, folder))
-    {
+    for rel in listed.untracked.into_iter().filter(|rel| !has_git_or_index_part(rel, folder)) {
         if !rel.ends_with('/') {
             files.insert(normalize_path(&format!("{prefix}{rel}")));
         } else if classify_git_dir(vcs, &repo_dir.join(&rel)) == GitDirKind::Embedded && !defaults.ignores(&rel) {
@@ -62,27 +58,13 @@ pub fn collect_git_files(
             }
         }
     }
-    embedded.extend(find_ignored_embedded_repos(
-        vcs,
-        repo_dir,
-        include_ignored,
-        prefix,
-        folder,
-    ));
+    embedded.extend(find_ignored_embedded_repos(vcs, repo_dir, include_ignored, prefix, folder));
     embedded.retain(|rel| !has_git_or_index_part(rel, folder));
 
     for rel in embedded {
         let child_prefix = format!("{prefix}{rel}");
         embedded_roots.push(normalize_path(&child_prefix));
-        collect_git_files(
-            vcs,
-            &repo_dir.join(&rel),
-            &child_prefix,
-            files,
-            embedded_roots,
-            include_ignored,
-            folder,
-        )?;
+        collect_git_files(vcs, &repo_dir.join(&rel), &child_prefix, files, embedded_roots, include_ignored, folder)?;
     }
     Some(())
 }

@@ -14,7 +14,5 @@ pub fn is_code_file(path: &str) -> bool {
     let Some(dot) = name.rfind('.').filter(|&dot| dot > 0) else {
         return false;
     };
-    LINGUIST_PROGRAMMING_EXTENSIONS
-        .binary_search(&name[dot..].to_lowercase().as_str())
-        .is_ok()
+    LINGUIST_PROGRAMMING_EXTENSIONS.binary_search(&name[dot..].to_lowercase().as_str()).is_ok()
 }

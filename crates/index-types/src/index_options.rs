@@ -1,7 +1,6 @@
 //! `IndexOptions`: how `index_repo` runs a cold build.
 
 use ::source_data::ScanConfig;
-use ::shared_model::Language;
 use ::repo_state::Vcs;
 use ::store::StoreError;
 
@@ -17,7 +16,7 @@ use crate::resolve_workers_from_env::resolve_workers_from_env;
 pub struct IndexOptions<'a> {
     /// Explicit discovery settings, authoritative even when empty. `None` loads `ccting.json` at the project
     /// entry points; low-level `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading.
-    pub scan: Option<ScanConfig<Language>>,
+    pub scan: Option<ScanConfig>,
     /// Extraction threads; 0 is the machine's parallelism less one (the calling thread writes), at least one.
     pub threads: usize,
     /// How many files may be extracted ahead of the writer; 0 is four per thread plus one write batch

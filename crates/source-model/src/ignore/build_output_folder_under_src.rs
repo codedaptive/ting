@@ -9,9 +9,8 @@ use shared_files::GitignoreRules;
 /// Vue, Svelte and Astro components, whose builds emit JavaScript, declarations, CSS and maps; and Go, C# and Rust,
 /// whose toolchains write elsewhere. Python, C, C++, PHP and Java are left out: setuptools, CMake and WordPress
 /// builds write those into `build/`.
-const HAND_WRITTEN_SOURCE: [&str; 12] = [
-    ".ts", ".mts", ".cts", ".tsx", ".ets", ".jsx", ".vue", ".svelte", ".astro", ".go", ".cs", ".rs",
-];
+const HAND_WRITTEN_SOURCE: [&str; 12] =
+    [".ts", ".mts", ".cts", ".tsx", ".ets", ".jsx", ".vue", ".svelte", ".astro", ".go", ".cs", ".rs"];
 
 /// TypeScript declarations, which `tsc` writes beside its JavaScript.
 const DECLARATION_FILE: [&str; 4] = [".d.ts", ".d.mts", ".d.cts", ".d.ets"];

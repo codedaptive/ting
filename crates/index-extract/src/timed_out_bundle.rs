@@ -11,7 +11,8 @@ use crate::parse_timeout_entry::parse_timeout_entry;
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
 use ::shared::{ExtractionResult, Language};
-use ::source_files::{detect_language, read_bounded_source};
+use ::source_files::detect_language;
+use ::source_files_limits::read_bounded_source;
 use ::source_model::indexed_text;
 
 /// The fork's `recordParseFailure` -> `storeResult` for a timed-out parse (`4fdda779`, `src/extraction/index.ts`:

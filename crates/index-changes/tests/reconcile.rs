@@ -9,7 +9,7 @@ use index_changes::reconcile;
 
 use ::repo_state::git::temp_dir;
 use ::source_model::hash_content;
-use ::source_files::stat_of;
+use ::source_files_limits::stat_of;
 use ::source_data::SourceStat;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {

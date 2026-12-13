@@ -11,7 +11,7 @@ fn real_native_grammar_labels_only_unchanged_indexed_source_and_errors_do_not_be
     let path = fixture.root().join("a.ts");
     std::fs::write(&path, text).unwrap();
     let meta = std::fs::metadata(&path).unwrap();
-    let stat = ::source_files::stat_of(&meta, meta.len());
+    let stat = ::source_files_limits::stat_of(&meta, meta.len());
     let mut record = file_record("a.ts", Language::Typescript, 1);
     record.size = stat.size;
     record.modified_at = stat.modified_at;

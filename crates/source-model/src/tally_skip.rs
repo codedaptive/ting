@@ -17,10 +17,7 @@ pub fn tally_skip(stats: Option<&mut ScanSkipStats>, rel: &str) {
     if dot == 0 || name == ".." {
         return;
     }
-    *stats
-        .unsupported_by_extension
-        .entry(name[dot..].to_lowercase())
-        .or_default() += 1;
+    *stats.unsupported_by_extension.entry(name[dot..].to_lowercase()).or_default() += 1;
     if is_code_file(rel) {
         stats.passed_over_code += 1;
     } else {

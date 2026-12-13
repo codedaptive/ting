@@ -12,26 +12,16 @@ impl RawStrings {
     pub fn mask(units: &[u16]) -> RawStrings {
         let original = units.to_vec();
         if !units.windows(2).any(|w| w == [u16::from(b'R'), u16::from(b'"')]) {
-            return RawStrings {
-                masked: original.clone(),
-                original,
-                spans: Vec::new(),
-            };
+            return RawStrings { masked: original.clone(), original, spans: Vec::new() };
         }
         let view = js_view(units);
         let mut spans = Vec::new();
         let mut at = 0;
         while at < view.len() {
             if view[at..].starts_with(b"//") {
-                at += view[at..]
-                    .iter()
-                    .position(|&b| b == b'\r' || b == b'\n')
-                    .unwrap_or(view.len() - at);
+                at += view[at..].iter().position(|&b| b == b'\r' || b == b'\n').unwrap_or(view.len() - at);
             } else if view[at..].starts_with(b"/*") {
-                at = view[at + 2..]
-                    .windows(2)
-                    .position(|w| w == b"*/")
-                    .map_or(view.len(), |k| at + 2 + k + 2);
+                at = view[at + 2..].windows(2).position(|w| w == b"*/").map_or(view.len(), |k| at + 2 + k + 2);
             } else if let Some((open_end, delimiter)) = raw_opener(&view, at) {
                 let mut closer = vec![b')'];
                 closer.extend_from_slice(delimiter);
@@ -56,11 +46,7 @@ impl RawStrings {
                 }
             }
         }
-        RawStrings {
-            masked,
-            original,
-            spans,
-        }
+        RawStrings { masked, original, spans }
     }
 }
 

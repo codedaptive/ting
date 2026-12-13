@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use watcher_scope::EventFilter;
 use watcher_scope::PathVerdict;
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
 use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::shared::Language;
 use shared::test_support::TempDir;

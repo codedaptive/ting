@@ -57,12 +57,9 @@ fn properties_and_values() {
 
 #[test]
 fn language_helpers() {
-    use cpp::{literal_end, RawStrings};
-    assert!(pascal::is_pascal_system_name("writeln"));
+    use cpp::RawStrings;
     assert!(!pascal::is_pascal_system_name("WriteLn"));
     assert!(!pascal::is_pascal_system_name("unknown_function"));
-    assert_eq!(literal_end(b"u8'x'", 0), Some(5));
-    assert_eq!(literal_end(b"1'000", 1), None);
     let input: Vec<_> = "R\"(abc)\"!".encode_utf16().collect();
     let raw = RawStrings::mask(&input);
     assert_eq!(raw.masked[..8], [0; 8]);

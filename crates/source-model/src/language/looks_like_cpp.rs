@@ -43,14 +43,9 @@ static C_COMMENT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"/\*[\s
 /// anywhere in the file with comments blanked, since a large header can put its only C++ signal past a long
 /// C-compatible preamble, and a doc comment's prose (`struct foo: x, y`) must not flip a C header.
 pub(super) fn looks_like_cpp(source: &str) -> bool {
-    if CPP_SIGNALS
-        .as_ref()
-        .is_some_and(|re| re.is_match(utf16_prefix(source, 8192)))
-    {
+    if CPP_SIGNALS.as_ref().is_some_and(|re| re.is_match(utf16_prefix(source, 8192))) {
         return true;
     }
-    let code = C_COMMENT
-        .as_ref()
-        .map_or(Cow::Borrowed(source), |re| re.replace_all(source, " "));
+    let code = C_COMMENT.as_ref().map_or(Cow::Borrowed(source), |re| re.replace_all(source, " "));
     CPP_BASE_CLAUSE.as_ref().is_some_and(|re| re.is_match(&code))
 }

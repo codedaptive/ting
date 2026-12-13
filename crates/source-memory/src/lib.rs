@@ -7,9 +7,9 @@ use shared_model::Language;
 use source_api::{SourceLanguage, SourceRead, SourceSettings};
 use source_data::{BoundedSource, SourceStat, MAX_SOURCE_FILE_SIZE_BYTES};
 use source_data::{ParsedConfig, PROJECT_CONFIG_FILENAME};
-use source_model::ScanConfig;
+use source_data::ScanConfig;
 use source_model::{decode_settings, project_language, project_source};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -17,17 +17,39 @@ use std::path::{Path, PathBuf};
 #[derive(Default)]
 pub struct MemorySource {
     files: BTreeMap<PathBuf, (Vec<u8>, i64)>,
+    links: BTreeMap<PathBuf, PathBuf>,
+    tracked: HashSet<PathBuf>,
 }
 
 impl MemorySource {
     /// Add or replace a file at its full path. Time is in milliseconds since the epoch.
     pub fn insert(&mut self, path: impl Into<PathBuf>, bytes: impl Into<Vec<u8>>, modified_at: i64) {
-        self.files.insert(path.into(), (bytes.into(), modified_at));
+        let path = path.into();
+        self.links.remove(&path);
+        self.files.insert(path, (bytes.into(), modified_at));
+    }
+
+    /// Mark a full path as tracked by its repository, even when a nested rule ignores it.
+    pub fn track(&mut self, path: impl Into<PathBuf>) {
+        self.tracked.insert(path.into());
+    }
+
+    /// Replace a file with a symbolic link. Both paths are full paths in this tree.
+    pub fn symlink(&mut self, path: impl Into<PathBuf>, target: impl Into<PathBuf>) {
+        let path = path.into();
+        self.files.remove(&path);
+        self.links.insert(path, target.into());
     }
 
     fn entry(&self, path: &Path) -> io::Result<&(Vec<u8>, i64)> {
+        let mut path = path;
+        let mut remaining = self.links.len();
+        while let Some(target) = self.links.get(path) {
+            remaining = remaining.checked_sub(1).ok_or(io::ErrorKind::NotFound)?;
+            path = target;
+        }
         self.files.get(path).ok_or_else(|| {
-            if self.files.keys().any(|file| file.starts_with(path)) {
+            if self.files.keys().chain(self.links.keys()).any(|file| file.starts_with(path)) {
                 io::ErrorKind::InvalidInput.into()
             } else {
                 io::ErrorKind::NotFound.into()
@@ -35,7 +57,7 @@ impl MemorySource {
         })
     }
 
-    fn settings(&self, root: &Path) -> ParsedConfig<shared_model::Language> {
+    fn settings(&self, root: &Path) -> ParsedConfig {
         self.files
             .get(&root.join(PROJECT_CONFIG_FILENAME))
             .and_then(|(bytes, _)| decode_settings(bytes).map(|(config, _)| config))

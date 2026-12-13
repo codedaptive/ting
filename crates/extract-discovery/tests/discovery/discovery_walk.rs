@@ -1,8 +1,8 @@
 //! Discovery without git, and git's ignore sources: the fork's `Directory Exclusion`, `Nested .gitignore
 //! node_modules exclusion (#1567)` and `.gitignore` robustness cases in `__tests__/extraction.test.ts`.
 
-use ::source_files::build_default_ignore;
-use ::source_model::ScanConfig;
+use ::source_files_ignore::build_default_ignore;
+use ::source_data::ScanConfig;
 
 use crate::discovery_support::{git, make_repo, scan, temp_tree, write};
 

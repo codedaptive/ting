@@ -1,10 +1,5 @@
 //! Pure source classification, text processing, settings and path rules.
 
-use shared_model::Language;
-
-/// Discovery settings specialized to Ting's language identifiers.
-pub type ScanConfig = source_data::ScanConfig<Language>;
-
 pub mod cpp;
 pub mod js;
 pub mod liquid;

@@ -49,6 +49,6 @@ tool-orphans = { path = "../tool-orphans" }
 tool-status = { path = "../tool-status", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }
 source-data = { path = "../source-data" }
-source-files-config = { path = "../source-files-config" }
+source-files = { path = "../source-files" }
 source-files-limits = { path = "../source-files-limits" }
 source-model = { path = "../source-model" }

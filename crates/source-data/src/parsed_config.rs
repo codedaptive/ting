@@ -4,12 +4,12 @@ use crate::ScanConfig;
 
 /// The settings that can be loaded from a single project file.
 #[derive(Clone, Debug, PartialEq)]
-pub struct ParsedConfig<L> {
-    pub scan: ScanConfig<L>,
+pub struct ParsedConfig {
+    pub scan: ScanConfig,
     pub deprioritize: Vec<String>,
 }
 
-impl<L> Default for ParsedConfig<L> {
+impl Default for ParsedConfig {
     fn default() -> Self {
         Self {
             scan: ScanConfig::default(),

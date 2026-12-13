@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use watcher_scope::EventFilter;
 use watcher_scope::walk_watch_tree;
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
 use shared::test_support::TempDir;
 
 #[test]

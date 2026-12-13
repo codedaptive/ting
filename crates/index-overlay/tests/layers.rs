@@ -41,3 +41,42 @@ fn an_absent_sparse_path_stays_in_the_base_while_deleted_or_dirty_paths_are_remo
     assert_eq!(changes.changed, ["added", "edited"]);
     assert_eq!(changes.removed, ["deleted", "gone"]);
 }
+
+#[test]
+fn fold_skips_the_environment_folder_without_scan_settings() {
+    use index_git::{scope_digest, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
+    use index_overlay::fold_in;
+    use index_types::IndexOptions;
+    use std::process::Command;
+
+    // Inject the folder only into this case, without changing other tests' environment.
+    if std::env::var("CCTING_DIR").as_deref() != Ok(".side-index") {
+        let child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "fold_skips_the_environment_folder_without_scan_settings"])
+            .env("CCTING_DIR", ".side-index")
+            .output().unwrap();
+        let report = String::from_utf8_lossy(&child.stdout);
+        assert!(child.status.success() && report.contains("1 passed"), "{report}");
+        return;
+    }
+
+    let dir = temp_dir("fold-folder");
+    let root = dir.join("project");
+    std::fs::create_dir(&root).unwrap();
+    let store = Store::open_writer(&dir.join("base.db")).unwrap();
+    let vcs = FakeVcs {
+        revision: Box::new(|_| Ok(Revision("head".into()))),
+        changed_between: Box::new(|_, _, _| Ok(vec![])),
+        dirty_paths: Box::new(|_| Ok(vec![".side-index/data.rs".into()])),
+        ..FakeVcs::default()
+    };
+    let digest = scope_digest(&vcs, &root);
+    let metadata = [
+        (INDEXED_AT_COMMIT_KEY, "base"),
+        (INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"base","paths":[]}"#),
+        (SCOPE_DIGEST_KEY, &digest),
+    ];
+    store.finish_index_job(&Default::default(), &metadata, 1).unwrap();
+    let result = fold_in(&root, &store, &vcs, &IndexOptions::default(), &mut None, &mut |_| {}, None).unwrap();
+    assert!(result.is_none());
+}

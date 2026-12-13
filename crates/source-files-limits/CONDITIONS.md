@@ -2,8 +2,6 @@
 
 - parse_within_budget cancels an expired parse → tests/budgets.rs::leaves_the_parser_usable_after_giving_up
 - parse_within_budget resets the parser for a successful retry → tests/budgets.rs::leaves_the_parser_usable_after_giving_up
-- resolve_parse_budget_ms scales by size up to the cap → tests/budgets.rs::scales_with_size_up_to_the_cap
-- resolve_parse_timeout_ms handles valid, invalid and out-of-range overrides → tests/budgets.rs::reads_the_override_as_the_fork_does
 - read_bounded_source preserves empty and regular files through the limit → tests/reads.rs::returns_the_bytes_up_to_the_limit_and_none_past_it
 - read_bounded_source returns metadata alone above the limit → tests/reads.rs::returns_the_bytes_up_to_the_limit_and_none_past_it
 - read_bounded_source distinguishes non-files from absent paths → tests/reads.rs::a_nonregular_path_and_an_absent_path_have_distinct_io_errors

@@ -1,5 +1,5 @@
 use shared_model::Language;
-use source_data::IndexAnswer;
+use source_data::{IndexAnswer, ScanConfig};
 use source_model::*;
 use std::path::Path;
 

@@ -14,10 +14,7 @@ fn returns_the_bytes_up_to_the_limit_and_none_past_it() {
         let read = read_bounded_source(&file).unwrap();
         assert_eq!(read.stat.size, size as u64);
         let modified = fs::metadata(&file).unwrap().modified().unwrap();
-        assert_eq!(
-            read.stat.modified_at,
-            modified.duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64
-        );
+        assert_eq!(read.stat.modified_at, modified.duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64);
         if size > limit {
             assert!(read.bytes.is_none(), "{size}");
         } else {
@@ -29,14 +26,8 @@ fn returns_the_bytes_up_to_the_limit_and_none_past_it() {
 #[test]
 fn a_nonregular_path_and_an_absent_path_have_distinct_io_errors() {
     let dir = TempDir::new("not-a-file");
-    assert_eq!(
-        read_bounded_source(&dir.path).unwrap_err().kind(),
-        std::io::ErrorKind::InvalidInput
-    );
-    assert_eq!(
-        read_bounded_source(&dir.join("missing.ts")).unwrap_err().kind(),
-        std::io::ErrorKind::NotFound
-    );
+    assert_eq!(read_bounded_source(&dir.path).unwrap_err().kind(), std::io::ErrorKind::InvalidInput);
+    assert_eq!(read_bounded_source(&dir.join("missing.ts")).unwrap_err().kind(), std::io::ErrorKind::NotFound);
 }
 
 #[test]

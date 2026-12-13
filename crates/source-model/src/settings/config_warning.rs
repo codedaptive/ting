@@ -54,15 +54,9 @@ fn substitute_context(specifier: char, context: &str, file: &str, error: Option<
 }
 
 fn compact_context(file: &str, error: Option<&str>) -> String {
-    let mut out = format!(
-        "{{\"file\":{}",
-        quote_json_string(&file.encode_utf16().collect::<Vec<_>>())
-    );
+    let mut out = format!("{{\"file\":{}", quote_json_string(&file.encode_utf16().collect::<Vec<_>>()));
     if let Some(error) = error {
-        out.push_str(&format!(
-            ",\"error\":{}",
-            quote_json_string(&error.encode_utf16().collect::<Vec<_>>())
-        ));
+        out.push_str(&format!(",\"error\":{}", quote_json_string(&error.encode_utf16().collect::<Vec<_>>())));
     }
     out.push('}');
     out

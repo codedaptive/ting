@@ -4,7 +4,7 @@
 
 use crate::extract_tree_sitter_with;
 use ::shared::ExtractionResult;
-use ::source_files::parse_timeout_ms;
+use ::source_files_limits::parse_timeout_ms;
 use extract_base_context::LanguageExtractor;
 use extract_base_control::{ExtractCancel, KernelError};
 use extract_base_markup::now_ms;

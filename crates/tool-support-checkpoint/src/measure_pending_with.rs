@@ -4,7 +4,7 @@ use std::path::Path;
 
 use repo_state::PendingChangeCounts;
 use server_core::projects::ProjectHandle;
-use source_model::ScanConfig;
+use source_data::ScanConfig;
 use store::{IndexCompletion, Store, StoreError};
 
 use tool_support_project::IndexedProject;

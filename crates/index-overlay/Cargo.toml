@@ -21,7 +21,6 @@ store = { path = "../store" }
 watcher = { path = "../watcher" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
-source-model = { path = "../source-model" }
 
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }

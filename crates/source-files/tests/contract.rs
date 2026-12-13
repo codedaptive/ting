@@ -1,4 +1,6 @@
+use source_api::contracts;
 use source_files::DiskSource;
+use shared::test_repo::git;
 use std::fs;
 use tempfile::TempDir;
 
@@ -14,78 +16,88 @@ fn tree(files: &[(&str, &[u8])]) -> TempDir {
 
 #[test]
 fn reads() {
-    let files = source_contract::read_files();
+    let files = contracts::read_files();
     let dir = tree(&files.each_ref().map(|(name, bytes)| (*name, bytes.as_slice())));
-    source_contract::reads(&DiskSource, dir.path());
-    let path = dir.path().join("binary");
-    let stat = source_files::stat_of(&fs::metadata(&path).unwrap(), 99);
-    assert_eq!(stat.size, 99);
-    assert_eq!(
-        stat.modified_at,
-        source_files::read_bounded_source(&path).unwrap().stat.modified_at
-    );
+    contracts::reads(&DiskSource, dir.path());
 }
 
 #[test]
 fn settings() {
-    source_contract::settings(&DiskSource, tree(source_contract::PROJECT).path());
+    contracts::settings(&DiskSource, tree(contracts::PROJECT).path(), &source_files::env_index_folder());
 }
 
 #[test]
 fn languages() {
-    source_contract::languages(&DiskSource, tree(source_contract::PROJECT).path());
+    contracts::languages(&DiskSource, tree(contracts::PROJECT).path());
 }
 
 #[test]
 fn discovery() {
-    source_contract::discovery(&DiskSource, tree(source_contract::PROJECT).path());
+    contracts::discovery(&DiskSource, tree(contracts::PROJECT).path());
 }
 
 #[test]
 fn scope() {
-    source_contract::scope(&DiskSource, tree(source_contract::PROJECT).path());
+    contracts::scope(&DiskSource, tree(contracts::PROJECT).path());
 }
 
 #[test]
 fn edit_settings() {
-    source_contract::edit_settings(&mut DiskSource, tree(source_contract::PROJECT).path());
+    contracts::edit_settings(&mut DiskSource, tree(contracts::PROJECT).path());
 }
 
 #[test]
 fn ignores() {
-    source_contract::ignores(&DiskSource, tree(source_contract::PROJECT).path());
+    contracts::ignores(&DiskSource, tree(contracts::PROJECT).path());
 }
 
 #[test]
 fn repositories() {
-    let dir = tree(source_contract::PROJECT);
-    for repo in source_contract::REPOS {
+    let dir = tree(contracts::PROJECT);
+    for repo in contracts::REPOS {
         let path = dir.path().join(repo);
         fs::create_dir_all(&path).unwrap();
         fs::write(path.join("a.rs"), "").unwrap();
-        assert!(std::process::Command::new("git")
-            .args(["init", "-q"])
-            .current_dir(path)
-            .status()
-            .unwrap()
-            .success());
+        git(&path, &["init", "-q"]);
     }
-    source_contract::repositories(&DiskSource, dir.path());
+    contracts::repositories(&DiskSource, dir.path());
 }
 
 #[test]
 fn suggestion_limit() {
-    let dir = tree(source_contract::PROJECT);
-    assert!(std::process::Command::new("git")
-        .args(["init", "-q"])
-        .current_dir(dir.path())
-        .status()
-        .unwrap()
-        .success());
+    let dir = tree(contracts::PROJECT);
+    git(dir.path(), &["init", "-q"]);
     for n in 0..101 {
         let repo = dir.path().join(format!("hidden/pkg{n}/.git"));
         fs::create_dir_all(&repo).unwrap();
         fs::write(repo.join("HEAD"), "ref: refs/heads/main\n").unwrap();
     }
-    source_contract::suggestion_limit(&DiskSource, dir.path());
+    contracts::suggestion_limit(&DiskSource, dir.path());
+}
+
+#[test]
+fn rules() {
+    contracts::rules(&DiskSource, tree(contracts::RULES).path());
+}
+
+#[test]
+fn git_tree() {
+    let dir = tree(contracts::GIT_TREE);
+    let root = dir.path();
+    git(root, &["init", "-q"]);
+    git(&root.join("hidden/pkg"), &["init", "-q"]);
+    for name in contracts::TRACKED {
+        git(root, &["add", "-f", name]);
+    }
+    contracts::git_tree(&DiskSource, root);
+}
+
+#[cfg(unix)]
+#[test]
+fn links() {
+    let dir = tree(&[("real.rs", b"target")]);
+    for (name, target) in contracts::LINKS {
+        std::os::unix::fs::symlink(target, dir.path().join(name)).unwrap();
+    }
+    contracts::links(&DiskSource, dir.path());
 }

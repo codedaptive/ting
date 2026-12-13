@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+source-files-git = { path = "../source-files-git" }
 builder = { path = "../builder" }
 cli-index-notices = { path = "../cli-index-notices" }
 cli-index-offers = { path = "../cli-index-offers" }

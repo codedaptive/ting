@@ -5,10 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+source-files-limits = { path = "../source-files-limits" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
-source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]

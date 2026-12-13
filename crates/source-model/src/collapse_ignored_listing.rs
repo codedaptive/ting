@@ -8,7 +8,10 @@ use crate::has_git_or_index_part;
 /// the walk enters and counts one by one; so a folder entry (trailing `/`) with another entry beneath it is dropped.
 /// Entries with a `.git` component or a component among the index folders (`.ccting`, every `.ccting-*`,
 /// `.codegraph`, every `.codegraph-*`, and `folder`) are dropped (never entered, never counted); duplicates collapse.
-pub fn collapse_ignored_listing<'a>(entries: impl IntoIterator<Item = &'a str>, folder: &str) -> BTreeSet<String> {
+pub fn collapse_ignored_listing<'a>(
+    entries: impl IntoIterator<Item = &'a str>,
+    folder: &str,
+) -> BTreeSet<String> {
     let listed: Vec<&str> = entries
         .into_iter()
         .filter(|entry| !has_git_or_index_part(entry, folder))

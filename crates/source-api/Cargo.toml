@@ -10,3 +10,6 @@ kind = "interface"
 [dependencies]
 shared-model = { path = "../shared-model" }
 source-data = { path = "../source-data" }
+
+[features]
+contracts = []

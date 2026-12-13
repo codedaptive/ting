@@ -64,11 +64,15 @@ fn budgets() {
         Some("Inf"),
         Some("abc"),
         Some("0x"),
+        Some("12ms"),
+        Some("1_000"),
     ] {
         assert_eq!(resolve_parse_timeout_ms(text), 10_000);
     }
     for (text, ms) in [
         (" 1.9", 1),
+        (" 2500 ", 2500),
+        ("1e4", 10_000),
         ("0.5", 0),
         ("0b11", 3),
         ("0xF", 15),

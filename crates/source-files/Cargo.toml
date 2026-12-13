@@ -11,17 +11,16 @@ kind = "implementation"
 shared-model = { path = "../shared-model" }
 source-api = { path = "../source-api" }
 source-data = { path = "../source-data" }
-source-files-config = { path = "../source-files-config" }
-source-files-discovery = { path = "../source-files-discovery" }
+ccvcslib.workspace = true
+shared-git = { path = "../shared-git" }
+shared-files = { path = "../shared-files" }
 source-files-git = { path = "../source-files-git" }
 source-files-ignore = { path = "../source-files-ignore" }
-source-files-language = { path = "../source-files-language" }
 source-files-limits = { path = "../source-files-limits" }
 source-model = { path = "../source-model" }
 
-[features]
-test-support = []
-
 [dev-dependencies]
-source-contract = { path = "../source-contract" }
+serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+source-api = { path = "../source-api", features = ["contracts"] }
 tempfile = "3"

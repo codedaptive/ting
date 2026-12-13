@@ -2,7 +2,7 @@
 
 use super::{is_inside_root, unsynced_files};
 use ::source_model::{hash_content, indexed_hash_input};
-use ::source_files::read_bounded_source;
+use ::source_files_limits::read_bounded_source;
 use ::store::{FileReads, StoreError};
 use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
 use std::collections::HashMap;

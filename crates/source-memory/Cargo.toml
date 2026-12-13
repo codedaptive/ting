@@ -14,4 +14,4 @@ source-data = { path = "../source-data" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
-source-contract = { path = "../source-contract" }
+source-api = { path = "../source-api", features = ["contracts"] }

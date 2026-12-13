@@ -2,7 +2,7 @@ use source_data::*;
 
 #[test]
 fn defaults() {
-    let config = ScanConfig::<String>::default();
+    let config = ScanConfig::default();
     assert!(config.include.is_empty() && config.exclude.is_empty() && config.include_ignored.is_empty());
     assert!(config.overrides.is_empty());
     assert_eq!(config.index_folder, ".ccting");
@@ -37,7 +37,7 @@ fn answers() {
 
 #[test]
 fn snapshot_and_paths() {
-    let settings = ParsedConfig::<String>::default();
+    let settings = ParsedConfig::default();
     assert_eq!(settings.scan, ScanConfig::default());
     assert!(settings.deprioritize.is_empty());
     let mut paths = UniquePaths::default();

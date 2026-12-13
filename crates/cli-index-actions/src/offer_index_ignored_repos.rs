@@ -8,7 +8,8 @@ use cli_index_offers::offer_for_repos;
 use cli_index_progress::LogStyle;
 use ::builder::BuildAnswer;
 use ::cli_support::Glyphs;
-use ::source_files::{find_unindexed_ignored_repos, load_scan_config};
+use ::source_files_git::find_unindexed_ignored_repos;
+use ::source_files::load_scan_config;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 

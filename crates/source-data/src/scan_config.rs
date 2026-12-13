@@ -1,5 +1,6 @@
 //! `ScanConfig`: the project settings discovery takes.
 
+use shared_model::Language;
 use std::collections::HashMap;
 
 /// The parts of a project's `ccting.json` discovery reads, passed in by the caller (loading the file is not
@@ -7,7 +8,7 @@ use std::collections::HashMap;
 /// folder is `.ccting`. Patterns are gitignore syntax, matched case-insensitively
 /// against root-relative paths, as the fork's matchers are.
 #[derive(Debug, Clone, PartialEq)]
-pub struct ScanConfig<Language> {
+pub struct ScanConfig {
     /// `include`: first-party source forced into the index even when `.gitignore` drops it. Never a default-ignored
     /// folder, never past `exclude`.
     pub include: Vec<String>,

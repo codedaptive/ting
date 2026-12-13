@@ -2,7 +2,7 @@
 //! and are reported there. The fallback's final union emits no events and changes no accepted count or skip tally;
 //! a file accepted during the walk still has its walk event. The returned list holds each path once.
 
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
 
 use crate::scan_stats_support::{assert_progress_matches, scan_both, sorted};
 

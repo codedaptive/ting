@@ -3,7 +3,7 @@ use std::fs::{self, FileTimes};
 use std::time::Duration;
 
 use watcher_scope::project_index::project_scan_config;
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
 use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::shared::Language;
 use shared::test_support::TempDir;

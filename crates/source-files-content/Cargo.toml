@@ -1,9 +1,0 @@
-[package]
-name = "source-files-content"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dev-dependencies]
-source-data = { path = "../source-data" }
-source-model = { path = "../source-model" }

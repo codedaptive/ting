@@ -4,7 +4,7 @@ use std::path::Path;
 
 use index_types::{IndexPhase, IndexProgress};
 use ::source_files::scan_directory_with_options;
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
 use ::source_data::ScanSkipStats;
 
 /// Reports the start, then forwards discovery's accepted-file reports without sorting or rescanning.

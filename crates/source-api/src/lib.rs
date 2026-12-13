@@ -18,7 +18,7 @@ pub trait SourceRead {
 /// Load validated project settings. Missing or malformed settings use defaults.
 pub trait SourceSettings {
     /// Return the scan patterns, extension overrides and index folder for this root.
-    fn load_scan_config(&self, root: &Path) -> ScanConfig<Language>;
+    fn load_scan_config(&self, root: &Path) -> ScanConfig;
 
     /// Return the ordered, trimmed patterns used to lower search priority.
     fn load_deprioritize_patterns(&self, root: &Path) -> Vec<String>;
@@ -45,13 +45,13 @@ pub trait SourceDiscovery {
     fn scan_directory_with_options(
         &self,
         root: &Path,
-        config: &ScanConfig<Language>,
+        config: &ScanConfig,
         progress: Option<&mut dyn FnMut(usize, &str)>,
         stats: Option<&mut ScanSkipStats>,
     ) -> Vec<String>;
 
     /// List sources without collecting statistics or reporting progress.
-    fn scan_directory(&self, root: &Path, config: &ScanConfig<Language>) -> Vec<String> {
+    fn scan_directory(&self, root: &Path, config: &ScanConfig) -> Vec<String> {
         self.scan_directory_with_options(root, config, None, None)
     }
 }
@@ -59,7 +59,7 @@ pub trait SourceDiscovery {
 /// Explain whether a particular path belongs in the index.
 pub trait SourceScope {
     /// Accept absolute paths under the root or paths relative to it, and explain any rejection.
-    fn would_index(&self, root: &Path, path: &Path, config: &ScanConfig<Language>) -> source_data::IndexAnswer;
+    fn would_index(&self, root: &Path, path: &Path, config: &ScanConfig) -> source_data::IndexAnswer;
 }
 
 /// A reusable snapshot of the ignore rules for slash-separated project paths.
@@ -74,7 +74,7 @@ pub trait SourceIgnore {
     fn build_scope_ignore(
         &self,
         root: &Path,
-        config: &ScanConfig<Language>,
+        config: &ScanConfig,
         embedded_roots: Option<&[String]>,
     ) -> IgnoreMatcher;
 }
@@ -82,10 +82,10 @@ pub trait SourceIgnore {
 /// Find nested repositories under a version-controlled project.
 pub trait SourceRepositories {
     /// Return included repository names relative to the root, with trailing slashes.
-    fn discover_embedded_repo_roots(&self, root: &Path, config: &ScanConfig<Language>) -> Vec<String>;
+    fn discover_embedded_repo_roots(&self, root: &Path, config: &ScanConfig) -> Vec<String>;
 
     /// Offer up to 100 ignored repositories that the project has yet to opt into.
-    fn find_unindexed_ignored_repos(&self, root: &Path, config: &ScanConfig<Language>) -> Vec<String>;
+    fn find_unindexed_ignored_repos(&self, root: &Path, config: &ScanConfig) -> Vec<String>;
 }
 
 /// Update the explicit list of ignored repositories to scan.
@@ -93,3 +93,7 @@ pub trait SourceSettingsWrite {
     /// Add distinct entries, returning their count. Reject malformed JSON without changing it.
     fn add_include_ignored_patterns(&mut self, root: &Path, patterns: &[String]) -> io::Result<usize>;
 }
+
+/// Shared checks and fixtures for every source implementation.
+#[cfg(feature = "contracts")]
+pub mod contracts;

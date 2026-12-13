@@ -1,8 +1,0 @@
-[package]
-name = "source-files-pascal"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dev-dependencies]
-source-model = { path = "../source-model" }

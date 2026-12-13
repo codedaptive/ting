@@ -56,8 +56,7 @@ regex.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true
 source-data = { path = "../source-data" }
-source-files-config = { path = "../source-files-config" }
-source-files-discovery = { path = "../source-files-discovery" }
+source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [target.'cfg(unix)'.dev-dependencies]

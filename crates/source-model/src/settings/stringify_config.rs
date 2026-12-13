@@ -40,11 +40,7 @@ fn write_value<'a>(kind: &'a JsonKind, depth: usize, out: &mut String, stack: &m
         JsonKind::Number(text) => {
             // JSON.parse rounds to binary64; JSON.stringify writes non-finite numbers as null.
             let number = text.parse::<f64>().unwrap_or(f64::NAN);
-            out.push_str(&if number.is_finite() {
-                js_number_string(number)
-            } else {
-                "null".into()
-            });
+            out.push_str(&if number.is_finite() { js_number_string(number) } else { "null".into() });
         }
         JsonKind::Bool(value) => out.push_str(if *value { "true" } else { "false" }),
         JsonKind::Null => out.push_str("null"),

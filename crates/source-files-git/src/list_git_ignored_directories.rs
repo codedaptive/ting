@@ -18,11 +18,7 @@ pub fn list_git_ignored_directories(vcs: &dyn Vcs, root: &Path) -> Vec<String> {
         .iter()
         .map(|raw| {
             let entry = normalize_path(raw);
-            if entry.ends_with('/') {
-                entry
-            } else {
-                format!("{entry}/")
-            }
+            if entry.ends_with('/') { entry } else { format!("{entry}/") }
         })
         .collect()
 }

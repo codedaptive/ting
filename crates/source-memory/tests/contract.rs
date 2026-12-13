@@ -1,4 +1,4 @@
-use source_api::SourceRead;
+use source_api::{contracts, SourceRead};
 use source_memory::MemorySource;
 use std::path::Path;
 
@@ -6,7 +6,7 @@ const ROOT: &str = "/project";
 
 fn project() -> MemorySource {
     let mut tree = MemorySource::default();
-    for &(name, bytes) in source_contract::PROJECT {
+    for &(name, bytes) in contracts::PROJECT {
         tree.insert(Path::new(ROOT).join(name), bytes, 123);
     }
     tree
@@ -15,25 +15,25 @@ fn project() -> MemorySource {
 #[test]
 fn reads() {
     let mut tree = MemorySource::default();
-    for (name, bytes) in source_contract::read_files() {
+    for (name, bytes) in contracts::read_files() {
         tree.insert(Path::new(ROOT).join(name), bytes, 123);
     }
-    source_contract::reads(&tree, Path::new(ROOT));
+    contracts::reads(&tree, Path::new(ROOT));
 }
 
 #[test]
 fn settings() {
-    source_contract::settings(&project(), Path::new(ROOT));
+    contracts::settings(&project(), Path::new(ROOT), source_data::DEFAULT_INDEX_FOLDER);
 }
 
 #[test]
 fn languages() {
-    source_contract::languages(&project(), Path::new(ROOT));
+    contracts::languages(&project(), Path::new(ROOT));
 }
 
 #[test]
 fn discovery() {
-    source_contract::discovery(&project(), Path::new(ROOT));
+    contracts::discovery(&project(), Path::new(ROOT));
 }
 
 #[test]
@@ -49,28 +49,28 @@ fn replace_file() {
 
 #[test]
 fn scope() {
-    source_contract::scope(&project(), Path::new(ROOT));
+    contracts::scope(&project(), Path::new(ROOT));
 }
 
 #[test]
 fn edit_settings() {
-    source_contract::edit_settings(&mut project(), Path::new(ROOT));
+    contracts::edit_settings(&mut project(), Path::new(ROOT));
 }
 
 #[test]
 fn ignores() {
-    source_contract::ignores(&project(), Path::new(ROOT));
+    contracts::ignores(&project(), Path::new(ROOT));
 }
 
 #[test]
 fn repositories() {
     let mut tree = project();
-    for repo in source_contract::REPOS {
+    for repo in contracts::REPOS {
         let path = Path::new(ROOT).join(repo);
         tree.insert(path.join(".git/HEAD"), b"ref: refs/heads/main", 123);
         tree.insert(path.join("a.rs"), b"", 123);
     }
-    source_contract::repositories(&tree, Path::new(ROOT));
+    contracts::repositories(&tree, Path::new(ROOT));
 }
 
 #[test]
@@ -85,5 +85,42 @@ fn suggestion_limit() {
             123,
         );
     }
-    source_contract::suggestion_limit(&tree, root);
+    contracts::suggestion_limit(&tree, root);
+}
+
+#[test]
+fn rules() {
+    let mut tree = MemorySource::default();
+    let root = Path::new(ROOT);
+    for &(name, bytes) in contracts::RULES {
+        tree.insert(root.join(name), bytes, 123);
+    }
+    contracts::rules(&tree, root);
+}
+
+#[test]
+fn git_tree() {
+    let mut tree = MemorySource::default();
+    let root = Path::new(ROOT);
+    for &(name, bytes) in contracts::GIT_TREE {
+        tree.insert(root.join(name), bytes, 123);
+    }
+    for repo in ["", "hidden/pkg"] {
+        tree.insert(root.join(repo).join(".git/HEAD"), b"ref: refs/heads/main", 123);
+    }
+    for name in contracts::TRACKED {
+        tree.track(root.join(name));
+    }
+    contracts::git_tree(&tree, root);
+}
+
+#[test]
+fn links() {
+    let mut tree = MemorySource::default();
+    let root = Path::new(ROOT);
+    tree.insert(root.join("real.rs"), b"target", 123);
+    for (name, target) in contracts::LINKS {
+        tree.symlink(root.join(name), root.join(target));
+    }
+    contracts::links(&tree, root);
 }

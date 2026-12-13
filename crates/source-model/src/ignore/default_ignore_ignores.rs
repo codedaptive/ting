@@ -24,10 +24,7 @@ impl DefaultIgnore {
             if project_rules.unignores(&rel[..end]) {
                 return false;
             }
-            end = match end
-                .checked_sub(2)
-                .and_then(|from| rel.as_bytes()[..=from].iter().rposition(|&b| b == b'/'))
-            {
+            end = match end.checked_sub(2).and_then(|from| rel.as_bytes()[..=from].iter().rposition(|&b| b == b'/')) {
                 Some(slash) => slash + 1,
                 None => 0,
             };

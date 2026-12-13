@@ -1,7 +1,7 @@
 use std::fs;
 use serde_json::{json, Value};
 use source_files::{add_include_ignored_patterns, load_scan_config, load_include_ignored_patterns};
-use source_model::ScanConfig;
+use source_data::ScanConfig;
 use crate::discovery_support::temp_tree;
 use crate::project_config_support::{cache_lock, config_path, read_config, strings, write_config, write_json};
 

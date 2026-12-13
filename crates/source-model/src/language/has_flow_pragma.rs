@@ -23,13 +23,7 @@ static NOFLOW: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"@noflow(?
 /// grammar cannot read Flow's annotations.
 pub fn has_flow_pragma(source: &str) -> bool {
     let head = utf16_prefix(source, 4096);
-    let head = SHEBANG
-        .as_ref()
-        .and_then(|re| re.find(head))
-        .map_or(head, |shebang| &head[shebang.end()..]);
-    let lead = LEADING_COMMENTS
-        .as_ref()
-        .and_then(|re| re.find(head))
-        .map_or("", |m| m.as_str());
+    let head = SHEBANG.as_ref().and_then(|re| re.find(head)).map_or(head, |shebang| &head[shebang.end()..]);
+    let lead = LEADING_COMMENTS.as_ref().and_then(|re| re.find(head)).map_or("", |m| m.as_str());
     FLOW.as_ref().is_some_and(|re| re.is_match(lead)) && !NOFLOW.as_ref().is_some_and(|re| re.is_match(lead))
 }

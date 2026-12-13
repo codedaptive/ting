@@ -3,7 +3,8 @@
 use std::time::{Duration, Instant};
 
 use super::default_measurement_timeout::default_timeout;
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
+use ::source_files::env_index_folder;
 
 /// Settings used when `changes_since_index` starts a new pending measurement. Calls joining the same lexically
 /// resolved root inherit the first pending call's scan, index path, timeout and clock; their own options are ignored.
@@ -28,7 +29,7 @@ pub struct ChangesSinceIndexOptions<'a> {
 impl Default for ChangesSinceIndexOptions<'_> {
     fn default() -> Self {
         ChangesSinceIndexOptions {
-            scan: ScanConfig::default(),
+            scan: ScanConfig { index_folder: env_index_folder(), ..Default::default() },
             timeout: default_timeout(),
             clock: &Instant::now,
         }

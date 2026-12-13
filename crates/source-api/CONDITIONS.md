@@ -1,7 +1,7 @@
 # Source contracts
 
 Each case runs in both source-files and source-memory. The test calls the
-same named generic function in source-contract.
+same named generic function in source_api::contracts.
 
 - stat returns the byte length and the modification time used by the read → tests/contract.rs::reads
 - stat rejects a directory as InvalidInput → tests/contract.rs::reads
@@ -71,3 +71,15 @@ same named generic function in source-contract.
 - add_include_ignored_patterns preserves unrelated lone UTF-16 surrogate escapes → tests/contract.rs::edit_settings
 - add_include_ignored_patterns retains existing duplicate strings and removes nonstrings → tests/contract.rs::edit_settings
 - add_include_ignored_patterns terminates the written object with a newline → tests/contract.rs::edit_settings
+- load_scan_config returns the expected index folder for the implementation → tests/contract.rs::settings
+- scan_directory scopes a nested .gitignore to its subtree → tests/contract.rs::rules
+- scan_directory skips the whole rule file on invalid UTF-8 → tests/contract.rs::rules
+- build_default_ignore applies .git/info/exclude to matching paths only → tests/contract.rs::git_tree
+- scan_directory skips paths in .git/info/exclude → tests/contract.rs::git_tree
+- scan_directory skips an ignored child repository until opted in → tests/contract.rs::git_tree
+- scan_directory applies the child repository's rules instead of the parent's inside it → tests/contract.rs::git_tree
+- scan_directory retains tracked files ignored by nested rules and skips their untracked peers → tests/contract.rs::git_tree
+- scan_directory still applies root ignore rules to tracked files → tests/contract.rs::git_tree
+- scan_directory follows file symlinks and skips broken links on a walk → tests/contract.rs::links
+- read_bounded_source reads the symlink target's bytes and metadata → tests/contract.rs::links
+- would_index treats a broken symlink as missing on a walk → tests/contract.rs::links

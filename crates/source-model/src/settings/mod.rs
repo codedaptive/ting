@@ -5,7 +5,6 @@ use extract_extensions::extract_extensions;
 use extract_pattern_list::extract_pattern_list;
 use source_data::JsonKind;
 
-use shared_model::Language;
 use source_data::ParsedConfig;
 
 mod config_property;
@@ -27,7 +26,7 @@ pub use merge_patterns::merge_patterns;
 pub use ordered_properties::ordered_properties;
 
 /// Return validated fields and individual warnings. Invalid JSON has no snapshot.
-pub fn decode_settings(bytes: &[u8]) -> Option<(ParsedConfig<Language>, Vec<String>)> {
+pub fn decode_settings(bytes: &[u8]) -> Option<(ParsedConfig, Vec<String>)> {
     let parsed = parse_settings(bytes)?;
     if !parsed
         .last()
@@ -37,7 +36,7 @@ pub fn decode_settings(bytes: &[u8]) -> Option<(ParsedConfig<Language>, Vec<Stri
     }
     let mut warnings = Vec::new();
     let config = ParsedConfig {
-        scan: crate::ScanConfig {
+        scan: source_data::ScanConfig {
             overrides: extract_extensions(&parsed, &mut warnings),
             include_ignored: extract_pattern_list(&parsed, "includeIgnored", &mut warnings),
             exclude: extract_pattern_list(&parsed, "exclude", &mut warnings),

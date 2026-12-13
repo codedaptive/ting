@@ -15,7 +15,7 @@ use index_types::{now_ms, IndexOptions, IndexProgress};
 use index_sync::SyncResult;
 use ::repo_state::Vcs;
 use ::search::search::corpus::SearchWriter;
-use ::source_model::ScanConfig;
+use ::source_files::env_index_folder;
 use ::store::{Store, StoreError};
 
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
@@ -41,7 +41,7 @@ use ::store::{Store, StoreError};
 /// and no raised write count, which also clears a copied-in mark (server spec rule 55). A failed or cancelled sync of a
 /// fold never begun leaves nothing of the fold's written.
 /// `options.indexed_at`, or the clock, stamps the metadata. The base's own folder, kept out of every path set, is
-/// `options.scan`'s `index_folder`, else the default folder (`ScanConfig::default`).
+/// `options.scan`'s `index_folder`, else the folder selected by `CCTING_DIR`.
 /// Before `fold_stamp`, a resumed fold (`FOLD_IN_KEY` held a mark before `fold_start`) has the writer in `search`
 /// rebuilt from the store (`rebuild_search`, which stamps the store's content revision), since the fold it resumes may
 /// have written rows whose batch was never sent and the resumed sync finds those paths unchanged; a fold not resumed
@@ -63,8 +63,7 @@ pub fn fold_in(
     cancel: Option<&AtomicBool>,
 ) -> Result<Option<SyncResult>, OverlayError> {
     let updated_at = options.indexed_at.unwrap_or_else(now_ms);
-    let folder =
-        options.scan.as_ref().map_or_else(|| ScanConfig::default().index_folder, |scan| scan.index_folder.clone());
+    let folder = options.scan.as_ref().map_or_else(env_index_folder, |scan| scan.index_folder.clone());
     let resumed = store.metadata(FOLD_IN_KEY).map_err(OverlayError::Store)?.is_some_and(|mark| !mark.is_empty());
     let Some(mut plan) = fold_start(store, vcs, root, &folder, updated_at)? else {
         return Ok(None);

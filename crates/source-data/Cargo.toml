@@ -6,3 +6,6 @@ publish.workspace = true
 
 [package.metadata.ting]
 kind = "data"
+
+[dependencies]
+shared-model = { path = "../shared-model" }

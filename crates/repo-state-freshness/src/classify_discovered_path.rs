@@ -6,7 +6,7 @@ use std::path::Path;
 use super::path_change::PathChange;
 use ::source_model::hash_content;
 use ::source_model::indexed_text;
-use ::source_files::read_bounded_source;
+use ::source_files_limits::read_bounded_source;
 
 /// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path
 /// that is gone when read (`NotFound`) is removed when tracked and absent otherwise, as the fork's git fast path

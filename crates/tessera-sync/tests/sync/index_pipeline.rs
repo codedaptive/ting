@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use ::source_model::ScanConfig;
+use ::source_data::ScanConfig;
 use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::shared::EdgeKind;
 use ::shared::Language;

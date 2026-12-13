@@ -8,12 +8,16 @@ use ccvcslib::Vcs;
 use source_model::defaults_only_ignore;
 use source_model::normalize_path;
 use source_model::optional_rules;
-use source_model::ScanConfig;
+use source_data::ScanConfig;
 
 use source_data::UNINDEXED_IGNORED_REPO_HINT_CAP;
 
 /// The body of `find_unindexed_ignored_repos`, asking `vcs` for the ignored folders and the repos below them.
-pub(crate) fn find_unindexed_ignored_repos_with(vcs: &dyn Vcs, root: &Path, config: &ScanConfig) -> Vec<String> {
+pub(crate) fn find_unindexed_ignored_repos_with(
+    vcs: &dyn Vcs,
+    root: &Path,
+    config: &ScanConfig,
+) -> Vec<String> {
     if vcs.shared_store(root).is_err() {
         return Vec::new();
     }

@@ -17,29 +17,18 @@ const NOT_REGULAR: &str = "Source path is not a regular file";
 fn make_fifo(path: &Path) {
     let c_path = std::ffi::CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
     // SAFETY: c_path is a valid NUL-terminated string that outlives the call.
-    assert_eq!(
-        unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) },
-        0,
-        "mkfifo {}",
-        path.display()
-    );
+    assert_eq!(unsafe { libc::mkfifo(c_path.as_ptr(), 0o600) }, 0, "mkfifo {}", path.display());
 }
 
 fn read_outcome(path: &Path) -> Result<Option<Vec<u8>>, String> {
-    read_bounded_source(path)
-        .map(|read| read.bytes)
-        .map_err(|err| err.to_string())
+    read_bounded_source(path).map(|read| read.bytes).map_err(|err| err.to_string())
 }
 
 // A reader waiting in FIFO open lets the non-blocking writer open succeed. Otherwise this depends on the
 // worker's stat/open/fstat progressing, like any test calling them; there is no clock in the verdict.
 fn release_and_join<T>(reader: JoinHandle<T>, fifo: &Path) {
     while !reader.is_finished() {
-        match fs::OpenOptions::new()
-            .write(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open(fifo)
-        {
+        match fs::OpenOptions::new().write(true).custom_flags(libc::O_NONBLOCK).open(fifo) {
             Ok(_) => break,
             Err(err) if err.raw_os_error() == Some(libc::ENXIO) => thread::yield_now(),
             Err(err) => panic!("FIFO writer open failed: {err}"),
@@ -91,8 +80,7 @@ fn a_fifo_swapped_in_after_the_pre_stat_is_refused_by_the_non_blocking_open() {
                 opened.store(true, Ordering::SeqCst);
                 result
             });
-            tx.send(outcome.map(|read| read.bytes).map_err(|err| err.to_string()))
-                .unwrap();
+            tx.send(outcome.map(|read| read.bytes).map_err(|err| err.to_string())).unwrap();
         })
     };
     while !opening.load(Ordering::SeqCst) && !reader.is_finished() {
@@ -101,11 +89,7 @@ fn a_fifo_swapped_in_after_the_pre_stat_is_refused_by_the_non_blocking_open() {
     // A reader waiting in FIFO open lets the non-blocking writer open succeed. Otherwise this depends on the
     // worker's stat/open/fstat progressing, like any test calling them; there is no clock in the verdict.
     while !reader.is_finished() && !opened.load(Ordering::SeqCst) {
-        match fs::OpenOptions::new()
-            .write(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open(&fifo)
-        {
+        match fs::OpenOptions::new().write(true).custom_flags(libc::O_NONBLOCK).open(&fifo) {
             Ok(_) => break,
             Err(err) if err.raw_os_error() == Some(libc::ENXIO) => thread::yield_now(),
             Err(err) => panic!("FIFO writer open failed: {err}"),

@@ -10,5 +10,7 @@ repo-state = { path = "../repo-state" }
 resolve = { path = "../resolve" }
 shared = { path = "../shared" }
 store = { path = "../store" }
-shared-model = { path = "../shared-model" }
 source-data = { path = "../source-data" }
+
+[dev-dependencies]
+shared-model = { path = "../shared-model" }
