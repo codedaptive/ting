@@ -13,3 +13,5 @@ tree-sitter.workspace = true
 
 [dev-dependencies]
 kernel = { path = "../kernel" }
+extract-base-context = { path = "../extract-base-context" }
+extract-base-walker = { path = "../extract-base-walker" }

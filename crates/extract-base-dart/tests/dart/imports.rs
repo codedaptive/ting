@@ -37,3 +37,20 @@ fn imports_and_parts_link_their_uris_but_part_of_does_not() {
         .iter()
         .any(|r| r.reference_kind.as_str() == "imports"));
 }
+
+#[test]
+fn zit_export_directive_mints_an_import_and_unresolved_uri() {
+    let result = extract_tree_sitter(
+        "packages/riverpod/lib/riverpod.dart",
+        "export 'src/core/foundation.dart';\n",
+        &DartExtractor,
+    );
+    assert!(result
+        .nodes
+        .iter()
+        .any(|n| n.kind.as_str() == "import" && n.name == "src/core/foundation.dart"));
+    assert!(result
+        .unresolved_references
+        .iter()
+        .any(|r| r.reference_kind.as_str() == "imports" && r.reference_name == "src/core/foundation.dart"));
+}

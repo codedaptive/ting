@@ -17,3 +17,7 @@ extract-base-syntax = { path = "../extract-base-syntax" }
 kernel = { path = "../kernel" }
 shared = { path = "../shared" }
 tree-sitter.workspace = true
+
+[dev-dependencies]
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-walker = { path = "../extract-base-walker" }

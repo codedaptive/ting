@@ -10,3 +10,7 @@ extract-base-positions = { path = "../extract-base-positions" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 tree-sitter.workspace = true
+
+[dev-dependencies]
+extract-base-walker = { path = "../extract-base-walker" }
+kernel = { path = "../kernel" }

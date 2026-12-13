@@ -131,3 +131,9 @@ fn zit_generic_calls_and_comparisons_have_fork_reference_positions() {
         ]
     );
 }
+
+#[path = "dart/declarations.rs"]
+mod declarations;
+
+#[path = "dart/member_reads.rs"]
+mod member_reads;

@@ -18,3 +18,6 @@ extract-base-variables = { path = "../extract-base-variables" }
 kernel = { path = "../kernel" }
 shared = { path = "../shared" }
 tree-sitter.workspace = true
+
+[dev-dependencies]
+extract-base-walker = { path = "../extract-base-walker" }
