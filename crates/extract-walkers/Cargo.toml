@@ -1,0 +1,19 @@
+[package]
+name = "extract-walkers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-arkts = { path = "../extract-arkts" }
+extract-base = { path = "../extract-base" }
+extract-cfml = { path = "../extract-cfml" }
+extract-cobol = { path = "../extract-cobol" }
+extract-erlang = { path = "../extract-erlang" }
+extract-nix = { path = "../extract-nix" }
+extract-objc = { path = "../extract-objc" }
+extract-pascal = { path = "../extract-pascal" }
+extract-solidity = { path = "../extract-solidity" }
+extract-terraform = { path = "../extract-terraform" }
+extract-vbnet = { path = "../extract-vbnet" }
+shared = { path = "../shared" }

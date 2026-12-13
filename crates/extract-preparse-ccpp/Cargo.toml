@@ -1,0 +1,17 @@
+[package]
+name = "extract-preparse-ccpp"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+extract-preparse-methods = { path = "../extract-preparse-methods" }
+extract-preparse-text = { path = "../extract-preparse-text" }
+kernel = { path = "../kernel" }
+regex.workspace = true
+shared = { path = "../shared" }
+tree-sitter.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

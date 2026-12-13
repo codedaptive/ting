@@ -1,63 +1,16 @@
-//! File and markup extraction, including Liquid, MyBatis and single-file components.
+//! Extract a source file, check its syntax or read facts from its parse tree.
 
-mod cobol;
-pub mod extract_file;
-pub mod extract_file_within;
-pub mod extract_language_source;
-pub mod extract_language_source_with;
-pub mod extract_markup_file;
-mod extract_markup_file_with;
-mod kernel_message_error;
-mod liquid;
-mod mybatis;
-mod non_kernel_walker_extractor;
-pub mod parse_check;
-mod rust_macro_calls;
-mod sfc;
-mod vbnet;
-mod walker_fallback;
-pub mod xiu_reads;
-pub use extract_file::extract_file;
-pub use extract_file_within::extract_file_within;
-pub use extract_language_source::extract_language_source;
-pub use extract_language_source_with::extract_language_source_with;
-pub use extract_markup_file::extract_markup_file;
-pub use parse_check::{parse_check, ParseCheckAnswer, ParseError, UnsupportedReason};
-pub use xiu_reads::{
-    arg_side_effects, imports, inline_facts, ArgSideEffectsAnswer, CallPosition, FunctionPosition, ImportStatement,
-    ImportsAnswer, InlineBody, InlineFactsAnswer, InlineParam, InlineReason,
-};
-#[cfg(test)]
-mod extract_file_tests;
-#[cfg(test)]
-mod extract_file_within_tests;
-#[cfg(test)]
-mod extract_language_source_tests;
-#[cfg(test)]
-mod extract_language_source_with_tests;
-#[cfg(test)]
-mod extract_markup_file_tests;
-#[cfg(test)]
-mod extract_markup_file_with_tests;
-#[cfg(test)]
-mod kernel_message_error_tests;
-#[cfg(test)]
-mod non_kernel_walker_extractor_tests;
-#[cfg(test)]
-mod walker_fallback_tests;
-#[cfg(test)]
-mod walker_fallback_ts_tests;
-#[cfg(test)]
-mod walker_fallback_js_tests;
-#[cfg(test)]
-mod walker_fallback_kotlin_tests;
-#[cfg(test)]
-mod walker_fallback_dart_tests;
-#[cfg(test)]
-mod walker_fallback_python_tests;
-#[cfg(test)]
-mod walker_fallback_lua_tests;
-#[cfg(test)]
-mod walker_fallback_luau_tests;
-#[cfg(test)]
-mod walker_fallback_csharp_tests;
+pub use extract_check as parse_check;
+pub use extract_check::{parse_check, ParseCheckAnswer, ParseError, UnsupportedReason};
+pub use extract_kernel::{extract_file, extract_file_within};
+pub use extract_language::{extract_language_source, extract_language_source_with};
+pub use extract_markup::extract_markup_file;
+
+/// Rust and Python reads for Xiu.
+pub mod xiu_reads {
+    pub use extract_arg_side_effects::*;
+    pub use extract_imports::*;
+    pub use extract_inline_facts::*;
+}
+
+pub use xiu_reads::*;

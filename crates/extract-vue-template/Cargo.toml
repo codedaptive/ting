@@ -1,0 +1,10 @@
+[package]
+name = "extract-vue-template"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-sfc = { path = "../extract-sfc" }
+regex.workspace = true
+source-files = { path = "../source-files" }

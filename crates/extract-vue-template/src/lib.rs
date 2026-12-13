@@ -1,0 +1,51 @@
+//! The template call scan: the fork's `vue-template-calls.ts`, the calls a Vue component's root `<template>`
+//! makes, found with a quote-aware tag scanner and a small JavaScript lexer over the directive values and
+//! interpolations. `ExprScan`'s methods (`expr_scan_word`, `expr_scan_punct`) each have a file.
+
+mod directives;
+mod element_bindings;
+mod expr_scan;
+mod expr_scan_punct;
+mod expr_scan_word;
+mod words;
+mod tags;
+mod mask_sfc;
+mod parse_open_tag;
+mod tokens;
+mod root_template;
+mod scan_expression;
+mod scan_markup;
+mod skip_regex;
+mod skip_string;
+mod skip_template_literal;
+mod template_globals;
+mod vue_template_call;
+mod vue_template_calls;
+pub(crate) use directives::Directive;
+pub(crate) use directives::directive_kind;
+pub(crate) use element_bindings::element_bindings;
+pub(crate) use expr_scan::ExprScan;
+pub(crate) use words::ident_end;
+pub(crate) use words::identifiers;
+pub(crate) use words::is_ident_start;
+pub(crate) use words::JS_KEYWORDS;
+pub(crate) use tags::MarkupFrame;
+pub(crate) use mask_sfc::mask_sfc;
+pub(crate) use tokens::OpenParen;
+pub(crate) use tags::OpenTag;
+pub(crate) use parse_open_tag::parse_open_tag;
+pub(crate) use tokens::PrevToken;
+pub(crate) use tokens::previous_non_ws;
+pub(crate) use root_template::root_template;
+pub(crate) use scan_expression::scan_expression;
+pub(crate) use scan_markup::scan_markup;
+pub(crate) use skip_regex::skip_regex;
+pub(crate) use skip_string::skip_string;
+pub(crate) use skip_template_literal::skip_template_literal;
+pub(crate) use tokens::skip_ws;
+pub(crate) use tags::TagAttr;
+pub(crate) use template_globals::TEMPLATE_GLOBALS;
+pub(crate) use words::VALUE_KEYWORDS;
+pub(crate) use tags::VOID_ELEMENTS;
+pub use vue_template_call::VueTemplateCall;
+pub use vue_template_calls::vue_template_calls;

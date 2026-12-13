@@ -1,0 +1,9 @@
+[package]
+name = "extract-preparse-c"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-preparse-common = { path = "../extract-preparse-common" }
+source-files = { path = "../source-files" }

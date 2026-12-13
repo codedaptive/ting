@@ -1,0 +1,11 @@
+[package]
+name = "extract-inline-facts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-xiu = { path = "../extract-xiu" }
+kernel = { path = "../kernel" }
+shared = { path = "../shared" }
+tree-sitter.workspace = true
