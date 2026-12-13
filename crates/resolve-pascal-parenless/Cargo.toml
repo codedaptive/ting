@@ -14,3 +14,6 @@ resolve-pascal-types = { path = "../resolve-pascal-types" }
 resolve-pascal-units = { path = "../resolve-pascal-units" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

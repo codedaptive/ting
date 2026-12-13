@@ -11,3 +11,6 @@ resolve-cpp-syntax = { path = "../resolve-cpp-syntax" }
 resolve-cpp-templates = { path = "../resolve-cpp-templates" }
 shared = { path = "../shared" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }

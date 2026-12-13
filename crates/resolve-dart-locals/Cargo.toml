@@ -13,3 +13,6 @@ resolve-dart-lexer = { path = "../resolve-dart-lexer" }
 resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-syntax = { path = "../resolve-syntax" }
 shared = { path = "../shared" }
+
+[dev-dependencies]
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
