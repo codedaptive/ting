@@ -1,0 +1,68 @@
+[package]
+name = "tessera-sync"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+builder-folder = { path = "../builder-folder" }
+builder-holds = { path = "../builder-holds" }
+builder-layers = { path = "../builder-layers" }
+builder-process-client = { path = "../builder-process-client" }
+builder-process-host = { path = "../builder-process-host" }
+builder-protocol = { path = "../builder-protocol" }
+builder-queue = { path = "../builder-queue" }
+builder-registry = { path = "../builder-registry" }
+builder-seed = { path = "../builder-seed" }
+builder-service = { path = "../builder-service", features = ["test-support"] }
+extract-base = { path = "../extract-base" }
+host-lock = { path = "../host-lock" }
+index-build = { path = "../index-build", features = ["test-support"] }
+index-changes = { path = "../index-changes" }
+index-engine = { path = "../index-engine" }
+index-frameworks = { path = "../index-frameworks" }
+index-git = { path = "../index-git" }
+index-hooks = { path = "../index-hooks" }
+index-overlay = { path = "../index-overlay" }
+index-project = { path = "../index-project" }
+index-search = { path = "../index-search" }
+index-status = { path = "../index-status" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+repo-state-candidates = { path = "../repo-state-candidates" }
+repo-state-freshness = { path = "../repo-state-freshness", features = ["test-support"] }
+repo-state-git = { path = "../repo-state-git", features = ["test-support"] }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
+resolve-base = { path = "../resolve-base" }
+resolve-store-driver = { path = "../resolve-store-driver" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+resolve-store-results = { path = "../resolve-store-results" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+search-reader = { path = "../search-reader" }
+search-sidecar = { path = "../search-sidecar" }
+search-writer = { path = "../search-writer" }
+shared = { path = "../shared", features = ["test-support"] }
+source-files-config = { path = "../source-files-config" }
+source-files-content = { path = "../source-files-content" }
+source-files-discovery = { path = "../source-files-discovery" }
+source-files-limits = { path = "../source-files-limits" }
+source-files-paths = { path = "../source-files-paths" }
+source-files-validation = { path = "../source-files-validation" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
+store-overlay = { path = "../store-overlay" }
+store-schema = { path = "../store-schema" }
+store-traits = { path = "../store-traits" }
+store-types = { path = "../store-types" }
+watch-sync = { path = "../watch-sync", features = ["test-support"] }
+watcher = { path = "../watcher" }
+
+regex.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+cli-host-server = { path = "../cli-host-server" }
+cli-support-server = { path = "../cli-support-server" }
+libc.workspace = true

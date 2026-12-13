@@ -18,7 +18,6 @@ cli = { path = "../cli" }
 
 [dev-dependencies]
 builder = { path = "../builder", features = ["test-support"] }
-builder-process = { path = "../builder-process", features = ["test-support"] }
 cli-host = { path = "../cli-host" }
 cli-index = { path = "../cli-index" }
 cli-nav = { path = "../cli-nav" }
