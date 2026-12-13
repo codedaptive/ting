@@ -6,8 +6,9 @@ use crate::resolve_step::resolve_step;
 use crate::synthesis_step::synthesis_step;
 use index_types::{IndexOptions, IndexResult, ResolutionOutcome};
 use index_data::IndexProgress;
-use ::resolve::synthesis::{synthesize_store, SYNTHESIS_PENDING_KEY};
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_synthesis::synthesize_store;
+use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
+use ::resolve_base_store::StoreContext;
 use ::store::Store;
 
 /// The build's work after the writes, in order: resolution (`resolve_step`, inside the store's bulk index window,
@@ -39,7 +40,7 @@ pub fn link_and_prune(
     synthesis_step(
         result,
         progress,
-        || synthesize_store(store, &StoreContext::new(store, root)),
+        || synthesize_store(store, &StoreContext::new(store, root)).map_err(Into::into),
         || store.set_metadata(SYNTHESIS_PENDING_KEY, "0", indexed_at),
         || store.counts().map(|counts| counts.edges),
     );

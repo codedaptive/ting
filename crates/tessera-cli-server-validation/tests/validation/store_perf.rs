@@ -20,9 +20,9 @@ use std::time::Instant;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_driver::ReferenceResolver;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::ContextProfile;
-use ::resolve_base::store_context::MemoBounds;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::ContextProfile;
+use ::resolve_base_store::MemoBounds;
+use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references_with_progress;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::UnresolvedReference;
@@ -108,7 +108,7 @@ fn measure(label: &str, bounds: MemoBounds) {
     let began = Instant::now();
     let mut batches = Vec::new();
     let mut report = |tried: usize| batches.push((tried, began.elapsed(), context_nanos(&ctx.profile())));
-    let run = resolve_store_references_with_progress(&store, &ctx, Some(&imports), BATCH, &mut report)
+    let run = resolve_store_references_with_progress(&resolve_store_parallel::store_writer(&store), &ctx, Some(&imports), BATCH, &mut report)
         .expect("resolve");
     let took = began.elapsed();
     print_batches(&batches);

@@ -1,0 +1,40 @@
+# resolve-base-aliases
+
+- A base URL that leaves and returns inside the project produces a candidate → tests/cases/alias_and_base_url_candidates.rs::zut_reentry_base_url_candidate_returns_inside_root
+- A base URL outside the root produces no candidate → tests/cases/alias_and_base_url_candidates.rs::zut_reentry_base_url_candidate_refuses_real_outside_path
+- The root itself is omitted from base URL candidates → tests/cases/alias_and_base_url_candidates.rs::zut_reentry_base_url_candidate_drops_project_root_itself
+- Without a project root an escaping rewrite is rejected → tests/cases/alias_and_base_url_candidates.rs::zut_reentry_base_url_without_root_still_refuses_escaping_path
+- A declared base URL appends the original specifier after pattern targets → tests/cases/alias_and_base_url_candidates.rs::zut_a_declared_base_url_adds_the_specifier_after_the_pattern_targets
+- Without a declared base URL only pattern targets are considered → tests/cases/alias_and_base_url_candidates.rs::zut_without_a_declared_base_url_only_the_pattern_applies
+- Empty and escaping base URL candidates are omitted → tests/cases/alias_and_base_url_candidates.rs::zut_an_empty_or_escaping_base_url_candidate_is_dropped
+- A returning base URL anchors a path target inside the project → tests/cases/apply_aliases.rs::zut_reentry_paths_target_under_returning_base_url
+- A path target may explicitly return to the root → tests/cases/apply_aliases.rs::zut_reentry_paths_target_explicitly_returns_to_root
+- A target remaining outside the root is rejected → tests/cases/apply_aliases.rs::zut_reentry_paths_still_refuses_a_real_outside_target
+- The root as a path target gives an empty relative path → tests/cases/apply_aliases.rs::zut_reentry_paths_target_on_the_root_itself_is_kept_empty
+- An unmatched wildcard remainder does not trigger a rewrite → tests/cases/apply_aliases.rs::zut_does_not_match_a_specifier_that_leaves_nothing_for_the_wildcard
+- A later pattern may match after the first fails → tests/cases/apply_aliases.rs::zut_falls_through_to_the_next_pattern_that_does_match
+- An exact prefix and suffix allow an empty middle capture → tests/cases/apply_aliases.rs::zut_still_accepts_an_empty_capture_when_the_specifier_is_exactly_the_prefix_plus_the_suffix
+- Literal patterns require exact equality → tests/cases/apply_aliases.rs::zut_a_literal_pattern_must_match_exactly
+- Escaping rewrites are skipped while dotted directory names survive → tests/cases/apply_aliases.rs::zut_a_rewrite_that_escapes_the_project_is_skipped_but_a_dotted_folder_is_not
+- An absolute extended configuration supplies inherited paths → tests/cases/inheritance.rs::zut_parity_extends_absolute_base_inherits_paths
+- A configuration outside the lexical root can supply valid aliases → tests/cases/inheritance.rs::zut_lexical_root_extends_outside_the_root_keeps_its_paths
+- A monorepo application uses its own nearest configuration → tests/cases/load_nearest_aliases.rs::a_monorepo_apps_own_config_is_the_nearest
+- An alias-free configuration does not terminate the search → tests/cases/load_nearest_aliases.rs::a_config_without_aliases_does_not_stop_the_walk
+- A base file alone does not select a directory → tests/cases/load_nearest_aliases.rs::a_base_json_alone_does_not_make_a_directory_a_candidate
+- A missing root tsconfig permits the base configuration fallback → tests/cases/load_project_aliases/precedence.rs::zut_falls_back_to_tsconfig_base_json_when_no_root_tsconfig_exists
+- A chain without paths returns no aliases → tests/cases/load_project_aliases/precedence.rs::zut_still_returns_none_when_nothing_in_the_chain_declares_paths
+- An inherited base URL is relative to its declaring file → tests/cases/load_project_aliases/precedence.rs::zut_takes_a_base_url_inherited_through_extends_relative_to_the_file_that_set_it
+- A catch-all without a base URL does not introduce an implicit directory fallback → tests/cases/load_project_aliases/precedence.rs::zut_reads_a_catch_all_pattern_without_a_base_url_but_nothing_else_from_the_config_directory
+- Candidates outside the project are discarded → tests/cases/load_project_aliases/precedence.rs::zut_drops_a_candidate_that_leaves_the_project
+- Specific prefixes and literals sort ahead of less specific patterns → tests/cases/load_project_aliases/precedence.rs::zut_a_more_specific_prefix_and_a_literal_pattern_sort_first
+- Multi-hop inheritance accepts extensionless relative targets → tests/cases/load_project_aliases.rs::zut_follows_a_multi_hop_chain_and_accepts_an_extensionless_relative_target
+- Package extends specifiers resolve through node_modules → tests/cases/load_project_aliases.rs::zut_resolves_an_extends_package_specifier_through_node_modules
+- Inherited paths retain the directory that declared them → tests/cases/load_project_aliases.rs::zut_resolves_inherited_paths_against_the_config_that_declared_them_not_the_root
+- Inherited base URLs retain the directory that declared them → tests/cases/load_project_aliases.rs::zut_honours_an_inherited_base_url_relative_to_the_file_that_declared_it
+- A nearer definition overrides inherited paths and base URL → tests/cases/load_project_aliases.rs::zut_lets_the_nearest_config_override_inherited_paths_and_base_url
+- Cyclic inheritance terminates with the declarations already reached → tests/cases/load_project_aliases.rs::zut_terminates_on_a_cyclic_extends_chain_and_still_uses_what_it_reached
+- A solution-style root permits base configuration fallback → tests/cases/load_project_aliases.rs::zut_falls_back_to_tsconfig_base_json_behind_a_solution_style_root_config
+- Inherited paths can leave and return to the project → tests/cases/reentry.rs::zit_outside_root_reentry_inherited_paths
+- An inherited base URL can leave and return to the project → tests/cases/reentry.rs::zit_outside_root_reentry_inherited_base_url
+- A returning path can resolve without a base URL → tests/cases/reentry.rs::zit_outside_root_reentry_paths_without_base_url
+- Targets and base URLs that remain outside are rejected → tests/cases/reentry.rs::zit_outside_root_reentry_still_rejects_outside_paths_and_base_url

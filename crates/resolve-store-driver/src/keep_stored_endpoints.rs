@@ -2,17 +2,17 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use ::shared::Edge;
-use ::store::Store;
-use ::store::StoreError;
+use ::shared_model::Edge;
+use graph_api::NodeReads;
+use graph_api::GraphError;
 
 /// The edges of `edges` whose source and target are both stored nodes, in their order; `dropped` counts the rest
 /// (the fork's `insertEdges`, which skips an edge with a missing end instead of failing its foreign key).
 pub(crate) fn keep_stored_endpoints(
-    store: &Store,
+    store: &dyn NodeReads,
     edges: Vec<Edge>,
     dropped: &mut usize,
-) -> Result<Vec<Edge>, StoreError> {
+) -> Result<Vec<Edge>, GraphError> {
     let ends: BTreeSet<&str> = edges
         .iter()
         .flat_map(|e| [e.source.as_str(), e.target.as_str()])

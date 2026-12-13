@@ -7,8 +7,9 @@ use crate::follow_sync_frameworks::follow_sync_frameworks;
 use crate::job_mark::JobMark;
 use crate::sync_framework_names::sync_framework_names;
 use crate::sync_scope::SyncScope;
-use ::resolve::synthesis::{refresh_synthesis, SYNTHESIS_PENDING_KEY};
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_synthesis::refresh_synthesis;
+use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
+use ::resolve_base_store::StoreContext;
 use ::search::SearchSink;
 use ::store::StoreError;
 use index_changes::{reconcile, refresh_stats};
@@ -104,7 +105,7 @@ pub(super) fn run_sync(
     rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
     sweep_step(run, &mut result.extraction, progress);
     refresh_step(result.cancelled, &result.extraction.resolution, || {
-        refresh_synthesis(run.store, &StoreContext::new(run.store, run.root), run.indexed_at)
+        refresh_synthesis(run.store, &StoreContext::new(run.store, run.root), run.indexed_at).map_err(Into::into)
     })?;
     result.success = !result.cancelled && !matches!(result.extraction.resolution, ResolutionOutcome::Failed { .. });
     result.extraction.success = result.success;

@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::AtomicU64;
 use std::sync::Mutex;
-use ::shared::Node;
+use ::shared_model::Node;
 use std::sync::atomic::Ordering;
 
 /// The in-memory implementation of `ResolutionContext`, for tests and for tools that already hold the graph. Build it

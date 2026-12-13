@@ -3,8 +3,8 @@
 //! together, so the counts are cumulative and strictly rise; the run's result is `resolve_store_references`'s.
 
 use ::resolve_store_driver::{resolve_store_references, resolve_store_references_with_progress};
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
+use crate::support::TempStore;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::UnresolvedReference;
@@ -26,7 +26,7 @@ fn reference(name: &str, kind: EdgeKind) -> UnresolvedReference {
 
 /// One prerequisite and three calls, none of which resolves.
 fn project() -> TempStore {
-    let t = TempStore::new("store-progress");
+    let t = crate::support::temp_store("store-progress");
     let references = [
         reference("a", EdgeKind::Calls),
         reference("Base", EdgeKind::Extends),
@@ -49,7 +49,7 @@ pub(crate) mod integration {
             let t = project();
             let ctx = StoreContext::new(&t.store, t.root());
             let mut reports = Vec::new();
-            let run = resolve_store_references_with_progress(&t.store, &ctx, None, 2, &mut |n| {
+            let run = resolve_store_references_with_progress(&resolve_store_parallel::store_writer(&t.store), &ctx, None, 2, &mut |n| {
                 reports.push(n)
             })
             .expect("resolve");
@@ -60,14 +60,14 @@ pub(crate) mod integration {
         ("rit_the_result_is_the_one_without_progress", || {
             let (t, u) = (project(), project());
             let with = resolve_store_references_with_progress(
-                &t.store,
+                &resolve_store_parallel::store_writer(&t.store),
                 &StoreContext::new(&t.store, t.root()),
                 None,
                 3,
                 &mut |_| {},
             );
             let without =
-                resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);
+                resolve_store_references(&resolve_store_parallel::store_writer(&u.store), &StoreContext::new(&u.store, u.root()), None, 3);
             assert_eq!(with.expect("with"), without.expect("without"));
         }),
     ];

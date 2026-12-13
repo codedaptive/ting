@@ -8,7 +8,7 @@ use crate::is_fn_kind::is_fn_kind;
 use crate::is_value::is_value;
 use resolve_jsx_candidates::is_js_family;
 use ::shared::{Language, Node, NodeKind};
-use ::store::{StoreError, TopLevelSignatureReads};
+use graph_api::{GraphError, TopLevelSignatureReads};
 
 /// Changed definitions a sync looks each alias up by. Past this it has changed enough to redraw them all (fork :61).
 const MAX_NAMES_LOOKED_UP: usize = 64;
@@ -20,7 +20,7 @@ const MAX_NAMES_LOOKED_UP: usize = 64;
 /// `false`; once their distinct names pass 64 it is `true` without a lookup; otherwise the store is asked once for
 /// the names in first-seen order, and the answer is `true` when a constant or variable's `= …` signature hands on a
 /// path whose last segment is one of the names. A store error is returned, never read as an answer.
-pub fn alias_may_name(reads: &dyn TopLevelSignatureReads, defined: &[Node]) -> Result<bool, StoreError> {
+pub fn alias_may_name(reads: &dyn TopLevelSignatureReads, defined: &[Node]) -> Result<bool, GraphError> {
     let mut seen: HashSet<&str> = HashSet::new();
     let mut names: Vec<&str> = Vec::new();
     for n in defined.iter().filter(|n| is_js_family(n.language) && (is_fn_kind(n) || is_value(n))) {

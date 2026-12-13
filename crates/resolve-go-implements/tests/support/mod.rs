@@ -2,9 +2,10 @@
 //! methods, embedding edges and failed `extends` rows in a real store, files in a `MemoryContext`.
 
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
-use ::store::StoreBatch;
+use graph_memory::MemoryGraph;
+use graph_api::{FileWrites, ReferenceReads, ReferenceWrites, ReferenceKey, StoreBatch};
 
 use resolve_go_implements::go_implements_edges;
 
@@ -67,12 +68,12 @@ impl Go {
 
     /// `f` over a store holding the project, its references parked as failed, as resolution leaves them.
     fn run<R>(self, f: impl FnOnce(&StoreSynthesisGraph, &MemoryContext) -> R) -> R {
-        let temp = TempStore::new("go-implements");
+        let temp = MemoryGraph::default();
         let batch = StoreBatch { nodes: &self.nodes, edges: &self.edges, references: &self.references, ..StoreBatch::default() };
-        temp.store.write_batch(&batch).unwrap();
-        let pending = temp.store.pending_references_after(0, 100, None).unwrap();
-        temp.store.park_references(&pending).unwrap();
-        f(&StoreSynthesisGraph::new(&temp.store), &self.ctx)
+        temp.write_batch(&batch).unwrap();
+        let pending = temp.pending_references_after(0, 100, None).unwrap();
+        temp.park_references_by_key(&pending.iter().map(ReferenceKey::from).collect::<Vec<_>>()).unwrap();
+        f(&StoreSynthesisGraph::new(&temp), &self.ctx)
     }
 }
 

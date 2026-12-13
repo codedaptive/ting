@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 tool-protocol = { path = "../tool-protocol" }
+resolve-base-store = { path = "../resolve-base-store" }
 graph = { path = "../graph" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 resolve = { path = "../resolve" }

@@ -3,15 +3,14 @@
 use crate::interface_fixture::{e, n, run};
 use ::resolve_synthesis::{synth_passes, synthesize_callback_edges};
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
 use ::shared_model::{EdgeKind, FileRecord, Language, NodeKind, Provenance};
 use ::store::StoreBatch;
 use std::collections::BTreeSet;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("zit_go_structural_implements_and_interface_dispatch", || {
-        let temp = TempStore::new("go-structural-interface");
+        let temp = crate::support::temp_store("go-structural-interface");
         let files = ["chi.go", "mux.go", "middleware/wrap_writer.go"].map(|path| FileRecord {
             path: path.into(),
             content_hash: "fixture".into(),
@@ -96,7 +95,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let graph = StoreSynthesisGraph::new(&temp.store);
         let ctx = StoreContext::new(&temp.store, &temp.root());
         let result = synthesize_callback_edges(&graph, &ctx, synth_passes());
-        assert!(graph.take_error().is_none());
+        assert!(graph.errors.take().is_none());
 
         for (kind, synthesized_by, expected) in [
             (EdgeKind::Implements, "go-implements", BTreeSet::from([

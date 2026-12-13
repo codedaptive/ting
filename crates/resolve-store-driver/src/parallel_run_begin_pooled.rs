@@ -3,7 +3,7 @@
 use crate::owned_chunks::owned_chunks;
 use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::BatchInFlight;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 impl ParallelRun<'_, '_> {
     /// `batch` begun on the pool, so the workers resolve it while this thread reads the batch after it: `begun`, its

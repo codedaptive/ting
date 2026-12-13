@@ -6,9 +6,13 @@ publish.workspace = true
 
 [dependencies]
 index-data = { path = "../index-data" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-synthesis = { path = "../resolve-synthesis" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+resolve-store-driver = { path = "../resolve-store-driver" }
+resolve-base-store = { path = "../resolve-base-store" }
 index-pool = { path = "../index-pool" }
 index-types = { path = "../index-types" }
-resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 store = { path = "../store" }
 

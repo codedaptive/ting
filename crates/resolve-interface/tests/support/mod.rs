@@ -2,9 +2,10 @@
 
 
 
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use ::store::StoreBatch;
+use graph_memory::MemoryGraph;
+use graph_api::{FileWrites, StoreBatch};
 
 /// A Go node `id` in `file` at `line`.
 pub(super) fn go(id: &str, kind: NodeKind, name: &str, file: &str, line: u32) -> Node {
@@ -17,8 +18,8 @@ pub(super) fn edge(source: &str, target: &str, kind: EdgeKind, line: u32) -> Edg
 }
 
 /// A store holding `nodes` and `edges`.
-pub(super) fn seed(nodes: &[Node], edges: &[Edge]) -> TempStore {
-    let temp = TempStore::new("go-promotions");
-    temp.store.write_batch(&StoreBatch { nodes, edges, ..StoreBatch::default() }).unwrap();
+pub(super) fn seed(nodes: &[Node], edges: &[Edge]) -> MemoryGraph {
+    let temp = MemoryGraph::default();
+    temp.write_batch(&StoreBatch { nodes, edges, ..StoreBatch::default() }).unwrap();
     temp
 }

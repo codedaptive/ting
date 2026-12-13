@@ -10,7 +10,8 @@
 use ::resolve_synthesis::{file_opens_synthesis, refresh_synthesis, synthesis_due};
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::shared_model::{EdgeKind, Language, UnresolvedReference};
-use ::store::{StoreBatch, StoreError};
+use graph_api::GraphError;
+use ::store::StoreBatch;
 
 use crate::support::synth_index::SynthIndex;
 
@@ -67,9 +68,9 @@ fn rit_a_read_error_leaves_the_set_and_the_key() {
     drop_conformance(&p);
     set_flag(&p, "1");
     let ctx = p.ctx();
-    let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
+    let _: Vec<String> = ctx.errors.keep(Err(GraphError::ReadOnly));
     let result = refresh_synthesis(p.store(), &ctx, UPDATED_AT);
-    assert!(matches!(result, Err(StoreError::ReadOnly)), "{result:?}");
+    assert!(matches!(result, Err(GraphError::ReadOnly)), "{result:?}");
     assert_eq!(synthesized(&p), circle_edge(), "the earlier set stands");
     assert_eq!(flag(&p).as_deref(), Some("1"), "a later call retries");
 }

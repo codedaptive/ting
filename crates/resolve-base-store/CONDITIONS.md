@@ -1,0 +1,25 @@
+# resolve-base-store
+
+- file_exists admits paths returning inside the root → tests/cases/disk.rs::existence_is_rooted_lexically_but_config_reads_can_leave_the_project
+- Lexically outside paths fail existence checks → tests/cases/disk.rs::existence_is_rooted_lexically_but_config_reads_can_leave_the_project
+- read_file can read an outside configuration → tests/cases/disk.rs::existence_is_rooted_lexically_but_config_reads_can_leave_the_project
+- A directory counts as existing → tests/cases/disk.rs::existence_is_rooted_lexically_but_config_reads_can_leave_the_project
+- In-root links use lexical containment → tests/cases/disk.rs::existence_is_rooted_lexically_but_config_reads_can_leave_the_project
+- list_directories returns sorted child directories → tests/cases/disk.rs::directories_are_sorted_and_invalid_utf8_file_contents_are_unreadable
+- Invalid UTF-8 is unreadable → tests/cases/disk.rs::directories_are_sorted_and_invalid_utf8_file_contents_are_unreadable
+- Repeated line reads share the same allocation → tests/cases/disk.rs::line_reads_are_shared_until_memoization_is_disabled
+- MemoBounds::none observes edits immediately → tests/cases/disk.rs::line_reads_are_shared_until_memoization_is_disabled
+- forget_supertypes advances the generation even for empty input → tests/cases/disk.rs::forgetting_supertypes_refreshes_only_the_named_nodes_and_always_advances_generation
+- Only selected ids lose both cached answers → tests/cases/disk.rs::forgetting_supertypes_refreshes_only_the_named_nodes_and_always_advances_generation
+- An absent exact name skips the node query → tests/cases/store_context_known_name.rs::zit_absent_name_skips_the_store_read
+- profile counts the method separately from the read → tests/cases/store_context_known_name.rs::zit_absent_name_skips_the_store_read
+- A present name preserves graph location order → tests/cases/store_context_known_name.rs::zit_present_name_returns_nodes_in_store_order
+- The distinct-name set is read once across hits and misses → tests/cases/store_context_known_name.rs::zit_distinct_names_are_read_once_for_repeated_lookups
+- Disabled memos skip the name set and query every miss → tests/cases/store_context_known_name.rs::zit_no_memo_reads_every_absent_lookup_without_a_name_set
+- Indexed files count with either separator → tests/cases/store_context_known_name.rs::an_indexed_path_with_either_separator_counts_even_when_absent_on_disk
+- An unknown path checks disk → tests/cases/store_context_known_name.rs::an_indexed_path_with_either_separator_counts_even_when_absent_on_disk
+- Disabled file caching tests actual disk presence → tests/cases/store_context_known_name.rs::an_indexed_path_with_either_separator_counts_even_when_absent_on_disk
+- new on an empty graph finds no COBOL module → tests/graph.rs::graph_context_reads
+- with_memo_bounds preserves the supplied project root → tests/graph.rs::graph_context_reads
+- Default and disabled caches satisfy the shared ResolutionContext contract → tests/graph.rs::graph_context_reads
+- Only a disabled file memo repeats the underlying read → tests/graph.rs::graph_context_reads

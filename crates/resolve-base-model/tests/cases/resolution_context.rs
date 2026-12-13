@@ -1,7 +1,7 @@
 use resolve_base_model::context::{MemoryContext, ResolutionContext};
 use resolve_base_model::test_support::node;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 #[test]
 fn shared_node_reads_default_to_the_owned_nodes_in_order() {
@@ -11,7 +11,7 @@ fn shared_node_reads_default_to_the_owned_nodes_in_order() {
         ctx.add_node(node(id, NodeKind::Function, name, &qualified, file, Language::Typescript, 1));
     }
     let context: &dyn ResolutionContext = &ctx;
-    let ids = |nodes: &[::shared::Node]| nodes.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
+    let ids = |nodes: &[::shared_model::Node]| nodes.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
     let cases: [(&str, Vec<String>, Vec<String>, &[&str]); 4] = [
         ("by name", ids(&context.shared_nodes_by_name("run")), ids(&context.get_nodes_by_name("run")), &["1", "2"]),
         ("in file", ids(&context.shared_nodes_in_file("a.ts")), ids(&context.get_nodes_in_file("a.ts")), &["1", "3"]),

@@ -2,33 +2,38 @@
 
 mod support;
 
-use resolve_base::store_context::StoreContext;
+use resolve_base_store::StoreContext;
 use resolve_chunk_queue::ToWorker;
 use resolve_driver::ReferenceResolver;
 use resolve_resolver_pool::{FromWorker, ResolverPool};
 use resolve_store_driver::{drive_parallel, resolve_store_references_with_progress, ParallelResolve};
 use resolve_store_results::ChunkOut;
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 use std::sync::atomic::{AtomicBool, Ordering};
-use store::Store;
-use support::project;
+use graph_api::{EdgeReads, ReferenceReads};
+use support::writer;
+use resolve_test_project::call_project;
+use graph_memory::MemoryGraph;
 
 #[test]
 fn the_writer_replays_failed_batches_and_keeps_prior_commits() {
-    let baseline = project(4);
+    let baseline = call_project(4, |_| MemoryGraph::default(), graph_api::FileWrites::write_batch);
     let ctx = StoreContext::new(&baseline.store, baseline.root());
-    let expected = resolve_store_references_with_progress(&baseline.store, &ctx, None, 2, &mut |_| {}).unwrap();
+    let expected = resolve_store_references_with_progress(&writer(&baseline.store), &ctx, None, 2, &mut |_| {}).unwrap();
     for failed_batch in [0, 1, 2] {
-        let t = project(4);
+        let t = call_project(4, |_| MemoryGraph::default(), graph_api::FileWrites::write_batch);
         let options = ParallelResolve { workers: 2, chunk: 2, min_refs: 0 };
         let failed = AtomicBool::new(false);
         let root = t.root();
-        let db = t.store.path();
+        let db = &t.store;
         let mut ticks = Vec::new();
-        let result = drive_parallel(&t.store, &root, options, 2, 1, |scope, workers| {
+        let result = drive_parallel(
+            &writer(&t.store),
+            &StoreContext::new(&t.store, &root),
+            &|| Ok(()),
+            options, 2, 1, |scope, workers| {
             ResolverPool::start_with(scope, workers, |worker, inbox, out| {
-                let store = Store::open_reader(db).unwrap();
-                let ctx = StoreContext::new(&store, root.clone());
+                let ctx = StoreContext::new(db, root.clone());
                 let resolver = ReferenceResolver::new(&ctx);
                 out.send(FromWorker::Ready { worker }).unwrap();
                 while let Ok(message) = inbox.recv() {
@@ -59,4 +64,19 @@ fn the_writer_replays_failed_batches_and_keeps_prior_commits() {
             assert_eq!(t.store.references_from(id, &kinds).unwrap(), baseline.store.references_from(id, &kinds).unwrap());
         }
     }
+}
+
+#[test]
+fn idle_failure_follows_the_commit_and_precedes_the_final_report() {
+    use graph_api::{CountReads, GraphError};
+    let t = call_project(1, |_| MemoryGraph::default(), graph_api::FileWrites::write_batch);
+    let defaults = ParallelResolve::default();
+    assert_eq!((defaults.workers, defaults.chunk, defaults.min_refs), (4, 500, 150_000));
+    let err = drive_parallel(
+        &writer(&t.store), &StoreContext::new(&t.store, t.root()),
+        &|| Err(GraphError::Busy("idle".into())), defaults, 0, 1,
+        |_, _| panic!("small project"), &mut |_| panic!("no final report"),
+    ).unwrap_err();
+    assert_eq!(err, GraphError::Busy("idle".into()));
+    assert_eq!(t.store.counts().unwrap().pending_references, 3);
 }

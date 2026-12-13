@@ -4,8 +4,8 @@ use crate::idle_every_batches::IDLE_EVERY_BATCHES;
 use crate::owned_chunks::owned_chunks;
 use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::BatchInFlight;
-use ::shared::UnresolvedReference;
-use ::store::StoreError;
+use ::shared_model::UnresolvedReference;
+use graph_api::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// The dependents phase's next batch, at most `limit` rows above row id `after`, and, when it is one `run_phase`
@@ -22,8 +22,8 @@ impl ParallelRun<'_, '_> {
         &mut self,
         after: i64,
         limit: usize,
-    ) -> Result<(Vec<UnresolvedReference>, Option<BatchInFlight>), StoreError> {
-        let batch = self.store.pending_references_after(after, limit, Some(false))?;
+    ) -> Result<(Vec<UnresolvedReference>, Option<BatchInFlight>), GraphError> {
+        let batch = self.store.graph.pending_references_after(after, limit, Some(false))?;
         let delivered = batch.last().is_some_and(|r| r.row_id.is_some());
         let idle_due = self.batches_since_idle + 1 >= IDLE_EVERY_BATCHES;
         let begun = match &self.pool {

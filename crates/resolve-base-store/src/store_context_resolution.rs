@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use super::StoreContext;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 impl ResolutionContext for StoreContext<'_> {
     /// A copy of `shared_nodes_in_file`'s answer, counted and remembered under the same method.
@@ -69,7 +69,7 @@ impl ResolutionContext for StoreContext<'_> {
     fn get_all_files(&self) -> Vec<String> {
         self.method("get_all_files", || {
             self.remembered_files("get_all_files", |files| files.0.clone()).unwrap_or_else(|| {
-                let files = self.keep(self.read("all_files", || self.store.all_files()));
+                let files = self.errors.keep(self.read("all_files", || self.store.all_files()));
                 files.into_iter().map(|f| f.path).collect()
             })
         })
@@ -90,7 +90,7 @@ impl ResolutionContext for StoreContext<'_> {
         self.method("is_indexed_file", || {
             self.remembered_files("is_indexed_file", |files| files.1.contains(path)).unwrap_or_else(|| {
                 let file = self.read("file_by_path", || self.store.file_by_path(path));
-                self.keep(file).is_some()
+                self.errors.keep(file).is_some()
             })
         })
     }

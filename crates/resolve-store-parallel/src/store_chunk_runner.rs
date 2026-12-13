@@ -4,8 +4,8 @@ use crate::chunk_runner::ChunkRunner;
 use crate::resolve_chunk::resolve_chunk;
 use resolve_store_results::ChunkOut;
 use resolve_driver::ReferenceResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::shared::UnresolvedReference;
+use ::resolve_base_store::StoreContext;
+use ::shared_model::UnresolvedReference;
 
 /// The context and resolver one worker built on its own thread over its own reader; neither leaves that thread.
 pub(crate) struct StoreChunkRunner<'r, 's> {
@@ -18,7 +18,7 @@ impl ChunkRunner for StoreChunkRunner<'_, '_> {
     /// empty, so the chunk's answer is not the sequential one and must not be used.
     fn run(&self, refs: &[UnresolvedReference], tick: &mut dyn FnMut(usize)) -> Result<ChunkOut, String> {
         let out = resolve_chunk(self.resolver, refs, tick);
-        match self.ctx.take_error() {
+        match self.ctx.errors.take() {
             Some(err) => Err(err.to_string()),
             None => Ok(out),
         }

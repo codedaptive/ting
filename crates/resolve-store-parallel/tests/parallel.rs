@@ -1,17 +1,17 @@
 mod support;
 
-use resolve_base::store_context::StoreContext;
+use resolve_base_store::StoreContext;
 use support::project;
 use resolve_store_driver::{resolve_store_references_with_progress, ParallelResolve};
 use resolve_store_parallel::resolve_store_references_parallel;
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 
 #[test]
 fn parallel_batches_persist_the_same_edges_and_failures_as_sequential_resolution() {
     let a = project(501);
     let b = project(501);
     let ctx = StoreContext::new(&a.store, a.root());
-    let expected = resolve_store_references_with_progress(&a.store, &ctx, None, 1002, &mut |_| {}).unwrap();
+    let expected = resolve_store_references_with_progress(&resolve_store_parallel::store_writer(&a.store), &ctx, None, 1002, &mut |_| {}).unwrap();
     let options = ParallelResolve { workers: 2, chunk: 250, min_refs: 0 };
     let mut counts = vec![0];
     let actual = resolve_store_references_parallel(

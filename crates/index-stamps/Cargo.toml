@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-base-store = { path = "../resolve-base-store" }
 ccvcslib.workspace = true
 index-data = { path = "../index-data" }
 extract-base = { path = "../extract-base" }

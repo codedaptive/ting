@@ -1,9 +1,9 @@
 //! `UnresolvedRef`: a reference ready to resolve, its file and language filled in.
 
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 use crate::context::ResolutionContext;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 /// An unresolved reference as the resolver sees it (the fork's `UnresolvedRef`): unlike the extractor's
 /// `UnresolvedReference`, the file and language are always present.

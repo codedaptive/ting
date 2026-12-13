@@ -1,21 +1,17 @@
-//! `TempStore`: a writer store and a project root in a fresh temp folder, removed on drop. Test-only.
+//! An isolated project for graph-backed resolution tests.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ::store::location::DATABASE_FILENAME;
-use ::store::Store;
-
-/// A fresh folder holding `root/` (the project, empty until a test writes files) and `index/` with the store's
-/// database file (`DATABASE_FILENAME`, a writer store), so the index never shows up among the project's directories.
-/// Named after the process and a counter so parallel tests never share one.
-pub struct TempStore {
+/// A project root and a graph built outside that root. Dropping the project removes the scratch directory.
+pub struct TempProject<G> {
     dir: PathBuf,
-    pub store: Store,
+    pub store: G,
 }
 
-impl TempStore {
-    pub fn new(label: &str) -> TempStore {
+impl<G> TempProject<G> {
+    /// Create a fresh root and give the graph factory a separate index path.
+    pub fn new(label: &str, open: impl FnOnce(&Path) -> G) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
@@ -25,9 +21,8 @@ impl TempStore {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("root")).expect("create the project root");
         let dir = dir.canonicalize().expect("canonicalize the temp folder");
-        let store =
-            Store::open_writer(&dir.join("index").join(DATABASE_FILENAME)).expect("open the store");
-        TempStore { dir, store }
+        let store = open(&dir.join("index"));
+        Self { dir, store }
     }
 
     /// The project root.
@@ -45,8 +40,14 @@ impl TempStore {
     }
 }
 
-impl Drop for TempStore {
+impl<G> Drop for TempProject<G> {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 }
+
+mod disk_fake;
+mod disk_fake_new;
+pub use disk_fake::DiskFake;
+mod calls;
+pub use calls::call_project;

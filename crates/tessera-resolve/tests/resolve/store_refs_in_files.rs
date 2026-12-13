@@ -9,8 +9,8 @@
 use ::resolve_store_driver::resolve_store_references_in_files_with_progress;
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::store::StoreError;
+use ::resolve_base_store::StoreContext;
+use graph_api::GraphError;
 
 use crate::support::pending_index::PendingIndex;
 
@@ -48,7 +48,7 @@ fn swift(child: &str) -> PendingIndex {
 fn resolve_swift(p: &PendingIndex) -> StoreResolution {
     let ctx = StoreContext::new(&p.store, p.root.clone());
     let named = files(&["Sources/A.swift", "Sources/Child.swift"]);
-    resolve_store_references_in_files_with_progress(&p.store, &ctx, None, &named, 1, &mut |_| {}).expect("resolve")
+    resolve_store_references_in_files_with_progress(&resolve_store_parallel::store_writer(&p.store), &ctx, None, &named, 1, &mut |_| {}).expect("resolve")
 }
 
 #[test]
@@ -59,17 +59,17 @@ fn rit_a_store_error_stops_the_run_after_the_batches_before_it_were_persisted() 
     let mut reports = Vec::new();
     // After the first batch is persisted, a store read fails inside the context; the next batch must stop on it.
     let result = resolve_store_references_in_files_with_progress(
-        &p.store,
+        &resolve_store_parallel::store_writer(&p.store),
         &ctx,
         Some(&imports),
         &files(&["src/a.ts"]),
         2,
         &mut |n| {
             reports.push(n);
-            let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
+            let _: Vec<String> = ctx.errors.keep(Err(GraphError::ReadOnly));
         },
     );
-    assert!(matches!(result, Err(StoreError::ReadOnly)), "{result:?}");
+    assert!(matches!(result, Err(GraphError::ReadOnly)), "{result:?}");
     assert_eq!(reports, [2], "one batch persisted and reported");
     // The first batch, `imports ./lib` and `imports Base`, stays written; the rest stays pending.
     assert_eq!(p.pending_names("src/a.ts"), ["imports helper", "extends Base", "calls helper", "calls greet"]);
@@ -83,7 +83,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let ctx = StoreContext::new(&p.store, p.root.clone());
         let imports = JsImportResolver::new();
         let out = resolve_store_references_in_files_with_progress(
-            &p.store,
+            &resolve_store_parallel::store_writer(&p.store),
             &ctx,
             Some(&imports),
             &files(&["src/a.ts"]),
@@ -125,7 +125,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let imports = JsImportResolver::new();
         let mut reports = Vec::new();
         let out = resolve_store_references_in_files_with_progress(
-            &p.store,
+            &resolve_store_parallel::store_writer(&p.store),
             &ctx,
             Some(&imports),
             &files(&["src/a.ts", "src/b.ts"]),
@@ -144,7 +144,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let ctx = StoreContext::new(&p.store, p.root.clone());
         let imports = JsImportResolver::new();
         let mut reports = Vec::new();
-        let out = resolve_store_references_in_files_with_progress(&p.store, &ctx, Some(&imports), &[], 2, &mut |n| {
+        let out = resolve_store_references_in_files_with_progress(&resolve_store_parallel::store_writer(&p.store), &ctx, Some(&imports), &[], 2, &mut |n| {
             reports.push(n)
         })
         .expect("resolve");

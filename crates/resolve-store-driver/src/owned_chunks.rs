@@ -1,7 +1,7 @@
 //! `owned_chunks`: a batch cut into the chunks the pool's workers take.
 
 use resolve_store_results::plan_chunks;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 /// `batch` cut by `plan_chunks(batch, max)`, each chunk copied out in order, as the pool's workers own what they
 /// resolve.

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 /// Cuts `batch` into contiguous ranges, in order, covering `0..batch.len()` once.
 ///

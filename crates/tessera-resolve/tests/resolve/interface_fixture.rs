@@ -4,7 +4,7 @@
 use ::resolve_interface::interface_override_edges;
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base::test_support::node;
 use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use ::store::StoreBatch;
 
@@ -33,7 +33,7 @@ pub(crate) fn e(source: &str, target: &str, kind: EdgeKind) -> Edge {
 }
 
 pub(crate) fn run(nodes: &[Node], edges: &[Edge]) -> Vec<Edge> {
-    let temp = TempStore::new("interface-pass");
+    let temp = crate::support::temp_store("interface-pass");
     temp.store
         .write_batch(&StoreBatch {
             nodes,
@@ -43,6 +43,6 @@ pub(crate) fn run(nodes: &[Node], edges: &[Edge]) -> Vec<Edge> {
         .unwrap();
     let graph = StoreSynthesisGraph::new(&temp.store);
     let result = interface_override_edges(&graph, &MemoryContext::default());
-    assert!(graph.take_error().is_none());
+    assert!(graph.errors.take().is_none());
     result
 }

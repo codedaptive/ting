@@ -1,7 +1,7 @@
 use resolve_store_results::add_stats;
 use resolve_store_results::ChunkOut;
 use resolve_driver::ReferenceResolver;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 const TICK_EVERY: usize = 64;
 

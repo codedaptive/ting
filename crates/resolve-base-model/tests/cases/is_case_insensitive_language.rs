@@ -1,7 +1,7 @@
 //! The case-insensitive languages: the fork's `CASE_INSENSITIVE_LANGUAGES` and no others.
 
 use resolve_base_model::types::is_case_insensitive_language;
-use ::shared::Language::{self, *};
+use ::shared_model::Language::{self, *};
 
 #[test]
 fn zut_case_insensitive_languages_are_the_forks_set() {

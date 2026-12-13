@@ -14,5 +14,6 @@ serde_json.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
+graph-memory = { path = "../graph-memory" }
+graph-api = { path = "../graph-api" }
 resolve-base = { path = "../resolve-base", features = ["test-support"] }
-store = { path = "../store" }

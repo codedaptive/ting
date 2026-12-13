@@ -5,6 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dev-dependencies]
+graph-api = { path = "../graph-api" }
+resolve-test-project = { path = "../resolve-test-project" }
+resolve-base-store = { path = "../resolve-base-store" }
 extract = { path = "../extract" }
 extract-base = { path = "../extract-base" }
 index-build = { path = "../index-build" }

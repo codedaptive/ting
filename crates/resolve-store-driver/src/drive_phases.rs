@@ -1,7 +1,7 @@
 //! `drive_phases`: the two-phase keyset loop the store drivers share.
 
-use ::shared::UnresolvedReference;
-use ::store::StoreError;
+use ::shared_model::UnresolvedReference;
+use graph_api::GraphError;
 
 /// Walks the pending references in two phases, prerequisites (imports, extends, implements) first and every other
 /// kind second, so the second phase resolves against the edges the first one wrote. Each phase starts its cursor
@@ -12,9 +12,9 @@ use ::store::StoreError;
 /// Errors: the first error from `next` or `each`, after the batches before it were delivered.
 pub(crate) fn drive_phases(
     batch_size: usize,
-    next: &mut dyn FnMut(i64, usize, bool) -> Result<Vec<UnresolvedReference>, StoreError>,
-    each: &mut dyn FnMut(&[UnresolvedReference]) -> Result<(), StoreError>,
-) -> Result<(), StoreError> {
+    next: &mut dyn FnMut(i64, usize, bool) -> Result<Vec<UnresolvedReference>, GraphError>,
+    each: &mut dyn FnMut(&[UnresolvedReference]) -> Result<(), GraphError>,
+) -> Result<(), GraphError> {
     for prerequisites in [true, false] {
         let mut after = 0;
         loop {

@@ -2,7 +2,7 @@
 
 use index_types::{IndexResult, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
-use ::resolve::synthesis::synth_passes;
+use ::resolve_synthesis::synth_passes;
 use ::store::StoreError;
 
 /// When `result.resolution` is `Ran`, calls `synthesize` once (the edges it wrote); when it succeeded, `settle` once

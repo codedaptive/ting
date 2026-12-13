@@ -15,4 +15,4 @@ pub use sync_synthesis_due::sync_synthesis_due;
 pub use synthesis_marks::SynthesisMarks;
 
 /// A sync result with the resolver’s store statistics.
-pub type SyncResult = index_data::SyncResult<resolve::store_driver::StoreResolution>;
+pub type SyncResult = index_data::SyncResult<resolve_store_results::StoreResolution>;

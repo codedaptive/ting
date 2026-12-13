@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use resolve_base_cache::lru_memo::LruMemo;
-use ::shared::Node;
+use ::shared_model::Node;
 use super::MemoBounds;
 
 /// The answers a `StoreContext` remembers for one resolution run, each memo bounded by its `MemoBounds` entry.

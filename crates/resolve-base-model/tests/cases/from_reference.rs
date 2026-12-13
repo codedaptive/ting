@@ -3,10 +3,10 @@
 use resolve_base_model::types::UnresolvedRef;
 use resolve_base_model::context::MemoryContext;
 use resolve_base_model::test_support::node;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
+use ::shared_model::UnresolvedReference;
 
 fn reference(file_path: Option<&str>, language: Option<Language>) -> UnresolvedReference {
     UnresolvedReference {

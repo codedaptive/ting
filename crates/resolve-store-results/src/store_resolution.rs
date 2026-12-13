@@ -1,7 +1,7 @@
 //! `StoreResolution`: what one `resolve_store_references` run did.
 
-use ::resolve_base::types::ResolutionStats;
-use ::store::GraphCounts;
+use ::resolve_base_model::types::ResolutionStats;
+use graph_data::GraphCounts;
 
 /// The counts of a store resolution run.
 #[derive(Debug, Clone, PartialEq, Default)]

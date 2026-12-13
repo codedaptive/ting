@@ -25,3 +25,13 @@ pub use parallel_resolve::ParallelResolve;
 pub use resolve_store_references::resolve_store_references;
 pub use resolve_store_references_in_files_with_progress::resolve_store_references_in_files_with_progress;
 pub use resolve_store_references_with_progress::resolve_store_references_with_progress;
+
+mod keep_stored_endpoints;
+mod persist_resolved;
+
+/// A graph and its atomic commit operation. The driver reports progress only after a successful commit.
+pub struct ResolutionWriter<'a> {
+    pub graph: &'a dyn graph_api::IndexRead,
+    pub scope: &'a dyn graph_api::SyncReads,
+    pub commit: Box<graph_api::CommitResolution<'a>>,
+}

@@ -1,4 +1,4 @@
-use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{EdgeKind, ReferenceKind, UnresolvedReference};
 use resolve_store_results::plan_chunks;
 
 fn batch(paths: &[Option<&str>]) -> Vec<UnresolvedReference> {
@@ -42,4 +42,27 @@ fn long_runs_split_only_between_sites() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn zero_size_and_missing_paths_preserve_sites() {
+    assert!(plan_chunks(&[], 0).is_empty());
+    let refs = batch(&[None, None, Some("a")]);
+    assert_eq!(plan_chunks(&refs, 0), [0..2, 2..3]);
+    assert_eq!(plan_chunks(&refs, 3), [0..3]);
+}
+
+#[test]
+fn stats_add_totals_and_merge_each_method() {
+    use resolve_base_model::types::ResolutionStats;
+    use resolve_store_results::add_stats;
+    let mut total = ResolutionStats::default();
+    for method in ["import", "exact", "import"] {
+        add_stats(&mut total, &ResolutionStats {
+            total: 3, resolved: 2, unresolved: 1, by_method: [(method.into(), 2)].into(),
+        });
+    }
+    add_stats(&mut total, &ResolutionStats::default());
+    assert_eq!((total.total, total.resolved, total.unresolved), (9, 6, 3));
+    assert_eq!(total.by_method, [("import".into(), 4), ("exact".into(), 2)].into());
 }

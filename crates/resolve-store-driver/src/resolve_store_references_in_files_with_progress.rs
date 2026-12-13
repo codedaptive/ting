@@ -4,11 +4,11 @@
 use crate::drive_phases::drive_phases;
 use crate::persist_batch::persist_batch;
 use resolve_store_results::StoreResolution;
-use ::resolve_base::driver::ImportStrategy;
+use ::resolve_base_model::driver::ImportStrategy;
 use resolve_driver::ReferenceResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::store::Store;
-use ::store::StoreError;
+use ::resolve_base_store::StoreContext;
+use crate::ResolutionWriter;
+use graph_api::GraphError;
 
 /// `resolve_store_references_with_progress`, trying only the pending references whose `file_path` is in `files`:
 /// both phases, prerequisites (imports, extends, implements) first, in batches of `batch_size` (at least 1).
@@ -19,13 +19,13 @@ use ::store::StoreError;
 ///
 /// Errors: the first store error, after the batches before it were persisted and reported.
 pub fn resolve_store_references_in_files_with_progress(
-    store: &Store,
+    store: &ResolutionWriter<'_>,
     ctx: &StoreContext<'_>,
     imports: Option<&dyn ImportStrategy>,
     files: &[String],
     batch_size: usize,
     progress: &mut dyn FnMut(usize),
-) -> Result<StoreResolution, StoreError> {
+) -> Result<StoreResolution, GraphError> {
     let resolver = match imports {
         Some(imports) => ReferenceResolver::new(ctx).with_imports(imports),
         None => ReferenceResolver::new(ctx),
@@ -34,7 +34,7 @@ pub fn resolve_store_references_in_files_with_progress(
     drive_phases(
         batch_size,
         &mut |after, limit, prerequisites| {
-            store.pending_references_in_files_after(files, after, limit, Some(prerequisites))
+            store.scope.pending_references_in_files_after(files, after, limit, Some(prerequisites))
         },
         &mut |batch| {
             persist_batch(store, ctx, &resolver, batch, &mut out, &mut *progress)?;
@@ -42,6 +42,6 @@ pub fn resolve_store_references_in_files_with_progress(
             Ok(())
         },
     )?;
-    out.counts = store.counts()?;
+    out.counts = store.graph.counts()?;
     Ok(out)
 }

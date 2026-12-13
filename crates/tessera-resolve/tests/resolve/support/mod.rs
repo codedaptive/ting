@@ -212,3 +212,12 @@ impl Project {
         format!("{}@{}", n.name, n.file_path)
     }
 }
+
+/// A disk-backed index for the store acceptance cases.
+pub type TempStore = resolve_test_project::TempProject<store::Store>;
+
+pub fn temp_store(label: &str) -> TempStore {
+    TempStore::new(label, |index| {
+        store::Store::open_writer(&index.join(store::location::DATABASE_FILENAME)).expect("open the store")
+    })
+}

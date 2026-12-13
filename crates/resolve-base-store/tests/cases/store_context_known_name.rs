@@ -1,21 +1,24 @@
-//! Known-name lookups against a real store.
+//! Known-name lookups through graph reads.
 
 mod integration {
+    use graph_memory::MemoryGraph;
+    use resolve_test_project::TempProject;
+    use graph_api::FileWrites;
     use resolve_base_model::context::ResolutionContext;
-    use resolve_base_model::test_support::{node, TempStore};
-    use ::shared::{FileRecord, Language, NodeKind};
+    use resolve_base_model::test_support::node;
+    use ::shared_model::{FileRecord, Language, NodeKind};
 
     use resolve_base_store::{MemoBounds, StoreContext};
 
-    fn project() -> TempStore {
-        let t = TempStore::new("known-names");
+    fn project() -> TempProject<MemoryGraph> {
+        let t = TempProject::new("known-names", |_| MemoryGraph::default());
         let nodes = [
             node("a-late", NodeKind::Function, "Found", "a-late", "src/a.ts", Language::Typescript, 9),
             node("z-early", NodeKind::Function, "Found", "z-early", "src/a.ts", Language::Typescript, 1),
             node("other", NodeKind::Function, "Other", "other", "src/a.ts", Language::Typescript, 5),
         ];
         t.store
-            .write_batch(&::store::StoreBatch {
+            .write_batch(&graph_api::StoreBatch {
                 nodes: &nodes,
                 edges: &[],
                 references: &[],

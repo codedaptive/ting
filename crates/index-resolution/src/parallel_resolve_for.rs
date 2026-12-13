@@ -1,7 +1,7 @@
 //! `parallel_resolve_for`: the resolver pool a resolution run gets, if any.
 
 use index_pool::{effective_resolve_workers, PoolMachine};
-use ::resolve::store_driver::ParallelResolve;
+use ::resolve_store_driver::ParallelResolve;
 
 /// Where a resolution run picks its driver: `Some` sends it to `resolve_store_references_parallel` asking for
 /// `effective_resolve_workers` workers (the pool starts at most 16, fewer mid-run) and the default chunk and gate;

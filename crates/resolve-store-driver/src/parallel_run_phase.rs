@@ -1,7 +1,7 @@
 //! `ParallelRun::run_phase`: one phase's keyset walk.
 
 use crate::parallel_run::ParallelRun;
-use ::store::StoreError;
+use graph_api::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// Walks one phase's pending references, prerequisites (imports, extends, implements) when `dependents` is false
@@ -12,14 +12,14 @@ impl ParallelRun<'_, '_> {
     /// no more.
     ///
     /// Errors: the first store error, after the batches before it were persisted and reported.
-    pub(crate) fn run_phase(&mut self, dependents: bool, batch_size: usize) -> Result<(), StoreError> {
+    pub(crate) fn run_phase(&mut self, dependents: bool, batch_size: usize) -> Result<(), GraphError> {
         let limit = batch_size.max(1);
         let mut after = 0;
         let mut ahead = None;
         loop {
             let (batch, begun) = match ahead.take() {
                 Some(next) => next,
-                None => (self.store.pending_references_after(after, limit, Some(!dependents))?, None),
+                None => (self.store.graph.pending_references_after(after, limit, Some(!dependents))?, None),
             };
             let Some(last) = batch.last().and_then(|r| r.row_id) else {
                 break;

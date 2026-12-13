@@ -1,6 +1,6 @@
 //! `sync_synthesis_due`: whether a sync marks synthesis pending before it writes anything.
 
-use ::resolve::synthesis::synthesis_due;
+use ::resolve_synthesis::synthesis_due;
 use ::store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use ::store::{Store, StoreError};
 
@@ -12,5 +12,5 @@ pub fn sync_synthesis_due(store: &Store) -> Result<bool, StoreError> {
     if store.metadata(LAYER_KIND_KEY)?.as_deref() == Some(LAYER_KIND_OVERLAY) {
         return Ok(true);
     }
-    synthesis_due(store)
+    synthesis_due(store).map_err(Into::into)
 }

@@ -1,7 +1,7 @@
 //! `ResolvedRef`: a reference linked to its target node.
 
 use super::{ResolvedBy, UnresolvedRef};
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 
 /// A resolved reference (the fork's `ResolvedRef`).
 #[derive(Debug, Clone, PartialEq)]

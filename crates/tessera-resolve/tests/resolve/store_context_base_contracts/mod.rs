@@ -2,15 +2,15 @@
 //! first-error retention, an empty initial profile, rooted disk reads and uncached file-catalogue lookups.
 
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::{ContextProfile, MemoBounds, StoreContext};
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::{ContextProfile, MemoBounds, StoreContext};
 use ::shared_model::{FileRecord, Language};
 use ::store::location::DATABASE_FILENAME;
-use ::store::{StoreBatch, StoreError};
+use graph_api::GraphError;
+use ::store::StoreBatch;
 
 #[test]
 fn rit_store_context_keeps_failed_store_reads_without_memoizing_them() {
-    let t = TempStore::new("base-failed-read");
+    let t = crate::support::temp_store("base-failed-read");
     let database = t.root().parent().unwrap().join("index").join(DATABASE_FILENAME);
     let connection = rusqlite::Connection::open(database).expect("open the fixture database");
     connection
@@ -21,7 +21,7 @@ fn rit_store_context_keeps_failed_store_reads_without_memoizing_them() {
 
     assert!(ctx.get_nodes_by_name("a").is_empty());
     assert!(
-        ctx.take_error().is_some(),
+        ctx.errors.take().is_some(),
         "the failed store read must be kept"
     );
     assert!(ctx.get_nodes_by_name("a").is_empty());
@@ -32,26 +32,24 @@ fn rit_store_context_keeps_failed_store_reads_without_memoizing_them() {
 
 #[test]
 fn rit_store_context_keeps_the_first_store_error_and_takes_it_once() {
-    let t = TempStore::new("base-first-error");
+    let t = crate::support::temp_store("base-first-error");
     let ctx = StoreContext::new(&t.store, t.root());
 
-    assert_eq!(ctx.keep(Ok(vec![1, 2])), [1, 2]);
-    assert!(ctx.take_error().is_none());
+    assert_eq!(ctx.errors.keep(Ok(vec![1, 2])), [1, 2]);
+    assert!(ctx.errors.take().is_none());
     assert!(ctx
-        .keep::<Vec<String>>(Err(StoreError::ReadOnly))
+        .errors.keep::<Vec<String>>(Err(GraphError::ReadOnly))
         .is_empty());
     assert!(ctx
-        .keep::<Option<String>>(Err(StoreError::NoIndex {
-            path: "second".into()
-        }))
+        .errors.keep::<Option<String>>(Err(GraphError::Backend("second".into())))
         .is_none());
-    assert!(matches!(ctx.take_error(), Some(StoreError::ReadOnly)));
-    assert!(ctx.take_error().is_none());
+    assert!(matches!(ctx.errors.take(), Some(GraphError::ReadOnly)));
+    assert!(ctx.errors.take().is_none());
 }
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_store_context_counts_store_reads_and_methods_in_separate_tables", || {
-        let t = TempStore::new("base-separate-profile-tables");
+        let t = crate::support::temp_store("base-separate-profile-tables");
         let ctx = StoreContext::new(&t.store, t.root());
         assert!(ctx.get_nodes_by_name("a").is_empty());
         assert!(ctx.get_nodes_by_name("b").is_empty());
@@ -67,12 +65,12 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert!(!profile.reads.contains_key("get_nodes_by_name"));
     }),
     ("rit_store_context_starts_with_an_empty_profile_on_a_real_store", || {
-        let t = TempStore::new("base-empty-profile");
+        let t = crate::support::temp_store("base-empty-profile");
         let ctx = StoreContext::new(&t.store, t.root());
         assert_eq!(ctx.profile(), ContextProfile::default());
     }),
     ("rit_store_context_reads_project_disk_paths_under_the_root", || {
-        let t = TempStore::new("base-rooted-disk");
+        let t = crate::support::temp_store("base-rooted-disk");
         t.write("src/a.ts", "x");
         t.write("top.txt", "y");
         t.write("lines.txt", "one\r\ntwo\nthree\n");
@@ -90,7 +88,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(ctx.list_directories(""), ["src"]);
     }),
     ("rit_store_context_with_memos_off_looks_up_store_files_without_reading_the_catalogue", || {
-        let t = TempStore::new("base-no-file-list");
+        let t = crate::support::temp_store("base-no-file-list");
         let files = ["b.ts", "a.ts"].map(|path| FileRecord {
             path: path.into(),
             content_hash: "h".into(),

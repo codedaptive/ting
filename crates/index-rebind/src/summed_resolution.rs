@@ -1,6 +1,6 @@
 //! `summed_resolution`: a sync's two resolution passes reported as one.
 
-use ::resolve::store_driver::StoreResolution;
+use ::resolve_store_results::StoreResolution;
 
 /// `first` and `second` added together field by field, `by_method` per key, with `second`'s `counts`: the index's
 /// sizes after the later pass.

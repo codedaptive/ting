@@ -656,6 +656,11 @@ version = "1.0.0"
 dependencies = [
  "cli",
  "index-data",
+ "resolve-base-store",
+ "resolve-store-driver",
+ "resolve-store-parallel",
+ "resolve-synthesis",
+ "resolve-synthesis-graph",
 ]
 
 [[package]]
@@ -3265,6 +3270,7 @@ version = "1.0.0"
 dependencies = [
  "graph-data",
  "shared-model",
+ "store-types",
 ]
 
 [[package]]
@@ -3331,8 +3337,10 @@ version = "1.0.0"
 dependencies = [
  "graph-api",
  "graph-data",
+ "graph-synthesis",
  "shared-model",
  "store-tails",
+ "store-types",
 ]
 
 [[package]]
@@ -3368,6 +3376,14 @@ dependencies = [
  "search",
  "shared",
  "store",
+]
+
+[[package]]
+name = "graph-synthesis"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "shared-model",
 ]
 
 [[package]]
@@ -3601,8 +3617,10 @@ dependencies = [
  "index-sync",
  "index-types",
  "repo-state-candidates",
- "resolve",
  "resolve-base",
+ "resolve-base-store",
+ "resolve-synthesis",
+ "resolve-synthesis-graph",
  "search",
  "serde_json",
  "shared",
@@ -3726,8 +3744,12 @@ dependencies = [
  "index-resolution",
  "index-sync",
  "index-types",
- "resolve",
  "resolve-base",
+ "resolve-base-store",
+ "resolve-const-alias",
+ "resolve-jsx-candidates",
+ "resolve-store-results",
+ "resolve-synthesis-graph",
  "shared",
  "store",
 ]
@@ -3757,8 +3779,12 @@ dependencies = [
  "index-extract",
  "index-pool",
  "index-types",
- "resolve",
  "resolve-base",
+ "resolve-base-store",
+ "resolve-store-driver",
+ "resolve-store-parallel",
+ "resolve-synthesis",
+ "resolve-synthesis-graph",
  "shared",
  "store",
 ]
@@ -3784,6 +3810,7 @@ dependencies = [
  "index-status",
  "index-types",
  "resolve-base",
+ "resolve-base-store",
  "serde_json",
  "shared",
  "source-data",
@@ -3808,7 +3835,9 @@ version = "1.0.0"
 dependencies = [
  "index-data",
  "index-types",
- "resolve",
+ "resolve-store-results",
+ "resolve-synthesis",
+ "resolve-synthesis-graph",
  "store",
 ]
 
@@ -4498,7 +4527,6 @@ dependencies = [
 name = "resolve"
 version = "1.0.0"
 dependencies = [
- "resolve-const-alias",
  "resolve-driver",
  "resolve-exact",
  "resolve-framework-api",
@@ -4524,15 +4552,11 @@ dependencies = [
  "resolve-rust-layout",
  "resolve-rust-roots",
  "resolve-standard-methods",
- "resolve-store-driver",
- "resolve-store-parallel",
- "resolve-store-results",
  "resolve-sveltekit",
  "resolve-swift-call-shape",
  "resolve-swift-calls",
  "resolve-swift-module",
  "resolve-swift-paths",
- "resolve-synthesis",
  "resolve-synthesis-graph",
  "resolve-test-request",
 ]
@@ -4557,7 +4581,6 @@ dependencies = [
  "resolve-base-resolver",
  "resolve-base-resurrect",
  "resolve-base-snapshot",
- "resolve-base-store",
  "resolve-base-text",
 ]
 
@@ -4568,8 +4591,8 @@ dependencies = [
  "resolve-base-jsonc",
  "resolve-base-model",
  "resolve-base-paths",
+ "resolve-test-project",
  "serde_json",
- "shared",
 ]
 
 [[package]]
@@ -4669,11 +4692,10 @@ dependencies = [
 name = "resolve-base-model"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "resolve-base-model",
- "resolve-base-paths",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
 ]
 
 [[package]]
@@ -4796,6 +4818,7 @@ dependencies = [
  "resolve-base-model",
  "resolve-base-paths",
  "resolve-base-paths-import",
+ "resolve-test-project",
  "serde_json",
  "sha2 0.10.9",
  "shared",
@@ -4805,13 +4828,15 @@ dependencies = [
 name = "resolve-base-store"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "resolve-base-cache",
  "resolve-base-disk",
  "resolve-base-model",
  "resolve-base-paths",
  "resolve-base-timing",
- "shared",
- "store",
+ "resolve-test-project",
+ "shared-model",
 ]
 
 [[package]]
@@ -4885,6 +4910,8 @@ dependencies = [
 name = "resolve-const-alias"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "regex",
  "resolve-base",
  "resolve-framework-object-literal",
@@ -4896,7 +4923,6 @@ dependencies = [
  "resolve-synthesis-graph",
  "serde_json",
  "shared",
- "store",
  "strip-comments",
 ]
 
@@ -5605,6 +5631,8 @@ dependencies = [
 name = "resolve-go-implements"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "regex",
  "resolve-base",
  "resolve-go-memo",
@@ -5613,7 +5641,6 @@ dependencies = [
  "resolve-synthesis-graph",
  "serde_json",
  "shared",
- "store",
 ]
 
 [[package]]
@@ -5749,6 +5776,8 @@ dependencies = [
 name = "resolve-interface"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "regex",
  "resolve-base",
  "resolve-go-implements",
@@ -5756,7 +5785,6 @@ dependencies = [
  "resolve-synthesis-graph",
  "serde_json",
  "shared",
- "store",
 ]
 
 [[package]]
@@ -6782,26 +6810,33 @@ dependencies = [
 name = "resolve-store-driver"
 version = "1.0.0"
 dependencies = [
- "extract",
- "resolve-base",
+ "graph-api",
+ "graph-memory",
+ "resolve-base-model",
+ "resolve-base-resolver",
+ "resolve-base-store",
+ "resolve-chunk-queue",
  "resolve-driver",
  "resolve-resolver-pool",
  "resolve-store-results",
- "shared",
- "store",
+ "resolve-test-project",
+ "shared-model",
 ]
 
 [[package]]
 name = "resolve-store-parallel"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
+ "graph-api",
+ "resolve-base-resolver",
+ "resolve-base-store",
  "resolve-chunk-queue",
  "resolve-driver",
  "resolve-resolver-pool",
  "resolve-store-driver",
  "resolve-store-results",
- "shared",
+ "resolve-test-project",
+ "shared-model",
  "store",
 ]
 
@@ -6809,9 +6844,9 @@ dependencies = [
 name = "resolve-store-results"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "shared",
- "store",
+ "graph-data",
+ "resolve-base-model",
+ "shared-model",
 ]
 
 [[package]]
@@ -6916,8 +6951,11 @@ dependencies = [
 name = "resolve-synthesis"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "regex",
  "resolve-base",
+ "resolve-base-store",
  "resolve-const-alias",
  "resolve-go-implements",
  "resolve-go-method-contains",
@@ -6930,18 +6968,32 @@ dependencies = [
  "resolve-react-components",
  "resolve-sveltekit",
  "resolve-synthesis-graph",
+ "resolve-test-project",
  "resolve-test-request",
  "shared",
- "store",
 ]
 
 [[package]]
 name = "resolve-synthesis-graph"
 version = "1.0.0"
 dependencies = [
- "resolve-base",
- "shared",
- "store",
+ "graph-api",
+ "graph-memory",
+ "graph-synthesis",
+ "resolve-base-model",
+ "resolve-synthesis-graph",
+ "shared-files",
+ "shared-model",
+]
+
+[[package]]
+name = "resolve-test-project"
+version = "1.0.0"
+dependencies = [
+ "graph-data",
+ "resolve-base-model",
+ "resolve-base-paths",
+ "shared-model",
 ]
 
 [[package]]
@@ -8388,9 +8440,11 @@ dependencies = [
  "project-fake",
  "regex",
  "resolve-base",
+ "resolve-base-store",
  "resolve-driver",
  "resolve-frameworks",
  "resolve-store-driver",
+ "resolve-store-parallel",
  "resolve-synthesis",
  "rusqlite",
  "search-bm25",
@@ -8445,6 +8499,7 @@ version = "1.0.0"
 dependencies = [
  "extract",
  "extract-base",
+ "graph-api",
  "index-build",
  "index-engine",
  "index-project",
@@ -8454,6 +8509,7 @@ dependencies = [
  "index-types",
  "regex",
  "resolve-base",
+ "resolve-base-store",
  "resolve-const-alias",
  "resolve-driver",
  "resolve-framework-api",
@@ -8471,6 +8527,7 @@ dependencies = [
  "resolve-swift-paths",
  "resolve-synthesis",
  "resolve-synthesis-graph",
+ "resolve-test-project",
  "rusqlite",
  "search-writer",
  "serde_json",
@@ -8526,6 +8583,7 @@ dependencies = [
  "repo-state-git",
  "repo-state-worktrees",
  "resolve-base",
+ "resolve-base-store",
  "resolve-store-driver",
  "resolve-store-parallel",
  "resolve-store-results",
@@ -9508,6 +9566,7 @@ dependencies = [
  "repo-state-worktrees",
  "resolve",
  "resolve-base",
+ "resolve-base-store",
  "serde_json",
  "shared",
  "store",
@@ -9623,6 +9682,7 @@ dependencies = [
  "repo-state-worktrees",
  "resolve",
  "resolve-base",
+ "resolve-base-store",
  "search",
  "serde_json",
  "shared",
@@ -10035,6 +10095,7 @@ version = "1.0.0"
 dependencies = [
  "repo-state-worktrees",
  "resolve-base",
+ "resolve-base-store",
  "serde_json",
  "server-core-allowlist",
  "server-core-projects",

@@ -1,0 +1,45 @@
+# resolve-base-snapshot
+
+- Without a previous snapshot no changes are reported → tests/cases/changed_module_configs.rs::zut_changed_without_previous_snapshot_is_empty
+- Digest comparison ignores the stamp suffix and returns keys in sorted order → tests/cases/changed_module_configs.rs::zut_changed_compares_digest_before_first_stamp_and_sorts_now_keys
+- A legacy snapshot without a root Cargo key skips build files → tests/cases/changed_module_configs.rs::zut_changed_skips_build_file_segments_when_old_snapshot_has_no_root_cargo
+- A previous root Cargo key enables absent build-file comparisons → tests/cases/changed_module_configs.rs::zut_changed_includes_build_files_when_old_snapshot_has_root_cargo_even_if_absent
+- Invalid snapshots are empty for comparison → tests/cases/changed_module_configs.rs::zut_changed_invalid_snapshots_parse_as_empty
+- Invalid or scalar JSON hashes like empty text → tests/cases/module_config_digest.rs::zut_digest_invalid_or_scalar_json_as_empty_text
+- The selected fields produce the expected SHA-256 prefix → tests/cases/module_config_digest.rs::zut_digest_selected_fields_has_the_specified_sha256_prefix
+- Strict mode, comments, spacing and trailing commas leave the digest stable → tests/cases/module_config_digest.rs::zut_digest_ignores_strict_comments_whitespace_and_trailing_commas
+- Path key order participates in the digest → tests/cases/module_config_digest.rs::zut_digest_preserves_paths_key_order
+- Base URL, extends and path edits invalidate the digest → tests/cases/module_config_digest.rs::zut_digest_changes_when_base_url_or_extends_or_paths_change
+- Integral numbers use JavaScript serialization → tests/cases/module_config_digest.rs::zut_digest_serializes_integral_numbers_like_javascript
+- Language selection respects whole path segments and first-seen order → tests/cases/module_config_languages.rs::zut_languages_match_whole_path_segments_and_deduplicate_in_insertion_order
+- Unrecognized paths select the ES module family in order → tests/cases/module_config_languages.rs::zut_languages_other_names_use_esm_family_in_order
+- New language families append without repeating earlier entries → tests/cases/module_config_languages.rs::zut_languages_append_new_families_without_repeating_esm
+- A paths edit identifies the parent configuration while a strict edit does not → tests/cases/module_config_snapshot/cargo.rs::zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent
+- Cargo workspace snapshots preserve the reference stamp → tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_matches_fork_stamp
+- A nested dependency edit changes its own digest → tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_nested_dependency_changes_nested_digest
+- Workspace member changes affect the root digest → tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_workspace_member_changes_root_digest
+- Versions, editions and profiles are ignored → tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_ignores_version_edition_and_profile
+- Unnamed workspace packages are omitted → tests/cases/module_config_snapshot/cargo.rs::zut_cargo_snapshot_omits_member_without_package_name
+- A root go.mod invalidates a legacy snapshot → tests/cases/module_config_snapshot.rs::zut_go_mod_root_snapshot_marks_legacy_snapshot_as_changed
+- Stamped Go digests survive a snapshot refresh → tests/cases/module_config_snapshot.rs::zut_snapshot_preserves_stamped_go_module_digests
+- The entire extends chain and absent root candidate are recorded → tests/cases/module_config_snapshot.rs::zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate
+- Previous keys are retained with current values → tests/cases/module_config_snapshot.rs::zut_snapshot_retains_previous_keys_and_reads_their_current_values
+- Missing, invalid and non-object snapshots parse as empty → tests/cases/parse_module_config_snapshot.rs::zut_parse_missing_invalid_and_non_object_snapshots_as_empty
+- Only string entries survive parsing → tests/cases/parse_module_config_snapshot.rs::zut_parse_keeps_only_string_valued_entries
+- Go module path edits change the nested key → tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_module_path_edit_changes_nested_key
+- Without go.mod there is no resolved Go root → tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_root_is_absent_when_no_go_mod_exists
+- Nested testdata modules get their own keys → tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_module_under_testdata_is_keyed
+- A Go root without a module directive hashes empty content → tests/cases/resolved_module_config_snapshot/go.rs::zut_resolved_go_root_without_module_directive_hashes_empty
+- Resolved Cargo snapshots preserve the reference stamp → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_cargo_snapshot_matches_fork_stamp
+- Nested configuration reads include their extended files → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_records_nested_config_and_extends
+- Nested paths edits change resolved snapshots → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_identifies_nested_paths_edit
+- Nested strict edits leave resolution unchanged → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_ignores_nested_strict_edit
+- Unread configurations and package files are excluded → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_excludes_unread_configs_and_package
+- A resolved scan leaves the pre-resolution snapshot intact → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_does_not_change_pre_resolution_snapshot
+- Previously seen absent keys remain recorded → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_module_config_snapshot_retains_absent_previous_key
+- Resolved Go fixtures preserve the reference stamp → tests/cases/resolved_module_config_snapshot.rs::zut_resolved_go_fixture_matches_fork_stamp
+- The first containing Go module stops the walk → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_stops_at_nearest_module
+- A file without a module directive is skipped → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_skips_go_mod_without_directive
+- A walk with no module ends at the root → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_ends_at_root_without_module
+- A known folder stops the walk before reading it → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_stops_unread_at_known_folder
+- Starting at a known folder needs no read → tests/cases/walk_to_go_module.rs::zut_walk_to_go_module_known_start_reads_nothing

@@ -43,26 +43,6 @@ pub mod rust {
     pub use resolve_rust_context::RustMemo;
     pub use resolve_rust_roots::workspace_crate_map;
 }
-pub mod store_driver {
-    pub mod resolve_store_references {
-        pub use resolve_store_driver::resolve_store_references;
-    }
-    pub mod resolve_store_references_in_files_with_progress {
-        pub use resolve_store_driver::resolve_store_references_in_files_with_progress;
-    }
-    pub mod resolve_store_references_parallel {
-        pub use resolve_store_parallel::resolve_store_references_parallel;
-    }
-    pub mod resolve_store_references_with_progress {
-        pub use resolve_store_driver::resolve_store_references_with_progress;
-    }
-    pub use resolve_store_driver::{
-        resolve_store_references, resolve_store_references_in_files_with_progress,
-        resolve_store_references_with_progress, ParallelResolve,
-    };
-    pub use resolve_store_parallel::resolve_store_references_parallel;
-    pub use resolve_store_results::StoreResolution;
-}
 pub mod swift {
     pub mod call_shape {
         pub use resolve_swift_call_shape::{read_swift_call, SwiftCall, SwiftCallKind, SwiftCallSite};
@@ -112,15 +92,10 @@ pub mod synthesis {
     pub mod test_request {
         pub use resolve_test_request::{has_test_request_pattern, test_request_edges};
     }
-    pub use resolve_const_alias::alias_may_name;
     pub use resolve_jsx_candidates::is_jsx_child_candidate;
-    pub use resolve_synthesis::{
-        file_opens_synthesis, has_synthesis_pattern, refresh_synthesis, synth_passes, synthesis_due,
-        synthesis_inputs, synthesize_callback_edges, synthesize_store, write_synthesized_edges,
-    };
     pub use resolve_synthesis_graph::{
-        enclosing_fn, is_manual_mock_hidden_from, is_manual_mock_path, make_line_at, StoreSynthesisGraph, SynthPass,
-        SynthesisGraph, MAX_CALLBACKS_PER_CHANNEL, SYNTHESIS_PENDING_KEY,
+        enclosing_fn, is_manual_mock_hidden_from, is_manual_mock_path, make_line_at, SynthPass,
+        SynthesisGraph, MAX_CALLBACKS_PER_CHANNEL,
     };
 }
 pub use resolve_paths::{module_path, workspace_unit};

@@ -1,7 +1,7 @@
 //! Language families: the same language, or one family (jvm, web, native, dotnet, cfml).
 
 use resolve_base_model::types::same_language_family;
-use ::shared::Language::*;
+use ::shared_model::Language::*;
 
 #[test]
 fn language_families_do_not_overlap() {

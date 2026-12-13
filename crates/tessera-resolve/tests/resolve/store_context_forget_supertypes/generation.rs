@@ -3,13 +3,12 @@
 
 use super::{class, extends, ids, supertype_reference};
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
 use ::store::StoreBatch;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_store_context_generation_is_stable_across_reads", || {
-        let t = TempStore::new("supertype-generation-reads");
+        let t = crate::support::temp_store("supertype-generation-reads");
         let nodes = [class("A"), class("B")];
         let edges = [extends("A", "B")];
         let refs = [supertype_reference("A", "Missing")];
@@ -32,7 +31,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         }
     }),
     ("rit_store_context_each_forget_changes_generation", || {
-        let t = TempStore::new("supertype-generation-forget");
+        let t = crate::support::temp_store("supertype-generation-forget");
         let ctx = StoreContext::new(&t.store, t.root());
         for node_ids in [&["A"][..], &[][..], &["A"][..]] {
             let before = ctx.supertype_generation();
@@ -44,7 +43,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         }
     }),
     ("rit_store_context_forget_exposes_new_supertype_edge", || {
-        let t = TempStore::new("supertype-generation-new-edge");
+        let t = crate::support::temp_store("supertype-generation-new-edge");
         let nodes = [class("A"), class("B"), class("C")];
         let edges = [extends("A", "B")];
         t.store
@@ -85,7 +84,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         }
     }),
     ("rit_store_context_forget_exposes_new_supertype_name", || {
-        let t = TempStore::new("supertype-generation-new-name");
+        let t = crate::support::temp_store("supertype-generation-new-name");
         let nodes = [class("A")];
         let refs = [supertype_reference("A", "Missing")];
         t.store

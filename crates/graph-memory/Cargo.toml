@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+graph-synthesis = { path = "../graph-synthesis" }
+store-types = { path = "../store-types" }
 store-tails = { path = "../store-tails" }
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }

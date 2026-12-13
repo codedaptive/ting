@@ -10,6 +10,6 @@ resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-paths = { path = "../resolve-base-paths" }
 
 [dev-dependencies]
+resolve-test-project = { path = "../resolve-test-project" }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 serde_json.workspace = true
-shared = { path = "../shared" }

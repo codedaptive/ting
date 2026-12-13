@@ -8,6 +8,8 @@ mod nodes;
 mod parking;
 mod references;
 mod statistics;
+mod sync;
+mod resolve;
 mod writes;
 
 use graph_data::LayerId;
@@ -27,6 +29,8 @@ struct Rows {
     edges: Vec<(i64, Edge)>,
     files: BTreeMap<String, FileRecord>,
     references: Vec<Reference>,
+    metadata: BTreeMap<String, (String, i64)>,
+    inputs: std::collections::BTreeSet<String>,
     revision: u64,
     content: u64,
 }

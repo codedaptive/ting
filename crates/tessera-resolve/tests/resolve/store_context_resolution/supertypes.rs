@@ -29,7 +29,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
         assert_eq!(ctx.get_unresolved_supertype_names("base"), ["Other"]);
         assert!(ctx.get_unresolved_supertype_names("helper").is_empty());
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_a_second_call_is_a_memo_hit_and_reads_nothing", || {
         let t = project();
@@ -51,7 +51,7 @@ pub(crate) const CASES: &[crate::Case] = &[
                 "{method}: the file list was read by get_all_files"
             );
         }
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_with_the_memos_off_every_call_reads", || {
         let t = project();

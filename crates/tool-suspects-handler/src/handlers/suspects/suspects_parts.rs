@@ -1,7 +1,7 @@
 //! `suspects_parts`: the parts of a `suspects` answer, read in one state of the index.
 
 use super::{run_suspects, SuspectsArgs};
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::tool_protocol::ProjectHandle;
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};

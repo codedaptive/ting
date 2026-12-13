@@ -18,7 +18,7 @@ impl StoreContext<'_> {
 impl StoreContext<'_> {
     /// Whether some node has exactly the name `name`, from the set of every distinct node name. The set is read from
     /// the store the first time it is needed and kept for the context's life (when `MemoBounds::nodes_by_name` is
-    /// above 0). `None` when the context keeps no set, or when that read fails: its error is kept for `take_error`
+    /// above 0). `None` when the context keeps no set, or when that read fails: its error is kept for `errors.take()`
     /// and the failure is not remembered, so the next call reads again.
     pub(super) fn known_name(&self, name: &str) -> Option<bool> {
         let mut memo = self.memo.lock().ok()?;
@@ -28,10 +28,10 @@ impl StoreContext<'_> {
         if let Some(names) = &memo.names {
             return Some(names.contains(name));
         }
-        let names = match self.read("distinct_node_names", || self.store.distinct_node_names()) {
+        let names = match self.read("distinct_node_names", || self.sync.distinct_node_names()) {
             Ok(names) => names,
             Err(err) => {
-                self.keep(Err::<(), _>(err));
+                self.errors.keep(Err::<(), _>(err));
                 return None;
             }
         };
@@ -43,7 +43,7 @@ impl StoreContext<'_> {
     /// `answer` over the indexed files (sorted, and as a set) when the context remembers them
     /// (`MemoBounds::all_files`): read from the store on the first call, a memo hit for `method` after. `None` when
     /// it does not remember them, so the caller reads the store itself. A failed read answers over no files, its
-    /// error kept for `take_error`, and is not remembered.
+    /// error kept for `errors.take()`, and is not remembered.
     pub(super) fn remembered_files<T>(
         &self,
         method: &'static str,
@@ -59,7 +59,7 @@ impl StoreContext<'_> {
         }
         let records = match self.read("all_files", || self.store.all_files()) {
             Ok(records) => records,
-            Err(err) => return Some(answer(&self.keep(Err(err)))),
+            Err(err) => return Some(answer(&self.errors.keep(Err(err)))),
         };
         let list: Vec<String> = records.into_iter().map(|f| f.path).collect();
         let set = list.iter().cloned().collect();

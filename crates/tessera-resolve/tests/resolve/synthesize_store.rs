@@ -4,10 +4,12 @@
 
 use ::resolve_synthesis::{synth_passes, synthesize_callback_edges, synthesize_store};
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base_store::StoreContext;
+use ::resolve_base::test_support::node;
+use crate::support::TempStore;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
-use ::store::{StoreBatch, StoreError};
+use graph_api::GraphError;
+use ::store::StoreBatch;
 
 fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
     Edge {
@@ -22,7 +24,7 @@ fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
 }
 
 fn project() -> TempStore {
-    let temp = TempStore::new("synthesize-store");
+    let temp = crate::support::temp_store("synthesize-store");
     temp.store
         .write_batch(&StoreBatch {
             nodes: &[
@@ -90,28 +92,26 @@ fn rit_a_context_read_error_prevents_an_otherwise_nonempty_write() {
     let temp = project();
     let ctx = StoreContext::new(&temp.store, temp.root());
     assert!(ctx
-        .keep::<Option<String>>(Err(StoreError::InvalidPath {
-            path: "first".into()
-        }))
+        .errors.keep::<Option<String>>(Err(GraphError::Backend("first".into())))
         .is_none());
     assert!(ctx
-        .keep::<Option<String>>(Err(StoreError::ReadOnly))
+        .errors.keep::<Option<String>>(Err(GraphError::ReadOnly))
         .is_none());
     assert!(
-        matches!(synthesize_store(&temp.store, &ctx), Err(StoreError::InvalidPath { path }) if path == std::path::PathBuf::from("first"))
+        matches!(synthesize_store(&temp.store, &ctx), Err(GraphError::Backend(path)) if path == "first")
     );
     assert!(temp
         .store
         .edges_out("bm", &[EdgeKind::Calls])
         .unwrap()
         .is_empty());
-    assert!(ctx.take_error().is_none());
+    assert!(ctx.errors.take().is_none());
     assert_eq!(synthesize_store(&temp.store, &ctx).unwrap(), 1);
 }
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_an_empty_store_synthesizes_zero_edges", || {
-        let temp = TempStore::new("synthesize-store-empty");
+        let temp = crate::support::temp_store("synthesize-store-empty");
         assert_eq!(
             synthesize_store(&temp.store, &StoreContext::new(&temp.store, temp.root())).unwrap(),
             0

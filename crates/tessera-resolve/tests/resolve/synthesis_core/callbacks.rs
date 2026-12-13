@@ -55,7 +55,7 @@ pub(crate) const CASES: &[crate::Case] = &[
             graph.file_languages(),
             BTreeSet::from([Language::Rust, Language::Swift])
         );
-        assert!(graph.take_error().is_none());
+        assert!(graph.errors.take().is_none());
     }),
     ("the_per_channel_cap_is_forty", || {
         // callback-synthesizer.ts:57.

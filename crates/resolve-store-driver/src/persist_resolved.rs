@@ -2,15 +2,13 @@
 
 use std::collections::HashSet;
 
-use crate::add_stats::add_stats;
+use resolve_store_results::{add_stats, ChunkOut, StoreResolution};
 use crate::keep_stored_endpoints::keep_stored_endpoints;
-use crate::chunk_out::ChunkOut;
-use crate::store_resolution::StoreResolution;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
-use ::shared::UnresolvedReference;
-use ::store::Store;
-use ::store::StoreError;
+use ::shared_model::EdgeKind;
+use ::shared_model::ReferenceKind;
+use ::shared_model::UnresolvedReference;
+use crate::ResolutionWriter;
+use graph_api::GraphError;
 
 /// Writes `resolved`, the outcome of resolving `batch` (the fork's `resolveAndPersistBatched`, per batch). Steps 1-3
 /// are one store transaction (`Store::persist_resolve_batch`), all or none:
@@ -33,15 +31,15 @@ use ::store::StoreError;
 ///
 /// Errors: the first store error. A write error leaves nothing of the batch's writes (`out.dropped_edges` is counted
 /// by the read before the write).
-pub fn persist_resolved(
-    store: &Store,
+pub(crate) fn persist_resolved(
+    store: &ResolutionWriter<'_>,
     batch: &[UnresolvedReference],
     resolved: ChunkOut,
     out: &mut StoreResolution,
-) -> Result<Vec<String>, StoreError> {
+) -> Result<Vec<String>, GraphError> {
     let mut edges = resolved.edges;
     edges.extend(resolved.type_member_edges);
-    let edges = keep_stored_endpoints(store, edges, &mut out.dropped_edges)?;
+    let edges = keep_stored_endpoints(store.graph, edges, &mut out.dropped_edges)?;
     let resolved_ids: Vec<i64> = resolved
         .resolved
         .iter()
@@ -53,7 +51,7 @@ pub fn persist_resolved(
         .filter(|r| r.row_id.is_some_and(|id| failed_ids.contains(&id)))
         .cloned()
         .collect();
-    let report = store.persist_resolve_batch(&edges, &resolved_ids, &failed)?;
+    let report = (store.commit)(&edges, &resolved_ids, &failed)?;
     out.edges += report.written.edges;
     out.duplicate_edges += report.written.duplicate_edges;
     out.deleted += report.deleted;

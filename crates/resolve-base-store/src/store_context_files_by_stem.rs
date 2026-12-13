@@ -1,6 +1,4 @@
 //! `StoreContext::files_by_stem`: `indexed_files_by_stem`'s answer, the stem index kept for the run.
-//! It reads a real store, so the integration tests in
-//! crates/tessera/tests/resolve/promoted_rits/cobol_context_reads.rs test it.
 
 use std::collections::HashMap;
 

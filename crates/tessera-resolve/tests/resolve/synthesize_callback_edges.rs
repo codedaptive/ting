@@ -3,7 +3,7 @@
 use ::resolve_synthesis::synthesize_callback_edges;
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthPass};
 use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, TempStore};
+use ::resolve_base::test_support::node;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind, Provenance};
 use ::store::StoreBatch;
 
@@ -24,7 +24,7 @@ fn edge(source: &str, target: &str, tag: &str) -> Edge {
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_only_passes_enabled_by_the_indexed_file_languages_run", || {
-        let temp = TempStore::new("synthesis-gates");
+        let temp = crate::support::temp_store("synthesis-gates");
         temp.store
             .write_batch(&StoreBatch {
                 files: &[FileRecord {
@@ -63,7 +63,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
     }),
     ("rit_the_first_edge_wins_within_and_between_passes_regardless_of_kind_or_line", || {
-        let temp = TempStore::new("synthesis-merge");
+        let temp = crate::support::temp_store("synthesis-merge");
         let mut passes = [
             SynthPass {
                 name: "first",
@@ -117,7 +117,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
     }),
     ("rit_the_deduplication_key_is_the_forks_literal_endpoint_join", || {
-        let temp = TempStore::new("synthesis-joined-key");
+        let temp = crate::support::temp_store("synthesis-joined-key");
         let passes = [SynthPass {
             name: "joined",
             gate: |_| true,
@@ -133,7 +133,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
     }),
     ("rit_mock_targets_accept_test_sources_and_missing_sources_but_not_production", || {
-        let temp = TempStore::new("synthesis-mocks");
+        let temp = crate::support::temp_store("synthesis-mocks");
         let mut ctx = MemoryContext::default();
         ctx.add_file("__mocks__/api.swift", "");
         ctx.add_node(node(
@@ -185,7 +185,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         );
     }),
     ("rit_no_passes_produce_no_edges", || {
-        let temp = TempStore::new("synthesis-no-passes");
+        let temp = crate::support::temp_store("synthesis-no-passes");
         assert!(synthesize_callback_edges(
             &StoreSynthesisGraph::new(&temp.store),
             &MemoryContext::default(),

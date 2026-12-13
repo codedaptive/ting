@@ -5,6 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+resolve-synthesis = { path = "../resolve-synthesis" }
+resolve-base-store = { path = "../resolve-base-store" }
 ccvcslib.workspace = true
 index-data = { path = "../index-data" }
 index-changes = { path = "../index-changes" }
@@ -19,7 +22,6 @@ index-status = { path = "../index-status" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 repo-state-candidates = { path = "../repo-state-candidates" }
-resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 search = { path = "../search" }
 serde_json.workspace = true

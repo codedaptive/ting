@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use super::file_lines::split_lines;
 use super::file_lines::stem_index;
-use ::shared::{Language, Node, NodeKind};
+use ::shared_model::{Language, Node, NodeKind};
 
-/// What the resolvers read from the graph and from disk. The store crate implements it over the database; tests use
+/// What the resolvers read from the graph and from disk. The graph-backed context reads the index and project files. Tests also use
 /// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
 /// Nodes come back in the order the index holds them.
 pub trait ResolutionContext {

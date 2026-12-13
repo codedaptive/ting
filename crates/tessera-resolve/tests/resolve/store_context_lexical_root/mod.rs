@@ -6,13 +6,12 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::resolve_import_path;
 use ::resolve_base::path_aliases::load_project_aliases;
 use ::resolve_base::project_config::ProjectConfig;
-use ::resolve_base::store_context::StoreContext;
-use ::resolve_base::test_support::TempStore;
+use ::resolve_base_store::StoreContext;
 use ::shared_model::Language;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_store_context_lexical_root_relative_import_rejects_existing_outside_file", || {
-        let t = TempStore::new("rit-lexical-root-import");
+        let t = crate::support::temp_store("rit-lexical-root-import");
         t.write("src/a.ts", "import '../../outside.ts';");
         t.write("src/inside.ts", "export const inside = 1;");
         t.write("../outside.ts", "export const outside = 2;");
@@ -39,10 +38,10 @@ pub(crate) const CASES: &[crate::Case] = &[
             ),
             None
         );
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
     ("rit_store_context_lexical_root_extends_outside_preserves_paths_and_base_url", || {
-        let t = TempStore::new("rit-lexical-root-extends");
+        let t = crate::support::temp_store("rit-lexical-root-extends");
         t.write("tsconfig.json", r#"{"extends":"../base.json"}"#);
         t.write(
             "../base.json",
@@ -63,6 +62,6 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(pattern.suffix, "");
         assert!(pattern.has_wildcard);
         assert_eq!(pattern.replacements, ["lib/*"]);
-        assert!(ctx.take_error().is_none());
+        assert!(ctx.errors.take().is_none());
     }),
 ];

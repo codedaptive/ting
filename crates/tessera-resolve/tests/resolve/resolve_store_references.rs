@@ -4,9 +4,9 @@
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::resolve_base::test_support::node;
-use ::resolve_base::test_support::TempStore;
+use crate::support::TempStore;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
@@ -31,7 +31,7 @@ fn reference(from: &str, name: &str, kind: EdgeKind, file: &str, line: u32) -> U
 /// A caller, a helper, a base class and a subclass, with references stored in an order that puts the calls
 /// before the `extends` they come after in the run.
 fn project() -> TempStore {
-    let t = TempStore::new("store-driver");
+    let t = crate::support::temp_store("store-driver");
     let ts = |id: &str, kind, name: &str, file: &str| {
         node(
             id,
@@ -71,7 +71,7 @@ fn project() -> TempStore {
 
 fn run(t: &TempStore, batch_size: usize) -> (StoreResolution, Vec<String>) {
     let ctx = StoreContext::new(&t.store, t.root());
-    let out = resolve_store_references(&t.store, &ctx, None, batch_size).expect("resolve");
+    let out = resolve_store_references(&resolve_store_parallel::store_writer(&t.store), &ctx, None, batch_size).expect("resolve");
     assert_eq!(ctx.get_unresolved_supertype_names("child"), ["Missing"]);
     (out, stored_edges(t))
 }
@@ -128,9 +128,9 @@ pub(crate) mod integration {
             assert_eq!(narrow, wide);
         }),
         ("rit_a_store_without_pending_references_writes_nothing", || {
-            let t = TempStore::new("store-driver-empty");
+            let t = crate::support::temp_store("store-driver-empty");
             let ctx = StoreContext::new(&t.store, t.root());
-            let out = resolve_store_references(&t.store, &ctx, None, 10).expect("resolve");
+            let out = resolve_store_references(&resolve_store_parallel::store_writer(&t.store), &ctx, None, 10).expect("resolve");
             assert_eq!(out, StoreResolution::default());
         }),
     ];

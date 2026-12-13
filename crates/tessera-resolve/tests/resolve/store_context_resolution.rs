@@ -3,9 +3,9 @@
 //! crates/resolve-base/src/store_context/store_context_resolution_tests.rs points here.
 
 use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::store_context::{ContextProfile, MemoBounds, StoreContext};
+use ::resolve_base_store::{ContextProfile, MemoBounds, StoreContext};
 use ::resolve_base::test_support::node;
-use ::resolve_base::test_support::TempStore;
+use crate::support::TempStore;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::FileRecord;
@@ -55,7 +55,7 @@ fn ts(id: &str, kind: NodeKind, name: &str, file: &str, line: u32) -> Node {
 
 /// Two indexed files, a class with an `extends` and an `implements` edge, and files on disk beside them.
 fn project() -> TempStore {
-    let t = TempStore::new("store-context");
+    let t = crate::support::temp_store("store-context");
     let nodes = [
         ts("child", NodeKind::Class, "Child", "src/b.ts", 5),
         ts("base", NodeKind::Class, "Base", "src/a.ts", 1),

@@ -1,6 +1,5 @@
 //! `drive_parallel`: the parallel store driver, with its pool starter and fan-out size given.
 
-use std::path::Path;
 use std::thread::Scope;
 use std::time::Duration;
 
@@ -9,14 +8,14 @@ use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::ResolverPool;
 use resolve_store_results::StoreResolution;
 use resolve_driver::ReferenceResolver;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
-use ::store::Store;
-use ::store::StoreError;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_store::StoreContext;
+use crate::ResolutionWriter;
+use graph_api::GraphError;
 
 /// Resolve batches of at least `fan_out_from` references on the pool supplied by `start(scope, workers)`.
 ///
-/// The writer's `StoreContext` on `store` and `root`, with a `JsImportResolver`, resolves every batch the pool does
+/// The writer's `StoreContext` on the same graph, with a `JsImportResolver`, resolves every batch the pool does
 /// not and writes every batch, in batch order, on this thread. The pool starts up front when `options.workers` is at
 /// least 2 and the store holds at least `options.min_refs` pending references (index.ts:2824-2827), or later from
 /// the sequential batches' rate (`persist_sequential`); at most once. The walk is `run_phase`'s two phases,
@@ -27,21 +26,21 @@ use ::store::StoreError;
 ///
 /// Errors: the first store error, after the batches before it were persisted and reported.
 pub fn drive_parallel<'env, S>(
-    store: &Store,
-    root: &Path,
+    store: &ResolutionWriter<'_>,
+    ctx: &StoreContext<'_>,
+    idle: &dyn Fn() -> Result<(), GraphError>,
     options: ParallelResolve,
     batch_size: usize,
     fan_out_from: usize,
     mut start: S,
     progress: &mut dyn FnMut(usize),
-) -> Result<StoreResolution, StoreError>
+) -> Result<StoreResolution, GraphError>
 where
     S: for<'scope> FnMut(&'scope Scope<'scope, 'env>, usize) -> Option<ResolverPool<'scope>>,
 {
-    let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
-    let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
-    let total = store.counts()?.pending_references;
+    let resolver = ReferenceResolver::new(ctx).with_imports(&imports);
+    let total = store.graph.counts()?.pending_references;
     let mut reported = 0;
     let mut report = |n: usize| {
         if n > reported {
@@ -56,7 +55,8 @@ where
         let mut start = |workers| start(scope, workers);
         let mut run = ParallelRun {
             store,
-            ctx: &ctx,
+            ctx,
+            idle,
             resolver: &resolver,
             options,
             fan_out_from,
@@ -76,8 +76,8 @@ where
         }
         run.run_phase(false, batch_size)?;
         run.run_phase(true, batch_size)?;
-        Ok::<_, StoreError>(run.out)
+        Ok::<_, GraphError>(run.out)
     })?;
-    out.counts = store.counts()?;
+    out.counts = store.graph.counts()?;
     Ok(out)
 }

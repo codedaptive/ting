@@ -26,3 +26,4 @@ The individual method conditions are in [graph-api](../../CONDITIONS.md).
 - `top_level_signature_reads` exercises TopLevelSignatureReads on a fresh graph → ../../../store/tests/contract.rs::top_level_signature_reads
 - `overlay_base` exercises OverlayBase, IndexRead and IndexWrite on a fresh graph → ../../../store/tests/contract.rs::overlay_base
 - `index_read` exercises the shared IndexRead object → ../../../store/tests/contract.rs::index_read
+- The same commit contract runs against a store writer and MemoryGraph → ../../../resolve-store-parallel/tests/commit.rs::commit_resolution and ../../../graph-memory/tests/contract.rs::commit_resolution

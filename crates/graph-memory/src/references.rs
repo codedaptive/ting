@@ -4,6 +4,20 @@ use graph_data::PREREQUISITE_KINDS;
 use shared_model::{Language, Node, ReferenceKind, UnresolvedReference};
 
 impl Rows {
+    pub(super) fn pending(&self, after: i64, prerequisites: Option<bool>) -> impl Iterator<Item = &UnresolvedReference> {
+        self
+            .references
+            .iter()
+            .filter(|r| r.parked.is_none())
+            .map(|r| &r.value)
+            .filter(move |r| {
+                r.row_id > Some(after)
+                    && prerequisites
+                        .is_none_or(|wanted| PREREQUISITE_KINDS.contains(&r.reference_kind.as_str()) == wanted)
+            })
+    }
+
+
     pub(super) fn insert_references(&mut self, references: &[UnresolvedReference]) {
         let mut id = self.references.last().and_then(|r| r.value.row_id).unwrap_or(0);
         for mut value in references.iter().cloned() {
@@ -37,17 +51,7 @@ impl ReferenceReads for MemoryGraph {
         limit: usize,
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>> {
-        Ok(self
-            .rows()
-            .references
-            .iter()
-            .filter(|r| r.parked.is_none())
-            .map(|r| &r.value)
-            .filter(|r| {
-                r.row_id > Some(after)
-                    && prerequisites
-                        .is_none_or(|wanted| PREREQUISITE_KINDS.contains(&r.reference_kind.as_str()) == wanted)
-            })
+        Ok(self.rows().pending(after, prerequisites)
             .take(limit)
             .cloned()
             .collect())

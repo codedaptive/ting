@@ -1,0 +1,28 @@
+# resolve-synthesis
+
+- has_synthesis_pattern recognizes empty XML files → tests/has_synthesis_pattern.rs::xml_extension_matches_even_when_empty
+- Svelte files always qualify → tests/has_synthesis_pattern.rs::a_svelte_path_always_feeds_synthesis
+- Pascal form extensions qualify without content → tests/has_synthesis_pattern.rs::a_form_path_feeds_synthesis_even_when_empty
+- A request client in a test can qualify without declarations → tests/has_synthesis_pattern.rs::a_test_request_file_opens_synthesis_without_a_declaration_word
+- JSX closing and self-closing markup qualifies → tests/has_synthesis_pattern.rs::jsx_markup_opens_synthesis
+- Go sources qualify regardless of text but backup suffixes do not → tests/has_synthesis_pattern.rs::synthesis_wiring_go_paths_match_without_content
+- Declaration words require exact case and word boundaries → tests/has_synthesis_pattern.rs::synthesis_wiring_only_whole_case_sensitive_words_match
+- A constant alias qualifies only in a JS-family file → tests/has_synthesis_pattern.rs::a_const_alias_opens_synthesis_in_a_js_file_only
+- synth_passes registers the Pascal gate → tests/pascal_form.rs::zit_form_file_link
+- The Pascal pass links the matching form and skips the orphan → tests/pascal_form.rs::zit_form_file_link
+- refresh_synthesis consumes the first context error without publishing → tests/retry.rs::a_read_failure_leaves_synthesis_pending_until_a_successful_retry
+- A failed refresh retains the pending flag → tests/retry.rs::a_read_failure_leaves_synthesis_pending_until_a_successful_retry
+- Retry publishes the edge and clears the flag → tests/retry.rs::a_read_failure_leaves_synthesis_pending_until_a_successful_retry
+- A settled refresh returns None → tests/retry.rs::a_read_failure_leaves_synthesis_pending_until_a_successful_retry
+- synthesis_due starts false without a pending flag or reference → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- A pending reference makes synthesis due → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- file_opens_synthesis checks current text, derived endpoints and recorded inputs → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- An unrelated missing file stays closed → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- synthesize_store publishes the graph result → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- write_synthesized_edges counts duplicate attempts but stores one edge → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- An empty replacement removes derived edges → tests/retry.rs::gates_and_replacement_follow_the_live_graph
+- synthesis_inputs records the rendered component after the rendering file → tests/synthesis_inputs.rs::imported_tag_module_is_recorded_after_its_rendering_file
+- Lazy imports follow the declaring file → tests/synthesis_inputs.rs::lazy_module_is_recorded_after_its_declaring_file
+- Readable unindexed modules are excluded → tests/synthesis_inputs.rs::readable_but_unindexed_import_is_not_an_input
+- Matching indexed paths retain context order → tests/synthesis_inputs.rs::synthesis_wiring_inputs_include_matching_indexed_files_in_context_order
+- Missing indexed files are skipped even for Go → tests/synthesis_inputs.rs::synthesis_wiring_inputs_exclude_unreadable_files_even_when_go

@@ -2,11 +2,12 @@
 //! (fork 4fdda779, db/synthesis-stage.ts:6, :20-41). One file holds the type, its one `impl SynthesisGraph` block and
 //! the private helpers that block alone uses.
 
+use graph_synthesis::is_synthesized;
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use crate::synthesis_graph::SynthesisGraph;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 /// A private edge overlay over `inner` (4fdda779, db/synthesis-stage.ts:8-41): edge reads hide every stored edge a
 /// synthesis made and add `staged`, so a pass sees what a cold build sees plus the prerequisites staged before it.
@@ -66,15 +67,6 @@ fn overlay<'e>(inner: Vec<Edge>, staged: impl Iterator<Item = &'e Edge>, kinds: 
         }
     }
     edges
-}
-
-/// The fork's `SYNTHESIZED_EDGE` (synthesis-stage.ts:6): a top-level `synthesizedBy` that is present and not null;
-/// `false` and `0` count. The store's `is_synthesized` applies the same rule to stored metadata text.
-fn is_synthesized(edge: &Edge) -> bool {
-    edge.metadata
-        .as_ref()
-        .and_then(|metadata| metadata.get("synthesizedBy"))
-        .is_some_and(|by| !by.is_null())
 }
 
 fn same_identity(a: &Edge, b: &Edge) -> bool {

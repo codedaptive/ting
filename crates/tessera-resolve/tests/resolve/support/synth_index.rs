@@ -13,7 +13,7 @@ use ::source_model::detect_language;
 use ::extract::extract_language_source;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::store_context::StoreContext;
+use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_synthesis::synthesize_store;
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
@@ -150,7 +150,7 @@ impl SynthIndex {
         let imports = JsImportResolver::new();
         let imports: Option<&dyn ::resolve_base::driver::ImportStrategy> =
             with_imports.then_some(&imports as _);
-        resolve_store_references(&index.store, &index.ctx(), imports, 1000).expect("resolve");
+        resolve_store_references(&resolve_store_parallel::store_writer(&index.store), &index.ctx(), imports, 1000).expect("resolve");
         index
     }
 
