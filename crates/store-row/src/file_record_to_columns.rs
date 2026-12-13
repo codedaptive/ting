@@ -3,7 +3,7 @@
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
 use super::write::{flag, integer, json, text};
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 
 /// The `files` columns for `file`, as the fork writes them in its `INSERT INTO files (...)` upsert. `generated` is
 /// always written, 1 or 0, so a file that loses its generation banner loses the flag. A size above `i64::MAX`

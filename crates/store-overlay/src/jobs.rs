@@ -2,7 +2,7 @@ use crate::LayeredStore;
 use store_jobs::record_finished_job;
 use store_kit::StoreError;
 use store_overrides::write_merged_rows;
-use store_traits::LayerStamps;
+use store_graph_adapter::native::LayerStamps;
 use store_types::BatchReport;
 use store_types::IndexCompletion;
 use store_types::StoreBatch;

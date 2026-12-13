@@ -10,7 +10,7 @@ use store_parking::parked_values;
 use store_shadow::visible_base_references;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::ReferenceKey;
 use store_types::StoreBatch;
 use store_writes::reference_values;

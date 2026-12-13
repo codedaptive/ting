@@ -1,6 +1,6 @@
 use shared::{EdgeKind, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use store_overlay::LayeredStore;
-use store_traits::IndexRead;
+use store_graph_adapter::native::IndexRead;
 use store_types::NameSubstringOptions;
 fn sorted<T: std::fmt::Debug>(mut rows: Vec<T>) -> Vec<T> {
     rows.sort_by_key(|row| format!("{row:?}"));

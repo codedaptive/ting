@@ -3,7 +3,7 @@
 use super::column_source::ColumnSource;
 use super::read::{coordinate, json, optional_parsed, parsed, text};
 use super::row_error::RowError;
-use ::shared::Edge;
+use ::shared_model::Edge;
 
 /// The `Edge` an `edges` row holds; its `id` column is not read. A `line` or `col` holding `ABSENT_COORDINATE` (-1)
 /// or NULL reads as `None`. `metadata` reads as `None` when it is NULL, empty, malformed JSON (the fork keeps such

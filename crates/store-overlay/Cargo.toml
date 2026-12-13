@@ -5,6 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
+store-graph-adapter = { path = "../store-graph-adapter" }
 persistence-kit.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
@@ -25,7 +27,6 @@ store-schema = { path = "../store-schema" }
 store-shadow = { path = "../store-shadow" }
 store-synthesis = { path = "../store-synthesis" }
 store-tails = { path = "../store-tails" }
-store-traits = { path = "../store-traits" }
 store-types = { path = "../store-types" }
 store-vocab = { path = "../store-vocab" }
 store-writes = { path = "../store-writes" }

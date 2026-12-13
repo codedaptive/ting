@@ -6,9 +6,9 @@ use store_revisions::read_revision;
 use store_row::CatalogNode;
 use store_schema::COPIED_IN_KEY;
 use store_schema::INDEXED_AT_COMMIT_KEY;
-use store_traits::CatalogReads;
-use store_traits::IndexLayer;
-use store_traits::LayerStamps;
+use store_graph_adapter::native::CatalogReads;
+use store_graph_adapter::native::IndexLayer;
+use store_graph_adapter::native::LayerStamps;
 use store_types::LayerState;
 use store_types::StateRead;
 

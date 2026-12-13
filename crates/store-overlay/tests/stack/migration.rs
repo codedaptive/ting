@@ -5,7 +5,7 @@ use shared::{EdgeKind, ReferenceKind};
 use std::collections::BTreeMap;
 use store_kit::{kit_storage, StoreError};
 use store_overlay::LayeredStore;
-use store_traits::ReferenceReads;
+use store_graph_adapter::native::ReferenceReads;
 use store_writes::upsert_metadata;
 
 #[test]

@@ -7,7 +7,7 @@ use shared::Edge;
 use store_kit::StoreError;
 use store_shadow::visible_base_edge_keys;
 use store_shadow::ShadowedReads;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::BatchReport;
 use store_types::EdgeKey;
 use store_types::StoreBatch;

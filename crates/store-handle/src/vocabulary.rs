@@ -1,6 +1,6 @@
 use crate::Store;
 use store_kit::StoreError;
-use store_traits::SegmentVocabReads;
+use store_graph_adapter::native::SegmentVocabReads;
 
 impl Store {
     /// True when `name_segment_vocab` has no row (the fork's `isNameSegmentVocabEmpty`, queries.ts:1124): an index

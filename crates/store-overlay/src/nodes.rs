@@ -6,8 +6,8 @@ use store_merge::merged_prefix_matches;
 use store_merge::merged_substring_matches;
 use store_row::CatalogNode;
 use store_shadow::ShadowedReads;
-use store_traits::CatalogReads;
-use store_traits::NodeReads;
+use store_graph_adapter::native::CatalogReads;
+use store_graph_adapter::native::NodeReads;
 use store_types::NameSubstringMatch;
 use store_types::NameSubstringOptions;
 

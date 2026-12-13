@@ -3,8 +3,8 @@ use shared::Node;
 use shared::ReferenceKind;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_traits::ReferenceReads;
-use store_traits::SyncReads;
+use store_graph_adapter::native::ReferenceReads;
+use store_graph_adapter::native::SyncReads;
 
 impl Store {
     /// The `unresolved_refs` rows whose `from_node_id` is `node_id` and whose kind is any of `kinds`, pending and

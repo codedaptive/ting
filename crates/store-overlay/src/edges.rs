@@ -13,9 +13,9 @@ use store_overrides::layered_edge_keys;
 use store_overrides::layered_reference_by_id;
 use store_row::ABSENT_COORDINATE;
 use store_shadow::encode;
-use store_traits::EdgeReads;
-use store_traits::EdgeWrites;
-use store_traits::LayeredRowIds;
+use store_graph_adapter::native::EdgeReads;
+use store_graph_adapter::native::EdgeWrites;
+use graph_api::backend::LayeredRowIds;
 use store_types::EdgeKey;
 
 /// Each read asks the base and the overlay the same question and merges the answers (`merged_edges`), after the pin
@@ -111,7 +111,7 @@ impl LayeredStore {
 /// question and merge the answers (`merged_edges_with_ids`): base rows first, in the base's order, then the overlay's.
 /// The lookups by id are `layered_edge_by_id` and `layered_reference_by_id`, which a write calls with `write_shadow`;
 /// the node row ids are `merged_node_row_ids`.
-impl LayeredRowIds for LayeredStore {
+impl LayeredRowIds<StoreError> for LayeredStore {
     fn edges_out_of_with_ids(&self, sources: &[&str]) -> Result<Vec<(i64, Edge)>, StoreError> {
         let shadow = self.stack.shadowed_reads()?;
         let base = self.stack.base.edges_out_of_with_ids(sources)?;

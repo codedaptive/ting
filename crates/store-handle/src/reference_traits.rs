@@ -5,9 +5,9 @@ use shared::ReferenceKind;
 use shared::UnresolvedReference;
 use std::collections::BTreeSet;
 use store_kit::StoreError;
-use store_traits::EdgeWrites;
-use store_traits::ReferenceReads;
-use store_traits::ReferenceWrites;
+use store_graph_adapter::native::EdgeWrites;
+use store_graph_adapter::native::ReferenceReads;
+use store_graph_adapter::native::ReferenceWrites;
 use store_types::EdgeKey;
 use store_types::ReferenceKey;
 

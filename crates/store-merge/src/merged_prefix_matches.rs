@@ -2,7 +2,7 @@ use shared::Node;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_shadow::ShadowedReads;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::NameSubstringMatch;
 use store_types::NameSubstringOptions;
 

@@ -53,7 +53,7 @@ store-kit = { path = "../store-kit" }
 store-location = { path = "../store-location" }
 store-overlay = { path = "../store-overlay" }
 store-schema = { path = "../store-schema" }
-store-traits = { path = "../store-traits" }
+graph-api = { path = "../graph-api" }
 store-types = { path = "../store-types" }
 watch-sync = { path = "../watch-sync", features = ["test-support"] }
 watcher = { path = "../watcher" }

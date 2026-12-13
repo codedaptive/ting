@@ -6,7 +6,7 @@ use std::cell::Cell;
 
 use store_handle::Store;
 use store_kit::StoreError;
-use store_traits::IndexLayer;
+use store_graph_adapter::native::IndexLayer;
 use store_types::{IndexCompletion, StateRead, StoreBatch, STATE_READ_TRIES};
 
 use crate::rows::{file, node};

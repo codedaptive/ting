@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use store_counts::merge_extension_counts;
 use store_kit::StoreError;
 use store_merge::merged_value_counts;
-use store_traits::CountReads;
-use store_traits::FailedParseCountAt;
+use store_graph_adapter::native::CountReads;
+use store_graph_adapter::native::FailedParseCountAt;
 use store_types::GraphCounts;
 
 /// Each count runs the pin check (`shadowed_reads`) and answers the base's count, less the base rows the overlay

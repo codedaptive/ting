@@ -1,4 +1,4 @@
-use shared::{Edge, EdgeKind};
+use shared_model::{Edge, EdgeKind};
 use store_row::{edge_from_row, edge_to_columns, ColumnSource, SqlValue};
 
 #[test]

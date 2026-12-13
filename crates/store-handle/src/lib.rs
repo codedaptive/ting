@@ -3,7 +3,7 @@
 use shared::{Edge, Language, Node, UnresolvedReference};
 use store_connection::Database;
 use store_kit::StoreError;
-use store_traits::{IndexWrite, OverlayBase};
+use store_graph_adapter::native::{IndexWrite, OverlayBase};
 use store_types::{BatchReport, IndexCompletion, ResolutionEdge, ResolveBatchReport, StoreBatch};
 
 mod bulk;
@@ -137,3 +137,5 @@ pub trait LayerOps: OverlayBase + IndexWrite {
         before_write: Box<dyn FnOnce() -> Result<(), StoreError> + '_>,
     ) -> Result<bool, StoreError>;
 }
+
+store_graph_adapter::implement_graph!(crate::Store);

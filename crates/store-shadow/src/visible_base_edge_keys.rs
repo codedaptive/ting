@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::collections::HashSet;
 use std::sync::Arc;
 use store_kit::StoreError;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::EdgeKey;
 use store_types::ReferenceKey;
 

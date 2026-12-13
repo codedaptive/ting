@@ -3,7 +3,7 @@ use shared::Edge;
 use shared::Language;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_traits::ReferenceWrites;
+use store_graph_adapter::native::ReferenceWrites;
 use store_types::EdgeKey;
 use store_types::ResolutionEdge;
 use store_types::ResolveBatchReport;

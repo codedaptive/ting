@@ -6,8 +6,8 @@ use std::collections::HashMap;
 use store_kit::StoreError;
 use store_shadow::encode;
 use store_tails::reference_name_tail;
-use store_traits::NodeReads;
-use store_traits::ReferenceReads;
+use store_graph_adapter::native::NodeReads;
+use store_graph_adapter::native::ReferenceReads;
 
 /// Each read runs the pin check (`shadowed_reads`) and drops the base references the overlay hides (from a hidden
 /// node, or with an overridden key). Row ids are layered (`encode`): a base row's id unchanged, an overlay

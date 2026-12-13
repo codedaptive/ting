@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use store_counts::merge_extension_counts;
 use store_kit::StoreError;
 use store_shadow::ShadowedReads;
-use store_traits::FileReads;
+use store_graph_adapter::native::FileReads;
 use store_types::DominantFileResult;
 
 /// Each read runs the pin check (`shadowed_reads`). A shadowed path answers from the overlay alone: the overlay's

@@ -1,13 +1,11 @@
-use crate::extension_key;
 use crate::is_size_exceeded;
 use persistence_kit::Column;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::FileRecord;
-use shared::Language;
-use shared::NodeKind;
-use std::collections::BTreeMap;
+use shared_model::FileRecord;
+use shared_model::Language;
+use shared_model::NodeKind;
 use std::collections::BTreeSet;
 use store_connection::Database;
 use store_kit::StoreError;
@@ -82,15 +80,6 @@ fn size_exceeded_rows(store: &Database) -> Result<Vec<FileRecord>, StoreError> {
     let mut files = query_mapped(rows.as_ref(), "files", Some(&predicate), &[], None, file_record_from_row)?;
     files.retain(is_size_exceeded);
     Ok(files)
-}
-
-/// Each file's `extension_key`, counted; a file with no key is left out, so no entry is ever 0.
-pub fn tally_by_extension<'a>(files: impl IntoIterator<Item = &'a FileRecord>) -> BTreeMap<String, usize> {
-    let mut counts = BTreeMap::new();
-    for key in files.into_iter().filter_map(|file| extension_key(&file.path)) {
-        *counts.entry(key).or_insert(0) += 1;
-    }
-    counts
 }
 
 /// `(value, rows)` for each of `values` that `table.column` holds at least once, in the order of `values`.

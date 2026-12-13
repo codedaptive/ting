@@ -13,7 +13,7 @@ use store_query::query_mapped;
 use store_query::text_eq;
 use store_row::edge_from_row;
 use store_row::unresolved_reference_from_row;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::EdgeKey;
 use store_types::ReferenceKey;
 

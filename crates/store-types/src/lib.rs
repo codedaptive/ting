@@ -1,11 +1,16 @@
 //! Values passed between callers, database operations and layers.
 
-mod results;
-pub use results::{
-    DominantFileResult, EdgeKey, GraphCounts, IndexCompletion, LayerState, NameSubstringMatch, NameSubstringOptions,
-    StateRead, STATE_READ_TRIES,
-};
 mod batch;
-pub use batch::{ImportInto, ReferenceKey, ResolutionEdge, SearchTotals, StoreBatch, SynthesisReplaceReport};
 mod reports;
-pub use reports::{BatchReport, ReplaceReport, ResolveBatchReport};
+mod results;
+
+pub use batch::{ImportInto, ResolutionEdge};
+pub use graph_data::{
+    BatchReport, DominantFileResult, EdgeKey, GraphCounts, IndexCompletion, NameSubstringMatch, NameSubstringOptions,
+    ReferenceKey, ReplaceReport, SearchTotals, StoreBatch, SynthesisReplaceReport,
+};
+pub use reports::ResolveBatchReport;
+pub use results::{StateRead, STATE_READ_TRIES};
+
+/// A layer stamp uses the same identity as native store errors.
+pub type LayerState = graph_data::LayerState<store_kit::LayerId>;

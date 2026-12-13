@@ -5,13 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 persistence-kit.workspace = true
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
 store-connection = { path = "../store-connection" }
 store-kit = { path = "../store-kit" }
 store-query = { path = "../store-query" }
 store-row = { path = "../store-row" }
-store-types = { path = "../store-types" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

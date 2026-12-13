@@ -15,7 +15,7 @@ use store_row::KitRow;
 use store_row::RowError;
 use store_row::SqlValue;
 use store_schema::BASE_CONTENT_REVISION_KEY;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::ReferenceKey;
 use store_writes::reference_key_rows;
 

@@ -8,7 +8,7 @@ use store_kit::StoreError;
 use store_shadow::every_reference_kind;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::EdgeKey;
 use store_types::ReferenceKey;
 

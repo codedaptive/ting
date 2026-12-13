@@ -7,8 +7,9 @@ use std::collections::HashSet;
 use store_kit::StoreError;
 use store_reads::json_ref_name;
 use store_resolve::through_names;
-use store_traits::SyncReads;
-use store_traits::{LayeredRowIds, NodeReads};
+use store_graph_adapter::native::SyncReads;
+use graph_api::backend::LayeredRowIds;
+use store_graph_adapter::native::NodeReads;
 use store_types::ResolutionEdge;
 
 /// Each read runs the pin check first (`shadowed_reads` or `require_current_pin`). `metadata` answers the overlay's

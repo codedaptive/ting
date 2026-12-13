@@ -3,7 +3,7 @@
 use super::column_source::ColumnSource;
 use super::read::{integer, json, optional_integer, optional_parsed, optional_text, parsed, text};
 use super::row_error::RowError;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 /// The `UnresolvedReference` an `unresolved_refs` row holds, as the fork's `SELECT *` readers build it.
 /// - `row_id` is the row's `id`, or `None` when the query did not select it.

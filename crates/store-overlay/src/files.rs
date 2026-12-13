@@ -9,7 +9,7 @@ use store_overrides::write_merged_rows;
 use store_revisions::now_millis;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_schema::OVERLAY_TABLES;
-use store_traits::FileWrites;
+use store_graph_adapter::native::FileWrites;
 use store_types::BatchReport;
 use store_types::ReplaceReport;
 use store_types::StoreBatch;

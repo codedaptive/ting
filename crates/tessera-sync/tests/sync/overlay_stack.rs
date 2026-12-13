@@ -9,7 +9,7 @@ use ::repo_state_git::{GitVcs, Revision};
 use ::store_location::{database_path, DEFAULT_INDEX_DIR};
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
-use ::store_traits::SyncReads;
+use ::graph_api::SyncReads;
 use serde_json::json;
 
 use crate::builder_service_support::in_process;
@@ -93,7 +93,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let zone_head_2 = git(&zone, &["rev-parse", "HEAD"]);
         let reply = wire.request("sync", json!({"root": zone.to_str().unwrap()}));
         assert!(reply["result"]["filesChanged"].is_number(), "{reply}");
-        assert!(matches!(request_reader().metadata(INDEXED_AT_COMMIT_KEY), Err(::store_kit::StoreError::StaleLayer { .. })));
+        assert!(matches!(request_reader().metadata(INDEXED_AT_COMMIT_KEY), Err(::graph_api::GraphError::StaleLayer { .. })));
         let reply = wire.request("ensure", json!({"projectPath": request.to_str().unwrap()}));
         assert_eq!(reply["result"]["kind"], "ready", "{reply}");
         let reply = wire.request("sync", json!({"root": request.to_str().unwrap()}));

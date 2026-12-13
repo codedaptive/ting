@@ -10,8 +10,8 @@ use store_shadow::decode;
 use store_shadow::every_reference_kind;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_traits::LayeredRowIds;
-use store_traits::OverlayBase;
+use graph_api::backend::LayeredRowIds;
+use store_graph_adapter::native::OverlayBase;
 
 /// Rows read per page of the base's node catalog and pending references.
 const PAGE: usize = 1000;

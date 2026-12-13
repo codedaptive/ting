@@ -4,7 +4,7 @@ use shared::test_support::TempDir as TestDir;
 use shared::{EdgeKind, Language, ReferenceKind};
 use store_handle::Store;
 use store_overlay::LayeredStore;
-use store_traits::*;
+use store_graph_adapter::native::*;
 use store_types::{EdgeKey, ReferenceKey, StoreBatch};
 struct Pair {
     _dir: TestDir,

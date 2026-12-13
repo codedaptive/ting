@@ -3,7 +3,7 @@ use shared::Language;
 use shared::UnresolvedReference;
 use std::collections::BTreeSet;
 use store_kit::StoreError;
-use store_traits::ReferenceWrites;
+use store_graph_adapter::native::ReferenceWrites;
 use store_types::ReferenceKey;
 
 impl Store {

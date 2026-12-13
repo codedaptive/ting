@@ -5,12 +5,12 @@ use store_kit::LayerId;
 use store_kit::StoreError;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_shadow::shadowed_paths;
-use store_traits::FailedReferencesBase;
-use store_traits::IndexLayer;
-use store_traits::LayerDepth;
-use store_traits::LayerStamps;
-use store_traits::MetadataWrites;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::FailedReferencesBase;
+use store_graph_adapter::native::IndexLayer;
+use graph_api::LayerDepth;
+use store_graph_adapter::native::LayerStamps;
+use store_graph_adapter::native::MetadataWrites;
+use store_graph_adapter::native::OverlayBase;
 use store_types::LayerState;
 use store_types::StateRead;
 

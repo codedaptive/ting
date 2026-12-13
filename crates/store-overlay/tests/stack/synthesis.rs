@@ -3,7 +3,7 @@ use crate::fixtures::*;
 use shared::{Edge, EdgeKind};
 use store_handle::Store;
 use store_overlay::LayeredStore;
-use store_traits::{FileWrites, SynthesisWrites};
+use store_graph_adapter::native::{FileWrites, SynthesisWrites};
 use store_types::StoreBatch;
 fn synthesized(source: &str, target: &str, line: u32) -> Edge {
     let mut result = edge(source, target, EdgeKind::Calls, Some(line));

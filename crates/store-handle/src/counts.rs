@@ -4,8 +4,8 @@ use shared::Language;
 use shared::NodeKind;
 use std::collections::BTreeMap;
 use store_kit::StoreError;
-use store_traits::CountReads;
-use store_traits::FileReads;
+use store_graph_adapter::native::CountReads;
+use store_graph_adapter::native::FileReads;
 use store_types::GraphCounts;
 
 impl Store {

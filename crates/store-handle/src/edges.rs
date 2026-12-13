@@ -2,8 +2,8 @@ use crate::Store;
 use shared::Edge;
 use shared::EdgeKind;
 use store_kit::StoreError;
-use store_traits::EdgeReads;
-use store_traits::EdgeWrites;
+use store_graph_adapter::native::EdgeReads;
+use store_graph_adapter::native::EdgeWrites;
 use store_types::EdgeKey;
 use store_types::ImportInto;
 

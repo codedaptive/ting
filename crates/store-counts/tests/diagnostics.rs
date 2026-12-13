@@ -1,7 +1,7 @@
+use graph_data::StoreBatch;
 use shared::{test_support::TempDir, ExtractionError, FileRecord, Language, Severity};
 use store_connection::Database;
 use store_counts::*;
-use store_types::StoreBatch;
 fn marked(path: &str, nodes: u32, codes: &[&str]) -> FileRecord {
     let errors = codes
         .iter()

@@ -40,7 +40,7 @@ pub use store_handle::Store;
 pub use store_kit::{LayerId, StoreError};
 pub use store_overlay::LayeredStore;
 pub use store_row::CatalogNode;
-pub use store_traits::{
+pub use store_graph_adapter::native::{
     CatalogReads, CountReads, EdgeReads, EdgeWrites, FileReads, FileWrites, IndexLayer, IndexRead, IndexWrite,
     MetadataWrites, NodeReads, OverlayBase, ReferenceReads, ReferenceWrites, SegmentVocabReads, StatsReads, SyncReads,
     SynthesisWrites, TopLevelSignatureReads,

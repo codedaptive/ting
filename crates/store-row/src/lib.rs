@@ -1,4 +1,4 @@
-//! Rows: the mapping between the `::shared` types and the column values of the store's tables, with the
+//! Rows: the mapping between the `shared_model` types and the column values of the store's tables, with the
 //! fork's conventions (`src/db/queries.ts`). A boolean is stored as 1 or 0 and read back as "is 1". An absent
 //! optional is NULL, except an edge's line or column, stored as `ABSENT_COORDINATE`. A list or object is stored as
 //! compact JSON text and read back as `None` when the text is empty or does not parse to the field's shape.
@@ -22,7 +22,8 @@ mod unresolved_reference_from_row;
 mod unresolved_reference_to_columns;
 mod write;
 
-pub use catalog_node::{catalog_node_from_row, CatalogNode};
+pub use catalog_node::catalog_node_from_row;
+pub use graph_data::CatalogNode;
 pub use column_source::ColumnSource;
 pub use edge_from_row::edge_from_row;
 pub use edge_to_columns::{edge_to_columns, ABSENT_COORDINATE};

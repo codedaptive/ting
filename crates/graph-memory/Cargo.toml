@@ -1,0 +1,16 @@
+[package]
+name = "graph-memory"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model" }
+shared-files = { path = "../shared-files" }
+
+[dev-dependencies]
+graph-api = { path = "../graph-api", features = ["contracts"] }

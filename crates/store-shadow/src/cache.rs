@@ -1,4 +1,5 @@
 use crate::Stack;
+use graph_api::LayerDepth;
 use persistence_kit::TypedValue;
 use shared::Node;
 use std::collections::BTreeSet;
@@ -9,7 +10,7 @@ use std::sync::Mutex;
 use store_handle::Store;
 use store_kit::LayerId;
 use store_kit::StoreError;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 use store_types::EdgeKey;
 use store_types::ReferenceKey;
 
@@ -18,7 +19,7 @@ impl Stack {
     /// `LayeredStore::create`, `LayeredStore::open` and `LayeredStore::open_reader` make or check the file before
     /// calling it.
     pub fn new(overlay: Store, base: Box<dyn OverlayBase>) -> Stack {
-        Stack { overlay, depth: base.layer_depth() + 1, base, shadow_cache: Mutex::new(None) }
+        Stack { overlay, depth: LayerDepth::layer_depth(&*base) + 1, base, shadow_cache: Mutex::new(None) }
     }
 }
 

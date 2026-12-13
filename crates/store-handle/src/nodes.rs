@@ -3,9 +3,9 @@ use shared::Language;
 use shared::Node;
 use shared::NodeKind;
 use store_kit::StoreError;
-use store_traits::NodeReads;
-use store_traits::SyncReads;
-use store_traits::{TopLevelSignatureNodes, TopLevelSignatureReads};
+use store_graph_adapter::native::NodeReads;
+use store_graph_adapter::native::SyncReads;
+use store_graph_adapter::native::{TopLevelSignatureNodes, TopLevelSignatureReads};
 
 impl Store {
     /// The node with id `id`, or `None` (the fork's `getNodeById`; the primary key).

@@ -23,7 +23,7 @@ mod vocabulary;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_shadow::Stack;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 
 /// An overlay over a base. The overlay is its own store file, marked `LAYER_KIND_OVERLAY` and opened
 /// as its writer (`LayeredStore::create`, `LayeredStore::open`) or read-only (`LayeredStore::open_reader`); it holds
@@ -49,3 +49,4 @@ impl LayeredStore {
         self.stack.base_pin()
     }
 }
+store_graph_adapter::implement_graph!(crate::LayeredStore);

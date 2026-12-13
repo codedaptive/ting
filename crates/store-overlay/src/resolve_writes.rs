@@ -7,7 +7,7 @@ use store_overrides::overlay_reference_ids;
 use store_overrides::overlay_references;
 use store_overrides::write_merged_rows;
 use store_parking::park_reference_rows;
-use store_traits::ReferenceWrites;
+use store_graph_adapter::native::ReferenceWrites;
 use store_types::ResolveBatchReport;
 use store_types::StoreBatch;
 use store_writes::delete_reference_rows;

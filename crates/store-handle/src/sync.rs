@@ -2,9 +2,9 @@ use crate::Store;
 use shared::Edge;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
-use store_traits::MetadataWrites;
-use store_traits::SyncReads;
-use store_traits::SynthesisWrites;
+use store_graph_adapter::native::MetadataWrites;
+use store_graph_adapter::native::SyncReads;
+use store_graph_adapter::native::SynthesisWrites;
 use store_types::SynthesisReplaceReport;
 
 impl Store {

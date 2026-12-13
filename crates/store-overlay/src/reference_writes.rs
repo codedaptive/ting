@@ -14,7 +14,7 @@ use store_shadow::visible_base_references;
 use store_shadow::ShadowedReads;
 use store_tails::member_tail;
 use store_tails::reference_name_tail;
-use store_traits::ReferenceWrites;
+use store_graph_adapter::native::ReferenceWrites;
 use store_types::EdgeKey;
 use store_types::ReferenceKey;
 use store_writes::reference_key_rows;

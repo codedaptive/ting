@@ -2,7 +2,7 @@ use crate::fixtures::{file, writer};
 use store_handle::Store;
 use store_kit::StoreError;
 use store_overlay::LayeredStore;
-use store_traits::FileReads;
+use store_graph_adapter::native::FileReads;
 use store_types::StoreBatch;
 #[test]
 fn a_moving_base_invalidates_reads_until_a_new_pin_is_committed() {

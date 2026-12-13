@@ -3,7 +3,7 @@
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
 use super::write::{integer, json, text};
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 /// The `unresolved_refs` columns for `reference`, as the fork writes them in `INSERT INTO unresolved_refs (...)`.
 /// A missing file path is written as `''` and a missing language as `'unknown'` (both columns are NOT NULL).

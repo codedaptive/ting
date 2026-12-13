@@ -3,7 +3,7 @@
 use super::column_source::ColumnSource;
 use super::read::{flag, integer, json, optional_parsed, optional_text, parsed, text};
 use super::row_error::RowError;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The `Node` a `nodes` row holds. As in the fork, every flag reads as `Some(true)` or `Some(false)`, never `None`.
 /// `decorators` and `type_parameters` read as `None` when NULL, empty or not a JSON list of strings.

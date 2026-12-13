@@ -3,7 +3,7 @@ use shared::ReferenceKind;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
 use store_shadow::encode;
-use store_traits::FailedReferencesBase;
+use store_graph_adapter::native::FailedReferencesBase;
 
 impl LayeredStore {
     /// The base's failed references with a full name in `names` that the overlay does not hide (row ids unchanged),

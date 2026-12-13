@@ -8,7 +8,7 @@ use store_kit::StoreError;
 use store_shadow::encode;
 use store_shadow::ShadowedReads;
 use store_shadow::Stack;
-use store_traits::LayeredRowIds;
+use graph_api::backend::LayeredRowIds;
 use store_types::DominantFileResult;
 
 /// Catalog rows read per page while mapping node ids to files.

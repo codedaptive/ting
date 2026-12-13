@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use store_bm25::node_search_tokens;
 use store_kit::StoreError;
-use store_traits::StatsReads;
+use store_graph_adapter::native::StatsReads;
 use store_types::SearchTotals;
 
 /// Layers combine by addition: each answer is the base's, net of `shadowed` and of this overlay's own

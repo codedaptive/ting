@@ -3,7 +3,7 @@
 use super::column_source::ColumnSource;
 use super::read::{flag, integer, json, parsed, text};
 use super::row_error::RowError;
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 
 /// The `FileRecord` a `files` row holds. `generated` reads as `Some(true)` only for 1. A row without the column
 /// reads as `Some(false)`, as the fork reads it. `errors` reads as `None` when NULL,

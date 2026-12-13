@@ -9,7 +9,7 @@ use store_revisions::now_millis;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_schema::LAYER_KIND_KEY;
 use store_schema::LAYER_KIND_OVERLAY;
-use store_traits::OverlayBase;
+use store_graph_adapter::native::OverlayBase;
 
 impl LayeredStore {
     /// Create an overlay file at `overlay_path` over `base`: a new store file (and its folder when missing), marked

@@ -3,7 +3,7 @@
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
 use super::write::{coordinate, json, optional_text, text};
-use ::shared::Edge;
+use ::shared_model::Edge;
 
 /// The `edges` columns for `edge`. The row id is left to the database. The column is stored as `col`; an absent
 /// line or column is stored as `ABSENT_COORDINATE` (-1), never NULL, so the table's unique constraint dedups
