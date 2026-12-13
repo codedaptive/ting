@@ -1,25 +1,12 @@
+mod support;
+
 use repo_state_freshness::*;
-use shared::{test_support::TempDir, FileRecord, Language};
-use source_files::hash_content;
+use shared::test_support::TempDir;
 use std::fs;
 use store::{Store, StoreBatch};
+use support::tracked;
 
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-fn tracked(path: &str) -> FileRecord {
-    let text = "fn a() {}\n";
-    FileRecord {
-        path: path.into(),
-        content_hash: hash_content(text),
-        size: text.len() as u64,
-        language: Language::Rust,
-        modified_at: 0,
-        indexed_at: 1,
-        node_count: 1,
-        errors: None,
-        generated: Some(false),
-    }
-}
 
 #[test]
 fn inline_and_bounded_counts_follow_content_and_scope_without_updating_the_index() {
@@ -61,7 +48,10 @@ fn inline_and_bounded_counts_follow_content_and_scope_without_updating_the_index
         modified: 1,
         removed: 2,
     };
-    assert_eq!(count_changes_since_index(&root, &db, &options.scan).unwrap(), expected);
+    assert_eq!(
+        count_changes_since_index(&root, &db, &options.scan).unwrap(),
+        expected
+    );
     assert_eq!(changes_since_index(&root, &db, &options).unwrap(), Some(expected));
     end_freshness_measurements();
     assert_eq!(db.revision().unwrap(), revision);

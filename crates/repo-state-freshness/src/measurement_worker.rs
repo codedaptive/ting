@@ -3,12 +3,17 @@
 use std::path::Path;
 use std::sync::mpsc::SyncSender;
 
-use super::count_change_core::count_change_core;
+use super::count_change_core::{count_change_core, CountPhase};
 use super::measurement_pending::Answer;
 use super::measurement_stop::MeasurementStop;
 use ::source_files::ScanConfig;
 use ::store::Store;
 use ::store::StoreError;
+
+#[cfg(any(debug_assertions, feature = "test-support"))]
+pub(super) type MeasurementHook = Option<super::measurement_phase::PhaseHook>;
+#[cfg(not(any(debug_assertions, feature = "test-support")))]
+pub(super) type MeasurementHook = ();
 
 enum CountError {
     Stopped,
@@ -27,11 +32,38 @@ pub(super) fn measurement_worker(
     scan: &ScanConfig,
     progress: &SyncSender<Answer>,
     stop: &MeasurementStop,
+    _hook: MeasurementHook,
 ) -> Answer {
     let count = || -> Result<_, CountError> {
         checkpoint(progress, stop)?;
+        #[cfg(any(debug_assertions, feature = "test-support"))]
+        if let Some(hook) = &_hook {
+            hook(super::measurement_phase::MeasurementPhase::Reader, stop);
+        }
+        if stop.requested() {
+            return Err(CountError::Stopped);
+        }
         let reader = Store::open_reader(database)?;
-        count_change_core(root, &reader, scan, || checkpoint(progress, stop))
+        count_change_core(root, &reader, scan, |phase| {
+            #[cfg(any(debug_assertions, feature = "test-support"))]
+            if matches!(phase, CountPhase::Classified(..)) {
+                // Observe completion without adding a test-only cancellation or progress boundary.
+                super::measurement_phase::observe(phase, stop, &_hook);
+                return Ok(());
+            }
+            checkpoint(progress, stop)?;
+            #[cfg(any(debug_assertions, feature = "test-support"))]
+            super::measurement_phase::observe(phase, stop, &_hook);
+            #[cfg(not(any(debug_assertions, feature = "test-support")))]
+            if let CountPhase::Candidate(path) = phase {
+                let _ = path;
+            }
+            if stop.requested() {
+                Err(CountError::Stopped)
+            } else {
+                Ok(())
+            }
+        })
     };
     match count() {
         Ok(counts) => Ok(Some(counts)),

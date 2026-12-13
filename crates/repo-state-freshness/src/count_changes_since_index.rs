@@ -19,5 +19,5 @@ pub fn count_changes_since_index<R: IndexRead + SyncReads + ?Sized>(
     reader: &R,
     scan: &ScanConfig,
 ) -> Result<PendingChangeCounts, StoreError> {
-    count_change_core(root, reader, scan, || Ok(()))
+    count_change_core(root, reader, scan, |_| Ok(()))
 }

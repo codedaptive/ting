@@ -3,10 +3,10 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Default)]
-pub(super) struct MeasurementStop(AtomicBool);
+pub struct MeasurementStop(AtomicBool);
 
 impl MeasurementStop {
-    pub(super) fn requested(&self) -> bool {
+    pub fn requested(&self) -> bool {
         self.0.load(Ordering::Acquire)
     }
 

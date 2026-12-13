@@ -11,23 +11,32 @@ use ::store::IndexRead;
 use ::store::StoreError;
 use ::store::SyncReads;
 
+pub(super) enum CountPhase<'a> {
+    Hashes,
+    Discovery,
+    Discovered,
+    Candidate(&'a str),
+    #[cfg(any(debug_assertions, feature = "test-support"))]
+    Classified(&'a str, PendingChangeCounts),
+}
+
 /// Check before loading tracked hashes, after that load, after whole-tree discovery and before each candidate.
 /// Discovery and candidate reads have no internal checkpoints. The caller chooses whether a checkpoint can cancel
-/// the count; cancellation returns an error, never partial counts.
+/// the count; cancellation returns an error, never partial counts. Tests also observe each applied classification.
 pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<StoreError>>(
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
-    mut checkpoint: impl FnMut() -> Result<(), E>,
+    mut checkpoint: impl FnMut(CountPhase<'_>) -> Result<(), E>,
 ) -> Result<PendingChangeCounts, E> {
-    checkpoint()?;
+    checkpoint(CountPhase::Hashes)?;
     let tracked = reader.file_hashes()?;
-    checkpoint()?;
+    checkpoint(CountPhase::Discovery)?;
     let (candidates, _) = whole_tree_candidates(root, tracked, scan);
-    checkpoint()?;
+    checkpoint(CountPhase::Discovered)?;
     let mut counts = PendingChangeCounts::default();
     for candidate in &candidates {
-        checkpoint()?;
+        checkpoint(CountPhase::Candidate(&candidate.path))?;
         match classify_discovered_path(
             root,
             &candidate.path,
@@ -39,6 +48,8 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
             PathChange::Removed => counts.removed += 1,
             PathChange::Unchanged | PathChange::Restat(_) | PathChange::Absent | PathChange::Unreadable(_) => {}
         }
+        #[cfg(any(debug_assertions, feature = "test-support"))]
+        checkpoint(CountPhase::Classified(&candidate.path, counts))?;
     }
     Ok(counts)
 }

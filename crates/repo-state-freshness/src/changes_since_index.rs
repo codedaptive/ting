@@ -5,7 +5,7 @@ use std::path::Path;
 use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_root::measurement_root;
-use super::measurement_worker::measurement_worker;
+use super::measurement_worker::{measurement_worker, MeasurementHook};
 use super::{ChangesSinceIndexOptions, PendingChangeCounts};
 use ::store::Store;
 use ::store::StoreError;
@@ -35,6 +35,15 @@ pub fn changes_since_index(
     store: &Store,
     options: &ChangesSinceIndexOptions<'_>,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
+    measure(root, store, options, MeasurementHook::default())
+}
+
+fn measure(
+    root: &Path,
+    store: &Store,
+    options: &ChangesSinceIndexOptions<'_>,
+    hook: MeasurementHook,
+) -> Result<Option<PendingChangeCounts>, StoreError> {
     let Ok(root) = measurement_root(root) else {
         return Ok(None);
     };
@@ -47,6 +56,18 @@ pub fn changes_since_index(
         &database,
         options.timeout,
         options.clock,
-        move |progress, stop| measurement_worker(&worker_root, &worker_database, &scan, progress, stop),
+        move |progress, stop| {
+            measurement_worker(&worker_root, &worker_database, &scan, progress, stop, hook)
+        },
     )
+}
+
+#[cfg(any(debug_assertions, feature = "test-support"))]
+pub fn changes_since_index_with_phases(
+    root: &Path,
+    store: &Store,
+    options: &ChangesSinceIndexOptions<'_>,
+    hook: super::measurement_phase::PhaseHook,
+) -> Result<Option<PendingChangeCounts>, StoreError> {
+    measure(root, store, options, Some(hook))
 }
