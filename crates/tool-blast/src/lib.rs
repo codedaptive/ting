@@ -4,6 +4,7 @@
 pub mod blast;
 pub mod focus;
 pub mod handlers;
+pub mod jin;
 pub mod render;
 #[cfg(test)]
 mod test_support;
