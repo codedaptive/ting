@@ -1,0 +1,10 @@
+[package]
+name = "extract-base-markup"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+kernel = { path = "../kernel" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }

@@ -1,0 +1,13 @@
+[package]
+name = "extract-base-receivers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base-positions = { path = "../extract-base-positions" }
+shared = { path = "../shared" }
+tree-sitter.workspace = true
+
+[dev-dependencies]
+kernel = { path = "../kernel" }

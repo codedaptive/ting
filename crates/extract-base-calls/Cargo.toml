@@ -1,0 +1,16 @@
+[package]
+name = "extract-base-calls"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base-cpp = { path = "../extract-base-cpp" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-receivers = { path = "../extract-base-receivers" }
+extract-base-syntax = { path = "../extract-base-syntax" }
+shared = { path = "../shared" }
+tree-sitter.workspace = true
+
+[dev-dependencies]
+kernel = { path = "../kernel" }

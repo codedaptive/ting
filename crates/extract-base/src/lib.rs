@@ -1,67 +1,29 @@
-//! Shared extraction helpers, the tree-sitter walker and its Rust, Swift, TypeScript, JavaScript, Dart, Lua, Luau and Python extractors, language lists and the check of which languages yield symbols, the parsed-file counts of those languages, and file records.
+//! Shared extraction helpers, kernel decoding and grammar-driven walkers.
 
-#[macro_use] extern crate kernel;
+pub use extract_base_commonjs as commonjs;
+pub use extract_base_control::{ExtractCancel, KernelError};
+pub use extract_base_cpp as cppmacro;
+pub use extract_base_dart::dart;
+pub use extract_base_decode as decode;
+pub use extract_base_javascript::{javascript, typescript};
+pub use extract_base_lua::{lua, luau};
+pub use extract_base_markup as markup;
+pub use extract_base_python::python;
+pub use extract_base_records::*;
+pub use extract_base_rust::rust;
+pub use extract_base_swift::swift;
+pub use extract_base_syntax::is_js_whitespace;
 
-pub mod build_file_record;
-pub mod commonjs;
-pub mod cppmacro;
-pub mod dart;
-pub mod decode;
-mod extract_cancel;
-mod extract_cancel_is_set;
-mod extract_cancel_new;
-mod extract_cancel_set;
-mod extraction_version;
-mod file_level_languages;
-mod yields_symbols;
-mod parsed_by_language;
-mod generated;
-mod kernel_error;
-mod kernel_languages;
-mod is_js_whitespace;
-pub mod javascript;
-pub mod lua;
-pub mod luau;
-pub mod python;
-pub mod rust;
-pub mod swift;
-pub mod typescript;
-pub mod markup;
-mod ts_side_languages;
-pub mod tree_sitter;
-pub use build_file_record::build_file_record;
-pub use extract_cancel::ExtractCancel;
-pub use extraction_version::EXTRACTION_VERSION;
-pub use file_level_languages::FILE_LEVEL_LANGUAGES;
-pub use yields_symbols::yields_symbols;
-pub use parsed_by_language::parsed_by_language;
-pub use generated::*;
-pub use kernel_error::KernelError;
-pub use kernel_languages::KERNEL_LANGUAGES;
-pub use is_js_whitespace::is_js_whitespace;
-pub use ts_side_languages::TS_SIDE_LANGUAGES;
-#[cfg(test)]
-mod build_file_record_tests;
-#[cfg(test)]
-mod extract_cancel_is_set_tests;
-#[cfg(test)]
-mod extract_cancel_new_tests;
-#[cfg(test)]
-mod extract_cancel_set_tests;
-#[cfg(test)]
-mod extraction_version_tests;
-#[cfg(test)]
-mod file_level_languages_tests;
-#[cfg(test)]
-mod yields_symbols_tests;
-#[cfg(test)]
-mod parsed_by_language_tests;
-#[cfg(test)]
-mod kernel_error_tests;
-#[cfg(test)]
-mod kernel_languages_tests;
-#[cfg(test)]
-mod ts_side_languages_tests;
-#[cfg(test)]
-mod is_js_whitespace_tests;
-
+/// The walker, source positions and the interfaces implemented by language hooks.
+pub mod tree_sitter {
+    pub use extract_base_context::{
+        ExtractorContext, ImportHookOutcome, ImportInfo, LanguageExtractor, LanguageHooks, MetadataHooks, NodeExtra,
+        WalkerOptions,
+    };
+    pub use extract_base_members::C_CLASS_LIKE_SPECIFIERS;
+    pub use extract_base_positions::{parse_source, OffsetMap, ParseEncoding, PositionLayer, WalkSource};
+    pub use extract_base_receivers::{is_word_name, RUST_RECEIVER_CHAIN_MAX_LINKS};
+    pub use extract_base_symbols::filtered_docstring;
+    pub use extract_base_syntax::{named_children, strip_quotes, strip_vb_type_args};
+    pub use extract_base_walker::{extract_tree_sitter, extract_tree_sitter_timed, extract_tree_sitter_with, read_a_tree};
+}

@@ -1,0 +1,11 @@
+[package]
+name = "extract-base-references"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base-positions = { path = "../extract-base-positions" }
+kernel = { path = "../kernel" }
+shared = { path = "../shared" }
+tree-sitter.workspace = true
