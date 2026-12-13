@@ -1,13 +1,14 @@
 use crate::client::BuilderClient;
 use crate::rpc::client_rpc_with_progress;
 use crate::tracking::client_key;
-use builder_protocol::{BuildAnswer, BuilderRequest, InitAnswer};
-use index::IndexProgress;
+use builder_protocol::{BuilderRequest, InitAnswer};
+use index_data::IndexResult;
+use index_data::IndexProgress;
 use watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// `index_in` in the default index folder, `quiet` passed on.
-    pub fn index(&self, root: &str, quiet: bool) -> Result<BuildAnswer, WatchSyncError> {
+    pub fn index(&self, root: &str, quiet: bool) -> Result<IndexResult, WatchSyncError> {
         self.index_in(root, None, quiet)
     }
 }
@@ -18,11 +19,11 @@ impl BuilderClient {
     /// a restart must not take it again. Then sends an `index` request for `root` in that folder and blocks until the
     /// builder answers or exits, with no timeout, since the answer comes after the index's whole rebuild from nothing.
     /// With `quiet`, the request asks the rebuild to neither write nor remove the index folder's `errors.log`.
-    /// Answers the rebuild's `BuildAnswer`, which may report a build that did not succeed. Fails with the builder's
-    /// failure, its message kept; `Failed` when the reply carries no `BuildAnswer`, or when the builder is down past
+    /// Answers the rebuild's `IndexResult`, which may report a build that did not succeed. Fails with the builder's
+    /// failure, its message kept; `Failed` when the reply carries no `IndexResult`, or when the builder is down past
     /// the up wait, exits or is stopped first. The root stays forgotten in that folder client-side whatever the
     /// answer; the next `ensure_in` there holds it again. It is `index_in_with_progress` with the progress ignored.
-    pub fn index_in(&self, root: &str, folder: Option<&str>, quiet: bool) -> Result<BuildAnswer, WatchSyncError> {
+    pub fn index_in(&self, root: &str, folder: Option<&str>, quiet: bool) -> Result<IndexResult, WatchSyncError> {
         self.index_in_with_progress(root, folder, quiet, &mut |_| {})
     }
 }
@@ -37,7 +38,7 @@ impl BuilderClient {
         folder: Option<&str>,
         quiet: bool,
         progress: &mut dyn FnMut(&IndexProgress),
-    ) -> Result<BuildAnswer, WatchSyncError> {
+    ) -> Result<IndexResult, WatchSyncError> {
         let key = client_key(root, folder);
         {
             let mut state = self.shared.lock();

@@ -4,9 +4,10 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "data"
+
 [dependencies]
-builder-registry = { path = "../builder-registry" }
-index = { path = "../index" }
+index-data = { path = "../index-data" }
 serde.workspace = true
 serde_json.workspace = true
-shared = { path = "../shared" }

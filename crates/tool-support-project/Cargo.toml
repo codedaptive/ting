@@ -17,6 +17,7 @@ store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 

@@ -22,7 +22,8 @@ use index_resolution::resolve_scoped_step;
 use index_search::{notify_search, rebuild_search};
 use index_sync::SyncResult;
 use index_sync::{open_synthesis, sync_synthesis_due, SyncRun};
-use index_types::{elapsed_ms, new_index_result, pool_shape, IndexPhase, IndexProgress, ResolutionOutcome};
+use index_types::{elapsed_ms, new_index_result, pool_shape, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 
 /// Why a sync that wrote, removed and reopened nothing did not resolve. References still pending from an earlier run
 /// that did not resolve (turned off, cancelled or failed) are tried by the next sync that resolves.

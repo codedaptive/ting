@@ -2,9 +2,9 @@ use cli_index_progress::print_index_result;
 use ::cli_support::ASCII_GLYPHS;
 use ::shared::ExtractionError;
 use ::shared::Severity;
-use ::index::IndexResult;
-use ::index::IndexTimings;
-use ::index::ResolutionOutcome;
+use index_data::IndexResult;
+use index_data::IndexTimings;
+use index_data::ResolutionOutcome;
 use std::io::{self, Write};
 
 fn result() -> IndexResult {

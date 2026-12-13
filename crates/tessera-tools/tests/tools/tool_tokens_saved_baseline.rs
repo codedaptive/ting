@@ -3,7 +3,8 @@ use std::any::Any;
 use std::sync::Mutex;
 use serde_json::{json, Value};
 use super::indexed_repo::IndexedRepo;
-use super::tokens_saved_session::{args, call, call_with_slot, repo, Credit, TestSavings};
+use tool_protocol::contracts::{Credit, TestSavings};
+use super::tokens_saved_session::{args, call, call_with_slot, repo};
 
 // SHA-256 of the fixture bytes, calculated independently of the tool's hash implementation.
 fn hashes(paths: &[String]) -> Credit {

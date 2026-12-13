@@ -14,6 +14,7 @@ ccsrv-daemon.workspace = true
 ccsrv-ipc.workspace = true
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 server-core-tools = { path = "../server-core-tools" }
 server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }

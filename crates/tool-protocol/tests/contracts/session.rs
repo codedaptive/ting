@@ -1,4 +1,4 @@
-use super::savings::Account;
+use tool_protocol::contracts::{self, TestSavings};
 use std::path::Path;
 use std::sync::Mutex;
 use tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolListing};
@@ -26,9 +26,7 @@ fn initial() {
         let call = SessionCall::new(&slot, builder, &Listing);
         assert!(std::ptr::eq(call.session_state, &slot));
         assert_eq!(call.has_builder, builder);
-        assert!(call.allowlist.is_listed("node"));
-        assert!(!call.allowlist.is_listed("Node"));
-        assert!(!call.allowlist.is_listed("other"));
+        contracts::tool_listing(call.allowlist, &["node"]);
         assert!(call.fresh_sync.is_none() && call.savings.is_none());
         assert!(call.cli_folder.is_none() && call.cli_index_root.is_none());
     }
@@ -37,7 +35,7 @@ fn initial() {
 #[test]
 fn context() {
     let slot = Mutex::new(None);
-    let account = Account::default();
+    let account = TestSavings::default();
     let root = Path::new("/repo");
     let call = SessionCall::new(&slot, false, &Listing);
     let call = call
@@ -52,7 +50,7 @@ fn context() {
     assert!(call.allowlist.is_listed("node"));
     assert!(std::ptr::eq(call.session_state, &slot));
     assert!(std::ptr::addr_eq(call.savings.unwrap(), &account));
-    assert_eq!(call.fresh_sync.unwrap().sync_now(root), Ok(3));
+    contracts::fresh_sync::immediate(call.fresh_sync.unwrap(), root, Ok(3));
     let call = call.with_cli_folder(Some(""));
     assert_eq!(call.cli_folder, Some(""));
     assert_eq!(call.with_cli_folder(None).cli_folder, None);

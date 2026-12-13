@@ -15,7 +15,7 @@ fn rit_is_an_opener_the_servers_table_opens_projects_with() {
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     let table = OpenProjects::new(opener, None);
     let handle = table.open(project.root()).unwrap();
-    assert_eq!(handle.root(), project.root());
+    tool_protocol::contracts::project_handle(handle.as_ref(), project.root());
     let nodes = with_indexed_project(handle.as_ref(), |p| {
         p.graph().store().counts().unwrap().nodes
     });

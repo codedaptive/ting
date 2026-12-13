@@ -62,6 +62,7 @@ pub fn engine() -> Arc<Engine> {
 pub fn engine_with_drops(drops: Arc<AtomicUsize>) -> Arc<Engine> {
     let mut registry = tool_registry();
     registry.register(Box::new(SlotProbe { drops }));
+    tool_protocol::contracts::tool(registry.get(PROBE).unwrap());
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     Arc::new(Engine::new(registry, OpenProjects::new(opener, None)))
 }

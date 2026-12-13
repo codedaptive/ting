@@ -5,7 +5,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
-use ::builder_registry::{register_project_over, ProjectKind, RegisterOptions};
+use ::builder_registry::{register_project_over, RegisterOptions};
+use index_data::ProjectKind;
 use ::builder_layers::read_layer_currency;
 use ::builder_protocol::{CatchUpOutcome, EnsureOutcome};
 use ::index_overlay::{build_overlay, OverlayCurrency, OVERLAY_BUILD_KEY};

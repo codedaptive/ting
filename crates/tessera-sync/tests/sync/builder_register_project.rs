@@ -1,10 +1,8 @@
 //! Tests of `register_project` and `register_project_over`, layer records, replaced index removal,
 //! `unregister_project`, and `copy_in_applies` on real registry files (zone integration tests).
 
-use ::builder_registry::{
-    copy_in_applies, layer_path, project_layer_of, record_path, register_project,
-    unregister_project, ProjectKind, RegisterOptions,
-};
+use ::builder_registry::{copy_in_applies, layer_path, project_layer_of, record_path, register_project, unregister_project, RegisterOptions};
+use index_data::ProjectKind;
 use ::repo_state_git::git::temp_dir;
 use std::path::Path;
 

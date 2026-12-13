@@ -1,6 +1,8 @@
 use super::writer::reply;
-use ::builder::{SeedOutcome, SyncAnswer};
-use ::server_core::projects::{open_fake_project, OpenProjects};
+use ::builder::SeedOutcome;
+use index_data::SyncResult;
+use project_fake::open_fake_project;
+use server_core::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::json;
@@ -13,7 +15,7 @@ use std::sync::{Arc, Mutex};
 /// A builder that answers `NotHeld` for a root until `ensure` has been asked for it; then, when `holds`, `sync`.
 struct HoldingBuilder {
     holds: bool,
-    sync: SyncAnswer,
+    sync: SyncResult,
     ensured: Mutex<Vec<(PathBuf, PathBuf)>>,
 }
 
@@ -24,7 +26,7 @@ impl ProjectBuilder for HoldingBuilder {
     }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         let ensured = self.ensured.lock().unwrap().iter().any(|(held, _)| held == root);
         Some(if self.holds && ensured {
             Ok(Some(self.sync.clone()))

@@ -27,6 +27,8 @@ path = "tests/server/partial_index_one_listing.rs"
 cli = { path = "../cli" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
+index-data = { path = "../index-data" }
 ccsrv-ipc.workspace = true
 ccsrv-relay.workspace = true
 rusqlite.workspace = true
@@ -68,7 +70,7 @@ server-core-anchor = { path = "../server-core-anchor" }
 server-core-projects = { path = "../server-core-projects" }
 server-core-selection = { path = "../server-core-selection" }
 server-core-tools = { path = "../server-core-tools" }
-tool-protocol = { path = "../tool-protocol" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-wire = { path = "../server-core-wire" }
 server-host-builder = { path = "../server-host-builder" }
 server-host-daemon = { path = "../server-host-daemon" }

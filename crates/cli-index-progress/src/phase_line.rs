@@ -1,6 +1,6 @@
 //! The fork's plain phase lines for a build's progress.
 
-use ::index::{IndexPhase, IndexProgress};
+use index_data::{IndexPhase, IndexProgress};
 use std::io::{self, Write};
 
 /// Prints the phase's line (`Scanning files...`, `Parsing code...`, `Resolving refs...`,

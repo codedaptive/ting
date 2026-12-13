@@ -33,7 +33,8 @@ use index_types::new_index_result;
 use index_types::now_ms;
 use index_types::pool_shape;
 use index_types::with_cancel_mirror;
-use index_types::{IndexOptions, IndexProgress, IndexResult};
+use index_types::{IndexOptions, IndexResult};
+use index_data::IndexProgress;
 use index_workers::run_watched_pool;
 
 /// Run the cold build with the supplied extraction function, budget and clock.

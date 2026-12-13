@@ -4,7 +4,8 @@
 
 use std::path::Path;
 
-use ::index::{index_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, ResolutionOutcome};
+use ::index::{index_repo, IndexOptions, NoSearchSink, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 use ::store::Store;
 
 use crate::support::write;

@@ -13,7 +13,7 @@ use index_build::index_repo;
 use index_search::is_sink_warning;
 use index_search::sink_warning;
 use index_types::IndexOptions;
-use index_types::IndexProgress;
+use index_data::IndexProgress;
 use index_types::IndexResult;
 use index_search::NoSearchSink;
 use ::search::SearchSink;

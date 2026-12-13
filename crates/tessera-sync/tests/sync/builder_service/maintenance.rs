@@ -93,7 +93,7 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
     assert_eq!(reply_to(&messages, &mut seen, 3)["ok"], true);
     let synced = reply_to(&messages, &mut seen, 5)["result"].clone();
     assert_eq!(synced["filesChanged"], 0);
-    let sync: SyncAnswer = serde_json::from_value(synced["sync"].clone()).expect("the whole sync result");
+    let sync: SyncResult = serde_json::from_value(synced["sync"].clone()).expect("the whole sync result");
     assert_eq!((sync.success, sync.added, sync.modified, sync.removed), (true, vec![], vec![], vec![]));
     let answered = reply_to(&messages, &mut seen, 4);
     assert_eq!(answered["ok"], true, "{answered}");

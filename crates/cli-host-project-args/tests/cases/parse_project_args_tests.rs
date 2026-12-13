@@ -90,7 +90,7 @@ fn zut_end_marker_and_negative_numbers_are_operands() {
 
 #[test]
 fn zut_register_arguments() {
-    use ::builder::registry::ProjectKind::{Index, Overlay};
+    use index_data::ProjectKind::{Index, Overlay};
     let register = |folder: &str, base: &str, kind| ProjectArgs::Register {
         folder: folder.into(), base: base.into(), kind,
     };

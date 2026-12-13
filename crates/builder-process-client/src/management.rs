@@ -1,7 +1,8 @@
 use crate::client::BuilderClient;
 use crate::rpc::client_rpc;
 use builder_protocol::{BuilderRequest, MaintenanceReport, SeedOutcome};
-use builder_registry::{ProjectKind, RegisteredProject};
+use builder_registry::RegisteredProject;
+use index_data::ProjectKind;
 use watch_sync::WatchSyncError;
 
 impl BuilderClient {

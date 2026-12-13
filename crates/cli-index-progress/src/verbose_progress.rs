@@ -2,8 +2,8 @@
 
 use super::format_number::format_number;
 use ::cli_support::Glyphs;
-use ::index::IndexPhase;
-use ::index::IndexProgress;
+use index_data::IndexPhase;
+use index_data::IndexProgress;
 use std::io::{self, Write};
 
 /// Reports phase transitions, five-percentage-point steps, and bounded scanning counts.

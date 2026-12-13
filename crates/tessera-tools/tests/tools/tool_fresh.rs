@@ -65,6 +65,7 @@ fn rit_tools_fresh_in_a_session_syncs_the_root_once_before_answering_and_ends_fr
     let sync = SyncingFreshSync::default();
     let text = files_in_session(&repo, json!(true), &sync);
     assert_eq!(*sync.0.lock().unwrap(), [repo.root().to_path_buf()]);
+    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync::default(), repo.root(), Ok(0));
     assert!(text.starts_with("**Files (2)**\n"), "the answer is read after the sync: {text}");
     assert!(text.contains("- src/b.rs ("), "{text}");
     assert!(text.ends_with("\n\nCheckpoint: head=none dirty=none pending=0 fresh=yes"), "{text}");

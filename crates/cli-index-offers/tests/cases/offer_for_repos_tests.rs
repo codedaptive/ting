@@ -32,7 +32,7 @@ mod integration {
         ];
         for (name, repos, interactive, input, expected) in rows {
             let tmp = TempDir::new("offer-ignored-repos");
-            let mut reindex = |_: &mut dyn std::io::Write| -> std::io::Result<::builder::BuildAnswer> {
+            let mut reindex = |_: &mut dyn std::io::Write| -> std::io::Result<index_data::IndexResult> {
                 panic!("{name}: a declined offer never re-indexes")
             };
             let mut out = Vec::new();

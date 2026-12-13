@@ -70,6 +70,8 @@ mod integration {
         for key in ["fresh", "checkpoint"] {
             assert_eq!(schema["inputSchema"]["properties"][key]["type"], "boolean");
         }
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();

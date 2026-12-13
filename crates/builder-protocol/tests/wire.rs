@@ -1,5 +1,5 @@
 use builder_protocol::*;
-use index::{new_index_result, IndexPhase, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 use serde_json::{json, Value};
 
 #[test]
@@ -43,7 +43,7 @@ fn malformed_requests_fail_but_a_non_string_anchor_is_ignored() {
 #[test]
 fn a_progress_push_identifies_its_request_without_becoming_a_reply() {
     let progress =
-        BuildProgress { phase: IndexPhase::Parsing, current: 2, total: 3, current_file: Some("x\ny".into()) };
+        IndexProgress { phase: IndexPhase::Parsing, current: 2, total: 3, current_file: Some("x\ny".into()) };
     let push = BuilderToServer::Push(BuilderPush::Progress { request: 7, progress });
     let line = push.to_line();
     assert!(line.ends_with('\n'));
@@ -56,19 +56,6 @@ fn a_progress_push_identifies_its_request_without_becoming_a_reply() {
     assert_eq!(serde_json::from_value::<BuilderToServer>(value.clone()).unwrap(), push);
     value["progress"]["phase"] = json!("unknown");
     assert!(serde_json::from_value::<BuilderToServer>(value).is_err());
-}
-
-#[test]
-fn only_failed_resolution_carries_an_error_in_a_build_answer() {
-    for (outcome, message) in [
-        (ResolutionOutcome::Failed { error: "locked".into() }, Some("locked")),
-        (ResolutionOutcome::Ran(Default::default()), None),
-        (ResolutionOutcome::NotRun { reason: "cancelled".into() }, None),
-    ] {
-        let mut result = new_index_result(5, 1.0);
-        result.resolution = outcome;
-        assert_eq!(BuildAnswer::from(&result).resolution_error.as_deref(), message);
-    }
 }
 
 #[test]

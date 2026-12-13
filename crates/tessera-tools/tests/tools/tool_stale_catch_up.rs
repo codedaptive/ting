@@ -69,6 +69,9 @@ fn catch_up(kind: &str) {
 fn stale_catch_up(kind: &str, bare: bool) {
     let repo = IndexedRepo::new("stale-catch-up", &[("src/a.rs", OLD)]);
     std::fs::write(repo.root().join("src/a.rs"), NEW).unwrap();
+    tool_protocol::contracts::fresh_sync::immediate(
+        &FailingSync::default(), Path::new("/repo"), Err(FreshSyncError::Failed("sync failed".into())),
+    );
     let sync = FailingSync::default();
     let text = answer(&repo, kind, &sync, bare);
     let expected = if bare { Vec::new() } else { vec![repo.root().to_path_buf()] };

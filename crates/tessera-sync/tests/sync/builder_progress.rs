@@ -2,8 +2,9 @@
 
 use std::path::Path;
 
-use ::builder_protocol::{BuildAnswer, InitAnswer};
-use ::index_types::{IndexPhase, IndexProgress};
+use ::builder_protocol::InitAnswer;
+use index_data::IndexResult;
+use index_data::{IndexPhase, IndexProgress};
 
 use crate::builder_process_support::{client_options, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{temp_tree, write};
@@ -21,7 +22,7 @@ fn source_files(repo: &Path) {
     write(repo, "src/b.rs", "pub fn call() { crate::a::target(); }\n");
 }
 
-fn assert_build(build: &BuildAnswer) {
+fn assert_build(build: &IndexResult) {
     assert!(build.success, "{build:?}");
     assert_eq!(build.files_indexed, 3, "{build:?}");
 }

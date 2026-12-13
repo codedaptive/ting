@@ -1,4 +1,4 @@
-use super::NoProjects;
+use project_fake::Table;
 use server_core_tools::protocol::ToolRegistry;
 use tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 use std::path::PathBuf;
@@ -29,10 +29,13 @@ fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
     let call = CliCommandCall {
         request: &request,
         index_root: PathBuf::from("/r"),
-        projects: Arc::new(NoProjects),
+        projects: Arc::new(Table),
         fresh_sync: None,
     };
-    registry.cli_command(name).map(|command| command.answer(&call).stdout)
+    registry.cli_command(name).map(|command| {
+        tool_protocol::contracts::cli_command(command, &request, false, None);
+        command.answer(&call).stdout
+    })
 }
 
 #[test]

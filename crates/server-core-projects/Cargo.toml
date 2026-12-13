@@ -11,4 +11,6 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }

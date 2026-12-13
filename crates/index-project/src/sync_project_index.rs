@@ -9,7 +9,7 @@ use crate::project_index_error::ProjectIndexError;
 use ::store::Store;
 use ::watcher::ChangeSet;
 use index_types::IndexOptions;
-use index_types::IndexProgress;
+use index_data::IndexProgress;
 use index_sync::SyncResult;
 
 /// Reconciles the project's whole tree through the same composition used by retained builder jobs. Opens a store

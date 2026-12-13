@@ -16,6 +16,8 @@ pub fn index_state(repo: &IndexedRepo, writes: u64) -> Value {
 #[test]
 fn zit_symbol_single_match() {
     let repo = IndexedRepo::new("xiu-symbol-single", &[("src/a.rs", ALPHA)]);
+    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync::default(), repo.root(), Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&MissedFreshSync::new(Ok(0)), repo.root(), Ok(0));
     for (name, query, expected) in [(
         "by-name",
         "alpha",

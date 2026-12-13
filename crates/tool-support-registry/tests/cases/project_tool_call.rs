@@ -51,6 +51,8 @@ mod integration {
     #[test]
     fn tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
         let project = pending_project("tool-fresh-session");
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), pending_project("sync-contract").root(),
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
         let call = wire_call(project.root(), project.root(), json!({"fresh": true}), &open_table());

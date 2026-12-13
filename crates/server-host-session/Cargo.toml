@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-data = { path = "../index-data" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
 server-core-wire = { path = "../server-core-wire" }
@@ -22,6 +23,8 @@ store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-host-builder = { path = "../server-host-builder", features = ["test-support"] }
 host-lock = { path = "../host-lock", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }

@@ -9,56 +9,56 @@ fn zit_the_json_answer_has_the_forks_shape() {
   "symbol": "Shape",
   "depth": 1,
   "targets": [
-{
-  "name": "Shape",
-  "kind": "interface",
-  "filePath": "shapes.ts",
-  "startLine": 1,
-  "id": "shape",
-  "qualifiedName": "Shape",
-  "language": "typescript"
-}
+    {
+      "name": "Shape",
+      "kind": "interface",
+      "filePath": "shapes.ts",
+      "startLine": 1,
+      "id": "shape",
+      "qualifiedName": "Shape",
+      "language": "typescript"
+    }
   ],
   "ambiguous": false,
   "file": "shapes.ts",
   "filteredOut": false,
   "definitions": [
-{
-  "definition": {
-    "name": "Shape",
-    "kind": "interface",
-    "filePath": "shapes.ts",
-    "startLine": 1,
-    "id": "shape",
-    "qualifiedName": "Shape",
-    "language": "typescript"
-  },
-  "roots": [
-    "shape"
-  ],
-  "directSubtypes": 1,
-  "bounded": false,
-  "implementations": [
     {
-      "name": "Square",
-      "kind": "class",
-      "filePath": "shapes.ts",
-      "startLine": 2,
-      "qualifiedName": "Square",
-      "language": "typescript",
-      "relation": "implements",
-      "depth": 1,
-      "test": false,
-      "synthesized": false
+      "definition": {
+        "name": "Shape",
+        "kind": "interface",
+        "filePath": "shapes.ts",
+        "startLine": 1,
+        "id": "shape",
+        "qualifiedName": "Shape",
+        "language": "typescript"
+      },
+      "roots": [
+        "shape"
+      ],
+      "directSubtypes": 1,
+      "bounded": false,
+      "implementations": [
+        {
+          "name": "Square",
+          "kind": "class",
+          "filePath": "shapes.ts",
+          "startLine": 2,
+          "qualifiedName": "Square",
+          "language": "typescript",
+          "relation": "implements",
+          "depth": 1,
+          "test": false,
+          "synthesized": false
+        }
+      ]
     }
-  ]
-}
   ],
   "indexState": [
-{
-  "folder": "<root>",
-  "revision": null,
-  "writes": "#;
+    {
+      "folder": "<root>",
+      "revision": null,
+      "writes": "#;
     assert_eq!(masked(&text, p.root()), format!("{expected}{}\n    }}\n  ]\n}}\n", writes(&p)));
 }
 

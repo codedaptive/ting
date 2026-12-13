@@ -3,10 +3,8 @@
 use std::cell::RefCell;
 use std::fs;
 
-use ::builder_registry::{
-    judge_root, layer_path, pin_project, record_path, register_project, register_project_over,
-    registered_project_of, sweep_worktrees, tear_down_root, ProjectKind, RegisterOptions, TeardownVerdict,
-};
+use ::builder_registry::{judge_root, layer_path, pin_project, record_path, register_project, register_project_over, registered_project_of, sweep_worktrees, tear_down_root, RegisterOptions, TeardownVerdict};
+use index_data::ProjectKind;
 use ::builder_protocol::{MaintenanceReport, StepOutcome};
 use ::host_lock::writer::{read_writer_lock, WRITER_LOCK_FILE};
 use ::repo_state_git::GitVcs;

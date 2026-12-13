@@ -4,7 +4,7 @@ mod control_failure;
 mod index_write_reply;
 mod routed_write_result;
 
-use builder::BuildProgress;
+use index_data::IndexProgress;
 pub use control_failure::ControlFailure;
 pub use index_write_reply::index_write_reply;
 pub use routed_write_result::{routed_write_result, sync_reply_answer};
@@ -26,7 +26,7 @@ pub fn exchange(
     method: &str,
     id: &str,
     params: Value,
-    progress: &mut dyn FnMut(BuildProgress),
+    progress: &mut dyn FnMut(IndexProgress),
 ) -> Result<Value, ControlFailure> {
     let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
     let reply = reply_with_progress(reader, writer, &request, id, progress)
@@ -35,7 +35,7 @@ pub fn exchange(
 }
 
 /// Sends `request` on `writer`, then reads `reader` until the reply with `id`. Each `ccting/indexWriteEvent`
-/// whose `params.event` is `{kind: "progress", progress}` with a `progress` that reads as a `BuildProgress` goes to
+/// whose `params.event` is `{kind: "progress", progress}` with a `progress` that reads as a `IndexProgress` goes to
 /// `progress` as it arrives; every other notification, event and id is skipped. None when the write fails, or the
 /// connection ends or sends what is not JSON before the reply.
 fn reply_with_progress(
@@ -43,7 +43,7 @@ fn reply_with_progress(
     mut writer: impl Write,
     request: &Value,
     id: &str,
-    progress: &mut dyn FnMut(BuildProgress),
+    progress: &mut dyn FnMut(IndexProgress),
 ) -> Option<Value> {
     writeln!(writer, "{request}").and_then(|()| writer.flush()).ok()?;
     for line in reader.lines() {
@@ -59,7 +59,7 @@ fn reply_with_progress(
 }
 
 /// The progress report `message` carries, when it is a write event of kind `progress` that reads.
-fn progress_report(message: &Value) -> Option<BuildProgress> {
+fn progress_report(message: &Value) -> Option<IndexProgress> {
     if message.get("method").and_then(Value::as_str) != Some(WRITE_EVENT) {
         return None;
     }

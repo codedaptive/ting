@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-data = { path = "../index-data" }
 tool-protocol = { path = "../tool-protocol" }
 builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
@@ -12,3 +13,6 @@ watch-sync = { path = "../watch-sync" }
 
 [features]
 test-support = []
+
+[dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

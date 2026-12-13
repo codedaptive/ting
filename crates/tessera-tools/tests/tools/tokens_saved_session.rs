@@ -1,14 +1,12 @@
 //! Shared real-index fixture and session observer for tokens-saved tool tests.
 use std::any::Any;
-use std::collections::HashSet;
-use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use serde_json::{json, Value};
 use server_core::allowlist::ToolAllowlist;
 use tool_protocol::RepoAnchor;
 use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use tool_protocol::SavingsSession;
+use tool_protocol::contracts::{Credit, TestSavings};
 use tool_explore::handlers::explore::{explore_definition, handle_explore};
 use tool_explore::registry::explore_tool::ExploreTool;
 use tool_nav::handlers::callers::{callers_definition, handle_callers, CallersTool};
@@ -17,37 +15,6 @@ use tool_node::handlers::node::{handle_node, node_definition, NodeTool};
 use tool_support::registry::project_tool::ProjectTool;
 
 use super::indexed_repo::IndexedRepo;
-
-pub type Credit = Vec<(String, String)>;
-pub type Record = (PathBuf, String, u64, u64);
-
-pub struct TestSavings {
-    pub line_on: bool,
-    seen: Mutex<HashSet<(String, String)>>,
-    pub credits: Mutex<Vec<Credit>>,
-    pub records: Mutex<Vec<Record>>,
-}
-
-impl TestSavings {
-    pub fn new(line_on: bool) -> Self {
-        Self { line_on, seen: Mutex::new(HashSet::new()), credits: Mutex::new(Vec::new()), records: Mutex::new(Vec::new()) }
-    }
-}
-
-impl SavingsSession for TestSavings {
-    fn counts(&self) -> bool { true }
-    fn line_on(&self) -> bool { self.line_on }
-    fn credit(&self, files: &[(String, String)]) -> Vec<String> {
-        self.credits.lock().unwrap().push(files.to_vec());
-        let mut seen = self.seen.lock().unwrap();
-        files.iter().filter_map(|(path, hash)| {
-            seen.insert((path.clone(), hash.clone())).then(|| path.clone())
-        }).collect()
-    }
-    fn record(&self, folder: &Path, verb: &str, output_tokens: u64, baseline_tokens: u64) {
-        self.records.lock().unwrap().push((folder.to_path_buf(), verb.to_string(), output_tokens, baseline_tokens));
-    }
-}
 
 pub fn repo() -> &'static IndexedRepo {
     let padding = format!("// café {}\n", "x".repeat(8000));

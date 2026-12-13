@@ -11,5 +11,6 @@ repo-state = { path = "../repo-state" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

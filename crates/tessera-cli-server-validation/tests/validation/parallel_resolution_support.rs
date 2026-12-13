@@ -3,7 +3,8 @@
 use std::path::Path;
 
 use ::index_build::index_repo;
-use ::index_types::{IndexOptions, IndexPhase, IndexProgress, ResolutionOutcome};
+use ::index_types::{IndexOptions, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 use ::index_search::NoSearchSink;
 use ::store::Store;
 

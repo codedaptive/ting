@@ -13,7 +13,7 @@ use index_search::is_sink_warning;
 use index_engine::sync_paths_counted;
 use ::watcher::ChangeSet;
 use index_types::IndexOptions;
-use index_types::IndexProgress;
+use index_data::IndexProgress;
 use index_search::NoSearchSink;
 use ::search::SearchSink;
 use index_sync::SyncResult;

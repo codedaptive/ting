@@ -3,7 +3,8 @@
 use super::control_request_with_progress::control_request_with_progress;
 use server_host_exchange::routed_write_result;
 use super::ControlFailure;
-use ::builder::{BuildProgress, InitAnswer};
+use ::builder::InitAnswer;
+use index_data::IndexProgress;
 use serde_json::json;
 use std::path::Path;
 
@@ -21,7 +22,7 @@ pub fn request_project_init(
     root: &Path,
     folder: Option<&str>,
     print_notices: bool,
-    progress: &mut dyn FnMut(BuildProgress),
+    progress: &mut dyn FnMut(IndexProgress),
 ) -> Result<InitAnswer, String> {
     let mut params = json!({"op": "init", "root": root});
     if let Some(folder) = folder {

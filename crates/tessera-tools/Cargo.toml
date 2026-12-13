@@ -9,7 +9,7 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
-tool-protocol = { path = "../tool-protocol" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-tools = { path = "../server-core-tools" }
 ccvcslib.workspace = true
 rusqlite.workspace = true

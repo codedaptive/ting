@@ -1,7 +1,8 @@
 //! `IndexPhase`: which step of a cold build a progress report is about.
 
 /// The steps of `index_repo`, in order (the fork's `IndexProgress.phase`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum IndexPhase {
     /// Finding the files to index.
     Scanning,

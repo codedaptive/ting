@@ -1,6 +1,6 @@
 //! `ProjectArgs`: what the `project` command's arguments ask for.
 
-use ::builder::registry::ProjectKind;
+use index_data::ProjectKind;
 
 /// The parsed `project` command line. `Help` and `Fail` carry the whole text to print: help on stdout with exit 0,
 /// a failure on stderr with exit 1. The path of `Seed`, `Pin`, `Unpin` and `Remove`, and the folder and base of

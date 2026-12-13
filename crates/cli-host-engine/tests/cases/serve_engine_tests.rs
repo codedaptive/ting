@@ -49,7 +49,8 @@ mod integration {
     use tool_protocol::Projects;
     use super::DATABASE_OPEN_ERROR;
     use cli_host_engine::serve_engine;
-    use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};
+    use ::builder::registry::{layer_path, pin_project, register_project, ProjectLayer, RegisterOptions};
+    use index_data::ProjectKind;
     use ::index::{build_project_index, IndexOptions};
     use ::server_core_tools::protocol::ToolRegistry;
     use ::shared::test_repo::TempDir;

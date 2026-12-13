@@ -1,6 +1,8 @@
 use super::writer::build_json;
-use ::builder::{BuildAnswer, BuildProgress, InitAnswer};
-use ::server_core::projects::{open_fake_project, OpenProjects};
+use ::builder::InitAnswer;
+use index_data::{IndexResult, IndexProgress};
+use project_fake::open_fake_project;
+use server_core::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::Value;
@@ -15,7 +17,7 @@ use std::sync::Arc;
 /// Send two progress reports before returning the build answer.
 struct ProgressBuilder;
 
-/// The reports `ProgressBuilder` hands on, as `BuildProgress` reads them off the wire.
+/// The reports `ProgressBuilder` hands on, as `IndexProgress` reads them off the wire.
 const PROGRESS: [&str; 2] = [
     r#"{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}"#,
     r#"{"phase":"parsing","current":1,"total":2}"#,
@@ -27,7 +29,7 @@ const PROGRESS_LINES: [&str; 2] = [
     r#"{"jsonrpc":"2.0","method":"ccting/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"parsing","current":1,"total":2}}}}"#,
 ];
 
-fn report(progress: &mut dyn FnMut(&BuildProgress)) {
+fn report(progress: &mut dyn FnMut(&IndexProgress)) {
     PROGRESS.iter().for_each(|line| progress(&serde_json::from_str(line).unwrap()));
 }
 
@@ -41,7 +43,7 @@ impl ProjectBuilder for ProgressBuilder {
         &self,
         _: &Path,
         _: Option<&str>,
-        progress: &mut dyn FnMut(&BuildProgress),
+        progress: &mut dyn FnMut(&IndexProgress),
     ) -> Option<Result<InitAnswer, WatchSyncError>> {
         report(progress);
         Some(Ok(InitAnswer::AlreadyInitialized { root: "/r".into() }))
@@ -51,8 +53,8 @@ impl ProjectBuilder for ProgressBuilder {
         _: &Path,
         _: Option<&str>,
         _: bool,
-        progress: &mut dyn FnMut(&BuildProgress),
-    ) -> Option<Result<BuildAnswer, WatchSyncError>> {
+        progress: &mut dyn FnMut(&IndexProgress),
+    ) -> Option<Result<IndexResult, WatchSyncError>> {
         report(progress);
         Some(Ok(serde_json::from_value(build_json()).unwrap()))
     }

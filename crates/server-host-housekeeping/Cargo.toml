@@ -11,6 +11,7 @@ server-core-projects = { path = "../server-core-projects" }
 store = { path = "../store" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
 builder = { path = "../builder" }

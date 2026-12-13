@@ -17,5 +17,6 @@ tool-support-state = { path = "../tool-support-state" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 source-files = { path = "../source-files" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

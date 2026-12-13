@@ -13,6 +13,7 @@ shared = { path = "../shared" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

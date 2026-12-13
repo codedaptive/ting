@@ -116,6 +116,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(second.as_str()));
     let after = store.write_count().unwrap();
     store.close().unwrap();
+    tool_protocol::contracts::fresh_sync::immediate(&RecordingSync::default(), &target, Ok(0));
     git(&target, &["checkout", "-q", "--detach", &first]);
     let result = tool.call(&call).unwrap();
     assert!(!result.is_error, "{:?}", result.content);

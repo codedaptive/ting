@@ -2,6 +2,8 @@
 
 mod cli_command;
 mod context;
+#[cfg(feature = "contracts")]
+pub mod contracts;
 mod fresh_sync;
 mod paths;
 mod savings_session;

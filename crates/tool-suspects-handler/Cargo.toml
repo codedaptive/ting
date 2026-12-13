@@ -16,6 +16,7 @@ tool-suspects-report = { path = "../tool-suspects-report" }
 tool-suspects-store = { path = "../tool-suspects-store" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-allowlist = { path = "../server-core-allowlist" }
 server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }

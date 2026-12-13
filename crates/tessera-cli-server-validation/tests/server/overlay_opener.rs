@@ -3,7 +3,8 @@
 mod merged;
 pub(crate) use merged::*;
 
-use ::builder_registry::{register_project_over, ProjectKind, RegisterOptions};
+use ::builder_registry::{register_project_over, RegisterOptions};
+use index_data::ProjectKind;
 use ::host_lock::writer::{release_writer_lock_at_path, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
 use ::index_overlay::{build_overlay, overlay_currency_of, OverlayCurrency};
 use std::path::PathBuf;

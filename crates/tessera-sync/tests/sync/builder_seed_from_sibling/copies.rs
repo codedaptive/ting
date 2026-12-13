@@ -33,7 +33,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
                 assert_eq!(store.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()), "{name}: seeded revision");
                 assert_eq!(store.write_count().unwrap(), source_count, "{name}: seeded count");
                 let mut mid_job = None;
-                let mut progress = |_: &::index_types::IndexProgress| {
+                let mut progress = |_: &index_data::IndexProgress| {
                     if mid_job.is_none() {
                         let reader = Store::open_reader(&db).unwrap();
                         let completion = reader.completion().unwrap();

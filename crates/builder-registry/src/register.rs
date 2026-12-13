@@ -1,4 +1,5 @@
-use crate::layers::{project_layer_of, store_layer, ProjectKind, ProjectLayer};
+use crate::layers::{project_layer_of, store_layer, ProjectLayer};
+use index_data::ProjectKind;
 use crate::lock::{with_record_lock, LOCK_WAIT};
 use crate::merge::{merge_layer, merge_record, now_iso, RegisterOptions, PROJECT_FLAG_SEEDED};
 use crate::paths::{invalid_input, layer_path, record_path};

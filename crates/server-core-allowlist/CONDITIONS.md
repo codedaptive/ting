@@ -8,4 +8,4 @@ The [ToolListing contract](../tool-protocol/CONDITIONS.md#tool-and-session-inter
 - A named list replaces the default and is_callable refuses cached or differently cased names → tests/contracts/policy.rs::a_session_list_replaces_the_default_and_refuses_cached_tools
 - refusal identifies a list supplied by the session → tests/contracts/policy.rs::a_session_list_replaces_the_default_and_refuses_cached_tools
 - untold inherits the process list and refusal identifies the setting → tests/contracts/policy.rs::a_client_without_a_setting_inherits_the_process_list
-- untold without a setting uses the default surface and permits all calls → ../server-core/tests/services.rs::session_policy
+- untold without a setting uses the default surface and permits all calls → tests/services.rs::session_policy

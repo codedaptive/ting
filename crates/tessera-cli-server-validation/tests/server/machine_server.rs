@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use ::server_host_daemon::daemon::Daemon;
 use ::server_host_daemon::daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
-use ::server_core_projects::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;
 use tool_protocol::Tool;
 use tool_protocol::ToolCall;
@@ -43,6 +43,7 @@ impl Tool for OpensProject {
 fn start(state: &Path, idle: Option<Duration>) -> Daemon {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(OpensProject));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), idle));
     let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, "test", None).unwrap()

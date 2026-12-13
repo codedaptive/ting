@@ -1,10 +1,10 @@
 //! What the server asks of the index builder.
 
 use super::ProjectEnsureOutcome;
-use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{
-    BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, MaintenanceReport, SeedOutcome, SyncAnswer,
-};
+use ::builder::registry::RegisteredProject;
+use index_data::ProjectKind;
+use ::builder::{BuilderFreshness, CatchUpOutcome, InitAnswer, MaintenanceReport, SeedOutcome};
+use index_data::{IndexResult, IndexProgress, SyncResult};
 use ::tool_protocol::PathsSync;
 use ::watch_sync::WatchSyncError;
 use std::path::Path;
@@ -31,7 +31,7 @@ pub trait ProjectBuilder: Send + Sync {
 
     /// Sync `root` now and return when done, with the builder's whole sync result. `Ok(None)` means another writer
     /// process owns the root and syncs it: nothing was synced here. `None` means this builder cannot help.
-    fn sync(&self, _root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _root: &Path) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         None
     }
 
@@ -56,7 +56,7 @@ pub trait ProjectBuilder: Send + Sync {
     }
 
     /// Rebuild from scratch. A quiet rebuild leaves the error log alone.
-    fn index(&self, _root: &Path, _folder: Option<&str>, _quiet: bool) -> Option<Result<BuildAnswer, WatchSyncError>> {
+    fn index(&self, _root: &Path, _folder: Option<&str>, _quiet: bool) -> Option<Result<IndexResult, WatchSyncError>> {
         None
     }
 
@@ -66,7 +66,7 @@ pub trait ProjectBuilder: Send + Sync {
         &self,
         root: &Path,
         folder: Option<&str>,
-        _progress: &mut dyn FnMut(&BuildProgress),
+        _progress: &mut dyn FnMut(&IndexProgress),
     ) -> Option<Result<InitAnswer, WatchSyncError>> {
         self.init(root, folder)
     }
@@ -78,8 +78,8 @@ pub trait ProjectBuilder: Send + Sync {
         root: &Path,
         folder: Option<&str>,
         quiet: bool,
-        _progress: &mut dyn FnMut(&BuildProgress),
-    ) -> Option<Result<BuildAnswer, WatchSyncError>> {
+        _progress: &mut dyn FnMut(&IndexProgress),
+    ) -> Option<Result<IndexResult, WatchSyncError>> {
         self.index(root, folder, quiet)
     }
 
@@ -111,7 +111,7 @@ pub trait ProjectBuilder: Send + Sync {
     }
 
     /// `sync` in the folder `folder` keys. The default answers `sync` for None and `None` for a named folder.
-    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         folder.is_none().then(|| self.sync(root)).flatten()
     }
 

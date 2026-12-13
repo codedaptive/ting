@@ -6,3 +6,6 @@ publish.workspace = true
 
 [dependencies]
 tool-protocol = { path = "../tool-protocol" }
+
+[dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

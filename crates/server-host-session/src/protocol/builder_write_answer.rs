@@ -4,7 +4,7 @@ use ::server_core_wire::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{Value, json};
 use crate::builder::sync_files_changed;
-use ::builder::{BuildProgress, SyncAnswer};
+use index_data::{IndexProgress, SyncResult};
 
 /// The `result` of a routed `init`, `index` or `uninit`, or the error to reply with (code, message, the
 /// `errorName` for `data`), for what the builder answered:
@@ -45,7 +45,7 @@ pub(super) fn builder_write_answer<T: serde::Serialize>(
 /// - `NotHeld(_)` (the builder holds no handle on the root): `{"routed": false, "reason": "the index builder
 ///   does not hold the root"}`. It matches the variant, never the message text.
 pub(super) fn sync_answer(
-    outcome: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
+    outcome: Option<Result<Option<SyncResult>, WatchSyncError>>,
     held_by: &dyn Fn() -> String,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     match outcome {
@@ -68,8 +68,8 @@ pub(super) fn sync_answer(
 /// The `ccting/indexWriteEvent` notification carrying `progress` (compact JSON, no newline), as the fork's CLI
 /// wire streams a routed `init` or `index`'s progress to the CLI ahead of its reply:
 /// `{"jsonrpc":"2.0","method":"ccting/indexWriteEvent","params":{"event":{"kind":"progress","progress":<P>}}}`,
-/// with `<P>` the report as `BuildProgress` serializes it.
-pub(super) fn index_write_event_line(progress: &BuildProgress) -> String {
+/// with `<P>` the report as `IndexProgress` serializes it.
+pub(super) fn index_write_event_line(progress: &IndexProgress) -> String {
     json!({
         "jsonrpc": "2.0",
         "method": "ccting/indexWriteEvent",

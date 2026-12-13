@@ -1,5 +1,5 @@
 use ::tool_protocol::PathsSync;
-use ::builder::SyncAnswer;
+use index_data::SyncResult;
 use tool_protocol::FreshSync;
 use ::watch_sync::WatchSyncError;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
@@ -26,7 +26,7 @@ impl ProjectBuilder for FolderBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync_in(&self, root: &Path, folder: Option<&str>) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         self.record("sync_in", root, folder);
         Some(Ok(None))
     }

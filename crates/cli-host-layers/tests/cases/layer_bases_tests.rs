@@ -1,5 +1,6 @@
 use cli_host_layers::layer_bases;
-use ::builder::registry::{ProjectKind, ProjectLayer};
+use ::builder::registry::ProjectLayer;
+use index_data::ProjectKind;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 

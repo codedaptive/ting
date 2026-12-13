@@ -1,5 +1,5 @@
 use super::{env_for, run};
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::server_host::daemon::Daemon;

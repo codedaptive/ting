@@ -16,6 +16,7 @@ tool-support = { path = "../tool-support" }
 vcs = { path = "../vcs" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-allowlist = { path = "../server-core-allowlist" }
 server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }

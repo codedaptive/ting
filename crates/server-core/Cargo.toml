@@ -11,6 +11,3 @@ server-core-anchor = { path = "../server-core-anchor" }
 server-core-focus = { path = "../server-core-focus" }
 server-core-projects = { path = "../server-core-projects" }
 server-core-wire = { path = "../server-core-wire" }
-
-[dev-dependencies]
-tool-protocol = { path = "../tool-protocol" }

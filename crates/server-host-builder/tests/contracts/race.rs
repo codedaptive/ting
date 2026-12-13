@@ -1,7 +1,7 @@
 use super::sync::synced;
 use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
-use builder::SyncAnswer;
+use index_data::SyncResult;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex};
@@ -14,7 +14,7 @@ impl ProjectBuilder for BlockingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         let _ = self.0.lock().unwrap().recv();
         Some(Ok(Some(synced(0))))
     }
@@ -30,7 +30,7 @@ impl ProjectBuilder for PanickingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<Option<SyncResult>, WatchSyncError>> {
         panic!("builder panic");
     }
 
@@ -65,11 +65,9 @@ fn sync_racing_hands_back_the_still_running_sync() {
     let (release, blocked) = mpsc::channel();
     let handle = BuilderFreshSync::new(Arc::new(BlockingBuilder(Mutex::new(blocked))));
 
-    let FreshSyncRace::StillRunning(settled) =
-        handle.sync_racing(Path::new("/fresh/root"), Duration::from_millis(20))
-    else {
-        panic!("the builder has not answered by the bound");
-    };
+    let settled = tool_protocol::contracts::fresh_sync::pending(
+        &handle, Path::new("/fresh/root"), Duration::from_millis(20),
+    );
     release.send(()).unwrap();
     assert_eq!(settled.recv(), Ok(Ok(2)));
 }

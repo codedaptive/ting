@@ -1,7 +1,8 @@
 //! A daemon publishes its lock and greets a local connection.
 
 use super::fixture::TempDir;
-use ::server_core_projects::projects::{open_fake_project, OpenProjects};
+use ::server_core_projects::projects::OpenProjects;
+use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::server_host_daemon::daemon::{Daemon, ServerHello, ServerLock, ServerPaths};
 use ::server_host_session::engine::Engine;

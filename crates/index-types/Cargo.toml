@@ -5,9 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-data = { path = "../index-data" }
 extract-base = { path = "../extract-base" }
 repo-state = { path = "../repo-state" }
-resolve = { path = "../resolve" }
-shared = { path = "../shared" }
+resolve-store-results = { path = "../resolve-store-results" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }

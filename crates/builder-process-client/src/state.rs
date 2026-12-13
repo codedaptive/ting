@@ -1,6 +1,6 @@
 use crate::options::BuilderClientOptions;
 use builder_protocol::BuilderFreshness;
-use index::IndexProgress;
+use index_data::IndexProgress;
 use std::collections::HashMap;
 use std::io::Write;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};

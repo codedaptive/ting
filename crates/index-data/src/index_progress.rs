@@ -6,7 +6,8 @@ use crate::index_phase::IndexPhase;
 /// called `index_repo`, in order. A pulse is a report the build makes from the search rebuild's file reads (as they
 /// are read) and the sidecar's progress reports (while it waits for the rebuild's thread): the build is still working and the report counts nothing; its `total` and `current` are 0, its
 /// `current_file` `None`, and its phase the phase of the last report before it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IndexProgress {
     /// The step this report is about.
     pub phase: IndexPhase,
@@ -18,5 +19,6 @@ pub struct IndexProgress {
     pub total: usize,
     /// The accepted file just found during `Scanning`; during `Parsing`, the file just handed over, or a file that
     /// arrived out of order, or the file past its budget.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub current_file: Option<String>,
 }

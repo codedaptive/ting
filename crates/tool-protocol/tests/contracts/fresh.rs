@@ -1,3 +1,4 @@
+use tool_protocol::contracts::fresh_sync;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -36,13 +37,9 @@ fn counts() {
     for count in [0, 7] {
         let sync = RecordingSync::new(Ok(count));
         let root = Path::new("/repo");
-        assert_eq!(sync.sync_now(root), Ok(count));
+        fresh_sync::immediate(&sync, root, Ok(count));
         assert_eq!(sync.sync_within(root, Duration::ZERO), Ok(count));
-        assert!(matches!(
-            sync.sync_racing(root, Duration::from_millis(20)),
-            FreshSyncRace::Done(Ok(n)) if n == count
-        ));
-        assert_eq!(*sync.roots.lock().unwrap(), [root, root, root]);
+        assert_eq!(*sync.roots.lock().unwrap(), [root, root, root, root]);
     }
 }
 
@@ -60,8 +57,7 @@ fn race() {
             Ok(7)
         }
     }
-    let answer = Bounded.sync_racing(Path::new("/repo"), Duration::from_millis(20));
-    assert!(matches!(answer, FreshSyncRace::Done(Ok(7))));
+    fresh_sync::done(&Bounded, Path::new("/repo"), Duration::from_millis(20), Ok(7));
 }
 
 #[test]
@@ -86,10 +82,7 @@ fn errors() {
 fn paths() {
     let sync = RecordingSync::new(Ok(0));
     for paths in [vec![], vec!["src/a.rs".into()]] {
-        assert_eq!(
-            sync.sync_paths(Path::new("/repo"), &paths),
-            Err(FreshSyncError::NoBuilder)
-        );
+        fresh_sync::paths(&sync, Path::new("/repo"), &paths, Err(FreshSyncError::NoBuilder));
     }
     assert!(sync.roots.lock().unwrap().is_empty());
 }

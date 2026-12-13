@@ -1,7 +1,7 @@
 //! Fixtures for the session's builder gate, using schema-bearing empty indexes and stand-in handles, never a real build.
 
 use ::server_core::anchor::resolve_repo_anchor;
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::Tool;
 use ::tool_protocol::ToolCall;
@@ -67,6 +67,7 @@ impl Harness {
             recording: Some(builder.clone()),
             seen_ensures: seen_ensures.clone(),
         }));
+        tool_protocol::contracts::tool(registry.get("explore").unwrap());
         let releasing = builder.clone();
         let projects = OpenProjects::new(open_fake_project(), None)
             .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releasing.release(root)));

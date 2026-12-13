@@ -1,12 +1,13 @@
 //! `SyncResult`: what a sync did.
 
-use index_types::IndexResult;
+use crate::IndexResult;
 
 /// The fork's `SyncResult`, for `sync_repo` and `sync_paths`. The path lists are sorted. `added` and `modified` are
 /// what the reconcile found: with `cancelled`, those past the point it stopped were not written, and the next sync
 /// finds them again. `removed` holds only the files whose rows were deleted.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SyncResult {
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", bound = "")]
+pub struct SyncResult<R = ()> {
     /// The sync ran to the end and every store write succeeded. A file's own error does not make it false.
     pub success: bool,
     /// The sync was cancelled; what was written before stays written.
@@ -36,7 +37,7 @@ pub struct SyncResult {
     /// whether resolution ran, and the timings (`scan_ms` is everything before the first removal: the walk or the
     /// scope matcher, the store's lookups, the reconcile; `total_ms` is the whole sync). Its own
     /// `warnings` stay empty: a sync's go in `warnings` below.
-    pub extraction: IndexResult,
+    pub extraction: IndexResult<R>,
     /// What went wrong outside the store without failing the sync: a search sidecar call that failed, a file that
     /// could not be read.
     pub warnings: Vec<String>,

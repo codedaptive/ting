@@ -10,3 +10,7 @@ serde_json.workspace = true
 
 [features]
 test-support = []
+
+[dev-dependencies]
+project-fake = { path = "../project-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

@@ -21,19 +21,11 @@ impl FreshSync for Pending {
     }
 }
 
-fn race(sync: &dyn FreshSync) -> mpsc::Receiver<Result<usize, FreshSyncError>> {
-    let FreshSyncRace::StillRunning(answer) = sync.sync_racing(Path::new("/repo"), Duration::ZERO) else {
-        panic!("a pending sync has no answer at the bound")
-    };
-    assert_eq!(answer.try_recv(), Err(mpsc::TryRecvError::Empty));
-    answer
-}
-
 #[test]
 fn delayed_answer() {
     for result in [Ok(0), Ok(7), Err(FreshSyncError::Failed("down".into()))] {
         let sync = Pending::default();
-        let answer = race(&sync);
+        let answer = tool_protocol::contracts::fresh_sync::pending(&sync, Path::new("/repo"), Duration::ZERO);
         sync.0.into_inner().unwrap().unwrap().send(result.clone()).unwrap();
         assert_eq!(answer.try_recv(), Ok(result));
     }
@@ -41,6 +33,6 @@ fn delayed_answer() {
 
 #[test]
 fn disconnected() {
-    let answer = race(&Pending::default());
+    let answer = tool_protocol::contracts::fresh_sync::pending(&Pending::default(), Path::new("/repo"), Duration::ZERO);
     assert_eq!(answer.try_recv(), Err(mpsc::TryRecvError::Disconnected));
 }

@@ -19,6 +19,7 @@ server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 cli-support = { path = "../cli-support", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 server-host = { path = "../server-host", features = ["test-support"] }

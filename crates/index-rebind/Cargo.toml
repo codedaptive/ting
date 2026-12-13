@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-data = { path = "../index-data" }
 index-resolution = { path = "../index-resolution" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }

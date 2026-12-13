@@ -41,3 +41,30 @@ fn synthesis_becomes_pending_only_after_a_successful_mark() {
         }
     }
 }
+
+#[test]
+fn file_changes_reach_the_marker_once() {
+    use index_sync::{check_synthesis, SynthesisMarks};
+    use std::cell::Cell;
+    struct Marks(Cell<usize>);
+    impl SynthesisMarks for Marks {
+        fn opens(&self, path: &str, content: Option<&str>) -> Result<bool, StoreError> {
+            assert_eq!(path, "a.rs");
+            self.0.set(self.0.get() + 1);
+            Ok(content == Some("changed"))
+        }
+        fn mark(&self) -> Result<(), StoreError> {
+            self.0.set(self.0.get() + 10);
+            Ok(())
+        }
+    }
+    let marks = Marks(Cell::new(0));
+    let mut pending = false;
+    check_synthesis(&marks, &mut pending, "a.rs", None).unwrap();
+    assert!(!pending);
+    assert_eq!(marks.0.get(), 1);
+    check_synthesis(&marks, &mut pending, "a.rs", Some("changed")).unwrap();
+    assert!(pending);
+    check_synthesis(&marks, &mut pending, "unused", None).unwrap();
+    assert_eq!(marks.0.get(), 12);
+}

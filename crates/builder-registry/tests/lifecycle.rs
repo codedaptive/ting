@@ -1,4 +1,5 @@
 use builder_registry::*;
+use index_data::ProjectKind;
 use repo_state::git::temp_dir;
 use std::{fs, io, time::Duration};
 

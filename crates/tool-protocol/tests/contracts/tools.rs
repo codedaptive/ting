@@ -1,4 +1,5 @@
-use super::{projects::Table, session::Listing};
+use super::session::Listing;
+use project_fake::Table;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use tool_protocol::{RepoAnchor, SessionCall, Tool, ToolCall, ToolResult};
@@ -42,6 +43,7 @@ fn calls() {
         },
         projects: Arc::new(Table),
     };
+    tool_protocol::contracts::tool(tool);
     assert_eq!(tool.name(), "probe");
     assert_eq!(tool.definition()["name"], tool.name());
     assert_eq!(tool.definition()["inputSchema"]["type"], "object");

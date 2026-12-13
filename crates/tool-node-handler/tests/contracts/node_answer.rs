@@ -40,6 +40,9 @@ fn node_answer_catch_up_rows_and_stale_fallback() {
         ("file", json!({"file": "src/a.rs"})),
     ];
     // (name, disk text, sync catches up, sync lent, syncs asked, source shown, listed stale)
+    tool_protocol::contracts::fresh_sync::immediate(
+        &RecordingSync { syncs: Mutex::new(0), catches_up: false }, Path::new("/repo"), Ok(1),
+    );
     let rows = [
         ("stale_catch_up_caught_up", EDITED, true, true, 1, true, false),
         ("stale_catch_up_not_caught_up", EDITED, false, true, 1, false, true),

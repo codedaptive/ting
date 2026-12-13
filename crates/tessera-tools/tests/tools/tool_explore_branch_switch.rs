@@ -73,6 +73,9 @@ mod zit_explore_branch_switch {
             anchor: RepoAnchor { launch_dir: repo.root.clone(), root: repo.root.clone(), common_dir: None },
             projects: Arc::new(OpenProjects::new(opener, None)),
         };
+        tool_protocol::contracts::fresh_sync::immediate(
+            &CheckoutSync { calls: Mutex::default(), catch_up: false }, Path::new("/repo"), Ok(0),
+        );
         let sync = CheckoutSync { calls: Mutex::new(Vec::new()), catch_up: false };
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();

@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::sync::mpsc;
 
-use index_types::{IndexPhase, IndexProgress};
+use index_data::{IndexPhase, IndexProgress};
 use index_search::{sink_warning, stamp_batch, store_nodes_with};
 use ::search::SearchSink;
 use ::store::Store;

@@ -1,4 +1,4 @@
-use super::NoProjects;
+use project_fake::Table;
 use server_core_tools::protocol::ToolRegistry;
 use tool_protocol::{CliIndexGate, Projects};
 use std::path::Path;
@@ -25,11 +25,11 @@ impl CliIndexGate for Gate {
 #[test]
 fn gate_replacement() {
     let mut registry = ToolRegistry::new();
-    let projects = NoProjects;
+    let projects = Table;
     let root = Path::new("/repo");
     for expected in [true, false] {
         registry.set_cli_index_gate(Box::new(Gate(expected)));
         let gate = registry.cli_index_gate().unwrap();
-        assert_eq!(gate.uncovered("blast", root, root, None, &projects), expected);
+        tool_protocol::contracts::cli_index_gate(gate, &projects, root, &[("blast", root, None, expected)]);
     }
 }

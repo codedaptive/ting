@@ -65,6 +65,8 @@ mod integration {
     #[test]
     fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();

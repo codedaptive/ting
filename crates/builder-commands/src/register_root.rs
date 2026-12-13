@@ -1,9 +1,8 @@
 use builder_ensure::{close_held_root, rehold_root};
 use builder_folder::{folder_key, index_folder};
 use builder_holds::ServiceShared;
-use builder_registry::{
-    layer_path, register_project_over_with, registered_project_of, ProjectKind, RegisterOptions, RegisteredProject,
-};
+use builder_registry::{layer_path, register_project_over_with, registered_project_of, RegisterOptions, RegisteredProject};
+use index_data::ProjectKind;
 use builder_seed::{discard_index_files, discard_replaced_index};
 use shared::git::{canonical_path, default_vcs, git_common_dir};
 use std::path::Path;

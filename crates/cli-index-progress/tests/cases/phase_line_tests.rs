@@ -1,5 +1,5 @@
 use cli_index_progress::phase_line;
-use ::index::{IndexPhase, IndexProgress};
+use index_data::{IndexPhase, IndexProgress};
 
 #[test]
 fn zut_phase_changes_ignore_batch_stores_and_repeated_reports() {

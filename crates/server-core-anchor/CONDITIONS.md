@@ -9,5 +9,5 @@
 - Links into other repositories are outside → tests/contracts/guard.rs::a_link_inside_the_repository_to_another_repository_is_outside
 - Outside git the launch directory is its own anchor and includes missing descendants → tests/contracts/plain.rs::outside_git_the_launch_directory_and_below_are_inside_and_a_lookalike_sibling_is_not
 - A lookalike sibling or link escaping a plain directory is outside → tests/contracts/plain.rs::outside_git_the_launch_directory_and_below_are_inside_and_a_lookalike_sibling_is_not
-- index_root_admission accepts an index inside the boundary → ../server-core/tests/services.rs::index_boundary
-- index_root_admission refuses an outside index before opening it → ../server-core/tests/services.rs::index_boundary
+- index_root_admission accepts an index inside the boundary → tests/services.rs::index_boundary
+- index_root_admission refuses an outside index before opening it → tests/services.rs::index_boundary

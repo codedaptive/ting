@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ::index_build::index_repo;
 use ::index_search::{store_nodes, NoSearchSink, RecordingSearchSink, SinkCall};
-use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
+use {index_types::IndexOptions, index_data::{IndexPhase, IndexProgress}};
 use ::search_writer::SearchSink;
 use ::shared::{EdgeKind, Node};
 use ::store_handle::Store;

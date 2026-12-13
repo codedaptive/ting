@@ -5,6 +5,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-data = { path = "../index-data" }
+resolve-store-results = { path = "../resolve-store-results" }
 tool-protocol = { path = "../tool-protocol" }
 builder-ensure = { path = "../builder-ensure" }
 builder-folder = { path = "../builder-folder" }

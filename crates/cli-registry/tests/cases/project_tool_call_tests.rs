@@ -7,7 +7,7 @@ use persistence_kit::{
 use serde_json::{json, Map, Value};
 
 use ::tool_protocol::RepoAnchor;
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::tool_protocol::ToolCall;

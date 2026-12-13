@@ -1,5 +1,5 @@
 use ::server_core::anchor::resolve_repo_anchor;
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::SessionCall;
 use ::tool_protocol::Tool;
@@ -55,6 +55,7 @@ impl Tool for SessionProbe {
 fn probe_engine(drops: Arc<AtomicUsize>) -> Engine {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(SessionProbe { drops }));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     Engine::new(registry, OpenProjects::new(open_fake_project(), None))
 }
 

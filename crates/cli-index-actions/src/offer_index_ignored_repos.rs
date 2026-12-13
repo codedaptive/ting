@@ -6,7 +6,7 @@
 
 use cli_index_offers::offer_for_repos;
 use cli_index_progress::LogStyle;
-use ::builder::BuildAnswer;
+use index_data::IndexResult;
 use ::cli_support::Glyphs;
 use ::source_files::{find_unindexed_ignored_repos, load_scan_config};
 use std::io::{self, BufRead, Write};
@@ -16,9 +16,9 @@ use std::path::Path;
 /// to index them; with none, prints nothing and answers None. Callers make the offer only after a build that created
 /// no nodes (fork `codegraph.ts:824`, `:972`). Detection returns no error. See `offer_for_repos` for the rest.
 pub(crate) fn offer_index_ignored_repos(
-    root: &Path, interactive: bool, style: LogStyle, reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<BuildAnswer>,
+    root: &Path, interactive: bool, style: LogStyle, reindex: &mut dyn FnMut(&mut dyn Write) -> io::Result<IndexResult>,
     input: &mut dyn BufRead, g: &Glyphs, out: &mut dyn Write,
-) -> io::Result<Option<BuildAnswer>> {
+) -> io::Result<Option<IndexResult>> {
     let repos = find_unindexed_ignored_repos(root, &load_scan_config(root));
     if repos.is_empty() {
         return Ok(None);

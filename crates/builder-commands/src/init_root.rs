@@ -37,7 +37,7 @@ pub fn init_root(
     root: &str,
     folder: Option<&str>,
     request: u64,
-) -> Result<InitAnswer, WatchSyncError> {
+) -> Result<InitAnswer<resolve_store_results::StoreResolution>, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
     if init_initialized(&root, &key) {
@@ -59,15 +59,15 @@ pub fn init_root(
         }
     };
     let result = await_explicit_build(shared, &root, key, false, false, request)?;
-    Ok(InitAnswer::Built { build: (&result).into(), schemaless_rebuilt })
+    Ok(InitAnswer::Built { build: result, schemaless_rebuilt })
 }
 
 /// Takes the claimed `key` out of `building`, announces it, and answers `answer`.
 fn unclaim(
     shared: &ServiceShared,
     key: &HoldKey,
-    answer: Result<InitAnswer, WatchSyncError>,
-) -> Result<InitAnswer, WatchSyncError> {
+    answer: Result<InitAnswer<resolve_store_results::StoreResolution>, WatchSyncError>,
+) -> Result<InitAnswer<resolve_store_results::StoreResolution>, WatchSyncError> {
     shared.lock().building.remove(key);
     shared.notify();
     answer
@@ -88,7 +88,7 @@ fn unclaim(
 /// src/bin/codegraph.ts:771-773); its probe is src/directory.ts:221-229. That discard is
 /// init's own, not `--force`'s: docs/SPEC-ting-server.md rule 40 has `--force` discard
 /// nothing. A failed make or discard is `Failed`.
-fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, Result<InitAnswer, WatchSyncError>> {
+fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, Result<InitAnswer<resolve_store_results::StoreResolution>, WatchSyncError>> {
     let already = || Err(Ok(InitAnswer::AlreadyInitialized { root: key.root.clone() }));
     if init_initialized(root, key) {
         return already();

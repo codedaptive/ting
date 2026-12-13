@@ -15,4 +15,5 @@ tool-support-checkpoint = { path = "../tool-support-checkpoint" }
 tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

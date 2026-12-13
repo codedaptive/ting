@@ -4,7 +4,7 @@ use ::cli_support::ASCII_GLYPHS;
 use ::server_host::daemon::Daemon;
 use ::server_host::daemon::ServerPaths;
 use ::server_host::engine::Engine;
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;

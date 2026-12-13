@@ -23,6 +23,8 @@ fn allow_session(repo: &std::path::Path, allowlist: ToolAllowlist) -> Session {
     let mut registry = ToolRegistry::new();
     registry.register(echo("explore"));
     registry.register(Box::new(FailingTool));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
+    tool_protocol::contracts::tool(registry.get("fail").unwrap());
     Session::new(Some(resolve_repo_anchor(repo)), &[], registry).with_allowlist(allowlist)
 }
 

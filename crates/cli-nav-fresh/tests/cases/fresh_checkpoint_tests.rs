@@ -75,6 +75,12 @@ fn run(
 
 #[test]
 fn zut_fresh_checkpoint_waits_syncs_and_reports() {
+    let sync = ScriptedSync {
+        held: Mutex::default(), races: Mutex::new([FreshSyncRace::Done(Ok(3))].into()),
+        passed: Mutex::default(), clock: AtomicU64::new(0),
+    };
+    sync.hold(Path::new("/project"));
+    tool_protocol::contracts::fresh_sync::done(&sync, Path::new("/project"), Duration::ZERO, Ok(3));
     let ms = Duration::from_millis;
     let contended = || FreshSyncRace::Done(Err(FreshSyncError::LockContended("held".into())));
     let (_running, still_running) = mpsc::channel();

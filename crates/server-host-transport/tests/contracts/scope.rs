@@ -1,4 +1,4 @@
-use ::server_core::projects::open_fake_project;
+use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::Tool;
 use ::tool_protocol::ToolCall;
@@ -28,6 +28,7 @@ impl Tool for Echo {
 fn engine() -> Arc<Engine> {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(Echo));
+    tool_protocol::contracts::tool(registry.get("explore").unwrap());
     Arc::new(Engine::new(registry, OpenProjects::new(open_fake_project(), None)))
 }
 

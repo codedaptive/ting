@@ -4,7 +4,8 @@
 use std::path::Path;
 
 use crate::resolve_scoped_step::resolve_scoped_step;
-use index_types::{IndexOptions, IndexProgress, IndexResult, ResolutionOutcome};
+use index_types::{IndexOptions, IndexResult, ResolutionOutcome};
+use index_data::IndexProgress;
 use ::store::Store;
 
 /// Pending references per batch when `IndexOptions::resolve_batch` is 0: the fork's 5,000

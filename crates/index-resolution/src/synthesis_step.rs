@@ -1,6 +1,7 @@
 //! `synthesis_step`: callback-edge synthesis after a cold build's resolution.
 
-use index_types::{IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+use index_types::{IndexResult, ResolutionOutcome};
+use index_data::{IndexPhase, IndexProgress};
 use ::resolve::synthesis::synth_passes;
 use ::store::StoreError;
 

@@ -1,24 +1,7 @@
-//! The server lends policy and a project table to tools through the protocol interfaces.
-
-use server_core::allowlist::ToolAllowlist;
-use server_core::anchor::index_root_admission;
-use server_core::projects::{open_fake_project, project_as_any, spawn_idle_closer, FakeProject, OpenProjects};
+use project_fake::{open_fake_project, FakeProject};
+use server_core_projects::projects::{project_as_any, spawn_idle_closer, OpenProjects};
 use std::sync::{Arc, Mutex};
-use tool_protocol::{Projects, RepoAnchor, ToolListing};
-
-#[test]
-fn session_policy() {
-    for (policy, names) in [
-        (ToolAllowlist::untold(None), vec!["explore"]),
-        (ToolAllowlist::told("  node, grep, node "), vec!["node", "grep"]),
-    ] {
-        let listing: &dyn ToolListing = &policy;
-        for name in ["", "node", "Node", "grep", "explore"] {
-            assert_eq!(listing.is_listed(name), names.contains(&name));
-            assert_eq!(policy.is_callable(name), policy.names.is_none() || names.contains(&name));
-        }
-    }
-}
+use tool_protocol::{contracts, Projects};
 
 #[test]
 fn open_and_release() {
@@ -37,7 +20,10 @@ fn open_and_release() {
     assert_eq!(first.root(), root);
     assert!(project_as_any(first.as_ref()).is::<FakeProject>());
     assert!(Arc::ptr_eq(&first, &projects.open(&root.join(".")).unwrap()));
-    assert_eq!(projects.open_in(&root, Some(".alternate")).err().unwrap(), "unavailable: .alternate");
+    assert_eq!(
+        projects.open_in(&root, Some(".alternate")).err().unwrap(),
+        "unavailable: .alternate"
+    );
     assert_eq!(*opened.lock().unwrap(), [root.clone()]);
     drop(first);
     assert!(table.release(&root));
@@ -56,16 +42,31 @@ fn shutdown() {
     assert!(table.roots().is_empty());
     table.close_all();
     closer.join().unwrap();
-    assert_eq!(projects.open_in(&root, None).err().unwrap(), "The server is shutting down.");
+    assert_eq!(
+        projects.open_in(&root, None).err().unwrap(),
+        "The server is shutting down."
+    );
 }
 
 #[test]
-fn index_boundary() {
-    let root = std::env::current_dir().unwrap();
-    let anchor = RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None };
-    assert_eq!(index_root_admission(&anchor, &root), None);
-    let outside = anchor.root.parent().unwrap();
-    let reason = index_root_admission(&anchor, outside).unwrap();
-    assert!(reason.contains(&anchor.root.display().to_string()));
-    assert!(reason.contains(&outside.display().to_string()));
+fn opens() {
+    let opener = open_fake_project();
+    let table = OpenProjects::new(
+        Arc::new(move |root| {
+            if root.ends_with("closed") {
+                Err("closed".into())
+            } else {
+                opener(root)
+            }
+        }),
+        None,
+    )
+    .with_opener_in(Arc::new(|root, name| {
+        if name == "bad" {
+            Err("unavailable: bad".into())
+        } else {
+            open_fake_project()(root)
+        }
+    }));
+    contracts::projects(&table, &std::env::current_dir().unwrap().canonicalize().unwrap());
 }

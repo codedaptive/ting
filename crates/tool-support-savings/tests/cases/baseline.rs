@@ -1,4 +1,4 @@
-use crate::count_tokens_saved::TestSavings;
+use tool_protocol::contracts::TestSavings;
 use shared::test_support::TempDir;
 use tool_support_savings::count_tokens_saved;
 #[test]

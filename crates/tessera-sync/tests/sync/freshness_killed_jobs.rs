@@ -5,7 +5,8 @@ use std::process::Command;
 use std::time::Duration;
 
 use ::index_project::{build_project_index, sync_project_index};
-use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
+use ::index_types::IndexOptions;
+use index_data::{IndexPhase, IndexProgress};
 use ::store_location::database_path;
 use ::store_types::IndexCompletion;
 use ::store_handle::Store;

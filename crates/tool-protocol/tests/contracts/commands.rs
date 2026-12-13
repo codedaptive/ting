@@ -1,4 +1,6 @@
-use super::{cli::minimal, projects::Table};
+use super::cli::minimal;
+use tool_protocol::contracts;
+use project_fake::Table;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tool_protocol::{
@@ -63,12 +65,10 @@ fn answers() {
 #[test]
 fn selection() {
     let mut request: CliCommandRequest = serde_json::from_value(minimal()).unwrap();
-    assert!(!Command.picks_its_own_index());
-    assert_eq!(Command.own_index_root(&request), None);
-    assert!(Picker.picks_its_own_index());
-    assert_eq!(Picker.own_index_root(&request), None);
+    contracts::cli_command(&Command, &request, false, None);
+    contracts::cli_command(&Picker, &request, true, None);
     request.start_is_root = true;
-    assert_eq!(Picker.own_index_root(&request), Some(request.start));
+    contracts::cli_command(&Picker, &request, true, Some(&request.start));
 }
 
 struct Gate;
@@ -94,9 +94,11 @@ fn gate() {
     let gate: &dyn CliIndexGate = &Gate;
     let root = Path::new("/repo");
     let nested = root.join("nested");
-    assert!(gate.uncovered("blast", &nested, root, Some("other"), &Table));
-    assert!(!gate.uncovered("blast", root, root, Some("other"), &Table));
-    assert!(!gate.uncovered("blast", &nested, root, None, &Table));
-    assert!(!gate.uncovered("node", &nested, root, Some("other"), &Table));
-    assert!(!gate.uncovered("blast", &nested, Path::new("/"), Some("other"), &Table));
+    contracts::cli_index_gate(gate, &Table, root, &[
+        ("blast", &nested, Some("other"), true),
+        ("blast", root, Some("other"), false),
+        ("blast", &nested, None, false),
+        ("node", &nested, Some("other"), false),
+    ]);
+    contracts::cli_index_gate(gate, &Table, Path::new("/"), &[("blast", &nested, Some("other"), false)]);
 }

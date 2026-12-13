@@ -104,7 +104,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let options = IndexOptions { threads: 1, window: 1, resolve: false, ..IndexOptions::default() };
         let mut changed = false;
         index_repo(&root, &store, &options, &mut NoSearchSink, &mut |progress| {
-            if !changed && progress.phase == ::index_types::IndexPhase::Parsing {
+            if !changed && progress.phase == index_data::IndexPhase::Parsing {
                 write(&root, "Package.swift", "// no framework dependency\n");
                 changed = true;
             }

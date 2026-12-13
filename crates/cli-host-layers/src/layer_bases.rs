@@ -1,6 +1,7 @@
 //! `layer_bases`: the registered base stack under a root.
 
-use ::builder::registry::{ProjectKind, ProjectLayer};
+use ::builder::registry::ProjectLayer;
+use index_data::ProjectKind;
 use std::path::{Path, PathBuf};
 
 /// The most bases a stack is followed through. Registration refuses a base whose chain leads back to the root

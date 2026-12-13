@@ -24,7 +24,7 @@ fn one_root_holds_a_row_per_data_folder_each_from_its_own_opener() {
     assert!(Arc::ptr_eq(&own, &named_own) && Arc::ptr_eq(&own, &unset));
     assert!(!Arc::ptr_eq(&x, &y) && !Arc::ptr_eq(&own, &x));
     assert_eq!(own.root(), a.as_path());
-    assert_eq!(x.root(), a.join(".ccting-x").as_path());
+    tool_protocol::contracts::project_handle(x.as_ref(), &a);
     assert_eq!(*names.lock().unwrap(), [".ccting-x", ".ccting-y"]);
     assert_eq!(counts.get(), (3, 0));
     assert_eq!(table.roots(), vec![a.clone(), a.clone(), a]);

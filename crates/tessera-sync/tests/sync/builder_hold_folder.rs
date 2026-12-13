@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::builder_registry::ProjectKind;
+use index_data::ProjectKind;
 use ::builder_protocol::{EnsureOutcome, InitAnswer};
 use ::builder_process_client::{BuilderClient, LayerReadiness};
 use ::store_location::{database_path, database_path_in, DEFAULT_INDEX_DIR};

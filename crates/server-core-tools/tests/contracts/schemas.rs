@@ -63,6 +63,8 @@ fn listing_filters_in_registration_order() {
         let schema = json!({"properties":{"projectPath":{}}, "required":"malformed"});
         registry.register(Box::new(Schema(name, schema)));
     }
+    tool_protocol::contracts::tool(registry.get("node").unwrap());
+    tool_protocol::contracts::tool_listing(&Listing(&["explore"]), &["explore"]);
     let defaults = registry.listed_definitions(&Listing(&["explore"]));
     assert_eq!(defaults.len(), 1);
     assert_eq!(defaults[0]["name"], "explore");

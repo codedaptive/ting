@@ -4,7 +4,8 @@ use std::time::Instant;
 
 use index_types::elapsed_ms;
 use crate::file_bundle::FileBundle;
-use index_types::{IndexPhase, IndexProgress, IndexResult};
+use index_types::IndexResult;
+use index_data::{IndexPhase, IndexProgress};
 use ::store::BatchReport;
 use ::store::StoreError;
 

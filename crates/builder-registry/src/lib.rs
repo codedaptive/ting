@@ -13,7 +13,7 @@ mod settle;
 mod sweep;
 pub use base::{copy_in_applies, register_project_over, register_project_over_with};
 pub use judge::{judge_root, TeardownVerdict};
-pub use layers::{project_layer_of, ProjectKind, ProjectLayer};
+pub use layers::{project_layer_of, ProjectLayer};
 pub use lock::{is_stale_record_lock, next_pause, with_record_lock};
 pub use merge::{merge_record, RegisterOptions, PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
 pub use paths::{layer_path, record_path, registry_dir};

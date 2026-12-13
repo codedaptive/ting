@@ -1,7 +1,7 @@
 use cli_index_progress::verbose_progress;
 use ::cli_support::ASCII_GLYPHS;
-use ::index::IndexPhase;
-use ::index::IndexProgress;
+use index_data::IndexPhase;
+use index_data::IndexProgress;
 use std::io::{self, Write};
 
 fn feed(state: &mut (Option<IndexPhase>, i64), elapsed: f64, p: IndexProgress, out: &mut Vec<u8>) {

@@ -1,5 +1,8 @@
 # Tool protocol
 
+The `contracts` feature exposes the checks below to development dependencies.
+The tests for the real services and their stand-ins supply the fixture and expected answers.
+
 ## ToolResult and ToolContent
 
 - ToolResult::text wraps even empty text in one successful text item → tests/contracts/result.rs::one_text_item
@@ -26,9 +29,9 @@
 - Default sync_racing returns Done with the result of sync_within → tests/contracts/fresh.rs::race
 - Default sync_within and sync_racing preserve lock, builder and missing-builder errors → tests/contracts/fresh.rs::errors
 - Default sync_paths reports NoBuilder for empty and nonempty lists → tests/contracts/fresh.rs::paths
-- A default race without a bound-aware override forwards the root once and preserves the count → tests/contracts/fresh.rs::counts
-- StillRunning has no immediate result and delivers the eventual count or failure → ../server-core-fresh/tests/contracts/main.rs::delayed_answer
-- StillRunning disconnects if the worker ends without an answer → ../server-core-fresh/tests/contracts/main.rs::disconnected
+- An immediate sync forwards the root once for each of the three waiting modes → tests/contracts/fresh.rs::counts
+- StillRunning has no immediate result and delivers the eventual count or failure → tests/contracts/pending.rs::delayed_answer
+- StillRunning disconnects if the worker ends without an answer → tests/contracts/pending.rs::disconnected
 
 - hold and both sync requests use the same root and selected folder → ../server-host-builder/tests/contracts/folders.rs::new_in_asks_every_builder_call_in_its_folder
 - sync_now counts additions, modifications and removals and returns zero for another writer → ../server-host-builder/tests/contracts/sync.rs::sync_now_counts_the_files_the_sync_added_modified_or_removed
@@ -60,8 +63,10 @@
 - ToolListing::is_listed checks exact names and rejects absent names → tests/contracts/session.rs::initial
 - Projects::open returns a handle for the process folder or reports failure → tests/contracts/projects.rs::opens
 - Projects::open_in distinguishes unset, named and unavailable request folders → tests/contracts/projects.rs::opens
-- ProjectHandle::root identifies the opened root → tests/contracts/projects.rs::opens
+- ProjectHandle::root matches each path opened, including a second root and named folders → tests/contracts/projects.rs::opens
 - Each registered tool supplies a definition under its invocation name, with projectPath required on listing → ../cli-registry/tests/cases/tool_registry_tests.rs::zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required
+
+- A registry may replace a stale definition name while the tool key stays stable → ../server-core-tools/tests/contracts/schemas.rs::replacement_keeps_the_registered_name_and_position
 
 ## CLI interfaces
 
@@ -70,12 +75,19 @@
 - A command may pick its own index or decline to pick a root → tests/contracts/commands.rs::selection
 - CliIndexGate::uncovered can reject a start for one tool, root and folder while allowing other calls → tests/contracts/commands.rs::gate
 - CliIndexGate checks coverage only for tools that require it → ../cli-host-forms/tests/cases/tool_form_index_gate_tests.rs::rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under
+- Each registered command declines its own root for an empty request, only prompt-hook selects independently → ../cli-registry/tests/cases/tool_registry_tests.rs::zit_prompt_hook_is_a_cli_command_that_picks_its_own_index
 - A self-selecting command uses the indexed directory or declines a gated request → ../cli-host-hook/tests/cases/hook_planning.rs::rit_own_index_root_is_the_indexed_dir_for_a_structural_prompt_and_none_when_gated_out
 
 ## SavingsSession
 
-- counts distinguishes counted from uncounted sessions → tests/contracts/savings.rs::switches
-- line_on reports the display switch independently → tests/contracts/savings.rs::switches
-- credit returns no paths for an empty list, then new paths in rank order → tests/contracts/savings.rs::credits
-- credit skips repeated path and hash pairs and credits changed content → tests/contracts/savings.rs::credits
-- record accepts each answer with folder, verb and counts, including zero → tests/contracts/savings.rs::records
+- TestSavings::new starts counted, with the chosen line setting and no records → tests/contracts/savings.rs::accounts
+- counts distinguishes counted from uncounted sessions → tests/contracts/savings.rs::accounts
+- line_on reports the display switch independently → tests/contracts/savings.rs::accounts
+- credit returns no paths for an empty list, then new paths in rank order → tests/contracts/savings.rs::accounts
+- credit skips repeated path and hash pairs and credits changed content → tests/contracts/savings.rs::accounts
+- record accepts each answer with folder, verb and counts, including zero → tests/contracts/savings.rs::accounts
+
+## Wave 2 removes
+
+Remove `ProjectHandle: Any`, `project_as_any` and all downcasts to `IndexedProject`.
+Tools will use project accessors instead.

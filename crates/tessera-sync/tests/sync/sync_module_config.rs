@@ -9,7 +9,8 @@ use std::path::Path;
 
 use ::index_build::engine_test_support::{built, put};
 use ::index_engine::sync_paths;
-use ::index_types::{IndexOptions, IndexPhase, ResolutionOutcome};
+use ::index_types::{IndexOptions, ResolutionOutcome};
+use index_data::IndexPhase;
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
 use ::repo_state_git::git::temp_dir;

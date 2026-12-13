@@ -53,7 +53,7 @@ impl Drop for ForeignProcess {
     }
 }
 
-fn build(client: &BuilderClient, root: &str, init: bool, quiet: bool) -> ::builder_protocol::BuildAnswer {
+fn build(client: &BuilderClient, root: &str, init: bool, quiet: bool) -> index_data::IndexResult {
     if init {
         let InitAnswer::Built { build, .. } = client.init_in(root, ALT).unwrap() else {
             panic!("expected a new build")

@@ -1,6 +1,7 @@
 //! A stacked overlay records each worktree's revision and follows a moving middle layer.
 
-use ::builder_registry::{register_project_over, ProjectKind, RegisterOptions};
+use ::builder_registry::{register_project_over, RegisterOptions};
+use index_data::ProjectKind;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;

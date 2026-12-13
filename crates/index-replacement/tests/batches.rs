@@ -1,7 +1,8 @@
 use index_build::engine_test_support::{built, put};
 use index_replacement::reextract;
 use index_sync::{SyncResult, SyncRun};
-use index_types::{new_index_result, IndexOptions, IndexProgress};
+use index_types::{new_index_result, IndexOptions};
+use index_data::IndexProgress;
 use std::{collections::HashSet, sync::atomic::AtomicBool, time::Instant};
 use store::Store;
 

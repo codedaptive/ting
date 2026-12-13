@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use index_types::{IndexPhase, IndexProgress};
+use index_data::{IndexPhase, IndexProgress};
 use ::source_files::scan_directory_with_options;
 use ::source_files::ScanConfig;
 use ::source_files::ScanSkipStats;

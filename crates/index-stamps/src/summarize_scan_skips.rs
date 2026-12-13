@@ -1,6 +1,6 @@
 //! `summarize_scan_skips`: discovery's unsupported-file total and most frequent extensions.
 
-use index_types::UnsupportedExtensionCount;
+use index_data::UnsupportedExtensionCount;
 use ::source_files::ScanSkipStats;
 use ::shared::locale_compare;
 

@@ -17,6 +17,7 @@ source-files = { path = "../source-files" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 index = { path = "../index" }
 search = { path = "../search" }
 shared = { path = "../shared", features = ["test-support"] }

@@ -1,7 +1,7 @@
 //! A builder's `BuildAnswer` as the `IndexResult` the CLI's summary printer reads.
 
-use ::builder::BuildAnswer;
-use ::index::{IndexResult, IndexTimings, ResolutionOutcome};
+use index_data::{IndexResult as BuildAnswer, IndexTimings, ResolutionOutcome as WireResolution};
+use ::index::{IndexResult, ResolutionOutcome};
 
 /// `answer`'s counts, errors, warnings, success and cancellation as an `IndexResult`. The wire keeps only the
 /// build's total time, so every other timing is 0. A `resolution_error` is `ResolutionOutcome::Failed`; without
@@ -9,9 +9,9 @@ use ::index::{IndexResult, IndexTimings, ResolutionOutcome};
 /// would need invented), so the outcome is `NotRun` with a reason saying so; `print_index_result` reads neither.
 /// The unsupported-extension tally is not on the wire, so it is absent.
 pub fn index_result_from_build_answer(answer: &BuildAnswer) -> IndexResult {
-    let resolution = match &answer.resolution_error {
-        Some(error) => ResolutionOutcome::Failed { error: error.clone() },
-        None => ResolutionOutcome::NotRun { reason: "the builder's answer does not report resolution".to_string() },
+    let resolution = match &answer.resolution {
+        WireResolution::Failed { error } => ResolutionOutcome::Failed { error: error.clone() },
+        _ => ResolutionOutcome::NotRun { reason: "the builder's answer does not report resolution".to_string() },
     };
     IndexResult {
         success: answer.success,
@@ -28,7 +28,7 @@ pub fn index_result_from_build_answer(answer: &BuildAnswer) -> IndexResult {
         references_stored: answer.references_stored,
         errors: answer.errors.clone(),
         resolution,
-        timings: IndexTimings { total_ms: answer.total_ms, ..IndexTimings::default() },
+        timings: IndexTimings { total_ms: answer.timings.total_ms, ..IndexTimings::default() },
         warnings: answer.warnings.clone(),
     }
 }

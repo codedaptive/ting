@@ -14,4 +14,5 @@ tool-node-file = { path = "../tool-node-file" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

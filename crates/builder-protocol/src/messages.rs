@@ -1,4 +1,4 @@
-use crate::progress::BuildProgress;
+use index_data::IndexProgress;
 use serde::{Deserialize, Serialize};
 
 /// A reply or a push, written as the bare message (the fork's `BuilderToServer` union): a message with an `id` is a
@@ -60,7 +60,7 @@ pub enum BuilderPush {
     },
     Progress {
         request: u64,
-        progress: BuildProgress,
+        progress: IndexProgress,
     },
 }
 

@@ -1,5 +1,5 @@
 use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
-use tool_protocol::{FreshSync, FreshSyncError};
+use tool_protocol::{contracts::fresh_sync, FreshSyncError};
 use ::watch_sync::WatchSyncError;
 use server_host_builder::builder::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::{Path, PathBuf};
@@ -53,11 +53,7 @@ fn sync_paths_translates_the_builders_answer() {
     let paths = vec!["src/a.rs".to_string(), "../x.rs".to_string()];
     for (case, answer, expected) in rows {
         let builder = Arc::new(PathsBuilder { answer, asked: Mutex::new(Vec::new()) });
-        assert_eq!(
-            BuilderFreshSync::new(builder.clone()).sync_paths(Path::new("/fresh/root/../other"), &paths),
-            expected,
-            "{case}"
-        );
+        fresh_sync::paths(&BuilderFreshSync::new(builder.clone()), Path::new("/fresh/root/../other"), &paths, expected);
         assert_eq!(
             *builder.asked.lock().unwrap(),
             [(PathBuf::from("/fresh/root/../other"), paths.clone())],

@@ -1,7 +1,7 @@
 use crate::restart::when_up;
 use crate::state::{ClientShared, ClientState};
 use builder_protocol::BuilderRequest;
-use index::IndexProgress;
+use index_data::IndexProgress;
 use std::io::Write;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};

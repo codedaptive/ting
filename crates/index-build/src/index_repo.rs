@@ -5,7 +5,8 @@ use std::sync::atomic::AtomicBool;
 
 use crate::index_repo_with::index_repo_with;
 use crate::index_seams::IndexSeams;
-use index_types::{now_ms, IndexOptions, IndexProgress, IndexResult};
+use index_types::{now_ms, IndexOptions, IndexResult};
+use index_data::IndexProgress;
 use index_git::scope_digest;
 use ::search::SearchSink;
 use ::store::Store;

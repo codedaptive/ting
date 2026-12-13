@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use server_core_projects::projects::FakeProject;
+use project_fake::FakeProject;
 use tool_protocol::ProjectHandle;
 use shared::Language;
 

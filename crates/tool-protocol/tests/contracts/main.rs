@@ -2,6 +2,7 @@ mod cli;
 mod commands;
 mod fresh;
 mod paths;
+mod pending;
 mod projects;
 mod result;
 mod savings;

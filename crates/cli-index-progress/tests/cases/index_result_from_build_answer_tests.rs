@@ -1,6 +1,6 @@
 use cli_index_progress::index_result_from_build_answer;
-use ::builder::BuildAnswer;
-use ::index::{IndexResult, IndexTimings, ResolutionOutcome};
+use index_data::{IndexResult as BuildAnswer, IndexTimings, ResolutionOutcome as WireResolution};
+use ::index::{IndexResult, ResolutionOutcome};
 use ::shared::{ExtractionError, Severity};
 
 fn error() -> ExtractionError {
@@ -14,7 +14,12 @@ fn answer(success: bool, cancelled: bool, resolution_error: Option<&str>) -> Bui
     BuildAnswer {
         success, cancelled, files_discovered: 9, files_indexed: 5, files_unsupported: 2, files_skipped: 1,
         files_errored: 1, nodes_created: 40, edges_created: 31, references_stored: 12, errors: vec![error()],
-        resolution_error: resolution_error.map(str::to_string), total_ms: 1250.5, warnings: vec!["sidecar down".into()],
+        files_skipped_unsupported: None, top_unsupported_extensions: None,
+        resolution: match resolution_error {
+            Some(error) => WireResolution::Failed { error: error.into() },
+            None => WireResolution::NotRun { reason: String::new() },
+        },
+        timings: IndexTimings { total_ms: 1250.5, ..Default::default() }, warnings: vec!["sidecar down".into()],
     }
 }
 

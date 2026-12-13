@@ -1,4 +1,5 @@
-use crate::layers::{ProjectKind, ProjectLayer};
+use crate::layers::ProjectLayer;
+use index_data::ProjectKind;
 use crate::paths::invalid_input;
 use crate::records::RegisteredProject;
 use std::io;

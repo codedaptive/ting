@@ -4,8 +4,10 @@
 use super::builder_slot::{client, running, slot, BuilderSlot};
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, SeedOutcome, SyncAnswer};
+use ::builder::registry::RegisteredProject;
+use index_data::ProjectKind;
+use ::builder::{BuilderFreshness, CatchUpOutcome, InitAnswer, SeedOutcome};
+use index_data::{IndexResult, IndexProgress, SyncResult};
 use ::tool_protocol::PathsSync;
 use std::path::Path;
 use std::time::Duration;
@@ -27,7 +29,7 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.run_maintenance())
     }
 
-    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncResult>, ::watch_sync::WatchSyncError>> {
         self.sync_in(root, None)
     }
 
@@ -35,7 +37,7 @@ impl ProjectBuilder for BuilderOnDemand {
         &self,
         root: &Path,
         folder: Option<&str>,
-    ) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+    ) -> Option<Result<Option<SyncResult>, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder))
     }
 
@@ -78,7 +80,7 @@ impl ProjectBuilder for BuilderOnDemand {
         root: &Path,
         folder: Option<&str>,
         quiet: bool,
-    ) -> Option<Result<BuildAnswer, ::watch_sync::WatchSyncError>> {
+    ) -> Option<Result<IndexResult, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.index_in(&root.to_string_lossy(), folder, quiet))
     }
 
@@ -86,10 +88,10 @@ impl ProjectBuilder for BuilderOnDemand {
         &self,
         root: &Path,
         folder: Option<&str>,
-        progress: &mut dyn FnMut(&BuildProgress),
+        progress: &mut dyn FnMut(&IndexProgress),
     ) -> Option<Result<InitAnswer, ::watch_sync::WatchSyncError>> {
         let root = root.to_string_lossy();
-        Some(client(self)?.init_in_with_progress(&root, folder, &mut |p| progress(&BuildProgress::from(p))))
+        Some(client(self)?.init_in_with_progress(&root, folder, progress))
     }
 
     fn index_with_progress(
@@ -97,10 +99,10 @@ impl ProjectBuilder for BuilderOnDemand {
         root: &Path,
         folder: Option<&str>,
         quiet: bool,
-        progress: &mut dyn FnMut(&BuildProgress),
-    ) -> Option<Result<BuildAnswer, ::watch_sync::WatchSyncError>> {
+        progress: &mut dyn FnMut(&IndexProgress),
+    ) -> Option<Result<IndexResult, ::watch_sync::WatchSyncError>> {
         let root = root.to_string_lossy();
-        Some(client(self)?.index_in_with_progress(&root, folder, quiet, &mut |p| progress(&BuildProgress::from(p))))
+        Some(client(self)?.index_in_with_progress(&root, folder, quiet, progress))
     }
 
     fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
