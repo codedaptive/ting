@@ -5,7 +5,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let cases: Vec<_> = ["fold", "whole-tree"].into_iter().map(|name| {
             (name, std::thread::spawn(move || {
                 let (_tree, source, target) = worktrees(&format!("seed-mid-catch-up-{name}"));
-                let vcs = ::repo_state_git::GitVcs::default();
+                let vcs = ::ccvcslib::GitVcs::default();
                 let options = ::index_types::IndexOptions { git: Some(&vcs), threads: 1, files_per_batch: 1, resolve: false, ..Default::default() };
                 let source_head = git(&source, &["rev-parse", "HEAD"]);
                 assert!(::index_project::build_project_index(&source, &database_path(&source), &options, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");

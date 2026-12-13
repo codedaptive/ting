@@ -9,7 +9,7 @@ use index_changes::heal_zero_node_rows;
 use crate::job_mark::JobMark;
 use index_changes::never_parsed;
 use index_git::scope_digest;
-use ::repo_state::engine::merge_candidates::merge_candidates;
+use ::repo_state_candidates::merge_candidates::merge_candidates;
 use crate::run_sync::run_sync;
 use index_sync::SyncRun;
 use crate::sync_scope::SyncScope;

@@ -1,4 +1,5 @@
-use repo_state_freshness::{changes_since_index, ChangesSinceIndexOptions, PendingChangeCounts};
+use repo_state_freshness::{changes_since_index, ChangesSinceIndexOptions};
+use source_index_api::PendingChangeCounts;
 use shared::test_support::TempDir;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};

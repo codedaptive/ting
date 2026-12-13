@@ -12,7 +12,7 @@ mod integration {
     // `current_exe()`, which here is the test harness.
     #[test]
     fn zit_the_state_dirs_server_is_reached_or_the_reason_is_the_error() {
-        let _measurements = ::repo_state::measurement_test_lock();
+        let _measurements = ::repo_state_freshness::measurement_test_lock();
         let tmp = TempDir::new("bot-reach");
         let in_state = |dir: &std::path::Path| ServeEnv {
             state_dir: Some(dir.display().to_string()),

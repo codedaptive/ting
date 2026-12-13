@@ -9,6 +9,7 @@ serde_json.workspace = true
 shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
+vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

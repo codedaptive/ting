@@ -11,4 +11,4 @@ shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

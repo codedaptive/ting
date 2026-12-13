@@ -2,7 +2,7 @@
 
 use super::open_projects_folder_key::folder_key;
 use super::{OpenProject, OpenProjects, ProjectHandle, ProjectTable};
-use ::shared_git::canonical_with_missing_tail;
+use vcs_worktree::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;

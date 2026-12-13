@@ -1,6 +1,6 @@
 //! `measure_pending`: how many source files the open project's index has not caught up with.
 
-use ::repo_state::count_changes_since_index;
+use repo_state_freshness::count_changes_since_index;
 
 use crate::measure_pending_with::measure_pending_with;
 use tool_support_project::IndexedProject;

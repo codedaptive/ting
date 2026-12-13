@@ -9,12 +9,12 @@ cli-index-progress = { path = "../cli-index-progress" }
 cli-support = { path = "../cli-support" }
 extract-base = { path = "../extract-base" }
 index = { path = "../index" }
-repo-state = { path = "../repo-state" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+source-index-api = { path = "../source-index-api" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

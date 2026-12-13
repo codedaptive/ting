@@ -4,7 +4,7 @@ use crate::paths::{invalid_input, layer_path};
 use crate::records::RegisteredProject;
 use crate::register::register_project_with;
 use builder_seed::discard_replaced_index;
-use repo_state::{Vcs, VcsError};
+use ccvcslib::{Vcs, VcsError};
 use shared_paths::canonical_path;
 use std::collections::HashSet;
 use std::io;

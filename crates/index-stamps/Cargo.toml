@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccvcslib.workspace = true
 extract-base = { path = "../extract-base" }
 index-frameworks = { path = "../index-frameworks" }
 index-git = { path = "../index-git" }
 index-status = { path = "../index-status" }
 index-types = { path = "../index-types" }
-repo-state = { path = "../repo-state" }
 resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
 shared = { path = "../shared" }

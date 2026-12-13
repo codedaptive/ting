@@ -6,18 +6,18 @@ publish.workspace = true
 
 [dependencies]
 builder = { path = "../builder" }
+ccvcslib.workspace = true
 cli-index-notices = { path = "../cli-index-notices" }
 cli-index-offers = { path = "../cli-index-offers" }
 cli-index-progress = { path = "../cli-index-progress" }
 cli-support = { path = "../cli-support" }
 index = { path = "../index" }
-repo-state = { path = "../repo-state" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
+vcs-worktree = { path = "../vcs-worktree" }
 watcher = { path = "../watcher" }
 
 [dev-dependencies]

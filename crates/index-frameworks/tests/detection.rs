@@ -1,5 +1,5 @@
 use index_frameworks::{detect_framework_names_stamped, DetectionContext};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 
 fn write(root: &std::path::Path, rel: &str, body: &str) {
     let path = root.join(rel);
@@ -9,7 +9,7 @@ fn write(root: &std::path::Path, rel: &str, body: &str) {
 
 #[test]
 fn detect_framework_names_stamped_gives_the_names_and_the_probed_markers_state() {
-    let root = temp_dir("detect-frameworks-stamped");
+    let root = TempDir::new("detect-frameworks-stamped");
     write(&root, "Package.swift", "// dependency: vapor\n");
     write(&root, "Sources/App/main.swift", "func main() {}\n");
     let files = vec!["Package.swift".to_string(), "Sources/App/main.swift".to_string()];

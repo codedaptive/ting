@@ -6,7 +6,7 @@ publish.workspace = true
 
 [dependencies]
 cli-support = { path = "../cli-support" }
-repo-state = { path = "../repo-state" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }

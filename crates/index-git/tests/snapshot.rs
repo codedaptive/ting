@@ -1,26 +1,25 @@
 //! Fixtures for the git state tests: a store and a fake version-control system.
 
-use ::repo_state::git::fake_vcs::FakeVcs;
-use ::repo_state::git::temp_dir;
-use ::repo_state::git::test_dir::TestDir;
-use ::repo_state::{Revision, VcsError};
+use vcs_fake::Repository;
+use shared::test_repo::TempDir;
+use ccvcslib::{Revision, VcsError};
 use ::store::Store;
 use index_git::*;
 use std::path::Path;
 
-fn store(name: &str) -> (TestDir, Store) {
-    let dir = temp_dir(name);
+fn store(name: &str) -> (TempDir, Store) {
+    let dir = TempDir::new(name);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     (dir, store)
 }
 
-fn git(head: &'static str, paths: Option<&'static [&'static str]>) -> FakeVcs {
-    FakeVcs {
-        revision: Box::new(move |_| paths.map(|_| Revision(head.into())).ok_or(VcsError::Unavailable)),
-        dirty_paths: Box::new(move |_| {
+fn git(head: &'static str, paths: Option<&'static [&'static str]>) -> Repository {
+    Repository {
+        revision: Some(paths.map(|_| Revision(head.into())).ok_or(VcsError::Unavailable)),
+        dirty_paths: Some({
             paths.map(|paths| paths.iter().map(|path| (*path).to_string()).collect()).ok_or(VcsError::Unavailable)
         }),
-        ..FakeVcs::default()
+        ..Repository::default()
     }
 }
 

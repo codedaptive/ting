@@ -21,7 +21,7 @@ fn names(reply: &Value) -> Vec<&str> {
 
 #[test]
 fn the_state_dirs_server_is_found_and_its_session_takes_this_processs_allowlist() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-state");
     let daemon = start(&tmp.path, VERSION);
     let env = ServeEnv {
@@ -41,7 +41,7 @@ fn the_state_dirs_server_is_found_and_its_session_takes_this_processs_allowlist(
 
 #[test]
 fn a_named_socket_is_used_without_the_state_dir() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-socket");
     let daemon = start(&tmp.path, VERSION);
     let env = ServeEnv {
@@ -56,7 +56,7 @@ fn a_named_socket_is_used_without_the_state_dir() {
 
 #[test]
 fn a_silent_socket_another_version_or_a_bad_state_dir_is_a_failure() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-fail");
     let env = ServeEnv::default();
     let nothing = tmp.path.join("nothing.sock");

@@ -1,6 +1,6 @@
 use builder::{take_stop_graces, BuilderQueue, SystemClock};
 use builder_process_host::{run_builder, BuilderProcessOptions};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use serde_json::Value;
 use std::{
     fs,
@@ -39,7 +39,7 @@ fn options(dir: &Path) -> BuilderProcessOptions {
 
 #[test]
 fn ready_precedes_replies_and_eof_drains_even_the_unterminated_last_request() {
-    let parent = temp_dir("builder-process");
+    let parent = TempDir::new("builder-process");
     let dir = parent.join("new-state");
     let out = Output::default();
     let input = br#"{"id":1,"op":"caughtUp","root":"/a"}
@@ -69,7 +69,7 @@ fn ready_precedes_replies_and_eof_drains_even_the_unterminated_last_request() {
 #[test]
 fn a_signal_observed_at_close_overrides_the_normal_pipe_grace() {
     for signalled in [false, true] {
-        let dir = temp_dir("shutdown");
+        let dir = TempDir::new("shutdown");
         let mut opts = options(&dir);
         let me = std::thread::current().id();
         opts.stop_signal = Some(Arc::new(move || signalled && std::thread::current().id() == me));
@@ -85,7 +85,7 @@ fn a_signal_observed_at_close_overrides_the_normal_pipe_grace() {
 #[cfg(unix)]
 #[test]
 fn a_live_foreign_builder_keeps_its_pid_file_and_the_new_process_never_sends_ready() {
-    let dir = temp_dir("foreign-builder");
+    let dir = TempDir::new("foreign-builder");
     let path = dir.join("builder.pid");
     let owner = serde_json::json!({"pid":std::os::unix::process::parent_id()}).to_string();
     fs::write(&path, &owner).unwrap();
@@ -97,7 +97,7 @@ fn a_live_foreign_builder_keeps_its_pid_file_and_the_new_process_never_sends_rea
 
 #[test]
 fn a_stale_pid_is_replaced_and_a_busy_queue_refuses_startup_without_leaking_the_lock() {
-    let dir = temp_dir("busy-queue");
+    let dir = TempDir::new("busy-queue");
     let queue = BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap();
     let mut opts = options(&dir);
     opts.queue_busy_wait = Duration::ZERO;
@@ -113,7 +113,7 @@ fn a_stale_pid_is_replaced_and_a_busy_queue_refuses_startup_without_leaking_the_
 
 #[test]
 fn a_stop_interrupts_the_queue_wait_without_sending_ready() {
-    let dir = temp_dir("busy-stop");
+    let dir = TempDir::new("busy-stop");
     let _queue = BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap();
     let mut opts = options(&dir);
     opts.stop_signal = Some(Arc::new(|| true));
@@ -125,7 +125,7 @@ fn a_stop_interrupts_the_queue_wait_without_sending_ready() {
 
 #[test]
 fn rit_a_lock_replaced_by_another_builder_is_not_removed_on_drop() {
-    let dir = temp_dir("state-lock-replaced");
+    let dir = TempDir::new("state-lock-replaced");
     let lock = builder_process_host::test_support::state_lock(&dir);
     let path = dir.join("builder.pid");
     fs::remove_file(&path).unwrap();

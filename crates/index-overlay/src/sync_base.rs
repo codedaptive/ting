@@ -8,7 +8,7 @@ use crate::overlay_error::OverlayError;
 use index_project::{sync_project_with_store, ProjectIndexError};
 use index_types::{IndexOptions, IndexProgress};
 use index_sync::SyncResult;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 use ::search::search::corpus::SearchWriter;
 use ::store::Store;
 use ::watcher::ChangeSet;

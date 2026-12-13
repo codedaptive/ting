@@ -6,7 +6,7 @@ publish.workspace = true
 
 [dependencies]
 graph = { path = "../graph" }
-repo-state = { path = "../repo-state" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true

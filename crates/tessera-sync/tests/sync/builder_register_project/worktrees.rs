@@ -16,7 +16,7 @@ pub(super) fn registration_worktrees(name: &str) -> (crate::support::TempTree, s
     (tree, main, wt)
 }
 
-pub(super) fn index_base(main: &Path, vcs: &::repo_state_git::GitVcs) {
+pub(super) fn index_base(main: &Path, vcs: &::ccvcslib::GitVcs) {
     let store = ::store_handle::Store::open_writer(&::store_location::database_path(main)).unwrap();
     let opts = ::index_types::IndexOptions {
         indexed_at: Some(1_000), threads: 1, files_per_batch: 1, git: Some(vcs),
@@ -28,14 +28,14 @@ pub(super) fn index_base(main: &Path, vcs: &::repo_state_git::GitVcs) {
     store.close().unwrap();
 }
 
-pub(super) fn assert_overlay_builds(main: &Path, wt: &Path, vcs: &::repo_state_git::GitVcs) {
+pub(super) fn assert_overlay_builds(main: &Path, wt: &Path, vcs: &::ccvcslib::GitVcs) {
     use ::store_overlay::LayeredStore;
     use ::store_handle::Store;
     let base_db = ::store_location::database_path(main);
     let overlay_db = ::store_location::database_path(wt);
     let base = Store::open_reader(&base_db).unwrap();
     let revision = base.content_revision().unwrap();
-    let commit = ::repo_state_git::Revision(base.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap().unwrap());
+    let commit = ::ccvcslib::Revision(base.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap().unwrap());
     let layer = LayeredStore::create(&overlay_db, Box::new(base)).unwrap();
     crate::support::write(wt, "a.rs", "pub fn worktree_marker() {}\n");
     let opts = ::index_types::IndexOptions {
@@ -50,7 +50,7 @@ pub(super) fn assert_overlay_builds(main: &Path, wt: &Path, vcs: &::repo_state_g
     assert!(!reopened.nodes_by_name("worktree_marker").unwrap().is_empty());
 }
 
-pub(super) fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: ProjectKind, vcs: &::repo_state_git::GitVcs) {
+pub(super) fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: ProjectKind, vcs: &::ccvcslib::GitVcs) {
     let opts = RegisterOptions { kind: Some(kind), base: Some(main.to_str().unwrap().into()), ..RegisterOptions::default() };
     ::builder_registry::register_project_over(state, wt, &opts, vcs).unwrap();
     let layer = project_layer_of(state, wt).unwrap();
@@ -64,7 +64,7 @@ pub(super) fn assert_first_layer(state: &Path, wt: &Path, main: &Path, kind: Pro
 pub(super) fn seeded_first_layer(kind: ProjectKind) {
     let (tree, main, wt) = registration_worktrees("registry-seeded-first-layer");
     let state = tree.root.join("state");
-    let vcs = ::repo_state_git::GitVcs::default();
+    let vcs = ::ccvcslib::GitVcs::default();
     index_base(&main, &vcs);
     let seeded = ::builder_seed::seed_from_sibling(&wt, &main, None, None).unwrap();
     assert!(::store_location::database_path(&wt).is_file());

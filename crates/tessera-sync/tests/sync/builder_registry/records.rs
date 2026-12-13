@@ -32,7 +32,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
                 if name == "dangling-git-file" {
                     let mut parent = rec.clone();
                     parent.root = root_string(&repo);
-                    assert_eq!(judge_root(&::repo_state_git::GitVcs::default(), &parent), TeardownVerdict::Live { common_dir: None });
+                    assert_eq!(judge_root(&::ccvcslib::GitVcs::default(), &parent), TeardownVerdict::Live { common_dir: None });
                 }
                 let expected = match name {
                     "seeded" => TeardownVerdict::Gone,
@@ -41,7 +41,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
                     "linked-git-file" => TeardownVerdict::Live { common_dir: Some(common) },
                     _ => unreachable!(),
                 };
-                assert_eq!(judge_root(&::repo_state_git::GitVcs::default(), &rec), expected, "{name}");
+                assert_eq!(judge_root(&::ccvcslib::GitVcs::default(), &rec), expected, "{name}");
             });
             if result.is_err() { failed.push(name); } else { eprintln!("{name}: PASS"); }
         }

@@ -5,9 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-repo-state = { path = "../repo-state" }
+ccvcslib.workspace = true
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }

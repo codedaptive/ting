@@ -1,14 +1,13 @@
 use index_git::INDEXED_AT_COMMIT_KEY;
 use index_overlay::{base_claim, overlay_changes, OverlayError, FOLD_IN_KEY};
-use repo_state::{
-    git::{fake_vcs::FakeVcs, temp_dir},
-    ChangeKind, ChangedPath, Revision,
-};
+use vcs_fake::Repository;
+use shared::test_repo::TempDir;
+use ccvcslib::{ChangeKind, ChangedPath, Revision};
 use store::Store;
 
 #[test]
 fn a_fold_prevents_a_new_base_claim_and_an_incomplete_job_is_reported() {
-    let dir = temp_dir("base");
+    let dir = TempDir::new("base");
     let store = Store::open_writer(&dir.join("base.db")).unwrap();
     assert!(matches!(base_claim(&store), Err(OverlayError::BaseMoving)));
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "head", 1).unwrap();
@@ -22,17 +21,17 @@ fn a_fold_prevents_a_new_base_claim_and_an_incomplete_job_is_reported() {
 
 #[test]
 fn an_absent_sparse_path_stays_in_the_base_while_deleted_or_dirty_paths_are_removed() {
-    let vcs = FakeVcs {
-        revision: Box::new(|_| Ok(Revision("head".into()))),
-        changed_between: Box::new(|_, _, _| {
+    let vcs = Repository {
+        revision: Some(Ok(Revision("head".into()))),
+        changed_between: Some(Box::new(|_, _, _| {
             Ok(vec![
                 ChangedPath { path: "sparse".into(), kind: ChangeKind::Changed },
                 ChangedPath { path: "edited".into(), kind: ChangeKind::Changed },
                 ChangedPath { path: "deleted".into(), kind: ChangeKind::Deleted },
             ])
-        }),
-        dirty_paths: Box::new(|_| Ok(vec!["edited".into(), "gone".into(), "added".into()])),
-        ..FakeVcs::default()
+        })),
+        dirty_paths: Some(Ok(vec!["edited".into(), "gone".into(), "added".into()])),
+        ..Repository::default()
     };
     let changes = overlay_changes(&vcs, std::path::Path::new("."), &Revision("base".into()), &|p| {
         matches!(p, "added" | "edited")

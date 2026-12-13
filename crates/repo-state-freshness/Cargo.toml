@@ -4,14 +4,17 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-repo-api = { path = "../repo-api" }
+source-index-api = { path = "../source-index-api" }
 repo-state-candidates = { path = "../repo-state-candidates" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 
 [dev-dependencies]
-repo-contract = { path = "../repo-contract" }
+source-index-reader = { path = "../source-index-reader" }
 shared = { path = "../shared", features = ["test-support"] }
 
 [features]

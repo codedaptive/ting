@@ -3,7 +3,8 @@
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
-use super::{CommitDistance, SiblingIndex};
+use super::SiblingIndex;
+use ccvcslib::Vcs;
 
 /// SPEC item 12, the fork's `pickFromEntries`: of the other worktrees with a complete index, the one whose commit is
 /// fewest commits from `own_root`'s. A distance that cannot be computed (either commit unknown) sorts after every
@@ -12,15 +13,15 @@ use super::{CommitDistance, SiblingIndex};
 pub fn pick_nearest_indexed_sibling(
     own_root: &Path,
     siblings: &[SiblingIndex],
-    distance: &dyn CommitDistance,
+    vcs: &dyn Vcs,
 ) -> Option<PathBuf> {
-    let own_commit = siblings.iter().find(|s| s.worktree == own_root).and_then(|s| s.commit.as_deref());
+    let own_commit = siblings.iter().find(|s| s.worktree == own_root).and_then(|s| s.commit.as_ref());
     let mut scored: Vec<(&Path, Option<u64>)> = siblings
         .iter()
         .filter(|s| s.indexed && s.worktree != own_root)
         .map(|s| {
-            let d = match (own_commit, s.commit.as_deref()) {
-                (Some(own), Some(theirs)) => distance.distance(own, theirs),
+            let d = match (own_commit, s.commit.as_ref()) {
+                (Some(own), Some(theirs)) => vcs.revision_distance(own_root, own, theirs).ok(),
                 _ => None,
             };
             (s.worktree.as_path(), d)

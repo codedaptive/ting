@@ -7,8 +7,8 @@ use ::shared::UNATTENDED_PROGRAM_NAME;
 use ::watcher::WatchProbe;
 use ::index::sync_hook_installed_in;
 use ::index::DEFAULT_SYNC_HOOKS;
-use ::repo_state::fake_vcs::FakeVcs;
-use ::repo_state::VcsError;
+use vcs_fake::Repository;
+use ccvcslib::VcsError;
 use std::collections::HashMap;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -16,12 +16,12 @@ use std::path::{Path, PathBuf};
 /// Answers the working-copy question from the repository on disk, so these tests run no real git for it: a
 /// folder holding `.git` is its own working-copy root, any other is not a working copy.
 /// The real-git path is proved by crates/tessera/tests/sync/git_hooks_real.rs.
-fn disk_vcs() -> FakeVcs {
-    FakeVcs {
-        working_copy_root: Box::new(|cwd| {
+fn disk_vcs() -> Repository {
+    Repository {
+        working_copy_root: Some(Box::new(|cwd| {
             if cwd.join(".git").is_dir() { Ok(cwd.to_path_buf()) } else { Err(VcsError::NotAWorkingCopy) }
-        }),
-        ..FakeVcs::default()
+        })),
+        ..Repository::default()
     }
 }
 

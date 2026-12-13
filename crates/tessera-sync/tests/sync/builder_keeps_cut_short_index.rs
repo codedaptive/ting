@@ -24,7 +24,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
                 git(&source, &["add", "."]);
                 git(&source, &["commit", "-q", "-m", "fixture"]);
                 git(&source, &["worktree", "add", "-q", "--detach", "../target"]);
-                let vcs = ::repo_state_git::GitVcs::default();
+                let vcs = ::ccvcslib::GitVcs::default();
                 let options = ::index_types::IndexOptions { git: Some(&vcs), threads: 1, files_per_batch: 1, resolve: false, ..Default::default() };
                 for root in [sibling.then_some(&source), finished.then_some(&target)].into_iter().flatten() {
                     assert!(::index_project::build_project_index(root, &database_path(root), &options, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");

@@ -1,10 +1,10 @@
 use builder_registry::{list_registered_projects, registry_dir};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::fs;
 
 #[test]
 fn listing_accepts_absent_nonce_and_skips_invalid_records() {
-    let tree = temp_dir("registry-list-invalid");
+    let tree = TempDir::new("registry-list-invalid");
     let state = &tree;
     let dir = registry_dir(state);
     fs::create_dir_all(&dir).unwrap();
@@ -39,7 +39,7 @@ fn listing_accepts_absent_nonce_and_skips_invalid_records() {
 
 #[test]
 fn listing_missing_or_unreadable_directory_is_empty() {
-    let tree = temp_dir("registry-list-missing");
+    let tree = TempDir::new("registry-list-missing");
     assert!(list_registered_projects(&tree).is_empty());
     fs::write(registry_dir(&tree), "not a directory").unwrap();
     assert!(list_registered_projects(&tree).is_empty());
@@ -47,7 +47,7 @@ fn listing_missing_or_unreadable_directory_is_empty() {
 
 #[test]
 fn listing_ignores_non_json_and_sorts_by_root() {
-    let tree = temp_dir("registry-list-order");
+    let tree = TempDir::new("registry-list-order");
     let dir = registry_dir(&tree);
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("a.json"), r#"{"root":"/zeta","commonDir":null,"flags":0,"registeredAt":"x"}"#).unwrap();

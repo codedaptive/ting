@@ -3,7 +3,7 @@
 use super::{resolve_depth, BlastArgs, CheckedBlast};
 use ::tool_support::queries_shared::{changed_files, ref_exists};
 use std::path::Path;
-use vcs::Vcs;
+use ccvcslib::Vcs;
 
 /// The checks of the fork's `runBlast` (blast/index.ts), in its order: format, depth, base ref, diff. Each failure
 /// is its guidance text as `Err`. The git reads (the base ref and the diff) happen here, outside the one-state read

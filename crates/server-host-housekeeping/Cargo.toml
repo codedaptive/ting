@@ -12,7 +12,7 @@ store = { path = "../store" }
 
 [dev-dependencies]
 builder = { path = "../builder" }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+repo-state-freshness = { path = "../repo-state-freshness", features = ["test-support"] }
 server-core = { path = "../server-core" }
 server-host-builder = { path = "../server-host-builder" }
 server-host-session = { path = "../server-host-session", features = ["test-support"] }

@@ -1,15 +1,12 @@
 # Repository boundaries
 
-- The real checkout relationships adapter meets the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::layout
 - detect_worktree_index_mismatch returns the linked root and its borrowed index: tests/borrowed.rs::flags_a_worktree_borrowing_the_main_checkout_index
-- git_common_dir identifies the shared store: tests/borrowed.rs::flags_a_worktree_borrowing_the_main_checkout_index
 - own root → no warning: tests/borrowed.rs::nothing_when_the_index_is_in_the_same_tree_or_a_subfolder_of_it
 - descendant of own root → no warning: tests/borrowed.rs::nothing_when_the_index_is_in_the_same_tree_or_a_subfolder_of_it
 - unversioned start → no mismatch: tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
 - index outside checkout → none: tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
 - index in subfolder → none: tests/borrowed.rs::nothing_outside_a_repository_or_for_a_plain_index_folder
 - different repositories → no mismatch: tests/borrowed.rs::nothing_for_a_nested_repository_the_parent_index_covers
-- git_common_dir on failure → none: tests/borrowed.rs::still_flags_when_a_common_dir_is_unknown
 - unconfirmed common directory still allows a warning: tests/borrowed.rs::still_flags_when_a_common_dir_is_unknown
 - locate_repository prefers a verified link: tests/location.rs::a_linked_checkout_identifies_its_repository_even_with_a_different_record
 - absent checkout with verified record → recorded store: tests/location.rs::only_an_absent_or_plain_checkout_can_fall_back_to_a_verified_record
@@ -33,3 +30,11 @@
 - worktree_mismatch_warning names both paths and the recovery command: tests/messages.rs::warning_names_both_trees_and_the_fix
 - worktree_mismatch_notice gives the remedy on one line: tests/messages.rs::notice_names_both_trees_and_the_fix_on_one_line
 - A prunable entry before a live checkout does not hide its identity: tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling
+- nested_repository_below returns a confirmed nested checkout: ../vcs-contract/tests/contract/main.rs::in_memory
+- nested_repository_below returns none for the same checkout: ../vcs-contract/tests/contract/main.rs::in_memory
+- nested_repository_below returns none without a candidate: ../vcs-contract/tests/contract/main.rs::in_memory
+- a broken index marker preserves the assumed repository: ../vcs-contract/tests/contract/main.rs::in_memory
+- locate_repository rejects an unavailable marker: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
+- locate_repository rejects a link without a common directory: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
+- locate_repository rejects a different store even with a good record: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record
+- classify_nested_repository_vcs loses the candidate when its own store fails: tests/location.rs::incomplete_or_failed_lookups_do_not_borrow_a_record

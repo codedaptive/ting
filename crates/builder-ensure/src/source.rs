@@ -4,7 +4,8 @@ use builder_holds::{HoldKey, ServiceShared, ServiceState};
 use builder_protocol::EnsureOutcome;
 use builder_queue::JobKind;
 use builder_seed::sibling_indexes;
-use repo_state::{git_worktree_root, list_git_worktrees, pick_nearest_indexed_sibling, GitCommitDistance};
+use vcs_worktree::working_copy_root;
+use repo_state_git::{list_git_worktrees, pick_nearest_indexed_sibling};
 use shared_git::default_vcs;
 use std::path::{Path, PathBuf};
 
@@ -15,11 +16,10 @@ use std::path::{Path, PathBuf};
 /// one across its slow git calls.
 pub(crate) fn nearest_source(path: &Path, folder: Option<&str>) -> Option<(PathBuf, PathBuf)> {
     let vcs = default_vcs();
-    let worktree = git_worktree_root(&vcs, path)?;
+    let worktree = working_copy_root(&vcs, path)?;
     let entries = list_git_worktrees(&vcs, &worktree)?;
     let siblings = sibling_indexes(&entries, &|p| is_rebuild_in_progress_in(p, folder), folder);
-    let distance = GitCommitDistance { vcs: &vcs, dir: worktree.clone() };
-    let source = pick_nearest_indexed_sibling(&worktree, &siblings, &distance)?;
+    let source = pick_nearest_indexed_sibling(&worktree, &siblings, &vcs)?;
     Some((worktree, source))
 }
 

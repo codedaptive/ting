@@ -25,7 +25,7 @@ fn a_non_local_address_exits_64_and_nothing_connects() {
 
 #[test]
 fn zit_the_operations_over_http() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-cmd-http");
     let repo = init_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");

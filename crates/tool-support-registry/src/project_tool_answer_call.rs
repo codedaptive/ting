@@ -3,7 +3,7 @@
 use crate::not_indexed_text::not_indexed_text;
 use crate::project_tool::ProjectTool;
 use crate::{admit_call_root, call_data_folder};
-use repo_state::{detect_worktree_index_mismatch, worktree_mismatch_notice, WorktreeIndexMismatch};
+use repo_state_worktrees::{detect_worktree_index_mismatch, worktree_mismatch_notice, WorktreeIndexMismatch};
 use serde_json::{json, Map, Value};
 use server_core::projects::ProjectHandle;
 use server_core::protocol::{FreshSync, ToolCall, ToolResult};

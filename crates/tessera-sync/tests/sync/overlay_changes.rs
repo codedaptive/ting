@@ -5,16 +5,16 @@ use std::path::Path;
 use std::rc::Rc;
 
 use ::index_overlay::overlay_changes;
-use ::repo_state_git::git::fake_vcs::FakeVcs;
-use ::repo_state_git::{ChangeKind, ChangedPath, Revision, VcsError};
+use vcs_fake::Repository;
+use ccvcslib::{ChangeKind, ChangedPath, Revision, VcsError};
 use ::watcher::ChangeSet;
 
-fn fake(diff: Vec<ChangedPath>, dirty: Vec<String>) -> FakeVcs {
-    FakeVcs {
-        revision: Box::new(|_| Ok(Revision("head".into()))),
-        changed_between: Box::new(move |_, _, _| Ok(diff.clone())),
-        dirty_paths: Box::new(move |_| Ok(dirty.clone())),
-        ..FakeVcs::default()
+fn fake(diff: Vec<ChangedPath>, dirty: Vec<String>) -> Repository {
+    Repository {
+        revision: Some(Ok(Revision("head".into()))),
+        changed_between: Some(Box::new(move |_, _, _| Ok(diff.clone()))),
+        dirty_paths: Some(Ok(dirty.clone())),
+        ..Repository::default()
     }
 }
 
@@ -22,7 +22,7 @@ fn path(name: &str, kind: ChangeKind) -> ChangedPath {
     ChangedPath { path: name.into(), kind }
 }
 
-fn changes(vcs: &FakeVcs, held: &[&str]) -> Result<ChangeSet, VcsError> {
+fn changes(vcs: &Repository, held: &[&str]) -> Result<ChangeSet, VcsError> {
     overlay_changes(vcs, Path::new("/repo/sub"), &Revision("base".into()), &|p| held.contains(&p))
 }
 
@@ -62,14 +62,14 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
     }
 
     cases.check_now("revision_error_is_returned_unchanged", || {
-        let vcs = FakeVcs { revision: Box::new(|_| Err(VcsError::Failed("revision failed".into()))), ..fake(vec![], vec![]) };
+        let vcs = Repository { revision: Some(Err(VcsError::Failed("revision failed".into()))), ..fake(vec![], vec![]) };
         assert_eq!(changes(&vcs, &[]), Err(VcsError::Failed("revision failed".into())));
         assert_eq!(*vcs.calls.borrow(), vec![("revision", Path::new("/repo/sub").to_path_buf())]);
     });
 
     cases.check_now("changed_between_error_is_returned_unchanged", || {
-        let vcs = FakeVcs {
-            changed_between: Box::new(|_, _, _| Err(VcsError::Failed("diff failed".into()))),
+        let vcs = Repository {
+            changed_between: Some(Box::new(|_, _, _| Err(VcsError::Failed("diff failed".into())))),
             ..fake(vec![], vec![])
         };
         assert_eq!(changes(&vcs, &[]), Err(VcsError::Failed("diff failed".into())));
@@ -80,7 +80,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check_now("dirty_paths_error_is_returned_unchanged", || {
-        let vcs = FakeVcs { dirty_paths: Box::new(|_| Err(VcsError::Failed("dirty failed".into()))), ..fake(vec![], vec![]) };
+        let vcs = Repository { dirty_paths: Some(Err(VcsError::Failed("dirty failed".into()))), ..fake(vec![], vec![]) };
         assert_eq!(changes(&vcs, &[]), Err(VcsError::Failed("dirty failed".into())));
         assert_eq!(*vcs.calls.borrow(), vec![
             ("revision", Path::new("/repo/sub").to_path_buf()),
@@ -92,12 +92,12 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
     cases.check_now("diff_receives_folder_base_and_returned_head_in_order", || {
         let received = Rc::new(RefCell::new(None));
         let captured = Rc::clone(&received);
-        let vcs = FakeVcs {
-            revision: Box::new(|_| Ok(Revision("actual-head".into()))),
-            changed_between: Box::new(move |folder, base, head| {
+        let vcs = Repository {
+            revision: Some(Ok(Revision("actual-head".into()))),
+            changed_between: Some(Box::new(move |folder, base, head| {
                 *captured.borrow_mut() = Some((folder.to_path_buf(), base.clone(), head.clone()));
                 Ok(vec![])
-            }),
+            })),
             ..fake(vec![], vec![])
         };
         assert_eq!(changes(&vcs, &[]), Ok(ChangeSet {

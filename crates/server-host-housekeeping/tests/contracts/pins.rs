@@ -81,7 +81,7 @@ fn start(state: &Path, builder: Arc<FakeBuilder>, idle: Option<Duration>) -> (Ar
 
 #[test]
 fn open_without_a_hold_is_retried_on_the_next_pass() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let (_tmp, root, state) = fixture("pinned-a1");
     let builder = Arc::new(fake(true));
     let (engine, jobs) = start(&state, builder.clone(), None);
@@ -109,7 +109,7 @@ fn open_without_a_hold_is_retried_on_the_next_pass() {
 
 #[test]
 fn stop_while_ensure_blocks_releases_a_late_hold() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let (_tmp, root, state) = fixture("pinned-a4");
     let (entered, waiting) = mpsc::channel();
     let (answer, blocked) = mpsc::channel();
@@ -131,7 +131,7 @@ fn stop_while_ensure_blocks_releases_a_late_hold() {
 
 #[test]
 fn idle_close_keeps_registry_pin_and_closes_unpinned_peer() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let (tmp, root, state) = fixture("pinned-idle");
     let builder = Arc::new(fake(false));
     let idle = Duration::from_secs(1);

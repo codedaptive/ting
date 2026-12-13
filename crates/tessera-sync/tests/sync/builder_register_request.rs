@@ -39,7 +39,7 @@ impl Fixture {
         git(&base, &["worktree", "add", "-q", "--detach", "../root", "HEAD"]);
         let root = std::fs::canonicalize(tree.root.join("root")).unwrap();
         let base = std::fs::canonicalize(base).unwrap();
-        let vcs = ::repo_state_git::GitVcs::default();
+        let vcs = ::ccvcslib::GitVcs::default();
         let store = Store::open_writer(&database_path(&base)).unwrap();
         let opts = ::index_types::IndexOptions { git: Some(&vcs), ..Default::default() };
         assert!(::index_build::index_repo(&base, &store, &opts, &mut ::index_search::NoSearchSink, &mut |_| {}, None).unwrap().success);

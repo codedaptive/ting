@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use ::repo_state::git::fake_vcs::FakeVcs;
-use ::repo_state::git::temp_dir;
+use vcs_fake::Repository;
+use shared::test_repo::TempDir;
 use index_git::scope_digest;
 
 const CONFIG: &str = ::source_files::PROJECT_CONFIG_FILENAME;
@@ -20,8 +20,8 @@ fn lay(root: &Path, files: &[(&str, &[u8])]) {
 
 #[test]
 fn scope_digest_changes_exactly_when_a_scope_file_content_changes() {
-    // FakeVcs::default() cannot name its rule files, so only the project config file and .gitignore vary here.
-    let vcs = FakeVcs::default();
+    // Repository::default() cannot name its rule files, so only the project config file and .gitignore vary here.
+    let vcs = Repository::default();
     let base: &[(&str, &[u8])] = &[(CONFIG, b"{}"), (IGNORE, b"gen.rs\n")];
     // (row, files before, files after, after under another root folder, digests equal)
     #[rustfmt::skip]
@@ -35,7 +35,7 @@ fn scope_digest_changes_exactly_when_a_scope_file_content_changes() {
         ("non-UTF-8 bytes that decode lossily to the same text: raw bytes are hashed", &[(IGNORE, b"\xff")], &[(IGNORE, b"\xfe")], false, false),
     ];
     for (i, (row, before, after, elsewhere, equal)) in rows.into_iter().enumerate() {
-        let dir = temp_dir(&format!("scope-digest-{i}"));
+        let dir = TempDir::new(&format!("scope-digest-{i}"));
         let first = dir.join("a");
         lay(&first, before);
         let digest_before = scope_digest(&vcs, &first);

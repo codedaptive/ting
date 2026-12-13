@@ -19,4 +19,4 @@ watch-sync = { path = "../watch-sync" }
 watcher = { path = "../watcher" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

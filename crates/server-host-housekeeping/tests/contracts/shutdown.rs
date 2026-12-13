@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 #[test]
 fn stopping_background_work_settles_live_measurements_and_closes_the_project_table() {
-    let _measurements = repo_state::measurement_test_lock();
+    let _measurements = repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("shutdown");
     let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)));
     let jobs = DaemonHousekeeping::start(&tmp.path, &engine, None);

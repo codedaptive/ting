@@ -7,8 +7,10 @@ publish.workspace = true
 [dependencies]
 builder-folder = { path = "../builder-folder" }
 builder-seed = { path = "../builder-seed" }
+ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
-repo-state = { path = "../repo-state" }
+repo-state-git = { path = "../repo-state-git" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -18,4 +20,4 @@ store = { path = "../store" }
 
 [dev-dependencies]
 builder-folder = { path = "../builder-folder", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

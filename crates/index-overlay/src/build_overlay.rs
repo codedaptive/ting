@@ -9,7 +9,7 @@ use crate::overlay_build_key::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use index_types::{now_ms, IndexOptions, IndexProgress};
 use index_sync::SyncResult;
 use index_git::INDEXED_AT_COMMIT_KEY;
-use ::repo_state::{Revision, Vcs};
+use ccvcslib::{Revision, Vcs};
 use ::store::schema::BASE_CONTENT_REVISION_KEY;
 use ::store::{LayeredStore, Store, StoreBatch};
 

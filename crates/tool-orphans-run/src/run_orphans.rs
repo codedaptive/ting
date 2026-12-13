@@ -13,7 +13,7 @@ use store::{FileReads, StoreError, SyncReads};
 use tool_support::completeness::NotIndexedCounts;
 use tool_support::handlers::format_refusal;
 use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus, ChangedSet};
-use vcs::{Revision, Vcs};
+use ccvcslib::{Revision, Vcs};
 
 /// The fork's `runOrphans`: the checks before the index is read (`checked`), each failure answered with its
 /// `Guidance` text; then index currency, whose failure is `ReadGuidance` with the unsynced paths as `used` and why its

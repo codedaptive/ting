@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 use crate::{read_checkpoint, AnswerCheckpoint, FreshWait};
 

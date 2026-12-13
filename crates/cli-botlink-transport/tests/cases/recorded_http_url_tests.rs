@@ -11,7 +11,7 @@ mod integration {
     // is the test harness.
     #[test]
     fn zit_the_recorded_port_of_the_reached_server_is_the_url() {
-        let _measurements = ::repo_state::measurement_test_lock();
+        let _measurements = ::repo_state_freshness::measurement_test_lock();
         let tmp = TempDir::new("bot-recorded-url");
         let ours = tmp.path.join("ours");
         let daemon = start(&ours, env!("CARGO_PKG_VERSION"));

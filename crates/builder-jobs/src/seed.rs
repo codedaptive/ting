@@ -2,7 +2,7 @@ use builder_holds::{HoldKey, ServiceShared};
 use builder_queue::QueuedJob;
 use builder_registry::{register_project_with, RegisterOptions};
 use builder_seed::{discard_replaced_index, seed_from_sibling, SeedError, SeedMethod, SeedResult};
-use repo_state::git_common_dir;
+use vcs_worktree::common_dir;
 use shared_git::default_vcs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -35,7 +35,7 @@ pub(crate) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), Wa
             let discard = |root: &std::path::Path| discard_replaced_index(root, folder);
             register_project_with(&shared.options.state_dir, target, options, &discard).map(|_| ())
         },
-        |target| git_common_dir(&default_vcs(), target),
+        |target| common_dir(&default_vcs(), target),
     )
 }
 

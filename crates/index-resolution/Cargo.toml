@@ -13,4 +13,4 @@ store = { path = "../store" }
 
 [dev-dependencies]
 index-extract = { path = "../index-extract" }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

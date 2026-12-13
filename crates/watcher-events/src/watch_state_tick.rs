@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use shared_git::{default_vcs, Vcs};
+use shared_git::default_vcs;
+use ccvcslib::Vcs;
 
 use super::degrade_reasons::root_gone_reason;
 use super::watch_state::WatchState;

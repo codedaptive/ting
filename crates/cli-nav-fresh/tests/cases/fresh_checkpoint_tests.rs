@@ -1,5 +1,6 @@
 use cli_nav_fresh::fresh_checkpoint;
-use repo_state::{fake_vcs::FakeVcs, Revision};
+use vcs_fake::Repository;
+use ccvcslib::Revision;
 use server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -50,7 +51,7 @@ fn run(
     races: Vec<FreshSyncRace>,
     timeout: u64,
 ) -> (Result<(AnswerCheckpoint, bool), String>, Vec<Duration>, Vec<u64>) {
-    let vcs = FakeVcs { revision: Box::new(|_| Ok(Revision("abc123".into()))), dirty_paths: Box::new(|_| Ok(vec![])), ..FakeVcs::default() };
+    let vcs = Repository { revision: Some(Ok(Revision("abc123".into()))), dirty_paths: Some(Ok(vec![])), ..Repository::default() };
     let sync = ScriptedSync { held: Mutex::new(Vec::new()), races: Mutex::new(races.into()), passed: Mutex::new(Vec::new()), clock: AtomicU64::new(100) };
     let mut measures: VecDeque<_> = measures.iter().copied().collect();
     let mut sleeps = Vec::new();

@@ -5,9 +5,9 @@ use std::path::Path;
 use std::process::Command;
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs_history::{ChangeKind, ChangedPath, Changes, ChangesSince, GitVcs, Revision, Vcs, VcsError};
+use ccvcslib::{ChangeKind, ChangedPath, Changes, ChangesSince, GitVcs, Revision, Vcs, VcsError};
 
-use crate::git_fixture::{commit_all, git_out};
+use shared::test_repo::{commit_all, git_out};
 
 fn changed(path: &str, kind: ChangeKind) -> ChangedPath {
     ChangedPath { path: path.into(), kind }

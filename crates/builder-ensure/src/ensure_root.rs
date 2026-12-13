@@ -5,8 +5,9 @@ use builder_holds::{hold_indexed, root_key, HoldKey, ServiceShared};
 use builder_protocol::EnsureOutcome;
 use builder_registry::project_layer_of;
 use builder_seed::is_abandoned_index;
-use repo_state::git_worktree_root;
-use shared_git::{canonical_path, default_vcs};
+use vcs_worktree::working_copy_root;
+use shared_paths::canonical_path;
+use shared_git::default_vcs;
 use shared::sensitive_path::validate_project_path_with_home;
 use std::path::{Path, PathBuf};
 use store::location::database_path_in;
@@ -92,7 +93,7 @@ pub fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Option<&s
 /// `root` is not `path`'s git worktree root or the project-path check refuses it (`sensitive_root`); else the
 /// worktree is seeded or cold-built over it.
 fn ensure_abandoned(shared: &ServiceShared, path: &Path, root: &Path, key: HoldKey) -> EnsureOutcome {
-    let own = git_worktree_root(&default_vcs(), path).is_some_and(|worktree| root_key(&worktree) == key.root);
+    let own = working_copy_root(&default_vcs(), path).is_some_and(|worktree| root_key(&worktree) == key.root);
     if !own || sensitive_root(shared, root) {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }

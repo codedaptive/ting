@@ -4,6 +4,7 @@ mod workers;
 
 use repo_state_freshness::measurement_test_support::*;
 use repo_state_freshness::*;
+use source_index_api::PendingChangeCounts;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};

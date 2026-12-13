@@ -5,9 +5,9 @@
 use std::path::Path;
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs_worktree::{GitVcs, Vcs, VcsError, WorkingCopyFiles};
+use ccvcslib::{GitVcs, Vcs, VcsError, WorkingCopyFiles};
 
-use crate::git_fixture::commit_all;
+use shared::test_repo::commit_all;
 
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()

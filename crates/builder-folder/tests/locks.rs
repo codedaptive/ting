@@ -1,14 +1,14 @@
 //! Named-folder acquisition keeps live alias holders and replaces independent copied records.
 
 use host_lock::writer::{WriterAcquire, WriterLockInfo};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 
 use builder_folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
 
 #[test]
 fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
     for lock_file in ["writer.pid", "rebuild.pid"] {
-        let root = temp_dir("acquire-in");
+        let root = TempDir::new("acquire-in");
         let taken = try_acquire_writer_lock_in(&root, Some("cg-alt"), "test", lock_file).unwrap();
         assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{lock_file}: {taken:?}");
         let path = std::fs::canonicalize(&root).unwrap().join("cg-alt").join(lock_file);
@@ -30,9 +30,9 @@ fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
 fn try_acquire_writer_lock_in_keeps_a_named_folder_alias_holder_but_replaces_a_copy() {
     use store::location::database_path_in;
 
-    let root_dir = temp_dir("acquire-named-root");
-    let alias_dir = temp_dir("acquire-named-alias");
-    let copy_dir = temp_dir("acquire-named-copy");
+    let root_dir = TempDir::new("acquire-named-root");
+    let alias_dir = TempDir::new("acquire-named-alias");
+    let copy_dir = TempDir::new("acquire-named-copy");
     let root = std::fs::canonicalize(&root_dir).unwrap();
     let alias = std::fs::canonicalize(&alias_dir).unwrap();
     let copy = std::fs::canonicalize(&copy_dir).unwrap();
@@ -79,7 +79,7 @@ use builder_folder::mark_writer_ready_in;
 
 #[test]
 fn mark_writer_ready_in_marks_only_this_process_record() {
-    let root = temp_dir("ready-in");
+    let root = TempDir::new("ready-in");
     let folder = Some("cg-alt");
     let path = root.join("cg-alt/writer.pid");
     let WriterAcquire::Acquired { info, .. } = try_acquire_writer_lock_in(&root, folder, "test", "writer.pid").unwrap()

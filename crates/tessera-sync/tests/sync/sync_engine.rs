@@ -21,7 +21,7 @@ use ::index_search::SinkCall;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ::index_git::INDEXED_DIRTY_PATHS_KEY;
 
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use crate::support::{git, snapshot, temp_tree, write};
 
 /// Rust (a call across two files), TypeScript, Swift, Python and yaml.

@@ -8,7 +8,7 @@ use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::SCOPE_DIGEST_KEY;
-use ::repo_state_git::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 use ::store_location::database_path;
 use ::store_handle::Store;
 

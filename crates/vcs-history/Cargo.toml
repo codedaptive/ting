@@ -4,11 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[dependencies]
-ccvcslib.workspace = true
-repo-api = { path = "../repo-api" }
-shared-git = { path = "../shared-git" }
+[package.metadata.ting]
+kind = "logic"
 
 [dev-dependencies]
-repo-contract = { path = "../repo-contract" }
+ccvcslib.workspace = true
 shared = { path = "../shared", features = ["test-support"] }

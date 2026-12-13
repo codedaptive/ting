@@ -2,8 +2,8 @@
 
 use ::shared::iso_utc;
 use ::shared::PROGRAM_NAME;
-use ::repo_state::worktree_mismatch_warning;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::worktree_mismatch_warning;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_support::text::megabytes_fixed_two;
 
 use super::index_build_label::index_build_label;

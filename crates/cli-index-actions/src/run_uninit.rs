@@ -6,7 +6,7 @@ use ::cli_support::ServeEnv;
 use ::server_host::control::request_project_uninit;
 use ::store::location::is_initialized;
 use ::index::remove_git_sync_hook_vcs;
-use ::repo_state::GitVcs;
+use ccvcslib::GitVcs;
 use ::index::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
 use std::path::Path;

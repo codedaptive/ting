@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
-use ::repo_state::GitVcs;
+use ccvcslib::GitVcs;
 use ::server_core_projects::projects::OpenProjects;
 use ::server_host_builder::builder::{BuilderOnDemand, ProjectBuilder};
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};

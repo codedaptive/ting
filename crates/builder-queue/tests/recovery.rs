@@ -2,7 +2,7 @@ mod support;
 
 use builder_queue::{test_support::row, BuilderQueue, BuilderQueueError, JobKind, QueuedJob};
 use queuekit::{wall_now_secs, DrainLease, QueueBackend, HLC};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use support::{open_queue, TestClock};
 use watch_sync::WatchSyncError;
 
@@ -68,7 +68,7 @@ fn lease_claims_a_written_job_after_its_initial_claim_failed() {
 
 #[test]
 fn a_dead_builders_lease_is_taken_once_its_heartbeat_is_older_than_the_3_s_ttl() {
-    let dir = temp_dir("queue-open-stale-lease");
+    let dir = TempDir::new("queue-open-stale-lease");
     let foreign = DrainLease::with_ttl(&dir, "ccting-builder", "dead-builder".into(), 15.0);
     assert!(foreign.try_acquire(wall_now_secs() - 3.5));
     let opened = BuilderQueue::open(&dir, TestClock::at(1_000));

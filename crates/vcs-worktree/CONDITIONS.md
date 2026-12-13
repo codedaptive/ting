@@ -1,6 +1,5 @@
-# vcs-worktree adapter and client reads
+# Worktree paths and Git integration checks
 
-- The real working tree adapter meets the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::working_tree
 
 ## Worktrees
 
@@ -62,6 +61,25 @@
 - indexed non-UTF-8 path stays byte-exact: tests/git/path_bytes.rs::uncommitted_paths_keep_the_bytes_of_a_non_utf8_name_only_in_the_index
 - untracked non-UTF-8 path has content id: tests/git/path_bytes.rs::uncommitted_paths_hash_an_untracked_file_whose_name_is_not_utf8
 
-## Other checkouts
 
-- Linked and nested checkout answers meet the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::other_checkouts
+
+## Resolving paths through Vcs
+
+- root_by_stat outside → none: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
+- root_by_stat below a folder marker → its checkout: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
+- root_by_stat below pointer files → nearest checkout: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
+- canonical_with_missing_tail follows an existing linked prefix before appending missing components: tests/roots.rs::resolves_a_symlink_before_walking_a_missing_tail
+- root_by_stat skips non-file markers: tests/roots.rs::a_git_fifo_is_not_a_root
+- nearest_existing_directory skips missing components: ../shared-git/tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- working_copy_root returns linked root: ../shared-git/tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- working_copy_root outside → none: ../shared-git/tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- common_dir returns shared store: ../shared-git/tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- is_same_or_below accepts equality: tests/roots.rs::containment_compares_whole_components
+- is_same_or_below accepts descendants: tests/roots.rs::containment_compares_whole_components
+- is_same_or_below rejects sibling prefixes: tests/roots.rs::containment_compares_whole_components
+- nearest_existing_directory on a file → parent directory: tests/roots.rs::files_resolve_to_their_parent_and_unavailable_reads_have_no_root
+- working_copy_root on unavailable client → none: tests/roots.rs::files_resolve_to_their_parent_and_unavailable_reads_have_no_root
+- common_dir on unavailable client → none: tests/roots.rs::files_resolve_to_their_parent_and_unavailable_reads_have_no_root
+- is_common_store accepts a verified store: ../repo-state-git/tests/listing.rs::the_common_directory_must_be_its_own_store
+- is_common_store rejects a descendant: ../repo-state-git/tests/listing.rs::the_common_directory_must_be_its_own_store
+- is_common_store rejects a failed read: ../repo-state-git/tests/listing.rs::missing_and_empty_listings_are_distinct

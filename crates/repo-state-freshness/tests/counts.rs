@@ -1,6 +1,7 @@
 mod support;
 
 use repo_state_freshness::*;
+use source_index_api::PendingChangeCounts;
 use shared::test_support::TempDir;
 use std::fs;
 use store::{Store, StoreBatch};
@@ -77,7 +78,11 @@ fn inline_reads_the_open_connection_while_the_worker_reports_a_missing_index() {
             .added,
         1
     );
-    let error = changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap_err();
+    let options = ChangesSinceIndexOptions::default();
+    let index = source_index_reader::IndexReader { store: &reader, options: &options };
+    use source_index_api::IndexChanges;
+    assert_eq!(index.count(&root).unwrap().added, 1);
+    let error = index.measure(&root).unwrap_err();
     assert!(matches!(error, store::StoreError::NoIndex {path: p} if p == path));
     assert!(!path.exists());
 }

@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use serde_json::{Map, Value};
 
 use ::server_core::protocol::ToolResult;
-use ::repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_support::project::IndexedProject;
 
 use super::node_answer::node_answer;

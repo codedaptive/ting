@@ -6,7 +6,7 @@ use ::index_overlay::{sync_base, FOLD_IN_KEY};
 use ::index_project::build_project_index;
 use ::index_git::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY};
 use ::index_types::IndexOptions;
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::store_location::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
 use ::store_types::IndexCompletion;

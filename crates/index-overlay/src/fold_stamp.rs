@@ -11,7 +11,7 @@ use crate::overlay_build_key::FOLD_IN_KEY;
 use index_engine::close_index_state;
 use index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use index_stamps::NOT_INDEXED_REMOVED_KEYS;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 use ::store::{Store, StoreBatch};
 
 /// Records the landed revision in one transaction: the dirty set under `plan.head` (the plan's dirty paths, those

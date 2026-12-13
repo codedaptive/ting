@@ -1,6 +1,6 @@
 //! `SyncScope`: the paths one sync reconciles, and how they were chosen.
 
-use ::repo_state::engine::sync_candidate::SyncCandidate;
+use ::repo_state_candidates::sync_candidate::SyncCandidate;
 
 /// What `sync_repo_counted` or `sync_paths_counted` hands `run_sync`.
 #[derive(Debug, Clone, PartialEq, Eq)]

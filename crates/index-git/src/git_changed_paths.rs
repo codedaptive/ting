@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The root-relative paths `vcs.dirty_paths` reports under `root` (modified, staged, deleted, renamed from and to,
 /// unmerged, untracked), in its order; `None` when it cannot answer (not a working copy, the system missing or

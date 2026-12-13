@@ -2,17 +2,17 @@ use std::path::{Path, PathBuf};
 
 use builder_admission::{admit_cold_build, ColdBuildRefusal};
 
-use ::repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 
 // Fork seed.ts:798-809 (4fdda779): moved, then git for a plain root, then unsafe index root, then the
 // project-path check. Admission only reads, so the filesystem root is asked about directly; no row writes to `/`
 // or to the real home.
 #[test]
 fn admit_cold_build_refuses_a_moved_root_a_plain_root_now_in_git_an_unsafe_root_and_admits_a_plain_directory() {
-    let home = temp_dir("admit-home");
-    let other_home = temp_dir("admit-other-home");
-    let plain = temp_dir("admit-plain");
-    let gained_git = temp_dir("admit-gained-git");
+    let home = TempDir::new("admit-home");
+    let other_home = TempDir::new("admit-other-home");
+    let plain = TempDir::new("admit-plain");
+    let gained_git = TempDir::new("admit-gained-git");
     std::fs::create_dir(gained_git.join(".git")).unwrap();
     let in_git = format!("{} is now inside a git repository", gained_git.display());
     let (home, other_home) = (home.as_path(), other_home.as_path());
@@ -55,9 +55,9 @@ fn admit_cold_build_refuses_a_moved_root_a_plain_root_now_in_git_an_unsafe_root_
 #[cfg(unix)]
 #[test]
 fn admit_cold_build_refuses_a_link_to_another_directory_as_moved() {
-    let other_home = temp_dir("admit-link-other-home");
-    let target = temp_dir("admit-link-target");
-    let holder = temp_dir("admit-link-holder");
+    let other_home = TempDir::new("admit-link-other-home");
+    let target = TempDir::new("admit-link-target");
+    let holder = TempDir::new("admit-link-holder");
     let link = holder.join("link");
     std::os::unix::fs::symlink(&*target, &link).unwrap();
     let moved = format!(

@@ -1,9 +1,9 @@
 use crate::merge::PROJECT_FLAG_SEEDED;
 use crate::paths::is_absent;
 use crate::records::RegisteredProject;
-use repo_state::{
-    list_worktrees_of_common_dir, locate_repository, worktree_in_listing, ListingVerdict, Vcs, WorktreeLink,
-};
+use repo_state_git::list_worktrees_of_common_dir;
+use repo_state_worktrees::{locate_repository, worktree_in_listing, ListingVerdict};
+use ccvcslib::{Vcs, WorktreeLink};
 use shared_paths::canonical_path;
 use std::path::{Path, PathBuf};
 

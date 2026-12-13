@@ -1,22 +1,5 @@
-# Git discovery
+# Default Git client
 
-- The real paths adapter meets the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::paths
-- repo_error preserves repository absence: tests/contract.rs::error_categories
-- repo_error preserves unavailability: tests/contract.rs::error_categories
-- repo_error preserves failure text: tests/contract.rs::error_categories
-- repo_error maps cancellation to stopped: tests/contract.rs::error_categories
-- repo_error maps deadline expiry to stopped: tests/contract.rs::error_categories
-- git_root_by_stat outside → none: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
-- git_root_by_stat below a folder marker → its checkout: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
-- git_root_by_stat below pointer files → nearest checkout: tests/roots.rs::finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail
-- canonical_with_missing_tail follows an existing linked prefix before appending missing components: tests/roots.rs::resolves_a_symlink_before_walking_a_missing_tail
-- git_root_by_stat skips non-file markers: tests/roots.rs::a_git_fifo_is_not_a_root
-- default_vcs discovers real checkouts: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
-- nearest_existing_directory skips missing components: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
-- working_copy_root returns linked root: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
-- working_copy_root outside → none: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
-- git_common_dir returns shared store: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
-- nearest_existing_directory on a file → containing directory: tests/contract.rs::paths
-- is_same_or_below accepts equality: tests/roots.rs::containment_compares_whole_components
-- is_same_or_below accepts descendants: tests/roots.rs::containment_compares_whole_components
-- is_same_or_below rejects sibling prefixes: tests/roots.rs::containment_compares_whole_components
+- default_vcs discovers the linked checkout: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- default_vcs reports the original common directory: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store
+- default_vcs finds no root outside a repository: tests/roots.rs::a_linked_worktree_has_its_own_root_and_shares_the_repository_store

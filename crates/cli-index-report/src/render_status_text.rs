@@ -5,7 +5,7 @@ use super::log_message::log_message;
 use super::status_facts::StatusFacts;
 use cli_index_progress::format_number;
 use ::cli_support::Glyphs;
-use ::repo_state::worktree_mismatch_warning;
+use repo_state_worktrees::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
 use ::tool_support::completeness::{completeness_line, index_state_line, state_completeness};
 use ::tool_support::text::megabytes_fixed_two;

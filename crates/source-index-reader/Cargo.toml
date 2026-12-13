@@ -1,0 +1,13 @@
+[package]
+name = "source-index-reader"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+repo-state-freshness = { path = "../repo-state-freshness" }
+source-index-api = { path = "../source-index-api" }
+store = { path = "../store" }

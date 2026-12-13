@@ -8,6 +8,7 @@ publish.workspace = true
 ccvcslib.workspace = true
 serde_json.workspace = true
 shared-git = { path = "../shared-git" }
+vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

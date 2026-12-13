@@ -19,4 +19,4 @@ test-support = []
 
 [dev-dependencies]
 builder-queue = { path = ".", features = ["test-support"] }
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

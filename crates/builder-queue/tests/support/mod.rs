@@ -1,8 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use ::repo_state::git::temp_dir;
-use ::repo_state::git::test_dir::TestDir;
+use shared::test_repo::TempDir;
 use builder_queue::{BuilderQueue, QueueClock};
 
 /// A clock the test sets.
@@ -25,8 +24,8 @@ impl QueueClock for TestClock {
 }
 
 /// A fresh state dir and a queue opened on it, with its clock at 1000 ms.
-pub fn open_queue(name: &str) -> (TestDir, Arc<TestClock>, BuilderQueue) {
-    let dir = temp_dir(&format!("queue-{name}"));
+pub fn open_queue(name: &str) -> (TempDir, Arc<TestClock>, BuilderQueue) {
+    let dir = TempDir::new(&format!("queue-{name}"));
     let clock = TestClock::at(1_000);
     let queue = BuilderQueue::open(&dir, clock.clone()).unwrap();
     (dir, clock, queue)

@@ -7,7 +7,7 @@ use crate::git_changed_paths::git_changed_paths;
 use crate::git_index_snapshot::GitIndexSnapshot;
 use crate::indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
 use crate::indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `finishGitIndexState`, for a build or sync that `begin_git_index_state` started and that succeeded:
 /// returns the metadata pairs; its caller decides how they are written: in the job's finishing write

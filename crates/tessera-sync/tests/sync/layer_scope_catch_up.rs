@@ -7,7 +7,7 @@ use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::source_files_validation::PROJECT_CONFIG_FILENAME;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;

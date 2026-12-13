@@ -11,6 +11,7 @@ static NEXT: AtomicUsize = AtomicUsize::new(0);
 pub struct TempDir {
     /// The folder.
     pub path: PathBuf,
+    owner: PathBuf,
 }
 
 impl TempDir {
@@ -20,19 +21,40 @@ impl TempDir {
         let raw = std::env::temp_dir().join(format!("tessera-{tag}-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&raw);
         std::fs::create_dir_all(&raw).expect("create temp dir");
-        TempDir {
-            path: std::fs::canonicalize(&raw).expect("canonical temp dir"),
-        }
+        let path = std::fs::canonicalize(&raw).expect("canonical temp dir");
+        TempDir { owner: path.clone(), path }
     }
 
     /// A path inside the folder.
-    pub fn join(&self, rel: &str) -> PathBuf {
+    pub fn join(&self, rel: impl AsRef<std::path::Path>) -> PathBuf {
         self.path.join(rel)
     }
 }
 
 impl Drop for TempDir {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.path);
+        let _ = std::fs::remove_dir_all(&self.owner);
+    }
+}
+
+impl std::ops::Deref for TempDir {
+    type Target = PathBuf;
+
+    fn deref(&self) -> &PathBuf {
+        &self.path
+    }
+}
+
+impl AsRef<std::path::Path> for TempDir {
+    fn as_ref(&self) -> &std::path::Path {
+        &self.path
+    }
+}
+
+impl TempDir {
+    /// Point at an existing child folder; the guard still removes the whole scratch tree.
+    pub fn subdir(mut self, name: &str) -> Self {
+        self.path.push(name);
+        self
     }
 }

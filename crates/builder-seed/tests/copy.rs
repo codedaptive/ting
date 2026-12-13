@@ -1,7 +1,7 @@
 use builder_folder::{release_writer_lock_in, try_acquire_writer_lock_in};
 use builder_seed::*;
 use host_lock::writer::WRITER_LOCK_FILE;
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::fs;
 use store::{
     location::{database_path_in, index_dir_in},
@@ -10,8 +10,8 @@ use store::{
 
 #[test]
 fn stamping_a_staged_copy_replaces_the_nonce_and_records_the_need_for_catch_up() {
-    let source = temp_dir("seed-source");
-    let target = temp_dir("seed-target");
+    let source = TempDir::new("seed-source");
+    let target = TempDir::new("seed-target");
     let folder = Some("alternate");
     let db = database_path_in(&source, folder);
     let store = Store::open_writer(&db).unwrap();
@@ -33,8 +33,8 @@ fn stamping_a_staged_copy_replaces_the_nonce_and_records_the_need_for_catch_up()
 
 #[test]
 fn a_busy_source_keeps_its_lock_and_the_failed_seed_leaves_other_files_alone() {
-    let source = temp_dir("locked-source");
-    let target = temp_dir("locked-target");
+    let source = TempDir::new("locked-source");
+    let target = TempDir::new("locked-target");
     let db = database_path_in(&source, None);
     Store::open_writer(&db).unwrap().close().unwrap();
     try_acquire_writer_lock_in(&source, None, "builder", WRITER_LOCK_FILE).unwrap();
@@ -77,7 +77,7 @@ fn only_a_dead_seeder_owns_discardable_staging_files() {
 
 #[test]
 fn an_interrupted_build_is_discarded_only_before_the_schema_and_after_the_rebuild_ends() {
-    let root = temp_dir("abandoned");
+    let root = TempDir::new("abandoned");
     fs::create_dir(root.join(".git")).unwrap();
     let db = database_path_in(&root, None);
     let dir = db.parent().unwrap();
@@ -107,7 +107,7 @@ fn rit_a_target_lock_a_live_other_process_holds_is_target_locked_and_installs_no
 
     use store::location::{database_path, index_dir, DATABASE_FILENAME};
 
-    let target = temp_dir("install-live-other");
+    let target = TempDir::new("install-live-other");
     let dir = index_dir(&target);
     fs::create_dir_all(&dir).unwrap();
     let staged = dir.join(format!("{DATABASE_FILENAME}.seed-1-00.tmp"));

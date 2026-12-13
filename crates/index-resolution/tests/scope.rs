@@ -1,6 +1,6 @@
 use index_resolution::resolve_scoped_step;
 use index_types::{IndexOptions, IndexResult, ResolutionOutcome};
-use repo_state::git::{temp_dir, test_dir::TestDir};
+use shared::test_repo::TempDir;
 use store::Store;
 
 fn write(root: &std::path::Path, rel: &str, body: &str) {
@@ -11,8 +11,8 @@ fn write(root: &std::path::Path, rel: &str, body: &str) {
 
 /// a.ts and b.ts each import `helper` from u.ts and call it, built with resolution off: three pending references
 /// in each (the module, the imported name, the call), none in u.ts.
-fn pending(name: &str) -> (TestDir, Store, IndexResult) {
-    let dir = temp_dir(name);
+fn pending(name: &str) -> (TempDir, Store, IndexResult) {
+    let dir = TempDir::new(name);
     let root = dir.join("project");
     let caller = |f: &str| format!("import {{ helper }} from './u';\nexport function {f}() {{\n  helper();\n}}\n");
     write(&root, "a.ts", &caller("runA"));

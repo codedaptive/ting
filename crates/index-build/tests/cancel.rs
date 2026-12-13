@@ -5,8 +5,9 @@ use index_git::INDEXED_AT_COMMIT_KEY;
 use index_search::NoSearchSink;
 use index_status::INDEX_STATE_KEY;
 use index_types::IndexOptions;
-use repo_state::git::temp_dir;
-use repo_state::{git::fake_vcs::FakeVcs, Revision};
+use shared::test_repo::TempDir;
+use vcs_fake::Repository;
+use ccvcslib::Revision;
 use std::sync::atomic::AtomicBool;
 use store::IndexCompletion;
 use store::Store;
@@ -14,17 +15,17 @@ use support::{project, write};
 
 #[test]
 fn with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cleared() {
-    let git = FakeVcs {
-        revision: Box::new(|_| Ok(Revision("head1".into()))),
-        dirty_paths: Box::new(|_| Ok(vec![])),
-        ..FakeVcs::default()
+    let git = Repository {
+        revision: Some(Ok(Revision("head1".into()))),
+        dirty_paths: Some(Ok(vec![])),
+        ..Repository::default()
     };
     let (root, store) = project("index-repo-git");
     let options = IndexOptions { git: Some(&git), ..support::options() };
     index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some("head1"));
 
-    let dir = temp_dir("index-repo-git-cancelled");
+    let dir = TempDir::new("index-repo-git-cancelled");
     let root = dir.join("project");
     write(&root, "src/lib.rs", "pub fn greet() {}\n");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();

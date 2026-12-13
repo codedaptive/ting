@@ -7,10 +7,10 @@ publish.workspace = true
 [dependencies]
 extract-base = { path = "../extract-base" }
 index-workers = { path = "../index-workers" }
-repo-state = { path = "../repo-state" }
+repo-state-candidates = { path = "../repo-state-candidates" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

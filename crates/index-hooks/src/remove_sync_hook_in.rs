@@ -9,7 +9,7 @@ use crate::strip_marker_blocks::strip_marker_blocks;
 use crate::write_hook::write_hook;
 use crate::git_hook_name::GitHookName;
 use crate::git_hook_result::GitHookResult;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `removeGitSyncHook`: strips only the project's own blocks from each of `hooks` in `hooks_dir`
 /// (`None`: not a git repository, skipped); deletes a hook left with nothing but a shebang, and otherwise rewrites

@@ -6,8 +6,8 @@ use ::server_core::projects::ProjectHandle;
 use ::source_files::load_scan_config;
 use ::store::Store;
 use ::store::StoreError;
-use ::repo_state::ChangesSinceIndexOptions;
-use ::repo_state::PendingChangeCounts;
+use repo_state_freshness::ChangesSinceIndexOptions;
+use source_index_api::PendingChangeCounts;
 use ::tool_support::project::IndexedProject;
 
 use super::change_counts::ChangeCounts;

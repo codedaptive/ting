@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-use ::repo_state::PendingChangeCounts;
+use source_index_api::PendingChangeCounts;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::store::location::database_path;

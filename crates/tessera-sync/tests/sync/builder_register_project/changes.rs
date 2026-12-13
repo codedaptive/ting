@@ -4,7 +4,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
     cases.check("zit_pin_then_register_over_base", move || {
         let (tree, main, wt) = registration_worktrees("registry-pinned-first-layer");
         let state = tree.root.join("state");
-        let vcs = ::repo_state_git::GitVcs::default();
+        let vcs = ::ccvcslib::GitVcs::default();
         index_base(&main, &vcs);
         register_project(&state, &wt, &RegisterOptions::default()).unwrap();
         ::builder_registry::pin_project(&state, &wt).unwrap();
@@ -21,7 +21,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         crate::support::git(&main, &["worktree", "add", "-q", "--detach", "../wt2", "HEAD"]);
         let wt2 = std::fs::canonicalize(tree.root.join("wt2")).unwrap();
         let state = tree.root.join("state");
-        let vcs = ::repo_state_git::GitVcs::default();
+        let vcs = ::ccvcslib::GitVcs::default();
         let opts = RegisterOptions {
             kind: Some(ProjectKind::Index), base: Some(main.to_str().unwrap().into()), ..RegisterOptions::default()
         };

@@ -4,7 +4,7 @@ use builder_folder::is_rebuild_in_progress_in;
 use builder_holds::{HoldKey, ServiceShared, ServiceState};
 use builder_protocol::{EnsureOutcome, UnbuiltDirectory};
 use builder_queue::JobKind;
-use repo_state::git_worktree_root;
+use vcs_worktree::working_copy_root;
 use shared_git::default_vcs;
 use std::path::Path;
 use std::sync::MutexGuard;
@@ -33,7 +33,7 @@ pub(crate) fn cold_build_root(
 ) -> EnsureOutcome {
     let folder = key.folder.clone();
     let folder = folder.as_deref();
-    let plain = git_worktree_root(&default_vcs(), root).is_none();
+    let plain = working_copy_root(&default_vcs(), root).is_none();
     let failed = || shared.lock().failed_builds.contains(&key);
     if !plain && failed() {
         return refused(key, None, replace_abandoned, plain);

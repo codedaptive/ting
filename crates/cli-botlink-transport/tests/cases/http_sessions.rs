@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn zit_a_session_on_the_recorded_port_or_a_given_url_answers_and_ends_after_the_last_frame() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-http-connect");
     let daemon = start(&tmp.path, VERSION);
     let port = daemon.http_port.expect("the test server serves HTTP");
@@ -37,7 +37,7 @@ fn zit_a_session_on_the_recorded_port_or_a_given_url_answers_and_ends_after_the_
 
 #[test]
 fn zit_no_server_at_a_given_url_or_a_wrong_path_is_a_failure() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-http-fail");
     let daemon = start(&tmp.path.join("state"), VERSION);
     let port = daemon.http_port.expect("the test server serves HTTP");

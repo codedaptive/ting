@@ -11,7 +11,7 @@ use crate::strip_marker_blocks::strip_marker_blocks;
 use crate::write_hook::write_hook;
 use crate::git_hook_name::GitHookName;
 use crate::git_hook_result::GitHookResult;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `installGitSyncHook`: writes the project's block into each of `hooks` in `hooks_dir` (`None`: not a
 /// git repository, skipped), for when the live watcher is off. Idempotent per project root: an earlier block of the

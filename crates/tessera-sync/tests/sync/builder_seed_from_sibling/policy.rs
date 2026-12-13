@@ -99,7 +99,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
 
     cases.check("zit_done15_seed_keeps_sibling_state_until_catch_up", move || {
         let (_tree, source, target) = worktrees("seed-state-before-catch-up");
-        let vcs = ::repo_state_git::GitVcs::default();
+        let vcs = ::ccvcslib::GitVcs::default();
         let options = ::index_types::IndexOptions { git: Some(&vcs), threads: 1, files_per_batch: 1, resolve: false, ..Default::default() };
         let source_head = git(&source, &["rev-parse", "HEAD"]);
         assert!(::index_project::build_project_index(&source, &database_path(&source), &options, Duration::ZERO, &mut |_| {}, None).unwrap().success);

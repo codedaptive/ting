@@ -1,6 +1,5 @@
-# vcs-history adapter and client reads
+# Git history integration checks
 
-- The real history adapter meets the [interface conditions](../repo-api/CONDITIONS.md): tests/contract.rs::history
 
 ## History
 

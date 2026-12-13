@@ -2,8 +2,8 @@ use super::*;
 
 pub(super) fn cases(cases: &mut crate::Cases) {
     cases.check("zit_base_and_kind_round_trip", move || {
-        let state = temp_dir("registry-overlay-state");
-        let root = temp_dir("registry-overlay-root");
+        let state = TempDir::new("registry-overlay-state");
+        let root = TempDir::new("registry-overlay-root");
         let root_str = root.to_str().unwrap();
         let opts = RegisterOptions {
             base: Some("/a/base/path".into()),
@@ -65,7 +65,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             kind: Some(ProjectKind::Overlay),
             ..RegisterOptions::default()
         };
-        let vcs = ::repo_state_git::GitVcs::default();
+        let vcs = ::ccvcslib::GitVcs::default();
         ::builder_registry::register_project_over(&state, &wt, &opts, &vcs).unwrap();
         let layer = project_layer_of(&state, &wt).unwrap();
         assert_eq!(layer.kind, ProjectKind::Overlay);

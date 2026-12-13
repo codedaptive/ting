@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) fn cases(cases: &mut crate::Cases) {
     cases.check("rit_s124_seed_rejects_indexed_target_without_changing_any_target_files", move || {
-        let root = temp_dir("seed-target-taken");
+        let root = TempDir::new("seed-target-taken");
         let source = root.join("source");
         let target = root.join("target");
         std::fs::create_dir(&source).unwrap();
@@ -19,7 +19,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check("rit_s124_seed_failure_keeps_preexisting_target_files", move || {
-        let root = temp_dir("seed-failure-existing");
+        let root = TempDir::new("seed-failure-existing");
         let source = root.join("source");
         let target = root.join("target");
         std::fs::create_dir(&source).unwrap();
@@ -37,7 +37,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
     });
 
     cases.check("rit_s124_seed_failure_removes_new_empty_data_directory", move || {
-        let root = temp_dir("seed-failure-new");
+        let root = TempDir::new("seed-failure-new");
         let source = root.join("source");
         let target = root.join("target");
         std::fs::create_dir(&source).unwrap();

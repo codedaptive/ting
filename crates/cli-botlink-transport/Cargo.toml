@@ -13,6 +13,6 @@ server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+repo-state-freshness = { path = "../repo-state-freshness", features = ["test-support"] }
 server-host = { path = "../server-host", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

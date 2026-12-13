@@ -16,4 +16,4 @@ store = { path = "../store" }
 watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

@@ -8,9 +8,9 @@ use std::path::Path;
 use std::process::Command;
 
 use shared::test_repo::{init_repo, TempDir};
-use vcs_history::{GitVcs, Revision, Vcs};
+use ccvcslib::{GitVcs, Revision, Vcs};
 
-use crate::git_fixture::{commit_all, git_out};
+use shared::test_repo::{commit_all, git_out};
 
 fn head(repo: &Path) -> Revision {
     Revision(git_out(repo, &["rev-parse", "HEAD"]))

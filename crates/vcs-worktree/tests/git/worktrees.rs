@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 
 use shared::test_repo::{add_worktree, git, init_repo, TempDir};
-use vcs_worktree::{GitVcs, Revision, Vcs, VcsError};
+use ccvcslib::{GitVcs, Revision, Vcs, VcsError};
 
-use crate::git_fixture::git_out;
+use shared::test_repo::git_out;
 
 #[test]
 fn working_copy_root_from_a_subfolder() {

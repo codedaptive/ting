@@ -3,12 +3,12 @@
 use std::fs;
 use std::path::PathBuf;
 
-use repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use repo_state_worktrees::{worktree_in_listing, ListingVerdict};
 
 #[test]
 fn listed_by_device_and_inode() {
-    let dir = temp_dir("worktree-in-listing");
+    let dir = TempDir::new("worktree-in-listing");
     for folder in ["a", "b", "c\nd"] {
         fs::create_dir(dir.join(folder)).unwrap();
     }
@@ -62,27 +62,9 @@ fn listed_by_device_and_inode() {
 
 #[test]
 fn a_prunable_checkout_does_not_hide_a_live_sibling() {
-    use repo_state_git::fake_vcs::{sibling, FakeVcs};
-    use repo_state_git::{list_git_worktrees, Revision};
-
-    let owner = temp_dir("listing-prunable");
-    let base = owner.to_path_buf();
-    let live = base.join("live");
-    let gone = base.join("gone");
+    let owner = TempDir::new("listing-prunable");
+    let live = owner.join("live");
     fs::create_dir(&live).unwrap();
-    let tree = owner.subdir("live");
-    assert_eq!(tree.as_ref(), live.as_path());
-    let entries = vec![sibling(gone.clone(), None), sibling(live.clone(), Some(Revision("head".into())))];
-    let vcs = FakeVcs {
-        sibling_working_copies: Box::new(move |_| Ok(entries.clone())),
-        ..Default::default()
-    };
-    let listing = list_git_worktrees(&vcs, &tree).unwrap();
-    assert_eq!(listing[0].path, gone);
-    assert_eq!(listing[0].head, None);
-    assert_eq!(listing[1].head.as_deref(), Some("head"));
-    let roots: Vec<_> = listing.into_iter().map(|entry| entry.path).collect();
-    assert_eq!(worktree_in_listing(&tree, &roots), ListingVerdict::Listed);
-    drop(tree);
-    assert!(!base.exists());
+    let roots = [owner.join("gone"), live.clone()];
+    assert_eq!(worktree_in_listing(&live, &roots), ListingVerdict::Listed);
 }

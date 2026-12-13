@@ -1,22 +1,22 @@
-//! Test support for the hook tests: a `FakeVcs` whose working-copy root is `toplevel` (`repo_vcs`), and `read` for
+//! Test support for the hook tests: a `Repository` whose working-copy root is `toplevel` (`repo_vcs`), and `read` for
 //! a hook file's text.
 
 use index_hooks::*;
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use shared::PROGRAM_NAME;
 use std::path::{Path, PathBuf};
 
 /// A fake whose working-copy root is `toplevel`.
-fn repo_vcs(toplevel: PathBuf) -> ::repo_state::git::fake_vcs::FakeVcs {
-    ::repo_state::git::fake_vcs::FakeVcs {
-        working_copy_root: Box::new(move |cwd| {
+fn repo_vcs(toplevel: PathBuf) -> ::vcs_fake::Repository {
+    ::vcs_fake::Repository {
+        working_copy_root: Some(Box::new(move |cwd| {
             if cwd.starts_with(&toplevel) {
                 Ok(toplevel.clone())
             } else {
-                Err(::repo_state::VcsError::NotAWorkingCopy)
+                Err(::ccvcslib::VcsError::NotAWorkingCopy)
             }
-        }),
-        ..::repo_state::git::fake_vcs::FakeVcs::default()
+        })),
+        ..::vcs_fake::Repository::default()
     }
 }
 
@@ -27,7 +27,7 @@ fn read(path: &Path) -> String {
 
 #[test]
 fn default_sync_hooks_are_executable_and_install_idempotently() {
-    let root = temp_dir("install-defaults");
+    let root = TempDir::new("install-defaults");
     let vcs = repo_vcs(root.to_path_buf());
     let hooks = root.join(".git/hooks");
     let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &DEFAULT_SYNC_HOOKS);
@@ -56,7 +56,7 @@ fn default_sync_hooks_are_executable_and_install_idempotently() {
 
 #[test]
 fn leaves_a_hook_in_another_language_untouched() {
-    let root = temp_dir("install-python");
+    let root = TempDir::new("install-python");
     let hooks = root.join(".git/hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     std::fs::write(hooks.join("post-commit"), "#!/usr/bin/env python3\nprint('hi')\n").unwrap();
@@ -70,7 +70,7 @@ fn leaves_a_hook_in_another_language_untouched() {
 
 #[test]
 fn keeps_user_content_when_the_hook_is_shared() {
-    let root = temp_dir("remove-shared");
+    let root = TempDir::new("remove-shared");
     let hooks = root.join(".git/hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     std::fs::write(hooks.join("post-commit"), "#!/bin/sh\necho mine\n").unwrap();
@@ -115,7 +115,7 @@ fn keeps_user_content_when_the_hook_is_shared() {
 
 #[test]
 fn zit_keeps_a_user_hook_and_goes_right_after_its_shebang() {
-    let root = temp_dir("install-user");
+    let root = TempDir::new("install-user");
     let hooks = root.join(".git/hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     std::fs::write(hooks.join("post-merge"), "#!/bin/bash\n\necho user-hook\nexit 0\n").unwrap();
@@ -138,8 +138,8 @@ fn zit_keeps_a_user_hook_and_goes_right_after_its_shebang() {
 
 #[test]
 fn zit_line_break_is_rejected_before_a_missing_hooks_directory() {
-    let root = temp_dir("install-line-break");
-    let vcs = repo_state::git::fake_vcs::FakeVcs::default();
+    let root = TempDir::new("install-line-break");
+    let vcs = vcs_fake::Repository::default();
     let result = install_sync_hook_in(&vcs, &root.join("a\nb"), None, &DEFAULT_SYNC_HOOKS);
     assert_eq!(result.skipped.as_deref(), Some("the project path contains a line break"));
     assert!(vcs.calls.borrow().is_empty());

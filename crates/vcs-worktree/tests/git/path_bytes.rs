@@ -1,10 +1,10 @@
 use std::fs;
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs_worktree::{GitVcs, PathContent, UncommittedPath, Vcs, VcsError};
+use ccvcslib::{GitVcs, PathContent, UncommittedPath, Vcs, VcsError};
 
 #[cfg(unix)]
-use crate::git_fixture::git_out;
+use shared::test_repo::git_out;
 
 #[cfg(unix)]
 fn entry(path: &str, content: PathContent) -> UncommittedPath {

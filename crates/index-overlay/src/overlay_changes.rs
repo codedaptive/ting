@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use ::repo_state::{ChangeKind, Revision, Vcs, VcsError};
+use ccvcslib::{ChangeKind, Revision, Vcs, VcsError};
 use ::watcher::ChangeSet;
 
 /// The change set between `base` and the working copy at `folder`, taken from version control, never from a disk

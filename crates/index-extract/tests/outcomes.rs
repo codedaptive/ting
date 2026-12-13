@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::time::Duration;
 
-use ::repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Severity;
@@ -22,7 +22,7 @@ fn one(root: &Path, rel: &str) -> index_extract::FileBundle {
 
 #[test]
 fn extraction_preserves_the_file_identity_and_build_clock_across_rows() {
-    let root = temp_dir("extract-one-rust");
+    let root = TempDir::new("extract-one-rust");
     let body = "pub fn greet() { helper(); }\nfn helper() {}\n";
     write(&root, "src/lib.rs", body.as_bytes());
     let bundle = one(&root, "src/lib.rs");
@@ -52,7 +52,7 @@ fn extraction_preserves_the_file_identity_and_build_clock_across_rows() {
 
 #[test]
 fn a_mybatis_mapper_goes_through_the_markup_entry() {
-    let root = temp_dir("extract-one-mybatis");
+    let root = TempDir::new("extract-one-mybatis");
     let xml = "<?xml version=\"1.0\"?>\n<mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select 1</select>\n</mapper>\n";
     write(&root, "res/UserMapper.xml", xml.as_bytes());
     let bundle = one(&root, "res/UserMapper.xml");
@@ -63,7 +63,7 @@ fn a_mybatis_mapper_goes_through_the_markup_entry() {
 
 #[test]
 fn a_kernel_defer_recovers_only_when_the_language_has_a_walker() {
-    let root = temp_dir("extract-one-rust-defer");
+    let root = TempDir::new("extract-one-rust-defer");
     write(&root, "broken.rs", b"fn broken( {\n");
     let bundle = one(&root, "broken.rs");
     assert_eq!(bundle.outcome, FileOutcome::Indexed);
@@ -84,7 +84,7 @@ fn a_kernel_defer_recovers_only_when_the_language_has_a_walker() {
 
 #[test]
 fn an_oversize_file_is_recorded_under_its_stamp_with_the_size_warning() {
-    let root = temp_dir("extract-one-oversize");
+    let root = TempDir::new("extract-one-oversize");
     let size = MAX_SOURCE_FILE_SIZE_BYTES as usize + 1;
     write(&root, "big.rs", &vec![b' '; size]);
     let bundle = one(&root, "big.rs");
@@ -96,7 +96,7 @@ fn an_oversize_file_is_recorded_under_its_stamp_with_the_size_warning() {
 
 #[test]
 fn missing_files_and_video_have_no_row_but_only_a_read_failure_reports_an_error() {
-    let root = temp_dir("extract-one-missing");
+    let root = TempDir::new("extract-one-missing");
     let bundle = one(&root, "gone.rs");
     assert_eq!(bundle.outcome, FileOutcome::ReadError);
     assert!(bundle.record.is_none());
@@ -118,7 +118,7 @@ fn missing_files_and_video_have_no_row_but_only_a_read_failure_reports_an_error(
 
 #[test]
 fn rit_a_timed_out_file_that_is_gone_is_a_read_error_with_no_record() {
-    let dir = temp_dir("timed-out-bundle-gone");
+    let dir = TempDir::new("timed-out-bundle-gone");
     let bundle = timed_out_bundle(&dir, "src/gone.rs", &HashMap::new(), 7, Duration::from_secs(30));
     assert_eq!(bundle.outcome, FileOutcome::ReadError);
     assert!(bundle.record.is_none());

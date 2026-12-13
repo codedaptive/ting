@@ -1,18 +1,19 @@
-use crate::{fake_file_reads_tests::FakeFileReads, fake_vcs_tests::FakeVcs};
+use crate::fake_file_reads_tests::FakeFileReads;
+use super::run_orphans::checkout;
+use vcs_fake::Repository;
 use std::path::Path;
 use store::StoreError;
 use tool_orphans_model::test_support::FakeStore;
 use tool_orphans_run::{run_orphans, OrphansArgs};
-use vcs::{ChangeKind, ChangedPath, Changes};
+use ccvcslib::{ChangeKind, ChangedPath, Changes};
 
 #[test]
 fn a_failed_currency_read_returns_the_original_error_before_search() {
-    let vcs = FakeVcs {
-        changes: Some(Changes {
+    let vcs = Repository {
+        changes: Some(Ok(Some(Changes {
             paths: vec![ChangedPath { path: "broken.ts".into(), kind: ChangeKind::Added }],
             patch: Some(String::new()),
-        }),
-        ..Default::default()
+        }))), ..checkout()
     };
     let args = OrphansArgs { base: Some("main".into()), format: None };
     let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads,

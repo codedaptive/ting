@@ -11,7 +11,7 @@ use ::index_engine::sync_repo;
 use ::index_types::{IndexOptions, IndexPhase, IndexProgress};
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
-use ::repo_state_git::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use ccvcslib::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use ::search_sidecar::search_sidecar_path;
 use ::search_reader::SearchReader;
 use ::search_writer::SearchWriter;

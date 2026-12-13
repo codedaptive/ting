@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs_worktree::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 
 #[test]
 fn ignore_rule_files_are_info_exclude_then_core_excludes_file_with_a_tilde_expanded() {

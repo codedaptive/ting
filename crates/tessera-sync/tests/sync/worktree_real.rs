@@ -4,20 +4,20 @@
 use std::{fmt::Debug, fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
 
 use ::repo_state_worktrees::detect_worktree_index_mismatch;
-use ::repo_state_worktrees::git_common_dir;
-use ::repo_state_git::git_worktree_root;
-use ::repo_state_git::list_git_worktrees;
+use vcs_worktree::common_dir;
+use vcs_worktree::working_copy_root;
+use repo_state_git::list_git_worktrees;
 use ::repo_state_worktrees::nested_repository_below;
-use ::repo_state_git::pick_nearest_indexed_sibling;
-use ::repo_state_git::ChangedPath;
-use ::repo_state_git::GitCommitDistance;
-use ::repo_state_git::GitVcs;
-use ::repo_state_git::Revision;
-use ::repo_state_git::SiblingIndex;
-use ::repo_state_git::SiblingWorkingCopy;
-use ::repo_state_git::Vcs;
-use ::repo_state_git::VcsError;
-use ::repo_state_git::WorkingCopyFiles;
+use repo_state_git::pick_nearest_indexed_sibling;
+use ccvcslib::ChangedPath;
+
+use ccvcslib::GitVcs;
+use ccvcslib::Revision;
+use repo_state_git::SiblingIndex;
+use ccvcslib::SiblingWorkingCopy;
+use ccvcslib::Vcs;
+use ccvcslib::VcsError;
+use ccvcslib::WorkingCopyFiles;
 
 use crate::support::{git, temp_tree, write};
 

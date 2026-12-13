@@ -1,6 +1,6 @@
 //! `read_status_facts`: read what `status` reports from one project.
 
-use ::repo_state::changes_since_index;
+use repo_state_freshness::changes_since_index;
 use ::tool_support::project::IndexedProject;
 
 use super::read_status_facts_with_measure::read_status_facts_with_measure;

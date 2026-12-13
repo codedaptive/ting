@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn unavailable_last_revision_gives_empty_working_tree_set() {
     for last in [Ok(None), Err(VcsError::Unavailable)] {
-        let vcs = FakeVcs::default();
+        let vcs = checkout();
         vcs.answers.borrow_mut().extend([answer(vec![], Some("")), last]);
         let set = changed_files(&vcs, root(), None).unwrap();
         assert_eq!(set.basis, "working tree vs HEAD");
@@ -13,15 +13,15 @@ fn unavailable_last_revision_gives_empty_working_tree_set() {
 
 #[test]
 fn option_like_base_is_rejected_without_asking_vcs() {
-    let vcs = FakeVcs::default();
+    let vcs = checkout();
     assert!(changed_files(&vcs, root(), Some("-x")).is_none());
-    assert!(vcs.calls.borrow().is_empty());
+    assert!(vcs.asked.borrow().is_empty());
 }
 
 #[test]
 fn missing_or_failed_merge_base_is_rejected() {
     for ancestor in [Ok(None), Err(VcsError::Unavailable)] {
-        let vcs = FakeVcs { ancestor, ..Default::default() };
+        let vcs = Repository { ancestor: Some(ancestor), ..checkout() };
         assert!(changed_files(&vcs, root(), Some("main")).is_none());
     }
 }
@@ -30,7 +30,7 @@ fn missing_or_failed_merge_base_is_rejected() {
 fn missing_or_failed_changes_are_rejected() {
     for base in [None, Some("main")] {
         for reply in [Ok(None), Err(VcsError::Unavailable)] {
-            let vcs = FakeVcs::default();
+            let vcs = checkout();
             vcs.answers.borrow_mut().push_back(reply);
             assert!(changed_files(&vcs, root(), base).is_none());
         }
@@ -39,7 +39,7 @@ fn missing_or_failed_changes_are_rejected() {
 
 #[test]
 fn tracked_changes_error_rejects_base_diff() {
-    let vcs = FakeVcs { tracked: Err(VcsError::Unavailable), ..Default::default() };
+    let vcs = Repository { tracked: Some(Err(VcsError::Unavailable)), ..checkout() };
     vcs.answers.borrow_mut().push_back(answer(paths(), Some("")));
     assert!(changed_files(&vcs, root(), Some("main")).is_none());
 }
@@ -47,14 +47,14 @@ fn tracked_changes_error_rejects_base_diff() {
 #[test]
 fn unresolved_or_failed_head_rejects_diff() {
     for resolution in [Ok(None), Err(VcsError::Unavailable)] {
-        let vcs = FakeVcs { resolution, ..Default::default() };
+        let vcs = Repository { resolution: Some(resolution), ..Default::default() };
         assert!(changed_files(&vcs, root(), None).is_none());
     }
 }
 
 #[test]
 fn maps_statuses_and_rename_source_in_order() {
-    let vcs = FakeVcs::default();
+    let vcs = checkout();
     vcs.answers.borrow_mut().push_back(answer(paths(), Some("")));
     let files = changed_files(&vcs, root(), Some("main")).unwrap().files;
     assert_eq!(
@@ -71,7 +71,7 @@ fn maps_statuses_and_rename_source_in_order() {
 
 #[test]
 fn patch_attaches_post_image_ranges_and_hunks() {
-    let vcs = FakeVcs::default();
+    let vcs = checkout();
     let patch = "diff --git a/edit b/edit\n--- a/edit\n+++ b/edit\n@@ -2 +2,2 @@\n-old\n+one\n+two\n@@ -8,2 +9,0 @@\n-x\n-y\n";
     vcs.answers.borrow_mut().push_back(answer(paths(), Some(patch)));
     let files = changed_files(&vcs, root(), Some("main")).unwrap().files;
@@ -85,7 +85,7 @@ fn patch_attaches_post_image_ranges_and_hunks() {
 
 #[test]
 fn missing_patch_marks_every_file_unread() {
-    let vcs = FakeVcs::default();
+    let vcs = checkout();
     vcs.answers.borrow_mut().push_back(answer(paths(), None));
     let files = changed_files(&vcs, root(), Some("main")).unwrap().files;
     assert_eq!(files.len(), 4);

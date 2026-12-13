@@ -15,19 +15,18 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         git(&main, &["worktree", "add", "-q", "--detach", "../far", "HEAD~2"]);
         git(&main, &["worktree", "add", "-q", "--detach", "../new", "HEAD"]);
         let entries = list_git_worktrees(&GitVcs::default(), &main).unwrap();
-        let paths: Vec<_> = entries.iter().map(|e| e.path.clone()).collect();
+        let paths: Vec<_> = entries.iter().map(|e| e.root.clone()).collect();
         // git lists the main checkout first, then the linked worktrees in its own order (by name).
         assert_eq!(paths, [main.clone(), tree.root.join("far"), tree.root.join("near"), tree.root.join("new")]);
-        assert!(entries.iter().all(|e| e.head.as_ref().is_some_and(|h| h.len() == 40)));
-        assert_eq!(git_common_dir(&GitVcs::default(), &tree.root.join("new")), Some(main.join(".git")));
-        assert_eq!(git_worktree_root(&GitVcs::default(), &tree.root.join("near")), Some(tree.root.join("near")));
+        assert!(entries.iter().all(|e| e.revision.as_ref().is_some_and(|h| h.0.len() == 40)));
+        assert_eq!(common_dir(&GitVcs::default(), &tree.root.join("new")), Some(main.join(".git")));
+        assert_eq!(working_copy_root(&GitVcs::default(), &tree.root.join("near")), Some(tree.root.join("near")));
 
         let siblings: Vec<SiblingIndex> = entries
             .iter()
-            .map(|e| SiblingIndex { worktree: e.path.clone(), commit: e.head.clone(), indexed: e.path != main })
+            .map(|e| SiblingIndex { worktree: e.root.clone(), commit: e.revision.clone(), indexed: e.root != main })
             .collect();
-        let distance = GitCommitDistance { vcs: &GitVcs::default(), dir: main.clone() };
-        let picked = pick_nearest_indexed_sibling(&tree.root.join("new"), &siblings, &distance);
+        let picked = pick_nearest_indexed_sibling(&tree.root.join("new"), &siblings, &GitVcs::default());
         assert_eq!(picked, Some(tree.root.join("near")), "main is nearer still but has no index");
     });
 

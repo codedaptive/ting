@@ -1,10 +1,10 @@
 use builder_holds::{BuilderServiceOptions, HoldKey, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use repo_state::git::temp_dir;
+use shared::test_repo::TempDir;
 use std::{sync::Arc, time::Duration};
 
 fn fixture() -> Arc<ServiceShared> {
-    let state = temp_dir("builder-fixture");
+    let state = TempDir::new("builder-fixture");
     let queue = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     let options = BuilderServiceOptions {
         state_dir: state.to_path_buf(),
@@ -29,7 +29,7 @@ use std::time::Instant;
 #[test]
 fn stale_jobs_cannot_write_to_a_new_hold_or_to_one_being_released() {
     let shared = fixture();
-    let root = temp_dir("held");
+    let root = TempDir::new("held");
     let key = HoldKey::of(&root, None);
     let mut state = shared.lock();
     let mut hold = Hold::opening(3);
@@ -44,8 +44,8 @@ fn stale_jobs_cannot_write_to_a_new_hold_or_to_one_being_released() {
 
 #[test]
 fn recovered_builds_are_busy_only_in_the_folder_the_job_named() {
-    let root = temp_dir("recover");
-    let dir = temp_dir("recover-state");
+    let root = TempDir::new("recover");
+    let dir = TempDir::new("recover-state");
     let seeded = HoldKey::of(&root, Some("seeded"));
     let built = HoldKey::of(&root, Some("built"));
     let mut queue = BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap();
@@ -78,7 +78,7 @@ fn rit_a_release_waits_out_the_job_running_on_the_root_and_then_frees_writer_pid
     use host_lock::writer::{read_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
     use store::{location::database_path, Store};
 
-    let root = temp_dir("release-root-running-repo");
+    let root = TempDir::new("release-root-running-repo");
     let shared = fixture();
     let key = HoldKey::of(&root, None);
     let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();

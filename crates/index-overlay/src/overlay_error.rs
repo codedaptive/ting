@@ -1,6 +1,6 @@
 //! `OverlayError`: why an overlay build or a fold-in stopped.
 
-use ::repo_state::VcsError;
+use ccvcslib::VcsError;
 use ::store::StoreError;
 
 /// What ended `build_overlay`, `finish_overlay`, `catch_up_overlay` or `fold_in` before it finished.

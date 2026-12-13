@@ -6,9 +6,9 @@
 use std::fs;
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs_worktree::{GitVcs, PathContent, UncommittedPath, Vcs};
+use ccvcslib::{GitVcs, PathContent, UncommittedPath, Vcs};
 
-use crate::git_fixture::{commit_all, git_out};
+use shared::test_repo::{commit_all, git_out};
 
 fn entry(path: &str, content: PathContent) -> UncommittedPath {
     UncommittedPath { path: path.as_bytes().to_vec(), content }

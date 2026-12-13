@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::block_owner::BlockOwner;
 use crate::block_roots::block_roots;
 use crate::git_hook_name::GitHookName;
-use ::repo_state::Vcs;
+use ccvcslib::Vcs;
 
 /// The fork's `isSyncHookInstalled`: some hook in `hooks` in `hooks_dir` holds a block this project owns (a block
 /// for another root does not count); false when `hooks_dir` is `None`. `vcs` is asked the working-copy root only

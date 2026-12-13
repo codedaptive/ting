@@ -6,9 +6,9 @@
 //! committed); expected lists are written out by hand.
 
 use shared::test_repo::{git, init_repo, TempDir};
-use vcs_worktree::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 
-use crate::git_fixture::{commit_all, git_out};
+use shared::test_repo::{commit_all, git_out};
 
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()

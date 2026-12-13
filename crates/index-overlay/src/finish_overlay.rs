@@ -8,7 +8,7 @@ use crate::sync_overlay::sync_overlay;
 use crate::overlay_build_key::OVERLAY_BUILD_KEY;
 use index_types::{IndexOptions, IndexProgress};
 use index_sync::SyncResult;
-use ::repo_state::{Revision, Vcs};
+use ccvcslib::{Revision, Vcs};
 use ::store::Store;
 
 /// Finishes the build of the overlay behind `handle` when its `OVERLAY_BUILD_KEY` reads "1": runs the build's sync

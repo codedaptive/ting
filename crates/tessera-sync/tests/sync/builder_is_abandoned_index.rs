@@ -5,7 +5,7 @@ use std::path::Path;
 use ::builder_seed::is_abandoned_index;
 use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index_status::INDEX_STATE_KEY;
-use ::repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use ::shared::test_pids::dead_pid;
 use ::store_location::database_path;
 use ::store_handle::Store;
@@ -55,7 +55,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         }, false, false));
         let mut failed = Vec::new();
         for (row, (name, tweak, held, expected)) in rows.into_iter().enumerate() {
-            let root = temp_dir(&format!("abandoned-index-{row}"));
+            let root = TempDir::new(&format!("abandoned-index-{row}"));
             killed_build(&root);
             tweak(&root);
             let got = is_abandoned_index(&root, &|_| held, None);

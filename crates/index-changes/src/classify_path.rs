@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use ::repo_state::engine::path_change::PathChange;
+use ::repo_state_candidates::path_change::PathChange;
 use ::source_files::{hash_content, indexed_text, read_bounded_source, stat_of, SourceStat};
 
 /// The fork's per-path reconcile in `sync` for `root`/`path`: `tracked_hash` is the stored content hash (`None` when

@@ -2,7 +2,7 @@
 //! No sibling test: the tests in crates/tessera/tests/tools/focus_prefixes.rs prove it over real git repositories.
 
 use ::server_core::focus::session_focus_entries;
-use ::shared_git::{canonical_with_missing_tail, git_root_by_stat};
+use vcs_worktree::{canonical_with_missing_tail, root_by_stat};
 use std::path::Path;
 
 /// The fork's `focusPrefixesForIndex`: `None` means unfiltered, an empty list means no file of this index
@@ -15,9 +15,9 @@ pub(crate) fn focus_prefixes_for_index(index_root: &Path, entries: &[String]) ->
         return None;
     }
     let root = canonical_with_missing_tail(index_root);
-    // The worktree root comes from shared's git_root_by_stat (ccvcslib's own_repository, file system only): no git
+    // The worktree root comes from root_by_stat (ccvcslib's own_repository, file system only): no git
     // subprocess on a tool call.
-    let worktree = git_root_by_stat(&root).unwrap_or_else(|| root.clone());
+    let worktree = root_by_stat(&shared_git::default_vcs(), &root).unwrap_or_else(|| root.clone());
     let mut directories = Vec::new();
     for entry in entries {
         let directory = canonical_with_missing_tail(&worktree.join(entry));

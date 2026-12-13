@@ -10,7 +10,7 @@ use crate::job_mark::JobMark;
 use index_changes::never_parsed;
 use crate::run_sync::run_sync;
 use index_changes::ScopeVerdict;
-use ::repo_state::engine::sync_candidate::SyncCandidate;
+use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use crate::sync_repo_counted::sync_repo_counted;
 use index_sync::SyncRun;
 use crate::sync_scope::SyncScope;

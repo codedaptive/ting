@@ -1,7 +1,6 @@
-use crate::revision_moved::FakeVcs;
+use vcs_fake::Repository;
 use ::ccvcslib::{ChangeKind, ChangedPath, ChangesSince, Revision};
 use shared::Language;
-use std::cell::RefCell;
 use std::path::Path;
 use tool_support_project::test_project::file_record;
 use tool_support_revision::moved_files::moved_files;
@@ -40,7 +39,7 @@ fn moved_files_lists_the_used_files_changed_since_the_recorded_revision() {
         ),
     ];
     for (name, recorded, changes, expected, asks) in rows {
-        let vcs = FakeVcs { head: None, changed: changes, asked: RefCell::new(Vec::new()) };
+        let vcs = Repository { changes: Some(Ok(changes.map(|paths| ccvcslib::Changes { paths, patch: None }))), ..Default::default() };
         assert_eq!(moved_files(&vcs, Path::new("/repo"), recorded, &used), expected, "{name}");
         let asked = vcs.asked.into_inner();
         assert_eq!(asked.len(), asks, "{name}");

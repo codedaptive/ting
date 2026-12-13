@@ -1,5 +1,5 @@
 //! Build an answer from a session's history and record its completed emission.
-use repo_state::WorktreeIndexMismatch;
+use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use server_core::projects::ProjectHandle;
 use server_core::protocol::{SessionCall, ToolResult};

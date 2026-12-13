@@ -3,7 +3,7 @@
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 
-use ::repo_state::{IgnoreRole, IgnoreRuleFile, Vcs};
+use ccvcslib::{IgnoreRole, IgnoreRuleFile, Vcs};
 use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
 
 /// The lowercase hex SHA-256 (`hash_content`) of the scope files under `root`, in this order: `root`'s

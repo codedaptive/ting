@@ -5,10 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-repo-state = { path = "../repo-state" }
+repo-state-freshness = { path = "../repo-state-freshness" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
+source-index-api = { path = "../source-index-api" }
 store = { path = "../store" }
 tool-status-facts = { path = "../tool-status-facts" }
 tool-support = { path = "../tool-support" }

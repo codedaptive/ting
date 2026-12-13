@@ -18,7 +18,8 @@ shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
 store = { path = "../store" }
+vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
-repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }

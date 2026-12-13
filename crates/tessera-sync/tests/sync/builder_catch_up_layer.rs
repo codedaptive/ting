@@ -12,7 +12,7 @@ use ::index_overlay::{build_overlay, OverlayCurrency, OVERLAY_BUILD_KEY};
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::repo_state_git::{GitVcs, Revision};
+use ccvcslib::{GitVcs, Revision};
 use ::store_location::{database_path, DEFAULT_INDEX_DIR};
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;

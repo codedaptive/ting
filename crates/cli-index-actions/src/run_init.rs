@@ -14,14 +14,14 @@ use ::cli_support::{cli_data_folder, clack_intro, clack_log, clack_outro, ClackL
 use ::cli_support::ServeEnv;
 use ::server_host::control::request_project_init;
 use ::shared::unsafe_index_root_reason;
-use ::shared_git::canonical_with_missing_tail;
+use vcs_worktree::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
 use ::store::location::index_dir_name;
 use ::store::location::database_path;
 use ::store::location::has_foreign_db_file;
 use ::store::location::has_key_refused_db_file;
 use ::store::location::DATABASE_FILENAME;
-use ::repo_state::GitVcs;
+use ccvcslib::GitVcs;
 use ::watcher::WatchProbe;
 use std::io::{self, BufRead, Write};
 use std::path::Path;

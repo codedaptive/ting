@@ -2,7 +2,7 @@
 
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome, UnbuiltDirectory};
 use ::server_core::protocol::building_note::building_note;
-use ::shared_git::canonical_with_missing_tail;
+use vcs_worktree::canonical_with_missing_tail;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use crate::maintenance::{wall_clock_ms, LastCall};
@@ -53,7 +53,7 @@ impl Engine {
     /// tolerate repeat calls.
     pub fn stop(&self) {
         std::thread::scope(|scope| {
-            scope.spawn(::repo_state::end_freshness_measurements);
+            scope.spawn(::repo_state_freshness::end_freshness_measurements);
             self.projects.close_all();
         });
     }

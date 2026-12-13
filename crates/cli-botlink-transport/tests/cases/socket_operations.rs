@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn the_operations_against_a_server() {
-    let _measurements = ::repo_state::measurement_test_lock();
+    let _measurements = ::repo_state_freshness::measurement_test_lock();
     let tmp = TempDir::new("bot-cmd-ops");
     let repo = init_repo(&tmp.path.join("repo"));
     let daemon = start(&tmp.path.join("state"), env!("CARGO_PKG_VERSION"));

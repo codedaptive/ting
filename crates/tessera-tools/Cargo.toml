@@ -44,6 +44,7 @@ source-files-content = { path = "../source-files-content" }
 source-files-limits = { path = "../source-files-limits" }
 source-files-paths = { path = "../source-files-paths" }
 source-files-validation = { path = "../source-files-validation" }
+source-index-api = { path = "../source-index-api" }
 store = { path = "../store" }
 tool-blast = { path = "../tool-blast" }
 tool-explore = { path = "../tool-explore" }

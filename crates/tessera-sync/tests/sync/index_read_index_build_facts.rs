@@ -1,13 +1,13 @@
 use ::index_status::{read_index_build_facts, IndexBuildFacts, IndexState, INDEX_STATE_KEY};
 use ::index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
-use ::repo_state_git::git::temp_dir;
+use shared::test_repo::TempDir;
 use ::shared::{FileRecord, Language};
 use ::store_handle::Store;
 use ::store_types::StoreBatch;
 
 macro_rules! store_in {
     ($name:expr) => {{
-        let dir = temp_dir($name);
+        let dir = TempDir::new($name);
         let store = Store::open_writer(&dir.join("index.db")).unwrap();
         std::fs::create_dir(dir.join("root")).unwrap();
         (dir, store)

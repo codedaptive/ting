@@ -1,8 +1,1 @@
-//! Git queries about revisions, ancestry, changed paths and patches.
-
-pub use ccvcslib::{
-    ChangeKind, ChangedPath, Changes, ChangesSince, GitVcs, Revision, Vcs, VcsError,
-};
-
-mod history;
-pub use history::GitHistory;
+//! Git history integration checks live in tests/git and use the public ccvcslib API.

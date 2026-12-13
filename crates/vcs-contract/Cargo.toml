@@ -1,0 +1,16 @@
+[package]
+name = "vcs-contract"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "logic"
+
+[dev-dependencies]
+ccvcslib.workspace = true
+repo-state-git = { path = "../repo-state-git" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
+shared = { path = "../shared", features = ["test-support"] }
+vcs-fake = { path = "../vcs-fake" }
+vcs-worktree = { path = "../vcs-worktree" }

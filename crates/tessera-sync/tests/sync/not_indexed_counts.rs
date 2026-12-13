@@ -7,7 +7,7 @@ use ::index_build::index_repo;
 use ::index_engine::{sync_paths, sync_repo};
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::repo_state_git::GitVcs;
+use ccvcslib::GitVcs;
 use ::store_handle::Store;
 use ::watcher::ChangeSet;
 
