@@ -1,7 +1,7 @@
 //! `dfm_event`: the fork's event-binding pattern (`dfm-extractor.ts` `eventPattern`).
 
 use super::space_end;
-use ::source_files::js::word_end;
+use ::source_model::js::word_end;
 use std::ops::Range;
 
 /// The handler name offsets of a DFM line (a `js_view`) that `/^\s*(On\w+)\s*=\s*(\w+)\s*$/` matches, such as

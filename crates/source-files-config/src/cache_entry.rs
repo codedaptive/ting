@@ -2,9 +2,9 @@
 
 use std::time::SystemTime;
 
-use source_files_validation::ParsedConfig;
+use source_data::ParsedConfig;
 
 pub(super) struct CacheEntry {
     pub mtime: SystemTime,
-    pub config: ParsedConfig,
+    pub config: ParsedConfig<shared_model::Language>,
 }

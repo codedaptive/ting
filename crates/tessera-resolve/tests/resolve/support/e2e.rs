@@ -3,7 +3,7 @@
 //! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C here uses hand-made nodes.
 //! Cargo and Dart manifests are on disk only. The Rust read-backs are in `rust_e2e`.
 
-use ::source_files_language::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_driver::ReferenceResolver;
@@ -98,7 +98,7 @@ impl Graph {
                 ctx.add_disk_file(path, content);
                 continue;
             }
-            let language = detect_language(path, Some(content), None, None);
+            let language = detect_language(path, Some(content), None);
             let found = extract_file(path, content, language)
                 .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
             ctx.add_file(path, content);

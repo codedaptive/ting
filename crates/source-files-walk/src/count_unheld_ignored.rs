@@ -5,8 +5,8 @@ use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use source_files_paths::is_index_folder;
-use crate::scan_skip_stats::ScanSkipStats;
+use source_data::ScanSkipStats;
+use source_model::skip_folder;
 
 /// Adds the `pruned` entries (root-relative; a folder ends in `/`) the index does not hold to `stats.ignored_paths`
 /// and to `stats.ignored_data`, since spec rule 46 counts every ignored path as data. A pruned path in `held` counts
@@ -24,9 +24,18 @@ pub fn count_unheld_ignored(
     if pruned.is_empty() {
         return;
     }
-    let leading: HashSet<&str> =
-        held.iter().flat_map(|path| path.match_indices('/').map(move |(at, _)| &path[..=at])).collect();
-    let mut count = Count { root, held, leading, folder, visited: HashSet::new(), stats };
+    let leading: HashSet<&str> = held
+        .iter()
+        .flat_map(|path| path.match_indices('/').map(move |(at, _)| &path[..=at]))
+        .collect();
+    let mut count = Count {
+        root,
+        held,
+        leading,
+        folder,
+        visited: HashSet::new(),
+        stats,
+    };
     for rel in pruned {
         count.entry(rel);
     }
@@ -65,7 +74,7 @@ impl Count<'_> {
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".git" || is_index_folder(&name, self.folder) {
+            if skip_folder(&name, self.folder) {
                 continue;
             }
             // Symlinks are followed: a broken one is skipped.

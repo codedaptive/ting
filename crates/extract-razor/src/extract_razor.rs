@@ -2,7 +2,7 @@
 
 use std::time::Instant;
 
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 use ::extract_base::markup::now_ms;
 use extract_sfc::{component_name, component_node};
 use super::{razor_block_refs, razor_directive_refs, razor_script_refs, razor_tag_refs};

@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use super::{directive_kind, identifiers, Directive, TagAttr};
 
 /// Vue's own `v-for` split: aliases, then `in` or `of`, then the source expression.

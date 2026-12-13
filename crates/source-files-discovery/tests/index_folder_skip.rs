@@ -3,7 +3,7 @@ use std::path::Path;
 
 use shared::test_repo::{git, TempDir};
 use source_files_discovery::*;
-use source_files_paths::ScanConfig;
+use source_model::ScanConfig;
 
 fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
@@ -32,7 +32,10 @@ fn walks_and_git_both_skip_index_folders_including_tracked_files_and_clones() {
     ] {
         write(root, path, "x");
     }
-    let config = ScanConfig { index_folder: ".idx".into(), ..ScanConfig::default() };
+    let config = ScanConfig {
+        index_folder: ".idx".into(),
+        ..ScanConfig::default()
+    };
     let mut walked = scan_directory(root, &config);
     walked.sort();
     assert_eq!(walked, ["new.ts", "tracked.ts"]);

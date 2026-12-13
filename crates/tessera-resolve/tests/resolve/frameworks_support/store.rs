@@ -11,7 +11,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ::source_files_language::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_frameworks::extract_frameworks;
 use ::resolve_frameworks::FrameworkRegistry;
@@ -147,7 +147,7 @@ pub fn store_run_with_refs(
     }
     for (path, content) in src {
         write_file(&root, path, content);
-        let language = detect_language(path, Some(content), None, None);
+        let language = detect_language(path, Some(content), None);
         // A file of no detected language (`package.json`, `Cargo.toml`) or a YAML file is written to disk only and not
         // stored: framework detection reads it from the root, and no resolution here reads a file record for it.
         if matches!(language, Language::Unknown | Language::Yaml) {
@@ -176,7 +176,7 @@ pub fn store_run_with_refs(
         registry.detect(&ctx)
     };
     for (path, content) in src {
-        let language = detect_language(path, Some(content), None, None);
+        let language = detect_language(path, Some(content), None);
         let found = extract_frameworks(path, content, language, &detected);
         let references: Vec<UnresolvedReference> = found.references.iter().map(to_store_ref).collect();
         if found.nodes.is_empty() && references.is_empty() {

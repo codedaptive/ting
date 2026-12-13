@@ -3,7 +3,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use ::source_files::{scan_directory_with_options, ScanConfig, ScanSkipStats};
+use ::source_files::scan_directory_with_options;
+use ::source_model::ScanConfig;
+use ::source_data::ScanSkipStats;
 use ::store::{Store, StoreError};
 
 /// The paths whose scope at `folder` differs from what `handle` (the overlay write handle, whose `all_files` is the

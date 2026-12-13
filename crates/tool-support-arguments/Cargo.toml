@@ -9,9 +9,9 @@ search = { path = "../search" }
 serde_json.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared", optional = true }
-source-files = { path = "../source-files", optional = true }
+source-model = { path = "../source-model", optional = true }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project", optional = true }
 
 [features]
-test-support = ["dep:source-files", "dep:shared", "dep:tool-support-project", "shared/test-support", "tool-support-project/test-support"]
+test-support = ["dep:source-model", "dep:shared", "dep:tool-support-project", "shared/test-support", "tool-support-project/test-support"]

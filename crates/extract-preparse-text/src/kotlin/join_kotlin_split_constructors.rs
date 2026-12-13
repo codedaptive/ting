@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::index_of;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
+use ::source_model::js::index_of;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
 
 /// The fork's `SPLIT_PRIMARY_CONSTRUCTOR`: a class head ending its line (comment lines may follow), then the
 /// constructor's modifiers, annotations and keyword (group 2). `regex` has no lookaround, so the fork's trailing

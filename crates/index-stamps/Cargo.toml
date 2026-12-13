@@ -14,5 +14,5 @@ repo-state = { path = "../repo-state" }
 resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
+source-data = { path = "../source-data" }

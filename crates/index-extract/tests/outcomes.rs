@@ -6,8 +6,8 @@ use ::repo_state::git::temp_dir;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Severity;
-use ::source_files::hash_content;
-use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
+use ::source_model::hash_content;
+use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use index_extract::{extract_one, timed_out_bundle, FileOutcome};
 
 fn write(root: &Path, rel: &str, body: &[u8]) {

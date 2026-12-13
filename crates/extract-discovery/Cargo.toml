@@ -7,4 +7,6 @@ publish.workspace = true
 [dev-dependencies]
 serde_json.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
+source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

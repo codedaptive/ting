@@ -1,7 +1,7 @@
 //! `c_statement_lines`: `c-cpp.ts`'s `cStatementLines` over masked C code (fork 4fdda779).
 
-use ::source_files::js::is_word;
-use ::source_files::js::js_trim;
+use ::source_model::js::is_word;
+use ::source_model::js::js_trim;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Open {

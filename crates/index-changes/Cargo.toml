@@ -9,8 +9,10 @@ extract-base = { path = "../extract-base" }
 index-workers = { path = "../index-workers" }
 repo-state = { path = "../repo-state" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
+source-data = { path = "../source-data" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }

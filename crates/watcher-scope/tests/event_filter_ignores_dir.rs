@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use watcher_scope::EventFilter;
-use ::source_files::ScanConfig;
+use ::source_model::ScanConfig;
 use shared::test_support::TempDir;
 
 #[test]

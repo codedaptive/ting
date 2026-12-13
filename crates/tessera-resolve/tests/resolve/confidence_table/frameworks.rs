@@ -344,7 +344,7 @@ pub(crate) const CASES: &[crate::Case] = &[
                     hand.push((path, content, Language::Objc, vec![node]));
                     continue;
                 }
-                let language = ::source_files_language::detect_language(path, Some(content), None, None);
+                let language = ::source_model::detect_language(path, Some(content), None);
                 if language == Language::Objc {
                     let (name, line) = if row.case == "Swift call to Objective-C" {
                         ("fetchEntryForKey:", 2)

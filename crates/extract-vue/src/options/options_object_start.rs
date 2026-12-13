@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 
 /// The fork's pattern with its `(['"])[^'"]*\1` written as two alternatives: the name between the quotes holds
 /// neither quote, so the closing quote is the opening one either way.

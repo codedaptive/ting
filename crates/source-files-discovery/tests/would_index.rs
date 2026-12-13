@@ -1,9 +1,10 @@
+use source_data::IndexAnswer;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use shared::test_repo::{git, TempDir};
 use source_files_discovery::*;
-use source_files_paths::ScanConfig;
+use source_model::ScanConfig;
 use IndexAnswer::{Excluded, Ignored, Indexed, Missing, NotAFile, NotSource, OutsideRoot};
 
 fn write(root: &Path, rel: &str, body: &str) {
@@ -129,3 +130,16 @@ fn git_root_reports_tracked_untracked_and_excluded_paths() {
 
 #[path = "support/git_paths.rs"]
 mod git_paths;
+
+#[test]
+fn empty_batch_and_missing_root() {
+    let tree = TempDir::new("empty-batch");
+    let root = tree.path.join("missing");
+    let config = ScanConfig::default();
+    assert!(would_index_all::<&str>(&root, &[], &config).is_empty());
+    assert_eq!(would_index_all(&root, &["../a", "../b"], &config), [OutsideRoot, OutsideRoot]);
+    assert!(scan_directory(&root, &config).is_empty());
+    let scope = build_scope_ignore(&root, &config, Some(&[]));
+    assert!(scope.ignores("node_modules/a"));
+    assert!(!scope.ignores("a.rs"));
+}

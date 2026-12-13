@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_view;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_view;
 use extract_sfc::{extract_script_block, script_blocks, sfc_script_language};
 use super::script::{blank_razor_comments, blank_razor_in_script, is_javascript_block};
 use ::shared::ExtractionResult;

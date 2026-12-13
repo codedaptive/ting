@@ -5,9 +5,9 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::super::lex::{ident_end, matching, skip_blank};
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_regex;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_regex;
 
 /// The qualified name starting at `at` in `units` (`view` their `js_view`) that an argument list follows
 /// (`Descriptor::file(`, `internal::ExtensionSet::Has(`, `Box<T>::get(`, `Matrix::operator()(`): its segments, a

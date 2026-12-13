@@ -1,11 +1,11 @@
 //! `is_c_return_type_macro`: the fork's `isCReturnTypeMacro`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_trim;
-use ::source_files::js::paren_group_end;
-use ::source_files::js::strip_line_comment;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_trim;
+use ::source_model::js::paren_group_end;
+use ::source_model::js::strip_line_comment;
+use ::source_model::js::word_end;
 
 /// Whether the column-0 macro call at `line_start` (its arguments from the `(` at `open` to the `)` before `end`,
 /// the next code at `next`) is the return type of the function declared right after it, not markup: its one

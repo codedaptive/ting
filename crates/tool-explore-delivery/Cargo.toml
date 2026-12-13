@@ -23,6 +23,6 @@ tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
 graph = { path = "../graph" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 tool-explore-flow = { path = "../tool-explore-flow" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

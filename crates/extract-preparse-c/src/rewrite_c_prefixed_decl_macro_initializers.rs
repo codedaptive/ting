@@ -1,10 +1,10 @@
 //! `rewrite_c_prefixed_decl_macro_initializers`: the fork's `rewriteCPrefixedDeclMacroInitializers`.
 
-use ::source_files::js::is_word;
-use ::source_files::js::js_trim;
-use ::source_files::js::js_view;
-use ::source_files::js::line_ranges;
-use ::source_files::js::word_end;
+use ::source_model::js::is_word;
+use ::source_model::js::js_trim;
+use ::source_model::js::js_view;
+use ::source_model::js::line_ranges;
+use ::source_model::js::word_end;
 
 /// Rewrite a two-argument `static CAPS_MACRO(type, name) = {` declaration into the declaration it expands to:
 /// `static DEFINE_PER_CPU(struct cpuhp_cpu_state, cpuhp_state) = {` becomes `static struct cpuhp_cpu_state` padded,

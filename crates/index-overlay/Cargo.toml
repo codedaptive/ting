@@ -17,9 +17,11 @@ index-types = { path = "../index-types" }
 repo-state = { path = "../repo-state" }
 search = { path = "../search" }
 serde_json.workspace = true
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 watcher = { path = "../watcher" }
+source-data = { path = "../source-data" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 repo-state = { path = "../repo-state", features = ["test-support"] }

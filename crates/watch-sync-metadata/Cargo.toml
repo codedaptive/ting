@@ -6,4 +6,5 @@ publish.workspace = true
 
 [dependencies]
 shared = { path = "../shared" }
+source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }

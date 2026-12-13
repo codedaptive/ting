@@ -43,7 +43,7 @@ fn resolved_calls_link_the_caller_to_the_qualifying_type() {
     }
 }
 
-use ::source_files::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -59,7 +59,7 @@ fn project(files: &[(&str, &str)]) -> MemoryContext {
     let mut ctx = MemoryContext::default();
     let mut refs = Vec::new();
     for (path, content) in files {
-        let language = detect_language(path, Some(content), None, None);
+        let language = detect_language(path, Some(content), None);
         let found = extract_file(path, content, language)
             .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         ctx.add_file(path, content);

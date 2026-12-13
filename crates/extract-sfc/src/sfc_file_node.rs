@@ -1,6 +1,6 @@
 //! `sfc_file_node`: the fork's `sfcFileNode` (`src/extraction/sfc-script.ts`).
 
-use ::source_files::js::line_ranges;
+use ::source_model::js::line_ranges;
 use ::extract_base::markup::markup_node;
 use ::kernel::ids::file_node_id;
 use ::shared::Language;

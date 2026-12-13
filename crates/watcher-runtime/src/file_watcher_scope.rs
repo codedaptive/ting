@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use super::FileWatcher;
-use ::source_files::ScopeIgnore;
+use ::source_model::ScopeIgnore;
 
 impl FileWatcher {
     /// The matcher `build_scope_ignore` made from the project's settings at start, or at the last scope-file edit:

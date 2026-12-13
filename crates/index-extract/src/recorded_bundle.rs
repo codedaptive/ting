@@ -3,7 +3,7 @@
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
 use ::extract_base::build_file_record;
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 use ::shared::{ExtractionResult, Language};
 
 /// Fill missing reference file paths and languages from the file. The bundle's `text` is left `None`: `extract_one_with`

@@ -4,7 +4,7 @@ use super::{cobol_ref, collapse, deref_same_file_value, js_view_of};
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
 use ::regex::bytes::Regex;
 use ::shared::{EdgeKind, NodeKind};
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use std::sync::LazyLock;
 use ::tree_sitter::Node;
 

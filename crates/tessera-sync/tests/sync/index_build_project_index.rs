@@ -2,7 +2,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use ::shared::test_support::TempDir;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_location::database_path;
 use ::store_location::DATABASE_FILENAME;
 use ::store_handle::Store;

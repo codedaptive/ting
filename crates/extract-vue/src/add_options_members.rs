@@ -1,8 +1,8 @@
 //! `add_options_members`: the fork's `VueExtractor.addOptionsMembers`.
 
-use ::source_files::js::js_view;
-use ::source_files::js::line_number;
-use ::source_files::js::line_starts;
+use ::source_model::js::js_view;
+use ::source_model::js::line_number;
+use ::source_model::js::line_starts;
 use ::extract_base::markup::markup_node;
 use super::options::vue_options_members;
 use ::kernel::ids::node_id;

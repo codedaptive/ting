@@ -1,6 +1,8 @@
 use ::shared::{test_support::TempDir, FileRecord, Language};
-use ::source_files_content::hash_content;
-use ::source_files_limits::{indexed_hash_input, stat_of, MAX_SOURCE_FILE_SIZE_BYTES};
+use ::source_model::hash_content;
+use ::source_model::indexed_hash_input;
+use ::source_files_limits::stat_of;
+use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use ::tool_support::handlers::xiu::is_stale;
 
 struct StaleCase {

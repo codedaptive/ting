@@ -4,7 +4,7 @@ use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::git::temp_dir;
 use index_git::scope_digest;
 
-const CONFIG: &str = ::source_files::PROJECT_CONFIG_FILENAME;
+const CONFIG: &str = ::source_data::PROJECT_CONFIG_FILENAME;
 const IGNORE: &str = ".gitignore";
 
 /// Removes both scope files from `root`, then writes `files` there.

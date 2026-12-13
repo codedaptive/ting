@@ -1,5 +1,5 @@
 use tool_grep_index::group::grep_index;
-use ::source_files::hash_content;
+use ::source_model::hash_content;
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Language;

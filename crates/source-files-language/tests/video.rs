@@ -1,5 +1,5 @@
-use source_files_language::is_mpeg_transport_stream;
-use source_files_language::MPEG_TS_SNIFF_BYTES;
+use source_model::is_mpeg_transport_stream;
+use source_model::MPEG_TS_SNIFF_BYTES;
 
 const PACKET: usize = 188;
 
@@ -51,6 +51,8 @@ fn transport_streams_need_sixteen_aligned_sync_bytes_and_binary_payloads() {
     for packets in [4, 16, 20] {
         let bytes = make_gamma_source(packets, true).into_bytes();
         assert!(bytes.contains(&0));
-        assert!(!is_mpeg_transport_stream(&bytes[..bytes.len().min(MPEG_TS_SNIFF_BYTES)]));
+        assert!(!is_mpeg_transport_stream(
+            &bytes[..bytes.len().min(MPEG_TS_SNIFF_BYTES)]
+        ));
     }
 }

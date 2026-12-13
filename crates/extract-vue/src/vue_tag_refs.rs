@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
-use ::source_files::js::line_ranges;
+use ::source_model::js::js_regex;
+use ::source_model::js::line_ranges;
 use extract_sfc::{covered_lines, markup_ref};
 use super::kebab_to_pascal;
 use ::shared::EdgeKind;

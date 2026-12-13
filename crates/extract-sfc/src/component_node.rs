@@ -1,6 +1,6 @@
 //! `component_node`: the fork's `createComponentNode`, the same in its Svelte, Vue, Astro and Razor extractors.
 
-use ::source_files::js::line_ranges;
+use ::source_model::js::line_ranges;
 use ::extract_base::markup::markup_node;
 use ::kernel::ids::node_id;
 use ::shared::Language;

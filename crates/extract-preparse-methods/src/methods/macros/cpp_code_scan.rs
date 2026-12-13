@@ -6,10 +6,10 @@ use ::extract_base::cppmacro::text::block_comment_end;
 use ::extract_base::cppmacro::text::is_raw_string_prefix;
 use ::extract_base::cppmacro::text::line_comment_end;
 use ::extract_base::cppmacro::text::raw_string_end;
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 use super::super::lex::literal_close;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
 
 /// A raw string's delimiter for this scan: up to 16 units, none of them whitespace, `(`, `)`, `\` or `"`
 /// (`/^[^\s()\\"]{0,16}$/`).

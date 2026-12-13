@@ -1,6 +1,6 @@
 //! `match_close`: the fork's `matchClose` (`src/extraction/vue-options-api.ts`).
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 use super::skip_quoted;
 
 /// The offset of the bracket that closes the `{`, `[` or `(` at `open` in `s` (a `js_view`), counting all three

@@ -7,7 +7,7 @@ use std::path::Path;
 
 use ::source_files::build_default_ignore;
 use ::source_files::build_scope_ignore;
-use ::source_files::ScanConfig;
+use ::source_model::ScanConfig;
 
 use crate::discovery_support::{git, make_repo, scan, temp_tree, write};
 

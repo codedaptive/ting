@@ -43,7 +43,10 @@ fn embedded_repos_follow_their_own_ignore_and_opt_in() {
     check(
         root,
         &ScanConfig::default(),
-        &[("embedded/src/generated.ts".into(), Ignored), ("embedded/src/real.ts".into(), Indexed)],
+        &[
+            ("embedded/src/generated.ts".into(), Ignored),
+            ("embedded/src/real.ts".into(), Indexed),
+        ],
     );
 
     let opted = TempDir::new("would-index-embedded-opted");
@@ -57,8 +60,15 @@ fn embedded_repos_follow_their_own_ignore_and_opt_in() {
     write(root, ".gitignore", "benchmark/repos/\n");
     git(root, &["add", ".gitignore"]);
     git(root, &["commit", "-qm", "gitlink"]);
-    check(root, &ScanConfig::default(), &[("benchmark/repos/ref/ref.ts".into(), Ignored)]);
-    let config = ScanConfig { include_ignored: vec!["benchmark/repos/".into()], ..Default::default() };
+    check(
+        root,
+        &ScanConfig::default(),
+        &[("benchmark/repos/ref/ref.ts".into(), Ignored)],
+    );
+    let config = ScanConfig {
+        include_ignored: vec!["benchmark/repos/".into()],
+        ..Default::default()
+    };
     check(root, &config, &[("benchmark/repos/ref/ref.ts".into(), Indexed)]);
 
     let walk = TempDir::new("would-index-embedded-walk");
@@ -70,6 +80,9 @@ fn embedded_repos_follow_their_own_ignore_and_opt_in() {
     check(
         root,
         &ScanConfig::default(),
-        &[("embedded/src/generated.ts".into(), Ignored), ("embedded/src/real.ts".into(), Indexed)],
+        &[
+            ("embedded/src/generated.ts".into(), Ignored),
+            ("embedded/src/real.ts".into(), Indexed),
+        ],
     );
 }

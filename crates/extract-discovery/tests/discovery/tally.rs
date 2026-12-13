@@ -1,4 +1,4 @@
-use source_files::ScanConfig;
+use source_model::ScanConfig;
 use crate::scan_stats_support::{
     assert_progress_matches, git_tree, plain_tree, scan, scan_both, scan_with, sorted, tally, write_bytes,
 };
@@ -95,7 +95,7 @@ fn the_callers_map_is_added_to_on_every_scan_and_never_reset() {
     let git = git_tree("ext-prepared-git", &files, true);
     let plain = plain_tree("ext-prepared-plain", &files);
     for root in [&git.root, &plain.root] {
-        let mut stats = source_files::ScanSkipStats {
+        let mut stats = source_data::ScanSkipStats {
             unsupported_by_extension: tally(&[(".move", 5), (".zig", 1)]),
             ..Default::default()
         };

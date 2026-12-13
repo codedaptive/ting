@@ -1,18 +1,19 @@
 //! `collect_included_files`: the source files a project's `include` list forces into the index.
 
+use source_data::UniquePaths;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use source_files_ignore::defaults_only_ignore;
-use ::shared::GitignoreRules;
-use source_files_paths::include_static_roots;
-use source_files_paths::is_index_folder;
-use source_files_ignore::optional_rules;
-use source_files_paths::relative_path;
-use source_files_ignore::DefaultIgnore;
-use source_files_paths::ScanConfig;
+use shared_files::GitignoreRules;
 use source_files_language::is_source_file;
+use source_model::defaults_only_ignore;
+use source_model::include_static_roots;
+use source_model::optional_rules;
+use source_model::relative_path;
+use source_model::skip_folder;
+use source_model::DefaultIgnore;
+use source_model::ScanConfig;
 
 /// The fork's `collectIncludedFilesForRoot` and `collectIncludedFiles`. `git ls-files` never lists gitignored files,
 /// so the folders the `include` patterns name (`include_static_roots`) are walked directly. A file is collected when
@@ -30,13 +31,12 @@ pub fn collect_included_files(root: &Path, config: &ScanConfig) -> Vec<String> {
         exclude: optional_rules(&config.exclude),
         defaults: defaults_only_ignore(),
         visited: HashSet::new(),
-        seen: HashSet::new(),
-        out: Vec::new(),
+        files: UniquePaths::default(),
     };
     for folder in include_static_roots(&config.include) {
         walk.walk(&root.join(&folder));
     }
-    walk.out
+    walk.files.order
 }
 
 struct IncludeWalk<'a> {
@@ -46,8 +46,7 @@ struct IncludeWalk<'a> {
     exclude: Option<GitignoreRules>,
     defaults: DefaultIgnore,
     visited: HashSet<PathBuf>,
-    seen: HashSet<String>,
-    out: Vec<String>,
+    files: UniquePaths,
 }
 
 impl IncludeWalk<'_> {
@@ -64,7 +63,7 @@ impl IncludeWalk<'_> {
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".git" || is_index_folder(&name, &self.config.index_folder) {
+            if skip_folder(&name, &self.config.index_folder) {
                 continue;
             }
             let abs = entry.path();
@@ -84,9 +83,8 @@ impl IncludeWalk<'_> {
                 && self.include.ignores(&rel)
                 && !self.excluded(&rel)
                 && is_source_file(&rel, Some(&self.config.overrides), Some(self.root))
-                && self.seen.insert(rel.clone())
             {
-                self.out.push(rel);
+                self.files.insert(rel);
             }
         }
     }

@@ -2,7 +2,7 @@
 
 use super::{js_view_of, terminate_sql_includes};
 use ::regex::bytes::Regex;
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use std::sync::LazyLock;
 
 /// A decisive line: a division header, PROGRAM-ID or a level-number entry, after its indentation (group 1).

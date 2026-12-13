@@ -1,5 +1,6 @@
 use shared::{test_support::TempDir, Language};
-use source_files_validation::{parse_config, ParsedConfig};
+use source_data::ParsedConfig;
+use source_files_validation::parse_config;
 use std::fs;
 
 #[test]
@@ -22,7 +23,10 @@ fn overrides_use_normalized_keys_and_keep_the_last_valid_language() {
         r#"{"extensions":{" FOO ":"lua",".foo":"rust","foo":"bogus","a.b":"rust","bad/path":"lua","bar":5}}"#,
     )
     .unwrap();
-    assert_eq!(parse_config(&path).extensions, [(".foo".into(), Language::Rust)].into());
+    assert_eq!(
+        parse_config(&path).scan.overrides,
+        [(".foo".into(), Language::Rust)].into()
+    );
 }
 
 #[test]
@@ -31,8 +35,8 @@ fn pattern_lists_trim_strings_and_drop_invalid_entries_in_order() {
     let path = dir.join("ccting.json");
     fs::write(&path,r#"{"include":[" a/ ",2,"","b/","a/"],"exclude":[false," x/ "],"includeIgnored":[" repo/ "],"deprioritize":[" vendor/ "]}"#).unwrap();
     let parsed = parse_config(&path);
-    assert_eq!(parsed.include, ["a/", "b/", "a/"]);
-    assert_eq!(parsed.exclude, ["x/"]);
-    assert_eq!(parsed.include_ignored, ["repo/"]);
+    assert_eq!(parsed.scan.include, ["a/", "b/", "a/"]);
+    assert_eq!(parsed.scan.exclude, ["x/"]);
+    assert_eq!(parsed.scan.include_ignored, ["repo/"]);
     assert_eq!(parsed.deprioritize, ["vendor/"]);
 }

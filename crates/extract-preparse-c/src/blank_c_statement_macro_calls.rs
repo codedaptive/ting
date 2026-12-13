@@ -2,10 +2,10 @@
 
 use extract_preparse_common::mask::mask_cpp_code;
 use super::{c_statement_lines, statement_macro_close, statement_macro_head};
-use ::source_files::cpp::RawStrings;
-use ::source_files::js::js_trim;
-use ::source_files::js::js_view;
-use ::source_files::js::line_ranges;
+use ::source_model::cpp::RawStrings;
+use ::source_model::js::js_trim;
+use ::source_model::js::js_view;
+use ::source_model::js::line_ranges;
 
 /// Blank the arguments of an indented lowercase or ALL-CAPS iterator/block macro call (not a keyword), leaving
 /// its body intact. Keep `name;` on lines identified as statement starts so the macro can still be referenced;

@@ -1,12 +1,12 @@
 //! `flatten_mid_statement_conditionals`: the fork's `flattenMidStatementConditionals`.
 
 use super::leaves_statement_open;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_trim;
-use ::source_files::js::js_view;
-use ::source_files::js::line_ranges;
-use ::source_files::js::strip_line_comment;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_trim;
+use ::source_model::js::js_view;
+use ::source_model::js::line_ranges;
+use ::source_model::js::strip_line_comment;
 
 /// Open up a preprocessor conditional that stands in the middle of a declaration or expression (a constructor's
 /// initializer list, between a template head and its function, inside an argument list): where the code before the

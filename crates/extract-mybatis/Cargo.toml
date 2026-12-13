@@ -9,7 +9,7 @@ extract-base = { path = "../extract-base" }
 kernel = { path = "../kernel" }
 regex.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 serde_json.workspace = true

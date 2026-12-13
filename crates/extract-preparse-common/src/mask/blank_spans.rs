@@ -1,6 +1,6 @@
 //! `blank_spans`: the fork's `blankCppSpans`.
 
-use ::source_files::js::blank_units;
+use ::source_model::js::blank_units;
 
 /// `units` with each `[start, end)` span turned to spaces, line endings kept. The fork also blanks its memoized
 /// mask the same way; `mask_cpp_code` recomputes the mask instead.

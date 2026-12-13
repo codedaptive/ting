@@ -53,4 +53,4 @@ shared = { path = "../shared" }
 [dev-dependencies]
 extract = { path = "../extract" }
 resolve-base = { path = "../resolve-base", features = ["test-support"] }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

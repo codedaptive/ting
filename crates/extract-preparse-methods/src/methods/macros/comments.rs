@@ -1,6 +1,6 @@
-use ::source_files::js::js_regex;
-use ::source_files::js::js_replace_all;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_replace_all;
+use ::source_model::js::js_view;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 use super::super::lex::literal_close;

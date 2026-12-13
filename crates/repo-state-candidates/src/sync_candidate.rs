@@ -1,6 +1,6 @@
 //! `SyncCandidate`: one path a sync looks at.
 
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 
 /// A path to reconcile, with what the store and discovery say of it.
 #[derive(Debug, Clone, PartialEq, Eq)]

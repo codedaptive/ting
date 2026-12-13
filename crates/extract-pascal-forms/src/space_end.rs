@@ -1,6 +1,6 @@
 //! `space_end`: the end of the run of JavaScript `\s` units at an offset.
 
-use ::source_files::js::is_js_space;
+use ::source_model::js::is_js_space;
 
 /// The offset just past the run of whitespace units (`is_js_space`) of the `js_view` `view` starting at `at`; `at`
 /// itself when none starts there.

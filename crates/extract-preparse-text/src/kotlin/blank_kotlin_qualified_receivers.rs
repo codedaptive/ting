@@ -1,8 +1,8 @@
 //! `blank_kotlin_qualified_receivers`: the fork's `blankKotlinQualifiedReceivers` (`languages/kotlin.ts`).
 
-use ::source_files::js::index_of;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
+use ::source_model::js::index_of;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
 
 /// Blank the qualifier of each function type's receiver to spaces: `DatabaseConfig.` in
 /// `configure: (DatabaseConfig.Builder.() -> Unit)?`, leaving the simple type name. The grammar reads a

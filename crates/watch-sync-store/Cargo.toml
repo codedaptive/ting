@@ -8,12 +8,13 @@ publish.workspace = true
 index = { path = "../index" }
 watch-sync-errors = { path = "../watch-sync-errors" }
 search = { path = "../search" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 watcher-bursts = { path = "../watcher-bursts" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 watch-sync-hooks = { path = "../watch-sync-hooks" }
 shared = { path = "../shared", features = ["test-support"] }
 watch-sync-driver = { path = "../watch-sync-driver" }
 watcher = { path = "../watcher" }
+source-files = { path = "../source-files" }

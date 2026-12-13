@@ -1,4 +1,5 @@
-use source_files_liquid::json::{parse_json, JsonKind, JsonValue};
+use source_data::{JsonKind, JsonValue};
+use source_model::liquid::json::parse_json;
 
 fn u(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
@@ -13,12 +14,17 @@ fn shape(values: &[JsonValue], at: usize) -> String {
     let offset = values[at].offset;
     match &values[at].kind {
         JsonKind::Object(props) => {
-            let inner: Vec<String> =
-                props.iter().map(|(k, v)| format!("{}:{}", String::from_utf16_lossy(k), shape(values, *v))).collect();
+            let inner: Vec<String> = props
+                .iter()
+                .map(|(k, v)| format!("{}:{}", String::from_utf16_lossy(k), shape(values, *v)))
+                .collect();
             format!("{{{}}}@{offset}", inner.join(","))
         }
         JsonKind::Array(items) => {
-            format!("[{}]@{offset}", items.iter().map(|i| shape(values, *i)).collect::<Vec<_>>().join(","))
+            format!(
+                "[{}]@{offset}",
+                items.iter().map(|i| shape(values, *i)).collect::<Vec<_>>().join(",")
+            )
         }
         JsonKind::String(s) => format!("'{}'@{offset}", String::from_utf16_lossy(s)),
         JsonKind::Number(n) => format!("{n}@{offset}"),
@@ -39,12 +45,18 @@ fn reads_nested_values_with_offsets_and_the_root_last() {
     );
     assert_eq!(root_shape(" true ", false).as_deref(), Some("true@1"));
     assert_eq!(root_shape("\u{e9}", false), None);
-    assert_eq!(root_shape("[\"\u{1F600}\", 2]", false).as_deref(), Some("['\u{1F600}'@1,2@7]@0"));
+    assert_eq!(
+        root_shape("[\"\u{1F600}\", 2]", false).as_deref(),
+        Some("['\u{1F600}'@1,2@7]@0")
+    );
 }
 
 #[test]
 fn keeps_duplicate_keys_in_order() {
-    assert_eq!(root_shape(r#"{"a": 1, "a": 2}"#, false).as_deref(), Some("{a:1@6,a:2@14}@0"));
+    assert_eq!(
+        root_shape(r#"{"a": 1, "a": 2}"#, false).as_deref(),
+        Some("{a:1@6,a:2@14}@0")
+    );
 }
 
 #[test]

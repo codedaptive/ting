@@ -1,6 +1,6 @@
 //! `closing_text`: the fork's `closingText` in `src/extraction/razor-script.ts`.
 
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 

@@ -2,9 +2,9 @@ use std::fs;
 use std::path::Path;
 
 use shared::test_repo::{git, TempDir};
+use source_data::ScanSkipStats;
 use source_files_discovery::*;
-use source_files_paths::ScanConfig;
-use source_files_walk::ScanSkipStats;
+use source_model::ScanConfig;
 
 fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
@@ -35,12 +35,20 @@ fn ignored_tally_git_and_walk_count_the_same_tree_and_keep_included_files() {
     }
     // Embedded repositories contribute their own ignored file and pruned directory.
     write(root, "libs/inner/.gitignore", "*.tmp\nout/\n");
-    for path in ["libs/inner/a.ts", "libs/inner/x.tmp", "libs/inner/out/a.ts", "libs/inner/out/sub/b.ts"] {
+    for path in [
+        "libs/inner/a.ts",
+        "libs/inner/x.tmp",
+        "libs/inner/out/a.ts",
+        "libs/inner/out/sub/b.ts",
+    ] {
         write(root, path, "x");
     }
     git(&root.join("libs/inner"), &["init", "-q"]);
     git(root, &["add", "-f", "dist/out.ts"]);
-    let config = ScanConfig { include: vec!["third/keep/".into()], ..Default::default() };
+    let config = ScanConfig {
+        include: vec!["third/keep/".into()],
+        ..Default::default()
+    };
     let mut git_stats = ScanSkipStats::default();
     let git_files = scan_directory_with_options(root, &config, None, Some(&mut git_stats));
     fs::rename(root.join(".git"), parked.path.join(".git")).unwrap();
@@ -51,8 +59,14 @@ fn ignored_tally_git_and_walk_count_the_same_tree_and_keep_included_files() {
     assert_eq!(walk_stats.ignored_paths, 9, "walk count for mixed tree");
     assert_eq!(git_stats.ignored_data, git_stats.ignored_paths);
     assert_eq!(walk_stats.ignored_data, walk_stats.ignored_paths);
-    assert!(git_files.iter().any(|p| p == "third/keep/k.ts"), "git re-admits included file");
-    assert!(walk_files.iter().any(|p| p == "third/keep/k.ts"), "walk re-admits included file");
+    assert!(
+        git_files.iter().any(|p| p == "third/keep/k.ts"),
+        "git re-admits included file"
+    );
+    assert!(
+        walk_files.iter().any(|p| p == "third/keep/k.ts"),
+        "walk re-admits included file"
+    );
 }
 
 #[test]
@@ -64,7 +78,10 @@ fn ignored_tally_git_include_ignored_counts_only_the_unheld_sibling() {
     write(root, "repos/a/a.ts", "x");
     write(root, "repos/junk.txt", "x");
     git(&root.join("repos/a"), &["init", "-q"]);
-    let config = ScanConfig { include_ignored: vec!["repos/a/".into()], ..Default::default() };
+    let config = ScanConfig {
+        include_ignored: vec!["repos/a/".into()],
+        ..Default::default()
+    };
     let mut stats = ScanSkipStats::default();
     let files = scan_directory_with_options(root, &config, None, Some(&mut stats));
     assert!(files.iter().any(|p| p == "repos/a/a.ts"), "embedded repo is held");
@@ -85,6 +102,9 @@ fn ignored_tally_walk_excludes_index_directories_and_broken_symlinks() {
     symlink(tree.path.join("missing"), tree.path.join("broken.log")).unwrap();
     let mut stats = ScanSkipStats::default();
     scan_directory_with_options(&tree.path, &ScanConfig::default(), None, Some(&mut stats));
-    assert_eq!(stats.ignored_paths, 0, "index folders and broken symlink are not counted");
+    assert_eq!(
+        stats.ignored_paths, 0,
+        "index folders and broken symlink are not counted"
+    );
     assert_eq!(stats.ignored_data, stats.ignored_paths);
 }

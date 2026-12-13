@@ -4,7 +4,7 @@ use std::path::Path;
 
 use watch_sync_errors::classify_store_error;
 use super::WatchSyncError;
-use ::source_files::ScopeIgnore;
+use ::source_model::ScopeIgnore;
 use ::store::Store;
 use ::index::sync_paths;
 use watcher_bursts::ChangeSet;

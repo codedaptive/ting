@@ -1,6 +1,6 @@
 //! `member_head`: the head regex of the fork's `objectMembers` (`src/extraction/vue-options-api.ts`), by hand.
 
-use ::source_files::js::is_js_space;
+use ::source_model::js::is_js_space;
 use super::MemberKey;
 
 /// The fork's `^(?:(?:async|get|set)\s+(?=[\w$'"[]))?\*?\s*(?:([A-Za-z_$][\w$]*)|(['"])((?:(?!\2).)*)\2|(\[)|(\.\.\.))`

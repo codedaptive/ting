@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::source_files::js::js_view;
-use ::source_files::js::line_starts;
+use ::source_model::js::js_view;
+use ::source_model::js::line_starts;
 use extract_sfc::markup_ref;
 use extract_vue_template::vue_template_calls;
 use ::shared::Edge;

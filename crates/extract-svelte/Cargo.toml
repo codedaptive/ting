@@ -9,4 +9,4 @@ extract-base = { path = "../extract-base" }
 extract-sfc = { path = "../extract-sfc" }
 regex.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

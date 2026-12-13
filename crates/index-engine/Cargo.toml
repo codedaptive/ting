@@ -21,9 +21,11 @@ resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 search = { path = "../search" }
 serde_json.workspace = true
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 watcher = { path = "../watcher" }
+source-data = { path = "../source-data" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 index-build = { path = "../index-build", features = ["test-support"] }

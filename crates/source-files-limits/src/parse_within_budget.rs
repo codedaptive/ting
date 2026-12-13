@@ -13,8 +13,18 @@ pub fn parse_within_budget(parser: &mut Parser, source: &str, budget: Duration) 
     let deadline = Instant::now() + budget;
     let bytes = source.as_bytes();
     let mut cancel = |_: &ParseState| Instant::now() > deadline;
-    let mut read = |offset: usize, _| if offset < bytes.len() { &bytes[offset..] } else { &[][..] };
-    let tree = parser.parse_with_options(&mut read, None, Some(ParseOptions::new().progress_callback(&mut cancel)));
+    let mut read = |offset: usize, _| {
+        if offset < bytes.len() {
+            &bytes[offset..]
+        } else {
+            &[][..]
+        }
+    };
+    let tree = parser.parse_with_options(
+        &mut read,
+        None,
+        Some(ParseOptions::new().progress_callback(&mut cancel)),
+    );
     if tree.is_none() {
         parser.reset();
     }

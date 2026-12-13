@@ -8,7 +8,7 @@ use std::thread::ThreadId;
 use std::time::Duration;
 
 use ::source_files_discovery::scan_directory;
-use ::source_files_paths::ScanConfig;
+use ::source_model::ScanConfig;
 use ::store_handle::Store;
 use ::index_project::build_project_index;
 use ::index_project::sync_project_index;

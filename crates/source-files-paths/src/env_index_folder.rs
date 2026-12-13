@@ -1,6 +1,6 @@
 //! The index folder set by this process.
 
-use crate::index_folder_from::index_folder_from;
+use source_model::index_folder_from;
 
 /// `index_folder_from` on this process's `CCTING_DIR`.
 pub fn env_index_folder() -> String {

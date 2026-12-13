@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use super::default_measurement_timeout::default_timeout;
-use ::source_files::ScanConfig;
+use ::source_model::ScanConfig;
 
 /// Settings used when `changes_since_index` starts a new pending measurement. Calls joining the same lexically
 /// resolved root inherit the first pending call's scan, index path, timeout and clock; their own options are ignored.

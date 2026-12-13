@@ -1,7 +1,7 @@
 //! `not_indexed_pairs`: the three not-indexed counts of a whole-tree walk, as metadata pairs.
 
 use index_status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY};
-use ::source_files::ScanSkipStats;
+use ::source_data::ScanSkipStats;
 
 /// The pairs a whole-tree walk's closing write records from `stats` (server spec rule 46), in this order: the code
 /// files passed over for their extension under `NOT_INDEXED_PASSED_OVER_KEY`, the data files passed over under

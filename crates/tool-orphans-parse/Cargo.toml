@@ -6,5 +6,6 @@ publish.workspace = true
 
 [dependencies]
 extract-base = { path = "../extract-base" }
-source-files = { path = "../source-files" }
 tree-sitter.workspace = true
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

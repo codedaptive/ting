@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::extract::extract_file;
 use ::shared_model::{FileRecord, UnresolvedReference};
-use ::source_files_language::detect_language;
+use ::source_model::detect_language;
 use ::store::location::DATABASE_FILENAME;
 use ::store::{Store, StoreBatch};
 
@@ -47,7 +47,7 @@ impl PendingIndex {
             let full = root.join(path);
             std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");
             std::fs::write(&full, content).expect("write the file");
-            let language = detect_language(path, Some(content), None, None);
+            let language = detect_language(path, Some(content), None);
             let mut found =
                 extract_file(path, content, language).unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
             for r in &mut found.unresolved_references {

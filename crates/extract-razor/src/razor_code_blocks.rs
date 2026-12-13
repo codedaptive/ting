@@ -5,9 +5,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
-use ::source_files::js::line_number;
-use ::source_files::js::line_starts;
+use ::source_model::js::js_regex;
+use ::source_model::js::line_number;
+use ::source_model::js::line_starts;
 use super::match_brace;
 
 /// `@code {`, `@functions {` (Blazor) and `@{` (Razor).

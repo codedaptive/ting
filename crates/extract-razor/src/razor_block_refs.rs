@@ -1,8 +1,8 @@
 //! `razor_block_refs`: the fork's `RazorExtractor.processCodeBlocks`.
 
 use extract_kernel::extract_file;
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_view;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_view;
 use super::razor_code_blocks;
 use ::shared::ExtractionError;
 use ::shared::ExtractionResult;

@@ -7,10 +7,10 @@ publish.workspace = true
 [dependencies]
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-source-files = { path = "../source-files" }
 watch-sync-hooks = { path = "../watch-sync-hooks" }
 watch-sync-schedule = { path = "../watch-sync-schedule" }
 watcher = { path = "../watcher" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

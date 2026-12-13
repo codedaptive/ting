@@ -1,10 +1,10 @@
 //! `blank_c_type_keyword_args`: the fork's `blankCTypeKeywordArgs`.
 
 use super::blank_code_points;
-use ::source_files::cpp::RawStrings;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::cpp::RawStrings;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Heads whose type argument parses natively, or that are no call.
 const EXCLUDED: &[&[u8]] = &[

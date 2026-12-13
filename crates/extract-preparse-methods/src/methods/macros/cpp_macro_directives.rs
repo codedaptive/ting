@@ -5,10 +5,10 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::{without_line_comment, CppMacro};
-use ::source_files::js::js_regex;
-use ::source_files::js::js_replace_all;
-use ::source_files::js::js_trim_units;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_replace_all;
+use ::source_model::js::js_trim_units;
+use ::source_model::js::js_view;
 
 /// The function-like `#define`s among the `directives` of `units` (each a `[start, end)` from `cpp_code_scan`, so
 /// none in a comment or a literal) and the `#undef`s, in order: continuations spliced and `/* … */` comments made

@@ -1,12 +1,12 @@
 //! `blank_annotation_macro_calls`: the fork's `blankCppAnnotationMacroCalls`.
 
 use super::is_c_return_type_macro;
-use ::source_files::cpp::RawStrings;
-use ::source_files::js::blank_units;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_line_start;
-use ::source_files::js::js_view;
-use ::source_files::js::quoted_paren_close;
+use ::source_model::cpp::RawStrings;
+use ::source_model::js::blank_units;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_line_start;
+use ::source_model::js::js_view;
+use ::source_model::js::quoted_paren_close;
 
 /// Blank a line-leading ALL-CAPS macro call that decorates the declaration after it and carries no `;`: Unreal's
 /// `UPROPERTY(…)`, `UFUNCTION(…)`, `GENERATED_BODY()`, redis's `REDIS_NO_SANITIZE("bounds")`. tree-sitter does not

@@ -21,3 +21,4 @@ tool-support-project = { path = "../tool-support-project" }
 serde_json.workspace = true
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+source-model = { path = "../source-model" }

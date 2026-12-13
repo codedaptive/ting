@@ -6,7 +6,7 @@ use std::path::Path;
 use crate::scope_verdict::ScopeVerdict;
 use ::shared::Language;
 use ::source_files::is_source_file;
-use ::source_files::ScopeIgnore;
+use ::source_model::ScopeIgnore;
 
 impl ScopeVerdict {
     /// The verdict on root-relative `path`: `Ignored` when `scope` ignores it, else `NotIndexable` when discovery

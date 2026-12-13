@@ -2,7 +2,7 @@
 //! node_modules exclusion (#1567)` and `.gitignore` robustness cases in `__tests__/extraction.test.ts`.
 
 use ::source_files::build_default_ignore;
-use ::source_files::ScanConfig;
+use ::source_model::ScanConfig;
 
 use crate::discovery_support::{git, make_repo, scan, temp_tree, write};
 

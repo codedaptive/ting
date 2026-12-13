@@ -1,6 +1,6 @@
 //! `refresh_stats`: update only the stored stats of files whose content hashes match.
 
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 use ::store::{Store, StoreBatch, StoreError};
 
 /// Record the stat used by the pre-filter without replacing any extraction rows or other file metadata

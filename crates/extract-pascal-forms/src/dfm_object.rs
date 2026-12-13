@@ -1,7 +1,7 @@
 //! `dfm_object`: the fork's component-declaration pattern (`dfm-extractor.ts` `objectPattern`).
 
 use super::space_end;
-use ::source_files::js::word_end;
+use ::source_model::js::word_end;
 use std::ops::Range;
 
 /// The keywords that open a component block; the pattern is case-sensitive.

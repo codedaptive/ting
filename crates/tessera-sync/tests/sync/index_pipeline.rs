@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use ::source_files_paths::ScanConfig;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_model::ScanConfig;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;

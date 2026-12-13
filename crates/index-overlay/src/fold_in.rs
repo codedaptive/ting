@@ -15,7 +15,7 @@ use index_types::{now_ms, IndexOptions, IndexProgress};
 use index_sync::SyncResult;
 use ::repo_state::Vcs;
 use ::search::search::corpus::SearchWriter;
-use ::source_files::ScanConfig;
+use ::source_model::ScanConfig;
 use ::store::{Store, StoreError};
 
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and

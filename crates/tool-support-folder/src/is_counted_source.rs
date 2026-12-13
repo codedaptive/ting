@@ -4,7 +4,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use ::shared::Language;
-use ::source_files::{is_code_file, is_source_file};
+use ::source_model::is_code_file;
+use ::source_files::is_source_file;
 
 /// SPEC-ting-server rule 46's source file: one discovery keeps (`is_source_file` with the project's custom
 /// extensions `overrides` and, for a Shopify theme's JSON templates, the project `root`), or one whose extension

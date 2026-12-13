@@ -1,7 +1,7 @@
 //! Small call-local fixtures for controller sections and delivery proof.
 
 use shared::{FileRecord, Language, NodeKind};
-use source_files::hash_content;
+use source_model::hash_content;
 
 use tool_support_project::test_project::{file_record, node, TestProject};
 /// `src/a.ts` on disk. Its record carries this text's size and rule 33 hash, so the file is current, not stale.

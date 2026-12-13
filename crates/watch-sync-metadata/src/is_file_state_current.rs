@@ -1,6 +1,6 @@
 //! `is_file_state_current`: whether a file's metadata still matches what the index recorded for it.
 
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 use ::shared::FileRecord;
 
 /// The fork's `isIndexedFileStateCurrent`, over values so any host can pin it: true only when the file is on disk

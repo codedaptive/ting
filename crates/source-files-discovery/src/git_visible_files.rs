@@ -4,19 +4,19 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use source_files_git::collapse_ignored_listing;
+use crate::build_scope_ignore_with::build_scope_ignore_with;
+use ccvcslib::Vcs;
+use source_data::ScanSkipStats;
+use source_data::UniquePaths;
 use source_files_git::collect_git_files;
-use source_files_walk::collect_included_files;
-use source_files_walk::count_unheld_ignored;
 use source_files_git::is_ignored_by_enclosing_repo;
 use source_files_git::list_git_ignored_directories;
-use source_files_ignore::optional_rules;
-use source_files_paths::UniquePaths;
-use crate::build_scope_ignore_with::build_scope_ignore_with;
-use source_files_paths::ScanConfig;
-use source_files_walk::ScanSkipStats;
-use crate::scope_ignore::ScopeIgnore;
-use ccvcslib::Vcs;
+use source_files_walk::collect_included_files;
+use source_files_walk::count_unheld_ignored;
+use source_model::collapse_ignored_listing;
+use source_model::optional_rules;
+use source_model::ScanConfig;
+use source_model::ScopeIgnore;
 
 /// The fork's `getGitVisibleFiles`: tracked files (git lists them whatever `.gitignore` says) and untracked-not-ignored
 /// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
@@ -50,7 +50,15 @@ pub(crate) fn git_visible_files(
     let include_ignored = optional_rules(&config.include_ignored);
     let (mut files, mut embedded_roots) = (UniquePaths::default(), Vec::new());
     let folder = &config.index_folder;
-    collect_git_files(vcs, root, "", &mut files, &mut embedded_roots, include_ignored.as_ref(), folder)?;
+    collect_git_files(
+        vcs,
+        root,
+        "",
+        &mut files,
+        &mut embedded_roots,
+        include_ignored.as_ref(),
+        folder,
+    )?;
     let scope = build_scope_ignore_with(vcs, root, config, Some(&embedded_roots));
     let (kept, dropped): (Vec<String>, Vec<String>) = files.order.into_iter().partition(|file| !scope.ignores(file));
     let mut visible = UniquePaths::default();
@@ -79,12 +87,15 @@ fn pruned_paths(
     dropped: &[String],
     folder: &str,
 ) -> BTreeSet<String> {
-    let mut listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str), folder);
+    let mut listed = collapse_ignored_listing(scope.ignored_directories(), folder);
     for rel in embedded_roots {
         listed.extend(embedded_listing(vcs, root, rel, folder));
     }
     let tops = dropped.iter().map(|file| {
-        file.match_indices('/').map(|(at, _)| &file[..=at]).find(|folder| scope.ignores(folder)).unwrap_or(file)
+        file.match_indices('/')
+            .map(|(at, _)| &file[..=at])
+            .find(|folder| scope.ignores(folder))
+            .unwrap_or(file)
     });
     let on_disk: BTreeSet<String> = listed
         .iter()
@@ -93,12 +104,20 @@ fn pruned_paths(
         .filter_map(|path| {
             let path = path.trim_end_matches('/');
             let metadata = fs::metadata(root.join(path)).ok()?;
-            Some(if metadata.is_dir() { format!("{path}/") } else { path.to_owned() })
+            Some(if metadata.is_dir() {
+                format!("{path}/")
+            } else {
+                path.to_owned()
+            })
         })
         .collect();
     on_disk
         .iter()
-        .filter(|path| !path.match_indices('/').any(|(at, _)| at + 1 < path.len() && on_disk.contains(&path[..=at])))
+        .filter(|path| {
+            !path
+                .match_indices('/')
+                .any(|(at, _)| at + 1 < path.len() && on_disk.contains(&path[..=at]))
+        })
         .cloned()
         .collect()
 }

@@ -2,25 +2,21 @@
 
 use std::path::Path;
 
-use source_files_ignore::build_default_ignore_with;
 use crate::classify_git_dir::classify_git_dir;
-use crate::git_dir_kind::GitDirKind;
-use source_files_ignore::defaults_only_ignore;
 use crate::find_ignored_embedded_repos::find_ignored_embedded_repos;
 use crate::find_nested_git_repos::find_nested_git_repos;
-use ::shared::GitignoreRules;
-use crate::gitlink_embedded_repo_skipped::gitlink_embedded_repo_skipped;
-use source_files_paths::normalize_path;
-use source_files_ignore::optional_rules;
-use source_files_paths::ScanConfig;
+use crate::git_dir_kind::GitDirKind;
 use ccvcslib::Vcs;
+use shared_files::GitignoreRules;
+use source_files_ignore::build_default_ignore_with;
+use source_model::defaults_only_ignore;
+use source_model::gitlink_embedded_repo_skipped;
+use source_model::normalize_path;
+use source_model::optional_rules;
+use source_model::ScanConfig;
 
 /// The body of `discover_embedded_repo_roots`, asking `vcs` for every listing and classification.
-pub fn discover_embedded_repo_roots_with(
-    vcs: &dyn Vcs,
-    root: &Path,
-    config: &ScanConfig,
-) -> Vec<String> {
+pub fn discover_embedded_repo_roots_with(vcs: &dyn Vcs, root: &Path, config: &ScanConfig) -> Vec<String> {
     if vcs.shared_store(root).is_err() {
         return Vec::new();
     }
@@ -50,7 +46,11 @@ fn visit(
     if let Ok(nested) = vcs.nested_repositories(repo) {
         let repo_ignore = build_default_ignore_with(vcs, repo);
         for rel in nested {
-            let rel_dir = if rel.ends_with('/') { rel.clone() } else { format!("{rel}/") };
+            let rel_dir = if rel.ends_with('/') {
+                rel.clone()
+            } else {
+                format!("{rel}/")
+            };
             if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
                 && classify_git_dir(vcs, &repo.join(&rel)) == GitDirKind::Embedded
             {

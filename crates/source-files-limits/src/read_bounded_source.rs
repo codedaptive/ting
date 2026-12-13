@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::open_source::open_source;
 use super::read_bounded_with::read_bounded_with;
-use super::BoundedSource;
+use source_data::BoundedSource;
 
 /// Follows the fork's `readBoundedSourceSync`, with the non-blocking open from its `readSourceText` on Unix.
 /// `read_bounded_with` checks the path's metadata before opening, refusing non-regular files and returning

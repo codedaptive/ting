@@ -1,12 +1,15 @@
-use source_files_content::hash_content;
-use source_files_content::indexed_text;
-use source_files_content::utf16_prefix_lossy;
-use source_files_language::MPEG_TS_SNIFF_BYTES;
-use source_files_limits::BoundedSource;
-use source_files_limits::SourceStat;
+use source_data::BoundedSource;
+use source_data::SourceStat;
+use source_model::hash_content;
+use source_model::indexed_text;
+use source_model::utf16_prefix_lossy;
+use source_model::MPEG_TS_SNIFF_BYTES;
 
 fn source(bytes: Option<Vec<u8>>, size: u64) -> BoundedSource {
-    BoundedSource { stat: SourceStat { size, modified_at: 0 }, bytes }
+    BoundedSource {
+        stat: SourceStat { size, modified_at: 0 },
+        bytes,
+    }
 }
 
 fn mpeg_ts(packets: usize) -> Vec<u8> {
@@ -49,6 +52,12 @@ fn a_utf16_prefix_replaces_only_a_split_surrogate_pair() {
 #[test]
 fn is_the_sha256_hex_of_the_utf8_text() {
     // Node: crypto.createHash('sha256').update('').digest('hex'), and the same for 'abc'.
-    assert_eq!(hash_content(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
-    assert_eq!(hash_content("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    assert_eq!(
+        hash_content(""),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    assert_eq!(
+        hash_content("abc"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
 }

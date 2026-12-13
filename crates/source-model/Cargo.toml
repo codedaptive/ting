@@ -1,0 +1,16 @@
+[package]
+name = "source-model"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"
+
+[dependencies]
+regex.workspace = true
+sha2.workspace = true
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
+source-data = { path = "../source-data" }

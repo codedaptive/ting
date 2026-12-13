@@ -6,7 +6,7 @@ use std::sync::mpsc::SyncSender;
 use super::count_change_core::{count_change_core, CountPhase};
 use super::measurement_pending::Answer;
 use super::measurement_stop::MeasurementStop;
-use ::source_files::ScanConfig;
+use ::source_model::ScanConfig;
 use ::store::Store;
 use ::store::StoreError;
 

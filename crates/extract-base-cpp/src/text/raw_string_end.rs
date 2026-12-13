@@ -1,6 +1,6 @@
 //! `raw_string_end`: past a C++ raw string (`R"x(…)x"`), as the fork's two scanners skip one.
 
-use ::source_files::js::index_of;
+use ::source_model::js::index_of;
 
 /// Past the raw string whose `"` is at `quote` (its prefix already read), or None when what follows is no raw
 /// string: no `(` after the quote, or a delimiter (the units between the quote and the `(`) that `delimiter_ok`

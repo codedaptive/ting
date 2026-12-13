@@ -4,5 +4,6 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[dependencies]
-shared = { path = "../shared" }
+[dev-dependencies]
+source-data = { path = "../source-data" }
+source-model = { path = "../source-model" }

@@ -1,7 +1,7 @@
 //! `parse_open_tag`: the fork's `parseOpenTag` (`src/extraction/vue-template-calls.ts`).
 
-use ::source_files::js::index_of;
-use ::source_files::js::is_js_space;
+use ::source_model::js::index_of;
+use ::source_model::js::is_js_space;
 use super::{OpenTag, TagAttr};
 
 /// The opening tag whose `<` is at `at` in the masked component file (`units`, and its `js_view` `s`), read up to

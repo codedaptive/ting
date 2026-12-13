@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 fn zit_parse_check_admits_every_root() {
     let project = ::shared::test_support::TempDir::new("parse-root-project");
     let other = ::shared::test_support::TempDir::new("parse-root-anchor");
-    fs::write(project.path.join(::source_files::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    fs::write(project.path.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
     let projects = Arc::new(OpenProjects::new(Arc::new(|_| Err("project must not be opened".into())), None));
     let anchor = |root: &Path| RepoAnchor {
         launch_dir: root.to_path_buf(),

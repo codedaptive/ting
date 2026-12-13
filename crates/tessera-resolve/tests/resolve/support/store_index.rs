@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ::source_files_language::detect_language;
+use ::source_model::detect_language;
 use ::extract::{extract_file, extract_language_source};
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::store_context::StoreContext;
@@ -50,7 +50,7 @@ fn record(path: &str, content: &str, extraction: &::shared_model::ExtractionResu
     FileRecord {
         path: path.into(),
         content_hash: format!("{:x}", content.len()),
-        language: detect_language(path, Some(content), None, None),
+        language: detect_language(path, Some(content), None),
         size: content.len() as u64,
         modified_at: 0,
         indexed_at: 0,
@@ -76,7 +76,7 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
         if path.ends_with(".csproj") || path.ends_with(".vbproj") || path.ends_with(".props") {
             continue;
         }
-        let language = detect_language(path, Some(content), None, None);
+        let language = detect_language(path, Some(content), None);
         if matches!(language, ::shared_model::Language::Unknown | ::shared_model::Language::Yaml) {
             continue;
         }

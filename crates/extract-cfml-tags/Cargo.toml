@@ -12,6 +12,7 @@ extract-cfml-script = { path = "../extract-cfml-script" }
 kernel = { path = "../kernel" }
 kernel-grammars.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 tree-sitter.workspace = true
 tree-sitter-language.workspace = true
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

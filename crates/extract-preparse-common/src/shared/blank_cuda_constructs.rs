@@ -1,9 +1,9 @@
 //! `blank_cuda_constructs`: the fork's `blankCudaConstructs`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 const SPECIFIERS: [&[u8]; 10] = [
     b"__global__",

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::normalize_path::normalize_path;
+use source_model::lexical_path;
 
 /// `path` as the root-relative, `/`-separated form the scan lists: `Some("")` for the root itself, `None` when it is
 /// not under `root`. A relative `path` is read from the root; `.` and `..` resolve lexically, and a `..` past the root
@@ -11,12 +11,12 @@ use crate::normalize_path::normalize_path;
 /// root with git's own top-level path (macOS `/var` is `/private/var`).
 pub fn root_relative_path(root: &Path, path: &Path) -> Option<String> {
     if path.is_relative() {
-        return lexical(&path.to_string_lossy());
+        return lexical_path(&path.to_string_lossy());
     }
     if let Ok(rest) = path.strip_prefix(root) {
-        return lexical(&rest.to_string_lossy());
+        return lexical_path(&rest.to_string_lossy());
     }
-    lexical(&below_root_alias(root, path)?.to_string_lossy())
+    lexical_path(&below_root_alias(root, path)?.to_string_lossy())
 }
 
 /// `path` below its nearest ancestor that canonicalizes to the canonical `root`. Only that ancestor's spelling is
@@ -24,22 +24,8 @@ pub fn root_relative_path(root: &Path, path: &Path) -> Option<String> {
 /// and a missing tail is fine because missing ancestors fail to canonicalize and the search moves up.
 fn below_root_alias<'a>(root: &Path, path: &'a Path) -> Option<&'a Path> {
     let root = root.canonicalize().ok()?;
-    let ancestor = path.ancestors().find(|ancestor| ancestor.canonicalize().is_ok_and(|real| real == root))?;
+    let ancestor = path
+        .ancestors()
+        .find(|ancestor| ancestor.canonicalize().is_ok_and(|real| real == root))?;
     path.strip_prefix(ancestor).ok()
-}
-
-/// `path` with `/` separators and `.`, `..` and empty parts resolved; `None` when a `..` leaves the start.
-fn lexical(path: &str) -> Option<String> {
-    let path = normalize_path(path);
-    let mut parts = Vec::new();
-    for part in path.split('/') {
-        match part {
-            "" | "." => {}
-            ".." => {
-                parts.pop()?;
-            }
-            _ => parts.push(part),
-        }
-    }
-    Some(parts.join("/"))
 }

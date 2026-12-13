@@ -2,10 +2,10 @@
 
 use extract_preparse_common::mask::mask_comments_and_literals;
 use super::branch_shape;
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_trim;
-use ::source_files::js::js_view;
-use ::source_files::js::line_ranges;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_trim;
+use ::source_model::js::js_view;
+use ::source_model::js::line_ranges;
 
 /// One open `#if` group: its directive lines, whether it is `#if 0`, `#if 0`/`#if 1`, a feature test, and which
 /// mark is its `#else`.

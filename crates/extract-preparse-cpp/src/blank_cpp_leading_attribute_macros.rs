@@ -6,11 +6,11 @@ use regex::bytes::Regex;
 
 use extract_preparse_common::mask::{blank_spans, mask_cpp_code, push_run_tokens};
 use super::leading_declaration_follows;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_line_start;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_line_start;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Blank attribute macros that open a declaration, at the start of a line or after a `[[…]]` attribute:
 /// protobuf's `PROTOBUF_FUTURE_ADD_EARLY_NODISCARD absl::string_view name() const {`, `[[nodiscard]]

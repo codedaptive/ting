@@ -1,5 +1,5 @@
-use source_files_cpp::literal_end;
-use source_files_cpp::RawStrings;
+use source_model::cpp::literal_end;
+use source_model::cpp::RawStrings;
 
 fn units(s: &str) -> Vec<u16> {
     s.encode_utf16().collect()
@@ -15,7 +15,10 @@ fn masks_raw_literals_with_any_prefix_keeping_line_endings() {
         assert_eq!(raw.restore(raw.masked.clone()), units(&src));
         let masked = String::from_utf16_lossy(&raw.masked);
         assert_eq!(&masked[end..], "; y");
-        assert!(masked[start..end].chars().all(|c| c == '\0' || c == '\r' || c == '\n'), "{prefix}");
+        assert!(
+            masked[start..end].chars().all(|c| c == '\0' || c == '\r' || c == '\n'),
+            "{prefix}"
+        );
     }
 }
 

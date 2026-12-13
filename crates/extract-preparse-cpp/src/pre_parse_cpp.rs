@@ -10,7 +10,7 @@ use super::{
     blank_cpp_pointer_annotation_macros, blank_cpp_trailing_attribute_macros, blank_metal_attributes,
     flatten_mid_statement_conditionals, normalize_cpp_com_interfaces, rewrite_cpp_access_macros,
 };
-use ::source_files::cpp::RawStrings;
+use ::source_model::cpp::RawStrings;
 
 /// The C++ source tree-sitter parses, in the fork's order: raw strings masked; Foundation enums, access macros and
 /// mid-statement conditionals rewritten; then the macro blanks (COM interfaces, class-head export macros, inline

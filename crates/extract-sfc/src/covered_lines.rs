@@ -1,7 +1,7 @@
 //! `covered_lines`: the `coveredRanges` the fork's Svelte, Vue and Astro template scans skip.
 
-use ::source_files::js::line_number;
-use ::source_files::js::line_starts;
+use ::source_model::js::line_number;
+use ::source_model::js::line_starts;
 use super::body_elements;
 
 /// The 0-based `(first, last)` lines, both inclusive, of every `<script>` and `<style>` element with a body

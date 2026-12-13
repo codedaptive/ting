@@ -1,6 +1,6 @@
 //! `PathChange`: what a sync found for one path, comparing disk with the store.
 
-use ::source_files::SourceStat;
+use ::source_data::SourceStat;
 
 /// The verdict of `classify_path` for one path.
 #[derive(Debug, Clone, PartialEq, Eq)]

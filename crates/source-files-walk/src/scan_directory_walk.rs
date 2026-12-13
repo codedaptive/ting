@@ -6,13 +6,14 @@ use std::path::{Path, PathBuf};
 
 use crate::collect_included_files::collect_included_files;
 use crate::count_unheld_ignored::count_unheld_ignored;
-use crate::scan_skip_stats::ScanSkipStats;
-use crate::tally_skip::tally_skip;
-use ::shared::GitignoreRules;
+use source_data::{ScanSkipStats, UniquePaths};
+use source_model::tally_skip;
+use shared_files::GitignoreRules;
 use ccvcslib::Vcs;
-use source_files_ignore::{build_default_ignore_with, optional_rules, read_gitignore_patterns, DefaultIgnore};
+use source_files_ignore::{build_default_ignore_with, read_gitignore_patterns};
+use source_model::{optional_rules, DefaultIgnore};
 use source_files_language::is_source_file;
-use source_files_paths::{is_index_folder, relative_path, ScanConfig, UniquePaths};
+use source_model::{skip_folder, relative_path, ScanConfig};
 
 /// One ignore matcher and the folder its patterns are relative to.
 enum Scoped {
@@ -93,7 +94,7 @@ fn walk(dir: &Path, active: &mut Vec<Scoped>, state: &mut Walk<'_, '_, '_>) {
     if let Ok(entries) = fs::read_dir(dir) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".git" || is_index_folder(&name, &state.config.index_folder) {
+            if skip_folder(&name, &state.config.index_folder) {
                 continue;
             }
             walk_entry(&entry.path(), active, state);

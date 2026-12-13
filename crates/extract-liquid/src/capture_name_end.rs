@@ -1,6 +1,6 @@
 //! `capture_name_end`: the fork's lazy capture-name end and lookahead `(?=\s|-?%\}|$)`.
 
-use ::source_files::js::is_js_space;
+use ::source_model::js::is_js_space;
 use super::TagOccurrence;
 
 /// The name's exclusive end in `view`, or None when the capture match fails the fork's lookahead. The regex crate

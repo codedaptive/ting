@@ -40,9 +40,9 @@ fn only_the_named_files_that_changed_are_extracted_again() {
 fn a_named_file_the_project_now_excludes_leaves_the_index() {
     let (root, store) = built("sync-paths-excluded", &files());
     let options = IndexOptions {
-        scan: Some(::source_files::ScanConfig {
+        scan: Some(::source_model::ScanConfig {
             exclude: vec!["b.rs".into()],
-            ..::source_files::ScanConfig::default()
+            ..::source_model::ScanConfig::default()
         }),
         resolve_workers: Some(2),
         ..Default::default()

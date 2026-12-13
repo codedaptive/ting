@@ -2,8 +2,8 @@
 
 use std::time::Instant;
 
-use ::source_files::js::js_view;
-use ::source_files::js::line_starts;
+use ::source_model::js::js_view;
+use ::source_model::js::line_starts;
 use ::extract_base::markup::markup_file_node;
 use ::extract_base::markup::now_ms;
 use super::{

@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::super::text::{block_comment_end, is_raw_string_prefix, line_comment_end, raw_string_end};
 use super::{directive_end, is_scan_blank, namespace_head, number_end, quoted_end, scope_word_end, CppBraceScopes};
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 
 /// A raw string's delimiter for this scanner: up to 16 printable ASCII units but `"`, `(`, `)` and `\`
 /// (`/^[!#-'*-[\]-~]{0,16}$/`).

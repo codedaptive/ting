@@ -3,9 +3,9 @@
 use std::path::Path;
 
 use crate::build_scope_ignore_with::build_scope_ignore_with;
-use source_files_paths::ScanConfig;
-use crate::scope_ignore::ScopeIgnore;
-use shared::git::default_vcs;
+use shared_git::default_vcs;
+use source_model::ScanConfig;
+use source_model::ScopeIgnore;
 
 /// The fork's `buildScopeIgnore`, its listings asked of git. `embedded_roots` are the embedded repo roots when the
 /// caller already knows them; with `None` they are discovered here.

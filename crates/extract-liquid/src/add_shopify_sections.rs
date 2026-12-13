@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 
 use ::extract_base::markup::bare_ref;
-use ::source_files::liquid::json::parse_json;
-use ::source_files::liquid::json::JsonKind;
-use ::source_files::liquid::json::JsonValue;
+use ::source_model::liquid::json::parse_json;
+use ::source_data::JsonKind;
+use ::source_data::JsonValue;
 use super::{liquid_position, LiquidOut};
 use ::shared::EdgeKind;
 

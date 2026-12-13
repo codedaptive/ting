@@ -5,9 +5,9 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::super::lex::matching;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_trim_units;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_trim_units;
+use ::source_model::js::js_view;
 
 /// The type a definition's leading text `return_text` writes, without its template header, attributes
 /// (`[[nodiscard]]`), specifiers (`inline`, `static`, …) and attribute macros in front (`PROTOBUF_NOINLINE`,

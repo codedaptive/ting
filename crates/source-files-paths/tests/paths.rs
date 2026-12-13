@@ -1,4 +1,4 @@
-use source_files_paths::is_index_folder;
+use source_model::is_index_folder;
 
 #[test]
 fn skips_the_given_folder_and_always_the_ccting_and_codegraph_folders() {
@@ -23,7 +23,11 @@ fn skips_the_given_folder_and_always_the_ccting_and_codegraph_folders() {
         ("", "", false),
     ];
     for (name, folder, expected) in rows {
-        assert_eq!(is_index_folder(name, folder), expected, "name {name:?}, folder {folder:?}");
+        assert_eq!(
+            is_index_folder(name, folder),
+            expected,
+            "name {name:?}, folder {folder:?}"
+        );
     }
 }
 
@@ -58,4 +62,13 @@ fn reads_each_path_form_from_the_root() {
             "root {root}, path {path}"
         );
     }
+}
+
+#[test]
+fn environment_folder() {
+    let raw = std::env::var_os("CCTING_DIR");
+    assert_eq!(
+        source_files_paths::env_index_folder(),
+        source_model::index_folder_from(raw.as_deref())
+    );
 }

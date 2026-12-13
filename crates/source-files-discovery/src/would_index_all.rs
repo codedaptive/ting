@@ -6,12 +6,12 @@ use std::fs;
 use std::path::Path;
 
 use crate::listed_under_other_case::listed_under_other_case;
-use source_files_ignore::optional_rules;
-use source_files_paths::root_relative_path;
 use crate::scan_directory_with_options::scan_directory_with_options;
-use crate::index_answer::IndexAnswer;
-use source_files_paths::ScanConfig;
+use source_data::IndexAnswer;
 use source_files_language::is_source_file;
+use source_files_paths::root_relative_path;
+use source_model::optional_rules;
+use source_model::ScanConfig;
 
 /// One answer per path, in order. `Indexed` when `scan_directory_with_options(root, config, ..)` lists the path, or,
 /// on a case-insensitive volume, when the path is an existing file the scan lists under another spelling (`SRC/A.rs`
@@ -35,7 +35,9 @@ pub fn would_index_all<P: AsRef<Path>>(root: &Path, paths: &[P], config: &ScanCo
     let candidates: Vec<Result<String, IndexAnswer>> =
         paths.iter().map(|path| candidate(root, path.as_ref())).collect();
     let listed: HashSet<String> = if candidates.iter().any(Result::is_ok) {
-        scan_directory_with_options(root, config, None, None).into_iter().collect()
+        scan_directory_with_options(root, config, None, None)
+            .into_iter()
+            .collect()
     } else {
         HashSet::new()
     };
@@ -48,9 +50,9 @@ pub fn would_index_all<P: AsRef<Path>>(root: &Path, paths: &[P], config: &ScanCo
             Ok(rel) => match unlisted_file(root, &rel) {
                 Some(answer) => answer,
                 None if listed_under_other_case(root, &rel, &listed) => IndexAnswer::Indexed,
-                None if exclude.as_ref().is_some_and(|rules| rules.ignores(&rel)) => IndexAnswer::Excluded,
-                None if !is_source_file(&rel, Some(&config.overrides), Some(root)) => IndexAnswer::NotSource,
-                None => IndexAnswer::Ignored,
+                None => source_model::unlisted_reason(&rel, exclude.as_ref(), || {
+                    is_source_file(&rel, Some(&config.overrides), Some(root))
+                }),
             },
         })
         .collect()

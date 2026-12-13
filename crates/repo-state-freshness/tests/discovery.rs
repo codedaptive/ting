@@ -2,7 +2,8 @@ mod support;
 
 use repo_state_freshness::*;
 use shared::test_support::TempDir;
-use source_files::{scan_directory, ScanConfig, MPEG_TS_SNIFF_BYTES};
+use source_files::scan_directory;
+use source_model::{ScanConfig, MPEG_TS_SNIFF_BYTES};
 use std::fs;
 use std::path::{Path, PathBuf};
 use store::{Store, StoreBatch};

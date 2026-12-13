@@ -19,8 +19,9 @@ extract-base-symbols = { path = "../extract-base-symbols" }
 extract-base-types = { path = "../extract-base-types" }
 kernel = { path = "../kernel" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 tree-sitter.workspace = true
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 tree-sitter-pascal.workspace = true

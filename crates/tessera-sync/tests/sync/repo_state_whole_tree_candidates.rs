@@ -1,7 +1,7 @@
 use ::index_build::engine_test_support::put;
 use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use ::repo_state_candidates::whole_tree_candidates::whole_tree_candidates;
-use ::source_files_paths::ScanConfig;
+use ::source_model::ScanConfig;
 use ::repo_state_git::git::temp_dir;
 
 fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCandidate {

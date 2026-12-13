@@ -4,8 +4,8 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use super::path_change::PathChange;
-use ::source_files::hash_content;
-use ::source_files::indexed_text;
+use ::source_model::hash_content;
+use ::source_model::indexed_text;
 use ::source_files::read_bounded_source;
 
 /// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path

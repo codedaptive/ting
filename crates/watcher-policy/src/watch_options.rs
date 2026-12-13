@@ -3,7 +3,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use ::source_files::ScanConfig;
+use ::source_data::ScanConfig;
+use ::shared_model::Language;
 use crate::WatchProbe;
 
 /// The fork's `WatchOptions`, without the sync callbacks: the watcher syncs nothing, it hands change sets on.
@@ -14,7 +15,7 @@ pub struct WatchOptions {
     pub debounce: Duration,
     /// Explicit scan source, authoritative even when it returns empty settings. `None` loads the watched root's
     /// `ccting.json`. The source is called at start and again whenever a scope file changes.
-    pub scan_config: Option<Arc<dyn Fn() -> ScanConfig + Send + Sync>>,
+    pub scan_config: Option<Arc<dyn Fn() -> ScanConfig<Language> + Send + Sync>>,
     /// Called once, with the fork's actionable text, when live watching degrades for good (watch resources
     /// exhausted, the project folder gone), so a host can tell the user the index no longer follows edits.
     pub on_degraded: Option<Arc<dyn Fn(&str) + Send + Sync>>,

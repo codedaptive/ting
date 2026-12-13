@@ -1,12 +1,12 @@
 //! `blank_cpp_inline_annotation_macros`: the fork's `blankCppInlineAnnotationMacros`.
 
-use ::source_files::cpp::RawStrings;
-use ::source_files::js::blank_units;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
-use ::source_files::js::quoted_paren_close;
-use ::source_files::js::word_end;
+use ::source_model::cpp::RawStrings;
+use ::source_model::js::blank_units;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
+use ::source_model::js::quoted_paren_close;
+use ::source_model::js::word_end;
 
 /// Blank an Unreal annotation macro written mid-line inside a declaration, with its arguments: an enum value's
 /// `UMETA(DisplayName="…")`, a parameter's `UPARAM(ref)`, a `UE_DEPRECATED…(…)` wedged into a `using` or member

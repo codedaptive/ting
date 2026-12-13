@@ -9,4 +9,4 @@ extract-preparse-c = { path = "../extract-preparse-c" }
 extract-preparse-cpp = { path = "../extract-preparse-cpp" }
 regex.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }

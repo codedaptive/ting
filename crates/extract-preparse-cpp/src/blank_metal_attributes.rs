@@ -1,8 +1,8 @@
 //! `blank_metal_attributes`: the fork's `blankMetalAttributes`.
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::js_view;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::js_view;
+use ::source_model::js::word_end;
 
 /// Blank Metal Shading Language `[[attribute]]` annotations (`float4 position [[position]];`, `constant U &u
 /// [[buffer(0)]]`, comma lists) to equal-length spaces (#1121): MSL puts them after the declarator, where

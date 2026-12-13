@@ -3,12 +3,12 @@
 use std::path::Path;
 
 use crate::git_visible_files::git_visible_files;
-use source_files_walk::scan_directory_walk;
-use source_files_walk::tally_skip;
-use source_files_paths::ScanConfig;
-use source_files_walk::ScanSkipStats;
+use shared_git::default_vcs;
+use source_data::ScanSkipStats;
 use source_files_language::is_source_file;
-use shared::git::default_vcs;
+use source_files_walk::scan_directory_walk;
+use source_model::tally_skip;
+use source_model::ScanConfig;
 
 /// The same discovery as `scan_directory`, with optional synchronous progress and caller-owned skip counts.
 /// Progress runs immediately on acceptance with a count starting at one for each invocation and a root-relative,

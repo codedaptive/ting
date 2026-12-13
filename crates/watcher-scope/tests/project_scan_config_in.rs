@@ -1,7 +1,7 @@
 use std::fs;
 
 use watcher_scope::project_index::project_scan_config_in;
-use ::source_files::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use shared::test_support::TempDir;
 
 #[test]

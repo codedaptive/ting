@@ -7,9 +7,10 @@ publish.workspace = true
 [dependencies]
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
+source-data = { path = "../source-data" }
+source-model = { path = "../source-model" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true

@@ -12,6 +12,7 @@ extract-preparse-text = { path = "../extract-preparse-text" }
 kernel = { path = "../kernel" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 serde.workspace = true

@@ -8,7 +8,9 @@ use ::repo_state::engine::sync_candidate::SyncCandidate;
 use index_changes::reconcile;
 
 use ::repo_state::git::temp_dir;
-use ::source_files::{hash_content, stat_of, SourceStat};
+use ::source_model::hash_content;
+use ::source_files::stat_of;
+use ::source_data::SourceStat;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: hash, tracked_stat: None, never_parsed: false, in_scope }

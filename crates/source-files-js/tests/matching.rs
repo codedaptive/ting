@@ -1,7 +1,7 @@
-use source_files_js::js_replace_all;
-use source_files_js::paren_group_end;
-use source_files_js::quoted_paren_close;
-use source_files_js::{js_regex, js_view};
+use source_model::js::js_replace_all;
+use source_model::js::paren_group_end;
+use source_model::js::quoted_paren_close;
+use source_model::js::{js_regex, js_view};
 
 fn view(s: &str) -> Vec<u8> {
     js_view(&s.encode_utf16().collect::<Vec<u16>>())
@@ -50,7 +50,10 @@ fn units(s: &str) -> Vec<u16> {
 #[test]
 fn keeps_non_ascii_units_and_reads_their_spaces() {
     let re = js_regex(r"\s+", "").unwrap();
-    assert_eq!(String::from_utf16_lossy(&js_replace_all(&units("é\u{a0} 😀"), &re, |_| units("_"))), "é_😀");
+    assert_eq!(
+        String::from_utf16_lossy(&js_replace_all(&units("é\u{a0} 😀"), &re, |_| units("_"))),
+        "é_😀"
+    );
 }
 
 #[test]

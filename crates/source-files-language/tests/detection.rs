@@ -1,7 +1,6 @@
-use ::shared::Language;
-use shared::test_support::TempDir;
-use source_files_language::detect_language;
-use source_files_language::is_code_file;
+use shared::{test_support::TempDir, Language};
+use source_files_language::{detect_language, is_source_file};
+use source_model::is_code_file;
 use std::collections::HashMap;
 
 fn path_only(path: &str) -> Language {
@@ -133,4 +132,17 @@ fn classifies_code_files() {
     ] {
         assert_eq!(is_code_file(path), expected, "{path}");
     }
+}
+
+#[test]
+fn discovery_checks_markers_and_overrides() {
+    let temp = TempDir::new("source-marker");
+    let root = Some(temp.path.as_path());
+    assert!(!is_source_file("templates/a.json", None, root));
+    std::fs::create_dir(temp.join("layout")).unwrap();
+    std::fs::write(temp.join("layout/theme.liquid"), "").unwrap();
+    assert!(is_source_file("templates/a.json", None, root));
+    assert!(is_source_file("x.rs", None, None));
+    assert!(is_source_file("x.extra", Some(&[(".extra".into(), Language::Go)].into()), None));
+    assert!(!is_source_file("x.extra", None, None));
 }

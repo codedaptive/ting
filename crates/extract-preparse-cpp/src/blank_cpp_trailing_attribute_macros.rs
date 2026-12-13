@@ -6,12 +6,12 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_word;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
-use ::source_files::js::paren_group_end;
-use ::source_files::js::word_end;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_word;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
+use ::source_model::js::paren_group_end;
+use ::source_model::js::word_end;
 
 /// Qualifiers that may stand between a parameter list and a trailing attribute.
 const QUALIFIERS: [&[u8]; 7] = [b"const", b"volatile", b"noexcept", b"override", b"final", b"&&", b"&"];

@@ -1,7 +1,7 @@
 //! `past_expression`: the fork's `pastExpression` in `src/extraction/razor-script.ts`.
 
 use super::past_bracket::past_bracket;
-use ::source_files::js::js_regex;
+use ::source_model::js::js_regex;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 

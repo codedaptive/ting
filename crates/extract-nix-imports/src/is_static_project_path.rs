@@ -1,6 +1,6 @@
 //! nix.ts:31-36 `isStaticProjectPath`: a relative path written out in full, never one built at evaluation time.
 
-use ::source_files::js::{is_js_space, js_view};
+use ::source_model::js::{is_js_space, js_view};
 
 /// The characters of nix.ts's `/[\s{}()[\];"'<>$]/` besides `\s`: braces, brackets, parentheses, quotes, angle
 /// brackets, `;` and `$` mark a value that is not a plain path.

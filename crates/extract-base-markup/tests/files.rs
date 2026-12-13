@@ -1,5 +1,5 @@
 use ::shared::NodeKind;
-use ::source_files::js::js_view;
+use ::source_model::js::js_view;
 use extract_base_markup::*;
 use shared::{EdgeKind, Language, ReferenceKind};
 

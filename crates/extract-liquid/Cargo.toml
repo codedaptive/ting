@@ -9,7 +9,8 @@ extract-base = { path = "../extract-base" }
 kernel = { path = "../kernel" }
 regex.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-data = { path = "../source-data" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 jsonc-parser.workspace = true

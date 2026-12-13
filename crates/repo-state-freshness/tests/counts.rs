@@ -72,7 +72,7 @@ fn inline_reads_the_open_connection_while_the_worker_reports_a_missing_index() {
     drop(writer);
     fs::remove_file(&path).unwrap();
     assert_eq!(
-        count_changes_since_index(&root, &reader, &source_files::ScanConfig::default())
+        count_changes_since_index(&root, &reader, &source_model::ScanConfig::default())
             .unwrap()
             .added,
         1

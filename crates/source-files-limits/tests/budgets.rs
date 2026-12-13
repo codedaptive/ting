@@ -1,6 +1,6 @@
 use source_files_limits::parse_within_budget;
-use source_files_limits::resolve_parse_budget_ms;
-use source_files_limits::resolve_parse_timeout_ms;
+use source_model::resolve_parse_budget_ms;
+use source_model::resolve_parse_timeout_ms;
 use std::time::Duration;
 
 fn rust_parser() -> tree_sitter::Parser {
@@ -30,7 +30,11 @@ fn scales_with_size_up_to_the_cap() {
         ((0, 100_000), 10000),
     ];
     for ((base_ms, length), expected) in rows {
-        assert_eq!(resolve_parse_budget_ms(base_ms, length), expected, "base {base_ms}, length {length}");
+        assert_eq!(
+            resolve_parse_budget_ms(base_ms, length),
+            expected,
+            "base {base_ms}, length {length}"
+        );
     }
 }
 

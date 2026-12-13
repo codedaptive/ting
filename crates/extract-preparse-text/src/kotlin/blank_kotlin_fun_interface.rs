@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::index_of;
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
+use ::source_model::js::index_of;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
 
 /// The `fun` of a `fun interface` declaration: at a line start, after optional visibility and multiplatform
 /// modifiers (group 1), and followed by `interface` as a whole word.

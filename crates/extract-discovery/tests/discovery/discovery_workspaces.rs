@@ -5,8 +5,8 @@ use std::path::Path;
 use ::source_files::build_scope_ignore;
 use ::source_files::discover_embedded_repo_roots;
 use ::source_files::find_unindexed_ignored_repos;
-use ::source_files::include_ignored_pattern_for;
-use ::source_files::ScanConfig;
+use ::source_model::include_ignored_pattern_for;
+use ::source_model::ScanConfig;
 
 use crate::discovery_support::{git, include_ignored, make_repo, scan, temp_tree, write};
 

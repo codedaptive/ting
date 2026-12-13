@@ -1,7 +1,7 @@
 //! `find_frontmatter`: the fork's `AstroExtractor.extractFrontmatter`.
 
-use ::source_files::js::js_trim;
-use ::source_files::js::line_ranges;
+use ::source_model::js::js_trim;
+use ::source_model::js::line_ranges;
 use super::Frontmatter;
 
 /// The frontmatter of the Astro file whose `js_view` is `view`: the first line that is not blank (after

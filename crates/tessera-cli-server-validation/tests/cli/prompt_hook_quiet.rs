@@ -32,7 +32,7 @@ fn hook(mut command: Command, root: &Path) -> Output {
 fn indexed_fixture() -> (TestProject, Server) {
     let source = "pub fn alpha() {}\n";
     let mut file = file_record("inside/a.rs", Language::Rust, 1);
-    file.content_hash = ::source_files::hash_content(source);
+    file.content_hash = ::source_model::hash_content(source);
     file.size = source.len() as u64;
     let project = TestProject::with_rows(
         "prompt-hook-quiet",

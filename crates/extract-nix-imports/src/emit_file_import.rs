@@ -3,7 +3,7 @@
 use super::js_trimmed;
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
 use ::shared::{EdgeKind, NodeKind};
-use ::source_files::utf16_prefix_lossy;
+use ::source_model::utf16_prefix_lossy;
 use ::tree_sitter::Node;
 
 /// Creates an import named `import_path` at `anchor` (signature: its trimmed text, the first 100 UTF-16 units), and

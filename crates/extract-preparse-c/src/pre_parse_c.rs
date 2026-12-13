@@ -11,7 +11,7 @@ use super::{
     blank_c_type_keyword_args, blank_c_unbalanced_conditional_branches, blank_c_va_arg_type_args,
     rewrite_c_prefixed_decl_macro_initializers,
 };
-use ::source_files::cpp::RawStrings;
+use ::source_model::cpp::RawStrings;
 
 /// The C source tree-sitter parses, in the fork's order: raw strings masked; Foundation enums rewritten;
 /// `__cplusplus` guard bodies, kernel annotations and designated macro arguments blanked; then sandwiched

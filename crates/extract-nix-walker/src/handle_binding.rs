@@ -5,7 +5,7 @@ use super::{
 };
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
 use ::shared::NodeKind;
-use ::source_files::utf16_prefix_lossy;
+use ::source_model::utf16_prefix_lossy;
 use ::tree_sitter::Node;
 
 /// Declines (false) a binding without an attribute path, a name or a value. A lambda value makes a function named

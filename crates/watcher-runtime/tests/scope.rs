@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 use std::fs;
 use std::sync::Arc;
-use source_files::{ScanConfig, PROJECT_CONFIG_FILENAME};
+use source_model::ScanConfig;
+use source_data::PROJECT_CONFIG_FILENAME;
 use shared::test_support::TempDir;
 use watcher_policy::{WatchOptions, WatchProbe};
 use watcher_runtime::FileWatcher;

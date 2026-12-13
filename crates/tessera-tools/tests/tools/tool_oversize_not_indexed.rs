@@ -1,5 +1,5 @@
 use serde_json::json;
-use source_files_limits::MAX_SOURCE_FILE_SIZE_BYTES;
+use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use tool_nav::handlers::callers::handle_callers::handle_callers;
 use tool_nav::handlers::impact::handle_impact::handle_impact;
 use tool_orphans::handlers::orphans::handle_orphans;

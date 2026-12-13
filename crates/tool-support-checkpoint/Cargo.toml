@@ -11,10 +11,12 @@ serde_json.workspace = true
 server-core = { path = "../server-core" }
 sha2.workspace = true
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 rusqlite.workspace = true
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+source-data = { path = "../source-data" }

@@ -1,7 +1,7 @@
 //! A Swift project for resolution tests (real files through the kernel extractor, supertype edges recorded), and a lookup of
 //! its declarations by line.
 
-use ::source_files::detect_language;
+use ::source_model::detect_language;
 use ::extract::extract_file;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
@@ -17,7 +17,7 @@ pub(crate) fn swift_project(files: &[(&str, &str)]) -> MemoryContext {
     let mut ctx = MemoryContext::default();
     let mut refs = Vec::new();
     for (path, content) in files {
-        let language = detect_language(path, Some(content), None, None);
+        let language = detect_language(path, Some(content), None);
         let found = extract_file(path, content, language)
             .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         ctx.add_file(path, content);

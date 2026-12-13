@@ -7,7 +7,7 @@ publish.workspace = true
 [dependencies]
 search = { path = "../search" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 tool-explore-session = { path = "../tool-explore-session" }
 
 [dev-dependencies]

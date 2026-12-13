@@ -2,7 +2,7 @@
 
 use super::lua_require_module::lua_require_module;
 use ::shared::{EdgeKind, NodeKind};
-use ::source_files::utf16_prefix_lossy;
+use ::source_model::utf16_prefix_lossy;
 use ::tree_sitter::Node;
 use extract_base_context::{ExtractorContext, NodeExtra};
 use extract_base_syntax::is_js_whitespace;

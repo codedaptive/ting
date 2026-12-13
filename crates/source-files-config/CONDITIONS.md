@@ -1,0 +1,21 @@
+# Source config
+
+- add_include_ignored_patterns keeps other fields and existing duplicate strings → tests/project.rs::opt_in_preserves_other_fields_and_only_appends_new_patterns
+- add_include_ignored_patterns drops nonstrings and appends new strings exactly once → tests/project.rs::opt_in_preserves_other_fields_and_only_appends_new_patterns
+- add_include_ignored_patterns returns InvalidData without writing malformed settings → tests/project.rs::invalid_json_is_left_intact
+- load_scan_config returns all scan fields from one snapshot → tests/project.rs::an_opt_in_refreshes_a_cached_scan_even_at_the_same_mtime
+- add_include_ignored_patterns invalidates cached settings even at the same file time → tests/project.rs::an_opt_in_refreshes_a_cached_scan_even_at_the_same_mtime
+- add_include_ignored_patterns serializes concurrent updates → tests/project.rs::concurrent_writers_merge_without_losing_each_others_patterns
+- clear_project_config_cache refreshes a file with an unchanged time → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_scan_config defaults on missing, malformed or deleted files → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_extension_overrides normalizes valid keys → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_extension_overrides defaults for missing or invalid mappings → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_include_patterns trims valid entries → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_include_patterns drops invalid and missing entries → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_exclude_patterns returns configured paths → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_exclude_patterns defaults for missing or invalid settings → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_include_ignored_patterns returns configured repositories → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_include_ignored_patterns defaults for missing or invalid settings → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_deprioritize_patterns returns ranking patterns → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- load_deprioritize_patterns defaults for missing or invalid settings → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request
+- add_include_ignored_patterns propagates a missing parent error → tests/project.rs::loaders_share_a_snapshot_and_clear_on_request

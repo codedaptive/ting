@@ -12,8 +12,8 @@ use extract_preparse_methods::append_cpp_macro_methods;
 use extract_preparse_text::pre_parse;
 use ::shared::ExtractionResult;
 use ::shared::Language;
-use ::source_files::parse_timeout_result;
-use ::source_files::resolve_parse_budget_ms;
+use ::source_model::parse_timeout_result;
+use ::source_model::resolve_parse_budget_ms;
 
 /// Extract `content` (the text of `file_path`) as `language` with the kernel's walker for that language, then
 /// decode its tables, with some of the fork's TypeScript-side steps around the kernel call: the offset-preserving

@@ -1,6 +1,6 @@
 //! `statement_node`: the method node the fork's `extractMapper` makes for one statement.
 
-use ::source_files::js::line_number;
+use ::source_model::js::line_number;
 use super::{build_signature, preview_sql, qualify_statement, Statement};
 use ::kernel::ids::node_id;
 use ::shared::Language;

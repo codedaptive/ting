@@ -8,7 +8,7 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ::repo_state_git::GitVcs;
-use ::source_files_validation::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
 use ::store_types::StoreBatch;

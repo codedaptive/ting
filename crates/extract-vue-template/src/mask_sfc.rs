@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use ::source_files::js::js_regex;
-use ::source_files::js::js_view;
+use ::source_model::js::js_regex;
+use ::source_model::js::js_view;
 use extract_sfc::body_elements;
 
 static COMMENT: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<!--[\s\S]*?-->", ""));

@@ -1,10 +1,10 @@
 //! `rewrite_newer_kotlin_syntax`: the fork's `rewriteNewerKotlinSyntax` (`languages/kotlin.ts`).
 
-use ::source_files::js::index_of;
-use ::source_files::js::is_js_space;
-use ::source_files::js::is_line_start;
-use ::source_files::js::is_word;
-use ::source_files::js::js_view;
+use ::source_model::js::index_of;
+use ::source_model::js::is_js_space;
+use ::source_model::js::is_line_start;
+use ::source_model::js::is_word;
+use ::source_model::js::js_view;
 
 const SPACE: u16 = b' ' as u16;
 

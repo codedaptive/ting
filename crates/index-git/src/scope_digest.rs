@@ -4,7 +4,8 @@ use std::fmt::Write;
 use std::path::{Path, PathBuf};
 
 use ::repo_state::{IgnoreRole, IgnoreRuleFile, Vcs};
-use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
+use ::source_model::hash_content;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 
 /// The lowercase hex SHA-256 (`hash_content`) of the scope files under `root`, in this order: `root`'s
 /// `ccting.json`, `root`'s `.gitignore`, each file `vcs.ignore_rule_files(root)` names, in its order, as `rule`;

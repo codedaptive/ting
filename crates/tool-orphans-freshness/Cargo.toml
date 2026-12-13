@@ -6,9 +6,10 @@ publish.workspace = true
 
 [dependencies]
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

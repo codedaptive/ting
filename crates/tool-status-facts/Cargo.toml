@@ -17,3 +17,4 @@ tool-support = { path = "../tool-support" }
 [dev-dependencies]
 rusqlite.workspace = true
 tool-support = { path = "../tool-support", features = ["test-support"] }
+source-data = { path = "../source-data" }

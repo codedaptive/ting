@@ -8,9 +8,10 @@ publish.workspace = true
 ccvcslib.workspace = true
 server-core = { path = "../server-core" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project" }
+source-files = { path = "../source-files" }
+source-model = { path = "../source-model" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

@@ -6,7 +6,7 @@ pub(crate) use interactive::*;
 use crate::cli_server::Server;
 use crate::process_slot::process_slot;
 use ::shared::test_support::TempDir;
-use ::source_files::PROJECT_CONFIG_FILENAME;
+use ::source_data::PROJECT_CONFIG_FILENAME;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
