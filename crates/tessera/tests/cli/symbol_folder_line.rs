@@ -45,7 +45,7 @@ fn zit_symbol_folder_line() {
     git(root, &["checkout", "-q", "--detach", &old]);
 
     let state = TempDir::new("symbol-folder-server");
-    let paths = ServerPaths::for_state_dir(&state.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state.path).unwrap();
     let opener = Arc::new(::tool_support::project::open_indexed_project);
     let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
     let _daemon = crate::RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap());

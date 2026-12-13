@@ -10,7 +10,7 @@ fn silent(_: &str) {}
 #[test]
 fn no_server_dead_or_absent_clears_the_way() {
     let tmp = TempDir::new("replace-none");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let notices = RefCell::new(Vec::<String>::new());
     let sink = |line: &str| notices.borrow_mut().push(line.to_string());
     assert_eq!(
@@ -29,7 +29,7 @@ fn no_server_dead_or_absent_clears_the_way() {
 fn a_server_not_older_or_not_proven_is_kept() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("replace-kept");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let daemon = start(&paths, "2.0.0");
     assert_eq!(
         replace_older_server(&paths, "2.0.0", true, &silent),

@@ -6,7 +6,7 @@ use ::shared::test_repo::TempDir;
 #[test]
 fn reads_this_state_dirs_record_and_ignores_a_copied_or_broken_one() {
     let tmp = TempDir::new("read-lock");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     assert_eq!(read_server_lock(&paths), None);
     let lock = write_lock(&paths, 42, "1.0.0");
     assert_eq!(read_server_lock(&paths), Some(lock.clone()));

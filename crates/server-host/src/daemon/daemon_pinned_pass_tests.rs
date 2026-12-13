@@ -61,7 +61,7 @@ mod integration {
         let state = tmp.join("state");
         std::fs::create_dir_all(&state).unwrap();
         ::builder::registry::pin_project(&state, &root).unwrap();
-        let paths = ServerPaths::for_state_dir(&state).unwrap();
+        let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &state).unwrap();
         (tmp, root, paths)
     }
 

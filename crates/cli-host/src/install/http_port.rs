@@ -10,7 +10,7 @@ use std::path::Path;
 /// Each error names the path it concerns.
 pub(super) fn http_port(env: &InstallEnv, state_dir: &Path) -> Result<u16, String> {
     ensure_state_dir(state_dir).map_err(|e| format!("cannot create {}: {e}", state_dir.display()))?;
-    let paths = ServerPaths::for_state_dir(state_dir)
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state_dir)
         .ok_or_else(|| format!("cannot read the state dir {}", state_dir.display()))?;
     let file = &paths.http_port_file;
     match read_http_port(file).map_err(|e| format!("cannot read {}: {e}", file.display()))? {

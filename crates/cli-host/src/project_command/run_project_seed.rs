@@ -44,7 +44,7 @@ pub(crate) fn run_project_seed(
 fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcome {
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let folder = folder.as_deref();
-    let paths = ServerPaths::for_state_dir(state_dir);
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state_dir);
     if let Some(outcome) = paths.and_then(|paths| request_project_seed(&paths, absolute, folder, HELLO_TIMEOUT)) {
         return outcome;
     }

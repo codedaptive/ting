@@ -5,6 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccsrv-daemon.workspace = true
+ccsrv-ipc.workspace = true
+ccsrv-mcp.workspace = true
+ccsrv-relay.workspace = true
 builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
 ccvcslib.workspace = true

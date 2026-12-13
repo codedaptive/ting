@@ -21,7 +21,7 @@ fn wait_for(daemon: &Daemon, count: usize) {
 fn counts_connections_while_they_are_served() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-count");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
     assert_eq!(daemon.client_count(), 0);
     let a = UnixStream::connect(&daemon.socket_path).unwrap();

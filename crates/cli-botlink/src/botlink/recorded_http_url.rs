@@ -21,7 +21,7 @@ const POLL: Duration = Duration::from_millis(25);
 pub fn recorded_http_url(env: &ServeEnv, launch_dir: &Path) -> Result<LocalHttpUrl, String> {
     drop(reach_bot_server(env, &bot_client_hello(env, launch_dir))?);
     let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
-    let paths = ServerPaths::for_state_dir(&state)
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state)
         .ok_or_else(|| format!("the state directory {} names no HTTP port record", state.display()))?;
     let file = &paths.http_port_file;
     let deadline = Instant::now() + HTTP_PORT_WAIT;

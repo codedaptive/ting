@@ -1,11 +1,10 @@
 //! `Daemon::reap_dead_clients`.
 
-use super::{reap_dead_clients, Daemon};
+use super::Daemon;
 
 impl Daemon {
-    /// Closes and drops every client whose process (or host) is gone, by `is_alive`; returns how many
-    /// (`reap_dead_clients` over this server's clients).
+    /// Closes the connections whose launcher or host has exited; returns how many.
     pub fn reap_dead_clients(&self, is_alive: &dyn Fn(u32) -> bool) -> usize {
-        reap_dead_clients(&self.clients, is_alive)
+        self.host.reap_dead_clients(is_alive)
     }
 }

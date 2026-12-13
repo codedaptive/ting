@@ -13,7 +13,7 @@ mod integration {
     fn zit_a_tick_runs_the_housekeeping_pass_until_stop_begins() {
         let _measurements = ::repo_state::measurement_test_lock();
         let tmp = TempDir::new("housekeeping-tick");
-        let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+        let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
         let mut daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
         let passes = Arc::new(AtomicUsize::new(0));
         let counted = passes.clone();
@@ -41,7 +41,7 @@ mod integration {
             .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| {
                 told.lock().unwrap().push(root.to_path_buf())
             }));
-        let paths = ServerPaths::for_state_dir(&state).unwrap();
+        let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &state).unwrap();
         let daemon = Daemon::start(&paths, Engine::new(ToolRegistry::new(), projects), "1", None).unwrap();
         daemon.engine.projects.open(&gone).unwrap();
         daemon.engine.projects.open(&unindexed).unwrap();

@@ -105,7 +105,7 @@ fn zit_seeds_through_a_running_server() {
     let builder = Arc::new(BuilderOnDemand::new(program, &state));
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
         .with_builder(builder.clone());
-    let paths = ServerPaths::for_state_dir(&state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).unwrap();
     let daemon = Daemon::start(&paths, engine, "test", None).unwrap();
     let maintenance = builder.run_maintenance();
     let deadline = Instant::now() + Duration::from_secs(60);

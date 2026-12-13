@@ -195,6 +195,58 @@ dependencies = [
 ]
 
 [[package]]
+name = "ccsrv-daemon"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-ipc",
+ "ccsrv-lock",
+ "libc",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-ipc"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-lock",
+ "libc",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-lock"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-mcp"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-relay"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-lock",
+ "ccsrv-mcp",
+ "libc",
+ "serde_json",
+]
+
+[[package]]
 name = "ccting"
 version = "1.0.0"
 dependencies = [
@@ -1073,6 +1125,7 @@ dependencies = [
 name = "host-lock"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-lock",
  "libc",
  "serde",
  "serde_json",
@@ -1968,6 +2021,10 @@ version = "1.0.0"
 dependencies = [
  "builder",
  "builder-process",
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-mcp",
+ "ccsrv-relay",
  "ccvcslib",
  "host-lock",
  "index",

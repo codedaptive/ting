@@ -13,7 +13,7 @@ fn stop_abandons_blocked_maintenance_without_recording_after_release() {
     super::daemon_start_tests::seed_overdue(&tmp.path);
     let path = tmp.join(crate::maintenance::MAINTENANCE_RECORD_FILE);
     let prior = std::fs::read(&path).unwrap();
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let (entered, received) = std::sync::mpsc::channel();
     let (release, released) = std::sync::mpsc::channel();
     let (dropped, drop_received) = std::sync::mpsc::channel();
@@ -40,7 +40,7 @@ fn stop_abandons_blocked_maintenance_without_recording_after_release() {
 fn closes_its_clients_and_removes_its_lock_and_socket() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-stop");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
     let mut client = BufReader::new(UnixStream::connect(&daemon.socket_path).unwrap());
     let mut hello = String::new();
@@ -61,7 +61,7 @@ fn closes_its_clients_and_removes_its_lock_and_socket() {
 fn rit_daemon_stop_settles_live_measurement() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-stop-measurement");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "1", None).unwrap();
     crate::engine::shutdown_settles_measurement::shutdown_settles_measurement(move || daemon.stop());
 }

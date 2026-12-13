@@ -12,7 +12,7 @@ use std::time::Duration;
 fn only_a_server_whose_hello_names_the_locks_pid_and_version_is_proven() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("probe-identity");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),

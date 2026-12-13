@@ -42,7 +42,7 @@ impl RunningServer {
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
         // The command replaces a server of another version, so this one carries the binary's own.
-        let daemon = Daemon::start(&ServerPaths::for_state_dir(state).unwrap(), engine, env!("CARGO_PKG_VERSION"), None).unwrap();
+        let daemon = Daemon::start(&ServerPaths::for_state_dir(&::server_host::daemon::TING, state).unwrap(), engine, env!("CARGO_PKG_VERSION"), None).unwrap();
         Self { daemon, builder }
     }
 }

@@ -95,7 +95,7 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     let projects = OpenProjects::new(Arc::new(::tool_support::project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli::registry::tool_registry(), projects).with_builder(builder.clone());
-    let daemon = Daemon::start(&ServerPaths::for_state_dir(&state).unwrap(), engine, "test", None).unwrap();
+    let daemon = Daemon::start(&ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).unwrap(), engine, "test", None).unwrap();
     let mut writer = UnixStream::connect(&daemon.socket_path).unwrap();
     writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let mut reader = BufReader::new(writer.try_clone().unwrap());

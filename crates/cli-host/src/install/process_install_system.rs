@@ -26,7 +26,7 @@ impl InstallSystem for ProcessInstallSystem {
     /// `stop_server` on the state dir's paths with no release condition; a state dir that does not exist has no
     /// server. A server that did not exit, or a lock holder that did not answer as the server, is Err naming its pid.
     fn stop_server(&self, state_dir: &Path) -> Result<Option<u32>, String> {
-        let Some(paths) = ServerPaths::for_state_dir(state_dir) else {
+        let Some(paths) = ServerPaths::for_state_dir(&::server_host::daemon::TING, state_dir) else {
             return Ok(None);
         };
         let report = stop_server(&paths, None, SERVER_STOP_WAIT);

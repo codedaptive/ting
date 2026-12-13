@@ -57,7 +57,7 @@ pub fn serve_through_server(
         tools,
     };
     let hello_line = serde_json::to_string(&hello).map_err(std::io::Error::other)?;
-    let link = ProxyLink::new(local, Box::new(output));
+    let link = ProxyLink::new(&::server_host::daemon::TING, local, Box::new(output));
     let beat = link.clone();
     install_liveness_watchdog(env, move || beat.heartbeat());
     let version = env!("CARGO_PKG_VERSION");

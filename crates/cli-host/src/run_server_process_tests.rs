@@ -33,7 +33,7 @@ fn a_lock_another_server_holds_exits_zero() {
     let state = std::env::temp_dir().join(format!("ccting-rsp-{}", std::process::id()));
     std::fs::create_dir_all(&state).unwrap();
     let state = std::fs::canonicalize(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).unwrap();
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),

@@ -1,7 +1,8 @@
-//! Host lock files, project writer locks and release outcomes.
+//! Ting's host locks: the per-index writer locks (`writer`) and the outcome of releasing one (`control`). The pid
+//! lock files and owner-only security they are built on are ccsrvlib's (`lockfile`, `owner_only`).
 
 pub mod control;
-pub mod lockfile;
+pub use ccsrv_lock::lockfile;
 #[cfg(windows)]
-pub mod owner_only;
+pub use ccsrv_lock::owner_only;
 pub mod writer;

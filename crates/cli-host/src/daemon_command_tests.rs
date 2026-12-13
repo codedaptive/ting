@@ -80,7 +80,7 @@ fn shows_the_running_server_or_says_there_is_none() {
         (code, out.as_str()),
         (0, "[i] No Ting server running.\n")
     );
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),
@@ -144,7 +144,7 @@ mod integration {
     fn zit_the_http_line_says_who_serves_the_recorded_port() {
         let _measurements = ::repo_state::measurement_test_lock();
         let tmp = TempDir::new("daemon-cmd-http");
-        let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+        let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
         let daemon = Daemon::start(&paths, engine, "1.2.3", None).unwrap();
         let free = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
@@ -200,7 +200,7 @@ fn stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running() {
         (code, out.as_str()),
         (0, "[i] No Ting server running.\n")
     );
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
     let lock = ::server_host::daemon::ServerLock {
         pid: std::process::id(),
         version: "1.0.0".into(),

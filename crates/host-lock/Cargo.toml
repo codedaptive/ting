@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccsrv-lock.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
@@ -28,4 +29,4 @@ windows-sys = { version = "0.61", features = ["Win32_Security_Authentication_Ide
 shared = { path = "../shared", features = ["test-support"] }
 
 [features]
-test-support = []
+test-support = ["ccsrv-lock/test-support"]

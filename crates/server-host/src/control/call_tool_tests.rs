@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 /// A one-connection server on the first socket of `state`'s paths, of this build's version: it reads the client
 /// hello and the request, answers `reply` and closes; it returns the two lines it read, as JSON.
 pub(super) fn scripted_server(state: &Path, reply: &'static str) -> std::thread::JoinHandle<(Value, Value)> {
-    let paths = ServerPaths::for_state_dir(state).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, state).unwrap();
     let listener = UnixListener::bind(&paths.sockets[0]).unwrap();
     std::thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();

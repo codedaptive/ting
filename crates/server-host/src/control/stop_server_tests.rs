@@ -14,7 +14,7 @@ const GRACE: Duration = Duration::from_millis(200);
 #[test]
 fn no_lock_a_copied_lock_or_a_dead_holder_is_not_running() {
     let tmp = TempDir::new("stop-none");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     assert_eq!(
         stop_server(&paths, None, GRACE),
         StopReport {
@@ -47,7 +47,7 @@ fn no_lock_a_copied_lock_or_a_dead_holder_is_not_running() {
 #[test]
 fn a_live_holder_that_does_not_answer_as_the_server_is_left_alone() {
     let tmp = TempDir::new("stop-unverified");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let lock = write_lock(&paths, std::process::id(), "1.0.0");
     assert_eq!(
         stop_server(&paths, None, GRACE),
@@ -64,7 +64,7 @@ fn a_live_holder_that_does_not_answer_as_the_server_is_left_alone() {
 fn a_server_of_the_same_a_newer_or_an_unknown_release_is_kept() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("stop-kept");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let daemon = start(&paths, "2.0.0");
     for than in ["2.0.0", "1.9.0", "3.0.0-beta"] {
         let report = stop_server(&paths, Some(than), GRACE);

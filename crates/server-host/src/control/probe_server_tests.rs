@@ -8,7 +8,7 @@ use ::shared::test_repo::TempDir;
 fn only_a_live_server_that_answers_as_its_lock_says_is_found() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("probe-server");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     assert_eq!(probe_server(&paths), None);
     write_lock(&paths, dead_pid(), "1.0.0");
     assert_eq!(probe_server(&paths), None);

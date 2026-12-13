@@ -56,7 +56,7 @@ impl Session {
         let state = PathBuf::from(env.state_dir.as_ref().unwrap());
         std::fs::create_dir_all(&state).unwrap();
         let engine = Engine::new(tool_registry(), OpenProjects::new(Arc::new(open_indexed_project), None));
-        let paths = ServerPaths::for_state_dir(&state).unwrap();
+        let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).unwrap();
         let daemon = Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap();
         let (server_in, to_server) = std::io::pipe().unwrap();
         let (from_server, server_out) = std::io::pipe().unwrap();

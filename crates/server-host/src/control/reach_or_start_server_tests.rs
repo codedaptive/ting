@@ -17,7 +17,7 @@ mod integration {
     fn a_running_server_is_reached_and_a_state_dir_that_cannot_be_made_is_said() {
         let _measurements = ::repo_state::measurement_test_lock();
         let tmp = TempDir::new("reach-or-start");
-        let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+        let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
         let daemon = Daemon::start(&paths, engine, "7.0.0", None).unwrap();
         let reached = reach_or_start_server(&tmp.path, "7.0.0", LINE, false);

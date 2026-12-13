@@ -17,3 +17,13 @@ pub struct ClientPeers {
     /// connection, as the fork's daemon decides it, and the only connection `ccting/indexWrite` is answered on.
     pub control: bool,
 }
+
+impl ccsrv_daemon::ClientPids for ClientPeers {
+    fn pid(&self) -> u32 {
+        self.pid
+    }
+
+    fn host_pid(&self) -> Option<u32> {
+        self.host_pid
+    }
+}

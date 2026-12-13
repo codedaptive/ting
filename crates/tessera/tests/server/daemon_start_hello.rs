@@ -12,7 +12,7 @@ use std::io::{BufRead, BufReader};
 fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-start");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     let daemon = Daemon::start(&paths, engine, "9.9.9", None).unwrap();
     assert_eq!(daemon.socket_path, paths.sockets[0]);

@@ -12,7 +12,7 @@ use std::path::Path;
 /// the caller's sink for the replace step's lines: stderr for `serve --mcp` and the CLI commands but the prompt
 /// hook, silent for `botlink` and the prompt hook.
 pub fn may_start_server(state: &Path, version: &str, answered: bool, notice: &dyn Fn(&str)) -> bool {
-    ServerPaths::for_state_dir(state).is_none_or(|paths| {
+    ServerPaths::for_state_dir(&crate::daemon::TING, state).is_none_or(|paths| {
         replace_older_server(&paths, version, answered, notice) != OlderServer::Kept || !answered
     })
 }

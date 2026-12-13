@@ -41,7 +41,7 @@ fn start(state: &Path, idle: Option<Duration>) -> Daemon {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(OpensProject));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), idle));
-    let paths = ServerPaths::for_state_dir(state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, "test", None).unwrap()
 }
 

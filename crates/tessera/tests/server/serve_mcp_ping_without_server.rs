@@ -22,7 +22,7 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
     let repo = init_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
     std::fs::create_dir_all(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&state).expect("state dir paths");
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).expect("state dir paths");
     let listener = std::os::unix::net::UnixListener::bind(&paths.sockets[0]).expect("bind silent server");
     let (accepted_tx, accepted) = mpsc::channel();
     std::thread::spawn(move || {

@@ -24,7 +24,7 @@ fn start_server(state: &Path) -> Daemon {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(crate::echo::Echo));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
-    let paths = ServerPaths::for_state_dir(state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap()
 }
 

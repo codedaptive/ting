@@ -53,7 +53,7 @@ pub fn daemon_command(
         let _ = writeln!(out, "{} No Ting server running.", c.paint(c.blue, glyphs.info));
         0
     };
-    let Some(paths) = ServerPaths::for_state_dir(&dir) else {
+    let Some(paths) = ServerPaths::for_state_dir(&::server_host::daemon::TING, &dir) else {
         return none(out);
     };
     if !stop {

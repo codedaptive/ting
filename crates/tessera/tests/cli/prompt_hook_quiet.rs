@@ -96,7 +96,7 @@ fn zit_prompt_hook_unverified_older_server_is_quiet() {
     let output = hook(own.command(project.root()), project.root());
     assert!(String::from_utf8_lossy(&output.stdout).starts_with("<ccting_context"), "{output:?}");
     let state = ::shared::test_support::TempDir::new("quiet-older-state");
-    let paths = ServerPaths::for_state_dir(&state.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state.path).unwrap();
     let opener = std::sync::Arc::new(::tool_support::project::open_indexed_project);
     let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
     let daemon = crate::RunningDaemon(Daemon::start(&paths, engine, "0.0.1", None).unwrap());

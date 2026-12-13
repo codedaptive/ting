@@ -54,6 +54,6 @@ pub fn start(state: &Path, version: &str) -> Daemon {
     registry.register(Box::new(Echo));
     registry.register(Box::new(Refuses));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
-    let paths = ServerPaths::for_state_dir(state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, version, None).unwrap()
 }

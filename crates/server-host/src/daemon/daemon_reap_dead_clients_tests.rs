@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 
 pub(super) fn start(tag: &str) -> (TempDir, Daemon) {
     let tmp = TempDir::new(tag);
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),

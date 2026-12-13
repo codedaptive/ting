@@ -16,7 +16,7 @@ pub fn install_liveness_watchdog(env: &ServeEnv, beat: impl Fn() + Send + 'stati
         return false;
     };
     spawn_liveness_watchdog(timeout, beat, |stalled| {
-        kill_wedged_process(std::process::id(), stalled)
+        kill_wedged_process(&::server_host::daemon::TING, std::process::id(), stalled)
     });
     true
 }

@@ -55,7 +55,7 @@ pub(super) fn seed_overdue(path: &std::path::Path) {
 fn fresh_builder_starts_no_window_and_stops() {
     let _measurement = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-maintenance-fresh");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let (entered, _received) = std::sync::mpsc::channel();
     let fake = std::sync::Arc::new(MaintenanceBuilder {
         calls: std::sync::atomic::AtomicUsize::new(0), entered, release: None, dropped: None,
@@ -74,7 +74,7 @@ fn overdue_builder_runs_one_window_and_appends_a_record() {
     let _measurement = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-maintenance-overdue");
     seed_overdue(&tmp.path);
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let (entered, received) = std::sync::mpsc::channel();
     let fake = std::sync::Arc::new(MaintenanceBuilder {
         calls: std::sync::atomic::AtomicUsize::new(0), entered, release: None, dropped: None,
@@ -100,7 +100,7 @@ fn overdue_builder_runs_one_window_and_appends_a_record() {
 fn a_second_server_for_the_state_dir_is_refused_naming_the_holder() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-taken");
-    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     let first = Daemon::start(&paths, engine(), "1", None).unwrap();
     let refused = Daemon::start(&paths, engine(), "1", None).err().unwrap();
     let DaemonStartError::LockHeld {
@@ -118,7 +118,7 @@ fn a_second_server_for_the_state_dir_is_refused_naming_the_holder() {
 #[test]
 fn a_failed_bind_leaves_no_lock_behind() {
     let tmp = TempDir::new("daemon-nobind");
-    let mut paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let mut paths = ServerPaths::for_state_dir(&crate::daemon::TING, &tmp.path).unwrap();
     paths.sockets = vec![tmp.join("missing/dir/server.sock")];
     let err = Daemon::start(&paths, engine(), "1", None).err().unwrap();
     assert!(

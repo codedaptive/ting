@@ -14,7 +14,7 @@ fn local_ipc_round_trip() {
     let tmp = TempDir::new("ipc");
     let state = tmp.path.join("state");
     std::fs::create_dir(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).unwrap();
     let (listener, bound) = bind_first_usable_socket(&paths.sockets).unwrap();
 
     #[cfg(unix)]

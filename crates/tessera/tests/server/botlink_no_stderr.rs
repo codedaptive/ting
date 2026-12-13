@@ -54,7 +54,7 @@ fn zit_botlink_no_stderr_when_an_older_server_cannot_be_proven() {
     let repo = init_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
     std::fs::create_dir_all(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&state).expect("state dir paths");
+    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).expect("state dir paths");
     let socket = &paths.sockets[0];
     // The hello names pid 1, the lock this live test process: the proof fails, so nothing is ever signalled.
     fake_server(socket, "0.0.1", 1);

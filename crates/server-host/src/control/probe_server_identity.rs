@@ -14,5 +14,5 @@ pub fn probe_server_identity(lock: &ServerLock, timeout: Duration) -> bool {
         return false;
     };
     read_server_hello(&mut stream, timeout)
-        .is_some_and(|hello| hello.pid == lock.pid && hello.ccting == lock.version)
+        .is_some_and(|hello| hello.pid == lock.pid && hello.version == lock.version)
 }

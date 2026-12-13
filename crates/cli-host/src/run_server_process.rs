@@ -49,7 +49,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let paths = state.and_then(|dir| {
         ensure_state_dir(&dir)
             .map_err(|e| format!("Cannot create the state dir {}: {e}", dir.display()))?;
-        ServerPaths::for_state_dir(&dir).ok_or(format!("The state dir {} is gone.", dir.display()))
+        ServerPaths::for_state_dir(&::server_host::daemon::TING, &dir).ok_or(format!("The state dir {} is gone.", dir.display()))
     });
     let paths = match paths {
         Ok(paths) => paths,

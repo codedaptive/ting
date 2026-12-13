@@ -42,6 +42,13 @@ queuekit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.9",
 # Used by search.
 corpus-kit = { git = "https://github.com/codedaptive/moot-memory", tag = "v1.1.9" }
 ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v1.0.2" }
+# ccsrvlib: the server infrastructure Ting's machine server is built from (lock files, the local socket or pipe,
+# the daemon, MCP over HTTP, the relay). Path while the lift is in progress; a tag once published.
+ccsrv-lock = { path = "../ccsrvlib/crates/ccsrv-lock" }
+ccsrv-ipc = { path = "../ccsrvlib/crates/ccsrv-ipc" }
+ccsrv-daemon = { path = "../ccsrvlib/crates/ccsrv-daemon" }
+ccsrv-mcp = { path = "../ccsrvlib/crates/ccsrv-mcp" }
+ccsrv-relay = { path = "../ccsrvlib/crates/ccsrv-relay" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit.
