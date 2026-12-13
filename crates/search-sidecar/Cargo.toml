@@ -1,0 +1,8 @@
+[package]
+name = "search-sidecar"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+persistence-kit.workspace = true

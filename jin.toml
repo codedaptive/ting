@@ -1,13 +1,16 @@
-# The workspace's own check. Each crate declares its checks in crates/<crate>/jin.toml, and the tessera crate's test
-# lanes in crates/tessera/tests/<lane>/jin.toml, so ccjin run <path> selects the checks at or under that path.
-# Levels follow rule 11 and scripts/test_one.sh: unit = the library's tests (ZUT), zone = a crate's integration::
-# modules and tests/ targets (ZIT), integration = the cross-zone lanes in crates/tessera/tests (RIT), validation =
-# the release validation targets and the full suite below.
-
-# The full suite: every crate's unit group, then every crate's integration group, through the Makefile's own
-# test-group loop (the release validation targets are their own checks). Covers the whole repository.
-[[check]]
-id     = "full-suite"
-kind   = "command"
-run    = "sh -c 'make test-group GROUP=unit && make test-group GROUP=integration'"
-level  = "validation"
+[[runner]]
+name = "rs"
+kind = "cargo"
+roots = [
+    "crates/search-text",
+    "crates/search-query",
+    "crates/search-paths",
+    "crates/search-scoring",
+    "crates/search-segments",
+    "crates/search-bm25",
+    "crates/search-sidecar",
+    "crates/search-writer",
+    "crates/search-reader",
+    "crates/search-catalog",
+    "crates/search-rank",
+]

@@ -1,0 +1,10 @@
+[package]
+name = "search-segments"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+name-segments = { path = "../name-segments" }
+regex.workspace = true
+search-text = { path = "../search-text" }

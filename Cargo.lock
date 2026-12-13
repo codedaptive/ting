@@ -198,52 +198,218 @@ dependencies = [
 name = "ccsrv-daemon"
 version = "0.1.0"
 dependencies = [
- "ccsrv-ipc",
- "ccsrv-lock",
- "libc",
- "serde",
+ "ccsrv-hello",
+ "ccsrv-host",
+ "ccsrv-identity",
+ "ccsrv-install",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "ccsrv-stop",
+ "ccsrv-supervise",
+]
+
+[[package]]
+name = "ccsrv-hello"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
  "serde_json",
- "sha2 0.10.9",
- "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-host"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-ready",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+]
+
+[[package]]
+name = "ccsrv-http"
+version = "0.1.0"
+
+[[package]]
+name = "ccsrv-http-server"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-http",
+ "ccsrv-identity",
+ "ccsrv-ready",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-identity"
+version = "0.1.0"
+
+[[package]]
+name = "ccsrv-install"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
 ]
 
 [[package]]
 name = "ccsrv-ipc"
 version = "0.1.0"
 dependencies = [
- "ccsrv-lock",
- "libc",
- "sha2 0.10.9",
- "windows-sys 0.61.2",
+ "ccsrv-local",
+ "ccsrv-pipes",
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-link"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-local"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-pipes",
 ]
 
 [[package]]
 name = "ccsrv-lock"
 version = "0.1.0"
 dependencies = [
- "libc",
- "windows-sys 0.61.2",
+ "ccsrv-lockfile",
+ "ccsrv-owner-only",
+]
+
+[[package]]
+name = "ccsrv-lockfile"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-process",
 ]
 
 [[package]]
 name = "ccsrv-mcp"
 version = "0.1.0"
 dependencies = [
- "ccsrv-daemon",
- "ccsrv-ipc",
- "serde_json",
+ "ccsrv-http",
+ "ccsrv-http-server",
+ "ccsrv-sessions",
+]
+
+[[package]]
+name = "ccsrv-owner-only"
+version = "0.1.0"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-parent"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-pipes"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-ready",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-process"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-reach"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ready"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "ccsrv-relay"
 version = "0.1.0"
 dependencies = [
- "ccsrv-daemon",
- "ccsrv-ipc",
- "ccsrv-lock",
- "ccsrv-mcp",
- "libc",
+ "ccsrv-link",
+ "ccsrv-parent",
+ "ccsrv-reach",
+]
+
+[[package]]
+name = "ccsrv-server-lock"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-process",
+ "serde",
  "serde_json",
+]
+
+[[package]]
+name = "ccsrv-sessions"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-state"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-owner-only",
+ "ccsrv-pipes",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ccsrv-stop"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-supervise"
+version = "0.1.0"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
 ]
 
 [[package]]

@@ -1,0 +1,9 @@
+[package]
+name = "search-bm25"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+fts-tokens = { path = "../fts-tokens" }
+shared = { path = "../shared" }

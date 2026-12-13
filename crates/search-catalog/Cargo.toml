@@ -1,0 +1,16 @@
+[package]
+name = "search-catalog"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+name-segments = { path = "../name-segments" }
+search-query = { path = "../search-query" }
+search-segments = { path = "../search-segments" }
+search-text = { path = "../search-text" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
