@@ -14,9 +14,3 @@ use changed_json::changed_json;
 pub use changed_tool::ChangedTool;
 pub use handle_changed::handle_changed;
 use refusal_words::refusal_words;
-#[cfg(test)]
-mod changed_definition_tests;
-#[cfg(test)]
-mod changed_json_tests;
-#[cfg(test)]
-mod refusal_words_tests;

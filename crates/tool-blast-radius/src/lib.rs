@@ -1,0 +1,35 @@
+//! Walk incoming edges from a diff and group the dependents by module.
+
+mod area;
+mod area_signal;
+mod area_tests;
+mod blast_radius;
+mod blast_report;
+mod blast_walk_kinds;
+mod changed_areas;
+mod coarsen;
+mod dir_label;
+mod group_by_module;
+mod hub_label;
+mod impact_of_many;
+mod impacted;
+mod is_test_only;
+mod module;
+mod outside_focus;
+mod parent_dir;
+mod seed;
+mod short_label;
+pub use area::Area;
+pub use area_tests::AreaTests;
+pub use blast_radius::blast_radius;
+pub use blast_report::BlastReport;
+pub use blast_walk_kinds::BLAST_WALK_KINDS;
+pub use dir_label::dir_label;
+pub use hub_label::hub_label;
+pub use impacted::Impacted;
+pub use module::Module;
+pub use outside_focus::OutsideFocus;
+pub use parent_dir::parent_dir;
+pub use seed::Seed;
+pub use short_label::short_label;
+pub use tool_support::queries_shared::{BlastStore, IncomingEdge};

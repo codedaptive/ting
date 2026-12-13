@@ -5,14 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-repo-state = { path = "../repo-state" }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
-
-[dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
+tool-suspects-handler = { path = "../tool-suspects-handler" }
+tool-suspects-rank = { path = "../tool-suspects-rank" }
+tool-suspects-report = { path = "../tool-suspects-report" }
+tool-suspects-store = { path = "../tool-suspects-store" }

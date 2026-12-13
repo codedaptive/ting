@@ -1,0 +1,19 @@
+[package]
+name = "tool-grep-query"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+tool-grep-index = { path = "../tool-grep-index" }
+tool-grep-render = { path = "../tool-grep-render" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }
+tool-support = { path = "../tool-support", features = ["test-support"] }

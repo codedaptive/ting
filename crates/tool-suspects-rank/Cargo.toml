@@ -1,0 +1,9 @@
+[package]
+name = "tool-suspects-rank"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve = { path = "../resolve" }
+tool-support = { path = "../tool-support" }

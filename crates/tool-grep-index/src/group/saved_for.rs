@@ -1,0 +1,24 @@
+use ::store::Store;
+use ::store::StoreError;
+use crate::result::GrepGroup;
+use crate::result::GrepSaved;
+use std::collections::HashSet;
+
+/// Port of grep-core.ts `savedFor`: sum indexed sizes once per retained path with a row.
+pub fn saved_for(store: &Store, groups: &[GrepGroup]) -> Result<Option<GrepSaved>, StoreError> {
+    let mut seen = HashSet::new();
+    let mut saved = GrepSaved {
+        files: 0,
+        baseline_chars: 0,
+    };
+    for group in groups {
+        if !seen.insert(&group.path) {
+            continue;
+        }
+        if let Some(row) = store.file_by_path(&group.path)? {
+            saved.files += 1;
+            saved.baseline_chars += row.size;
+        }
+    }
+    Ok((saved.files > 0).then_some(saved))
+}

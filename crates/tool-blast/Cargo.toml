@@ -5,15 +5,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-regex.workspace = true
-repo-state = { path = "../repo-state" }
-search = { path = "../search" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
-vcs = { path = "../vcs" }
-
-[dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
+tool-blast-handler = { path = "../tool-blast-handler" }
+tool-blast-radius = { path = "../tool-blast-radius" }
+tool-blast-render = { path = "../tool-blast-render" }

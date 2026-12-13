@@ -5,19 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-extract-base = { path = "../extract-base" }
-index = { path = "../index" }
-repo-state = { path = "../repo-state" }
-serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
-
-[dev-dependencies]
-rusqlite.workspace = true
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-status-report = { path = "../tool-status-report" }
 
 [features]
-test-support = ["tool-support/test-support"]
+test-support = ["tool-status-report/test-support"]

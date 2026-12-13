@@ -1,0 +1,19 @@
+[package]
+name = "tool-suspects-handler"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+repo-state = { path = "../repo-state" }
+resolve-base = { path = "../resolve-base" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+store = { path = "../store" }
+tool-support = { path = "../tool-support" }
+tool-suspects-rank = { path = "../tool-suspects-rank" }
+tool-suspects-report = { path = "../tool-suspects-report" }
+tool-suspects-store = { path = "../tool-suspects-store" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

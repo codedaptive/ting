@@ -21,9 +21,3 @@ pub use symbol_definition::symbol_definition;
 pub use symbol_tool::SymbolTool;
 pub use symbols_in_definition::symbols_in_definition;
 pub use symbols_in_tool::SymbolsInTool;
-#[cfg(test)]
-mod answer_symbols_in_tests;
-#[cfg(test)]
-mod symbol_definition_tests;
-#[cfg(test)]
-mod symbols_in_definition_tests;
