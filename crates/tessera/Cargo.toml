@@ -33,7 +33,7 @@ kernel = { path = "../kernel" }
 regex.workspace = true
 repo-state = { path = "../repo-state", features = ["test-support"] }
 resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base = { path = "../resolve-base" }
 rusqlite.workspace = true
 search = { path = "../search", features = ["test-support"] }
 serde_json.workspace = true

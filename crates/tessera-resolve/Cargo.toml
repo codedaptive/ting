@@ -1,0 +1,52 @@
+[package]
+name = "tessera-resolve"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+extract = { path = "../extract" }
+extract-base = { path = "../extract-base" }
+index-build = { path = "../index-build" }
+index-engine = { path = "../index-engine" }
+index-project = { path = "../index-project" }
+index-search = { path = "../index-search" }
+index-status = { path = "../index-status" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+regex.workspace = true
+resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-const-alias = { path = "../resolve-const-alias" }
+resolve-driver = { path = "../resolve-driver" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-frameworks = { path = "../resolve-frameworks" }
+resolve-go-memo = { path = "../resolve-go-memo" }
+resolve-interface = { path = "../resolve-interface" }
+resolve-matching = { path = "../resolve-matching" }
+resolve-name-memo = { path = "../resolve-name-memo" }
+resolve-paths = { path = "../resolve-paths" }
+resolve-qualified = { path = "../resolve-qualified" }
+resolve-rust-context = { path = "../resolve-rust-context" }
+resolve-store-driver = { path = "../resolve-store-driver" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+resolve-store-results = { path = "../resolve-store-results" }
+resolve-swift-paths = { path = "../resolve-swift-paths" }
+resolve-synthesis = { path = "../resolve-synthesis" }
+resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
+rusqlite.workspace = true
+search-writer = { path = "../search-writer" }
+serde_json.workspace = true
+server-core-anchor = { path = "../server-core-anchor" }
+server-core-projects = { path = "../server-core-projects" }
+server-core-tools = { path = "../server-core-tools" }
+shared = { path = "../shared", features = ["test-support"] }
+shared-model = { path = "../shared-model" }
+source-files-language = { path = "../source-files-language" }
+store = { path = "../store" }
+tool-explore = { path = "../tool-explore" }
+tool-support = { path = "../tool-support" }
+watcher = { path = "../watcher" }
+
+[features]
+# Opt in to the previously ignored expectations for known fork and kernel differences.
+known-differences = []
