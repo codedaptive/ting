@@ -5,9 +5,4 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-extract-base = { path = "../extract-base" }
-extract-preparse = { path = "../extract-preparse" }
-kernel-grammars.workspace = true
-shared = { path = "../shared" }
-tree-sitter.workspace = true
-tree-sitter-language.workspace = true
+extract-objc-walker = { path = "../extract-objc-walker" }

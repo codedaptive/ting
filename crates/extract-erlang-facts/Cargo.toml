@@ -1,0 +1,12 @@
+[package]
+name = "extract-erlang-facts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+tree-sitter.workspace = true
+
+[dev-dependencies]
+tree-sitter-erlang.workspace = true

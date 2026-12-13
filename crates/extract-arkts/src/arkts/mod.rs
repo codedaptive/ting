@@ -12,25 +12,3 @@ mod component_call;
 mod detached_attribute;
 mod emit_attribute;
 pub use arkts_extractor::ArktsExtractor;
-#[cfg(test)]
-mod arkts_extractor_tests;
-#[cfg(test)]
-mod arkts_hooks_tests;
-#[cfg(test)]
-mod arkts_language_tests;
-#[cfg(test)]
-mod arkts_metadata_tests;
-#[cfg(test)]
-mod arkui_call_tests;
-#[cfg(test)]
-mod chained_call_tests;
-#[cfg(test)]
-mod collect_decorator_names_tests;
-#[cfg(test)]
-mod component_call_tests;
-#[cfg(test)]
-mod detached_attribute_tests;
-#[cfg(test)]
-mod emit_attribute_tests;
-#[cfg(test)]
-mod test_support;

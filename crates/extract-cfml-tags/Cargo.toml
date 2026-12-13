@@ -1,0 +1,17 @@
+[package]
+name = "extract-cfml-tags"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+extract-cfml-blocks = { path = "../extract-cfml-blocks" }
+extract-cfml-query = { path = "../extract-cfml-query" }
+extract-cfml-script = { path = "../extract-cfml-script" }
+kernel = { path = "../kernel" }
+kernel-grammars.workspace = true
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+tree-sitter.workspace = true
+tree-sitter-language.workspace = true

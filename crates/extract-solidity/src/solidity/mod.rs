@@ -21,29 +21,3 @@ use js_trimmed::js_trimmed;
 pub use solidity_extractor::SolidityExtractor;
 use solidity_import::solidity_import;
 use solidity_signature::solidity_signature;
-#[cfg(test)]
-mod fallback_receive_name_tests;
-#[cfg(test)]
-mod handle_container_tests;
-#[cfg(test)]
-mod handle_member_declaration_tests;
-#[cfg(test)]
-mod handle_struct_or_enum_tests;
-#[cfg(test)]
-mod inheritance_ancestors_tests;
-#[cfg(test)]
-mod js_trimmed_tests;
-#[cfg(test)]
-mod parse_comparison_tests;
-#[cfg(test)]
-mod solidity_hooks_tests;
-#[cfg(test)]
-mod solidity_import_tests;
-#[cfg(test)]
-mod solidity_language_tests;
-#[cfg(test)]
-mod solidity_metadata_tests;
-#[cfg(test)]
-mod solidity_signature_tests;
-#[cfg(test)]
-mod test_support;

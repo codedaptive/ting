@@ -1,0 +1,13 @@
+[package]
+name = "extract-nix-walker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+extract-nix-imports = { path = "../extract-nix-imports" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+tree-sitter.workspace = true
+tree-sitter-nix.workspace = true

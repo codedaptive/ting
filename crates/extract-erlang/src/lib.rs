@@ -1,6 +1,3 @@
-//! Erlang extraction hooks and native walker tests.
+//! Erlang extraction hooks.
 
-pub mod erlang;
-
-#[cfg(test)]
-mod tree_sitter;
+pub use extract_erlang_walker as erlang;
