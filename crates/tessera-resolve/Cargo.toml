@@ -52,7 +52,7 @@ shared-model = { path = "../shared-model" }
 source-model = { path = "../source-model" }
 store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }
-tool-support = { path = "../tool-support" }
+tool-support = { path = "../tool-support", features = ["test-support"] }
 watcher = { path = "../watcher" }
 
 [features]
