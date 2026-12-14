@@ -1,0 +1,17 @@
+[package]
+name = "explore-render-fixtures"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "test-support"
+
+[dependencies]
+shared-model = { path = "../shared-model" }
+tool-explore-budget = { path = "../tool-explore-budget" }
+tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
+tool-explore-flow = { path = "../tool-explore-flow" }
+tool-explore-gather = { path = "../tool-explore-gather" }
+tool-explore-rank = { path = "../tool-explore-rank" }
+tool-protocol = { path = "../tool-protocol" }

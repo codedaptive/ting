@@ -1,6 +1,6 @@
 use tool_protocol::ProjectHandle;
-use graph::graph::traversal::GraphTraverser;
-use shared::Node;
+use graph_traversal::GraphTraverser;
+use shared_model::Node;
 use std::collections::HashSet;
 
 pub(crate) fn select_explore_name_seeds(

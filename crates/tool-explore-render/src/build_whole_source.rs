@@ -1,5 +1,5 @@
 //! A small file ships whole only when its relevance earned it and the pending reservations can fund it.
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::{FileBudget, RenderContext, ALLOCATION_POLICY};
 use tool_explore_notes::file_section_header;
 use tool_explore_parts::{bare_section_text, dedupe_source_parts, wanted_from_nodes, BuiltSource};

@@ -1,6 +1,6 @@
 //! The indexed lexical owner of one family member, when present.
 use tool_protocol::ProjectHandle;
-use shared::{EdgeKind, Node};
+use shared_model::{EdgeKind, Node};
 pub(crate) fn container_of(project: &dyn ProjectHandle, node: &Node) -> Option<Node> {
     project
         .reader()

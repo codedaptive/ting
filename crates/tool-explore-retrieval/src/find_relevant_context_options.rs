@@ -1,5 +1,5 @@
 //! Retrieval and graph expansion bounds from context/index.ts.
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 #[derive(Clone, Debug)]
 pub struct FindRelevantContextOptions {
     pub search_limit: usize,

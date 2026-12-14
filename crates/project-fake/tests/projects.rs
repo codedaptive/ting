@@ -54,3 +54,11 @@ fn overlay_project() {
 fn unchanged_overlay() {
     contracts::unchanged_overlay(&project_fake::FakeProject::new("/fixture").over_base(vec![]));
 }
+
+#[test]
+fn failed_search() {
+    use tool_protocol::ProjectHandle;
+    let mut project = project_fake::FakeProject::new("/fixture");
+    project.search.fail_context_search("search unavailable");
+    assert_eq!(project.search().context_search_nodes("widget", &[], 1).unwrap_err(), "search unavailable");
+}

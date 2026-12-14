@@ -1,6 +1,6 @@
 //! Named flow identity and its best bounded call chain for one query.
 use crate::FlowStep;
-use shared::Node;
+use shared_model::Node;
 use std::collections::{HashMap, HashSet};
 #[derive(Default)]
 pub struct ExploreFlow {

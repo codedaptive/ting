@@ -4,14 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-tool-protocol = { path = "../tool-protocol" }
-graph = { path = "../graph" }
+graph-api = { path = "../graph-api" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
-search = { path = "../search" }
+search-text = { path = "../search-text" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-store = { path = "../store" }
+shared-model = { path = "../shared-model" }
+store-types = { path = "../store-types" }
 tool-explore-budget = { path = "../tool-explore-budget" }
 tool-explore-dedup = { path = "../tool-explore-dedup" }
 tool-explore-delivery = { path = "../tool-explore-delivery" }
@@ -23,6 +25,7 @@ tool-explore-rank = { path = "../tool-explore-rank" }
 tool-explore-render = { path = "../tool-explore-render" }
 tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-summary = { path = "../tool-explore-summary" }
+tool-protocol = { path = "../tool-protocol" }
 tool-support-answers = { path = "../tool-support-answers" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-focus = { path = "../tool-support-focus" }
@@ -31,7 +34,6 @@ tool-support-savings = { path = "../tool-support-savings" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
+explore-fixtures = { path = "../explore-fixtures" }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
-source-model = { path = "../source-model" }
-tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

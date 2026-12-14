@@ -1,6 +1,6 @@
 //! A wholly back-referenced answer restores its highest-ranked source while the inline ceiling can pay for it.
 use crate::section_text;
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::RenderLedger;
 pub(crate) fn restore_suppressed_source(ledger: &mut RenderLedger) {
     if ledger.new_source_chars > 0 {

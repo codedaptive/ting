@@ -1,5 +1,5 @@
 //! Type declarations whose references are structural rather than execution flow.
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 pub fn is_type_kind(kind: NodeKind) -> bool {
     matches!(
         kind,

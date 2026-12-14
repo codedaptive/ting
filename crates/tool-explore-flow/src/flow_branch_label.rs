@@ -1,6 +1,6 @@
 //! Branch annotations require a real, unchanged indexed caller and never hide a failed source/store read.
 use tool_protocol::ProjectHandle;
-use shared::{Edge, Node};
+use shared_model::{Edge, Node};
 use tool_explore_guards::{branch_guard_label, branch_guards_in_source, branch_rules_for};
 use tool_explore_snapshot::read_explore_file;
 pub fn flow_branch_label(project: &dyn ProjectHandle, caller: &Node, edge: &Edge) -> Result<String, String> {
@@ -22,10 +22,9 @@ pub fn flow_branch_label(project: &dyn ProjectHandle, caller: &Node, edge: &Edge
     if snapshot.stale {
         return Ok(String::new());
     }
-    let path = ::graph::disk::path_within_root(project.root(), &caller.file_path)
+    let path = ::graph_disk::path_within_root(project.root(), &caller.file_path)
         .ok_or_else(|| format!("unreadable branch source `{}`", caller.file_path))?;
-    let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
-    let stat = ::source_files_limits::stat_of(&meta, meta.len());
+    let stat = project.sources().stat(&path).map_err(|e| e.to_string())?;
     if stat.size != record.size || stat.modified_at != record.modified_at {
         return Ok(String::new());
     }

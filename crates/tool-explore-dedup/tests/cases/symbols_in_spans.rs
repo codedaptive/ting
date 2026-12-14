@@ -1,14 +1,12 @@
-use shared::{Language, NodeKind};
+use shared_model::{Language, NodeKind};
 use tool_explore_dedup::*;
 use tool_explore_session::ExploreLineRange;
-use tool_support_project::test_project::node;
+use graph_reader::contracts::rows::node;
 
 #[test]
 fn names_only_overlapping_definitions_once_in_input_order() {
     let make = |id: &str, name: &str, kind, start, end| {
-        let mut n = node(id, kind, "a.rs", Language::Rust);
-        n.name = name.into();
-        n.start_line = start;
+        let mut n = node(id, kind, name, id, "a.rs", Language::Rust, start);
         n.end_line = end;
         n
     };

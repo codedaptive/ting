@@ -15,21 +15,11 @@ use tool_blast_handler::handlers::blast::{blast_definition, handle_blast, BlastT
 // Real git repositories and a real store: integration.
 mod integration {
     use super::*;
-    use ::tool_protocol::{FreshSync, FreshSyncError};
     use ::shared::test_repo::git;
     use ::store::StoreBatch;
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
 
-    #[derive(Default)]
-    struct RecordingSync(Mutex<Vec<PathBuf>>);
-
-    impl FreshSync for RecordingSync {
-        fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-            self.0.lock().unwrap().push(root.to_path_buf());
-            std::fs::remove_file(root.join("pending.rs")).unwrap();
-            Ok(1)
-        }
-    }
+    use project_fake::session::{remove_pending, RecordingSync};
 
     fn fresh_fixture() -> (TempDir, PathBuf, ToolCall, BlastTool) {
         let tmp = TempDir::new("blast-fresh-route");
@@ -70,9 +60,9 @@ mod integration {
         for key in ["fresh", "checkpoint"] {
             assert_eq!(schema["inputSchema"]["properties"][key]["type"], "boolean");
         }
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::new(remove_pending), &fresh_fixture().1,
             std::time::Duration::ZERO, Ok(1));
-        let sync = RecordingSync::default();
+        let sync = RecordingSync::new(remove_pending);
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
@@ -80,7 +70,7 @@ mod integration {
         let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);
-        assert_eq!(*sync.0.lock().unwrap(), vec![root]);
+        assert_eq!(*sync.roots.lock().unwrap(), vec![root]);
         let last = result.content[0].text.lines().last().unwrap();
         assert!(last.starts_with("Checkpoint:") && last.contains("fresh=yes"), "{last}");
     }

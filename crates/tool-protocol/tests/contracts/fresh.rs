@@ -1,33 +1,12 @@
 use tool_protocol::contracts::fresh_sync;
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use project_fake::session::RecordingSync;
+use std::path::Path;
 use std::time::Duration;
 use tool_protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 
-struct RecordingSync {
-    roots: Mutex<Vec<PathBuf>>,
-    answer: Result<usize, FreshSyncError>,
-}
-
-impl RecordingSync {
-    fn new(answer: Result<usize, FreshSyncError>) -> Self {
-        Self {
-            roots: Mutex::default(),
-            answer,
-        }
-    }
-}
-
-impl FreshSync for RecordingSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        self.roots.lock().unwrap().push(root.to_owned());
-        self.answer.clone()
-    }
-}
-
 #[test]
 fn hold() {
-    let sync = RecordingSync::new(Ok(0));
+    let sync = RecordingSync::new(|_| Ok(0));
     sync.hold(Path::new("/repo"));
     assert!(sync.roots.lock().unwrap().is_empty());
 }
@@ -35,7 +14,7 @@ fn hold() {
 #[test]
 fn counts() {
     for count in [0, 7] {
-        let sync = RecordingSync::new(Ok(count));
+        let sync = RecordingSync::new(|_| Ok(count));
         let root = Path::new("/repo");
         fresh_sync::immediate(&sync, root, Ok(count));
         assert_eq!(sync.sync_within(root, Duration::ZERO), Ok(count));
@@ -68,19 +47,19 @@ fn errors() {
         FreshSyncError::LockContended("held".into()),
         FreshSyncError::Failed("down".into()),
     ] {
-        let sync = RecordingSync::new(Err(error.clone()));
+        let sync = RecordingSync::new(|_| Err(error.clone()));
         assert_eq!(sync.sync_within(root, Duration::ZERO), Err(error.clone()));
         let FreshSyncRace::Done(result) = sync.sync_racing(root, Duration::ZERO) else {
             panic!("default race must complete");
         };
-        assert_eq!(result, Err(error));
+        assert_eq!(result, Err(error.clone()));
         assert_eq!(*sync.roots.lock().unwrap(), [root, root]);
     }
 }
 
 #[test]
 fn paths() {
-    let sync = RecordingSync::new(Ok(0));
+    let sync = RecordingSync::new(|_| Ok(0));
     for paths in [vec![], vec!["src/a.rs".into()]] {
         fresh_sync::paths(&sync, Path::new("/repo"), &paths, Err(FreshSyncError::NoBuilder));
     }

@@ -1,8 +1,8 @@
 //! Announce at most four runtime sites for a requested flow that did not connect.
 use tool_protocol::ProjectHandle;
 use crate::shortlist_boundary_candidates;
-use search::search::js_length;
-use shared::Node;
+use search_text::js_length;
+use shared_model::Node;
 use std::collections::HashSet;
 use tool_explore_dynamic::scan_dynamic_dispatch;
 use tool_explore_snapshot::read_explore_file;

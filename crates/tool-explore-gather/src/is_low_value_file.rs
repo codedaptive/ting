@@ -1,5 +1,5 @@
 //! Explore's broad test/example guard plus the icon and i18n ranking signals.
-use ::shared::is_test_file;
+use ::shared_files::is_test_file;
 pub fn is_low_value_file(path: &str) -> bool {
     let lower = path.to_lowercase();
     is_test_file(path)

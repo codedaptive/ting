@@ -1,7 +1,7 @@
 //! A cluster's incidental context cannot spend the protected definitions owed to clusters below it.
 const GAP: usize = tool_explore_source::BARE_GAP_MARKER.len();
 use crate::{parts_of_members, render_cluster, rendered_members_cost, ClusterPlan, EXACT_IMPORTANCE};
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::{FileBudget, ALLOCATION_POLICY};
 use tool_explore_parts::{bare_section_text, dedupe_source_parts, ClusterRender};
 pub(crate) fn select_source_clusters(plan: &ClusterPlan<'_>, budget: &FileBudget) -> Vec<(usize, ClusterRender)> {

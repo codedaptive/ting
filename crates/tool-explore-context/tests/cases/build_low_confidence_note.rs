@@ -1,5 +1,5 @@
 use crate::expand_context_tests::n;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use tool_explore_context::*;
 #[test]
 fn note_is_honest_and_deduplicates_directories() {

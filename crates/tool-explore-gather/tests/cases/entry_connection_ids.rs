@@ -1,13 +1,13 @@
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 use tool_explore_gather::*;
-use tool_support_arguments::test_graph::{edge, symbol};
-use tool_support_project::test_project::TestProject;
+use graph_reader::contracts::rows::{edge, node};
+use shared_model::Language;
 #[test]
 fn type_only_references_are_not_execution_neighbors() {
-    let fixture = TestProject::new("connection", &[], false);
-    let mut g = gather_explore(&fixture.open(), "", 4, None).unwrap();
+    let fixture = project_fake::FakeProject::new("/fixture");
+    let mut g = gather_explore(&fixture, "", 4, None).unwrap();
     let sym = |name: &str, line, end| {
-        let mut n = symbol(name, NodeKind::Function, name, "a.rs", line);
+        let mut n = node(name, NodeKind::Function, name, name, "a.rs", Language::Rust, line);
         n.end_line = end;
         n
     };
@@ -19,6 +19,6 @@ fn type_only_references_are_not_execution_neighbors() {
     g.subgraph.insert(b);
     g.subgraph.insert(sym("run", 5, 6));
     g.named_ids.insert("A".into());
-    g.subgraph.edges = vec![edge("A", "B", EdgeKind::References), edge("A", "run", EdgeKind::Calls)];
+    g.subgraph.edges = vec![edge("A", "B", EdgeKind::References, None), edge("A", "run", EdgeKind::Calls, None)];
     assert_eq!(entry_connection_ids(&g), std::collections::HashSet::from(["run".into()]));
 }

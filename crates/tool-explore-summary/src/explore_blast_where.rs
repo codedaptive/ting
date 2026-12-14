@@ -1,6 +1,6 @@
 //! Where a blast-radius entry's non-test callers live: code files, then template views in a slot of their own.
 use crate::{explore_blast_file_list, explore_blast_more, is_template_view_file};
-use shared::is_test_file;
+use shared_files::is_test_file;
 
 /// The fork's `where` text (`src/mcp/tools.ts`): ` in <code files>` and `; <n> views: <view files>` (` in` when
 /// there is no code caller), each capped at four files; test files are left out.

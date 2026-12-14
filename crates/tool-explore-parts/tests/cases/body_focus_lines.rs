@@ -1,16 +1,18 @@
-use crate::explore_render_fixture_tests::*;
-use shared::EdgeKind;
+use shared_model::{Node, NodeKind};
+use graph_reader::contracts::rows::{edge, t_node};
+use explore_render_fixtures::*;
+use shared_model::EdgeKind;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_parts::*;
 #[test]
 fn call_sites_into_other_named_symbols_are_body_focus_not_self_calls() {
-    let a = sym("alpha", 1, 20);
-    let b = sym("beta", 30, 40);
+    let a = Node { file_path: "a.ts".into(), end_line: 20, ..t_node("alpha", NodeKind::Function) };
+    let b = Node { file_path: "a.ts".into(), start_line: 30, end_line: 40, ..t_node("beta", NodeKind::Function) };
     let project = project_fake::FakeProject::with_rows(
         "body-focus",
         &graph_api::StoreBatch {
             nodes: &[a.clone(), b.clone()],
-            edges: &[edge("alpha", "beta", EdgeKind::Calls), edge("alpha", "alpha", EdgeKind::Calls)],
+            edges: &[edge("alpha", "beta", EdgeKind::Calls, Some(2)), edge("alpha", "alpha", EdgeKind::Calls, Some(2))],
             ..Default::default()
         },
     ).unwrap();

@@ -2,7 +2,7 @@
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
 use crate::FindRelevantContextOptions;
-use search::search::scoring::extract_search_terms;
+use search_scoring::extract_search_terms;
 use std::collections::HashSet;
 pub(super) fn context_text_matches(
     project: &dyn ProjectHandle,

@@ -1,8 +1,8 @@
 //! Assemble context once retrieval has supplied its final graph; source errors remain errors.
 use crate::{BuildContextOptions, CodeBlock, ContextStats, TaskContext};
-use graph::graph::traversal::Subgraph;
-use search::search::js_length;
-use shared::{Node, NodeKind};
+use graph_traversal::Subgraph;
+use search_text::js_length;
+use shared_model::{Node, NodeKind};
 pub fn build_task_context(
     query: &str,
     subgraph: Subgraph,
@@ -30,8 +30,8 @@ pub fn build_task_context(
                 continue;
             };
             let content = if js_length(&code) > opts.max_code_block_size {
-                // `shared::utf16_prefix` cuts only at valid UTF-8 boundaries when a surrogate pair straddles the cap.
-                format!("{}\n... (truncated) ...", ::shared::utf16_prefix(&code, opts.max_code_block_size))
+                // `shared_text::utf16_prefix` cuts only at valid UTF-8 boundaries when a surrogate pair straddles the cap.
+                format!("{}\n... (truncated) ...", ::shared_text::utf16_prefix(&code, opts.max_code_block_size))
             } else {
                 code
             };

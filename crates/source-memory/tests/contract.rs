@@ -124,3 +124,18 @@ fn links() {
     }
     contracts::links(&tree, root);
 }
+
+#[test]
+fn cyclic_links_fail() {
+    let mut tree = MemorySource::default();
+    tree.symlink("/a", "/b");
+    assert_eq!(tree.stat(Path::new("/a")).unwrap_err().kind(), std::io::ErrorKind::NotFound);
+    tree.symlink("/b", "/a");
+    assert_eq!(tree.stat(Path::new("/a")).unwrap_err().to_string(), "symbolic link loop");
+}
+
+#[test]
+fn invalid_spelling() {
+    let tree = MemorySource::default();
+    assert_eq!(tree.stat(Path::new("src/bad\0path")).unwrap_err().kind(), std::io::ErrorKind::InvalidInput);
+}

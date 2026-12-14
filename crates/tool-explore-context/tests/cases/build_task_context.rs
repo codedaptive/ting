@@ -1,6 +1,7 @@
-use crate::expand_context_tests::{edge, n};
-use graph::graph::traversal::Subgraph;
-use shared::{EdgeKind, NodeKind};
+use crate::expand_context_tests::n;
+use graph_reader::contracts::rows::edge;
+use graph_traversal::Subgraph;
+use shared_model::{EdgeKind, NodeKind};
 use tool_explore_context::*;
 #[test]
 fn assemble_and_format_without_a_store_or_disk_substitute() {
@@ -12,8 +13,8 @@ fn assemble_and_format_without_a_store_or_disk_substitute() {
     sub.insert(n("finish", NodeKind::Function));
     sub.roots = vec!["PaymentService".into(), "finish".into()];
     sub.edges = vec![
-        edge("PaymentService", "processPayment", EdgeKind::Calls),
-        edge("processPayment", "finish", EdgeKind::Calls),
+        edge("PaymentService", "processPayment", EdgeKind::Calls, None),
+        edge("processPayment", "finish", EdgeKind::Calls, None),
     ];
     let c = build_task_context("PaymentService finish", sub, &BuildContextOptions::default(), &mut |_| {
         Ok(Some("first\nsecond".into()))

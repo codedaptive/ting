@@ -1,5 +1,5 @@
 use crate::ExploreGather;
-use graph::graph::traversal::Subgraph;
+use graph_traversal::Subgraph;
 use tool_support_focus::in_focus;
 
 pub(crate) fn focus_explore_gather(g: &mut ExploreGather, prefixes: Option<&[String]>) {

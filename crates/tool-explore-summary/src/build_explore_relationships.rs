@@ -1,7 +1,7 @@
 //! Relationship metadata is tier-gated and preserves the subgraph's edge order; each edge's line carries its
 //! uncertainty marks (`[name only]`, `[low confidence <n>]`; SPEC rule 49).
-use graph::graph::traversal::Subgraph;
-use shared::EdgeKind;
+use graph_traversal::Subgraph;
+use shared_model::EdgeKind;
 use tool_explore_diagnostics::ExploreOutputBudget;
 pub(crate) fn build_explore_relationships(graph: &Subgraph, budget: ExploreOutputBudget) -> String {
     if !budget.include_relationships {

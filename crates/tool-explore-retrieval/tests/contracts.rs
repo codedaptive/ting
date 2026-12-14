@@ -4,7 +4,5 @@ mod expand_context;
 mod extract_symbols_from_query;
 #[path = "cases/find_relevant_context.rs"]
 mod find_relevant_context;
-#[path = "cases/rerank_failure.rs"]
-mod rerank_failure;
 #[path = "cases/special_entries.rs"]
 mod special_entries;

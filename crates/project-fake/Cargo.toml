@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [package.metadata.ting]
-kind = "implementation"
+kind = "test-support"
 
 [dependencies]
 graph-data = { path = "../graph-data" }
@@ -19,6 +19,7 @@ source-memory = { path = "../source-memory" }
 tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]
+shared = { path = "../shared" }
 search-api = { path = "../search-api", features = ["contracts"] }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 serde_json.workspace = true

@@ -60,7 +60,7 @@ pub(crate) fn shrink_cluster(
             }
             if guarded && !keep.is_empty() && !protected(r) {
                 let current = *rendered.get_or_insert_with(|| {
-                    ::search::search::js_length(&bare_section_text(
+                    ::search_text::js_length(&bare_section_text(
                         &dedupe_source_parts(&plan.view, &parts_of_members(plan, &keep), &plan.served).parts,
                     ))
                 });
@@ -79,7 +79,7 @@ pub(crate) fn shrink_cluster(
             kept += size;
         }
         if let Some(r) = dropped {
-            if ::search::search::js_length(&bare_section_text(
+            if ::search_text::js_length(&bare_section_text(
                 &dedupe_source_parts(&plan.view, &parts_of_members(plan, &keep), &plan.served).parts,
             )) < ALLOCATION_POLICY.min_chars
             {

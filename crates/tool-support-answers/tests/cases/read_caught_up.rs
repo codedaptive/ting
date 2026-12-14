@@ -1,29 +1,12 @@
-use ::tool_protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::FreshSync;
+use project_fake::session::{restore_source, RecordingSync};
 use ::shared::{FileRecord, Language};
 use source_model::hash_content;
 use std::path::Path;
-use std::sync::Mutex;
 use tool_support_answers::{one_state_text, read_caught_up, OneStateAnswer};
 use tool_support_project::test_project::{file_record, TestProject};
 
 const INDEXED: &str = "fn a() {}\n";
-
-/// Counts the syncs it is asked for; with `catches_up`, each writes the indexed text back to `src/a.rs`, so the file
-/// is level with the index again.
-struct RecordingSync {
-    syncs: Mutex<usize>,
-    catches_up: bool,
-}
-
-impl FreshSync for RecordingSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        *self.syncs.lock().unwrap() += 1;
-        if self.catches_up {
-            std::fs::write(root.join("src/a.rs"), INDEXED).unwrap();
-        }
-        Ok(1)
-    }
-}
 
 /// A project indexing `src/a.rs` as `INDEXED`, with `on_disk` written there.
 fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
@@ -37,7 +20,7 @@ fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
 #[test]
 fn read_caught_up_catch_up_rows_and_stale_fallback() {
     tool_protocol::contracts::fresh_sync::immediate(
-        &RecordingSync { syncs: Mutex::new(0), catches_up: false }, Path::new("/repo"), Ok(1),
+        &RecordingSync::new(restore_source("src/a.rs", INDEXED, false)), Path::new("/repo"), Ok(1),
     );
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, answer)
@@ -67,7 +50,7 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
     for (row, (name, on_disk, catches_up, syncs, expected)) in rows.into_iter().enumerate() {
         let (test_project, record) = project(&format!("caught-up-{row}"), on_disk);
         let opened = test_project.open();
-        let sync = catches_up.map(|catches_up| RecordingSync { syncs: Mutex::new(0), catches_up });
+        let sync = catches_up.map(|catches_up| RecordingSync::new(restore_source("src/a.rs", INDEXED, catches_up)));
         let mut reads = 0;
         let result = match read_caught_up(&opened, false, sync.as_ref().map(|s| s as &dyn FreshSync), |_| {
             reads += 1;
@@ -82,6 +65,6 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
             Err(failure) => failure,
         };
         assert_eq!(result.content[0].text, expected, "{name}");
-        assert_eq!(sync.map_or(0, |s| *s.syncs.lock().unwrap()), syncs, "{name}");
+        assert_eq!(sync.map_or(0, |s| s.roots.lock().unwrap().len()), syncs, "{name}");
     }
 }

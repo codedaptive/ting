@@ -1,5 +1,5 @@
 //! Distinct definition names overlapping withheld spans, in source input order.
-use shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 use tool_explore_session::ExploreLineRange;
 pub fn symbols_in_spans(nodes: &[Node], spans: &[ExploreLineRange]) -> Vec<String> {
     let mut names = Vec::new();

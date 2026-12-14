@@ -1,6 +1,6 @@
 //! Exact definitions precede named and unnamed spine bodies, then unique names and named base methods.
 use crate::{is_adaptive_callable, AdaptiveRoles};
-use shared::Node;
+use shared_model::Node;
 use tool_explore_budget::RenderContext;
 pub(crate) fn adaptive_body_priority(ctx: &RenderContext<'_>, roles: &AdaptiveRoles<'_>, node: &Node) -> u8 {
     if !is_adaptive_callable(node.kind) {

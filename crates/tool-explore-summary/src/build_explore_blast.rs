@@ -1,8 +1,9 @@
 //! The entry symbols' compact caller and test coverage summary, confined to trusted focus.
 use tool_protocol::ProjectHandle;
 use crate::{explore_blast_file_list, explore_blast_more, explore_blast_where, explore_indirect_tests};
-use graph::graph::traversal::GraphTraverser;
-use shared::{is_test_file, NodeKind};
+use graph_traversal::GraphTraverser;
+use shared_files::is_test_file;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 use tool_explore_gather::ExploreGather;
 use tool_support_focus::in_focus;

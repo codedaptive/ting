@@ -18,3 +18,5 @@ The shared trait conditions are in ../source-api/CONDITIONS.md.
 - track leaves root exclusions in force → tests/contract.rs::git_tree
 - symlink resolves file targets for reads and discovery → tests/contract.rs::links
 - symlink leaves missing targets unreadable and outside discovery → tests/contract.rs::links
+- A cycle fails the read while a dangling link remains missing → tests/contract.rs::cyclic_links_fail
+- A NUL in a path fails before lookup → tests/contract.rs::invalid_spelling

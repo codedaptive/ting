@@ -42,10 +42,13 @@ impl MemorySource {
     }
 
     fn entry(&self, path: &Path) -> io::Result<&(Vec<u8>, i64)> {
+        if path.as_os_str().as_encoded_bytes().contains(&0) {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "path contains a NUL byte"));
+        }
         let mut path = path;
         let mut remaining = self.links.len();
         while let Some(target) = self.links.get(path) {
-            remaining = remaining.checked_sub(1).ok_or(io::ErrorKind::NotFound)?;
+            remaining = remaining.checked_sub(1).ok_or_else(|| io::Error::other("symbolic link loop"))?;
             path = target;
         }
         self.files.get(path).ok_or_else(|| {

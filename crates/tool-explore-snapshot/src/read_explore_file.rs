@@ -1,6 +1,6 @@
 //! Read failures are tool failures; no graph or filesystem error is disguised as a successful miss.
 use crate::FileSnapshot;
-use graph::disk::path_within_root;
+use graph_disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use tool_explore_dedup::file_fingerprint;
 use tool_support_revision::is_stale;
@@ -22,7 +22,15 @@ pub fn read_explore_file(project: &dyn ProjectHandle, path: &str) -> Result<File
             _ => Err(format!("source file `{path}` is missing, unreadable or outside the project root")),
         };
     };
-    let bytes = std::fs::read(&full).map_err(|e| format!("reading source `{path}`: {e}"))?;
+    // Explore can show files larger than the indexer's limit. Preserve the original read and
+    // operating system diagnostic for paths the bounded source API cannot represent.
+    let bytes = match project.sources().read_bounded_source(&full) {
+        Ok(source) => Ok(source.bytes),
+        Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => Ok(None),
+        Err(error) => Err(error),
+    }
+    .and_then(|bytes| bytes.map_or_else(|| std::fs::read(&full), Ok))
+    .map_err(|e| format!("reading source `{path}`: {e}"))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("reading source `{path}` as UTF-8: {e}"))?;
     let stale = record.is_some_and(|r| is_stale(Some(&r), &full));
     let fingerprint = file_fingerprint(&text);
