@@ -1,9 +1,9 @@
 //! cobol.ts:137-169 `handleExec`: the statically resolvable shapes inside an opaque `EXEC ... END-EXEC` block.
 
 use super::{cobol_ref, collapse, deref_same_file_value, js_view_of};
-use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
+use extract_base_context::{ExtractorContext, NodeExtra};
 use ::regex::bytes::Regex;
-use ::shared::{EdgeKind, NodeKind};
+use ::shared_model::{EdgeKind, NodeKind};
 use ::source_model::js::js_regex;
 use std::sync::LazyLock;
 use ::tree_sitter::Node;

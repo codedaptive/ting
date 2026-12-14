@@ -1,6 +1,6 @@
 //! `TS_SIDE_LANGUAGES`: the languages the kernel does not extract.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Every known language not in `KERNEL_LANGUAGES`, in `Language` declaration order (`Unknown` is in neither list).
 /// The fork handles these on its TypeScript side (`src/extraction/languages/`, the per-format extractors beside it

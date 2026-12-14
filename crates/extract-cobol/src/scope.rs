@@ -1,5 +1,5 @@
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_context::ExtractorContext;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 use super::DataItem;
 

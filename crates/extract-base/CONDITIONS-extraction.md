@@ -1,0 +1,88 @@
+# Extraction cases
+
+- `visit_function_body` — java static field read references its type: tests/static_member_refs.rs::java_static_field_read_references_its_type
+- `visit_function_body` — csharp callee access is skipped: tests/static_member_refs.rs::csharp_callee_access_is_skipped
+- `visit_function_body` — kotlin navigation read references its type: tests/static_member_refs.rs::kotlin_navigation_read_references_its_type
+- `visit_function_body` — swift prefixed head is peeled: tests/static_member_refs.rs::swift_prefixed_head_is_peeled
+- `visit_function_body` — php class constant read references its class: tests/static_member_refs.rs::php_class_constant_read_references_its_class
+- `visit_function_body` — cpp namespace scope references nothing: tests/static_member_refs.rs::cpp_namespace_scope_references_nothing
+- `visit_function_body` — rust variant paths reference their enum: tests/static_member_refs.rs::rust_variant_paths_reference_their_enum
+- `visit_function_body` — rust self path takes the hook receiver type: tests/static_member_refs.rs::rust_self_path_takes_the_hook_receiver_type
+- `visit_function_body` — dart value read selector references its receiver: tests/static_member_refs.rs::dart_value_read_selector_references_its_receiver
+- `visit_function_body` — typescript member read references nothing: tests/static_member_refs.rs::typescript_member_read_references_nothing
+- `commonjs_require_refs` — local requires are imports from the file and packages are not: tests/requires.rs::local_requires_are_imports_from_the_file_and_packages_are_not
+- `commonjs_require_refs` — import equals comments members and holes make none: tests/requires.rs::import_equals_comments_members_and_holes_make_none
+- `commonjs_require_refs` — each specifier once aliases and rooted paths count and other languages have none: tests/requires.rs::each_specifier_once_aliases_and_rooted_paths_count_and_other_languages_have_none
+- `commonjs_require_refs` — columns count utf16 units: tests/requires.rs::columns_count_utf16_units
+- `DartExtractor` — enum value is an enum member: tests/dart/declarations.rs::zit_enum_value_is_an_enum_member
+- `DartExtractor` — mixin and its method: tests/dart/declarations.rs::zit_mixin_and_its_method
+- `DartExtractor` — extension type and getter are owned: tests/dart/declarations.rs::zit_extension_type_and_getter_are_owned
+- `DartExtractor` — static method flag: tests/dart/declarations.rs::zit_static_method_flag
+- `DartExtractor` — top level visibility follows underscore: tests/dart/declarations.rs::zit_top_level_visibility_follows_underscore
+- `DartExtractor` — field doc does not leak to next method: tests/dart/declarations.rs::zit_field_doc_does_not_leak_to_next_method
+- `DartExtractor` — imports and parts link their uris but part of does not: tests/dart/imports.rs::imports_and_parts_link_their_uris_but_part_of_does_not
+- `DartExtractor` — export directive mints an import and unresolved uri: tests/dart/imports.rs::zit_export_directive_mints_an_import_and_unresolved_uri
+- `DartExtractor` — plain and conditional reads are placed on the member: tests/dart/member_reads.rs::zut_plain_and_conditional_reads_are_placed_on_the_member
+- `DartExtractor` — a called member is no read: tests/dart/member_reads.rs::zut_a_called_member_is_no_read
+- `DartExtractor` — a misparsed generic call is no read: tests/dart/member_reads.rs::zut_a_misparsed_generic_call_is_no_read
+- `DartExtractor` — a read off a call has no plain receiver: tests/dart/member_reads.rs::zut_a_read_off_a_call_has_no_plain_receiver
+- `DartExtractor` — dart class members keep owners modifiers docs and constructor signatures: tests/dart.rs::dart_class_members_keep_owners_modifiers_docs_and_constructor_signatures
+- `DartExtractor` — typedef references aliased types not type parameters: tests/dart.rs::zit_typedef_references_aliased_types_not_type_parameters
+- `DartExtractor` — generic calls and comparisons have fork reference positions: tests/dart.rs::zit_generic_calls_and_comparisons_have_fork_reference_positions
+- `extract_tree_sitter` — an inner csharp namespace replaces the outer until it closes: tests/namespaces.rs::an_inner_csharp_namespace_replaces_the_outer_until_it_closes
+- `extract_tree_sitter` — an anonymous cpp namespace leaves its contents bare: tests/namespaces.rs::an_anonymous_cpp_namespace_leaves_its_contents_bare
+- `decode_tables` — table rows and empty tables decode with their reported counts: tests/kernel.rs::table_rows_and_empty_tables_decode_with_their_reported_counts
+- `decode_tables` — a table shorter than its row count is a decode error: tests/kernel.rs::a_table_shorter_than_its_row_count_is_a_decode_error
+- `decode_tables` — an edge to a row past the node table is a decode error: tests/kernel.rs::an_edge_to_a_row_past_the_node_table_is_a_decode_error
+- `decode_tables` — an edge may name an endpoint outside the file by id: tests/kernel.rs::an_edge_may_name_an_endpoint_outside_the_file_by_id
+- `decode_tables` — edge endpoints and metadata follow the wire layout: tests/support/edges.rs::edge_endpoints_and_metadata_follow_the_wire_layout
+- `decode_tables` — invalid edge kinds and non object metadata fail decoding: tests/support/edges.rs::invalid_edge_kinds_and_non_object_metadata_fail_decoding
+- `decode_tables` — refuses short meta and reports both abi versions: tests/support/invalid.rs::refuses_short_meta_and_reports_both_abi_versions
+- `decode_tables` — rejects bad error json and out of range slices: tests/support/invalid.rs::rejects_bad_error_json_and_out_of_range_slices
+- `decode_tables` — extra json must be an object with valid field types: tests/support/invalid.rs::extra_json_must_be_an_object_with_valid_field_types
+- `decode_tables` — present empty lists and invalid utf8 follow the buffer decoder: tests/support/invalid.rs::present_empty_lists_and_invalid_utf8_follow_the_buffer_decoder
+- `decode_tables` — an external endpoint needs an id: tests/support/invalid.rs::an_external_endpoint_needs_an_id
+- `decode_tables` — node rows fill required and present optional fields: tests/support/nodes.rs::node_rows_fill_required_and_present_optional_fields
+- `decode_tables` — visibility bytes follow the layout table: tests/support/nodes.rs::visibility_bytes_follow_the_layout_table
+- `decode_tables` — invalid kinds and absent required strings fail decoding: tests/support/nodes.rs::invalid_kinds_and_absent_required_strings_fail_decoding
+- `decode_tables` — reference flags kinds and candidates follow the wire layout: tests/support/references.rs::reference_flags_kinds_and_candidates_follow_the_wire_layout
+- `decode_tables` — invalid reference kinds and missing names fail decoding: tests/support/references.rs::invalid_reference_kinds_and_missing_names_fail_decoding
+- `extract_tree_sitter` — python wildcard from import links no name: tests/module_imports.rs::recovery_u3_python_wildcard_from_import_links_no_name
+- `extract_tree_sitter` — python import statement links each dotted module in order: tests/module_imports.rs::recovery_u3_python_import_statement_links_each_dotted_module_in_order
+- `extract_tree_sitter` — declined import hook creates no import node: tests/module_imports.rs::recovery_u3_declined_import_hook_creates_no_import_node
+- `extract_tree_sitter` — a side effect import keeps only its module reference: tests/module_imports.rs::a_side_effect_import_keeps_only_its_module_reference
+- `extract_tree_sitter` — ts reexport links each named export by its source name: tests/module_imports.rs::recovery_u3_ts_reexport_links_each_named_export_by_its_source_name
+- `extract_tree_sitter` — csharp base list links each base: tests/bases.rs::recovery_u3_csharp_base_list_links_each_base
+- `extract_tree_sitter` — python bases link names and attributes but not keywords: tests/bases.rs::recovery_u3_python_bases_link_names_and_attributes_but_not_keywords
+- `TypeScriptExtractor and JavaScriptExtractor` — dotted assignments qualify owners and generated files skip owned members: tests/declarations/objects.rs::dotted_assignments_qualify_owners_and_generated_files_skip_owned_members
+- `TypeScriptExtractor and JavaScriptExtractor` — store handlers require known factories and prefer query functions: tests/declarations/objects.rs::store_handlers_require_known_factories_and_prefer_query_functions
+- `TypeScriptExtractor and JavaScriptExtractor` — memo recognizes uppercase components with inline or imported bodies: tests/declarations/objects.rs::memo_recognizes_uppercase_components_with_inline_or_imported_bodies
+- `TypeScriptExtractor and JavaScriptExtractor` — callable fields and parameter defaults own their calls in source order: tests/declarations.rs::callable_fields_and_parameter_defaults_own_their_calls_in_source_order
+- `TypeScriptExtractor and JavaScriptExtractor` — imports keep the statement and reject an empty module: tests/declarations.rs::imports_keep_the_statement_and_reject_an_empty_module
+- `TypeScriptExtractor and JavaScriptExtractor` — ambient modules supply functions only in declaration files: tests/declarations.rs::ambient_modules_supply_functions_only_in_declaration_files
+- `LuaExtractor` — lua imports and functions keep their owners and signatures: tests/lua.rs::lua_imports_and_functions_keep_their_owners_and_signatures
+- `LuauExtractor` — luau module preserves imports exported aliases and typed methods: tests/luau.rs::luau_module_preserves_imports_exported_aliases_and_typed_methods
+- `PythonExtractor` — body docstring is the leading string literal: tests/hooks.rs::zut_body_docstring_is_the_leading_string_literal
+- `PythonExtractor` — async and static metadata follow siblings and decorators: tests/hooks.rs::async_and_static_metadata_follow_siblings_and_decorators
+- `PythonExtractor` — aliased from import links the written module and local binding: tests/hooks.rs::aliased_from_import_links_the_written_module_and_local_binding
+- `RustExtractor` — defer fallback rust walker torture matches fork: tests/fallback.rs::defer_fallback_rust_walker_torture_matches_fork
+- `RustExtractor` — defer fallback rust import names are root modules: tests/fallback.rs::defer_fallback_rust_import_names_are_root_modules
+- `RustExtractor` — rust metadata normalizes receiver types and visibility: tests/fallback.rs::rust_metadata_normalizes_receiver_types_and_visibility
+- `RustExtractor` — trait implementations follow local paths aliases and reexports: tests/ownership.rs::trait_implementations_follow_local_paths_aliases_and_reexports
+- `RustExtractor` — whole file reads deduplicate callbacks and ignore shadowed values: tests/walk.rs::whole_file_reads_deduplicate_callbacks_and_ignore_shadowed_values
+- `RustExtractor` — malformed files keep the file node and warn only if no symbols survive: tests/walk.rs::malformed_files_keep_the_file_node_and_warn_only_if_no_symbols_survive
+- `RustExtractor` — command attributes stop at the next declaration: tests/walk.rs::command_attributes_stop_at_the_next_declaration
+- `RustExtractor` — route macros reference top level handler paths at their first token: tests/walk.rs::route_macros_reference_top_level_handler_paths_at_their_first_token
+- `SwiftExtractor` — swift walk matches the fork for wrapped and throwing calls: tests/swift_fallback.rs::swift_walk_matches_the_fork_for_wrapped_and_throwing_calls
+- `SwiftExtractor` — composition join preserves offsets line endings and unrelated operators: tests/swift_fallback.rs::composition_join_preserves_offsets_line_endings_and_unrelated_operators
+- `extract_tree_sitter` — wrapper discards partial results and reports cancellation: tests/cancellation.rs::wrapper_discards_partial_results_and_reports_cancellation
+- `extract_tree_sitter` — recovered declarations follow class and namespace braces: tests/cpp.rs::recovered_declarations_follow_class_and_namespace_braces
+- `extract_tree_sitter` — same name functions on different lines get different ids: tests/function_ids.rs::same_name_functions_on_different_lines_get_different_ids
+- `extract_tree_sitter` — consumed subtrees capture forward callbacks and skip initializers the hook already walked: tests/imports/hooks.rs::consumed_subtrees_capture_forward_callbacks_and_skip_initializers_the_hook_already_walked
+- `extract_tree_sitter` — a handled call still visits the arguments: tests/imports/hooks.rs::a_handled_call_still_visits_the_arguments
+- `extract_tree_sitter` — reexports consult the source hook once and never count as declarations: tests/imports.rs::reexports_consult_the_source_hook_once_and_never_count_as_declarations
+- `extract_tree_sitter` — missing php property name does not swallow its sibling: tests/members.rs::missing_php_property_name_does_not_swallow_its_sibling
+- `extract_tree_sitter` — target typed new belongs to its property: tests/members.rs::target_typed_new_belongs_to_its_property
+- `extract_tree_sitter` — pascal qualified implementation calls belong to matching method not namesake: tests/pascal.rs::pascal_qualified_implementation_calls_belong_to_matching_method_not_namesake
+- `extract_tree_sitter` — pascal name reads respect routine and with scopes: tests/pascal.rs::pascal_name_reads_respect_routine_and_with_scopes
+- `extract_tree_sitter` — a broken body recovers the class from its header and releases it at the next routine: tests/pascal.rs::a_broken_body_recovers_the_class_from_its_header_and_releases_it_at_the_next_routine

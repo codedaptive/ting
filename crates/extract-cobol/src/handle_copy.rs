@@ -1,8 +1,8 @@
 //! cobol.ts:103-115 `handleCopy`: `COPY <book> [IN/OF lib]` as an import node and an `imports` reference.
 
 use super::{cobol_ref, collapse, current_scope, js_trimmed, strip_quotes};
-use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
-use ::shared::{EdgeKind, NodeKind};
+use extract_base_context::{ExtractorContext, NodeExtra};
+use ::shared_model::{EdgeKind, NodeKind};
 use ::tree_sitter::Node;
 
 /// An import named after the statement's `book` (unquoted), signed with the collapsed statement, and an `imports`

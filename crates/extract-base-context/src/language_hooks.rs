@@ -2,7 +2,7 @@
 //! A true `extract_call` skips only default call extraction, leaving child traversal to the caller.
 
 use crate::{ExtractorContext, ImportHookOutcome};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;
 use std::borrow::Cow;

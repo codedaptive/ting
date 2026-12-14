@@ -1,12 +1,11 @@
-//! ArkTS's symbol metadata: its decorator names as modifiers (fork 4fdda779 src/extraction/languages/arkts.ts:118-127),
-//! then TypeScript's metadata, every other hook forwarded, since a hook left to the trait default would drop
-//! TypeScript's. `modifiers_in` replaces `modifiers` rather than chaining it: the fork's
-//! TypeScript has no `extractModifiers`, so ArkTS's is the only one.
+//! Read TypeScript metadata and add the decorator names on ArkTS members.
 
+use extract_base::typescript::{explicit_or_ambient_export, has_async_child, has_static_modifier, is_const_declaration, signature, visibility};
 use super::collect_decorator_names::collect_decorator_names;
 use super::ArktsExtractor;
-use ::extract_base::tree_sitter::{MetadataHooks, WalkSource};
-use ::shared::Visibility;
+use extract_base_context::MetadataHooks;
+use extract_base_positions::WalkSource;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 
 /// The declarations whose decorators are surfaced (arkts.ts:31-37).
@@ -21,48 +20,21 @@ impl MetadataHooks for ArktsExtractor {
         collect_decorator_names(node, source)
     }
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        self.inner.signature(node, source)
-    }
-    fn visibility(&self, node: Node) -> Option<Visibility> {
-        self.inner.visibility(node)
+        signature(node, source)
     }
     fn visibility_in(&self, node: Node, source: &WalkSource<'_>) -> Option<Visibility> {
-        self.inner.visibility_in(node, source)
+        visibility(node, source)
     }
-    fn is_static_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
-        self.inner.is_static_in(node, source)
-    }
-    fn is_async_in(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
-        self.inner.is_async_in(node, source)
-    }
-    fn is_const_in(&self, node: Node, source: &WalkSource<'_>) -> bool {
-        self.inner.is_const_in(node, source)
-    }
-    fn is_abstract_in(&self, node: Node, source: &WalkSource<'_>) -> bool {
-        self.inner.is_abstract_in(node, source)
-    }
-    fn is_exported(&self, node: Node, source: &WalkSource<'_>) -> Option<bool> {
-        self.inner.is_exported(node, source)
+    fn is_exported(&self, node: Node, _source: &WalkSource<'_>) -> Option<bool> {
+        Some(explicit_or_ambient_export(node))
     }
     fn is_async(&self, node: Node) -> Option<bool> {
-        self.inner.is_async(node)
+        Some(has_async_child(node))
     }
     fn is_static(&self, node: Node) -> Option<bool> {
-        self.inner.is_static(node)
-    }
-    fn is_abstract(&self, node: Node) -> bool {
-        self.inner.is_abstract(node)
+        Some(has_static_modifier(node))
     }
     fn is_const(&self, node: Node) -> bool {
-        self.inner.is_const(node)
-    }
-    fn return_type(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
-        self.inner.return_type(node, source)
-    }
-    fn decorators(&self, node: Node, source: &WalkSource<'_>) -> Option<Vec<String>> {
-        self.inner.decorators(node, source)
-    }
-    fn type_parameters(&self, node: Node, source: &WalkSource<'_>) -> Option<Vec<String>> {
-        self.inner.type_parameters(node, source)
+        is_const_declaration(node)
     }
 }

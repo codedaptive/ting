@@ -1,7 +1,7 @@
 //! cobol.ts:298-363 `collectRefs`: the references of one PROCEDURE DIVISION statement subtree.
 
 use super::{call_refs, emit_write_refs, handle_copy, handle_exec, named_children};
-use ::extract_base::tree_sitter::ExtractorContext;
+use extract_base_context::ExtractorContext;
 use ::tree_sitter::Node;
 
 /// The references of `node` from `from` (the open paragraph or section, else the enclosing scope): write sites of

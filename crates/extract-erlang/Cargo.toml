@@ -4,8 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[dependencies]
-extract-erlang-walker = { path = "../extract-erlang-walker" }
+[package.metadata.ting]
+kind = "logic"
 
-[features]
-test-support = []
+[dependencies]
+extract-base-context = { path = "../extract-base-context" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base = { path = "../extract-base" }
+kernel = { path = "../kernel" }
+shared-model = { path = "../shared-model" }
+source-model = { path = "../source-model" }
+tree-sitter.workspace = true
+tree-sitter-erlang.workspace = true
+
+[dev-dependencies]
+extract-probes = { path = "../extract-probes" }
+extract-base-context = { path = "../extract-base-context", features = ["contracts"] }

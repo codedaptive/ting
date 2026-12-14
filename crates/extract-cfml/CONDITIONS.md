@@ -1,0 +1,53 @@
+# Conditions
+
+- `BlockTarget::add_block_errors` — add block errors rewrites the parse warning and moves other lines: tests/add_block_errors.rs::add_block_errors_rewrites_the_parse_warning_and_moves_other_lines
+- `BlockTarget::adopt_tag_expression_refs` — references are owned by their expression and moved to file columns: tests/expressions.rs::references_are_owned_by_their_expression_and_moved_to_file_columns
+- `BlockTarget::merge_query_refs` — merge query refs moves lines and reowns file level calls: tests/merge_query_refs.rs::merge_query_refs_moves_lines_and_reowns_file_level_calls
+- `BlockTarget::merge_script_result` — at component scope top level functions become scoped methods: tests/merge_script_result.rs::at_component_scope_top_level_functions_become_scoped_methods
+- `BlockTarget::merge_script_result` — outside a component functions keep their kind and names: tests/merge_script_result.rs::outside_a_component_functions_keep_their_kind_and_names
+- `CfqueryExtractor` — cfquery extractor emits only calls from hash expressions: tests/hash_calls.rs::cfquery_extractor_emits_only_calls_from_hash_expressions
+- `CfscriptExtractor` — visibility maps each cfml access modifier: tests/script.rs::visibility_maps_each_cfml_access_modifier
+- `CfscriptExtractor` — signature is the parameter list as written: tests/script.rs::signature_is_the_parameter_list_as_written
+- `CfscriptExtractor` — component scope includes and imports are import nodes with references: tests/script.rs::component_scope_includes_and_imports_are_import_nodes_with_references
+- `CfscriptExtractor` — extends and implements attributes are references from the component: tests/script.rs::extends_and_implements_attributes_are_references_from_the_component
+- `CfscriptExtractor` — an interface extends its base: tests/script.rs::an_interface_extends_its_base
+- `CfscriptExtractor` — create object component instantiates and other types stay calls: tests/script.rs::create_object_component_instantiates_and_other_types_stay_calls
+- `CfscriptExtractor` — calls on constructed components and scope fields keep their receivers: tests/script.rs::calls_on_constructed_components_and_scope_fields_keep_their_receivers
+- `CfscriptExtractor` — named component arguments must be static: tests/script.rs::named_component_arguments_must_be_static
+- `extract_cfml` — a component is an exported class with its supertypes: tests/cases/declarations.rs::a_component_is_an_exported_class_with_its_supertypes
+- `extract_cfml` — a name attribute names the component and an empty extends is none: tests/cases/declarations.rs::a_name_attribute_names_the_component_and_an_empty_extends_is_none
+- `extract_cfml` — an interface tag is an interface with methods and extends references: tests/cases/declarations.rs::an_interface_tag_is_an_interface_with_methods_and_extends_references
+- `extract_cfml` — an interface name attribute names it: tests/cases/declarations.rs::an_interface_name_attribute_names_it
+- `extract_cfml` — access gives visibility and returntype the return type: tests/cases/declarations.rs::access_gives_visibility_and_returntype_the_return_type
+- `extract_cfml` — an unnamed function tag declares nothing and a nested one is skipped: tests/cases/declarations.rs::an_unnamed_function_tag_declares_nothing_and_a_nested_one_is_skipped
+- `extract_cfml` — a components body siblings are visited once as its methods: tests/cases/declarations.rs::a_components_body_siblings_are_visited_once_as_its_methods
+- `extract_cfml` — tag expressions emit calls from method at original lines: tests/cases/expressions.rs::tag_expressions_emit_calls_from_method_at_original_lines
+- `extract_cfml` — tag nodes and references keep cfml language and source spans: tests/cases/expressions.rs::tag_nodes_and_references_keep_cfml_language_and_source_spans
+- `extract_cfml` — processing directive preserves method and call scope: tests/cases/expressions.rs::processing_directive_preserves_method_and_call_scope
+- `extract_cfml` — hash elseif and loop condition calls are extracted: tests/cases/expressions.rs::hash_elseif_and_loop_condition_calls_are_extracted
+- `extract_cfml` — adjacent expressions recover their original columns: tests/cases/expressions.rs::adjacent_expressions_recover_their_original_columns
+- `extract_cfml` — script locals keep their enclosing function as caller: tests/cases/expressions.rs::script_locals_keep_their_enclosing_function_as_caller
+- `extract_cfml` — component tag includes create scoped imports: tests/cases/includes.rs::component_tag_includes_create_scoped_imports
+- `extract_cfml` — function nested tag include belongs to method: tests/cases/includes.rs::function_nested_tag_include_belongs_to_method
+- `extract_cfml` — template tag includes belong to file scope: tests/cases/includes.rs::template_tag_includes_belong_to_file_scope
+- `extract_cfml` — runtime tag include paths and cfmodule do not create import nodes: tests/cases/includes.rs::runtime_tag_include_paths_and_cfmodule_do_not_create_import_nodes
+- `extract_cfml` — runtime script include paths do not create imports: tests/cases/includes.rs::runtime_script_include_paths_do_not_create_imports
+- `extract_cfml` — script include forms are imports not calls: tests/cases/includes.rs::script_include_forms_are_imports_not_calls
+- `extract_cfml` — query parse warning names block and preserves symbols and calls: tests/cases/recovery.rs::query_parse_warning_names_block_and_preserves_symbols_and_calls
+- `extract_cfml` — script parse warning names block and preserves method: tests/cases/recovery.rs::script_parse_warning_names_block_and_preserves_method
+- `extract_cfml` — functions behind an error node are not declared: tests/cases/recovery.rs::functions_behind_an_error_node_are_not_declared
+- `extract_cfml` — a missing component close keeps methods and ends at the last sibling: tests/cases/recovery.rs::a_missing_component_close_keeps_methods_and_ends_at_the_last_sibling
+- `is_bare_script_cfml` — the first real token decides: tests/cases/scripts.rs::the_first_real_token_decides
+- `extract_cfml` — component script block method is scoped to filename: tests/cases/scripts.rs::component_script_block_method_is_scoped_to_filename
+- `extract_cfml` — script cfc and cfs stamp nodes and references with requested language: tests/cases/scripts.rs::script_cfc_and_cfs_stamp_nodes_and_references_with_requested_language
+- `extract_cfml` — script calls preserve component method and receiver names: tests/cases/scripts.rs::script_calls_preserve_component_method_and_receiver_names
+- `extract_cfml` — script component inheritance produces distinct references: tests/cases/scripts.rs::script_component_inheritance_produces_distinct_references
+- `extract_cfml` — create object in tag expression instantiates component: tests/cases/scripts.rs::create_object_in_tag_expression_instantiates_component
+- `extract_cfml` — create object and new chained calls keep constructed receiver: tests/cases/scripts.rs::create_object_and_new_chained_calls_keep_constructed_receiver
+- `extract_cfml` — anonymous script interfaces take the file name: tests/cases/scripts.rs::anonymous_script_interfaces_take_the_file_name
+- `extract_cfml` — an expired budget returns a parse error without nodes: tests/timeout.rs::an_expired_budget_returns_a_parse_error_without_nodes
+- Language configurations parse their own sample and agree on hook answers across encodings: tests/language.rs::script_and_query_grammars
+- `is_bare_script_cfml` — empty or whitespace-only text is script: tests/cases/scripts.rs::the_first_real_token_decides
+- `is_bare_script_cfml` — a leading BOM and comments are skipped before checking for a tag: tests/cases/scripts.rs::the_first_real_token_decides
+- `is_bare_script_cfml` — a comment without a following token is script: tests/cases/scripts.rs::the_first_real_token_decides
+- `is_bare_script_cfml` — HTML comments introduce markup: tests/cases/scripts.rs::the_first_real_token_decides

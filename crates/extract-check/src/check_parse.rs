@@ -1,7 +1,7 @@
 //! `check_parse`: parse a text with one grammar and list its error and missing nodes.
 
 use super::{ParseCheckAnswer, ParseError};
-use ::extract_base::tree_sitter::{parse_source, ParseEncoding, PositionLayer};
+use extract_base_positions::{parse_source, ParseEncoding, PositionLayer};
 use ::tree_sitter::{Parser, Tree};
 
 /// Parses `text` with `grammar`, handed to tree-sitter in `encoding`: `Parses` when the root has no error,

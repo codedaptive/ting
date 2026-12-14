@@ -1,7 +1,7 @@
 //! cobol.ts:86-101 `addRef`: a reference from a given node, positioned on `at`.
 
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::shared::EdgeKind;
+use extract_base_context::ExtractorContext;
+use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 
 /// A `kind` reference to `name` from node `from`, at `at`'s start; nothing when either is empty. The open paragraph

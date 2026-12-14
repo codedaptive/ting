@@ -120,3 +120,19 @@ fn walk_source_looks_up_ranges_in_either_encoding_including_empty_input() {
         assert_eq!(source.end_position(node), Point::new(1, 4));
     }
 }
+
+#[test]
+fn a_parser_without_a_grammar_returns_no_tree() {
+    for encoding in [ParseEncoding::Utf8, ParseEncoding::Utf16] {
+        assert!(parse_source(&mut Parser::new(), "a", encoding).is_none());
+    }
+}
+
+#[test]
+fn identity_reads_the_written_bytes() {
+    let tree = parser().parse(SOURCE, None).unwrap();
+    let source = extract_base_positions::WalkSource::utf8(SOURCE);
+    let root = tree.root_node();
+    assert_eq!(source.node_text(root), SOURCE);
+    assert_eq!(PositionLayer::identity().byte_range(root), 0..SOURCE.len());
+}

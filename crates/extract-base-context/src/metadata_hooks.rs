@@ -1,6 +1,6 @@
 //! Optional symbol metadata, kept distinct from absent values (including false flags).
 
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;
 

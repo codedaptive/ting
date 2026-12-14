@@ -1,7 +1,7 @@
 //! One chained UI attribute, fork 4fdda779 tree-sitter.ts:5777-5787 (emitAttr) and 5788-5807 (emitThisHandlers).
 
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::shared::EdgeKind;
+use extract_base_context::ExtractorContext;
+use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 
 /// A call ref to `.` + the attribute's name at the name. An event attribute (`on` and a capital, `onClick`) also

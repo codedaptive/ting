@@ -1,8 +1,8 @@
 //! `yields_symbols`: whether a language's files are expected to yield symbols.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
-use crate::FILE_LEVEL_LANGUAGES;
+use shared_model::FILE_LEVEL_LANGUAGES;
 
 /// Whether files of this language are expected to yield symbols, so a file of such a language that yields none is
 /// news. Not so for the file-level languages (`FILE_LEVEL_LANGUAGES`), nor xml (only MyBatis mappers and iBatis

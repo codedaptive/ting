@@ -1,8 +1,8 @@
 //! Shape 1 of the ArkTS call branch, fork 4fdda779 tree-sitter.ts:5809-5842.
 
 use super::emit_attribute::emit_attribute;
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::shared::EdgeKind;
+use extract_base_context::ExtractorContext;
+use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 
 /// `Column({space: 8}) { … }.height('100%')` is one `arkui_component_expression`: the component (`function:`) is a

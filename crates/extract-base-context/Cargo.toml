@@ -4,14 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "interface"
+
 [dependencies]
-extract-base-control = { path = "../extract-base-control" }
-extract-base-cpp = { path = "../extract-base-cpp" }
-extract-base-markup = { path = "../extract-base-markup" }
-extract-base-positions = { path = "../extract-base-positions" }
-extract-base-references = { path = "../extract-base-references" }
-extract-base-syntax = { path = "../extract-base-syntax" }
-kernel = { path = "../kernel" }
-serde_json.workspace = true
-shared = { path = "../shared" }
 tree-sitter.workspace = true
+extract-base-positions = { path = "../extract-base-positions" }
+shared-model = { path = "../shared-model" }
+
+[features]
+contracts = []

@@ -1,8 +1,8 @@
 //! cobol.ts:323-351: the `calls` references of PERFORM, CALL and GO TO.
 
 use super::{cobol_ref, js_trimmed, named_children, strip_quotes};
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::shared::EdgeKind;
+use extract_base_context::ExtractorContext;
+use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 
 /// For a call-shaped statement, its `calls` references from `from`, and true; false for any other node.

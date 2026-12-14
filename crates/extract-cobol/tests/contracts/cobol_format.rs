@@ -1,6 +1,6 @@
 //! Free format and short sequence-area endings.
 use super::cobol_support::{extract, node};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 #[test]
 fn zit_cobol_free_format_preserves_lines() {

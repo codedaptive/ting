@@ -1,6 +1,6 @@
 //! Copybook fragments and SQL include extraction.
 use super::cobol_support::{contains, extract, node, reference};
-use ::shared::{EdgeKind, NodeKind};
+use ::shared_model::{EdgeKind, NodeKind};
 
 #[test]
 fn zit_cobol_sql_include_without_period() {

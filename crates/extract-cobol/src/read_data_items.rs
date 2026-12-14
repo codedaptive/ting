@@ -2,7 +2,7 @@
 
 use super::{is_js_space_char, js_trimmed, named_children, DataItem};
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// One slot per entry: a `data_description` as its item, anything else (COPY, EXEC) as `None`. The level is
 /// JavaScript's `parseInt` of the `level_number` child's text, 1 when there is no such child or no number.

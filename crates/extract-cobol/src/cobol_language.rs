@@ -3,8 +3,8 @@
 //! through FFI (`LanguageFn::from_raw`), which Rust cannot check.
 
 use super::CobolExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks};
-use ::shared::Language;
+use extract_base_context::{LanguageExtractor, LanguageHooks};
+use ::shared_model::Language;
 
 impl LanguageExtractor for CobolExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

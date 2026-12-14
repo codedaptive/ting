@@ -10,8 +10,8 @@ use extract_sfc::{
     ScriptFold,
 };
 use super::{astro_template_calls, find_frontmatter};
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// Astro's own components: compiler-provided (`<Fragment>`) or shipped by `astro:components`, not user code.
 const ASTRO_BUILTIN_COMPONENTS: [&str; 3] = ["Fragment", "Code", "Debug"];

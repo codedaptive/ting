@@ -1,11 +1,11 @@
 //! `build_file_record`: the `FileRecord` the index stores for one extracted file.
 
 use super::detect_generated_file;
-use ::shared::ExtractionError;
-use ::shared::ExtractionResult;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Severity;
+use ::shared_model::ExtractionError;
+use ::shared_model::ExtractionResult;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Severity;
 use ::source_model::hash_content;
 use ::source_data::SourceStat;
 
@@ -39,7 +39,7 @@ pub fn build_file_record(
     }
 }
 
-/// The marker for a file only the fallback walker read. A `Warning`, not an `Error`: `shared::missing_symbols` counts
+/// The marker for a file only the fallback walker read. A `Warning`, not an `Error`: `shared_model::missing_symbols` counts
 /// only `Severity::Error`, `parse_error` and `parser_error` entries, so the marker never by itself puts the file in an
 /// index-health list, and a file with no nodes whose only entry is this one is not listed as needing a re-index.
 fn fallback_only_warning(file_path: &str) -> ExtractionError {

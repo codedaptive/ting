@@ -1,4 +1,4 @@
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 use super::is_js_space_char;
 use super::js_trimmed;

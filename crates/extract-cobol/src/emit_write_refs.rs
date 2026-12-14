@@ -1,9 +1,9 @@
 //! cobol.ts:272-296: `references` for the data items a statement writes.
 
 use super::{cobol_ref, js_trimmed, js_view_of, named_children};
-use ::extract_base::tree_sitter::ExtractorContext;
+use extract_base_context::ExtractorContext;
 use ::regex::bytes::Regex;
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 use ::source_model::js::js_regex;
 use std::sync::LazyLock;
 use ::tree_sitter::Node;

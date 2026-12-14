@@ -1,5 +1,5 @@
 use extract_base_records::{parsed_by_language, yields_symbols};
-use shared::Language;
+use shared_model::Language;
 #[test]
 fn counts_parsed_symbol_files_in_input_order_including_zeroes() {
     use Language::*;

@@ -3,8 +3,8 @@
 use super::{
     collapse, current_scope, end_line_of, group_end, handle_copy, handle_exec, is_top_level, read_data_items,
 };
-use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
-use ::shared::NodeKind;
+use extract_base_context::{ExtractorContext, NodeExtra};
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 /// Walks a working-storage section's children or a record description list. An entry closes every open item at

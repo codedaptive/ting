@@ -1,6 +1,6 @@
 //! Data writes and CICS references.
 use super::cobol_support::{extract, reference};
-use ::shared::{EdgeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, ReferenceKind};
 
 #[test]
 fn zit_cobol_write_sites_and_special_registers() {

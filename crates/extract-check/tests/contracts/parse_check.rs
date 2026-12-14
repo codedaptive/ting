@@ -19,8 +19,8 @@ where
 fn parse_check_clean_and_unsupported_sources() {
     use UnsupportedReason::{NotParsed, SeveralTrees};
     let overrides = HashMap::from([
-        (".custom".to_string(), ::shared::Language::Python),
-        (".cfq".to_string(), ::shared::Language::Cfquery),
+        (".custom".to_string(), ::shared_model::Language::Python),
+        (".cfq".to_string(), ::shared_model::Language::Cfquery),
     ]);
     let rows = [
         ("a.c", "int x = 1;\n", ParseCheckAnswer::Parses),
@@ -108,7 +108,7 @@ fn parse_check_broken_sources() {
         ("a.vb", "Class A\nEnd Class\n  )\n", Some(3), Some(2)),
         ("a.cbl", "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. A.\n       PROCEDURE DIVISION.\n           GOBBLEDYGOOK @.\n           STOP RUN.\n", Some(4), Some(11)),
     ];
-    let overrides = HashMap::from([(".cfq".to_string(), ::shared::Language::Cfquery)]);
+    let overrides = HashMap::from([(".cfq".to_string(), ::shared_model::Language::Cfquery)]);
     run_rows(&rows, |row| row.0, |(path, source, line, col)| {
         let selected = (*path == "a.cfq").then_some(&overrides);
         let answer = parse_check(path, source, selected, None);

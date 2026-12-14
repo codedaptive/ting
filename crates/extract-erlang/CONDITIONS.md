@@ -1,0 +1,28 @@
+# Conditions
+
+- `read_module_facts` — a shallow scan reads quoted exports and both static server macro shapes: tests/module.rs::a_shallow_scan_reads_quoted_exports_and_both_static_server_macro_shapes
+- `read_module_facts` — module definitions win in both orders and later atoms replace earlier ones: tests/module.rs::module_definitions_win_in_both_orders_and_later_atoms_replace_earlier_ones
+- `ErlangExtractor` — a macro argument is walked and predefined macros do not mint references: tests/cases/calls.rs::a_macro_argument_is_walked_and_predefined_macros_do_not_mint_references
+- `ErlangExtractor` — every record access form references the record not its fields: tests/cases/calls.rs::every_record_access_form_references_the_record_not_its_fields
+- `ErlangExtractor` — fun values carry written arity without counting as invocations: tests/cases/calls.rs::fun_values_carry_written_arity_without_counting_as_invocations
+- `ErlangExtractor` — quoted atoms and self module are static but variable modules are silent: tests/cases/calls.rs::quoted_atoms_and_self_module_are_static_but_variable_modules_are_silent
+- `ErlangExtractor` — static lists count only noncomments and dynamic lists leave the target arity unset: tests/cases/calls.rs::static_lists_count_only_noncomments_and_dynamic_lists_leave_the_target_arity_unset
+- `ErlangExtractor` — the first static adjacent pair is used even in a node prefixed rpc call: tests/cases/calls.rs::the_first_static_adjacent_pair_is_used_even_in_a_node_prefixed_rpc_call
+- `ErlangExtractor` — send request uses handle call and self target uses the file basename: tests/cases/calls.rs::send_request_uses_handle_call_and_self_target_uses_the_file_basename
+- `ErlangExtractor` — gen server targets route casts calls and atom macros: tests/cases/calls.rs::gen_server_targets_route_casts_calls_and_atom_macros
+- `ErlangExtractor` — bare macro read is a reference: tests/cases/calls.rs::bare_macro_read_is_a_reference
+- `ErlangExtractor` — spawn of the own module names the local function: tests/cases/calls.rs::spawn_of_the_own_module_names_the_local_function
+- `ErlangExtractor` — fun with a variable module references nothing: tests/cases/calls.rs::fun_with_a_variable_module_references_nothing
+- `ErlangExtractor` — application resources ignore irrelevant properties and nonatom dependencies: tests/cases/forms.rs::application_resources_ignore_irrelevant_properties_and_nonatom_dependencies
+- `ErlangExtractor` — behaviour reference is attributed to the namespace and positioned on the attribute: tests/cases/forms.rs::behaviour_reference_is_attributed_to_the_namespace_and_positioned_on_the_attribute
+- `ErlangExtractor` — continuation extends end line but keeps the first end column: tests/cases/forms.rs::continuation_extends_end_line_but_keeps_the_first_end_column
+- `ErlangExtractor` — a function after non ascii text keeps the comment above it as docstring: tests/cases/forms.rs::a_function_after_non_ascii_text_keeps_the_comment_above_it_as_docstring
+- `ErlangExtractor` — comments do not detach a matching spec or move its docstring to the clause: tests/cases/forms.rs::comments_do_not_detach_a_matching_spec_or_move_its_docstring_to_the_clause
+- `ErlangExtractor` — record types and default values are consumed and fields keep optional flags unset: tests/cases/forms.rs::record_types_and_default_values_are_consumed_and_fields_keep_optional_flags_unset
+- `ErlangExtractor` — a record after non ascii text keeps the comment above it as docstring: tests/cases/forms.rs::a_record_after_non_ascii_text_keeps_the_comment_above_it_as_docstring
+- `ErlangExtractor` — type alias and opaque have signatures but no executable body references: tests/cases/forms.rs::type_alias_and_opaque_have_signatures_but_no_executable_body_references
+- `ErlangExtractor` — replacement call and use site have different owners: tests/cases/forms.rs::replacement_call_and_use_site_have_different_owners
+- `ErlangExtractor` — include paths and import modules each create one node and one reference: tests/cases/forms.rs::include_paths_and_import_modules_each_create_one_node_and_one_reference
+- `ErlangExtractor` — reusing an adapter for the same path never reuses exports or clause merge or server macros: tests/cases/forms.rs::reusing_an_adapter_for_the_same_path_never_reuses_exports_or_clause_merge_or_server_macros
+- `ErlangExtractor` — exports and clause merging distinguish arities: tests/cases/forms.rs::exports_and_clause_merging_distinguish_arities
+- Language configurations parse their own sample and agree on hook answers across encodings: tests/language.rs::erlang_grammar

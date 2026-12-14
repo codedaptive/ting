@@ -1,9 +1,9 @@
 //! cobol.ts:117-135 `derefSameFileValue`: a CICS option's data name read back to the literal its item holds.
 
 use super::js_view_of;
-use ::extract_base::tree_sitter::ExtractorContext;
+use extract_base_context::ExtractorContext;
 use ::regex::bytes::Regex;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::source_model::js::js_regex;
 use std::sync::LazyLock;
 

@@ -4,7 +4,7 @@ use super::block_delims::BLOCK_DELIMS;
 use super::comment_leader::COMMENT_LEADER;
 use super::generated_content_patterns::GENERATED_CONTENT_PATTERNS;
 use super::generated_stem::GENERATED_STEM;
-use ::shared::utf16_prefix;
+use ::shared_text::utf16_prefix;
 
 /// How much of a file is its header: room for a build-tag block and a license preamble above the banner, tight
 /// enough that a banner held as a string constant in a generator's own body is not read as one.

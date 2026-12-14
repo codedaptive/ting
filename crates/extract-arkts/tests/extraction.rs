@@ -5,7 +5,7 @@
 
 use ::extract_base::tree_sitter::extract_tree_sitter_with;
 use ::extract_base::ExtractCancel;
-use ::shared::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
 use extract_arkts::arkts::ArktsExtractor;
 
 fn run(source: &str) -> ExtractionResult {

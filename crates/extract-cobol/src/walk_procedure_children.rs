@@ -1,8 +1,9 @@
 //! cobol.ts:371-422 `walkProcedureChildren`: sections and paragraphs from a flat PROCEDURE DIVISION.
 
 use super::{collect_refs, current_scope, header_name};
-use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra, WalkSource};
-use ::shared::NodeKind;
+use extract_base_context::{ExtractorContext, NodeExtra};
+use extract_base_positions::WalkSource;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 /// The grammar gives headers and statements as siblings, so extents are rebuilt from header positions: a section

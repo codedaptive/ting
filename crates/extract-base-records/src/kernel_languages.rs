@@ -1,6 +1,6 @@
 //! `KERNEL_LANGUAGES`: the languages the parsing kernel extracts.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The languages the kernel has a walker for, in the order of its own list (`::kernel::langs::LANGUAGES`). `extract_file` takes these; every other language needs a
 /// TypeScript-side extractor's Rust form (`TS_SIDE_LANGUAGES`).

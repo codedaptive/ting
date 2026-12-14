@@ -8,7 +8,7 @@ use super::side_effect_free::side_effect_free;
 use super::{ArgSideEffectsAnswer, CallPosition};
 use extract_xiu::utf16_column;
 use extract_xiu::xiu_tree;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::Node;
 
 /// For the call in `content` whose called name spans `call`, one flag per argument, `true` when it has side

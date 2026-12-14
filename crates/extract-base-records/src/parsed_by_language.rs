@@ -1,7 +1,7 @@
 //! `parsed_by_language`: parsed files per language (`Store::parsed_file_counts`), for the languages expected to yield
 //! symbols.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 use crate::yields_symbols;
 

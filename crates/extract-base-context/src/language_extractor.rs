@@ -1,7 +1,7 @@
 //! Grammar and declaration mappings. Optional hooks live in focused traits so configurations need only mappings.
 
 use crate::{LanguageHooks, MetadataHooks, WalkerOptions};
-use ::shared::Language;
+use ::shared_model::Language;
 
 pub trait LanguageExtractor {
     fn grammar(&self) -> ::tree_sitter::Language;

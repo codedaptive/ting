@@ -1,6 +1,6 @@
 //! A declaration's decorator names, fork 4fdda779 src/extraction/languages/arkts.ts:39-95 (collectDecoratorNames).
 
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 
 /// The names of the `decorator` children of `node` (`@Entry @Component struct X`, `@State count`), preceded by those

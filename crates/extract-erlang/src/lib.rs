@@ -1,3 +1,4 @@
 //! Erlang extraction hooks.
 
-pub use extract_erlang_walker as erlang;
+pub mod erlang;
+pub mod facts;

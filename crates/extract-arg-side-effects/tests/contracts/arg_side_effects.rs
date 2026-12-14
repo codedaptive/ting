@@ -1,7 +1,7 @@
 //! Tests for `arg_side_effects`.
 
 use extract_arg_side_effects::{arg_side_effects, ArgSideEffectsAnswer::*, CallPosition};
-use ::shared::Language::{Go, Python, Rust};
+use ::shared_model::Language::{Go, Python, Rust};
 
 #[test]
 fn arg_side_effects_classifies_each_call_argument() {

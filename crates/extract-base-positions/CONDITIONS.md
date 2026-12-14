@@ -1,0 +1,26 @@
+# Source positions
+
+- `OffsetMap::tree_byte and utf8_byte` — utf16 byte conversions round inside characters and clamp at end: tests/offsets.rs::utf16_byte_conversions_round_inside_characters_and_clamp_at_end
+- `OffsetMap::new` — utf8 positions are identity even beyond the end: tests/offsets.rs::utf8_positions_are_identity_even_beyond_the_end
+- `OffsetMap::utf8_point` — utf16 points preserve rows and translate columns: tests/offsets.rs::utf16_points_preserve_rows_and_translate_columns
+- `parse_source` — trees share the original utf8 ranges text and points: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::descendant_for_byte_range` — walk source looks up ranges in either encoding including empty input: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::new` — keeps the source offset map: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `PositionLayer::text` — slices the original multibyte text: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::node_text` — slices the original multibyte text: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::start_byte` — returns the original UTF-8 start offset: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::start_byte` — returns the original UTF-8 start offset: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::end_byte` — returns the exclusive UTF-8 end offset: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::end_byte` — returns the exclusive UTF-8 end offset: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::byte_range` — returns the original UTF-8 span: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::byte_range` — returns the original UTF-8 span: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::start_position` — preserves the starting row and converts the column to UTF-8: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::start_position` — preserves the starting row and converts the column to UTF-8: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::end_position` — preserves the ending row and converts the column to UTF-8: tests/trees.rs::trees_share_the_original_utf8_ranges_text_and_points
+- `WalkSource::end_position` — preserves the ending row and converts the column to UTF-8: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::descendant_for_byte_range` — finds the smallest node spanning the requested UTF-8 range: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `WalkSource::descendant_for_byte_range` — finds the smallest node spanning the requested UTF-8 range: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `parse_source` — empty input yields a zero-width root in either encoding: tests/trees.rs::walk_source_looks_up_ranges_in_either_encoding_including_empty_input
+- `PositionLayer::identity` — a UTF-8 tree preserves byte positions: tests/trees.rs::identity_reads_the_written_bytes
+- `WalkSource::utf8` — a UTF-8 tree reads the original text: tests/trees.rs::identity_reads_the_written_bytes
+- `parse_source` — a parser without a grammar returns no tree in either encoding: tests/trees.rs::a_parser_without_a_grammar_returns_no_tree

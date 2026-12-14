@@ -7,9 +7,9 @@ use regex::bytes::Regex;
 use ::source_model::js::js_regex;
 use ::source_model::js::line_ranges;
 use extract_sfc::{expression_calls, markup_ref};
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::UnresolvedReference;
 
 /// A complete `{…}` group on one line, not a JSX comment (`{/* … */}`).
 static EXPR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\{([^}/][^}]*)\}", ""));

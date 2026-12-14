@@ -1,0 +1,83 @@
+# Conditions
+
+See also [extraction cases](CONDITIONS-extraction.md) and the [shared contracts](../extract-base-context/CONDITIONS.md).
+
+- `function_call_name` — callee names follow the native grammar: tests/calls_names.rs::callee_names_follow_the_native_grammar
+- `normalize_call_name` — conversion names and template calls preserve operators: tests/calls_names.rs::conversion_names_and_template_calls_preserve_operators
+- `parser_error_result` — unavailable grammar returns only a located parser error: tests/outcomes.rs::unavailable_grammar_returns_only_a_located_parser_error
+- `KernelError::fmt` — display says which failure it is: tests/outcomes.rs::display_says_which_failure_it_is
+- `raw_string_end` — raw strings require matching allowed delimiters: tests/lexing.rs::raw_strings_require_matching_allowed_delimiters
+- `block_comment_end` — ends past the close or at the end: tests/lexing.rs::ends_past_the_close_or_at_the_end
+- `line_comment_end` — ends at the newline unless a backslash continues it: tests/lexing.rs::ends_at_the_newline_unless_a_backslash_continues_it
+- `is_raw_string_prefix` — takes the five prefixes only: tests/lexing.rs::takes_the_five_prefixes_only
+- `strip_cpp_template_args` — template stripping removes only balanced groups: tests/lexing.rs::template_stripping_removes_only_balanced_groups
+- `NestedIntervals::add` — refuses empty out of order and crossing intervals: tests/lexing.rs::refuses_empty_out_of_order_and_crossing_intervals
+- `scan_cpp_brace_scopes` — matches braces past comments literals and preprocessor lines: tests/scopes.rs::matches_braces_past_comments_literals_and_preprocessor_lines
+- `scan_cpp_brace_scopes` — reads each if branch from the braces open at the if: tests/scopes.rs::reads_each_if_branch_from_the_braces_open_at_the_if
+- `scan_cpp_brace_scopes` — names namespaces as written and skips what declares none: tests/scopes.rs::names_namespaces_as_written_and_skips_what_declares_none
+- `scan_cpp_brace_scopes` — gives up on braces that do not balance: tests/scopes.rs::gives_up_on_braces_that_do_not_balance
+- `CppBraceScopes::position_of` — places offsets in utf16 columns as the parser does: tests/scopes.rs::places_offsets_in_utf16_columns_as_the_parser_does
+- `CppBraceScopes::at_namespace_scope` — namespace scope ends inside a class function or linkage block: tests/scopes.rs::namespace_scope_ends_inside_a_class_function_or_linkage_block
+- `scan_cpp_brace_scopes` — a byte order mark leaves line one a directive: tests/scopes.rs::a_byte_order_mark_leaves_line_one_a_directive
+- `inheritance_links` — each grammar links the named base types and drops type arguments: tests/inheritance_names.rs::each_grammar_links_the_named_base_types_and_drops_type_arguments
+- `inheritance_links` — go embeds unnamed fields and single named interface types: tests/inheritance_names.rs::go_embeds_unnamed_fields_and_single_named_interface_types
+- `inheritance_links` — rust and swift anchor the link at the type identifier: tests/inheritance_names.rs::rust_and_swift_anchor_the_link_at_the_type_identifier
+- `markup_file_node` — the fork’s hashed id and the path’s last segment: tests/files.rs::the_fork_s_hashed_id_and_the_path_s_last_segment
+- `markup_file_node` — a trailing newline ends on an empty last line: tests/files.rs::a_trailing_newline_ends_on_an_empty_last_line
+- `markup_file_node` — the end column counts utf16 units: tests/files.rs::the_end_column_counts_utf16_units
+- `markup_file_node` — a path ending in a slash is its own name: tests/files.rs::a_path_ending_in_a_slash_is_its_own_name
+- `markup_file_node` — carries the language it is given: tests/files.rs::carries_the_language_it_is_given
+- `contains_edge` — is a bare contains edge: tests/files.rs::is_a_bare_contains_edge
+- `bare_ref` — carries no file language or candidates: tests/files.rs::carries_no_file_language_or_candidates
+- `receiver_call_name` — receiver chains use the language rules: tests/receivers_names.rs::receiver_chains_use_the_language_rules
+- `receiver_call_name` — rust receiver limits count links after dropping turbofish: tests/receivers_names.rs::rust_receiver_limits_count_links_after_dropping_turbofish
+- `is_word_name` — word names use ascii identifier rules: tests/receivers_names.rs::word_names_use_ascii_identifier_rules
+- `binding_names` — declarators and local patterns contribute only the bound identifiers: tests/callbacks.rs::declarators_and_local_patterns_contribute_only_the_bound_identifiers
+- `normalize_fn_value` — only static callback shapes survive normalization: tests/callbacks.rs::only_static_callback_shapes_survive_normalization
+- `normalize_fn_value` — php string callables require a supported function and argument: tests/callbacks.rs::php_string_callables_require_a_supported_function_and_argument
+- `extract_tree_sitter_with` — untimed walk stamps the file and children and reports utf16 columns: tests/walk.rs::untimed_walk_stamps_the_file_and_children_and_reports_utf16_columns
+- `filtered_docstring` — independent filters climb export wrappers before selecting comments: tests/docstrings.rs::independent_filters_climb_export_wrappers_before_selecting_comments
+- `initializer_signature` — utf16 preview keeps the inclusive hundred unit boundary: tests/syntax_names.rs::utf16_preview_keeps_the_inclusive_hundred_unit_boundary
+- `is_js_whitespace` — js whitespace includes line terminators and excludes similar code points: tests/syntax_names.rs::js_whitespace_includes_line_terminators_and_excludes_similar_code_points
+- `strip_vb_type_args` — vb groups stop at the first close and leave unfinished groups alone: tests/syntax_names.rs::vb_groups_stop_at_the_first_close_and_leave_unfinished_groups_alone
+- `strip_quotes` — strip quotes removes one quote per end even when they differ: tests/syntax_names.rs::strip_quotes_removes_one_quote_per_end_even_when_they_differ
+- `extract_tree_sitter_with and extract_tree_sitter_timed` — cancellation stops visits before or during the walk: tests/cancellation.rs::cancellation_stops_visits_before_or_during_the_walk
+- `extract_tree_sitter_with` — cancellation during value ref flush returns cancelled: tests/cancellation.rs::zut_cancellation_during_value_ref_flush_returns_cancelled
+- `extract_tree_sitter_with and read_a_tree` — a parse past its budget returns the timeout answer: tests/parse_budget.rs::zit_a_parse_past_its_budget_returns_the_timeout_answer
+- Language configurations parse their own sample and agree on hook answers across encodings: tests/language.rs::built_in_grammars
+- `NestedIntervals::new` — a fresh set accepts its first nonempty span: tests/lexing.rs::refuses_empty_out_of_order_and_crossing_intervals
+- `NestedIntervals::at` — an interior point matches and the opening boundary does not: tests/lexing.rs::refuses_empty_out_of_order_and_crossing_intervals
+- `CppBraceScopes::close_of` — braces in literals and comments do not close the scope: tests/scopes.rs::matches_braces_past_comments_literals_and_preprocessor_lines
+- `CppBraceScopes::namespaces_at` — returns nested names in order and ignores aliases: tests/scopes.rs::names_namespaces_as_written_and_skips_what_declares_none
+- `strip_rust_turbofish` — nested turbofish groups disappear and plain generics remain: tests/receivers_names.rs::rust_receiver_limits_count_links_after_dropping_turbofish
+- `function_ref_spec` — supplies grammar-specific shapes for callback normalization: tests/callbacks.rs::only_static_callback_shapes_survive_normalization
+- `markup_node` — given symbol starts on line one at column zero with unset metadata: tests/files.rs::a_markup_symbol_starts_at_the_origin_without_metadata
+- `now_ms` — reports milliseconds since the Unix epoch: tests/files.rs::a_timed_walk_records_elapsed_time_and_a_file_stamp
+- `extract_tree_sitter_timed` — stamps the file and records a finite nonnegative duration: tests/files.rs::a_timed_walk_records_elapsed_time_and_a_file_stamp
+- `read_a_tree` — only a file node confirms a successful parse: tests/files.rs::a_timed_walk_records_elapsed_time_and_a_file_stamp
+- `named_children` — keeps field and method order and omits punctuation: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `visibility` — maps public, protected and private keywords: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `visibility` — unmarked members have no visibility: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `signature` — preserves parameters and normalizes return type spacing: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `signature` — omits absent return types and skips nodes without parameters: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `has_static_modifier` — distinguishes a keyword from a method named static: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `has_async_child` — only a written async keyword counts: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `classify_ts_class_member` — callable fields and methods differ from plain properties: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `resolve_field_body` — only a callable field supplies a body: tests/typescript.rs::members_use_written_modifiers_and_callable_bodies
+- `is_const_declaration` — only const matches among const, let and var: tests/typescript.rs::declarations_follow_keywords_and_module_boundaries
+- `explicit_or_ambient_export` — explicit exports and ambient declarations count and local bindings do not: tests/typescript.rs::declarations_follow_keywords_and_module_boundaries
+- `is_ambient_function_signature` — a module signature counts only in a declaration file: tests/typescript.rs::declarations_follow_keywords_and_module_boundaries
+- `is_ambient_function_signature` — a non-signature never counts: tests/typescript.rs::declarations_follow_keywords_and_module_boundaries
+- `extract_tsjs_import` — imports keep their signature and empty sources are declined: tests/declarations.rs::imports_keep_the_statement_and_reject_an_empty_module
+- `ExtractorContext::create_node` — the declaration hook can assign a new constant as owner: tests/imports/hooks.rs::consumed_subtrees_capture_forward_callbacks_and_skip_initializers_the_hook_already_walked
+- `ExtractorContext::push_scope` — new references belong to the pushed declaration: tests/imports/hooks.rs::consumed_subtrees_capture_forward_callbacks_and_skip_initializers_the_hook_already_walked
+- `ExtractorContext::walk_initializer` — the fallback scan skips already visited initializers: tests/imports/hooks.rs::consumed_subtrees_capture_forward_callbacks_and_skip_initializers_the_hook_already_walked
+- `ExtractorContext::position` — line numbers start at one and columns count UTF-16 units: tests/walk.rs::untimed_walk_stamps_the_file_and_children_and_reports_utf16_columns
+- `ExtractorContext::extract_import` — a declined import creates no node: tests/module_imports.rs::recovery_u3_declined_import_hook_creates_no_import_node
+- `ExtractorContext::visit_node` — cancellation stops the dispatcher: tests/cancellation.rs::cancellation_stops_visits_before_or_during_the_walk
+- `ExtractorContext::walk_source` — the hook sees the original call text: tests/imports/hooks.rs::a_handled_call_still_visits_the_arguments
+- `ExtractorContext::pop_scope` — closing a nested namespace restores its parent: tests/namespaces.rs::an_inner_csharp_namespace_replaces_the_outer_until_it_closes
+- `ExtractorContext::add_ref` — a member read belongs to its enclosing declaration: tests/dart/member_reads.rs::zut_plain_and_conditional_reads_are_placed_on_the_member
+- `ExtractorContext::create_node` — a missing property name leaves its sibling intact: tests/members.rs::missing_php_property_name_does_not_swallow_its_sibling
+- `ExtractorContext::visit_from_hook` — only selected children reach declaration dispatch and own their calls: tests/imports/hooks.rs::a_hook_can_select_one_declaration_for_default_dispatch
+- A native walk runs the shared walker contract and stops on cancellation: tests/language.rs::native_walker_contract

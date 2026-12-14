@@ -3,7 +3,7 @@
 use super::check_parse::check_parse;
 use super::parse_input::parse_input;
 use super::ParseCheckAnswer;
-use ::shared::Language;
+use ::shared_model::Language;
 use std::collections::HashMap;
 use std::path::Path;
 

@@ -51,7 +51,7 @@ fn decorated_declarations_carry_their_decorator_names() {
     assert!(result
         .nodes
         .iter()
-        .any(|n| n.kind == NodeKind::Struct && n.name == "Screen" && n.language == shared::Language::Arkts));
+        .any(|n| n.kind == NodeKind::Struct && n.name == "Screen" && n.language == shared_model::Language::Arkts));
     for (name, expected) in [
         ("Screen", owned(&["Entry", "Component"])),
         ("count", owned(&["State"])),
@@ -78,7 +78,7 @@ fn typescripts_metadata_comes_through() {
         (Some("(x: number): Promise<void>"), Some(true), Some(true), Some(false))
     );
     assert_eq!(node("make").is_static, Some(true));
-    assert_eq!(node("n").visibility, Some(::shared::Visibility::Private));
+    assert_eq!(node("n").visibility, Some(::shared_model::Visibility::Private));
 }
 
 // TypeScript's `decorates` references still come through, and a struct gets none.

@@ -2,9 +2,9 @@
 
 use super::UnsupportedReason;
 use extract_walkers::non_kernel_walker_extractor;
-use ::extract_base::tree_sitter::ParseEncoding;
-use ::extract_base::KERNEL_LANGUAGES;
-use ::shared::Language;
+use extract_base_positions::ParseEncoding;
+use extract_base_records::KERNEL_LANGUAGES;
+use ::shared_model::Language;
 use std::borrow::Cow;
 
 /// The grammar, the text and the encoding the indexer parses `content` (the text of `path`) with as `language`,

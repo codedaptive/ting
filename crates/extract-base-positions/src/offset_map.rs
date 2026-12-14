@@ -29,14 +29,15 @@ impl OffsetMap {
             return map;
         }
         map.row_units.push(0);
+        map.row_bytes.push(0);
         for (byte, ch) in source.char_indices() {
             map.unit_bytes.extend(std::iter::repeat_n(byte, ch.len_utf16()));
             if ch == '\n' {
                 map.row_units.push(map.unit_bytes.len());
+                map.row_bytes.push(byte + 1);
             }
         }
         map.unit_bytes.push(source.len());
-        map.row_bytes = ::kernel::textutil::line_starts(source);
         map
     }
 

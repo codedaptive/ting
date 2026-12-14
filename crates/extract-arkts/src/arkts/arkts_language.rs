@@ -1,14 +1,13 @@
-//! ArkTS's grammar and declaration mappings, fork 4fdda779 src/extraction/languages/arkts.ts:97-116. The struct and
-//! call types are ArkTS's own; every other mapping is TypeScript's, forwarded, since a mapping left to the trait
-//! default would drop TypeScript's.
+//! ArkTS uses the shared TypeScript declaration kinds and adds UI structs and calls.
 //!
 //! `unsafe`: the grammar is the vendored C build in `kernel-grammars` (tree-sitter-arkts 0.2.0, ABI 14), reached
 //! only through its raw `extern "C"` language function, which `LanguageFn::from_raw` requires to be wrapped in
 //! `unsafe`; the kernel loads its vendored grammars the same way (kernel/src/langs.rs).
 
 use super::ArktsExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks, WalkerOptions};
-use ::shared::Language;
+use extract_base::typescript::kinds;
+use extract_base_context::{LanguageExtractor, LanguageHooks, MetadataHooks};
+use ::shared_model::Language;
 
 impl LanguageExtractor for ArktsExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {
@@ -26,61 +25,34 @@ impl LanguageExtractor for ArktsExtractor {
         &["call_expression", "arkui_component_expression", "leading_dot_expression"]
     }
     fn function_types(&self) -> &'static [&'static str] {
-        self.inner.function_types()
+        kinds::FUNCTION
     }
     fn class_types(&self) -> &'static [&'static str] {
-        self.inner.class_types()
+        kinds::CLASS
     }
     fn method_types(&self) -> &'static [&'static str] {
-        self.inner.method_types()
+        kinds::METHOD
     }
     fn interface_types(&self) -> &'static [&'static str] {
-        self.inner.interface_types()
-    }
-    fn union_types(&self) -> &'static [&'static str] {
-        self.inner.union_types()
+        kinds::INTERFACE
     }
     fn enum_types(&self) -> &'static [&'static str] {
-        self.inner.enum_types()
+        kinds::ENUM
     }
     fn enum_member_types(&self) -> &'static [&'static str] {
-        self.inner.enum_member_types()
+        kinds::ENUM_MEMBER
     }
     fn type_alias_types(&self) -> &'static [&'static str] {
-        self.inner.type_alias_types()
-    }
-    fn field_types(&self) -> &'static [&'static str] {
-        self.inner.field_types()
+        kinds::TYPE_ALIAS
     }
     fn property_types(&self) -> &'static [&'static str] {
-        self.inner.property_types()
+        kinds::PROPERTY
     }
     fn variable_types(&self) -> &'static [&'static str] {
-        self.inner.variable_types()
+        kinds::VARIABLE
     }
     fn import_types(&self) -> &'static [&'static str] {
-        self.inner.import_types()
-    }
-    fn instantiation_types(&self) -> &'static [&'static str] {
-        self.inner.instantiation_types()
-    }
-    fn package_types(&self) -> &'static [&'static str] {
-        self.inner.package_types()
-    }
-    fn name_field(&self) -> &'static str {
-        self.inner.name_field()
-    }
-    fn body_field(&self) -> &'static str {
-        self.inner.body_field()
-    }
-    fn params_field(&self) -> &'static str {
-        self.inner.params_field()
-    }
-    fn return_field(&self) -> &'static str {
-        self.inner.return_field()
-    }
-    fn options(&self) -> WalkerOptions {
-        self.inner.options()
+        kinds::IMPORT
     }
     fn hooks(&self) -> &dyn LanguageHooks {
         self

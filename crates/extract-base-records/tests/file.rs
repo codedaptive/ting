@@ -1,8 +1,8 @@
-use ::shared::ExtractionError;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::Severity;
+use ::shared_model::ExtractionError;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::Severity;
 use ::source_model::hash_content;
 use ::source_model::size_exceeded_error;
 use ::source_data::SourceStat;

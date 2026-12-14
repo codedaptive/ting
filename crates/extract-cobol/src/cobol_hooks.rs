@@ -5,8 +5,8 @@ use super::{
     cobol_pre_parse, current_scope, end_line_of, handle_copy, handle_exec, named_children, program_name,
     walk_data_entries, walk_procedure_children, CobolExtractor,
 };
-use ::extract_base::tree_sitter::{ExtractorContext, LanguageHooks, NodeExtra};
-use ::shared::NodeKind;
+use extract_base_context::{ExtractorContext, LanguageHooks, NodeExtra};
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 
@@ -45,7 +45,7 @@ fn visit_program(node: Node, ctx: &mut ExtractorContext) {
         ctx.push_scope(id.clone());
     }
     for child in named_children(node) {
-        ctx.visit_from_hook(child);
+        ctx.visit_node(child);
     }
     if module.is_some() {
         ctx.pop_scope();
@@ -57,7 +57,7 @@ fn visit_copybook(node: Node, ctx: &mut ExtractorContext) {
     let children = named_children(node);
     if children.iter().any(|c| c.kind() == "record_description_list") {
         for child in children {
-            ctx.visit_from_hook(child);
+            ctx.visit_node(child);
         }
     } else {
         walk_procedure_children(&children, end_line_of(node, &ctx.walk_source()), ctx);

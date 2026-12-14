@@ -1,12 +1,12 @@
 //! The fork's `extraction.test.ts` "Astro Extraction" and the Astro case of `sfc-component-owns-script.test.ts`.
 
 use extract_astro::extract_astro;
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 fn find<'a>(r: &'a ExtractionResult, kind: NodeKind, name: Option<&str>) -> Option<&'a Node> {
     r.nodes.iter().find(|n| n.kind == kind && name.is_none_or(|name| n.name == name))

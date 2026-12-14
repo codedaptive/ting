@@ -1,0 +1,91 @@
+# Conditions
+
+- `arg_side_effects` rust number → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust string → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust char → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust bool → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust unit → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust name → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust self → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust path → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust field → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust index → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust borrow → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust mutable borrow → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust unary → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust binary → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust comparison → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust cast → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust range → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust parentheses → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust call → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust method argument → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust macro argument → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust await → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust assignment → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust yield → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust closure → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust try → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust tuple → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust array → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust struct → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust block → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust operator over call → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust index with call → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust mixed → flags [false, true, false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust empty → flags []: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust missing operand → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust stray token → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust unclosed list → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust error before list → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust inner call → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust method position → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust path position → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust turbofish position → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust utf16 → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust no call → NoCall: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` rust macro is not a call → NoCall: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python number → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python string → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python bool → flags [false, false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python none → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python ellipsis → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python name → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python attribute → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python subscript → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python unary → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python binary → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python comparison → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python not → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python and or → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python parentheses → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python pure f-string → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python impure f-string → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python call → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python method argument → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python await → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python walrus → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python yield → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python lambda → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python tuple → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python list → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python comprehension → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python operator over call → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python subscript with call → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python keywords → flags [false, true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python unpack → flags [false, false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python impure unpack → flags [true, true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python mixed → flags [false, true, false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python empty → flags []: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python broken operator → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python broken keyword → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python generator missing iterable → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python generator broken filter → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python error before list → flags [true]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python inner call → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python method position → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python path position → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python utf16 → flags [false]: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python no call → NoCall: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` python wrong column → NoCall: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument
+- `arg_side_effects` go unsupported → Unsupported: tests/contracts/arg_side_effects.rs::arg_side_effects_classifies_each_call_argument

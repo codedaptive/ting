@@ -1,6 +1,6 @@
 //! Program structure, call sites and COPY statements.
 use super::cobol_support::{contains, extract, node, reference, PROGRAM};
-use ::shared::{EdgeKind, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, NodeKind, ReferenceKind};
 
 #[test]
 fn zit_cobol_program_module() {

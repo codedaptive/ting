@@ -7,7 +7,7 @@
 use super::chained_call::chained_call;
 use super::component_call::component_call;
 use super::detached_attribute::detached_attribute;
-use ::extract_base::tree_sitter::ExtractorContext;
+use extract_base_context::ExtractorContext;
 use ::tree_sitter::Node;
 
 /// True when the call was handled here (the fork returns), false when it falls through to the generic call paths.
