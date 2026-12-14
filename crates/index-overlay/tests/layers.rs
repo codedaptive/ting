@@ -4,7 +4,7 @@ use vcs_fake::Repository;
 use shared::test_repo::TempDir;
 use ccvcslib::Vcs;
 use vcs_steps::Step;
-use store::Store;
+use store_handle::Store;
 
 #[test]
 fn a_fold_prevents_a_new_base_claim_and_an_incomplete_job_is_reported() {

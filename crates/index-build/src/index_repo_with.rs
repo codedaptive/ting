@@ -6,31 +6,30 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use crate::index_pool_events::IndexPoolEvents;
+use index_extract::IndexPoolEvents;
 use crate::index_seams::IndexSeams;
 use crate::rebuild_search_beside::rebuild_search_beside;
 use crate::scan_index_paths::scan_index_paths;
-use ::extract_base::ExtractCancel;
-use ::search::SearchSink;
+use extract_base_control::ExtractCancel;
+use search_writer::SearchSink;
 use ::source_data::ScanSkipStats;
-use ::store::Store;
-use ::store::StoreError;
+use store_handle::Store;
+use ::store_kit::StoreError;
 use index_extract::flush_bundles;
 use index_extract::{write_bundles, FileBundle};
 use index_frameworks::detect_framework_names_stamped;
 use index_frameworks::frameworks_named;
 use index_git::begin_git_index_state;
 use index_git::clear_git_index_state;
-use index_resolution::link_and_prune;
+use crate::link::link;
 use index_stamps::finish_index_build;
 use index_stamps::not_indexed_pairs;
 use index_stamps::stamp_index_state;
 use index_stamps::summarize_scan_skips;
 use index_status::index_state_value;
 use index_status::{IndexState, INDEX_STATE_KEY};
-use index_types::elapsed_ms;
-use index_types::new_index_result;
-use index_types::now_ms;
+use index_time::elapsed_ms;
+use index_time::epoch_ms;
 use index_types::pool_shape;
 use index_types::with_cancel_mirror;
 use index_types::{IndexOptions, IndexResult};
@@ -56,7 +55,7 @@ pub fn index_repo_with(
     };
     let progress: &mut dyn FnMut(&IndexProgress) = &mut reported;
     let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
-    let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
+    let indexed_at = options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now()));
     // Fresh as the fork's `freshDb` (:681); a failed read, where the fork throws, counts as not fresh here.
     let fresh = store.counts().is_ok_and(|counts| counts.nodes == 0);
     // The cold build runs under its caller's incomplete mark, so a stored commit is cleared at once.
@@ -80,7 +79,7 @@ pub fn index_repo_with(
     paths.sort();
     let (frameworks, markers) = detect_framework_names_stamped(root, &paths);
     let total = paths.len();
-    let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
+    let mut result = index_data::IndexResult::new(total, elapsed_ms(started.elapsed()));
     // Omit the fork's discovery summary if cancellation is already requested; this snapshot controls metadata
     // only, not stopping: the pool still hands over its first file, if any, before checking cancellation.
     if !cancelled() {
@@ -100,6 +99,7 @@ pub fn index_repo_with(
     });
     let mut write = |bundles: &[FileBundle]| write_bundles(store, bundles);
     let mut events = IndexPoolEvents {
+        sources: &source_files::DiskSource,
         root,
         paths: &paths,
         overrides: &scan.overrides,
@@ -118,7 +118,7 @@ pub fn index_repo_with(
     with_cancel_mirror(cancel, &token, || run_watched_pool(total, threads, window, work, seams.clock, &mut events));
     let IndexPoolEvents { mut buffer, mut written, failure, .. } = events;
     if let Some(err) = failure {
-        return Err(err);
+        return Err(err.into());
     }
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
@@ -126,14 +126,15 @@ pub fn index_repo_with(
     // at the join it pulses progress from the sidecar's progress, and it is stamped before the finish, so no reader
     // sees a finished index whose search index is not yet built (server spec rule 56).
     let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
-        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
+        link(store, root, options, fresh, indexed_at, &mut result, progress)
     });
     result.warnings.extend(warning);
     if result.success {
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
         let digest = options.scope_digest.as_deref();
         let not_indexed = &not_indexed_pairs(&stats);
-        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at)?;
+        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed,
+            |metadata, removed| store.finish_index_job_removing(&graph_api::StoreBatch::default(), metadata, removed, indexed_at).map(|_| ()))?;
     } else {
         // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
         stamp_index_state(&result, &mut |key, value| {

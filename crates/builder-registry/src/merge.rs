@@ -68,7 +68,7 @@ pub(crate) fn merge_layer(
 pub(crate) fn now_iso() -> String {
     let ms =
         SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
-    shared::iso_utc::iso_utc(ms)
+    shared_text::iso_utc::iso_utc(ms)
 }
 
 /// The default registers the root without seeding it and without metadata, which leaves an existing record's

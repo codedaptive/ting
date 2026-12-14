@@ -4,13 +4,14 @@ use builder_admission::admit_cold_build;
 use builder_folder::release_writer_lock_in;
 use builder_holds::{HoldKey, ServiceShared};
 use host_lock::writer::REBUILD_LOCK_FILE;
-use index::{build_project_index, IndexOptions, IndexResult, ProjectIndexError};
+use index_project::{build_project_index, ProjectIndexError};
+use index_types::{IndexOptions, IndexResult};
 use index_data::IndexProgress;
 use shared_paths::canonical_path;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The cold-build job `id` of `root`'s index in `folder` (the job's): `job` over the service's environment lookup and
 /// its stop-aware wait.
@@ -77,7 +78,7 @@ where
         let mut state = shared.lock();
         (state.plain_cold_builds.remove(&key), state.explicit_builds.remove(&key))
     };
-    let admitted = if explicit { Ok(()) } else { admit_cold_build(path, plain, shared.options.home.as_deref()) };
+    let admitted = if explicit { Ok(()) } else { admit_cold_build(&shared_git::default_vcs(), path, plain, shared.options.home.as_deref()) };
     // `Err` is a refusal: the build was not tried. A `rebuild.pid` of this process's that a caller handed over is freed
     // before the root leaves `building`; not through a root now resolving elsewhere, whose lock is another root's.
     let outcome = admitted

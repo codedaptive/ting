@@ -7,8 +7,8 @@ use host_lock::writer::WRITER_LOCK_FILE;
 use shared_paths::canonical_path;
 use std::io;
 use std::path::Path;
-use store::location::{index_dir_in, remove_directory_in};
-use watch_sync::WatchSyncError;
+use store_location::{index_dir_in, remove_directory_in};
+use watch_sync_errors::WatchSyncError;
 
 /// Lets go of `root`'s (canonical) index in `folder` (None: the default folder) and deletes that data folder,
 /// answering whether there was one (an entry in its place counts, measured before anything is taken); the root's

@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use crate::sync_project_with_store::sync_project_with_store;
 use crate::project_index_error::ProjectIndexError;
-use ::store::Store;
-use ::watcher::ChangeSet;
+use store_handle::Store;
+use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_sync::SyncResult;

@@ -1,8 +1,8 @@
 use crate::locks::wal_verdict;
 use crate::snapshot::{clone_or_copy, side_file, wal_len};
-use search::search::corpus::search_sidecar_path;
+use search_sidecar::search_sidecar_path;
 use std::path::{Path, PathBuf};
-use store::location::DATABASE_FILENAME;
+use store_location::DATABASE_FILENAME;
 
 /// `ccting.db.seed-<pid>-<tag>.tmp` (the fork's `codegraph.db.seed-<pid>-<hex>.tmp`, seed.ts:684): the seeding
 /// process's id, so a later seed can tell a dead seeder's copy from a live one's, and a random hex `tag` (4 random

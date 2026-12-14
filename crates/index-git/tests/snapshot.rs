@@ -1,18 +1,12 @@
 //! Fixtures for the git state tests: a store and a fake version-control system.
 
 use vcs_fake::Repository;
-use shared::test_repo::TempDir;
+use graph_memory::MemoryGraph;
 use ccvcslib::{Vcs, VcsError};
 use vcs_steps::Step;
-use ::store::Store;
+use graph_api::{MetadataWrites, SyncReads};
 use index_git::*;
 use std::path::Path;
-
-fn store(name: &str) -> (TempDir, Store) {
-    let dir = TempDir::new(name);
-    let store = Store::open_writer(&dir.join("index.db")).unwrap();
-    (dir, store)
-}
 
 fn git(message: &str, paths: Option<&[&str]>) -> Repository {
     let vcs = Repository::default();
@@ -33,7 +27,7 @@ const ROOT: &str = "/r";
 
 #[test]
 fn only_a_partial_write_carries_forward_the_prior_dirty_paths() {
-    let (_dir, store) = store("begin-full");
+    let store = MemoryGraph::default();
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
     store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"old","paths":["kept.rs"]}"#, 1).unwrap();
     let full = git("head1", Some(&["new.rs"]));
@@ -69,7 +63,7 @@ fn every_start_but_a_trusted_partial_one_writes_nothing_and_owes_a_clear_of_a_st
         ("both keys already empty", Some(""), Some(""), true, false, false, false),
     ];
     for (case, commit, held, answers, full, resumes, clear) in rows {
-        let (_dir, store) = store("begin-clear");
+        let store = MemoryGraph::default();
         for (key, value) in [(INDEXED_AT_COMMIT_KEY, commit), (INDEXED_DIRTY_PATHS_KEY, held)] {
             if let Some(value) = value {
                 store.set_metadata(key, value, 1).unwrap();
@@ -89,7 +83,7 @@ mod finish;
 
 #[test]
 fn rit_nothing_stored_another_commit_or_a_bad_value_is_not_trusted() {
-    let (_dir, store) = store("dirty-untrusted");
+    let store = MemoryGraph::default();
     assert_eq!(indexed_dirty_paths(&store, "abc").unwrap(), None);
     for state in [
         "",
@@ -104,4 +98,29 @@ fn rit_nothing_stored_another_commit_or_a_bad_value_is_not_trusted() {
         store.set_metadata(INDEXED_DIRTY_PATHS_KEY, state, 1).unwrap();
         assert_eq!(indexed_dirty_paths(&store, "abc").unwrap(), None, "{state}");
     }
+}
+
+#[test]
+fn clear_and_read() {
+    let graph = MemoryGraph::default();
+    graph.set_metadata(INDEXED_AT_COMMIT_KEY, "a", 1).unwrap();
+    graph.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"a","paths":[]}"#, 1).unwrap();
+    assert_eq!(indexed_dirty_paths(&graph, "a").unwrap(), Some(vec![]));
+    for stamp in [2, 3] {
+        clear_git_index_state(&graph, stamp).unwrap();
+        for key in [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY] {
+            assert_eq!(graph.metadata(key).unwrap().as_deref(), Some(""));
+        }
+    }
+}
+
+#[test]
+fn dirty_path_queries() {
+    let root = Path::new(ROOT);
+    assert_eq!(git_changed_paths(&git("clean", Some(&[])), root), Some(vec![]));
+    assert_eq!(git_changed_paths(&git("unavailable", None), root), None);
+    let repository = git("dirty", Some(&["z.rs", "a.rs"]));
+    let paths = git_changed_paths(&repository, root).unwrap();
+    assert_eq!(paths.len(), 2);
+    assert_eq!(paths, repository.dirty_paths(root).unwrap());
 }

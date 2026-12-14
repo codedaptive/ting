@@ -2,8 +2,9 @@
 
 use ::resolve_const_alias::alias_may_name;
 use ::resolve_jsx_candidates::is_jsx_child_candidate;
-use ::shared::Node;
-use ::store::{NodeReads, StoreError, TopLevelSignatureReads};
+use shared_model::Node;
+use graph_api::{NodeReads, TopLevelSignatureReads};
+use graph_api::GraphError;
 
 /// Whether a definition the sync changed may be named from a file it did not touch (fork `4fdda779`,
 /// `src/index.ts`:1259-1266): the nodes of the `changed` (added and modified) files whose names are in `delta`, true
@@ -16,7 +17,7 @@ pub fn delta_opens_synthesis<S: NodeReads + TopLevelSignatureReads>(
     store: &S,
     changed: &[String],
     delta: &[String],
-) -> Result<bool, StoreError> {
+) -> Result<bool, GraphError> {
     if delta.is_empty() {
         return Ok(false);
     }
@@ -32,5 +33,5 @@ pub fn delta_opens_synthesis<S: NodeReads + TopLevelSignatureReads>(
     if defined.iter().any(is_jsx_child_candidate) {
         return Ok(true);
     }
-    alias_may_name(store, &defined).map_err(Into::into)
+    alias_may_name(store, &defined)
 }

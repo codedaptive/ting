@@ -7,7 +7,7 @@ use builder_seed::read_seed_nonce;
 use ccvcslib::Vcs;
 use std::io;
 use std::path::Path;
-use store::location::remove_directory_in;
+use store_location::remove_directory_in;
 
 /// The roots one `sweep_worktrees` unregistered, and one message per root whose teardown or common-dir update
 /// failed (that root stays registered for the next sweep).

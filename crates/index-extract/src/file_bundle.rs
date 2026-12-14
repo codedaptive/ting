@@ -1,11 +1,11 @@
 //! `FileBundle`: one file's rows, ready for the store's writer.
 
 use crate::file_outcome::FileOutcome;
-use ::shared::Edge;
-use ::shared::ExtractionError;
-use ::shared::FileRecord;
-use ::shared::Node;
-use ::shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::ExtractionError;
+use shared_model::FileRecord;
+use shared_model::Node;
+use shared_model::UnresolvedReference;
 
 /// What `extract_one` gives for a file (the fork's per-file bundle for `storeFileBundle`): the rows to write in the
 /// same transaction, and the errors and warnings the build reports.

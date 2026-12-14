@@ -4,14 +4,15 @@ use builder_layers::open_layer_base;
 use builder_registry::ProjectLayer;
 use host_lock::lockfile::is_process_alive;
 use host_lock::writer::{writer_lock_held_message, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use index::overlay::{catch_up_overlay, OverlayError};
-use index::{IndexOptions, SyncResult};
+use index_overlay::{catch_up_overlay, OverlayError};
+use index_types::IndexOptions;
+use index_sync::SyncResult;
 use shared_git::default_vcs;
 use std::path::Path;
-use store::location::database_path_in;
-use store::Store;
-use watch_sync::{classify_store_error, WatchSyncError};
-use watcher::project_index::project_scan_config_in;
+use store_location::database_path_in;
+use store_handle::Store;
+use watch_sync_errors::{classify_store_error, WatchSyncError};
+use watcher_scope::project_index::project_scan_config_in;
 
 /// Opens `layer`'s base read-only in the index folder `folder` (`open_layer_base`; None: the default folder, and one
 /// folder for every layer, SPEC rule 39) and brings `root`'s overlay in that folder up to date with the working copy
@@ -29,7 +30,7 @@ pub(crate) fn layer_catch_up(
     refresh: bool,
 ) -> Result<(Store, Option<SyncResult>), WatchSyncError> {
     let base = open_layer_base(&shared.options.state_dir, Path::new(&layer.base), folder)
-        .map_err(|e| classify_store_error(&e))?;
+        .map_err(|e| classify_store_error(&e.into()))?;
     let options =
         IndexOptions { scan: folder.map(|name| project_scan_config_in(root, name)), ..IndexOptions::default() };
     catch_up_overlay(
@@ -45,7 +46,7 @@ pub(crate) fn layer_catch_up(
     .map_err(|error| {
         let root = root.display();
         match error {
-            OverlayError::Store(e) => classify_store_error(&e),
+            OverlayError::Store(e) => classify_store_error(&e.into()),
             OverlayError::BaseMoving => {
                 WatchSyncError::Failed(format!("the base of {root} is being written; its overlay is not current yet"))
             }

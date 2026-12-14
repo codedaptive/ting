@@ -4,7 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-source-files-limits = { path = "../source-files-limits" }
-shared = { path = "../shared" }
+source-api = { path = "../source-api" }
+shared-model = { path = "../shared-model" }
 source-data = { path = "../source-data" }
+
+[dev-dependencies]
+source-memory = { path = "../source-memory" }

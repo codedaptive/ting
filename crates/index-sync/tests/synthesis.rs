@@ -1,5 +1,10 @@
 use index_sync::open_synthesis;
-use store::StoreError;
+use graph_api::{FileWrites, GraphError, MetadataWrites, StoreBatch, SyncReads, SynthesisWrites};
+use graph_memory::MemoryGraph;
+use index_sync::{check_synthesis, sync_synthesis_due, SyncRun};
+use index_types::IndexOptions;
+use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[test]
 fn synthesis_becomes_pending_only_after_a_successful_mark() {
@@ -14,7 +19,7 @@ fn synthesis_becomes_pending_only_after_a_successful_mark() {
         let (mut checks, mut marks) = (0, 0);
         let step = |name: &str| {
             if fail == Some(name) {
-                Err(StoreError::NoIndex { path: name.into() })
+                Err(GraphError::Backend(name.into()))
             } else {
                 Ok(())
             }
@@ -36,35 +41,51 @@ fn synthesis_becomes_pending_only_after_a_successful_mark() {
         match fail {
             None => result.unwrap(),
             Some(name) => {
-                assert!(matches!(result, Err(StoreError::NoIndex { path }) if path == std::path::Path::new(name)))
+                assert!(matches!(result, Err(GraphError::Backend(step)) if step == name))
             }
         }
     }
 }
 
+fn run<'a>(store: &'a MemoryGraph, options: &'a IndexOptions, cancel: Option<&'a AtomicBool>) -> SyncRun<'a, MemoryGraph> {
+    SyncRun { store, root: ".".as_ref(), options, cancel, started: std::time::Instant::now(), indexed_at: 12 }
+}
+
 #[test]
 fn file_changes_reach_the_marker_once() {
-    use index_sync::{check_synthesis, SynthesisMarks};
-    use std::cell::Cell;
-    struct Marks(Cell<usize>);
-    impl SynthesisMarks for Marks {
-        fn opens(&self, path: &str, content: Option<&str>) -> Result<bool, StoreError> {
-            assert_eq!(path, "a.rs");
-            self.0.set(self.0.get() + 1);
-            Ok(content == Some("changed"))
-        }
-        fn mark(&self) -> Result<(), StoreError> {
-            self.0.set(self.0.get() + 10);
-            Ok(())
-        }
-    }
-    let marks = Marks(Cell::new(0));
+    let graph = MemoryGraph::default();
+    let options = IndexOptions::default();
+    let run = run(&graph, &options, None);
+    let file = shared_model::FileRecord {
+        path: "a.rs".into(), content_hash: "h".into(), language: shared_model::Language::Rust,
+        size: 1, modified_at: 1, indexed_at: 1, node_count: 1, errors: None, generated: None,
+    };
+    graph.write_batch(&StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    graph.replace_synthesized_edges(&[], &["a.rs"]).unwrap();
     let mut pending = false;
-    check_synthesis(&marks, &mut pending, "a.rs", None).unwrap();
+    check_synthesis(&run, &mut pending, "other.rs", None).unwrap();
     assert!(!pending);
-    assert_eq!(marks.0.get(), 1);
-    check_synthesis(&marks, &mut pending, "a.rs", Some("changed")).unwrap();
+    assert_eq!(graph.metadata(SYNTHESIS_PENDING_KEY).unwrap(), None);
+    check_synthesis(&run, &mut pending, "a.rs", None).unwrap();
     assert!(pending);
-    check_synthesis(&marks, &mut pending, "unused", None).unwrap();
-    assert_eq!(marks.0.get(), 12);
+    assert_eq!(graph.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("1"));
+    graph.set_metadata(SYNTHESIS_PENDING_KEY, "0", 13).unwrap();
+    check_synthesis(&run, &mut pending, "a.rs", None).unwrap();
+    assert_eq!(graph.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("0"));
+}
+
+#[test]
+fn initial_synthesis_and_cancellation() {
+    let graph = MemoryGraph::default();
+    assert!(!sync_synthesis_due(&graph, false).unwrap());
+    assert!(sync_synthesis_due(&graph, true).unwrap());
+    graph.set_metadata(SYNTHESIS_PENDING_KEY, "1", 1).unwrap();
+    assert!(sync_synthesis_due(&graph, false).unwrap());
+    let options = IndexOptions::default();
+    assert!(!run(&graph, &options, None).cancelled());
+    let flag = AtomicBool::new(false);
+    let active = run(&graph, &options, Some(&flag));
+    assert!(!active.cancelled());
+    flag.store(true, Ordering::SeqCst);
+    assert!(active.cancelled());
 }

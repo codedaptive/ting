@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use ccvcslib::{ChangeKind, Revision, Vcs, VcsError};
-use ::watcher::ChangeSet;
+use watcher_bursts::ChangeSet;
 
 /// The change set between `base` and the working copy at `folder`, taken from version control, never from a disk
 /// walk (spec rule 11): the paths committed since `base` (`changed_between` from `base` to the current

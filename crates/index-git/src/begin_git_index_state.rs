@@ -8,8 +8,7 @@ use crate::indexed_dirty_paths::indexed_dirty_paths;
 use crate::git_index_snapshot::GitIndexSnapshot;
 use crate::indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
 use crate::indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
-use ::store::Store;
-use ::store::StoreError;
+use graph_api::GraphError;
 use ccvcslib::Vcs;
 
 /// The fork's `beginGitIndexState`, run before a build (`full`, every file) or a sync (`full` for a whole-tree
@@ -24,13 +23,13 @@ use ccvcslib::Vcs;
 /// the stored commit stays, under the caller's incomplete mark once it writes a row (server spec rules 55 and 56).
 /// `updated_at` stamps the metadata row (milliseconds since the epoch).
 pub fn begin_git_index_state(
-    store: &Store,
+    store: &(impl graph_api::SyncReads + graph_api::MetadataWrites),
     vcs: &dyn Vcs,
     root: &Path,
     full: bool,
     resumes: bool,
     updated_at: i64,
-) -> Result<GitIndexSnapshot, StoreError> {
+) -> Result<GitIndexSnapshot, GraphError> {
     let head = vcs.revision(root).map(|revision| revision.0).unwrap_or_default();
     let stamp = store.metadata(INDEXED_AT_COMMIT_KEY)?.unwrap_or_default();
     let prior = if resumes { None } else { indexed_dirty_paths(store, &stamp)? };

@@ -2,10 +2,10 @@ use crate::guard_paths::guard_paths;
 use builder_holds::{await_job, HoldKey, ServiceShared, ServiceState, SyncHold};
 use tool_protocol::PathsSync;
 use builder_queue::JobKind;
-use index::SyncResult;
+use index_sync::SyncResult;
 use std::path::Path;
 use std::time::Duration;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);

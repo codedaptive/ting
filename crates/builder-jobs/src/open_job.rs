@@ -8,9 +8,9 @@ use host_lock::writer::{WriterAcquire, WRITER_LOCK_FILE};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
-use store::location::database_path_in;
-use store::Store;
-use watch_sync::{classify_store_error, WatchSyncError};
+use store_location::database_path_in;
+use store_handle::Store;
+use watch_sync_errors::{classify_store_error, WatchSyncError};
 
 /// The fork's `openWritable` and what follows it, for the hold of `root`'s index in `folder` (the job's; every lock
 /// file, database and watcher below is that folder's): take `writer.pid` of `root` with mode `builder`, open its store
@@ -63,7 +63,7 @@ pub(crate) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let opened = match &layer {
         Some(layer) => layer_catch_up(shared, path, folder, layer, false).map(|(store, _)| store),
         None => Store::open_writer_with_busy_timeout(&db_path, shared.options.timing.store_busy_timeout)
-            .map_err(|e| classify_store_error(&e)),
+            .map_err(|e| classify_store_error(&e.into())),
     };
     let store = match opened {
         Ok(store) => Arc::new(store),

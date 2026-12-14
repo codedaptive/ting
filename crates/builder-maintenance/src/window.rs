@@ -1,7 +1,7 @@
 use builder_holds::{await_job, kind_name, HoldKey, HoldPhase, ServiceShared, ServiceState};
 use builder_protocol::{MaintenanceReport, MaintenanceStep, StepOutcome};
 use builder_queue::{JobKind, MAINTENANCE_ROOT};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// Queues all steps under one lock, registering every job before the runner can finish it. Syncs and cold builds
 /// can pass any waiting step. A step's failure goes in the report; a stop or enqueue failure ends the request and

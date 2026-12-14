@@ -5,10 +5,10 @@ use builder_layers::read_layer_currency_in;
 use builder_protocol::{BuilderRequest, CatchUpOutcome};
 use host_lock::lockfile::is_process_alive;
 use host_lock::writer::WRITER_LOCK_FILE;
-use index::overlay::OverlayCurrency;
+use index_overlay::OverlayCurrency;
 use std::path::Path;
 use std::time::Duration;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// What `BuilderClient::layer_ready` finds of a root.
 #[derive(Debug, Clone, PartialEq, Eq)]

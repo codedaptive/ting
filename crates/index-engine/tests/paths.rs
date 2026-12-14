@@ -2,9 +2,10 @@ use index_build::engine_test_support::{built, put};
 use index_engine::sync_paths;
 use index_search::{RecordingSearchSink, SinkCall};
 use index_types::IndexOptions;
-use shared::FileRecord;
-use store::{Store, StoreBatch};
-use watcher::ChangeSet;
+use shared_model::FileRecord;
+use store_handle::Store;
+use graph_data::StoreBatch;
+use watcher_bursts::ChangeSet;
 
 fn wipe(store: &Store, path: &str) -> FileRecord {
     let before = store.file_by_path(path).unwrap().unwrap();

@@ -1,17 +1,19 @@
 use crate::search::{put_back_search, take_hold_search};
 use builder_holds::{HoldKey, ServiceShared};
 use builder_queue::{JobKind, QueuedJob};
-use index::overlay::sync_base;
-use index::project_index::sync_project_with_store;
-use index::{new_index_result, IndexOptions, SyncResult};
+use index_overlay::sync_base;
+use index_project::sync_project_with_store;
+use index_types::IndexOptions;
+use index_sync::SyncResult;
 use shared_git::default_vcs;
 use std::path::Path;
 use std::sync::Arc;
-use store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
-use store::{Store, StoreError};
-use watch_sync::{classify_store_error, WatchSyncError};
-use watcher::project_index::project_scan_config_in;
-use watcher::ChangeSet;
+use store_schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
+use store_handle::Store;
+use store_kit::StoreError;
+use watch_sync_errors::{classify_store_error, WatchSyncError};
+use watcher_scope::project_index::project_scan_config_in;
+use watcher_bursts::ChangeSet;
 
 /// The sync of an index root held as `store` under `generation`, with the hold's search writer: refused when `store`
 /// is an overlay (`held_overlay`), else the paths of a `watch-sync` that names some, or `sync_base` of the whole root.
@@ -44,7 +46,7 @@ pub(crate) fn index_sync(
         }
         Err(error) => {
             error.warnings.iter().for_each(|warning| shared.log(&format!("{}: {warning}", job.root)));
-            Err(classify_store_error(&error.error))
+            Err(classify_store_error(&error.error.into()))
         }
     }
 }
@@ -60,7 +62,7 @@ fn held_overlay(store: &Store) -> bool {
 
 /// The successful result of a layer catch-up that found its overlay current and synced nothing.
 pub(crate) fn nothing_synced() -> SyncResult {
-    let mut extraction = new_index_result(0, 0.0);
+    let mut extraction = index_data::IndexResult::new(0, 0.0);
     extraction.success = true;
     SyncResult {
         success: true,

@@ -3,7 +3,7 @@
 use index_types::{IndexResult, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
 use ::resolve_synthesis::synth_passes;
-use ::store::StoreError;
+use graph_api::GraphError;
 
 /// When `result.resolution` is `Ran`, calls `synthesize` once (the edges it wrote); when it succeeded, `settle` once
 /// (clearing the store's synthesis-pending flag); then `edge_count` once (the store's edge count after it) whatever
@@ -33,9 +33,9 @@ use ::store::StoreError;
 pub(crate) fn synthesis_step(
     result: &mut IndexResult,
     progress: &mut dyn FnMut(&IndexProgress),
-    synthesize: impl FnOnce() -> Result<usize, StoreError>,
-    settle: impl FnOnce() -> Result<(), StoreError>,
-    edge_count: impl FnOnce() -> Result<usize, StoreError>,
+    synthesize: impl FnOnce() -> Result<usize, GraphError>,
+    settle: impl FnOnce() -> Result<(), GraphError>,
+    edge_count: impl FnOnce() -> Result<usize, GraphError>,
 ) {
     let ResolutionOutcome::Ran(run) = &mut result.resolution else {
         return;

@@ -1,11 +1,10 @@
 //! `classify_path`: compare one path on disk with its record.
 
-use std::fs;
+use source_api::SourceRead;
 use std::path::Path;
 
 use ::repo_state_candidates::path_change::PathChange;
 use ::source_data::SourceStat;
-use ::source_files_limits::{read_bounded_source, stat_of};
 use ::source_model::{hash_content, indexed_text};
 
 /// The fork's per-path reconcile in `sync` for `root`/`path`: `tracked_hash` is the stored content hash (`None` when
@@ -24,6 +23,7 @@ use ::source_model::{hash_content, indexed_text};
 /// index (an MPEG transport stream named `.ts`) is `Removed` when tracked, else `Absent`; read failures are
 /// `Unreadable`, keeping its rows.
 pub(super) fn classify_path(
+    sources: &dyn SourceRead,
     root: &Path,
     path: &str,
     tracked_hash: Option<&str>,
@@ -33,15 +33,15 @@ pub(super) fn classify_path(
 ) -> PathChange {
     let full = root.join(path);
     let gone = || if tracked_hash.is_some() { PathChange::Removed } else { PathChange::Absent };
-    if !in_scope || !full.exists() {
+    if !in_scope || !sources.exists(&full) {
         return gone();
     }
     if !never_parsed && tracked_stat.filter(|stat| stat.modified_at != 0).is_some_and(|stat| {
-        fs::metadata(&full).is_ok_and(|metadata| metadata.is_file() && stat_of(&metadata, metadata.len()) == stat)
+        sources.stat(&full).is_ok_and(|current| current == stat)
     }) {
         return PathChange::Unchanged;
     }
-    let source = match read_bounded_source(&full) {
+    let source = match sources.read_bounded_source(&full) {
         Ok(source) => source,
         Err(err) => return PathChange::Unreadable(err.to_string()),
     };

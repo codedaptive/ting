@@ -4,12 +4,15 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+extract-base-control = { path = "../extract-base-control" }
+store-kit = { path = "../store-kit" }
 resolve-store-results = { path = "../resolve-store-results" }
 ccvcslib.workspace = true
-extract-base = { path = "../extract-base" }
 index-data = { path = "../index-data" }
-store = { path = "../store" }
 source-data = { path = "../source-data" }
 
 [dev-dependencies]

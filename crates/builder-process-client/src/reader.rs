@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader};
 use std::process::{Child, ChildStdout};
 use std::sync::Arc;
 use std::time::Instant;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The reader thread of the child of `generation`: each stdout line that is a `BuilderToServer` message goes into
 /// the state while this is still the current child (`apply_message`); other lines are not the protocol and are

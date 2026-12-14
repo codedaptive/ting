@@ -2,8 +2,8 @@
 
 use watch_sync_metadata::is_file_state_current;
 use ::source_data::SourceStat;
-use ::shared::FileRecord;
-use ::shared::Language;
+use shared_model::FileRecord;
+use shared_model::Language;
 
 fn record(size: u64, modified_at: i64) -> FileRecord {
     FileRecord {
@@ -34,4 +34,21 @@ fn a_missing_file_an_untracked_one_or_no_time_is_never_current() {
     assert!(!is_file_state_current(Some(stat), None), "not indexed");
     let timeless = SourceStat { size: 10, modified_at: 0 };
     assert!(!is_file_state_current(Some(timeless), Some(&record(10, 0))), "the platform gave no time");
+}
+
+#[test]
+fn guard_observes_source_metadata() {
+    use std::sync::Arc;
+    let mut sources = source_memory::MemorySource::default();
+    sources.insert("/tree/src/a.rs", "body", 5);
+    sources.insert("/tree/new.rs", "body", 6);
+    let lookup = Arc::new(|rel: &str| {
+        assert!(!rel.starts_with('/'));
+        Some(record(4, 5))
+    });
+    let guard = watch_sync_metadata::metadata_guard(Arc::new(sources), "/tree".into(), lookup);
+    assert!(guard("src/a.rs"));
+    assert!(!guard("src"));
+    assert!(!guard("gone.rs"));
+    assert!(!guard("new.rs"));
 }

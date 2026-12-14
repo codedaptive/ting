@@ -4,7 +4,7 @@ use builder_protocol::EnsureOutcome;
 use builder_seed::{discard_abandoned_index, is_abandoned_index};
 use std::path::Path;
 use std::sync::MutexGuard;
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// Discards the abandoned index of `root` in `folder` (None: the default folder; its key `HoldKey::of(root, folder)`)
 /// with `discard_abandoned_index`, and `is_rebuild_in_progress_in`, another live process's `rebuild.pid` in that

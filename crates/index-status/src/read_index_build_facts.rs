@@ -1,7 +1,7 @@
 //! `read_index_build_facts`: the index build facts read from a reader.
 
-use ::extract_base::EXTRACTION_VERSION;
-use ::store::{IndexRead, StoreError, SyncReads};
+use extract_base_records::EXTRACTION_VERSION;
+use graph_api::{GraphError, IndexRead};
 
 use crate::assemble_index_build_facts::assemble_index_build_facts;
 use crate::index_build_facts::IndexBuildFacts;
@@ -13,7 +13,7 @@ use index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
 /// `index_state`, `indexed_with_version` and `indexed_with_extraction_version` metadata and the reader's last-indexed
 /// time. It reads no file records and runs no framework detection, so it answers when a stored file record does not
 /// decode. Nothing is written; a reader error is returned as is.
-pub fn read_index_build_facts<R: IndexRead + SyncReads + ?Sized>(reader: &R) -> Result<IndexBuildFacts, StoreError> {
+pub fn read_index_build_facts<R: IndexRead + ?Sized>(reader: &R) -> Result<IndexBuildFacts, GraphError> {
     Ok(assemble_index_build_facts(
         reader.metadata(INDEX_STATE_KEY)?.as_deref(),
         reader.metadata(INDEXED_WITH_VERSION_KEY)?.as_deref(),

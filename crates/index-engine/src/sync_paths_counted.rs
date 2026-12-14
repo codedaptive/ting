@@ -1,6 +1,5 @@
 //! `sync_paths_counted`: `sync_paths`, with the not-indexed counts when it walked the whole tree.
 
-use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -14,17 +13,17 @@ use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use crate::sync_repo_counted::sync_repo_counted;
 use index_sync::SyncRun;
 use crate::sync_scope::SyncScope;
-use ::source_files::build_scope_ignore;
+use source_api::SourceIgnore;
 use ::source_model::ScopeIgnore;
 use ::source_data::SourceStat;
-use ::store::IndexCompletion;
-use ::store::Store;
-use ::store::StoreError;
-use index_types::now_ms;
-use ::watcher::ChangeSet;
+use graph_data::IndexCompletion;
+use store_handle::Store;
+use ::store_kit::StoreError;
+use index_time::epoch_ms;
+use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use ::search::SearchSink;
+use search_writer::SearchSink;
 use index_sync::SyncResult;
 
 /// `sync_paths`, which has the full contract, also handing back the not-indexed counts of a whole-tree walk: the
@@ -53,11 +52,15 @@ pub fn sync_paths_counted(
         .chain(&changes.changed)
         .chain(&changes.removed)
         .collect();
+    let supplied;
     let built;
-    let scope = match scope {
-        Some(scope) => scope,
+    let ignored: &dyn Fn(&str) -> bool = match scope {
+        Some(scope) => {
+            supplied = |path: &str| scope.ignores(path);
+            &supplied
+        }
         None => {
-            built = build_scope_ignore(root, &scan, None);
+            built = source_files::DiskSource.build_scope_ignore(root, &scan, None);
             &built
         }
     };
@@ -71,7 +74,7 @@ pub fn sync_paths_counted(
             }
             None => (None, None, false),
         };
-        let in_scope = ScopeVerdict::of(path, root, overrides, scope) == ScopeVerdict::InScope;
+        let in_scope = ScopeVerdict::of(&source_files::DiskSource, path, root, overrides, ignored) == ScopeVerdict::InScope;
         candidates.push(SyncCandidate {
             path: path.to_string(),
             tracked_hash,
@@ -80,11 +83,8 @@ pub fn sync_paths_counted(
             in_scope,
         });
     }
-    let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let mut mark = JobMark::open(store, indexed_at, options.job_step, options.step_begin)?;
-    let mark_failed = Cell::new(false);
-    let healed = store.heal_segment_vocab_if_empty_before(|| mark.mark(true).inspect_err(|_| mark_failed.set(true)));
-    healed.err().filter(|_| mark_failed.get()).map_or(Ok(()), Err)?;
+    let indexed_at = options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now()));
+    let mark = JobMark::open(store, indexed_at, options.job_step, options.step_begin)?;
     let run = SyncRun {
         root,
         store,

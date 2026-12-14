@@ -1,6 +1,6 @@
 //! `refresh_step`: after a sync's sweep, rerun synthesis when the sync resolved.
 
-use ::store::StoreError;
+use graph_api::GraphError;
 use index_types::ResolutionOutcome;
 
 /// The fork's synthesis refresh at the end of a sync (fork `4fdda779`, `src/index.ts`:1824-1834): `refresh`
@@ -14,8 +14,8 @@ use index_types::ResolutionOutcome;
 pub fn refresh_step(
     cancelled: bool,
     resolution: &ResolutionOutcome,
-    refresh: impl FnOnce() -> Result<Option<usize>, StoreError>,
-) -> Result<(), StoreError> {
+    refresh: impl FnOnce() -> Result<Option<usize>, GraphError>,
+) -> Result<(), GraphError> {
     if cancelled || !matches!(resolution, ResolutionOutcome::Ran(_)) {
         return Ok(());
     }

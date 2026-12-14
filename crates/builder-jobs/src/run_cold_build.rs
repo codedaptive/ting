@@ -3,7 +3,8 @@ use crate::runner::panic_message;
 use builder_folder::{index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
 use builder_holds::ServiceShared;
 use host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE};
-use index::{IndexOptions, IndexResult, ProjectIndexError, COLD_BUILD_FILES_PER_BATCH};
+use index_types::{IndexOptions, IndexResult};
+use index_project::{ProjectIndexError, COLD_BUILD_FILES_PER_BATCH};
 use index_data::IndexProgress;
 use shared_paths::canonical_path;
 use shared_git::default_vcs;
@@ -11,9 +12,9 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
-use store::location::database_path_in;
-use watch_sync::WatchSyncError;
-use watcher::project_index::project_scan_config_in;
+use store_location::database_path_in;
+use watch_sync_errors::WatchSyncError;
+use watcher_scope::project_index::project_scan_config_in;
 
 /// Matches `Store::open_writer`'s 30 s (`WRITER_BUSY_TIMEOUT_SECS` is store-private).
 /// Failed cold builds are expensive and `failed_builds` permits retry only after restart.

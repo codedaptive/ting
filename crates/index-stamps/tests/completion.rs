@@ -1,7 +1,7 @@
 use ::source_data::ScanSkipStats;
 use index_stamps::not_indexed_pairs;
 use index_stamps::stamp_index_state;
-use index_types::{new_index_result, IndexResult};
+use index_data::IndexResult;
 
 fn writes_for(result: &IndexResult) -> Vec<(String, String)> {
     let mut writes = Vec::new();
@@ -12,13 +12,13 @@ fn writes_for(result: &IndexResult) -> Vec<(String, String)> {
 #[test]
 fn failure_overrides_a_shortfall_and_completion_counts_all_four_outcomes() {
     for (success, discovered, state) in [(false, 5, "failed"), (true, 5, "partial"), (true, 4, "complete")] {
-        let result = IndexResult {
+        let result: IndexResult = IndexResult {
             success,
             files_indexed: 1,
             files_unsupported: 1,
             files_skipped: 1,
             files_errored: 1,
-            ..new_index_result(discovered, 0.0)
+            ..index_data::IndexResult::new(discovered, 0.0)
         };
         assert_eq!(writes_for(&result), [("index_state".into(), state.into())]);
     }
@@ -50,5 +50,36 @@ fn not_indexed_pairs_records_code_passed_over_data_passed_over_and_ignored_paths
             ],
             "{row}"
         );
+    }
+}
+
+#[test]
+fn rank_skips() {
+    let mut stats = ScanSkipStats::default();
+    assert_eq!(index_stamps::summarize_scan_skips(&stats), (None, None));
+    for ext in ["a", "b", "c", "d", "e", "f"] {
+        stats.unsupported_by_extension.insert(ext.into(), if ext == "f" { 2 } else { 1 });
+    }
+    let (total, top) = index_stamps::summarize_scan_skips(&stats);
+    assert_eq!(total, Some(7));
+    assert_eq!(top.unwrap().into_iter().map(|entry| entry.ext).collect::<Vec<_>>(), ["f", "a", "b", "c", "d"]);
+}
+
+#[test]
+fn finish() {
+    let graph = graph_memory::MemoryGraph::default();
+    for count in [0, 1] {
+        let result: IndexResult = IndexResult { success: true, files_indexed: count, ..index_data::IndexResult::new(count, 0.0) };
+        let counts = not_indexed_pairs(&Default::default());
+        let outcome = index_stamps::finish_index_build(&graph, "absent".as_ref(), None, Some("digest"),
+            &[], &[], &[], &result, if count == 0 { &[] } else { &counts }, |pairs, removed| {
+                assert_eq!(pairs.last(), Some(&("index_state", "complete")));
+                assert!(pairs.contains(&(index_git::SCOPE_DIGEST_KEY, "digest")));
+                assert_eq!(pairs.iter().any(|p| p.0 == index_git::INDEXED_WITH_VERSION_KEY), count > 0);
+                assert_eq!(removed.is_empty(), count == 0);
+                if count > 0 { assert_eq!(removed, index_stamps::NOT_INDEXED_REMOVED_KEYS); }
+                Err("finish failed")
+            });
+        assert_eq!(outcome, Err("finish failed"));
     }
 }

@@ -7,8 +7,8 @@ use std::time::Instant;
 use super::driver_message::DriverMessage;
 use super::driver_shared::DriverShared;
 use super::{SyncRunner, WatchSyncError};
-use index_types::now_ms;
-use ::watcher::FileWatcher;
+use index_time::epoch_ms;
+use watcher_runtime::FileWatcher;
 
 /// Waits for a message or the retry deadline, whichever is first (never polls), then runs every sync that is due,
 /// until a stop or every sender gone. Messages that arrived during a sync are taken in before the next one starts,
@@ -54,7 +54,7 @@ fn run_due(shared: &DriverShared, inbox: &Receiver<DriverMessage>, runner: &mut 
                 return false;
             }
         }
-        let begun = shared.state.lock().unwrap_or_else(|e| e.into_inner()).begin(Instant::now(), now_ms());
+        let begun = shared.state.lock().unwrap_or_else(|e| e.into_inner()).begin(Instant::now(), epoch_ms(std::time::SystemTime::now()));
         let Some(changes) = begun else { return true };
         let scope = shared.watcher.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(FileWatcher::scope);
         let result = runner(&changes, scope.as_deref());

@@ -3,7 +3,7 @@
 mod support;
 use builder_queue::{BuilderQueue, BuilderQueueError, JobKind::*, QueueClock};
 use support::open_queue;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 #[test]
 fn ready_work_is_fifo_within_priority_and_does_not_preempt() {

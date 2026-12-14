@@ -2,7 +2,7 @@
 
 use index_data::UnsupportedExtensionCount;
 use ::source_data::ScanSkipStats;
-use ::shared::locale_compare;
+use ::shared_text::locale_compare;
 
 /// Omits a zero tally; otherwise ranks by descending count, then `locale_compare` to match the fork on printable
 /// ASCII. Control and non-ASCII suffixes use the shared comparator's code-point fallback (known difference 12).

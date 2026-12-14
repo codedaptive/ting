@@ -3,8 +3,8 @@
 use std::collections::HashSet;
 
 use ::resolve_base_resurrect::resurrect_ref_from_dropped_edge;
-use ::shared::UnresolvedReference;
-use ::store::ResolutionEdge;
+use shared_model::UnresolvedReference;
+use store_types::ResolutionEdge;
 
 /// The row ids to delete and the references to store pending in their place, in `candidates`' order (fork
 /// `4fdda779`, `src/extraction/index.ts`:3629-3643). An edge whose source file is in `changed` is skipped: the sync

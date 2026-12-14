@@ -4,27 +4,24 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+index-pool-api = { path = "../index-pool-api" }
+index-time = { path = "../index-time" }
+extract-base-control = { path = "../extract-base-control" }
+extract-base-records = { path = "../extract-base-records" }
+graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model" }
+source-api = { path = "../source-api" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-framework-api = { path = "../resolve-framework-api" }
-resolve-frameworks = { path = "../resolve-frameworks" }
-source-files-limits = { path = "../source-files-limits" }
 index-data = { path = "../index-data" }
-extract = { path = "../extract" }
-extract-base = { path = "../extract-base" }
-index-types = { path = "../index-types" }
-shared = { path = "../shared" }
-store = { path = "../store" }
 source-data = { path = "../source-data" }
-source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
-resolve-base-model = { path = "../resolve-base-model" }
-resolve-framework-api = { path = "../resolve-framework-api" }
-resolve-scope-data = { path = "../resolve-scope-data" }
-index-extract = { path = ".", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
-
-[features]
-test-support = []
+index-pool-api = { path = "../index-pool-api", features = ["contracts"] }
+graph-memory = { path = "../graph-memory" }
+source-memory = { path = "../source-memory" }

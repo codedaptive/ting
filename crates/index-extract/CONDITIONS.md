@@ -1,0 +1,27 @@
+# Conditions
+
+- bounded text → parser receives language and original bytes as text: tests/outcomes.rs::source_rows
+- file record keeps identity, clock, hash and stat: tests/outcomes.rs::source_rows
+- missing reference context → use path and detected language: tests/outcomes.rs::source_rows
+- empty parse → skipped count: tests/outcomes.rs::source_rows
+- kernel defer → deferred: tests/outcomes.rs::errors
+- unsupported kernel or markup → warning: tests/outcomes.rs::errors
+- decode, cancel or parse failure → failed with code: tests/outcomes.rs::errors
+- timeout → record whole milliseconds: tests/outcomes.rs::errors
+- missing timed-out file → no record: tests/outcomes.rs::errors
+- missing path → read error without a record: tests/outcomes.rs::limits
+- oversize file → size warning and no parse: tests/outcomes.rs::limits
+- video transport stream → skip without a record: tests/outcomes.rs::limits
+- empty slice → empty batch: tests/batches.rs::batch_write
+- single file → borrow its rows: tests/batches.rs::batch_write
+- multiple files → one graph write preserving file order: tests/batches.rs::batch_write
+- empty flush → no progress: tests/batches.rs::batch_write
+- failed write → preserve pending buffer and counts: tests/batches.rs::batch_write
+- successful write → clear buffer, count rows and report progress: tests/batches.rs::batch_write
+- reported framework failure → preserve other contributions and append one warning: tests/frameworks.rs::framework_failures_preserve_other_contributions
+- parser failure → omit framework extraction: tests/outcomes.rs::errors
+- successful parse → framework receives matching path, text and language: tests/frameworks.rs::framework_failures_preserve_other_contributions
+- framework nodes → use the file timestamp: tests/frameworks.rs::framework_failures_preserve_other_contributions
+- framework references → preserve order, paths and language: tests/frameworks.rs::framework_failures_preserve_other_contributions
+- abandoned file → keep the build timestamp and charge its timeout: tests/pool.rs::pool_contract
+- full batch rejected by the writer → keep the error and unwritten bundles: tests/pool.rs::pool_contract

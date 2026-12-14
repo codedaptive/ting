@@ -4,13 +4,12 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
-use ::store::Store;
 use index_types::IndexOptions;
 
 /// The fixed inputs of one sync, passed to its steps together.
-pub struct SyncRun<'a> {
+pub struct SyncRun<'a, G> {
     pub root: &'a Path,
-    pub store: &'a Store,
+    pub store: &'a G,
     pub options: &'a IndexOptions<'a>,
     /// The clock reading every record and node written by this sync gets, and the metadata rows' stamp.
     pub indexed_at: i64,

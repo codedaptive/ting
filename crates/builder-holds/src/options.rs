@@ -3,7 +3,7 @@ use builder_queue::QueueClock;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use watch_sync::WatchSyncOptions;
+use watch_sync_hooks::WatchSyncOptions;
 
 /// The fork's `BuilderServiceOptions`, with the queue's state dir and clock.
 #[derive(Clone)]

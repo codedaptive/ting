@@ -4,6 +4,7 @@ mod index_phase;
 mod index_progress;
 mod index_result;
 mod index_timings;
+mod new_index_result;
 mod project_kind;
 mod resolution_outcome;
 mod sync_result;

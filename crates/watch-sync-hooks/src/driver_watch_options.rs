@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use watch_sync_metadata::metadata_guard;
 use watch_sync_schedule::WatchSyncState;
 use super::WatchSyncOptions;
-use index_types::now_ms;
+use index_time::epoch_ms;
 use watcher_policy::WatchOptions;
 
 /// `options.watch` with:
@@ -17,14 +17,15 @@ use watcher_policy::WatchOptions;
 ///   burst those files were in, so no sync would ever clear them, and the degrade reason is the banner from then on.
 ///   The driver's own degrades call it too (their state is already cleared).
 pub fn driver_watch_options(
+    sources: Arc<dyn source_api::SourceRead + Send + Sync>,
     root: &Path,
     options: &WatchSyncOptions,
     state: &Arc<Mutex<WatchSyncState>>,
 ) -> WatchOptions {
     let seen = state.clone();
-    let on_seen = Arc::new(move |rel: &str| seen.lock().unwrap_or_else(|e| e.into_inner()).see(rel, now_ms()));
+    let on_seen = Arc::new(move |rel: &str| seen.lock().unwrap_or_else(|e| e.into_inner()).see(rel, epoch_ms(std::time::SystemTime::now())));
     let is_unchanged = match (&options.indexed_record, options.metadata_guard) {
-        (Some(lookup), true) => Some(metadata_guard(root.to_path_buf(), lookup.clone())),
+        (Some(lookup), true) => Some(metadata_guard(sources, root.to_path_buf(), lookup.clone())),
         _ => None,
     };
     let (cleared, then) = (state.clone(), options.watch.on_degraded.clone());

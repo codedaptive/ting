@@ -5,9 +5,9 @@ use std::collections::HashSet;
 use crate::incoming_edges::incoming_edges;
 use crate::reattach_edges::reattach_edges;
 use crate::replacement_report::ReplacementReport;
-use ::store::EdgeReads;
-use ::store::NodeReads;
-use ::store::StoreError;
+use graph_api::EdgeReads;
+use graph_api::NodeReads;
+use graph_api::GraphError;
 use index_extract::FileBundle;
 
 /// The fork's `storeExtractionResult` for a file a sync extracted again, before the write: reads the edges other
@@ -19,7 +19,7 @@ pub(super) fn prepare_replacement<S: NodeReads + EdgeReads + ?Sized>(
     store: &S,
     bundle: &mut FileBundle,
     rewritten: &HashSet<String>,
-) -> Result<ReplacementReport, StoreError> {
+) -> Result<ReplacementReport, GraphError> {
     let (prior, incoming) = incoming_edges(store, &bundle.path, rewritten)?;
     let (edges, references) = reattach_edges(incoming, &prior, &bundle.nodes);
     let report = ReplacementReport {

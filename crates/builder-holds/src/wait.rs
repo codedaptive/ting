@@ -1,9 +1,9 @@
 use crate::service_shared::ServiceShared;
 use crate::service_state::ServiceState;
-use index::SyncResult;
+use index_sync::SyncResult;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// `await_job_until` with no deadline: waits until job `id` has finished (following each retry the queue gives it, to
 /// the outcome of the last one), the service stops, or `abandon` gives a reason to stop waiting.

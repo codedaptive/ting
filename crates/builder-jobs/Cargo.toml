@@ -4,7 +4,22 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+index-overlay = { path = "../index-overlay" }
+index-project = { path = "../index-project" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+search-writer = { path = "../search-writer" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
+store-schema = { path = "../store-schema" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+watcher-bursts = { path = "../watcher-bursts" }
+watcher-scope = { path = "../watcher-scope" }
 index-data = { path = "../index-data" }
 builder-admission = { path = "../builder-admission" }
 builder-folder = { path = "../builder-folder" }
@@ -16,15 +31,10 @@ builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
 builder-seed = { path = "../builder-seed" }
 host-lock = { path = "../host-lock" }
-index = { path = "../index" }
 search = { path = "../search" }
-shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
-store = { path = "../store" }
 vcs-worktree = { path = "../vcs-worktree" }
-watch-sync = { path = "../watch-sync" }
-watcher = { path = "../watcher" }
 
 [features]
 test-support = []

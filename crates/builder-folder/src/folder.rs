@@ -1,6 +1,6 @@
 use host_lock::writer::writer_pid_path;
 use std::path::{Path, PathBuf};
-use store::location::index_dir_in;
+use store_location::index_dir_in;
 
 /// The data-folder name `folder` gives at `root`, or None when it is the default folder's: `folder` absent or blank,
 /// or resolving (store's `index_dir_in`, which maps an invalid name to the default) to the same directory name

@@ -1,6 +1,6 @@
 //! `DriverMessage`: what reaches the driver's thread.
 
-use ::watcher::ChangeSet;
+use watcher_bursts::ChangeSet;
 
 /// From the watcher's thread (a change set) or the handle (a re-arm's wake-up, a stop).
 pub(super) enum DriverMessage {

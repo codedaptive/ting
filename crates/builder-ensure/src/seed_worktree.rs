@@ -7,10 +7,10 @@ use builder_registry::copy_in_applies;
 use vcs_worktree::working_copy_root;
 use shared_paths::canonical_path;
 use shared_git::default_vcs;
-use shared::sensitive_path::validate_project_path_with_home;
+use shared_paths::sensitive_path::validate_project_path_with_home;
 use std::path::Path;
 use std::sync::MutexGuard;
-use store::location::is_initialized_in;
+use store_location::is_initialized_in;
 
 /// Seeds the folder `path` names from its nearest indexed sibling worktree and answers how that went, all of it in
 /// the index folder `folder` (None: the default folder): the root's key, its lock files, its index and the sibling's

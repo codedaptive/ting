@@ -2,7 +2,7 @@
 
 use crate::index_repo;
 use shared::test_repo::TempDir;
-use ::store::Store;
+use store_handle::Store;
 use index_search::NoSearchSink;
 use index_types::IndexOptions;
 use std::path::Path;

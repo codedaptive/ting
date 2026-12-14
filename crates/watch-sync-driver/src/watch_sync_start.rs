@@ -9,7 +9,7 @@ use super::run_driver::run_driver;
 use super::start_watcher::start_watcher;
 use watch_sync_schedule::WatchSyncState;
 use super::{SyncRunner, WatchSync, WatchSyncOptions};
-use ::watcher::WatchStartError;
+use watcher_events::WatchStartError;
 
 impl WatchSync {
     /// Starts the watcher on `root` (see `FileWatcher::start`: refused when the policy turns watching off, the root
@@ -18,7 +18,7 @@ impl WatchSync {
     pub fn start(root: &Path, options: WatchSyncOptions, runner: SyncRunner) -> Result<WatchSync, WatchStartError> {
         let root = std::fs::canonicalize(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
         let state = Arc::new(Mutex::new(WatchSyncState::new(options.watch.debounce)));
-        let watch = driver_watch_options(&root, &options, &state);
+        let watch = driver_watch_options(Arc::new(source_files::DiskSource), &root, &options, &state);
         let options = WatchSyncOptions { watch, ..options };
         let (messages, inbox) = mpsc::channel();
         let shared = Arc::new(DriverShared { root, options, state, watcher: Mutex::new(None), messages });

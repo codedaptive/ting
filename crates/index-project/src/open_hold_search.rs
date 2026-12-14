@@ -2,11 +2,11 @@
 
 use std::path::Path;
 
-use ::store::Store;
+use store_handle::Store;
 use index_search::check_search;
 use index_search::sink_warning;
-use ::search::search::corpus::search_sidecar_path;
-use ::search::search::corpus::SearchWriter;
+use search_sidecar::search_sidecar_path;
+use search_writer::SearchWriter;
 
 /// Opens a search writer for the sidecar of `store` at `db_path` and checks its stamp (`check_search`). A missing
 /// sidecar, an unstamped one, or one whose stamp is not the store's content revision is rebuilt from the store.

@@ -1,7 +1,7 @@
 //! Map kernel errors to file outcomes.
 
 use crate::file_outcome::FileOutcome;
-use ::extract_base::KernelError;
+use extract_base_control::KernelError;
 
 pub(super) fn kernel_error_outcome(err: &KernelError) -> FileOutcome {
     match err {

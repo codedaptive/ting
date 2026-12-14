@@ -4,15 +4,24 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-index-sync = { path = "../index-sync" }
-index-types = { path = "../index-types" }
+index-data = { path = "../index-data" }
+resolve-store-results = { path = "../resolve-store-results" }
+index-time = { path = "../index-time" }
+source-files = { path = "../source-files" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+watcher-bursts = { path = "../watcher-bursts" }
+watcher-events = { path = "../watcher-events" }
+watcher-runtime = { path = "../watcher-runtime" }
 watch-sync-hooks = { path = "../watch-sync-hooks" }
 watch-sync-schedule = { path = "../watch-sync-schedule" }
-watcher = { path = "../watcher" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+watcher-policy = { path = "../watcher-policy" }
 shared = { path = "../shared", features = ["test-support"] }
 watch-sync-driver = { path = ".", features = ["test-support"] }
 

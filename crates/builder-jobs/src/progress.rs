@@ -1,10 +1,10 @@
 use builder_holds::ServiceShared;
 use builder_protocol::{BuilderPush, BuilderToServer};
-use index::{IndexResult, ResolutionOutcome};
+use index_types::{IndexResult, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
 use std::time::{Duration, Instant};
-use store::StoreError;
-use watch_sync::{classify_store_error, WatchSyncError};
+use store_kit::StoreError;
+use watch_sync_errors::{classify_store_error, WatchSyncError};
 
 /// The last pushed report's phase, its whole percent (`current * 100 / total`, floored; `None` until a report with a
 /// `total` is pushed in that phase), when the last report was pushed, and whether a pulse was pushed yet in this
@@ -81,6 +81,6 @@ pub(crate) fn build_outcome(built: Result<IndexResult, StoreError>) -> Result<()
             ResolutionOutcome::Failed { error } => format!("resolution stopped: {error}"),
             _ => "it did not run to the end".to_string(),
         })),
-        Err(e) => Err(failed(classify_store_error(&e).message().to_string())),
+        Err(e) => Err(failed(classify_store_error(&e.into()).message().to_string())),
     }
 }

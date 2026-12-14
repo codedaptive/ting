@@ -1,5 +1,6 @@
 use std::time::{Duration, Instant};
-use watch_sync_schedule::{WatchSyncState, WatchSyncError, PendingFile, retry_delay};
+use watch_sync_errors::WatchSyncError;
+use watch_sync_schedule::{WatchSyncState, PendingFile, retry_delay};
 use watcher_bursts::ChangeSet;
 
 const BASE: Duration = Duration::from_millis(100);

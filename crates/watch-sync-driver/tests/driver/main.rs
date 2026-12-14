@@ -11,13 +11,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use watch_sync_driver::{SyncRunner, WatchSync};
-use watch_sync_schedule::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 use watch_sync_hooks::WatchSyncOptions;
-use index_types::new_index_result;
-use ::watcher::ChangeSet;
-use index_sync::SyncResult;
-use ::watcher::WatchOptions;
-use ::watcher::WatchProbe;
+use watcher_bursts::ChangeSet;
+use index_data::SyncResult;
+use resolve_store_results::StoreResolution;
+use watcher_policy::WatchOptions;
+use watcher_policy::WatchProbe;
 
 /// The driver tests' debounce: the five backoffs before a degrade add up to 310 ms.
 const FAST: Duration = Duration::from_millis(10);
@@ -77,7 +77,7 @@ fn locked() -> WatchSyncError {
 }
 
 /// A committed sync that did nothing.
-fn synced() -> SyncResult {
+fn synced() -> SyncResult<StoreResolution> {
     SyncResult {
         success: true,
         cancelled: false,
@@ -90,7 +90,7 @@ fn synced() -> SyncResult {
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,
-        extraction: new_index_result(0, 0.0),
+        extraction: index_data::IndexResult::new(0, 0.0),
         warnings: vec![],
     }
 }

@@ -4,9 +4,24 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+resolve-frameworks = { path = "../resolve-frameworks" }
+index-clock-api = { path = "../index-clock-api" }
+index-clock-system = { path = "../index-clock-system" }
+extract-base-control = { path = "../extract-base-control" }
+index-time = { path = "../index-time" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+search-writer = { path = "../search-writer" }
+shared-model = { path = "../shared-model" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+extract-language = { path = "../extract-language" }
+graph-api = { path = "../graph-api" }
+source-api = { path = "../source-api" }
 index-data = { path = "../index-data" }
-extract-base = { path = "../extract-base" }
 index-extract = { path = "../index-extract" }
 index-frameworks = { path = "../index-frameworks" }
 index-git = { path = "../index-git" }
@@ -17,9 +32,7 @@ index-status = { path = "../index-status" }
 index-types = { path = "../index-types" }
 index-workers = { path = "../index-workers" }
 resolve-framework-api = { path = "../resolve-framework-api" }
-search = { path = "../search" }
 shared = { path = "../shared" }
-store = { path = "../store" }
 
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
@@ -29,8 +42,9 @@ source-model = { path = "../source-model" }
 test-support = ["shared/test-support"]
 
 [dev-dependencies]
+index-clock-memory = { path = "../index-clock-memory" }
+graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
 index-build = { path = ".", features = ["test-support"] }
-index-workers = { path = "../index-workers", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }

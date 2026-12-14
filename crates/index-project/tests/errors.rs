@@ -1,6 +1,6 @@
 use ::shared::test_support::TempDir;
-use ::shared::ExtractionError;
-use ::shared::Severity;
+use shared_model::ExtractionError;
+use shared_model::Severity;
 use index_project::update_index_error_log;
 use index_types::IndexResult;
 use index_data::IndexTimings;

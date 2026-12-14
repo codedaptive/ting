@@ -2,7 +2,7 @@ use crate::error::SeedError;
 use crate::ownership::OwnFile;
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
-use store::location::GITIGNORE_CONTENT;
+use store_location::GITIGNORE_CONTENT;
 
 /// The paths of one seed and the files it wrote, which a failed seed removes and nothing else (seed.ts:686-702).
 pub(crate) struct SeedFiles {

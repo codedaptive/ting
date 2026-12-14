@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 use builder_admission::{admit_cold_build, ColdBuildRefusal};
 
 use shared::test_repo::TempDir;
+use ccvcslib::Vcs;
+use vcs_fake::Repository;
 
 // Fork seed.ts:798-809 (4fdda779): moved, then git for a plain root, then unsafe index root, then the
 // project-path check. Admission only reads, so the filesystem root is asked about directly; no row writes to `/`
@@ -13,7 +15,8 @@ fn admit_cold_build_refuses_a_moved_root_a_plain_root_now_in_git_an_unsafe_root_
     let other_home = TempDir::new("admit-other-home");
     let plain = TempDir::new("admit-plain");
     let gained_git = TempDir::new("admit-gained-git");
-    std::fs::create_dir(gained_git.join(".git")).unwrap();
+    let vcs = Repository::default();
+    vcs.make_repository(&gained_git).unwrap();
     let in_git = format!("{} is now inside a git repository", gained_git.display());
     let (home, other_home) = (home.as_path(), other_home.as_path());
     // A refusal for any reason but git, and one for git (the fork's `why === 'git'`, seed.ts:802).
@@ -44,7 +47,7 @@ fn admit_cold_build_refuses_a_moved_root_a_plain_root_now_in_git_an_unsafe_root_
     let wrong: Vec<String> = rows
         .into_iter()
         .filter_map(|(row, root, plain, home, expected)| {
-            let got = admit_cold_build(&root, plain, Some(home));
+            let got = admit_cold_build(&vcs, &root, plain, Some(home));
             (got != expected).then(|| format!("{row}: expected {expected:?}, got {got:?}"))
         })
         .collect();
@@ -67,7 +70,21 @@ fn admit_cold_build_refuses_a_link_to_another_directory_as_moved() {
         link.display()
     );
     assert_eq!(
-        admit_cold_build(&link, true, Some(other_home.as_path())),
+        admit_cold_build(&Repository::default(), &link, true, Some(other_home.as_path())),
         Err(ColdBuildRefusal { git: false, reason: moved })
     );
+}
+
+#[test]
+fn repository_ancestor() {
+    let vcs = Repository::default();
+    let root = TempDir::new("ancestor");
+    let child = root.join("child");
+    std::fs::create_dir(&child).unwrap();
+    vcs.make_repository(&root).unwrap();
+    assert!(admit_cold_build(&vcs, &child, true, None).unwrap_err().git);
+    vcs.calls.borrow_mut().clear();
+    assert!(admit_cold_build(&vcs, &child, false, None).is_ok());
+    assert!(vcs.calls.borrow().is_empty());
+    assert!(!admit_cold_build(&vcs, &root.join("missing"), false, None).unwrap_err().git);
 }

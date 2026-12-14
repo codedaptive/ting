@@ -3,7 +3,7 @@ use crate::rpc::client_rpc;
 use builder_protocol::BuilderRequest;
 use index_data::SyncResult;
 use tool_protocol::PathsSync;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 impl BuilderClient {
     /// `sync_paths_in` in the default index folder.

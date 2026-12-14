@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use ::shared::Node;
+use shared_model::Node;
 
 /// The keys that tell a file's nodes apart across a re-extraction, coarsest first: (kind, name) settles a name the
 /// file defines once; a name defined more than once (the same method on two classes, overloads) is split by

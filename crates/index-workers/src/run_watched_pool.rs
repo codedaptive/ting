@@ -10,8 +10,8 @@ use crate::spawn_watched_worker::spawn_watched_worker;
 use crate::wait_for_head::wait_for_head;
 use crate::watched_pool::WatchedPool;
 use crate::watched_state::WatchedState;
-use crate::pool_clock::PoolClock;
-use crate::pool_events::PoolEvents;
+use index_clock_api::PoolClock;
+use index_pool_api::PoolEvents;
 
 /// Runs `work(i)` for every `i` in `0..count` on `threads` detached threads (at least one), and hands each result to
 /// `events.take(i, result)` on the calling thread in order of `i`. As `run_extraction_pool`: a thread takes item `i`

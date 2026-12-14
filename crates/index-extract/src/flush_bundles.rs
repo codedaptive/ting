@@ -2,12 +2,12 @@
 
 use std::time::Instant;
 
-use index_types::elapsed_ms;
+use index_time::elapsed_ms;
 use crate::file_bundle::FileBundle;
-use index_types::IndexResult;
+use index_data::IndexResult;
 use index_data::{IndexPhase, IndexProgress};
-use ::store::BatchReport;
-use ::store::StoreError;
+use graph_api::BatchReport;
+use graph_api::GraphError;
 
 /// Writes what `buffer` holds with `write`, one call, so one transaction (nothing when it is empty), adds the
 /// store's row counts and the write time to `result`, adds the files to `written`, empties `buffer`, and reports
@@ -15,11 +15,11 @@ use ::store::StoreError;
 /// also deletes the files' old rows in the same transaction.
 pub fn flush_bundles(
     buffer: &mut Vec<FileBundle>,
-    write: &mut dyn FnMut(&[FileBundle]) -> Result<BatchReport, StoreError>,
-    result: &mut IndexResult,
+    write: &mut dyn FnMut(&[FileBundle]) -> Result<BatchReport, GraphError>,
+    result: &mut IndexResult<impl Sized>,
     written: &mut usize,
     progress: &mut dyn FnMut(&IndexProgress),
-) -> Result<(), StoreError> {
+) -> Result<(), GraphError> {
     if buffer.is_empty() {
         return Ok(());
     }

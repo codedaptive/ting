@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use ::search::search::SearchSink;
+use search_writer::SearchSink;
 use crate::sink_call::SinkCall;
-use ::shared::Node;
+use shared_model::Node;
 
 /// Records every call in `calls`, in order, and keeps the last revision `stamp` was given as the one `stamped`
 /// answers. With `failing` set, each call is recorded and then refused (`stamped` too, unrecorded), so a test can

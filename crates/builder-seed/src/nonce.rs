@@ -3,8 +3,8 @@ use builder_folder::index_folder;
 use std::io::Read;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
-use store::location::{classify_db_file, database_path_in, DbFileKind};
-use store::Store;
+use store_location::{classify_db_file, database_path_in, DbFileKind};
+use store_handle::Store;
 
 /// The `project_metadata` key of the seed nonce (the fork's `SEED_NONCE_KEY`, project-registry.ts:408).
 pub const SEED_NONCE_KEY: &str = "seed_nonce";

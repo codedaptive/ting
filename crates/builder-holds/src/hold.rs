@@ -1,12 +1,12 @@
 use builder_folder::folder_key;
 use builder_protocol::BuilderFreshness;
-use search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 use shared_paths::canonical_path;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
-use store::Store;
-use watch_sync::WatchSync;
+use store_handle::Store;
+use watch_sync_driver::WatchSync;
 
 /// A held root: its index open for writing (`store`) with its search sidecar's writer (`search`), `writer.pid` this
 /// process's (`owner`), and the watcher whose change sets queue `watch-sync` jobs (`watch`). Keyed in the service by

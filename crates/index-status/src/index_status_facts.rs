@@ -1,6 +1,6 @@
 //! `IndexStatusFacts`: what status reports about how and when the index was built.
 
-use ::shared::IndexHealth;
+use shared_model::IndexHealth;
 
 use crate::framework_changes::FrameworkChanges;
 use crate::index_state::IndexState;

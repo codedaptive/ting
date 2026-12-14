@@ -4,7 +4,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
 
-use ::extract_base::ExtractCancel;
+use extract_base_control::ExtractCancel;
 
 /// Returns `run()`, with `token` set once `flag` is. Without a flag it only runs `run`. With one, a set flag sets
 /// the token before `run` starts; while `run` works, a scoped thread checks the flag, setting the token when it sees

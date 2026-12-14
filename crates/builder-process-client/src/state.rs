@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::io::Write;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The options, the state behind one lock, and one condition every change is announced on (a child started or
 /// exited, `ready`, a reply, a stop), which every waiter rechecks its own condition after.

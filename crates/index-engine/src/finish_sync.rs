@@ -10,7 +10,9 @@ use index_stamps::NOT_INDEXED_REMOVED_KEYS;
 use ccvcslib::Vcs;
 use ::resolve_base_snapshot::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base_store::StoreContext;
-use ::store::{Store, StoreBatch, StoreError};
+use store_handle::Store;
+use graph_data::StoreBatch;
+use store_kit::StoreError;
 
 /// The end of a sync (server spec rules 52 and 56). A sync that did not succeed (cancelled, or resolution failed)
 /// finishes nothing: an incomplete mark it set stays. A successful sync collects, in this order: on a whole-tree sync
@@ -42,7 +44,7 @@ use ::store::{Store, StoreBatch, StoreError};
 /// finished job recorded, under the incomplete mark when the sync set one (server spec rules 55 and 56). It writes
 /// metadata only, so `Store::content_revision`, the search sidecar's stamp, stays where the sync's row writes left it.
 pub(super) fn finish_sync(
-    run: &SyncRun,
+    run: &SyncRun<'_, store_handle::Store>,
     full: bool,
     git: Option<(&dyn Vcs, &GitIndexSnapshot)>,
     result: &SyncResult,
@@ -87,7 +89,7 @@ pub(super) fn finish_sync(
 /// removes `removed` when `marked`, else one `Store::record_caught_up` of the pairs not stored yet, which also clears
 /// the copied-in mark and removes nothing; with none differing it writes nothing unless the copied-in mark is set, when
 /// it clears the mark alone.
-fn write_finish(run: &SyncRun, pairs: &[(&str, String)], removed: &[&str], marked: bool) -> Result<(), StoreError> {
+fn write_finish(run: &SyncRun<'_, store_handle::Store>, pairs: &[(&str, String)], removed: &[&str], marked: bool) -> Result<(), StoreError> {
     if run.options.job_step {
         advisory(run, pairs);
         return Ok(());
@@ -133,7 +135,7 @@ fn put<'k>(pairs: &mut Vec<(&'k str, String)>, key: &'k str, value: String) {
 }
 
 /// Writes each pair with `Store::set_metadata`, which moves no revision; a write error is dropped.
-fn advisory(run: &SyncRun, pairs: &[(&str, String)]) {
+fn advisory(run: &SyncRun<'_, store_handle::Store>, pairs: &[(&str, String)]) {
     for (key, value) in pairs {
         let _ = run.store.set_metadata(key, value, run.indexed_at);
     }

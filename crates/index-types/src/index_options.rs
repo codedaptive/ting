@@ -2,7 +2,7 @@
 
 use ccvcslib::Vcs;
 use ::source_data::ScanConfig;
-use ::store::StoreError;
+use store_kit::StoreError;
 
 use crate::parallel_resolve_from_env::parallel_resolve_from_env;
 use crate::resolve_workers_from_env::resolve_workers_from_env;
@@ -31,7 +31,7 @@ pub struct IndexOptions<'a> {
     /// The `indexed_at` every record gets, in milliseconds since the epoch; `None` reads the clock once at the
     /// start. Fixed, two builds of the same tree store the same rows.
     pub indexed_at: Option<i64>,
-    /// Whether the stored references are resolved after the writes (`resolve_step`: a `StoreContext` over the store
+    /// Whether the stored references are resolved after the writes (`resolve_scoped_step`: a `StoreContext` over the store
     /// and the root, with a `JsImportResolver`); `false` leaves them pending, and the result says resolution did
     /// not run. A cold build runs callback synthesis only when resolution ran.
     pub resolve: bool,

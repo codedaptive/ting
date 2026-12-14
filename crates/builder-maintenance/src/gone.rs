@@ -4,7 +4,7 @@ use builder_protocol::StepOutcome;
 use builder_registry::sweep_worktrees;
 use shared_git::default_vcs;
 use std::path::Path;
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// The fork's `runHousekeepingPass` for the index builder: `sweep_worktrees` over the service's registry, releasing
 /// each root it tears down from this builder's own holds in every folder (`release_every_hold`; the machine server

@@ -8,11 +8,12 @@ use crate::fold_plan::FoldPlan;
 use crate::fold_start::outside_data_folder;
 use crate::overlay_error::OverlayError;
 use crate::overlay_build_key::FOLD_IN_KEY;
-use index_engine::close_index_state;
+use index_status::close_index_state;
 use index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use index_stamps::NOT_INDEXED_REMOVED_KEYS;
 use ccvcslib::Vcs;
-use ::store::{Store, StoreBatch};
+use store_handle::Store;
+use graph_data::StoreBatch;
 
 /// Records the landed revision in one transaction: the dirty set under `plan.head` (the plan's dirty paths, those
 /// dirty now outside an index data folder of the index kept in `folder` (`outside_data_folder`, as `fold_start`

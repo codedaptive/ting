@@ -2,7 +2,9 @@ use builder_layers::{open_layer_base, read_layer_currency};
 use builder_registry::{register_project, RegisterOptions};
 use index_data::ProjectKind;
 use shared::test_repo::TempDir;
-use store::{location::database_path_in, Store, StoreError};
+use store_location::database_path_in;
+use store_handle::Store;
+use store_kit::StoreError;
 
 #[test]
 fn opening_a_base_never_falls_back_to_another_folders_index() {

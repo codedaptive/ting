@@ -3,14 +3,16 @@ use crate::service_shared::ServiceShared;
 use crate::service_state::ServiceState;
 use crate::wait::await_job;
 use builder_queue::JobKind;
-use index::SyncResult;
+use index_sync::SyncResult;
 use std::path::Path;
 use std::sync::{Arc, Weak};
 use std::time::Duration;
-use store::Store;
-use watch_sync::{SyncRunner, WatchSync, WatchSyncError};
-use watcher::project_index::project_scan_config_in;
-use watcher::{ChangeSet, WatchStartError};
+use store_handle::Store;
+use watch_sync_driver::{SyncRunner, WatchSync};
+use watch_sync_errors::WatchSyncError;
+use watcher_scope::project_index::project_scan_config_in;
+use watcher_bursts::ChangeSet;
+use watcher_events::WatchStartError;
 
 /// Starts a `WatchSync` on `root` with the service's watch options, whose runner queues each change set as a
 /// `watch-sync` job of the hold `key` and waits for it (`queue_watch_sync`), never syncing itself: every write is a

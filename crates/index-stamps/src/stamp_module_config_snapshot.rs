@@ -4,7 +4,7 @@ use std::path::Path;
 
 use ::resolve_base_snapshot::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base_store::StoreContext;
-use ::store::Store;
+use graph_api::ProjectGraph;
 
 /// A successful cold build's module-config stamp, written after resolution (fork `4fdda779`, `src/index.ts`:1020-1025,
 /// called at :900): `resolved_module_config_snapshot` with the snapshot stored under `MODULE_CONFIG_METADATA_KEY` as
@@ -21,7 +21,7 @@ use ::store::Store;
 /// compilation databases: `changed_module_configs` skips them then. Advisory: a failed read of the stored snapshot
 /// counts as none (the fork's try block skips the stamp instead). The stamp goes to `write`, once, with
 /// `MODULE_CONFIG_METADATA_KEY`; the cold build collects it into its finishing write (`finish_index_build`).
-pub(crate) fn stamp_module_config_snapshot(store: &Store, root: &Path, write: &mut dyn FnMut(&str, &str)) {
+pub(crate) fn stamp_module_config_snapshot(store: &dyn ProjectGraph, root: &Path, write: &mut dyn FnMut(&str, &str)) {
     let stored = store.metadata(MODULE_CONFIG_METADATA_KEY).ok().flatten();
     write(
         MODULE_CONFIG_METADATA_KEY,

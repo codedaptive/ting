@@ -1,7 +1,7 @@
 use builder_holds::{HoldKey, ServiceShared};
-use index::project_index::open_hold_search;
-use search::search::corpus::SearchWriter;
-use store::Store;
+use index_project::open_hold_search;
+use search_writer::SearchWriter;
+use store_handle::Store;
 
 /// The search writer of a sync job on the hold of `key` and `generation`, taken before the job writes, so a sidecar
 /// opened here is checked against the content revision `store` has now: the hold's own writer when it keeps one (taken

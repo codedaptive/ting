@@ -1,5 +1,6 @@
 use tool_protocol::{RefusalReason, RefusedPath};
-use index::{path_scope_in, ScopeVerdict};
+use index_project::path_scope_in;
+use index_changes::ScopeVerdict;
 use shared_paths::canonical_path;
 use std::path::{Component, Path, PathBuf};
 

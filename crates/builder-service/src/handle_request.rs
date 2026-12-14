@@ -5,10 +5,10 @@ use builder_ensure::{ensure_root, seed_worktree};
 use builder_holds::{caught_up, release_root, ServiceShared};
 use builder_maintenance::run_maintenance;
 use builder_protocol::{BuilderReply, BuilderRequest, BuilderToServer};
-use index::SyncResult;
+use index_sync::SyncResult;
 use std::path::Path;
 use std::time::Duration;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// Runs `request` for the index folder it names (`folder`; absent is the default folder) and sends its one reply,
 /// whatever happens: `ensure` answers its `EnsureOutcome`, `seedWorktree` its

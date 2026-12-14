@@ -4,8 +4,8 @@ use index_build::index_repo;
 use index_search::{NoSearchSink, RecordingSearchSink, SinkCall};
 use index_types::{IndexOptions, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
-use shared::EdgeKind;
-use store::Store;
+use shared_model::EdgeKind;
+use store_handle::Store;
 use support::project;
 
 #[test]

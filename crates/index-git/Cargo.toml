@@ -4,15 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-api = { path = "../graph-api" }
 graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
 serde_json.workspace = true
-store = { path = "../store" }
 source-data = { path = "../source-data" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+graph-memory = { path = "../graph-memory" }
 shared = { path = "../shared", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
 vcs-steps = { path = "../vcs-steps" }

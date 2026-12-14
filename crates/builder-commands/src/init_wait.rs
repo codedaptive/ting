@@ -5,8 +5,8 @@ use builder_holds::{
 use builder_protocol::InitAnswer;
 use std::path::Path;
 use std::sync::MutexGuard;
-use store::location::is_initialized_in;
-use watch_sync::WatchSyncError;
+use store_location::is_initialized_in;
+use watch_sync_errors::WatchSyncError;
 
 /// Waits, the lock released meanwhile, for the work under way on `key` (`await_work_under_way`): the `Seed` or
 /// `ColdBuild` job of `key` to its end, or, while `key` is in `building` with no such job (an index being closed,

@@ -4,7 +4,7 @@ use builder_folder::{index_folder, read_writer_lock_in, release_writer_lock_in};
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use std::io::{Error, ErrorKind};
 use std::path::Path;
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// The entries of the data folder a clear keeps.
 const KEPT: [&str; 3] = [".gitignore", REBUILD_LOCK_FILE, WRITER_LOCK_FILE];

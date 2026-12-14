@@ -6,7 +6,7 @@ use host_lock::writer::WRITER_LOCK_FILE;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
-use store::Store;
+use store_handle::Store;
 
 /// How long a wait sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);

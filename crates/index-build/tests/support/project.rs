@@ -1,5 +1,5 @@
 use shared::test_repo::TempDir;
-use ::store::Store;
+use store_handle::Store;
 use index_types::IndexOptions;
 
 /// Give each fixture the same pool size, independent of the host's available memory.

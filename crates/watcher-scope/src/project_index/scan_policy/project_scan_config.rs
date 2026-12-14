@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::source_files::load_scan_config;
+use source_api::SourceSettings;
 use ::source_data::ScanConfig;
 
 /// Takes one owned snapshot for this operation. Explicit settings replace the project's settings, even when
@@ -15,6 +15,6 @@ pub fn project_scan_config(
 ) -> ScanConfig {
     match explicit {
         Some(config) => config.clone(),
-        None => load_scan_config(root),
+        None => source_files::DiskSource.load_scan_config(root),
     }
 }

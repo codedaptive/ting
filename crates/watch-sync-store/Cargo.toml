@@ -4,18 +4,21 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-index = { path = "../index" }
+index-engine = { path = "../index-engine" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+search-writer = { path = "../search-writer" }
+store-handle = { path = "../store-handle" }
 watch-sync-errors = { path = "../watch-sync-errors" }
-search = { path = "../search" }
-store = { path = "../store" }
 watcher-bursts = { path = "../watcher-bursts" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+index-search = { path = "../index-search" }
 source-data = { path = "../source-data" }
-watch-sync-hooks = { path = "../watch-sync-hooks" }
 shared = { path = "../shared", features = ["test-support"] }
-watch-sync-driver = { path = "../watch-sync-driver" }
-watcher = { path = "../watcher" }
 source-files = { path = "../source-files" }

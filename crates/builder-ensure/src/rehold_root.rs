@@ -8,7 +8,7 @@ use index_data::ProjectKind;
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use std::path::Path;
 use std::time::Duration;
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// How long a wait sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);

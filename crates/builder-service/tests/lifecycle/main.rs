@@ -9,9 +9,10 @@ use std::{
     sync::{mpsc, Arc},
     time::Duration,
 };
-use store::{location::database_path_in, Store};
-use watch_sync::WatchSyncOptions;
-use watcher::{WatchOptions, WatchProbe};
+use store_location::database_path_in;
+use store_handle::Store;
+use watch_sync_hooks::WatchSyncOptions;
+use watcher_policy::{WatchOptions, WatchProbe};
 
 struct Service {
     builder: BuilderService,

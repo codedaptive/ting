@@ -4,13 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-index-sync = { path = "../index-sync" }
-index-types = { path = "../index-types" }
-shared = { path = "../shared" }
+index-data = { path = "../index-data" }
+resolve-store-results = { path = "../resolve-store-results" }
+index-time = { path = "../index-time" }
+source-api = { path = "../source-api" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+shared-model = { path = "../shared-model" }
 watch-sync-metadata = { path = "../watch-sync-metadata" }
 watch-sync-schedule = { path = "../watch-sync-schedule" }
 watcher-policy = { path = "../watcher-policy" }
 
 [dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
+source-memory = { path = "../source-memory" }

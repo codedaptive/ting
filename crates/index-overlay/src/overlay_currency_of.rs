@@ -2,7 +2,10 @@
 
 use crate::overlay_build_key::{FOLD_IN_KEY, OVERLAY_BUILD_KEY};
 use index_git::INDEXED_AT_COMMIT_KEY;
-use ::store::{IndexCompletion, LayeredStore, StoreError, SyncReads};
+use graph_data::IndexCompletion;
+use store_overlay::LayeredStore;
+use store_kit::StoreError;
+use graph_api::SyncReads;
 
 /// The currency of `layer`, read from its build mark, its own completion (`LayeredStore::own_completion`), its own
 /// commit (`LayeredStore::own_metadata`) and the merged fold key; each read checks the pin first. A stale or missing pin

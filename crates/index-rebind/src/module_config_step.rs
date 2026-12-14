@@ -10,7 +10,7 @@ use ::resolve_base_snapshot::{
     changed_module_configs, module_config_languages, module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
 };
 use ::resolve_base_store::StoreContext;
-use ::store::StoreError;
+use graph_api::GraphError;
 
 /// The fork's module-config check on every sync (fork `4fdda779`, `src/index.ts`:1324-1345): the snapshot of the
 /// config files resolution reads (`module_config_snapshot`, keeping the stored snapshot's keys) is compared with the
@@ -28,10 +28,11 @@ use ::store::StoreError;
 /// and reopening here would spend the change before any sync resolves it.
 /// Returns whether a config changed; a store error while reading or reopening, or from `before_write`, is returned.
 pub fn module_config_step(
-    run: &SyncRun,
+    run: &SyncRun<'_, impl graph_api::ProjectGraph + graph_api::IndexWrite>,
+    edges: &crate::RebindEdges,
     pending: &mut bool,
-    before_write: &mut dyn FnMut() -> Result<(), StoreError>,
-) -> Result<bool, StoreError> {
+    before_write: &mut dyn FnMut() -> Result<(), GraphError>,
+) -> Result<bool, GraphError> {
     if !run.options.resolve {
         return Ok(false);
     }
@@ -43,9 +44,9 @@ pub fn module_config_step(
         before_write()?;
         for language in module_config_languages(&changed) {
             let (ids, references) =
-                plan_rebind(run.store.resolution_edges_by_source_language(language)?, &HashSet::new());
+                plan_rebind((edges.by_language)(language)?, &HashSet::new());
             if !references.is_empty() {
-                run.store.replace_edges_with_references(&ids, &references)?;
+                (edges.replace)(&ids, &references)?;
             }
             run.store.requeue_parked_references_by_language(language, None)?;
         }

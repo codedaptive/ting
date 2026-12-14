@@ -4,7 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+index-changes = { path = "../index-changes" }
+index-project = { path = "../index-project" }
+index-sync = { path = "../index-sync" }
+index-types = { path = "../index-types" }
+store-location = { path = "../store-location" }
+watch-sync-errors = { path = "../watch-sync-errors" }
 index-data = { path = "../index-data" }
 resolve-store-results = { path = "../resolve-store-results" }
 tool-protocol = { path = "../tool-protocol" }
@@ -16,13 +25,10 @@ builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
 builder-seed = { path = "../builder-seed" }
 host-lock = { path = "../host-lock" }
-index = { path = "../index" }
-shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
-store = { path = "../store" }
 vcs-worktree = { path = "../vcs-worktree" }
-watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
+store-handle = { path = "../store-handle" }
 shared = { path = "../shared", features = ["test-support"] }

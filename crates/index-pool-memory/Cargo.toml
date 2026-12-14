@@ -1,0 +1,15 @@
+[package]
+name = "index-pool-memory"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+index-clock-api = { path = "../index-clock-api" }
+index-pool-api = { path = "../index-pool-api" }
+
+[dev-dependencies]
+index-pool-api = { path = "../index-pool-api", features = ["contracts"] }

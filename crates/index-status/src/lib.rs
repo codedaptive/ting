@@ -2,6 +2,9 @@
 
 mod assemble_index_build_facts;
 mod assemble_index_status_facts;
+mod close_index_state;
+mod follow_detected_frameworks;
+mod follow_sync_frameworks;
 mod framework_changes;
 mod framework_changes_since;
 mod index_build_facts;
@@ -17,6 +20,8 @@ mod read_index_build_facts;
 mod read_index_status_facts;
 mod status_facts_inputs;
 
+pub use close_index_state::close_index_state;
+pub use follow_sync_frameworks::follow_sync_frameworks;
 pub use framework_changes::FrameworkChanges;
 pub use index_build_facts::IndexBuildFacts;
 pub use index_state::IndexState;

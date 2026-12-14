@@ -1,6 +1,6 @@
 use std::fmt;
 use std::path::PathBuf;
-use store::StoreError;
+use store_kit::StoreError;
 
 /// The ways `seed_from_sibling` fails (the fork's `seedFromSibling` throws, seed.ts:632-770). A failed seed leaves
 /// the target as it found it, apart from files other processes put there meanwhile and a `.gitignore` it keeps while

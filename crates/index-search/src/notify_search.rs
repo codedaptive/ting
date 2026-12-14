@@ -2,8 +2,8 @@
 
 use crate::sink_warning::sink_warning;
 use crate::stamp_search::stamp_search;
-use ::search::search::SearchSink;
-use ::store::Store;
+use search_writer::SearchSink;
+use graph_api::IndexRead;
 
 /// One sync batch for `search`, run before the job's finish: `begin`, `replace_file` for each of `replaced` with the
 /// nodes `store` now holds for it, `remove_file` for each of `removed`, `stamp` with the store's content revision
@@ -15,7 +15,7 @@ use ::store::Store;
 /// ends the batch without `commit` and is returned as the warning for the result; `None` when the batch was committed
 /// or there was nothing to send.
 pub fn notify_search(
-    store: &Store,
+    store: &dyn IndexRead,
     search: &mut dyn SearchSink,
     replaced: &[String],
     removed: &[String],

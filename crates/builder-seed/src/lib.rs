@@ -30,8 +30,8 @@ pub use staging::{is_dead_staging, staging_name, staging_pid};
 pub fn install_staged(target: &std::path::Path, staged: std::path::PathBuf) -> Result<String, SeedError> {
     let mut files = seed::SeedFiles {
         target: target.to_path_buf(),
-        dir: store::location::index_dir(target),
-        db: store::location::database_path(target),
+        dir: store_location::index_dir(target),
+        db: store_location::database_path(target),
         staged,
         gitignore: None,
         wal: None,

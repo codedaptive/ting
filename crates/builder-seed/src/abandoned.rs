@@ -4,7 +4,7 @@ use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ccvcslib::{OwnRepository, Vcs};
 use shared_git::default_vcs;
 use std::path::Path;
-use store::location::{classify_db_file, database_path_in, DbFileKind};
+use store_location::{classify_db_file, database_path_in, DbFileKind};
 
 /// True when `root`'s own index in `folder` (None is the default folder, `index_folder`) was left behind by a killed
 /// build before its schema: a `rebuild.pid` is there in that folder whose holder is neither this process nor a rebuild

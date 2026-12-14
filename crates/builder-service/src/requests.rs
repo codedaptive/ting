@@ -3,7 +3,7 @@ use crate::service::BuilderService;
 use builder_protocol::{BuilderRequest, BuilderToServer};
 use builder_queue::QueueState;
 use std::sync::mpsc::Receiver;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 impl BuilderService {
     /// Runs `request` on this thread and sends its one reply through `send` (see `handle_request`). An `ensure`

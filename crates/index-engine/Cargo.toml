@@ -4,7 +4,23 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+resolve-frameworks = { path = "../resolve-frameworks" }
+graph-api = { path = "../graph-api" }
+index-time = { path = "../index-time" }
+resolve-store-parallel = { path = "../resolve-store-parallel" }
+graph-data = { path = "../graph-data" }
+search-writer = { path = "../search-writer" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-schema = { path = "../store-schema" }
+watcher-bursts = { path = "../watcher-bursts" }
+extract-language = { path = "../extract-language" }
+index-extract = { path = "../index-extract" }
+source-api = { path = "../source-api" }
 resolve-base-snapshot = { path = "../resolve-base-snapshot" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 resolve-synthesis = { path = "../resolve-synthesis" }
@@ -23,14 +39,11 @@ index-status = { path = "../index-status" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 repo-state-candidates = { path = "../repo-state-candidates" }
-search = { path = "../search" }
-serde_json.workspace = true
-store = { path = "../store" }
-watcher = { path = "../watcher" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 index-build = { path = "../index-build", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

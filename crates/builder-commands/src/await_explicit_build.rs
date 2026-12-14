@@ -3,11 +3,12 @@ use builder_folder::{index_folder, release_writer_lock_in};
 use builder_holds::{await_job_until, detach_progress_request, HoldKey, ServiceShared, ServiceState};
 use builder_queue::JobKind;
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use index::{update_index_error_log, IndexResult};
+use index_project::update_index_error_log;
+use index_types::IndexResult;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
-use store::location::index_dir_in;
-use watch_sync::WatchSyncError;
+use store_location::index_dir_in;
+use watch_sync_errors::WatchSyncError;
 
 /// Does around the `ColdBuild` job of `root`'s index in `key`'s folder what the CLI does around its own write
 /// (cli-index run_init.rs:71-75 and run_index.rs:52-71), answering the build's `IndexResult`: a build that ran but

@@ -6,7 +6,7 @@ use builder_folder::release_writer_lock_in;
 use host_lock::writer::WRITER_LOCK_FILE;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use store::Store;
+use store_handle::Store;
 
 /// Copy `source_db` (the database of the worktree `source`) to `staged` under the fence (the fork's
 /// `fencedSnapshot`, seed.ts:492-534), then its search sidecar under the same fence (`stage_search_sidecar`), and
@@ -51,7 +51,7 @@ fn checkpoint_and_copy(source_db: &Path, staged: &Path) -> Result<(SeedMethod, V
 
 /// The writer `checkpoint_and_copy` checkpoints with: `Store::open_writer`, whose 30 s busy timeout is also how
 /// long the TRUNCATE checkpoint waits on a reader pinning the WAL.
-fn open_checkpoint_writer(source_db: &Path) -> Result<Store, store::StoreError> {
+fn open_checkpoint_writer(source_db: &Path) -> Result<Store, store_kit::StoreError> {
     Store::open_writer(source_db)
 }
 

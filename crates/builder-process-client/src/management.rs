@@ -3,7 +3,7 @@ use crate::rpc::client_rpc;
 use builder_protocol::{BuilderRequest, MaintenanceReport, SeedOutcome};
 use builder_registry::RegisteredProject;
 use index_data::ProjectKind;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 impl BuilderClient {
     /// Request the builder's queue cleanup seam, also used by the maintenance window's first step. The seam is a

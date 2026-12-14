@@ -1,10 +1,10 @@
 //! `compact_search`: fold a search sidecar delta into a new base once it has outgrown its bound.
 
-use ::store::Store;
+use store_handle::Store;
 use index_search::sink_warning;
 use index_search::stamp_batch;
 use index_search::store_nodes;
-use ::search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 
 /// After a sync whose sidecar calls all succeeded, between batches: when `writer` says its delta has outgrown its bound
 /// (`SearchWriter::needs_compact`), compacts it from every node `store` holds now (`store_nodes`), then stamps it with

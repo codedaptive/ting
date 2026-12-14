@@ -2,14 +2,14 @@
 
 use crate::sink_warning::sink_warning;
 use crate::stamp_search::stamp_search;
-use ::search::search::SearchSink;
-use ::store::Store;
+use search_writer::SearchSink;
+use graph_api::IndexRead;
 
 /// After a rebuild of `search` (which clears its stamp), or after a fold's sync (`fold_in`): `begin`, `stamp_search` with `store`'s content revision,
 /// then `commit`, so the stamp is written inside a batch, as a sync's is, and the startup check (`check_search`) can
 /// tell when the sidecar later misses a write of index rows. Returns the warning for the result when a call or the
 /// content revision's read failed.
-pub fn stamp_batch(store: &Store, search: &mut dyn SearchSink) -> Option<String> {
+pub fn stamp_batch(store: &dyn IndexRead, search: &mut dyn SearchSink) -> Option<String> {
     if let Err(err) = search.begin() {
         return Some(sink_warning("begin", &err));
     }

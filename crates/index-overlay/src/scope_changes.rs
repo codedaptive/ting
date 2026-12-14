@@ -3,10 +3,11 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use ::source_files::scan_directory_with_options;
+use source_api::SourceDiscovery;
 use ::source_data::ScanConfig;
 use ::source_data::ScanSkipStats;
-use ::store::{Store, StoreError};
+use store_handle::Store;
+use store_kit::StoreError;
 
 /// The paths whose scope at `folder` differs from what `handle` (the overlay write handle, whose `all_files` is the
 /// stack's merged view) holds, sorted ascending without repeats (spec rule 11: an overlay holds the paths whose scope
@@ -26,7 +27,7 @@ pub(super) fn scope_changes(
     holds: &dyn Fn(&str) -> bool,
     stats: &mut ScanSkipStats,
 ) -> Result<Vec<String>, StoreError> {
-    let walked: BTreeSet<String> = scan_directory_with_options(folder, scan, None, Some(stats)).into_iter().collect();
+    let walked: BTreeSet<String> = source_files::DiskSource.scan_directory_with_options(folder, scan, None, Some(stats)).into_iter().collect();
     let merged: BTreeSet<String> = handle.all_files()?.into_iter().map(|file| file.path).collect();
     let brought_in = walked.difference(&merged);
     let put_out = merged.difference(&walked).filter(|path| holds(path));

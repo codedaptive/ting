@@ -3,8 +3,9 @@ use host_lock::writer::REBUILD_LOCK_FILE;
 use ccvcslib::SiblingWorkingCopy;
 use repo_state_git::SiblingIndex;
 use std::path::Path;
-use store::location::{database_path_in, is_initialized_in};
-use store::{Store, StoreError};
+use store_location::{database_path_in, is_initialized_in};
+use store_handle::Store;
+use store_kit::StoreError;
 
 /// True when the worktree has a database file (`has_database`), it holds an index schema (`initialized`), no
 /// rebuild of it is running (`rebuild_held`), no `rebuild.pid` is in its data directory (`rebuild_pid_file`) and

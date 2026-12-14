@@ -71,10 +71,7 @@
 //! a step of its caller's job sends a stamp-only batch only when it succeeded and its caller's `step_begin` hook set
 //! its mark; a stat refresh moves no content revision, so the sidecar's stamp matches either way.
 
-mod close_index_state;
 mod finish_sync;
-mod follow_detected_frameworks;
-mod follow_sync_frameworks;
 mod job_mark;
 mod module_config_stamp_step;
 mod owned_index_state;
@@ -86,7 +83,6 @@ mod sync_repo;
 mod sync_repo_counted;
 mod sync_scope;
 
-pub use close_index_state::close_index_state;
 pub use sync_paths::sync_paths;
 pub use sync_paths_counted::sync_paths_counted;
 pub use sync_repo::sync_repo;

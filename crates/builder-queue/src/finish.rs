@@ -4,7 +4,8 @@ use crate::job::{JobKind, QueuedJob};
 use crate::queue::BuilderQueue;
 use queuekit::{JobId, ObservationStatus, QueueBackend};
 use std::time::Duration;
-use watch_sync::{retry_delay, WatchSyncError};
+use watch_sync_schedule::retry_delay;
+use watch_sync_errors::WatchSyncError;
 
 impl BuilderQueue {
     /// Finish the running job `id`; the next `lease` may start another. `NotRunning` when `id` is not the running

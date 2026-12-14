@@ -4,7 +4,7 @@ use builder_queue::{JobKind, QueuedJob};
 use std::path::Path;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);

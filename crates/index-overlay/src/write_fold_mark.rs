@@ -1,7 +1,9 @@
 //! `write_fold_mark`: record the fold under way (its old commit and paths) under `FOLD_IN_KEY`.
 
 use crate::overlay_build_key::FOLD_IN_KEY;
-use ::store::{Store, StoreBatch, StoreError};
+use store_handle::Store;
+use graph_data::StoreBatch;
+use store_kit::StoreError;
 
 /// Writes the fold mark, the `{"from", "paths"}` object `read_mark` reads back, under `FOLD_IN_KEY` in one metadata
 /// write with no rows, stamped `updated_at`. A fold that stops before its stamp is folded again from this mark.

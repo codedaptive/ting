@@ -9,8 +9,8 @@ use shared::test_repo::TempDir;
 use vcs_fake::Repository;
 use ccvcslib::Vcs;
 use std::sync::atomic::AtomicBool;
-use store::IndexCompletion;
-use store::Store;
+use graph_data::IndexCompletion;
+use store_handle::Store;
 use support::{project, write};
 
 #[test]

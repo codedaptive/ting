@@ -1,5 +1,5 @@
 use builder_queue::JobKind;
-use shared::iso_utc;
+use shared_text::iso_utc;
 
 /// The kind's serde name (`cold-build`, `watch-sync`, ...), the fork's `JobKind` string.
 pub fn kind_name(kind: JobKind) -> String {

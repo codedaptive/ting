@@ -10,7 +10,7 @@ use std::any::Any;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 use std::time::Duration;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// How long the runner sleeps with nothing waiting: a queued job wakes it at once, so this only bounds a missed
 /// wake-up.

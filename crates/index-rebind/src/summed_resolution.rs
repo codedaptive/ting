@@ -6,12 +6,7 @@ use ::resolve_store_results::StoreResolution;
 /// sizes after the later pass.
 pub(super) fn summed_resolution(first: &StoreResolution, second: StoreResolution) -> StoreResolution {
     let mut stats = second.stats;
-    stats.total += first.stats.total;
-    stats.resolved += first.stats.resolved;
-    stats.unresolved += first.stats.unresolved;
-    for (method, count) in &first.stats.by_method {
-        *stats.by_method.entry(method.clone()).or_default() += count;
-    }
+    resolve_store_results::add_stats(&mut stats, &first.stats);
     StoreResolution {
         stats,
         edges: first.edges + second.edges,

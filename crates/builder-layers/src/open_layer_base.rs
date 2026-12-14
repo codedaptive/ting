@@ -2,8 +2,11 @@ use builder_folder::index_folder;
 use builder_registry::project_layer_of;
 use index_data::ProjectKind;
 use std::path::Path;
-use store::location::database_path_in;
-use store::{LayeredStore, OverlayBase, Store, StoreError};
+use store_location::database_path_in;
+use store_overlay::LayeredStore;
+use graph_api::OverlayBase;
+use store_handle::Store;
+use store_kit::StoreError;
 
 /// How many layers deep a base stack is opened before the open is refused. Registration refuses a loop; this bounds
 /// the recursion should a loop's records exist anyway.

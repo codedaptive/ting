@@ -4,17 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+index-time = { path = "../index-time" }
+extract-base-control = { path = "../extract-base-control" }
+graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model" }
 index-data = { path = "../index-data" }
-extract-base = { path = "../extract-base" }
 index-extract = { path = "../index-extract" }
-index-frameworks = { path = "../index-frameworks" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 index-workers = { path = "../index-workers" }
 resolve-base-resurrect = { path = "../resolve-base-resurrect" }
-shared = { path = "../shared" }
-store = { path = "../store" }
 
 [dev-dependencies]
-index-build = { path = "../index-build", features = ["test-support"] }
+graph-memory = { path = "../graph-memory" }
