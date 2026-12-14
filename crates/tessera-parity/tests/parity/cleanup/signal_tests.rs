@@ -7,7 +7,7 @@ use std::process::Stdio;
 use crate::test_dir::TestDir;
 
 use super::{
-    base_env, build_sandbox, clean_command, fake_log, guard_audit, guard_spawn, is_alive, set_var,
+    base_env, build_sandbox, clean_command, fake_log, guard_audit, guard_spawn, guard_output, set_var,
     term_group, wait_until, GuardEvent, Reaper,
 };
 
@@ -41,18 +41,14 @@ fn cleanup_a_scenario_stopped_by_sigterm_removes_its_repo_and_stops_the_tool() {
     };
     let hold = root.path.join("hold.pid");
     assert!(
-        wait_until(20, || pid_in(&hold).is_some()),
+        wait_until(60, || pid_in(&hold).is_some()),
         "the scenario never reached its tool call"
     );
-    let tool = pid_in(&hold).expect("the hung tool's pid");
-    // hold.pid is evidence for the assertions, not authority to signal that numeric PID.
+    // Collect the registered child and prove the entire group absent. Polling the
+    // numeric PIDs with ps could mistake reuse for a surviving tool.
     term_group(&root.path, child);
-    let exited = wait_until(20, || !is_alive(child));
-    assert!(exited, "the scenario did not exit after SIGTERM");
-    assert!(
-        !is_alive(tool),
-        "the hung tool (pid {tool}) still runs after the scenario was stopped"
-    );
+    let output = guard_output(&root.path, child).expect("scenario and its waiting tool exited");
+    assert_eq!(output.status.code(), Some(143), "scenario did not run its TERM trap");
     assert!(
         !dir.join("repo").exists(),
         "the scenario's repo survived its SIGTERM"

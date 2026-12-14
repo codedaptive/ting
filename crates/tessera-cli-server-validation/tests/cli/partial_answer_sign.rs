@@ -17,7 +17,6 @@ use comparison::*;
 mod outside;
 use outside::*;
 mod hooks;
-use hooks::*;
 mod rows;
 
 use crate::cli_server::Server;

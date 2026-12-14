@@ -10,7 +10,7 @@ use ::store::Store;
 
 use crate::support::write;
 
-const CALLS_PER_FILE: usize = 200;
+pub(super) const CALLS_PER_FILE: usize = 200;
 
 pub(super) fn fixture(root: &Path, files: usize) {
     for i in 0..files {

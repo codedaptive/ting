@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { safe_path } from '../bin/safe_path.mjs';
 import { process_identity } from './process_identity.mjs';
+import { systemProcesses } from './system_processes.mjs';
 import { stop_budget } from './stop_budget.mjs';
 
 // This stop runs once; keep its presentation stage separate from snapshot-local observation/retry state.
@@ -44,7 +45,7 @@ async function terminate(target, context, budget, now, psOptions, role = target?
     if (observe({ postSignalOwned: false }).kind === 'gone') return false;
     budget();
     try {
-      process.kill(target.pid, name);
+      psOptions.table.kill(target.pid, name);
     } catch (error) {
       if (error.code !== 'ESRCH') throw error;
     }
@@ -67,7 +68,7 @@ async function terminate(target, context, budget, now, psOptions, role = target?
         ? { postSignalOwned, unobservedOnUnmatchedRow: true } : { postSignalOwned });
       if (current.kind === 'gone') return;
       unobservedError = current.kind === 'unobserved' ? unobservedError ?? current.error : undefined;
-      await new Promise(resolve => setTimeout(resolve, Math.min(40, budget())));
+      await psOptions.sleep(Math.min(40, budget()));
     } while (now() < until);
   }
   if (unobservedError) {
@@ -91,7 +92,11 @@ async function stop_owned() {
   if (psCapMs !== undefined && (!Number.isSafeInteger(psCapMs) || psCapMs <= 0)) {
     throw new Error('invalid test ps cap');
   }
-  const psOptions = psCapMs === undefined ? {} : { psCapMs };
+  const psOptions = {
+    psCapMs,
+    table: clock?.table ?? systemProcesses,
+    sleep: clock?.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms))),
+  };
   const budget = args.length ? stop_budget(20000, now) : stop_budget();
   const context = {
     fork: process.env.PARITY_FORK,

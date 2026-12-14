@@ -1,6 +1,7 @@
 use super::*;
 
-pub(super) fn zit_cli_partial_implementations_error_has_no_sign() {
+#[test]
+fn zit_cli_partial_implementations_error_has_no_sign() {
     let fixture = shape_project();
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
     settle_index(fixture.root());
@@ -10,7 +11,8 @@ pub(super) fn zit_cli_partial_implementations_error_has_no_sign() {
     assert!(!result.err.contains(PARTIAL_INDEX_SIGN));
 }
 
-pub(super) fn zit_cli_partial_error_has_no_sign() {
+#[test]
+fn zit_cli_partial_error_has_no_sign() {
     let fixture = project();
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
     settle_index(fixture.root());
@@ -83,9 +85,11 @@ fn hook_case(long: bool) {
         );
     }
 }
-pub(super) fn zit_cli_partial_hook() {
+#[test]
+fn zit_cli_partial_hook() {
     hook_case(false);
 }
-pub(super) fn zit_cli_partial_hook_over_cap() {
+#[test]
+fn zit_cli_partial_hook_over_cap() {
     hook_case(true);
 }

@@ -53,26 +53,39 @@ fn partial_command_answers() {
 }
 
 #[test]
-fn outside_paths_errors_and_hooks() {
-    crate::cases::run(&[
-        ("zit_cli_partial_node_outside_full", || outside("node", false)),
-        ("zit_cli_partial_node_outside", || outside("node", true)),
-        ("zit_cli_partial_files_outside_full", || outside("files", false)),
-        ("zit_cli_partial_files_outside", || outside("files", true)),
-        ("zit_cli_partial_grep_outside_full", || outside("grep", false)),
-        ("zit_cli_partial_grep_outside", || outside("grep", true)),
-        ("zit_cli_partial_implementations_outside", || graph_outside("implementations", false)),
-        ("zit_cli_partial_implementations_outside_json", || graph_outside("implementations", true)),
-        ("zit_cli_partial_impact_outside", || graph_outside("impact", false)),
-        ("zit_cli_partial_impact_outside_json", || graph_outside("impact", true)),
-        ("zit_cli_partial_callers_outside", || graph_outside("callers", false)),
-        ("zit_cli_partial_implementations_error_has_no_sign", zit_cli_partial_implementations_error_has_no_sign),
-        ("zit_cli_partial_error_has_no_sign", zit_cli_partial_error_has_no_sign),
-        ("zit_cli_partial_hook", zit_cli_partial_hook),
-        ("zit_cli_partial_hook_over_cap", zit_cli_partial_hook_over_cap),
-        ("zit_prompt_hook_normal_is_quiet", crate::prompt_hook_quiet::zit_prompt_hook_normal_is_quiet),
-        ("zit_prompt_hook_no_daemon_is_quiet", crate::prompt_hook_quiet::zit_prompt_hook_no_daemon_is_quiet),
-        ("zit_prompt_hook_relative_state_dir_is_quiet", crate::prompt_hook_quiet::zit_prompt_hook_relative_state_dir_is_quiet),
-        ("zit_prompt_hook_unverified_older_server_is_quiet", crate::prompt_hook_quiet::zit_prompt_hook_unverified_older_server_is_quiet),
-    ]);
+fn outside_paths_full() {
+    outside_paths(false);
+}
+
+#[test]
+fn outside_paths_sparse() {
+    outside_paths(true);
+}
+
+fn outside_paths(partial: bool) {
+    let fixture = project();
+    if partial {
+        git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+        settle_index(fixture.root());
+    }
+    let _slot = crate::process_slot::process_slot(false);
+    let server = primed(fixture.root());
+    for command in ["node", "files", "grep"] {
+        outside(&server, fixture.root(), command, partial);
+    }
+}
+
+#[test]
+fn implementations_outside() {
+    graph_outside("implementations", "Shape", shape_project(), &[false, true]);
+}
+
+#[test]
+fn impact_outside() {
+    graph_outside("impact", "alpha", project(), &[false, true]);
+}
+
+#[test]
+fn callers_outside() {
+    graph_outside("callers", "alpha", project(), &[false]);
 }

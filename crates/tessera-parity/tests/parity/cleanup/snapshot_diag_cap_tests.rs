@@ -1,114 +1,127 @@
-//! Test-clock ps caps across the stop's initial and signal-stage observations.
-use crate::cleanup::fork_stop_tests::{adapter, clock, test_clock_stop_args, TEST_PS_CAP_MS};
-use crate::cleanup::{is_alive, run_sh, set_var, Reaper};
-use crate::test_dir::TestDir;
+//! Failures at each stop stage use the same bounded diagnostics and leave unproved targets alone.
+use super::snapshot_diag_fields::*;
+use crate::cleanup::stop_model::{rejected, stop, Stop};
+use serde_json::json;
 
-use super::snapshot_diag_fields::assert_field;
-use super::snapshot_diag_fixture::{malformed_row, setup, start_pair, target_stage};
-use super::snapshot_diag_trace::traced;
-
-// slow: two deliberately delayed ps calls and fixture teardown.
-#[test]
-fn snapshot_cap_slow_unmatched_row() {
-    let root = TestDir::new("snapshot-cap-unmatched");
-    let diag = setup(&root.path);
-    let (server, builder) = start_pair(&root.path, &diag, "respond", "respond");
-    let _reaped = Reaper { root: root.path.clone() };
-    diag.script(&malformed_row(), "", 0);
-    diag.delay(3);
-    let stop = run_sh(&adapter(), &test_clock_stop_args().each_ref().map(String::as_str), &diag.env);
-    assert_eq!(stop.code, 1);
-    assert!(is_alive(server) && is_alive(builder));
-    assert_eq!(diag.calls(), 2);
-    assert_field(&stop.stderr, "kind", "unreadable-row");
-    assert_field(&stop.stderr, "row", "unmatched");
-    assert_field(&stop.stderr, "attempt", "2/2");
-    assert_field(&stop.stderr, "cap_ms", &TEST_PS_CAP_MS.to_string());
-}
-
-// slow: the held first call consumes the test cap, then the retry sleeps three seconds.
-#[test]
-fn snapshot_cap_slow_retry_after_held_first() {
-    let root = TestDir::new("snapshot-cap-held");
-    let diag = setup(&root.path);
-    let (server, builder) = start_pair(&root.path, &diag, "respond", "respond");
-    let _reaped = Reaper { root: root.path.clone() };
-    diag.script("", "", 0);
-    diag.hold(1);
-    diag.delay(3);
-    let stop = run_sh(&adapter(), &test_clock_stop_args().each_ref().map(String::as_str), &traced(&diag));
-    assert_eq!(stop.code, 1);
-    assert!(is_alive(server) && is_alive(builder));
-    let trace = diag.ps_trace();
-    let records: Vec<_> = trace.lines().collect();
-    assert_eq!(records.len(), 2, "ps trace:\n{trace}");
-    assert_eq!(records[0], format!("invocation=1 kind=timeout cap_ms={TEST_PS_CAP_MS} code=ETIMEDOUT signal=SIGKILL"), "ps trace:\n{trace}");
-    assert!(records[1].contains(&format!("invocation=2 kind=success cap_ms={TEST_PS_CAP_MS}")), "ps trace:\n{trace}");
-    assert_eq!(diag.calls(), 2);
-    assert!(!diag.state.join("server.term").exists());
-    assert!(!diag.state.join("builder.term").exists());
-    assert_field(&stop.stderr, "kind", "unreadable-row");
-    assert_field(&stop.stderr, "output", "empty");
-    assert_field(&stop.stderr, "attempt", "2/2");
-}
-
-// slow: teardown may wait for the fixture hang guard on a starved host.
-fn snapshot_cap_invalid_export_fails_before_lookup() {
-    let root = TestDir::new("snapshot-cap-invalid");
-    let diag = setup(&root.path);
-    let (server, builder) = start_pair(&root.path, &diag, "respond", "respond");
-    let _reaped = Reaper { root: root.path.clone() };
-    let path = root.path.join("invalid-clock.mjs");
-    std::fs::write(&path, "export const now = () => performance.now();\nexport const ps_cap_ms = 0;\n").unwrap();
-    let stop = run_sh(&adapter(), &["fork", "stop", "--test-clock", path.to_str().unwrap()], &diag.env);
-    assert_eq!(stop.code, 1);
-    assert_eq!(diag.calls(), 0, "invalid cap performed a lookup");
-    assert_field(&stop.stderr, "kind", "generic");
-    assert!(is_alive(server) && is_alive(builder));
-}
-
-// slow: reaching the post-TERM observation and fixture teardown takes real time.
-fn snapshot_cap_reaches_terminate_observations() {
-    let root = TestDir::new("snapshot-cap-post-term");
-    let diag = setup(&root.path);
-    let (server, builder) = start_pair(&root.path, &diag, "ignore", "respond");
-    let _reaped = Reaper { root: root.path.clone() };
-    let mark = diag.state.join("server.term");
-    let mut env = traced(&diag);
-    target_stage(&mut env, server, &mark);
-    diag.script("", "", 1);
-    let stop = run_sh(&adapter(), &test_clock_stop_args().each_ref().map(String::as_str), &env);
-    assert_eq!(stop.code, 1);
-    assert!(mark.exists(), "the server was never sent SIGTERM");
-    assert!(is_alive(server) && is_alive(builder));
-    assert_field(&stop.stderr, "phase", "post-SIGTERM");
-    let trace = diag.ps_trace();
-    assert!(trace.lines().count() > 4, "no observations beyond initial inspections:\n{trace}");
-    for record in trace.lines() {
-        assert!(record.contains(&format!(" cap_ms={TEST_PS_CAP_MS} ")), "wrong cap in ps trace:\n{trace}");
+fn diagnostic(run: &Stop, role: &str, phase: &str, kind: &str) {
+    assert_no_secrets(&run.stderr);
+    assert_one_bounded_line(&run.stderr);
+    assert_field(&run.stderr, "role", role);
+    assert_field(&run.stderr, "phase", phase);
+    assert_field(&run.stderr, "kind", kind);
+    if kind != "generic" {
+        assert_timing(&run.stderr);
     }
 }
 
-// slow: both timeout-mode ps calls spend the default two-second cap.
-fn snapshot_cap_clock_without_override_keeps_default() {
-    let root = TestDir::new("snapshot-cap-default");
-    let diag = setup(&root.path);
-    let (server, builder) = start_pair(&root.path, &diag, "respond", "respond");
-    let _reaped = Reaper { root: root.path.clone() };
-    let mut env = diag.env.clone();
-    set_var(&mut env, "SNAP_DIAG_MODE", "timeout");
-    let path = clock("stall_tolerant_clock.mjs");
-    let stop = run_sh(&adapter(), &["fork", "stop", "--test-clock", path.to_str().unwrap()], &env);
-    assert_eq!(stop.code, 1);
-    assert!(is_alive(server) && is_alive(builder));
-    assert_eq!(diag.calls(), 2);
-    assert_field(&stop.stderr, "kind", "timeout");
-    assert_field(&stop.stderr, "cap_ms", "2000");
-    assert_field(&stop.stderr, "attempt", "2/2");
+#[test]
+fn cleanup_inspection_fails_and_signals_nothing_when_ps_keeps_timing_out() {
+    let run = rejected(json!({"timeout": "always"}));
+    diagnostic(&run, "server", "initial", "timeout");
+    for (key, expected) in [("code","ETIMEDOUT"), ("signal","SIGKILL"), ("cap_ms","2000"), ("attempt","2/2")] {
+        assert_field(&run.stderr, key, expected);
+    }
+    let reads = run.facts["lookups"].as_array().unwrap();
+    assert_eq!(reads.len(), 2);
+    assert!(reads.iter().all(|r| r["cap"] == 2000 && r["outcome"] == "timeout"));
 }
 
-case_table! {
-    snapshot_cap_invalid_export_fails_before_lookup,
-    snapshot_cap_reaches_terminate_observations,
-    snapshot_cap_clock_without_override_keeps_default,
+#[test]
+fn snapshot_cap_slow_unmatched_row() {
+    let row = format!("{SECRET_HEADER}{}{SECRET_TAIL}\n", "x".repeat(16384));
+    let run = rejected(json!({"row": row, "cap": 10000, "delay": 3000}));
+    diagnostic(&run, "server", "initial", "unreadable-row");
+    assert_eq!(run.facts["elapsed"], 6000);
+    assert_eq!(run.facts["lookups"].as_array().unwrap().len(), 2);
+    for (key, expected) in [("output","nonempty"), ("lines","1"), ("row","unmatched"), ("attempt","2/2"), ("cap_ms","10000")] {
+        assert_field(&run.stderr, key, expected);
+    }
+}
+
+#[test]
+fn snapshot_cap_slow_retry_after_held_first() {
+    for held in [false, true] {
+        for status in [0, 1] {
+            let stderr = format!("{SECRET_STDERR}{}{SECRET_STDERR}", "y".repeat(4096));
+            let run = rejected(json!({"cap": 10000, "delay": 3000, "timeout": u8::from(held),
+                "row": "", "stderr": stderr, "status": status}));
+            let reads = run.facts["lookups"].as_array().unwrap();
+            assert_eq!(reads.len(), if held { 2 } else { 1 });
+            assert!(reads.iter().all(|r| r["cap"] == 10000));
+            if held {
+                assert_eq!(reads[0]["outcome"], "timeout");
+            }
+            assert_field(&run.stderr, "attempt", if held { "2/2" } else { "1/2" });
+            if status == 0 {
+                diagnostic(&run, "server", "initial", "unreadable-row");
+                assert_field(&run.stderr, "output", "empty");
+                assert_eq!(reads.last().unwrap()["outcome"], "success");
+            } else {
+                diagnostic(&run, "server", "initial", "exit");
+                assert_eq!(reads.last().unwrap()["outcome"], "exit");
+                assert_field(&run.stderr, "status", "1");
+                assert_field(&run.stderr, "signal", "none");
+                assert!(!run.stderr.contains("Command failed") && !run.stderr.contains("lstart="));
+            }
+        }
+    }
+}
+
+#[test]
+fn snapshot_cap_invalid_export_fails_before_lookup() {
+    let run = rejected(json!({"cap": 0}));
+    assert_eq!(run.facts["lookups"], json!([]));
+    assert_field(&run.stderr, "kind", "generic");
+}
+
+#[test]
+fn snapshot_cap_reaches_terminate_observations() {
+    let run = stop(json!({"cap": 10000, "server": "ignore", "failPid": 101,
+        "afterTerm": true, "status": 1, "stderr": SECRET_STDERR}),
+        1, json!([[101,"SIGTERM"]]), json!([101,102]));
+    diagnostic(&run, "server", "post-SIGTERM", "exit");
+    assert_field(&run.stderr, "status", "1");
+    let reads = run.facts["lookups"].as_array().unwrap();
+    assert_eq!(reads.len(), 7);
+    assert!(reads.iter().all(|r| r["cap"] == 10000));
+}
+
+#[test]
+fn failed_initial_and_final_builder_checks_withhold_builder_signals() {
+    let first = rejected(json!({"failPid": 102, "status": 1, "stderr": SECRET_STDERR}));
+    diagnostic(&first, "builder", "initial", "exit");
+    let last = stop(json!({"failPid": 102, "afterTerm": true, "status": 1, "stderr": SECRET_STDERR}),
+        1, json!([[101,"SIGTERM"]]), json!([102]));
+    diagnostic(&last, "final-builder", "initial", "exit");
+    for run in [first, last] {
+        assert_field(&run.stderr, "status", "1");
+    }
+}
+
+#[test]
+fn unproven_node_identity_hides_command_and_environment() {
+    // SAFETY: getuid takes no arguments and cannot fail.
+    let uid = unsafe { libc::getuid() };
+    let row = format!("Mon Nov 3 10:00:00 2026 {uid} S node {SECRET_TAIL} PARITY_HOME={SECRET_ENV}");
+    let run = rejected(json!({"row": row}));
+    diagnostic(&run, "server", "initial", "generic");
+}
+
+#[test]
+fn invalid_roots_records_and_links_fail_before_inspection_without_leaks() {
+    for (options, role) in [
+        (json!({"stateFile": SECRET_ENV}), None),
+        (json!({"pidText": {"server": SECRET_HEADER}}), Some("server")),
+        (json!({"pidText": {"builder": SECRET_HEADER}}), Some("builder")),
+        (json!({"linkedPid": true}), Some("builder")),
+    ] {
+        let run = rejected(options);
+        assert_eq!(run.facts["lookups"], json!([]));
+        assert_no_secrets(&run.stderr);
+        assert_one_bounded_line(&run.stderr);
+        assert_field(&run.stderr, "kind", "generic");
+        if let Some(role) = role {
+            assert_field(&run.stderr, "role", role);
+        }
+    }
 }

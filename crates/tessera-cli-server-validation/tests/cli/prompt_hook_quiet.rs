@@ -63,15 +63,18 @@ fn indexed_hook(no_daemon: bool) {
     assert!(stdout.trim_end().ends_with("</ccting_context>"), "{stdout:?}");
 }
 
-pub(crate) fn zit_prompt_hook_normal_is_quiet() {
+#[test]
+fn zit_prompt_hook_normal_is_quiet() {
     indexed_hook(false);
 }
 
-pub(crate) fn zit_prompt_hook_no_daemon_is_quiet() {
+#[test]
+fn zit_prompt_hook_no_daemon_is_quiet() {
     indexed_hook(true);
 }
 
-pub(crate) fn zit_prompt_hook_relative_state_dir_is_quiet() {
+#[test]
+fn zit_prompt_hook_relative_state_dir_is_quiet() {
     let _slot = process_slot(false);
     let (project, server) = indexed_fixture();
     let output = hook(server.command(project.root()), project.root());
@@ -84,7 +87,8 @@ pub(crate) fn zit_prompt_hook_relative_state_dir_is_quiet() {
     assert_eq!(output.stderr, b"", "{output:?}");
 }
 
-pub(crate) fn zit_prompt_hook_unverified_older_server_is_quiet() {
+#[test]
+fn zit_prompt_hook_unverified_older_server_is_quiet() {
     let _slot = process_slot(false);
     // The project injects context through a server it can use. The older server below serves the same tools from
     // real indexes, so it would inject too if the hook used it: its silence comes from the version gate.

@@ -207,6 +207,7 @@ roots = [
     "crates/index-types",
     "crates/index-workers",
     "crates/name-segments",
+    "crates/parity-process-fake",
     "crates/project-fake",
     "crates/refactor-candidates",
     "crates/refactor-units",
