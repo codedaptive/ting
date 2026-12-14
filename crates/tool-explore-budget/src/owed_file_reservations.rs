@@ -1,8 +1,9 @@
 //! Hold the payable prefix of lower-ranked promises, or their full cost when testing named-file spare room.
-use crate::{reservation_guarantee, section_overhead, ExploreAllocation, RenderContext, ALLOCATION_POLICY};
+use crate::{reservation_guarantee, section_overhead, ExploreAllocation, ALLOCATION_POLICY};
+use tool_explore_diagnostics::ExploreOutputBudget;
 use tool_explore_rank::ExploreFileGroup;
 pub(crate) fn owed_file_reservations(
-    ctx: &RenderContext<'_>,
+    budget: ExploreOutputBudget,
     files: &[ExploreFileGroup],
     allocation: &ExploreAllocation,
     index: usize,
@@ -13,8 +14,8 @@ pub(crate) fn owed_file_reservations(
         let Some(reserved) = allocation.reserved(&f.path) else {
             continue;
         };
-        let overhead = section_overhead(ctx, f);
-        let need = reservation_guarantee(f, reserved, ctx.budget) + overhead;
+        let overhead = section_overhead(budget, f);
+        let need = reservation_guarantee(f, reserved, budget) + overhead;
         if let Some(left) = budget_left {
             if held.saturating_add(need) > left {
                 let partial = left.saturating_sub(held);

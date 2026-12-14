@@ -5,11 +5,8 @@ use serde_json::{json, Value};
 
 fn check_ignored(file: &str, on_disk: bool) {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join(".gitignore"), "ignored/\n").unwrap();
     repo.project.put(".gitignore", "ignored/\n");
     if on_disk {
-        std::fs::create_dir_all(repo.dir.path.join("ignored")).unwrap();
-        std::fs::write(repo.dir.join(file), "pub fn x() {}\n").unwrap();
         repo.project.put(file, "pub fn x() {}\n");
     }
     let args = json!({"file":file, "language":"rust"});

@@ -1,6 +1,6 @@
 //! The shared synthesized-hop wording, withholding only wiring paths outside the session focus.
-use graph::graph::synthesized_hop::describe_synthesized_hop;
-use shared::Edge;
+use graph_hops::describe_synthesized_hop;
+use shared_model::Edge;
 use tool_support_focus::in_focus;
 pub(crate) fn synth_edge_note(edge: Option<&Edge>, prefixes: Option<&[String]>) -> Option<String> {
     let hop = describe_synthesized_hop(edge)?;

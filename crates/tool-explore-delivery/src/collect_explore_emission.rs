@@ -1,5 +1,5 @@
 //! Build delivery proof from exact disk spans in surviving fences; pointers and byte-altered signatures prove nothing.
-use search::search::js_length;
+use search_text::js_length;
 use tool_protocol::ProjectHandle;
 use tool_explore_budget::FileSection;
 use tool_explore_dedup::merge_ranges;

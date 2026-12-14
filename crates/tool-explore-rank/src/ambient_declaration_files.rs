@@ -1,6 +1,6 @@
 //! Declaration-only damping is a graph probe over candidate files, never a substitute dominant-file policy.
 use tool_protocol::ProjectHandle;
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 use std::collections::HashSet;
 use tool_explore_gather::is_interface_owned_member;
 pub(crate) fn ambient_declaration_files(project: &dyn ProjectHandle, paths: &[String]) -> HashSet<String> {

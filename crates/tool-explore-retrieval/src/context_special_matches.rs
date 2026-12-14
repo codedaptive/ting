@@ -2,8 +2,8 @@
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
 use crate::ContextSpecialEntries;
-use graph::graph::cobol_copybooks::find_named_copybooks;
-use shared::{EdgeKind, NodeKind};
+use graph_copybooks::find_named_copybooks;
+use shared_model::{EdgeKind, NodeKind};
 use std::collections::HashSet;
 pub(super) fn context_special_matches(
     project: &dyn ProjectHandle,

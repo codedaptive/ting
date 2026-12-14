@@ -1,32 +1,15 @@
-use ::tool_protocol::{FreshSync, FreshSyncError};
+use ::tool_protocol::FreshSync;
+use project_fake::session::{restore_source, RecordingSync};
 use ::shared::{Node, NodeKind};
 use ::tool_support::handlers::test_graph::{source_project, symbol};
 use serde_json::{json, Map, Value};
 use std::cell::RefCell;
 use std::path::Path;
-use std::sync::Mutex;
 
 use tool_node_handler::handle_node_in_session;
 
 const INDEXED: &str = "fn target() { indexed_marker }\n";
 const EDITED: &str = "fn target() { edited_marker }\n";
-
-/// Counts the syncs it is asked for; with `catches_up`, each writes the indexed text back to `src/a.rs`, so the file
-/// is level with the index again.
-struct RecordingSync {
-    syncs: Mutex<usize>,
-    catches_up: bool,
-}
-
-impl FreshSync for RecordingSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        *self.syncs.lock().unwrap() += 1;
-        if self.catches_up {
-            std::fs::write(root.join("src/a.rs"), INDEXED).unwrap();
-        }
-        Ok(1)
-    }
-}
 
 fn args(value: Value) -> Map<String, Value> {
     let Value::Object(map) = value else { unreachable!() };
@@ -41,7 +24,7 @@ fn node_answer_catch_up_rows_and_stale_fallback() {
     ];
     // (name, disk text, sync catches up, sync lent, syncs asked, source shown, listed stale)
     tool_protocol::contracts::fresh_sync::immediate(
-        &RecordingSync { syncs: Mutex::new(0), catches_up: false }, Path::new("/repo"), Ok(1),
+        &RecordingSync::new(restore_source("src/a.rs", INDEXED, false)), Path::new("/repo"), Ok(1),
     );
     let rows = [
         ("stale_catch_up_caught_up", EDITED, true, true, 1, true, false),
@@ -62,10 +45,7 @@ fn node_answer_catch_up_rows_and_stale_fallback() {
                 &[],
             );
             std::fs::write(project.root().join("src/a.rs"), on_disk).unwrap();
-            let sync = RecordingSync {
-                syncs: Mutex::new(0),
-                catches_up,
-            };
+            let sync = RecordingSync::new(restore_source("src/a.rs", INDEXED, catches_up));
             let lent_sync = Some(&sync as &dyn FreshSync).filter(|_| lent);
 
             let files = RefCell::default();
@@ -74,7 +54,7 @@ fn node_answer_catch_up_rows_and_stale_fallback() {
 
             let text = &result.content[0].text;
             assert!(!result.is_error, "{mode} {name}: {text}");
-            assert_eq!(*sync.syncs.lock().unwrap(), syncs, "{mode} {name}: {text}");
+            assert_eq!(sync.roots.lock().unwrap().len(), syncs, "{mode} {name}: {text}");
             assert_eq!(text.contains("indexed_marker"), shown, "{mode} {name}: {text}");
             assert!(!text.contains("edited_marker"), "{mode} {name}: {text}");
             assert_eq!(

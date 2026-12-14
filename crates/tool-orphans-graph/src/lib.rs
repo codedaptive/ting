@@ -12,16 +12,14 @@ mod run_state;
 mod span;
 mod swift_group;
 mod type_kinds;
-mod with_details;
+mod cached_nodes;
 
 pub use run_state::RunState;
-pub use with_details::cached_nodes;
+pub use cached_nodes::cached_nodes;
 pub use file_text::file_lines;
 pub use file_text::file_parse;
 pub use file_text::file_text;
-pub use with_details::with_details;
 pub use span::Span;
-pub use span::span_lines;
 pub use load_ancestors::load_ancestors;
 pub use prepare_run::prepare_run;
 pub use span::inside_of;

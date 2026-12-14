@@ -75,7 +75,6 @@ fn assert_stale(result: &Value, file: &str) {
 #[test]
 fn zit_xiu_imports_stale() {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join("pkg/mod.py"), "import changed\n").unwrap();
     repo.project.put("pkg/mod.py", "import changed\n");
     let args = json!({"file":"pkg/mod.py"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
@@ -99,7 +98,6 @@ fn zit_xiu_imports_stale() {
 #[test]
 fn zit_xiu_imports_unindexed_on_disk() {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join("notes.txt"), "notes\n").unwrap();
     repo.project.put("notes.txt", "notes\n");
     let args = json!({"file":"notes.txt"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
@@ -118,10 +116,7 @@ fn zit_xiu_imports_unindexed_on_disk() {
 #[test]
 fn zit_xiu_imports_ignored_on_disk() {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join(".gitignore"), "ignored/\n").unwrap();
     repo.project.put(".gitignore", "ignored/\n");
-    std::fs::create_dir_all(repo.dir.path.join("ignored")).unwrap();
-    std::fs::write(repo.dir.join("ignored/x.rs"), "use a::b;\n").unwrap();
     repo.project.put("ignored/x.rs", "use a::b;\n");
     let args = json!({"file":"ignored/x.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));

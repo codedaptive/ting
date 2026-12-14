@@ -4,9 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-tool-protocol = { path = "../tool-protocol" }
-search = { path = "../search" }
+search-text = { path = "../search-text" }
 serde_json.workspace = true
 tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
 tool-explore-flow = { path = "../tool-explore-flow" }
@@ -14,9 +16,8 @@ tool-explore-gather = { path = "../tool-explore-gather" }
 tool-explore-notes = { path = "../tool-explore-notes" }
 tool-explore-rank = { path = "../tool-explore-rank" }
 tool-explore-session = { path = "../tool-explore-session" }
+tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]
-project-fake = { path = "../project-fake" }
-graph = { path = "../graph" }
-shared = { path = "../shared", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+shared-model = { path = "../shared-model" }

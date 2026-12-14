@@ -33,6 +33,7 @@ pub struct StoreContext<'a> {
     pub(super) store: &'a dyn IndexRead,
     pub(super) sync: &'a dyn SyncReads,
     pub(super) root: PathBuf,
+    pub(super) sources: Option<&'a dyn source_api::SourceAccess>,
     /// Check for failed reads before committing the batch.
     pub errors: ReadErrors,
     pub(super) profile: Mutex<ContextProfile>,
@@ -41,6 +42,15 @@ pub struct StoreContext<'a> {
 }
 
 impl<'a> StoreContext<'a> {
+    /// Resolve module text and file presence against the same sources as the open project.
+    pub fn with_sources(
+        store: &'a dyn graph_api::ProjectGraph,
+        root: impl Into<PathBuf>,
+        sources: &'a dyn source_api::SourceAccess,
+    ) -> Self {
+        Self { sources: Some(sources), ..Self::new(store, root) }
+    }
+
     /// A context over `store`, reading files under `root` (the project root the store's paths are relative to),
     /// with the default memo sizes (`MemoBounds::default()`, the fork's).
     pub fn new(store: &'a dyn graph_api::ProjectGraph, root: impl Into<PathBuf>) -> Self {
@@ -56,6 +66,7 @@ impl<'a> StoreContext<'a> {
             store,
             sync: store,
             root: root.into(),
+            sources: None,
             errors: Default::default(),
             profile: Default::default(),
             memo: Mutex::new(ContextMemo::new(&bounds)),

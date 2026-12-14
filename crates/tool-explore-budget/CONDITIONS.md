@@ -11,3 +11,9 @@
 - Ascii header and body include all section costs → tests/cases/section_cost.rs::ascii_header_and_body_include_all_section_costs
 - Non ascii body is counted in utf16 units not bytes → tests/cases/section_cost.rs::non_ascii_body_is_counted_in_utf16_units_not_bytes
 - Empty body still includes language and fence cost → tests/cases/section_cost.rs::empty_body_still_includes_language_and_fence_cost
+- With no later reservations, the whole remaining envelope after the header is funded → tests/cases/file_render_budget.rs::spending_and_pending_file_reservations_bound_the_current_file
+- A partial reservation counts only if its header and minimum slice fit → tests/cases/file_render_budget.rs::minimum_payable_slice
+- An exhausted envelope saturates remaining space at zero → tests/cases/file_render_budget.rs::minimum_payable_slice
+- Pinned and named files may spend spare room above the ordinary ceiling → tests/cases/file_render_budget.rs::named_and_pinned_can_spend_spare_room
+- An empty group pays the file header and fence without a language tag → tests/cases/file_render_budget.rs::spending_and_pending_file_reservations_bound_the_current_file
+- Header names are deduplicated before applying the symbol cap, including zero → tests/cases/file_render_budget.rs::distinct_header_names_are_capped

@@ -1,46 +1,16 @@
-use shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use tool_explore_flow::resolve_named_flow;
 
-fn func(id: &str, name: &str, path: &str) -> Node {
-    Node {
-        id: id.into(),
-        kind: NodeKind::Function,
-        name: name.into(),
-        qualified_name: name.into(),
-        file_path: path.into(),
-        language: Language::Typescript,
-        start_line: 1,
-        end_line: 3,
-        start_column: 0,
-        end_column: 0,
-        docstring: None,
-        signature: None,
-        visibility: None,
-        is_exported: None,
-        is_async: None,
-        is_static: None,
-        is_abstract: None,
-        decorators: None,
-        type_parameters: None,
-        return_type: None,
-        updated_at: 0,
-    }
-}
+use graph_reader::contracts::rows::{edge, node};
 
 fn call_from_parse_to_emit(line: u32) -> Edge {
-    Edge {
-        source: "a:parse".into(),
-        target: "b:emit".into(),
-        kind: EdgeKind::Calls,
-        metadata: None,
-        line: Some(line),
-        column: None,
-        provenance: None,
-    }
+    edge("a:parse", "b:emit", EdgeKind::Calls, Some(line))
 }
 
 fn two_functions(label: &str, edges: &[Edge]) -> project_fake::FakeProject {
-    let nodes = [func("a:parse", "parse", "src/a.ts"), func("b:emit", "emit", "src/b.ts")];
+    let nodes = [("a:parse", "parse", "src/a.ts"), ("b:emit", "emit", "src/b.ts")].map(|(id, name, path)| {
+        Node { end_line: 3, ..node(id, NodeKind::Function, name, name, path, Language::Typescript, 1) }
+    });
     project_fake::FakeProject::with_rows(label, &graph_api::StoreBatch {
         nodes: &nodes, edges, ..Default::default()
     }).unwrap()
@@ -80,4 +50,12 @@ fn without_a_call_edge_the_names_do_not_chain() {
     let flow = resolve_named_flow(&store, "parse emit", None).expect("resolve");
     assert!(flow.chain.is_empty());
     assert!(flow.call_sites.is_empty());
+}
+
+#[test]
+fn single_token_propagates_pending_errors() {
+    use tool_protocol::ProjectHandle;
+    let project = project_fake::FakeProject::new("/fixture");
+    project.record_error(graph_api::GraphError::ReadOnly);
+    assert!(resolve_named_flow(&project, "alpha", None).is_err());
 }

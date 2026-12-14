@@ -1,7 +1,7 @@
 use crate::explore_fallback_notes::EXPLORE_FALLBACK_NOTES;
 use crate::explore_pointer_line::explore_pointer_line;
 use crate::explore_summary::explore_summary;
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::ExploreAllocation;
 use tool_explore_gather::ExploreGather;
 use tool_explore_rank::RankedExplore;

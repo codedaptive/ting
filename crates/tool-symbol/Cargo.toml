@@ -17,13 +17,11 @@ tool-support-registry = { path = "../tool-support-registry" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-state = { path = "../tool-support-state" }
 tool-support-xiu = { path = "../tool-support-xiu" }
-tool-source-read = { path = "../tool-source-read" }
 tool-protocol = { path = "../tool-protocol" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 
 [dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
 graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

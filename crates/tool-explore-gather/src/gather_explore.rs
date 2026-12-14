@@ -1,9 +1,9 @@
 //! Path pinning, context retrieval and focus-safe named seeding for one explore call.
 use crate::{explore_file_exists, normalize_query_spelling, seed_explore_names, ExploreGather};
-use graph::graph::cobol_copybooks::find_named_copybooks;
-use search::search::paths::{extract_query_paths, QueryPathOptions};
+use graph_copybooks::find_named_copybooks;
+use search_paths::{extract_query_paths, QueryPathOptions};
 use tool_protocol::ProjectHandle;
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::collections::{HashMap, HashSet};
 use tool_explore_retrieval::{find_relevant_context, FindRelevantContextOptions};
 use tool_support_focus::in_focus;

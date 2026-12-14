@@ -2,17 +2,8 @@ use savings_fake::TestSavings;
 use tool_protocol::contracts;
 use std::path::Path;
 use std::sync::Mutex;
-use tool_protocol::{FreshSync, FreshSyncError, SessionCall};
-
-use project_fake::Listing;
-
-struct Sync;
-
-impl FreshSync for Sync {
-    fn sync_now(&self, _: &Path) -> Result<usize, FreshSyncError> {
-        Ok(3)
-    }
-}
+use tool_protocol::SessionCall;
+use project_fake::session::{Listing, RecordingSync};
 
 #[test]
 fn initial() {
@@ -33,10 +24,11 @@ fn context() {
     let account = TestSavings::default();
     let root = Path::new("/repo");
     let call = SessionCall::new(&slot, false, &Listing(&["node"]));
+    let sync = RecordingSync::new(|_| Ok(3));
     let call = call
         .with_cli_index_root(Path::new("/old"))
         .with_cli_folder(Some(" raw "))
-        .with_fresh_sync(&Sync)
+        .with_fresh_sync(&sync)
         .with_cli_index_root(root)
         .with_savings(&account);
     assert_eq!(call.cli_index_root, Some(root));

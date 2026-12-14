@@ -1,15 +1,15 @@
 //! Tests for load_ancestors.
-use tool_orphans_model::test_support::FakeIo;
-use tool_orphans_model::test_support::FakeStore;
+use tool_orphans_fake::FakeIo;
+use tool_orphans_fake::FakeStore;
 use tool_orphans_graph::load_ancestors;
 use tool_orphans_graph::RunState;
 
 #[test]
 fn loads_transitive_parents_and_terminates_cycles() {
     let mut store = FakeStore::default();
-    store.parents.insert("child".into(), vec!["parent".into()]);
-    store.parents.insert("parent".into(), vec!["root".into()]);
-    store.parents.insert("root".into(), vec!["parent".into()]);
+    store.relate("parent", "child", "contains");
+    store.relate("root", "parent", "contains");
+    store.relate("parent", "root", "contains");
     let io = FakeIo::default();
     let mut st = RunState::new(&store, &io);
     load_ancestors(&mut st, &["child".into(), "child".into(), "missing".into()]).unwrap();

@@ -1,4 +1,5 @@
-use crate::xiu_c_fixture::{json_answer, RecordingFreshSync, Repo, SyncingFreshSync};
+use project_fake::session::RecordingSync;
+use crate::xiu_c_fixture::{json_answer, Repo, syncing};
 use ::tool_parse_check_paths::xiu_imports::answer_imports;
 use serde_json::{json, Value};
 fn assert_stale(result: &Value, file: &str) {
@@ -31,14 +32,14 @@ fn assert_missing(result: &Value, file: &str, stale: bool) {
 
 #[test]
 fn zit_xiu_imports_deleted_synced() {
-    let repo = Repo::new();
-    std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
-    let sync = SyncingFreshSync(Default::default(), &repo.project);
+    let mut repo = Repo::new();
+    assert!(repo.project.sources.remove(&repo.project.root.join("src/orphan.rs")));
+    let sync = syncing(&repo.project);
     let args = json!({"file":"src/orphan.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
-    assert!(sync.0.lock().unwrap().contains(&repo.dir.path));
-    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync(Default::default(), &repo.project), &repo.dir.path, Ok(0));
-    tool_protocol::contracts::fresh_sync::immediate(&RecordingFreshSync::default(), &repo.dir.path, Ok(0));
+    assert!(sync.roots.lock().unwrap().contains(&repo.project.root));
+    tool_protocol::contracts::fresh_sync::immediate(&syncing(&repo.project), &repo.project.root, Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&RecordingSync::new(|_| Ok(0)), &repo.project.root, Ok(0));
     assert_missing(&result, "src/orphan.rs", false);
     assert!(result.get("completeness").is_none(), "{result}");
     assert!(result.get("staleFiles").is_none(), "{result}");
@@ -46,12 +47,12 @@ fn zit_xiu_imports_deleted_synced() {
 
 #[test]
 fn zit_xiu_imports_deleted_sync_incomplete() {
-    let repo = Repo::new();
-    std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
-    let sync = RecordingFreshSync::default();
+    let mut repo = Repo::new();
+    assert!(repo.project.sources.remove(&repo.project.root.join("src/orphan.rs")));
+    let sync = RecordingSync::new(|_| Ok(0));
     let args = json!({"file":"src/orphan.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
-    assert!(!sync.0.lock().unwrap().is_empty());
+    assert!(!sync.roots.lock().unwrap().is_empty());
     assert_missing(&result, "src/orphan.rs", true);
     assert_stale(&result, "src/orphan.rs");
 }
@@ -59,13 +60,12 @@ fn zit_xiu_imports_deleted_sync_incomplete() {
 #[test]
 fn zit_xiu_imports_held_ignored_deleted() {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join(".gitignore"), "src/orphan.rs\n").unwrap();
     repo.project.put(".gitignore", "src/orphan.rs\n");
-    std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
-    let sync = RecordingFreshSync::default();
+    assert!(repo.project.sources.remove(&repo.project.root.join("src/orphan.rs")));
+    let sync = RecordingSync::new(|_| Ok(0));
     let args = json!({"file":"src/orphan.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
-    assert_eq!(*sync.0.lock().unwrap(), vec![repo.dir.path.clone()]);
+    assert_eq!(*sync.roots.lock().unwrap(), vec![repo.project.root.clone()]);
     assert_missing(&result, "src/orphan.rs", true);
     assert!(result.get("not_indexed").is_none(), "{result}");
     assert_stale(&result, "src/orphan.rs");
@@ -74,9 +74,11 @@ fn zit_xiu_imports_held_ignored_deleted() {
 #[test]
 fn absent_sources_are_distinguished_from_ignored_and_non_source_paths() {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join(".gitignore"), "ignored/\n").unwrap();
     repo.project.put(".gitignore", "ignored/\n");
+    repo.project.sources.symlink(repo.project.root.join("dangling.rs"), "/missing.rs");
     for (file, not_indexed) in [
+        ("dangling.rs", false),
+        ("imports.rs/child.rs", false),
         ("src/never.rs", false),
         ("pkg/never.py", false),
         ("notes.txt", true),
@@ -101,11 +103,15 @@ fn zit_xiu_imports_never_existing_unsupported() {
 
 #[test]
 fn zit_xiu_imports_outside_root() {
-    let repo = Repo::new();
-    let args = json!({"file":"../outside.rs"});
-    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
-    assert!(result["not_found"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
-    assert_eq!(result["imports"], json!([]));
-    assert!(result.get("hash").is_none(), "{result}");
-    assert!(result.get("files").is_none(), "{result}");
+    let mut repo = Repo::new();
+    repo.project.sources.insert("/outside.rs", "use external;", 1);
+    repo.project.sources.symlink(repo.project.root.join("escape.rs"), "/outside.rs");
+    for file in ["../outside.rs", "escape.rs"] {
+        let args = json!({"file":file});
+        let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+        assert!(result["not_found"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
+        assert_eq!(result["imports"], json!([]));
+        assert!(result.get("hash").is_none(), "{result}");
+        assert!(result.get("files").is_none(), "{result}");
+    }
 }

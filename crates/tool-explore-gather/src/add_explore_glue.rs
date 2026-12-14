@@ -1,6 +1,6 @@
 use tool_protocol::ProjectHandle;
 use crate::ExploreGather;
-use graph::graph::traversal::GraphTraverser;
+use graph_traversal::GraphTraverser;
 use std::collections::HashSet;
 
 pub(crate) fn add_explore_glue(project: &dyn ProjectHandle, g: &mut ExploreGather) {

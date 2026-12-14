@@ -3,9 +3,8 @@ use super::*;
 #[test]
 fn zit_symbol_missing_bare_name_does_not_catch_up() {
     let mut repo = IndexedRepo::new("xiu-symbol-missing-bare", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.dir.join("src/a.rs"), "fn alpha() {}\nfn gamma() {}\n").unwrap();
     repo.project.put("src/a.rs", "fn alpha() {}\nfn gamma() {}\n");
-    let sync = MissedFreshSync::new(Ok(0));
+    let sync = missed(Ok(0));
     let result = call(&repo, json!({"symbol":"unfindable_symbol_xyz"}), Some(&sync));
     assert!(!result.is_error);
     assert_eq!(
@@ -37,7 +36,7 @@ fn check_noncanonical_id(label: &str, absolute: bool) {
     } else {
         "./src/a.rs::alpha".to_string()
     };
-    let sync = MissedFreshSync::new(Ok(0));
+    let sync = missed(Ok(0));
     let answer: Value = serde_json::from_str(&text(&repo, json!({"symbol":query}), Some(&sync))).unwrap();
     assert!(sync.roots.lock().unwrap().is_empty(), "{label}");
     assert_eq!(answer.as_object().unwrap().len(), 3, "{label}");
@@ -65,9 +64,8 @@ fn zit_symbol_id_absolute_reads_as_name() {
 #[test]
 fn zit_symbol_id_unindexed_file() {
     let mut repo = IndexedRepo::new("xiu-symbol-unindexed", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.dir.join("notes.xiuasset"), "asset content\n").unwrap();
     repo.project.put("notes.xiuasset", "asset content\n");
-    let sync = MissedFreshSync::new(Ok(0));
+    let sync = missed(Ok(0));
     let file_answer: Value = serde_json::from_str(&text(
         &repo,
         json!({"file":"notes.xiuasset"}),
@@ -92,15 +90,15 @@ fn zit_symbol_id_unindexed_file() {
 }
 
 fn check_deleted_id(label: &str, caught: bool) {
-    let repo = IndexedRepo::new(label, &[("src/a.rs", ALPHA)]);
-    std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
-    let syncing = SyncingFreshSync(Default::default(), &repo);
-    let missed = MissedFreshSync::new(Ok(0));
+    let mut repo = IndexedRepo::new(label, &[("src/a.rs", ALPHA)]);
+    assert!(repo.project.sources.remove(&repo.root().join("src/a.rs")));
+    let syncing = syncing(&repo);
+    let missed = missed(Ok(0));
     let sync: &dyn ::tool_protocol::FreshSync = if caught { &syncing } else { &missed };
     let answer: Value =
         serde_json::from_str(&text(&repo, json!({"symbol":"src/a.rs::alpha"}), Some(sync))).unwrap();
     if caught {
-        assert_eq!(*syncing.0.lock().unwrap(), [repo.root().to_path_buf()], "{label}");
+        assert_eq!(*syncing.roots.lock().unwrap(), [repo.root().to_path_buf()], "{label}");
     } else {
         assert_eq!(*missed.roots.lock().unwrap(), [repo.root().to_path_buf()], "{label}");
     }
@@ -127,7 +125,6 @@ fn zit_symbol_id_deleted_past_bound() {
 #[test]
 fn zit_symbol_non_utf8_raw_offsets() {
     let mut repo = IndexedRepo::new("xiu-symbol-invalid", &[("src/a.rs", "/* � */ fn after() {}\n")]);
-    std::fs::write(repo.dir.join("src/a.rs"), b"/* \xe2\x82 */ fn after() {}\n").unwrap();
     repo.project.put("src/a.rs", b"/* \xe2\x82 */ fn after() {}\n");
     let answer: Value = serde_json::from_str(&text(&repo, json!({"symbol":"after"}), None)).unwrap();
     assert_eq!(

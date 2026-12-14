@@ -1,6 +1,6 @@
 //! One render loop accounts for every exit path; only completed sections survive to the emission record.
 use crate::{prepare_file_section, restore_suppressed_source};
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::{
     file_render_budget, reservation_guarantee, ExploreAllocation, RenderContext, RenderLedger,
 };
@@ -56,7 +56,7 @@ pub fn render_explore_files(
             }
             continue;
         };
-        let budget = file_render_budget(ctx, files, allocation, &ledger, index, reserved);
+        let budget = file_render_budget(ctx.budget, files, allocation, &ledger, index, reserved);
         let guaranteed = reservation_guarantee(f, reserved, ctx.budget);
         ledger.reserved_so_far += guaranteed;
         ledger.unsettled_soft = reserved - guaranteed;

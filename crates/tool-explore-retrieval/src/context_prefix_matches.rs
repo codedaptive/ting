@@ -1,9 +1,9 @@
 //! Definition prefixes and rough stems are a separate candidate channel.
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
-use search::search::js_length;
-use search::search::scoring::stem_variants;
-use shared::NodeKind;
+use search_text::js_length;
+use search_scoring::stem_variants;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 pub(super) fn context_prefix_matches(
     project: &dyn ProjectHandle,

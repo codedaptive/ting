@@ -4,28 +4,29 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-graph-api = { path = "../graph-api" }
 ccvcslib.workspace = true
-repo-state-worktrees = { path = "../repo-state-worktrees" }
-tool-protocol = { path = "../tool-protocol" }
+graph-api = { path = "../graph-api" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
-store = { path = "../store" }
-tool-orphans-io = { path = "../tool-orphans-io" }
+store-types = { path = "../store-types" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-render = { path = "../tool-orphans-render" }
 tool-orphans-report = { path = "../tool-orphans-report" }
 tool-orphans-run = { path = "../tool-orphans-run" }
-tool-orphans-store = { path = "../tool-orphans-store" }
-tool-support = { path = "../tool-support" }
+tool-protocol = { path = "../tool-protocol" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-checkpoint = { path = "../tool-support-checkpoint" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-registry = { path = "../tool-support-registry" }
+tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
-root-api = { path = "../root-api" }
-tool-support-project = { path = "../tool-support-project" }
+tool-orphans-fake = { path = "../tool-orphans-fake" }
+vcs-fake = { path = "../vcs-fake" }
 project-fake = { path = "../project-fake" }
-tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-server-core-allowlist = { path = "../server-core-allowlist" }
-server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

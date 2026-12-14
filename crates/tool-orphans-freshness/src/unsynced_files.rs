@@ -1,7 +1,7 @@
 //! `unsynced_files`: the changed files the index does not describe, by their content hashes.
 
 use super::is_inside_root;
-use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
+use tool_support_diff::{ChangeStatus, ChangedFile};
 
 /// The rule of the fork's `checkIndexCurrency`, over three lookups by project-relative path: `stored_hash` (the
 /// index's hash, `None` with no file record), `present` (on disk; a followed symlink counts, a dangling one does not)

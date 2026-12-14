@@ -13,5 +13,5 @@ use tool_orphans_report::OrphansOutput;
 pub enum OrphansAnswer {
     Guidance(String),
     ReadGuidance { text: String, why: String, used: Vec<String> },
-    Report { output: OrphansOutput, json: bool },
+    Report { output: OrphansOutput<tool_support_completeness::Completeness>, json: bool },
 }

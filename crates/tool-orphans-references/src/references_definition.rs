@@ -1,6 +1,6 @@
 //! `references_definition`: the MCP definition of `references` (Xiu's B1).
 
-use ::tool_support::handlers::{project_path_property, read_only_annotations};
+use tool_support_arguments::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
 
 /// The definition of Xiu's B1 (server spec rules 57 and 59): every place a symbol's own name is written, by id or

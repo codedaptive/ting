@@ -103,7 +103,7 @@ fn write_answer(
     out: &mut dyn Write,
 ) -> Result<(), String> {
     let json = options.options.contains_key("--json");
-    let stale = stale_files(project.root(), listed.unwrap_or_default());
+    let stale = stale_files(project, listed.unwrap_or_default());
     let members = state_members(state_completeness(states).as_ref(), states, &stale);
     let guidance = match (listed, filter) {
         (None, _) => Some(format!("No files indexed. Run \"{PROGRAM_NAME} index\" first.")),

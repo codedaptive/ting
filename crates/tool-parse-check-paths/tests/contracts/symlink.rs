@@ -1,13 +1,10 @@
-#[cfg(unix)]
 #[test]
 fn imports_use_the_index_key_under_a_symlinked_root() {
     use crate::xiu_c_fixture::{json_answer, Repo};
     use tool_parse_check_paths::xiu_imports::answer_imports;
     let mut repo = Repo::new();
-    let tmp = shared::test_support::TempDir::new("imports-link");
-    let link = tmp.join("link");
-    std::os::unix::fs::symlink(&repo.dir.path, &link).unwrap();
-    repo.project.root = link;
+    repo.project.sources.symlink("/alias", &repo.project.root);
+    repo.project.root = "/alias".into();
     let args = serde_json::json!({"file": "imports.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
     assert_eq!(result["file"], "imports.rs");

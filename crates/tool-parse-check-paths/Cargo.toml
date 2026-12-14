@@ -9,7 +9,6 @@ kind = "logic"
 
 [dependencies]
 extract-imports = { path = "../extract-imports" }
-graph-disk = { path = "../graph-disk" }
 shared-model = { path = "../shared-model" }
 tool-support-answers = { path = "../tool-support-answers" }
 tool-support-arguments = { path = "../tool-support-arguments" }
@@ -19,7 +18,6 @@ tool-support-registry = { path = "../tool-support-registry" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-state = { path = "../tool-support-state" }
 tool-support-xiu = { path = "../tool-support-xiu" }
-tool-source-read = { path = "../tool-source-read" }
 resolve-base-paths = { path = "../resolve-base-paths" }
 resolve-paths = { path = "../resolve-paths" }
 resolve-rust-layout = { path = "../resolve-rust-layout" }
@@ -29,7 +27,6 @@ repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 
 [dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
 graph-api = { path = "../graph-api" }
 graph-data = { path = "../graph-data" }
 source-model = { path = "../source-model" }

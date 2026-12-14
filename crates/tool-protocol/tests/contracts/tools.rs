@@ -1,4 +1,4 @@
-use project_fake::Listing;
+use project_fake::session::Listing;
 use project_fake::Table;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};

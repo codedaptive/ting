@@ -4,4 +4,5 @@
 /// `OrphansStore` over borrowed node, edge and reference reads. It owns nothing: dropping it leaves the reads open.
 pub struct OrphansStoreOver<'a, R: ?Sized> {
     pub(super) reads: &'a R,
+    pub(super) reference_tail: fn(&str, Option<&str>) -> String,
 }

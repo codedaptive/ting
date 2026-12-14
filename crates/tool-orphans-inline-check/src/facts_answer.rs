@@ -1,18 +1,13 @@
 //! `facts_answer`: C3's verdict for a function whose inline facts were read, with its call sites (server spec rules
 //! 57 and 64).
-//!
-//! It reads the index and files on disk, so it has no unit test: crates/tessera/tests/tools/xiu_inline_check.rs
-//! (`zit_xiu_inline_check_rust`, `zit_xiu_inline_check_side_effect`, `zit_xiu_inline_check_stale_call_site` and
-//! the rest) proves it.
 
 use super::call_sites::call_sites;
 use super::inline_verdict;
 use tool_orphans_verdict::reason_word;
-use tool_orphans_io::{search_project, ProjectIo};
 use tool_orphans_references::references::{find_references, Place};
-use tool_orphans_store::orphans_store_over;
 use ::extract::{InlineBody, InlineReason};
 use ::graph::disk::path_within_root;
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, used_records};
@@ -35,10 +30,10 @@ pub(super) fn facts_answer(
     id: &str,
     reasons: &[InlineReason],
     body: Option<InlineBody>,
+    store: &dyn OrphansStore,
+    io: &dyn OrphansIo,
 ) -> OneStateAnswer {
-    let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
-    let io = ProjectIo { root: project.root(), search: &search };
-    let places = match find_references(&orphans_store_over(project.graph()), &io, &target.id) {
+    let places = match find_references(store, io, &target.id) {
         Ok(places) => places,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
     };

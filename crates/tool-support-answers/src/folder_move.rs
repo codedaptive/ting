@@ -4,7 +4,7 @@
 //! and `tool_explore_copied_in.rs` proves the copied-in case through explore's settled read.
 
 use ::tool_protocol::ProjectHandle;
-use ::store::LayerState;
+use graph_data::LayerState;
 
 use tool_support_revision::{folder_revision_moved, RevisionMove};
 

@@ -12,9 +12,14 @@ fn indexed_bytes() {
         bytes: None,
     };
     assert_eq!(indexed_text("a.ts", &source).unwrap(), "ccting:oversize:1048577");
+    assert_eq!(indexed_hash(&source), hash_content("ccting:oversize:1048577"));
+    source.stat.size = 0;
     source.bytes = Some(vec![]);
+    assert_eq!(indexed_hash(&source), hash_content(""));
     assert_eq!(indexed_text("a.ts", &source).unwrap(), "");
+    source.stat.size = 1;
     source.bytes = Some(vec![0xff]);
+    assert_eq!(indexed_hash(&source), hash_content("�"));
     assert_eq!(indexed_text("a.rs", &source).unwrap(), "�");
     let mut bytes = vec![0; MPEG_TS_SNIFF_BYTES];
     for i in (0..bytes.len()).step_by(188) {

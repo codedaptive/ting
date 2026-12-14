@@ -3,7 +3,7 @@
 use crate::revision_move::RevisionMove;
 use ccvcslib::Vcs;
 use std::path::Path;
-use store::LayerState;
+use graph_data::LayerState;
 
 /// The move when the top layer (`states[0]`) records a revision and the folder's `HEAD` at `root` differs from it
 /// (server spec rule 55: a branch switch or a checkout). Both are compared as full ids, trimmed. A `HEAD` that cannot

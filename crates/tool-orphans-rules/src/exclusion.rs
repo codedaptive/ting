@@ -9,7 +9,7 @@ use tool_orphans_graph::RunState;
 use super::member_check::used_container;
 use tool_orphans_model::OrphanNode;
 use std::collections::HashMap;
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Names the constructor exclusion applies to.
 const CONSTRUCTOR_NAMES: [&str; 4] = ["constructor", "init", "__init__", "new"];
@@ -21,7 +21,7 @@ pub fn exclusion(
     st: &mut RunState<'_>,
     s: &OrphanNode,
     external_by_type: &HashMap<String, Vec<String>>,
-) -> Result<Exclusion, StoreError> {
+) -> Result<Exclusion, GraphError> {
     if is_test(st, s)? {
         return Ok(Exclusion::Test);
     }

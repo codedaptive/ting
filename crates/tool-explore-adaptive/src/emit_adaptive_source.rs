@@ -1,6 +1,6 @@
 //! Emit selected bodies and capped signatures in source order, without changing the disk bytes of real spans.
 use crate::{adaptive_signature, adaptive_signature_line, AdaptiveBodies, AdaptiveSource};
-use shared::Node;
+use shared_model::Node;
 use tool_explore_notes::elided_body_note;
 use tool_explore_session::ExploreLineRange;
 use tool_explore_source::{SourcePart, SourceView};

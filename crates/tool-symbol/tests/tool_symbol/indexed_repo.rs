@@ -1,45 +1,40 @@
 use graph_api::StoreBatch;
-use shared::test_support::TempDir;
+use tool_protocol::ProjectHandle;
 use shared_model::{FileRecord, Language, Node};
 use std::path::Path;
 use project_fake::{node, record, FakeProject};
 
 pub struct IndexedRepo {
-    pub dir: TempDir,
     pub project: FakeProject,
 }
 
 impl IndexedRepo {
     pub fn new(label: &str, files: &[(&str, &str)]) -> Self {
-        let dir = TempDir::new(label);
-        for (path, text) in files {
-            let full = dir.join(path);
-            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
-            std::fs::write(full, text).unwrap();
+        let root = Path::new("/symbols").join(label);
+        let mut seed = FakeProject::new(&root);
+        for &(path, text) in files {
+            seed.sources.insert(root.join(path), text, 1000);
         }
-        let (files, nodes) = rows(&dir.path);
-        let mut project = FakeProject::with_rows(&dir.path, &StoreBatch {
+        let (files, nodes) = rows(&seed);
+        let mut project = FakeProject::with_rows(root, &StoreBatch {
             files: &files, nodes: &nodes, ..Default::default()
         }).unwrap();
-        for row in files {
-            let path = dir.join(&row.path);
-            project.sources.insert(&path, std::fs::read(&path).unwrap(), 1000);
-        }
-        Self { dir, project }
+        project.sources = std::mem::take(&mut seed.sources);
+        Self { project }
     }
 
-    pub fn root(&self) -> &Path { &self.dir.path }
+    pub fn root(&self) -> &Path { self.project.root() }
 }
 
 // The fixtures contain one-line Rust functions, sometimes inside an impl.
-pub fn rows(root: &Path) -> (Vec<FileRecord>, Vec<Node>) {
+pub fn rows(project: &FakeProject) -> (Vec<FileRecord>, Vec<Node>) {
     let mut files = Vec::new();
     let mut nodes = Vec::new();
-    for entry in std::fs::read_dir(root.join("src")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|ext| ext != "rs") { continue; }
-        let file = format!("src/{}", path.file_name().unwrap().to_string_lossy());
-        let text = String::from_utf8_lossy(&std::fs::read(path).unwrap()).into_owned();
+    let sources = project.sources();
+    for file in sources.scan_directory(project.root(), &Default::default()) {
+        if !file.ends_with(".rs") { continue; }
+        let bytes = sources.read_unbounded_source(&project.root().join(&file)).unwrap();
+        let text = String::from_utf8_lossy(&bytes);
         let mut owner = None;
         let start = nodes.len();
         for (i, line) in text.lines().enumerate() {

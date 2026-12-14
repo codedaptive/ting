@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;
 use crate::xiu_session::{
-    call, text, MissedFreshSync, SyncingFreshSync, ALPHA, ALPHA_HASH, SHIFTED,
+    call, text, missed, syncing, ALPHA, ALPHA_HASH, SHIFTED,
     SHIFTED_HASH,
 };
 
@@ -16,8 +16,8 @@ pub fn index_state(_repo: &IndexedRepo, writes: u64) -> Value {
 #[test]
 fn zit_symbol_single_match() {
     let repo = IndexedRepo::new("xiu-symbol-single", &[("src/a.rs", ALPHA)]);
-    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync(Default::default(), &repo), repo.root(), Ok(0));
-    tool_protocol::contracts::fresh_sync::immediate(&MissedFreshSync::new(Ok(0)), repo.root(), Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&syncing(&repo), repo.root(), Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&missed(Ok(0)), repo.root(), Ok(0));
     for (name, query, expected) in [(
         "by-name",
         "alpha",
@@ -82,9 +82,8 @@ fn zit_symbol_id_and_qualified_name() {
 #[test]
 fn zit_symbol_stale_caught_up() {
     let mut repo = IndexedRepo::new("xiu-symbol-caught-up", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.dir.join("src/a.rs"), SHIFTED).unwrap();
     repo.project.put("src/a.rs", SHIFTED);
-    let sync = SyncingFreshSync(Default::default(), &repo);
+    let sync = syncing(&repo);
     let answer: Value =
         serde_json::from_str(&text(&repo, json!({"symbol":"alpha"}), Some(&sync))).unwrap();
     assert_eq!(
@@ -93,7 +92,7 @@ fn zit_symbol_stale_caught_up() {
         "start_line":3, "end_line":3, "start_byte":2, "end_byte":15, "hash":SHIFTED_HASH, "source":"fn alpha() {}",
         "indexState":index_state(&repo, 2)})
     );
-    assert_eq!(*sync.0.lock().unwrap(), [repo.root().to_path_buf()]);
+    assert_eq!(*sync.roots.lock().unwrap(), [repo.root().to_path_buf()]);
 }
 
 #[test]
@@ -105,9 +104,8 @@ fn zit_symbol_stale_past_bound() {
         ("bare", None),
     ] {
         let mut repo = IndexedRepo::new(name, &[("src/a.rs", ALPHA)]);
-        std::fs::write(repo.dir.join("src/a.rs"), SHIFTED).unwrap();
         repo.project.put("src/a.rs", SHIFTED);
-        let missed = result.map(MissedFreshSync::new);
+        let missed = result.map(missed);
         let answer: Value = serde_json::from_str(&text(
             &repo,
             json!({"symbol":"alpha"}),

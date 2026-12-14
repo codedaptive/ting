@@ -3,7 +3,7 @@
 //! (crates/tessera/tests/tools/tool_index_state.rs) prove it.
 
 use tool_protocol::ProjectHandle;
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 
 
 /// The records (`file_by_path`, through the graph's store) of the distinct `paths`, first seen first, for the stale

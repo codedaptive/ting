@@ -27,6 +27,8 @@ fn edits_and_unknown_fingerprints_always_reserve_the_source() {
         response_bytes: 40,
     });
     let prior = state.for_project("/a").unwrap();
+    assert!(served_ranges_for_file(None, "a.rs", &file_fingerprint("first")).is_empty());
+    assert!(served_ranges_for_file(Some(&prior), "a.rs", "").is_empty());
     assert_eq!(served_ranges_for_file(Some(&prior), "a.rs", &file_fingerprint("first")).len(), 1);
     assert!(served_ranges_for_file(Some(&prior), "a.rs", &file_fingerprint("edited")).is_empty());
     assert!(served_ranges_for_file(Some(&prior), "other.rs", &file_fingerprint("first")).is_empty());

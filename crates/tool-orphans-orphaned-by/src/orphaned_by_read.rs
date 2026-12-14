@@ -1,17 +1,15 @@
 //! `orphaned_by_read`: one orphaned-by answer read in one state of the index (server spec rules 57 and 61).
-//!
-//! It reads the index and the files on disk, so it has no unit test. The integration tests in
-//! crates/tessera/tests/tools/xiu_orphaned_by.rs prove it.
 
 use super::set_candidates::set_candidates;
-use tool_orphans_io::{search_project, ProjectIo};
 use crate::orphaned_by::find_orphaned_by;
-use tool_orphans_store::orphans_store_over;
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use ::tool_protocol::ProjectHandle;
-use ::shared::Node;
-use ::tool_support::completeness::{nodes_completeness, reason_details, used_records, ReasonKind};
-use ::tool_support::handlers::xiu::{files_json, SymbolId};
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use shared_model::Node;
+use tool_support_completeness::{nodes_completeness, reason_details, ReasonKind};
+use tool_support_state::used_records;
+use tool_support_xiu::{files_json, SymbolId};
+use tool_support_arguments::tool_failure;
+use tool_support_answers::OneStateAnswer;
 use serde_json::{json, Value};
 
 /// The answer for the looked-up set `looked_up`, each member read again in this state (kept as looked up when it is
@@ -20,14 +18,17 @@ use serde_json::{json, Value};
 /// symbols' files (`files_json`). Its completeness is `nodes_completeness` over the members and the orphaned
 /// symbols, with the not-run reason when the text search could not run; its used files are the same files. A
 /// failed store read is the `tool_failure` answer.
-pub(super) fn orphaned_by_read(project: &dyn ProjectHandle, looked_up: &[Node]) -> OneStateAnswer {
+pub(super) fn orphaned_by_read(
+    project: &dyn ProjectHandle,
+    looked_up: &[Node],
+    store: &dyn OrphansStore,
+    io: &dyn OrphansIo,
+) -> OneStateAnswer {
     let graph = project.reader();
     let ids: Vec<String> = looked_up.iter().map(|n| n.id.clone()).collect();
     let current = graph.nodes_by_ids(&ids);
     let set: Vec<Node> = looked_up.iter().map(|n| current.get(&n.id).unwrap_or(n).clone()).collect();
-    let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
-    let io = ProjectIo { root: project.root(), search: &search };
-    let step = match find_orphaned_by(&orphans_store_over(project.graph()), &io, &ids, &set_candidates(graph, &set)) {
+    let step = match find_orphaned_by(store, io, &ids, &set_candidates(graph, &set)) {
         Ok(step) => step,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
     };

@@ -6,5 +6,3 @@ mod gather_errors;
 mod gather_explore;
 #[path = "cases/is_c_member_type_edge.rs"]
 mod is_c_member_type_edge;
-#[path = "cases/path_failure.rs"]
-mod path_failure;

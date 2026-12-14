@@ -1,7 +1,7 @@
 //! `read_orphaned_by_args`: the symbol arguments of one `orphaned_by` call.
 
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::error_result;
+use tool_support_arguments::error_result;
 use serde_json::{Map, Value};
 
 const SYMBOLS_REFUSED: &str = "symbols must be a non-empty array of strings";

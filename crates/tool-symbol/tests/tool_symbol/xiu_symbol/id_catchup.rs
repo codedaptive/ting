@@ -33,13 +33,12 @@ fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
              "indexState":index_state(&repo, 2)}),
         )
     };
-    std::fs::write(repo.dir.join(file), bytes).unwrap();
     repo.project.put(file, bytes);
-    let syncing = SyncingFreshSync(Default::default(), &repo);
+    let syncing = syncing(&repo);
     let missed = match mode {
-        IdCatchup::Failed => Some(MissedFreshSync::new(Err(FreshSyncError::Failed("missed".into())))),
-        IdCatchup::Contended => Some(MissedFreshSync::new(Err(FreshSyncError::LockContended("held".into())))),
-        IdCatchup::Zero => Some(MissedFreshSync::new(Ok(0))),
+        IdCatchup::Failed => Some(missed(Err(FreshSyncError::Failed("missed".into())))),
+        IdCatchup::Contended => Some(missed(Err(FreshSyncError::LockContended("held".into())))),
+        IdCatchup::Zero => Some(missed(Ok(0))),
         _ => None,
     };
     let sync: Option<&dyn ::tool_protocol::FreshSync> = match mode {
@@ -62,7 +61,7 @@ fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
         "{label}: {answer}"
     );
     if let IdCatchup::Caught = mode {
-        assert_eq!(*syncing.0.lock().unwrap(), [repo.root().to_path_buf()], "{label}");
+        assert_eq!(*syncing.roots.lock().unwrap(), [repo.root().to_path_buf()], "{label}");
     }
     if let Some(sync) = missed {
         assert_eq!(*sync.roots.lock().unwrap(), [repo.root().to_path_buf()], "{label}");

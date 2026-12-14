@@ -17,6 +17,23 @@ impl SourceRead for DiskSource {
         source_files_limits::stat(path)
     }
 
+    fn entry_missing(&self, path: &Path) -> bool {
+        use std::io::ErrorKind;
+        std::fs::symlink_metadata(path)
+            .is_err_and(|e| matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
+    }
+
+    fn path_within_root(&self, root: &Path, file: &str) -> Option<std::path::PathBuf> {
+        graph_disk::path_within_root(root, file)
+    }
+
+    fn read_unbounded_source(&self, path: &Path) -> io::Result<Vec<u8>> {
+        match self.read_bounded_source(path)?.bytes {
+            Some(bytes) => Ok(bytes),
+            None => std::fs::read(path),
+        }
+    }
+
     fn read_bounded_source(&self, path: &Path) -> io::Result<BoundedSource> {
         source_files_limits::read_bounded_source(path)
     }

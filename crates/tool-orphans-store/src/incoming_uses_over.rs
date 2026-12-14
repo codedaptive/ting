@@ -2,14 +2,11 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use ::shared::{EdgeKind, Node};
-use ::store::{EdgeReads, NodeReads, StoreError};
+use shared_model::Node;
+use graph_api::{EdgeReads, NodeReads, GraphError};
 
 use super::as_strs::as_strs;
-use tool_orphans_model::IncomingUse;
-
-/// Edge kinds that are not a use: containment and export (fork `NOT_A_USE`).
-const NOT_A_USE: [EdgeKind; 2] = [EdgeKind::Contains, EdgeKind::Exports];
+use tool_orphans_model::{IncomingUse, NOT_A_USE};
 
 /// Every edge into `target_ids` except `contains` and `exports`, with its source node's span, its target's file, and
 /// the edge's recorded line and column as the index holds them.
@@ -17,12 +14,12 @@ const NOT_A_USE: [EdgeKind; 2] = [EdgeKind::Contains, EdgeKind::Exports];
 pub(super) fn incoming_uses_over<R: NodeReads + EdgeReads + ?Sized>(
     reads: &R,
     target_ids: &[String],
-) -> Result<Vec<IncomingUse>, StoreError> {
+) -> Result<Vec<IncomingUse>, GraphError> {
     if target_ids.is_empty() {
         return Ok(Vec::new());
     }
     // An empty kind list reads every kind; the two non-uses are dropped here.
-    let edges: Vec<_> = reads.edges_into(&as_strs(target_ids), &[])?.into_iter().filter(|e| !NOT_A_USE.contains(&e.kind)).collect();
+    let edges: Vec<_> = reads.edges_into(&as_strs(target_ids), &[])?.into_iter().filter(|e| !NOT_A_USE.contains(&e.kind.as_str())).collect();
     let ends: BTreeSet<&str> = edges.iter().flat_map(|e| [e.source.as_str(), e.target.as_str()]).collect();
     let nodes: HashMap<String, Node> = reads.nodes_by_ids(&ends.into_iter().collect::<Vec<_>>())?.into_iter().map(|n| (n.id.clone(), n)).collect();
     Ok(edges

@@ -1,7 +1,7 @@
 //! Small call-local fixtures for controller sections and delivery proof.
-use graph::graph::traversal::Subgraph;
-use shared::{FileRecord, Language, NodeKind};
-use source_model::hash_content;
+use graph_traversal::Subgraph;
+use shared_model::{Node, NodeKind};
+use graph_reader::contracts::rows::t_node;
 use tool_explore_budget::{FileSection, RenderContext, RenderLedger};
 use tool_explore_dedup::file_fingerprint;
 use tool_explore_diagnostics::{get_explore_output_budget, ExploreCandidateMeta};
@@ -9,55 +9,35 @@ use tool_explore_flow::ExploreFlow;
 use tool_explore_gather::ExploreGather;
 use tool_explore_rank::{ExploreFileGroup, RankedExplore};
 use tool_explore_session::ExploreLineRange;
-use tool_support_project::test_project::{file_record, node, TestProject};
-/// `src/a.ts` on disk. Its record carries this text's size and rule 33 hash, so the file is current, not stale.
-pub const SOURCE: &str = "export function alphaFlow() { return 1; }\n";
+use explore_fixtures::ALPHA_SOURCE as SOURCE;
 
-pub fn project() -> TestProject {
-    let p = TestProject::with_rows(
-        "explore-controller",
-        &[node("alphaFlow", NodeKind::Function, "src/a.ts", Language::Typescript)],
-        &[],
-        &[FileRecord {
-            content_hash: hash_content(SOURCE),
-            size: SOURCE.len() as u64,
-            ..file_record("src/a.ts", Language::Typescript, 1)
-        }],
-        true,
-    );
-    std::fs::create_dir_all(p.root().join("src")).unwrap();
-    std::fs::write(p.root().join("src/a.ts"), SOURCE).unwrap();
-    p
+fn alpha() -> Node {
+    Node { file_path: "src/a.ts".into(), end_line: 2, ..t_node("alphaFlow", NodeKind::Function) }
 }
+
+pub fn project() -> project_fake::FakeProject {
+    let node = alpha();
+    let tree = explore_fixtures::indexed_source(&node, SOURCE);
+    let mut project = project_fake::FakeProject::with_rows(&tree.dir.path, &tree.rows()).unwrap();
+    project.sources.insert(tree.path, tree.text, tree.record.modified_at);
+    project.on_close(move || drop(tree.dir))
+}
+
 pub fn gather() -> ExploreGather {
     let mut subgraph = Subgraph::default();
-    subgraph.insert(node("alphaFlow", NodeKind::Function, "src/a.ts", Language::Typescript));
+    subgraph.insert(alpha());
     subgraph.roots.push("alphaFlow".into());
     ExploreGather {
         query: "alphaFlow".into(),
         match_query: "alphaFlow".into(),
         subgraph,
-        pinned: Vec::new(),
-        unresolved_paths: Vec::new(),
-        outside_paths: Vec::new(),
-        anchors: Vec::new(),
-        anchor_spans: Default::default(),
-        set_aside_note: String::new(),
-        exact_ids: Default::default(),
-        named_ids: Default::default(),
-        tier_ids: Default::default(),
-        tier_order: Default::default(),
-        named_type_files: Default::default(),
-        glue_ids: Default::default(),
-        unresolved_names: Vec::new(),
-        focus_dropped: false,
-        low_confidence: false,
+        ..explore_render_fixtures::gather()
     }
 }
 pub fn file() -> ExploreFileGroup {
     ExploreFileGroup {
         path: "src/a.ts".into(),
-        nodes: vec![node("alphaFlow", NodeKind::Function, "src/a.ts", Language::Typescript)],
+        nodes: vec![alpha()],
         meta: ExploreCandidateMeta { score: 50.0, penalty: 1.0, ..Default::default() },
     }
 }

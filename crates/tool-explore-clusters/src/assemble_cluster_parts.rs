@@ -1,6 +1,6 @@
 //! Source-order assembly and header bias are measured from the selected cluster parts; `header_limit` caps the header's length.
 use crate::ClusterPlan;
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::RenderContext;
 use tool_explore_dedup::merge_ranges;
 use tool_explore_notes::{cluster_header, join_parts_with_named_gaps, symbols_not_in_ranges, ElidedSymbolRef};

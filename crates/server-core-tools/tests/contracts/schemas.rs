@@ -51,7 +51,7 @@ fn replacement_keeps_the_registered_name_and_position() {
 
 #[test]
 fn listing_filters_in_registration_order() {
-    use project_fake::Listing;
+    use project_fake::session::Listing;
     let mut registry = ToolRegistry::new();
     for name in ["node", "explore", "grep"] {
         let schema = json!({"properties":{"projectPath":{}}, "required":"malformed"});

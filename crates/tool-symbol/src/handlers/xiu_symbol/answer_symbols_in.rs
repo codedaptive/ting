@@ -1,13 +1,13 @@
 //! `answer_symbols_in`: Xiu's A2 answer, the symbols of one file.
 
-use tool_source_read::on_disk;
+use tool_support_xiu::source_file::SourceFile;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
 use shared_model::FileRecord;
 use tool_support_state::used_records;
 use tool_support_lookup::file_symbol_nodes;
 use tool_support_revision::{bytes_hash, catch_up, is_stale};
-use tool_support_xiu::{indexes_path, root_relative, symbol_answer_of, SymbolsInAnswer, NOT_INDEXED};
+use tool_support_xiu::{indexes_path, symbol_answer_of, SymbolsInAnswer, NOT_INDEXED};
 use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
 use tool_support_arguments::error_result;
 use serde_json::{json, Map, Value};
@@ -31,11 +31,12 @@ pub fn answer_symbols_in(
     else {
         return error_result("file must be a non-empty string");
     };
-    let root = project.root();
-    if let (Some(fresh_sync), Some((path, rel, _))) = (fresh_sync, on_disk(|p| project.sources().read_bounded_source(p), root, file, root_relative)) {
-        let record = project.graph().file_by_path(&rel).ok().flatten();
-        if (record.is_some() || indexes_path(root, &rel)) && is_stale(record.as_ref(), &path) {
-            catch_up(project, fresh_sync);
+    if let Some(fresh_sync) = fresh_sync {
+        if let Some(SourceFile { path, key: rel, .. }) = SourceFile::read(project, file) {
+            let record = project.graph().file_by_path(&rel).ok().flatten();
+            if (record.is_some() || indexes_path(project, &rel)) && is_stale(project.sources(), record.as_ref(), &path) {
+                catch_up(project, fresh_sync);
+            }
         }
     }
     answer_json_in_one_state(project, |p| symbols_in_read(p, file))
@@ -49,12 +50,12 @@ pub fn answer_symbols_in(
 /// version's offsets with another's hash. The file used is the file answered.
 fn symbols_in_read(project: &dyn ProjectHandle, file: &str) -> OneStateAnswer {
     let root = project.root();
-    let Some((path, rel, bytes)) = on_disk(|p| project.sources().read_bounded_source(p), root, file, root_relative) else {
+    let Some(SourceFile { path, key: rel, bytes }) = SourceFile::read(project, file) else {
         return answered(&no_file(file, root), Vec::new());
     };
     let record = project.graph().file_by_path(&rel).ok().flatten();
-    let not_indexed = record.is_none() && !indexes_path(root, &rel);
-    let stale = !not_indexed && is_stale(record.as_ref(), &path);
+    let not_indexed = record.is_none() && !indexes_path(project, &rel);
+    let stale = !not_indexed && is_stale(project.sources(), record.as_ref(), &path);
     let hash = bytes_hash(&bytes);
     let symbols = if stale || not_indexed {
         Vec::new()

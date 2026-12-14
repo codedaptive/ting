@@ -1,7 +1,7 @@
 //! Kind-weighted matched evidence and file-level penalties, before admission.
 use tool_protocol::ProjectHandle;
 use crate::{ambient_declaration_files, is_usage_edge, relevance_kind_weight, ExploreFileGroup};
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::collections::{HashMap, HashSet};
 use tool_explore_diagnostics::ExploreCandidateMeta;
 use tool_explore_gather::{entry_connection_ids, is_interface_owned_member, is_low_value_file, ExploreGather};
@@ -24,7 +24,7 @@ pub(crate) fn group_explore_files(project: &dyn ProjectHandle, g: &ExploreGather
     for n in g.subgraph.nodes() {
         let named_include = n.kind == NodeKind::Import
             && g.subgraph.roots.contains(&n.id)
-            && n.language == ::shared::Language::Cobol;
+            && n.language == ::shared_model::Language::Cobol;
         if n.kind == NodeKind::Export || (n.kind == NodeKind::Import && !named_include) || is_config_leaf_node(n) {
             continue;
         }

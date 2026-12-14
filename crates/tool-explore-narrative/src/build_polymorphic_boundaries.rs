@@ -1,8 +1,8 @@
 //! Report a named method's real implementing family, not unrelated classes sharing a lifecycle base.
 use tool_protocol::ProjectHandle;
 use crate::{container_of, supertype_member_status, MemberDeclaration};
-use graph::graph::type_hierarchy::count_implementers;
-use shared::{EdgeKind, Node, NodeKind};
+use graph_hierarchy::count_implementers;
+use shared_model::{EdgeKind, Node, NodeKind};
 use std::collections::HashSet;
 use tool_explore_flow::ExploreFlow;
 pub(crate) fn build_polymorphic_boundaries(project: &dyn ProjectHandle, flow: &ExploreFlow) -> String {

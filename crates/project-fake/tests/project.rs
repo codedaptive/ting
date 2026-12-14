@@ -3,7 +3,7 @@ use graph_data::status::INDEX_INCOMPLETE_KEY;
 use shared_model::Language;
 use std::path::Path;
 use std::sync::Arc;
-use project_fake::{edge, node, record, Listing, Table, FakeProject};
+use project_fake::{edge, node, record, Table, FakeProject};
 use tool_protocol::{contracts, ProjectHandle, Projects};
 
 #[test]
@@ -69,8 +69,6 @@ fn selected_folders() {
     table.register(None, replacement.clone());
     assert!(Arc::ptr_eq(&other, &table.open_in(root, Some("other")).unwrap()));
     assert!(Arc::ptr_eq(&replacement, &table.open(root).unwrap()));
-    contracts::tool_listing(&Listing(&["grep", "node"]), &["grep", "node"]);
-    contracts::tool_listing(&Listing::default(), &[]);
 }
 
 #[test]
@@ -114,7 +112,7 @@ fn working_copy() {
 
 #[test]
 fn pending_edit() {
-    use project_fake::{pending_call, RevertEdit};
+    use project_fake::session::{pending_call, revert_edit, RecordingSync};
     use tool_protocol::{FreshSync, FreshSyncError};
     let tmp = shared::test_support::TempDir::new("pending");
     let root = tmp.path.as_path();
@@ -122,9 +120,9 @@ fn pending_edit() {
     assert_eq!(call.args["fresh"], true);
     assert_eq!(call.anchor.root, root);
     assert!(call.projects.open(root).unwrap().graph().all_files().unwrap().is_empty());
-    let sync = RevertEdit::default();
+    let sync = RecordingSync::new(revert_edit);
     contracts::fresh_sync::done(&sync, root, std::time::Duration::ZERO, Ok(1));
-    assert_eq!(*sync.0.lock().unwrap(), [root]);
+    assert_eq!(*sync.roots.lock().unwrap(), [root]);
     contracts::fresh_sync::immediate(&sync, root, Ok(0));
     std::fs::create_dir(root.join("pending.rs")).unwrap();
     assert!(matches!(sync.sync_now(root), Err(FreshSyncError::Failed(_))));

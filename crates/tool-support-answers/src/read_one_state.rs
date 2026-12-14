@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use tool_protocol::ToolResult;
-use store::StateRead;
+use store_types::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::stale_layer_read::stale_layer_read;
@@ -27,7 +27,7 @@ pub fn read_one_state(
     }
     let outcome = outcome.map_err(|error| tool_failure(&error.to_string()))?;
     let stale = match &outcome {
-        StateRead::Read { value: OneStateAnswer::Answer { used, .. }, .. } => stale_files(project.root(), used),
+        StateRead::Read { value: OneStateAnswer::Answer { used, .. }, .. } => stale_files(project, used),
         _ => Vec::new(),
     };
     Ok((outcome, stale))

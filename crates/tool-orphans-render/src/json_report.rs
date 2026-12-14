@@ -3,7 +3,8 @@
 use super::{js_number_value, JSON_EVIDENCE_CAP};
 use tool_orphans_report::{GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, UnresolvedEvidence};
 use serde_json::{Map, Value};
-use tool_support::completeness::{completeness_json, index_state_json};
+use tool_support_completeness::completeness_json;
+use tool_support_state::index_state_json;
 
 /// The fork's `jsonReport` (render.ts): `JSON.stringify(_, null, 2)` of `basis`, `mergeBase`, `added`, `orphans`,
 /// `guessed`, `excluded`, `preImageUnread`, `searchUnread`, `completeness` (`completeness_json`), then `indexState`
@@ -13,7 +14,7 @@ use tool_support::completeness::{completeness_json, index_state_json};
 /// when set; a guessed entry follows them with its `edges`, `unresolved` and `mentions` (at most
 /// `JSON_EVIDENCE_CAP` of each) and its full counts. Numbers
 /// print as JavaScript prints them. No trailing newline.
-pub fn json_report(out: &OrphansOutput) -> String {
+pub fn json_report(out: &OrphansOutput<tool_support_completeness::Completeness>) -> String {
     let r = &out.report;
     let mut map = Map::new();
     map.insert("basis".into(), out.basis.clone().into());

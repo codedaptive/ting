@@ -1,5 +1,5 @@
 //! Count surviving source sections; when none contain source, fall back to gathered symbols and grouped files.
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 use tool_explore_budget::FileSection;
 use tool_explore_gather::ExploreGather;

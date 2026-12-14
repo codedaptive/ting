@@ -13,3 +13,11 @@ pub fn indexed_hash_input(size: u64, content: impl FnOnce() -> String) -> String
         content()
     }
 }
+
+/// Hash the indexed text of a bounded read, retaining the size stamp above the limit.
+pub fn indexed_hash(source: &source_data::BoundedSource) -> String {
+    let text = indexed_hash_input(source.stat.size, || {
+        String::from_utf8_lossy(source.bytes.as_deref().unwrap_or_default()).into_owned()
+    });
+    crate::hash_content(&text)
+}

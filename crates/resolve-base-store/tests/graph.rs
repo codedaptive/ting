@@ -31,3 +31,18 @@ fn graph_context_reads() {
                    u64::from(bounds.nodes_in_file == 0));
     }
 }
+
+#[test]
+fn module_sources() {
+    let graph = MemoryGraph::default();
+    let mut tree = source_memory::MemorySource::default();
+    tree.insert("/repo/src/lib.rs", "pub mod a;", 1);
+    tree.insert("/repo/bad", [0xff], 2);
+    tree.insert("/outside", "elsewhere", 3);
+    let ctx = StoreContext::with_sources(&graph, "/repo", &tree);
+    assert_eq!(ctx.read_file("src/lib.rs").as_deref(), Some("pub mod a;"));
+    assert!(ctx.file_exists("src/lib.rs") && ctx.file_exists("src"));
+    assert!(!ctx.file_exists("../outside") && !ctx.file_exists("missing"));
+    assert_eq!(ctx.read_file("bad"), None);
+    assert_eq!(ctx.read_file("missing"), None);
+}

@@ -1,4 +1,4 @@
-use tool_orphans_model::test_support::{edge, node, FakeIo, FakeStore};
+use tool_orphans_fake::{edge, node, FakeIo, FakeStore};
 use tool_orphans_reachable::reach::{find_reach, FolderShape};
 use std::collections::HashSet;
 use std::cell::RefCell;
@@ -29,4 +29,11 @@ fn callers_outside_the_unit_include_nested_crates_and_files_without_a_unit() {
         assert_eq!(reach.by.len(), 2);
         assert_eq!(reach.from_outside, outside, "{target} from {caller}");
     }
+}
+
+#[test]
+fn missing_symbol_has_no_reach_or_workspace_lookups() {
+    let shape = FolderShape { sparse: false, has_base: false };
+    let reach = find_reach(&FakeStore::default(), &FakeIo::default(), &|_| panic!("no target"), "absent", &shape).unwrap();
+    assert!(!reach.reached && !reach.from_outside && reach.by.is_empty());
 }

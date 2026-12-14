@@ -114,10 +114,10 @@ fn not_indexed(
         return None;
     };
     let recorded = matches!(project.graph().file_by_path(&id.file), Ok(Some(_)));
-    if recorded || indexes_path(project.root(), &id.file) {
+    if recorded || indexes_path(project, &id.file) {
         return None;
     }
-    Some(match tool_source_read::bytes(|p| project.sources().read_bounded_source(p), path) {
+    Some(match project.sources().read_unbounded_source(path) {
         Ok(bytes) => {
             json!({"id": query, "file": id.file, "hash": bytes_hash(&bytes), "not_indexed": NOT_INDEXED})
         }
@@ -135,7 +135,7 @@ fn unanswered(
 ) -> Value {
     if let Some((id, Some(path))) = id_file {
         if file_stale(project, &id.file, path) {
-            if let Ok(bytes) = tool_source_read::bytes(|p| project.sources().read_bounded_source(p), path) {
+            if let Ok(bytes) = project.sources().read_unbounded_source(path) {
                 return json!({"id": query, "file": id.file, "hash": bytes_hash(&bytes), "stale": true});
             }
         }

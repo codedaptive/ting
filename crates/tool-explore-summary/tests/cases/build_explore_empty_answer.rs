@@ -1,7 +1,15 @@
-use crate::explore_test_fixture::{gather, project};
-use search::search::js_length;
+use tool_explore_gather::ExploreGather;
+use search_text::js_length;
 use serde_json::Map;
 use tool_explore_summary::build_explore_empty_answer;
+
+fn gather() -> ExploreGather {
+    ExploreGather {
+        query: "alphaFlow".into(),
+        match_query: "alphaFlow".into(),
+        ..explore_render_fixtures::gather()
+    }
+}
 
 #[test]
 fn a_result_dropped_by_focus_answers_with_the_focus_text_and_no_source() {
@@ -21,9 +29,12 @@ fn a_result_dropped_by_focus_answers_with_the_focus_text_and_no_source() {
 
 #[test]
 fn a_miss_without_focus_explains_the_lexical_miss() {
-    let fixture = project();
-    let project = fixture.open();
+    let node = graph_reader::contracts::rows::t_node("alphaFlow", shared_model::NodeKind::Function);
+    let project = project_fake::FakeProject::with_rows("/fixture", &graph_api::StoreBatch {
+        nodes: &[node], ..Default::default()
+    }).unwrap();
     let answer = build_explore_empty_answer(&project, &gather(), &Map::new(), None, &mut None).unwrap();
+    assert!(answer.text.contains("Matched indexed words: `alphaflow`"));
     assert!(answer.text.starts_with("No relevant code found for \"alphaFlow\""));
     assert!(answer.emission.files.is_empty());
 }

@@ -4,15 +4,9 @@
 - Caps recover connectivity without edges to evicted nodes → tests/cases/expand_context.rs::caps_recover_connectivity_without_edges_to_evicted_nodes
 - Leaf entries do not walk and zero budget stays empty → tests/cases/expand_context.rs::leaf_entries_do_not_walk_and_zero_budget_stays_empty
 - Identifier patterns precede plain words and common words drop → tests/cases/extract_symbols_from_query.rs::identifier_patterns_precede_plain_words_and_common_words_drop
-- Retrieval uses real store exact prefix and camel infix channels → tests/cases/find_relevant_context.rs::retrieval_uses_real_store_exact_prefix_and_camel_infix_channels
+- Retrieval uses exact prefix and camel infix channels → tests/cases/find_relevant_context.rs::retrieval_uses_exact_prefix_and_camel_infix_channels
 - A zero search limit or a zero node budget asks nothing and is not a failure → tests/cases/find_relevant_context.rs::a_zero_search_limit_or_a_zero_node_budget_asks_nothing_and_is_not_a_failure
 - A pending graph failure is reported before empty or zero budget success → tests/cases/find_relevant_context.rs::a_pending_graph_failure_is_reported_before_empty_or_zero_budget_success
-- Malformed live rows are errors even when the query would miss → tests/cases/find_relevant_context_failures.rs::malformed_live_rows_are_errors_even_when_the_query_would_miss
-- An unreadable sidecar is an error not a successful context fallback → tests/cases/find_relevant_context_failures.rs::an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback
-- A discarded reader is an error not a successful context fallback → tests/cases/find_relevant_context_failures.rs::a_discarded_reader_is_an_error_not_a_successful_context_fallback
-- A sidecar read failure is an error even if like can find the symbol → tests/cases/find_relevant_context_failures.rs::a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol
-- A failed dominant file read does not return unranked matches → tests/cases/find_relevant_context_failures.rs::a_failed_dominant_file_read_does_not_return_unranked_matches
-- Dominant file read errors reach the caller → tests/cases/rerank_failure.rs::dominant_file_read_errors_reach_the_caller
 - Default options admit an exact han filename and not a longer stem → tests/cases/special_entries_matches.rs::default_options_admit_an_exact_han_filename_and_not_a_longer_stem
 - A partial han name is not an exact filename → tests/cases/special_entries_matches.rs::a_partial_han_name_is_not_an_exact_filename
 - Exact han stems mixed with ascii digits and separators are admitted → tests/cases/special_entries_matches.rs::exact_han_stems_mixed_with_ascii_digits_and_separators_are_admitted
@@ -22,3 +16,4 @@
 - Default options admit a named copybooks declarations and include sites → tests/cases/special_entries_matches.rs::default_options_admit_a_named_copybooks_declarations_and_include_sites
 - Explicit kind filters also control file and copybook matches → tests/cases/special_entries_matches.rs::explicit_kind_filters_also_control_file_and_copybook_matches
 - Blank query keeps no roots → tests/project_handle.rs::blank_query_keeps_no_roots
+- A failed text search reaches the caller even when an exact match exists → tests/cases/find_relevant_context.rs::search_failure_reaches_the_caller

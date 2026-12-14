@@ -1,5 +1,5 @@
 //! Twenty-five restart iterations over the already-selected undirected relevance graph.
-use shared::{Edge, EdgeKind};
+use shared_model::{Edge, EdgeKind};
 use std::collections::{HashMap, HashSet};
 pub(crate) fn compute_graph_relevance(
     ids: &[String],

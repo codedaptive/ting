@@ -1,6 +1,7 @@
 //! Explore names the seeded index's state until its real catch-up completes.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use project_fake::session::RecordingSync;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
@@ -15,27 +16,21 @@ use ::search_writer::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
 use ::server_core::projects::OpenProjects;
-use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
+use ::tool_protocol::{FreshSyncError, SessionCall, ToolCall};
 use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::store::{location::database_path, location::DEFAULT_INDEX_DIR, Store};
 use ::tool_support::project::open_indexed_project;
 
 use crate::blast_repo::BlastRepo;
 
-#[derive(Default)]
-struct RecordingSync(Mutex<Vec<PathBuf>>);
-
-impl FreshSync for RecordingSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        self.0.lock().unwrap().push(root.to_path_buf());
-        let store = Store::open_writer(&database_path(root)).map_err(|e| FreshSyncError::Failed(e.to_string()))?;
-        let vcs = GitVcs::default();
-        let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
-        let result = sync_repo(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None)
-            .map_err(|e| FreshSyncError::Failed(e.to_string()))?;
-        store.close().map_err(|e| FreshSyncError::Failed(e.to_string()))?;
-        Ok(result.added.len() + result.modified.len() + result.removed.len())
-    }
+fn sync_index(root: &Path) -> Result<usize, FreshSyncError> {
+    let store = Store::open_writer(&database_path(root)).map_err(|e| FreshSyncError::Failed(e.to_string()))?;
+    let vcs = GitVcs::default();
+    let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
+    let result = sync_repo(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None)
+        .map_err(|e| FreshSyncError::Failed(e.to_string()))?;
+    store.close().map_err(|e| FreshSyncError::Failed(e.to_string()))?;
+    Ok(result.added.len() + result.modified.len() + result.removed.len())
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
@@ -97,7 +92,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
         anchor: RepoAnchor { launch_dir: target.clone(), root: target.clone(), common_dir: None },
         projects: Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None)),
     };
-    let sync = RecordingSync::default();
+    let sync = RecordingSync::new(sync_index);
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
@@ -106,7 +101,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     let result = tool.call_in_session(&call, &session).unwrap();
     assert!(!result.is_error, "{:?}", result.content);
     let text = &result.content[0].text;
-    assert!(sync.0.lock().unwrap().is_empty(), "unexpected catch-up: {text}");
+    assert!(sync.roots.lock().unwrap().is_empty(), "unexpected catch-up: {text}");
     assert!(!text.lines().any(|line| line.starts_with("Folder:")), "{text}");
     assert!(text.ends_with(&format!("\n\nIndex: {first} write {before}")), "{text}");
 
@@ -117,7 +112,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(second.as_str()));
     let after = store.write_count().unwrap();
     store.close().unwrap();
-    tool_protocol::contracts::fresh_sync::immediate(&RecordingSync::default(), &target, Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&RecordingSync::new(sync_index), &target, Ok(0));
     git(&target, &["checkout", "-q", "--detach", &first]);
     let result = tool.call(&call).unwrap();
     assert!(!result.is_error, "{:?}", result.content);

@@ -1,25 +1,12 @@
-//! Small call-local fixtures for controller sections and delivery proof.
+use graph_reader::contracts::rows::t_node;
+use shared_model::{Node, NodeKind};
 
-use shared::{FileRecord, Language, NodeKind};
-use source_model::hash_content;
+use explore_fixtures::ALPHA_SOURCE as SOURCE;
 
-use tool_support_project::test_project::{file_record, node, TestProject};
-/// `src/a.ts` on disk. Its record carries this text's size and rule 33 hash, so the file is current, not stale.
-pub const SOURCE: &str = "export function alphaFlow() { return 1; }\n";
-
-pub fn project() -> TestProject {
-    let p = TestProject::with_rows(
-        "explore-controller",
-        &[node("alphaFlow", NodeKind::Function, "src/a.ts", Language::Typescript)],
-        &[],
-        &[FileRecord {
-            content_hash: hash_content(SOURCE),
-            size: SOURCE.len() as u64,
-            ..file_record("src/a.ts", Language::Typescript, 1)
-        }],
-        true,
-    );
-    std::fs::create_dir_all(p.root().join("src")).unwrap();
-    std::fs::write(p.root().join("src/a.ts"), SOURCE).unwrap();
-    p
+pub fn project() -> project_fake::FakeProject {
+    let node = Node { file_path: "src/a.ts".into(), end_line: 2, ..t_node("alphaFlow", NodeKind::Function) };
+    let tree = explore_fixtures::indexed_source(&node, SOURCE);
+    let mut project = project_fake::FakeProject::with_rows(&tree.dir.path, &tree.rows()).unwrap();
+    project.sources.insert(tree.path, tree.text, tree.record.modified_at);
+    project.on_close(move || drop(tree.dir))
 }

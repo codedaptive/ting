@@ -29,6 +29,7 @@ cli = { path = "../cli" }
 [dev-dependencies]
 project-roots = { path = "../project-roots" }
 root-api = { path = "../root-api" }
+cli-registry = { path = "../cli-registry" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 
@@ -88,7 +89,6 @@ store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }
 tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
-tool-orphans = { path = "../tool-orphans" }
 tool-support = { path = "../tool-support", features = ["test-support"] }
 vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync" }

@@ -4,25 +4,27 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-tool-protocol = { path = "../tool-protocol" }
-graph = { path = "../graph" }
-repo-state-worktrees = { path = "../repo-state-worktrees" }
+graph-api = { path = "../graph-api" }
+graph-reader = { path = "../graph-reader" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-store = { path = "../store" }
+shared-model = { path = "../shared-model" }
 tool-orphans-find = { path = "../tool-orphans-find" }
 tool-orphans-graph = { path = "../tool-orphans-graph" }
-tool-orphans-io = { path = "../tool-orphans-io" }
 tool-orphans-mentions = { path = "../tool-orphans-mentions" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-report = { path = "../tool-orphans-report" }
 tool-orphans-rules = { path = "../tool-orphans-rules" }
-tool-orphans-store = { path = "../tool-orphans-store" }
-tool-support = { path = "../tool-support" }
+tool-protocol = { path = "../tool-protocol" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-state = { path = "../tool-support-state" }
+tool-support-xiu = { path = "../tool-support-xiu" }
 
 [dev-dependencies]
-tool-support-project = { path = "../tool-support-project" }
 project-fake = { path = "../project-fake" }
-tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
+tool-orphans-fake = { path = "../tool-orphans-fake" }

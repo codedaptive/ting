@@ -1,30 +1,68 @@
+//! Session capabilities for tool tests.
 use std::path::{Path, PathBuf};
-use crate::{Table, FakeProject};
+use crate::{FakeProject, Table};
 use std::sync::{Arc, Mutex};
-use tool_protocol::ToolListing;
+use tool_protocol::{FreshSync, FreshSyncError, ToolListing};
 
-/// Exact tool names accepted by the fixture session.
+/// The tools available to this session.
 #[derive(Default)]
-pub struct Listing(pub &'static [&'static str]);
+pub struct Listing<'a>(pub &'a [&'a str]);
 
-impl ToolListing for Listing {
+impl ToolListing for Listing<'_> {
     fn is_listed(&self, name: &str) -> bool {
         self.0.contains(&name)
     }
 }
 
-/// Undo the pending source edit and record which root the caller supplied.
-#[derive(Default)]
-pub struct RevertEdit(pub Mutex<Vec<PathBuf>>);
+/// Record each root before applying its edit, including edits that fail.
+pub struct RecordingSync<F> {
+    pub roots: Mutex<Vec<PathBuf>>,
+    edit: F,
+}
 
-impl tool_protocol::FreshSync for RevertEdit {
-    fn sync_now(&self, root: &Path) -> Result<usize, tool_protocol::FreshSyncError> {
-        self.0.lock().unwrap().push(root.to_path_buf());
-        match std::fs::remove_file(root.join("pending.rs")) {
-            Ok(()) => Ok(1),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(0),
-            Err(error) => Err(tool_protocol::FreshSyncError::Failed(error.to_string())),
+impl<F: Fn(&Path) -> Result<usize, FreshSyncError> + Send + Sync> RecordingSync<F> {
+    /// Start with an empty history and a caller-supplied edit.
+    pub fn new(edit: F) -> Self {
+        Self { roots: Mutex::default(), edit }
+    }
+}
+
+impl<F: Fn(&Path) -> Result<usize, FreshSyncError> + Send + Sync> FreshSync for RecordingSync<F> {
+    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
+        self.roots.lock().unwrap().push(root.to_owned());
+        (self.edit)(root)
+    }
+}
+
+/// Clear the pending change in a checkpoint fixture.
+pub fn remove_pending(root: &Path) -> Result<usize, FreshSyncError> {
+    remove_edit(root, false)
+}
+
+/// Clear an edit if it still exists, counting a repeated sync as unchanged.
+pub fn revert_edit(root: &Path) -> Result<usize, FreshSyncError> {
+    remove_edit(root, true)
+}
+
+fn remove_edit(root: &Path, absent_ok: bool) -> Result<usize, FreshSyncError> {
+    match std::fs::remove_file(root.join("pending.rs")) {
+        Ok(()) => Ok(1),
+        Err(e) if absent_ok && e.kind() == std::io::ErrorKind::NotFound => Ok(0),
+        Err(e) => Err(FreshSyncError::Failed(e.to_string())),
+    }
+}
+
+/// Process one change, optionally restoring its indexed text.
+pub fn restore_source<'a>(
+    path: &'a str,
+    indexed: &'a str,
+    catches_up: bool,
+) -> impl Fn(&Path) -> Result<usize, FreshSyncError> + 'a {
+    move |root| {
+        if catches_up {
+            std::fs::write(root.join(path), indexed).map_err(|e| FreshSyncError::Failed(e.to_string()))?;
         }
+        Ok(1)
     }
 }
 

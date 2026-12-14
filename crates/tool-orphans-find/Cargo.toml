@@ -4,15 +4,18 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-data = { path = "../graph-data" }
 serde_json.workspace = true
-store = { path = "../store" }
 tool-orphans-graph = { path = "../tool-orphans-graph" }
 tool-orphans-mentions = { path = "../tool-orphans-mentions" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-report = { path = "../tool-orphans-report" }
 tool-orphans-rules = { path = "../tool-orphans-rules" }
-tool-support = { path = "../tool-support" }
+tool-support-diff = { path = "../tool-support-diff" }
 
 [dev-dependencies]
-tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
+tool-orphans-fake = { path = "../tool-orphans-fake" }

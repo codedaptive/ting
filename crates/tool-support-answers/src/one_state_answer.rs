@@ -2,7 +2,7 @@
 //! No sibling test: a plain type. `one_state_text_tests.rs` proves how each arm is answered.
 
 use tool_protocol::ToolResult;
-use shared::FileRecord;
+use shared_model::FileRecord;
 
 use tool_support_completeness::Completeness;
 

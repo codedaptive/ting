@@ -20,13 +20,12 @@ use ::tool_nav::handlers::impact::impact_definition;
 use ::tool_node::handlers::node::handle_node;
 use ::tool_node::handlers::node::node_definition;
 use ::tool_node::handlers::node::NodeTool;
-use ::tool_orphans::handlers::orphans::handle_orphans;
-use ::tool_orphans::handlers::orphans::orphans_definition;
-use ::tool_orphans::handlers::orphans::OrphansTool;
-use ::tool_orphans::handlers::inline_check::{handle_inline_check, inline_check_definition, InlineCheckTool};
-use ::tool_orphans::handlers::orphaned_by::{handle_orphaned_by, orphaned_by_definition, OrphanedByTool};
-use ::tool_orphans::handlers::reachable::{handle_reachable, reachable_definition, ReachableTool};
-use ::tool_orphans::handlers::references::{handle_references, references_definition, ReferencesTool};
+pub mod orphans;
+use tool_orphans_handler::{orphans_definition, OrphansTool};
+use ::tool_orphans_inline_check::{answer_inline_check, inline_check_definition};
+use ::tool_orphans_orphaned_by::{answer_orphaned_by, orphaned_by_definition};
+use ::tool_orphans_reachable::{answer_reachable, reachable_definition};
+use ::tool_orphans_references::{answer_references, references_definition};
 use ::tool_parse_check::handlers::xiu_imports::{handle_imports, imports_definition, ImportsTool};
 use ::tool_parse_check::handlers::xiu_module_path::{handle_module_path, module_path_definition, ModulePathTool};
 use ::tool_parse_check::handlers::xiu_parse_check::ParseCheckTool;
@@ -120,7 +119,7 @@ pub fn tool_registry() -> ToolRegistry {
         project: ProjectTool {
             name: "orphans",
             definition: orphans_definition,
-            answer: handle_orphans,
+            answer: orphans::handle_orphans,
             worktree_notice: true,
         },
     }));

@@ -1,10 +1,7 @@
 //! `answer_inline_check`: Xiu's C3 answer, whether a function or method can be inlined (server spec rules 57 and
 //! 64).
-//!
-//! It opens the index and reads files on disk, so it has no unit test: crates/tessera/tests/tools/
-//! xiu_inline_check.rs (`zit_xiu_inline_check_rust`, `zit_xiu_inline_check_python`,
-//! `zit_xiu_inline_check_stale_call_site` and the rest) proves it.
 
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use tool_protocol::ProjectHandle;
 use super::read_inline_check::read_inline_check;
 use ::tool_protocol::{FreshSync, ToolResult};
@@ -23,6 +20,8 @@ pub fn answer_inline_check(
     project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
+    store: &dyn OrphansStore,
+    io: &dyn OrphansIo,
 ) -> ToolResult {
     let query = match required_string(args, "symbol") {
         Ok(query) => query,
@@ -35,7 +34,7 @@ pub fn answer_inline_check(
         Some(_) => return ToolResult::text("✗ format must be json.".to_string()),
     }
     match lookup_target(project, query, fresh_sync) {
-        Ok(target) => answer_json_in_one_state_caught_up(project, fresh_sync, |p| read_inline_check(p, &target)),
+        Ok(target) => answer_json_in_one_state_caught_up(project, fresh_sync, |p| read_inline_check(p, &target, store, io)),
         Err(miss) => answer_json_in_one_state(project, |_| OneStateAnswer::Answer {
             body: serde_json::to_string_pretty(&miss).unwrap_or_default(),
             tail: String::new(),

@@ -1,16 +1,16 @@
 //! `load_containers`: the `contains` parents and containing types of the added symbols (fork orphans.ts
 //! `findOrphans`, "containing types").
 
-use super::with_details::cached_nodes;
+use super::cached_nodes::cached_nodes;
 use super::run_state::RunState;
 use super::type_kinds::TYPE_KINDS;
 use tool_orphans_model::OrphanNode;
 use std::collections::HashSet;
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Reads the parents of every added symbol in one batch, into the run's parent cache, and keeps the type nodes among
 /// them as each symbol's containing types.
-pub(super) fn load_containers(st: &mut RunState<'_>, added: &[OrphanNode]) -> Result<(), StoreError> {
+pub(super) fn load_containers(st: &mut RunState<'_>, added: &[OrphanNode]) -> Result<(), GraphError> {
     let ids: Vec<String> = added.iter().map(|s| s.id.clone()).collect();
     let mut parents = st.store.parents(&ids)?;
     let mut all = Vec::new();

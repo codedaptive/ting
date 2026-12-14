@@ -1,6 +1,6 @@
 //! Stable adaptive body order is independent of source-order skeleton emission.
 use crate::{adaptive_body_priority, AdaptiveBody, AdaptiveRoles};
-use shared::Node;
+use shared_model::Node;
 use tool_explore_budget::RenderContext;
 pub(crate) fn rank_adaptive_bodies<'a>(
     ctx: &RenderContext<'_>,

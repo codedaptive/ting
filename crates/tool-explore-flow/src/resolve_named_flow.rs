@@ -1,7 +1,7 @@
 //! Resolve bounded flow candidates before focus partitioning, using the fork's overload/container evidence.
 use tool_protocol::ProjectHandle;
 use crate::{longest_named_chain, ExploreFlow};
-use shared::{NodeKind, Provenance};
+use shared_model::{NodeKind, Provenance};
 use std::collections::HashSet;
 use tool_explore_gather::{explore_query_tokens, is_precise_token};
 use tool_support_lookup::find_all_symbols;

@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+shared-paths = { path = "../shared-paths" }
 shared-model = { path = "../shared-model" }
 source-api = { path = "../source-api" }
 source-data = { path = "../source-data" }

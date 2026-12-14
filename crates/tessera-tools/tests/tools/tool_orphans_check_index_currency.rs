@@ -27,7 +27,7 @@ mod integration {
         writer.write_batch(&StoreBatch { nodes: &[], edges: &[], references: &[], files: records }).unwrap();
         writer.close().unwrap();
         let project = IndexedProject::open(&root.path).unwrap();
-        check_index_currency(project.graph().store(), project.root(), files).unwrap()
+        check_index_currency(&tool_orphans_store::orphans_store_over(project.graph().store(), store_tails::reference_name_tail), project.sources(), project.root(), files).unwrap()
     }
 
     fn rit_a_changed_file_hashing_differently_from_its_record_is_listed() {

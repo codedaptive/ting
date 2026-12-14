@@ -1,5 +1,5 @@
 use crate::build_explore_miss::build_explore_miss;
-use search::search::js_length;
+use search_text::js_length;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_explore_budget::ExploreAnswer;

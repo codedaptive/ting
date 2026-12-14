@@ -99,5 +99,7 @@ fn links() {
     for (name, target) in contracts::LINKS {
         std::os::unix::fs::symlink(target, dir.path().join(name)).unwrap();
     }
+    let outside = tree(&[("secret", b"outside")]);
+    std::os::unix::fs::symlink(outside.path().join("secret"), dir.path().join("escape.txt")).unwrap();
     contracts::links(&DiskSource, dir.path());
 }

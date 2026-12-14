@@ -6,3 +6,4 @@
 - Two named symbols chain through their call site → tests/cases/resolve_named_flow.rs::two_named_symbols_chain_through_their_call_site
 - A focus that excludes the callee clears the chain and its sites → tests/cases/resolve_named_flow.rs::a_focus_that_excludes_the_callee_clears_the_chain_and_its_sites
 - Without a call edge the names do not chain → tests/cases/resolve_named_flow.rs::without_a_call_edge_the_names_do_not_chain
+- A single token propagates a pending graph error → tests/cases/resolve_named_flow.rs::single_token_propagates_pending_errors

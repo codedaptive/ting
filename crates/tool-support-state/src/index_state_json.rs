@@ -1,6 +1,6 @@
 //! `index_state_json`: the index states an answer was read from, as JSON.
 
-use ::store::LayerState;
+use graph_data::LayerState;
 use serde_json::{json, Value};
 
 use crate::layer_folder::layer_folder;

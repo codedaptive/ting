@@ -1,9 +1,9 @@
 use tool_orphans_render::{text_report, TEXT_EVIDENCE_CAP};
 use tool_orphans_report::{Excluded, GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, OrphansReport, UnresolvedEvidence};
-use store::{IndexCompletion, LayerId, LayerState};
-use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
+use graph_data::{IndexCompletion, LayerId, LayerState};
+use tool_support_completeness::{Completeness, CompletenessReason, ReasonKind};
 
-fn golden_output(basis: &str, merge_base: &str, added: usize, tests: usize) -> OrphansOutput {
+fn golden_output(basis: &str, merge_base: &str, added: usize, tests: usize) -> OrphansOutput<Completeness> {
     OrphansOutput {
         basis: basis.into(), merge_base: merge_base.into(),
         report: OrphansReport { added, orphans: vec![], guessed: vec![], excluded: Excluded { test: tests, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0, unresolved_refs: 0 },

@@ -28,12 +28,12 @@ mod sessions {
     use std::path::PathBuf;
     use std::sync::Mutex;
 
-    use project_fake::RevertEdit;
+    use project_fake::session::{remove_pending, RecordingSync};
 
     fn fresh_fixture() -> (TempDir, PathBuf, ToolCall, SuspectsTool) {
         let tmp = TempDir::new("suspects-fresh-route");
         let root = tmp.path.clone();
-        let call = project_fake::pending_call(&root, json!({"fresh":true}));
+        let call = project_fake::session::pending_call(&root, json!({"fresh":true}));
         let tool = SuspectsTool {
             project: ProjectTool {
                 name: "suspects",
@@ -49,15 +49,15 @@ mod sessions {
     fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
         tool_protocol::contracts::tool(&tool);
-        let sync = RevertEdit::default();
+        let sync = RecordingSync::new(remove_pending);
         let slot = Mutex::new(None);
-        let allowlist = project_fake::Listing::default();
+        let allowlist = project_fake::session::Listing::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_cli_index_root(&root).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);
-        assert_eq!(*sync.0.lock().unwrap(), vec![root]);
+        assert_eq!(*sync.roots.lock().unwrap(), vec![root]);
         let last = result.content[0].text.lines().last().unwrap();
         assert!(last.starts_with("Checkpoint:") && last.contains("fresh=yes"), "{last}");
     }
@@ -67,7 +67,7 @@ mod sessions {
         let (_tmp, root, call, tool) = fresh_fixture();
 
         let slot = Mutex::new(None);
-        let listing = project_fake::Listing::default();
+        let listing = project_fake::session::Listing::default();
         let session = SessionCall::new(&slot, false, &listing).with_cli_index_root(&root);
         let result = tool.call_in_session(&call, &session).unwrap();
 

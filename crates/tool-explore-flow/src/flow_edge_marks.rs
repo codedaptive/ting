@@ -1,5 +1,5 @@
 //! `flow_edge_marks`: a flow edge's uncertainty marks as they end its line (SPEC rules 49 and 50).
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 use tool_support_edges::{edge_marks_text, mark_edge};
 
 /// `""` when the edge carries no mark; otherwise one space and the marks (`[name only]`, `[low confidence <n>]`),

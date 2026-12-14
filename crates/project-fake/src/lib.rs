@@ -1,14 +1,13 @@
 //! A project built entirely from in-memory rows and sources.
+pub mod session;
 mod table;
 pub use table::{open_fake_project, Table};
 
 mod version;
 mod rows;
 mod observed;
-mod session;
 pub use rows::{edge, node, record};
 pub use observed::Observed;
-pub use session::{pending_call, Listing, RevertEdit};
 use version::Version;
 use graph_api::{GraphError, LayerStamps, MetadataWrites, StoreBatch};
 use graph_memory::MemoryGraph;
@@ -57,6 +56,11 @@ impl FakeProject {
 
     fn version(&self) -> &Version {
         self.next.get().unwrap_or(&self.initial)
+    }
+
+    /// Configure search on the current snapshot without changing any rows.
+    pub fn search_mut(&mut self) -> &mut search_memory::MemorySearch {
+        &mut self.next.get_mut().unwrap_or(&mut self.initial).search
     }
 
     /// Publish graph, traversal and search together, preserving the sidecar and base.

@@ -14,3 +14,6 @@
 - Hits past the cap mark the search truncated → tests/cases/search_project.rs::zit_hits_past_the_cap_mark_the_search_truncated
 - A pattern that cannot compile is greps message → tests/cases/search_project.rs::a_pattern_that_cannot_compile_is_greps_message
 - Empty index has no mentions → tests/project_handle.rs::empty_index_has_no_mentions
+- An exact hit cap is complete and an exceeded cap marks truncation → tests/contracts.rs::both_project_adapters_meet_the_file_contract
+- Working text comes from the supplied sources after containment succeeds → tests/cases/orphans_io_over_orphans_io.rs::source_reads_a_file_inside_the_root
+- A file one byte above the indexing limit comes entirely from project sources → tests/cases/orphans_io_over_orphans_io.rs::oversized_source_comes_from_the_supplied_tree

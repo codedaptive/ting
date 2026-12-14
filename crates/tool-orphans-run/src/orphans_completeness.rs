@@ -3,15 +3,13 @@
 use tool_orphans_model::OrphansStore;
 use tool_orphans_report::{GuessEdge, OrphanEntry, OrphansReport};
 use serde_json::Map;
-use shared::{EdgeKind, Language, NodeKind};
+use shared_model::{EdgeKind, Language, NodeKind};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
-use store::{FileReads, StoreError, SyncReads};
-use tool_support::completeness::{
-    dispatch_reachable, reason_details, size_exceeded_not_indexed_count, stored_not_indexed_counts, Completeness,
-    NotIndexedCounts, ReasonKind,
-};
-use tool_support::queries_shared::is_candidate_edge;
+use graph_api::{FileReads, GraphError, SyncReads};
+use tool_support_completeness::{dispatch_reachable, reason_details, Completeness, ReasonKind};
+use tool_support_folder::{size_exceeded_not_indexed_count, stored_not_indexed_counts, NotIndexedCounts};
+use tool_support_edges::is_candidate_edge;
 
 /// The judgement of one report: `unresolved` for the failed references that are evidence for a guessed entry, each
 /// counted once (`OrphansReport::unresolved_refs`), with the names of the guessed entries they name, `name-only`
@@ -32,7 +30,7 @@ pub(crate) fn orphans_completeness(
     overrides: Option<&HashMap<String, Language>>,
     root: &Path,
     unheld: NotIndexedCounts,
-) -> Result<Completeness, StoreError> {
+) -> Result<Completeness, GraphError> {
     let mut completeness = Completeness::default();
     let unresolved = report.guessed.iter().filter(|g| g.unresolved_count > 0).map(|g| g.entry.name.as_str());
     completeness.add(reason_details(ReasonKind::Unresolved, report.unresolved_refs, &distinct(unresolved)));
@@ -70,7 +68,7 @@ fn bound_by_name(edge: &GuessEdge, target_path: &str) -> bool {
 /// from their kind, the language, visibility and static flag `store.details` reads, and the kinds of the nodes
 /// holding them. An entry with no detail or an unparsed language is read as `Language::Unknown` with neither modifier
 /// known; an unparsed kind as not reachable.
-fn dispatch_names<'a>(report: &'a OrphansReport, store: &dyn OrphansStore) -> Result<Vec<&'a str>, StoreError> {
+fn dispatch_names<'a>(report: &'a OrphansReport, store: &dyn OrphansStore) -> Result<Vec<&'a str>, GraphError> {
     let entries: Vec<&OrphanEntry> = report.orphans.iter().chain(report.guessed.iter().map(|g| &g.entry)).collect();
     let ids: Vec<String> = entries.iter().map(|e| e.id.clone()).collect();
     let details = store.details(&ids)?;
@@ -92,7 +90,7 @@ fn dispatch_names<'a>(report: &'a OrphansReport, store: &dyn OrphansStore) -> Re
 /// Not shared with tool-support's `owner_kinds` in `nodes_completeness`: that one reads one node's owners through the
 /// graph, only when `dispatch_reachable` asks, keeping a failed read in the graph's error slot; this one batches every
 /// listed entry in two reads through this crate's own `OrphansStore` and returns the error.
-fn owner_kinds(store: &dyn OrphansStore, ids: &[String]) -> Result<HashMap<String, Vec<NodeKind>>, StoreError> {
+fn owner_kinds(store: &dyn OrphansStore, ids: &[String]) -> Result<HashMap<String, Vec<NodeKind>>, GraphError> {
     let parents = store.parents(ids)?;
     let parent_ids: Vec<String> = parents.values().flatten().cloned().collect::<BTreeSet<_>>().into_iter().collect();
     let kinds: HashMap<String, NodeKind> =

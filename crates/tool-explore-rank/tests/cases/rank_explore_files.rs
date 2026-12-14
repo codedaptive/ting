@@ -1,37 +1,16 @@
-use shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use tool_explore_rank::rank_explore_files;
 
-use graph::graph::traversal::Subgraph;
+use graph_traversal::Subgraph;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_gather::ExploreGather;
 
 use std::collections::{HashMap, HashSet};
-use tool_support_project::test_project::{file_record, TestProject};
+use graph_reader::contracts::rows::{node, file};
+use project_fake::FakeProject;
 
 fn func(id: &str, name: &str, path: &str) -> Node {
-    Node {
-        id: id.into(),
-        kind: NodeKind::Function,
-        name: name.into(),
-        qualified_name: name.into(),
-        file_path: path.into(),
-        language: Language::Typescript,
-        start_line: 1,
-        end_line: 3,
-        start_column: 0,
-        end_column: 0,
-        docstring: None,
-        signature: None,
-        visibility: None,
-        is_exported: None,
-        is_async: None,
-        is_static: None,
-        is_abstract: None,
-        decorators: None,
-        type_parameters: None,
-        return_type: None,
-        updated_at: 0,
-    }
+    Node { end_line: 3, ..node(id, NodeKind::Function, name, name, path, Language::Typescript, 1) }
 }
 
 fn gather_with(pinned: &[&str], named: &[&str], nodes: &[Node]) -> ExploreGather {

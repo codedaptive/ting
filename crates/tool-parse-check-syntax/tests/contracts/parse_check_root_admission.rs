@@ -49,7 +49,7 @@ fn zit_parse_check_admits_every_root() {
         ),
     ];
     let slot = Mutex::new(None);
-    let allowlist = project_fake::Listing::default();
+    let allowlist = project_fake::session::Listing::default();
     let session = SessionCall::new(&slot, true, &allowlist);
     let mut failures = Vec::new();
     for (name, root, anchor, expected) in rows {

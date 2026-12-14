@@ -3,7 +3,7 @@
 use tool_protocol::ProjectHandle;
 use super::{mention_search_options, search_hits};
 use tool_orphans_model::SearchHits;
-use tool_support::text_search::search_index_text;
+use tool_support_grep::search_index_text;
 
 /// grep's search stage (`search_index_text`, no per-hit symbol attribution) for `pattern` over exactly the indexed
 /// files, keeping at most `max_hits` hits; `Err` with grep's message when the search could not run.

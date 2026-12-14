@@ -4,7 +4,7 @@
 
 use crate::moved_files::moved_files;
 use shared_git::default_vcs;
-use shared::FileRecord;
+use shared_model::FileRecord;
 use std::path::Path;
 
 /// `moved_files` over the program's `Vcs` (`default_vcs`), so a caller with no dependency on it can ask.

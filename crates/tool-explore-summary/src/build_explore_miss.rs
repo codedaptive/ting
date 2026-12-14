@@ -1,7 +1,7 @@
 //! A successful lexical miss explains its evidence; failed graph/search reads remain failures.
 use tool_protocol::ProjectHandle;
 use crate::not_in_index_note::not_in_index_note;
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_gather::{explore_query_tokens, is_identifier_shaped_token, ExploreGather};
 use tool_support_folder::outside_folder_text;
 pub(crate) fn build_explore_miss(project: &dyn ProjectHandle, gather: &ExploreGather) -> Result<String, String> {

@@ -1,7 +1,7 @@
 //! `unsettled_state_completeness`: the judgement of an answer whose every read saw the index change, with the reason
 //! the last states seen give.
 
-use ::store::LayerState;
+use graph_data::LayerState;
 
 use crate::unsettled_completeness;
 use tool_support_completeness::Completeness;

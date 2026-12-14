@@ -5,6 +5,9 @@
 
 use serde_json::{Map, Value};
 
+/// Containment and export describe structure without calling the target.
+pub const NOT_A_USE: [&str; 2] = ["contains", "exports"];
+
 /// An edge pointing at a checked node, with what the orphan and guess rules read of its source and target.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IncomingUse {

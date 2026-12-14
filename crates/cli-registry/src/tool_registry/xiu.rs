@@ -27,27 +27,30 @@ pub(super) fn register(registry: &mut ToolRegistry) {
         },
     }));
     registry.register(Box::new(ParseCheckTool(source_files::DiskSource)));
-    registry.register(Box::new(ReferencesTool {
+    registry.register(Box::new(orphans::QueryTool {
+        query: answer_references,
         project: ProjectTool {
             name: "references",
             definition: references_definition,
-            answer: handle_references,
+            answer: |p, args, _| orphans::answer(answer_references, p, args, None),
             worktree_notice: false,
         },
     }));
-    registry.register(Box::new(ReachableTool {
+    registry.register(Box::new(orphans::QueryTool {
+        query: answer_reachable,
         project: ProjectTool {
             name: "reachable",
             definition: reachable_definition,
-            answer: handle_reachable,
+            answer: |p, args, _| orphans::answer(answer_reachable, p, args, None),
             worktree_notice: false,
         },
     }));
-    registry.register(Box::new(OrphanedByTool {
+    registry.register(Box::new(orphans::QueryTool {
+        query: answer_orphaned_by,
         project: ProjectTool {
             name: "orphaned_by",
             definition: orphaned_by_definition,
-            answer: handle_orphaned_by,
+            answer: |p, args, _| orphans::answer(answer_orphaned_by, p, args, None),
             worktree_notice: false,
         },
     }));
@@ -67,11 +70,12 @@ pub(super) fn register(registry: &mut ToolRegistry) {
             worktree_notice: false,
         },
     }));
-    registry.register(Box::new(InlineCheckTool {
+    registry.register(Box::new(orphans::QueryTool {
+        query: answer_inline_check,
         project: ProjectTool {
             name: "inline_check",
             definition: inline_check_definition,
-            answer: handle_inline_check,
+            answer: |p, args, _| orphans::answer(answer_inline_check, p, args, None),
             worktree_notice: false,
         },
     }));

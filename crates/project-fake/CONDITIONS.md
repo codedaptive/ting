@@ -21,7 +21,6 @@ The [project contracts](../tool-protocol/CONDITIONS.md#open-project) run in test
 - A second replacement fails without advancing writes → tests/project.rs::live_views
 - Table::register separates roots and folders and records rejected opens → tests/project.rs::selected_folders
 - Registering a replacement changes only the selected entry → tests/project.rs::selected_folders
-- Listing uses exact membership for empty and populated sets → tests/project.rs::selected_folders
 - node preserves identity, language and source location → tests/project.rs::live_views
 - record hashes nonempty text and records its byte count → tests/project.rs::live_views
 - record accepts empty files without symbols → tests/project.rs::first_build
@@ -32,7 +31,17 @@ The [project contracts](../tool-protocol/CONDITIONS.md#open-project) run in test
 - FakeProject::put creates and replaces bytes in memory without a disk write or index change → tests/project.rs::working_copy
 - Observed seeds once and respects later deletions → tests/project.rs::observed_reads
 - pending_call registers an empty index at the given root and preserves the arguments → tests/project.rs::pending_edit
-- RevertEdit removes one pending file, then reports zero when absent → tests/project.rs::pending_edit
-- RevertEdit reports an error for an unremovable edit → tests/project.rs::pending_edit
+- revert_edit removes one pending file, then reports zero when absent → tests/project.rs::pending_edit
+- revert_edit reports an error for an unremovable edit → tests/project.rs::pending_edit
 - Table::at registers only the supplied root in the default and alternate folders → tests/projects.rs::opens
 - Publishing a new overlay preserves the base and layer ids → tests/projects.rs::overlay_project
+- search_mut exposes failures on both initial and replacement snapshots → tests/projects.rs::failed_search
+
+The [tool protocol contracts](../tool-protocol/CONDITIONS.md) also run against these session fixtures.
+
+- Empty and populated listings use exact names → tests/session.rs::listing_checks_exact_membership
+- RecordingSync::new records each supplied root and runs the edit once per call → tests/session.rs::sync_applies_each_edit
+- Failed edits preserve the root and error → tests/session.rs::failed_edits_are_recorded
+- remove_pending deletes the pending file only in the requested root → tests/session.rs::pending_file_is_removed
+- restore_source writes the given bytes only when catch-up succeeds → tests/session.rs::source_edits_are_optional
+- Missing pending files and unwritable source paths return a sync failure → tests/session.rs::pending_file_is_removed and tests/session.rs::source_edits_are_optional

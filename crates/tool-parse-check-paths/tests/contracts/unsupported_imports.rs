@@ -1,4 +1,5 @@
-use crate::xiu_c_fixture::{json_answer, RecordingFreshSync, Repo};
+use project_fake::session::RecordingSync;
+use crate::xiu_c_fixture::{json_answer, Repo};
 use serde_json::{json, Value};
 use tool_parse_check_paths::xiu_imports::answer_imports;
 
@@ -19,11 +20,10 @@ fn zit_xiu_imports_unsupported() {
 #[test]
 fn zit_xiu_imports_unsupported_stale_skips_sync() {
     let mut repo = Repo::new();
-    std::fs::write(repo.dir.join("other.js"), "export function changed() {}\n").unwrap();
     repo.project.put("other.js", "export function changed() {}\n");
-    let sync = RecordingFreshSync::default();
+    let sync = RecordingSync::new(|_| Ok(0));
     let args = json!({"file":"other.js"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
-    assert!(sync.0.lock().unwrap().is_empty());
+    assert!(sync.roots.lock().unwrap().is_empty());
     assert_unsupported(&result);
 }

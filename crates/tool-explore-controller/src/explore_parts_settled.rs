@@ -1,9 +1,9 @@
 //! `settled`: the read `explore_parts` answers from, or the catch-up guidance of an index layer not caught up.
-//! No sibling test: it reads a real store; explore_parts_tests.rs proves it through explore_parts.
 
 use tool_protocol::ProjectHandle;
 use crate::explore_parts::{ExploreRead, Settled};
-use ::store::{StateRead, StoreError};
+use graph_api::GraphError;
+use store_types::StateRead;
 use tool_protocol::ToolResult;
 use tool_explore_session::ExploreEmission;
 use tool_support_answers::{folder_move, stale_layer_read};
@@ -14,7 +14,7 @@ use tool_support_arguments::tool_failure;
 /// gave), else explore's own read; or the call's whole answer, the `tool_failure` of a store error.
 pub(super) fn settled(
     project: &dyn ProjectHandle,
-    read: Result<ExploreRead, StoreError>,
+    read: Result<ExploreRead, GraphError>,
 ) -> Result<Settled, (ToolResult, Option<ExploreEmission>)> {
     if let Some(guidance) = stale_layer_read(project, false) {
         let moved = match &guidance {

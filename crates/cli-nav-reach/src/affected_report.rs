@@ -92,7 +92,7 @@ fn report(
     };
     let read = match read {
         StateRead::Read { value: (walk, mut completeness, used), states } => {
-            let stale = stale_files(project.root(), &used);
+            let stale = stale_files(project, &used);
             completeness.add_state(&states, &stale);
             StateRead::Read { value: (walk, completeness, stale), states }
         }

@@ -12,7 +12,7 @@ impl MemorySource {
     pub(super) fn rules(&self, dir: &Path) -> Vec<String> {
         [".gitignore", ".git/info/exclude"].into_iter()
             .filter_map(|name| self.entry(&dir.join(name)).ok())
-            .flat_map(|(bytes, _)| ignore_lines(bytes))
+            .flat_map(|file| ignore_lines(&file.read().unwrap().0))
             .collect()
     }
 }
@@ -57,8 +57,8 @@ impl SourceDiscovery for MemorySource {
                             return false;
                         }
                         let file = root.join(&p[..i]).join(".gitignore");
-                        self.entry(&file).is_ok_and(|(bytes, _)| {
-                            optional_rules(&ignore_lines(bytes)).is_some_and(|r| r.ignores(&p[i + 1..]))
+                        self.entry(&file).is_ok_and(|entry| {
+                            optional_rules(&ignore_lines(&entry.read().unwrap().0)).is_some_and(|r| r.ignores(&p[i + 1..]))
                         })
                     }))
             };

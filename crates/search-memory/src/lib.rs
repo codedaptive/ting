@@ -9,6 +9,7 @@ use std::sync::Arc;
 pub struct MemorySearch {
     nodes: Vec<Node>,
     sidecar: bool,
+    context_error: Option<String>,
     tokens: Option<HashSet<String>>,
 }
 
@@ -22,6 +23,11 @@ impl MemorySearch {
     pub fn with_sidecar(mut self) -> Self {
         self.sidecar = true;
         self
+    }
+
+    /// Make text context reads fail while the definition catalog remains available.
+    pub fn fail_context_search(&mut self, message: impl Into<String>) {
+        self.context_error = Some(message.into());
     }
 
     /// Supply the name tokens used by this fixture.
@@ -76,6 +82,9 @@ impl SearchRead for MemorySearch {
 
 impl ContextRead for MemorySearch {
     fn context_search_nodes(&self, query: &str, kinds: &[NodeKind], limit: usize) -> Result<Vec<SearchResult>, String> {
+        if let Some(error) = &self.context_error {
+            return Err(error.clone());
+        }
         self.search_nodes(query, kinds, limit)
     }
 

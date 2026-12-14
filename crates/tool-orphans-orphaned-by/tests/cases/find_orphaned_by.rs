@@ -1,12 +1,10 @@
-use tool_orphans_model::test_support::FakeIo;
-use tool_orphans_model::test_support::{edge, node, FakeStore};
+use tool_orphans_fake::FakeIo;
+use tool_orphans_fake::{edge, node, FakeStore};
 use tool_orphans_orphaned_by::orphaned_by::find_orphaned_by;
 use tool_orphans_model::FailedRef;
 use tool_orphans_model::IncomingUse;
 use tool_orphans_model::OrphanNode;
-use tool_orphans_model::SearchHits;
 use tool_orphans_model::TextHit;
-use std::collections::HashMap;
 
 /// The set member `a` (m.ts lines 1-5, with `i` at lines 2-3 inside it), the candidate `b` (m.ts 7-8), the outside
 /// caller `c` (n.ts 1-2), and the class `K` (m.ts 10-20) holding its `constructor` (11-12).
@@ -36,8 +34,8 @@ fn failed(from_node: &str, language: &str) -> FailedRef {
     FailedRef { name_tail: "b".into(), reference_name: "b".into(), reference_kind: "calls".into(), language: language.into(), path: from_path.into(), line: from_start, from_node: from_node.into(), from_path: from_path.into(), from_start, from_end, from_start_column: 0, from_end_column: 80 }
 }
 
-fn mentions(lines: &[(&str, u32)]) -> Result<SearchHits, String> {
-    Ok(SearchHits { hits: lines.iter().map(|&(path, line)| TextHit { path: path.into(), line, text: "b".into() }).collect(), truncated: false, unread: 0 })
+fn mentions(lines: &[(&str, u32)]) -> Result<Vec<TextHit>, String> {
+    Ok(lines.iter().map(|&(path, line)| TextHit { path: path.into(), line, text: "b".into() }).collect())
 }
 
 struct Row {
@@ -45,7 +43,7 @@ struct Row {
     candidates: &'static [&'static str],
     uses: Vec<IncomingUse>,
     failed: Vec<FailedRef>,
-    search: Result<SearchHits, String>,
+    search: Result<Vec<TextHit>, String>,
     orphaned: &'static [&'static str],
     not_run: Option<&'static str>,
 }
@@ -74,9 +72,12 @@ fn zut_find_orphaned_by() {
     ];
     for r in rows {
         let mut store = FakeStore { nodes: nodes(), uses: r.uses, failed: r.failed, ..Default::default() };
-        store.parents = HashMap::from([("i".into(), vec!["a".into()]), ("ctor".into(), vec!["k".into()])]);
-        let io = FakeIo::default();
-        io.answers.borrow_mut().push_back(r.search);
+        store.relate("a", "i", "contains");
+        store.relate("k", "ctor", "contains");
+        let io = match r.search {
+            Ok(indexed) => FakeIo { indexed, ..Default::default() },
+            Err(reason) => FakeIo { failure: Some(reason), ..Default::default() },
+        };
         let candidates: Vec<String> = r.candidates.iter().map(|id| id.to_string()).collect();
         let step = find_orphaned_by(&store, &io, &["a".into()], &candidates).unwrap();
         let ids: Vec<&str> = step.orphaned.iter().map(|n| n.id.as_str()).collect();

@@ -16,7 +16,7 @@ use crate::settle_index::settle_index;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::tool_nav::handlers::callees::handle_callees;
 use ::tool_nav::handlers::callers::handle_callers;
-use ::tool_orphans::handlers::orphans::handle_orphans;
+use ::cli_registry::tool_registry::orphans::handle_orphans;
 use ::tool_support::project::IndexedProject;
 use ::tool_nav::handlers::impact::handle_impact;
 use ::tool_support::handlers::test_graph::symbol;

@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;
 use crate::xiu_session::{
-    call, text, MissedFreshSync, SyncingFreshSync, ALPHA, SHIFTED, SHIFTED_HASH,
+    call, text, missed, syncing, ALPHA, SHIFTED, SHIFTED_HASH,
 };
 use crate::xiu_symbol::index_state;
 
@@ -25,9 +25,8 @@ fn zit_symbols_in_indexed_file() {
 #[test]
 fn zit_symbols_in_stale_caught_up() {
     let mut repo = IndexedRepo::new("xiu-symbols-caught-up", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.dir.join("src/a.rs"), SHIFTED).unwrap();
     repo.project.put("src/a.rs", SHIFTED);
-    let sync = SyncingFreshSync(Default::default(), &repo);
+    let sync = syncing(&repo);
     let answer: Value = serde_json::from_str(&text(
         &repo,
         json!({"file":"src/a.rs"}),
@@ -40,7 +39,7 @@ fn zit_symbols_in_stale_caught_up() {
         {"id":"src/a.rs::alpha", "name":"alpha", "kind":"function", "start_line":3, "end_line":3, "start_byte":2, "end_byte":15}
     ], "indexState":index_state(&repo, 2)})
     );
-    assert_eq!(*sync.0.lock().unwrap(), [repo.root().to_path_buf()]);
+    assert_eq!(*sync.roots.lock().unwrap(), [repo.root().to_path_buf()]);
 }
 
 #[test]
@@ -52,9 +51,8 @@ fn zit_symbols_in_stale_past_bound() {
         ("bare", None),
     ] {
         let mut repo = IndexedRepo::new(name, &[("src/a.rs", ALPHA)]);
-        std::fs::write(repo.dir.join("src/a.rs"), SHIFTED).unwrap();
         repo.project.put("src/a.rs", SHIFTED);
-        let missed = result.map(MissedFreshSync::new);
+        let missed = result.map(missed);
         let answer: Value = serde_json::from_str(&text(
             &repo,
             json!({"file":"src/a.rs"}),
@@ -76,11 +74,9 @@ fn zit_symbols_in_stale_past_bound() {
 #[test]
 fn zit_symbols_in_without_index_record() {
     let mut repo = IndexedRepo::new("xiu-symbols-no-record", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.dir.join("src/asset.xiuasset"), "asset content\n").unwrap();
     repo.project.put("src/asset.xiuasset", "asset content\n");
-    std::fs::write(repo.dir.join("src/pending.rs"), "fn pending() {}\n").unwrap();
     repo.project.put("src/pending.rs", "fn pending() {}\n");
-    let sync = MissedFreshSync::new(Ok(0));
+    let sync = missed(Ok(0));
     for (name, path, expected, roots) in [
         (
             "not-indexed",

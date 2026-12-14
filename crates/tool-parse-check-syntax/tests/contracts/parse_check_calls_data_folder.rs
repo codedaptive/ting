@@ -40,7 +40,7 @@ fn zit_parse_check_reads_the_cli_root_or_picks_in_the_servers_folder() {
             projects: projects.clone(),
         };
         let slot = Mutex::new(None);
-        let allowlist = project_fake::Listing::default();
+        let allowlist = project_fake::session::Listing::default();
         let session = SessionCall::new(&slot, false, &allowlist).with_cli_folder(Some("cli-data"));
         let session = match cli_root {
             Some(root) => session.with_cli_index_root(root),

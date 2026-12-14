@@ -61,3 +61,15 @@ fn overlay_project() {
 fn unchanged_overlay() {
     contracts::unchanged_overlay(&project_fake::FakeProject::new("/fixture").over_base(Default::default(), vec![]));
 }
+
+#[test]
+fn failed_search() {
+    use tool_protocol::ProjectHandle;
+    let mut project = project_fake::FakeProject::new("/fixture");
+    for published in [false, true] {
+        if published { assert!(project.finish(&Default::default())); }
+        assert!(project.search().context_search_nodes("widget", &[], 1).unwrap().is_empty());
+        project.search_mut().fail_context_search("search unavailable");
+        assert_eq!(project.search().context_search_nodes("widget", &[], 1).unwrap_err(), "search unavailable");
+    }
+}
