@@ -1,7 +1,7 @@
 //! Stable ProjectAnswer entry: without a trusted session listing, follow-ups name only explore.
 use tool_protocol::ProjectHandle;
 use crate::handle_explore_with_capabilities::handle_explore_with_capabilities;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::ToolResult;
 use std::cell::RefCell;

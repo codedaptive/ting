@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
 tool-protocol = { path = "../tool-protocol" }
 cli-nav-fresh = { path = "../cli-nav-fresh" }

@@ -1,13 +1,10 @@
 use graph_memory::InMemoryGraph;
-use shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use shared_model::{EdgeKind, Language, Node, NodeKind};
 use tool_explore_retrieval::*;
-use tool_support_project::test_project::node;
+use graph_reader::contracts::rows::{edge, node};
 
-pub(super) fn n(id: &str, kind: NodeKind) -> Node {
-    node(id, kind, &format!("src/{id}.rs"), Language::Rust)
-}
-pub(super) fn edge(a: &str, b: &str, kind: EdgeKind) -> Edge {
-    Edge { source: a.into(), target: b.into(), kind, line: None, column: None, provenance: None, metadata: None }
+fn n(id: &str, kind: NodeKind) -> Node {
+    node(id, kind, id, id, &format!("src/{id}.rs"), Language::Rust, 1)
 }
 #[test]
 fn wide_interface_expansion_obeys_quarter_budget_even_without_bfs() {
@@ -17,7 +14,7 @@ fn wide_interface_expansion_obeys_quarter_budget_even_without_bfs() {
     for i in 0..15 {
         let id = format!("Impl{i}");
         nodes.push(n(&id, NodeKind::Class));
-        edges.push(edge(&id, &root.id, EdgeKind::Implements));
+        edges.push(edge(&id, &root.id, EdgeKind::Implements, None));
     }
     let g = InMemoryGraph::new(nodes, edges, vec![]);
     let sub = expand_context(
@@ -38,7 +35,7 @@ fn caps_recover_connectivity_without_edges_to_evicted_nodes() {
     for i in 0..30 {
         let mut child = n(&format!("child{i}"), NodeKind::Function);
         child.file_path = if i < 20 { "src/spine.rs".into() } else { format!("tests/t{i}.rs") };
-        edges.push(edge("run", &child.id, EdgeKind::Calls));
+        edges.push(edge("run", &child.id, EdgeKind::Calls, None));
         nodes.push(child);
     }
     let g = InMemoryGraph::new(nodes, edges, vec![]);
@@ -58,7 +55,7 @@ fn caps_recover_connectivity_without_edges_to_evicted_nodes() {
 fn leaf_entries_do_not_walk_and_zero_budget_stays_empty() {
     let a = n("a", NodeKind::Function);
     let b = n("b", NodeKind::Function);
-    let g = InMemoryGraph::new(vec![a.clone(), b], vec![edge("a", "b", EdgeKind::Calls)], vec![]);
+    let g = InMemoryGraph::new(vec![a.clone(), b], vec![edge("a", "b", EdgeKind::Calls, None)], vec![]);
     assert_eq!(expand_context(&g, &[a.clone()], &["a".into()], &Default::default()).len(), 1);
     assert!(expand_context(&g, &[a], &[], &FindRelevantContextOptions { max_nodes: 0, ..Default::default() })
         .is_empty());

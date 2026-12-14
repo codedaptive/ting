@@ -2,9 +2,9 @@
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
 use crate::context_substring_matches;
-use search::search::js_length;
-use search::search::scoring::PathRelevanceQuery;
-use shared::is_test_file;
+use search_text::js_length;
+use search_scoring::PathRelevanceQuery;
+use shared_files::is_test_file;
 use std::collections::HashSet;
 pub(super) fn context_camel_matches(
     project: &dyn ProjectHandle,
@@ -71,7 +71,7 @@ pub(super) fn context_camel_matches(
         results.push(r);
     }
     if symbols.len() >= 2 {
-        let mut compound: Vec<(::shared::Node, HashSet<String>)> = Vec::new();
+        let mut compound: Vec<(::shared_model::Node, HashSet<String>)> = Vec::new();
         for sym in symbols {
             let title = format!(
                 "{}{}",

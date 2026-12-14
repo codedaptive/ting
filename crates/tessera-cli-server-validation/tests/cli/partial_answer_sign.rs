@@ -29,7 +29,7 @@ use crate::settle_index::settle_index;
 use ::cli_support_terminal::UNICODE_GLYPHS;
 use ::shared::{Edge, Language, Node, NodeKind};
 use ::tool_support::folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
-use ::tool_support_project::test_graph::symbol;
+use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
 

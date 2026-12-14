@@ -1,9 +1,9 @@
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 
 use ::tool_node::handlers::node::container_outline;
 
@@ -19,9 +19,9 @@ fn rit_members_are_listed_by_line_without_imports() {
         symbol("i", NodeKind::Import, "std", "src/clients.rs", 1),
     ];
     let edges = [
-        edge("c", "w", EdgeKind::Contains),
-        edge("c", "d", EdgeKind::Contains),
-        edge("c", "i", EdgeKind::Contains),
+        edge("c", "w", EdgeKind::Contains, None),
+        edge("c", "d", EdgeKind::Contains, None),
+        edge("c", "i", EdgeKind::Contains, None),
     ];
     let project = graph_project("outline", &nodes, &edges);
     assert_eq!(

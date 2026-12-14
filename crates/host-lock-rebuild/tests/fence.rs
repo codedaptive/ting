@@ -2,7 +2,7 @@ use host_lock_index::IndexIdentity;
 use host_lock_rebuild::{is_rebuild_in_progress_at_path, REBUILD_LOCK_FILE};
 use shared::{test_pids::dead_pid, test_support::TempDir};
 use std::fs;
-use store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 #[test]
 fn only_another_live_holder_at_the_given_path_is_a_rebuild() {

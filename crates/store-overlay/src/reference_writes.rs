@@ -16,8 +16,8 @@ use store_overrides::hide_base_reference;
 use store_parking::parked_values;
 use store_shadow::visible_base_references;
 use store_shadow::ShadowedReads;
-use store_tails::member_tail;
-use store_tails::reference_name_tail;
+use reference_data::member_tail;
+use reference_data::reference_name_tail;
 use store_writes::reference_key_rows;
 use store_writes::reference_values;
 

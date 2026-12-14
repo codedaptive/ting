@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use super::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 /// The data directory name for `configured`, trimmed before validation (`None`, empty or blank uses `.ccting`).
 /// A trimmed value of `.`, anything containing `..`, `/` or `\`, or an absolute path is ignored in favor of

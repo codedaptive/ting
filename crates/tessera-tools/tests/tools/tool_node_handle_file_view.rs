@@ -1,5 +1,7 @@
 use ::shared::{EdgeKind, FileRecord, Language, Node, NodeKind, PROGRAM_NAME};
-use ::tool_support_project::test_graph::{edge, source_project, symbol};
+use graph_reader::contracts::rows::edge;
+use project_fake::test_graph::symbol;
+use crate::indexed_graph::source_project;
 use ::tool_support_project::test_project::{file_record, TestProject};
 
 use ::tool_node::handlers::node::handle_file_view;
@@ -25,7 +27,7 @@ mod integration {
             },
             symbol("m", NodeKind::Function, "main", "src/main.rs", 1),
         ];
-        let edges = [edge("m", "d", EdgeKind::Calls)];
+        let edges = [edge("m", "d", EdgeKind::Calls, None)];
         source_project(
             label,
             &[

@@ -23,9 +23,7 @@ pub fn is_stale(sources: &dyn SourceRead, record: Option<&FileRecord>, path: &Pa
         Ok(source) => source,
         Err(error) if matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => {
             // SourceRead follows links. A dangling link still has a directory entry.
-            return std::fs::symlink_metadata(path).is_err_and(|err| {
-                matches!(err.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory)
-            });
+            return sources.entry_missing(path);
         }
         Err(_) => return false,
     };

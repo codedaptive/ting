@@ -76,8 +76,8 @@ mod integration {
         let rows = [
             ("custom index, custom asked", ".custom", Some(".custom"), true, true),
             ("custom index, unset asked", ".custom", None, false, false),
-            ("default index, unset asked", ::store::location::DEFAULT_INDEX_DIR, None, true, true),
-            ("default index, custom asked", ::store::location::DEFAULT_INDEX_DIR, Some(".custom"), false, false),
+            ("default index, unset asked", graph_data::DEFAULT_INDEX_DIR, None, true, true),
+            ("default index, custom asked", graph_data::DEFAULT_INDEX_DIR, Some(".custom"), false, false),
         ];
         for (case, held_in, asked, initialized, found) in rows {
             let (root, home) = (TempDir::new("frontload-folder"), TempDir::new("frontload-folder-home"));

@@ -3,7 +3,7 @@
 
 use super::find_ident::find_ident;
 use super::utf16_len::utf16_len;
-use shared::utf16_prefix;
+use shared_text::utf16_prefix;
 
 /// The UTF-16 columns `(col, end_col)`, 0-based, of the first whole-identifier occurrence of `name` in `line` that
 /// starts at or after UTF-16 column `from_col`; None when the line holds none there. Positions are in UTF-16 units

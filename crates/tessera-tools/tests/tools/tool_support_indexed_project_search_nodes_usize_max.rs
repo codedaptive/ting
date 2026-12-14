@@ -7,7 +7,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::store::location::DATABASE_FILENAME;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 use ::tool_support_project::test_project::{file_record, node, TestProject};
 

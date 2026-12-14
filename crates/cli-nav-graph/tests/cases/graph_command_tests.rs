@@ -10,7 +10,8 @@ use cli_nav_support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::Edge;
 use ::shared::Node;
-use ::store::{IndexCompletion, StateRead};
+use graph_data::StateRead;
+use ::store::{IndexCompletion};
 use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 

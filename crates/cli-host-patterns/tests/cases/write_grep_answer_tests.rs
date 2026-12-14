@@ -1,5 +1,6 @@
 use cli_host_patterns::write_grep_answer;
-use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
+use graph_data::StateRead;
+use ::store::{IndexCompletion, LayerId, LayerState};
 use tool_grep::grep::result::{GrepGroup, GrepHit, GrepResult};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
 use tool_support::text_search::{GrepError, GrepTruncated};

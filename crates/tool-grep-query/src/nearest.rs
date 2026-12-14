@@ -1,4 +1,4 @@
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::server_core_anchor::anchor::index_root_admission;
 use ::server_core_selection::anchor::nearest_index_root_in;
 use ::tool_protocol::ProjectHandle;
@@ -22,7 +22,7 @@ pub fn answer_from_nearest(
     cli_folder: Option<&str>,
     validate: impl Fn(&std::path::Path) -> Option<String>,
 ) -> ToolResult {
-    let folder = call_data_folder(cli_index_root, cli_folder);
+    let folder = call_data_folder(call.projects.as_ref(), cli_index_root, cli_folder);
     let nearest = match cli_index_root {
         Some(root) => Some(root.to_path_buf()),
         None => nearest_index_root_in(&call.project_path, folder.as_deref()),

@@ -1,0 +1,15 @@
+[package]
+name = "blast-store-fake"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "test-support"
+
+[dependencies]
+graph-data = { path = "../graph-data" }
+blast-store-api = { path = "../blast-store-api" }
+
+[dev-dependencies]
+blast-store-api = { path = "../blast-store-api", features = ["contracts"] }

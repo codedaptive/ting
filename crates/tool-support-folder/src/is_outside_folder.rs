@@ -3,7 +3,6 @@
 use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs};
-use shared_git::default_vcs;
 
 use crate::is_partial_folder;
 
@@ -18,13 +17,12 @@ use crate::is_partial_folder;
 /// path with an empty, `.` or `..` part. An empty path is never outside. The checks run cheapest first: a path present
 /// in the folder costs one stat; a miss in a partial git folder costs the `is_partial_folder` read and one bounded
 /// `git ls-files` of the one path.
-pub fn is_outside_folder(root: &Path, path: &str) -> bool {
+pub fn is_outside_folder(vcs: &dyn Vcs, sources: &dyn source_api::SourceRead, root: &Path, path: &str) -> bool {
     let forward = path.replace('\\', "/");
-    let relative = relative_to(root, &forward);
-    if relative.is_empty() || root.join(relative).exists() || !is_partial_folder(root) {
+    let relative = relative_to(sources, root, &forward);
+    if relative.is_empty() || sources.exists(&root.join(relative)) || !is_partial_folder(vcs, sources, root) {
         return false;
     }
-    let vcs = default_vcs();
     matches!(vcs.own_repository(root), Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy))
         && index_path(relative).is_some_and(|normalised| vcs.tracks_path(root, &normalised).unwrap_or(false))
 }
@@ -39,12 +37,12 @@ pub(super) fn index_path(relative: &str) -> Option<String> {
     Some(parts.join("/"))
 }
 
-fn relative_to<'a>(root: &Path, path: &'a str) -> &'a str {
+fn relative_to<'a>(sources: &dyn source_api::SourceRead, root: &Path, path: &'a str) -> &'a str {
     let as_path = Path::new(path);
     let mut rest = as_path
         .strip_prefix(root)
         .ok()
-        .or_else(|| as_path.strip_prefix(root.canonicalize().ok()?).ok())
+        .or_else(|| as_path.strip_prefix(sources.path_within_root(root, ".")?).ok())
         .and_then(Path::to_str)
         .unwrap_or(path);
     while let Some(next) = rest.strip_prefix("./").or_else(|| rest.strip_prefix('/')) {

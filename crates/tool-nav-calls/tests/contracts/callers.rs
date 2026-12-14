@@ -1,7 +1,8 @@
 use serde_json::{json, Value};
 use shared::{EdgeKind, NodeKind};
 use tool_nav_calls::callers::handle_callers;
-use tool_support_project::test_graph::{edge, graph_project, symbol};
+use graph_reader::contracts::rows::edge;
+use project_fake::test_graph::{graph_project, symbol};
 
 #[test]
 fn definitions_share_callers_but_keep_their_own_edges_and_limits() {
@@ -12,7 +13,7 @@ fn definitions_share_callers_but_keep_their_own_edges_and_limits() {
         symbol("two", NodeKind::Function, "second", "src/d.rs", 20),
     ];
     let site = |caller, target, line| {
-        let mut e = edge(caller, target, EdgeKind::Calls);
+        let mut e = edge(caller, target, EdgeKind::Calls, None);
         e.line = Some(line);
         e
     };
@@ -23,7 +24,7 @@ fn definitions_share_callers_but_keep_their_own_edges_and_limits() {
     );
     let query = |name, limit| {
         let args = json!({"symbol":name,"format":"json","limit":limit});
-        let result = handle_callers(&repo.open(), args.as_object().unwrap(), None);
+        let result = handle_callers(&repo, args.as_object().unwrap(), None);
         serde_json::from_str::<Value>(&result.content[0].text).unwrap()
     };
     let all = query("target", 20);
@@ -86,11 +87,11 @@ fn callees_say_how_to_expand_a_cut_list_only_when_it_was_cut() {
         symbol("a", NodeKind::Function, "read_a", "src/a.rs", 1),
         symbol("b", NodeKind::Function, "read_b", "src/b.rs", 1),
     ];
-    let edges = [edge("entry", "a", EdgeKind::Calls), edge("entry", "b", EdgeKind::Calls)];
+    let edges = [edge("entry", "a", EdgeKind::Calls, None), edge("entry", "b", EdgeKind::Calls, None)];
     let repo = graph_project("callees-limit", &nodes, &edges);
     for limit in [1, 2] {
         let args = json!({"symbol":"entry", "limit":limit});
-        let response = handle_callees(&repo.open(), args.as_object().unwrap(), None);
+        let response = handle_callees(&repo, args.as_object().unwrap(), None);
         let text = &response.content[0].text;
         let listed = ["read_a", "read_b"].iter().filter(|name| text.contains(**name)).count();
         assert_eq!(listed, limit, "{text}");

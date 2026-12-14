@@ -13,7 +13,7 @@ use graph_api::snapshot;
 use store_kit::StoreError;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_shadow::shadowed_paths;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 /// The layer is the overlay's own file. Every stamp first checks the pin (`LayeredStore::require_current_pin`) and
 /// answers nothing on a stale or unpinned overlay. `revision` and `content_revision` are the overlay store's own

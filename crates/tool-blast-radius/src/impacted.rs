@@ -1,8 +1,8 @@
 //! `Impacted`: a dependent the blast walk reached.
 
-use tool_support::queries_shared::BlastNode;
 
 /// A dependent the walk reached from a seed.
+use blast_store_api::BlastNode;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Impacted {
     /// The dependent node.

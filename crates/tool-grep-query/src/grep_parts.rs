@@ -48,7 +48,7 @@ pub(crate) fn grep_parts(project: &dyn ProjectHandle, args: &Map<String, Value>,
         Err(GrepError::Pattern(message)) => OneStateAnswer::Failed(ToolResult::text(pattern_refusal(pattern, &message))),
         Err(GrepError::Scope(message)) => {
             let tail = match args.get("in").and_then(Value::as_str) {
-                Some(scope) if is_outside_folder(project.root(), scope) => outside_folder_text(scope),
+                Some(scope) if is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), scope) => outside_folder_text(scope),
                 _ => format!("{message}. Pass a repo-relative path prefix that holds indexed files, or omit `in`."),
             };
             answer(String::new(), tail, Vec::new())

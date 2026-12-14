@@ -3,7 +3,7 @@ use cli_index_progress::IndexOptions;
 use ::cli_support::ASCII_GLYPHS;
 use ::cli_support::ServeEnv;
 use ::shared::test_support::TempDir;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use ::shared::PROGRAM_NAME;
 use std::io::Cursor;
 

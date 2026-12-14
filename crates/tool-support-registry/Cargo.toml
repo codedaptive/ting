@@ -8,14 +8,11 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-store-kit = { path = "../store-kit" }
-repo-state-worktrees = { path = "../repo-state-worktrees" }
-server-core-anchor = { path = "../server-core-anchor" }
-server-core-selection = { path = "../server-core-selection" }
+source-api = { path = "../source-api" }
+graph-data = { path = "../graph-data" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
 tool-support-focus = { path = "../tool-support-focus" }
@@ -23,9 +20,7 @@ tool-support-folder = { path = "../tool-support-folder" }
 tool-support-savings = { path = "../tool-support-savings" }
 
 [dev-dependencies]
-tool-session-fake = { path = "../tool-session-fake" }
 graph-api = { path = "../graph-api" }
-store = { path = "../store" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }

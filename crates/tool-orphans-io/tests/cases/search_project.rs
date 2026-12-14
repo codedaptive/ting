@@ -1,13 +1,12 @@
-// A real indexed project and its files on disk: integration.
+// The shared grep implementation searches disk files selected by an in-memory graph.
 mod integration {
     use tool_orphans_io::search_project;
     use tool_orphans_model::SearchHits;
-use tool_orphans_model::TextHit;
-    use ::shared::test_support::TempDir;
-    use ::shared::{FileRecord, Language};
-    use ::store::location::database_path;
-    use ::store::{Store, StoreBatch};
-    use ::tool_support_project::IndexedProject;
+    use tool_orphans_model::TextHit;
+    use shared::test_support::TempDir;
+    use shared_model::{FileRecord, Language};
+    use graph_api::StoreBatch;
+    use project_fake::FakeProject;
 
     fn record(path: &str) -> FileRecord {
         FileRecord { path: path.into(), content_hash: format!("h-{path}"), language: Language::Rust, size: 100, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, generated: Some(false) }
@@ -15,16 +14,13 @@ use tool_orphans_model::TextHit;
 
     /// A project indexing `a.rs` (two hits), `b.rs` (one hit) and `gone.rs` (indexed, not on disk); `other.rs` is
     /// on disk with a hit but not indexed.
-    fn project(label: &str) -> (TempDir, IndexedProject) {
+    fn project(label: &str) -> (TempDir, FakeProject) {
         let dir = TempDir::new(label);
-        let writer = Store::open_writer(&database_path(&dir.path)).unwrap();
         let files = [record("a.rs"), record("b.rs"), record("gone.rs")];
-        writer.write_batch(&StoreBatch { nodes: &[], edges: &[], references: &[], files: &files }).unwrap();
-        writer.close().unwrap();
+        let project = FakeProject::with_rows(&dir.path, &StoreBatch { files: &files, ..Default::default() }).unwrap();
         std::fs::write(dir.join("a.rs"), "let needle = 1;\nneedle();\n").unwrap();
         std::fs::write(dir.join("b.rs"), "// needle\n").unwrap();
         std::fs::write(dir.join("other.rs"), "needle\n").unwrap();
-        let project = IndexedProject::open(&dir.path).unwrap();
         (dir, project)
     }
 

@@ -65,7 +65,7 @@ fn indexed_with(tag: &str, git: Option<&dyn ::ccvcslib::Vcs>) -> TempDir {
     // the folder, so git shows nothing under it whatever that `.gitignore` says: the index is built at the commit of
     // a clean tree and leaves the builder nothing to fold.
     ::store::location::create_directory(&root).unwrap();
-    std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", ::store::location::DEFAULT_INDEX_DIR)).unwrap();
+    std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", graph_data::DEFAULT_INDEX_DIR)).unwrap();
     let options = IndexOptions { threads: 1, git, ..IndexOptions::default() };
     let built = build_project_index(&root, &database_path(&root), &options, std::time::Duration::from_secs(30), &mut |_| {}, None)
         .unwrap();

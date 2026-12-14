@@ -45,7 +45,6 @@ pub use remove_directory::remove_directory;
 pub use remove_directory_in::remove_directory_in;
 pub use subproject_scan_options::SubprojectScanOptions;
 
-pub use store_kit::DEFAULT_INDEX_DIR;
 mod paths;
 pub use paths::*;
 mod probes;

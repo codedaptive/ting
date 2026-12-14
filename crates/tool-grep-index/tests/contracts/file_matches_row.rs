@@ -4,7 +4,7 @@ use ::source_model::oversize_stamp;
 use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use ::shared::test_support::TempDir;
 use ::shared::Language;
-use ::tool_support_project::test_project::file_record;
+use graph_reader::contracts::rows::file;
 use std::time::UNIX_EPOCH;
 
 #[test]
@@ -13,7 +13,7 @@ fn equal_size_and_mtime_are_unchanged_without_hashing() {
     let path = dir.join("a");
     std::fs::write(&path, "hello").unwrap();
     let metadata = std::fs::metadata(&path).unwrap();
-    let mut row = file_record("a", Language::Typescript, 0);
+    let mut row = file("a", Language::Typescript);
     row.size = metadata.len();
     row.modified_at = i64::try_from(
         metadata
@@ -33,7 +33,7 @@ fn differing_stamp_uses_hash_even_when_size_is_unchanged() {
     let dir = TempDir::new("grep-hash");
     let path = dir.join("a");
     std::fs::write(&path, "hello").unwrap();
-    let mut row = file_record("a", Language::Typescript, 0);
+    let mut row = file("a", Language::Typescript);
     row.size = 5;
     row.modified_at = 1;
     row.content_hash = hash_content("hello");
@@ -48,7 +48,7 @@ fn oversize_is_checked_using_its_stamp() {
     let path = dir.join("large");
     let size = u64::try_from(MAX_SOURCE_FILE_SIZE_BYTES).unwrap() + 1;
     std::fs::File::create(&path).unwrap().set_len(size).unwrap();
-    let mut row = file_record("large", Language::Typescript, 0);
+    let mut row = file("large", Language::Typescript);
     row.modified_at = 1;
     row.content_hash = hash_content(&oversize_stamp(size));
     assert!(file_matches_row(&path, &row).unwrap());
@@ -59,7 +59,7 @@ fn oversize_is_checked_using_its_stamp() {
 #[test]
 fn directory_is_not_regular_and_missing_file_is_an_error() {
     let dir = TempDir::new("grep-not-file");
-    let row = file_record("missing", Language::Typescript, 0);
+    let row = file("missing", Language::Typescript);
     assert!(!file_matches_row(&dir.path, &row).unwrap());
     assert!(file_matches_row(&dir.join("missing"), &row).is_err());
 }

@@ -10,13 +10,13 @@ The [project](../tool-protocol/CONDITIONS.md#open-project) and [search](../searc
 - open_in reads the named index and its own sidecar → tests/cases/handle.rs::named_index_does_not_fall_back_to_the_default
 - open_indexed_project_in refuses a missing named index → tests/cases/handle.rs::named_index_does_not_fall_back_to_the_default
 - close releases the readers so the same project can open again → tests/cases/handle.rs::named_index_does_not_fall_back_to_the_default
-- open_overlay reads a stack in top-to-bottom order → ../tessera-tools/tests/tools/features.rs::overlay
-- open_overlay refuses an absent or invalid layer → ../tessera-tools/tests/tools/features.rs::overlay
-- open_overlay_in opens every layer in the requested folder → ../tessera-tools/tests/tools/features.rs::overlay
+- open_overlay reads a stack in top-to-bottom order → tests/cases/handle.rs::reads_named_layers_in_order_and_detects_a_moved_base
+- open_overlay refuses an absent or invalid layer → tests/cases/handle.rs::reads_named_layers_in_order_and_detects_a_moved_base
+- open_overlay_in opens every layer in the requested folder → tests/cases/handle.rs::reads_named_layers_in_order_and_detects_a_moved_base
 - open_indexed_project_over exposes only the added file’s id above an unchanged base → tests/cases/handle.rs::overlay_project
 - open_indexed_project_over_in with no bases opens the plain index → tests/cases/handle.rs::named_index_does_not_fall_back_to_the_default
 - open_indexed_project_over_in refuses a missing named base → tests/cases/handle.rs::named_index_does_not_fall_back_to_the_default
-- A stale overlay pin reaches the caller as a rebuild diagnostic → ../tessera-tools/tests/tools/features.rs::overlay
+- A stale overlay pin reaches the caller as a rebuild diagnostic → tests/cases/handle.rs::reads_named_layers_in_order_and_detects_a_moved_base
 
 - Healthy and absent sidecars keep the existing search order scores and filters → tests/cases/indexed_project_context_search_nodes.rs::healthy_and_absent_sidecars_keep_the_existing_search_order_scores_and_filters
 - Unreadable sidecar open errors are returned without like fallback → tests/cases/indexed_project_context_search_nodes.rs::unreadable_sidecar_open_errors_are_returned_without_like_fallback
@@ -57,10 +57,11 @@ The [project](../tool-protocol/CONDITIONS.md#open-project) and [search](../searc
 
 ## Test fixtures
 
-- A symbol takes the supplied location, kind and name → ../tool-node-details/tests/contracts/format_node_details.rs::the_code_is_fenced_and_numbered_from_the_start_line
-- graph_project writes a file for each path in the graph → ../tool-node-details/tests/contracts/node_code.rs::the_lines_of_the_node_are_read_from_disk
-- source_project preserves the supplied text and line positions → ../tool-node-details/tests/contracts/render_definitions.rs::rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed
-- index_at writes a completed index that open_table can open → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_own_index_beats_a_subproject_index_in_every_form
-- wire_call carries the requested path, anchor and wire keys unchanged → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_wire_keys_named_like_the_trusted_flag_choose_nothing
-- answer dispatches bare and session calls with the supplied builder flag → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_trusted_builder_refuses_an_ancestor_index_above_a_nested_repository
-- sentinel_kept verifies the original slot is untouched by selection → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_own_index_beats_a_subproject_index_in_every_form
+- index_at writes a completed index that open_table can open → tests/cases/fixtures.rs::indexed_call_and_session_forms
+- wire_call carries the requested path, anchor and wire keys unchanged → tests/cases/fixtures.rs::indexed_call_and_session_forms
+- answer dispatches bare and session calls with the supplied builder flag → tests/cases/fixtures.rs::indexed_call_and_session_forms
+- sentinel_kept verifies the original slot is untouched by selection → tests/cases/fixtures.rs::indexed_call_and_session_forms
+
+- Taking the sentinel makes sentinel_kept false → tests/cases/fixtures.rs::indexed_call_and_session_forms
+
+- The project exposes the checkout and count through the project contract → tests/cases/handle.rs::populated_project

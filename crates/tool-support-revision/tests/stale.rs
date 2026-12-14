@@ -30,3 +30,14 @@ fn oversize_hash_uses_the_stamp() {
     record.content_hash = hash_content(&indexed_hash_input(size, || unreachable!()));
     assert!(!is_stale(&sources, Some(&record), path));
 }
+
+#[test]
+fn dangling_link_is_unreadable_but_a_removed_parent_is_stale() {
+    let mut sources = MemorySource::default();
+    let path = Path::new("/tree/link.rs");
+    let row = file("link.rs", Language::Rust);
+    sources.symlink(path, "/tree/missing");
+    assert!(!is_stale(&sources, Some(&row), path));
+    sources.insert("/tree/parent", "", 1);
+    assert!(is_stale(&sources, Some(&row), Path::new("/tree/parent/link.rs")));
+}

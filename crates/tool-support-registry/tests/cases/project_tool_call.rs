@@ -1,5 +1,5 @@
 use ::tool_protocol::{Tool, ToolResult};
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use serde_json::{json, Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_support_registry::ProjectTool;
@@ -23,49 +23,37 @@ fn project_tool_definition_includes_answer_checkpoint_properties() {
 
 mod integration {
     use super::*;
-    use crate::index_root_fixture_tests::completed;
-    use crate::index_root_fixture_tests::wire_call;
-    use tool_session_fake::Session;
-    use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall};
-    use std::path::{Path, PathBuf};
-    use std::sync::Mutex;
-    use shared::test_support::TempDir;
-    use crate::index_root_fixture_tests::index_at;
+    use crate::admission::wire_call;
+    use project_fake::{Table, session::{pending_project, RecordingSync}};
+    use tool_protocol::SessionCall;
+    use std::path::Path;
+    use std::sync::{Arc, Mutex};
 
-    #[derive(Default)]
-    struct RecordingSync(Mutex<Vec<PathBuf>>);
-
-    impl FreshSync for RecordingSync {
-        fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-            self.0.lock().unwrap().push(root.to_path_buf());
-            std::fs::remove_file(root.join("pending.rs")).unwrap();
-            Ok(1)
-        }
-    }
-
-    fn pending_project(label: &str) -> TempDir {
-        let project = TempDir::new(label);
-        index_at(&project.path);
-        std::fs::write(project.join("pending.rs"), "fn pending() {}\n").unwrap();
-        project
+    fn fixture(args: Value) -> (tool_protocol::ToolCall, Arc<project_fake::FakeProject>) {
+        // Admission validates the directory itself. All indexed rows and source bytes are in memory.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let project = pending_project(root);
+        let mut table = Table::default();
+        table.insert(project.clone(), None);
+        (wire_call(root, root, args, &Arc::new(table)), project)
     }
 
     #[test]
     fn tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
-        let project = pending_project("tool-fresh-session");
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &pending_project("sync-contract").path,
-            std::time::Duration::ZERO, Ok(1));
-        let sync = RecordingSync::default();
+        let (call, project) = fixture(json!({"fresh": true}));
+        let sync = RecordingSync::new(|root| {
+            project.sources.overwrite(&root.join("pending.rs"), "", 2).unwrap();
+            Ok(1)
+        });
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let call = wire_call(&project.path, &project.path, json!({"fresh": true}), &completed(&project.path));
         let slot = Mutex::new(None);
-        let allowlist = Session::default();
+        let allowlist = Table::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
-        assert!(!result.is_error);
-        assert_eq!(*sync.0.lock().unwrap(), vec![project.path.clone()]);
+        assert!(!result.is_error, "{result:?}");
+        assert_eq!(*sync.roots.lock().unwrap(), vec![project.root.clone()]);
         let last = result.content[0].text.lines().last().unwrap();
         assert!(last.starts_with("Checkpoint:"), "{last}");
         assert!(last.contains("fresh=yes"), "{last}");
@@ -73,31 +61,28 @@ mod integration {
 
     #[test]
     fn tool_fresh_bare_call_reports_read_only() {
-        let project = pending_project("tool-fresh-bare");
+        let (call, _) = fixture(json!({"fresh": true}));
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let call = wire_call(&project.path, &project.path, json!({"fresh": true}), &completed(&project.path));
 
         let result = tool.call(&call).unwrap();
 
-        assert!(!result.is_error);
+        assert!(!result.is_error, "{result:?}");
         assert!(result.content[0].text.ends_with("Note: the index could not be synced (this session holds the index read-only); 1 file is pending, and this answer may not reflect them."), "{}", result.content[0].text);
     }
 
     #[test]
     fn tool_fresh_absent_in_session_does_not_sync_or_append_checkpoint() {
-        let project = pending_project("tool-fresh-absent");
-        let sync = RecordingSync::default();
+        let (call, _) = fixture(json!({}));
+        let sync = RecordingSync::new(|_| panic!("unexpected sync"));
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let mut call = wire_call(&project.path, &project.path, json!({}), &completed(&project.path));
-        call.projects = std::sync::Arc::new(project_fake::Table);
         let slot = Mutex::new(None);
-        let allowlist = Session::default();
+        let allowlist = Table::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
-        assert!(!result.is_error);
-        assert!(sync.0.lock().unwrap().is_empty());
+        assert!(!result.is_error, "{result:?}");
+        assert!(sync.roots.lock().unwrap().is_empty());
         assert!(!result.content[0].text.contains("Checkpoint:"), "{}", result.content[0].text);
     }
 }

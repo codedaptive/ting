@@ -1,5 +1,4 @@
-//! Acceptance tests for the registered tools, their graph and search readers, and real server sessions.
-//! The feature tables live in `features`. Recovery and interleaving tests have their own entries.
+//! Acceptance tests for registered tools, graph and search readers and server sessions. See `features` for tables.
 use search_api::SearchResult;
 use graph_store::StoreGraph;
 use search_catalog::NodeCatalog;
@@ -13,6 +12,7 @@ use search_writer::SearchWriter;
 mod cases;
 use cases::Cases;
 mod features;
+mod indexed_graph;
 mod blast_changed_files;
 mod blast_repo;
 mod git_repo;

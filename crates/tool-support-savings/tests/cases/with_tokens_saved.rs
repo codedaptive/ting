@@ -34,6 +34,7 @@ fn with_tokens_saved_adds_saved_to_json_objects_and_records_once() {
         let session = line_on.map(TestSavings::new);
         let answered = with_tokens_saved(
             result(&content),
+            None,
             root,
             &[],
             "callers",

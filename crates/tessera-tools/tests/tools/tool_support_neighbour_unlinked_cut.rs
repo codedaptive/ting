@@ -5,9 +5,9 @@
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::tool_support::handlers::symbols::{neighbour_answer, NeighbourSide};
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 use serde_json::{json, Value};
 
 fn answer(project: &::tool_support_project::test_project::TestProject, side: NeighbourSide, args: Value) -> String {
@@ -28,7 +28,7 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
             let id = format!("caller-{group}-{i}");
             let name = format!("caller_{group}_{i:03}_{}", "long_name_".repeat(8));
             nodes.push(symbol(&id, NodeKind::Function, &name, "src/c.rs", i + 1));
-            edges.push(edge(&id, &format!("busy-{group}"), EdgeKind::Calls));
+            edges.push(edge(&id, &format!("busy-{group}"), EdgeKind::Calls, None));
         }
     }
     let fixture = graph_project("unlinked-long-answer", &nodes, &edges);

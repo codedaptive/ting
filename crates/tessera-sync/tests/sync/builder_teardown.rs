@@ -8,7 +8,8 @@ use index_data::ProjectKind;
 use ::builder_protocol::{MaintenanceReport, StepOutcome};
 use ::host_lock::writer::{read_writer_lock, WRITER_LOCK_FILE};
 use ccvcslib::GitVcs;
-use ::store_location::{database_path, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store_location::{database_path};
 use serde_json::json;
 
 use crate::builder_service_support::in_process;

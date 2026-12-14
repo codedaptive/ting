@@ -39,7 +39,7 @@ pub(super) fn detection(case: &str) {
         }
         _ => unreachable!(),
     };
-    assert_eq!(is_partial_folder(&dir.path), expected, "{case}");
+    assert_eq!(is_partial_folder(&shared_git::default_vcs(), &source_files::DiskSource, &dir.path), expected, "{case}");
 }
 
 pub(super) fn partial_folder_index_answer_follows_state() {
@@ -48,7 +48,7 @@ pub(super) fn partial_folder_index_answer_follows_state() {
     assert!(!is_partial_index(&p));
 
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
-    assert!(is_partial_folder(fixture.root()));
+    assert!(is_partial_folder(&shared_git::default_vcs(), &source_files::DiskSource, fixture.root()));
     assert!(!is_partial_index(&p));
 
     let writer = Store::open_writer(&database_path(fixture.root())).unwrap();

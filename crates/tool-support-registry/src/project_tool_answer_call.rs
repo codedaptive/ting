@@ -3,11 +3,11 @@
 use crate::not_indexed_text::not_indexed_text;
 use crate::project_tool::ProjectTool;
 use crate::{admit_call_root, call_data_folder};
-use repo_state_worktrees::{detect_worktree_index_mismatch, worktree_mismatch_notice, WorktreeIndexMismatch};
+use graph_data::{worktree_mismatch_notice, WorktreeIndexMismatch};
+
 use serde_json::{json, Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_protocol::{FreshSync, ToolCall, ToolResult};
-use shared_git::default_vcs;
 use shared::sensitive_path::validate_project_path;
 use std::path::Path;
 use tool_support_arguments::{error_result, OPEN_FAILURE_GUIDANCE};
@@ -41,7 +41,7 @@ impl ProjectTool {
         fresh_sync: Option<&dyn FreshSync>,
         cli_index_root: Option<&Path>,
         cli_folder: Option<&str>,
-        answer: impl FnOnce(&dyn ProjectHandle, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
+        answer: impl FnOnce(&std::sync::Arc<dyn ProjectHandle>, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
     ) -> Result<ToolResult, String> {
         let root = match admit_call_root(
             call,
@@ -57,18 +57,18 @@ impl ProjectTool {
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
         };
-        let handle = match call.projects.open_in(&root, call_data_folder(cli_index_root, cli_folder).as_deref()) {
+        let handle = match call.projects.open_in(&root, call_data_folder(call.projects.as_ref(), cli_index_root, cli_folder).as_deref()) {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };
-        let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.project_path, &root);
+        let mismatch = call.projects.mismatch(&call.project_path, &root);
         // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
         let (mut result, partial) = handle.answer(|project| {
             let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync));
-            let result = append_checkpoint_footer(answer(project, &args, mismatch.as_ref()), &args, fresh, || {
-                read_checkpoint(project.root(), &default_vcs(), || measure_pending(project.root(), project.graph(), project.sources()))
+            let result = append_checkpoint_footer(answer(&handle, &args, mismatch.as_ref()), &args, fresh, || {
+                read_checkpoint(project.root(), project.vcs().as_ref(), || measure_pending(project.graph(), || project.count_changes()))
             });
             let partial = !result.is_error && is_partial_index(project);
             (result, partial)
@@ -76,7 +76,7 @@ impl ProjectTool {
         let notice = self.worktree_notice && cli_index_root.is_none();
         if let (true, false, Some(mismatch)) = (notice, result.is_error, &mismatch) {
             if let Some(first) = result.content.first_mut() {
-                first.text = format!("{}\n\n{}", worktree_mismatch_notice(mismatch), first.text);
+                first.text = format!("{}\n\n{}", worktree_mismatch_notice(mismatch, shared::PROGRAM_NAME), first.text);
             }
         }
         Ok(append_partial_index_sign(result, partial))

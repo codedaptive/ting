@@ -42,7 +42,7 @@ pub(crate) fn impact_parts(project: &dyn ProjectHandle, args: &Map<String, Value
             (file, note, grouped, radii, completeness, used)
         }
     };
-    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(project.root(), f));
+    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), f));
     let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let mut first = 0;
     let mut report = |label: &str, group: &[Node]| {

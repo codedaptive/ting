@@ -2,36 +2,29 @@ use std::path::Path;
 use tool_orphans_run::OrphansArgs;
 use tool_orphans_run::run_orphans;
 use tool_orphans_run::OrphansAnswer;
-use tool_orphans_model::OrphansIo;
-use tool_orphans_model::SearchHits;
+use tool_orphans_model::TextHit;
 use tool_orphans_report::{OrphansOutput, OrphansReport};
-use tool_support::completeness::{Completeness, CompletenessReason, NotIndexedCounts, ReasonKind};
+use tool_support_completeness::{Completeness, CompletenessReason, ReasonKind};
+use tool_support_folder::NotIndexedCounts;
 use std::cell::RefCell;
-use tool_support::queries_shared::ChangedFile;
 use ccvcslib::{Revision, Vcs, VcsError};
 use vcs_steps::Step;
-use crate::fake_file_reads_tests::FakeFileReads;
-use tool_orphans_model::test_support::FakeIo;
-use tool_orphans_model::test_support::{node, FakeStore};
+use graph_memory::MemoryGraph;
+use source_memory::MemorySource;
+use tool_orphans_fake::FakeIo;
+use tool_orphans_fake::{node, FakeStore};
 use vcs_fake::Repository;
 
 pub(super) mod checkout;
 use checkout::{checkout, failed, root, unreadable};
-
-struct BorrowedIo<'a>(&'a FakeIo);
-
-impl OrphansIo for BorrowedIo<'_> {
-    fn pre_image(&self, file: &ChangedFile) -> Option<String> { self.0.pre_image(file) }
-    fn source(&self, path: &str) -> Option<String> { self.0.source(path) }
-    fn search(&self, pattern: &str, max_hits: usize) -> Result<SearchHits, String> { self.0.search(pattern, max_hits) }
-}
 
 fn run(vcs: &Repository, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>) -> OrphansAnswer {
     run_unheld(vcs, store, io, base, format, NotIndexedCounts::default())
 }
 
 fn run_unheld(vcs: &Repository, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>, unheld: NotIndexedCounts) -> OrphansAnswer {
-    run_orphans(vcs, store, &FakeFileReads, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &source_memory::MemorySource::default(), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
+    let graph = MemoryGraph::default();
+    run_orphans(vcs, store, &graph, &graph, &MemorySource::default(), &|_| Box::new(io.clone()), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
 }
 
 #[test]
@@ -40,10 +33,10 @@ fn run_orphans_calls_factory_once_with_trimmed_merge_base() {
     let vcs = checkout();
     let head = vcs.revision(root()).unwrap().0;
     let io = FakeIo::default();
-    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &|revision: &Revision| {
+    let result = run_orphans(&vcs, &FakeStore::default(), &MemoryGraph::default(), &MemoryGraph::default(), &MemorySource::default(), &|revision: &Revision| {
         revisions.borrow_mut().push(revision.0.clone());
-        Box::new(BorrowedIo(&io))
-    }, Path::new("/fixture"), &source_memory::MemorySource::default(), &OrphansArgs { base: Some("base".into()), format: None }, NotIndexedCounts::default()).unwrap();
+        Box::new(io.clone())
+    }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }, NotIndexedCounts::default()).unwrap();
     let OrphansAnswer::Report { output, .. } = result else { panic!("expected a report, got {result:?}") };
     assert_eq!((output.basis.as_str(), output.merge_base.as_str()), ("base...HEAD", head.as_str()));
     assert_eq!(*revisions.borrow(), [head]);
@@ -61,10 +54,10 @@ fn run_orphans_does_not_call_factory_on_guidance_failures() {
     for (vcs, base) in cases {
         let calls = RefCell::new(Vec::new());
         let io = FakeIo::default();
-        let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &|revision: &Revision| {
+        let result = run_orphans(&vcs, &FakeStore::default(), &MemoryGraph::default(), &MemoryGraph::default(), &MemorySource::default(), &|revision: &Revision| {
             calls.borrow_mut().push(revision.0.clone());
-            Box::new(BorrowedIo(&io))
-        }, Path::new("/fixture"), &source_memory::MemorySource::default(), &OrphansArgs { base: base.map(str::to_string), format: None }, NotIndexedCounts::default()).unwrap();
+            Box::new(io.clone())
+        }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }, NotIndexedCounts::default()).unwrap();
         assert!(matches!(&result, OrphansAnswer::Guidance(text) if text.starts_with('✗')), "{result:?}");
         assert!(calls.borrow().is_empty());
     }
@@ -123,7 +116,7 @@ fn search_error_becomes_guidance() {
     vcs.apply(root(), Step::Write("a.ts", "alpha")).unwrap();
     vcs.stage_all(root()).unwrap();
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
-    let io = FakeIo::default(); io.answers.borrow_mut().push_back(Err("ripgrep unavailable".into()));
+    let io = FakeIo { failure: Some("ripgrep unavailable".into()), ..Default::default() };
     assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ ripgrep unavailable".into(), why: "search cannot run: ripgrep unavailable".into(), used: vec![] });
 }
 
@@ -133,7 +126,18 @@ fn incomplete_search_becomes_guidance() {
     vcs.apply(root(), Step::Write("a.ts", "alpha")).unwrap();
     vcs.stage_all(root()).unwrap();
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
-    let io = FakeIo::default();
-    for _ in 0..2 { io.answers.borrow_mut().push_back(Ok(SearchHits { hits: vec![], truncated: true, unread: 0 })); }
+    let io = FakeIo {
+        indexed: vec![TextHit { path: "a.ts".into(), line: 1, text: "alpha".into() }],
+        capacity: Some(0), ..Default::default()
+    };
     assert_eq!(run(&vcs, &store, &io, Some("base"), None), OrphansAnswer::ReadGuidance { text: "✗ the text-mention search for \"alpha\" dropped hits past its cap and kept none outside the symbol's own span (a file changed during the run?); orphans will not call it orphaned without that check — run it again".into(), why: "the text-mention check could not settle a name".into(), used: vec![] });
+}
+
+#[test]
+fn only_absent_or_empty_bases_need_cli_guidance() {
+    use tool_orphans_run::base_required;
+    assert_eq!(base_required(None), base_required(Some("")));
+    assert_eq!(base_required(None), Some("✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and HEAD"));
+    assert_eq!(base_required(Some(" ")), None);
+    assert_eq!(base_required(Some("main")), None);
 }

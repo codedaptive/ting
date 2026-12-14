@@ -1,14 +1,15 @@
 //! `blast_radius`: what a diff's changed lines reach in the graph.
 
+use blast_store_api::{BlastNode, BlastStore};
 use super::changed_areas::changed_areas;
 use super::group_by_module::group_by_module;
 use super::impact_of_many::impact_of_many;
 use tool_blast_seeds::seeds_for_file;
 use super::impact_of_many::WalkHit;
-use super::{BlastReport, BlastStore, Impacted, Seed};
+use super::{BlastReport, Impacted, Seed};
 use std::collections::{HashMap, HashSet};
 use store::StoreError;
-use tool_support::queries_shared::{BlastNode, ChangeStatus, ChangedFile};
+use tool_support::queries_shared::{ChangeStatus, ChangedFile};
 
 /// A dependent at the shallowest depth any changed file reached it, and the files whose walk reached it.
 struct Merged {

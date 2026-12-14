@@ -1,6 +1,6 @@
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::symbol;
+use ::project_fake::test_graph::symbol;
 
 use tool_node_details::narrow_matches;
 

@@ -8,8 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
-source-files-limits = { path = "../source-files-limits" }
 source-data = { path = "../source-data" }
 repo-state-candidates = { path = "../repo-state-candidates" }
 store = { path = "../store" }
@@ -17,6 +17,7 @@ source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+source-files-limits = { path = "../source-files-limits" }
 shared = { path = "../shared", features = ["test-support"] }
 
 [features]

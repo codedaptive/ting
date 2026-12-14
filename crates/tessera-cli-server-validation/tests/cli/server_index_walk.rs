@@ -6,7 +6,8 @@
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::location::{DATABASE_FILENAME};
 use std::path::Path;
 
 const FILES: &[(&str, &str)] = &[

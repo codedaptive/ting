@@ -28,7 +28,7 @@ pub(crate) fn impact_json_answer(project: &dyn ProjectHandle, args: &Map<String,
             // Asked only on a miss, because `is_outside_folder` may run git.
             let note = file
                 .filter(|_| grouped.filtered_out)
-                .map(|f| file_miss_note_text(symbol, f, is_outside_folder(project.root(), f)));
+                .map(|f| file_miss_note_text(symbol, f, is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), f)));
             let body =
                 impact_json(symbol, depth, file, grouped.filtered_out, note.as_deref(), &grouped.groups, &radii);
             (body, completeness, used)

@@ -1,6 +1,6 @@
 //! `NOT_INDEXED_REMOVED_KEYS`: the not-indexed keys a whole-tree walk's closing write removes.
 
-use index_status::NOT_INDEXED_IGNORED_PATHS_KEY;
+use graph_data::status::NOT_INDEXED_IGNORED_PATHS_KEY;
 
 /// The keys a whole-tree walk's closing write removes when its store call can remove keys: the retired
 /// ignored-path count, so an index built earlier keeps no stale count beside the three it writes (server spec rule

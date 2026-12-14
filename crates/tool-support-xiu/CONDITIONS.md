@@ -12,3 +12,10 @@
 - A missing supported file follows its name and scope → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files
 - Configuration excludes existing and missing paths → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files
 - Unsupported extensions are rejected on either path → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files
+
+- A current symbol returns its source → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
+- A stale symbol withholds source → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
+- Duplicate paths share one hash entry → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
+- An unindexed project-relative file can name an id → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
+- Dot-relative spellings remain names → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
+- An escaping link supplies neither an id nor a hash → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids

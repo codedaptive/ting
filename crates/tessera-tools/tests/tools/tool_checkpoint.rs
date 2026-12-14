@@ -5,7 +5,7 @@
 //! a count.
 
 use serde_json::{json, Map, Value};
-use ::repo_state_worktrees::WorktreeIndexMismatch;
+use ::graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;

@@ -4,12 +4,18 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-shared = { path = "../shared" }
-store = { path = "../store" }
+blast-store-api = { path = "../blast-store-api" }
+graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model" }
 tool-orphans-model = { path = "../tool-orphans-model" }
-tool-support = { path = "../tool-support" }
+tool-support-edges = { path = "../tool-support-edges" }
 
 [dev-dependencies]
+reference-data = { path = "../reference-data" }
+graph-memory = { path = "../graph-memory" }
 serde_json.workspace = true
-shared = { path = "../shared", features = ["test-support"] }
+tool-orphans-model = { path = "../tool-orphans-model", features = ["contracts"] }

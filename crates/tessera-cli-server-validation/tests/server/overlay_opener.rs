@@ -13,7 +13,8 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{GitVcs, Revision};
-use ::store::{location::{database_path, DEFAULT_INDEX_DIR}, LayeredStore, Store};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::{location::{database_path}, LayeredStore, Store};
 use serde_json::Value;
 
 use crate::cli_server::Server;

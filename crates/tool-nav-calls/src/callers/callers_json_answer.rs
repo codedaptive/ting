@@ -57,7 +57,7 @@ pub(crate) fn callers_json_answer(
     // Asked only on a miss, because `is_outside_folder` may run git.
     let note = file
         .filter(|_| grouped.filtered_out)
-        .map(|f| file_miss_note_text(symbol, f, is_outside_folder(project.root(), f)));
+        .map(|f| file_miss_note_text(symbol, f, is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), f)));
     let (collected, union) = collect_callers(project, grouped.groups);
     let take = limit.floor() as usize;
     let mut shown: Vec<&Node> = Vec::new();

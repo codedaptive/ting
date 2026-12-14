@@ -1,0 +1,35 @@
+# tool-orphans-find
+
+- All declaration kinds and no data kinds are candidates → tests/cases/added.rs::all_declaration_kinds_and_no_data_kinds_are_candidates
+- Declaration line must be in changed range and absent from preimage → tests/cases/added.rs::declaration_line_must_be_in_changed_range_and_absent_from_preimage
+- Modified or renamed without ranges checks the whole file → tests/cases/added.rs::modified_or_renamed_without_ranges_checks_the_whole_file
+- Unread preimage is counted once per file and candidates remain added → tests/cases/added.rs::unread_preimage_is_counted_once_per_file_and_candidates_remain_added
+- Orphans sort by path then declaration line → tests/cases/added.rs::orphans_sort_by_path_then_declaration_line
+- Unresolved refs apply language family and own span → tests/cases/evidence.rs::unresolved_refs_apply_language_family_and_own_span
+- Unresolved evidence ranks container then own file then rest → tests/cases/evidence.rs::unresolved_evidence_ranks_container_then_own_file_then_rest
+- Unresolved keeps first twenty but counts all → tests/cases/evidence.rs::unresolved_keeps_first_twenty_but_counts_all
+- Test path and name take precedence over entry and count once → tests/cases/exclusions.rs::test_path_and_name_take_precedence_over_entry_and_count_once
+- Parser excludes rust and swift test attributes not comments → tests/cases/exclusions.rs::rit_parser_excludes_rust_and_swift_test_attributes_not_comments
+- Nested test and cfg test module are excluded → tests/cases/exclusions.rs::rit_nested_test_and_cfg_test_module_are_excluded
+- Runtime entries include go and python hooks but not ordinary dunders → tests/cases/exclusions.rs::runtime_entries_include_go_and_python_hooks_but_not_ordinary_dunders
+- Nested runtime names are not entry points → tests/cases/exclusions.rs::nested_runtime_names_are_not_entry_points
+- Swift main type and its main are entries → tests/cases/exclusions.rs::rit_swift_main_type_and_its_main_are_entries
+- Used interface requirement and constructor of used type are excluded → tests/cases/exclusions.rs::used_interface_requirement_and_constructor_of_used_type_are_excluded
+- Indexed conformance follows five hops but not six → tests/cases/exclusions.rs::indexed_conformance_follows_five_hops_but_not_six
+- External requirements exclude listed members and preserve unlisted bases → tests/cases/exclusions.rs::external_requirements_exclude_listed_members_and_preserve_unlisted_bases
+- Swift protocol requirement is taken from parsed body → tests/cases/exclusions.rs::rit_swift_protocol_requirement_is_taken_from_parsed_body
+- Mentions exclude own span by line and deduplicate and sort → tests/cases/mentions.rs::zut_mentions_exclude_own_span_by_line_and_deduplicate_and_sort
+- Mention evidence is capped but full distinct count is kept → tests/cases/mentions.rs::zut_mention_evidence_is_capped_but_full_distinct_count_is_kept
+- Non identifier operator is not searched → tests/cases/mentions.rs::zut_non_identifier_operator_is_not_searched
+- Truncated batch researches unsettled name and unread is maximum → tests/cases/mentions.rs::zut_truncated_batch_researches_unsettled_name_and_unread_is_maximum
+- Truncated name alone uses own span bound and fails if unsettled → tests/cases/mentions.rs::zut_truncated_name_alone_uses_own_span_bound_and_fails_if_unsettled
+- Name too long to search reports exact incomplete message → tests/cases/mentions.rs::zut_name_too_long_to_search_reports_exact_incomplete_message
+- Search once reports errors and retains the largest unread count → tests/cases/mentions.rs::search_once_reports_errors_and_retains_the_largest_unread_count
+- Containment and export are not uses and own span or ancestry are ignored → tests/cases/uses.rs::containment_and_export_are_not_uses_and_own_span_or_ancestry_are_ignored
+- Same line sibling is a real use not recursion → tests/cases/uses.rs::same_line_sibling_is_a_real_use_not_recursion
+- Guessed uses report sorted full evidence and certain use suppresses → tests/cases/uses.rs::guessed_uses_report_sorted_full_evidence_and_certain_use_suppresses
+- Swift different proven type paths do not join → tests/cases/uses.rs::rit_swift_different_proven_type_paths_do_not_join
+- Swift same proven path joins uses but unproven and other languages do not → tests/cases/uses.rs::rit_swift_same_proven_path_joins_uses_but_unproven_and_other_languages_do_not
+- A rename checks the old path before counting an addition → tests/cases/added.rs::a_rename_checks_the_old_path_before_counting_an_addition
+- A single batch loads only candidate declarations → tests/cases/added.rs::all_declaration_kinds_and_no_data_kinds_are_candidates
+- Unchanged names and declarations outside the diff need no detail read → tests/cases/added.rs::declaration_line_must_be_in_changed_range_and_absent_from_preimage

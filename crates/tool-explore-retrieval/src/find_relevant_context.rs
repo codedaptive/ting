@@ -5,8 +5,8 @@ use crate::{
     context_text_matches, expand_context, extract_symbols_from_query, resolve_context_imports,
     FindRelevantContextOptions, RelevantContext,
 };
-use graph::graph::traversal::Subgraph;
-use search::search::scoring::{extract_search_terms, is_distinctive_identifier};
+use graph_traversal::Subgraph;
+use search_scoring::{extract_search_terms, is_distinctive_identifier};
 use std::collections::HashSet;
 pub fn find_relevant_context(
     project: &dyn ProjectHandle,
@@ -51,7 +51,7 @@ pub fn find_relevant_context(
         let files = others.iter().map(|r| r.node.file_path.clone()).collect::<HashSet<_>>();
         let mut ordered = special.copybooks;
         ordered.sort_by_key(|r| {
-            if r.node.kind != ::shared::NodeKind::Import {
+            if r.node.kind != ::shared_model::NodeKind::Import {
                 0
             } else if files.contains(&r.node.file_path) {
                 1

@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-repo-state-worktrees = { path = "../repo-state-worktrees" }
+graph-data = { path = "../graph-data" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }

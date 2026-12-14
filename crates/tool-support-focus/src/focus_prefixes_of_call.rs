@@ -22,5 +22,5 @@ pub fn focus_prefixes_of_call(
         .filter_map(Value::as_str)
         .map(str::to_string)
         .collect();
-    focus_prefixes_for_index(project.root(), &entries)
+    focus_prefixes_for_index(project.vcs().as_ref(), project.root(), &entries)
 }

@@ -1,15 +1,16 @@
+use super::file;
 use tool_orphans_find::find_orphans;
-use tool_orphans_model::test_support::FakeIo;
-use tool_orphans_model::test_support::{edge, file, node, FakeStore};
-use tool_support::queries_shared::ChangeStatus;
+use tool_orphans_fake::FakeIo;
+use tool_orphans_fake::{edge, node, FakeStore};
+use tool_support_diff::ChangeStatus;
 use serde_json::json;
 
 #[test]
 fn containment_and_export_are_not_uses_and_own_span_or_ancestry_are_ignored() {
     let mut store = FakeStore { nodes: vec![node("t", "target", "function", "a.ts", 2, 10, "typescript")], ..Default::default() };
     store.uses = vec![edge("x", "t", "b.ts", "a.ts", "contains", 1, 1), edge("y", "t", "b.ts", "a.ts", "exports", 1, 1), edge("t", "t", "a.ts", "a.ts", "calls", 2, 10), edge("inside", "t", "a.ts", "a.ts", "calls", 4, 5), edge("nested", "t", "a.ts", "a.ts", "calls", 9, 12)];
-    store.parents.insert("nested".into(), vec!["middle".into()]);
-    store.parents.insert("middle".into(), vec!["t".into()]);
+    store.relate("middle", "nested", "contains");
+    store.relate("t", "middle", "contains");
     let report = find_orphans(&store, &[file("a.ts", ChangeStatus::Added, &[])], &FakeIo::default()).unwrap();
     assert_eq!(report.orphans.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["target"]);
 }

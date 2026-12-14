@@ -4,17 +4,23 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
-graph = { path = "../graph" }
+source-api = { path = "../source-api" }
 tool-orphans-model = { path = "../tool-orphans-model" }
-tool-support = { path = "../tool-support" }
+tool-protocol = { path = "../tool-protocol" }
+tool-support-grep = { path = "../tool-support-grep" }
 
 [dev-dependencies]
-tool-support-project = { path = "../tool-support-project" }
+source-data = { path = "../source-data" }
+graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }
+shared-model = { path = "../shared-model" }
+source-memory = { path = "../source-memory" }
+tool-orphans-model = { path = "../tool-orphans-model", features = ["contracts"] }
 vcs-fake = { path = "../vcs-fake" }
 vcs-steps = { path = "../vcs-steps" }

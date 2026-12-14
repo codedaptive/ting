@@ -116,7 +116,7 @@ fn zit_with_no_server_each_call_is_answered_with_why_and_no_index_is_opened() {
     assert_eq!(replies[2]["error"]["code"], -32603);
     assert!(replies[2]["error"]["message"].as_str().unwrap().starts_with("cannot reach or start the Ting server: "));
     assert_eq!(replies[3]["result"], json!({}));
-    assert!(!repo.repo().join(::store::location::DEFAULT_INDEX_DIR).exists());
+    assert!(!repo.repo().join(graph_data::DEFAULT_INDEX_DIR).exists());
 }
 
 #[test]

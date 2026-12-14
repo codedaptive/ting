@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::same_directory::same_directory;
-use super::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use vcs_worktree::working_copy_root;
 use ::shared_paths::canonical_path;
 use ccvcslib::Vcs;

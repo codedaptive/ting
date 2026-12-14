@@ -2,7 +2,7 @@ use super::fixtures::{node, reference};
 use crate::{snapshot, stale_layer_states, FileWrites, GraphError, IndexCompletion, MetadataWrites,
     ProjectGraph, ReferenceKey, ReferenceWrites, StoreBatch};
 use graph_data::status::*;
-use store_types::{StateRead, STATE_READ_TRIES};
+use graph_data::{StateRead, STATE_READ_TRIES};
 
 /// An empty writer, then a completed job, copied-in mark and interrupted job.
 pub fn index_status<G: ProjectGraph + MetadataWrites + FileWrites>(g: &G) {

@@ -7,6 +7,13 @@
 - Partial check preserves pending error → tests/project_handle.rs::partial_check_preserves_pending_error
 - Oversize Play routes and custom source extensions count as code → tests/cases/size_exceeded_not_indexed_count.rs::counts_oversize_source_files_only
 - Oversize text and data files add nothing → tests/cases/size_exceeded_not_indexed_count.rs::counts_oversize_source_files_only
-- Sparse git and jj listings count omitted sources and data separately → ../tessera-tools/tests/tools/partial_folder/unheld.rs::unheld_count
+- Sparse git and jj listings count omitted sources and data separately → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths
 - Metadata read errors reach the caller → tests/cases/stored_not_indexed_counts_source.rs::source_files_count_as_code_and_data_files_and_ignored_paths_as_data
 - Invalid or negative metadata counts add zero → tests/cases/stored_not_indexed_counts_source.rs::source_files_count_as_code_and_data_files_and_ignored_paths_as_data
+
+- A plain folder has no unheld paths → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths
+- A full checkout has no omitted paths → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths
+- A tracked absent path lies outside the sparse checkout → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths
+- A present or untracked path is never outside → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths
+- Malformed jj state counts nothing → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths
+- A failed listing counts nothing → tests/unheld.rs::sparse_git_and_jj_count_only_unheld_paths

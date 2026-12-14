@@ -8,11 +8,11 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-server-core-focus = { path = "../server-core-focus" }
+ccvcslib.workspace = true
+session-focus = { path = "../session-focus" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]

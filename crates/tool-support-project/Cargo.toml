@@ -8,6 +8,9 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+repo-state-freshness = { path = "../repo-state-freshness" }
+shared-git = { path = "../shared-git" }
+ccvcslib.workspace = true
 search-writer = { path = "../search-writer", optional = true }
 graph-store = { path = "../graph-store" }
 search-bm25 = { path = "../search-bm25" }
@@ -20,7 +23,6 @@ search-text = { path = "../search-text" }
 server-core-projects = { path = "../server-core-projects", optional = true }
 server-core-allowlist = { path = "../server-core-allowlist", optional = true }
 serde_json = { workspace = true, optional = true }
-source-model = { path = "../source-model", optional = true }
 graph-reader = { path = "../graph-reader" }
 graph-api = { path = "../graph-api" }
 search-api = { path = "../search-api" }
@@ -35,6 +37,10 @@ store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }
 
 [dev-dependencies]
+serde_json.workspace = true
+server-core-allowlist = { path = "../server-core-allowlist" }
+server-core-projects = { path = "../server-core-projects" }
+graph-data = { path = "../graph-data" }
 search-sidecar = { path = "../search-sidecar" }
 search-writer = { path = "../search-writer" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
@@ -44,4 +50,4 @@ shared = { path = "../shared", features = ["test-support"] }
 source-data = { path = "../source-data" }
 
 [features]
-test-support = ["shared/test-support", "dep:search-writer", "dep:source-model", "dep:serde_json", "dep:server-core-projects", "dep:server-core-allowlist"]
+test-support = ["shared/test-support", "dep:search-writer", "dep:serde_json", "dep:server-core-projects", "dep:server-core-allowlist"]

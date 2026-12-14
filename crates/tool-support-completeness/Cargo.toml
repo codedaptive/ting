@@ -9,7 +9,7 @@ kind = "logic"
 
 [dependencies]
 graph-api = { path = "../graph-api" }
-store-tails = { path = "../store-tails" }
+reference-data = { path = "../reference-data" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }

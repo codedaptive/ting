@@ -9,7 +9,7 @@ use super::is_sqlite_io_error::is_sqlite_io_error;
 use super::is_windows_drive_mount::is_windows_drive_mount;
 use super::is_wsl_windows_drive::is_wsl_windows_drive;
 use super::wsl_shared_index_error::WslSharedIndexError;
-use crate::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 /// The error to report in place of `err`, raised on the database at `db_path`: a `WslSharedIndexError` when a SQLite
 /// I/O error hit the index in the default data directory (`.ccting`) of a project on a Windows drive under WSL,

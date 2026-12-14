@@ -8,7 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-store-types = { path = "../store-types" }
+source-api = { path = "../source-api" }
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 serde_json.workspace = true
 tool-protocol = { path = "../tool-protocol" }
@@ -18,6 +19,7 @@ tool-support-revision = { path = "../tool-support-revision" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+source-memory = { path = "../source-memory" }
 project-fake = { path = "../project-fake" }
 savings-fake = { path = "../savings-fake" }
 shared = { path = "../shared", features = ["test-support"] }

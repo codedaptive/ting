@@ -81,3 +81,39 @@ fn indexed_search() {
     let handle = open_indexed_project(fixture.root()).unwrap();
     search_api::contracts::indexed(handle.search());
 }
+
+#[test]
+fn reads_named_layers_in_order_and_detects_a_moved_base() {
+    use shared::test_support::TempDir;
+    use store::{location::database_path_in, LayeredStore, Store, StoreBatch};
+    use tool_support_project::IndexedProject;
+    use tool_protocol::ProjectHandle;
+    let root = TempDir::new("named-stack");
+    let [top, mid, base] = ["top", "middle", "base"].map(|p| root.join(p));
+    let folder = Some("other");
+    let db = |path: &std::path::Path| database_path_in(path, folder);
+    for dir in [&top, &mid, &base] { std::fs::create_dir_all(dir).unwrap(); }
+    let base_writer = Store::open_writer(&db(&base)).unwrap();
+    base_writer.finish_index_job(&StoreBatch::default(), &[], 1).unwrap();
+    base_writer.close().unwrap();
+    let reader = Store::open_reader(&db(&base)).unwrap();
+    let middle = LayeredStore::create(&db(&mid), Box::new(reader)).unwrap();
+    drop(LayeredStore::create(&db(&top), Box::new(middle)).unwrap());
+    let bases = [mid.clone(), base.clone()];
+    assert!(IndexedProject::open_overlay(&top, &bases).is_err());
+    assert!(IndexedProject::open_overlay_in(&base, &[base.clone()], folder).is_err());
+    let project = IndexedProject::open_overlay_in(&top, &bases, folder).unwrap();
+    let stamps = ProjectHandle::graph(&project).layer_stamps().unwrap();
+    assert_eq!(stamps.len(), 3);
+    for ((_, state, _), path) in stamps.iter().zip([&top, &mid, &base]) {
+        assert_eq!(state.layer.path(), db(path));
+    }
+    drop(project);
+    let writer = Store::open_writer(&db(&base)).unwrap();
+    let file = file_record("later.rs", Language::Rust, 1);
+    writer.write_batch(&StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    writer.close().unwrap();
+    let opened = IndexedProject::open_overlay_in(&top, &bases, folder).unwrap();
+    let error = ProjectHandle::graph(&opened).counts().unwrap_err();
+    assert!(error.to_string().contains("rebuild the overlay"), "{error}");
+}

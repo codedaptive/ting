@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+blast-store-api = { path = "../blast-store-api" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 tool-blast-radius = { path = "../tool-blast-radius" }

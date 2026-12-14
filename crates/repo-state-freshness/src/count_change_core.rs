@@ -24,6 +24,7 @@ pub(super) enum CountPhase<'a> {
 /// Discovery and candidate reads have no internal checkpoints. The caller chooses whether a checkpoint can cancel
 /// the count; cancellation returns an error, never partial counts. Tests also observe each applied classification.
 pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<StoreError>>(
+    sources: &dyn source_api::SourceAccess,
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
@@ -32,12 +33,13 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
     checkpoint(CountPhase::Hashes)?;
     let tracked = reader.file_hashes().map_err(StoreError::from)?;
     checkpoint(CountPhase::Discovery)?;
-    let (candidates, _) = whole_tree_candidates(root, tracked, scan);
+    let (candidates, _) = whole_tree_candidates(sources, root, tracked, scan);
     checkpoint(CountPhase::Discovered)?;
     let mut counts = PendingChangeCounts::default();
     for candidate in &candidates {
         checkpoint(CountPhase::Candidate(&candidate.path))?;
         match classify_discovered_path(
+            sources,
             root,
             &candidate.path,
             candidate.tracked_hash.as_deref(),

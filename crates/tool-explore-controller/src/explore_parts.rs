@@ -7,9 +7,9 @@ use crate::explore_parts_settled::settled;
 use ::tool_protocol::{FreshSync, ToolResult};
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
-use shared::FileRecord;
+use shared_model::FileRecord;
 use std::cell::RefCell;
-use store::StateRead;
+use graph_data::StateRead;
 use tool_explore_budget::ExploreAnswer;
 use tool_explore_session::{ExploreEmission, ExploreProjectState};
 use tool_support_answers::OneStateAnswer;
@@ -77,11 +77,11 @@ pub fn explore_parts(
         Settled::Guidance(_, moved) => moved.is_some(),
     };
     let Some(fresh_sync) = fresh_sync.filter(|_| behind) else {
-        return answer(project.root(), first, files);
+        return answer(project, first, files);
     };
     catch_up(project, fresh_sync);
     match read() {
-        Ok(second) => answer(project.root(), second, files),
+        Ok(second) => answer(project, second, files),
         Err(done) => done,
     }
 }

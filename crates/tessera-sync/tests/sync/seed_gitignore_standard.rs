@@ -1,7 +1,8 @@
 //! A seeded worktree always uses the standard ignore file.
 
 use ::builder_seed::seed_from_sibling;
-use ::store_location::{database_path, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store_location::{database_path};
 use ::store_handle::Store;
 
 use crate::support::{git, temp_tree, write};

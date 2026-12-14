@@ -22,7 +22,7 @@ fn a_third_root_is_rejected_while_two_owners_can_still_count_inline() {
             let options = ChangesSinceIndexOptions::default();
             assert_eq!(changes_since_index(&tmp.join("c"), reader.path(), &options).unwrap(), None);
             assert_eq!(
-                count_changes_since_index(&tmp.join("c"), &reader, &options.scan)
+                count_changes_since_index(&source_files::DiskSource, &tmp.join("c"), &reader, &options.scan)
                     .unwrap()
                     .added,
                 1

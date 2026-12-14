@@ -8,4 +8,4 @@
 - Matching content is current even when metadata differs → tests/stale.rs::checks_current_bytes_even_at_the_same_size_and_time
 - Same-size edits with the same timestamp are stale → tests/stale.rs::checks_current_bytes_even_at_the_same_size_and_time
 - A file one byte above the limit hashes the oversize stamp → tests/stale.rs::oversize_hash_uses_the_stamp
-- Dangling symlinks are unreadable, while missing path components are stale → ../tessera-tools/tests/tools/xiu_is_stale.rs::cases
+- Dangling symlinks are unreadable, while missing path components are stale → tests/stale.rs::dangling_link_is_unreadable_but_a_removed_parent_is_stale

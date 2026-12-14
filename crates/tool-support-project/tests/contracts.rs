@@ -1,4 +1,8 @@
-use tool_support_project::IndexedProject;
+use tool_support_project::{IndexedProject, open_indexed_project};
+#[path = "../src/index_root_fixture_tests.rs"]
+mod index_root_fixture_tests;
+#[path = "cases/fixtures.rs"]
+mod fixtures;
 #[path = "cases/indexed_project_context_search_nodes.rs"]
 mod indexed_project_context_search_nodes;
 #[path = "cases/indexed_project_deprioritized_paths.rs"]

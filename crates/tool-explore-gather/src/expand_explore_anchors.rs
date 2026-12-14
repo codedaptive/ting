@@ -1,6 +1,6 @@
 use tool_protocol::ProjectHandle;
 use crate::ExploreGather;
-use shared::NodeKind;
+use shared_model::NodeKind;
 use tool_explore_session::ExploreLineRange;
 
 pub(crate) fn expand_explore_anchors(project: &dyn ProjectHandle, g: &mut ExploreGather) {

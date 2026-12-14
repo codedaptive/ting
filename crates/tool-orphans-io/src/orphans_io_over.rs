@@ -8,6 +8,7 @@ use ccvcslib::{Revision, Vcs};
 /// search through `search` (pattern, hit cap). Owns nothing but the merge-base id.
 pub struct OrphansIoOver<'a> {
     pub vcs: &'a dyn Vcs,
+    pub sources: &'a dyn source_api::SourceRead,
     pub root: &'a Path,
     pub merge_base: Revision,
     pub search: &'a dyn Fn(&str, usize) -> Result<SearchHits, String>,

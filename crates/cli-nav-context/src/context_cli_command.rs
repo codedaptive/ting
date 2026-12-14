@@ -8,7 +8,7 @@ use cli_nav_support::{nav_error, warn_rebuild_in_progress};
 use ::cli_support::{write_partial_index_sign, GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::completeness::stale_files;
 use ::tool_support::folder::is_partial_index;
 use std::io::Write;

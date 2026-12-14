@@ -1,6 +1,6 @@
 //! `worktree_mismatch_warning`: the multi-line text for a borrowed index.
 
-use super::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::shared::PROGRAM_NAME;
 
 /// The fork's `worktreeMismatchWarning` text, except that it names Ting where the fork says CodeGraph and the

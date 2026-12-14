@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use store_kit::StoreError;
 use store_query::IN_CHUNK;
-use store_tails::reference_name_tail;
+use reference_data::reference_name_tail;
 
 type ParkedValues = BTreeMap<String, TypedValue>;
 

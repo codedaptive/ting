@@ -14,7 +14,6 @@ tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
 sha2.workspace = true
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
 source-model = { path = "../source-model" }
 

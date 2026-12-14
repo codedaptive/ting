@@ -12,10 +12,8 @@ source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
-repo-state-freshness = { path = "../repo-state-freshness" }
 serde_json.workspace = true
 sha2.workspace = true
-shared-git = { path = "../shared-git" }
 
 [dev-dependencies]
 source-data = { path = "../source-data" }

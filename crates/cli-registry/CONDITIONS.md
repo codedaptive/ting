@@ -21,3 +21,9 @@
 - A bad path argument is refused before the index is looked for → tests/cases/project_lookup.rs::zit_a_bad_path_argument_is_refused_before_the_index_is_looked_for
 
 - Rule 73 accepts the table’s in-memory project and produces an empty candidate list → tests/cases/project_failures.rs::refactor_reads_the_supplied_graph_and_resolver
+
+## Orphan tool registration
+- The four current-tree queries expose the tool contract and keep registration order → tests/cases/tool_registry_tests.rs::zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required
+- handle_orphans uses the admitted graph and merge-base text for the report → ../tessera-tools/tests/tools/features.rs::completeness
+- answer supplies current sources and graph reads to the Xiu queries → ../tessera-tools/tests/tools/features.rs::xiu
+- answer preserves pending graph errors and sparse folder state → ../tessera-tools/tests/tools/features.rs::partial_folders

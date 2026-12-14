@@ -1,7 +1,7 @@
 //! Short, query-anchored call chains from the selected context, with explicit synthesized hops.
-use graph::graph::synthesized_hop::describe_synthesized_hop;
-use graph::graph::traversal::Subgraph;
-use shared::EdgeKind;
+use graph_hops::describe_synthesized_hop;
+use graph_traversal::Subgraph;
+use shared_model::EdgeKind;
 use std::collections::{HashMap, HashSet};
 fn dfs(
     id: &str,

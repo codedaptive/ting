@@ -4,7 +4,7 @@ use tool_explore_controller::handle_explore_with_capabilities;
 fn a_trusted_listing_does_not_bypass_required_query_validation() {
     let fixture = project();
     let answer = handle_explore_with_capabilities(
-        &fixture.open(),
+        &fixture,
         &serde_json::Map::new(),
         None,
         true,

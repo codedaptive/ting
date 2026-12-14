@@ -27,7 +27,9 @@ path = "tests/server/partial_index_one_listing.rs"
 cli = { path = "../cli" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+cli-registry = { path = "../cli-registry" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 
@@ -89,7 +91,6 @@ store = { path = "../store" }
 tool-explore = { path = "../tool-explore" }
 tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
-tool-orphans = { path = "../tool-orphans" }
 tool-support = { path = "../tool-support" }
 vcs-worktree = { path = "../vcs-worktree" }
 watch-sync = { path = "../watch-sync" }

@@ -4,7 +4,7 @@ use graph_data::{IndexCompletion, StoreBatch};
 use store_handle::Store;
 use store_kit::StoreError;
 use store_overlay::LayeredStore;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 #[test]
 fn overlay_job_and_snapshot_belong_to_the_top_layer() {

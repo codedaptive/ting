@@ -12,7 +12,7 @@ fn unavailable_folder_reports_the_opener_error() {
     let answer = NavCliCommand.answer(&CliCommandCall {
         request: &request,
         index_root: request.start.clone(),
-        projects: std::sync::Arc::new(project_fake::Table),
+        projects: std::sync::Arc::new(project_fake::Table::default()),
         fresh_sync: None,
     });
     assert_eq!(answer.exit_code, 1, "{answer:?}");

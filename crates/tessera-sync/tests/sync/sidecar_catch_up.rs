@@ -15,7 +15,7 @@ use ccvcslib::GitVcs;
 use ::search_sidecar::search_sidecar_path;
 use ::search_reader::SearchReader;
 use ::search_writer::SearchWriter;
-use ::store_location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
 use ::graph_data::IndexCompletion;
 use ::store_handle::Store;

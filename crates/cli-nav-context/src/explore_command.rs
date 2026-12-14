@@ -8,7 +8,7 @@ use ::cli_support::ControlFailure;
 use ::cli_support::Glyphs;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 use std::path::Path;

@@ -17,10 +17,10 @@ use ::index_search::NoSearchSink;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{GitVcs, Revision};
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
-use ::store_location::{database_path, DEFAULT_INDEX_DIR};
+use ::store_location::database_path;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
-use ::graph_data::StoreBatch;
+use graph_data::{DEFAULT_INDEX_DIR, StoreBatch};
 
 use crate::builder_process_support::{client_options, BUILDER_NO_WATCH};
 use crate::builder_service_support::in_process;

@@ -43,7 +43,7 @@ pub(crate) fn files_parts(project: &dyn ProjectHandle, args: &FilesArgs) -> OneS
         .collect();
     if files.is_empty() {
         let tail = match args.path.as_deref() {
-            Some(path) if is_outside_folder(project.root(), path) => outside_folder_text(path),
+            Some(path) if is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), path) => outside_folder_text(path),
             _ => "No files found matching the criteria.".to_string(),
         };
         return answer(String::new(), tail);

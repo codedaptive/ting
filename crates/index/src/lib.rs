@@ -36,8 +36,7 @@ pub use index_search::{discard_index, is_sink_warning, store_nodes, NoSearchSink
 pub use index_status::{
     index_state_value, read_index_build_facts, read_index_status_facts, FrameworkChanges, IndexBuildFacts, IndexState,
     IndexStatusFacts, FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
-    NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY,
-    NOT_INDEXED_PASSED_OVER_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
+    RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
 };
 pub use index_sync::SyncResult;
 pub use index_types::{

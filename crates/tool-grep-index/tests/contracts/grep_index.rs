@@ -6,9 +6,9 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::GrepOptions;
-use ::tool_support_project::test_project::file_record;
-use ::tool_support_project::test_project::node;
-use ::tool_support_project::test_project::TestProject;
+use graph_reader::contracts::rows::file;
+use graph_reader::contracts::rows::node;
+use project_fake::FakeProject;
 
 fn incoming(source: &str, target: &str) -> Edge {
     Edge {
@@ -32,7 +32,7 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
     let records: Vec<_> = files
         .iter()
         .map(|(path, body)| {
-            let mut row = file_record(path, Language::Typescript, 1);
+            let mut row = file(path, Language::Typescript);
             row.size = body.len().try_into().unwrap();
             row.content_hash = hash_content(body);
             row
@@ -46,7 +46,7 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
         ("b", "b.ts", 1, "bee"),
         ("c", "c.ts", 1, "see"),
     ] {
-        let mut n = node(id, NodeKind::Function, path, Language::Typescript);
+        let mut n = node(id, NodeKind::Function, name, name, path, Language::Typescript, line);
         n.start_line = line;
         n.end_line = line;
         n.end_column = 100;
@@ -61,11 +61,13 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
         incoming("x4", "a2"),
         incoming("x5", "b"),
     ];
-    let p = TestProject::with_rows("grep-index-order", &nodes, &edges, &records, false);
+    let dir = shared::test_support::TempDir::new("grep-index-order");
+    let rows = graph_api::StoreBatch { nodes: &nodes, edges: &edges, files: &records, ..Default::default() };
+    let mut project = FakeProject::with_rows(&dir.path, &rows).unwrap();
     for (path, body) in files {
-        std::fs::write(p.root().join(path), body).unwrap();
+        std::fs::write(dir.join(path), body).unwrap();
+        project.sources.insert(dir.join(path), body, 1);
     }
-    let project = p.open();
     let opts = GrepOptions::default();
     let result = grep_index(&project, "needle", &opts).unwrap();
     assert_eq!(result.total_hits, 5);
@@ -122,8 +124,8 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
 
 #[test]
 fn grep_index_returns_v8_pattern_error_before_search() {
-    let p = TestProject::new("grep-index-invalid", &[], false);
-    let error = grep_index(&p.open(), "(", &GrepOptions::default()).unwrap_err();
+    let p = FakeProject::new("/grep-index-invalid");
+    let error = grep_index(&p, "(", &GrepOptions::default()).unwrap_err();
     assert_eq!(
         error,
         GrepError::Pattern("Invalid regular expression: /(/: Unterminated group".into())

@@ -1,8 +1,8 @@
 use crate::{MemoryGraph, Result};
 use graph_api::{StoreBatch, TopLevelSignatureReads};
 use shared_model::{Edge, Language, NodeKind, UnresolvedReference};
-use store_tails::reference_name_tail;
-use store_types::ResolveBatchReport;
+use reference_data::reference_name_tail;
+use graph_data::ResolveBatchReport;
 
 impl MemoryGraph {
     /// Apply all three changes under the same lock, distinguishing rows even when their keys coincide.

@@ -1,7 +1,7 @@
 //! Fit pointers, honest completeness and advisory guidance in priority order, then document order.
 use crate::explore_fallback_notes::EXPLORE_FALLBACK_NOTES;
 use crate::explore_pointer_line::explore_pointer_line;
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::{ExploreAllocation, FileSection, RenderContext};
 use tool_explore_diagnostics::get_explore_budget;
 use tool_explore_notes::{explore_completeness_notes, fit_explore_epilogue, room_for_lines, EpilogueOptions};

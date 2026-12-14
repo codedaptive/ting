@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use ::tool_protocol::ProjectHandle;
 use graph_api::LayerState;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use crate::is_partial_folder;
 
@@ -28,7 +28,7 @@ pub fn is_partial_index(project: &dyn ProjectHandle) -> bool {
     let root = project.root();
     let states = match graph_api::snapshot(project.graph(), || Ok::<_, graph_api::GraphError>(())) {
         Ok(StateRead::Read { states, .. } | StateRead::Unsettled { states }) => states,
-        Err(_) => return is_partial_folder(root),
+        Err(_) => return is_partial_folder(project.vcs().as_ref(), project.sources(), root),
     };
     let answers = ANSWERS.get_or_init(Mutex::default);
     if let Some((seen, partial)) = lock(answers).get(root) {
@@ -36,7 +36,7 @@ pub fn is_partial_index(project: &dyn ProjectHandle) -> bool {
             return *partial;
         }
     }
-    let partial = is_partial_folder(root);
+    let partial = is_partial_folder(project.vcs().as_ref(), project.sources(), root);
     lock(answers).insert(root.to_path_buf(), (states, partial));
     partial
 }

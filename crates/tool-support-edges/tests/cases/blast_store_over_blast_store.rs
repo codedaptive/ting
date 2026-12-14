@@ -1,9 +1,10 @@
+use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 use std::collections::{BTreeSet, HashMap};
 
 use shared::EdgeKind;
 
 use crate::rows::{edge, graph, ids, node};
-use tool_support_edges::{store_over, BlastNode, BlastStore, IncomingEdge};
+use tool_support_edges::store_over;
 
 #[test]
 fn file_node_requires_file_kind_and_converts_span() {
@@ -50,7 +51,7 @@ mod incoming;
 fn graph_satisfies_blast_contract() {
     use graph_api::{FileWrites, StoreBatch};
     let reads = graph_memory::MemoryGraph::default();
-    tool_support_edges::contracts::blast_store(|nodes, edges| {
+    blast_store_api::contracts::blast_store(|nodes, edges| {
         let rows: Vec<_> = nodes.iter().map(|n| {
             let (start, end) = n.span[1..].split_once("-L").unwrap();
             node(&n.id, &n.kind, &n.path, start.parse().unwrap(), end.parse().unwrap())

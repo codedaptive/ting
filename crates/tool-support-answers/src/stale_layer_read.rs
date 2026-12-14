@@ -3,7 +3,7 @@
 //! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves it.
 
 use tool_protocol::ProjectHandle;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::stale_layer_answer::stale_layer_answer;

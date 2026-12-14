@@ -1,0 +1,17 @@
+[package]
+name = "explore-fixtures"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "test-support"
+
+[dependencies]
+graph-data = { path = "../graph-data" }
+shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
+source-model = { path = "../source-model" }
+
+[dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }

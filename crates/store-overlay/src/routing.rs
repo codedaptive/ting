@@ -10,7 +10,7 @@ use store_handle::LayerOps;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_types::ResolutionEdge;
-use store_types::ResolveBatchReport;
+use graph_data::ResolveBatchReport;
 
 impl LayerOps for LayeredStore {
     fn overlay(&self) -> &Store {

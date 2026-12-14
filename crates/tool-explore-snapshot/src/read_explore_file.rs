@@ -1,30 +1,30 @@
-//! Read failures are tool failures; no graph or filesystem error is disguised as a successful miss.
+//! Read failures are tool failures. A deleted indexed file is the one missing-source exception.
 use crate::FileSnapshot;
-use graph::disk::path_within_root;
-use tool_protocol::ProjectHandle;
+use source_model::{hash_content, indexed_hash_input};
+use std::path::{Component, Path};
 use tool_explore_dedup::file_fingerprint;
-use tool_support_revision::is_stale;
-use tool_support_state::stale_files;
+use tool_protocol::ProjectHandle;
 
-/// The disk text of `path` under the project root, its fingerprint, and whether it is stale: an indexed file whose
-/// disk text fails rule 33's hash test against its record (`is_stale`), whatever its size and mtime. A file with no
-/// record is not stale here. An indexed file gone from disk (a relative path inside the root that `stale_files` lists:
-/// nothing at it, or a file where one of its folders was, as a checkout that deletes it or turns a folder into a file
-/// leaves) is stale with empty text, so the answer leaves its source out and lists it stale (SPEC-codegraph-server
-/// rule 55). A path outside the root, or missing with no record, is a failure.
+/// Read the full UTF-8 source and fingerprint the exact text shown. Compare the same bytes to the
+/// index using its size stamp above the indexing limit. Unindexed files have no stale record.
+/// A deleted indexed path contributes an empty stale section under rule 55. Reject escapes and
+/// unreadable entries, including dangling links, even when the index has a record for them.
 pub fn read_explore_file(project: &dyn ProjectHandle, path: &str) -> Result<FileSnapshot, String> {
     let record = project.graph().file_by_path(path).map_err(|e| e.to_string())?;
-    let Some(full) = path_within_root(project.root(), path) else {
-        return match record {
-            Some(record) if !stale_files(project, std::slice::from_ref(&record)).is_empty() => {
-                Ok(FileSnapshot { text: String::new(), fingerprint: file_fingerprint(""), stale: true })
-            }
-            _ => Err(format!("source file `{path}` is missing, unreadable or outside the project root")),
-        };
+    let sources = project.sources();
+    let root = project.root();
+    let Some(full) = sources.path_within_root(root, path) else {
+        let relative = Path::new(path).components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir));
+        if record.is_some() && relative && sources.entry_missing(&root.join(path)) {
+            return Ok(FileSnapshot { text: String::new(), fingerprint: file_fingerprint(""), stale: true });
+        }
+        return Err(format!("source file `{path}` is missing, unreadable or outside the project root"));
     };
-    let bytes = std::fs::read(&full).map_err(|e| format!("reading source `{path}`: {e}"))?;
+    let bytes = sources.read_unbounded_source(&full).map_err(|e| format!("reading source `{path}`: {e}"))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("reading source `{path}` as UTF-8: {e}"))?;
-    let stale = record.is_some_and(|r| is_stale(project.sources(), Some(&r), &full));
+    let stale = record.is_some_and(|r| {
+        hash_content(&indexed_hash_input(text.len() as u64, || text.clone())) != r.content_hash
+    });
     let fingerprint = file_fingerprint(&text);
     Ok(FileSnapshot { text, fingerprint, stale })
 }

@@ -77,8 +77,8 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
             assert_eq!(build_facts, read_index_build_facts(&cold).unwrap());
             assert_eq!(build_facts.state, Some(IndexState::Complete));
             let scan = ChangesSinceIndexOptions::default().scan;
-            let changes = count_changes_since_index(&worktree, &reader, &scan).unwrap();
-            assert_eq!(changes, count_changes_since_index(&worktree, &cold, &scan).unwrap());
+            let changes = count_changes_since_index(&source_files::DiskSource, &worktree, &reader, &scan).unwrap();
+            assert_eq!(changes, count_changes_since_index(&source_files::DiskSource, &worktree, &cold, &scan).unwrap());
             assert_eq!(changes, PendingChangeCounts::default());
             send.send(()).unwrap();
         });

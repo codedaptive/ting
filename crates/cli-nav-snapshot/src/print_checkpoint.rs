@@ -4,7 +4,7 @@
 
 use super::checkpoint_args::CheckpointArgs;
 use super::format_checkpoint_json::format_checkpoint_json;
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::checkpoint::{format_checkpoint_text, AnswerCheckpoint};
 use ::tool_support::completeness::{
     completeness_line, index_state_line, state_completeness, unsettled_json, unsettled_text,

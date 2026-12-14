@@ -9,7 +9,13 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+blast-store-api = { path = "../blast-store-api" }
+shared-git = { path = "../shared-git" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+reference-data = { path = "../reference-data" }
+tool-orphans-store = { path = "../tool-orphans-store" }
+project-fake = { path = "../project-fake" }
 graph-memory = { path = "../graph-memory" }
 graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }
@@ -24,7 +30,6 @@ cli-registry = { path = "../cli-registry" }
 graph-hierarchy = { path = "../graph-hierarchy" }
 graph-lookup = { path = "../graph-lookup" }
 graph-queries = { path = "../graph-queries" }
-graph-reader = { path = "../graph-reader" }
 graph-store = { path = "../graph-store" }
 graph-traversal = { path = "../graph-traversal" }
 index-build = { path = "../index-build" }

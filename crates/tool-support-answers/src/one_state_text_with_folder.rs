@@ -2,7 +2,7 @@
 //! and, when the folder's revision has moved, the folder's own revision.
 
 use tool_protocol::ToolResult;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use tool_support_completeness::{completeness_line, reason_details, ReasonKind};

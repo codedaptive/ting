@@ -3,7 +3,7 @@ use graph_api::ReferenceWrites;
 use graph_data::{receiver_name, retryable_ids, EdgeKey, ReferenceKey};
 use shared_model::{Language, UnresolvedReference};
 use std::collections::{BTreeMap, BTreeSet};
-use store_tails::{member_tail, reference_name_tail};
+use reference_data::{member_tail, reference_name_tail};
 
 impl Rows {
     fn reopen(&mut self, mut keep: impl FnMut(&UnresolvedReference, &str) -> bool) -> usize {

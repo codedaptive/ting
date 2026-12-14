@@ -3,7 +3,7 @@ mod integration {
     use crate::fixture::initialized;
     use ::cli_support::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
-    use ::store::location::DEFAULT_INDEX_DIR;
+    use graph_data::DEFAULT_INDEX_DIR;
     use std::path::Path;
 
     fn run(cwd: &Path) -> (i32, String, String) {

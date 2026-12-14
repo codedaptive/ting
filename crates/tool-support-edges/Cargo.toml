@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+blast-store-api = { path = "../blast-store-api" }
 graph-api = { path = "../graph-api" }
 regex.workspace = true
 serde_json.workspace = true
@@ -15,7 +16,4 @@ shared = { path = "../shared" }
 
 [dev-dependencies]
 graph-memory = { path = "../graph-memory" }
-tool-support-edges = { path = ".", features = ["contracts"] }
-
-[features]
-contracts = []
+blast-store-api = { path = "../blast-store-api", features = ["contracts"] }

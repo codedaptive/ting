@@ -4,10 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-graph = { path = "../graph" }
-search = { path = "../search" }
-shared = { path = "../shared" }
+graph-traversal = { path = "../graph-traversal" }
+search-text = { path = "../search-text" }
+shared-model = { path = "../shared-model" }
 tool-explore-budget = { path = "../tool-explore-budget" }
 tool-explore-dedup = { path = "../tool-explore-dedup" }
 tool-explore-gather = { path = "../tool-explore-gather" }
@@ -18,8 +21,7 @@ tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
-tool-protocol = { path = "../tool-protocol" }
+explore-render-fixtures = { path = "../explore-render-fixtures" }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
-tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
 tool-explore-flow = { path = "../tool-explore-flow" }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

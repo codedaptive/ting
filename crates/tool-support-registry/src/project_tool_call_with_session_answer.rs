@@ -1,7 +1,7 @@
 //! `ProjectTool::call_with_session_answer`: the shared project path with a session's trusted context.
 use tool_protocol::ProjectHandle;
 use crate::project_tool::ProjectTool;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::{SessionCall, ToolCall, ToolResult};
 
@@ -22,7 +22,7 @@ impl ProjectTool {
             session.fresh_sync,
             session.cli_index_root,
             session.cli_folder,
-            answer,
+            |handle, args, mismatch| answer(handle.as_ref(), args, mismatch),
         )
     }
 }

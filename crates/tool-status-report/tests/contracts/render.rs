@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::shared::PROGRAM_NAME;
 
 use tool_status_report::render_status;

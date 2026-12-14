@@ -39,4 +39,4 @@ pub type CommitResolution<'a> = dyn Fn(
     &[Edge],
     &[i64],
     &[UnresolvedReference],
-) -> Result<store_types::ResolveBatchReport, GraphError> + 'a;
+) -> Result<graph_data::ResolveBatchReport, GraphError> + 'a;

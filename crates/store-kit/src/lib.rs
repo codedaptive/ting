@@ -17,7 +17,5 @@ mod is_busy;
 mod is_not_a_database;
 mod reader_busy_timeout_secs;
 pub use reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
-mod default_index_dir;
-pub use default_index_dir::DEFAULT_INDEX_DIR;
 mod data_dir_names;
 pub use data_dir_names::WSL_INDEX_DIR;

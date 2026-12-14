@@ -1,5 +1,5 @@
 use cli_index_notices::init_data_dir_notice;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use std::path::Path;
 
 #[test]

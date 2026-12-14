@@ -30,6 +30,7 @@ use crate::TokensSaved;
 /// `None`; it is given whether or not the caller's answer is JSON, and a JSON caller ignores it (no line goes inside
 /// JSON output). `saved` is rule 26's object, for a JSON answer to carry.
 pub fn count_tokens_saved(
+    sources: Option<&dyn source_api::SourceRead>,
     root: &Path,
     files: &[String],
     output: &str,
@@ -39,7 +40,7 @@ pub fn count_tokens_saved(
     let Some(savings) = savings else {
         return TokensSaved { line: None, saved: saved_object(0, 0, 0) };
     };
-    let read = read_baseline_files(root, files);
+    let read = read_baseline_files(sources, root, files);
     let offered: Vec<(String, String)> = read.iter().map(|(path, hash, _)| (path.clone(), hash.clone())).collect();
     let credited = savings.credit(&offered);
     let (count, baseline_chars) = read

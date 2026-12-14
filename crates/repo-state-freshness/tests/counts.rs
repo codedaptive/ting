@@ -49,7 +49,7 @@ fn inline_and_bounded_counts_follow_content_and_scope_without_updating_the_index
         removed: 2,
     };
     assert_eq!(
-        count_changes_since_index(&root, &db, &options.scan).unwrap(),
+        count_changes_since_index(&source_files::DiskSource, &root, &db, &options.scan).unwrap(),
         expected
     );
     assert_eq!(changes_since_index(&root, db.path(), &options).unwrap(), Some(expected));
@@ -72,7 +72,7 @@ fn inline_reads_the_open_connection_while_the_worker_reports_a_missing_index() {
     drop(writer);
     fs::remove_file(&path).unwrap();
     assert_eq!(
-        count_changes_since_index(&root, &reader, &source_data::ScanConfig::default())
+        count_changes_since_index(&source_files::DiskSource, &root, &reader, &source_data::ScanConfig::default())
             .unwrap()
             .added,
         1

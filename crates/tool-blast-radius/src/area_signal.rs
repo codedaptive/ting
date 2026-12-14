@@ -1,9 +1,9 @@
 //! `area_signal`: one area of changed files, with its hub label and test signal.
 
+use blast_store_api::BlastNode;
 use super::{hub_label, Area, AreaTests};
 use shared::locale_compare;
 use std::collections::{BTreeSet, HashMap, HashSet};
-use tool_support::queries_shared::BlastNode;
 
 /// A seed's name and how it ranks as the area's hub.
 struct Candidate<'a> {

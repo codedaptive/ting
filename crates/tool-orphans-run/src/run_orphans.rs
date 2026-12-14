@@ -9,10 +9,10 @@ use crate::OrphansArgs;
 use tool_orphans_report::OrphansOutput;
 use source_api::SourceAccess;
 use std::path::Path;
-use store::{FileReads, StoreError, SyncReads};
-use tool_support::completeness::NotIndexedCounts;
-use tool_support::handlers::format_refusal;
-use tool_support::queries_shared::{changed_files, ref_exists, ChangeStatus, ChangedSet};
+use graph_api::{FileReads, GraphError, SyncReads};
+use tool_support_folder::NotIndexedCounts;
+use tool_support_arguments::format_refusal;
+use tool_support_diff::{changed_files, ref_exists, ChangeStatus, ChangedSet};
 use ccvcslib::{Revision, Vcs};
 
 /// The fork's `runOrphans`: the checks before the index is read (`checked`), each failure answered with its
@@ -33,17 +33,17 @@ pub fn run_orphans<'a>(
     store: &dyn OrphansStore,
     files: &dyn FileReads,
     metadata: &dyn SyncReads,
+    sources: &dyn SourceAccess,
     io: &dyn Fn(&Revision) -> Box<dyn OrphansIo + 'a>,
     root: &Path,
-    sources: &dyn SourceAccess,
     args: &OrphansArgs,
     unheld: NotIndexedCounts,
-) -> Result<OrphansAnswer, StoreError> {
+) -> Result<OrphansAnswer, GraphError> {
     let (diff, merge_base, json) = match checked(vcs, root, args) {
         Ok(passed) => passed,
         Err(guidance) => return Ok(guidance),
     };
-    let unsynced = check_index_currency(files, root, &diff.files)?;
+    let unsynced = check_index_currency(store, sources, root, &diff.files)?;
     if let Some(text) = currency_failure(&unsynced) {
         let noun = if unsynced.len() == 1 { "file" } else { "files" };
         let why = format!("the index has not caught up with {} {noun}", unsynced.len());

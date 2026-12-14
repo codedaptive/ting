@@ -3,7 +3,7 @@ use crate::{
     assemble_cluster_parts, build_cluster_plan, cluster_focus_lines, note_cut_bodies, render_cluster,
     section_ranges_of, select_source_clusters,
 };
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::{
     overrun_header_limit, section_cost, section_overhead, FileBudget, RenderContext, ALLOCATION_POLICY,
 };
@@ -33,7 +33,7 @@ pub fn build_cluster_section(
     let mut assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, None);
     // An overrun is paid first from the header: it lists fewer names, down to the length the file was funded for.
     let header_limit =
-        overrun_header_limit(&assembled.0, &assembled.1, language, remaining, || section_overhead(ctx, group));
+        overrun_header_limit(&assembled.0, &assembled.1, language, remaining, || section_overhead(ctx.budget, group));
     if header_limit.is_some() {
         assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, header_limit);
     }

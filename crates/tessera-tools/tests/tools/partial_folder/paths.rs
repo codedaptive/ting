@@ -22,7 +22,7 @@ pub(super) fn outside_path(case: &str) {
         _ => "outside/b.rs".into(),
     };
     assert_eq!(
-        is_outside_folder(project.root(), &path),
+        is_outside_folder(&shared_git::default_vcs(), &source_files::DiskSource, project.root(), &path),
         !matches!(
             case,
             "present" | "full" | "nowhere" | "untracked" | "partial_component" | "dot_dot"
@@ -60,7 +60,7 @@ pub(super) fn jj_only_path(path: &str) {
     };
     tree_state(&root, &jj_field(3, &jj_field(1, b"inside")));
     let query = if path == "nested" { "outside/b.rs" } else { path };
-    assert!(!is_outside_folder(&root, query), "{path}");
+    assert!(!is_outside_folder(&shared_git::default_vcs(), &source_files::DiskSource, &root, query), "{path}");
 }
 
 pub(super) fn shared_answer(case: &str) {

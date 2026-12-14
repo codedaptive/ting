@@ -4,8 +4,8 @@ use crate::{
     explore_query_tokens, is_identifier_shaped_token, is_interface_owned_member, is_precise_token,
     is_seed_test_path, ExploreGather,
 };
-use search::search::scoring::normalize_name_token;
-use shared::{Node, NodeKind};
+use search_scoring::normalize_name_token;
+use shared_model::{Node, NodeKind};
 use std::collections::HashSet;
 use tool_support_focus::in_focus;
 use tool_support_lookup::find_all_symbols;

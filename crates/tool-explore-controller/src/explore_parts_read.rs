@@ -1,9 +1,9 @@
 //! `read_explore`: one read of explore's answer in one state of the index, for `explore_parts`.
-//! No sibling test: it reads a real store; explore_parts_tests.rs proves it through explore_parts.
 
 use crate::build_explore_with_capabilities::build_explore_with_capabilities;
 use crate::explore_parts::ExploreRead;
-use ::store::{StateRead, StoreError};
+use graph_api::GraphError;
+use graph_data::StateRead;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_explore_session::ExploreProjectState;
@@ -19,7 +19,7 @@ pub(super) fn read_explore(
     args: &Map<String, Value>,
     prior: Option<&ExploreProjectState>,
     node_listed: bool,
-) -> Result<ExploreRead, StoreError> {
+) -> Result<ExploreRead, GraphError> {
     let outcome = project.read_state(|p| {
         let copied_in = p.graph().copied_in()?;
         Ok(build_explore_with_capabilities(p, query, args, prior, node_listed).map(|answer| {

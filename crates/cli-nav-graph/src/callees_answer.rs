@@ -7,7 +7,7 @@ use cli_nav_traversal::{read_graph_answer, GraphAnswer};
 use ::cli_support::Glyphs;
 use ::tool_protocol::ProjectHandle;
 use ::shared::FileRecord;
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::completeness::{stale_files, state_completeness, used_records};
 use serde_json::Value;
 use std::io::Write;

@@ -1,7 +1,7 @@
 //! `context_answer`: the context command's stdout, naming the index state it was read from
 //! (SPEC-ting-server rules 53, 54 and 56).
 
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::completeness::{
     completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines, state_completeness,
     unsettled_json, unsettled_text,

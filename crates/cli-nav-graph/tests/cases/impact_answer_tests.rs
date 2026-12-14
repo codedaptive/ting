@@ -6,7 +6,8 @@ use cli_nav_graph::graph_command;
 use cli_nav_support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
-use ::store::{IndexCompletion, LayerState, StateRead};
+use graph_data::StateRead;
+use ::store::{IndexCompletion, LayerState};
 use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 

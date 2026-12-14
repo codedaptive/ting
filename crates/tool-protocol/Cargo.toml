@@ -11,7 +11,8 @@ kind = "interface"
 contracts = []
 
 [dependencies]
-store-types = { path = "../store-types" }
+ccvcslib.workspace = true
+graph-data = { path = "../graph-data" }
 graph-reader = { path = "../graph-reader" }
 graph-api = { path = "../graph-api" }
 source-api = { path = "../source-api" }

@@ -16,6 +16,7 @@ use crate::count_tokens_saved::count_tokens_saved;
 /// guidance text) is left as it is.
 pub fn with_tokens_saved(
     mut result: ToolResult,
+    sources: Option<&dyn source_api::SourceRead>,
     root: &Path,
     files: &[String],
     verb: &str,
@@ -30,13 +31,13 @@ pub fn with_tokens_saved(
         .and_then(|item| serde_json::from_str::<Value>(&item.text).ok())
         .filter(Value::is_object);
     if let Some(mut object) = object {
-        let counted = count_tokens_saved(root, files, &format!("{object:#}"), verb, savings);
+        let counted = count_tokens_saved(sources, root, files, &format!("{object:#}"), verb, savings);
         object["saved"] = counted.saved;
         result.content[0].text = format!("{object:#}");
         return result;
     }
     let output: String = result.content.iter().map(|item| item.text.as_str()).collect();
-    let counted = count_tokens_saved(root, files, &output, verb, savings);
+    let counted = count_tokens_saved(sources, root, files, &output, verb, savings);
     if let (false, Some(line), Some(first)) = (json, counted.line, result.content.first_mut()) {
         first.text = format!("{line}\n{}", first.text);
     }

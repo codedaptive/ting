@@ -1,5 +1,5 @@
 use super::*;
-use store_types::{StateRead, STATE_READ_TRIES};
+use graph_data::{StateRead, STATE_READ_TRIES};
 
 /// Read the status and storage use of the current index.
 pub trait IndexStatusReads {

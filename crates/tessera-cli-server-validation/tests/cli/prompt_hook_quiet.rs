@@ -7,7 +7,7 @@ use ::server_core_projects::projects::OpenProjects;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 use ::shared::{Language, NodeKind};
-use ::tool_support_project::test_graph::symbol;
+use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
 use std::io::Write;
 use std::path::Path;

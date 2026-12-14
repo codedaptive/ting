@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use tool_protocol::ToolResult;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::stale_layer_read::stale_layer_read;

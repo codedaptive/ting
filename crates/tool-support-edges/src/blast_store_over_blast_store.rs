@@ -1,12 +1,13 @@
 //! `BlastStore` for `BlastStoreOver`: the fork's SQL queries (store.ts `storeOver`) answered from `NodeReads` and
 //! `EdgeReads`.
 
+use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 use std::collections::{BTreeSet, HashMap};
 
 use ::shared::{Edge, EdgeKind, Node, NodeKind};
 use graph_api::{EdgeReads, NodeReads, GraphError};
 
-use crate::{is_candidate_edge, BlastNode, BlastStore, BlastStoreOver, IncomingEdge};
+use crate::{is_candidate_edge, BlastStoreOver};
 
 /// Node kinds never offered as seeds (fork store.ts `NON_SEED_KINDS`). `file` is seeded separately by the walk;
 /// `import`, `export` and `parameter` nodes sit inside the symbol a reader means and would win the innermost rule

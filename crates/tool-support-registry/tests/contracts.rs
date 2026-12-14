@@ -3,7 +3,7 @@ mod admit_call_root;
 #[path = "cases/call_data_folder.rs"]
 mod call_data_folder;
 #[path = "cases/admission.rs"]
-pub mod index_root_fixture_tests;
+pub mod admission;
 #[path = "cases/project_tool_call.rs"]
 mod project_tool_call;
 #[path = "cases/refuse_path_argument.rs"]

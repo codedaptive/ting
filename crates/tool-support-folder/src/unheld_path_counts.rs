@@ -1,12 +1,9 @@
 //! `unheld_path_counts`: how many of the repository's paths a sparse working copy does not hold, by class.
-//! No sibling test: it needs a real repository. The tests `zit_unheld_*`
-//! (crates/tessera/tests/tools/partial_folder.rs) prove it on git and jj working copies.
 
 use std::collections::HashMap;
 use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
-use shared_git::default_vcs;
 use shared::Language;
 use source_api::SourceAccess;
 
@@ -24,14 +21,13 @@ use crate::{is_counted_source, jj_sparse_prefixes, paths_outside_prefixes, NotIn
 /// paths left out of the working tree (`WorkTreeState::LeftOut`), from one whole-index listing (`Vcs::tracked_entries`)
 /// because a count is needed and ccvcslib has no count of left-out paths (`Vcs::is_sparse` answers only whether any
 /// is). Any error counts none.
-pub fn unheld_path_counts(root: &Path, sources: &dyn SourceAccess) -> NotIndexedCounts {
-    let vcs = default_vcs();
+pub fn unheld_path_counts(vcs: &dyn Vcs, sources: &dyn SourceAccess, root: &Path) -> NotIndexedCounts {
     if !matches!(vcs.own_repository(root), Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)) {
         return NotIndexedCounts::default();
     }
     let overrides = sources.load_scan_config(root).overrides;
     let tree_state = root.join(".jj/working_copy/tree_state");
-    if !tree_state.exists() {
+    if !sources.exists(&tree_state) {
         return vcs.tracked_entries(root).map_or(NotIndexedCounts::default(), |entries| {
             let left_out: Vec<String> = entries
                 .iter()
@@ -42,7 +38,7 @@ pub fn unheld_path_counts(root: &Path, sources: &dyn SourceAccess) -> NotIndexed
             NotIndexedCounts { code: code.len(), data: data.len() }
         });
     }
-    let Some(prefixes) = std::fs::read(tree_state).ok().and_then(|bytes| jj_sparse_prefixes(&bytes)) else {
+    let Some(prefixes) = sources.read_unbounded_source(&tree_state).ok().and_then(|bytes| jj_sparse_prefixes(&bytes)) else {
         return NotIndexedCounts::default();
     };
     if prefixes.is_empty() {

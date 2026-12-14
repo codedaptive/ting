@@ -8,17 +8,17 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-store-types = { path = "../store-types" }
+graph-data = { path = "../graph-data" }
 source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
-index-status = { path = "../index-status" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+vcs-steps = { path = "../vcs-steps" }
+vcs-fake = { path = "../vcs-fake" }
 graph-memory = { path = "../graph-memory" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 source-memory = { path = "../source-memory" }

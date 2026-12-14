@@ -7,7 +7,7 @@ use ::index_project::build_project_index;
 use ::index_git::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY};
 use ::index_types::IndexOptions;
 use ccvcslib::GitVcs;
-use ::store_location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use ::store_location::database_path;
 use ::graph_data::IndexCompletion;
 use ::store_handle::Store;

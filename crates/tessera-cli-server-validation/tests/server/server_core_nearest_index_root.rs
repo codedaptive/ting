@@ -1,6 +1,7 @@
 use ::server_core_selection::anchor::{nearest_index_root, nearest_index_root_in};
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path, database_path_in, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::location::{database_path, database_path_in};
 use ::store::Store;
 use std::path::{Path, PathBuf};
 

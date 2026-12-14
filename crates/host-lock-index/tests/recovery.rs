@@ -2,7 +2,7 @@ use host_lock_index::writer_pid_path;
 use shared::test_support::TempDir;
 use std::path::Path;
 use std::process::Command;
-use store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 #[test]
 fn rit_recovery_writer_pid_path_follows_the_owner_selected_data_directory() {

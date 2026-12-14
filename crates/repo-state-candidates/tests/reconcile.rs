@@ -1,5 +1,5 @@
 use repo_state_candidates::{merge_candidates::merge_candidates, whole_tree_candidates::whole_tree_candidates};
-use shared::test_support::TempDir;
+use std::path::Path;
 use source_data::ScanConfig;
 use source_data::SourceStat;
 
@@ -27,10 +27,11 @@ fn merging_keeps_one_sorted_entry_per_path_with_its_index_history() {
 
 #[test]
 fn a_full_scan_counts_only_discovered_files_and_carries_no_stat_shortcuts() {
-    let tmp = TempDir::new("candidates");
-    std::fs::write(tmp.join("a.rs"), "fn a() {}").unwrap();
+    let root = Path::new("/candidates");
+    let mut sources = source_memory::MemorySource::default();
+    sources.insert(root.join("a.rs"), "fn a() {}", 1);
     let tracked = vec![("gone.rs".into(), "old".into()), ("a.rs".into(), "hash".into())];
-    let (items, checked) = whole_tree_candidates(&tmp.path, tracked, &ScanConfig::default());
+    let (items, checked) = whole_tree_candidates(&sources, root, tracked, &ScanConfig::default());
     assert_eq!(checked, 1);
     assert_eq!(items.len(), 2);
     assert!(items.iter().all(|c| c.tracked_stat.is_none() && !c.never_parsed));

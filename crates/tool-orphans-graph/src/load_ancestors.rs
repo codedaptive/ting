@@ -2,10 +2,10 @@
 
 use super::run_state::RunState;
 use std::collections::HashSet;
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Reads the `contains` parents of `ids` and of every ancestor above them into the run's parent cache, each node once.
-pub fn load_ancestors(st: &mut RunState<'_>, ids: &[String]) -> Result<(), StoreError> {
+pub fn load_ancestors(st: &mut RunState<'_>, ids: &[String]) -> Result<(), GraphError> {
     let mut seen = HashSet::new();
     let mut frontier: Vec<String> =
         ids.iter().filter(|id| !st.parents.contains_key(*id) && seen.insert(id.as_str())).cloned().collect();

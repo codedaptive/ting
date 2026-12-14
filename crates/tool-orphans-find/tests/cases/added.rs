@@ -1,7 +1,8 @@
+use super::file;
 use tool_orphans_find::find_orphans;
-use tool_orphans_model::test_support::FakeIo;
-use tool_orphans_model::test_support::{file, node, FakeStore};
-use tool_support::queries_shared::ChangeStatus;
+use tool_orphans_fake::FakeIo;
+use tool_orphans_fake::{node, FakeStore};
+use tool_support_diff::ChangeStatus;
 
 #[test]
 fn all_declaration_kinds_and_no_data_kinds_are_candidates() {
@@ -10,6 +11,7 @@ fn all_declaration_kinds_and_no_data_kinds_are_candidates() {
     let report = find_orphans(&store, &[file("a.ts", ChangeStatus::Added, &[])], &FakeIo::default()).unwrap();
     assert_eq!(report.added, 11);
     assert_eq!(report.orphans.len(), 11);
+    assert_eq!(&*store.node_reads.borrow(), &[kinds[..11].to_vec()]);
 }
 
 #[test]
@@ -25,6 +27,7 @@ fn declaration_line_must_be_in_changed_range_and_absent_from_preimage() {
     let report = find_orphans(&store, &[file("src/m.ts", ChangeStatus::Modified, &[(3, 6)])], &io).unwrap();
     assert_eq!(report.added, 1);
     assert_eq!(report.orphans.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["new"]);
+    assert_eq!(&*store.node_reads.borrow(), &[vec!["b"]]);
     assert_eq!(report.pre_image_unread, 0);
 }
 
@@ -64,4 +67,15 @@ fn orphans_sort_by_path_then_declaration_line() {
     ], ..Default::default() };
     let report = find_orphans(&store, &[file("z.ts", ChangeStatus::Added, &[]), file("a.ts", ChangeStatus::Added, &[])], &FakeIo::default()).unwrap();
     assert_eq!(report.orphans.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["first", "second", "z"]);
+}
+
+#[test]
+fn a_rename_checks_the_old_path_before_counting_an_addition() {
+    let mut change = file("new.ts", ChangeStatus::Renamed, &[(2, 2)]);
+    change.old_path = Some("old.ts".into());
+    let mut io = FakeIo::default();
+    io.pre_images.insert("old.ts".into(), "function kept() {}".into());
+    let store = FakeStore { nodes: vec![node("a", "kept", "function", "new.ts", 2, 2, "typescript")], ..Default::default() };
+    let report = find_orphans(&store, &[change], &io).unwrap();
+    assert_eq!((report.added, report.pre_image_unread), (0, 0));
 }

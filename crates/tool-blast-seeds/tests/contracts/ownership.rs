@@ -1,6 +1,6 @@
 use shared::NodeKind;
 use tool_blast_seeds::seeds_for_file;
-use tool_support_project::test_graph::{graph_project, symbol};
+use project_fake::test_graph::{graph_project, symbol};
 use tool_support::queries_shared::{store_over, ChangeStatus, ChangedFile, Hunk, HunkLine, LineRange};
 
 fn file(range: LineRange, hunk: Option<Hunk>) -> ChangedFile {
@@ -20,8 +20,8 @@ fn seeds(f: &ChangedFile) -> (Vec<String>, bool) {
     let mut inner = symbol("inner", NodeKind::Method, "inner", "a.rs", 3);
     inner.end_line = 5;
     let project = graph_project("blast-mismatched-hunk", &[inner], &[]);
-    let reader = project.open();
-    let got = seeds_for_file(&store_over(reader.graph().store()), f).unwrap();
+    let reader = project;
+    let got = seeds_for_file(&store_over(tool_protocol::ProjectHandle::graph(&reader)), f).unwrap();
     (got.symbols.into_iter().map(|n| n.id).collect(), got.file)
 }
 
@@ -68,10 +68,10 @@ fn ranges_split_at_symbol_boundaries_and_repeated_owners_keep_their_first_place(
     let mut method = symbol("method", NodeKind::Method, "method", "a.rs", 1);
     method.end_line = 3;
     let repo = graph_project("blast-segments", &[outer, method], &[]);
-    let reader = repo.open();
+    let reader = repo;
     let mut diff = file(r(1, 9, false), None);
     diff.ranges.push(r(1, 2, false));
-    let got = seeds_for_file(&store_over(reader.graph().store()), &diff).unwrap();
+    let got = seeds_for_file(&store_over(tool_protocol::ProjectHandle::graph(&reader)), &diff).unwrap();
     let ids: Vec<_> = got.symbols.iter().map(|s| s.id.as_str()).collect();
     assert_eq!(ids, ["method", "outer"]);
     assert!(got.file);

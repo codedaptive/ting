@@ -1,7 +1,8 @@
 //! `run_blast`: one checked blast call's report.
 
+use blast_store_api::BlastStore;
 use super::{BlastArgs, CheckedBlast};
-use tool_blast_radius::{blast_radius, BlastReport, BlastStore};
+use tool_blast_radius::{blast_radius, BlastReport};
 use crate::focus::split_report_by_focus;
 use store::StoreError;
 

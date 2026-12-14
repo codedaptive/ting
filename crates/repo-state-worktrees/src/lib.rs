@@ -13,8 +13,6 @@ mod nested_verdict;
 mod path_identity;
 mod same_directory;
 mod worktree_in_listing;
-mod worktree_index_mismatch;
-mod worktree_mismatch_notice;
 mod worktree_mismatch_warning;
 
 pub use classify_nested_repository_vcs::classify_nested_repository_vcs;
@@ -26,6 +24,4 @@ pub use nested_repository::NestedRepository;
 pub use nested_repository_below::nested_repository_below;
 pub use nested_verdict::NestedVerdict;
 pub use worktree_in_listing::worktree_in_listing;
-pub use worktree_index_mismatch::WorktreeIndexMismatch;
-pub use worktree_mismatch_notice::worktree_mismatch_notice;
 pub use worktree_mismatch_warning::worktree_mismatch_warning;

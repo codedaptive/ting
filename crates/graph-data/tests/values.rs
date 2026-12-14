@@ -43,3 +43,14 @@ fn completion_folds_the_whole_stack() {
     assert_eq!(stack_completion([Complete, Unrecorded, Incomplete]), Incomplete);
     assert_eq!(stack_completion([Incomplete, Unrecorded]), Incomplete);
 }
+
+#[test]
+fn index_values() {
+    use graph_data::status::*;
+    assert_eq!(graph_data::DEFAULT_INDEX_DIR, ".ccting");
+    assert_eq!(graph_data::STATE_READ_TRIES, 3);
+    assert_eq!(NOT_INDEXED_IGNORED_DATA_KEY, "not_indexed_ignored_data");
+    assert_eq!(NOT_INDEXED_IGNORED_PATHS_KEY, "not_indexed_ignored_paths");
+    assert_eq!(NOT_INDEXED_PASSED_OVER_DATA_KEY, "not_indexed_passed_over_data");
+    assert_eq!(NOT_INDEXED_PASSED_OVER_KEY, "not_indexed_passed_over");
+}

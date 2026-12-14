@@ -1,4 +1,4 @@
-use super::session::Listing;
+use project_fake::session::Listing;
 use project_fake::Table;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
@@ -31,7 +31,7 @@ impl Tool for Probe {
 fn calls() {
     let tool: &dyn Tool = &Probe;
     let slot = Mutex::new(None);
-    let session = SessionCall::new(&slot, true, &Listing);
+    let session = SessionCall::new(&slot, true, &Listing(&["node"]));
     let mut call = ToolCall {
         project_path: "/repo".into(),
         focus: vec![],
@@ -41,7 +41,7 @@ fn calls() {
             root: "/repo".into(),
             common_dir: None,
         },
-        projects: Arc::new(Table),
+        projects: Arc::new(Table::default()),
     };
     tool_protocol::contracts::tool(tool);
     assert_eq!(tool.name(), "probe");

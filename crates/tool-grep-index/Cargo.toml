@@ -17,7 +17,7 @@ source-model = { path = "../source-model" }
 libc.workspace = true
 
 [dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 serde_json.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

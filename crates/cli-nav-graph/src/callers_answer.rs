@@ -9,7 +9,7 @@ use super::unlinked_callers_text::unlinked_callers_text;
 use ::cli_support::Glyphs;
 use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, Node};
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::completeness::{
     callers_completeness, not_found_completeness, stale_files, used_records, Completeness,
 };

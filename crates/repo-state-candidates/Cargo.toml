@@ -5,8 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+source-api = { path = "../source-api" }
 source-data = { path = "../source-data" }
-source-files = { path = "../source-files" }
 
 [dev-dependencies]
+source-memory = { path = "../source-memory" }
 shared = { path = "../shared" }

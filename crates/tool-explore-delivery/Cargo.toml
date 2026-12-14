@@ -4,10 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-tool-protocol = { path = "../tool-protocol" }
-search = { path = "../search" }
-shared = { path = "../shared" }
+search-text = { path = "../search-text" }
+shared-model = { path = "../shared-model" }
 tool-explore-budget = { path = "../tool-explore-budget" }
 tool-explore-dedup = { path = "../tool-explore-dedup" }
 tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
@@ -18,11 +20,13 @@ tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-snapshot = { path = "../tool-explore-snapshot" }
 tool-explore-source = { path = "../tool-explore-source" }
 tool-explore-summary = { path = "../tool-explore-summary" }
+tool-protocol = { path = "../tool-protocol" }
 tool-support-folder = { path = "../tool-support-folder" }
 
 [dev-dependencies]
+explore-render-fixtures = { path = "../explore-render-fixtures" }
+explore-fixtures = { path = "../explore-fixtures" }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+graph-traversal = { path = "../graph-traversal" }
 project-fake = { path = "../project-fake" }
-graph = { path = "../graph" }
-source-model = { path = "../source-model" }
 tool-explore-flow = { path = "../tool-explore-flow" }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

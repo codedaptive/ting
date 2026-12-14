@@ -1,5 +1,5 @@
 use tool_orphans_freshness::unsynced_files;
-use tool_support::queries_shared::{ChangedFile, ChangeStatus};
+use tool_support_diff::{ChangedFile, ChangeStatus};
 
 fn file(path: &str, status: ChangeStatus) -> ChangedFile {
     ChangedFile { path: path.into(), status, old_path: None, ranges: vec![], hunks: vec![], ranges_unread: false }

@@ -23,4 +23,5 @@ vcs-worktree = { path = "../vcs-worktree" }
 watcher = { path = "../watcher" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }

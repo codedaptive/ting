@@ -1,9 +1,9 @@
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::source_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::source_project;
+use ::project_fake::test_graph::symbol;
 
 use ::tool_node::handlers::node::render_node_section;
 
@@ -26,8 +26,8 @@ fn nodes() -> Vec<Node> {
 fn rit_a_leaf_shows_its_numbered_source_and_its_trail() {
     let nodes = nodes();
     let edges = [
-        edge("c", "a", EdgeKind::Contains),
-        edge("a", "h", EdgeKind::Calls),
+        edge("c", "a", EdgeKind::Contains, None),
+        edge("a", "h", EdgeKind::Calls, None),
     ];
     let project = source_project("section-leaf", &[("src/lib.rs", LIB)], &nodes, &edges);
     let text = render_node_section(&project.open(), &nodes[1], true);
@@ -46,7 +46,7 @@ fn rit_a_leaf_shows_its_numbered_source_and_its_trail() {
 
 fn rit_a_container_shows_its_members() {
     let nodes = nodes();
-    let edges = [edge("c", "a", EdgeKind::Contains)];
+    let edges = [edge("c", "a", EdgeKind::Contains, None)];
     let project = source_project("section-container", &[("src/lib.rs", LIB)], &nodes, &edges);
     let text = render_node_section(&project.open(), &nodes[0], true);
     assert!(

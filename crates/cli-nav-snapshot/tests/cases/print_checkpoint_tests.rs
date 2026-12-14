@@ -1,5 +1,6 @@
 use cli_nav_snapshot::{CheckpointArgs, print_checkpoint};
-use store::{IndexCompletion, LayerId, LayerState, StateRead};
+use graph_data::StateRead;
+use store::{IndexCompletion, LayerId, LayerState};
 use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
 
 fn timed_out() -> AnswerCheckpoint {

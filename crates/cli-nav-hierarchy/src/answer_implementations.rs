@@ -14,7 +14,8 @@ use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, Node};
-use ::store::{StateRead, StoreError};
+use graph_data::StateRead;
+use ::store::{StoreError};
 use ::tool_support::completeness::{stale_files, state_completeness, used_records};
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
@@ -103,7 +104,7 @@ pub fn answer_implementations(
         // Asked only on a miss, because `is_outside_folder` may run git.
         note: file
             .filter(|_| filtered_out)
-            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
+            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(project.vcs().as_ref(), project.sources(), root, file))),
         collected,
     };
     let written = if json {

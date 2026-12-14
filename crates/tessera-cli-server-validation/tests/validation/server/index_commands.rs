@@ -15,7 +15,8 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;
-use ::store::location::{database_path, DATABASE_FILENAME, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::location::{database_path, DATABASE_FILENAME};
 use ::store::Store;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);

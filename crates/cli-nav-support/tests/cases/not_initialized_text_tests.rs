@@ -1,6 +1,6 @@
 use cli_nav_support::not_initialized_text;
 use ::shared::PROGRAM_NAME;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use std::path::Path;
 
 #[test]

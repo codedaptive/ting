@@ -7,7 +7,7 @@ use cli_host_patterns::write_grep_answer;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::tool_grep::grep::grep_index;
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
@@ -85,7 +85,7 @@ fn search(project: &dyn ProjectHandle, parsed: &GrepCliArgs, out: &mut dyn Write
     };
     let read = project.read_state(|p| {
         let answer = match (grep_index(p, &parsed.pattern, &options), options.in_prefix.as_deref()) {
-            (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(p.root(), prefix) => {
+            (Err(GrepError::Scope(_)), Some(prefix)) if is_outside_folder(p.vcs().as_ref(), p.sources(), p.root(), prefix) => {
                 Err(GrepError::Scope(outside_folder_text(prefix)))
             }
             (answer, _) => answer,

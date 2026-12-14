@@ -1,7 +1,7 @@
 //! Real-index orphans completeness: unresolved references counted once across guessed entries, with distinct
 //! first-seen names, and dynamic dispatch reachability from Java and Rust method metadata.
 use crate::blast_repo::BlastRepo;
-use ::tool_orphans::handlers::orphans::handle_orphans;
+use ::cli_registry::tool_registry::orphans::handle_orphans;
 use serde_json::{json, Value};
 
 /// The resolver leaves these three `is_match` calls unresolved, whether or not the missing impl exists.

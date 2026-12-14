@@ -5,7 +5,6 @@ use std::time::{Duration, Instant};
 
 use tool_protocol::ProjectHandle;
 use tool_protocol::FreshSync;
-use shared_git::default_vcs;
 
 use crate::synced_fresh_wait::synced_fresh_wait;
 use crate::{checkpoint_of_wait, measure_pending, resolve_fresh_timeout_ms, AnswerCheckpoint};
@@ -21,12 +20,12 @@ pub fn fresh_checkpoint(project: &dyn ProjectHandle, fresh_sync: Option<&dyn Fre
     let started = Instant::now();
     let wait = synced_fresh_wait(
         root,
-        &mut || measure_pending(project.root(), project.graph(), project.sources()),
+        &mut || measure_pending(project.graph(), || project.count_changes()),
         fresh_sync,
         resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref()),
         POLL_MS,
         &|| u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
         &mut |ms| std::thread::sleep(Duration::from_millis(ms)),
     );
-    checkpoint_of_wait(root, &default_vcs(), wait)
+    checkpoint_of_wait(root, project.vcs().as_ref(), wait)
 }

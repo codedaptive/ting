@@ -1,12 +1,12 @@
 //! `seeds_for_file`: the symbols that own a changed file's code lines, and whether the file itself is a seed.
 
+use blast_store_api::BlastStore;
 use super::file_seeds::FileSeeds;
 use super::innermost::innermost;
 use super::segment_owners::segment_owners;
 use super::set_aside_lines::set_aside_lines;
 use super::span::Span;
 use super::span_bounds::span_bounds;
-use super::BlastStore;
 use ::search::search::is_js_whitespace;
 use store::StoreError;
 use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};

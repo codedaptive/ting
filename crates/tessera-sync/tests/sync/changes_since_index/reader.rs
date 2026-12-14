@@ -37,7 +37,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             Some(PendingChangeCounts::default())
         );
         assert_eq!(
-            count_changes_since_index(&root, &reader, &options.scan).unwrap(),
+            count_changes_since_index(&source_files::DiskSource, &root, &reader, &options.scan).unwrap(),
             PendingChangeCounts::default()
         );
 
@@ -63,7 +63,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             })
         );
         assert_eq!(
-            count_changes_since_index(&root, &reader, &options.scan).unwrap(),
+            count_changes_since_index(&source_files::DiskSource, &root, &reader, &options.scan).unwrap(),
             PendingChangeCounts {
                 added: 1,
                 modified: 1,

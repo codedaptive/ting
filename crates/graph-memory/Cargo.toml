@@ -10,8 +10,7 @@ kind = "implementation"
 [dependencies]
 graph-reader = { path = "../graph-reader" }
 graph-synthesis = { path = "../graph-synthesis" }
-store-types = { path = "../store-types" }
-store-tails = { path = "../store-tails" }
+reference-data = { path = "../reference-data" }
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }

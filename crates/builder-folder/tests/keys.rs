@@ -16,7 +16,7 @@ fn folder_key_names_only_a_folder_other_than_the_default() {
         (Some(" cg-alt "), Some("cg-alt")),
     ];
     if std::env::var_os("CCTING_DIR").is_none() {
-        rows.extend([(Some(::store::location::DEFAULT_INDEX_DIR), None), (Some("a/b"), None)]);
+        rows.extend([(Some(graph_data::DEFAULT_INDEX_DIR), None), (Some("a/b"), None)]);
     }
     for (folder, expected) in rows {
         assert_eq!(folder_key(root, folder).as_deref(), expected, "{folder:?}");

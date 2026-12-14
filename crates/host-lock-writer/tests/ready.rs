@@ -3,7 +3,7 @@ use host_lock_writer::*;
 use shared::test_support::TempDir;
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
-use store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 /// An unstamped record held by `pid`.
 fn record(pid: u32) -> WriterLockInfo {

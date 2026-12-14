@@ -28,7 +28,6 @@
 - unavailable index → unknown with candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
 - nested_repository_below keeps the candidate: tests/nested.rs::git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_side
 - worktree_mismatch_warning names both paths and the recovery command: tests/messages.rs::warning_names_both_trees_and_the_fix
-- worktree_mismatch_notice gives the remedy on one line: tests/messages.rs::notice_names_both_trees_and_the_fix_on_one_line
 - A prunable entry before a live checkout does not hide its identity: tests/membership.rs::a_prunable_checkout_does_not_hide_a_live_sibling
 - nested_repository_below returns a confirmed nested checkout: tests/nested.rs::an_embedded_clone_below_the_index_root_is_nested_with_its_prefix
 - nested_repository_below returns none for the same checkout: tests/nested.rs::an_embedded_clone_below_the_index_root_is_nested_with_its_prefix

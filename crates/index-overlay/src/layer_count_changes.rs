@@ -2,7 +2,7 @@
 
 use crate::folder_is_sparse::FolderSparseness;
 use index_stamps::{not_indexed_pairs, NOT_INDEXED_REMOVED_KEYS};
-use index_status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY};
+use graph_data::status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY};
 use ::source_data::ScanSkipStats;
 
 /// The keys of a layer's own not-indexed count rows (server spec rule 46): the three counts a whole-tree walk writes

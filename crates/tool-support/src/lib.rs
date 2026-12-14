@@ -4,7 +4,7 @@
 //! `file_symbol_nodes` (from `handlers::node`) is re-exported at the root;
 //! `registry` supports tool registration; `text` holds shared orderings and formats;
 //! `queries_shared` holds the candidate-edge predicate, the diff source blast is to share with orphans and its
-//! types, the blast walk's store queries, `TEST_PATH` and `BlastNode`; `checkpoint` holds the answer checkpoint and
+//! types, the blast walk's store adapter and `TEST_PATH`; `checkpoint` holds the answer checkpoint and
 //! its footer; `folder` tells a partial folder (a sparse working copy) and holds the texts that say so;
 //! `text_search` is grep's in-process search of the indexed files, kept here so orphans can share it;
 //! `completeness` judges whether a callers, impact or orphans answer may be missing edges, and prints it;
@@ -71,7 +71,7 @@ pub mod handlers {
     }
     pub mod xiu {
         pub use tool_support_revision::{
-            bytes_hash, catch_up, folder_moved_files, folder_revision_moved, is_stale, moved_files, revision_move,
+            bytes_hash, catch_up, is_stale, moved_files, revision_move,
             revision_moved, RevisionMove,
         };
         pub use tool_support_xiu::{
@@ -88,7 +88,7 @@ pub mod queries_shared {
     };
     pub use tool_support_edges::{
         confidence_json, edge_confidence, edge_marks_json, edge_marks_text, is_candidate_edge, mark_edge,
-        store_over, BlastNode, BlastStore, BlastStoreOver, EdgeMarks, IncomingEdge, DECLARED_INSTANCE_CONFIDENCE,
+        store_over, BlastStoreOver, EdgeMarks, DECLARED_INSTANCE_CONFIDENCE,
         SUSPECT_CONFIDENCE_CUTOFF, TEST_PATH,
     };
 }

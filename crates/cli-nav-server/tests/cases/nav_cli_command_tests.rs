@@ -101,7 +101,7 @@ pub(crate) mod integration {
     #[test]
     fn zit_the_server_opens_the_index_in_the_requests_folder() {
         let project = TestProject::new("nav-cli-command-folder", &[("src/a.ts", Language::Typescript, 2)], false);
-        std::fs::rename(project.root().join(::store::location::DEFAULT_INDEX_DIR), project.root().join(".custom")).unwrap();
+        std::fs::rename(project.root().join(graph_data::DEFAULT_INDEX_DIR), project.root().join(".custom")).unwrap();
         let unicode = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         for (folder, code, out, err) in [
             (Some(".custom"), 0, "✓ No circular imports found\n", ""),

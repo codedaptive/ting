@@ -1,8 +1,8 @@
 //! Merge lexical evidence with the store-owned dominant-file answer and multi-term corroboration.
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
-use search::search::scoring::{extract_search_terms, is_distinctive_identifier};
-use shared::is_test_file;
+use search_scoring::{extract_search_terms, is_distinctive_identifier};
+use shared_files::is_test_file;
 use std::collections::HashSet;
 pub(super) fn context_rerank(
     project: &dyn ProjectHandle,

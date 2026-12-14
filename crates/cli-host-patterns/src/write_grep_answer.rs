@@ -2,7 +2,8 @@
 //! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-ting-server rules 53, 54 and 56).
 
 use ::cli_support::write_partial_index_sign;
-use ::store::{LayerState, StateRead};
+use graph_data::StateRead;
+use ::store::LayerState;
 use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
 use ::tool_support::completeness::{

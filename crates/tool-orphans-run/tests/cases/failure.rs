@@ -1,9 +1,8 @@
-use crate::fake_file_reads_tests::FakeFileReads;
 use super::run_orphans::checkout::checkout;
 use vcs_steps::Step;
 use std::path::Path;
-use store::{GraphError, StoreError};
-use tool_orphans_model::test_support::FakeStore;
+use graph_api::GraphError;
+use tool_orphans_fake::FakeStore;
 use tool_orphans_run::{run_orphans, OrphansArgs};
 use ccvcslib::Vcs;
 
@@ -14,8 +13,9 @@ fn a_failed_currency_read_returns_the_original_error_before_search() {
     vcs.apply(root, Step::Write("broken.ts", "new")).unwrap();
     vcs.stage_all(root).unwrap();
     let args = OrphansArgs { base: Some("base".into()), format: None };
-    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads,
-        &|_| panic!("unexpected search"), Path::new("/fixture"), &source_memory::MemorySource::default(), &args, Default::default());
-    assert!(matches!(result, Err(StoreError::Graph(GraphError::Unreadable(message)))
-        if message == (StoreError::Unreadable { path: "/fake/index".into(), reason: "currency read failed".into() }).to_string()));
+    let mut store = FakeStore::default();
+    store.hashes.insert("broken.ts".into(), Err(GraphError::Unreadable("currency read failed".into())));
+    let result = run_orphans(&vcs, &store, &graph_memory::MemoryGraph::default(), &graph_memory::MemoryGraph::default(), &source_memory::MemorySource::default(),
+        &|_| panic!("unexpected search"), Path::new("/fixture"), &args, Default::default());
+    assert_eq!(result.unwrap_err(), GraphError::Unreadable("currency read failed".into()));
 }

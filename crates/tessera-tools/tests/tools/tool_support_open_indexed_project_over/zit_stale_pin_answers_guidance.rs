@@ -36,7 +36,7 @@ fn check(case: &str) {
             "impact-text" => tool_nav::handlers::impact::handle_impact::handle_impact(
                 project, json!({"symbol":"Target"}).as_object().unwrap(), None,
             ),
-            "orphans-json" => tool_orphans::handlers::orphans::handle_orphans(
+            "orphans-json" => cli_registry::tool_registry::orphans::handle_orphans(
                 project, json!({"base":"main","format":"json"}).as_object().unwrap(), None,
             ),
             _ => unreachable!(),

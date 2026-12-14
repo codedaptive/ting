@@ -8,7 +8,8 @@ use std::os::unix::fs::PermissionsExt;
 
 use ::builder_protocol::{EnsureOutcome, InitAnswer};
 use ::builder_process_client::BuilderClient;
-use ::store_location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store_location::{GITIGNORE_CONTENT};
 use ::store_location::database_path;
 use ::store_handle::Store;
 use ::watch_sync::WatchSyncError;

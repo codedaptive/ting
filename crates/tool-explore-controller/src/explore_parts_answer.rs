@@ -3,8 +3,8 @@
 use crate::explore_parts::Settled;
 use tool_protocol::ToolResult;
 use std::cell::RefCell;
-use std::path::Path;
-use store::StateRead;
+use tool_protocol::ProjectHandle;
+use graph_data::StateRead;
 use tool_explore_session::ExploreEmission;
 use tool_support_answers::{one_state_text_with_folder, stale_with_moved, OneStateAnswer};
 use tool_support_arguments::tool_failure;
@@ -13,7 +13,7 @@ use tool_support_arguments::tool_failure;
 /// notes its file sections' paths (`ExploreAnswer::section_paths`, in order) into `files`, for the tokens-saved
 /// estimate; the guidance, a failed read and an unsettled one note none.
 pub(super) fn answer(
-    root: &Path,
+    project: &dyn ProjectHandle,
     read: Settled,
     files: &RefCell<Vec<String>>,
 ) -> (ToolResult, Option<ExploreEmission>) {
@@ -25,7 +25,7 @@ pub(super) fn answer(
     };
     match outcome {
         StateRead::Read { value: Ok((answer, used, _)), states } => {
-            let stale = stale_with_moved(root, stale, moved.as_ref(), &used);
+            let stale = stale_with_moved(project, stale, moved.as_ref(), &used);
             if let Some((diagnostics, report)) = &answer.diagnostics {
                 diagnostics.emit(report);
             }

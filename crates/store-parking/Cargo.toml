@@ -12,4 +12,4 @@ store-connection = { path = "../store-connection" }
 store-kit = { path = "../store-kit" }
 store-query = { path = "../store-query" }
 store-row = { path = "../store-row" }
-store-tails = { path = "../store-tails" }
+reference-data = { path = "../reference-data" }

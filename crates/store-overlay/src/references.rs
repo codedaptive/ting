@@ -8,7 +8,7 @@ use shared::UnresolvedReference;
 use std::collections::HashMap;
 use store_kit::StoreError;
 use store_shadow::encode;
-use store_tails::reference_name_tail;
+use reference_data::reference_name_tail;
 
 /// Each read runs the pin check (`shadowed_reads`) and drops the base references the overlay hides (from a hidden
 /// node, or with an overridden key). Row ids are layered (`encode`): a base row's id unchanged, an overlay

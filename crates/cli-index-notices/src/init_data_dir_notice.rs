@@ -1,6 +1,6 @@
 //! Init's explanation when the owner selects a different data-directory name.
 
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use std::path::Path;
 
 /// Formats the fork's WSL notice from owner-selected and configured names, without choosing either name.

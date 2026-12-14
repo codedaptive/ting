@@ -23,7 +23,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         std::fs::remove_file(root.join("gone.rs")).unwrap();
         let options = ChangesSinceIndexOptions::default();
         assert_eq!(
-            count_changes_since_index(&root, &reader, &options.scan).unwrap(),
+            count_changes_since_index(&source_files::DiskSource, &root, &reader, &options.scan).unwrap(),
             PendingChangeCounts { added: 0, modified: 0, removed: 1 }
         );
     });

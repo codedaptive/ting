@@ -2,7 +2,6 @@
 
 use ::tool_protocol::ProjectHandle;
 use ::shared::{Node, PROGRAM_NAME};
-use ::graph::disk::path_within_root;
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
 use ::tool_support::folder::{is_outside_folder, outside_folder_text};
@@ -75,8 +74,8 @@ pub fn file_view_parts(
             format!("> ⚠ `{path}` changed on disk since this index, so its source is left out and the file is listed as stale at the end. Read `{path}` directly for its current content."),
         )
     } else {
-        let content = path_within_root(project.root(), path)
-            .and_then(|abs| std::fs::read(abs).ok())
+        let content = project.sources().path_within_root(project.root(), path)
+            .and_then(|abs| project.sources().read_unbounded_source(&abs).ok())
             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
         if let Some(content) = content {
             let tail = numbered_file_text(path, &content, count, &deps, offset, limit);
@@ -123,7 +122,7 @@ fn unmatched(project: &dyn ProjectHandle, no_files: bool, lookup: &FileLookup, f
     let path = line_suffix(file_arg)
         .and_then(|(suffix, _, _)| file_arg.get(..file_arg.len() - suffix))
         .unwrap_or(file_arg);
-    if is_outside_folder(project.root(), path) {
+    if is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), path) {
         return (String::new(), outside_folder_text(path));
     }
     (

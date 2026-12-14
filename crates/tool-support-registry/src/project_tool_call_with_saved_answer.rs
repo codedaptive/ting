@@ -1,12 +1,10 @@
 //! `ProjectTool::call_with_saved_answer`: the session path with the answer's tokens-saved estimate.
-//! No sibling test: it answers from a real index. The tests of crates/tessera/tests/tools/tool_tokens_saved_*.rs
-//! prove it.
 
 use std::cell::RefCell;
-use std::path::PathBuf;
+use std::sync::Arc;
 
 use crate::project_tool::ProjectTool;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_protocol::{SessionCall, ToolCall, ToolResult};
@@ -34,22 +32,27 @@ impl ProjectTool {
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
         let files = RefCell::new(Vec::new());
-        let root: RefCell<Option<PathBuf>> = RefCell::default();
-        let result = self.call_with_session_answer(call, session, |project, args, mismatch| {
-            let project_root = project.root().to_path_buf();
-            let mut result = answer(project, args, mismatch, &files);
-            if json {
-                result =
-                    with_tokens_saved(result, &project_root, &files.borrow(), self.name, true, session.savings);
-            }
-            root.replace(Some(project_root));
-            result
-        })?;
-        match root.into_inner() {
+        let opened: RefCell<Option<Arc<dyn ProjectHandle>>> = RefCell::default();
+        let result = self.answer_call(
+            call, session.has_builder, session.fresh_sync, session.cli_index_root, session.cli_folder,
+            |handle, args, mismatch| {
+                let project = handle.as_ref();
+                let mut result = answer(project, args, mismatch, &files);
+                if json {
+                    result = with_tokens_saved(
+                        result, Some(project.sources()), project.root(), &files.borrow(), self.name, true, session.savings,
+                    );
+                }
+                opened.replace(Some(handle.clone()));
+                result
+            },
+        )?;
+        match opened.into_inner() {
             Some(_) if json => Ok(result),
-            root => Ok(with_tokens_saved(
+            project => Ok(with_tokens_saved(
                 result,
-                &root.unwrap_or_else(|| call.project_path.clone()),
+                project.as_ref().map(|p| p.sources() as &dyn source_api::SourceRead),
+                project.as_ref().map_or(&call.project_path, |p| p.root()),
                 &files.borrow(),
                 self.name,
                 json,

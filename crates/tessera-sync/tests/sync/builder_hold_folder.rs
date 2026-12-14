@@ -5,7 +5,8 @@ use std::path::Path;
 use index_data::ProjectKind;
 use ::builder_protocol::{EnsureOutcome, InitAnswer};
 use ::builder_process_client::{BuilderClient, LayerReadiness};
-use ::store_location::{database_path, database_path_in, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store_location::{database_path, database_path_in};
 use ::store_handle::Store;
 
 use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH, LIMIT};

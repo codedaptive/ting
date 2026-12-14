@@ -48,7 +48,7 @@ pub fn read_graph_answer<'a>(
         // Asked only on a miss, because `is_outside_folder` may run git.
         note: file
             .filter(|_| grouped.filtered_out)
-            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(root, file))),
+            .map(|file| file_miss_note_text(symbol, file, is_outside_folder(project.vcs().as_ref(), project.sources(), root, file))),
         collected,
         union,
         number: js_parse_int(limit.unwrap_or("20")),

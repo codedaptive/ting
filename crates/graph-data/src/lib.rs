@@ -7,6 +7,8 @@ mod keys;
 mod query;
 mod reports;
 mod results;
+mod state_read;
+pub use state_read::{StateRead, STATE_READ_TRIES};
 pub use batch::*;
 pub use catalog::CatalogNode;
 pub use error::GraphError;
@@ -28,3 +30,12 @@ pub use retry::{receiver_name, retryable_ids};
 
 /// Metadata keys used by layer stamps.
 pub mod status;
+
+/// The default name of Ting's per-project index folder (spec rule 0), used when `CCTING_DIR` is unset, blank or
+/// invalid, before per-project WSL directory selection.
+pub const DEFAULT_INDEX_DIR: &str = ".ccting";
+
+mod worktree_index_mismatch;
+mod worktree_mismatch_notice;
+pub use worktree_index_mismatch::WorktreeIndexMismatch;
+pub use worktree_mismatch_notice::worktree_mismatch_notice;

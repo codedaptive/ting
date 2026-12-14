@@ -1,8 +1,6 @@
 //! `admit_call_root`: the root a tool call is answered from, or the call's refusal.
 
 use crate::{refuse_path_argument, refuse_sensitive_path};
-use ::server_core_anchor::anchor::index_root_admission;
-use ::server_core_selection::anchor::{select_index_root_for_call_in, server_data_folder};
 use ::tool_protocol::{ToolCall, ToolResult};
 use std::path::{Path, PathBuf};
 use tool_support_arguments::error_result;
@@ -27,10 +25,10 @@ pub fn admit_call_root(
     validate: impl Fn(&Path) -> Option<String>,
 ) -> Result<Option<PathBuf>, ToolResult> {
     let picked = cli_index_root.map(Path::to_path_buf).or_else(|| {
-        select_index_root_for_call_in(&call.project_path, has_builder, server_data_folder().as_deref())
+        call.projects.select_index(&call.project_path, has_builder)
     });
     let root = picked.clone().or_else(|| no_index_root.map(Path::to_path_buf));
-    if let Some(guidance) = root.as_deref().and_then(|r| index_root_admission(&call.anchor, r)) {
+    if let Some(guidance) = root.as_deref().and_then(|r| call.projects.admission(&call.anchor, r)) {
         return Err(ToolResult::text(guidance));
     }
     if let Some(refused) = path_arguments.iter().find_map(|name| refuse_path_argument(&call.args, name)) {

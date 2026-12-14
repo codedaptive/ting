@@ -8,7 +8,7 @@ use graph_api::IndexLayer;
 use graph_data::{IndexCompletion, StoreBatch};
 use store_handle::Store;
 use store_kit::StoreError;
-use store_types::{StateRead, STATE_READ_TRIES};
+use graph_data::{StateRead, STATE_READ_TRIES};
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

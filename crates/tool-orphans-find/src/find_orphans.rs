@@ -6,12 +6,12 @@ use super::classify::classify;
 use super::mention_check::mention_check;
 use tool_orphans_graph::prepare_run;
 use tool_orphans_graph::RunState;
-use tool_orphans_graph::span_lines;
+use tool_orphans_model::span_lines;
 use super::unresolved_check::unresolved_check;
 use tool_orphans_model::{OrphansError, OrphansIo, OrphansStore};
 use tool_orphans_report::{Excluded, OrphanEntry, OrphansReport};
 use std::cmp::Ordering;
-use tool_support::queries_shared::ChangedFile;
+use tool_support_diff::ChangedFile;
 
 /// The orphan report for `changed`: the added candidates, each excluded (test, entry, implementation, constructor),
 /// used, guessed (its counted uses all guesses, a failed reference names it, or a text line mentions it outside its
@@ -26,7 +26,9 @@ pub fn find_orphans(
 ) -> Result<OrphansReport, OrphansError> {
     let (raw, pre_image_unread) = added_symbols(store, changed, io)?;
     let mut st = RunState::new(store, io);
-    let added = prepare_run(&mut st, &raw)?;
+    let ids: Vec<_> = raw.into_iter().map(|n| n.id).collect();
+    let selected = tool_orphans_graph::cached_nodes(&mut st, &ids)?;
+    let added = prepare_run(&mut st, selected)?;
     let mut report = OrphansReport {
         added: added.len(),
         orphans: Vec::new(),

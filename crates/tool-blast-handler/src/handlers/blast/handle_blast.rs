@@ -1,5 +1,5 @@
 use super::{blast_parts, check_blast, focus_dirs_text, read_blast_args, BlastArgs, BlastFocus};
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::ToolResult;
 use shared_git::default_vcs;

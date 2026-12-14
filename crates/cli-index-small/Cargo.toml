@@ -16,4 +16,5 @@ ccvcslib.workspace = true
 cli-index-stamp = { path = "../cli-index-stamp" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }

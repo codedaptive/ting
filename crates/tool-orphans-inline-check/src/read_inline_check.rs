@@ -1,13 +1,10 @@
 //! `read_inline_check`: C3's answer for one found symbol, read in one state of the index (server spec rules 57 and
 //! 64).
-//!
-//! It reads the index and files on disk, so it has no unit test: crates/tessera/tests/tools/xiu_inline_check.rs
-//! (`zit_xiu_inline_check_non_function`, `zit_xiu_inline_check_unsupported_language`,
-//! `zit_xiu_inline_check_python_false` and the rest) proves it.
 
 use super::facts_answer::facts_answer;
 use ::extract::{inline_facts, FunctionPosition, InlineFactsAnswer};
 use ::graph::disk::path_within_root;
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use ::tool_protocol::ProjectHandle;
 use ::shared::{Language, Node, NodeKind};
 use ::tool_support::completeness::used_records;
@@ -25,7 +22,12 @@ use serde_json::{json, Value};
 /// `Unsupported` answers the language answer. The `unsupported` and stale answers carry no completeness of their
 /// own, since they list no call sites; `used` holds the target file's record. A file that cannot be read is the
 /// `tool_failure` answer.
-pub(super) fn read_inline_check(project: &dyn ProjectHandle, target: &Node) -> OneStateAnswer {
+pub(super) fn read_inline_check(
+    project: &dyn ProjectHandle,
+    target: &Node,
+    store: &dyn OrphansStore,
+    io: &dyn OrphansIo,
+) -> OneStateAnswer {
     let id = SymbolId { file: target.file_path.clone(), qualified_name: target.qualified_name.clone() }.to_string();
     if !matches!(target.kind, NodeKind::Function | NodeKind::Method) {
         let words = format!("{} is a {}, not a function or method.", target.name, target.kind.as_str());
@@ -48,7 +50,7 @@ pub(super) fn read_inline_check(project: &dyn ProjectHandle, target: &Node) -> O
     };
     let start = FunctionPosition { start_line: target.start_line, start_column: target.start_column };
     match inline_facts(&content, target.language, start) {
-        InlineFactsAnswer::Facts { reasons, body } => facts_answer(project, target, &id, &reasons, body),
+        InlineFactsAnswer::Facts { reasons, body } => facts_answer(project, target, &id, &reasons, body, store, io),
         InlineFactsAnswer::NoFunction => {
             let words = format!("no function or method of {} starts at line {}.", target.name, target.start_line);
             plain(project, target, json!({"id": id, "unsupported": words}))

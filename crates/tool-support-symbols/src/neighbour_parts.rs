@@ -61,7 +61,7 @@ pub(crate) fn neighbour_parts(
         return OneStateAnswer::Answer { body: String::new(), tail, completeness, used: Vec::new() };
     }
     let grouped = group_definitions(&matches.nodes, file);
-    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(project.root(), f));
+    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), f));
     let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let mut shown: (Vec<Node>, Vec<Edge>) = (Vec::new(), Vec::new());
     let (body, tail, cut_short) = if let [group] = grouped.groups.as_slice() {

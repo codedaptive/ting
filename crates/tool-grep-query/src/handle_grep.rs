@@ -3,7 +3,7 @@
 use tool_protocol::ProjectHandle;
 use super::grep_parts::grep_parts;
 use super::pattern_refusal::pattern_refusal;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
 use ::tool_support::text_search::js_pattern_error;

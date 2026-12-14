@@ -26,7 +26,7 @@ store-revisions = { path = "../store-revisions" }
 store-row = { path = "../store-row" }
 store-schema = { path = "../store-schema" }
 store-shadow = { path = "../store-shadow" }
-store-tails = { path = "../store-tails" }
+reference-data = { path = "../reference-data" }
 store-types = { path = "../store-types" }
 store-vocab = { path = "../store-vocab" }
 store-writes = { path = "../store-writes" }

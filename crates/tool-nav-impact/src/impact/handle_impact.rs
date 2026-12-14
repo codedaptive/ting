@@ -3,7 +3,7 @@
 use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::answer_json_judged_in_one_state;
 use ::tool_support::handlers::answer_judged_in_one_state;

@@ -30,8 +30,8 @@ fn grouping_excludes_changed_files_and_splits_test_only_modules() {
 #[test]
 fn area_test_signal_tracks_test_sources_and_changed_tests() {
     let mut s = store();
-    s.incoming
-        .insert("inner".into(), ["tests/a.test.ts".into()].into_iter().collect());
+    s.nodes.push(node("test", "tests/a.test.ts", "function", "L1-L2"));
+    s.edges.push(edge("test", "inner", false));
     let f = with_hunk(range(4, 4, false), vec![], None, 0);
     let stale = blast_radius(&s, vec![f.clone()], "HEAD", None, false).unwrap();
     assert_eq!(stale.areas[0].tests, AreaTests::Stale);
@@ -78,9 +78,11 @@ fn area_hubs_rank_behaviour_before_types_then_degree() {
     let mut s = store();
     s.nodes.push(node("type", "src/a.rs", "interface", "L3-L5"));
     s.nodes.push(node("other", "src/a.rs", "function", "L3-L5"));
-    s.degrees.insert("inner".into(), 1);
-    s.degrees.insert("other".into(), 4);
-    s.degrees.insert("type".into(), 99);
+    for (target, count) in [("inner", 1), ("other", 4), ("type", 99)] {
+        for i in 0..count {
+            s.edges.push(edge(&format!("source-{i}"), target, false));
+        }
+    }
     let r = blast_radius(
         &s,
         vec![with_hunk(range(4, 4, false), vec![], None, 0)],

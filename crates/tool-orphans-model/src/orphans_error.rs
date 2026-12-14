@@ -1,14 +1,14 @@
 //! `OrphansError`: why `find_orphans` could not produce a report (fork orphans.ts `MentionSearchIncompleteError`,
 //! and the search failure `runOrphans` reports).
 
-use store::StoreError;
+use graph_data::GraphError;
 use std::fmt;
 
 /// Why `find_orphans` stopped. Each displays as its message alone.
 #[derive(Debug)]
 pub enum OrphansError {
     /// An index read failed.
-    Store(StoreError),
+    Store(GraphError),
     /// The text-mention check could not settle a name, so its suspects cannot be called orphaned.
     MentionSearchIncomplete(String),
     /// The text-mention search could not run.
@@ -24,8 +24,8 @@ impl fmt::Display for OrphansError {
     }
 }
 
-impl From<StoreError> for OrphansError {
-    fn from(err: StoreError) -> Self {
+impl From<GraphError> for OrphansError {
+    fn from(err: GraphError) -> Self {
         Self::Store(err)
     }
 }

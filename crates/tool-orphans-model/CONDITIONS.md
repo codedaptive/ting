@@ -1,0 +1,29 @@
+# tool-orphans-model
+
+- Javascript family shares one key but other languages remain distinct → tests/cases/language_key.rs::javascript_family_shares_one_key_but_other_languages_remain_distinct
+- Display preserves the search failure message → tests/cases/orphans_error_display.rs::display_preserves_the_search_failure_message
+- Display preserves the incomplete search message → tests/cases/orphans_error_display.rs::display_preserves_the_incomplete_search_message
+- Conversion preserves store error and its payload → tests/cases/orphans_error_from_store_error.rs::conversion_preserves_store_error_and_its_payload
+- Reads the start and end of a blast span → tests/cases/span_lines.rs::reads_the_start_and_end_of_a_blast_span
+- Any other text is zero → tests/cases/span_lines.rs::any_other_text_is_zero
+- A recorded path returns its hash → src/contracts.rs::store
+- A missing path has no indexed hash → src/contracts.rs::store
+- Containment and export never count as incoming uses → src/contracts.rs::store
+- OrphansStore selects overlapping symbols inclusively and rejects other files and ranges → src/contracts.rs::store
+- OrphansStore returns only the requested nodes and omits missing ids → src/contracts.rs::store
+- Details give each selected declaration’s language and omit empty requests → src/contracts.rs::store
+- Incoming uses match the target and retain the source and edge kind → src/contracts.rs::store
+- Parents group containment by the child and omit unrelated nodes → src/contracts.rs::store
+- Named types match both name and kind → src/contracts.rs::store
+- Conformances select implements and extends targets by source → src/contracts.rs::store
+- Member names are unique within the requested container → src/contracts.rs::store
+- External conformances preserve the full spelling of a failed type reference → src/contracts.rs::store
+- Failed references match parked tails once despite duplicate names and ignore an empty list → src/contracts.rs::store
+- Merge-base reads return the requested revision text and projects without a diff have no pre-image → src/contracts.rs::io
+- Working text is available for a present file and absent for a missing file → src/contracts.rs::io
+- Search honors the regex, returns one hit per matching line and distinguishes an exact cap from overflow → src/contracts.rs::io
+- An invalid pattern fails and a valid nonmatch returns no hits → src/contracts.rs::io
+- Overlapping seeds sort by start ascending, end descending, then id → src/contracts.rs::store
+- File, import, export, parameter and route nodes are never seeds → src/contracts.rs::store
+- Constants remain seeds even though they are not orphan candidates → src/contracts.rs::store
+- Overlap seeds carry line spans without loading columns or language → src/contracts.rs::store

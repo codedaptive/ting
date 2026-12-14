@@ -1,8 +1,8 @@
 //! `Seed`: a changed node the blast walk starts from.
 
-use tool_support::queries_shared::BlastNode;
 
 /// A node the diff changed, from which the walk follows incoming edges.
+use blast_store_api::BlastNode;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Seed {
     /// The changed node.

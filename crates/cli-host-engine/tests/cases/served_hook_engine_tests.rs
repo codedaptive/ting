@@ -55,8 +55,8 @@ mod integration {
         let rows = [
             ("custom held, custom asked", ".custom", Some(".custom"), true),
             ("custom held, unset asked", ".custom", None, false),
-            ("default held, unset asked", ::store::location::DEFAULT_INDEX_DIR, None, true),
-            ("default held, custom asked", ::store::location::DEFAULT_INDEX_DIR, Some(".custom"), false),
+            ("default held, unset asked", graph_data::DEFAULT_INDEX_DIR, None, true),
+            ("default held, custom asked", graph_data::DEFAULT_INDEX_DIR, Some(".custom"), false),
         ];
         for (case, held_in, folder, expected) in rows {
             let tmp = TempDir::new("hook-engine-rebuild");
@@ -74,7 +74,7 @@ fn accepts_a_project_without_an_indexed_type() {
     use cli_host_engine::ServedHookEngine;
     use cli_host_injection::HookEngine;
     use std::path::Path;
-    let engine = ServedHookEngine { projects: &project_fake::Table, folder: Some("other") };
+    let engine = ServedHookEngine { projects: &project_fake::Table::at("/repo", Some("other")), folder: Some("other") };
     let index = engine.open(Path::new("/repo")).unwrap();
     assert!(!index.has_symbol("missing"));
     assert!(!index.segment_vocab_usable());

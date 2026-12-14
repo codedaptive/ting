@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use ::shared::PROGRAM_NAME;
 
-use crate::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use crate::WSL_INDEX_DIR;
 
 /// A SQLite I/O error on the default-named index of a project on a Windows drive under WSL. Across the 9p/DrvFs

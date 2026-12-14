@@ -5,7 +5,6 @@
 //! B1-B3.
 
 use crate::{answer_of, behind, candidates_json, id_file, not_found, symbol_lookup};
-use graph_disk::path_within_root;
 use serde_json::Value;
 use tool_protocol::ProjectHandle;
 use tool_protocol::FreshSync;
@@ -35,7 +34,7 @@ pub fn lookup_target(
     let mut nodes: Vec<Node> = matches
         .nodes
         .into_iter()
-        .filter(|node| path_within_root(project.root(), &node.file_path).is_some())
+        .filter(|node| project.sources().path_within_root(project.root(), &node.file_path).is_some())
         .collect();
     match nodes.len() {
         0 => Err(not_found(query, &matches.note)),

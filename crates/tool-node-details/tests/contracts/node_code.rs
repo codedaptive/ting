@@ -1,8 +1,8 @@
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use ::project_fake::test_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 
 use tool_node_details::node_code;
 
@@ -13,14 +13,13 @@ fn the_lines_of_the_node_are_read_from_disk() {
         ..symbol("a", NodeKind::Function, "area", "src/lib.rs", 2)
     };
     let project = graph_project("node-code", std::slice::from_ref(&node), &[]);
-    std::fs::create_dir_all(project.root().join("src")).unwrap();
-    std::fs::write(
-        project.root().join("src/lib.rs"),
+    project.sources.overwrite(
+        &project.root.join("src/lib.rs"),
         "use x;\nfn area() {\n}\nfn other() {}\n",
-    )
-    .unwrap();
+        2,
+    ).unwrap();
     assert_eq!(
-        node_code(&project.open(), &node).as_deref(),
+        node_code(&project, &node).as_deref(),
         Some("fn area() {\n}")
     );
     let past_the_end = Node {
@@ -29,14 +28,14 @@ fn the_lines_of_the_node_are_read_from_disk() {
         ..node.clone()
     };
     assert_eq!(
-        node_code(&project.open(), &past_the_end).as_deref(),
+        node_code(&project, &past_the_end).as_deref(),
         Some("fn other() {}\n")
     );
     let missing = Node {
         file_path: "src/gone.rs".into(),
         ..node
     };
-    assert_eq!(node_code(&project.open(), &missing), None);
+    assert_eq!(node_code(&project, &missing), None);
 }
 
 #[test]
@@ -46,13 +45,13 @@ fn a_configuration_key_is_its_key_and_never_its_value() {
         ..symbol("k", NodeKind::Constant, "db.password", "app.yaml", 1)
     };
     let project = graph_project("node-code-config", std::slice::from_ref(&key), &[]);
-    std::fs::write(
-        project.root().join("app.yaml"),
+    project.sources.overwrite(
+        &project.root.join("app.yaml"),
         "db:\n  password: hunter2\n",
-    )
-    .unwrap();
+        2,
+    ).unwrap();
     assert_eq!(
-        node_code(&project.open(), &key).as_deref(),
+        node_code(&project, &key).as_deref(),
         Some("db.password")
     );
 }

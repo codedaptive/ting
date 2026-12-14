@@ -3,29 +3,24 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use server_core_anchor::anchor::index_root_admission;
+use project_fake::{Table, FakeProject};
+use std::sync::Arc;
 use tool_protocol::ToolResult;
 use shared::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
-use store::location::database_path_in;
-use store::Store;
 
-use crate::index_root_fixture_tests::{index_at, open_table, wire_call};
+use crate::admission::wire_call;
 use tool_support_arguments::error_result;
 use tool_support_registry::admit_call_root;
 
 /// The guidance a root outside the anchor gets, as a text answer that is not an error.
 fn outside(anchor: &Path, root: &Path) -> ToolResult {
-    let call = wire_call(anchor, anchor, json!({}), &open_table());
-    ToolResult::text(index_root_admission(&call.anchor, root).expect("the root is outside the anchor"))
+    assert!(!root.starts_with(anchor));
+    ToolResult::text(format!("Outside session: {}", root.display()))
 }
 
 #[test]
 fn admit_call_root_picks_and_refuses_in_fork_order() {
-    assert!(
-        std::env::var_os("CCTING_DIR").is_none(),
-        "run with CCTING_DIR unset: the server's own data folder is read from it"
-    );
     let home = TempDir::new("admit-root-home");
     let project = home.join("project");
     let other = home.join("other");
@@ -41,9 +36,11 @@ fn admit_call_root_picks_and_refuses_in_fork_order() {
     // `indexed` holds an index in the default folder; `indexed/sub` holds one only in the folder named `cli-data`.
     let indexed = home.join("indexed");
     let sub = indexed.join("sub");
-    index_at(&indexed);
-    fs::create_dir(&sub).unwrap();
-    Store::open_writer(&database_path_in(&sub, Some("cli-data"))).unwrap().close().unwrap();
+    fs::create_dir_all(&sub).unwrap();
+    let mut projects = Table::default();
+    projects.insert(Arc::new(FakeProject::new(&indexed)), None);
+    projects.insert(Arc::new(FakeProject::new(&sub)), Some("cli-data"));
+    let projects = Arc::new(projects);
     // (row, projectPath, anchor, args, cli_index_root, no_index_root, expected)
     let rows: [(
         &str,
@@ -129,7 +126,6 @@ fn admit_call_root_picks_and_refuses_in_fork_order() {
             Ok(Some(indexed.clone())),
         ),
     ];
-    let projects = open_table();
     let mut failures = Vec::new();
     for (row, path, anchor, args, cli_root, no_index_root, expected) in rows {
         let call = wire_call(path, anchor, args.clone(), &projects);

@@ -5,7 +5,7 @@
 
 use tool_protocol::ProjectHandle;
 use shared::FileRecord;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use tool_support_answers::OneStateAnswer;
 

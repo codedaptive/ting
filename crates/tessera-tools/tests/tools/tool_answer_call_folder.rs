@@ -4,12 +4,13 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Map, Value};
 
-use ::repo_state_worktrees::WorktreeIndexMismatch;
+use ::graph_data::WorktreeIndexMismatch;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
 use ::tool_protocol::{SessionCall, ToolResult};
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::location::{database_path_in};
 use ::store::Store;
 
 use ::tool_support_project::{open_indexed_project, open_indexed_project_in};

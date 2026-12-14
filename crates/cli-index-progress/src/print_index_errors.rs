@@ -6,7 +6,7 @@ use super::log_style::LogStyle;
 use ::cli_support::{clack_note, ClackLevel, Glyphs};
 use ::shared::Severity;
 use index_data::IndexResult;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use std::io::{self, Write};
 
 /// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it. The breakdown

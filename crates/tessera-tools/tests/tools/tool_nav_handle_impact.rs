@@ -3,9 +3,9 @@ use serde_json::{json, Value};
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::TestProject;
 
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
@@ -33,8 +33,8 @@ fn chain(label: &str) -> TestProject {
         symbol("b", NodeKind::Function, "boot", "src/boot.rs", 4),
     ];
     let edges = [
-        edge("m", "d", EdgeKind::Calls),
-        edge("b", "m", EdgeKind::Calls),
+        edge("m", "d", EdgeKind::Calls, None),
+        edge("b", "m", EdgeKind::Calls, None),
     ];
     graph_project(label, &nodes, &edges)
 }

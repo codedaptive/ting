@@ -5,14 +5,10 @@
 //! (`query`, `callers`, `callees`, `impact`, `files`, `node`, `cycles`, `implementations`) print their
 //! not-initialized lines.
 
-use crate::index_state_masked::masked;
-use crate::process_slot::process_slot;
-use crate::repo::Repo;
-use crate::cli_server::Server;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
-use std::io::Write;
-use std::path::Path;
-use std::process::{Output, Stdio};
+use crate::{cli_server::Server, index_state_masked::masked, process_slot::process_slot, repo::Repo};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::location::DATABASE_FILENAME;
+use std::{io::Write, path::Path, process::{Output, Stdio}};
 
 /// The fork's `cli-affected-paths` fixture (src/util.ts <- src/helper.ts <- src/helper.test.ts) with a `parseToken`
 /// for `context` and `grep`.

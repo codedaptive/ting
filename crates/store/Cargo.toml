@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-store-tails = { path = "../store-tails" }
+reference-data = { path = "../reference-data" }
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 store-location = { path = "../store-location" }

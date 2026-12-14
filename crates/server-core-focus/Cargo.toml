@@ -1,5 +1,0 @@
-[package]
-name = "server-core-focus"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true

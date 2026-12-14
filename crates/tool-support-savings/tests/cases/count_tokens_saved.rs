@@ -41,7 +41,7 @@ fn count_tokens_saved_records_every_answer_and_gives_no_line_without_a_baseline(
     for (name, line_on, output, expected_saved, expected_records) in rows {
         let session = line_on.map(TestSavings::new);
         let counted =
-            count_tokens_saved(root, &[], output, "search", session.as_ref().map(|s| s as &dyn SavingsSession));
+            count_tokens_saved(None, root, &[], output, "search", session.as_ref().map(|s| s as &dyn SavingsSession));
         assert_eq!(counted.line, None, "{name}");
         assert_eq!(counted.saved, expected_saved, "{name}");
         assert_eq!(session.map(|s| s.records.into_inner().unwrap()).unwrap_or_default(), expected_records, "{name}");

@@ -1,13 +1,7 @@
 //! `files_json`: the `files` array of a Xiu Part B and Part C answer (server spec rule 57).
 //!
-//! It reads files on disk and the index's store, so it has no unit test. The integration tests in
-//! `crates/tessera/tests/tools/xiu_references.rs` (`zit_xiu_references_rust`, `zit_xiu_references_python`,
-//! `zit_xiu_references_stale_file_omits_places`), `xiu_reachable.rs` and `xiu_orphaned_by.rs` prove it through B1-B3,
-//! and `crates/tool-parse-check/tests/parse_check/xiu_module_path.rs` and `xiu_imports.rs` through C1 (module-path)
-//! and C2 (imports); `zit_xiu_imports_unindexed_on_disk` proves that a file Tessera does not index is not stale.
 
 use crate::indexes_path;
-use graph_disk::path_within_root;
 use serde_json::{json, Value};
 use tool_protocol::ProjectHandle;
 use std::collections::BTreeSet;
@@ -23,10 +17,10 @@ pub fn files_json(project: &dyn ProjectHandle, paths: &[&str]) -> Value {
     let distinct: BTreeSet<&str> = paths.iter().copied().collect();
     let entries: Vec<Value> = distinct
         .into_iter()
-        .map(|file| match path_within_root(project.root(), file) {
+        .map(|file| match project.sources().path_within_root(project.root(), file) {
             Some(path) => json!({
                 "file": file,
-                "hash": std::fs::read(&path).ok().map(|bytes| bytes_hash(&bytes)),
+                "hash": project.sources().read_unbounded_source(&path).ok().map(|bytes| bytes_hash(&bytes)),
                 "stale": disk_stale(project, file, &path),
             }),
             None => json!({"file": file, "hash": null, "stale": gone_stale(project, file)}),

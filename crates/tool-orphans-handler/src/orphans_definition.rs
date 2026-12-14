@@ -1,6 +1,6 @@
 //! `orphans_definition`: the `orphans` tool's MCP definition.
 
-use ::tool_support::handlers::read_only_annotations;
+use tool_support_arguments::read_only_annotations;
 use serde_json::{json, Value};
 
 /// The fork's `orphansTool.definition` (orphans/extension.ts), with the guessed section named as Tessera's report

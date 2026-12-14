@@ -111,7 +111,7 @@ pub(super) fn zit_overlay_tools_answer_merged_rows() {
         .iter()
         .map(|hit| hit.node.id.as_str())
         .collect();
-    let orphans = tool_orphans::store::orphans_store_over(project.graph().store());
+    let orphans = tool_orphans_store::orphans_store_over(project.graph().store(), reference_data::reference_name_tail);
     let uses = orphans.incoming_uses(&["base".into()]).unwrap();
     let orphan_ids: BTreeSet<&str> = uses.iter().map(|usage| usage.source.as_str()).collect();
     for (name, ids) in [("blast", blast_ids), ("orphans", orphan_ids)] {

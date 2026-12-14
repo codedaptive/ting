@@ -3,9 +3,9 @@ use serde_json::{json, Map};
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::shared::Provenance;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 
 use ::tool_node::handlers::node::format_trail;
 
@@ -16,8 +16,8 @@ fn rit_callees_and_callers_are_named_with_their_places() {
         symbol("m", NodeKind::Function, "main", "src/main.rs", 15),
     ];
     let mut edges = vec![
-        edge("m", "d", EdgeKind::Calls),
-        edge("d", "d", EdgeKind::Calls),
+        edge("m", "d", EdgeKind::Calls, None),
+        edge("d", "d", EdgeKind::Calls, None),
     ];
     for i in 0..13 {
         let id = format!("r{i:02}");
@@ -28,7 +28,7 @@ fn rit_callees_and_callers_are_named_with_their_places() {
             &format!("src/c{i:02}.rs"),
             3,
         ));
-        edges.push(edge("d", &id, EdgeKind::Calls));
+        edges.push(edge("d", &id, EdgeKind::Calls, None));
     }
     let project = graph_project("trail", &nodes, &edges);
     let text = format_trail(&project.open(), &nodes[0]);
@@ -60,7 +60,7 @@ fn rit_caller_trail_caps_neighbours_at_twelve() {
     for i in 0..13 {
         let id = format!("caller{i:02}");
         nodes.push(symbol(&id, NodeKind::Function, &id, "src/callers.ts", 1));
-        let mut call = edge(&id, "target", EdgeKind::Calls);
+        let mut call = edge(&id, "target", EdgeKind::Calls, None);
         call.line = Some(5);
         edges.push(call);
     }
@@ -80,7 +80,7 @@ fn rit_a_synthesized_hop_reads_as_dynamic_and_no_neighbours_is_no_trail() {
     let mut metadata = Map::new();
     metadata.insert("synthesizedBy".into(), json!("callback"));
     metadata.insert("registeredAt".into(), json!("src/app.rs:12"));
-    let mut hop = edge("a", "b", EdgeKind::Calls);
+    let mut hop = edge("a", "b", EdgeKind::Calls, None);
     hop.metadata = Some(metadata);
     hop.provenance = Some(Provenance::Heuristic);
     let project = graph_project("trail-dynamic", &nodes, &[hop]);

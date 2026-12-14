@@ -1,7 +1,7 @@
 //! An untracked explore answer using a trusted listing decision for follow-up text.
 use tool_protocol::ProjectHandle;
 use crate::explore_parts::explore_parts;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::ToolResult;
 use std::cell::RefCell;

@@ -1,7 +1,7 @@
 //! `ProjectTool::call_with_answer`: the shared project path for a caller with no fresh-sync handle.
 use tool_protocol::ProjectHandle;
 use crate::project_tool::ProjectTool;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::{ToolCall, ToolResult};
 
@@ -15,6 +15,8 @@ impl ProjectTool {
         has_builder: bool,
         answer: impl FnOnce(&dyn ProjectHandle, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        self.answer_call(call, has_builder, None, None, None, answer)
+        self.answer_call(call, has_builder, None, None, None, |handle, args, mismatch| {
+            answer(handle.as_ref(), args, mismatch)
+        })
     }
 }

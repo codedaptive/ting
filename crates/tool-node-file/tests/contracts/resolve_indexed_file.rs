@@ -1,6 +1,6 @@
 use ::shared::FileRecord;
 use ::shared::Language;
-use ::tool_support_project::test_project::file_record;
+use graph_reader::contracts::rows::file;
 
 use tool_node_file::resolve_indexed_file;
 
@@ -12,7 +12,7 @@ fn files() -> Vec<FileRecord> {
         "docs/Main.md:12",
     ]
     .iter()
-    .map(|p| file_record(p, Language::Rust, 1))
+    .map(|p| file(p, Language::Rust))
     .collect()
 }
 

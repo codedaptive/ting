@@ -1,6 +1,6 @@
 //! Call-local explore assembly with a typed, trusted decision for follow-up text, never a wire capability key.
 use crate::{explore_allocation_candidates, explore_focus_note, observe_explore_selection};
-use search::search::js_length;
+use search_text::js_length;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_explore_budget::{allocate_explore_budget, ExploreAnswer, RenderContext};

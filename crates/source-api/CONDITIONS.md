@@ -3,6 +3,25 @@
 Each case runs in both source-files and source-memory. The test calls the
 same named generic function in source_api::contracts.
 
+- read_unbounded_source preserves empty and binary files → tests/contract.rs::reads
+- read_unbounded_source returns all bytes at the limit → tests/contract.rs::reads
+- read_unbounded_source returns all bytes one byte past the limit → tests/contract.rs::reads
+- read_unbounded_source rejects directories as InvalidInput → tests/contract.rs::reads
+- read_unbounded_source reports missing files as NotFound → tests/contract.rs::reads
+- path_within_root accepts absolute and relative paths inside the root → tests/contract.rs::reads
+- path_within_root resolves internal parent steps → tests/contract.rs::reads
+- path_within_root rejects a parent outside the root → tests/contract.rs::reads
+- path_within_root rejects missing paths → tests/contract.rs::reads
+- path_within_root resolves an internal link to its target → tests/contract.rs::links
+- path_within_root rejects a dangling link → tests/contract.rs::links
+- path_within_root rejects an existing target outside the root → tests/contract.rs::links
+- read_unbounded_source follows a file link → tests/contract.rs::links
+- entry_missing reports an absent leaf → tests/contract.rs::reads
+- entry_missing reports a parent replaced by a file → tests/contract.rs::reads
+- entry_missing rejects a present file or directory → tests/contract.rs::reads
+- entry_missing rejects invalid path spellings → tests/contract.rs::reads
+- entry_missing treats a dangling link as present → tests/contract.rs::links
+- entry_missing treats a link outside the root as present → tests/contract.rs::links
 - stat returns the byte length and the modification time used by the read → tests/contract.rs::reads
 - stat rejects a directory as InvalidInput → tests/contract.rs::reads
 - stat reports a missing path as NotFound → tests/contract.rs::reads
@@ -86,3 +105,9 @@ same named generic function in source_api::contracts.
 
 ## SourceAccess
 - SourceAccess lends source bytes and project settings through one read-only object → ../tool-protocol/src/contracts/mod.rs::populated_project
+
+- exists accepts files and directories → tests/contract.rs::reads
+- An absent leaf does not exist → tests/contract.rs::reads
+
+- exists follows a valid link → tests/contract.rs::links
+- A dangling link has no target → tests/contract.rs::links

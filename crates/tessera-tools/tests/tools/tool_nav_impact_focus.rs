@@ -1,9 +1,9 @@
 use ::tool_nav::handlers::impact::handle_impact;
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 use serde_json::json;
 
 fn rit_nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_radius() {
@@ -13,8 +13,8 @@ fn rit_nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_r
         symbol("top", NodeKind::Function, "top", "src/top.rs", 3),
     ];
     let edges = [
-        edge("middle", "root", EdgeKind::Calls),
-        edge("top", "middle", EdgeKind::Calls),
+        edge("middle", "root", EdgeKind::Calls, None),
+        edge("top", "middle", EdgeKind::Calls, None),
     ];
     let project = graph_project("impact-focus-chain", &nodes, &edges);
     let args = json!({"symbol":"root", "depth":2, "__cgSessionFocus":["src"]});

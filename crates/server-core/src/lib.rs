@@ -6,6 +6,6 @@ pub mod anchor {
     pub use server_core_anchor::anchor::*;
     pub use server_core_selection::anchor::*;
 }
-pub use server_core_focus::focus;
+pub use session_focus::focus;
 pub use server_core_projects::projects;
 pub use server_core_wire::{instructions, serve_env};

@@ -1,7 +1,7 @@
 //! What a navigation command says when it finds no initialized index.
 
 use ::shared::PROGRAM_NAME;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use std::path::Path;
 
 /// The sentence a navigation command prints after the error glyph when no initialized index lies at or above

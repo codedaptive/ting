@@ -1,6 +1,6 @@
 //! Granular definitions, edge sites and exact line anchors; whole-file envelopes cannot swallow them.
 use crate::{ExploreRange, EXACT_IMPORTANCE};
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 use tool_explore_budget::RenderContext;
 use tool_explore_gather::entry_connection_ids;

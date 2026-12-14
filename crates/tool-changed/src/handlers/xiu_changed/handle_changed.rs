@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use super::answer_changed;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use serde_json::{Map, Value};
 

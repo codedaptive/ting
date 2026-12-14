@@ -21,7 +21,7 @@
 
 pub use store_kit::wsl;
 pub use store_location as location;
-pub use store_tails as reference_tail;
+pub use reference_data as reference_tail;
 pub mod schema {
     pub use ::store_schema::{
         store_schema, BASE_CONTENT_REVISION_KEY,
@@ -51,5 +51,5 @@ pub use graph_data::{GraphError, LayerId};
 pub use store_handle::Store;
 pub use store_kit::StoreError;
 pub use store_overlay::LayeredStore;
-pub use store_types::{ImportInto, ResolutionEdge, ResolveBatchReport, StateRead, STATE_READ_TRIES};
+pub use store_types::{ImportInto, ResolutionEdge};
 pub use store_wal::{checkpoint_wal_only, resolve_wal_heal_bytes, TruncateOutcome, WAL_HEAL_THRESHOLD_BYTES};

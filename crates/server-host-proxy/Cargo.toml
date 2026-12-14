@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-server-core-focus = { path = "../server-core-focus" }
+session-focus = { path = "../session-focus" }
 ccsrv-daemon.workspace = true
 ccsrv-ipc.workspace = true
 ccsrv-relay.workspace = true

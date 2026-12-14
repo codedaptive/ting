@@ -77,6 +77,8 @@ pub fn cli_command(command: &dyn CliCommand, request: &CliCommandRequest, picks:
 pub fn populated_project(handle: &dyn ProjectHandle, root: &Path) {
     use graph_api::GraphError;
     project_handle(handle, root);
+    assert_eq!(handle.count_changes(), Some(1));
+    assert!(matches!(handle.vcs().own_repository(root), Ok(ccvcslib::OwnRepository::None)));
     let node = handle.graph().node_by_id("parse").unwrap().unwrap();
     assert_eq!(node.name, "parseWidget");
     assert_eq!(handle.reader().nodes_by_name(&node.name), [node.clone()]);
@@ -91,7 +93,7 @@ pub fn populated_project(handle: &dyn ProjectHandle, root: &Path) {
     assert!(graph_api::stale_layer_states(handle.graph()).is_none());
     assert!(handle.graph().failed_references_with_full_name(&[]).unwrap().is_empty());
     assert!(matches!(handle.read_state(|p| Ok(p.reader().node_count())).unwrap(),
-        store_types::StateRead::Read { value: 1, states } if states.len() == 1 && states[0].writes == 1));
+        graph_data::StateRead::Read { value: 1, states } if states.len() == 1 && states[0].writes == 1));
     handle.record_error(GraphError::ReadOnly);
     handle.record_error(GraphError::ReservedPin);
     assert!(matches!(handle.read_state(|_| Ok(())), Err(GraphError::ReadOnly)));
@@ -117,4 +119,20 @@ pub fn unchanged_overlay(handle: &dyn ProjectHandle) {
     assert!(handle.layer_ids().unwrap().is_empty());
     assert_eq!(handle.graph().layer_stamps().unwrap().len(), 2);
     assert!(graph_api::stale_layer_states(handle.graph()).is_none());
+}
+
+/// An indexed directory and an unindexed sibling under a launch folder outside git.
+pub fn selection(table: &dyn Projects, root: &Path, folder: Option<&str>) {
+    let index = root.join("indexed");
+    let child = index.join("child");
+    let other = root.join("other");
+    assert_eq!(table.data_folder().as_deref(), folder);
+    for builder in [false, true] {
+        assert_eq!(table.select_index(&child, builder).as_ref(), Some(&index));
+        assert!(table.select_index(&other, builder).is_none());
+    }
+    let anchor = crate::RepoAnchor { launch_dir: index.clone(), root: index.clone(), common_dir: None };
+    assert_eq!(table.admission(&anchor, &child), None);
+    assert!(table.admission(&anchor, &other).is_some_and(|text| !text.is_empty()));
+    assert!(table.mismatch(&child, &index).is_none());
 }

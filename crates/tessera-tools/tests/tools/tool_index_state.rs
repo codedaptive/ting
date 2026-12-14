@@ -5,13 +5,14 @@ use std::path::Path;
 use std::process::Command;
 
 use serde_json::{json, Value};
-use ::store::{IndexCompletion, StateRead, Store, StoreBatch};
+use graph_data::StateRead;
+use ::store::{IndexCompletion, Store, StoreBatch};
 use ::store::location::database_path;
 use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use ::tool_nav::handlers::callees::handle_callees::handle_callees;
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
-use ::tool_orphans::handlers::orphans::handle_orphans;
+use ::cli_registry::tool_registry::orphans::handle_orphans;
 use ::tool_support::handlers::{answer_in_one_state, OneStateAnswer};
 
 use crate::blast_repo::BlastRepo;

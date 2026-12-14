@@ -41,7 +41,7 @@ fn check_both(root: &Path, store: &Store, scan: ScanConfig) {
     };
     assert_eq!(changes_since_index(root, store.path(), &options).unwrap(), Some(REMOVED));
     assert_eq!(
-        count_changes_since_index(root, store, &options.scan).unwrap(),
+        count_changes_since_index(&source_files::DiskSource, root, store, &options.scan).unwrap(),
         REMOVED
     );
     end_freshness_measurements();

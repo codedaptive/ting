@@ -1,5 +1,5 @@
 use graph_api::{IndexCompletion, LayerId, LayerState};
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use tool_support_answers::*;
 use tool_support_revision::RevisionMove;

@@ -3,7 +3,6 @@
 use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs};
-use shared_git::default_vcs;
 
 use crate::jj_sparse_prefixes;
 
@@ -17,14 +16,13 @@ use crate::jj_sparse_prefixes;
 /// enclosing repository. Any error answers false. Cost per call, uncached: a stat of the folder's entry, then for a
 /// git folder of its own one read of its index file (no git run when ccvcslib reads the index itself); a jj working
 /// copy one read of `tree_state` (about 1 MB for 13k files). `is_partial_index` caches the answer per index state.
-pub fn is_partial_folder(root: &Path) -> bool {
+pub fn is_partial_folder(vcs: &dyn Vcs, sources: &dyn source_api::SourceRead, root: &Path) -> bool {
     let tree_state = root.join(".jj/working_copy/tree_state");
-    if !tree_state.exists() {
-        let vcs = default_vcs();
+    if !sources.exists(&tree_state) {
         return matches!(vcs.own_repository(root), Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy))
             && vcs.is_sparse(root).unwrap_or(false);
     }
-    std::fs::read(tree_state)
+    sources.read_unbounded_source(&tree_state)
         .ok()
         .and_then(|bytes| jj_sparse_prefixes(&bytes))
         .is_some_and(|prefixes| !prefixes.is_empty() && !prefixes.iter().any(String::is_empty))

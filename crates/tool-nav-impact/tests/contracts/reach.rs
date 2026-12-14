@@ -2,7 +2,8 @@ use serde_json::{json, Value};
 use shared::{EdgeKind, NodeKind};
 use tool_nav_impact::impact::handle_impact;
 use tool_support::handlers::focus::SESSION_FOCUS_ARG;
-use tool_support_project::test_graph::{edge, graph_project, symbol};
+use graph_reader::contracts::rows::edge;
+use project_fake::test_graph::{graph_project, symbol};
 
 #[test]
 fn marks_follow_uncertain_paths_until_a_certain_path_reaches_the_same_node() {
@@ -13,7 +14,7 @@ fn marks_follow_uncertain_paths_until_a_certain_path_reaches_the_same_node() {
         symbol("c", NodeKind::Function, "certain", "src/c.rs", 1),
         symbol("d", NodeKind::Function, "both", "src/d.rs", 1),
     ];
-    let calls = |a, b| edge(a, b, EdgeKind::Calls);
+    let calls = |a, b| edge(a, b, EdgeKind::Calls, None);
     let mut guessed = calls("a", "r");
     guessed.metadata = json!({"resolvedBy":"exact-match","confidence":0.9})
         .as_object()
@@ -25,7 +26,7 @@ fn marks_follow_uncertain_paths_until_a_certain_path_reaches_the_same_node() {
         &nodes,
         &[guessed, low, calls("b", "a"), calls("c", "r"), calls("d", "c")],
     );
-    let project = repo.open();
+    let project = repo;
     let args = json!({"symbol":"target", "format":"json"});
     let answer = handle_impact(&project, args.as_object().unwrap(), None);
     let result: Value = serde_json::from_str(&answer.content[0].text).unwrap();

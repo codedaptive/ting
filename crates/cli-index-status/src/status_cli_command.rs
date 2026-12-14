@@ -11,12 +11,14 @@ use ::extract_base::EXTRACTION_VERSION;
 use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
 use ::index::read_index_status_facts;
 use repo_state_freshness::count_changes_since_index;
-use repo_state_worktrees::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
+use graph_data::WorktreeIndexMismatch;
+use repo_state_worktrees::detect_worktree_index_mismatch;
 use ::tool_protocol::ProjectHandle;
 use shared_git::default_vcs;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::{database_path_in, index_dir_in};
-use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
+use graph_data::StateRead;
+use ::store::{StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::tool_support::completeness::{unsettled_json, unsettled_text};
 use ::watcher::project_scan_config_in;
 use std::io::{self, Write};
@@ -96,7 +98,7 @@ fn read_facts(
             db_bytes: project.graph().db_size_bytes(),
             wal_bytes: project.graph().wal_size_bytes(),
             wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
-            changes: count_changes_since_index(project.root(), store, &scan)?,
+            changes: count_changes_since_index(&source_files::DiskSource, project.root(), store, &scan)?,
             search_sidecar: project.search().has_sidecar(),
             rebuild_in_progress: is_rebuild_in_progress_at_path(
                 project_path,

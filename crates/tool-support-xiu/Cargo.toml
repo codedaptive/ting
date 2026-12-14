@@ -8,7 +8,6 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-graph-disk = { path = "../graph-disk" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::configured_index_dir_name::configured_index_dir_name;
 use super::database_filename::DATABASE_FILENAME;
-use super::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 use store_kit::WSL_INDEX_DIR;
 
 /// The data directory name for the project at `project_root`. It is `configured_index_dir_name(configured)` unless

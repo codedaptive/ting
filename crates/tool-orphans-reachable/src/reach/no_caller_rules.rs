@@ -20,7 +20,7 @@ use super::named_use::named_use;
 use super::reach_use_of::reach_use_of;
 use super::ReachUse;
 use std::collections::HashMap;
-use store::StoreError;
+use graph_api::GraphError;
 
 /// Which of the symbols orphans never reports `s` is, by orphans' own exclusion chain (`exclusion`, first rule
 /// first), as `(applied, runtime_or_external)`, adding to `by` what rule 60 lists for it. An entry point is reached
@@ -34,7 +34,7 @@ pub(super) fn no_caller_rules(
     s: &OrphanNode,
     external_by_type: &HashMap<String, Vec<String>>,
     by: &mut Vec<ReachUse>,
-) -> Result<(bool, bool), StoreError> {
+) -> Result<(bool, bool), GraphError> {
     match exclusion(st, s, external_by_type)? {
         Exclusion::Entry => Ok((true, true)),
         Exclusion::Implementation => match implementation_of(st, s, external_by_type)? {

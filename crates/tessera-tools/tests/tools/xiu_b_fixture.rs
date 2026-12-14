@@ -1,7 +1,6 @@
 //! Real indexed files shared by the Xiu Part B tests.
 
-use serde_json::{Map, Value};
-use ::tool_protocol::ToolResult;
+use serde_json::Value;
 
 use crate::indexed_repo::IndexedRepo;
 
@@ -21,11 +20,11 @@ pub fn repo() -> IndexedRepo {
     IndexedRepo::new("xiu-b", FILES)
 }
 
-pub type Answer = fn(&dyn tool_protocol::ProjectHandle, &Map<String, Value>, Option<&dyn ::tool_protocol::FreshSync>) -> ToolResult;
+use cli_registry::tool_registry::orphans::{self, Query};
 
-pub fn answer(repo: &IndexedRepo, handler: Answer, args: Value) -> Value {
+pub fn answer(repo: &IndexedRepo, handler: Query, args: Value) -> Value {
     let project = repo.project();
-    let result = handler(&project, args.as_object().unwrap(), None);
+    let result = orphans::answer(handler, &project, args.as_object().unwrap(), None);
     assert!(!result.is_error, "{}", result.content[0].text);
     serde_json::from_str(&result.content[0].text).unwrap()
 }

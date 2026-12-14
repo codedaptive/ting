@@ -1,16 +1,18 @@
-use crate::explore_render_fixture_tests::*;
-use store::StoreError;
+use shared_model::{Node, NodeKind};
+use graph_reader::contracts::rows::t_node;
+use explore_render_fixtures::*;
+use graph_api::GraphError;
 use tool_protocol::ProjectHandle;
 use tool_explore_budget::ExploreAllocation;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_render::*;
-use tool_support_project::test_project::TestProject;
+use project_fake::FakeProject;
 #[test]
 fn no_allocated_files_does_not_hide_a_pending_graph_error() {
     let project = project_fake::FakeProject::new("/fixture");
     let g = gather();
     let flow = ExploreFlow::default();
-    project.record_error(StoreError::ReadOnly.into());
+    project.record_error(GraphError::ReadOnly);
     assert!(render_explore_files(
         &context(&project, &g, &flow),
         &[],
@@ -23,15 +25,16 @@ fn no_allocated_files_does_not_hide_a_pending_graph_error() {
 }
 #[test]
 fn a_retained_section_carries_only_the_source_that_was_rendered() {
-    let fixture = TestProject::with_rows("render-delivery", &[], &[], &[], false);
-    let project = fixture.open();
+    let dir = shared::test_support::TempDir::new("render");
+    let mut project = FakeProject::new(&dir.path);
     let g = gather();
     let flow = ExploreFlow::default();
-    std::fs::write(fixture.root().join("a.ts"), "  alpha();\r\n  beta();\r").unwrap();
+    std::fs::write(dir.join("a.ts"), "").unwrap();
+    project.sources.insert(dir.join("a.ts"), "  alpha();\r\n  beta();\r", 1000);
     let allocation = ExploreAllocation { allowances: vec![("a.ts".into(), 1000)], ..Default::default() };
     let out = render_explore_files(
         &context(&project, &g, &flow),
-        &[group(vec![sym("alpha", 1, 2)])],
+        &[group(vec![Node { file_path: "a.ts".into(), end_line: 2, ..t_node("alpha", NodeKind::Function) }])],
         &allocation,
         0,
         10_000,
@@ -46,14 +49,13 @@ fn a_retained_section_carries_only_the_source_that_was_rendered() {
 
 #[test]
 fn a_funded_file_that_cannot_be_read_fails_the_answer() {
-    let fixture = TestProject::new("render-unreadable", &[], false);
-    let project = fixture.open();
+    let project = FakeProject::new("/fixture");
     let g = gather();
     let flow = ExploreFlow::default();
     let allocation = ExploreAllocation { allowances: vec![("a.ts".into(), 1000)], ..Default::default() };
     assert!(render_explore_files(
         &context(&project, &g, &flow),
-        &[group(vec![sym("alpha", 1, 2)])],
+        &[group(vec![Node { file_path: "a.ts".into(), end_line: 2, ..t_node("alpha", NodeKind::Function) }])],
         &allocation,
         0,
         10000,

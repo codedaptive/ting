@@ -33,13 +33,13 @@ pub fn search_stage(
     let files: Vec<_> = scoped.into_iter().filter(|path| in_focus(path, opts.focus.as_deref())).collect();
     let ranks = rank_paths(&files);
     let mut capped = CappedHits::new(ranks.clone(), opts.max_hits);
-    let searchable = searchable_paths(project.root(), &files);
+    let searchable = searchable_paths(project, &files);
     let mut unreadable = searchable.skipped;
     // With no file to search the pattern is never compiled, so none is refused.
     if !searchable.paths.is_empty() {
         let regex = line_regex(pattern, opts.fixed, opts.ignore_case)?;
         for path in &searchable.paths {
-            match std::fs::read(project.root().join(path)) {
+            match project.sources().read_unbounded_source(&project.root().join(path)) {
                 Ok(raw) => line_hits(path, &text_bytes(&raw), &regex, |hit| capped.add(hit)),
                 Err(_) => unreadable += 1,
             }

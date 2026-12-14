@@ -12,6 +12,7 @@ shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 index = { path = "../index" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

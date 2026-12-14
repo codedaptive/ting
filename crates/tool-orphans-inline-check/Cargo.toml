@@ -5,17 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-orphans-model = { path = "../tool-orphans-model" }
 tool-protocol = { path = "../tool-protocol" }
 extract = { path = "../extract" }
 graph = { path = "../graph" }
-repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-tool-orphans-io = { path = "../tool-orphans-io" }
 tool-orphans-references = { path = "../tool-orphans-references" }
-tool-orphans-store = { path = "../tool-orphans-store" }
 tool-support = { path = "../tool-support" }
 tool-orphans-verdict = { path = "../tool-orphans-verdict" }
 
 [dev-dependencies]
+tool-orphans-fake = { path = "../tool-orphans-fake" }
 project-fake = { path = "../project-fake" }

@@ -13,6 +13,18 @@ impl ProjectHandle for IndexedProject {
         &self.root
     }
 
+    fn vcs(&self) -> Box<dyn ccvcslib::Vcs> {
+        Box::new(shared_git::default_vcs())
+    }
+
+    fn count_changes(&self) -> Option<usize> {
+        let scan = self.sources().load_scan_config(self.root());
+        let counts = repo_state_freshness::count_changes_since_index(
+            self.sources(), self.root(), ProjectHandle::graph(self), &scan,
+        ).ok()?;
+        Some(counts.added + counts.modified + counts.removed)
+    }
+
     fn graph(&self) -> &dyn graph_api::ProjectGraph {
         self.graph.store()
     }

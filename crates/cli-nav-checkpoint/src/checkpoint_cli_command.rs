@@ -10,7 +10,7 @@ use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ccvcslib::Vcs;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
 use shared_git::default_vcs;
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,
 };

@@ -1,5 +1,5 @@
 //! A source block and the symbol it describes.
-use shared::{Language, Node};
+use shared_model::{Language, Node};
 #[derive(Clone, Debug)]
 pub struct CodeBlock {
     pub content: String,

@@ -11,7 +11,7 @@ use store_kit::StoreError;
 use store_revisions::read_revision;
 use graph_data::status::COPIED_IN_KEY;
 use graph_data::status::INDEXED_AT_COMMIT_KEY;
-use store_types::StateRead;
+use graph_data::StateRead;
 
 impl Store {
     /// A counter that moves on with each committed write transaction whose work changed a node, edge, reference or

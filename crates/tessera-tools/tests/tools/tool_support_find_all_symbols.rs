@@ -1,8 +1,8 @@
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 
 use ::tool_support::handlers::symbols::find_all_symbols::find_all_symbols;
 

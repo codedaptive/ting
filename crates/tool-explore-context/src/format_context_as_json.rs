@@ -1,7 +1,7 @@
 //! The fork's context JSON projection, excluding storage and resolver-only fields.
 use crate::TaskContext;
 use serde_json::{json, Value};
-use shared::Node;
+use shared_model::Node;
 fn node(n: &Node) -> Value {
     // Insertion order is part of the formatter's text, so project explicitly rather than removing fields.
     let mut value = json!({"id":n.id,"kind":n.kind,"name":n.name,"qualifiedName":n.qualified_name,

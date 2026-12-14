@@ -2,7 +2,8 @@
 
 use super::{js_number_value, TEXT_EVIDENCE_CAP};
 use tool_orphans_report::{GuessEdge, GuessedEntry, OrphanEntry, OrphansOutput};
-use tool_support::completeness::{completeness_line, index_state_line, stale_file_lines};
+use tool_support_completeness::completeness_line;
+use tool_support_state::{index_state_line, stale_file_lines};
 
 /// The fork's `textReport` (render.ts): the header with the merge base's first seven characters, the list of
 /// symbols with no callers found (followed by the unread-file note when the text search could not read some files),
@@ -11,7 +12,7 @@ use tool_support::completeness::{completeness_line, index_state_line, stale_file
 /// the completeness line (`completeness_line`), on the lines after it one `Stale:` line per listed file that differs
 /// on disk (`stale_file_lines`; none when `stale_files` is empty), then the `Index:` line of each index layer it was
 /// read from (`index_state_line`; none when `index_state` is empty). Ends with a newline.
-pub fn text_report(out: &OrphansOutput) -> String {
+pub fn text_report(out: &OrphansOutput<tool_support_completeness::Completeness>) -> String {
     let r = &out.report;
     let merge_base: String = out.merge_base.chars().take(7).collect();
     let mut lines = vec![format!("orphans — {} (merge base {merge_base})", out.basis), String::new()];

@@ -4,7 +4,8 @@ use search_api::SegmentMatch;
 use std::path::Path;
 use std::sync::Arc;
 
-use repo_state_worktrees::{detect_worktree_index_mismatch, worktree_mismatch_notice};
+use graph_data::{worktree_mismatch_notice};
+use repo_state_worktrees::detect_worktree_index_mismatch;
 use ::tool_protocol::ProjectHandle;
 use shared_git::default_vcs;
 use ::tool_explore::handlers::explore::handle_explore;
@@ -47,7 +48,7 @@ impl HookIndex for IndexedHookIndex {
         let is_error = result.is_error;
         let text = match (result.content.into_iter().next(), &mismatch) {
             (Some(first), Some(m)) if !is_error => {
-                format!("{}\n\n{}", worktree_mismatch_notice(m), first.text)
+                format!("{}\n\n{}", worktree_mismatch_notice(m, shared::PROGRAM_NAME), first.text)
             }
             (Some(first), _) => first.text,
             (None, _) => String::new(),

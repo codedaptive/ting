@@ -6,7 +6,7 @@ use std::path::Path;
 use super::path_change::PathChange;
 use ::source_model::hash_content;
 use ::source_model::indexed_text;
-use ::source_files_limits::read_bounded_source;
+use source_api::SourceRead;
 
 /// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path
 /// that is gone when read (`NotFound`) is removed when tracked and absent otherwise, as the fork's git fast path
@@ -14,6 +14,7 @@ use ::source_files_limits::read_bounded_source;
 /// removes a tracked path; other content is compared with the indexed hash using extraction's bounded-read and
 /// decoding rules.
 pub(super) fn classify_discovered_path(
+    sources: &dyn SourceRead,
     root: &Path,
     path: &str,
     tracked_hash: Option<&str>,
@@ -23,7 +24,7 @@ pub(super) fn classify_discovered_path(
     if !discovered {
         return gone();
     }
-    let source = match read_bounded_source(&root.join(path)) {
+    let source = match sources.read_bounded_source(&root.join(path)) {
         Ok(source) => source,
         Err(err) if err.kind() == ErrorKind::NotFound => return gone(),
         Err(err) => return PathChange::Unreadable(err.to_string()),

@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use store_types::StateRead;
+use graph_data::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::read_one_state::read_one_state;

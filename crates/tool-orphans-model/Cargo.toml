@@ -4,11 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[dependencies]
-serde_json.workspace = true
-shared = { path = "../shared" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
+[package.metadata.ting]
+kind = "interface"
 
 [features]
-test-support = []
+contracts = []
+
+[dependencies]
+graph-data = { path = "../graph-data" }
+serde_json.workspace = true
+shared-model = { path = "../shared-model" }

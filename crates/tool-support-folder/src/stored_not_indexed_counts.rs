@@ -7,7 +7,7 @@ use ::graph_api::{FileReads, GraphError};
 
 use crate::{is_counted_source, NotIndexedCounts};
 
-use index_status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY};
+use graph_data::status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY};
 
 /// SPEC-ting-server rule 46's files not in the index, from what the index holds. `code`: store's failed-parse
 /// and needs-reindex files (`FileReads::failed_parse_count`, all source, since Ting parses them), the no-extractor

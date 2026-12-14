@@ -15,9 +15,10 @@ use ::store::SyncReads;
 /// concurrency slot, and reader errors come back unchanged.
 /// No index records are written or healed; SQLite may still create WAL/shared-memory files.
 pub fn count_changes_since_index<R: IndexRead + SyncReads + ?Sized>(
+    sources: &dyn source_api::SourceAccess,
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
 ) -> Result<PendingChangeCounts, StoreError> {
-    count_change_core(root, reader, scan, |_| Ok(()))
+    count_change_core(sources, root, reader, scan, |_| Ok(()))
 }

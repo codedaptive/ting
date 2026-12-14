@@ -4,7 +4,8 @@
 
 use super::affected_walk::AffectedWalk;
 use ::cli_support::Glyphs;
-use ::store::{LayerState, StateRead};
+use graph_data::StateRead;
+use ::store::LayerState;
 use ::tool_support::completeness::{
     completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines,
     unsettled_completeness, Completeness,

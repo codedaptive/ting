@@ -4,7 +4,8 @@ use std::time::Duration;
 use ::graph_reader::GraphReader;
 use ::index_types::IndexOptions;
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
+use graph_data::DEFAULT_INDEX_DIR;
+use ::store::location::{database_path_in};
 use ::tool_support_project::{open_indexed_project_in, IndexedProject};
 
 pub(super) const NAME: &str = "alt-data";

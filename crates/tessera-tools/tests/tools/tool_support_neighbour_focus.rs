@@ -2,9 +2,9 @@ use ::tool_support::handlers::symbols::{neighbour_answer, NeighbourSide};
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 use serde_json::{json, Value};
 
 fn answer(nodes: &[Node], edges: &[::shared::Edge], args: Value) -> String {
@@ -27,10 +27,10 @@ fn rit_nav_rework_inside_and_outside_are_capped_independently_with_relationship_
         symbol("d", NodeKind::Function, "d", "srcx/d.rs", 5),
     ];
     let edges = [
-        edge("a", "target", EdgeKind::Calls),
-        edge("b", "target", EdgeKind::Calls),
-        edge("c", "target", EdgeKind::Imports),
-        edge("d", "target", EdgeKind::Imports),
+        edge("a", "target", EdgeKind::Calls, None),
+        edge("b", "target", EdgeKind::Calls, None),
+        edge("c", "target", EdgeKind::Imports, None),
+        edge("d", "target", EdgeKind::Imports, None),
     ];
     let text = answer(
         &nodes,
@@ -46,7 +46,7 @@ fn rit_nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_
         symbol("two", NodeKind::Function, "target", "lib/b.rs", 2),
         symbol("caller", NodeKind::Function, "caller", "lib/c.rs", 3),
     ];
-    let edges = [edge("caller", "one", EdgeKind::Calls)];
+    let edges = [edge("caller", "one", EdgeKind::Calls, None)];
     let all = answer(
         &nodes,
         &edges,
@@ -88,11 +88,11 @@ fn rit_neighbour_outside_focus_keeps_declarations_and_omits_recursion() {
         symbol("inside", NodeKind::Function, "inside", "src/main.rs", 3),
         symbol("outside", NodeKind::Function, "outside", "lib/other.rs", 4),
     ];
-    let mut self_edge = edge("f", "f", EdgeKind::Calls);
+    let mut self_edge = edge("f", "f", EdgeKind::Calls, None);
     self_edge.line = Some(2);
-    let mut inside_edge = edge("inside", "f", EdgeKind::Calls);
+    let mut inside_edge = edge("inside", "f", EdgeKind::Calls, None);
     inside_edge.line = Some(8);
-    let mut outside_edge = edge("outside", "f", EdgeKind::Imports);
+    let mut outside_edge = edge("outside", "f", EdgeKind::Imports, None);
     outside_edge.line = Some(9);
     let text = answer(&nodes, &[self_edge, inside_edge, outside_edge], json!({"symbol":"factorial", "__cgSessionFocus":["src"]}));
     assert!(text.contains("- inside (function) - src/main.rs:8"), "{text}");
@@ -108,8 +108,8 @@ fn rit_fractional_callee_notices_keep_the_number_without_applying_focus() {
         symbol("c", NodeKind::Function, "c", "lib/c.rs", 3),
     ];
     let edges = [
-        edge("a", "b", EdgeKind::Calls),
-        edge("a", "c", EdgeKind::Calls),
+        edge("a", "b", EdgeKind::Calls, None),
+        edge("a", "c", EdgeKind::Calls, None),
     ];
     let project = graph_project("callee-fraction", &nodes, &edges);
     let args = json!({"symbol":"a", "limit":1.5, "__cgSessionFocus":["src"]});

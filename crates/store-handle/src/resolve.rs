@@ -6,7 +6,7 @@ use shared::Language;
 use shared::UnresolvedReference;
 use store_kit::StoreError;
 use store_types::ResolutionEdge;
-use store_types::ResolveBatchReport;
+use graph_data::ResolveBatchReport;
 
 impl Store {
     /// Edges from stored source nodes of `language`, except `contains` and heuristic edges (the fork's

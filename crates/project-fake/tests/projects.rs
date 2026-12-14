@@ -5,7 +5,12 @@ use tool_protocol::contracts;
 #[test]
 fn opens() {
     for root in [Path::new("/repo"), Path::new("/another/root")] {
-        contracts::projects(&Table, root);
+        let mut table = Table::at(root, None);
+        for path in [root, &root.join("child")] {
+            table.insert(open_fake_project()(path).unwrap(), Some("other"));
+        }
+        table.insert(open_fake_project()(&root.join("child")).unwrap(), None);
+        contracts::projects(&table, root);
     }
 }
 
@@ -53,4 +58,35 @@ fn overlay_project() {
 #[test]
 fn unchanged_overlay() {
     contracts::unchanged_overlay(&project_fake::FakeProject::new("/fixture").over_base(vec![]));
+}
+
+#[test]
+fn failed_search() {
+    use tool_protocol::ProjectHandle;
+    let mut project = project_fake::FakeProject::new("/fixture");
+    project.search.fail_context_search("search unavailable");
+    assert_eq!(project.search().context_search_nodes("widget", &[], 1).unwrap_err(), "search unavailable");
+}
+
+#[test]
+fn graph_rows_and_sources_agree() {
+    use graph_reader::contracts::rows::edge;
+    use project_fake::test_graph::{graph_project, source_project, symbol};
+    use shared::{NodeKind, EdgeKind};
+    use tool_protocol::ProjectHandle;
+    let a = symbol("a", NodeKind::Function, "alpha", "a.rs", 10);
+    assert_eq!((&*a.name, &*a.qualified_name, a.start_line, a.end_line), ("alpha", "alpha", 10, 13));
+    let b = symbol("b", NodeKind::Method, "beta", "a.rs", 14);
+    let graph = graph_project("example", &[a, b], &[edge("a", "b", EdgeKind::Calls, None)]);
+    let files = graph.graph().all_files().unwrap();
+    assert_eq!((files.len(), files[0].node_count, files[0].modified_at), (1, 2, 1000));
+    assert_eq!(graph.graph().edges_in("b", &[]).unwrap()[0].source, "a");
+    assert_eq!(graph.count_changes(), Some(0));
+    let source = source_project("texts", &[("empty.rs", ""), ("text.rs", "α\nβ")], &[], &[]);
+    assert_eq!(source.sources().read_unbounded_source(&source.root.join("text.rs")).unwrap(), "α\nβ".as_bytes());
+    assert_eq!(source.count_changes(), Some(0));
+    let pending = project_fake::session::pending_project(Path::new("/changed"));
+    assert_eq!(pending.count_changes(), Some(1));
+    pending.sources.overwrite(&pending.root.join("pending.rs"), "", 2).unwrap();
+    assert_eq!(pending.count_changes(), Some(0));
 }

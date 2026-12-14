@@ -10,7 +10,7 @@ use tool_orphans_graph::TYPE_KINDS;
 use tool_orphans_model::OrphanNode;
 use regex::Regex;
 use std::sync::LazyLock;
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Python data-model methods, called by the interpreter rather than by indexed callers.
 static PYTHON_DUNDER: LazyLock<Regex> =
@@ -22,7 +22,7 @@ const PYTHON_MODULE_HOOKS: [&str; 2] = ["__getattr__", "__dir__"];
 /// Go `function` named `init`; a Python `method` with a dunder name; a module-level Python `function` named
 /// `__getattr__` or `__dir__`; a top-level `function` named `main`; a method or function named `main` held by an
 /// `@main` type. Top-level: no function or method holds it; module-level: no function, method or type holds it.
-pub(super) fn is_entry(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, StoreError> {
+pub(super) fn is_entry(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, GraphError> {
     if TYPE_KINDS.contains(&s.kind.as_str()) {
         return Ok(is_main_type(st, s));
     }
@@ -51,7 +51,7 @@ pub(super) fn is_entry(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, St
 }
 
 /// Whether none of `s`'s `contains` parents has one of `kinds`.
-fn held_by_none(st: &mut RunState<'_>, s: &OrphanNode, kinds: &[&str]) -> Result<bool, StoreError> {
+fn held_by_none(st: &mut RunState<'_>, s: &OrphanNode, kinds: &[&str]) -> Result<bool, GraphError> {
     let parents = st.parents.get(&s.id).cloned().unwrap_or_default();
     Ok(!cached_nodes(st, &parents)?.iter().any(|p| kinds.contains(&p.kind.as_str())))
 }

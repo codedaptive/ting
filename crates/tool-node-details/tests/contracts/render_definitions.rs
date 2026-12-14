@@ -1,12 +1,12 @@
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::source_project;
-use ::tool_support_project::test_graph::symbol;
+use ::project_fake::test_graph::source_project;
+use ::project_fake::test_graph::symbol;
 
 use tool_node_details::render_definitions;
 
 /// A project with every poll's file on disk as indexed.
-fn polls_project(label: &str, nodes: &[Node]) -> ::tool_support_project::test_project::TestProject {
+fn polls_project(label: &str, nodes: &[Node]) -> ::project_fake::FakeProject {
     let sources: Vec<(String, &str)> = nodes
         .iter()
         .map(|n| (n.file_path.clone(), "fn poll() {}\n"))
@@ -38,7 +38,7 @@ fn polls(count: usize) -> Vec<Node> {
 fn without_code_every_definition_is_listed_by_place() {
     let nodes = polls(2);
     let project = source_project("definitions-list", &[], &nodes, &[]);
-    let opened = project.open();
+    let opened = project;
     let (text, shown) = render_definitions(&opened, "poll", &nodes, false);
     assert_eq!(shown_files(&shown), ["src/p00.rs", "src/p01.rs"]);
     assert_eq!(
@@ -52,7 +52,7 @@ fn without_code_every_definition_is_listed_by_place() {
 fn rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed() {
     let nodes = polls(18);
     let project = polls_project("definitions-code", &nodes);
-    let opened = project.open();
+    let opened = project;
     let (text, shown) = render_definitions(&opened, "poll", &nodes, true);
     assert_eq!(shown.len(), 18);
     assert!(text.starts_with("**18 definitions named \"poll\"**\nReturning 16 in full; 2 more listed below — pick the one you need (no Read required).\n\n**poll** (method)"), "{text}");
@@ -68,7 +68,7 @@ fn rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed() {
 fn with_code_a_definition_folded_past_the_list_is_not_shown() {
     let nodes = polls(40);
     let project = polls_project("definitions-folded", &nodes);
-    let opened = project.open();
+    let opened = project;
     let (text, shown) = render_definitions(&opened, "poll", &nodes, true);
     assert!(text.contains("- … +4 more"), "{text}");
     assert_eq!(shown.len(), 36);

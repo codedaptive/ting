@@ -1,6 +1,7 @@
-use crate::expand_context_tests::{edge, n};
-use graph::graph::traversal::Subgraph;
-use shared::{EdgeKind, NodeKind, Provenance};
+use crate::expand_context_tests::n;
+use graph_reader::contracts::rows::edge;
+use graph_traversal::Subgraph;
+use shared_model::{EdgeKind, NodeKind, Provenance};
 use tool_explore_context::*;
 #[test]
 fn only_paths_connecting_two_query_roots_render_and_dynamic_hops_are_marked() {
@@ -9,7 +10,7 @@ fn only_paths_connecting_two_query_roots_render_and_dynamic_hops_are_marked() {
         sub.insert(n(id, NodeKind::Function));
     }
     sub.roots = vec!["a".into()];
-    sub.edges = vec![edge("a", "b", EdgeKind::Calls), edge("b", "c", EdgeKind::Calls)];
+    sub.edges = vec![edge("a", "b", EdgeKind::Calls, None), edge("b", "c", EdgeKind::Calls, None)];
     assert!(build_call_paths_section(&sub).is_empty());
     sub.roots.push("c".into());
     sub.edges[1].provenance = Some(Provenance::Heuristic);

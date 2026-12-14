@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }
 tool-protocol = { path = "../tool-protocol" }
 cli-host-injection = { path = "../cli-host-injection" }

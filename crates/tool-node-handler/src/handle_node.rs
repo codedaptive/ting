@@ -4,7 +4,7 @@ use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
 use ::tool_protocol::ToolResult;
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 
 use super::handle_node_js_offset::handle_node_js_offset;
 

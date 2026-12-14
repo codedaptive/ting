@@ -30,3 +30,5 @@ run in tests/services.rs::opens and cover the service a tool receives. The table
 - A fractional timeout is truncated to milliseconds → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
 - Zero disables idle close → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
 - open returns the opener’s graph through the shared handle → tests/services.rs::open_and_release
+
+- Selection and admission follow the project table contract without opening the index → tests/services.rs::selects_an_index_without_opening_it

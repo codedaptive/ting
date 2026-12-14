@@ -21,8 +21,7 @@ pub use framework_changes::FrameworkChanges;
 pub use index_build_facts::IndexBuildFacts;
 pub use index_state::IndexState;
 pub use index_state_key::{
-    FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, NOT_INDEXED_IGNORED_DATA_KEY,
-    NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY,
+    FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
     RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
 };
 pub use index_state_value::index_state_value;

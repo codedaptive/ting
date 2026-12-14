@@ -2,9 +2,9 @@ use serde_json::json;
 
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
-use ::tool_support_project::test_graph::edge;
-use ::tool_support_project::test_graph::graph_project;
-use ::tool_support_project::test_graph::symbol;
+use graph_reader::contracts::rows::edge;
+use crate::indexed_graph::graph_project;
+use ::project_fake::test_graph::symbol;
 
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use super::indexed_repo::IndexedRepo;
@@ -17,7 +17,7 @@ fn rit_answers_the_callers_of_the_symbol() {
     let project = graph_project(
         "callers-handler",
         &nodes,
-        &[edge("main", "run", EdgeKind::Calls)],
+        &[edge("main", "run", EdgeKind::Calls, None)],
     );
     let args = json!({"symbol": "run"}).as_object().unwrap().clone();
     let result = handle_callers(&project.open(), &args, None);

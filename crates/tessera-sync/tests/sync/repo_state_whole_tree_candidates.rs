@@ -16,7 +16,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         put(&root, "skip/c.rs", "fn c() {}\n");
         let tracked = vec![("a.rs".to_string(), "ha".to_string()), ("gone.rs".to_string(), "hg".to_string())];
         let scan = ScanConfig { exclude: vec!["skip/".into()], ..ScanConfig::default() };
-        let (candidates, files_checked) = whole_tree_candidates(&root, tracked, &scan);
+        let (candidates, files_checked) = whole_tree_candidates(&source_files::DiskSource, &root, tracked, &scan);
         assert_eq!(files_checked, 2);
         assert_eq!(
             candidates,

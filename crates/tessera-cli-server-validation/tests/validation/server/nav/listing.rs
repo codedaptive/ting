@@ -15,7 +15,7 @@ use ::cli_support_terminal::{ASCII_GLYPHS, UNICODE_GLYPHS};
 use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use ::shared::test_support::TempDir;
 use ::shared::PROGRAM_NAME;
-use ::store::location::DEFAULT_INDEX_DIR;
+use graph_data::DEFAULT_INDEX_DIR;
 
 fn ok(out: String) -> Outcome {
     Outcome { code: 0, out, err: String::new() }

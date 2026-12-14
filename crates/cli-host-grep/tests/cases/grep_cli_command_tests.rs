@@ -6,7 +6,7 @@ mod integration {
     use server_core::projects::OpenProjects;
     use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
     use shared::Language;
-    use store::StateRead;
+    use graph_data::StateRead;
     use std::path::Path;
     use std::sync::Arc;
     use tool_support_project::open_indexed_project;

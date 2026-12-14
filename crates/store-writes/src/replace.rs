@@ -20,8 +20,8 @@ use store_parking::park_reference_rows;
 use store_query::text_eq;
 use store_row::storage_values;
 use store_row::unresolved_reference_to_columns;
-use store_tails::member_tail;
-use store_types::ResolveBatchReport;
+use reference_data::member_tail;
+use graph_data::ResolveBatchReport;
 
 /// Commit resolved edges, delete resolved references and park failed references together.
 pub fn persist_resolve_batch(

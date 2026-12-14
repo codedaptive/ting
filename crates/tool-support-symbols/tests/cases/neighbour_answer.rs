@@ -5,22 +5,7 @@ use graph_reader::contracts::rows as row;
 use project_fake::FakeProject;
 use tool_protocol::ProjectHandle;
 
-fn graph_project(label: &str, nodes: &[Node], edges: &[shared::Edge]) -> FakeProject {
-    let paths: std::collections::BTreeSet<_> = nodes.iter().map(|n| n.file_path.as_str()).collect();
-    let files: Vec<_> = paths.into_iter().map(|path| {
-        shared::FileRecord {
-            content_hash: source_model::hash_content(""),
-            node_count: nodes.iter().filter(|node| node.file_path == path).count() as u32,
-            ..row::file(path, shared::Language::Rust)
-        }
-    }).collect();
-    let rows = graph_api::StoreBatch { nodes, edges, files: &files, ..Default::default() };
-    let mut project = FakeProject::with_rows(format!("/{label}"), &rows).unwrap();
-    for file in files {
-        project.sources.insert(project.root.join(file.path), "", 1);
-    }
-    project
-}
+use project_fake::test_graph::graph_project;
 
 use tool_support_symbols::neighbour_answer::neighbour_answer;
 use tool_support_symbols::NeighbourSide;

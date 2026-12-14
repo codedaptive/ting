@@ -68,3 +68,9 @@
 - Every layer complete means complete → tests/values.rs::completion_folds_the_whole_stack
 - An unrecorded job wins over complete → tests/values.rs::completion_folds_the_whole_stack
 - Any incomplete layer wins in either order → tests/values.rs::completion_folds_the_whole_stack
+
+- The borrowed-index notice names both worktrees and the program on one line → tests/worktree.rs::notice_names_both_trees_and_the_fix_on_one_line
+
+- The default directory is .ccting → tests/values.rs::index_values
+- The read budget is three attempts → tests/values.rs::index_values
+- Walk counts retain the four persisted key spellings → tests/values.rs::index_values

@@ -1,7 +1,7 @@
 //! Repository boundary and session services available to tools.
 
 use graph_api::GraphError;
-use store_types::StateRead;
+use graph_data::StateRead;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -15,6 +15,12 @@ pub trait ToolListing: Send + Sync {
 pub trait ProjectHandle: Send + Sync {
     /// The canonical root the project was opened for.
     fn root(&self) -> &Path;
+
+    /// Repository reads for this checkout.
+    fn vcs(&self) -> Box<dyn ccvcslib::Vcs>;
+
+    /// Count changes in this source tree against the open graph.
+    fn count_changes(&self) -> Option<usize>;
 
     /// The graph reads for this open project.
     fn graph(&self) -> &dyn graph_api::ProjectGraph;
@@ -59,6 +65,18 @@ impl dyn ProjectHandle + '_ {
 
 /// Opens projects without exposing the server's cache or its lifecycle controls.
 pub trait Projects: Send + Sync {
+    /// Select an index without opening a project, using the trusted builder flag.
+    fn select_index(&self, path: &Path, has_builder: bool) -> Option<PathBuf>;
+
+    /// Explain why the selected root is outside the session, if it is.
+    fn admission(&self, anchor: &RepoAnchor, root: &Path) -> Option<String>;
+
+    /// The data folder for ordinary server calls.
+    fn data_folder(&self) -> Option<String>;
+
+    /// Identify a borrowed worktree before answering.
+    fn mismatch(&self, path: &Path, root: &Path) -> Option<graph_data::WorktreeIndexMismatch>;
+
     /// Opens the root in the serving process's data folder or returns the opener's message.
     fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String>;
 

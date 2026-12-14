@@ -4,7 +4,8 @@ use vcs_fake::Repository;
 use vcs_steps::Step;
 use shared::test_repo::TempDir;
 use ccvcslib::{Vcs, VcsError};
-use repo_state_worktrees::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
+use graph_data::WorktreeIndexMismatch;
+use repo_state_worktrees::detect_worktree_index_mismatch;
 
 struct Layout {
     base: TempDir,

@@ -10,7 +10,7 @@ use cli_nav_listing::files_command;
 use cli_nav_support::{empty_file_record, set_index_job, write_empty_files, NavArgs};
 use ::cli_support::{UNICODE_GLYPHS as G};
 use ::shared::{FileRecord, Language, PROGRAM_NAME};
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 

@@ -3,7 +3,7 @@
 use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
-use repo_state_worktrees::WorktreeIndexMismatch;
+use graph_data::WorktreeIndexMismatch;
 use tool_protocol::ToolResult;
 
 /// A handler: the answer from the open project, the call's arguments with trusted session focus injected by

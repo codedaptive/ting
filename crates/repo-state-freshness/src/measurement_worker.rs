@@ -44,7 +44,7 @@ pub(super) fn measurement_worker(
             return Err(CountError::Stopped);
         }
         let reader = Store::open_reader(database)?;
-        count_change_core(root, &reader, scan, |phase| {
+        count_change_core(&source_files::DiskSource, root, &reader, scan, |phase| {
             #[cfg(any(debug_assertions, feature = "test-support"))]
             if matches!(phase, CountPhase::Classified(..)) {
                 // Observe completion without adding a test-only cancellation or progress boundary.

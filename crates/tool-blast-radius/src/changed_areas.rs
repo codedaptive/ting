@@ -1,12 +1,13 @@
 //! `changed_areas`: the changed files grouped into directory areas, with their test signal.
 
+use blast_store_api::{BlastNode, BlastStore};
 use super::area_signal::area_signal;
 use super::coarsen::{coarsen, MAX_AREAS};
-use super::{dir_label, Area, BlastStore, Module};
+use super::{dir_label, Area, Module};
 use shared::locale_compare;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use store::StoreError;
-use tool_support::queries_shared::{BlastNode, ChangedFile, TEST_PATH};
+use tool_support::queries_shared::{ChangedFile, TEST_PATH};
 
 /// The fork's `changedAreas` (blast.ts:431-512): groups the changed files of `seed_nodes` (path, walk seeds; in
 /// the order the files were walked) into directory areas, folded to MAX_AREAS, and works out whether each one's

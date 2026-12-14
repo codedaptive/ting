@@ -1,7 +1,7 @@
 //! `not_found_completeness`: whether an answer for a symbol not found may be missing it.
 
 use tool_protocol::ProjectHandle;
-use store_tails::reference_name_tail;
+use reference_data::reference_name_tail;
 use graph_api::GraphError;
 
 use crate::{reason_details, unheld_paths, Completeness, ReasonKind};

@@ -2,7 +2,7 @@ mod integration {
     use cli_index_holder::LockRepair;
     use cli_index_locks::repair_lock;
     use ::shared::test_support::TempDir;
-    use ::store::location::DEFAULT_INDEX_DIR;
+    use graph_data::DEFAULT_INDEX_DIR;
 
     #[test]
     fn rit_live_process_holds_lock() {

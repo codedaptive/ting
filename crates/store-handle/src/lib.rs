@@ -5,7 +5,8 @@ use graph_data::{BatchReport, IndexCompletion, StoreBatch};
 use shared::{Edge, Language, Node, UnresolvedReference};
 use store_connection::Database;
 use store_kit::StoreError;
-use store_types::{ResolutionEdge, ResolveBatchReport};
+use store_types::ResolutionEdge;
+use graph_data::ResolveBatchReport;
 
 mod bulk;
 mod bulk_retry;

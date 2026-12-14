@@ -18,4 +18,5 @@
 - Integral confidence through both exact bounds, including negative zero, writes an integer → tests/confidence.rs::confidence_output
 - Fractional and larger finite values retain floating point precision → tests/confidence.rs::confidence_output
 - Nonfinite confidence writes null → tests/confidence.rs::confidence_output
-- File nodes, overlapping spans, missing ids, filtered calls, degrees and incoming source paths agree across implementations → tests/cases/blast_store_over_blast_store.rs::graph_satisfies_blast_contract and ../tool-blast-radius/tests/radius/test_support.rs::fake_satisfies_blast_contract
+
+- The graph reader satisfies [all blast queries](../blast-store-api/CONDITIONS.md) → tests/cases/blast_store_over_blast_store.rs::graph_satisfies_blast_contract

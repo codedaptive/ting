@@ -1,11 +1,10 @@
-use shared::test_support::TempDir;
+use std::path::Path;
 use tool_support_folder::is_partial_folder;
 #[test]
 fn sparse_checkout_rejects_bad_tree_states() {
-    let tmp = TempDir::new("sparse-state");
-    let root = &tmp.path;
+    let root = Path::new("/sparse");
+    let mut sources = source_memory::MemorySource::default();
     let folder = root.join(".jj/working_copy");
-    std::fs::create_dir_all(&folder).unwrap();
     // Fields the walk must skip before field 3: 2 (length-delimited), 1 (fixed64), 4 (fixed32), 5 (varint 150).
     let skipped: &[u8] =
         &[0x12, 0x02, 0xaa, 0xbb, 0x09, 1, 2, 3, 4, 5, 6, 7, 8, 0x25, 1, 2, 3, 4, 0x28, 0x96, 0x01];
@@ -21,8 +20,8 @@ fn sparse_checkout_rejects_bad_tree_states() {
         ("group wire type", [sparse, &[0x0b]].concat(), None),
     ];
     for (name, bytes, expected) in rows {
-        std::fs::write(folder.join("tree_state"), bytes).unwrap();
+        sources.insert(folder.join("tree_state"), bytes, 1);
         let partial = expected.is_some_and(|prefixes| !prefixes.contains(&""));
-        assert_eq!(is_partial_folder(root), partial, "{name}");
+        assert_eq!(is_partial_folder(&vcs_fake::Repository::default(), &sources, root), partial, "{name}");
     }
 }

@@ -8,7 +8,8 @@ use ::cli_support::Glyphs;
 use ::shared::FileRecord;
 use ::tool_protocol::ProjectHandle;
 use ::shared::PROGRAM_NAME;
-use ::store::{LayerState, StateRead, StoreError};
+use graph_data::StateRead;
+use ::store::{LayerState, StoreError};
 use ::tool_nav::handlers::files::glob_matches;
 use ::tool_support::completeness::{stale_files, state_completeness, unsettled_json, unsettled_text};
 use ::tool_support::folder::{
@@ -107,7 +108,7 @@ fn write_answer(
     let members = state_members(state_completeness(states).as_ref(), states, &stale);
     let guidance = match (listed, filter) {
         (None, _) => Some(format!("No files indexed. Run \"{PROGRAM_NAME} index\" first.")),
-        (Some([]), Some(filter)) if is_outside_folder(project.root(), filter) => Some(outside_folder_text(filter)),
+        (Some([]), Some(filter)) if is_outside_folder(project.vcs().as_ref(), project.sources(), project.root(), filter) => Some(outside_folder_text(filter)),
         (Some([]), _) if !json => Some("No files found matching the criteria.".to_string()),
         _ => None,
     };

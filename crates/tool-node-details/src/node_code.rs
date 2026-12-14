@@ -2,7 +2,6 @@
 
 use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
-use ::graph::disk::path_within_root;
 
 use ::tool_support::handlers::node::is_config_leaf_node::is_config_leaf_node;
 
@@ -22,8 +21,8 @@ pub fn node_code(project: &dyn ProjectHandle, node: &Node) -> Option<String> {
         .unwrap_or("");
         return Some(key.to_string());
     }
-    let path = path_within_root(project.root(), &node.file_path)?;
-    let content = String::from_utf8_lossy(&std::fs::read(path).ok()?).into_owned();
+    let path = project.sources().path_within_root(project.root(), &node.file_path)?;
+    let content = String::from_utf8_lossy(&project.sources().read_unbounded_source(&path).ok()?).into_owned();
     let lines: Vec<&str> = content.split('\n').collect();
     let start = (node.start_line as usize).saturating_sub(1);
     let end = (node.end_line as usize).min(lines.len());

@@ -13,7 +13,7 @@ use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
 use ::tool_protocol::ProjectHandle;
 use ::shared::{is_test_path, Edge, FileRecord, Node};
-use ::store::StateRead;
+use graph_data::StateRead;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};
 use ::tool_support::queries_shared::mark_edge;
 use std::io::Write;
