@@ -27,17 +27,17 @@ impl StalledStop {
         Self { child, node: None }
     }
 
-    /// SIGSTOPs the stop's Node process, holds it stopped for `stall`, then SIGCONTs it. Returns whether `ps` saw it
-    /// stopped (state T) before the hold, so a stop that ended before the signal cannot pass as stalled.
+    /// Wait for the clock to stop its own Node process after the first lookup, then resume it after the stall.
     pub(super) fn stall(&mut self, stall: Duration) -> bool {
         let node = stop_owned_pid(self.child.id())
             .expect("the stop's own pid or a descendant runs stop_owned.mjs");
         self.node = Some(node);
-        signal("STOP", node);
-        let stopped = ps_field("stat", node).starts_with('T');
+        if !crate::cleanup::wait_until(60, || ps_field("stat", node).starts_with('T')) {
+            return false;
+        }
         thread::sleep(stall);
         signal("CONT", node);
-        stopped
+        true
     }
 
     /// Waits up to `bound` for the stop to exit and returns what it printed; past the bound it panics, and Drop kills it.

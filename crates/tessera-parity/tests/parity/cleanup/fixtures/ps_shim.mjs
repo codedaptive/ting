@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const { PS_SHIM_DIR: dir, PS_SHIM_INVOCATION: invocation, PS_SHIM_TARGET: target } = process.env;
+const { PS_SHIM_DIR: dir, PS_SHIM_INVOCATION: invocation } = process.env;
 
 // At most four stage lines per held invocation, including the wrapper's line; no argv, environment or process output.
 function record(event, detail = '') {
@@ -12,15 +12,13 @@ function record(event, detail = '') {
 }
 record('node');
 const args = process.argv.slice(2);
-const at = args.indexOf('-p') + 1;
 
 function real() {
-  const argv = args.map((arg, i) => (i === at ? target : arg));
   record('ps-start');
   const began = performance.now();
   let output;
   try {
-    output = execFileSync('/bin/ps', argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+    output = execFileSync('/bin/ps', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   } finally {
     record('ps-end', ` ${Math.ceil(performance.now() - began)}`);
   }

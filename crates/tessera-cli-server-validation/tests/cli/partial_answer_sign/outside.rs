@@ -1,15 +1,10 @@
 use super::*;
 
-pub(super) fn outside(command: &str, partial: bool) {
-    let fixture = project();
-    if partial {
-        git(fixture.root(), &["sparse-checkout", "set", "inside"]);
-        settle_index(fixture.root());
-    }
+pub(super) fn outside(server: &Server, root: &Path, command: &str, partial: bool) {
     let result = match command {
-        "files" => run(fixture.root(), command, &["--filter", "outside"]),
-        "node" => run(fixture.root(), command, &["-f", "outside/b.rs"]),
-        _ => run(fixture.root(), command, &["alpha", "--in", "outside"]),
+        "files" => query(server, root, command, &["--filter", "outside"]),
+        "node" => query(server, root, command, &["-f", "outside/b.rs"]),
+        _ => query(server, root, command, &["alpha", "--in", "outside"]),
     };
     match (command, partial) {
         ("node", true) => {
@@ -69,13 +64,28 @@ pub(super) fn outside(command: &str, partial: bool) {
     }
 }
 
-pub(super) fn graph_outside(command: &str, json: bool) {
-    let (fixture, symbol) = if command == "implementations" { (shape_project(), "Shape") } else { (project(), "alpha") };
-    let mut args = vec![symbol, "--file", "outside/b.rs"];
-    if json {
-        args.push("--json");
+pub(super) fn graph_outside(command: &str, symbol: &str, fixture: TestProject, formats: &[bool]) {
+    let _slot = crate::process_slot::process_slot(false);
+    let root = fixture.root();
+    let read = || {
+        let server = primed(root);
+        formats.iter().map(|&json| {
+            let mut args = vec![symbol, "--file", "outside/b.rs"];
+            if json {
+                args.push("--json");
+            }
+            query(&server, root, command, &args)
+        }).collect::<Vec<_>>()
+    };
+    let full = read();
+    git(root, &["sparse-checkout", "set", "inside"]);
+    settle_index(root);
+    for ((full, sparse), &json) in full.into_iter().zip(read()).zip(formats) {
+        check_graph(command, symbol, json, full, sparse);
     }
-    let full = run(fixture.root(), command, &args);
+}
+
+fn check_graph(command: &str, symbol: &str, json: bool, full: Answer, sparse: Answer) {
     assert_eq!(full.code, 0, "{full:?}");
     assert!(!full.out.contains(PARTIAL_INDEX_SIGN));
     assert!(!full.err.contains(PARTIAL_INDEX_SIGN));
@@ -90,9 +100,6 @@ pub(super) fn graph_outside(command: &str, json: bool) {
     } else {
         assert_eq!(full.out.lines().next().unwrap(), format!("{} {old}", UNICODE_GLYPHS.warn));
     }
-    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
-    settle_index(fixture.root());
-    let sparse = run(fixture.root(), command, &args);
     assert_eq!(sparse.code, 0, "{sparse:?}");
     if json {
         let value: serde_json::Value = serde_json::from_str(&sparse.out).unwrap();

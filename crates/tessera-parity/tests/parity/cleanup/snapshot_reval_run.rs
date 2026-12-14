@@ -33,9 +33,11 @@ impl RevalRun {
 /// Runs one named case of the revalidation runner in its own node process.
 pub(super) fn run_case(case: &str) -> RevalRun {
     let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
+    let dir = crate::test_dir::TestDir::new("snapshot");
+    let tool = crate::cleanup::install_stop::install_stop(&dir.path);
     let output = Command::new("node")
         .arg(tests.join("cleanup/fixtures/snapshot_reval_process_runner.mjs"))
-        .arg(tests.join("tool/process_snapshot.mjs"))
+        .arg(tool.join("process_snapshot.mjs"))
         .arg(case)
         .env("SNAP_REVAL_SECRET", SECRET)
         .output()

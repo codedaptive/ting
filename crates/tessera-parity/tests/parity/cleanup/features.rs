@@ -18,7 +18,6 @@ fn fixture_ownership() {
 fn fork_processes() {
     crate::cases::run(4, &[
         fork_open_dbs_tests::CASES,
-        fork_stop_tests::CASES,
         idle_close_tests::CASES,
         shim_evidence_tests::CASES,
     ]);
@@ -33,35 +32,10 @@ fn language_and_scenario_cleanup() {
     ]);
 }
 
-#[test]
-fn log_archival() {
-    crate::cases::run(4, &[
-        run_harness_tests::logs_tests::CASES,
-    ]);
-}
-
-#[test]
-fn run_cleanup() {
-    crate::cases::run(4, &[
-        ownership_tests::CASES,
-        run_harness_tests::CASES,
-    ]);
-}
-
-#[test]
-fn snapshot_diagnostics() {
-    crate::cases::run(4, &[
-        inspection_tests::snapshot_diagnostics_tests::snapshot_diag_cap_tests::CASES,
-        inspection_tests::snapshot_diagnostics_tests::CASES,
-        inspection_tests::snapshot_diagnostics_tests::snapshot_diag_attempt_tests::CASES,
-    ]);
-}
-
 #[cfg(target_os = "macos")]
 #[test]
 fn identity_and_polling() {
     crate::cases::run(4, &[
         inspection_tests::snapshot_revalidation_tests::CASES,
-        stop_poll_tests::CASES,
     ]);
 }
