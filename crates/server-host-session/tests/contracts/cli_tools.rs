@@ -56,7 +56,7 @@ fn session(control: bool, gate: Option<UncoveredAt>) -> (Session, Arc<AtomicUsiz
     registry.register(Box::new(RootProbe { calls: calls.clone() }));
     tool_protocol::contracts::tool(registry.get("explore").unwrap());
     if let Some(gate) = gate {
-        tool_protocol::contracts::cli_index_gate(&gate, &project_fake::Table, &gate.0, &[
+        tool_protocol::contracts::cli_index_gate(&gate, &project_fake::Table::default(), &gate.0, &[
             ("explore", &gate.0, gate.1, true), ("node", &gate.0, gate.1, false),
         ]);
         registry.set_cli_index_gate(Box::new(gate));

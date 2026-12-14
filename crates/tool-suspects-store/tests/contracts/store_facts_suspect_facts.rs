@@ -1,4 +1,5 @@
-use crate::test_reads::{node, FakeReads};
+use project_fake::Observed as FakeReads;
+use project_fake::{node};
 use resolve_context_memory::MemoryContext;
 use tool_suspects_rank::SuspectFacts;
 use tool_suspects_store::StoreFacts;

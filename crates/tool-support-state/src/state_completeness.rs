@@ -1,6 +1,6 @@
 //! `state_completeness`: the completeness an answer with none of its own gives from the state it was read from.
 
-use ::store::{IndexCompletion, LayerState};
+use graph_data::{IndexCompletion, LayerState};
 
 use tool_support_completeness::Completeness;
 

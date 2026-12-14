@@ -1,6 +1,6 @@
 //! `FileSeeds`: the seeds one changed file holds.
 
-use tool_support::queries_shared::BlastNode;
+use tool_support_edges::BlastNode;
 
 /// The symbols that own a changed file's code lines, in the order first found, and whether the file node is a
 /// seed too (the fork's `{ symbols, file }`, blast.ts:194).

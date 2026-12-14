@@ -5,7 +5,6 @@
 //! `zit_symbol_id_dot_relative_reads_as_name`, `zit_symbol_id_absolute_reads_as_name` and `zit_symbol_id_unindexed_file`.
 
 use crate::{root_relative, SymbolId};
-use graph::disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use std::path::PathBuf;
 
@@ -18,11 +17,11 @@ use std::path::PathBuf;
 pub fn id_file(project: &dyn ProjectHandle, query: &str) -> Option<(SymbolId, Option<PathBuf>)> {
     let id = SymbolId::parse(query)?;
     let root = project.root();
-    let path = path_within_root(root, &id.file);
+    let path = project.sources().path_within_root(root, &id.file);
     if matches!(project.graph().file_by_path(&id.file), Ok(Some(_))) {
         return Some((id, path));
     }
     let path = path?;
-    let real_root = std::fs::canonicalize(root).ok()?;
+    let real_root = project.sources().path_within_root(root, ".")?;
     (root_relative(&real_root, &path).as_deref() == Some(id.file.as_str())).then_some((id, Some(path)))
 }

@@ -1,4 +1,3 @@
-use ::store::{location::database_path, Store};
 use ::tool_parse_check_paths::xiu_imports::answer_imports;
 use ::tool_parse_check_paths::xiu_module_path::answer_module_path;
 use serde_json::{json, Value};
@@ -11,10 +10,7 @@ fn incomplete_index_json_answers() {
     let mut failures = Vec::new();
     for (incomplete, state) in [(false, "complete"), (true, "incomplete")] {
         if incomplete {
-            Store::open_writer(&database_path(&repo.dir.path))
-                .unwrap()
-                .begin_index_job(1000)
-                .unwrap();
+            repo.project.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1000");
         }
         for (name, args) in [
             ("module_path", json!({"file":"src/lib.rs", "language":"rust"})),

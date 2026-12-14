@@ -1,7 +1,7 @@
 //! `BlastReport`: what a diff's changed lines reach in the graph.
 
 use super::{Area, Impacted, Module, OutsideFocus, Seed};
-use tool_support::queries_shared::ChangedFile;
+use tool_support_diff::ChangedFile;
 
 /// The blast radius of a diff: its changed files, the seeds they hold, the dependents the walk reached, and those
 /// grouped into modules and areas.

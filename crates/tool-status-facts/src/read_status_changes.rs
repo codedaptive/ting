@@ -4,11 +4,9 @@ use std::path::Path;
 
 use ::tool_protocol::ProjectHandle;
 use graph_api::ProjectGraph;
-use ::store::StoreError;
+use graph_api::GraphError;
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
-
-use super::change_counts::ChangeCounts;
 
 /// Use the open project's root and reader so call arguments cannot redirect the measurement. The scan is the
 /// project's ccting.json, read for each measurement; the bound and clock stay
@@ -20,22 +18,15 @@ pub(super) fn read_status_changes(
         &Path,
         &dyn ProjectGraph,
         &ChangesSinceIndexOptions<'_>,
-    ) -> Result<Option<PendingChangeCounts>, StoreError>,
-) -> Option<ChangeCounts> {
+    ) -> Result<Option<PendingChangeCounts>, GraphError>,
+) -> Option<PendingChangeCounts> {
     let root = project.root();
-    match measure(
+    measure(
         root,
         project.graph(),
         &ChangesSinceIndexOptions {
             scan: project.sources().load_scan_config(root),
             ..ChangesSinceIndexOptions::default()
         },
-    ) {
-        Ok(Some(counts)) => Some(ChangeCounts {
-            added: counts.added,
-            modified: counts.modified,
-            removed: counts.removed,
-        }),
-        Ok(None) | Err(_) => None,
-    }
+    ).ok().flatten()
 }

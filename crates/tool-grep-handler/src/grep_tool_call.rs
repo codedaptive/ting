@@ -1,8 +1,8 @@
 use super::GrepTool;
 use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use shared::sensitive_path::validate_project_path;
+use shared_paths::sensitive_path::validate_project_path;
 use tool_grep_query::answer_from_nearest;
-use tool_support::checkpoint::with_answer_checkpoint_properties;
+use tool_support_checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 
 impl Tool for GrepTool {

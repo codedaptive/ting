@@ -60,7 +60,7 @@ pub fn query_command(
             return Ok(0);
         }
     };
-    let stale = stale_files(project.root(), &used);
+    let stale = stale_files(project, &used);
     let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     if json {
         print_query_json(&results, members, truncated, limit, out, err)

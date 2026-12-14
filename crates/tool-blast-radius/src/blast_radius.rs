@@ -7,8 +7,9 @@ use tool_blast_seeds::seeds_for_file;
 use super::impact_of_many::WalkHit;
 use super::{BlastReport, BlastStore, Impacted, Seed};
 use std::collections::{HashMap, HashSet};
-use store::StoreError;
-use tool_support::queries_shared::{BlastNode, ChangeStatus, ChangedFile};
+use graph_api::GraphError;
+use tool_support_edges::BlastNode;
+use tool_support_diff::{ChangeStatus, ChangedFile};
 
 /// A dependent at the shallowest depth any changed file reached it, and the files whose walk reached it.
 struct Merged {
@@ -33,7 +34,7 @@ pub fn blast_radius(
     basis: &str,
     depth: Option<u32>,
     strict: bool,
-) -> Result<BlastReport, StoreError> {
+) -> Result<BlastReport, GraphError> {
     let mut seeds: Vec<Seed> = Vec::new();
     let mut unindexed = Vec::new();
     let mut deleted = Vec::new();

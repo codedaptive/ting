@@ -1,7 +1,7 @@
 //! Registered grep over indexes built by sync.
 use super::indexed_repo::IndexedRepo;
 use serde_json::{json, Value};
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::cli_registry::tool_registry;

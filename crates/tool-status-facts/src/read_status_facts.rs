@@ -15,6 +15,6 @@ use super::status_facts::StatusFacts;
 /// fallback size.
 pub fn read_status_facts(project: &dyn ProjectHandle) -> Result<StatusFacts, String> {
     read_status_facts_with_measure(project, |root, graph, options| {
-        changes_since_index(root, graph.layer_id().path(), options)
+        changes_since_index(root, graph.layer_id().path(), options).map_err(Into::into)
     })
 }

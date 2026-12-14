@@ -2,7 +2,7 @@
 
 use tool_blast_radius::{BlastReport, Impacted, Module, OutsideFocus};
 use std::collections::BTreeSet;
-use tool_support::handlers::focus::in_focus;
+use tool_support_focus::in_focus;
 
 /// The fork's `splitReportByFocus` (focus.ts:41-54): the report for a session that has a focus, whose
 /// membership rule is `prefixes` (the session's index-relative focus prefixes, read only through `in_focus`).

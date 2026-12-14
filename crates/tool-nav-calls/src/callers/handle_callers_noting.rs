@@ -6,11 +6,11 @@ use std::cell::RefCell;
 use serde_json::{Map, Value};
 
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::clamped_number;
-use ::tool_support::handlers::required_string;
-use ::tool_support::handlers::symbols::neighbour_answer_noting;
-use ::tool_support::handlers::symbols::NeighbourSide;
-use ::tool_support::tokens_saved::answer_noting_in_one_state;
+use tool_support_arguments::clamped_number;
+use tool_support_arguments::required_string;
+use tool_support_symbols::neighbour_answer_noting;
+use tool_support_symbols::NeighbourSide;
+use tool_support_savings::answer_noting_in_one_state;
 
 use super::callers_json_answer::callers_json_answer;
 use tool_nav_json::read_impact_args;

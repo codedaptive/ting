@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 use server_core::allowlist::ToolAllowlist;
-use tool_protocol::RepoAnchor;
+use root_api::RepoAnchor;
 use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use savings_fake::{Credit, TestSavings};
 use tool_explore::handlers::explore::{explore_definition, handle_explore};

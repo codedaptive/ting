@@ -8,6 +8,11 @@ publish.workspace = true
 kind = "test-support"
 
 [dependencies]
+root-memory = { path = "../root-memory" }
+root-api = { path = "../root-api" }
+shared-model = { path = "../shared-model" }
+source-model = { path = "../source-model" }
+serde_json.workspace = true
 graph-data = { path = "../graph-data" }
 search-memory = { path = "../search-memory" }
 graph-reader = { path = "../graph-reader" }
@@ -19,7 +24,7 @@ source-memory = { path = "../source-memory" }
 tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]
-shared = { path = "../shared" }
 search-api = { path = "../search-api", features = ["contracts"] }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+graph-api = { path = "../graph-api", features = ["contracts"] }

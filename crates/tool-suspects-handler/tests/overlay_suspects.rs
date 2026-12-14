@@ -1,11 +1,10 @@
-//! Suspect calls through a real overlay and its base.
+//! The handler sees the merged rows, including deletions made in the overlay.
 
 use serde_json::json;
-use shared::test_support::TempDir;
 use shared::{Edge, EdgeKind, FileRecord, Language, Node};
-use store::location::database_path;
-use store::{FileWrites, LayeredStore, Store, StoreBatch};
-use tool_support_project::IndexedProject;
+use graph_api::{FileWrites, NodeReads, EdgeReads, FileReads, StoreBatch};
+use graph_memory::MemoryGraph;
+use project_fake::FakeProject;
 
 fn node(id: &str, name: &str, path: &str) -> Node {
     serde_json::from_value(json!({
@@ -46,10 +45,7 @@ fn suspect(source: &str) -> Edge {
 
 #[test]
 fn zit_suspects_merge_base_and_overlay_and_hide_deleted_calls() {
-    let dir = TempDir::new("suspects-overlay");
-    let base = dir.path.join("base");
-    let overlay = dir.path.join("overlay");
-    let writer = Store::open_writer(&database_path(&base)).unwrap();
+    let layer = MemoryGraph::default();
     let nodes = [
         node("target", "Target", "target.ts"),
         node("base-caller", "BaseCaller", "base.ts"),
@@ -57,7 +53,7 @@ fn zit_suspects_merge_base_and_overlay_and_hide_deleted_calls() {
     ];
     let edges = [suspect("base-caller"), suspect("deleted-caller")];
     let files = [file("target.ts"), file("base.ts"), file("deleted.ts")];
-    writer
+    layer
         .write_batch(&StoreBatch {
             nodes: &nodes,
             edges: &edges,
@@ -65,12 +61,6 @@ fn zit_suspects_merge_base_and_overlay_and_hide_deleted_calls() {
             references: &[],
         })
         .unwrap();
-    writer.close().unwrap();
-    let layer = LayeredStore::create(
-        &database_path(&overlay),
-        Box::new(Store::open_reader(&database_path(&base)).unwrap()),
-    )
-    .unwrap();
     layer.delete_file_rows("deleted.ts").unwrap();
     let nodes = [node("overlay-caller", "OverlayCaller", "new.ts")];
     let edges = [suspect("overlay-caller")];
@@ -83,9 +73,12 @@ fn zit_suspects_merge_base_and_overlay_and_hide_deleted_calls() {
             references: &[],
         })
         .unwrap();
-    drop(layer);
-
-    let project = IndexedProject::open_overlay(&overlay, &[base.clone()]).unwrap();
+    let files = layer.all_files().unwrap();
+    let nodes = layer.nodes_by_ids(&["target", "base-caller", "deleted-caller", "overlay-caller"]).unwrap();
+    let edges = layer.edges_of_kind(&[]).unwrap();
+    let project = FakeProject::with_rows("/overlay", &StoreBatch {
+        files: &files, nodes: &nodes, edges: &edges, ..Default::default()
+    }).unwrap().over_base(Default::default(), vec!["overlay-caller".into()]);
     let result = tool_suspects_handler::handlers::suspects::handle_suspects(
         &project,
         json!({"limit":"all"}).as_object().unwrap(),

@@ -5,9 +5,9 @@ use serde_json::{Map, Value};
 
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::answer_json_judged_in_one_state;
-use ::tool_support::handlers::answer_judged_in_one_state;
-use ::tool_support::handlers::required_string;
+use tool_support_answers::answer_json_judged_in_one_state;
+use tool_support_answers::answer_judged_in_one_state;
+use tool_support_arguments::required_string;
 
 use super::impact_json_answer::impact_json_answer;
 use super::impact_parts::impact_parts;

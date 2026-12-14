@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use serde_json::json;
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::SessionCall;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;

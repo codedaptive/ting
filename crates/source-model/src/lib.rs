@@ -39,7 +39,7 @@ pub use hash_content::hash_content;
 pub use include_ignored_pattern_for::include_ignored_pattern_for;
 pub use include_static_roots::include_static_roots;
 pub use index_folder_from::index_folder_from;
-pub use indexed_hash_input::indexed_hash_input;
+pub use indexed_hash_input::{indexed_hash, indexed_hash_input};
 pub use indexed_text::indexed_text;
 pub use is_index_folder::is_index_folder;
 pub use is_valid_utf8::is_valid_utf8;

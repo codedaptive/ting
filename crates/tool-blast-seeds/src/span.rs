@@ -1,6 +1,6 @@
 //! `Span`: a symbol with its line bounds, as seeding compares them.
 
-use tool_support::queries_shared::BlastNode;
+use tool_support_edges::BlastNode;
 
 /// A symbol and the first and last line of its span (the fork's `Span`, blast.ts:155).
 #[derive(Debug, Clone)]

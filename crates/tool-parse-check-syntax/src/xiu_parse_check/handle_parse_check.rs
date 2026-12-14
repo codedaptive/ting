@@ -2,7 +2,7 @@
 
 use super::parse_check_json;
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::{error_result, required_string};
+use tool_support_arguments::{error_result, required_string};
 use serde_json::{Map, Value};
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use std::path::Path;
 /// length bound. With a `root`, the language is detected as the indexer detects it: with the extension mappings of
 /// the ccting.json at `root` and `root` as the project directory. With none, it is detected from `path` and
 /// `content` alone. `projectPath` is not read here: the caller picks `root` from it.
-pub fn handle_parse_check(args: &Map<String, Value>, root: Option<&Path>) -> ToolResult {
+pub fn handle_parse_check(args: &Map<String, Value>, root: Option<(&Path, &dyn source_api::SourceSettings)>) -> ToolResult {
     let path = match required_string(args, "path") {
         Ok(path) => path,
         Err(refusal) => return refusal,
@@ -20,11 +20,11 @@ pub fn handle_parse_check(args: &Map<String, Value>, root: Option<&Path>) -> Too
         return error_result("content must be a string");
     };
     let answer = match root {
-        Some(root) => {
-            let overrides = ::source_files::load_extension_overrides(root);
-            ::extract::parse_check(path, content, Some(&overrides), Some(root))
+        Some((root, settings)) => {
+            let overrides = settings.load_scan_config(root).overrides;
+            extract_check::parse_check(path, content, Some(&overrides), Some(root))
         }
-        None => ::extract::parse_check(path, content, None, None),
+        None => extract_check::parse_check(path, content, None, None),
     };
     ToolResult::text(parse_check_json(&answer).to_string())
 }

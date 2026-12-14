@@ -5,6 +5,11 @@ use source_model::merge_patterns;
 use std::{io, path::Path};
 
 impl MemorySource {
+    /// Remove a file or link without touching its target or any children.
+    pub fn remove(&mut self, path: &Path) -> bool {
+        self.files.remove(path).is_some() || self.links.remove(path).is_some()
+    }
+
     /// Update a file through an open project. Follow links and leave the tree structure intact.
     pub fn overwrite(&self, path: &Path, bytes: impl Into<Vec<u8>>, modified_at: i64) -> io::Result<()> {
         *self.entry(path)?.write().unwrap() = (bytes.into(), modified_at);

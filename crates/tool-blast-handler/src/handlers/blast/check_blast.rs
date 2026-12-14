@@ -1,7 +1,7 @@
 //! `check_blast`: a blast call's checks and git reads, done before its read of the index.
 
 use super::{resolve_depth, BlastArgs, CheckedBlast};
-use ::tool_support::queries_shared::{changed_files, ref_exists};
+use tool_support_diff::{changed_files, ref_exists};
 use std::path::Path;
 use ccvcslib::Vcs;
 

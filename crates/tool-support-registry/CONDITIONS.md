@@ -1,7 +1,6 @@
 # tool-support-registry
 
 - Admit call root picks and refuses in fork order → tests/cases/admit_call_root.rs::admit_call_root_picks_and_refuses_in_fork_order
-- Call data folder is the clis folder only on a CLI call → tests/cases/call_data_folder.rs::call_data_folder_is_the_clis_folder_only_on_a_cli_call
 - ProjectTool advertises the checkpoint arguments alongside the tool schema → tests/cases/project_tool_call.rs::project_tool_definition_includes_answer_checkpoint_properties
 - Tool fresh session syncs and ends with fresh checkpoint → tests/cases/project_tool_call.rs::tool_fresh_session_syncs_and_ends_with_fresh_checkpoint
 - Tool fresh bare call reports read only → tests/cases/project_tool_call.rs::tool_fresh_bare_call_reports_read_only

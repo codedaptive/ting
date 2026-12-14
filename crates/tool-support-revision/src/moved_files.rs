@@ -1,7 +1,7 @@
 //! `moved_files`: which of an answer's used files differ between the recorded revision and the working tree.
 
 use ::ccvcslib::{ChangeKind, ChangesSince, Revision, Vcs};
-use shared::FileRecord;
+use shared_model::FileRecord;
 use std::collections::HashSet;
 use std::path::Path;
 

@@ -106,7 +106,7 @@ pub mod registry {
     #[cfg(feature = "test-support")]
     pub use tool_support_registry::index_root_fixture_tests;
     pub use tool_support_registry::{
-        admit_call_root, call_data_folder, not_indexed_text, project_answer, project_tool, refuse_path_argument,
+        admit_call_root, not_indexed_text, project_answer, project_tool, refuse_path_argument,
         refuse_sensitive_path, ProjectAnswer, ProjectTool,
     };
 }

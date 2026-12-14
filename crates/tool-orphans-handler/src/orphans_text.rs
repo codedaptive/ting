@@ -47,7 +47,7 @@ pub(super) fn orphans_text<'a>(
     }
     let (outcome, stale) = match outcome? {
         StateRead::Read { value: (value, used), states } => {
-            (StateRead::Read { value, states }, stale_files(project.root(), &used))
+            (StateRead::Read { value, states }, stale_files(project, &used))
         }
         StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
     };

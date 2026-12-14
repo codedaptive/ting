@@ -34,3 +34,24 @@ fn edits_require_an_existing_file() {
     }
     assert!(tree.entry_missing(Path::new("/missing")));
 }
+
+#[test]
+fn linked_roots_and_removals() {
+    let mut tree = MemorySource::default();
+    let root = Path::new("/alias");
+    let target = Path::new("/tree/src/lib.rs");
+    tree.insert(target, "text", 1);
+    tree.symlink(root, "/tree");
+    tree.symlink("/tree/away", "/other");
+    tree.insert("/other/lib.rs", "outside", 2);
+    assert_eq!(tree.path_within_root(root, "."), Some("/tree".into()));
+    assert_eq!(tree.path_within_root(root, "src/lib.rs").as_deref(), Some(target));
+    assert_eq!(tree.read_unbounded_source(&root.join("src/lib.rs")).unwrap(), b"text");
+    assert_eq!(tree.path_within_root(root, "away/lib.rs"), None);
+    assert!(tree.remove(root));
+    assert!(tree.stat(target).is_ok());
+    assert!(!tree.remove(Path::new("/tree/src")));
+    assert!(tree.remove(target));
+    assert!(tree.entry_missing(target));
+    assert!(!tree.remove(target));
+}

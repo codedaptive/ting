@@ -1,19 +1,19 @@
 //! `answer_imports`: Xiu's C2 answer, each import statement in one file (server spec rules 54, 57 and 63).
 
-use super::on_disk::{on_disk, OnDisk};
+use tool_support_xiu::source_file::SourceFile;
 use super::answer_missing::answer_missing;
 use super::imports_json;
 use crate::xiu_module_path::{inside_root, unsupported_json};
-use ::extract::xiu_reads::{imports, ImportsAnswer};
+use extract_imports::{imports, ImportsAnswer};
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::shared::{FileRecord, Language};
-use ::source_files::detect_language;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED,
-};
-use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
+use shared_model::{FileRecord, Language};
+use tool_support_state::{stale_files, used_records};
+use tool_support_completeness::Completeness;
+use tool_support_revision::{bytes_hash, catch_up, is_stale};
+use tool_support_xiu::{files_json, indexes_path, NOT_INDEXED};
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
+use tool_support_arguments::required_string;
 use serde_json::{json, Map, Value};
 use std::path::Path;
 
@@ -38,19 +38,19 @@ pub fn answer_imports(
         Err(error) => return error,
     };
     let root = project.root();
-    let Some(rel) = inside_root(root, file) else {
+    let Some(rel) = inside_root(project, file) else {
         return no_file(file, root);
     };
-    let Some(mut on_file) = on_disk(root, file) else {
+    let Some(mut on_file) = SourceFile::read(project, file) else {
         return miss(project, file, &rel, fresh_sync);
     };
     if let (Some(fresh_sync), Some((record, Language::Rust | Language::Python))) =
         (fresh_sync, indexed_language(project, &on_file))
     {
-        if is_stale(record.as_ref(), &on_file.0) {
+        if is_stale(project.sources(), record.as_ref(), &on_file.path) {
             catch_up(project, fresh_sync);
-            let Some(reread) = on_disk(root, file) else {
-                return miss(project, file, &on_file.1, None);
+            let Some(reread) = SourceFile::read(project, file) else {
+                return miss(project, file, &on_file.key, None);
             };
             on_file = reread;
         }
@@ -58,13 +58,13 @@ pub fn answer_imports(
     answer_json_in_one_state(project, |project| {
         let value = read_imports(project, &on_file);
         let used = match value.get("files") {
-            Some(_) => used_records(project, [on_file.1.as_str()]),
+            Some(_) => used_records(project, [on_file.key.as_str()]),
             None => Vec::new(),
         };
         OneStateAnswer::Answer {
             body: serde_json::to_string_pretty(&value).unwrap_or_default(),
             tail: String::new(),
-            completeness: (!stale_files(project.root(), &used).is_empty()).then(Completeness::default),
+            completeness: (!stale_files(project, &used).is_empty()).then(Completeness::default),
             used,
         }
     })
@@ -77,8 +77,8 @@ pub fn answer_imports(
 /// and a fresh one each import statement of its bytes; the hash and the statements come from those same bytes. The
 /// `not_indexed`, stale and fresh answers carry `files` (`files_json` of the file) as the last of their own keys;
 /// `unsupported` carries none.
-fn read_imports(project: &dyn ProjectHandle, on_file: &OnDisk) -> Value {
-    let (path, rel, bytes) = on_file;
+fn read_imports(project: &dyn ProjectHandle, on_file: &SourceFile) -> Value {
+    let SourceFile { path, key: rel, bytes } = on_file;
     let hash = bytes_hash(bytes);
     let (record, language) = match indexed_language(project, on_file) {
         None => return with_files(project, imports_json(rel, Some(&hash), false, Some(NOT_INDEXED), &[]), rel),
@@ -87,7 +87,7 @@ fn read_imports(project: &dyn ProjectHandle, on_file: &OnDisk) -> Value {
     if !matches!(language, Language::Rust | Language::Python) {
         return unsupported_json(language.as_str());
     }
-    let stale = is_stale(record.as_ref(), path);
+    let stale = is_stale(project.sources(), record.as_ref(), path);
     let found = match record.filter(|_| !stale) {
         Some(record) => match imports(&String::from_utf8_lossy(bytes), record.language) {
             ImportsAnswer::Imports(found) => found,
@@ -100,15 +100,16 @@ fn read_imports(project: &dyn ProjectHandle, on_file: &OnDisk) -> Value {
 
 /// The index record of `on_file` with the language it is read as: the record's language, else the one detected from
 /// its name and content. None when it has no record and Tessera does not index it (`indexes_path`).
-fn indexed_language(project: &dyn ProjectHandle, (_, rel, bytes): &OnDisk) -> Option<(Option<FileRecord>, Language)> {
+fn indexed_language(project: &dyn ProjectHandle, source: &SourceFile) -> Option<(Option<FileRecord>, Language)> {
     let root = project.root();
+    let SourceFile { key: rel, bytes, .. } = source;
     match project.graph().file_by_path(rel).ok().flatten() {
         Some(record) => {
             let language = record.language;
             Some((Some(record), language))
         }
-        None if !indexes_path(root, rel) => None,
-        None => Some((None, detect_language(rel, Some(&String::from_utf8_lossy(bytes)), None, Some(root)))),
+        None if !indexes_path(project, rel) => None,
+        None => Some((None, project.sources().detect_language(root, rel, Some(&String::from_utf8_lossy(bytes)), None))),
     }
 }
 
@@ -118,11 +119,11 @@ fn with_files(project: &dyn ProjectHandle, mut value: Value, rel: &str) -> Value
     value
 }
 
-/// The answer for `file`, inside the root as the key `rel`, when `on_disk` reads no bytes of it: the `not_found` miss
+/// The answer for `file`, inside the root as the key `rel`, when `SourceFile::read` reads no bytes of it: the `not_found` miss
 /// for a path that is on disk (no readable regular file), else `answer_missing` with `fresh_sync`.
 fn miss(project: &dyn ProjectHandle, file: &str, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
     let root = project.root();
-    if root.join(rel).exists() {
+    if project.sources().path_within_root(root, rel).is_some() {
         return no_file(file, root);
     }
     answer_missing(project, rel, fresh_sync)

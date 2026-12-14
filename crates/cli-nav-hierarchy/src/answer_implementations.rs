@@ -78,7 +78,7 @@ pub fn answer_implementations(
         Found::Types { used, .. } => used.as_slice(),
         Found::Nothing(_) | Found::NotAType(_) => &[],
     };
-    let stale = stale_files(project.root(), used);
+    let stale = stale_files(project, used);
     let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     let (filtered_out, collected) = match found {
         Found::Nothing(names) => {

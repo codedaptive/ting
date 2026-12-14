@@ -2,8 +2,8 @@
 
 use serde_json::{json, Value};
 
-use ::tool_support::handlers::project_path_property::project_path_property;
-use ::tool_support::handlers::read_only_annotations::read_only_annotations;
+use tool_support_arguments::project_path_property::project_path_property;
+use tool_support_arguments::read_only_annotations::read_only_annotations;
 
 /// The fork's entry in its `tools` list: name, description (the fork's, plus that confidence ranks how an edge was
 /// bound, not a probability: SPEC-codegraph-server rule 51), the input schema (`symbol`, `file`, `depth`, `format`,

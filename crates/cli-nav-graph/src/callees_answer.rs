@@ -52,7 +52,7 @@ pub(super) fn callees_answer(
         StateRead::Read { value: (found, used), states } => (found, used, states),
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };
-    let stale = stale_files(project.root(), &used);
+    let stale = stale_files(project, &used);
     let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     let answer = match found {
         Ok(answer) => answer,

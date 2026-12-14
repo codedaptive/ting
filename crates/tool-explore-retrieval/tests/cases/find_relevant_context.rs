@@ -72,7 +72,7 @@ fn search_failure_reaches_the_caller() {
     let nodes = [node("payment", NodeKind::Class, "PaymentService", "PaymentService", "src/pay.rs", Language::Rust, 1)];
     let rows = graph_api::StoreBatch { nodes: &nodes, ..Default::default() };
     let mut project = FakeProject::with_rows("/fixture", &rows).unwrap();
-    project.search.fail_context_search("context sidecar unavailable");
+    project.search_mut().fail_context_search("context sidecar unavailable");
     let error = find_relevant_context(&project, "PaymentService", &Default::default()).unwrap_err();
     assert_eq!(error, "context sidecar unavailable");
 }

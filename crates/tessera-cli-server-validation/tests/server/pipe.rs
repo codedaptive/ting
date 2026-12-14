@@ -3,7 +3,7 @@ use project_fake::open_fake_project;
 use server_core_projects::projects::OpenProjects;
 use server_host_session::engine::Engine;
 
-fn session(anchor: Option<tool_protocol::RepoAnchor>, focus: &[String], registry: ToolRegistry) -> Session {
+fn session(anchor: Option<root_api::RepoAnchor>, focus: &[String], registry: ToolRegistry) -> Session {
     Session::shared(
         anchor,
         focus,
@@ -30,7 +30,7 @@ pub(super) fn the_server_answers_a_client_over_a_pipe() {
         .map(|s| s.to_string())
         .collect();
     let mut client = Client::start(session(
-        Some(resolve_repo_anchor(&repo.join("src"))),
+        Some(resolve_repo_anchor(&server_core_projects::DiskRoots, &repo.join("src"))),
         &focus,
         registry,
     ));

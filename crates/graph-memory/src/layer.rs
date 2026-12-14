@@ -34,6 +34,7 @@ impl IndexLayer for MemoryGraph {
     }
 
     fn last_indexed_at(&self) -> Result<Option<i64>> {
+        self.check_pin()?;
         Ok(self.rows().files.values().map(|f| f.indexed_at).max())
     }
 }

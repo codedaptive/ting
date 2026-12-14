@@ -1,19 +1,8 @@
-use tool_grep_handler::{grep_definition, GrepTool, handle_grep};
-use ::server_core_allowlist::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
-use ::server_core_projects::projects::OpenProjects;
-use ::server_core_projects::projects::ProjectOpener;
-use ::tool_protocol::SessionCall;
+use tool_grep_handler::{grep_definition, GrepTool};
+use tool_grep_query::handle_grep;
 use ::tool_protocol::Tool;
-use ::tool_protocol::ToolCall;
-use ::shared::test_repo::init_repo;
-use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::registry::ProjectTool;
+use tool_support_registry::ProjectTool;
 use serde_json::json;
-use std::sync::{Arc, Mutex};
 
 #[test]
 fn grep_definition_includes_answer_checkpoint_properties() {
@@ -34,16 +23,22 @@ fn grep_definition_includes_answer_checkpoint_properties() {
     assert_eq!(tool.definition(), expected);
 }
 
+
 #[test]
-fn rit_bare_call_and_builder_session_use_their_own_index_selection() {
-    let tmp = TempDir::new("grep-builder-selection");
-    let outer = init_repo(&tmp.join("outer"));
-    Store::open_writer(&database_path(&outer))
-        .unwrap()
-        .close()
-        .unwrap();
-    let inner = init_repo(&outer.join("inner"));
-    let path = inner.join("src/missing");
+fn bare_call_with_no_index_does_not_open_a_project() {
+    use root_api::RepoAnchor;
+    use tool_protocol::{ToolCall};
+    use std::sync::Arc;
+    let dir = shared::test_support::TempDir::new("grep-no-index");
+    let root = dir.path.clone();
+    let projects = Arc::new(project_fake::Table::default());
+    let call = ToolCall {
+        project_path: root.clone(),
+        focus: vec![],
+        args: json!({}).as_object().unwrap().clone(),
+        anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
+        projects: projects.clone(),
+    };
     let tool = GrepTool {
         project: ProjectTool {
             name: "grep",
@@ -52,37 +47,7 @@ fn rit_bare_call_and_builder_session_use_their_own_index_selection() {
             worktree_notice: true,
         },
     };
-    for builder in [None, Some(false), Some(true)] {
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
-        let projects = Arc::new(OpenProjects::new(opener, None));
-        let call = ToolCall {
-            project_path: path.clone(),
-            focus: vec![],
-            args: json!({"pattern":"("}).as_object().unwrap().clone(),
-            anchor: RepoAnchor {
-                launch_dir: outer.clone(),
-                root: outer.clone(),
-                common_dir: None,
-            },
-            projects: projects.clone(),
-        };
-        let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
-        let result = match builder {
-            None => tool.call(&call),
-            Some(has_builder) => {
-                tool.call_in_session(&call, &SessionCall::new(&slot, has_builder, &allowlist))
-            }
-        }
-        .unwrap();
-        if builder == Some(true) {
-            assert!(result.content[0]
-                .text
-                .starts_with(&format!("The project at {} isn't indexed", path.display())));
-            assert!(projects.roots().is_empty());
-        } else {
-            assert_eq!(projects.roots(), [outer.clone()]);
-            assert!(result.content[0].text.contains("invalid pattern"));
-        }
-    }
+    let result = tool.call(&call).unwrap();
+    assert!(result.content[0].text.starts_with(&format!("The project at {} isn't indexed", root.display())));
+    assert!(projects.opens.lock().unwrap().is_empty());
 }

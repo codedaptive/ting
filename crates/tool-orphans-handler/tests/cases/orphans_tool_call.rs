@@ -18,29 +18,12 @@ fn orphans_definition_includes_answer_checkpoint_properties() {
 // Pin the root through trusted session context. Normal root selection probes a physical index.
 mod integration {
     use super::*;
-    use tool_protocol::{ProjectHandle, Projects, RepoAnchor, SessionCall, ToolCall};
-    use project_fake::session::{remove_pending, Listing, RecordingSync};
+    use tool_protocol::{SessionCall, ToolCall};
+    use project_fake::session::{pending_call, remove_pending, Listing, RecordingSync};
     use shared::test_repo::git;
     use shared::test_support::TempDir;
-    use project_fake::FakeProject;
-    use graph_api::StoreBatch;
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
     use std::sync::{Arc, Mutex};
-
-    struct Fixture;
-
-    impl Projects for Fixture {
-        fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
-            self.open_in(root, None)
-        }
-
-        fn open_in(&self, root: &Path, folder: Option<&str>) -> Result<Arc<dyn ProjectHandle>, String> {
-            if root.ends_with("closed") || !matches!(folder, None | Some("other")) {
-                return Err("unavailable".into());
-            }
-            Ok(Arc::new(FakeProject::with_rows(root, &StoreBatch::default()).unwrap()))
-        }
-    }
 
     const LISTING: Listing<'static> = Listing(&["orphans"]);
 
@@ -49,14 +32,7 @@ mod integration {
         let root = tmp.path.clone();
         git(&root, &["init", "-q"]);
         git(&root, &["commit", "--allow-empty", "-q", "-m", "init"]);
-        std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
-        let call = ToolCall {
-            project_path: root.clone(),
-            focus: vec![],
-            args: json!({"base": "HEAD", "fresh": true}).as_object().unwrap().clone(),
-            anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
-            projects: Arc::new(Fixture),
-        };
+        let call = pending_call(&root, json!({"base": "HEAD", "fresh": true}));
         let tool = OrphansTool { project: ProjectTool {
             name: "orphans", definition: orphans_definition, answer: |p, a, _| fixture_answer(p, a), worktree_notice: true,
         }};
@@ -66,11 +42,8 @@ mod integration {
     #[test]
     fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::new(remove_pending), &fresh_fixture().1,
-            std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::new(remove_pending);
         let slot = Mutex::new(None);
-        tool_protocol::contracts::projects(&Fixture, &root);
         tool_protocol::contracts::tool_listing(&LISTING, &["orphans"]);
         let session = SessionCall::new(&slot, true, &LISTING).with_cli_index_root(&root).with_fresh_sync(&sync);
 
@@ -98,8 +71,11 @@ mod integration {
 
     #[test]
     fn bare_call_requires_an_index_before_opening_the_project() {
-        let (_tmp, root, call, tool) = fresh_fixture();
+        let (_tmp, root, mut call, tool) = fresh_fixture();
+        let table = Arc::new(project_fake::Table::default());
+        call.projects = table.clone();
         let result = tool.call(&call).unwrap();
+        assert!(table.opens.lock().unwrap().is_empty());
         assert!(!result.is_error);
         assert_eq!(result.content[0].text, tool_support_registry::not_indexed_text(&root));
     }

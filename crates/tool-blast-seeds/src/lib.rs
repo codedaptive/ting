@@ -7,6 +7,6 @@ mod segment_owners;
 mod set_aside_lines;
 mod span;
 mod span_bounds;
-use tool_support::queries_shared::BlastStore;
+use tool_support_edges::BlastStore;
 pub use file_seeds::FileSeeds;
 pub use seeds_for_file::seeds_for_file;

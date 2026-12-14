@@ -3,15 +3,17 @@
 
 use super::other_language::other_language;
 use super::{inside_root, module_path_json, unsupported};
-use ::graph::disk::path_within_root;
 use ::resolve_paths::module_path;
 use ::resolve_base_store::StoreContext;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::shared::FileRecord;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::handlers::xiu::{bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED};
-use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
+use shared_model::FileRecord;
+use tool_support_state::{stale_files, used_records};
+use tool_support_completeness::Completeness;
+use tool_support_revision::{bytes_hash, catch_up, is_stale};
+use tool_support_xiu::{files_json, indexes_path, NOT_INDEXED};
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
+use tool_support_arguments::required_string;
 use serde_json::{json, Map, Value};
 use std::cell::OnceCell;
 use std::path::Path;
@@ -46,7 +48,7 @@ pub fn answer_module_path(
         return unsupported(project, language);
     }
     let root = project.root();
-    let Some(rel) = inside_root(root, file) else {
+    let Some(rel) = inside_root(project, file) else {
         return ToolResult::text(
             json!({
                 "file": file,
@@ -59,16 +61,15 @@ pub fn answer_module_path(
     // `indexes_path` scans the root for a file on disk, so it runs at most once per call, and only when a file has
     // no record.
     let indexable = OnceCell::new();
-    let indexes = || *indexable.get_or_init(|| indexes_path(root, &rel));
+    let indexes = || *indexable.get_or_init(|| indexes_path(project, &rel));
     if let Some(fresh_sync) = fresh_sync {
         let record = project.graph().file_by_path(&rel).ok().flatten();
-        if stale(record.as_ref(), &root.join(&rel), indexes) {
+        if stale(project, record.as_ref(), &root.join(&rel), indexes) {
             catch_up(project, fresh_sync);
         }
     }
-    let hash = path_within_root(root, file)
-        .filter(|path| path.is_file())
-        .and_then(|path| std::fs::read(path).ok())
+    let hash = project.sources().path_within_root(root, file)
+        .and_then(|path| project.sources().read_unbounded_source(&path).ok())
         .map(|bytes| bytes_hash(&bytes));
     answer_json_in_one_state(project, |project| {
         let used = used_records(project, [rel.as_str()]);
@@ -76,7 +77,7 @@ pub fn answer_module_path(
         OneStateAnswer::Answer {
             body: serde_json::to_string_pretty(&value).unwrap_or_default(),
             tail: String::new(),
-            completeness: (!stale_files(project.root(), &used).is_empty()).then(Completeness::default),
+            completeness: (!stale_files(project, &used).is_empty()).then(Completeness::default),
             used,
         }
     })
@@ -84,10 +85,10 @@ pub fn answer_module_path(
 
 /// Whether the file at `path` is behind the index: its `record` differs from the disk (`is_stale`), or there is no
 /// record and the file is on disk and Tessera indexes it (`indexes`).
-fn stale(record: Option<&FileRecord>, path: &Path, indexes: impl Fn() -> bool) -> bool {
+fn stale(project: &dyn ProjectHandle, record: Option<&FileRecord>, path: &Path, indexes: impl Fn() -> bool) -> bool {
     match record {
-        Some(record) => is_stale(Some(record), path),
-        None => path.is_file() && indexes(),
+        Some(record) => is_stale(project.sources(), Some(record), path),
+        None => project.sources().stat(path).is_ok() && indexes(),
     }
 }
 
@@ -110,7 +111,7 @@ fn read_module_path(
             value
         }
         None => {
-            let context = StoreContext::new(project.graph(), project.root());
+            let context = StoreContext::with_sources(project.graph(), project.root(), project.sources());
             module_path_json(rel, hash, language, module_path(&context, rel, language).as_ref())
         }
     };

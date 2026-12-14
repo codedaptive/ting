@@ -3,10 +3,11 @@
 use super::area_signal::area_signal;
 use super::coarsen::{coarsen, MAX_AREAS};
 use super::{dir_label, Area, BlastStore, Module};
-use shared::locale_compare;
+use shared_text::locale_compare;
 use std::collections::{BTreeSet, HashMap, HashSet};
-use store::StoreError;
-use tool_support::queries_shared::{BlastNode, ChangedFile, TEST_PATH};
+use graph_api::GraphError;
+use tool_support_edges::{BlastNode, TEST_PATH};
+use tool_support_diff::ChangedFile;
 
 /// The fork's `changedAreas` (blast.ts:431-512): groups the changed files of `seed_nodes` (path, walk seeds; in
 /// the order the files were walked) into directory areas, folded to MAX_AREAS, and works out whether each one's
@@ -24,7 +25,7 @@ pub(crate) fn changed_areas(
     changed: &[ChangedFile],
     seed_nodes: &[(String, Vec<BlastNode>)],
     modules: &[Module],
-) -> Result<Vec<Area>, StoreError> {
+) -> Result<Vec<Area>, GraphError> {
     let changed_tests: HashSet<&str> = changed
         .iter()
         .map(|c| c.path.as_str())

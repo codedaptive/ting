@@ -3,6 +3,6 @@ use project_fake::FakeProject;
 #[test]
 fn overlay_has_no_unheld_paths() {
     let project = FakeProject::new("/fixture");
-    let project = project.over_base(vec!["top".into()]);
+    let project = project.over_base(Default::default(), vec!["top".into()]);
     assert_eq!(tool_support_completeness::unheld_paths(&project), Default::default());
 }

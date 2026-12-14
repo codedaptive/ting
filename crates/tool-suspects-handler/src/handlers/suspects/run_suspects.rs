@@ -5,7 +5,7 @@ use tool_suspects_rank::{Suspect, SuspectOptions};
 use tool_suspects_report::{format_suspects, suspects_json_text};
 use tool_suspects_store::find_suspects;
 use resolve_base_model::context::ResolutionContext;
-use store::StoreError;
+use graph_api::GraphError;
 
 /// The body of the fork's `suspectsTool.handle` for checked `args`: the ranked suspects (`find_suspects`, at most
 /// `limit` targets with at most `max_edges_per_target` edges each) and their report in `args.format`
@@ -15,7 +15,7 @@ pub fn run_suspects(
     reads: &dyn graph_api::NodeEdges,
     context: &dyn ResolutionContext,
     args: &SuspectsArgs,
-) -> Result<(Vec<Suspect>, String), StoreError> {
+) -> Result<(Vec<Suspect>, String), GraphError> {
     let options = SuspectOptions {
         limit: args.limit.map(saturating_usize),
         max_edges_per_target: saturating_usize(args.max_edges_per_target),

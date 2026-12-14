@@ -14,3 +14,4 @@
 - Grep index returns v8 pattern error before search → tests/contracts/grep_index.rs::grep_index_returns_v8_pattern_error_before_search
 - Line only languages are exactly the fork set → tests/contracts/is_line_only_language.rs::line_only_languages_are_exactly_the_fork_set
 - Empty index has no groups → tests/project_handle.rs::empty_index_has_no_groups
+- A pre-epoch time recorded as zero takes the equal-stamp path only for a zero row → tests/contracts/file_matches_row.rs::pre_epoch_mtime_matches_the_indexers_zero_stamp

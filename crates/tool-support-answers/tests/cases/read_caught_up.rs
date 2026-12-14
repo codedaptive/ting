@@ -1,27 +1,22 @@
 use ::tool_protocol::FreshSync;
-use project_fake::session::{restore_source, RecordingSync};
-use ::shared::{FileRecord, Language};
-use source_model::hash_content;
+use project_fake::session::RecordingSync;
+use ::shared_model::{FileRecord, Language};
 use std::path::Path;
 use tool_support_answers::{one_state_text, read_caught_up, OneStateAnswer};
-use tool_support_project::test_project::{file_record, TestProject};
+use project_fake::{FakeProject, record};
 
 const INDEXED: &str = "fn a() {}\n";
 
-/// A project indexing `src/a.rs` as `INDEXED`, with `on_disk` written there.
-fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
-    let record = FileRecord { content_hash: hash_content(INDEXED), ..file_record("src/a.rs", Language::Rust, 1) };
-    let test_project = TestProject::with_rows(label, &[], &[], std::slice::from_ref(&record), false);
-    std::fs::create_dir_all(test_project.root().join("src")).unwrap();
-    std::fs::write(test_project.root().join("src/a.rs"), on_disk).unwrap();
-    (test_project, record)
+fn project(label: &str, current: &str) -> (FakeProject, FileRecord) {
+    let row = record("src/a.rs", Language::Rust, INDEXED, 1);
+    let rows = graph_api::StoreBatch { files: std::slice::from_ref(&row), ..Default::default() };
+    let mut project = FakeProject::with_rows(Path::new("/repo").join(label), &rows).unwrap();
+    project.put("src/a.rs", current);
+    (project, row)
 }
 
 #[test]
 fn read_caught_up_catch_up_rows_and_stale_fallback() {
-    tool_protocol::contracts::fresh_sync::immediate(
-        &RecordingSync::new(restore_source("src/a.rs", INDEXED, false)), Path::new("/repo"), Ok(1),
-    );
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, answer)
         (
@@ -48,9 +43,14 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
         ),
     ];
     for (row, (name, on_disk, catches_up, syncs, expected)) in rows.into_iter().enumerate() {
-        let (test_project, record) = project(&format!("caught-up-{row}"), on_disk);
-        let opened = test_project.open();
-        let sync = catches_up.map(|catches_up| RecordingSync::new(restore_source("src/a.rs", INDEXED, catches_up)));
+        let (opened, record) = project(&format!("caught-up-{row}"), on_disk);
+        let sources = &opened.sources;
+        let sync = catches_up.map(|catches_up| RecordingSync::new(move |root| {
+            if catches_up {
+                sources.overwrite(&root.join("src/a.rs"), INDEXED, 1000).unwrap();
+            }
+            Ok(usize::from(catches_up))
+        }));
         let mut reads = 0;
         let result = match read_caught_up(&opened, false, sync.as_ref().map(|s| s as &dyn FreshSync), |_| {
             reads += 1;

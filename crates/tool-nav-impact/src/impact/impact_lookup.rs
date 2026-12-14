@@ -1,9 +1,9 @@
 //! `ImpactLookup`: what `look_up_impact` read for one `impact` call, before either answer form prints it.
 
-use ::graph::graph::symbol_lookup::DefinitionGroups;
-use ::graph::graph::traversal::Subgraph;
-use ::shared::FileRecord;
-use ::tool_support::completeness::Completeness;
+use graph_lookup::DefinitionGroups;
+use graph_traversal::Subgraph;
+use shared_model::FileRecord;
+use tool_support_completeness::Completeness;
 
 /// A symbol's definitions and their impact radii, or that it was not found. `depth` is the walk's depth (1..=10) and
 /// `file` the call's `file` argument in both cases.

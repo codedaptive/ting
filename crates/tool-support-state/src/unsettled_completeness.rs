@@ -1,6 +1,6 @@
 //! `unsettled_completeness`: the judgement of an answer whose every read saw the index change.
 
-use ::store::STATE_READ_TRIES;
+use store_types::STATE_READ_TRIES;
 
 use tool_support_completeness::{reason_details, Completeness, ReasonKind};
 

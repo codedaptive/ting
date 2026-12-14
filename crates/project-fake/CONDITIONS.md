@@ -12,7 +12,30 @@ The [project contracts](../tool-protocol/CONDITIONS.md#open-project) run in test
 - Seeding an overlay exposes the supplied ids in the merged project → tests/projects.rs::overlay_project
 
 - over_base accepts an empty changed-id list without losing the base → tests/projects.rs::unchanged_overlay
-- The handle exposes the configured search failure → tests/projects.rs::failed_search
+
+- FakeProject::seeded with seeded rows agrees across traversal, graph, search and source reads → tests/project.rs::live_views
+- FakeProject::new with zero writes and no sidecar gives an unrecorded index → tests/project.rs::first_build
+- FakeProject::stamp changes completion without replacing the index → tests/project.rs::live_views
+- FakeProject::finish publishes new rows and completes the first job → tests/project.rs::first_build
+- An empty replacement clears all views and preserves the sidecar → tests/project.rs::live_views
+- A second replacement fails without advancing writes → tests/project.rs::live_views
+- Table::register separates roots and folders and records rejected opens → tests/project.rs::selected_folders
+- Registering a replacement changes only the selected entry → tests/project.rs::selected_folders
+- node preserves identity, language and source location → tests/project.rs::live_views
+- record hashes nonempty text and records its byte count → tests/project.rs::live_views
+- record accepts empty files without symbols → tests/project.rs::first_build
+- edge retains the call site and object evidence → tests/project.rs::first_build
+- edge omits non-object evidence → tests/project.rs::first_build
+- Observed runs the node and edge contracts with failures disabled → tests/project.rs::observed_reads
+- Observed records frontiers and document lookups even when a selected lookup fails → tests/project.rs::observed_reads
+- FakeProject::put creates and replaces bytes in memory without a disk write or index change → tests/project.rs::working_copy
+- Observed seeds once and respects later deletions → tests/project.rs::observed_reads
+- pending_call registers an empty index at the given root and preserves the arguments → tests/project.rs::pending_edit
+- revert_edit removes one pending file, then reports zero when absent → tests/project.rs::pending_edit
+- revert_edit reports an error for an unremovable edit → tests/project.rs::pending_edit
+- Table::at registers only the supplied root in the default and alternate folders → tests/projects.rs::opens
+- Publishing a new overlay preserves the base and layer ids → tests/projects.rs::overlay_project
+- search_mut exposes failures on both initial and replacement snapshots → tests/projects.rs::failed_search
 
 The [tool protocol contracts](../tool-protocol/CONDITIONS.md) also run against these session fixtures.
 

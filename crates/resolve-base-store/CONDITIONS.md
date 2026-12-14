@@ -24,3 +24,6 @@
 - Default and disabled caches satisfy the shared ResolutionContext contract → tests/graph.rs::graph_context_reads
 - Only a disabled file memo repeats the underlying read → tests/graph.rs::graph_context_reads
 - StoreContext accepts graph and metadata reads through the same project graph → tests/graph.rs::graph_context_reads
+- with_sources reads module text and recognizes files and directories → tests/graph.rs::module_sources
+- with_sources refuses missing and lexically outside existence probes → tests/graph.rs::module_sources
+- with_sources returns no text for missing or invalid UTF-8 files → tests/graph.rs::module_sources

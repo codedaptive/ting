@@ -5,12 +5,12 @@
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
 use ::store::{location::database_path, Store};
 use ::tool_explore::handlers::explore::handle_explore::handle_explore;
-use ::tool_grep::handlers::grep::handle_grep::handle_grep;
+use ::tool_grep_query::handle_grep;
 use ::tool_nav::handlers::callees::handle_callees::handle_callees;
 use ::tool_nav::handlers::files::handle_files::handle_files;
 use ::tool_nav::handlers::search::handle_search::handle_search;

@@ -28,7 +28,7 @@ pub struct SessionCall<'a> {
     /// The data folder the CLI's raw `CCTING_DIR` names for a CLI command's tool call (server spec rule 39):
     /// `None` when the CLI had it unset, which resolves per root (as `Projects::open_in(root, None)` does),
     /// never as the server's own setting. Always `None` on an MCP session. The tools that open an index
-    /// (`answer_call`, grep) read it through tool-support's `call_data_folder` and open `cli_index_root` with
+    /// (`answer_call`, grep) read it through `project_roots::call_data_folder` and open `cli_index_root` with
     /// `open_in(root, cli_folder)`.
     pub cli_folder: Option<&'a str>,
     /// This session's tokens-saved state (`with_savings` lends it); `None`: no session state is reachable.

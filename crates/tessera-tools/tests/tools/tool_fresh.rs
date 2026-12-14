@@ -12,7 +12,7 @@ use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use ::store::location::database_path;
 use ::store::Store;

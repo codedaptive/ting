@@ -1,6 +1,6 @@
 //! `parse_check_json`: the JSON `parse_check` answers.
 
-use ::extract::{ParseCheckAnswer, UnsupportedReason};
+use extract_check::{ParseCheckAnswer, UnsupportedReason};
 use serde_json::{json, Value};
 
 /// `{"parses": true}`, or `{"parses": false, "errors": [{"line", "col", "message"}, ...]}` with the errors as

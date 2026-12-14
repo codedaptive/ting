@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 #[cfg(unix)]
 use std::time::SystemTime;
-use ::server_core_anchor::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::server_host_daemon::daemon::Daemon;
 use ::server_host_daemon::daemon::ServerPaths;
 use ::server_host_session::engine::Engine;

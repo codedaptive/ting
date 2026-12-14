@@ -1,6 +1,6 @@
 //! `symbols_in_definition`: the MCP definition of `symbols_in` (Xiu's A2).
 
-use ::tool_support::handlers::read_only_annotations;
+use tool_support_arguments::read_only_annotations;
 use serde_json::{json, Value};
 
 /// The definition of Xiu's A2 (server spec rules 33-36): every symbol of one file, with the read-only annotations

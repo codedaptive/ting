@@ -1,22 +1,13 @@
-use ::server_core_allowlist::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
-use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{SessionCall, Tool, ToolCall};
-use ::shared::test_repo::init_repo;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::registry::ProjectTool;
+use tool_support_registry::ProjectTool;
 use serde_json::json;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use tool_blast_handler::handlers::blast::{blast_definition, handle_blast, BlastTool};
 
-// Real git repositories and a real store: integration.
-mod integration {
+mod sessions {
     use super::*;
     use ::shared::test_repo::git;
-    use ::store::StoreBatch;
     use std::path::PathBuf;
 
     use project_fake::session::{remove_pending, RecordingSync};
@@ -26,22 +17,7 @@ mod integration {
         let root = tmp.path.clone();
         git(&root, &["init", "-q"]);
         git(&root, &["commit", "--allow-empty", "-q", "-m", "init"]);
-        let writer = Store::open_writer(&database_path(&root)).unwrap();
-        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-        writer.close().unwrap();
-        std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
-        let call = ToolCall {
-            project_path: root.clone(),
-            focus: vec![],
-            args: json!({"base": "HEAD", "fresh": true}).as_object().unwrap().clone(),
-            anchor: RepoAnchor {
-                launch_dir: root.clone(),
-                root: root.clone(),
-                common_dir: None,
-            },
-            projects: Arc::new(OpenProjects::new(opener, None)),
-        };
+        let call = project_fake::session::pending_call(&root, json!({"base":"HEAD","fresh":true}));
         let tool = BlastTool {
             project: ProjectTool {
                 name: "blast",
@@ -60,12 +36,11 @@ mod integration {
         for key in ["fresh", "checkpoint"] {
             assert_eq!(schema["inputSchema"]["properties"][key]["type"], "boolean");
         }
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::new(remove_pending), &fresh_fixture().1,
-            std::time::Duration::ZERO, Ok(1));
+        tool_protocol::contracts::tool(&tool);
         let sync = RecordingSync::new(remove_pending);
         let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
-        let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
+        let allowlist = project_fake::session::Listing::default();
+        let session = SessionCall::new(&slot, true, &allowlist).with_cli_index_root(&root).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
@@ -76,59 +51,44 @@ mod integration {
     }
 
     #[test]
-    fn rit_tool_fresh_route_bare_call_reports_read_only() {
-        let (_tmp, _root, call, tool) = fresh_fixture();
+    fn read_only_session_reports_pending_file() {
+        let (_tmp, root, call, tool) = fresh_fixture();
 
-        let result = tool.call(&call).unwrap();
+        let slot = Mutex::new(None);
+        let listing = project_fake::session::Listing::default();
+        let session = SessionCall::new(&slot, false, &listing).with_cli_index_root(&root);
+        let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);
         assert!(result.content[0].text.ends_with("Note: the index could not be synced (this session holds the index read-only); 1 file is pending, and this answer may not reflect them."), "{}", result.content[0].text);
     }
 
-    #[test]
-    fn rit_blast_bare_call_and_builder_session_use_their_own_index_selection() {
-        let tmp = TempDir::new("blast-builder-selection");
-        let outer = init_repo(&tmp.join("outer"));
-        Store::open_writer(&database_path(&outer)).unwrap().close().unwrap();
-        let inner = init_repo(&outer.join("inner"));
-        let path = inner.join("src/missing");
-        let tool = BlastTool {
-            project: ProjectTool {
-                name: "blast",
-                definition: blast_definition,
-                answer: handle_blast,
-                worktree_notice: true,
-            },
-        };
-        for builder in [None, Some(false), Some(true)] {
-            let opener: ProjectOpener = Arc::new(open_indexed_project);
-            let projects = Arc::new(OpenProjects::new(opener, None));
-            let call = ToolCall {
-                project_path: path.clone(),
-                focus: vec![],
-                args: json!({}).as_object().unwrap().clone(),
-                anchor: RepoAnchor {
-                    launch_dir: outer.clone(),
-                    root: outer.clone(),
-                    common_dir: None,
-                },
-                projects: projects.clone(),
-            };
-            let slot = Mutex::new(None);
-            let allowlist = ToolAllowlist::default();
-            let result = match builder {
-                None => tool.call(&call),
-                Some(has_builder) => tool.call_in_session(&call, &SessionCall::new(&slot, has_builder, &allowlist)),
-            }
-            .unwrap();
-            if builder == Some(true) {
-                assert!(result.content[0]
-                    .text
-                    .starts_with(&format!("The project at {} isn't indexed", path.display())));
-                assert!(projects.roots().is_empty());
-            } else {
-                assert_eq!(projects.roots(), [outer.clone()]);
-            }
-        }
-    }
+}
+
+#[test]
+fn bare_call_with_no_index_does_not_open_a_project() {
+    use root_api::RepoAnchor;
+    use tool_protocol::{ToolCall};
+    use std::sync::Arc;
+    let dir = shared::test_support::TempDir::new("blast-no-index");
+    let root = dir.path.clone();
+    let projects = Arc::new(project_fake::Table::default());
+    let call = ToolCall {
+        project_path: root.clone(),
+        focus: vec![],
+        args: json!({}).as_object().unwrap().clone(),
+        anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
+        projects: projects.clone(),
+    };
+    let tool = BlastTool {
+        project: ProjectTool {
+            name: "blast",
+            definition: blast_definition,
+            answer: handle_blast,
+            worktree_notice: true,
+        },
+    };
+    let result = tool.call(&call).unwrap();
+    assert!(result.content[0].text.starts_with(&format!("The project at {} isn't indexed", root.display())));
+    assert!(projects.opens.lock().unwrap().is_empty());
 }

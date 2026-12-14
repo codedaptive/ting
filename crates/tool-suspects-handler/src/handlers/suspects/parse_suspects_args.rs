@@ -4,7 +4,7 @@ use super::parse_edges::parse_edges;
 use super::parse_limit::parse_limit;
 use super::suspects_args::SuspectsArgs;
 use super::suspects_format::SuspectsFormat;
-use ::tool_support::handlers::format_refusal;
+use tool_support_arguments::format_refusal;
 use serde_json::{Map, Value};
 
 /// Checks a `suspects` call's arguments in the fork's order, giving the first refusal's text.

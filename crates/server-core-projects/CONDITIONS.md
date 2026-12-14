@@ -30,3 +30,20 @@ run in tests/services.rs::opens and cover the service a tool receives. The table
 - A fractional timeout is truncated to milliseconds → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
 - Zero disables idle close → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
 - open returns the opener’s graph through the shared handle → tests/services.rs::open_and_release
+
+## Disk observations
+
+- session_call_guard refuses a missing, non-string or blank projectPath with the missing-argument guidance → tests/boundary/guard.rs::a_missing_or_non_string_or_blank_project_path_gets_exactly_the_missing_argument_text
+- An absent anchor with a valid path gives restart guidance → tests/boundary/guard.rs::a_session_with_no_anchor_is_told_to_restart
+- resolve_repo_anchor and is_inside_anchor admit the repository, its children and missing descendants → tests/boundary/guard.rs::the_root_a_subdirectory_a_missing_path_and_a_sibling_worktree_are_inside
+- Linked worktrees share the same boundary in both directions → tests/boundary/guard.rs::the_root_a_subdirectory_a_missing_path_and_a_sibling_worktree_are_inside
+- Unrelated directories, filesystem root and nested repositories return guidance naming the anchor → tests/boundary/guard.rs::a_plain_directory_the_filesystem_root_and_a_nested_repository_are_outside
+- Relative paths resolve from the launch directory and cannot escape the repository → tests/boundary/guard.rs::a_relative_project_path_resolves_against_the_launch_directory
+- Links into other repositories are outside → tests/boundary/guard.rs::a_link_inside_the_repository_to_another_repository_is_outside
+- Outside git the launch directory is its own anchor and includes missing descendants → tests/boundary/plain.rs::outside_git_the_launch_directory_and_below_are_inside_and_a_lookalike_sibling_is_not
+- A lookalike sibling or link escaping a plain directory is outside → tests/boundary/plain.rs::outside_git_the_launch_directory_and_below_are_inside_and_a_lookalike_sibling_is_not
+- DiskRoots satisfies the [root contract](../root-api/CONDITIONS.md) without opening a table row → tests/selection/folder.rs::checkout_observations
+- An initialized named folder is distinct from the default → tests/selection/folder.rs::a_root_indexed_only_in_a_named_folder_is_selected_only_for_that_folder
+- A database without a schema is ignored without modifying it → tests/selection/selection.rs::a_schema_less_ancestor_is_not_an_initialized_index
+- A subproject cannot stand in for its worktree → tests/selection/selection.rs::only_the_worktrees_own_index_can_answer_instead_of_a_subproject_index
+- Both builder modes resolve symlinks with missing tails → tests/selection/selection.rs::both_contexts_canonicalize_aliases_and_preserve_missing_tails_beneath_symlinks

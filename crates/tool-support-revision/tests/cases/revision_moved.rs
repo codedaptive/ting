@@ -1,7 +1,7 @@
 use ccvcslib::{Vcs, VcsError};
 use vcs_steps::Step;
 use vcs_fake::Repository;
-use ::store::{IndexCompletion, LayerId, LayerState};
+use graph_data::{IndexCompletion, LayerId, LayerState};
 use std::path::Path;
 use tool_support_revision::revision_move::RevisionMove;
 use tool_support_revision::revision_moved::revision_moved;

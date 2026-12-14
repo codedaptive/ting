@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::{answer_json_in_one_state, OneStateAnswer};
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
 use serde_json::{json, Value};
 
 /// `value` answered with the index state it is given in (`indexState`), and no completeness or used files.

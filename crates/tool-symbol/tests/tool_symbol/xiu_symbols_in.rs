@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;
 use crate::xiu_session::{
-    call, symbols_in_tool, text, MissedFreshSync, SyncingFreshSync, ALPHA, SHIFTED, SHIFTED_HASH,
+    call, text, missed, syncing, ALPHA, SHIFTED, SHIFTED_HASH,
 };
 use crate::xiu_symbol::index_state;
 
@@ -11,7 +11,7 @@ use crate::xiu_symbol::index_state;
 fn zit_symbols_in_indexed_file() {
     let repo = IndexedRepo::new("xiu-symbols-in", &[("src/a.rs", "fn first() {}\nfn second() {}\n")]);
     let answer: Value =
-        serde_json::from_str(&text(&repo, &symbols_in_tool(), json!({"file":"src/a.rs"}), None)).unwrap();
+        serde_json::from_str(&text(&repo, json!({"file":"src/a.rs"}), None)).unwrap();
     assert_eq!(
         answer,
         json!({"file":"src/a.rs", "hash":"f4f98a502569539fb982e79668cdb7495e4d2e82dcd2fabb3fb1899d78f06b7e",
@@ -24,12 +24,11 @@ fn zit_symbols_in_indexed_file() {
 
 #[test]
 fn zit_symbols_in_stale_caught_up() {
-    let repo = IndexedRepo::new("xiu-symbols-caught-up", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.root().join("src/a.rs"), SHIFTED).unwrap();
-    let sync = SyncingFreshSync::default();
+    let mut repo = IndexedRepo::new("xiu-symbols-caught-up", &[("src/a.rs", ALPHA)]);
+    repo.project.put("src/a.rs", SHIFTED);
+    let sync = syncing(&repo);
     let answer: Value = serde_json::from_str(&text(
         &repo,
-        &symbols_in_tool(),
         json!({"file":"src/a.rs"}),
         Some(&sync),
     ))
@@ -40,7 +39,7 @@ fn zit_symbols_in_stale_caught_up() {
         {"id":"src/a.rs::alpha", "name":"alpha", "kind":"function", "start_line":3, "end_line":3, "start_byte":2, "end_byte":15}
     ], "indexState":index_state(&repo, 2)})
     );
-    assert_eq!(*sync.0.lock().unwrap(), [repo.root().to_path_buf()]);
+    assert_eq!(*sync.roots.lock().unwrap(), [repo.root().to_path_buf()]);
 }
 
 #[test]
@@ -51,12 +50,11 @@ fn zit_symbols_in_stale_past_bound() {
         ("zero", Some(Ok(0))),
         ("bare", None),
     ] {
-        let repo = IndexedRepo::new(name, &[("src/a.rs", ALPHA)]);
-        std::fs::write(repo.root().join("src/a.rs"), SHIFTED).unwrap();
-        let missed = result.map(MissedFreshSync::new);
+        let mut repo = IndexedRepo::new(name, &[("src/a.rs", ALPHA)]);
+        repo.project.put("src/a.rs", SHIFTED);
+        let missed = result.map(missed);
         let answer: Value = serde_json::from_str(&text(
             &repo,
-            &symbols_in_tool(),
             json!({"file":"src/a.rs"}),
             missed.as_ref().map(|sync| sync as &dyn FreshSync),
         ))
@@ -75,10 +73,10 @@ fn zit_symbols_in_stale_past_bound() {
 
 #[test]
 fn zit_symbols_in_without_index_record() {
-    let repo = IndexedRepo::new("xiu-symbols-no-record", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.root().join("src/asset.xiuasset"), "asset content\n").unwrap();
-    std::fs::write(repo.root().join("src/pending.rs"), "fn pending() {}\n").unwrap();
-    let sync = MissedFreshSync::new(Ok(0));
+    let mut repo = IndexedRepo::new("xiu-symbols-no-record", &[("src/a.rs", ALPHA)]);
+    repo.project.put("src/asset.xiuasset", "asset content\n");
+    repo.project.put("src/pending.rs", "fn pending() {}\n");
+    let sync = missed(Ok(0));
     for (name, path, expected, roots) in [
         (
             "not-indexed",
@@ -99,7 +97,7 @@ fn zit_symbols_in_without_index_record() {
         ),
     ] {
         let answer: Value =
-            serde_json::from_str(&text(&repo, &symbols_in_tool(), json!({"file":path}), Some(&sync))).unwrap();
+            serde_json::from_str(&text(&repo, json!({"file":path}), Some(&sync))).unwrap();
         assert_eq!(answer, expected, "{name}");
         assert_eq!(sync.roots.lock().unwrap().len(), roots, "{name}");
     }
@@ -109,7 +107,7 @@ fn zit_symbols_in_without_index_record() {
 #[test]
 fn zit_symbols_in_missing_file() {
     let repo = IndexedRepo::new("xiu-symbols-missing", &[("src/a.rs", ALPHA)]);
-    let result = call(&repo, &symbols_in_tool(), json!({"file":"src/missing.rs"}), None);
+    let result = call(&repo, json!({"file":"src/missing.rs"}), None);
     assert!(!result.is_error);
     let parsed = serde_json::from_str::<Value>(&result.content[0].text);
     assert!(parsed.is_ok(), "expected JSON: {}", result.content[0].text);

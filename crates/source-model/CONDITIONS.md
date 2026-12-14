@@ -144,3 +144,5 @@
 - parse_json preserves lone surrogates → tests/parsing.rs::a_lone_surrogate_escape_reads
 - parse_json reads deeply nested containers without recursion → tests/parsing.rs::no_nesting_depth_overflows_it
 - is_pascal_system_name accepts intrinsics, library routines and types → tests/intrinsics.rs::intrinsics_sysutils_routines_and_typecast_types_are_system_names
+- indexed_hash uses the size stamp above the limit → tests/content.rs::indexed_bytes
+- indexed_hash hashes empty and lossily decoded text within the limit → tests/content.rs::indexed_bytes

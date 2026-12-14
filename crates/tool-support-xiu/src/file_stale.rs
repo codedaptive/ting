@@ -12,5 +12,5 @@ use tool_support_revision::is_stale;
 /// catch-up sees what the sync wrote. A record the store cannot read counts as none: the file is stale.
 pub fn file_stale(project: &dyn ProjectHandle, rel: &str, path: &Path) -> bool {
     let record = project.graph().file_by_path(rel).ok().flatten();
-    is_stale(record.as_ref(), path)
+    is_stale(project.sources(), record.as_ref(), path)
 }

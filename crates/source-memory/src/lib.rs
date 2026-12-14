@@ -42,22 +42,10 @@ impl MemorySource {
         self.links.insert(path, target.into());
     }
 
-    fn resolve<'a>(&'a self, mut path: &'a Path) -> io::Result<&'a Path> {
-        if path.as_os_str().as_encoded_bytes().contains(&0) {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "path contains a NUL byte"));
-        }
-        let mut remaining = self.links.len();
-        while let Some(target) = self.links.get(path) {
-            remaining = remaining.checked_sub(1).ok_or_else(|| io::Error::other("symbolic link loop"))?;
-            path = target;
-        }
-        Ok(path)
-    }
-
     fn entry(&self, path: &Path) -> io::Result<&RwLock<(Vec<u8>, i64)>> {
         let path = self.resolve(path)?;
-        self.files.get(path).ok_or_else(|| {
-            if self.files.keys().chain(self.links.keys()).any(|file| file.starts_with(path)) {
+        self.files.get(&path).ok_or_else(|| {
+            if self.files.keys().chain(self.links.keys()).any(|file| file.starts_with(&path)) {
                 io::ErrorKind::InvalidInput.into()
             } else {
                 io::ErrorKind::NotFound.into()
@@ -97,7 +85,8 @@ impl SourceRead for MemorySource {
         if !path.starts_with(&root) {
             return None;
         }
-        let real = shared_paths::resolve_path(Path::new(""), self.resolve(&path).ok()?);
+        let real = self.resolve(&path).ok()?;
+        let root = self.resolve(&root).ok()?;
         let exists = self.files.keys().chain(self.links.keys()).any(|p| p.starts_with(&real));
         (real.starts_with(root) && exists).then_some(real)
     }
@@ -140,5 +129,6 @@ impl SourceLanguage for MemorySource {
     }
 }
 
+mod links;
 mod project;
 mod write;

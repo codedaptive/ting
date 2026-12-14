@@ -26,3 +26,7 @@ The shared trait conditions are in ../source-api/CONDITIONS.md.
 - overwrite rejects a missing file without creating it → tests/overwrite.rs::edits_require_an_existing_file
 - overwrite rejects a NUL in the path → tests/overwrite.rs::edits_require_an_existing_file
 - overwrite reports a link cycle → tests/overwrite.rs::edits_require_an_existing_file
+- A linked root resolves to the same tree and reads its children → tests/overwrite.rs::linked_roots_and_removals
+- A link in an intermediate directory cannot escape the real root → tests/overwrite.rs::linked_roots_and_removals
+- remove deletes a file or link and preserves the link target → tests/overwrite.rs::linked_roots_and_removals
+- remove returns false for a directory or absent entry → tests/overwrite.rs::linked_roots_and_removals

@@ -2,7 +2,8 @@
 //! `call_with_session_answer`.
 use crate::not_indexed_text::not_indexed_text;
 use crate::project_tool::ProjectTool;
-use crate::{admit_call_root, call_data_folder};
+use crate::admit_call_root;
+use project_roots::call_data_folder;
 use repo_state_worktrees::{detect_worktree_index_mismatch, worktree_mismatch_notice, WorktreeIndexMismatch};
 use serde_json::{json, Map, Value};
 use tool_protocol::ProjectHandle;

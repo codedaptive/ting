@@ -7,7 +7,6 @@
 //! and C2 (imports); `zit_xiu_imports_unindexed_on_disk` proves that a file Tessera does not index is not stale.
 
 use crate::indexes_path;
-use graph::disk::path_within_root;
 use serde_json::{json, Value};
 use tool_protocol::ProjectHandle;
 use std::collections::BTreeSet;
@@ -23,10 +22,10 @@ pub fn files_json(project: &dyn ProjectHandle, paths: &[&str]) -> Value {
     let distinct: BTreeSet<&str> = paths.iter().copied().collect();
     let entries: Vec<Value> = distinct
         .into_iter()
-        .map(|file| match path_within_root(project.root(), file) {
+        .map(|file| match project.sources().path_within_root(project.root(), file) {
             Some(path) => json!({
                 "file": file,
-                "hash": std::fs::read(&path).ok().map(|bytes| bytes_hash(&bytes)),
+                "hash": project.sources().read_unbounded_source(&path).ok().map(|bytes| bytes_hash(&bytes)),
                 "stale": disk_stale(project, file, &path),
             }),
             None => json!({"file": file, "hash": null, "stale": gone_stale(project, file)}),
@@ -40,10 +39,10 @@ pub fn files_json(project: &dyn ProjectHandle, paths: &[&str]) -> Value {
 /// not index it, so there is nothing for it to be stale against.
 fn disk_stale(project: &dyn ProjectHandle, file: &str, path: &Path) -> bool {
     let record = project.graph().file_by_path(file).ok().flatten();
-    if record.is_none() && !indexes_path(project.root(), file) {
+    if record.is_none() && !indexes_path(project, file) {
         return false;
     }
-    is_stale(record.as_ref(), path)
+    is_stale(project.sources(), record.as_ref(), path)
 }
 
 /// Whether the index holds a record for `file` and `stale_files` lists it.
@@ -53,5 +52,5 @@ fn gone_stale(project: &dyn ProjectHandle, file: &str) -> bool {
         .file_by_path(file)
         .ok()
         .flatten()
-        .is_some_and(|record| !stale_files(project.root(), &[record]).is_empty())
+        .is_some_and(|record| !stale_files(project, &[record]).is_empty())
 }

@@ -4,7 +4,7 @@ use super::file_seeds::FileSeeds;
 use super::innermost::innermost;
 use super::span::Span;
 use std::collections::BTreeSet;
-use tool_support::queries_shared::LineRange;
+use tool_support_diff::LineRange;
 
 /// The owners of `range`'s code lines (blast.ts:235-257). The range is cut at its breakpoints (every symbol
 /// edge inside it and every set-aside line of `aside`), so a symbol contains all of a segment or none of it: a

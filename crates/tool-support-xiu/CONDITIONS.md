@@ -8,3 +8,10 @@
 - Symbol id parse → tests/cases/symbol_id_parse.rs::symbol_id_parse
 - Symbols in answer to JSON → tests/cases/symbols_in_answer_to_json.rs::symbols_in_answer_to_json
 - No definition or id needs no catch up → tests/project_handle.rs::no_definition_or_id_needs_no_catch_up
+- SourceFile::read resolves a link to its canonical key and preserves invalid UTF-8 → tests/sources.rs::raw_source
+- SourceFile::read preserves every byte beyond the indexing limit → tests/sources.rs::raw_source
+- SourceFile::read rejects missing paths, directories and dangling links → tests/sources.rs::refusals
+- SourceFile::read and files_json refuse lexical and symbolic escapes → tests/sources.rs::refusals
+- indexes_path accepts current and absent source names → tests/sources.rs::source_scope
+- indexes_path excludes ignored files, ignored missing names and unsupported paths → tests/sources.rs::source_scope
+- id_file recognizes only exact existing keys for unrecorded files → tests/sources.rs::source_scope

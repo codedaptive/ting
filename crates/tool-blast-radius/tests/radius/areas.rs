@@ -14,7 +14,7 @@ fn grouping_excludes_changed_files_and_splits_test_only_modules() {
         edge("test", "inner", false),
     ]);
     let r = blast_radius(
-        &s,
+        &store_over(&s),
         vec![with_hunk(range(4, 4, false), vec![], None, 0)],
         "HEAD",
         None,
@@ -30,14 +30,14 @@ fn grouping_excludes_changed_files_and_splits_test_only_modules() {
 #[test]
 fn area_test_signal_tracks_test_sources_and_changed_tests() {
     let mut s = store();
-    s.incoming
-        .insert("inner".into(), ["tests/a.test.ts".into()].into_iter().collect());
+    s.nodes.push(node("test", "tests/a.test.ts", "function", "L1-L2"));
+    s.edges.push(Edge { kind: shared_model::EdgeKind::Contains, ..edge("test", "inner", false) });
     let f = with_hunk(range(4, 4, false), vec![], None, 0);
-    let stale = blast_radius(&s, vec![f.clone()], "HEAD", None, false).unwrap();
+    s.nodes.push(node("test-file", "tests/a.test.ts", "file", "L1-L3"));
+    let stale = blast_radius(&store_over(&s), vec![f.clone()], "HEAD", None, false).unwrap();
     assert_eq!(stale.areas[0].tests, AreaTests::Stale);
     assert_eq!(stale.areas[0].reached, 1);
-    s.nodes.push(node("test-file", "tests/a.test.ts", "file", "L1-L3"));
-    let updated = blast_radius(&s, vec![f, changed("tests/a.test.ts")], "HEAD", None, false).unwrap();
+    let updated = blast_radius(&store_over(&s), vec![f, changed("tests/a.test.ts")], "HEAD", None, false).unwrap();
     assert_eq!(updated.areas.len(), 1);
     assert_eq!(updated.areas[0].files, ["src/a.rs"]);
     assert_eq!(updated.areas[0].changed_test_files, ["tests/a.test.ts"]);
@@ -47,7 +47,7 @@ fn area_test_signal_tracks_test_sources_and_changed_tests() {
 fn area_without_tests_is_untested_and_file_seed_is_na() {
     let s = store();
     let r = blast_radius(
-        &s,
+        &store_over(&s),
         vec![with_hunk(range(4, 4, false), vec![], None, 0)],
         "HEAD",
         None,
@@ -56,7 +56,7 @@ fn area_without_tests_is_untested_and_file_seed_is_na() {
     .unwrap();
     assert_eq!(r.areas[0].tests, AreaTests::Untested);
     assert_eq!(r.areas[0].unreached, ["inner"]);
-    let r = blast_radius(&s, vec![changed("src/a.rs")], "HEAD", None, false).unwrap();
+    let r = blast_radius(&store_over(&s), vec![changed("src/a.rs")], "HEAD", None, false).unwrap();
     assert_eq!(r.areas[0].tests, AreaTests::Na);
 }
 #[test]
@@ -68,7 +68,7 @@ fn areas_coarsen_nested_directories_to_five() {
         s.nodes.push(node(&format!("file-{name}"), &path, "file", "L1-L9"));
         files.push(changed(&path));
     }
-    let r = blast_radius(&s, files, "HEAD", None, false).unwrap();
+    let r = blast_radius(&store_over(&s), files, "HEAD", None, false).unwrap();
     assert_eq!(r.areas.len(), 5);
     assert_eq!(r.areas.iter().map(|a| a.files.len()).sum::<usize>(), 6);
     assert!(r.areas.iter().any(|a| a.key == "src/" && a.files.len() == 2));
@@ -78,11 +78,16 @@ fn area_hubs_rank_behaviour_before_types_then_degree() {
     let mut s = store();
     s.nodes.push(node("type", "src/a.rs", "interface", "L3-L5"));
     s.nodes.push(node("other", "src/a.rs", "function", "L3-L5"));
-    s.degrees.insert("inner".into(), 1);
-    s.degrees.insert("other".into(), 4);
-    s.degrees.insert("type".into(), 99);
+    for (id, degree) in [("inner", 1), ("other", 4), ("type", 99)] {
+        for i in 0..degree {
+            s.edges.push(Edge {
+                kind: shared_model::EdgeKind::Contains,
+                ..edge(&format!("missing-{i}"), id, false)
+            });
+        }
+    }
     let r = blast_radius(
-        &s,
+        &store_over(&s),
         vec![with_hunk(range(4, 4, false), vec![], None, 0)],
         "HEAD",
         None,
@@ -112,7 +117,7 @@ fn modules_sort_by_size_then_label() {
         edge("deeper", "b", false),
     ]);
     let r = blast_radius(
-        &s,
+        &store_over(&s),
         vec![with_hunk(range(4, 4, false), vec![], None, 0)],
         "HEAD",
         None,

@@ -1,6 +1,6 @@
 use serde_json::json;
 use tool_protocol::Tool;
-use tool_support::registry::ProjectTool;
+use tool_support_registry::ProjectTool;
 use tool_suspects_handler::handlers::suspects::{handle_suspects, suspects_definition, SuspectsTool};
 
 #[test]
@@ -21,40 +21,19 @@ fn unit_b_tool_name_and_definition_include_checkpoint_properties() {
     assert_eq!(tool.definition(), expected);
 }
 
-mod integration {
+mod sessions {
     use super::*;
-    use ::server_core_allowlist::allowlist::ToolAllowlist;
-    use ::tool_protocol::RepoAnchor;
-    use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
     use ::tool_protocol::{SessionCall, ToolCall};
     use ::shared::test_support::TempDir;
-    use ::store::location::database_path;
-    use ::store::{Store, StoreBatch};
-    use ::tool_support_project::open_indexed_project;
     use std::path::PathBuf;
-    use std::sync::{Arc, Mutex};
+    use std::sync::Mutex;
 
     use project_fake::session::{remove_pending, RecordingSync};
 
     fn fresh_fixture() -> (TempDir, PathBuf, ToolCall, SuspectsTool) {
         let tmp = TempDir::new("suspects-fresh-route");
         let root = tmp.path.clone();
-        let writer = Store::open_writer(&database_path(&root)).unwrap();
-        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-        writer.close().unwrap();
-        std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
-        let call = ToolCall {
-            project_path: root.clone(),
-            focus: vec![],
-            args: json!({"fresh": true}).as_object().unwrap().clone(),
-            anchor: RepoAnchor {
-                launch_dir: root.clone(),
-                root: root.clone(),
-                common_dir: None,
-            },
-            projects: Arc::new(OpenProjects::new(opener, None)),
-        };
+        let call = project_fake::session::pending_call(&root, json!({"fresh":true}));
         let tool = SuspectsTool {
             project: ProjectTool {
                 name: "suspects",
@@ -69,12 +48,11 @@ mod integration {
     #[test]
     fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::new(remove_pending), &fresh_fixture().1,
-            std::time::Duration::ZERO, Ok(1));
+        tool_protocol::contracts::tool(&tool);
         let sync = RecordingSync::new(remove_pending);
         let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
-        let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
+        let allowlist = project_fake::session::Listing::default();
+        let session = SessionCall::new(&slot, true, &allowlist).with_cli_index_root(&root).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
@@ -85,10 +63,13 @@ mod integration {
     }
 
     #[test]
-    fn rit_tool_fresh_route_bare_call_reports_read_only() {
-        let (_tmp, _root, call, tool) = fresh_fixture();
+    fn read_only_session_reports_pending_file() {
+        let (_tmp, root, call, tool) = fresh_fixture();
 
-        let result = tool.call(&call).unwrap();
+        let slot = Mutex::new(None);
+        let listing = project_fake::session::Listing::default();
+        let session = SessionCall::new(&slot, false, &listing).with_cli_index_root(&root);
+        let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);
         assert!(result.content[0].text.ends_with("Note: the index could not be synced (this session holds the index read-only); 1 file is pending, and this answer may not reflect them."), "{}", result.content[0].text);

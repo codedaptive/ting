@@ -43,7 +43,7 @@ pub fn answer_cycles(
             return Ok(0);
         }
     };
-    let stale = stale_files(project.root(), &used);
+    let stale = stale_files(project, &used);
     let completeness = state_completeness(&states);
     if json {
         print_cycles_json(&cycles, completeness.as_ref(), &states, &stale, out)

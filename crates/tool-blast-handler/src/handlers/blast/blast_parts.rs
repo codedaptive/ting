@@ -5,9 +5,10 @@ use tool_blast_radius::BlastReport;
 use ::tool_protocol::ProjectHandle;
 use crate::jin::{jin_json, jin_lines, jin_tests_for, JinTest};
 use tool_blast_render::{json_report, markdown_report, text_report};
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::queries_shared::store_over;
+use tool_support_state::used_records;
+use tool_support_arguments::tool_failure;
+use tool_support_answers::OneStateAnswer;
+use tool_support_edges::store_over;
 
 /// `run_blast` over `project`'s store, as the answer's parts: the used files are every file the report names, and
 /// the answer has no completeness line of its own. A failed store read is `Failed` (`tool_failure`). JSON is the `body` with its

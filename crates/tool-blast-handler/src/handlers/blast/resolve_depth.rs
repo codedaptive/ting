@@ -1,6 +1,6 @@
 //! `resolve_depth`: the walk depth a blast call asked for.
 
-use ::tool_support::handlers::js_number;
+use tool_support_arguments::js_number;
 use serde_json::Value;
 
 /// Direct dependents and their dependents.

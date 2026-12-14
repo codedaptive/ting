@@ -766,6 +766,7 @@ dependencies = [
  "cli-botlink-operations",
  "cli-support",
  "project-fake",
+ "project-roots",
  "serde_json",
  "server-core",
  "server-core-tools",
@@ -1108,8 +1109,10 @@ dependencies = [
  "host-lock",
  "index",
  "project-fake",
+ "project-roots",
  "serde_json",
  "server-core",
+ "server-core-projects",
  "server-core-tools",
  "server-host",
  "shared",
@@ -1683,6 +1686,7 @@ dependencies = [
  "repo-state-worktrees",
  "resolve-base-store",
  "resolve-paths",
+ "root-api",
  "search",
  "serde_json",
  "server-core",
@@ -1696,6 +1700,7 @@ dependencies = [
  "tool-changed",
  "tool-explore",
  "tool-grep",
+ "tool-grep-query",
  "tool-nav",
  "tool-node",
  "tool-orphans-handler",
@@ -1762,7 +1767,9 @@ dependencies = [
 name = "cli-support-server"
 version = "1.0.0"
 dependencies = [
+ "project-roots",
  "server-core",
+ "server-core-projects",
  "server-host",
  "shared",
  "shared-paths",
@@ -4522,13 +4529,27 @@ dependencies = [
  "graph-data",
  "graph-memory",
  "graph-reader",
+ "root-api",
+ "root-memory",
  "search-api",
  "search-memory",
  "serde_json",
  "shared",
+ "shared-model",
  "source-api",
  "source-memory",
+ "source-model",
  "tool-protocol",
+]
+
+[[package]]
+name = "project-roots"
+version = "1.0.0"
+dependencies = [
+ "root-api",
+ "root-memory",
+ "serde_json",
+ "shared-paths",
 ]
 
 [[package]]
@@ -4961,6 +4982,8 @@ dependencies = [
  "resolve-base-timing",
  "resolve-test-project",
  "shared-model",
+ "source-api",
+ "source-memory",
 ]
 
 [[package]]
@@ -7604,6 +7627,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "root-api"
+version = "1.0.0"
+
+[[package]]
+name = "root-memory"
+version = "1.0.0"
+dependencies = [
+ "root-api",
+]
+
+[[package]]
 name = "rusqlite"
 version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7897,10 +7931,8 @@ name = "server-core"
 version = "1.0.0"
 dependencies = [
  "server-core-allowlist",
- "server-core-anchor",
  "server-core-focus",
  "server-core-projects",
- "server-core-selection",
  "server-core-wire",
 ]
 
@@ -7912,18 +7944,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "server-core-anchor"
-version = "1.0.0"
-dependencies = [
- "serde_json",
- "shared",
- "shared-git",
- "shared-paths",
- "tool-protocol",
- "vcs-worktree",
-]
-
-[[package]]
 name = "server-core-focus"
 version = "1.0.0"
 
@@ -7932,23 +7952,15 @@ name = "server-core-projects"
 version = "1.0.0"
 dependencies = [
  "project-fake",
- "server-core-selection",
- "shared",
- "store",
- "tool-protocol",
- "vcs-worktree",
-]
-
-[[package]]
-name = "server-core-selection"
-version = "1.0.0"
-dependencies = [
- "ccvcslib",
+ "project-roots",
  "repo-state-worktrees",
+ "root-api",
+ "serde_json",
  "shared",
  "shared-git",
- "shared-paths",
  "store",
+ "store-location",
+ "tool-protocol",
  "vcs-worktree",
 ]
 
@@ -8122,10 +8134,13 @@ dependencies = [
  "host-lock",
  "index-data",
  "project-fake",
+ "project-roots",
  "repo-state-freshness",
+ "root-api",
  "serde",
  "serde_json",
  "server-core",
+ "server-core-projects",
  "server-core-tools",
  "server-core-wire",
  "server-host-builder",
@@ -8147,8 +8162,10 @@ dependencies = [
  "ccsrv-ipc",
  "ccsrv-mcp",
  "project-fake",
+ "project-roots",
  "serde_json",
  "server-core",
+ "server-core-projects",
  "server-core-tools",
  "server-host-maintenance",
  "server-host-proxy",
@@ -8924,6 +8941,7 @@ dependencies = [
  "index-types",
  "libc",
  "project-fake",
+ "project-roots",
  "regex",
  "resolve-base-model",
  "resolve-base-resolver",
@@ -8933,6 +8951,7 @@ dependencies = [
  "resolve-store-driver",
  "resolve-store-parallel",
  "resolve-synthesis",
+ "root-api",
  "rusqlite",
  "search-api",
  "search-bm25",
@@ -8943,9 +8962,7 @@ dependencies = [
  "search-writer",
  "serde_json",
  "server-core-allowlist",
- "server-core-anchor",
  "server-core-projects",
- "server-core-selection",
  "server-core-tools",
  "server-core-wire",
  "server-host-builder",
@@ -9041,6 +9058,7 @@ dependencies = [
  "resolve-synthesis-graph",
  "resolve-test-project",
  "resolve-type-memo",
+ "root-api",
  "rusqlite",
  "search-writer",
  "serde_json",
@@ -9051,7 +9069,8 @@ dependencies = [
  "store",
  "tool-explore",
  "tool-protocol",
- "tool-support",
+ "tool-support-project",
+ "tool-support-registry",
  "watcher",
 ]
 
@@ -9150,6 +9169,7 @@ dependencies = [
  "project-fake",
  "repo-state-freshness",
  "repo-state-worktrees",
+ "root-api",
  "rusqlite",
  "savings-fake",
  "search-api",
@@ -9174,6 +9194,7 @@ dependencies = [
  "tool-blast",
  "tool-explore",
  "tool-grep",
+ "tool-grep-query",
  "tool-nav",
  "tool-node",
  "tool-orphans",
@@ -9267,30 +9288,40 @@ name = "tool-blast-handler"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "graph-api",
  "project-fake",
  "repo-state-worktrees",
+ "root-api",
  "serde_json",
- "server-core-allowlist",
- "server-core-projects",
  "shared",
  "shared-git",
- "store",
  "tool-blast-radius",
  "tool-blast-render",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-diff",
+ "tool-support-edges",
+ "tool-support-focus",
+ "tool-support-registry",
+ "tool-support-state",
 ]
 
 [[package]]
 name = "tool-blast-radius"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "project-fake",
  "regex",
- "search",
- "shared",
- "store",
+ "search-text",
+ "serde_json",
+ "shared-model",
+ "shared-text",
  "tool-blast-seeds",
- "tool-support",
+ "tool-support-diff",
+ "tool-support-edges",
 ]
 
 [[package]]
@@ -9307,27 +9338,31 @@ dependencies = [
 name = "tool-blast-seeds"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "project-fake",
  "regex",
- "search",
- "shared",
- "store",
- "tool-support",
+ "search-text",
+ "tool-protocol",
+ "tool-support-diff",
+ "tool-support-edges",
 ]
 
 [[package]]
 name = "tool-changed"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-data",
  "project-fake",
  "repo-state-worktrees",
  "serde_json",
- "server-core-allowlist",
- "server-core-projects",
  "shared",
- "store",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-registry",
+ "tool-support-state",
 ]
 
 [[package]]
@@ -9661,6 +9696,7 @@ version = "1.0.0"
 dependencies = [
  "project-fake",
  "repo-state-worktrees",
+ "root-api",
  "serde_json",
  "shared",
  "tool-explore-controller",
@@ -9794,14 +9830,16 @@ name = "tool-grep-handler"
 version = "1.0.0"
 dependencies = [
  "project-fake",
+ "root-api",
  "serde_json",
- "server-core-allowlist",
- "server-core-projects",
  "shared",
- "store",
+ "shared-paths",
  "tool-grep-query",
  "tool-protocol",
- "tool-support",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-focus",
+ "tool-support-registry",
 ]
 
 [[package]]
@@ -9809,15 +9847,18 @@ name = "tool-grep-index"
 version = "1.0.0"
 dependencies = [
  "graph-api",
- "libc",
  "project-fake",
  "serde_json",
  "shared",
+ "shared-model",
+ "source-api",
  "source-data",
+ "source-memory",
  "source-model",
- "store",
  "tool-protocol",
- "tool-support",
+ "tool-support-edges",
+ "tool-support-grep",
+ "tool-support-hits",
 ]
 
 [[package]]
@@ -9825,17 +9866,23 @@ name = "tool-grep-query"
 version = "1.0.0"
 dependencies = [
  "project-fake",
+ "project-roots",
  "repo-state-worktrees",
+ "root-api",
  "serde_json",
- "server-core-anchor",
- "server-core-projects",
- "server-core-selection",
  "shared",
- "store",
  "tool-grep-index",
  "tool-grep-render",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-grep",
+ "tool-support-hits",
+ "tool-support-pattern",
+ "tool-support-registry",
+ "tool-support-state",
 ]
 
 [[package]]
@@ -9863,15 +9910,26 @@ dependencies = [
 name = "tool-nav-calls"
 version = "1.0.0"
 dependencies = [
- "graph",
+ "graph-api",
+ "graph-lookup",
+ "graph-sites",
+ "graph-traversal",
  "project-fake",
  "repo-state-worktrees",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
  "tool-nav-json",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-completeness",
+ "tool-support-folder",
+ "tool-support-lookup",
+ "tool-support-registry",
+ "tool-support-savings",
+ "tool-support-state",
+ "tool-support-symbols",
 ]
 
 [[package]]
@@ -9890,15 +9948,24 @@ dependencies = [
 name = "tool-nav-impact"
 version = "1.0.0"
 dependencies = [
- "graph",
+ "graph-api",
+ "graph-lookup",
+ "graph-traversal",
  "project-fake",
  "repo-state-worktrees",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
  "tool-nav-json",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-edges",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-lookup",
+ "tool-support-state",
+ "tool-support-symbols",
 ]
 
 [[package]]
@@ -10291,40 +10358,45 @@ dependencies = [
 name = "tool-parse-check-paths"
 version = "1.0.0"
 dependencies = [
- "extract",
- "graph",
- "index",
+ "extract-imports",
+ "graph-api",
+ "graph-data",
  "project-fake",
  "repo-state-worktrees",
  "resolve-base-paths",
  "resolve-base-store",
  "resolve-paths",
  "resolve-rust-layout",
- "search",
  "serde_json",
- "shared",
- "source-files",
- "store",
+ "shared-model",
+ "source-model",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-completeness",
+ "tool-support-registry",
+ "tool-support-revision",
+ "tool-support-state",
+ "tool-support-xiu",
 ]
 
 [[package]]
 name = "tool-parse-check-syntax"
 version = "1.0.0"
 dependencies = [
- "extract",
+ "extract-check",
+ "project-fake",
+ "root-api",
  "serde_json",
- "server-core-allowlist",
- "server-core-anchor",
- "server-core-projects",
  "shared",
+ "shared-paths",
+ "source-api",
  "source-data",
- "source-files",
- "store",
+ "source-memory",
  "tool-protocol",
- "tool-support",
+ "tool-support-arguments",
+ "tool-support-registry",
 ]
 
 [[package]]
@@ -10334,6 +10406,7 @@ dependencies = [
  "graph-api",
  "graph-reader",
  "project-fake",
+ "root-api",
  "savings-fake",
  "search-api",
  "serde",
@@ -10363,17 +10436,15 @@ dependencies = [
 name = "tool-status-facts"
 version = "1.0.0"
 dependencies = [
- "extract-base",
+ "extract-base-records",
  "graph-api",
- "index",
+ "graph-memory",
+ "index-status",
  "project-fake",
  "repo-state-freshness",
- "rusqlite",
  "shared",
  "source-data",
- "store",
  "tool-protocol",
- "tool-support",
 ]
 
 [[package]]
@@ -10384,13 +10455,15 @@ dependencies = [
  "project-fake",
  "repo-state-freshness",
  "repo-state-worktrees",
- "rusqlite",
  "serde_json",
  "shared",
- "store",
+ "shared-model",
+ "shared-text",
  "tool-protocol",
  "tool-status-facts",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-text",
 ]
 
 [[package]]
@@ -10424,15 +10497,14 @@ name = "tool-support-answers"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "project-fake",
  "serde_json",
- "shared",
- "source-model",
- "store",
+ "shared-model",
+ "store-types",
  "tool-protocol",
  "tool-support-arguments",
  "tool-support-completeness",
- "tool-support-project",
  "tool-support-revision",
  "tool-support-state",
  "tool-support-text",
@@ -10616,12 +10688,12 @@ name = "tool-support-registry"
 version = "1.0.0"
 dependencies = [
  "project-fake",
+ "project-roots",
  "repo-state-worktrees",
+ "root-api",
  "serde_json",
  "server-core-allowlist",
- "server-core-anchor",
  "server-core-projects",
- "server-core-selection",
  "shared",
  "shared-git",
  "store",
@@ -10639,16 +10711,15 @@ name = "tool-support-revision"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "graph-data",
  "project-fake",
  "sha2 0.10.9",
- "shared",
  "shared-git",
- "source-files-limits",
+ "shared-model",
+ "source-api",
  "source-model",
- "store",
  "tool-protocol",
  "tool-support-checkpoint",
- "tool-support-project",
  "vcs-fake",
  "vcs-steps",
 ]
@@ -10682,10 +10753,11 @@ dependencies = [
 name = "tool-support-state"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "project-fake",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
+ "store-types",
  "tool-protocol",
  "tool-support-completeness",
  "tool-support-revision",
@@ -10724,12 +10796,10 @@ dependencies = [
 name = "tool-support-xiu"
 version = "1.0.0"
 dependencies = [
- "graph",
  "project-fake",
  "serde_json",
- "shared",
+ "shared-model",
  "source-data",
- "source-files",
  "tool-protocol",
  "tool-support-lookup",
  "tool-support-revision",
@@ -10751,18 +10821,21 @@ name = "tool-suspects-handler"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-memory",
  "project-fake",
  "repo-state-worktrees",
  "resolve-base-model",
  "resolve-base-store",
+ "resolve-context-memory",
  "serde_json",
- "server-core-allowlist",
- "server-core-projects",
  "shared",
- "store",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-registry",
+ "tool-support-state",
+ "tool-support-text",
  "tool-suspects-rank",
  "tool-suspects-report",
  "tool-suspects-store",
@@ -10798,9 +10871,9 @@ dependencies = [
  "resolve-standard-methods",
  "serde_json",
  "shared",
- "store",
+ "shared-model",
  "tool-protocol",
- "tool-support",
+ "tool-support-edges",
  "tool-suspects-rank",
 ]
 
@@ -10808,19 +10881,20 @@ dependencies = [
 name = "tool-symbol"
 version = "1.0.0"
 dependencies = [
- "graph",
- "index",
+ "graph-api",
  "project-fake",
  "repo-state-worktrees",
- "search",
  "serde_json",
- "server-core-allowlist",
- "server-core-projects",
- "shared",
- "store",
+ "shared-model",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-lookup",
+ "tool-support-registry",
+ "tool-support-revision",
+ "tool-support-state",
+ "tool-support-xiu",
 ]
 
 [[package]]

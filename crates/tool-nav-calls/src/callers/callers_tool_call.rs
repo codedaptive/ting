@@ -2,7 +2,7 @@
 
 use super::{callers_tool::CallersTool, handle_callers_noting::handle_callers_noting};
 use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use ::tool_support::checkpoint::with_answer_checkpoint_properties;
+use tool_support_checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 
 impl Tool for CallersTool {

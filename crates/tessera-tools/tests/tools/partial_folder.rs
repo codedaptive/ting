@@ -4,7 +4,7 @@ use std::process::Command;
 use std::sync::Arc;
 
 use ::cli_registry::tool_registry;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
@@ -12,7 +12,7 @@ use ::shared::{Language, NodeKind};
 use ::store::location::database_path;
 use ::store::{Store, StoreBatch};
 use ::tool_explore::handlers::explore::handle_explore;
-use ::tool_grep::handlers::grep::handle_grep;
+use ::tool_grep_query::handle_grep;
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use ::tool_nav::handlers::files::{files_definition, handle_files};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;

@@ -1,7 +1,8 @@
-use crate::test_reads::{edge, node, FakeReads};
+use project_fake::Observed as FakeReads;
+use project_fake::{edge, node};
 use serde_json::json;
 use shared::EdgeKind;
-use store::{GraphError, StoreError};
+use graph_api::GraphError;
 use tool_suspects_rank::CandidateRow;
 use tool_suspects_store::candidate_rows;
 
@@ -80,7 +81,7 @@ fn unit_a_candidate_fields_come_from_endpoints_and_metadata() {
 #[test]
 fn unit_a_candidate_ref_name_json_coercion() {
     let mut reads = fixture();
-    for metadata in [
+    for (i, metadata) in [
         json!({"resolvedBy":"fuzzy"}),
         json!({"resolvedBy":"fuzzy", "refName":null}),
         json!({"resolvedBy":"fuzzy", "refName":"x"}),
@@ -88,8 +89,8 @@ fn unit_a_candidate_ref_name_json_coercion() {
         json!({"resolvedBy":"fuzzy", "refName":12}),
         json!({"resolvedBy":"fuzzy", "refName":[1,"x"]}),
         json!({"resolvedBy":"fuzzy", "refName":{"a":1}}),
-    ] {
-        reads.edges.push(edge("caller", "target", metadata, 1));
+    ].into_iter().enumerate() {
+        reads.edges.push(edge("caller", "target", metadata, i as u32 + 1));
     }
     let refs: Vec<_> = candidate_rows(&reads)
         .unwrap()
@@ -127,12 +128,12 @@ fn unit_a_candidate_read_errors_are_returned() {
     let mut reads = fixture();
     reads.fail_edges = true;
     assert!(
-        matches!(candidate_rows(&reads), Err(StoreError::Graph(GraphError::Backend(message))) if message == (StoreError::InvalidPath { path: "edge-error".into() }).to_string())
+        matches!(candidate_rows(&reads), Err(GraphError::Backend(message)) if message == "edge-error")
     );
     reads.fail_edges = false;
     reads.fail_ids = true;
     reads
         .edges
         .push(edge("caller", "target", json!({"resolvedBy":"fuzzy"}), 1));
-    assert!(matches!(candidate_rows(&reads), Err(StoreError::ReadOnly)));
+    assert!(matches!(candidate_rows(&reads), Err(GraphError::ReadOnly)));
 }

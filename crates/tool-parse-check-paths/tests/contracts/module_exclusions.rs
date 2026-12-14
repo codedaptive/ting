@@ -4,18 +4,17 @@ use ::tool_parse_check_paths::xiu_module_path::answer_module_path;
 use serde_json::{json, Value};
 
 fn check_ignored(file: &str, on_disk: bool) {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join(".gitignore"), "ignored/\n").unwrap();
+    let mut repo = Repo::new();
+    repo.project.put(".gitignore", "ignored/\n");
     if on_disk {
-        std::fs::create_dir_all(repo.dir.path.join("ignored")).unwrap();
-        std::fs::write(repo.dir.path.join(file), "pub fn x() {}\n").unwrap();
+        repo.project.put(file, "pub fn x() {}\n");
     }
     let args = json!({"file":file, "language":"rust"});
     let result = json_answer(answer_module_path(&repo.project, args.as_object().unwrap(), None));
     assert_eq!(result["file"], file);
     assert_eq!(result["language"], "rust");
     assert!(result.get("module_path").is_some(), "{result}");
-    assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
+    assert_eq!(result["not_indexed"], ::tool_support_xiu::NOT_INDEXED);
     assert_fresh(&result);
     if on_disk {
         assert_hash(&result["hash"]);

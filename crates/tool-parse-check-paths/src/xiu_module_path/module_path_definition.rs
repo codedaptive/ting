@@ -1,6 +1,6 @@
 //! `module_path_definition`: the MCP definition of `module_path` (Xiu's C1).
 
-use ::tool_support::handlers::{project_path_property, read_only_annotations};
+use tool_support_arguments::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
 
 /// The definition of Xiu's C1 (server spec rules 57 and 62): how other files name one file's items, with the

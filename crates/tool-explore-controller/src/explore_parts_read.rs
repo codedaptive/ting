@@ -29,7 +29,7 @@ pub(super) fn read_explore(
     })?;
     let (stale, moved) = match &outcome {
         StateRead::Read { value: Ok((_, used, copied_in)), states } => {
-            (stale_files(project.root(), used), folder_move(project, states, Some(*copied_in)))
+            (stale_files(project, used), folder_move(project, states, Some(*copied_in)))
         }
         StateRead::Read { value: Err(_), .. } => (Vec::new(), None),
         StateRead::Unsettled { states } => (Vec::new(), folder_move(project, states, None)),

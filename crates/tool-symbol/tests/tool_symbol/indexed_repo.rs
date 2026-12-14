@@ -1,51 +1,54 @@
-//! `IndexedRepo`: a small repository indexed by sync's `index_repo` (with a search sidecar) and the server's
-//! open-project table over it, for the Xiu handlers' end-to-end tests.
-
+use graph_api::StoreBatch;
+use tool_protocol::ProjectHandle;
+use shared_model::{FileRecord, Language, Node};
 use std::path::Path;
-use std::sync::Arc;
+use project_fake::{node, record, FakeProject};
 
-use ::index::index_repo;
-use ::index::IndexOptions;
-use ::search::search::corpus::SearchWriter;
-use ::server_core_projects::projects::OpenProjects;
-use ::server_core_projects::projects::ProjectOpener;
-use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
-use ::tool_support_project::open_indexed_project;
-
-/// A repository root, indexed, and the server's table over it. Dropping it removes the folder.
 pub struct IndexedRepo {
-    pub dir: TempDir,
-    pub projects: Arc<OpenProjects>,
+    pub project: FakeProject,
 }
 
 impl IndexedRepo {
-    /// Write `files` (path, text) under a fresh root, index it with one thread, and open the server's table.
-    pub fn new(label: &str, files: &[(&str, &str)]) -> IndexedRepo {
-        let dir = TempDir::new(&format!("tool-{label}"));
-        for (path, text) in files {
-            let full = dir.path.join(path);
-            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
-            std::fs::write(full, text).unwrap();
+    pub fn new(label: &str, files: &[(&str, &str)]) -> Self {
+        let root = Path::new("/symbols").join(label);
+        let mut seed = FakeProject::new(&root);
+        for &(path, text) in files {
+            seed.sources.insert(root.join(path), text, 1000);
         }
-        let db = database_path(&dir.path);
-        let store = Store::open_writer(&db).unwrap();
-        let mut sidecar = SearchWriter::open(&db).unwrap();
-        let options = IndexOptions {
-            threads: 1,
-            ..IndexOptions::default()
-        };
-        let result = index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap();
-        assert!(result.success);
-        store.close().unwrap();
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
-        let projects = Arc::new(OpenProjects::new(opener, None));
-        IndexedRepo { dir, projects }
+        let (files, nodes) = rows(&seed);
+        let mut project = FakeProject::with_rows(root, &StoreBatch {
+            files: &files, nodes: &nodes, ..Default::default()
+        }).unwrap();
+        project.sources = std::mem::take(&mut seed.sources);
+        Self { project }
     }
 
-    /// The repository root.
-    pub fn root(&self) -> &Path {
-        &self.dir.path
+    pub fn root(&self) -> &Path { self.project.root() }
+}
+
+// The fixtures contain one-line Rust functions, sometimes inside an impl.
+pub fn rows(project: &FakeProject) -> (Vec<FileRecord>, Vec<Node>) {
+    let mut files = Vec::new();
+    let mut nodes = Vec::new();
+    let sources = project.sources();
+    for file in sources.scan_directory(project.root(), &Default::default()) {
+        if !file.ends_with(".rs") { continue; }
+        let bytes = sources.read_unbounded_source(&project.root().join(&file)).unwrap();
+        let text = String::from_utf8_lossy(&bytes);
+        let mut owner = None;
+        let start = nodes.len();
+        for (i, line) in text.lines().enumerate() {
+            if let Some(rest) = line.strip_prefix("impl ") { owner = rest.split_whitespace().next(); }
+            let Some((prefix, rest)) = line.split_once("fn ") else { continue; };
+            let name = rest.split_once('(').unwrap().0;
+            let kind = if owner.is_some() { "method" } else { "function" };
+            let mut n = node(&format!("{file}:{name}"), name, kind, "rust", &file, i as u32 + 1);
+            n.qualified_name = owner.map_or_else(|| name.to_owned(), |q| format!("{q}::{name}"));
+            n.start_column = prefix.encode_utf16().count() as u32;
+            n.end_column = line.encode_utf16().count() as u32;
+            nodes.push(n);
+        }
+        files.push(record(&file, Language::Rust, &text, (nodes.len() - start) as u32));
     }
+    (files, nodes)
 }

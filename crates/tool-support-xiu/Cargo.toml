@@ -5,15 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 tool-protocol = { path = "../tool-protocol" }
-graph = { path = "../graph" }
 serde_json.workspace = true
-shared = { path = "../shared" }
 tool-support-lookup = { path = "../tool-support-lookup" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-state = { path = "../tool-support-state" }
 source-data = { path = "../source-data" }
-source-files = { path = "../source-files" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }

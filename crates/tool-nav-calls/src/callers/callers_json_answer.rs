@@ -4,14 +4,16 @@ use std::slice;
 
 use serde_json::{Map, Value};
 
-use ::graph::graph::symbol_lookup::group_definitions;
-use ::graph::graph::traversal::{CallSiteDirection, GraphTraverser};
+use graph_lookup::group_definitions;
+use graph_traversal::{CallSiteDirection, GraphTraverser};
 use ::tool_protocol::ProjectHandle;
-use ::shared::{FileRecord, Node};
-use ::tool_support::completeness::{callers_completeness, not_found_completeness, used_records, Completeness};
-use ::tool_support::folder::is_outside_folder;
-use ::tool_support::handlers::symbols::{file_miss_note_text, find_all_symbols};
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use shared_model::{FileRecord, Node};
+use tool_support_completeness::{callers_completeness, not_found_completeness, Completeness};
+use tool_support_state::used_records;
+use tool_support_folder::is_outside_folder;
+use tool_support_lookup::{file_miss_note_text, find_all_symbols};
+use tool_support_arguments::tool_failure;
+use tool_support_answers::OneStateAnswer;
 
 use super::callers_json::callers_json;
 use super::caller_rows::CallerRows;

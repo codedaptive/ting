@@ -1,5 +1,5 @@
-use ::tool_support::handlers::focus::scope_property;
-use ::tool_support::handlers::read_only_annotations;
+use tool_support_focus::scope_property;
+use tool_support_arguments::read_only_annotations;
 use serde_json::{json, Value};
 
 /// Port of grep-definition.ts `GREP_TOOL`, with the server's read-only annotations.

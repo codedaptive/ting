@@ -5,7 +5,11 @@ use tool_protocol::contracts;
 #[test]
 fn opens() {
     for root in [Path::new("/repo"), Path::new("/another/root")] {
-        contracts::projects(&Table, root);
+        let mut table = Table::at(root);
+        for folder in [None, Some("other")] {
+            table.register(folder, open_fake_project()(&root.join("child")).unwrap());
+        }
+        contracts::projects(&table, root);
     }
 }
 
@@ -46,19 +50,26 @@ fn close_waits_for_last_reference() {
 fn overlay_project() {
     let rows = graph_api::StoreBatch { nodes: &[search_api::contracts::definition()], ..Default::default() };
     let project = project_fake::FakeProject::with_rows("/fixture", &rows).unwrap()
-        .over_base(vec![rows.nodes[0].id.clone()]);
+        .over_base(Default::default(), vec![rows.nodes[0].id.clone()]);
     contracts::overlay_project(&project);
+    assert!(project.finish(&rows));
+    contracts::overlay_project(&project);
+    assert_eq!(tool_protocol::ProjectHandle::graph(&project).layer_stamps().unwrap().len(), 2);
 }
 
 #[test]
 fn unchanged_overlay() {
-    contracts::unchanged_overlay(&project_fake::FakeProject::new("/fixture").over_base(vec![]));
+    contracts::unchanged_overlay(&project_fake::FakeProject::new("/fixture").over_base(Default::default(), vec![]));
 }
 
 #[test]
 fn failed_search() {
     use tool_protocol::ProjectHandle;
     let mut project = project_fake::FakeProject::new("/fixture");
-    project.search.fail_context_search("search unavailable");
-    assert_eq!(project.search().context_search_nodes("widget", &[], 1).unwrap_err(), "search unavailable");
+    for published in [false, true] {
+        if published { assert!(project.finish(&Default::default())); }
+        assert!(project.search().context_search_nodes("widget", &[], 1).unwrap().is_empty());
+        project.search_mut().fail_context_search("search unavailable");
+        assert_eq!(project.search().context_search_nodes("widget", &[], 1).unwrap_err(), "search unavailable");
+    }
 }

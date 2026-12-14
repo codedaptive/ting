@@ -3,7 +3,7 @@
 //! `crates/tessera/tests/tools/tool_explore_revision_moved.rs` and `tool_source_branch_switch.rs` prove it through
 //! explore, symbol and node.
 
-use shared::FileRecord;
+use shared_model::FileRecord;
 use std::path::Path;
 
 use tool_support_revision::{folder_moved_files, RevisionMove};

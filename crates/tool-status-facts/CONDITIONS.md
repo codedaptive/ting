@@ -9,5 +9,5 @@
 - Tools status facts leave the count unknown when nothing is answered → tests/contracts/measurement.rs::rit_tools_status_facts_leave_the_count_unknown_when_nothing_is_answered
 - Tools status facts leave the count unknown when the measure fails → tests/contracts/measurement.rs::rit_tools_status_facts_leave_the_count_unknown_when_the_measure_fails
 - Tools status facts hand the measure the trusted root reader and no config defaults once → tests/contracts/measurement.rs::rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config_defaults_once
-- Tools status facts skip the measure when the latest time read fails → tests/contracts/measurement.rs::rit_tools_status_facts_skip_the_measure_when_the_latest_time_read_fails
+- A failed latest timestamp read returns the graph error text before measuring → tests/contracts/measurement.rs::failed_latest_time_skips_measurement
 - Measurement receives the open graph → tests/project_handle.rs::measurement_receives_the_open_graph

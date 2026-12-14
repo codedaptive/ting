@@ -7,9 +7,8 @@
 //! `zit_symbol_id_deleted_past_bound`.
 
 use crate::{file_stale, SymbolId};
-use graph::disk::path_within_root;
 use tool_protocol::ProjectHandle;
-use shared::Node;
+use shared_model::Node;
 use std::path::PathBuf;
 
 /// True when a catch-up may change the answer: a matched node's file is gone from disk or stale against its record,
@@ -19,6 +18,6 @@ pub fn behind(project: &dyn ProjectHandle, nodes: &[Node], id_file: Option<&(Sym
         |rel: &str, path: Option<&PathBuf>| path.map_or(true, |path| file_stale(project, rel, path));
     nodes
         .iter()
-        .any(|node| gone_or_stale(&node.file_path, path_within_root(project.root(), &node.file_path).as_ref()))
+        .any(|node| gone_or_stale(&node.file_path, project.sources().path_within_root(project.root(), &node.file_path).as_ref()))
         || id_file.is_some_and(|(id, path)| gone_or_stale(&id.file, path.as_ref()))
 }
