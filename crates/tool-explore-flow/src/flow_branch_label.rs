@@ -3,9 +3,8 @@ use tool_protocol::ProjectHandle;
 use shared::{Edge, Node};
 use tool_explore_guards::{branch_guard_label, branch_guards_in_source, branch_rules_for};
 use tool_explore_snapshot::read_explore_file;
-use tool_support_project::IndexedProject;
-pub fn flow_branch_label(project: &IndexedProject, caller: &Node, edge: &Edge) -> Result<String, String> {
-    if let Some(error) = project.graph().take_error() {
+pub fn flow_branch_label(project: &dyn ProjectHandle, caller: &Node, edge: &Edge) -> Result<String, String> {
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     let Some(line) = edge.line.filter(|&n| n > 0) else {
@@ -15,7 +14,7 @@ pub fn flow_branch_label(project: &IndexedProject, caller: &Node, edge: &Edge) -
     if branch_rules_for(&language).is_none() {
         return Ok(String::new());
     }
-    let record = project.graph().store().file_by_path(&caller.file_path).map_err(|e| e.to_string())?;
+    let record = project.graph().file_by_path(&caller.file_path).map_err(|e| e.to_string())?;
     let Some(record) = record else {
         return Ok(String::new());
     };

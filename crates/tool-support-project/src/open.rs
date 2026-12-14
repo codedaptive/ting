@@ -64,6 +64,7 @@ impl IndexedProject {
             search: Mutex::new(search),
             catalog: Mutex::new(NodeCatalog::default()),
             search_options,
+            sources: source_files::DiskSource,
             opened_stat,
         })
     }

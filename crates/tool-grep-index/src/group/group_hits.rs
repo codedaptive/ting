@@ -1,6 +1,6 @@
 use super::in_degree::in_degree;
 use ::shared::Node;
-use ::store::Store;
+use graph_api::IndexRead;
 use ::store::StoreError;
 use crate::fresh::PathChecks;
 use crate::lookup::enclosing_node;
@@ -12,7 +12,7 @@ use std::collections::{hash_map::Entry, HashMap};
 
 /// Port of grep-core.ts `groupHits`: attribute fresh hits and preserve group creation order.
 pub(crate) fn group_hits(
-    store: &Store,
+    store: &dyn IndexRead,
     kept: &[RawHit],
     strict: bool,
     checks: &PathChecks,
@@ -63,7 +63,7 @@ pub(crate) fn group_hits(
 }
 
 fn new_group(
-    store: &Store,
+    store: &dyn IndexRead,
     node: Option<&Node>,
     path: &str,
     strict: bool,

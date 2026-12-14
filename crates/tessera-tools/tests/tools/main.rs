@@ -1,9 +1,9 @@
 //! Acceptance tests for the registered tools, their graph and search readers, and real server sessions.
 //! The feature tables live in `features`. Recovery and interleaving tests have their own entries.
-// Resolve and validation include shared fixtures by path and supply these imports from their dependencies.
+use search_api::SearchResult;
 use graph_store::StoreGraph;
 use search_catalog::NodeCatalog;
-use ::search_rank::{search_nodes, SearchOptions, SearchResult};
+use ::search_rank::{search_nodes, SearchOptions};
 use search_reader::SearchReader;
 use cli_registry::tool_registry;
 use index_build::index_repo;

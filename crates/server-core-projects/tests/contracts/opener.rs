@@ -1,11 +1,11 @@
 //! Test-only: an opener whose projects count their opens and closes, so a test sees when the table lets go.
 
 use tool_protocol::ProjectHandle;
+use project_fake::FakeProject;
 use server_core_projects::projects::{ProjectOpener, ProjectOpenerIn};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-
 /// How many projects the opener opened and how many of them have closed (been dropped).
 #[derive(Default)]
 pub struct Counts {
@@ -19,21 +19,10 @@ impl Counts {
     }
 }
 
-struct Counted {
-    root: PathBuf,
-    counts: Arc<Counts>,
-}
-
-impl ProjectHandle for Counted {
-    fn root(&self) -> &Path {
-        &self.root
-    }
-}
-
-impl Drop for Counted {
-    fn drop(&mut self) {
-        self.counts.closed.fetch_add(1, Ordering::SeqCst);
-    }
+fn counted(root: &Path, counts: Arc<Counts>) -> Arc<dyn ProjectHandle> {
+    Arc::new(FakeProject::new(root).on_close(move || {
+        counts.closed.fetch_add(1, Ordering::SeqCst);
+    }))
 }
 
 /// An opener for other data folders that counts into `counts` and records each folder name it is asked for in
@@ -42,7 +31,7 @@ pub fn counting_opener_in(counts: Arc<Counts>, names: Arc<Mutex<Vec<String>>>) -
     Arc::new(move |root: &Path, name: &str| {
         names.lock().unwrap().push(name.to_string());
         counts.opened.fetch_add(1, Ordering::SeqCst);
-        Ok(Arc::new(Counted { root: root.to_owned(), counts: counts.clone() }) as Arc<dyn ProjectHandle>)
+        Ok(counted(root, counts.clone()))
     })
 }
 
@@ -53,6 +42,6 @@ pub fn counting_opener(counts: Arc<Counts>) -> ProjectOpener {
             return Err(format!("cannot open {}", root.display()));
         }
         counts.opened.fetch_add(1, Ordering::SeqCst);
-        Ok(Arc::new(Counted { root: root.to_path_buf(), counts: counts.clone() }) as Arc<dyn ProjectHandle>)
+        Ok(counted(root, counts.clone()))
     })
 }

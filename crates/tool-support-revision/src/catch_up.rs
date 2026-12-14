@@ -4,7 +4,6 @@ use tool_protocol::ProjectHandle;
 use tool_protocol::FreshSync;
 use std::time::Duration;
 use tool_support_checkpoint::resolve_fresh_timeout_ms;
-use tool_support_project::IndexedProject;
 
 /// Syncs the whole root through `fresh_sync`, bounded by the `fresh` wait's bound (`CCTING_FRESH_TIMEOUT_MS`), so a
 /// stale file is caught up before it is answered: symbol, explore and node each catch a stale file up this way
@@ -13,7 +12,7 @@ use tool_support_project::IndexedProject;
 /// catch-up guidance included; symbol does not for an id naming a file Tessera does not index (`not_indexed`; server spec rules 36
 /// and 55). The sync's result is not read: an error, a held writer lock or `Ok(0)` under another writer all leave the
 /// file as it was, so the caller re-checks staleness after this and answers stale when the file is still behind.
-pub fn catch_up(project: &IndexedProject, fresh_sync: &dyn FreshSync) {
+pub fn catch_up(project: &dyn ProjectHandle, fresh_sync: &dyn FreshSync) {
     let bound = resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref());
     let _ = fresh_sync.sync_within(project.root(), Duration::from_millis(bound));
 }

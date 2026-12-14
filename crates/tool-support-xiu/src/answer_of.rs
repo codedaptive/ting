@@ -9,13 +9,12 @@ use crate::{file_stale, symbol_answer_of, SymbolAnswer};
 use graph::disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use shared::Node;
-use tool_support_project::IndexedProject;
 use tool_support_revision::bytes_hash;
 
 /// `node`'s answer from one read of its file on disk: the hash, byte span and, when `with_source`, the source all
 /// come from the same bytes. A file stale against its record gives `symbol_answer_of`'s stale answer, with no lines,
 /// bytes or source. None when the file is not on disk inside the root or cannot be read.
-pub fn answer_of(project: &IndexedProject, node: &Node, with_source: bool) -> Option<SymbolAnswer> {
+pub fn answer_of(project: &dyn ProjectHandle, node: &Node, with_source: bool) -> Option<SymbolAnswer> {
     let path = path_within_root(project.root(), &node.file_path)?;
     let bytes = std::fs::read(&path).ok()?;
     let fresh = !file_stale(project, &node.file_path, &path);

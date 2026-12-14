@@ -5,9 +5,8 @@ use std::path::Path;
 use repo_state_freshness::PendingChangeCounts;
 use tool_protocol::ProjectHandle;
 use source_data::ScanConfig;
-use store::{IndexCompletion, Store, StoreError};
+use store::{IndexCompletion, StoreError};
 
-use tool_support_project::IndexedProject;
 
 /// The fork counts `getChangedFiles` (fork 4fdda779 checkpoint.ts:232-239): added + modified + removed. `measure`
 /// gets the open project's root and store with the scan settings of the project's `ccting.json` (the ones the
@@ -18,15 +17,15 @@ use tool_support_project::IndexedProject;
 /// complete), and one whose completion read is an error (as for a layered store with a stale pin) answer `None`
 /// without calling `measure` (server spec rule 56).
 pub(super) fn measure_pending_with(
-    project: &IndexedProject,
-    measure: impl FnOnce(&Path, &Store, &ScanConfig) -> Result<PendingChangeCounts, StoreError>,
+    project: &dyn ProjectHandle,
+    measure: impl FnOnce(&Path, &dyn graph_api::ProjectGraph, &ScanConfig) -> Result<PendingChangeCounts, StoreError>,
 ) -> Option<usize> {
-    let store = project.graph().store();
-    if !matches!(store.completion(), Ok(IndexCompletion::Complete)) {
+    let store = project.graph();
+    if !matches!(project.completion(), Ok(IndexCompletion::Complete)) {
         return None;
     }
-    let root = ProjectHandle::root(project);
-    measure(root, store, &::source_files::load_scan_config(root))
+    let root = project.root();
+    measure(root, store, &project.sources().load_scan_config(root))
         .ok()
         .map(|counts| counts.added + counts.modified + counts.removed)
 }

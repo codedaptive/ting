@@ -10,9 +10,11 @@ graph = { path = "../graph" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support-folder = { path = "../tool-support-folder" }
-tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api" }
+search-api = { path = "../search-api", features = ["contracts"] }
+project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

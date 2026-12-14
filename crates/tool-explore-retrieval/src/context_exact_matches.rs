@@ -1,17 +1,17 @@
 //! Exact and segment-seeded candidates, with co-located names boosted before the cut.
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use crate::FindRelevantContextOptions;
-use search::search::rank::SearchResult;
 use std::collections::{HashMap, HashSet};
-use tool_support_project::IndexedProject;
 pub(super) fn context_exact_matches(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     symbols: &[String],
     opts: &FindRelevantContextOptions,
 ) -> Result<Vec<SearchResult>, String> {
     let mut exact =
-        project.context_exact_matches(symbols, opts.ordinary_node_kinds(), opts.search_limit.saturating_mul(5))?;
+        project.search().context_exact_matches(symbols, opts.ordinary_node_kinds(), opts.search_limit.saturating_mul(5))?;
     if !opts.seed_names.is_empty() {
-        let seeds = project.context_exact_matches(
+        let seeds = project.search().context_exact_matches(
             &opts.seed_names,
             opts.ordinary_node_kinds(),
             opts.search_limit.saturating_mul(3),

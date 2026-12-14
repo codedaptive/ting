@@ -1,0 +1,49 @@
+# tessera-tools
+
+- Opening a named project reads the selected graph and sidecar → tests/tools/features.rs::index_roots
+- A completed call leaves no pending graph error on the cached handle → tests/tools/features.rs::index_roots
+- A stale pin identifies the layer that is behind → tests/tools/features.rs::overlay
+- A partial-folder check preserves an earlier graph failure → tests/tools/features.rs::partial_folders
+- A write during a read discards that attempt and reads the new rows → tests/tools/tool_index_state/consistency.rs::zit_index_state_read_retries_after_a_write
+- The search handle preserves kind and numeric limits → tests/tools/features.rs::symbol_search
+- Navigation answers retain their hit order → tests/tools/features.rs::navigation
+
+- Blast reports affected files and respects focus and working-tree changes → tests/tools/features.rs::blast_answers
+- The affected tools include the state of the index used for the answer → tests/tools/features.rs::answer_metadata
+- Search nodes at twenty thousand nodes → tests/tools/search_rank_timing.rs::rit_search_nodes_at_twenty_thousand_nodes
+- Measure rebuild and replace at twenty thousand nodes → tests/tools/search_sidecar/timing.rs::measure_rebuild_and_replace_at_twenty_thousand_nodes
+- A reader answers while a write batch holds the delta lock and never blocks it → tests/tools/search_sidecar.rs::a_reader_answers_while_a_write_batch_holds_the_delta_lock_and_never_blocks_it
+- Explore mid cold build carries incomplete index → tests/tools/tool_building_index_answers.rs::zit_explore_mid_cold_build_carries_incomplete_index
+- Explore copied in revision until catch up → tests/tools/tool_explore_copied_in.rs::zit_explore_copied_in_revision_until_catch_up
+- The final cap drops an overflowing section whole and the next calls deliver → tests/tools/tool_explore_session_ceiling.rs::rit_the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver
+- A build that cannot read its source is an error and the next completed call is the first → tests/tools/tool_explore_session_errors.rs::rit_a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_call_is_the_first
+- A poisoned slot leaves explore answering untracked and stays poisoned → tests/tools/tool_explore_session_slot.rs::rit_a_poisoned_slot_leaves_explore_answering_untracked_and_stays_poisoned
+- Index state read retries after a write → tests/tools/tool_index_state/consistency.rs::zit_index_state_read_retries_after_a_write
+- Nav rework a nix prefix read failure is not a successful partial match → tests/tools/tool_nav_find_all_symbols_failure.rs::rit_nav_rework_a_nix_prefix_read_failure_is_not_a_successful_partial_match
+- Lookup failures are errors on the same call and do not leak after repair → tests/tools/tool_nav_rework.rs::rit_lookup_failures_are_errors_on_the_same_call_and_do_not_leak_after_repair
+- Unlinked callers a failed read of the references fails the call → tests/tools/tool_nav_unlinked_callers.rs::rit_unlinked_callers_a_failed_read_of_the_references_fails_the_call
+- Rust declaration locations use zero-based rows and UTF-8 byte columns → tests/tools/tool_orphans_decl.rs::rit_rust_decl_uses_zero_based_row_and_utf8_byte_column
+- A Rust test attribute applies only to its own declaration → tests/tools/tool_orphans_parse_rust.rs::rit_attribute_on_previous_item_does_not_mark_next_item
+- The status lock survives a test that panicked holding it → tests/tools/tool_status_changes/status_lock_audit.rs::the_status_lock_survives_a_test_that_panicked_holding_it
+- Tools status changes an unrelated indexed at error is still a tool failure → tests/tools/tool_status_changes.rs::rit_tools_status_changes_an_unrelated_indexed_at_error_is_still_a_tool_failure
+- Tools index status a store read failure answers the tool failure with the store text → tests/tools/tool_status_handle_status.rs::rit_tools_index_status_a_store_read_failure_answers_the_tool_failure_with_the_store_text
+- Nav rework failed symbol search keeps the error for the callers report → tests/tools/tool_support_indexed_project_lookup_failure.rs::rit_nav_rework_failed_symbol_search_keeps_the_error_for_the_callers_report
+- Unsettled read names a moved folder unless copied in → tests/tools/tool_unsettled_folder_move.rs::zit_unsettled_read_names_a_moved_folder_unless_copied_in
+- Checkpoint reports pending changes and refresh results against the selected root → tests/tools/features.rs::checkpoint
+- Graph readers return the same traversal order and cycles as the store → tests/tools/features.rs::graph
+- Partial or unfinished indexes add the applicable completeness reasons → tests/tools/features.rs::completeness
+- Missing indexes produce guidance without inventing indexed results → tests/tools/features.rs::not_indexed
+- A read that sees writes retries and only the settled answer contributes rows → tests/tools/features.rs::index_state
+- A changed checkout refreshes the source before it is shown → tests/tools/features.rs::branch_switch
+- Explore names the moved revision when catch-up cannot settle it → tests/tools/features.rs::explore_revision
+- Stale files are marked after a bounded catch-up attempt → tests/tools/features.rs::source_freshness
+- Explore keeps source blocks, references and vocabulary diagnostics tied to the query → tests/tools/features.rs::explore_answers
+- The output budget bounds source sections and preserves a usable summary → tests/tools/features.rs::explore_budget
+- Repeated requests use only the same session’s retained source history → tests/tools/features.rs::explore_history
+- Grep groups indexed matches and reports empty and out-of-scope results → tests/tools/features.rs::grep
+- Incoming and outgoing calls preserve focus, evidence and cuts → tests/tools/features.rs::neighbours
+- Node answers distinguish file views, named symbols and missing definitions → tests/tools/features.rs::node_answers
+- Orphan reports follow references and account for unreachable declarations → tests/tools/features.rs::orphan_declarations
+- Status and file lists describe the selected index and report read failures → tests/tools/features.rs::status_and_files
+- Only settled, emitted file content counts toward token savings → tests/tools/features.rs::token_savings
+- Xiu answers preserve argument checks, file lookup and indexed evidence → tests/tools/features.rs::xiu

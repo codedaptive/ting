@@ -12,6 +12,7 @@ search-query = { path = "../search-query" }
 search-reader = { path = "../search-reader" }
 search-scoring = { path = "../search-scoring" }
 search-text = { path = "../search-text" }
+search-api = { path = "../search-api" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }

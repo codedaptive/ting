@@ -1,0 +1,31 @@
+# tool-support-checkpoint
+
+- Requested checkpoint appends only to first text item → tests/cases/append_checkpoint_footer.rs::requested_checkpoint_appends_only_to_first_text_item
+- Fresh checkpoint appends without checkpoint argument or read → tests/cases/append_checkpoint_footer.rs::fresh_checkpoint_appends_without_checkpoint_argument_or_read
+- Error result with fresh checkpoint is unchanged → tests/cases/append_checkpoint_footer.rs::error_result_with_fresh_checkpoint_is_unchanged
+- Only an explicit checkpoint on a successful text result reads state → tests/cases/append_checkpoint_footer.rs::only_an_explicit_checkpoint_on_a_successful_text_result_reads_state
+- Carries wait fields and reads head and dirty → tests/cases/checkpoint_of_wait.rs::carries_wait_fields_and_reads_head_and_dirty
+- Freshness requires measured zero → tests/cases/checkpoint_of_wait.rs::freshness_requires_measured_zero
+- Sync error wait formats the read only note → tests/cases/checkpoint_of_wait.rs::sync_error_wait_formats_the_read_only_note
+- Only an unsuccessful wait needs a note → tests/cases/format_checkpoint_text.rs::only_an_unsuccessful_wait_needs_a_note
+- Only boolean true requests freshness → tests/cases/fresh_asked.rs::only_boolean_true_requests_freshness
+- Measurement counts unexcluded pending files and propagates failure → tests/cases/pending.rs::measurement_counts_unexcluded_pending_files_and_propagates_failure
+- Reads head hashes dirty and passes root to revision and uncommitted paths → tests/cases/read_checkpoint.rs::reads_head_hashes_dirty_and_passes_root_to_revision_and_uncommitted_paths
+- Empty head and clean paths with zero pending are fresh → tests/cases/read_checkpoint.rs::empty_head_and_clean_paths_with_zero_pending_are_fresh
+- Vcs failures and unknown pending default to none and not fresh → tests/cases/read_checkpoint.rs::vcs_failures_and_unknown_pending_default_to_none_and_not_fresh
+- Dirty hash keeps raw paths and vcs order → tests/cases/read_checkpoint_dirty_paths.rs::dirty_hash_keeps_raw_paths_and_vcs_order
+- Parses trimmed digits and caps large values → tests/cases/resolve_fresh_timeout_ms.rs::parses_trimmed_digits_and_caps_large_values
+- Without a sync handle only measured zero is fresh → tests/cases/wait_for_fresh.rs::without_a_sync_handle_only_measured_zero_is_fresh
+- Sync then zero is fresh and records elapsed time → tests/cases/wait_for_fresh.rs::sync_then_zero_is_fresh_and_records_elapsed_time
+- Lock contention sleeps one poll then retries → tests/cases/wait_for_fresh.rs::lock_contention_sleeps_one_poll_then_retries
+- Failed sync reports its message without timeout → tests/cases/wait_for_fresh.rs::failed_sync_reports_its_message_without_timeout
+- No builder reports read only unless remeasurement is fresh → tests/cases/wait_for_fresh.rs::no_builder_reports_read_only_unless_remeasurement_is_fresh
+- Deadline passed inside sync wins over sync error → tests/cases/wait_for_fresh_deadline.rs::deadline_passed_inside_sync_wins_over_sync_error
+- Zero timeout does not sync and depends on pending → tests/cases/wait_for_fresh_deadline.rs::zero_timeout_does_not_sync_and_depends_on_pending
+- Sleep is clamped to time left → tests/cases/wait_for_fresh_deadline.rs::sleep_is_clamped_to_time_left
+- Unknown pending is not fresh and still syncs → tests/cases/wait_for_fresh_deadline.rs::unknown_pending_is_not_fresh_and_still_syncs
+- Each round is passed the time left → tests/cases/wait_for_fresh_deadline.rs::each_round_is_passed_the_time_left
+- Sync answering at the deadline ends timed out → tests/cases/wait_for_fresh_deadline.rs::sync_answering_at_the_deadline_ends_timed_out
+- Appends properties in order and preserves the definition exposes the registered argument schema → tests/cases/with_answer_checkpoint_properties.rs::appends_properties_in_order_and_preserves_the_definition
+- Creates missing properties → tests/cases/with_answer_checkpoint_properties.rs::creates_missing_properties
+- Empty index against an empty folder has no pending files → tests/project_handle.rs::empty_index_against_an_empty_folder_has_no_pending_files

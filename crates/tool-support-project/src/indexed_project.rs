@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use graph::graph::store_reader::StoreGraph;
 use search::search::corpus::SearchReader;
 use search::search::rank::{NodeCatalog, SearchOptions};
+use source_files::DiskSource;
 use store::Store;
 
 use crate::IndexStat;
@@ -45,6 +46,8 @@ pub struct IndexedProject {
     /// The project's search settings: its name tokens (`derive_project_name_tokens`); each search sets its own kinds
     /// and limit.
     pub(super) search_options: SearchOptions,
+    /// The source interface for this project's tree.
+    pub(super) sources: DiskSource,
     /// The index files' stat when the project opened.
     pub(super) opened_stat: IndexStat,
 }

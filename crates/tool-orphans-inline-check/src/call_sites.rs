@@ -11,13 +11,12 @@ use ::extract::{arg_side_effects, CallPosition};
 use ::graph::disk::path_within_root;
 use ::tool_protocol::ProjectHandle;
 use ::shared::Language;
-use ::tool_support::project::IndexedProject;
 use std::collections::HashMap;
 
 /// Each of `places` with its `side_effects`: `call_site_side_effects` of `arg_side_effects` over its file's disk
 /// content, in the language the index records for that file. Each file is read once. A file that cannot be read or
 /// has no record has arguments that cannot be read, so its call sites count as having side effects.
-pub(super) fn call_sites<'p>(project: &IndexedProject, places: &[&'p Place]) -> Vec<(&'p Place, bool)> {
+pub(super) fn call_sites<'p>(project: &dyn ProjectHandle, places: &[&'p Place]) -> Vec<(&'p Place, bool)> {
     let mut sources: HashMap<&str, Option<(String, Language)>> = HashMap::new();
     places
         .iter()
@@ -33,8 +32,8 @@ pub(super) fn call_sites<'p>(project: &IndexedProject, places: &[&'p Place]) -> 
 }
 
 /// The disk content of `file` and the language its index record gives, or None when either cannot be read.
-fn file_source(project: &IndexedProject, file: &str) -> Option<(String, Language)> {
+fn file_source(project: &dyn ProjectHandle, file: &str) -> Option<(String, Language)> {
     let content = std::fs::read_to_string(path_within_root(project.root(), file)?).ok()?;
-    let record = project.graph().store().file_by_path(file).ok().flatten()?;
+    let record = project.graph().file_by_path(file).ok().flatten()?;
     Some((content, record.language))
 }

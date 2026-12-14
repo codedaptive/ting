@@ -7,10 +7,9 @@ use tool_explore_diagnostics::ExploreDiagnostics;
 use tool_explore_gather::ExploreGather;
 use tool_explore_session::ExploreEmission;
 use tool_support_focus::nothing_in_focus_text;
-use tool_support_project::IndexedProject;
 
 pub fn build_explore_empty_answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     gather: &ExploreGather,
     args: &Map<String, Value>,
     prefixes: Option<&[String]>,
@@ -21,7 +20,7 @@ pub fn build_explore_empty_answer(
     } else {
         build_explore_miss(project, gather)?
     };
-    if let Some(error) = project.graph().take_error() {
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     let diagnostics = diag.take().map(|mut d| {

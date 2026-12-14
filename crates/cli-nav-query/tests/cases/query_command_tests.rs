@@ -28,7 +28,7 @@ fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
     let args = NavArgs { options, positionals: vec!["alpha".to_string()] };
     let mut out = Vec::new();
     assert_eq!(query_command(&project, &args, &G, &mut out, &mut Vec::new()), Ok(0));
-    let StateRead::Read { states, .. } = project.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    let StateRead::Read { states, .. } = (&project as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
     project.close().unwrap();
     (String::from_utf8(out).unwrap(), states[0].writes)
 }

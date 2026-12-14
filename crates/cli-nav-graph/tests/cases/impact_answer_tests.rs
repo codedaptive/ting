@@ -30,7 +30,7 @@ fn project() -> TestProject {
 /// The project's one layer state, read from its index.
 fn layer_state(project: &TestProject) -> LayerState {
     let opened = project.open();
-    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
     opened.close().unwrap();
     states[0].clone()
 }

@@ -1,10 +1,12 @@
+use search_api::ContextRead;
+use search_api::SearchRead;
+use search_api::SearchResult;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use crate::indexed_project_deprioritized_paths::deprioritized_loss;
 use crate::test_project::{node, TestProject};
 use search::search::corpus::{search_sidecar_path, SearchWriter};
-use search::search::rank::SearchResult;
 use shared::{Language, Node, NodeKind};
 use store::location::database_path;
 

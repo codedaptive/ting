@@ -1,3 +1,4 @@
+use search_api::NameRead;
 use crate::test_project::{file_record, node, TestProject};
 use shared::{Language, Node, NodeKind};
 use store::location::database_path;

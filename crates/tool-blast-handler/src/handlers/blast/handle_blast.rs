@@ -5,7 +5,6 @@ use ::tool_protocol::ToolResult;
 use shared_git::default_vcs;
 use ::tool_support::handlers::focus::{focus_prefixes_of_call, SESSION_FOCUS_ARG};
 use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `blastTool.handle` and blast/index.ts `blastToolHandler`: inputs of the wrong type, a bad
@@ -16,7 +15,7 @@ use serde_json::{Map, Value};
 /// json report carries `indexState` and, when any file is stale, `staleFiles` instead. Refusals before the read (the
 /// guidance above) carry none of these. The worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_blast(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
@@ -28,7 +27,7 @@ pub fn handle_blast(
         Ok(checked) => checked,
         Err(guidance) => return ToolResult::text(guidance),
     };
-    let read = |p: &IndexedProject| blast_parts(p, &checked, &blast_args);
+    let read = |p: &dyn ProjectHandle| blast_parts(p, &checked, &blast_args);
     match checked.format {
         "json" => answer_json_in_one_state(project, read),
         _ => answer_in_one_state(project, read),
@@ -37,7 +36,7 @@ pub fn handle_blast(
 
 /// The session focus as it applies to this index, or `None` when the session has none. A session with a focus
 /// keeps it even when the focus holds the whole index (prefixes `None`): json then carries an empty `outsideFocus`.
-fn focus_of_call(project: &IndexedProject, args: &Map<String, Value>) -> Option<BlastFocus> {
+fn focus_of_call(project: &dyn ProjectHandle, args: &Map<String, Value>) -> Option<BlastFocus> {
     let entries: Vec<String> = args
         .get(SESSION_FOCUS_ARG)
         .and_then(Value::as_array)

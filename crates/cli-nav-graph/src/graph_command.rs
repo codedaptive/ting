@@ -1,11 +1,11 @@
 //! The graph commands, each answered through the public tools APIs.
 
+use tool_protocol::ProjectHandle;
 use cli_nav_support::NavArgs;
 use super::callees_answer::callees_answer;
 use super::callers_answer::callers_answer;
 use super::impact_answer::impact_answer;
 use ::cli_support::Glyphs;
-use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
 /// `impact` is `impact_answer` (the MCP tool's handler), `callers` is `callers_answer` and
@@ -14,7 +14,7 @@ use std::{io::Write, path::Path};
 /// but `impact` and `callers` is answered as `callees`. Store errors are fatal.
 pub fn graph_command(
     command: &str,
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     options: &NavArgs,
     glyphs: &Glyphs,

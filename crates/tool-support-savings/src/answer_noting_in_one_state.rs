@@ -2,6 +2,7 @@
 //! shows for the tokens-saved baseline.
 //! No sibling test: it reads a real store. crates/tessera/tests/tools/tool_tokens_saved_noting.rs proves it.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use ::tool_protocol::ToolResult;
@@ -9,7 +10,6 @@ use ::tool_protocol::ToolResult;
 use crate::printed_files::printed_files;
 use crate::settled_files::settled_files;
 use tool_support_answers::{one_state_json, one_state_text, read_one_state, OneStateAnswer};
-use tool_support_project::IndexedProject;
 use tool_support_text::truncate_output;
 
 /// Reads `read` in one state of `project`'s index (`read_one_state`, `judged` as it takes it), each try starting
@@ -20,11 +20,11 @@ use tool_support_text::truncate_output;
 /// the output cap (`printed_files` over `truncate_output` of the body). An unsettled read, a failed one and the
 /// catch-up guidance print no rows, so they leave `files` empty.
 pub fn answer_noting_in_one_state(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     judged: bool,
     json: bool,
     files: &RefCell<Vec<String>>,
-    mut read: impl FnMut(&IndexedProject, &mut Vec<String>) -> OneStateAnswer,
+    mut read: impl FnMut(&dyn ProjectHandle, &mut Vec<String>) -> OneStateAnswer,
 ) -> ToolResult {
     let mut noted = Vec::new();
     let outcome = read_one_state(project, judged, |p| {

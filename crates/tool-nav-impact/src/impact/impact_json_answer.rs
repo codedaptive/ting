@@ -6,7 +6,6 @@ use ::tool_protocol::ProjectHandle;
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 
 use super::impact_json;
 use super::impact_lookup::ImpactLookup;
@@ -18,7 +17,7 @@ use super::look_up_impact::look_up_impact;
 /// completeness and its used files. A `file` that matched no definition gives the CLI's `note`; a symbol not found has
 /// no definitions, the `note` `No symbol "X" found in the index` with its did-you-mean note, and the completeness
 /// `not_found_completeness` judges, as the text answer has. A failed store read is `Failed` (`tool_failure`).
-pub(crate) fn impact_json_answer(project: &IndexedProject, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
+pub(crate) fn impact_json_answer(project: &dyn ProjectHandle, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
     let (body, completeness, used) = match look_up_impact(project, args, symbol) {
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),
         Ok(ImpactLookup::NotFound { depth, file, note, completeness }) => {
@@ -29,7 +28,7 @@ pub(crate) fn impact_json_answer(project: &IndexedProject, args: &Map<String, Va
             // Asked only on a miss, because `is_outside_folder` may run git.
             let note = file
                 .filter(|_| grouped.filtered_out)
-                .map(|f| file_miss_note_text(symbol, f, is_outside_folder(ProjectHandle::root(project), f)));
+                .map(|f| file_miss_note_text(symbol, f, is_outside_folder(project.root(), f)));
             let body =
                 impact_json(symbol, depth, file, grouped.filtered_out, note.as_deref(), &grouped.groups, &radii);
             (body, completeness, used)

@@ -3,11 +3,12 @@
 //!
 //! Rows in `src/a.rs`: `a signInWithGoogle` (function), `b signIn` (method), `c render` (function).
 
+use search_api::SearchRead;
+use search_api::SearchResult;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use search::search::corpus::search_sidecar_path;
-use search::search::rank::SearchResult;
 use shared::{Language, Node, NodeKind};
 
 use crate::indexed_project_deprioritized_paths::deprioritized_loss;

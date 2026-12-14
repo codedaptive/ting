@@ -2,11 +2,9 @@ use crate::explore_render_fixture_tests::*;
 use tool_explore_clusters::build_cluster_section;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_session::ExploreLineRange;
-use tool_support_project::test_project::TestProject;
 #[test]
 fn a_covered_body_becomes_a_reference_and_a_short_span_stays_verbatim() {
-    let fixture = TestProject::new("cluster-source", &[], false);
-    let project = fixture.open();
+    let project = project_fake::FakeProject::new("/fixture");
     let g = gather();
     let flow = ExploreFlow::default();
     let ctx = context(&project, &g, &flow);

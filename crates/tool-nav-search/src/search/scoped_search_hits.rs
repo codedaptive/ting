@@ -1,9 +1,9 @@
 //! Ranked search candidates filtered and cut by session focus before generated-file ordering.
 
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use ::shared::NodeKind;
 use ::tool_support::handlers::focus::in_focus;
-use ::tool_support::project::IndexedProject;
-use ::search::search::rank::SearchResult;
 use std::str::FromStr;
 
 /// The fork's `handleSearch` candidate pipeline. Return hits plus whether the whole-repo candidate set was
@@ -12,7 +12,7 @@ use std::str::FromStr;
 /// multiplication: integer conversion models the search's candidate slice, then filtering cuts to floor(limit).
 /// Generated files sort last, stably, only within that final set. Read failures propagate to the handler.
 pub(crate) fn scoped_search_hits(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     kind: Option<&str>,
     limit: f64,
@@ -31,7 +31,7 @@ pub(crate) fn scoped_search_hits(
     } else {
         limit
     };
-    let mut hits = project.search_nodes(query, &kinds, fetch.floor() as usize)?;
+    let mut hits = project.search().search_nodes(query, &kinds, fetch.floor() as usize)?;
     let found = !hits.is_empty();
     if prefixes.is_some() {
         hits.retain(|hit| in_focus(&hit.node.file_path, prefixes));
@@ -39,7 +39,7 @@ pub(crate) fn scoped_search_hits(
     }
     if !hits.is_empty() {
         let paths: Vec<String> = hits.iter().map(|h| h.node.file_path.clone()).collect();
-        let is_generated = project.graph().generated_file_predicate(&paths);
+        let is_generated = project.generated_file_predicate(&paths);
         hits.sort_by_key(|h| is_generated(&h.node.file_path));
     }
     Ok((hits, found))

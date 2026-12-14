@@ -1,8 +1,7 @@
 //! Projects on demand (spec item 2): the table of open projects a server holds, each opened when a call needs it
 //! and closed after it has gone unused for the idle timeout (10 minutes) unless its root is pinned
 //! (`set_pin_check`), or when a client asks for its release, pinned or not.
-//! The project handle is a trait: the server serves `::tool_support::project::IndexedProject` (opened by
-//! `::tool_support::project::open_indexed_project`, given by the CLI).
+//! The supplied opener owns the choice of project implementation.
 //! Rows are keyed by canonical root and data folder (spec rule 39): `open_in` opens a request's folder, `open` the
 //! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
 //! folder of each row it lets go of (`with_release_hook_in`): the server's releases the root from the index
@@ -18,7 +17,6 @@ mod open_projects_open_in;
 mod open_projects_release_fenced_in;
 mod open_projects_release_in;
 mod open_projects_with_open_hook;
-pub mod project_as_any;
 mod project_handle;
 mod project_idle_env;
 pub mod project_idle_timeout;
@@ -27,7 +25,6 @@ pub mod spawn_idle_closer;
 use open_project::OpenProject;
 pub use open_projects::OpenProjects;
 pub use open_projects_folder_key::folder_key;
-pub use project_as_any::project_as_any;
 pub use project_handle::ProjectOpener;
 pub use project_handle::ProjectOpenerIn;
 pub use project_idle_env::PROJECT_IDLE_ENV;

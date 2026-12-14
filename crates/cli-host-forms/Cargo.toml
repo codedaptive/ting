@@ -14,6 +14,7 @@ shared-git = { path = "../shared-git" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }

@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 source-files-limits = { path = "../source-files-limits" }
 source-data = { path = "../source-data" }
 repo-state-candidates = { path = "../repo-state-candidates" }

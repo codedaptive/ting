@@ -18,7 +18,6 @@ use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, state_completeness, used_records};
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
-use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
@@ -56,7 +55,7 @@ enum Found {
 /// search, is `Err`. A `--file` that matches none of the types' files adds a note: the
 /// outside-folder one when the file lies outside a partial folder, else the no-match one.
 pub fn answer_implementations(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     options: &NavArgs,
     glyphs: &Glyphs,
@@ -66,7 +65,7 @@ pub fn answer_implementations(
     let json = options.options.contains_key("--json");
     let file = options.options.get("--file").map(String::as_str);
     let depth = implementations_depth(options.options.get("--depth").map(String::as_str));
-    let read = project.read_state(|p| read_implementations(p, root, symbol, file, depth));
+    let read = project.read_state(|p| read_implementations(p, root, symbol, file, depth).map_err(Into::into));
     let read = match read {
         Ok(read) => read,
         Err(error) => return answer_stale_layer(project, false, json, &error, out).map(|()| 0),
@@ -79,7 +78,7 @@ pub fn answer_implementations(
         Found::Types { used, .. } => used.as_slice(),
         Found::Nothing(_) | Found::NotAType(_) => &[],
     };
-    let stale = stale_files(ProjectHandle::root(project), used);
+    let stale = stale_files(project.root(), used);
     let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     let (filtered_out, collected) = match found {
         Found::Nothing(names) => {

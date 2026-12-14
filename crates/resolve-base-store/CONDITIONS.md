@@ -23,3 +23,4 @@
 - with_memo_bounds preserves the supplied project root → tests/graph.rs::graph_context_reads
 - Default and disabled caches satisfy the shared ResolutionContext contract → tests/graph.rs::graph_context_reads
 - Only a disabled file memo repeats the underlying read → tests/graph.rs::graph_context_reads
+- StoreContext accepts graph and metadata reads through the same project graph → tests/graph.rs::graph_context_reads

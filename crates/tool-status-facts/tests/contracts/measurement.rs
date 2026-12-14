@@ -74,8 +74,8 @@ fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config
         counted.set(counted.get() + 1);
         let defaults = ChangesSinceIndexOptions::default();
         assert_eq!(root, ProjectHandle::root(open));
-        assert!(std::ptr::eq(store, open.graph().store()));
-        assert_eq!(store.path(), database_path(root).as_path());
+        assert!(std::ptr::addr_eq(store, open.graph().store()));
+        assert_eq!(store.layer_id().path(), database_path(root).as_path());
         let batch = StoreBatch {
             nodes: &[],
             edges: &[],
@@ -83,7 +83,7 @@ fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config
             files: &[],
         };
         assert!(
-            matches!(store.write_batch(&batch), Err(StoreError::ReadOnly)),
+            matches!(open.graph().store().write_batch(&batch), Err(StoreError::ReadOnly)),
             "the measurement's store must be a reader"
         );
         assert_eq!(options.scan, defaults.scan);

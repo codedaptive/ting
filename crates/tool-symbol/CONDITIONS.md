@@ -1,0 +1,30 @@
+# tool-symbol
+
+- Invalid operands are refused before the index read → tests/tool_symbol/state.rs::invalid_operands_are_refused_before_the_index_read
+- Changes with the same size and timestamp are still stale → tests/tool_symbol/state.rs::changes_with_the_same_size_and_timestamp_are_still_stale
+- A symlinked root preserves the file key and source hash → tests/tool_symbol/state.rs::a_symlinked_root_preserves_the_file_key_and_source_hash
+- Id catchup rereads an indexed file → tests/tool_symbol/xiu_symbol/id_catchup.rs::id_catchup_rereads_an_indexed_file
+- Id catchup indexes a new file → tests/tool_symbol/xiu_symbol/id_catchup.rs::id_catchup_indexes_a_new_file
+- A failed sync withholds source for indexed and new files → tests/tool_symbol/xiu_symbol/id_catchup.rs::a_failed_sync_withholds_source_for_indexed_and_new_files
+- Lock contention withholds source for indexed and new files → tests/tool_symbol/xiu_symbol/id_catchup.rs::lock_contention_withholds_source_for_indexed_and_new_files
+- A sync that writes nothing leaves the id stale → tests/tool_symbol/xiu_symbol/id_catchup.rs::a_sync_that_writes_nothing_leaves_the_id_stale
+- A bare call has no sync and leaves the id stale → tests/tool_symbol/xiu_symbol/id_catchup.rs::a_bare_call_has_no_sync_and_leaves_the_id_stale
+- Symbol missing bare name does not catch up → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_missing_bare_name_does_not_catch_up
+- Symbol missing name suggests near name → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_missing_name_suggests_near_name
+- Symbol id dot relative reads as name → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_id_dot_relative_reads_as_name
+- Symbol id absolute reads as name → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_id_absolute_reads_as_name
+- Symbol id unindexed file → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_id_unindexed_file
+- Symbol id deleted caught up → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_id_deleted_caught_up
+- Symbol id deleted past bound → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_id_deleted_past_bound
+- Symbol non UTF8 raw offsets → tests/tool_symbol/xiu_symbol/misses.rs::zit_symbol_non_utf8_raw_offsets
+- Symbol single match → tests/tool_symbol/xiu_symbol.rs::zit_symbol_single_match
+- Symbol candidates → tests/tool_symbol/xiu_symbol.rs::zit_symbol_candidates
+- Symbol id and qualified name → tests/tool_symbol/xiu_symbol.rs::zit_symbol_id_and_qualified_name
+- Symbol stale caught up → tests/tool_symbol/xiu_symbol.rs::zit_symbol_stale_caught_up
+- Symbol stale past bound → tests/tool_symbol/xiu_symbol.rs::zit_symbol_stale_past_bound
+- Symbols in indexed file → tests/tool_symbol/xiu_symbols_in.rs::zit_symbols_in_indexed_file
+- Symbols in stale caught up → tests/tool_symbol/xiu_symbols_in.rs::zit_symbols_in_stale_caught_up
+- Symbols in stale past bound → tests/tool_symbol/xiu_symbols_in.rs::zit_symbols_in_stale_past_bound
+- Symbols in without index record → tests/tool_symbol/xiu_symbols_in.rs::zit_symbols_in_without_index_record
+- Symbols in missing file → tests/tool_symbol/xiu_symbols_in.rs::zit_symbols_in_missing_file
+- handle_symbol names the missing symbol argument without claiming an index read → tests/project_handle.rs::missing_symbol_has_no_index_footer

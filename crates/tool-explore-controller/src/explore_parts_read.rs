@@ -8,21 +8,20 @@ use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_explore_session::ExploreProjectState;
 use tool_support_answers::folder_move;
-use tool_support_project::IndexedProject;
 use tool_support_state::{stale_files, used_records};
 
 /// One read of explore's answer in one state of `project`'s index, with whether the index's copied-in mark is set
 /// (`Store::copied_in`), its stale used files and the folder's revision move (`folder_move`), none while the mark is
 /// set or when the build failed.
 pub(super) fn read_explore(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     args: &Map<String, Value>,
     prior: Option<&ExploreProjectState>,
     node_listed: bool,
 ) -> Result<ExploreRead, StoreError> {
     let outcome = project.read_state(|p| {
-        let copied_in = p.graph().store().copied_in()?;
+        let copied_in = p.copied_in()?;
         Ok(build_explore_with_capabilities(p, query, args, prior, node_listed).map(|answer| {
             let used = used_records(p, answer.section_paths.iter().map(String::as_str));
             (answer, used, copied_in)

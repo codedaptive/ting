@@ -7,9 +7,9 @@ pub(super) fn zit_index_state_read_retries_after_a_write() {
     let writer = writer(repo.root());
     let initial = writer.write_count().unwrap();
     let calls = Cell::new(0);
-    let StateRead::Read { value, states } = project.read_state(|p| {
+    let StateRead::Read { value, states } = (&project as &dyn tool_protocol::ProjectHandle).read_state(|p| {
         calls.set(calls.get() + 1);
-        let seen = p.graph().store().node_by_id("new-node")?.map(|node| node.id);
+        let seen = p.graph().node_by_id("new-node")?.map(|node| node.id);
         if calls.get() == 1 {
             let nodes = [crate::project::node("new-node", ::shared::NodeKind::Function, "new_node", "new.rs", 1)];
             let files = [crate::project::file("new.rs")];
@@ -24,7 +24,7 @@ pub(super) fn zit_index_state_read_retries_after_a_write() {
     assert_eq!(states[0].writes, initial + 1);
     assert_eq!(states[0].recorded_revision.as_deref(), Some(REVISION));
     assert_eq!(states[0].completion, IndexCompletion::Complete);
-    let StateRead::Read { value, states } = project.read_state(|p| p.graph().store().node_by_id("new-node")).unwrap() else { panic!("next read must settle"); };
+    let StateRead::Read { value, states } = (&project as &dyn tool_protocol::ProjectHandle).read_state(|p| p.graph().node_by_id("new-node")).unwrap() else { panic!("next read must settle"); };
     assert_eq!(value.map(|node| node.id).as_deref(), Some("new-node"));
     assert_eq!(states.len(), 1);
     assert_eq!(states[0].writes, initial + 1);

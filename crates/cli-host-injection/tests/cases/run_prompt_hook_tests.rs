@@ -1,3 +1,4 @@
+use search_api::SegmentMatch;
 use cli_host_frontload::FrontloadProbes;
 use cli_host_injection::HookAnswer;
 use cli_host_injection::HookEngine;
@@ -9,7 +10,6 @@ use std::cell::{Cell, RefCell};
 use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use ::tool_support::project::SegmentMatch;
 
 struct Probes { initialized: Vec<PathBuf>, subs: Vec<PathBuf>, asked: RefCell<Vec<PathBuf>> }
 impl FrontloadProbes for Probes {

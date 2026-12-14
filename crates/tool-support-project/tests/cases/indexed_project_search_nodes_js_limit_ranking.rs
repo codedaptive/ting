@@ -1,3 +1,4 @@
+use search_api::SearchRead;
 use super::*;
 
 /// Two functions named `usage`: `product` in `src/meter.rs`, and `helper` under `optional-skills/`, the path the

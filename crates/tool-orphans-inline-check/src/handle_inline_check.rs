@@ -4,16 +4,16 @@
 //! crates/tessera/tests/tools/xiu_inline_check.rs prove. crates/tessera/tests/server/xiu_part_c.rs reaches it
 //! through the tool registry.
 
+use tool_protocol::ProjectHandle;
 use super::answer_inline_check;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// `answer_inline_check` with no handle, the shape `ProjectTool` serves: a stale file is not caught up, so a stale
 /// call site's file is listed stale and its call sites are left out.
 pub fn handle_inline_check(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

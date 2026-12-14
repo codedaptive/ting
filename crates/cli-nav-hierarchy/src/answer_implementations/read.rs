@@ -1,10 +1,11 @@
+use tool_protocol::ProjectHandle;
 use super::*;
 
 /// The symbol's lookup and, when it names types, their subtypes within `depth` and the records of
 /// the files the answer shows (each type's, then its subtypes'), read on `project`; when nothing is
 /// named the symbol, the search's names for it.
 pub(super) fn read_implementations(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     symbol: &str,
     file: Option<&str>,
@@ -25,7 +26,7 @@ pub(super) fn read_implementations(
     let collected = collect_implementations(
         grouped.groups,
         depth,
-        &mut |focus| build_type_hierarchy(project.graph(), focus, false),
+        &mut |focus| build_type_hierarchy(project.reader(), focus, false),
         &mut |path| std::fs::read_to_string(root.join(path)).ok(),
     );
     let shown = collected

@@ -15,7 +15,7 @@ impl SymbolLookupHost for IndexedProject {
     /// `search_nodes` over every kind, nodes only. A failed search yields the lookup's neutral value, but
     /// retains the failure in the graph's first-error slot so the handler reports it on this call.
     fn search_nodes(&self, query: &str, limit: usize) -> Vec<Node> {
-        match IndexedProject::search_nodes(self, query, &[], limit) {
+        match search_api::SearchRead::search_nodes(self, query, &[], limit) {
             Ok(hits) => hits.into_iter().map(|hit| hit.node).collect(),
             Err(reason) => {
                 self.graph.record_error(StoreError::Unreadable { path: self.db_path.clone(), reason });

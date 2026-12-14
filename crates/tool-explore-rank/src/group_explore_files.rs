@@ -1,14 +1,12 @@
 //! Kind-weighted matched evidence and file-level penalties, before admission.
+use tool_protocol::ProjectHandle;
 use crate::{ambient_declaration_files, is_usage_edge, relevance_kind_weight, ExploreFileGroup};
-use graph::graph::reader::GraphReader;
-use graph::graph::symbol_lookup::SymbolLookupHost;
 use shared::NodeKind;
 use std::collections::{HashMap, HashSet};
 use tool_explore_diagnostics::ExploreCandidateMeta;
 use tool_explore_gather::{entry_connection_ids, is_interface_owned_member, is_low_value_file, ExploreGather};
 use tool_support_lookup::is_config_leaf_node;
-use tool_support_project::IndexedProject;
-pub(crate) fn group_explore_files(project: &IndexedProject, g: &ExploreGather) -> Vec<ExploreFileGroup> {
+pub(crate) fn group_explore_files(project: &dyn ProjectHandle, g: &ExploreGather) -> Vec<ExploreFileGroup> {
     let entries = g.subgraph.roots.iter().chain(&g.named_ids).cloned().collect::<HashSet<_>>();
     let connected = entry_connection_ids(g);
     let mut degree: HashMap<String, usize> = HashMap::new();
@@ -67,10 +65,10 @@ pub(crate) fn group_explore_files(project: &IndexedProject, g: &ExploreGather) -
             && weak
             && degree.get(&n.id).copied().unwrap_or(0) == 0
             && !project
-                .graph()
+                .reader()
                 .incoming_edges(&n.id, &[])
                 .iter()
-                .chain(project.graph().outgoing_edges(&n.id, &[]).iter())
+                .chain(project.reader().outgoing_edges(&n.id, &[]).iter())
                 .any(|e| is_usage_edge(e.kind));
         let weight = relevance_kind_weight(n.kind, signature, isolated);
         if g.named_ids.contains(&n.id) {

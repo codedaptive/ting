@@ -12,7 +12,6 @@ use ::tool_support::completeness::{callers_completeness, not_found_completeness,
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::{file_miss_note_text, find_all_symbols};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 
 use super::callers_json::callers_json;
 use super::caller_rows::CallerRows;
@@ -34,7 +33,7 @@ use super::caller_rows::CallerRows;
 /// definition's callers within `limit`, then the top-level `callers` list within `limit`). A symbol not found and a
 /// failed read add none.
 pub(crate) fn callers_json_answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     symbol: &str,
     limit: f64,
@@ -42,7 +41,7 @@ pub(crate) fn callers_json_answer(
 ) -> OneStateAnswer {
     let file = args.get("file").and_then(Value::as_str);
     let matches = find_all_symbols(project, symbol);
-    if let Some(err) = project.graph().take_error() {
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     if matches.nodes.is_empty() {
@@ -58,7 +57,7 @@ pub(crate) fn callers_json_answer(
     // Asked only on a miss, because `is_outside_folder` may run git.
     let note = file
         .filter(|_| grouped.filtered_out)
-        .map(|f| file_miss_note_text(symbol, f, is_outside_folder(ProjectHandle::root(project), f)));
+        .map(|f| file_miss_note_text(symbol, f, is_outside_folder(project.root(), f)));
     let (collected, union) = collect_callers(project, grouped.groups);
     let take = limit.floor() as usize;
     let mut shown: Vec<&Node> = Vec::new();
@@ -72,7 +71,7 @@ pub(crate) fn callers_json_answer(
     let edges = collected.iter().flat_map(|rows| &rows.edges);
     let completeness = callers_completeness(project, definitions.iter().copied(), shown.iter().copied(), edges, cut_at);
     let used = used_records(project, definitions.iter().chain(&shown).map(|node| node.file_path.as_str()));
-    if let Some(err) = project.graph().take_error() {
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     for path in definitions.iter().chain(&shown).map(|node| &node.file_path) {
@@ -86,8 +85,8 @@ pub(crate) fn callers_json_answer(
 
 /// Each group's callers over every overload (`get_call_sites`), and their union, merged as the CLI merges them. The
 /// union holds every caller of every group, so it is cut whenever any group's list is.
-fn collect_callers(project: &IndexedProject, groups: Vec<Vec<Node>>) -> (Vec<CallerRows>, CallerRows) {
-    let traverser = GraphTraverser::new(project.graph());
+fn collect_callers(project: &dyn ProjectHandle, groups: Vec<Vec<Node>>) -> (Vec<CallerRows>, CallerRows) {
+    let traverser = GraphTraverser::new(project.reader());
     let mut union = CallerRows::default();
     let collected = groups
         .into_iter()

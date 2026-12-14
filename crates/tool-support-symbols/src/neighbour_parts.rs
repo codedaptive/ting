@@ -15,7 +15,6 @@ use tool_support_focus::focus_prefixes_of_call;
 use tool_support_folder::is_outside_folder;
 use tool_support_lookup::file_filter_note::file_filter_note;
 use tool_support_lookup::find_all_symbols::find_all_symbols;
-use tool_support_project::IndexedProject;
 use tool_support_state::used_records;
 
 /// The fork's callers/callees answer for `symbol` (src/mcp/tools.ts, 4fdda779), as `neighbour_answer_noting` runs it inside
@@ -36,7 +35,7 @@ use tool_support_state::used_records;
 /// per section the definition's file then its printed neighbours' files (`neighbour_sections`); none for a symbol not
 /// found.
 pub(crate) fn neighbour_parts(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     side: NeighbourSide,
     symbol: &str,
@@ -47,7 +46,7 @@ pub(crate) fn neighbour_parts(
     let prefixes =
         if side == NeighbourSide::Callers { focus_prefixes_of_call(project, args, false) } else { None };
     let matches = find_all_symbols(project, symbol);
-    if let Some(err) = project.graph().take_error() {
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     if matches.nodes.is_empty() {
@@ -62,7 +61,7 @@ pub(crate) fn neighbour_parts(
         return OneStateAnswer::Answer { body: String::new(), tail, completeness, used: Vec::new() };
     }
     let grouped = group_definitions(&matches.nodes, file);
-    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(ProjectHandle::root(project), f));
+    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(project.root(), f));
     let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let mut shown: (Vec<Node>, Vec<Edge>) = (Vec::new(), Vec::new());
     let (body, tail, cut_short) = if let [group] = grouped.groups.as_slice() {
@@ -100,7 +99,7 @@ pub(crate) fn neighbour_parts(
     });
     let used =
         used_records(project, definitions.iter().copied().chain(&shown.0).map(|node| node.file_path.as_str()));
-    if let Some(err) = project.graph().take_error() {
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     OneStateAnswer::Answer { body, tail, completeness, used }

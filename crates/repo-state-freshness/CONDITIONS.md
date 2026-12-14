@@ -40,3 +40,4 @@
 - end_freshness_measurements joins abandoned work and releases slots: tests/slots/mod.rs::rit_ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work
 - shutdown settles pending read as unknown: tests/shutdown.rs::shutdown_settles_an_admitted_probe_as_unknown_and_allows_a_clean_restart
 - subsequent read starts cleanly: tests/shutdown.rs::shutdown_settles_an_admitted_probe_as_unknown_and_allows_a_clean_restart
+- changes_since_index uses the layer identity to open the same database for the bounded worker → tests/counts.rs::inline_reads_the_open_connection_while_the_worker_reports_a_missing_index

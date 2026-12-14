@@ -1,5 +1,4 @@
 //! Anchors, next-hop sites and calls into the question's other symbols fund body windows.
-use graph::graph::reader::GraphReader;
 use shared::Node;
 use std::collections::HashSet;
 use tool_explore_budget::RenderContext;
@@ -24,7 +23,7 @@ pub fn body_focus_lines(ctx: &RenderContext<'_>, node: &Node) -> Vec<u32> {
         .collect::<HashSet<_>>();
     let mut calls = ctx
         .project
-        .graph()
+        .reader()
         .outgoing_edges(&node.id, &[])
         .into_iter()
         .filter(|e| e.target != node.id && ids.contains(&e.target))

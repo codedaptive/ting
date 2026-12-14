@@ -3,14 +3,12 @@
 use ::tool_protocol::ProjectHandle;
 use ::shared::{Node, PROGRAM_NAME};
 use ::graph::disk::path_within_root;
-use ::graph::graph::reader::GraphReader;
 use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
 use ::tool_support::folder::{is_outside_folder, outside_folder_text};
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::handlers::OneStateAnswer;
-use ::tool_support::project::IndexedProject;
 
 use super::dependents_summary::dependents_summary;
 use super::file_lookup::FileLookup;
@@ -32,13 +30,13 @@ use super::test_file_label::test_file_label;
 /// `tail`, kept whole. A store read that failed is `Failed` (`tool_failure`). Every header carries
 /// `test_file_label` after the path.
 pub fn file_view_parts(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     file_arg: &str,
     offset: Option<f64>,
     limit: Option<usize>,
     symbols_only: bool,
 ) -> OneStateAnswer {
-    let files = match project.graph().store().all_files() {
+    let files = match project.graph().all_files() {
         Ok(files) => files,
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),
     };
@@ -50,9 +48,9 @@ pub fn file_view_parts(
     let (offset, limit) = (offset.or(lookup.start), limit.or(lookup.count));
     let path = record.path.as_str();
     let label = test_file_label(path);
-    let nodes = file_symbol_nodes(project.graph(), path);
-    let deps = dependents_summary(&project.graph().dependent_file_paths(path));
-    if let Some(err) = project.graph().take_error() {
+    let nodes = file_symbol_nodes(project.reader(), path);
+    let deps = dependents_summary(&project.reader().dependent_file_paths(path));
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     let used = used_records(project, [path]);
@@ -110,7 +108,7 @@ fn symbol_map_body(head: String, heading: &str, nodes: &[Node], symbols_only: bo
 /// `<PROGRAM_NAME> index` (the fork names `codegraph`); with several candidates, up to 25 of them as the body;
 /// otherwise, when the argument less its line suffix lies outside a partial folder (`is_outside_folder`),
 /// `outside_folder_text`, else the fork's no-match sentence.
-fn unmatched(project: &IndexedProject, no_files: bool, lookup: &FileLookup, file_arg: &str) -> (String, String) {
+fn unmatched(project: &dyn ProjectHandle, no_files: bool, lookup: &FileLookup, file_arg: &str) -> (String, String) {
     if no_files {
         return (String::new(), format!("No files indexed. Run `{PROGRAM_NAME} index` first."));
     }

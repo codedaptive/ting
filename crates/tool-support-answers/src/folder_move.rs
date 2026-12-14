@@ -4,9 +4,8 @@
 //! and `tool_explore_copied_in.rs` proves the copied-in case through explore's settled read.
 
 use ::tool_protocol::ProjectHandle;
-use ::store::{LayerState, StoreError};
+use ::store::LayerState;
 
-use tool_support_project::IndexedProject;
 use tool_support_revision::{folder_revision_moved, RevisionMove};
 
 /// The move of `project`'s folder revision from the one the top of `states` records (`folder_revision_moved`), or
@@ -16,12 +15,12 @@ use tool_support_revision::{folder_revision_moved, RevisionMove};
 /// is read now (`Store::copied_in`): set, or a read that fails, gives no move; a layer whose pin no longer matches
 /// (`StoreError::StaleLayer`) reads as not marked, since a seed marks only a plain store, never an overlay.
 pub fn folder_move(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     states: &[LayerState],
     copied_in: Option<bool>,
 ) -> Option<RevisionMove> {
     let marked = copied_in.unwrap_or_else(|| {
-        !matches!(project.graph().store().copied_in(), Ok(false) | Err(StoreError::StaleLayer { .. }))
+        !matches!(project.copied_in(), Ok(false) | Err(graph_api::GraphError::StaleLayer { .. }))
     });
     if marked {
         return None;

@@ -1,7 +1,6 @@
 //! Path pinning, context retrieval and focus-safe named seeding for one explore call.
 use crate::{explore_file_exists, normalize_query_spelling, seed_explore_names, ExploreGather};
 use graph::graph::cobol_copybooks::find_named_copybooks;
-use graph::graph::reader::GraphReader;
 use search::search::paths::{extract_query_paths, QueryPathOptions};
 use tool_protocol::ProjectHandle;
 use shared::NodeKind;
@@ -10,14 +9,13 @@ use tool_explore_retrieval::{find_relevant_context, FindRelevantContextOptions};
 use tool_support_focus::in_focus;
 use tool_support_folder::is_outside_folder;
 use tool_support_lookup::find_all_symbols;
-use tool_support_project::IndexedProject;
 pub fn gather_explore(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     raw_query: &str,
     max_files: usize,
     prefixes: Option<&[String]>,
 ) -> Result<ExploreGather, String> {
-    let paths = project.graph().all_files().into_iter().map(|f| f.path).collect::<Vec<_>>();
+    let paths = project.reader().all_files().into_iter().map(|f| f.path).collect::<Vec<_>>();
     let path_error = std::cell::RefCell::new(None);
     let exists = |rel: &str| match explore_file_exists(project, rel) {
         Ok(found) => found,
@@ -61,7 +59,7 @@ pub fn gather_explore(
         },
     )?;
     let (outside_paths, unresolved_paths) =
-        pins.unresolved_path_spans.into_iter().partition(|p| is_outside_folder(ProjectHandle::root(project), p));
+        pins.unresolved_path_spans.into_iter().partition(|p| is_outside_folder(project.root(), p));
     let mut g = ExploreGather {
         query,
         match_query,
@@ -101,7 +99,7 @@ pub fn gather_explore(
             if files.len() == 1 { "s" } else { "" }
         ));
     }
-    for cb in find_named_copybooks(project.graph(), &g.match_query) {
+    for cb in find_named_copybooks(project.reader(), &g.match_query) {
         for file in cb.files {
             if g.pinned.len() >= max_files {
                 break;
@@ -113,7 +111,7 @@ pub fn gather_explore(
     }
     for path in &g.pinned {
         for n in project
-            .graph()
+            .reader()
             .nodes_by_file(path)
             .into_iter()
             .filter(|n| !matches!(n.kind, NodeKind::File | NodeKind::Import | NodeKind::Export))
@@ -126,7 +124,7 @@ pub fn gather_explore(
     crate::focus_explore_gather(&mut g, prefixes);
     crate::add_explore_glue(project, &mut g);
     seed_explore_names(project, &mut g, prefixes)?;
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     Ok(g)

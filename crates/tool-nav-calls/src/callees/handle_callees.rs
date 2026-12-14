@@ -1,17 +1,17 @@
 //! `handle_callees`: answer `callees`.
 
+use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
 use ::tool_protocol::ToolResult;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_support::handlers::symbols::neighbour_answer;
 use ::tool_support::handlers::symbols::NeighbourSide;
-use ::tool_support::project::IndexedProject;
 
 /// The fork's `handleCallees`: the callees of the definitions `symbol` names, through `neighbour_answer`. The
 /// worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_callees(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

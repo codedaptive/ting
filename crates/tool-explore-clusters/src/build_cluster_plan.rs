@@ -1,6 +1,5 @@
 //! Snapshot and focus preparation for the clustered source path.
 use crate::{cluster_ranges, plan_file_ranges, ClusterPlan, EXACT_IMPORTANCE};
-use graph::graph::reader::GraphReader;
 use tool_explore_budget::RenderContext;
 use tool_explore_parts::body_focus_lines;
 use tool_explore_rank::ExploreFileGroup;
@@ -29,7 +28,7 @@ pub(crate) fn build_cluster_plan<'a>(
         .collect::<Vec<_>>();
     let mut exact_focus = Vec::new();
     for id in &ctx.gather.exact_ids {
-        if let Some(n) = ctx.project.graph().node_by_id(id) {
+        if let Some(n) = ctx.project.reader().node_by_id(id) {
             if n.file_path == group.path {
                 exact_focus
                     .push((ExploreLineRange { start: n.start_line, end: n.end_line }, body_focus_lines(ctx, &n)));

@@ -16,3 +16,36 @@ fn fake_handle() {
         contracts::project_handle(handle.as_ref(), root);
     }
 }
+
+#[test]
+fn populated_project() {
+    let root = Path::new("/fixture");
+    let node = search_api::contracts::definition();
+    let rows = graph_api::StoreBatch { nodes: &[node], ..Default::default() };
+    let mut project = project_fake::FakeProject::with_rows(root, &rows).unwrap();
+    project.sources.insert(root.join("widget.rs"), b"fn parseWidget() {}", 1000);
+    contracts::populated_project(&project, root, 0);
+}
+
+#[test]
+fn close_waits_for_last_reference() {
+    use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+    let closed = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&closed);
+    let project = Arc::new(project_fake::FakeProject::new("root").on_close(move || {
+        flag.store(true, Ordering::SeqCst);
+    }));
+    let last = Arc::clone(&project);
+    drop(project);
+    assert!(!closed.load(Ordering::SeqCst));
+    drop(last);
+    assert!(closed.load(Ordering::SeqCst));
+}
+
+#[test]
+fn overlay_project() {
+    let rows = graph_api::StoreBatch { nodes: &[search_api::contracts::definition()], ..Default::default() };
+    let mut project = project_fake::FakeProject::with_rows("/fixture", &rows).unwrap();
+    project.layer_ids = std::sync::Arc::new(vec![rows.nodes[0].id.clone()]);
+    contracts::overlay_project(&project);
+}

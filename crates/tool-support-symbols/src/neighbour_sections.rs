@@ -2,13 +2,13 @@
 //! definitions, one section each.
 //! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
 
+use tool_protocol::ProjectHandle;
 use crate::definition_heading::definition_heading;
 use crate::neighbour_side::NeighbourSide;
 use crate::node_list_line::node_list_line;
 use crate::{keep_shown, neighbour_nodes, outside_focus_lines};
 use ::shared::{Edge, Node};
 use tool_support_focus::split_by_focus;
-use tool_support_project::IndexedProject;
 
 /// The sectioned listing for `symbol`'s definition `groups`: the fork's heading naming how many definitions there
 /// are, then per group its `definition_heading` and its neighbours inside the focus (`prefixes`, callers only), at
@@ -18,7 +18,7 @@ use tool_support_project::IndexedProject;
 /// file, then the files of the neighbours it printed. Gives the listing, whether some group printed no neighbours
 /// (`bare`), and whether a group was cut at `limit`.
 pub(crate) fn neighbour_sections(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     side: NeighbourSide,
     symbol: &str,
     groups: &[Vec<Node>],

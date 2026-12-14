@@ -15,9 +15,10 @@ tool-explore-snapshot = { path = "../tool-explore-snapshot" }
 tool-support-edges = { path = "../tool-support-edges" }
 tool-support-focus = { path = "../tool-support-focus" }
 tool-support-lookup = { path = "../tool-support-lookup" }
-tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api" }
+project-fake = { path = "../project-fake" }
 serde_json.workspace = true
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

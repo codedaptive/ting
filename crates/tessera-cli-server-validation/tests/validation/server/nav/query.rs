@@ -1,5 +1,6 @@
 //! Query through the binary, against the shared indexed fixture.
 
+use search_api::SearchRead;
 use super::support::{fixture, masked, ccting, Outcome};
 use crate::process_slot::process_slot;
 use serde_json::Value;

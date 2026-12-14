@@ -3,6 +3,7 @@
 //! Owed no unit test (it needs a real index and git); the integration tests in
 //! crates/tessera/tests/cli/partial_answer_sign.rs cover it.
 
+use tool_protocol::ProjectHandle;
 use cli_nav_graph::graph_command;
 use cli_nav_hierarchy::answer_implementations;
 use cli_nav_listing::{node_args, node_symbols_command};
@@ -10,7 +11,6 @@ use cli_nav_query::query_command;
 use cli_nav_support::NavArgs;
 use ::cli_support::{write_partial_index_sign, Glyphs};
 use ::tool_support::folder::is_partial_index;
-use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
@@ -20,7 +20,7 @@ use std::path::Path;
 /// after a clean write with status 0 does a partial folder's sign follow, so an exit-1 answer never carries it.
 pub(crate) fn signed_answer(
     command: &str,
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     options: &NavArgs,
     glyphs: &Glyphs,

@@ -1,4 +1,5 @@
 //! Announce at most four runtime sites for a requested flow that did not connect.
+use tool_protocol::ProjectHandle;
 use crate::shortlist_boundary_candidates;
 use search::search::js_length;
 use shared::Node;
@@ -7,15 +8,14 @@ use tool_explore_dynamic::scan_dynamic_dispatch;
 use tool_explore_snapshot::read_explore_file;
 use tool_explore_source::render_source_range;
 use tool_support_focus::in_focus;
-use tool_support_project::IndexedProject;
 pub fn build_dynamic_boundaries(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     scan_list: &[Node],
     named: &[Node],
     prefixes: Option<&[String]>,
     node_listed: bool,
 ) -> Result<String, String> {
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     let mut notes = Vec::new();

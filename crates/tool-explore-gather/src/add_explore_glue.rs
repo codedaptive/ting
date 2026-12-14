@@ -1,12 +1,12 @@
+use tool_protocol::ProjectHandle;
 use crate::ExploreGather;
 use graph::graph::traversal::GraphTraverser;
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 
-pub(crate) fn add_explore_glue(project: &IndexedProject, g: &mut ExploreGather) {
+pub(crate) fn add_explore_glue(project: &dyn ProjectHandle, g: &mut ExploreGather) {
     let files = g.subgraph.nodes().iter().map(|n| n.file_path.clone()).collect::<HashSet<_>>();
     let roots = g.subgraph.roots.clone();
-    let traverser = GraphTraverser::new(project.graph());
+    let traverser = GraphTraverser::new(project.reader());
     for root in roots {
         for hit in traverser.get_callers(&root, 1).into_iter().chain(traverser.get_callees(&root, 1)) {
             if g.glue_ids.len() >= 60 {

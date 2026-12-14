@@ -6,9 +6,8 @@
 //! `zit_moved_base_whose_catch_up_cannot_finish_answers_guidance` (crates/tessera/tests/server/overlay_opener.rs)
 //! drives this writer through the CLI.
 
-use ::store::StoreError;
+use tool_protocol::ProjectHandle;
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
-use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
 /// After `project`'s read failed with `error`: when an overlay layer is not caught up over its base's new revision
@@ -19,10 +18,10 @@ use std::io::Write;
 /// `indexState`. No stale files: the guidance used none. When every layer is caught up, fails with `error`'s text,
 /// as the command's failure. A failed write is the command's failure.
 pub fn answer_stale_layer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     judged: bool,
     json: bool,
-    error: &StoreError,
+    error: &dyn std::fmt::Display,
     out: &mut dyn Write,
 ) -> Result<(), String> {
     let Some(guidance) = stale_layer_read(project, judged) else {

@@ -18,7 +18,7 @@ tool-explore-gather = { path = "../tool-explore-gather" }
 tool-explore-session = { path = "../tool-explore-session" }
 tool-support-focus = { path = "../tool-support-focus" }
 tool-support-folder = { path = "../tool-support-folder" }
-tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

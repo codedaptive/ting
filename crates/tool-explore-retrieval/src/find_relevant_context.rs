@@ -1,4 +1,5 @@
 //! Hybrid retrieval in the pinned channel order, followed by bounded graph expansion.
+use tool_protocol::ProjectHandle;
 use crate::{
     context_camel_matches, context_exact_matches, context_prefix_matches, context_rerank, context_special_matches,
     context_text_matches, expand_context, extract_symbols_from_query, resolve_context_imports,
@@ -7,13 +8,12 @@ use crate::{
 use graph::graph::traversal::Subgraph;
 use search::search::scoring::{extract_search_terms, is_distinctive_identifier};
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub fn find_relevant_context(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     opts: &FindRelevantContextOptions,
 ) -> Result<RelevantContext, String> {
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     if query.trim().is_empty() || opts.search_limit == 0 || opts.max_nodes == 0 {
@@ -21,7 +21,7 @@ pub fn find_relevant_context(
     }
     let mut options = opts.clone();
     if options.seed_names.is_empty() {
-        options.seed_names = project.context_segment_seeds(query)?;
+        options.seed_names = project.search().context_segment_seeds(query)?;
     }
     let opts = &options;
     let symbols =
@@ -87,8 +87,8 @@ pub fn find_relevant_context(
     let lower = query.to_lowercase();
     opts.is_test_query = lower.contains("test") || lower.contains("spec");
     let entries = results.into_iter().map(|r| r.node).collect::<Vec<_>>();
-    let subgraph = expand_context(project.graph(), &entries, &leaf, &opts);
-    if let Some(e) = project.graph().take_error() {
+    let subgraph = expand_context(project.reader(), &entries, &leaf, &opts);
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     Ok(RelevantContext { subgraph, low_confidence })

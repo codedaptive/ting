@@ -1,9 +1,10 @@
 //! `search_nodes_core`: the shared `searchNodes` pipeline (queries.ts:1777-1914).
 
+use search_api::SearchResult;
 use std::collections::HashMap;
 
 use super::candidate_page::candidate_page;
-use super::{SearchOptions, SearchResult};
+use super::{SearchOptions};
 use search_catalog::{
     exact_name_supplement, field_filters_can_match, Candidate, CandidateFilters, NodeCatalog,
 };

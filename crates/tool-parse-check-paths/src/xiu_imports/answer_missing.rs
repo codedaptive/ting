@@ -10,7 +10,6 @@ use ::source_files::detect_language;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};
 use ::tool_support::handlers::xiu::{catch_up, indexes_path, NOT_INDEXED};
 use ::tool_support::handlers::{answer_json_in_one_state, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 
 /// Answers `rel`, an index key inside the root with no bytes on disk, with a null hash and no imports. A path the
 /// index still holds a record for is never answered `not_indexed`, whatever the ignore rules now say (rule 35 is only
@@ -22,9 +21,9 @@ use ::tool_support::project::IndexedProject;
 /// answer's used file, so a record that outlasts the catch-up gives completeness `stale` and `staleFiles` (rules 53
 /// and 57); the checks that decide `not_indexed` and the catch-up read it before that state. `is_stale` is not asked
 /// for `stale`: with no bytes on disk there is nothing to hash, so the held record decides.
-pub(super) fn answer_missing(project: &IndexedProject, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
+pub(super) fn answer_missing(project: &dyn ProjectHandle, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
     let root = project.root();
-    let held = project.graph().store().file_by_path(rel).ok().flatten().is_some();
+    let held = project.graph().file_by_path(rel).ok().flatten().is_some();
     if !held && !indexes_path(root, rel) {
         return in_one_state(project, imports_json(rel, None, false, Some(NOT_INDEXED), &[]));
     }

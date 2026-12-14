@@ -5,16 +5,15 @@ use crate::result::GrepResult;
 use ::tool_support::text_search::search_stage;
 use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::GrepOptions;
-use ::tool_support::project::IndexedProject;
 
 /// Port of grep-core.ts `grepIndex`: search, check freshness, group, rank, then assign display ids.
 pub fn grep_index(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     pattern: &str,
     opts: &GrepOptions,
 ) -> Result<GrepResult, GrepError> {
     let (raw, ranks) = search_stage(project, pattern, opts)?;
-    let store = project.graph().store();
+    let store = project.graph();
     let checks = check_paths(store, project.root(), &raw.hits)?;
     let mut groups = group_hits(store, &raw.hits, opts.strict, &checks)
         .map_err(|error| GrepError::Failed(error.to_string()))?;

@@ -13,7 +13,6 @@ use ::store::StateRead;
 use ::tool_support::completeness::{
     callers_completeness, not_found_completeness, stale_files, used_records, Completeness,
 };
-use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
@@ -32,7 +31,7 @@ use std::path::Path;
 /// revision answers the guidance naming that layer, with the `not-run` completeness callers carry as a rule 45 answer
 /// (`answer_stale_layer`; rule 11). Any other store error, or a failed search, is the command's failure.
 pub(super) fn callers_answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     options: &NavArgs,
     glyphs: &Glyphs,
@@ -58,7 +57,7 @@ pub(super) fn callers_answer(
         }
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };
-    let stale = stale_files(ProjectHandle::root(project), &used);
+    let stale = stale_files(project.root(), &used);
     completeness.add_state(&states, &stale);
     let members = state_members(Some(&completeness), &states, &stale);
     let (answer, targets) = match found {
@@ -93,7 +92,7 @@ pub(super) fn callers_answer(
 /// shows within the limit, and all their edges, cut at the limit (`callers_cut`): the JSON answer when the union of
 /// every definition's callers passes the limit, the text when some definition's list does; and the records of the
 /// definitions' files, then the shown callers' files.
-fn judge(project: &IndexedProject, answer: &GraphAnswer<'_>, json: bool) -> (Completeness, Vec<FileRecord>) {
+fn judge(project: &dyn ProjectHandle, answer: &GraphAnswer<'_>, json: bool) -> (Completeness, Vec<FileRecord>) {
     let definitions: Vec<&Node> = answer.collected.iter().flat_map(|entry| &entry.group).collect();
     let (shown, cut) = callers_cut(answer, json);
     let edges = answer.collected.iter().flat_map(|entry| &entry.edges);

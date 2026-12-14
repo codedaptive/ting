@@ -1,5 +1,6 @@
 //! `handle_callers_noting`: answer `callers`, noting the files it shows.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use serde_json::{Map, Value};
@@ -9,7 +10,6 @@ use ::tool_support::handlers::clamped_number;
 use ::tool_support::handlers::required_string;
 use ::tool_support::handlers::symbols::neighbour_answer_noting;
 use ::tool_support::handlers::symbols::NeighbourSide;
-use ::tool_support::project::IndexedProject;
 use ::tool_support::tokens_saved::answer_noting_in_one_state;
 
 use super::callers_json_answer::callers_json_answer;
@@ -27,7 +27,7 @@ use tool_nav_json::read_impact_args;
 /// printed body shows), for the tokens-saved baseline (rule 25). A refused call and the format guidance leave `files`
 /// as it is; an unsettled read, a failed one and the catch-up guidance note none.
 pub(crate) fn handle_callers_noting(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     files: &RefCell<Vec<String>>,
 ) -> ToolResult {
@@ -44,7 +44,7 @@ pub(crate) fn handle_callers_noting(
 
 /// The JSON answer, crediting the files a settled answer's object shows (`answer_noting_in_one_state`).
 fn callers_json_noting(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     symbol: &str,
     files: &RefCell<Vec<String>>,

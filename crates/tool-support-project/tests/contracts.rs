@@ -19,5 +19,5 @@ mod indexed_project_search_nodes_js_limit;
 mod stat_index;
 #[path = "../src/test_project.rs"]
 mod test_project;
-#[path = "cases/with_indexed_project.rs"]
-mod with_indexed_project;
+#[path = "cases/handle.rs"]
+mod handle;

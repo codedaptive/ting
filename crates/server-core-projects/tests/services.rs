@@ -1,5 +1,5 @@
-use project_fake::{open_fake_project, FakeProject};
-use server_core_projects::projects::{project_as_any, spawn_idle_closer, OpenProjects};
+use project_fake::open_fake_project;
+use server_core_projects::projects::{spawn_idle_closer, OpenProjects};
 use std::sync::{Arc, Mutex};
 use tool_protocol::{contracts, Projects};
 
@@ -18,7 +18,7 @@ fn open_and_release() {
     let projects: &dyn Projects = &table;
     let first = projects.open(&root).unwrap();
     assert_eq!(first.root(), root);
-    assert!(project_as_any(first.as_ref()).is::<FakeProject>());
+    assert!(first.graph().all_files().unwrap().is_empty());
     assert!(Arc::ptr_eq(&first, &projects.open(&root.join(".")).unwrap()));
     assert_eq!(
         projects.open_in(&root, Some(".alternate")).err().unwrap(),

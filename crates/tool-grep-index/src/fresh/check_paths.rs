@@ -1,5 +1,5 @@
 use super::{file_matches_row, PathChecks};
-use ::store::Store;
+use graph_api::IndexRead;
 use crate::lookup::is_line_only_language;
 use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::RawHit;
@@ -8,7 +8,7 @@ use std::path::Path;
 
 /// Port of grep-core.ts `checkPaths`: one row lookup and freshness check per distinct retained path.
 pub(crate) fn check_paths(
-    store: &Store,
+    store: &dyn IndexRead,
     root: &Path,
     kept: &[RawHit],
 ) -> Result<PathChecks, GrepError> {

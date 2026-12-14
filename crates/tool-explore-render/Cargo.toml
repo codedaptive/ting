@@ -19,6 +19,8 @@ tool-explore-snapshot = { path = "../tool-explore-snapshot" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol" }
+project-fake = { path = "../project-fake" }
 graph = { path = "../graph" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

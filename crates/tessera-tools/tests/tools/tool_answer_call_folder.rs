@@ -12,16 +12,16 @@ use ::shared::test_support::TempDir;
 use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
 use ::store::Store;
 
-use ::tool_support::project::{open_indexed_project, open_indexed_project_in, IndexedProject};
+use ::tool_support::project::{open_indexed_project, open_indexed_project_in};
 use ::tool_support::registry::index_root_fixture_tests::{index_at, wire_call};
 use ::tool_support::registry::ProjectTool;
 
-fn unused(_: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
+fn unused(_: &dyn tool_protocol::ProjectHandle, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
     ToolResult::text("unused")
 }
 
 /// The name of the data folder the opened project's database is in.
-fn data_folder(project: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
+fn data_folder(project: &dyn tool_protocol::ProjectHandle, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
     let folder = project.db_path().parent().and_then(|dir| dir.file_name());
     ToolResult::text(folder.map(|name| name.to_string_lossy().into_owned()).unwrap_or_default())
 }

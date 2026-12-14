@@ -1,5 +1,6 @@
 //! `search_parts`: the parts of a `search` answer, read in one state of the index.
 
+use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
 use ::tool_support::completeness::used_records;
@@ -7,7 +8,6 @@ use ::tool_support::handlers::clamped_number;
 use ::tool_support::handlers::focus::focus_prefixes_of_call;
 use ::tool_support::handlers::focus::nothing_in_focus_text;
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 
 use super::format_search_results::format_search_results;
 use super::scoped_search_hits;
@@ -18,7 +18,7 @@ use super::scoped_search_hits;
 /// how to widen when hits exist only outside the focus, else the plain not-found sentence. A read failure is `Failed`
 /// (`tool_failure`). The answer has no completeness line of its own; its used files are the files of the hits in the
 /// answer (`used_records`).
-pub(crate) fn search_parts(project: &IndexedProject, args: &Map<String, Value>, query: &str) -> OneStateAnswer {
+pub(crate) fn search_parts(project: &dyn ProjectHandle, args: &Map<String, Value>, query: &str) -> OneStateAnswer {
     let limit = clamped_number(args, "limit", 10.0, 1.0, 100.0);
     let kind = args.get("kind").and_then(Value::as_str);
     let prefixes = focus_prefixes_of_call(project, args, true);
@@ -27,7 +27,7 @@ pub(crate) fn search_parts(project: &IndexedProject, args: &Map<String, Value>, 
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err)),
     };
     let used = used_records(project, hits.iter().map(|hit| hit.node.file_path.as_str()));
-    if let Some(err) = project.graph().take_error() {
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     let (body, tail) = match (hits.is_empty(), found, prefixes.as_deref()) {

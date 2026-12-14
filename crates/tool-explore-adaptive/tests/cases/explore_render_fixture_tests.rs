@@ -9,7 +9,6 @@ use shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use tool_explore_diagnostics::{get_explore_output_budget, ExploreCandidateMeta};
 
 use graph::graph::traversal::Subgraph;
-use tool_support_project::IndexedProject;
 
 use tool_explore_budget::*;
 pub(crate) fn sym(name: &str, start: u32, end: u32) -> Node {
@@ -59,7 +58,7 @@ pub(crate) fn group(nodes: Vec<Node>) -> ExploreFileGroup {
     }
 }
 pub(crate) fn context<'a>(
-    project: &'a IndexedProject,
+    project: &'a dyn tool_protocol::ProjectHandle,
     gather: &'a ExploreGather,
     flow: &'a ExploreFlow,
 ) -> RenderContext<'a> {

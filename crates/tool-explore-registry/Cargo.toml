@@ -12,10 +12,10 @@ tool-explore-controller = { path = "../tool-explore-controller" }
 tool-explore-session = { path = "../tool-explore-session" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-registry = { path = "../tool-support-registry" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-allowlist = { path = "../server-core-allowlist" }
 shared = { path = "../shared", features = ["test-support"] }

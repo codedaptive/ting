@@ -1,16 +1,16 @@
 //! `container_outline`: a container symbol's members instead of its body.
 
+use tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::shared::NodeKind;
 use ::graph::graph::traversal::GraphTraverser;
 use ::tool_support::handlers::symbols::line_suffix;
-use ::tool_support::project::IndexedProject;
 
 /// The fork's `buildContainerOutline`: the node's direct children but imports and exports, by start line,
 /// `**Members (<n>):**`, a blank line, then `- <name> (<kind>):<line>`, followed by an em dash and the signature in backticks when it has one.
 /// Empty when it has no such child, so the caller falls back to the full source.
-pub fn container_outline(project: &IndexedProject, node: &Node) -> String {
-    let mut children: Vec<Node> = GraphTraverser::new(project.graph())
+pub fn container_outline(project: &dyn ProjectHandle, node: &Node) -> String {
+    let mut children: Vec<Node> = GraphTraverser::new(project.reader())
         .get_children(&node.id)
         .into_iter()
         .filter(|c| c.kind != NodeKind::Import && c.kind != NodeKind::Export)

@@ -71,7 +71,7 @@ pub fn finish_explore(
     }
     let emission =
         collect_explore_emission(ctx.project, &ctx.gather.query, &ledger.sections, &text, ctx.numbered)?;
-    if let Some(error) = ctx.project.graph().take_error() {
+    if let Some(error) = ctx.project.take_error() {
         return Err(error.to_string());
     }
     let diagnostics = diag.take().map(|mut d| {

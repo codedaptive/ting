@@ -12,7 +12,6 @@ use ::tool_support::handlers::xiu::{
 use ::tool_support::handlers::{
     answer_json_in_one_state_with_folder, error_result, read_moved_caught_up, OneStateAnswer,
 };
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
@@ -28,7 +27,7 @@ use std::path::PathBuf;
 /// (`answer_json_in_one_state_with_folder`, rules 53 and 55): a file still stale answers `stale: true` with no source
 /// (rule 36). Only a missing, non-string or empty `symbol` is an error, and it names no state.
 pub fn answer_symbol(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {
@@ -56,8 +55,8 @@ pub fn answer_symbol(
 /// state of the index, with no sync (`read_moved_caught_up`), gives the move, whatever the read gave (an answer, an
 /// unsettled read, or the guidance for a layer not caught up over its base), and never a move while the index is
 /// copied in (rule 55).
-fn revision_moved_now(project: &IndexedProject) -> bool {
-    let nothing = |_: &IndexedProject| OneStateAnswer::Answer {
+fn revision_moved_now(project: &dyn ProjectHandle) -> bool {
+    let nothing = |_: &dyn ProjectHandle| OneStateAnswer::Answer {
         body: String::new(), tail: String::new(),
         completeness: None, used: Vec::new(),
     };
@@ -66,7 +65,7 @@ fn revision_moved_now(project: &IndexedProject) -> bool {
 
 /// The answer to `query` from the index as it is now: the `not_indexed` answer if the query earns it, else
 /// `looked_up`'s. The files used are the answered symbols' files and the id's file.
-fn symbol_read(project: &IndexedProject, query: &str) -> OneStateAnswer {
+fn symbol_read(project: &dyn ProjectHandle, query: &str) -> OneStateAnswer {
     let id_file = id_file(project, query);
     let (body, answers) = match not_indexed(project, query, id_file.as_ref()) {
         Some(answer) => (answer, Vec::new()),
@@ -88,7 +87,7 @@ fn symbol_read(project: &IndexedProject, query: &str) -> OneStateAnswer {
 /// lines, bytes or source when not (rule 36); several answer their candidates without source, so the caller picks
 /// one by id; none answers `unanswered`.
 fn looked_up(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     id_file: Option<&(SymbolId, Option<PathBuf>)>,
 ) -> (Value, Vec<SymbolAnswer>) {
@@ -110,14 +109,14 @@ fn looked_up(
 /// file, its disk hash and the not-indexed words. A file that cannot be read has no hash and answers the
 /// `not_found` miss. None for any other query, which goes on to the lookup.
 fn not_indexed(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     id_file: Option<&(SymbolId, Option<PathBuf>)>,
 ) -> Option<Value> {
     let (id, Some(path)) = id_file? else {
         return None;
     };
-    let recorded = matches!(project.graph().store().file_by_path(&id.file), Ok(Some(_)));
+    let recorded = matches!(project.graph().file_by_path(&id.file), Ok(Some(_)));
     if recorded || indexes_path(project.root(), &id.file) {
         return None;
     }
@@ -132,7 +131,7 @@ fn not_indexed(
 /// The answer when no node is left: for an id whose file is on disk and still stale, the id, file, disk hash and
 /// `stale: true` (rule 36: no lines, bytes or source); otherwise the `not_found` miss with the name lookup's note.
 fn unanswered(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     id_file: Option<&(SymbolId, Option<PathBuf>)>,
     matches: &SymbolMatches,

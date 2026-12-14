@@ -10,7 +10,6 @@ use serde_json::Value;
 use tool_protocol::ProjectHandle;
 use tool_protocol::FreshSync;
 use shared::Node;
-use tool_support_project::IndexedProject;
 use tool_support_revision::catch_up;
 
 /// `query`, an id or a name, looked up as `symbol` looks it up (`id_file`, `symbol_lookup`). When `fresh_sync` is
@@ -20,7 +19,7 @@ use tool_support_revision::catch_up;
 /// of a file on disk that Tessera does not index has no nodes, so it too answers `not_found`: rule 57 gives a symbol
 /// argument only those two answers.
 pub fn lookup_target(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> Result<Node, Value> {

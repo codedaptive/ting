@@ -4,13 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-server-core-projects = { path = "../server-core-projects" }
+graph-reader = { path = "../graph-reader" }
+graph-api = { path = "../graph-api" }
+search-api = { path = "../search-api" }
 tool-protocol = { path = "../tool-protocol" }
 fts-tokens = { path = "../fts-tokens" }
 graph = { path = "../graph" }
 regex.workspace = true
 search = { path = "../search" }
+source-api = { path = "../source-api" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
@@ -18,7 +24,8 @@ store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }
 
 [dev-dependencies]
-project-fake = { path = "../project-fake" }
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+search-api = { path = "../search-api", features = ["contracts"] }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 source-data = { path = "../source-data" }

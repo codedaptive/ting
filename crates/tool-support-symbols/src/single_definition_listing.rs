@@ -2,13 +2,13 @@
 //! one definition.
 //! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
 
+use tool_protocol::ProjectHandle;
 use crate::format_node_list::format_node_list;
 use crate::neighbour_side::NeighbourSide;
 use crate::{keep_shown, neighbour_nodes, outside_focus_lines, unlinked_suffix};
 use ::shared::{Edge, Node};
 use tool_support_focus::split_by_focus;
 use tool_support_lookup::SymbolMatches;
-use tool_support_project::IndexedProject;
 
 /// The answer for `symbol`'s one definition `group`, found among `matches`. With no neighbours: an empty body and the
 /// tail `No callers found in the index for "X"` (or `No callees found ...`) with the matches' note, `filter_note`
@@ -18,7 +18,7 @@ use tool_support_project::IndexedProject;
 /// and `filter_note`; the tail is empty. The neighbours printed go into `shown` (`keep_shown`). Gives the body, the
 /// tail, and whether the listing was cut at `limit`.
 pub(crate) fn single_definition_listing(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     side: NeighbourSide,
     symbol: &str,
     group: &[Node],

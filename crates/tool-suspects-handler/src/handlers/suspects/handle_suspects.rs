@@ -1,10 +1,10 @@
 //! `handle_suspects`: answer `suspects`.
 
+use tool_protocol::ProjectHandle;
 use super::{parse_suspects_args, suspects_parts::suspects_parts, SuspectsFormat};
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `suspectsTool.handle`: a refused argument is success-shaped guidance, never an error (the
@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 /// (`answer_json_in_one_state`) the object also carries `indexState`, and `staleFiles` when any of those files is
 /// stale. The worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_suspects(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

@@ -12,7 +12,6 @@ use serde_json::{json, Value};
 use tool_protocol::ProjectHandle;
 use std::collections::BTreeSet;
 use std::path::Path;
-use tool_support_project::IndexedProject;
 use tool_support_revision::{bytes_hash, is_stale};
 use tool_support_state::stale_files;
 
@@ -20,7 +19,7 @@ use tool_support_state::stale_files;
 /// `hash` is `bytes_hash` of the file's disk bytes, or null when it cannot be read, and `stale` is `disk_stale`. A
 /// path whose real location is not under the root has a null hash; it is stale only when the index holds a record for
 /// it and `stale_files` lists it (a used file gone from disk).
-pub fn files_json(project: &IndexedProject, paths: &[&str]) -> Value {
+pub fn files_json(project: &dyn ProjectHandle, paths: &[&str]) -> Value {
     let distinct: BTreeSet<&str> = paths.iter().copied().collect();
     let entries: Vec<Value> = distinct
         .into_iter()
@@ -39,8 +38,8 @@ pub fn files_json(project: &IndexedProject, paths: &[&str]) -> Value {
 /// `is_stale` of the file at `path` against the record the index holds now for `file` (as `file_stale` gives it), save
 /// that a file with no record which `indexes_path` rejects is never stale (server spec rules 35 and 63): Tessera does
 /// not index it, so there is nothing for it to be stale against.
-fn disk_stale(project: &IndexedProject, file: &str, path: &Path) -> bool {
-    let record = project.graph().store().file_by_path(file).ok().flatten();
+fn disk_stale(project: &dyn ProjectHandle, file: &str, path: &Path) -> bool {
+    let record = project.graph().file_by_path(file).ok().flatten();
     if record.is_none() && !indexes_path(project.root(), file) {
         return false;
     }
@@ -48,10 +47,9 @@ fn disk_stale(project: &IndexedProject, file: &str, path: &Path) -> bool {
 }
 
 /// Whether the index holds a record for `file` and `stale_files` lists it.
-fn gone_stale(project: &IndexedProject, file: &str) -> bool {
+fn gone_stale(project: &dyn ProjectHandle, file: &str) -> bool {
     project
         .graph()
-        .store()
         .file_by_path(file)
         .ok()
         .flatten()

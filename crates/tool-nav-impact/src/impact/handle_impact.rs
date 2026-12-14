@@ -1,5 +1,6 @@
 //! `handle_impact`: answer `impact`.
 
+use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
 use repo_state_worktrees::WorktreeIndexMismatch;
@@ -7,7 +8,6 @@ use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::answer_json_judged_in_one_state;
 use ::tool_support::handlers::answer_judged_in_one_state;
 use ::tool_support::handlers::required_string;
-use ::tool_support::project::IndexedProject;
 
 use super::impact_json_answer::impact_json_answer;
 use super::impact_parts::impact_parts;
@@ -26,7 +26,7 @@ use tool_nav_json::read_impact_args;
 /// follows the cut, whole: the reports before it are cut at the fork's cap (`truncate_output`). A read that failed
 /// for another reason than a stale layer is the call's failure, with no `Index:` line. The worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_impact(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

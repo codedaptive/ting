@@ -18,7 +18,6 @@ use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::tool_support::completeness::{unsettled_json, unsettled_text};
-use ::tool_support::project::{stat_index, with_indexed_project, IndexedProject};
 use ::watcher::project_scan_config_in;
 use std::io::{self, Write};
 use std::path::Path;
@@ -65,8 +64,7 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
     let mismatch = detect_worktree_index_mismatch(&default_vcs(), &request.start, project_path);
     let folder = request.folder.as_deref();
     let facts = call.projects.open_in(project_path, folder).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| read_facts(project, project_path, folder, mismatch))
-            .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", project_path.display())))
+        handle.answer(|project| read_facts(project, project_path, folder, mismatch))
     });
     let written = facts.and_then(|read| write_answer(read, args.json, &g, out).map_err(|e| e.to_string()));
     match written {
@@ -84,22 +82,22 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
 /// (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health). A store error is its
 /// Display text.
 fn read_facts(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     project_path: &Path,
     folder: Option<&str>,
     mismatch: Option<WorktreeIndexMismatch>,
 ) -> Result<StateRead<StatusFacts>, String> {
     let index_path = index_dir_in(project_path, folder);
     let scan = project_scan_config_in(project.root(), &index_path.file_name().unwrap_or_default().to_string_lossy());
-    let read = |project: &IndexedProject| -> Result<StatusFacts, StoreError> {
-        let store = project.graph().store();
+    let read = |project: &dyn ProjectHandle| -> Result<StatusFacts, StoreError> {
+        let store = project.graph();
         let facts = StatusFacts {
             index_path: index_path.clone(),
-            db_bytes: stat_index(project.db_path()).db_bytes,
-            wal_bytes: store.wal_size_bytes(),
+            db_bytes: project.db_size_bytes(),
+            wal_bytes: project.wal_size_bytes(),
             wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
             changes: count_changes_since_index(project.root(), store, &scan)?,
-            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
+            search_sidecar: project.search().has_sidecar(),
             rebuild_in_progress: is_rebuild_in_progress_at_path(
                 project_path,
                 &index_path.join(REBUILD_LOCK_FILE),
@@ -115,7 +113,7 @@ fn read_facts(
         let facts = read_status_facts(store, facts)?;
         Ok(with_index_facts(facts, read_index_status_facts(store, project.root())?))
     };
-    project.read_state(read).map_err(|e| e.to_string())
+    project.read_state(|p| read(p).map_err(Into::into)).map_err(|e| e.to_string())
 }
 
 /// The report of a settled read, its states in the facts (rule 53); or, when every try saw the index change, the

@@ -11,7 +11,6 @@ use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::StateRead;
 use ::tool_support::completeness::stale_files;
 use ::tool_support::folder::is_partial_index;
-use ::tool_support::project::{with_indexed_project, IndexedProject};
 use std::io::Write;
 use std::path::Path;
 
@@ -50,8 +49,7 @@ fn answer_context(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Writ
     };
     let root = &call.index_root;
     let printed = call.projects.open_in(root, call.request.folder.as_deref()).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| print_context(project, root, call.request.folder.as_deref(), &parsed, glyphs, out, err))
-            .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", root.display())))
+        handle.answer(|project| print_context(project, root, call.request.folder.as_deref(), &parsed, glyphs, out, err))
     });
     match printed {
         Ok(()) => 0,
@@ -63,7 +61,7 @@ fn answer_context(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Writ
 /// `build_context_text`) with that state and the named files that differ on disk (`stale_files`), as
 /// `context_answer` writes it, and a partial folder's sign.
 fn print_context(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     folder: Option<&str>,
     parsed: &ContextArgs,

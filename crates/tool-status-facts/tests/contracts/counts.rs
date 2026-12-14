@@ -103,7 +103,7 @@ fn rit_tools_status_changes_an_undecodable_file_hash_leaves_the_count_unknown_an
         store.file_hashes().is_err(),
         "the fixture must break the owner's hash read"
     );
-    let facts = read_status_facts_with_measure(&opened, |_, store, _| store.file_hashes().map(|_| None))
+    let facts = read_status_facts_with_measure(&opened, |_, store, _| store.file_hashes().map(|_| None).map_err(Into::into))
         .expect("a failed measurement is not a failed status");
     assert_eq!(
         (facts.files, facts.last_indexed_ms, facts.changes),

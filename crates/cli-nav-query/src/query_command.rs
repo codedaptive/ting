@@ -1,5 +1,6 @@
 //! Symbol search through the project's search and generated-file APIs, read in one state of the index.
 
+use search_api::SearchResult;
 use cli_nav_answers::state_members;
 use cli_nav_support::NavArgs;
 use super::cut_query_results::cut_query_results;
@@ -8,30 +9,27 @@ use super::print_query_text::print_query_text;
 use super::query_limit::query_limit;
 use super::rank_query_results::rank_query_results;
 use ::cli_support::Glyphs;
-use ::graph::graph::symbol_lookup::SymbolLookupHost;
 use ::search::search::query::parse_query;
-use ::search::search::rank::SearchResult;
 use ::tool_protocol::ProjectHandle;
 use ::shared::{FileRecord, NodeKind};
 use ::store::StateRead;
 use ::tool_support::completeness::{
     stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
 };
-use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
 /// What one try of the search read: the hits kept, whether the limit cut any, and the records of their files.
 type Hits = (Vec<SearchResult>, bool, Vec<FileRecord>);
 
 /// Searches, stably down-ranks generated files and cuts to the limit, all in one state of the index
-/// (`IndexedProject::read_state`; SPEC-ting-server rule 54), then prints the chosen format. The text answer ends
+/// (`ProjectHandle::read_state`; SPEC-ting-server rule 54), then prints the chosen format. The text answer ends
 /// with the state members (`state_members`, SPEC-ting-server rules 53 and 56): `completeness` holding
 /// `incomplete-index` alone from an unfinished or unrecorded index (`state_completeness`), the hits' files that
 /// differ on disk (`stale_files`) and that state, as lines (`print_query_text`) or after the fork's array in one object
 /// under `--json` (`print_query_json`). A read that never settled is `unsettled_text` (`unsettled_json` under `--json`), status 0. A
 /// failed search or a store error the read met is `Err`.
 pub fn query_command(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &NavArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,
@@ -76,13 +74,13 @@ pub fn query_command(
 /// One try of the read: the search for `kinds` (none for a `--kind` that names no kind) to `limit` + 1 hits, ranked
 /// with generated files last and cut to `limit`, and the records of the kept hits' files (`used_records`).
 fn search_hits(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     search: &str,
     kinds: Option<&[NodeKind]>,
     limit: f64,
 ) -> Result<Hits, String> {
     let results = match kinds {
-        Some(kinds) => project.search_nodes_js_limit(search, kinds, limit + 1.0)?,
+        Some(kinds) => project.search().search_nodes_js_limit(search, kinds, limit + 1.0)?,
         None => Vec::new(),
     };
     let paths: Vec<String> = results.iter().map(|hit| hit.node.file_path.clone()).collect();

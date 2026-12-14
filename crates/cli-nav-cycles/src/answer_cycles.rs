@@ -11,7 +11,6 @@ use ::store::StateRead;
 use ::tool_support::completeness::{
     stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
 };
-use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
 /// Reads the project's import cycles and the records of the files they name in one state of the index
@@ -23,7 +22,7 @@ use std::io::Write;
 /// which saw a write prints `unsettled_json` or `unsettled_text` and a newline, status 0. A store error the
 /// read met is an `Err`, never an empty report.
 pub fn answer_cycles(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     options: &NavArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,
@@ -31,7 +30,7 @@ pub fn answer_cycles(
     let json = options.options.contains_key("--json");
     let read = project
         .read_state(|p| {
-            let cycles = GraphQueryManager::new(p.graph()).find_circular_dependencies();
+            let cycles = GraphQueryManager::new(p.reader()).find_circular_dependencies();
             let used = used_records(p, cycles.iter().flatten().map(String::as_str));
             Ok((cycles, used))
         })

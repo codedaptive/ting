@@ -11,11 +11,10 @@ use graph::disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use shared::Node;
 use std::path::PathBuf;
-use tool_support_project::IndexedProject;
 
 /// True when a catch-up may change the answer: a matched node's file is gone from disk or stale against its record,
 /// or the id's file is gone from disk or stale (`is_stale` counts a file with no record as stale).
-pub fn behind(project: &IndexedProject, nodes: &[Node], id_file: Option<&(SymbolId, Option<PathBuf>)>) -> bool {
+pub fn behind(project: &dyn ProjectHandle, nodes: &[Node], id_file: Option<&(SymbolId, Option<PathBuf>)>) -> bool {
     let gone_or_stale =
         |rel: &str, path: Option<&PathBuf>| path.map_or(true, |path| file_stale(project, rel, path));
     nodes

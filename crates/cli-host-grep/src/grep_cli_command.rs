@@ -11,7 +11,6 @@ use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
-use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
 use std::io::Write;
 
@@ -60,9 +59,8 @@ use cli_host_forms::command_help;
         }
     };
     let root = &call.index_root;
-    let searched = call.projects.open_in(root, call.request.folder.as_deref()).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| search(project, &parsed, out, err))
-            .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))
+    let searched = call.projects.open_in(root, call.request.folder.as_deref()).map(|handle| {
+        handle.answer(|project| search(project, &parsed, out, err))
     });
     searched.unwrap_or_else(|message| {
         let _ = writeln!(err, "✗ {message}");
@@ -70,14 +68,14 @@ use cli_host_forms::command_help;
     })
 }
 
-/// The search with the parsed options in one state of the index (`IndexedProject::read_state`;
+/// The search with the parsed options in one state of the index (`ProjectHandle::read_state`;
 /// SPEC-ting-server rule 54), its scope error restated for a scope outside a partial folder, with the records of
 /// the files its hits are in; the files among them that differ on disk (`stale_files`, tested after the read), and the
 /// outcome, written by `write_grep_answer`. A read that failed over an overlay layer not caught up over its base's new
 /// revision answers on `out`, exit 0, the guidance naming that layer with no completeness of its own, grep not being a
 /// rule 45 answer (`stale_layer_read`, rendered by `one_state_text` or `one_state_json`; rule 11). Any other store
 /// error from the read is one `✗` line on `err`, exit 1.
-fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+fn search(project: &dyn ProjectHandle, parsed: &GrepCliArgs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let options = GrepOptions {
         in_prefix: parsed.in_prefix.clone(),
         fixed: parsed.fixed,

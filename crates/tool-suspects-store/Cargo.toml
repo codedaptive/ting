@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 resolve = { path = "../resolve" }
 resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
@@ -14,4 +15,6 @@ tool-support = { path = "../tool-support" }
 tool-suspects-rank = { path = "../tool-suspects-rank" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol" }
+project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }

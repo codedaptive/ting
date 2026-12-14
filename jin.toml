@@ -355,6 +355,7 @@ roots = [
     "crates/savings-fake",
     "crates/search-bm25",
     "crates/search-catalog",
+    "crates/search-memory",
     "crates/search-paths",
     "crates/search-query",
     "crates/search-rank",

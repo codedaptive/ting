@@ -5,7 +5,6 @@ use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, FreshSyncError, ToolResult};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Said when no builder can re-read the paths: a bare call lends no handle, or the handle has no builder.
@@ -25,7 +24,7 @@ const CONTENDED: &str = "Another process is writing this index; ask again.";
 /// reads the index. Only a `paths` that is not a non-empty array of non-empty strings is an error. A root with no
 /// index never reaches here: project admission answers it.
 pub fn answer_changed(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {
@@ -58,7 +57,7 @@ pub fn answer_changed(
 
 /// `body` pretty-printed and read in one state of `project`'s index, with the `accepted` paths' records as the files
 /// it used.
-fn answer_in_state(project: &IndexedProject, body: Value, accepted: &[String]) -> ToolResult {
+fn answer_in_state(project: &dyn ProjectHandle, body: Value, accepted: &[String]) -> ToolResult {
     answer_json_in_one_state(project, |project| OneStateAnswer::Answer {
         // Serializing a `Value` cannot fail: every key is a string.
         body: serde_json::to_string_pretty(&body).unwrap_or_default(),

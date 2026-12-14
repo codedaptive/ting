@@ -83,11 +83,11 @@ pub(super) fn partial_folder_answer_leaves_no_pending_error() {
         },
         projects,
     };
-    ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
-        p.graph().record_error(::store::StoreError::ReadOnly);
+    handle.answer(|p| {
+        p.record_error(::store::StoreError::ReadOnly.into());
         let registry = tool_registry();
         let result = registry.get("reachable").unwrap().call(&call).unwrap();
         assert!(result.is_error, "{:?}", result.content);
-        assert!(p.graph().take_error().is_none());
-    }).unwrap();
+        assert!(p.take_error().is_none());
+    });
 }

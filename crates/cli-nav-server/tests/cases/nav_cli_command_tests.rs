@@ -82,16 +82,13 @@ pub(crate) mod integration {
         let projects = projects();
         let handle = projects.open_in(project.root(), None).unwrap();
         // Seeded straight on the cached project, outside the seam, so the error is still pending when `node` runs.
-        let cached = ::server_core::projects::project_as_any(handle.as_ref())
-            .downcast_ref::<::tool_support::project::IndexedProject>()
-            .unwrap();
-        cached.graph().record_error(::store::StoreError::ReadOnly);
+        handle.record_error(::store::StoreError::ReadOnly.into());
         let glyphs = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         let (status, _, stderr) = request_with_projects(
             "node", &["--file", "src/a.ts", "--symbols-only", "--json"], project.root(), None, glyphs.clone(), projects.clone(),
         );
         assert_eq!(status, 0, "{stderr}");
-        assert!(::tool_support::project::with_indexed_project(handle.as_ref(), |p| p.graph().take_error().is_none()).unwrap());
+        assert!(handle.take_error().is_none());
         let (status, _, stderr) = request_with_projects(
             "callers", &["src/a.ts#1"], project.root(), None, glyphs, projects,
         );

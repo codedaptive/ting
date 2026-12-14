@@ -1,6 +1,5 @@
 //! Read the family evidence before admission; only indexed hierarchy edges establish polymorphic redundancy.
 use crate::AdaptiveRoles;
-use graph::graph::reader::GraphReader;
 use shared::{EdgeKind, NodeKind};
 use tool_explore_budget::RenderContext;
 use tool_explore_rank::ExploreFileGroup;
@@ -8,7 +7,7 @@ pub(crate) fn collect_adaptive_roles<'a>(
     ctx: &'a RenderContext<'_>,
     group: &ExploreFileGroup,
 ) -> AdaptiveRoles<'a> {
-    let graph = ctx.project.graph();
+    let graph = ctx.project.reader();
     let hierarchy = [EdgeKind::Extends, EdgeKind::Implements];
     let defines = group
         .nodes

@@ -1,11 +1,11 @@
 //! `read_caught_up`: a tool's read in one state of the index, caught up once first when the read used a stale file.
 
+use tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
 use ::store::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::read_one_state::read_one_state;
-use tool_support_project::IndexedProject;
 use tool_support_revision::catch_up;
 
 /// Reads `read` in one state of `project`'s index with its stale used files (`read_one_state`, SPEC-codegraph-server
@@ -15,10 +15,10 @@ use tool_support_revision::catch_up;
 /// layer not caught up over its base's new revision answers `read_one_state`'s guidance, its completeness only when
 /// `judged`; a store error is the `tool_failure` `read_one_state` gives.
 pub fn read_caught_up(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     judged: bool,
     fresh_sync: Option<&dyn FreshSync>,
-    mut read: impl FnMut(&IndexedProject) -> OneStateAnswer,
+    mut read: impl FnMut(&dyn ProjectHandle) -> OneStateAnswer,
 ) -> Result<(StateRead<OneStateAnswer>, Vec<String>), ToolResult> {
     let (outcome, stale) = read_one_state(project, judged, &mut read)?;
     let Some(fresh_sync) = fresh_sync.filter(|_| !stale.is_empty()) else {

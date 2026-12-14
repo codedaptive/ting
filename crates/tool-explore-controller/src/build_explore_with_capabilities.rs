@@ -1,6 +1,5 @@
 //! Call-local explore assembly with a typed, trusted decision for follow-up text, never a wire capability key.
 use crate::{explore_allocation_candidates, explore_focus_note, observe_explore_selection};
-use graph::graph::reader::GraphReader;
 use search::search::js_length;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
@@ -16,17 +15,16 @@ use tool_explore_render::render_explore_files;
 use tool_explore_session::{explore_project_key, ExploreProjectState};
 use tool_explore_summary::{build_explore_empty_answer, build_explore_prefix};
 use tool_support_focus::focus_prefixes_of_call;
-use tool_support_project::IndexedProject;
 
 pub(crate) fn build_explore_with_capabilities(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     raw_query: &str,
     args: &Map<String, Value>,
     prior: Option<&ExploreProjectState>,
     node_listed: bool,
 ) -> Result<ExploreAnswer, String> {
-    let indexed_files = project.graph().all_files().len();
-    if let Some(error) = project.graph().take_error() {
+    let indexed_files = project.reader().all_files().len();
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     let budget = get_explore_output_budget(indexed_files);
@@ -45,7 +43,7 @@ pub(crate) fn build_explore_with_capabilities(
         indexed_files,
         prior,
     );
-    if let Some(error) = project.graph().take_error() {
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     if gather.subgraph.nodes().is_empty() && gather.pinned.is_empty() {

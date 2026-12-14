@@ -13,7 +13,6 @@ use ::tool_support::handlers::symbols::file_filter_note;
 use ::tool_support::handlers::symbols::line_suffix;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::handlers::OneStateAnswer;
-use ::tool_support::project::IndexedProject;
 
 use super::format_focused_impact;
 use super::impact_lookup::ImpactLookup;
@@ -31,7 +30,7 @@ use super::uncertain_entries;
 /// (`impact_completeness`, rules 45-47) and used files. A symbol not found is the `tail`
 /// `No symbol "X" found in the index` with its note, with `not_found_completeness` and no used files. A failed
 /// read is `Failed` (`tool_failure`), with no further text.
-pub(crate) fn impact_parts(project: &IndexedProject, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
+pub(crate) fn impact_parts(project: &dyn ProjectHandle, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
     let prefixes = focus_prefixes_of_call(project, args, false);
     let (file, note, grouped, radii, completeness, used) = match look_up_impact(project, args, symbol) {
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),
@@ -43,7 +42,7 @@ pub(crate) fn impact_parts(project: &IndexedProject, args: &Map<String, Value>, 
             (file, note, grouped, radii, completeness, used)
         }
     };
-    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(ProjectHandle::root(project), f));
+    let outside = grouped.filtered_out && file.is_some_and(|f| is_outside_folder(project.root(), f));
     let filter_note = file_filter_note(symbol, file, grouped.filtered_out, outside);
     let mut first = 0;
     let mut report = |label: &str, group: &[Node]| {

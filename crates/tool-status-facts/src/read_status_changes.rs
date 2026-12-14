@@ -3,12 +3,10 @@
 use std::path::Path;
 
 use ::tool_protocol::ProjectHandle;
-use ::source_files::load_scan_config;
-use ::store::Store;
+use graph_api::ProjectGraph;
 use ::store::StoreError;
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
-use ::tool_support::project::IndexedProject;
 
 use super::change_counts::ChangeCounts;
 
@@ -17,19 +15,19 @@ use super::change_counts::ChangeCounts;
 /// `::repo_state::changes_since_index`'s defaults. `measure` is called once per call. No answer or an error means
 /// unknown changes, not a failed status.
 pub(super) fn read_status_changes(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     mut measure: impl FnMut(
         &Path,
-        &Store,
+        &dyn ProjectGraph,
         &ChangesSinceIndexOptions<'_>,
     ) -> Result<Option<PendingChangeCounts>, StoreError>,
 ) -> Option<ChangeCounts> {
-    let root = ProjectHandle::root(project);
+    let root = project.root();
     match measure(
         root,
-        project.graph().store(),
+        project.graph(),
         &ChangesSinceIndexOptions {
-            scan: load_scan_config(root),
+            scan: project.sources().load_scan_config(root),
             ..ChangesSinceIndexOptions::default()
         },
     ) {

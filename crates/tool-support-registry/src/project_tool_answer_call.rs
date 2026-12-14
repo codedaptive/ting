@@ -16,7 +16,6 @@ use tool_support_checkpoint::{
 };
 use tool_support_focus::SESSION_FOCUS_ARG;
 use tool_support_folder::{append_partial_index_sign, is_partial_index};
-use tool_support_project::{with_indexed_project, IndexedProject};
 
 impl ProjectTool {
     /// In fork order: index-root admission, path checks, sensitive-path refusal, not-indexed guidance or
@@ -33,7 +32,7 @@ impl ProjectTool {
     /// (`cli_index_root`) replaces root selection and skips only the worktree notice: mismatch detection
     /// still runs on that root and the answer still receives the mismatch. The root is picked in the server's own
     /// data folder (`admit_call_root`) and opened in the call's data folder (`call_data_folder`): `cli_folder` on a
-    /// CLI call, the server's own folder otherwise. The answer runs through `with_indexed_project`, which empties the
+    /// CLI call, the server's own folder otherwise. The answer runs through `ProjectHandle::answer`, which empties the
     /// open project's graph error slot when it returns.
     pub(super) fn answer_call(
         &self,
@@ -42,7 +41,7 @@ impl ProjectTool {
         fresh_sync: Option<&dyn FreshSync>,
         cli_index_root: Option<&Path>,
         cli_folder: Option<&str>,
-        answer: impl FnOnce(&IndexedProject, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
+        answer: impl FnOnce(&dyn ProjectHandle, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
     ) -> Result<ToolResult, String> {
         let root = match admit_call_root(
             call,
@@ -66,17 +65,14 @@ impl ProjectTool {
         // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
-        let answered = with_indexed_project(handle.as_ref(), |project| {
+        let (mut result, partial) = handle.answer(|project| {
             let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync));
             let result = append_checkpoint_footer(answer(project, &args, mismatch.as_ref()), &args, fresh, || {
-                read_checkpoint(ProjectHandle::root(project), &default_vcs(), || measure_pending(project))
+                read_checkpoint(project.root(), &default_vcs(), || measure_pending(project))
             });
             let partial = !result.is_error && is_partial_index(project);
             (result, partial)
         });
-        let Some((mut result, partial)) = answered else {
-            return Err(format!("the project at {} is not an indexed project: the server's table was not given open_indexed_project", root.display()));
-        };
         let notice = self.worktree_notice && cli_index_root.is_none();
         if let (true, false, Some(mismatch)) = (notice, result.is_error, &mismatch) {
             if let Some(first) = result.content.first_mut() {

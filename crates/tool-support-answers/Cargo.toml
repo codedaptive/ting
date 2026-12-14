@@ -5,18 +5,19 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-completeness = { path = "../tool-support-completeness" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-state = { path = "../tool-support-state" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 source-model = { path = "../source-model" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

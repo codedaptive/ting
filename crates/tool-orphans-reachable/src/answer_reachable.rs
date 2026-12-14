@@ -5,6 +5,7 @@
 //! and `zit_reachable_keeps_a_pending_store_error` (`crates/tessera/tests/tools/partial_folder.rs`) prove its
 //! sparse shape follows the index state and the answer keeps a pending store error.
 
+use tool_protocol::ProjectHandle;
 use super::read_reachable::read_reachable;
 use crate::reach::FolderShape;
 use ::tool_protocol::{FreshSync, ToolResult};
@@ -13,7 +14,6 @@ use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{
     answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, error_result, OneStateAnswer,
 };
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Answers the `symbol` argument, an id or a name, always as JSON. A missing, non-string or empty `symbol` is an
@@ -26,7 +26,7 @@ use serde_json::{Map, Value};
 /// index layer is not caught up over its base's new revision, answers the catch-up guidance object with its `not-run`
 /// completeness instead (rule 11).
 pub fn answer_reachable(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {

@@ -1,11 +1,10 @@
 //! Imports and exports contribute their definitions, not unresolved declaration stubs.
-use graph::graph::reader::GraphReader;
-use search::search::rank::SearchResult;
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use shared::{EdgeKind, NodeKind};
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
-pub(super) fn resolve_context_imports(project: &IndexedProject, results: Vec<SearchResult>) -> Vec<SearchResult> {
-    let graph = project.graph();
+pub(super) fn resolve_context_imports(project: &dyn ProjectHandle, results: Vec<SearchResult>) -> Vec<SearchResult> {
+    let graph = project.reader();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for r in results {

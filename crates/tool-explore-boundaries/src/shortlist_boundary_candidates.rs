@@ -1,18 +1,17 @@
 //! Conventional exact names precede ranked candidates, all verified by normalized containment.
+use tool_protocol::ProjectHandle;
 use crate::{BoundaryCandidate, BoundaryShortlist};
-use graph::graph::reader::GraphReader;
 use search::search::scoring::normalize_name_token;
 use shared::{EdgeKind, Node, NodeKind};
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub(crate) fn shortlist_boundary_candidates(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     key: &str,
     typed: bool,
     named: &[Node],
     self_id: &str,
 ) -> Result<BoundaryShortlist, String> {
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     let norm = normalize_name_token(key);
@@ -49,16 +48,16 @@ pub(crate) fn shortlist_boundary_candidates(
         ]
     };
     for probe in probes {
-        for n in project.graph().nodes_by_name(&probe) {
+        for n in project.reader().nodes_by_name(&probe) {
             consider(n);
         }
     }
-    let hits = project.search_nodes(key, &[], 12)?;
+    let hits = project.search().search_nodes(key, &[], 12)?;
     let raw = hits.len();
     for r in hits {
         consider(r.node);
     }
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     if cands.is_empty() {
@@ -85,8 +84,8 @@ pub(crate) fn shortlist_boundary_candidates(
         .map(|n| {
             let mark = is_named(&n);
             if typed && n.kind == NodeKind::Class {
-                for e in project.graph().outgoing_edges(&n.id, &[EdgeKind::Contains]) {
-                    if let Some(method) = project.graph().node_by_id(&e.target) {
+                for e in project.reader().outgoing_edges(&n.id, &[EdgeKind::Contains]) {
+                    if let Some(method) = project.reader().node_by_id(&e.target) {
                         if method.kind == NodeKind::Method
                             && matches!(
                                 method.name.to_ascii_lowercase().as_str(),
@@ -116,7 +115,7 @@ pub(crate) fn shortlist_boundary_candidates(
             }
         })
         .collect();
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     Ok(BoundaryShortlist { candidates, note: None })

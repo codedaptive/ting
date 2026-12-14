@@ -18,6 +18,8 @@ source-files = { path = "../source-files" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+tool-support-project = { path = "../tool-support-project" }
+project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 index = { path = "../index" }
 search = { path = "../search" }

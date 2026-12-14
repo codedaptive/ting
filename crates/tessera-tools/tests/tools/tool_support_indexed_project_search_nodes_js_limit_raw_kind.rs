@@ -1,9 +1,10 @@
 //! Raw kind filtering preserves the search pipeline and JavaScript limit behavior.
 
+use search_api::SearchRead;
+use search_api::SearchResult;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::search_rank::SearchResult;
 
 use ::tool_support::project::test_project::{file_record, node, TestProject};
 

@@ -1,0 +1,29 @@
+# tool-parse-check-paths
+
+- Xiu imports deleted synced → tests/contracts/missing_imports.rs::zit_xiu_imports_deleted_synced
+- Xiu imports deleted sync incomplete → tests/contracts/missing_imports.rs::zit_xiu_imports_deleted_sync_incomplete
+- Xiu imports held ignored deleted → tests/contracts/missing_imports.rs::zit_xiu_imports_held_ignored_deleted
+- Absent sources are distinguished from ignored and non source paths → tests/contracts/missing_imports.rs::absent_sources_are_distinguished_from_ignored_and_non_source_paths
+- Xiu imports never existing unsupported → tests/contracts/missing_imports.rs::zit_xiu_imports_never_existing_unsupported
+- Xiu imports outside root → tests/contracts/missing_imports.rs::zit_xiu_imports_outside_root
+- Ignored paths are not indexed and only files on disk have a hash → tests/contracts/module_exclusions.rs::ignored_paths_are_not_indexed_and_only_files_on_disk_have_a_hash
+- Xiu module path outside root → tests/contracts/module_exclusions.rs::zit_xiu_module_path_outside_root
+- Xiu module path unsupported → tests/contracts/module_exclusions.rs::zit_xiu_module_path_unsupported
+- Xiu module path stale → tests/contracts/module_sync.rs::zit_xiu_module_path_stale
+- Xiu module path deleted sync incomplete → tests/contracts/module_sync.rs::zit_xiu_module_path_deleted_sync_incomplete
+- Imports use the index key under a symlinked root → tests/contracts/symlink.rs::imports_use_the_index_key_under_a_symlinked_root
+- Xiu imports unsupported → tests/contracts/unsupported_imports.rs::zit_xiu_imports_unsupported
+- Xiu imports unsupported stale skips sync → tests/contracts/unsupported_imports.rs::zit_xiu_imports_unsupported_stale_skips_sync
+- Xiu imports stale → tests/contracts/xiu_imports.rs::zit_xiu_imports_stale
+- Xiu imports unindexed on disk → tests/contracts/xiu_imports.rs::zit_xiu_imports_unindexed_on_disk
+- Xiu imports ignored on disk → tests/contracts/xiu_imports.rs::zit_xiu_imports_ignored_on_disk
+- Incomplete index JSON answers → tests/contracts/xiu_incomplete_index_answers.rs::incomplete_index_json_answers
+- Rust uses the library or binary root and infers parents for new files → tests/contracts/xiu_module_path.rs::rust_uses_the_library_or_binary_root_and_infers_parents_for_new_files
+- Python uses the package name for its initializer → tests/contracts/xiu_module_path.rs::python_uses_the_package_name_for_its_initializer
+- Xiu module path orphan → tests/contracts/xiu_module_path.rs::zit_xiu_module_path_orphan
+- Xiu module path wrong language → tests/contracts/xiu_module_path.rs::zit_xiu_module_path_wrong_language
+- handle_imports names the missing file argument without claiming an index read → tests/project_handle.rs::missing_file_has_no_index_footer
+- A completed sync clears the stale flag on the changed Rust module → tests/contracts/module_sync.rs::zit_xiu_module_path_stale_synced
+- An incomplete sync keeps the changed Rust module stale → tests/contracts/module_sync.rs::zit_xiu_module_path_stale_sync_incomplete
+- Rust imports retain nested names, aliases and self → tests/contracts/xiu_imports.rs::zit_xiu_imports_rust
+- Python imports preserve relative module names and aliases → tests/contracts/xiu_imports.rs::zit_xiu_imports_python

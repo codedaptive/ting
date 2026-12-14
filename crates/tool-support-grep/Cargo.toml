@@ -10,8 +10,8 @@ shared = { path = "../shared" }
 tool-support-focus = { path = "../tool-support-focus" }
 tool-support-hits = { path = "../tool-support-hits" }
 tool-support-pattern = { path = "../tool-support-pattern" }
-tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

@@ -10,9 +10,9 @@ ccvcslib.workspace = true
 shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
 store = { path = "../store" }
-tool-support-project = { path = "../tool-support-project" }
 source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }

@@ -1,11 +1,11 @@
 //! An untracked explore answer using a trusted listing decision for follow-up text.
+use tool_protocol::ProjectHandle;
 use crate::explore_parts::explore_parts;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::ToolResult;
 use std::cell::RefCell;
 use tool_support_arguments::required_string;
-use tool_support_project::IndexedProject;
 
 /// Explore's answer with no session record. A missing or empty `query` is refused before any read, with no `Index:`
 /// line; otherwise the answer is read in one state of the index and ends with its `Stale:` lines, a `Folder:` line when
@@ -14,7 +14,7 @@ use tool_support_project::IndexedProject;
 /// that differ from the recorded one are listed stale. The files of the read's sections are noted into `files`.
 /// `node_listed` says whether follow-up hints may name `node`.
 pub fn handle_explore_with_capabilities(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
     node_listed: bool,

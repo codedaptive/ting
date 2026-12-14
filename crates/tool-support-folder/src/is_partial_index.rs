@@ -10,7 +10,6 @@ use ::tool_protocol::ProjectHandle;
 use ::store::{LayerState, StateRead};
 
 use crate::is_partial_folder;
-use tool_support_project::IndexedProject;
 
 /// Each root's last answer, with the index states it was given at.
 type Answers = Mutex<HashMap<PathBuf, (Vec<LayerState>, bool)>>;
@@ -24,9 +23,9 @@ static ANSWERS: OnceLock<Answers> = OnceLock::new();
 /// (`is_partial_folder`), so at an unchanged state the stored answer is given with no read; a sparse-checkout change
 /// that leaves the index's state as it was is seen at the next index write. When the state cannot be read, the answer
 /// is computed and not stored. The lock is not held while the folder is read.
-pub fn is_partial_index(project: &IndexedProject) -> bool {
-    let root = ProjectHandle::root(project);
-    let states = match project.graph().store().read_one_state(|_| Ok(())) {
+pub fn is_partial_index(project: &dyn ProjectHandle) -> bool {
+    let root = project.root();
+    let states = match project.snapshot(&mut || {}) {
         Ok(StateRead::Read { states, .. } | StateRead::Unsettled { states }) => states,
         Err(_) => return is_partial_folder(root),
     };

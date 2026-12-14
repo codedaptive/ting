@@ -6,7 +6,6 @@ use graph::graph::go_package::GoPackageReader;
 use graph::graph::symbol_lookup::{is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost};
 use tool_protocol::ProjectHandle;
 use shared::{Language, Node};
-use tool_support_project::IndexedProject;
 
 use crate::symbol_matches::SymbolMatches;
 
@@ -20,14 +19,14 @@ const SUGGESTIONS: usize = 3;
 /// `qualified_symbol_matches` (Go package qualifiers read from the file). No match is never the top fuzzy hit: the
 /// search's near names (up to three, not the name itself) go in a did-you-mean note. Several matches sort keepers
 /// before generated stubs and carry the aggregation note listing each one's kind and place.
-pub fn find_all_symbols(project: &IndexedProject, symbol: &str) -> SymbolMatches {
+pub fn find_all_symbols(project: &dyn ProjectHandle, symbol: &str) -> SymbolMatches {
     if is_nix_option_path(symbol) {
-        let store = project.graph().store();
+        let store = project.graph();
         let mut hits = project.nodes_by_name(&format!("options.{symbol}"));
         hits.extend(project.nodes_by_name(symbol));
         match store.nodes_by_name_prefix(&format!("{symbol}."), 12) {
             Ok(prefixes) => hits.extend(prefixes),
-            Err(error) => project.graph().record_error(error),
+            Err(error) => project.record_error(error),
         }
         let mut seen = HashSet::new();
         let nodes: Vec<Node> = hits

@@ -1,18 +1,18 @@
 //! The entry symbols' compact caller and test coverage summary, confined to trusted focus.
+use tool_protocol::ProjectHandle;
 use crate::{explore_blast_file_list, explore_blast_more, explore_blast_where, explore_indirect_tests};
 use graph::graph::traversal::GraphTraverser;
 use shared::{is_test_file, NodeKind};
 use std::collections::HashSet;
 use tool_explore_gather::ExploreGather;
 use tool_support_focus::in_focus;
-use tool_support_project::IndexedProject;
 
 pub(crate) fn build_explore_blast(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     gather: &ExploreGather,
     prefixes: Option<&[String]>,
 ) -> Result<String, String> {
-    let graph = project.graph();
+    let graph = project.reader();
     let traverser = GraphTraverser::new(graph);
     let mut seen = HashSet::new();
     let roots = gather
@@ -80,7 +80,7 @@ pub(crate) fn build_explore_blast(
             coverage
         ));
     }
-    if let Some(error) = graph.take_error() {
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     if entries.is_empty() {

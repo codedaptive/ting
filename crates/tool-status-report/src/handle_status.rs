@@ -1,11 +1,11 @@
 //! `handle_status`: answer `status`.
 
+use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::answer_in_one_state;
-use ::tool_support::project::IndexedProject;
 
 use super::handle_status_result::handle_status_result;
 use tool_status_facts::read_status_facts;
@@ -16,7 +16,7 @@ use tool_status_facts::read_status_facts;
 /// The tool takes no arguments but `projectPath`, so `_args` is unread. A failed store read is the fork's tool
 /// failure, with no `Index:` line.
 pub fn handle_status(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     _args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

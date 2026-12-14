@@ -1,11 +1,11 @@
 //! `handle_grep`: answer `grep`.
 
+use tool_protocol::ProjectHandle;
 use super::grep_parts::grep_parts;
 use super::pattern_refusal::pattern_refusal;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
-use ::tool_support::project::IndexedProject;
 use ::tool_support::text_search::js_pattern_error;
 use serde_json::{Map, Value};
 
@@ -22,7 +22,7 @@ use serde_json::{Map, Value};
 /// `message`, `completeness` when the index is incomplete, `indexState` and `staleFiles` when stale. A refused pattern and a failed search
 /// carry no index state.
 pub fn handle_grep(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

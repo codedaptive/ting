@@ -9,7 +9,6 @@ use ::tool_protocol::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, state_completeness, used_records};
-use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
@@ -30,7 +29,7 @@ use std::path::Path;
 /// with no completeness of its own, callees not being a rule 45 answer (`answer_stale_layer`;
 /// rule 11). Any other store error, or a failed search, is the command's failure.
 pub(super) fn callees_answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     options: &NavArgs,
     glyphs: &Glyphs,
@@ -53,7 +52,7 @@ pub(super) fn callees_answer(
         StateRead::Read { value: (found, used), states } => (found, used, states),
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };
-    let stale = stale_files(ProjectHandle::root(project), &used);
+    let stale = stale_files(project.root(), &used);
     let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     let answer = match found {
         Ok(answer) => answer,
@@ -81,7 +80,7 @@ pub(super) fn callees_answer(
 
 /// The records of the files the answer uses, as `callees` counts them: the definitions'
 /// files, then the files of the callees each definition shows within the limit.
-fn used_files(project: &IndexedProject, answer: &GraphAnswer<'_>) -> Vec<FileRecord> {
+fn used_files(project: &dyn ProjectHandle, answer: &GraphAnswer<'_>) -> Vec<FileRecord> {
     let definitions = answer.collected.iter().flat_map(|entry| &entry.group);
     let shown = answer
         .collected

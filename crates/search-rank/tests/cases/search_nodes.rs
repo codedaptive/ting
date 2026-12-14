@@ -1,5 +1,6 @@
 //! `search_nodes`: the sources in turn, the supplement, the rescoring and the cut, over a real index.
 
+use search_api::SearchResult;
 use std::sync::Arc;
 
 use crate::fixture::{node, of_kind, RankIndex};
@@ -9,7 +10,6 @@ use ::store::location::DATABASE_FILENAME;
 use search_catalog::NodeCatalog;
 use search_rank::search_nodes;
 use search_rank::SearchOptions;
-use search_rank::SearchResult;
 
 fn search(index: &mut RankIndex, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
     let mut catalog = NodeCatalog::default();

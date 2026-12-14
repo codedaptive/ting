@@ -16,3 +16,6 @@ tool-orphans-references = { path = "../tool-orphans-references" }
 tool-orphans-store = { path = "../tool-orphans-store" }
 tool-support = { path = "../tool-support" }
 tool-orphans-verdict = { path = "../tool-orphans-verdict" }
+
+[dev-dependencies]
+project-fake = { path = "../project-fake" }

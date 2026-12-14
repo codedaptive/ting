@@ -7,10 +7,9 @@ use std::cell::RefCell;
 use tool_explore_controller::{explore_parts, handle_explore_with_capabilities};
 use tool_explore_session::{view_for_project, ExploreSessionState};
 use tool_support_arguments::required_string;
-use tool_support_project::IndexedProject;
 
 pub(super) fn handle_explore_in_session(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
     session: &SessionCall<'_>,

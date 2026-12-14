@@ -1,10 +1,10 @@
 //! CLI query output, without relevance scores, ending with the index state it was read from (SPEC-ting-server
 //! rule 53).
 
+use search_api::SearchResult;
 use cli_nav_answers::{state_member_lines, write_answer_end};
 use cli_nav_support::js_number_text;
 use ::cli_support::Glyphs;
-use ::search::search::rank::SearchResult;
 use serde_json::{Map, Value};
 use std::io::{self, Write};
 

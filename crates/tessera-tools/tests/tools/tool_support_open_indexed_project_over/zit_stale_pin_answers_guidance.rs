@@ -22,7 +22,7 @@ fn check(case: &str) {
     let guidance = format!("The index layer for {folder} is being brought up to date over its base's new revision, so it has no answer yet: call again shortly.");
     let detail = format!("query not run: the index layer for {folder} is being brought up to date over its base's new revision");
     let handle = open_indexed_project_over(&overlay.path, &[base.root().to_path_buf()]).unwrap();
-    let result = with_indexed_project(handle.as_ref(), |project| {
+    let result = handle.answer(|project| {
         match case {
             "callers-text" => tool_nav::handlers::callers::handle_callers::handle_callers(
                 project, json!({"symbol":"Target"}).as_object().unwrap(), None,
@@ -41,7 +41,7 @@ fn check(case: &str) {
             ),
             _ => unreachable!(),
         }
-    }).unwrap();
+    });
     let answer = &result.content[0].text;
     assert!(!result.is_error, "{case}: {answer}");
     for old in ["rebuild the overlay", "Tool execution failed"] {

@@ -1,17 +1,16 @@
 //! Named copybooks and exact Han filenames lead ordinary lexical candidates.
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use crate::ContextSpecialEntries;
 use graph::graph::cobol_copybooks::find_named_copybooks;
-use graph::graph::reader::GraphReader;
-use search::search::rank::SearchResult;
 use shared::{EdgeKind, NodeKind};
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub(super) fn context_special_matches(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     node_kinds: Option<&[NodeKind]>,
 ) -> Result<ContextSpecialEntries, String> {
-    let graph = project.graph();
+    let graph = project.reader();
     let mut out = ContextSpecialEntries::default();
     let allows = |kind| node_kinds.map_or(true, |kinds| kinds.is_empty() || kinds.contains(&kind));
     let q = query.trim();

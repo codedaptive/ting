@@ -3,6 +3,7 @@
 //! `tokens_saved_baseline_callers_follow_shown_callers_and_repeat_credits_zero`
 //! (crates/tessera/tests/tools/tool_tokens_saved_baseline.rs) proves the files it notes.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use crate::neighbour_parts::neighbour_parts;
@@ -10,7 +11,6 @@ use crate::neighbour_side::NeighbourSide;
 use serde_json::{Map, Value};
 use tool_protocol::ToolResult;
 use tool_support_arguments::required_string;
-use tool_support_project::IndexedProject;
 use tool_support_savings::answer_noting_in_one_state;
 
 /// The fork's callers/callees answers (src/mcp/tools.ts, 4fdda779). A missing or empty `symbol` is refused before
@@ -31,7 +31,7 @@ use tool_support_savings::answer_noting_in_one_state;
 /// body shows after the cap, so a row the cap cut is not credited. A refused call leaves `files` as it is; an
 /// unsettled read, a failed one and the catch-up guidance note none.
 pub fn neighbour_answer_noting(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     side: NeighbourSide,
     files: &RefCell<Vec<String>>,

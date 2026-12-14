@@ -1,7 +1,7 @@
 //! `format_search_results`: the text of a `search` answer.
 
+use search_api::SearchResult;
 use ::tool_support::handlers::symbols::line_suffix;
-use ::search::search::rank::SearchResult;
 
 /// The fork's `formatSearchResults`: `**Search Results (<n> found)**`, a blank line, then for each hit its
 /// `**<name>** (<kind>)`, its `<path>:<line>`, its signature in backticks when it has one, and a blank line.

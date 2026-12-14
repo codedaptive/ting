@@ -46,16 +46,17 @@ fn zit_an_index_that_will_not_open_is_the_database_open_failure() {
 }
 
 #[test]
-fn zit_a_table_given_another_opener_is_a_fault() {
+fn status_reads_the_table_handle_even_when_the_disk_index_differs() {
     let project = TestProject::new("tool-call-fake", &[("a.rs", Language::Rust, 1)], false);
     let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
-    let err = call(
+    let result = call(
         "status",
         project.root(),
         project.root(),
         json!({}),
         fake,
     )
-    .unwrap_err();
-    assert!(err.contains("not an indexed project"), "{err}");
+    .unwrap();
+    assert!(!result.is_error, "{}", text(&result));
+    assert!(text(&result).contains("**Files indexed:** 0"), "{}", text(&result));
 }

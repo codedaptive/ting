@@ -61,15 +61,15 @@ fn gather_with(pinned: &[&str], named: &[&str], nodes: &[Node]) -> ExploreGather
     }
 }
 
-fn no_index() -> TestProject {
-    TestProject::with_rows("rank-empty", &[], &[], &[], false)
+fn no_index() -> project_fake::FakeProject {
+    project_fake::FakeProject::new("/fixture")
 }
 
 #[test]
 fn pinned_files_rank_in_pin_order_not_insertion_order() {
     let nodes = [func("a:alpha", "alpha", "src/a.ts"), func("b:beta", "beta", "src/b.ts")];
     let mut g = gather_with(&["src/b.ts", "src/a.ts"], &[], &nodes);
-    let ranked = rank_explore_files(&no_index().open(), &mut g, &ExploreFlow::default(), None).expect("rank");
+    let ranked = rank_explore_files(&no_index(), &mut g, &ExploreFlow::default(), None).expect("rank");
     let order: Vec<&str> = ranked.files.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(order, ["src/b.ts", "src/a.ts"]);
     let ranks: Vec<usize> = ranked.files.iter().map(|f| f.meta.rank).collect();
@@ -80,7 +80,7 @@ fn pinned_files_rank_in_pin_order_not_insertion_order() {
 fn a_pinned_file_outranks_a_higher_scoring_unpinned_file() {
     let nodes = [func("p:pinned_fn", "pinned_fn", "src/p.ts"), func("n:named_fn", "named_fn", "src/n.ts")];
     let mut g = gather_with(&["src/p.ts"], &["n:named_fn"], &nodes);
-    let ranked = rank_explore_files(&no_index().open(), &mut g, &ExploreFlow::default(), None).expect("rank");
+    let ranked = rank_explore_files(&no_index(), &mut g, &ExploreFlow::default(), None).expect("rank");
     let order: Vec<&str> = ranked.files.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(order.first(), Some(&"src/p.ts"));
     assert!(order.contains(&"src/n.ts"));

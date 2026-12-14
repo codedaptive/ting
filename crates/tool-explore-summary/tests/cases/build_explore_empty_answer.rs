@@ -5,8 +5,7 @@ use tool_explore_summary::build_explore_empty_answer;
 
 #[test]
 fn a_result_dropped_by_focus_answers_with_the_focus_text_and_no_source() {
-    let fixture = project();
-    let project = fixture.open();
+    let project = project_fake::FakeProject::new("/fixture");
     let mut g = gather();
     g.focus_dropped = true;
     let focus = vec!["src/other".to_string()];

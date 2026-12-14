@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
@@ -15,6 +16,7 @@ tool-status-facts = { path = "../tool-status-facts" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 tool-support = { path = "../tool-support", features = ["test-support"] }
 

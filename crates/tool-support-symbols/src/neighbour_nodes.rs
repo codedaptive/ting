@@ -1,17 +1,17 @@
 //! Collect one definition group's immediate callers or callees, with all list annotations.
 
+use tool_protocol::ProjectHandle;
 use crate::{call_site_location, edge_label, NeighbourRows, NeighbourSide};
 use graph::graph::traversal::{CallSiteDirection, GraphTraverser};
 use shared::{Edge, Node};
 use std::collections::HashMap;
-use tool_support_project::IndexedProject;
 
 /// The fork's collectors (src/mcp/tools.ts, 4fdda779): merge callers' sites across overloads, keeping
 /// first-row labels and recursion. Callees keep declaration locations. Callers keep every call-site edge by caller id
 /// in `sites`, and their `locations` are read from those edges. Read failures remain in the graph's error slot for
 /// `neighbour_answer` to report on this call.
-pub(crate) fn neighbour_nodes(project: &IndexedProject, group: &[Node], side: NeighbourSide) -> NeighbourRows {
-    let traverser = GraphTraverser::new(project.graph());
+pub(crate) fn neighbour_nodes(project: &dyn ProjectHandle, group: &[Node], side: NeighbourSide) -> NeighbourRows {
+    let traverser = GraphTraverser::new(project.reader());
     let direction = match side {
         NeighbourSide::Callers => CallSiteDirection::Callers,
         NeighbourSide::Callees => CallSiteDirection::Callees,

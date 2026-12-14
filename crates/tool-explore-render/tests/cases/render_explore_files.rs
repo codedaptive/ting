@@ -1,16 +1,16 @@
 use crate::explore_render_fixture_tests::*;
 use store::StoreError;
+use tool_protocol::ProjectHandle;
 use tool_explore_budget::ExploreAllocation;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_render::*;
 use tool_support_project::test_project::TestProject;
 #[test]
 fn no_allocated_files_does_not_hide_a_pending_graph_error() {
-    let fixture = TestProject::with_rows("render-error", &[], &[], &[], false);
-    let project = fixture.open();
+    let project = project_fake::FakeProject::new("/fixture");
     let g = gather();
     let flow = ExploreFlow::default();
-    project.graph().record_error(StoreError::ReadOnly);
+    project.record_error(StoreError::ReadOnly.into());
     assert!(render_explore_files(
         &context(&project, &g, &flow),
         &[],

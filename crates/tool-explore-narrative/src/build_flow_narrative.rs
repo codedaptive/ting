@@ -1,17 +1,17 @@
 //! Narrative is optional; precise named identity survives even when no three-node flow connects. Each hop line
 //! ends with its edge's uncertainty marks (SPEC rule 49).
+use tool_protocol::ProjectHandle;
 use crate::{build_polymorphic_boundaries, collect_synth_links, polymorphic_section, synth_edge_note};
 use std::collections::HashSet;
 use tool_explore_boundaries::build_dynamic_boundaries;
 use tool_explore_flow::{flow_edge_marks, ExploreFlow};
-use tool_support_project::IndexedProject;
 pub fn build_flow_narrative(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     flow: &mut ExploreFlow,
     prefixes: Option<&[String]>,
     node_listed: bool,
 ) -> Result<String, String> {
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     if flow.tokens.len() < 2 {
@@ -49,7 +49,7 @@ pub fn build_flow_narrative(
     };
     let poly = polymorphic_section(flow, prefixes, |f| build_polymorphic_boundaries(project, f));
     let links = collect_synth_links(project, flow, main, prefixes);
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     if !main && boundaries.is_empty() && poly.is_empty() && links.is_empty() {

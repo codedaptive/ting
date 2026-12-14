@@ -6,8 +6,6 @@ use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::error_result;
 use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
-use ::tool_support::project::with_indexed_project;
-use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::call_data_folder;
 use ::tool_support::registry::refuse_sensitive_path;
 use serde_json::{Map, Value};
@@ -17,7 +15,7 @@ use super::handle_grep;
 /// A refusal from the selected root keeps the validator's message verbatim.
 pub fn answer_from_nearest(
     call: &ToolCall,
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
     cli_index_root: Option<&std::path::Path>,
@@ -56,9 +54,5 @@ pub fn answer_from_nearest(
         Ok(handle) => handle,
         Err(message) => return error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}")),
     };
-    with_indexed_project(handle.as_ref(), |project| handle_grep(project, args, mismatch))
-        .unwrap_or_else(|| error_result(&format!(
-            "the project at {} is not an indexed project: the server's table was not given open_indexed_project",
-            nearest.display()
-        )))
+    handle.answer(|project| handle_grep(project, args, mismatch))
 }

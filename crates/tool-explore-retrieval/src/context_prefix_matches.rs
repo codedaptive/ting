@@ -1,12 +1,12 @@
 //! Definition prefixes and rough stems are a separate candidate channel.
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use search::search::js_length;
-use search::search::rank::SearchResult;
 use search::search::scoring::stem_variants;
 use shared::NodeKind;
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub(super) fn context_prefix_matches(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     symbols: &[String],
     exact: &mut Vec<SearchResult>,
     limit: usize,
@@ -40,7 +40,7 @@ pub(super) fn context_prefix_matches(
         }
         let lower = title.to_lowercase();
         let mut matches = project
-            .context_search_nodes(&title, &kinds, 30)?
+            .search().context_search_nodes(&title, &kinds, 30)?
             .into_iter()
             .filter(|r| r.node.name.to_lowercase().starts_with(&lower))
             .collect::<Vec<_>>();

@@ -12,7 +12,7 @@ use ::tool_protocol::{FreshSync, SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::{Store, StoreBatch};
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use serde_json::Value;
 
 pub struct IndexedRepo {

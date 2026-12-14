@@ -1,11 +1,11 @@
 use store::StoreError;
+use tool_protocol::ProjectHandle;
 use tool_explore_boundaries::*;
 use tool_support_project::test_project::TestProject;
 #[test]
 fn no_boundary_scan_does_not_hide_a_pending_index_failure() {
-    let fixture = TestProject::with_rows("boundary-error", &[], &[], &[], false);
-    let project = fixture.open();
-    project.graph().record_error(StoreError::ReadOnly);
+    let project = project_fake::FakeProject::new("/fixture");
+    project.record_error(StoreError::ReadOnly.into());
     assert!(build_dynamic_boundaries(&project, &[], &[], None, false).is_err());
 }
 #[test]

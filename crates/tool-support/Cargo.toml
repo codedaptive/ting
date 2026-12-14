@@ -17,7 +17,7 @@ tool-support-grep = { path = "../tool-support-grep" }
 tool-support-hits = { path = "../tool-support-hits" }
 tool-support-lookup = { path = "../tool-support-lookup" }
 tool-support-pattern = { path = "../tool-support-pattern" }
-tool-support-project = { path = "../tool-support-project" }
+tool-support-project = { path = "../tool-support-project", optional = true }
 tool-support-registry = { path = "../tool-support-registry" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-savings = { path = "../tool-support-savings" }

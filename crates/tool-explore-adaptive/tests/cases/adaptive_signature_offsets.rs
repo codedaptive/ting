@@ -3,7 +3,6 @@ use shared::{EdgeKind, NodeKind};
 use tool_explore_adaptive::*;
 use tool_explore_flow::{ExploreFlow, FlowStep};
 use tool_explore_source::{prove_emitted_ranges, SourceView};
-use tool_support_project::test_project::TestProject;
 #[test]
 fn name_lines_at_offsets_two_and_three_are_selected_trimmed_and_not_proven() {
     let mut child = sym("Child", 1, 10);
@@ -20,18 +19,18 @@ fn name_lines_at_offsets_two_and_three_are_selected_trimmed_and_not_proven() {
     run.kind = NodeKind::Method;
     let mut stop = sym("stop", 6, 10);
     stop.kind = NodeKind::Method;
-    let fixture = TestProject::with_rows(
+    let project = project_fake::FakeProject::with_rows(
         "offsets",
-        &[child.clone(), base, a.clone(), b, run.clone(), stop.clone()],
-        &[
-            edge("Child", "Base", EdgeKind::Extends),
-            edge("A", "Base", EdgeKind::Extends),
-            edge("B", "Base", EdgeKind::Extends),
-        ],
-        &[],
-        false,
-    );
-    let project = fixture.open();
+        &graph_api::StoreBatch {
+            nodes: &[child.clone(), base, a.clone(), b, run.clone(), stop.clone()],
+            edges: &[
+                edge("Child", "Base", EdgeKind::Extends),
+                edge("A", "Base", EdgeKind::Extends),
+                edge("B", "Base", EdgeKind::Extends),
+            ],
+            ..Default::default()
+        },
+    ).unwrap();
     let g = gather();
     let flow = ExploreFlow { chain: vec![FlowStep { node: a, edge: None }], ..Default::default() };
     let text = "class Child {\n  @a\n  @b\n  run() {\n  }\n  @a\n  @b\n  @c\n  stop() {\n  }";

@@ -65,7 +65,6 @@ The tests for the real services and their stand-ins supply the fixture and expec
 - Projects::open fails for a closed root regardless of the diagnostic → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
 - Projects::open_in accepts unset and available named folders → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
 - Projects::open_in fails for an unavailable folder regardless of the diagnostic → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
-- ProjectHandle::root matches each path opened, including a second root and named folders → ../project-fake/tests/projects.rs::opens and ../server-core-projects/tests/services.rs::opens
 - Each registered tool supplies a definition under its invocation name, with projectPath required on listing → ../cli-registry/tests/cases/tool_registry_tests.rs::zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required
 
 - A registry may replace a stale definition name while the tool key stays stable → ../server-core-tools/tests/contracts/schemas.rs::replacement_keeps_the_registered_name_and_position
@@ -90,7 +89,34 @@ The tests for the real services and their stand-ins supply the fixture and expec
 - credit counts a repeated pair only once within a request → ../savings-fake/tests/savings.rs::accounts
 - record accepts each answer with folder, verb and counts, including zero → ../savings-fake/tests/savings.rs::accounts
 
-## Wave 2 removes
+## Open project
 
-Remove `ProjectHandle: Any`, `project_as_any` and all downcasts to `IndexedProject`.
-Tools will use project accessors instead.
+The same checks run against the indexed project and the in-memory project.
+The table cases use the smaller root and empty-query checks.
+
+- root identifies the canonical project selected by the opener → src/contracts/mod.rs::project_handle
+- graph and reader agree on the number of visible nodes → src/contracts/mod.rs::project_handle
+- sources reports no ranking rules when the project has no configuration → src/contracts/mod.rs::project_handle
+- search returns no hit for a missing name → src/contracts/mod.rs::project_handle
+- layer_ids is empty on a plain index → src/contracts/mod.rs::project_handle
+- graph reads the seeded definition by its id → src/contracts/mod.rs::populated_project
+- reader finds the same definition by name in traversal order → src/contracts/mod.rs::populated_project
+- sources reads the bytes of the indexed definition's file → src/contracts/mod.rs::populated_project
+- search returns the seeded definition for its name → src/contracts/mod.rs::populated_project
+- has_base is false for a standalone project → src/contracts/mod.rs::populated_project
+- completion reports a finished index job → src/contracts/mod.rs::populated_project
+- db_path identifies the open index → src/contracts/mod.rs::populated_project
+- db_size_bytes reports the current database length or zero for memory → src/contracts/mod.rs::populated_project
+- wal_size_bytes is zero with no pending log → src/contracts/mod.rs::populated_project
+- copied_in is false when no catch-up mark was written → src/contracts/mod.rs::populated_project
+- stale_layer_states returns no guidance on a plain index → src/contracts/mod.rs::populated_project
+- failed_references_with_full_name returns no rows for an empty name list → src/contracts/mod.rs::populated_project
+- snapshot supplies the state of the settled layer → src/contracts/mod.rs::populated_project
+- read_state preserves the settled callback value → src/contracts/mod.rs::populated_project
+- record_error keeps the first of two failures → src/contracts/mod.rs::populated_project
+- read_state gives the first graph failure priority over a successful callback → src/contracts/mod.rs::populated_project
+- take_error empties the slot after a failed read → src/contracts/mod.rs::populated_project
+- answer clears the error slot before the next call → src/contracts/mod.rs::populated_project
+- has_base identifies an overlay whose base has no widget.rs → src/contracts/mod.rs::overlay_project
+- layer_ids yields the added definition id on successive reads → src/contracts/mod.rs::overlay_project
+- Search and graph agree on the definition added above the base → src/contracts/mod.rs::overlay_project

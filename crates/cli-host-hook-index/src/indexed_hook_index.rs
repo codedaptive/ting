@@ -1,16 +1,14 @@
-//! `IndexedHookIndex`: the real `HookIndex`, an `IndexedProject` read by its symbol lookup, its segment matches and the explore tool.
+//! `IndexedHookIndex`: the real `HookIndex`, a `ProjectHandle` read by its symbol lookup, its segment matches and the explore tool.
 
+use search_api::SegmentMatch;
 use std::path::Path;
 use std::sync::Arc;
-
-use ::graph::graph::symbol_lookup::SymbolLookupHost;
 
 use repo_state_worktrees::{detect_worktree_index_mismatch, worktree_mismatch_notice};
 use ::tool_protocol::ProjectHandle;
 use shared_git::default_vcs;
 use ::tool_explore::handlers::explore::handle_explore;
 use ::tool_support::{folder::{is_partial_index, PARTIAL_INDEX_SIGN}, text::trim_js_whitespace};
-use ::tool_support::project::{IndexedProject, SegmentMatch};
 use serde_json::{Map, Value};
 
 use cli_host_injection::HookAnswer;
@@ -25,18 +23,18 @@ const SEGMENT_MATCH_LIMIT: usize = 6;
 /// `withWorktreeNotice`), which `handle_explore` itself does not write, and, when the answer is neither an error nor
 /// blank and the project root is a partial folder, `PARTIAL_INDEX_SIGN` and a blank line in front of it all: the hook
 /// caps its injection by cutting the end (`cap_prompt_hook_injection`), so a sign at the end of a long answer would
-/// be lost. The hook reads the shared project outside `with_indexed_project`, so it empties the project's graph error
+/// be lost. The hook reads the shared project outside `ProjectHandle::answer`, so it empties the project's graph error
 /// slot itself: after the symbol lookup, and before and after explore's reads, so explore reports only its own store
 /// errors and no read leaves one for a later call. The segment reads go to the store directly and record none.
 pub struct IndexedHookIndex {
-    pub project: Arc<IndexedProject>,
+    pub project: Arc<dyn ProjectHandle>,
 }
 
 impl HookIndex for IndexedHookIndex {
     fn has_symbol(&self, name: &str) -> bool {
         let found = !self.project.nodes_by_name(name).is_empty();
         // A failed lookup reads as no symbol and leaves its error in the shared slot: empty it for later calls.
-        let _ = self.project.graph().take_error();
+        let _ = self.project.take_error();
         found
     }
 
@@ -44,8 +42,8 @@ impl HookIndex for IndexedHookIndex {
         let mismatch = detect_worktree_index_mismatch(&default_vcs(), cwd, self.project.root());
         let args = Map::from_iter([("query".to_string(), Value::String(query.to_string()))]);
         // The slot is shared with the server's other calls, so an error already in it is not explore's.
-        let _ = self.project.graph().take_error();
-        let result = handle_explore(&self.project, &args, mismatch.as_ref());
+        let _ = self.project.take_error();
+        let result = handle_explore(self.project.as_ref(), &args, mismatch.as_ref());
         let is_error = result.is_error;
         let text = match (result.content.into_iter().next(), &mismatch) {
             (Some(first), Some(m)) if !is_error => {
@@ -57,22 +55,22 @@ impl HookIndex for IndexedHookIndex {
         // Blank as `front_load` judges it, so a blank answer stays blank and injects nothing.
         let signed = !is_error
             && !trim_js_whitespace(&text).is_empty()
-            && is_partial_index(&self.project);
+            && is_partial_index(self.project.as_ref());
         // Empty the slot once every read is done, so no error left here reaches a later call on the shared project.
-        let _ = self.project.graph().take_error();
+        let _ = self.project.take_error();
         let text = if signed { format!("{PARTIAL_INDEX_SIGN}\n\n{text}") } else { text };
         HookAnswer { is_error, text }
     }
 
     fn segment_vocab_usable(&self) -> bool {
         // The fork reads a failed emptiness check as "not empty".
-        !self.project.graph().store().is_name_segment_vocab_empty().unwrap_or(false)
+        !self.project.search().is_name_segment_vocab_empty().unwrap_or(false)
     }
 
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
         // The hook stays silent rather than report a lookup failure.
         self.project
-            .segment_matches(words, SEGMENT_MATCH_LIMIT)
+            .search().segment_matches(words, SEGMENT_MATCH_LIMIT)
             .unwrap_or_default()
     }
 

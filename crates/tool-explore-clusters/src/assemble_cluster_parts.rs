@@ -1,6 +1,5 @@
 //! Source-order assembly and header bias are measured from the selected cluster parts; `header_limit` caps the header's length.
 use crate::ClusterPlan;
-use graph::graph::reader::GraphReader;
 use search::search::js_length;
 use tool_explore_budget::RenderContext;
 use tool_explore_dedup::merge_ranges;
@@ -36,7 +35,7 @@ pub(crate) fn assemble_cluster_parts(
     let header =
         cluster_header(&plan.path, &symbols, &elided, ctx.budget.max_symbols_in_file_header, header_limit);
     let bare = bare_section_text(&parts);
-    let nodes = ctx.project.graph().nodes_by_file(&plan.path);
+    let nodes = ctx.project.reader().nodes_by_file(&plan.path);
     let index = nodes
         .into_iter()
         .map(|n| ElidedSymbolRef { name: n.name, kind: n.kind.to_string(), start_line: n.start_line })

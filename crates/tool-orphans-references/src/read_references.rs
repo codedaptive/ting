@@ -12,7 +12,6 @@ use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, used_records};
 use ::tool_support::handlers::xiu::{file_stale, files_json, SymbolId};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
@@ -21,10 +20,10 @@ use std::collections::HashSet;
 /// target's file and every place's file, a stale file's included. Its completeness is `nodes_completeness` of the
 /// target with the kept name-only places counted; `used` holds those files' records, so a stale one gets the `stale`
 /// reason and `staleFiles`. A failed store read is the `tool_failure` answer.
-pub(super) fn read_references(project: &IndexedProject, target: &Node) -> OneStateAnswer {
+pub(super) fn read_references(project: &dyn ProjectHandle, target: &Node) -> OneStateAnswer {
     let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
     let io = ProjectIo { root: project.root(), search: &search };
-    let places = match find_references(&orphans_store_over(project.graph().store()), &io, &target.id) {
+    let places = match find_references(&orphans_store_over(project.graph()), &io, &target.id) {
         Ok(places) => places,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
     };

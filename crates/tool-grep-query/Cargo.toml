@@ -16,6 +16,7 @@ tool-grep-render = { path = "../tool-grep-render" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }

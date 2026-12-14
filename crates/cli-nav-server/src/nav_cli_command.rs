@@ -9,7 +9,6 @@ use cli_nav_support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
 use ::cli_support::{GlyphChoice, Glyphs};
 use ::tool_protocol::Projects;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
-use ::tool_support::project::with_indexed_project;
 use std::io::Write;
 use std::path::Path;
 
@@ -24,7 +23,7 @@ impl CliCommand for NavCliCommand {
     /// `warn_rebuild_in_progress`'s warning (read in the request's data folder) on stderr while another process
     /// rebuilds the finished root, then answers: `files` with
     /// `files_command`, `cycles` with `answer_cycles`, the others with `signed_answer`, which adds a partial folder's
-    /// sign. It answers inside `with_indexed_project`, which empties the project's graph error slot after the answer
+    /// sign. It answers inside `ProjectHandle::answer`, which empties the project's graph error slot after the answer
     /// whatever its outcome, so a later call on the cached project never reports this call's store error. A failed
     /// open or read is `<failure prefix>: <why>` after the error glyph, exit 1. A `glyphs` value that is not a glyph
     /// choice is a line on stderr and exit 1.
@@ -77,7 +76,7 @@ fn answer_command(
         }
     };
     let answered = projects.open_in(root, folder).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| {
+        handle.answer(|project| {
             warn_rebuild_in_progress(root, folder, glyphs, err)?;
             match command {
                 "files" => files_command(project, &options, glyphs, out, err),
@@ -85,7 +84,6 @@ fn answer_command(
                 _ => signed_answer(command, project, root, &options, glyphs, out, err),
             }
         })
-        .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", root.display())))
     });
     match answered {
         Ok(status) => status,

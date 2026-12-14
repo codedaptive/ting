@@ -17,7 +17,7 @@ pub fn build_explore_prefix(
     }
     let summary_index = lines.len() + 2;
     lines.extend([format!("**Exploration: {}**", ctx.gather.query), String::new(), String::new(), String::new()]);
-    let unseen = ctx.project.unseen_explore_names(&ctx.gather.unresolved_names)?;
+    let unseen = ctx.project.search().unseen_explore_names(&ctx.gather.unresolved_names)?;
     if !unseen.is_empty() {
         lines.extend([not_in_index_note(&unseen, true), String::new()]);
     }

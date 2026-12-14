@@ -3,7 +3,6 @@
 use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::graph::disk::path_within_root;
-use ::tool_support::project::IndexedProject;
 
 use ::tool_support::handlers::node::is_config_leaf_node::is_config_leaf_node;
 
@@ -11,7 +10,7 @@ use ::tool_support::handlers::node::is_config_leaf_node::is_config_leaf_node;
 /// or name and never the value on disk (fork #383); otherwise lines `start_line..=end_line` of the file read now
 /// (cut to the file's end), joined by `\n`. `None` when the file is outside the root or cannot be read. Bytes that
 /// are not UTF-8 read as U+FFFD, as Node's `readFileSync(path, 'utf-8')` reads them.
-pub fn node_code(project: &IndexedProject, node: &Node) -> Option<String> {
+pub fn node_code(project: &dyn ProjectHandle, node: &Node) -> Option<String> {
     if is_config_leaf_node(node) {
         let key = [
             node.signature.as_deref().unwrap_or(""),

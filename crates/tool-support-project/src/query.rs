@@ -1,16 +1,20 @@
 //! Apply the query limit, filters and project ranking settings.
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use crate::IndexedProject;
-use search::search::rank::{search_nodes_core, SearchLimit, SearchOptions, SearchResult};
+use search::search::rank::{search_nodes_core, SearchLimit, SearchOptions};
 use shared::NodeKind;
 use std::sync::PoisonError;
 
-impl IndexedProject {
+use search_api::{SearchRead, RankingPaths};
+
+impl SearchRead for IndexedProject {
     /// The fork's `cg.searchNodes(query, { limit, kinds })` over this project. Delegates to `search_nodes_limited`
     /// with a count limit; it calls `rank::search_nodes_core` on the store, catalog and available sidecar, using the
     /// project's search options, supplied kinds and per-call `deprioritize` predicate. Empty `kinds` adds no kind
     /// restriction, though the query can supply one. If the sidecar cannot be opened or read, search continues without
     /// it. Returns `Err` if the catalog refresh, the layer ids read (on an overlay) or the final hit read fails.
-    pub fn search_nodes(
+    fn search_nodes(
         &self,
         query: &str,
         kinds: &[NodeKind],
@@ -24,7 +28,7 @@ impl IndexedProject {
     /// Without field filters, a SQLite-rejected filter-only limit (`limit * 5`) or gate-passed LIKE limit (`limit`)
     /// returns exactly `"datatype mismatch"`. A SQLite-rejected FTS limit skips FTS without dropping the reader;
     /// unreadable sidecars fall back to LIKE/fuzzy, and catalog, layer-id (on an overlay) or final-hit read failures return `Err`.
-    pub fn search_nodes_js_limit(
+    fn search_nodes_js_limit(
         &self,
         query: &str,
         kinds: &[NodeKind],
@@ -41,7 +45,7 @@ impl IndexedProject {
     /// :2418-2420, :2504-2506), so an unknown kind answers as a known kind with no rows, including NaN limit errors.
     /// These citations are pinned to the fork at 4fdda779; limit checks occur only on paths that bind a limit.
     /// An impossible `name:` or `path:` filter can return before a limit check.
-    pub fn search_nodes_js_limit_raw_kind(
+    fn search_nodes_js_limit_raw_kind(
         &self,
         query: &str,
         kind: Option<&str>,
@@ -56,6 +60,20 @@ impl IndexedProject {
         }
     }
 
+    fn has_sidecar(&self) -> bool {
+        matches!(self.search().as_deref(), Ok(Some(_)))
+    }
+
+    fn project_name_tokens(&self) -> Option<&std::collections::HashSet<String>> {
+        self.search_options.project_name_tokens.as_ref()
+    }
+
+    fn is_name_segment_vocab_empty(&self) -> Result<bool, String> {
+        self.graph.store().is_name_segment_vocab_empty().map_err(|e| e.to_string())
+    }
+}
+
+impl IndexedProject {
     /// Search with the supplied kinds and limit, the project's settings and catalog, and its sidecar if available.
     /// `unknown_kind` keeps kind filtering on even without supplied kinds, admitting only the query's `kind:` kinds.
     /// Read the project's current `deprioritize` patterns once per call to damp ranking for count, JS-number and raw

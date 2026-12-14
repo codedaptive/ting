@@ -1,19 +1,18 @@
 //! Resolve bounded flow candidates before focus partitioning, using the fork's overload/container evidence.
+use tool_protocol::ProjectHandle;
 use crate::{longest_named_chain, ExploreFlow};
-use graph::graph::reader::GraphReader;
 use shared::{NodeKind, Provenance};
 use std::collections::HashSet;
 use tool_explore_gather::{explore_query_tokens, is_precise_token};
 use tool_support_lookup::find_all_symbols;
-use tool_support_project::IndexedProject;
 pub fn resolve_named_flow(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     prefixes: Option<&[String]>,
 ) -> Result<ExploreFlow, String> {
     let mut flow = ExploreFlow { tokens: explore_query_tokens(query)?, ..Default::default() };
     if flow.tokens.len() < 2 {
-        if let Some(e) = project.graph().take_error() {
+        if let Some(e) = project.take_error() {
             return Err(e.to_string());
         }
         return Ok(flow);
@@ -70,10 +69,10 @@ pub fn resolve_named_flow(
                 continue;
             }
             if project
-                .graph()
+                .reader()
                 .incoming_edges(&n.id, &[])
                 .into_iter()
-                .chain(project.graph().outgoing_edges(&n.id, &[]))
+                .chain(project.reader().outgoing_edges(&n.id, &[]))
                 .any(|e| e.provenance == Some(Provenance::Heuristic))
             {
                 if is_precise_token(token) {
@@ -88,14 +87,14 @@ pub fn resolve_named_flow(
         }
     }
     let ids = flow.named.iter().map(|n| n.id.clone()).collect::<HashSet<_>>();
-    flow.chain = longest_named_chain(project.graph(), &flow.named, &ids);
+    flow.chain = longest_named_chain(project.reader(), &flow.named, &ids);
     crate::focus_named_flow(&mut flow, prefixes);
     for pair in flow.chain.windows(2) {
         if let Some(line) = pair[1].edge.as_ref().and_then(|e| e.line).filter(|&line| line > 0) {
             flow.call_sites.entry(pair[0].node.id.clone()).or_insert(line);
         }
     }
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     Ok(flow)

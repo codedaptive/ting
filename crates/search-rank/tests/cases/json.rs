@@ -1,6 +1,7 @@
 //! The CLI row has nullable visibility, concrete flags and JavaScript numbers.
+use search_api::SearchResult;
 use crate::fixture::node;
-use search_rank::{search_results_json, SearchResult};
+use search_rank::{search_results_json};
 use serde_json::Value;
 
 #[test]

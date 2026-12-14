@@ -5,7 +5,7 @@ use shared::test_support::TempDir;
 use shared::{Edge, EdgeKind, FileRecord, Language, Node};
 use store::location::database_path;
 use store::{FileWrites, LayeredStore, Store, StoreBatch};
-use tool_support::project::IndexedProject;
+use tool_support_project::IndexedProject;
 
 fn node(id: &str, name: &str, path: &str) -> Node {
     serde_json::from_value(json!({

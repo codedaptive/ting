@@ -1,5 +1,6 @@
 //! `handle_search_noting`: answer `search`, noting the files its settled answer's printed hits show.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use serde_json::{Map, Value};
@@ -7,7 +8,6 @@ use serde_json::{Map, Value};
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::required_string;
 use ::tool_support::handlers::OneStateAnswer;
-use ::tool_support::project::IndexedProject;
 use ::tool_support::tokens_saved::answer_noting_in_one_state;
 
 use super::search_parts::search_parts;
@@ -25,7 +25,7 @@ use super::search_parts::search_parts;
 /// credited. A refused call leaves `files` as it is; an unsettled read, a failed one and the catch-up guidance
 /// note none.
 pub(crate) fn handle_search_noting(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     files: &RefCell<Vec<String>>,
 ) -> ToolResult {

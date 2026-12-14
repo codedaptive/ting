@@ -1,7 +1,7 @@
 //! `render_node_section`: one symbol's section of a `node` answer.
 
+use tool_protocol::ProjectHandle;
 use ::shared::Node;
-use ::tool_support::project::IndexedProject;
 
 use super::container_kinds::CONTAINER_KINDS;
 use super::container_outline::container_outline;
@@ -16,7 +16,7 @@ use super::stale_node_section::stale_node_section;
 /// catch-up in `node_answer` did not bring the file level with the index); otherwise its details (`format_node_details`) with, under `include_code`, a
 /// container's outline (`container_outline`) or, for a leaf or a container with no members, its source
 /// (`node_code`), then its trail (`format_trail`).
-pub fn render_node_section(project: &IndexedProject, node: &Node, include_code: bool) -> String {
+pub fn render_node_section(project: &dyn ProjectHandle, node: &Node, include_code: bool) -> String {
     if is_file_stale_on_disk(project, &node.file_path) {
         return stale_node_section(project, node);
     }

@@ -1,6 +1,7 @@
 //! `node_answer`: a `node` answer, caught up once when it used a stale file or, for an answer that shows
 //! source, when the folder's revision moved.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use serde_json::{Map, Value};
@@ -10,7 +11,6 @@ use ::shared::FileRecord;
 use ::tool_support::handlers::{
     one_state_text, one_state_text_with_folder, read_caught_up, read_moved_caught_up, required_string, OneStateAnswer,
 };
-use ::tool_support::project::IndexedProject;
 use ::tool_support::tokens_saved::settled_files;
 
 use tool_node_file::file_view_parts;
@@ -34,7 +34,7 @@ use super::read_node_args::read_node_args;
 /// answer's used records (the file shown, in the file mode), in their order (`settled_files`); an unsettled read, a
 /// failed one, the catch-up guidance and a failed store read leave it empty.
 pub(crate) fn node_answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     offset: Option<f64>,
     fresh_sync: Option<&dyn FreshSync>,
@@ -60,11 +60,11 @@ pub(crate) fn node_answer(
 /// without, as `read_caught_up` reads it and `one_state_text` gives it. `files` gets the paths of the settled
 /// answer's used records, in their order (`settled_files`), or none.
 fn answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     fresh_sync: Option<&dyn FreshSync>,
     source: bool,
     files: &RefCell<Vec<String>>,
-    read: impl FnMut(&IndexedProject) -> OneStateAnswer,
+    read: impl FnMut(&dyn ProjectHandle) -> OneStateAnswer,
 ) -> ToolResult {
     let used_paths = |_: &str, used: &[FileRecord]| used.iter().map(|record| record.path.clone()).collect();
     files.replace(Vec::new());

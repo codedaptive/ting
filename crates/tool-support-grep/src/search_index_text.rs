@@ -1,10 +1,10 @@
+use tool_protocol::ProjectHandle;
 use crate::{search_stage, GrepOptions, RawSearchResult};
 use tool_support_hits::GrepError;
-use tool_support_project::IndexedProject;
 
 /// Port of grep-core.ts `searchIndexText`: search and cap current hits without freshness or symbol lookups.
 pub fn search_index_text(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     pattern: &str,
     opts: &GrepOptions,
 ) -> Result<RawSearchResult, GrepError> {

@@ -1,8 +1,8 @@
 //! `stale_node_section`: a symbol's section when its file differs on disk from its index record.
 
+use tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::tool_support::handlers::symbols::line_suffix;
-use ::tool_support::project::IndexedProject;
 
 use super::format_trail::format_trail;
 
@@ -13,7 +13,7 @@ use super::format_trail::format_trail;
 /// then a notice that the source is left out and the file is listed as stale at the end of the answer, pointing to
 /// Read for its current content. The trail (`format_trail`) follows. It takes no code option: no source of a changed
 /// file is shown, whether or not the call asked for code.
-pub fn stale_node_section(project: &IndexedProject, node: &Node) -> String {
+pub fn stale_node_section(project: &dyn ProjectHandle, node: &Node) -> String {
     let mut lines = vec![
         format!("**{}** ({})", node.name, node.kind),
         String::new(),

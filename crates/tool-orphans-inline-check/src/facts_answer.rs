@@ -18,7 +18,6 @@ use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, used_records};
 use ::tool_support::handlers::xiu::{file_stale, files_json};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
@@ -31,7 +30,7 @@ use std::collections::HashSet;
 /// `nodes_completeness` of the target with the kept name-only call sites counted, and `used` holds those files'
 /// records. A failed store read is the `tool_failure` answer.
 pub(super) fn facts_answer(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     target: &Node,
     id: &str,
     reasons: &[InlineReason],
@@ -39,7 +38,7 @@ pub(super) fn facts_answer(
 ) -> OneStateAnswer {
     let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
     let io = ProjectIo { root: project.root(), search: &search };
-    let places = match find_references(&orphans_store_over(project.graph().store()), &io, &target.id) {
+    let places = match find_references(&orphans_store_over(project.graph()), &io, &target.id) {
         Ok(places) => places,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
     };

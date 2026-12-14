@@ -1,11 +1,10 @@
 //! A shared lifecycle base dispatches only members it or an ancestor actually declares.
+use tool_protocol::ProjectHandle;
 use crate::MemberDeclaration;
-use graph::graph::reader::GraphReader;
 use shared::{EdgeKind, NodeKind};
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 fn visit(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     id: &str,
     name: &str,
     callable: bool,
@@ -17,14 +16,14 @@ fn visit(
     if !seen.insert(id.into()) {
         return false;
     }
-    let node = project.graph().node_by_id(id);
-    let edges = project.graph().outgoing_edges(id, &[]);
+    let node = project.reader().node_by_id(id);
+    let edges = project.reader().outgoing_edges(id, &[]);
     let mut own = 0;
     for e in &edges {
         if e.kind != EdgeKind::Contains {
             continue;
         }
-        if let Some(child) = project.graph().node_by_id(&e.target) {
+        if let Some(child) = project.reader().node_by_id(&e.target) {
             if child.name == name {
                 return true;
             }
@@ -45,15 +44,15 @@ fn visit(
             .any(|e| visit(project, &e.target, name, callable, depth + 1, seen, saw, opaque))
 }
 pub(crate) fn supertype_member_status(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     type_id: &str,
     name: &str,
     callable: bool,
 ) -> MemberDeclaration {
-    let root = project.graph().node_by_id(type_id);
+    let root = project.reader().node_by_id(type_id);
     let namesakes = root.as_ref().map_or(Vec::new(), |r| {
         project
-            .graph()
+            .reader()
             .nodes_by_name(&r.name)
             .into_iter()
             .filter(|n| {

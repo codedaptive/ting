@@ -1,7 +1,8 @@
 //! Raw kind searches through the public indexed-project API.
 
+use search_api::SearchRead;
+use search_api::SearchResult;
 use ::shared::NodeKind;
-use ::search_rank::SearchResult;
 
 use crate::indexed_repo::IndexedRepo;
 

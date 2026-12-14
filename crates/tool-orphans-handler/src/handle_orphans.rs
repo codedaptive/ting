@@ -1,10 +1,10 @@
 //! `handle_orphans`: one `orphans` call on an opened project (fork index.ts `orphansToolHandler`).
 
+use tool_protocol::ProjectHandle;
 use super::{orphans_text, read_orphans_args};
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::tool_failure;
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `orphansTool.handle` and index.ts `orphansToolHandler`: inputs of the wrong type and every
@@ -19,7 +19,7 @@ use serde_json::{Map, Value};
 /// `Err`) is a tool failure. The worktree notice is the caller's
 /// (`_mismatch` is unread).
 pub fn handle_orphans(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

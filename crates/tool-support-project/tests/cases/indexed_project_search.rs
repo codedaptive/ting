@@ -1,3 +1,4 @@
+use tool_protocol::ProjectHandle;
 use search::search::corpus::{search_sidecar_path, SearchWriter};
 use shared::Language;
 

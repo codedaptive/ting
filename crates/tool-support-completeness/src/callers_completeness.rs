@@ -1,12 +1,12 @@
 //! `callers_completeness`: whether a callers answer may be missing edges.
 
+use tool_protocol::ProjectHandle;
 use std::collections::{HashMap, HashSet};
 
 use ::shared::{Edge, Node};
 
 use crate::{nodes_completeness, Completeness};
 use tool_support_edges::is_candidate_edge;
-use tool_support_project::IndexedProject;
 
 /// The reasons a callers answer may be missing edges (SPEC-codegraph-server rule 46), judged by `nodes_completeness`
 /// over `definitions`, every definition the answer is about across all its groups. `shown` are the callers the
@@ -17,7 +17,7 @@ use tool_support_project::IndexedProject;
 /// `stale` are added when the answer finishes (`Completeness::add_state`, in `one_state_text` and `one_state_json`).
 /// The MCP callers answer calls it; it is public so a CLI callers form can print the same completeness line (rule 45).
 pub fn callers_completeness<'a>(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     definitions: impl IntoIterator<Item = &'a Node>,
     shown: impl IntoIterator<Item = &'a Node>,
     edges: impl IntoIterator<Item = &'a Edge>,

@@ -56,7 +56,6 @@ mod integration {
     use ::shared::test_repo::TempDir;
     use ::store::location::{database_path, database_path_in};
     use ::store::{LayeredStore, Store, StoreBatch};
-    use ::tool_support::project::with_indexed_project;
     use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
 
@@ -119,7 +118,7 @@ mod integration {
             match engine.projects.open_in(&top, Some(NAME)) {
                 Ok(handle) => {
                     assert!(opens, "{base_folder:?}: opened with the base indexed only in the default folder");
-                    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.has_base()), Some(true), "{base_folder:?}");
+                    assert!(handle.has_base(), "{base_folder:?}");
                 }
                 Err(refused) => {
                     assert!(!opens, "{base_folder:?}: {refused}");

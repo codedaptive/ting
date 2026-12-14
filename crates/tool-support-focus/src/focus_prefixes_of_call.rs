@@ -3,12 +3,11 @@
 use crate::{focus_prefixes_for_index, SESSION_FOCUS_ARG};
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
-use tool_support_project::IndexedProject;
 
 /// The fork's `focusPrefixesOfCall`. Only finding tools set `scopable`: `scope: "repo"` lifts their filter.
 /// Callers and impact always cover the repo; their prefixes only partition the answer after traversal.
 pub fn focus_prefixes_of_call(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     scopable: bool,
 ) -> Option<Vec<String>> {

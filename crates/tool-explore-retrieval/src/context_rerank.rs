@@ -1,11 +1,11 @@
 //! Merge lexical evidence with the store-owned dominant-file answer and multi-term corroboration.
-use search::search::rank::SearchResult;
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use search::search::scoring::{extract_search_terms, is_distinctive_identifier};
 use shared::is_test_file;
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub(super) fn context_rerank(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     symbols: &[String],
     exact: &[SearchResult],
@@ -26,7 +26,7 @@ pub(super) fn context_rerank(
         }
     }
     // Store owns all dominant-file filtering, floor, runner-up selection and memoization.
-    if let Some(d) = project.graph().store().dominant_file().map_err(|e| e.to_string())? {
+    if let Some(d) = project.graph().dominant_file().map_err(|e| e.to_string())? {
         if d.edge_count >= d.next_edge_count.saturating_mul(3) {
             if let Some((dir, _)) = d.file_path.rsplit_once('/').filter(|(dir, _)| !dir.is_empty()) {
                 let prefix = format!("{dir}/");

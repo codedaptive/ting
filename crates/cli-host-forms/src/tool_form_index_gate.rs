@@ -7,7 +7,6 @@ use repo_state_worktrees::nested_repository_below;
 use ::tool_protocol::Projects;
 use ::tool_protocol::CliIndexGate;
 use shared_git::default_vcs;
-use ::tool_support::project::with_indexed_project;
 use std::path::Path;
 
 /// The server's CLI index gate for `<program> blast` and `<program> orphans`: their tool calls
@@ -36,7 +35,7 @@ impl CliIndexGate for ToolFormIndexGate {
         let Ok(handle) = projects.open_in(index_root, folder) else {
             return false;
         };
-        with_indexed_project(handle.as_ref(), |project| project.graph().store().all_files())
-            .is_some_and(|files| files.is_ok_and(|files| !has_files_under(&files, &nested.rel_path)))
+        handle.answer(|project| project.graph().all_files())
+            .is_ok_and(|files| !has_files_under(&files, &nested.rel_path))
     }
 }

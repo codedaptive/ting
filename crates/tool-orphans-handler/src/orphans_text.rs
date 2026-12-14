@@ -10,14 +10,13 @@ use tool_orphans_report::OrphansReport;
 use tool_orphans_store::orphans_store_over;
 use ::tool_protocol::ProjectHandle;
 use shared_git::default_vcs;
-use ::store::{EdgeReads, FileReads, NodeReads, ReferenceReads, StateRead, StoreError, SyncReads};
+use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, unheld_paths, used_records, NotIndexedCounts};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
-use ::tool_support::project::IndexedProject;
 use std::path::Path;
 use ccvcslib::{Revision, Vcs};
 
-/// Runs `run_orphans` on the opened project within one state of its index (`IndexedProject::read_state`,
+/// Runs `run_orphans` on the opened project within one state of its index (`ProjectHandle::read_state`,
 /// SPEC-codegraph-server rule 54), with the index records of the files the report lists, or of the paths guidance
 /// given after the read used, then renders the answer (`render_orphans_answer`) with those files that differ on disk
 /// and the states it was read from. When an index layer is not caught up over its base's new revision
@@ -27,11 +26,11 @@ use ccvcslib::{Revision, Vcs};
 /// pre-image is read from the program's `Vcs` at the merge base, the sources from the project's files, the mentions
 /// through the indexed-text search. Public so the CLI can print the answer, or `✗ <message>` on a store failure, as
 /// the fork's CLI does (extension.ts:58-60 at 4fdda779).
-pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String, StoreError> {
+pub fn orphans_text(project: &dyn ProjectHandle, args: &OrphansArgs) -> Result<String, StoreError> {
     let json = args.format.as_deref() == Some("json");
     let outcome = project.read_state(|p| {
         let search = |pattern: &str, max_hits: usize| search_project(p, pattern, max_hits);
-        let answer = orphans_text_over(&default_vcs(), p.graph().store(), &search, p.root(), args, unheld_paths(p))?;
+        let answer = orphans_text_over(&default_vcs(), p.graph(), &search, p.root(), args, unheld_paths(p))?;
         let used = match &answer {
             OrphansAnswer::Report { output, .. } => used_records(p, listed_paths(&output.report)),
             OrphansAnswer::ReadGuidance { used, .. } => used_records(p, used.iter().map(String::as_str)),
@@ -55,9 +54,9 @@ pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<Stri
 /// `orphans_text`'s answer over any version control, store reads and text search: the seam the unit tests drive over
 /// fakes. `reads` serves the orphan queries, the index-currency file reads and the walk counts' metadata; `unheld` is
 /// the paths the project's sparse folder does not hold, by class, passed to `run_orphans`.
-pub(super) fn orphans_text_over<R: NodeReads + EdgeReads + ReferenceReads + FileReads + SyncReads>(
+pub(super) fn orphans_text_over(
     vcs: &dyn Vcs,
-    reads: &R,
+    reads: &dyn graph_api::ProjectGraph,
     search: &dyn Fn(&str, usize) -> Result<SearchHits, String>,
     root: &Path,
     args: &OrphansArgs,

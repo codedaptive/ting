@@ -24,7 +24,7 @@ mod integration {
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
     use ::store::{Store, StoreBatch};
-    use ::tool_support::project::open_indexed_project;
+    use ::tool_support_project::open_indexed_project;
     use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex};
 

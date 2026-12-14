@@ -1,3 +1,4 @@
+use tool_protocol::ProjectHandle;
 use super::*;
 
 /// The checkpoint and the state of the index it counted, read in one state (SPEC-ting-server rule 54): without
@@ -5,7 +6,7 @@ use super::*;
 /// dirty hash are read from git once (`read_checkpoint`). With `--fresh`, the receiver of a sync still running too.
 pub(super) fn checkpoint_read(
     call: &CliCommandCall<'_>,
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     fresh: bool,
 ) -> Result<(StateRead<AnswerCheckpoint>, Settled), String> {
     let vcs = default_vcs();
@@ -34,7 +35,7 @@ pub(super) fn checkpoint_read(
 /// (`fresh_checkpoint`); a call with no fresh-sync handle is `READ_ONLY_SYNC_ERROR`.
 fn waited_checkpoint(
     call: &CliCommandCall<'_>,
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     vcs: &dyn Vcs,
 ) -> Result<(AnswerCheckpoint, Settled), String> {
     let fresh_sync = call.fresh_sync.as_deref().ok_or(READ_ONLY_SYNC_ERROR)?;

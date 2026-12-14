@@ -8,10 +8,10 @@ publish.workspace = true
 tool-protocol = { path = "../tool-protocol" }
 graph = { path = "../graph" }
 tool-explore-dedup = { path = "../tool-explore-dedup" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

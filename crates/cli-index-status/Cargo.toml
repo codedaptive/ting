@@ -22,6 +22,7 @@ tool-support = { path = "../tool-support" }
 watcher = { path = "../watcher" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

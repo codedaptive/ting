@@ -1,5 +1,6 @@
 //! `format_trail`: where to go next from one symbol.
 
+use tool_protocol::ProjectHandle;
 use ::shared::Edge;
 use ::shared::Node;
 use ::graph::graph::call_sites::call_site_lines;
@@ -8,7 +9,6 @@ use ::graph::graph::synthesized_hop::describe_synthesized_hop;
 use ::graph::graph::traversal::CallSiteDirection;
 use ::graph::graph::traversal::CallSiteRow;
 use ::graph::graph::traversal::GraphTraverser;
-use ::tool_support::project::IndexedProject;
 
 /// How many callees and callers the trail names before `+N more`.
 const TRAIL_CAP: usize = 12;
@@ -22,8 +22,8 @@ const TRAIL_CALL_SITES: usize = 3;
 /// `[dynamic: <summary> @<wiring site>]` when the first edge has a synthesized note and wiring site.
 /// Empty when it has neither; otherwise a blank line, the trail's heading, and a `**Calls →**` and/or
 /// `**Called by ←**` line.
-pub fn format_trail(project: &IndexedProject, node: &Node) -> String {
-    let traverser = GraphTraverser::new(project.graph());
+pub fn format_trail(project: &dyn ProjectHandle, node: &Node) -> String {
+    let traverser = GraphTraverser::new(project.reader());
     let callees: Vec<_> = traverser
         .get_call_sites(&node.id, CallSiteDirection::Callees)
         .into_iter()

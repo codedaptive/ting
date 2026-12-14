@@ -2,14 +2,12 @@
 
 use ::shared::{EdgeKind, Node, NodeKind};
 use ::store::StoreError;
-use graph::graph::reader::GraphReader;
 use tool_protocol::ProjectHandle;
 use source_files::load_scan_config;
 
 use crate::{dispatch_reachable, reason_details, unheld_paths, Completeness, ReasonKind};
 use tool_support_folder::{size_exceeded_not_indexed_count, stored_not_indexed_counts};
 use tool_support_lookup::unlinked_reference_sites;
-use tool_support_project::IndexedProject;
 
 /// The reasons an answer over `nodes` may be missing edges (SPEC-ting-server rule 46): failed references
 /// carrying the nodes' distinct names, first seen first (`unresolved`), the `name_only` edges the caller counted
@@ -26,7 +24,7 @@ use tool_support_project::IndexedProject;
 /// Not judged here: `incomplete-index` and `stale`, which the state the answer was read from and the files it used
 /// give, are added when the answer finishes (`Completeness::add_state`, in `one_state_text` and `one_state_json`).
 pub fn nodes_completeness<'a>(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     nodes: impl IntoIterator<Item = &'a Node>,
     name_only: usize,
     cut_short: Option<&str>,
@@ -46,7 +44,7 @@ pub fn nodes_completeness<'a>(
         }
     }
     let unresolved = counted(project, unlinked_reference_sites(project, &names).map(|sites| sites.len()));
-    let store = project.graph().store();
+    let store = project.graph();
     let overrides = load_scan_config(project.root()).overrides;
     let mut not_indexed =
         counted(project, stored_not_indexed_counts(store, store, Some(&overrides))) + unheld_paths(project);
@@ -64,9 +62,9 @@ pub fn nodes_completeness<'a>(
 }
 
 /// The count read, or none with the error kept in the graph's error slot.
-fn counted<T: Default>(project: &IndexedProject, read: Result<T, StoreError>) -> T {
+fn counted<T: Default>(project: &dyn ProjectHandle, read: Result<T, StoreError>) -> T {
     read.unwrap_or_else(|error| {
-        project.graph().record_error(error);
+        project.record_error(error.into());
         T::default()
     })
 }
@@ -76,8 +74,8 @@ fn counted<T: Default>(project: &IndexedProject, read: Result<T, StoreError>) ->
 /// Not shared with tool-orphans' `owner_kinds`: this one reads one node's owners through the graph, only when
 /// `dispatch_reachable` asks, keeping a failed read in the graph's error slot; that one batches every listed entry in
 /// two reads through tool-orphans' own `OrphansStore` and returns the error.
-fn owner_kinds(project: &IndexedProject, id: &str) -> Vec<NodeKind> {
-    let graph = project.graph();
+fn owner_kinds(project: &dyn ProjectHandle, id: &str) -> Vec<NodeKind> {
+    let graph = project.reader();
     let owners: Vec<String> =
         graph.incoming_edges(id, &[EdgeKind::Contains]).into_iter().map(|e| e.source).collect();
     graph.nodes_by_ids(&owners).into_values().map(|n| n.kind).collect()

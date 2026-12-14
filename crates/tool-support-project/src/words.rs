@@ -1,4 +1,5 @@
 //! Check words and missing names against indexed definitions.
+use tool_protocol::ProjectHandle;
 use crate::IndexedProject;
 use fts_tokens::fts_tokens;
 use search::search::js_length;
@@ -64,7 +65,10 @@ impl IndexedProject {
         Ok(Some(found))
     }
 
-    pub fn unseen_explore_names(&self, names: &[String]) -> Result<Vec<String>, String> {
+}
+
+impl search_api::NameRead for IndexedProject {
+    fn unseen_explore_names(&self, names: &[String]) -> Result<Vec<String>, String> {
         let mut checked = Vec::new();
         for name in names.iter().filter(|n| !n.is_empty() && js_length(n) <= 128) {
             if !checked.contains(name) {

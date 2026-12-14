@@ -3,20 +3,19 @@
 //! It reads the index's nodes and files on disk, so it has no unit test. The integration test
 //! `crates/tessera/tests/tools/xiu_reachable.rs` proves it through `answer_reachable`.
 
+use tool_protocol::ProjectHandle;
 use crate::reach::Reach;
-use ::graph::graph::reader::GraphReader;
 use ::shared::Node;
 use ::tool_support::handlers::xiu::{files_json, SymbolId};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 
 /// `{"id", "reached", "by", "from_outside", "files"}` for `target`'s `reach`: each `by` entry `{id, file, line,
 /// kind}`, its id the holding symbol's `<file>::<qualified name>` (null at file level, or when the index no longer
 /// holds that symbol), ordered by file, line, id (null first), then kind (a pick: the spec gives no order); `files` is `files_json` of
 /// `paths`, one entry per file named.
-pub(super) fn reachable_json(project: &IndexedProject, target: &Node, reach: &Reach, paths: &[&str]) -> Value {
+pub(super) fn reachable_json(project: &dyn ProjectHandle, target: &Node, reach: &Reach, paths: &[&str]) -> Value {
     let ids: Vec<String> = reach.by.iter().filter_map(|u| u.source.clone()).collect();
-    let nodes = project.graph().nodes_by_ids(&ids);
+    let nodes = project.reader().nodes_by_ids(&ids);
     let mut by: Vec<(&str, u32, Option<String>, &str)> = reach
         .by
         .iter()

@@ -1,8 +1,8 @@
 //! Search hits as the CLI's JavaScript pretty JSON, including the database row's node shape.
 
+use search_api::SearchResult;
 use serde_json::Value;
 
-use super::SearchResult;
 use ::shared::js_number_string;
 
 /// Render hits as `JSON.stringify(results, null, 2)`, without a trailing newline.

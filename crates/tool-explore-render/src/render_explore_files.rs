@@ -83,7 +83,7 @@ pub fn render_explore_files(
         }
         ledger.sections.push(section);
     }
-    if let Some(e) = ctx.project.graph().take_error() {
+    if let Some(e) = ctx.project.take_error() {
         return Err(e.to_string());
     }
     restore_suppressed_source(&mut ledger);

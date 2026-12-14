@@ -5,7 +5,6 @@ run in tests/services.rs::opens and cover the service a tool receives. The table
 
 - new starts empty and idle_timeout returns None when disabled → tests/services.rs::open_and_release
 - idle_timeout returns the configured interval → ../cli-host-engine/tests/cases/serve_engine_tests.rs::rit_opens_projects_from_their_index_and_without_a_builder_has_none
-- project_as_any preserves the handle type → tests/services.rs::open_and_release
 - with_open_hook runs once per new process-folder row and again after release → tests/services.rs::open_and_release
 - A cached row and a named-folder open skip the open hook → tests/services.rs::open_and_release
 - A failed process-folder opener leaves no row → tests/services.rs::shutdown
@@ -30,3 +29,4 @@ run in tests/services.rs::opens and cover the service a tool receives. The table
 - project_idle_timeout defaults to ten minutes for unset, empty, invalid or negative input → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
 - A fractional timeout is truncated to milliseconds → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
 - Zero disables idle close → tests/contracts/timeout.rs::ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never
+- open returns the opener’s graph through the shared handle → tests/services.rs::open_and_release

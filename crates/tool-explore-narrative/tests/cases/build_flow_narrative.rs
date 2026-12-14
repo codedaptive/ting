@@ -1,14 +1,14 @@
 use store::StoreError;
+use tool_protocol::ProjectHandle;
 use tool_explore_flow::{resolve_named_flow, ExploreFlow};
 use tool_explore_narrative::*;
 use tool_support_project::test_project::TestProject;
 #[test]
 fn single_token_and_empty_narrative_exits_still_propagate_pending_errors() {
-    let fixture = TestProject::with_rows("narrative-error", &[], &[], &[], false);
-    let project = fixture.open();
-    project.graph().record_error(StoreError::ReadOnly);
+    let project = project_fake::FakeProject::new("/fixture");
+    project.record_error(StoreError::ReadOnly.into());
     assert!(build_flow_narrative(&project, &mut ExploreFlow::default(), None, false).is_err());
-    project.graph().record_error(StoreError::ReadOnly);
+    project.record_error(StoreError::ReadOnly.into());
     assert!(resolve_named_flow(&project, "alpha", None).is_err());
 }
 #[test]

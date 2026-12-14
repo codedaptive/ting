@@ -10,9 +10,9 @@ tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
-tool-support-project = { path = "../tool-support-project" }
 vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

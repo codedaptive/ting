@@ -1,14 +1,14 @@
 use ::tool_protocol::{Tool, ToolResult};
 use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{json, Map, Value};
-use tool_support_project::IndexedProject;
+use tool_protocol::ProjectHandle;
 use tool_support_registry::ProjectTool;
 
 fn definition() -> Value {
     json!({"name":"sample","inputSchema":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}})
 }
 
-fn answer(_: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
+fn answer(_: &dyn ProjectHandle, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
     ToolResult::text("unused")
 }
 
@@ -86,7 +86,8 @@ mod integration {
         let project = pending_project("tool-fresh-absent");
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let call = wire_call(project.root(), project.root(), json!({}), &open_table());
+        let mut call = wire_call(project.root(), project.root(), json!({}), &open_table());
+        call.projects = std::sync::Arc::new(project_fake::Table);
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);

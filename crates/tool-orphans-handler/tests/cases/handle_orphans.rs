@@ -6,7 +6,7 @@ mod integration {
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
     use ::store::Store;
-    use ::tool_support::project::IndexedProject;
+    use ::tool_support_project::IndexedProject;
     use serde_json::{json, Value};
 
     /// `handle_orphans` with `args` on a committed git repository holding an empty index.

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 source-data = { path = "../source-data" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
@@ -13,10 +14,11 @@ serde_json.workspace = true
 sha2.workspace = true
 shared-git = { path = "../shared-git" }
 store = { path = "../store" }
-tool-support-project = { path = "../tool-support-project" }
 source-files = { path = "../source-files" }
 
 [dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
+project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }

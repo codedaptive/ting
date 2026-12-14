@@ -83,3 +83,6 @@ same named generic function in source_api::contracts.
 - scan_directory follows file symlinks and skips broken links on a walk → tests/contract.rs::links
 - read_bounded_source reads the symlink target's bytes and metadata → tests/contract.rs::links
 - would_index treats a broken symlink as missing on a walk → tests/contract.rs::links
+
+## SourceAccess
+- SourceAccess lends source bytes and project settings through one read-only object → ../tool-protocol/src/contracts/mod.rs::populated_project

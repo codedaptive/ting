@@ -86,7 +86,7 @@ mod integration {
         let uncertain = " [reached only through uncertain edges]";
         // The index records no revision; whether its last job finished and its write count come from it.
         let opened = project.open();
-        let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+        let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
         opened.close().unwrap();
         let state = &states[0];
         assert_eq!(state.recorded_revision, None);

@@ -19,10 +19,11 @@ tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
 tool-support-focus = { path = "../tool-support-focus" }
 tool-support-folder = { path = "../tool-support-folder" }
-tool-support-project = { path = "../tool-support-project" }
+tool-support-project = { path = "../tool-support-project", optional = true }
 tool-support-savings = { path = "../tool-support-savings" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-projects = { path = "../server-core-projects" }
 server-core-allowlist = { path = "../server-core-allowlist" }

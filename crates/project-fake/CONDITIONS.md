@@ -1,7 +1,12 @@
-# Project stand-ins
+# Project fixtures
 
-The [handle and table contracts](../tool-protocol/CONDITIONS.md#tool-and-session-interfaces) run here.
+The [project contracts](../tool-protocol/CONDITIONS.md#open-project) run in tests/projects.rs.
 
-- open_fake_project opens an empty path unchanged → tests/projects.rs::fake_handle
-- A missing path needs no directory or database → tests/projects.rs::fake_handle
-- Table accepts different roots and exercises the closed child and unavailable folder fixtures → tests/projects.rs::opens
+- FakeProject::new starts with no indexed rows and no layer ids → tests/projects.rs::fake_handle
+- open_fake_project accepts an empty path without creating it → tests/projects.rs::fake_handle
+- open_fake_project preserves a missing absolute root → tests/projects.rs::fake_handle
+- Table distinguishes roots, folders and opener failures → tests/projects.rs::opens
+- with_rows makes one definition visible to graph, traversal and search → tests/projects.rs::populated_project
+- An inserted source is available through the same handle → tests/projects.rs::populated_project
+- on_close waits until the last reference goes away → tests/projects.rs::close_waits_for_last_reference
+- Seeding an overlay exposes the supplied ids in the merged project → tests/projects.rs::overlay_project

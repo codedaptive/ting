@@ -3,7 +3,7 @@ use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::{Store, StoreBatch};
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 use serde_json::{json, Value};
 use tool_suspects_handler::handlers::suspects::handle_suspects;
 

@@ -3,18 +3,18 @@
 //! proves its settled, unsettled and failed arms through `answer_noting_in_one_state`; the node cases of
 //! tool_tokens_saved_record.rs prove node's settled credit, which node's answer takes from it directly.
 
+use tool_protocol::ProjectHandle;
 use shared::FileRecord;
 use store::StateRead;
 
 use tool_support_answers::OneStateAnswer;
-use tool_support_project::IndexedProject;
 
 /// The files `take` gives from the `body` and `used` records of `outcome`'s answer, when the read settled on an
-/// `Answer` and no overlay layer of `project` is behind its base (`IndexedProject::stale_layer_states`); otherwise
+/// `Answer` and no overlay layer of `project` is behind its base (`ProjectHandle::stale_layer_states`); otherwise
 /// none. An unsettled read, a failed one and the catch-up guidance print no rows, so they credit no files (server
 /// spec rule 25).
 pub fn settled_files(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     outcome: &StateRead<OneStateAnswer>,
     take: impl FnOnce(&str, &[FileRecord]) -> Vec<String>,
 ) -> Vec<String> {

@@ -41,7 +41,7 @@ mod integration {
     /// The write count of `p`'s one layer, read from its index, which records no revision.
     fn layer_writes(p: &TestProject) -> u64 {
         let opened = p.open();
-        let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+        let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
         opened.close().unwrap();
         assert_eq!(states[0].recorded_revision, None);
         states[0].writes

@@ -2,7 +2,6 @@
 
 use serde_json::{Map, Value};
 use ::tool_protocol::ToolResult;
-use ::tool_support::project::IndexedProject;
 
 use crate::indexed_repo::IndexedRepo;
 
@@ -22,7 +21,7 @@ pub fn repo() -> IndexedRepo {
     IndexedRepo::new("xiu-b", FILES)
 }
 
-pub type Answer = fn(&IndexedProject, &Map<String, Value>, Option<&dyn ::tool_protocol::FreshSync>) -> ToolResult;
+pub type Answer = fn(&dyn tool_protocol::ProjectHandle, &Map<String, Value>, Option<&dyn ::tool_protocol::FreshSync>) -> ToolResult;
 
 pub fn answer(repo: &IndexedRepo, handler: Answer, args: Value) -> Value {
     let project = repo.project();

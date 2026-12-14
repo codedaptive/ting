@@ -1,7 +1,7 @@
 //! `render_definitions`: the answer for a name with several definitions.
 
+use tool_protocol::ProjectHandle;
 use ::shared::Node;
-use ::tool_support::project::IndexedProject;
 use ::search::search::js_length;
 
 use super::render_node_section::render_node_section;
@@ -20,7 +20,7 @@ const LIST_CAP: usize = 20;
 /// definitions the text shows, in match order: every one without `include_code`; with it, the full sections and the
 /// first 20 of the rest, not those folded into `… +N more`.
 pub fn render_definitions<'a>(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     symbol: &str,
     matches: &'a [Node],
     include_code: bool,

@@ -1,8 +1,9 @@
 //! `searchNodes` with the fork's JS-number limit (queries.ts:1777-1914).
 
+use search_api::SearchResult;
 use super::search_limit::SearchLimit;
 use super::search_nodes_core::search_nodes_core;
-use super::{SearchOptions, SearchResult};
+use super::{SearchOptions};
 use ::store::Store;
 use search_catalog::NodeCatalog;
 use search_reader::SearchReader;

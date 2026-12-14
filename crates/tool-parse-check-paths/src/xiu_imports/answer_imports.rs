@@ -14,7 +14,6 @@ use ::tool_support::handlers::xiu::{
     bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED,
 };
 use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::Path;
 
@@ -30,7 +29,7 @@ use std::path::Path;
 /// still stale after the catch-up gives completeness `stale` and `staleFiles` (rules 53 and 57); `unsupported` uses
 /// none.
 pub fn answer_imports(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {
@@ -78,7 +77,7 @@ pub fn answer_imports(
 /// and a fresh one each import statement of its bytes; the hash and the statements come from those same bytes. The
 /// `not_indexed`, stale and fresh answers carry `files` (`files_json` of the file) as the last of their own keys;
 /// `unsupported` carries none.
-fn read_imports(project: &IndexedProject, on_file: &OnDisk) -> Value {
+fn read_imports(project: &dyn ProjectHandle, on_file: &OnDisk) -> Value {
     let (path, rel, bytes) = on_file;
     let hash = bytes_hash(bytes);
     let (record, language) = match indexed_language(project, on_file) {
@@ -101,9 +100,9 @@ fn read_imports(project: &IndexedProject, on_file: &OnDisk) -> Value {
 
 /// The index record of `on_file` with the language it is read as: the record's language, else the one detected from
 /// its name and content. None when it has no record and Tessera does not index it (`indexes_path`).
-fn indexed_language(project: &IndexedProject, (_, rel, bytes): &OnDisk) -> Option<(Option<FileRecord>, Language)> {
+fn indexed_language(project: &dyn ProjectHandle, (_, rel, bytes): &OnDisk) -> Option<(Option<FileRecord>, Language)> {
     let root = project.root();
-    match project.graph().store().file_by_path(rel).ok().flatten() {
+    match project.graph().file_by_path(rel).ok().flatten() {
         Some(record) => {
             let language = record.language;
             Some((Some(record), language))
@@ -114,14 +113,14 @@ fn indexed_language(project: &IndexedProject, (_, rel, bytes): &OnDisk) -> Optio
 }
 
 /// `value`, the answer for the on-disk file `rel`, ending with `files`: `files_json` of `rel` (rule 57).
-fn with_files(project: &IndexedProject, mut value: Value, rel: &str) -> Value {
+fn with_files(project: &dyn ProjectHandle, mut value: Value, rel: &str) -> Value {
     value["files"] = files_json(project, &[rel]);
     value
 }
 
 /// The answer for `file`, inside the root as the key `rel`, when `on_disk` reads no bytes of it: the `not_found` miss
 /// for a path that is on disk (no readable regular file), else `answer_missing` with `fresh_sync`.
-fn miss(project: &IndexedProject, file: &str, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
+fn miss(project: &dyn ProjectHandle, file: &str, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
     let root = project.root();
     if root.join(rel).exists() {
         return no_file(file, root);

@@ -1,13 +1,12 @@
+use tool_protocol::ProjectHandle;
 use crate::ExploreFileGroup;
-use graph::graph::reader::GraphReader;
 use shared::{EdgeKind, NodeKind};
 use std::collections::{HashMap, HashSet};
 use tool_explore_gather::{is_type_kind, ExploreGather};
 use tool_support_focus::in_focus;
-use tool_support_project::IndexedProject;
 
 pub(crate) fn rescue_explore_signature_types(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     g: &mut ExploreGather,
     relevant: &mut Vec<ExploreFileGroup>,
     all: &[ExploreFileGroup],
@@ -26,9 +25,9 @@ pub(crate) fn rescue_explore_signature_types(
             continue;
         }
         for e in
-            project.graph().outgoing_edges(&seed, &[EdgeKind::References, EdgeKind::TypeOf, EdgeKind::Returns])
+            project.reader().outgoing_edges(&seed, &[EdgeKind::References, EdgeKind::TypeOf, EdgeKind::Returns])
         {
-            let Some(t) = project.graph().node_by_id(&e.target) else {
+            let Some(t) = project.reader().node_by_id(&e.target) else {
                 continue;
             };
             if !is_type_kind(t.kind)

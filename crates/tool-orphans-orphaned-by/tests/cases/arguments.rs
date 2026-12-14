@@ -2,7 +2,7 @@ use serde_json::json;
 use shared::test_support::TempDir;
 use store::{location::database_path, Store};
 use tool_orphans_orphaned_by::answer_orphaned_by;
-use tool_support::project::IndexedProject;
+use tool_support_project::IndexedProject;
 
 #[test]
 fn invalid_symbol_lists_are_errors_and_other_formats_get_guidance_before_lookup() {

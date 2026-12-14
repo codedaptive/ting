@@ -83,12 +83,12 @@ pub mod handlers {
         };
     }
 }
+#[cfg(feature = "test-support")]
 pub mod project {
-    #[cfg(feature = "test-support")]
     pub use tool_support_project::test_project;
     pub use tool_support_project::{
         open_indexed_project, open_indexed_project_in, open_indexed_project_over, open_indexed_project_over_in,
-        stat_index, with_indexed_project, IndexStat, IndexedProject, SegmentMatch,
+        stat_index, IndexStat, IndexedProject,
     };
 }
 pub mod queries_shared {

@@ -19,9 +19,9 @@ tool-explore-snapshot = { path = "../tool-explore-snapshot" }
 tool-explore-source = { path = "../tool-explore-source" }
 tool-explore-summary = { path = "../tool-explore-summary" }
 tool-support-folder = { path = "../tool-support-folder" }
-tool-support-project = { path = "../tool-support-project" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 graph = { path = "../graph" }
 source-model = { path = "../source-model" }
 tool-explore-flow = { path = "../tool-explore-flow" }

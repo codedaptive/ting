@@ -1,0 +1,56 @@
+# tessera-cli-server-validation
+
+- Command routes and diagnostics → tests/cli/dispatch/mod.rs::command_routes_and_diagnostics
+- Index discovery and maintenance → tests/cli/main.rs::index_discovery_and_maintenance
+- Project registration and seeding → tests/cli/main.rs::project_registration_and_seeding
+- Routed answers and index state → tests/cli/main.rs::routed_answers_and_index_state
+- No CLI command opens the index the server answers → tests/cli/no_cli_index_open.rs::zit_no_cli_command_opens_the_index_the_server_answers
+- Partial command answers → tests/cli/partial_answer_sign/rows.rs::partial_command_answers
+- Outside paths errors and hooks → tests/cli/partial_answer_sign/rows.rs::outside_paths_errors_and_hooks
+- Process slot recovers after a panic with an alone guard → tests/cli/process_slot_tests.rs::process_slot_recovers_after_a_panic_with_an_alone_guard
+- Process slot shared holders coexist → tests/cli/process_slot_tests.rs::process_slot_shared_holders_coexist
+- Process slot alone excludes shared until dropped → tests/cli/process_slot_tests.rs::process_slot_alone_excludes_shared_until_dropped
+- Routed tools and server startup → tests/cli/routed_tool_commands/rows.rs::routed_tools_and_server_startup
+- Launch options and session scope → tests/cli/serve.rs::launch_options_and_session_scope
+- Cli and MCP answers → tests/cli/xiu_commands.rs::cli_and_mcp_answers
+- A writer lock held by another process is contention to the bound → tests/server/checkpoint_cli.rs::rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound
+- Pending files and freshness → tests/server/checkpoint_cli.rs::pending_files_and_freshness
+- Client and builder index folders → tests/server/cli_index_dir.rs::client_and_builder_index_folders
+- Occupied recorded port does not stop the socket → tests/server/http_server.rs::zit_occupied_recorded_port_does_not_stop_the_socket
+- Http transport and session policy → tests/server/http_server.rs::http_transport_and_session_policy
+- A second client joins and the server survives the first leaving → tests/server/machine_server/sessions.rs::a_second_client_joins_and_the_server_survives_the_first_leaving
+- Botlink start and diagnostics → tests/server/main.rs::botlink_start_and_diagnostics
+- Mcp session answers → tests/server/main.rs::mcp_session_answers
+- Local connections and cleanup → tests/server/main.rs::local_connections_and_cleanup
+- Index selection overlays and first open → tests/server/main.rs::index_selection_overlays_and_first_open
+- Partial index two answers share one read → tests/server/partial_index_one_listing.rs::zit_partial_index_two_answers_share_one_read
+- A line that is not JSON gets a parse error and the session goes on → tests/server/pipe.rs::a_line_that_is_not_json_gets_a_parse_error_and_the_session_goes_on
+- Serve MCP answers ping while the server is silent → tests/server/serve_mcp_ping_without_server.rs::zit_serve_mcp_answers_ping_while_the_server_is_silent
+- A sigterm right after the lock appears removes the lock and socket → tests/server/stop_signal_at_publish.rs::zit_a_sigterm_right_after_the_lock_appears_removes_the_lock_and_socket
+- Xiu CLI and MCP answers → tests/server/xiu_part_b.rs::xiu_cli_and_mcp_answers
+- Parallel cold resolution matches the sequential graph and progress → tests/validation/index_parallel_resolution.rs::rit_parallel_cold_resolution_matches_the_sequential_graph_and_progress
+- Install change shutdown → tests/validation/install_check.rs::install_change_shutdown
+- Frameworks at the parity pin → tests/validation/resolve/frameworks_detection/detectors.rs::frameworks_at_the_parity_pin
+- Three min JS interface impl census → tests/validation/resolve/three_min_js_census.rs::rit_three_min_js_interface_impl_census
+- Index lifecycle and guidance → tests/validation/server/index_commands.rs::index_lifecycle_and_guidance
+- Sync recovery and rebuild targets → tests/validation/server/index_commands.rs::sync_recovery_and_rebuild_targets
+- Binary entry points → tests/validation/server/mod.rs::binary_entry_points
+- A definition with no edges is listed empty → tests/validation/server/nav/graph/overloads.rs::validation_a_definition_with_no_edges_is_listed_empty
+- Definition groups and file selection → tests/validation/server/nav/graph.rs::definition_groups_and_file_selection
+- Graph text JSON and call sites → tests/validation/server/nav/graph.rs::graph_text_json_and_call_sites
+- Graph arguments limits and depth → tests/validation/server/nav/graph.rs::graph_arguments_limits_and_depth
+- Node and file listing → tests/validation/server/nav/listing.rs::node_and_file_listing
+- Query text and JSON preserve rank order and print limit, kind and error diagnostics → tests/validation/server/nav/query.rs::query_results_and_diagnostics
+- Unknown kinds with nonfinite limits exercise the CLI datatype diagnostic (ignored upstream) → tests/validation/server/nav/query.rs::unknown_kind_with_nonfinite_limit
+- A server that lost its state dir exits on sigterm → tests/validation/server/server_process/cleanup.rs::validation_a_server_that_lost_its_state_dir_exits_on_sigterm
+- Launchers share one server that outlives a client and stops on sigterm → tests/validation/server/server_process/clients.rs::validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm
+- A proxy whose server was stopped starts and attaches to a new one → tests/validation/server/server_process/daemon.rs::validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one
+- A server whose stop hangs exits within the backstop → tests/validation/server/server_process/shutdown.rs::validation_a_server_whose_stop_hangs_exits_within_the_backstop
+- A second sigterm ends a server whose stop hangs → tests/validation/server/server_process/shutdown.rs::validation_a_second_sigterm_ends_a_server_whose_stop_hangs
+- Launcher lifetime replacement and control → tests/validation/server/server_process.rs::launcher_lifetime_replacement_and_control
+- Process identification and panic cleanup → tests/validation/server/server_process.rs::process_identification_and_panic_cleanup
+- Cold build resolution and sync measurements → tests/validation/sync/mod.rs::cold_build_resolution_and_sync_measurements
+- Copybook context and explore → tests/validation/tools/copybook_rits/mod.rs::copybook_context_and_explore
+- Sqlite search oracles → tests/validation/tools/mod.rs::sqlite_search_oracles
+- Three level callers over three thousand nodes → tests/validation/tools/store_timing.rs::rit_three_level_callers_over_three_thousand_nodes
+- Tools fresh through the real builder syncs an edit before the answer → tests/validation/tools/tool_fresh_served.rs::rit_tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer

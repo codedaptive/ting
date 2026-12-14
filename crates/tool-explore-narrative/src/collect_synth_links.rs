@@ -1,16 +1,15 @@
 //! Incident synthesized links remain visible even when a two-node chain is too short for a Flow strip; each link's
 //! line ends with its uncertainty marks (SPEC rule 49).
+use tool_protocol::ProjectHandle;
 use crate::synth_edge_note;
-use graph::graph::reader::GraphReader;
 use shared::{Edge, Node, Provenance};
 use std::collections::{HashMap, HashSet};
 use tool_explore_flow::{flow_edge_marks, ExploreFlow};
 use tool_explore_gather::is_low_value_file;
 use tool_support_focus::in_focus;
-use tool_support_project::IndexedProject;
 use tool_support_text::follow_up_name;
 pub(crate) fn collect_synth_links(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     flow: &ExploreFlow,
     has_main: bool,
     prefixes: Option<&[String]>,
@@ -51,10 +50,10 @@ pub(crate) fn collect_synth_links(
     let mut links = Vec::new();
     for n in flow.named.iter().chain(&flow.dynamic_named) {
         for e in project
-            .graph()
+            .reader()
             .incoming_edges(&n.id, &[])
             .into_iter()
-            .chain(project.graph().outgoing_edges(&n.id, &[]))
+            .chain(project.reader().outgoing_edges(&n.id, &[]))
         {
             if e.provenance != Some(Provenance::Heuristic) {
                 continue;
@@ -72,7 +71,7 @@ pub(crate) fn collect_synth_links(
                 .chain(&flow.dynamic_named)
                 .find(|m| &m.id == other_id)
                 .cloned()
-                .or_else(|| project.graph().node_by_id(other_id));
+                .or_else(|| project.reader().node_by_id(other_id));
             let Some(other) = other.filter(|m| in_focus(&m.file_path, prefixes)) else {
                 continue;
             };

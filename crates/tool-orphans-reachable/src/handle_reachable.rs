@@ -3,15 +3,15 @@
 //! No sibling test: it only calls `answer_reachable`, which the integration test
 //! crates/tessera/tests/tools/xiu_reachable.rs proves.
 
+use tool_protocol::ProjectHandle;
 use super::answer_reachable;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// `answer_reachable` with no handle, the shape `ProjectTool` serves: a stale file is not caught up.
 pub fn handle_reachable(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

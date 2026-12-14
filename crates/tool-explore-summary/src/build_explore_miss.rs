@@ -1,11 +1,10 @@
 //! A successful lexical miss explains its evidence; failed graph/search reads remain failures.
+use tool_protocol::ProjectHandle;
 use crate::not_in_index_note::not_in_index_note;
-use graph::graph::reader::GraphReader;
 use search::search::js_length;
 use tool_explore_gather::{explore_query_tokens, is_identifier_shaped_token, ExploreGather};
 use tool_support_folder::outside_folder_text;
-use tool_support_project::IndexedProject;
-pub(crate) fn build_explore_miss(project: &IndexedProject, gather: &ExploreGather) -> Result<String, String> {
+pub(crate) fn build_explore_miss(project: &dyn ProjectHandle, gather: &ExploreGather) -> Result<String, String> {
     let mut text = format!("No relevant code found for \"{}\"", gather.query);
     if !gather.unresolved_paths.is_empty() {
         text.push_str(&format!(
@@ -20,15 +19,15 @@ pub(crate) fn build_explore_miss(project: &IndexedProject, gather: &ExploreGathe
         text.push_str(&format!(" {}", outside_folder_text(path)));
     }
     text.push_str("\n\nExplore matches symbol/file names and indexed code words lexically, not by meaning.");
-    let node_count = project.graph().node_count();
-    if let Some(error) = project.graph().take_error() {
+    let node_count = project.reader().node_count();
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     if node_count == 0 {
         text.push_str("\nThis project has nothing indexed.");
         return Ok(text);
     }
-    let miss = project.explore_miss_diagnostics(&gather.match_query)?;
+    let miss = project.search().explore_miss_diagnostics(&gather.match_query)?;
     text.push_str("\nChecked indexed names, signatures, docstrings (FTS prefixes) and live name segments; not all source text.");
     if miss.limited {
         text.push_str("\nWord check limited to 16 words of at most 64 characters.");
@@ -55,11 +54,11 @@ pub(crate) fn build_explore_miss(project: &IndexedProject, gather: &ExploreGathe
         .into_iter()
         .filter(|t| is_identifier_shaped_token(t))
         .collect::<Vec<_>>();
-    let unseen = project.unseen_explore_names(&named)?;
+    let unseen = project.search().unseen_explore_names(&named)?;
     if !unseen.is_empty() {
         text.push_str(&format!("\n\n{}", not_in_index_note(&unseen, false)));
     }
-    if let Some(error) = project.graph().take_error() {
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     Ok(text)

@@ -5,14 +5,14 @@ use tool_suspects_rank::{Suspect, SuspectOptions};
 use tool_suspects_report::{format_suspects, suspects_json_text};
 use tool_suspects_store::find_suspects;
 use resolve_base::context::ResolutionContext;
-use store::{EdgeReads, NodeReads, StoreError};
+use store::StoreError;
 
 /// The body of the fork's `suspectsTool.handle` for checked `args`: the ranked suspects (`find_suspects`, at most
 /// `limit` targets with at most `max_edges_per_target` edges each) and their report in `args.format`
 /// (`format_suspects` or `suspects_json_text`), with no trailing newline. Only a failed store read is an `Err`. A
 /// count past `usize::MAX` saturates, which lists everything there is.
-pub fn run_suspects<R: NodeReads + EdgeReads>(
-    reads: &R,
+pub fn run_suspects(
+    reads: &dyn graph_api::NodeEdges,
     context: &dyn ResolutionContext,
     args: &SuspectsArgs,
 ) -> Result<(Vec<Suspect>, String), StoreError> {

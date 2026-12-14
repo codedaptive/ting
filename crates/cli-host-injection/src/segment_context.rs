@@ -1,9 +1,9 @@
 //! `segment_context`: the block the hook injects for the MEDIUM tier's segment matches (fork `codegraph.ts`
 //! :1830-1841 at `4fdda779`).
 
+use search_api::SegmentMatch;
 use std::path::Path;
 
-use ::tool_support::project::SegmentMatch;
 
 use cli_host_frontload::FrontloadPlan;
 use super::other_projects::other_projects;

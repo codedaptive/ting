@@ -3,7 +3,6 @@ use crate::FileSnapshot;
 use graph::disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use tool_explore_dedup::file_fingerprint;
-use tool_support_project::IndexedProject;
 use tool_support_revision::is_stale;
 use tool_support_state::stale_files;
 
@@ -13,8 +12,8 @@ use tool_support_state::stale_files;
 /// nothing at it, or a file where one of its folders was, as a checkout that deletes it or turns a folder into a file
 /// leaves) is stale with empty text, so the answer leaves its source out and lists it stale (SPEC-codegraph-server
 /// rule 55). A path outside the root, or missing with no record, is a failure.
-pub fn read_explore_file(project: &IndexedProject, path: &str) -> Result<FileSnapshot, String> {
-    let record = project.graph().store().file_by_path(path).map_err(|e| e.to_string())?;
+pub fn read_explore_file(project: &dyn ProjectHandle, path: &str) -> Result<FileSnapshot, String> {
+    let record = project.graph().file_by_path(path).map_err(|e| e.to_string())?;
     let Some(full) = path_within_root(project.root(), path) else {
         return match record {
             Some(record) if !stale_files(project.root(), std::slice::from_ref(&record)).is_empty() => {

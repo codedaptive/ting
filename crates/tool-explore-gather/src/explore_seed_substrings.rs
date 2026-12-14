@@ -1,11 +1,11 @@
+use tool_protocol::ProjectHandle;
 use crate::is_seed_test_path;
 use shared::{Node, NodeKind};
 use store::NameSubstringOptions;
 use tool_support_focus::in_focus;
-use tool_support_project::IndexedProject;
 
 pub(crate) fn explore_seed_substrings(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     token: &str,
     prefixes: Option<&[String]>,
 ) -> Result<Vec<Node>, String> {
@@ -23,7 +23,6 @@ pub(crate) fn explore_seed_substrings(
     let needle = token.to_lowercase();
     let mut candidates: Vec<Node> = project
         .graph()
-        .store()
         .nodes_by_name_substring(&token, &options)
         .map_err(|e| e.to_string())?
         .into_iter()

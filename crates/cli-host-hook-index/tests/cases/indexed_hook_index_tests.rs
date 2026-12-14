@@ -11,7 +11,8 @@ mod integration {
     use std::time::Duration;
     use store::location::database_path;
     use shared::{NodeKind, PROGRAM_NAME};
-    use tool_support::project::{IndexedProject, SegmentMatch};
+    use tool_support::project::IndexedProject;
+    use search_api::SegmentMatch;
 
     /// The fork's hook fixture (`frontload-hook.test.ts` :421): `submitOrder` reaches `transition`.
     const ORDERS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return this.transition('submitted'); }\n  transition(state: string) { return state.length > 0; }\n}\n";
@@ -42,7 +43,7 @@ mod integration {
     }
 
     fn vocab_empty(index: &IndexedHookIndex) -> bool {
-        index.project.graph().store().is_name_segment_vocab_empty().unwrap()
+        index.project.search().is_name_segment_vocab_empty().unwrap()
     }
 
     #[test]
@@ -59,15 +60,15 @@ mod integration {
         }
     }
 
-    /// The hook's symbol lookup reads the shared project outside `with_indexed_project`, so it empties the graph
+    /// The hook's symbol lookup reads the shared project outside `ProjectHandle::answer`, so it empties the graph
     /// error slot itself: an error in the slot before the lookup is gone after it, and the lookup still answers.
     #[test]
     fn zit_has_symbol_leaves_the_graph_error_slot_empty() {
         let tmp = TempDir::new("hook-index-symbol-graph-error");
         let index = Box::new(opened(&tmp.path));
-        index.project.graph().record_error(store::StoreError::ReadOnly);
+        index.project.record_error(store::StoreError::ReadOnly.into());
         assert!(index.has_symbol("OrderStateMachine"));
-        assert!(index.project.graph().take_error().is_none());
+        assert!(index.project.take_error().is_none());
         index.close();
     }
 
@@ -91,11 +92,11 @@ mod integration {
     fn zit_qwmqmrxu_an_earlier_graph_error_is_cleared_before_explore() {
         let tmp = TempDir::new("hook-index-explore-graph-error");
         let index = Box::new(opened(&tmp.path));
-        index.project.graph().record_error(store::StoreError::ReadOnly);
+        index.project.record_error(store::StoreError::ReadOnly.into());
         let answer = index.explore("how does submitOrder reach transition?", &tmp.path);
         assert!(!answer.is_error, "{}", answer.text);
         assert!(answer.text.contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
-        assert!(index.project.graph().take_error().is_none());
+        assert!(index.project.take_error().is_none());
         index.close();
     }
 

@@ -1,5 +1,5 @@
 //! Exact filename and named-copybook entries gathered outside generic text scoring.
-use search::search::rank::SearchResult;
+use search_api::SearchResult;
 use std::collections::HashSet;
 #[derive(Default)]
 pub(super) struct ContextSpecialEntries {

@@ -4,13 +4,12 @@ use std::collections::HashMap;
 use tool_support_focus::in_focus;
 use tool_support_hits::{line_hits, line_regex, text_bytes, CappedHits, GrepError};
 use tool_support_pattern::js_pattern_error;
-use tool_support_project::IndexedProject;
 
 /// Port of grep-core.ts `searchStage` with `withIndexDb`'s pattern check on an already-open project.
 /// The searchable files are read from disk and searched in process, one after another; the cap
 /// retains hits by their ranked order.
 pub fn search_stage(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     pattern: &str,
     opts: &GrepOptions,
 ) -> Result<(RawSearchResult, HashMap<String, usize>), GrepError> {
@@ -22,7 +21,6 @@ pub fn search_stage(
     let prefix = normalize_grep_prefix(opts.in_prefix.as_deref().unwrap_or(""));
     let scoped: Vec<_> = project
         .graph()
-        .store()
         .all_files()
         .map_err(|error| GrepError::Failed(error.to_string()))?
         .into_iter()

@@ -94,6 +94,25 @@ pub trait SourceSettingsWrite {
     fn add_include_ignored_patterns(&mut self, root: &Path, patterns: &[String]) -> io::Result<usize>;
 }
 
+/// The read-only source surface an open project lends to its callers.
+pub trait SourceAccess:
+    SourceRead + SourceSettings + SourceLanguage + SourceDiscovery + SourceScope + SourceIgnore + SourceRepositories + Send + Sync
+{
+}
+
+impl<T> SourceAccess for T where
+    T: SourceRead
+        + SourceSettings
+        + SourceLanguage
+        + SourceDiscovery
+        + SourceScope
+        + SourceIgnore
+        + SourceRepositories
+        + Send
+        + Sync
+{
+}
+
 /// Shared checks and fixtures for every source implementation.
 #[cfg(feature = "contracts")]
 pub mod contracts;

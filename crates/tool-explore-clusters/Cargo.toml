@@ -18,6 +18,8 @@ tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol" }
+project-fake = { path = "../project-fake" }
 tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
 tool-explore-flow = { path = "../tool-explore-flow" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

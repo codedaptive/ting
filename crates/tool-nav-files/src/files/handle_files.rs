@@ -1,11 +1,11 @@
 //! `handle_files`: answer `files`.
 
+use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use ::tool_support::handlers::answer_in_one_state;
-use ::tool_support::project::IndexedProject;
 
 use super::files_parts::files_parts;
 use super::read_files_args::read_files_args;
@@ -16,7 +16,7 @@ use super::read_files_args::read_files_args;
 /// (`stale_layer_answer`'s guidance), is the fork's tool failure, with no `Index:` line. The worktree notice of a borrowed index is the caller's to add (`_mismatch` is
 /// unread).
 pub fn handle_files(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {

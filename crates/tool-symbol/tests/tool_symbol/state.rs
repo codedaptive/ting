@@ -47,7 +47,7 @@ fn a_symlinked_root_preserves_the_file_key_and_source_hash() {
     let tmp = shared::test_support::TempDir::new("symbols-link-root");
     let link = tmp.join("link");
     std::os::unix::fs::symlink(repo.root(), &link).unwrap();
-    let project = tool_support::project::IndexedProject::open(&link).unwrap();
+    let project = tool_support_project::IndexedProject::open(&link).unwrap();
     let args = json!({"file":"src/a.rs"});
     let result = tool_symbol::handlers::xiu_symbol::answer_symbols_in(&project, args.as_object().unwrap(), None);
     let value: Value = serde_json::from_str(&result.content[0].text).unwrap();

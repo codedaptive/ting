@@ -7,7 +7,7 @@ use tool_orphans_model::TextHit;
     use ::shared::{FileRecord, Language};
     use ::store::location::database_path;
     use ::store::{Store, StoreBatch};
-    use ::tool_support::project::IndexedProject;
+    use ::tool_support_project::IndexedProject;
 
     fn record(path: &str) -> FileRecord {
         FileRecord { path: path.into(), content_hash: format!("h-{path}"), language: Language::Rust, size: 100, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, generated: Some(false) }

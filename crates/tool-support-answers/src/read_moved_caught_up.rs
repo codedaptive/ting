@@ -3,11 +3,11 @@
 //! No sibling test: it reads a real store and runs the real `Vcs`. The node rows of
 //! `crates/tessera/tests/tools/tool_source_branch_switch.rs` prove it.
 
+use tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::read_one_state_moved::{read_one_state_moved, MovedRead};
-use tool_support_project::IndexedProject;
 use tool_support_revision::catch_up;
 
 /// Reads `read` in one state of `project`'s index with its stale files and the folder's revision move
@@ -20,10 +20,10 @@ use tool_support_revision::catch_up;
 /// stale layer over its base and records the folder's revision. Otherwise the first read is given, with no sync. A
 /// store error is a `tool_failure`.
 pub fn read_moved_caught_up(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     judged: bool,
     fresh_sync: Option<&dyn FreshSync>,
-    mut read: impl FnMut(&IndexedProject) -> OneStateAnswer,
+    mut read: impl FnMut(&dyn ProjectHandle) -> OneStateAnswer,
 ) -> Result<MovedRead, ToolResult> {
     let first = read_one_state_moved(project, judged, &mut read)?;
     let Some(fresh_sync) = fresh_sync.filter(|_| !first.1.is_empty() || first.2.is_some()) else {

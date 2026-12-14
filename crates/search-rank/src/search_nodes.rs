@@ -1,10 +1,10 @@
 //! `search_nodes`: the fork's `searchNodes` (queries.ts:1777-1907) on the store, its node catalog and the search
 //! sidecar.
 
+use search_api::SearchResult;
 use super::search_limit::SearchLimit;
 use super::search_nodes_core::search_nodes_core;
 use super::search_options::SearchOptions;
-use super::search_result::SearchResult;
 use ::store::Store;
 use search_catalog::NodeCatalog;
 use search_reader::SearchReader;

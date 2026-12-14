@@ -6,12 +6,12 @@ use std::sync::Arc;
 
 use crate::IndexedProject;
 use shared::GitignoreRules;
-use source_files::load_deprioritize_patterns;
+use source_api::SourceSettings;
 
-impl IndexedProject {
+impl search_api::RankingPaths for IndexedProject {
     /// Read the owner's current patterns once; subsequent calls pick up its config reloads.
-    pub fn deprioritized_paths(&self) -> Option<Arc<dyn Fn(&str) -> bool + Send + Sync>> {
-        let patterns = load_deprioritize_patterns(&self.root);
+    fn deprioritized_paths(&self) -> Option<Arc<dyn Fn(&str) -> bool + Send + Sync>> {
+        let patterns = self.sources.load_deprioritize_patterns(&self.root);
         if patterns.is_empty() {
             return None;
         }

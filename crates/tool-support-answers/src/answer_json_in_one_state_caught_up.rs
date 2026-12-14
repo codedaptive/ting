@@ -5,12 +5,12 @@
 //! (`zit_xiu_references_stale_file_omits_places` among them), xiu_reachable.rs, xiu_orphaned_by.rs and
 //! xiu_inline_check.rs.
 
+use tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::one_state_json::one_state_json;
 use crate::read_caught_up::read_caught_up;
-use tool_support_project::IndexedProject;
 
 /// `read`'s answer as `read_caught_up` reads it (one state of the index, caught up once when it used a stale file
 /// and `fresh_sync` is lent; SPEC-codegraph-server rules 54 and 55), as `one_state_json` gives it. A layer not caught
@@ -19,9 +19,9 @@ use tool_support_project::IndexedProject;
 /// are answers rule 45 names; a store error is
 /// the `tool_failure` `read_one_state` gives.
 pub fn answer_json_in_one_state_caught_up(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     fresh_sync: Option<&dyn FreshSync>,
-    read: impl FnMut(&IndexedProject) -> OneStateAnswer,
+    read: impl FnMut(&dyn ProjectHandle) -> OneStateAnswer,
 ) -> ToolResult {
     match read_caught_up(project, true, fresh_sync, read) {
         Ok((outcome, stale)) => one_state_json(outcome, &stale),

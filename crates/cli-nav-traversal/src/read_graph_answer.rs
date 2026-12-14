@@ -1,5 +1,6 @@
 //! The callers and callees answer read from the index, before either format prints it.
 
+use tool_protocol::ProjectHandle;
 use cli_nav_support::{js_parse_int, NavArgs};
 use super::collect_graph_definitions::collect_graph_definitions;
 use super::graph_answer::GraphAnswer;
@@ -10,7 +11,6 @@ use ::shared::Node;
 use ::store::StoreError;
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
-use ::tool_support::project::IndexedProject;
 use std::path::Path;
 
 /// Looks up the symbol (the first positional) once, grouped by definition and narrowed by `--file`, collects
@@ -19,7 +19,7 @@ use std::path::Path;
 /// note `file_miss_note_text` words, told whether the hint lies outside the partial folder at `root`. A store error the
 /// lookup or the collection met is returned.
 pub fn read_graph_answer<'a>(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     root: &Path,
     command: &'a str,
     options: &'a NavArgs,
@@ -27,8 +27,8 @@ pub fn read_graph_answer<'a>(
     let symbol = options.positionals[0].as_str();
     let packages = GoPackageReader::new(root);
     let targets = lookup_symbol_nodes(project, symbol, Some(&|path| packages.package_of(path))).nodes;
-    if let Some(error) = project.graph().take_error() {
-        return Err(error);
+    if let Some(error) = project.take_error() {
+        return Err(error.into());
     }
     if targets.is_empty() {
         return Ok(None);
@@ -37,8 +37,8 @@ pub fn read_graph_answer<'a>(
     let grouped = group_definitions(&targets, file);
     let limit = options.options.get("--limit").map(String::as_str).filter(|value| !value.is_empty());
     let (collected, union) = collect_graph_definitions(project, grouped.groups, command);
-    if let Some(error) = project.graph().take_error() {
-        return Err(error);
+    if let Some(error) = project.take_error() {
+        return Err(error.into());
     }
     let answer = GraphAnswer {
         command,

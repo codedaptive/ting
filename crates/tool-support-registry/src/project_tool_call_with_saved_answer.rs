@@ -10,7 +10,6 @@ use repo_state_worktrees::WorktreeIndexMismatch;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_protocol::{SessionCall, ToolCall, ToolResult};
-use tool_support_project::IndexedProject;
 use tool_support_savings::with_tokens_saved;
 
 impl ProjectTool {
@@ -28,7 +27,7 @@ impl ProjectTool {
         session: &SessionCall<'_>,
         json: bool,
         answer: impl FnOnce(
-            &IndexedProject,
+            &dyn ProjectHandle,
             &Map<String, Value>,
             Option<&WorktreeIndexMismatch>,
             &RefCell<Vec<String>>,
@@ -37,7 +36,7 @@ impl ProjectTool {
         let files = RefCell::new(Vec::new());
         let root: RefCell<Option<PathBuf>> = RefCell::default();
         let result = self.call_with_session_answer(call, session, |project, args, mismatch| {
-            let project_root = ProjectHandle::root(project).to_path_buf();
+            let project_root = project.root().to_path_buf();
             let mut result = answer(project, args, mismatch, &files);
             if json {
                 result =

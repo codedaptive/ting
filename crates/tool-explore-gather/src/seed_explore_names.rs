@@ -1,23 +1,22 @@
 //! Seed each named definition, with the pinned overload and natural-language corroboration rules.
+use tool_protocol::ProjectHandle;
 use crate::{
     explore_query_tokens, is_identifier_shaped_token, is_interface_owned_member, is_precise_token,
     is_seed_test_path, ExploreGather,
 };
-use graph::graph::reader::GraphReader;
 use search::search::scoring::normalize_name_token;
 use shared::{Node, NodeKind};
 use std::collections::HashSet;
 use tool_support_focus::in_focus;
 use tool_support_lookup::find_all_symbols;
-use tool_support_project::IndexedProject;
 pub(crate) fn seed_explore_names(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     g: &mut ExploreGather,
     prefixes: Option<&[String]>,
 ) -> Result<(), String> {
     let tokens = explore_query_tokens(&g.match_query)?;
     let lower = tokens.iter().map(|s| s.to_lowercase()).collect::<HashSet<_>>();
-    let project_names = project.project_name_tokens();
+    let project_names = project.search().project_name_tokens();
     let types = tokens
         .iter()
         .filter(|t| {
@@ -36,7 +35,7 @@ pub(crate) fn seed_explore_names(
         let raw = if qualified {
             find_all_symbols(project, &token).nodes
         } else {
-            project.graph().nodes_by_name(&token)
+            project.reader().nodes_by_name(&token)
         };
         let inside = raw.iter().filter(|n| in_focus(&n.file_path, prefixes)).cloned().collect::<Vec<_>>();
         if is_precise_token(&token) {
@@ -70,7 +69,7 @@ pub(crate) fn seed_explore_names(
         }
         if !is_precise_token(&token) {
             candidates.retain(|n| {
-                let file_nodes = project.graph().nodes_by_file(&n.file_path);
+                let file_nodes = project.reader().nodes_by_file(&n.file_path);
                 let interfaces = file_nodes.iter().filter(|n| n.kind == NodeKind::Interface).collect::<Vec<_>>();
                 file_nodes
                     .iter()

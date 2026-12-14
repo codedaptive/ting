@@ -1,3 +1,4 @@
+use tool_protocol::ProjectHandle;
 use tool_support_checkpoint::measure_pending;
 use tool_support_project::test_project::TestProject;
 #[test]

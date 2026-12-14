@@ -40,8 +40,7 @@ fn history_requires_the_same_disk_bytes_in_a_surviving_section() {
 }
 #[test]
 fn a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
-    let fixture = project();
-    let project = fixture.open();
+    let project = project_fake::FakeProject::new("/fixture");
     let g = gather();
     let flow = ExploreFlow::default();
     let prefix = vec!["**Exploration: alphaFlow**".into(), String::new(), String::new(), "word ".repeat(6000)];

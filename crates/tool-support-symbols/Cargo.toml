@@ -15,11 +15,11 @@ tool-support-completeness = { path = "../tool-support-completeness" }
 tool-support-focus = { path = "../tool-support-focus" }
 tool-support-folder = { path = "../tool-support-folder" }
 tool-support-lookup = { path = "../tool-support-lookup" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-savings = { path = "../tool-support-savings" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 store = { path = "../store" }
 tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }

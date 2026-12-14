@@ -1,13 +1,18 @@
 //! Look up definitions and segment seeds for the current query.
-use crate::{IndexedProject, SegmentMatch};
-use search::search::rank::{search_nodes, SearchOptions, SearchResult};
+use tool_protocol::ProjectHandle;
+use search_api::SegmentMatch;
+use search_api::SearchResult;
+use crate::IndexedProject;
+use search::search::rank::{search_nodes, SearchOptions};
 use search::search::segments::extract_segment_search_words;
 use shared::NodeKind;
 use std::sync::PoisonError;
 use tool_support_segments::verify_segment_names;
 
-impl IndexedProject {
-    pub fn context_search_nodes(
+use search_api::{ContextRead, RankingPaths};
+
+impl ContextRead for IndexedProject {
+    fn context_search_nodes(
         &self,
         query: &str,
         kinds: &[NodeKind],
@@ -38,10 +43,8 @@ impl IndexedProject {
         }
         Ok(results)
     }
-}
 
-impl IndexedProject {
-    pub fn context_exact_matches(
+    fn context_exact_matches(
         &self,
         names: &[String],
         kinds: &[NodeKind],
@@ -65,11 +68,9 @@ impl IndexedProject {
             .filter_map(|c| nodes.get(&c.id).cloned().map(|node| SearchResult { node, score: c.score }))
             .collect())
     }
-}
 
-impl IndexedProject {
     /// The verified segment matches for `words`, at most `limit`, in the order the catalog proposes them.
-    pub fn segment_matches(&self, words: &[String], limit: usize) -> Result<Vec<SegmentMatch>, String> {
+    fn segment_matches(&self, words: &[String], limit: usize) -> Result<Vec<SegmentMatch>, String> {
         // The catalog lock is released before any store lookup.
         let proposed = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
@@ -80,13 +81,9 @@ impl IndexedProject {
             self.graph.store().nodes_by_name(name).map_err(|e| e.to_string())
         })
     }
-}
 
-/// Seeds kept: the limit `findRelevantContext` passes to `getSegmentMatches` (index.ts:3294).
-const SEEDS: usize = 8;
-
-impl IndexedProject {
-    pub fn context_segment_seeds(&self, query: &str) -> Result<Vec<String>, String> {
+    fn context_segment_seeds(&self, query: &str) -> Result<Vec<String>, String> {
+        const SEEDS: usize = 8;
         Ok(self
             .segment_matches(&extract_segment_search_words(query), SEEDS)?
             .into_iter()

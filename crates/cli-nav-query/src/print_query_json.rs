@@ -1,9 +1,9 @@
 //! Search JSON: one object of the tools-owned results array and the answer's state members, with truncation
 //! diagnostics on the separate error stream (SPEC-ting-server rules 53 and 56).
 
+use search_api::SearchResult;
 use cli_nav_support::js_number_text;
 use ::search::search::rank::search_results_json;
-use ::search::search::rank::SearchResult;
 use serde_json::{Map, Value};
 use std::io::{self, Write};
 

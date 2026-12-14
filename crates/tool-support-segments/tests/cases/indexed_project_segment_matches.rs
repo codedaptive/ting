@@ -1,7 +1,8 @@
+use search_api::SegmentMatch;
 use serde_json::json;
 use shared::{Node, NodeKind};
 
-use tool_support_segments::{verify_segment_names, SegmentMatch};
+use tool_support_segments::{verify_segment_names};
 
 fn node(name: &str, kind: &str, path: &str, line: u32) -> Node {
     serde_json::from_value(json!({

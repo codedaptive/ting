@@ -15,6 +15,9 @@ tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api" }
+tool-protocol = { path = "../tool-protocol" }
+project-fake = { path = "../project-fake" }
 tool-explore-diagnostics = { path = "../tool-explore-diagnostics" }
 tool-explore-flow = { path = "../tool-explore-flow" }
 tool-explore-gather = { path = "../tool-explore-gather" }

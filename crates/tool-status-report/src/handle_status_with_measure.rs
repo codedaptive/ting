@@ -1,5 +1,6 @@
 //! `handle_status_with_measure`: answer status with a supplied changes measurement.
 
+use tool_protocol::ProjectHandle;
 use std::path::Path;
 
 use serde_json::{Map, Value};
@@ -8,10 +9,9 @@ use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
-use ::store::Store;
+use graph_api::ProjectGraph;
 use ::store::StoreError;
 use ::tool_support::handlers::answer_in_one_state;
-use ::tool_support::project::IndexedProject;
 
 use super::handle_status_result::handle_status_result;
 use tool_status_facts::read_status_facts_with_measure;
@@ -20,12 +20,12 @@ use tool_status_facts::read_status_facts_with_measure;
 /// supplied measurement, so unit tests can avoid the shared measurement worker. The one-state read may retry, so
 /// `measure` may be called once per try. Arguments are unread, as in `handle_status`.
 pub fn handle_status_with_measure(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     _args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
     mut measure: impl FnMut(
         &Path,
-        &Store,
+        &dyn ProjectGraph,
         &ChangesSinceIndexOptions<'_>,
     ) -> Result<Option<PendingChangeCounts>, StoreError>,
 ) -> ToolResult {

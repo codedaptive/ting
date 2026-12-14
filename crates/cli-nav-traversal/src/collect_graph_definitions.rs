@@ -1,19 +1,19 @@
 //! CLI aggregation of call-site results, preserving JavaScript Map order.
 
+use tool_protocol::ProjectHandle;
 use super::collected_definition::CollectedDefinition;
 use ::shared::Edge;
 use ::shared::Node;
 use ::graph::graph::traversal::CallSiteDirection;
 use ::graph::graph::traversal::GraphTraverser;
-use ::tool_support::project::IndexedProject;
 
 /// Collects the call-site rows of `command` (`callers`, else callees) for each definition and their union.
 pub(super) fn collect_graph_definitions(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     groups: Vec<Vec<Node>>,
     command: &str,
 ) -> (Vec<CollectedDefinition>, CollectedDefinition) {
-    let traverser = GraphTraverser::new(project.graph());
+    let traverser = GraphTraverser::new(project.reader());
     let direction = match command {
         "callers" => CallSiteDirection::Callers,
         _ => CallSiteDirection::Callees,

@@ -9,7 +9,6 @@ use shared_git::default_vcs;
 
 use crate::synced_fresh_wait::synced_fresh_wait;
 use crate::{checkpoint_of_wait, measure_pending, resolve_fresh_timeout_ms, AnswerCheckpoint};
-use tool_support_project::IndexedProject;
 
 /// The fork's pause between sync rounds while files stay pending (checkpoint.ts:52).
 const POLL_MS: u64 = 250;
@@ -17,8 +16,8 @@ const POLL_MS: u64 = 250;
 /// `synced_fresh_wait` over the project's pending count, each sync of the project root going through
 /// `FreshSync::sync_within` with the time left, bounded by `CCTING_FRESH_TIMEOUT_MS` on the wall clock for a
 /// handle that races its sync; with no handle it only measures, as a read-only session.
-pub fn fresh_checkpoint(project: &IndexedProject, fresh_sync: Option<&dyn FreshSync>) -> AnswerCheckpoint {
-    let root = ProjectHandle::root(project);
+pub fn fresh_checkpoint(project: &dyn ProjectHandle, fresh_sync: Option<&dyn FreshSync>) -> AnswerCheckpoint {
+    let root = project.root();
     let started = Instant::now();
     let wait = synced_fresh_wait(
         root,

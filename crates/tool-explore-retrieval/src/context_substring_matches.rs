@@ -1,10 +1,10 @@
 //! Separate bounded definition and callable substring batches, preserving fork scan-order ties.
-use search::search::rank::SearchResult;
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use shared::NodeKind;
 use store::NameSubstringOptions;
-use tool_support_project::IndexedProject;
 pub(super) fn context_substring_matches(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     word: &str,
     exclude_prefix: bool,
 ) -> Result<Vec<SearchResult>, String> {
@@ -26,7 +26,6 @@ pub(super) fn context_substring_matches(
         all.extend(
             project
                 .graph()
-                .store()
                 .nodes_by_name_substring(word, &options)
                 .map_err(|e| e.to_string())?
                 .into_iter()

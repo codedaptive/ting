@@ -7,7 +7,7 @@ use ::tool_protocol::ToolResult;
 use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::test_support::TempDir;
 use ::store::{location::database_path, Store};
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 use serde_json::Value;
 
 pub struct Repo {

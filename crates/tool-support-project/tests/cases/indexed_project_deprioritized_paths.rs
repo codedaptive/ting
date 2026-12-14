@@ -3,6 +3,7 @@
 //! Empty paths, the root itself, absolute paths outside it and relative paths starting with `..` plus a separator
 //! (or equal to `..`) are rejected before pattern matching.
 
+use search_api::RankingPaths;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 

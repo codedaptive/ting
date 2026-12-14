@@ -1,8 +1,8 @@
 //! `HookIndex`: an index the hook opened, for the reads it makes (symbols, explore, vocab check, segment matches).
 
+use search_api::SegmentMatch;
 use std::path::Path;
 
-use ::tool_support::project::SegmentMatch;
 
 use super::hook_answer::HookAnswer;
 

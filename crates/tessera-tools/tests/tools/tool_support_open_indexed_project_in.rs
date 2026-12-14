@@ -1,3 +1,4 @@
+use tool_protocol::ProjectHandle;
 use std::path::Path;
 use std::time::Duration;
 
@@ -5,7 +6,7 @@ use ::graph_reader::GraphReader;
 use ::index_types::IndexOptions;
 use ::shared::test_support::TempDir;
 use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
-use ::tool_support::project::{open_indexed_project_in, with_indexed_project, IndexedProject};
+use ::tool_support::project::{open_indexed_project_in, IndexedProject};
 
 pub(super) const NAME: &str = "alt-data";
 
@@ -52,8 +53,8 @@ fn zit_open_indexed_project_in_returns_named_handle_or_refuses_missing_index() {
     assert!(error.starts_with("Could not open the Ting database"), "{error}");
     build(&root.path, Some(NAME), "pub fn beta() {}\n");
     let handle = open_indexed_project_in(&root.path, Some(NAME)).unwrap();
-    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.graph().nodes_by_name("beta").len()), Some(1));
-    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.graph().nodes_by_name("alpha").len()), Some(0));
+    assert_eq!(handle.reader().nodes_by_name("beta").len(), 1);
+    assert_eq!(handle.reader().nodes_by_name("alpha").len(), 0);
 }
 
 pub(crate) fn cases(cases: &mut crate::Cases) {

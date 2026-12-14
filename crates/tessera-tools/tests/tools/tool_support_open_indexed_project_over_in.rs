@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path_in;
 use ::store::{LayeredStore, Store, StoreBatch};
-use ::tool_support::project::{open_indexed_project_over_in, with_indexed_project, IndexedProject};
+use ::tool_support::project::{open_indexed_project_over_in, IndexedProject};
 
 use crate::project::{file, node};
 use super::tool_support_open_indexed_project_in::NAME;
@@ -66,10 +66,10 @@ fn zit_open_indexed_project_over_in_returns_handle_and_refuses_missing_named_bas
     base(&bottom, Some(NAME), "NamedBase");
     layer(&top, &bottom, Some(NAME), "NamedTop");
     let handle = open_indexed_project_over_in(&top, &[bottom.clone()], Some(NAME)).unwrap();
-    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.graph().nodes_by_name("NamedBase").len()), Some(1));
-    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.graph().nodes_by_name("NamedTop").len()), Some(1));
+    assert_eq!(handle.reader().nodes_by_name("NamedBase").len(), 1);
+    assert_eq!(handle.reader().nodes_by_name("NamedTop").len(), 1);
     let plain = open_indexed_project_over_in(&bottom, &[], Some(NAME)).unwrap();
-    assert_eq!(with_indexed_project(plain.as_ref(), |p| p.graph().nodes_by_name("NamedBase").len()), Some(1));
+    assert_eq!(plain.reader().nodes_by_name("NamedBase").len(), 1);
     drop(plain);
     drop(handle);
     std::fs::remove_dir_all(bottom.join(NAME)).unwrap();

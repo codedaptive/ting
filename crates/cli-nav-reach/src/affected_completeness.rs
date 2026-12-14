@@ -1,10 +1,9 @@
 //! `affected_completeness`: whether an affected answer may be missing edges (SPEC-ting-server rules 45, 46 and
 //! 48).
 
-use ::graph::graph::reader::GraphReader;
+use tool_protocol::ProjectHandle;
 use ::shared::{js_number_string, Edge, EdgeKind, Node};
 use ::tool_support::completeness::{nodes_completeness, Completeness};
-use ::tool_support::project::IndexedProject;
 use ::tool_support::queries_shared::mark_edge;
 use std::collections::HashSet;
 
@@ -15,7 +14,7 @@ use std::collections::HashSet;
 /// depth <n>` with `<n>` that depth as JavaScript writes it. Reads through `project`'s graph, inside the answer's
 /// one-state read; `incomplete-index` and `stale` are the caller's to add (`Completeness::add_state`).
 pub(super) fn affected_completeness(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     changed: &[String],
     walked: &[(Edge, String, Node)],
     cut_at: Option<f64>,
@@ -23,7 +22,7 @@ pub(super) fn affected_completeness(
     let mut seen = HashSet::new();
     let nodes: Vec<Node> = changed
         .iter()
-        .flat_map(|file| project.graph().nodes_by_file(file))
+        .flat_map(|file| project.reader().nodes_by_file(file))
         .chain(walked.iter().map(|(_, _, target)| target.clone()))
         .filter(|node| seen.insert(node.id.clone()))
         .collect();

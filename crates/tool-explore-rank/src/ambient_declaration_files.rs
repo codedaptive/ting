@@ -1,11 +1,10 @@
 //! Declaration-only damping is a graph probe over candidate files, never a substitute dominant-file policy.
-use graph::graph::reader::GraphReader;
+use tool_protocol::ProjectHandle;
 use shared::{EdgeKind, NodeKind};
 use std::collections::HashSet;
 use tool_explore_gather::is_interface_owned_member;
-use tool_support_project::IndexedProject;
-pub(crate) fn ambient_declaration_files(project: &IndexedProject, paths: &[String]) -> HashSet<String> {
-    let graph = project.graph();
+pub(crate) fn ambient_declaration_files(project: &dyn ProjectHandle, paths: &[String]) -> HashSet<String> {
+    let graph = project.reader();
     let mut found = HashSet::new();
     for path in paths {
         let nodes = graph.nodes_by_file(path);

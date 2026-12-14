@@ -13,7 +13,6 @@ use ::shared::{Language, Node, NodeKind};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::xiu::{bytes_hash, file_stale, SymbolId};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 
 /// Rule 64's answer for `target`. A symbol that is not a function or method answers `{"id", "unsupported"}` in
@@ -26,7 +25,7 @@ use serde_json::{json, Value};
 /// `Unsupported` answers the language answer. The `unsupported` and stale answers carry no completeness of their
 /// own, since they list no call sites; `used` holds the target file's record. A file that cannot be read is the
 /// `tool_failure` answer.
-pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneStateAnswer {
+pub(super) fn read_inline_check(project: &dyn ProjectHandle, target: &Node) -> OneStateAnswer {
     let id = SymbolId { file: target.file_path.clone(), qualified_name: target.qualified_name.clone() }.to_string();
     if !matches!(target.kind, NodeKind::Function | NodeKind::Method) {
         let words = format!("{} is a {}, not a function or method.", target.name, target.kind.as_str());
@@ -65,7 +64,7 @@ fn unsupported_language(language: Language) -> Value {
 }
 
 /// `body` as an answer with no completeness of its own, which used the target's own file.
-fn plain(project: &IndexedProject, target: &Node, body: Value) -> OneStateAnswer {
+fn plain(project: &dyn ProjectHandle, target: &Node, body: Value) -> OneStateAnswer {
     OneStateAnswer::Answer {
         body: serde_json::to_string_pretty(&body).unwrap_or_default(),
         tail: String::new(),

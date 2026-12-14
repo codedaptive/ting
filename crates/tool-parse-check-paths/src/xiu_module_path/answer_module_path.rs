@@ -12,7 +12,6 @@ use ::shared::FileRecord;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};
 use ::tool_support::handlers::xiu::{bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED};
 use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::cell::OnceCell;
 use std::path::Path;
@@ -35,7 +34,7 @@ use std::path::Path;
 /// The answer reads `mod` declarations from disk, the indexed files and an indexed file's language from the store
 /// (an unindexed file's language from its name and, for a Shopify theme's JSON, the theme's files on disk).
 pub fn answer_module_path(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {
@@ -62,7 +61,7 @@ pub fn answer_module_path(
     let indexable = OnceCell::new();
     let indexes = || *indexable.get_or_init(|| indexes_path(root, &rel));
     if let Some(fresh_sync) = fresh_sync {
-        let record = project.graph().store().file_by_path(&rel).ok().flatten();
+        let record = project.graph().file_by_path(&rel).ok().flatten();
         if stale(record.as_ref(), &root.join(&rel), indexes) {
             catch_up(project, fresh_sync);
         }
@@ -96,7 +95,7 @@ fn stale(record: Option<&FileRecord>, path: &Path, indexes: impl Fn() -> bool) -
 /// state `project` is given in: `not_found` for another language (`other_language`), else the module path;
 /// `not_indexed` when it has no record and Tessera does not index it (`indexes`); `files` when it is on disk.
 fn read_module_path(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     rel: &str,
     language: &str,
     hash: Option<&str>,
@@ -111,7 +110,7 @@ fn read_module_path(
             value
         }
         None => {
-            let context = StoreContext::new(project.graph().store(), project.root());
+            let context = StoreContext::new(project.graph(), project.root());
             module_path_json(rel, hash, language, module_path(&context, rel, language).as_ref())
         }
     };

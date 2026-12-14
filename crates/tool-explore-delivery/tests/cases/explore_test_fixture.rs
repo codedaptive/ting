@@ -74,7 +74,7 @@ pub fn ranked() -> RankedExplore {
     }
 }
 pub fn context<'a>(
-    project: &'a ::tool_support_project::IndexedProject,
+    project: &'a dyn tool_protocol::ProjectHandle,
     gather: &'a ExploreGather,
     flow: &'a ExploreFlow,
 ) -> RenderContext<'a> {

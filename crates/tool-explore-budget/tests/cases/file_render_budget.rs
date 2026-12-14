@@ -1,11 +1,9 @@
 use crate::explore_render_fixture_tests::*;
-use ::tool_support_project::test_project::TestProject;
 use tool_explore_budget::*;
 use tool_explore_flow::ExploreFlow;
 #[test]
 fn spending_and_pending_file_reservations_bound_the_current_file() {
-    let fixture = TestProject::with_rows("file-budget", &[], &[], &[], false);
-    let project = fixture.open();
+    let project = project_fake::FakeProject::new("/fixture");
     let g = gather();
     let flow = ExploreFlow::default();
     let ctx = context(&project, &g, &flow);

@@ -1,11 +1,11 @@
 //! Search each bounded lexical term and reward nodes matching distinct terms.
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use crate::FindRelevantContextOptions;
-use search::search::rank::SearchResult;
 use search::search::scoring::extract_search_terms;
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub(super) fn context_text_matches(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     members: &HashSet<String>,
     opts: &FindRelevantContextOptions,
@@ -15,7 +15,7 @@ pub(super) fn context_text_matches(
         extract_search_terms(query, true).into_iter().filter(|t| !members.contains(&t.to_uppercase())).take(128)
     {
         for r in
-            project.context_search_nodes(&term, opts.text_node_kinds(), opts.search_limit.saturating_mul(2))?
+            project.search().context_search_nodes(&term, opts.text_node_kinds(), opts.search_limit.saturating_mul(2))?
         {
             if let Some((old, n)) = hits.iter_mut().find(|(e, _)| e.node.id == r.node.id) {
                 *n += 1;

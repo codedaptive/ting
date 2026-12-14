@@ -9,7 +9,6 @@ use ::repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::project_tool::ProjectTool;
 use ::cli_registry::tool_registry;
 
@@ -20,7 +19,7 @@ fn definition() -> Value {
     json!({})
 }
 
-fn unused_answer(_: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
+fn unused_answer(_: &dyn tool_protocol::ProjectHandle, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
     ToolResult::text("the handler is replaced by the call's answer")
 }
 

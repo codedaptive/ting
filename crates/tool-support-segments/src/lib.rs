@@ -1,8 +1,7 @@
 //! Verify segment proposals against the current definitions.
 use shared::{Node, NodeKind};
 use std::collections::HashSet;
-mod segment_match;
-pub use segment_match::SegmentMatch;
+use search_api::SegmentMatch;
 
 /// Walks `proposed` in order until `limit` matches are kept: a repeated name is skipped without a lookup, a name
 /// with no nodes or only file and import nodes is skipped (vocabulary rows are proposals; a deletion leaves them

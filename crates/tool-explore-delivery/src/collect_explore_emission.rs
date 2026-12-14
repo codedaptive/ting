@@ -6,9 +6,8 @@ use tool_explore_dedup::merge_ranges;
 use tool_explore_session::{ExploreEmission, ExploreFileEmission};
 use tool_explore_snapshot::read_explore_file;
 use tool_explore_source::SourceView;
-use tool_support_project::IndexedProject;
 pub(crate) fn collect_explore_emission(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     sections: &[FileSection],
     text: &str,

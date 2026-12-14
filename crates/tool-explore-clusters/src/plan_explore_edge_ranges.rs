@@ -1,6 +1,5 @@
 use crate::ExploreRange;
 use ::shared::{Edge, Node};
-use graph::graph::reader::GraphReader;
 use graph::graph::traversal::Subgraph;
 use std::collections::HashSet;
 use tool_explore_budget::RenderContext;
@@ -14,7 +13,7 @@ pub(crate) fn plan_explore_edge_ranges(
     view: &SourceView<'_>,
 ) -> Vec<ExploreRange> {
     plan_edge_ranges_over(&group.nodes, &ctx.gather.subgraph, view.line_count(), |id| {
-        ctx.project.graph().outgoing_edges(id, &[])
+        ctx.project.reader().outgoing_edges(id, &[])
     })
 }
 

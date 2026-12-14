@@ -1,0 +1,22 @@
+# cli-host-injection
+
+- Unverified token reads the vocab once and closes silently for either result → tests/cases/hook_exploration.rs::zut_unverified_token_reads_the_vocab_once_and_closes_silently_for_either_result
+- Prose only reads the vocab once and closes silently for either result → tests/cases/hook_exploration.rs::zut_prose_only_reads_the_vocab_once_and_closes_silently_for_either_result
+- Keyword high never reads the vocab → tests/cases/hook_exploration.rs::zut_keyword_high_never_reads_the_vocab
+- Verified token high never reads the vocab → tests/cases/hook_exploration.rs::zut_verified_token_high_never_reads_the_vocab
+- Explore error and blank output are silent and close → tests/cases/hook_exploration.rs::zut_explore_error_and_blank_output_are_silent_and_close
+- Rebuild before open is silent → tests/cases/hook_exploration.rs::zut_rebuild_before_open_is_silent
+- Open failure is silent → tests/cases/hook_exploration.rs::zut_open_failure_is_silent
+- Rebuild after open warns and continues → tests/cases/hook_exploration.rs::zut_rebuild_after_open_warns_and_continues
+- Invalid null nonobject empty and envelopes are silent → tests/cases/hook_input.rs::zut_invalid_null_nonobject_empty_and_envelopes_are_silent
+- No reachable index is silent → tests/cases/hook_input.rs::zut_no_reachable_index_is_silent
+- Input read error keeps the bytes already read → tests/cases/hook_input.rs::zut_input_read_error_keeps_the_bytes_already_read
+- Large explore text is capped before wrapping → tests/cases/hook_input.rs::zut_large_explore_text_is_capped_before_wrapping
+- Panic in engine is swallowed → tests/cases/hook_input.rs::zut_panic_in_engine_is_swallowed
+- Prompt without keyword token or prose word never consults probes → tests/cases/hook_input.rs::zut_prompt_without_keyword_token_or_prose_word_never_consults_probes
+- Payload cwd absent relative and absolute set where the plan starts → tests/cases/hook_input.rs::zut_payload_cwd_absent_relative_and_absolute_set_where_the_plan_starts
+- Segment medium empty matches use stripped prose words and close → tests/cases/hook_input.rs::zut_segment_medium_empty_matches_use_stripped_prose_words_and_close
+- Subproject high includes project hint and other projects → tests/cases/run_prompt_hook_tests.rs::zut_subproject_high_includes_project_hint_and_other_projects
+- Single subproject high has hint without others → tests/cases/run_prompt_hook_tests.rs::zut_single_subproject_high_has_hint_without_others
+- Ambiguous workspace outputs nudge only → tests/cases/run_prompt_hook_tests.rs::zut_ambiguous_workspace_outputs_nudge_only
+- Verified token explores unverified token is silent and both close → tests/cases/run_prompt_hook_tests.rs::zut_verified_token_explores_unverified_token_is_silent_and_both_close

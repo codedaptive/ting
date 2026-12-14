@@ -5,13 +5,13 @@
 //! xiu_inline_check.rs (`zit_xiu_inline_check_rust`, `zit_xiu_inline_check_python`,
 //! `zit_xiu_inline_check_stale_call_site` and the rest) proves it.
 
+use tool_protocol::ProjectHandle;
 use super::read_inline_check::read_inline_check;
 use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{
     answer_json_in_one_state, answer_json_in_one_state_caught_up, required_string, OneStateAnswer,
 };
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Answers the `symbol` argument, an id or a name, looked up as `symbol` looks it up (`lookup_target`, rule 57), as
@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 /// the state it was read in and no completeness of its own. One symbol answers `read_inline_check` in one state of the index,
 /// caught up once when it used a stale file and `fresh_sync` is lent (rules 54 and 55).
 pub fn answer_inline_check(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {

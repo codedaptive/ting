@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+search-api = { path = "../search-api" }
 cli-host-frontload = { path = "../cli-host-frontload" }
 cli-host-prompts = { path = "../cli-host-prompts" }
 cli-host-text = { path = "../cli-host-text" }

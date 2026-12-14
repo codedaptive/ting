@@ -1,10 +1,10 @@
 //! `node_parts`: the parts of a `node` symbol answer, read in one state.
 
+use tool_protocol::ProjectHandle;
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::symbols::find_symbol_matches;
 use ::tool_support::handlers::tool_failure;
 use ::tool_support::handlers::OneStateAnswer;
-use ::tool_support::project::IndexedProject;
 
 use tool_node_details::narrow_matches;
 use super::node_args::NodeArgs;
@@ -19,9 +19,9 @@ use tool_node_details::render_node_section;
 /// No definition is the tail `No symbol "<symbol>" found in the index`, which says what was searched
 /// (SPEC-codegraph-server rule 47), with no used files (the fork's node lookup offers no did-you-mean). A lookup that
 /// failed is `Failed` (`tool_failure`).
-pub(crate) fn node_parts(project: &IndexedProject, read: &NodeArgs, symbol: &str) -> OneStateAnswer {
+pub(crate) fn node_parts(project: &dyn ProjectHandle, read: &NodeArgs, symbol: &str) -> OneStateAnswer {
     let mut matches = find_symbol_matches(project, symbol);
-    if let Some(err) = project.graph().take_error() {
+    if let Some(err) = project.take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     if matches.is_empty() {

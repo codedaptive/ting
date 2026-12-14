@@ -10,10 +10,10 @@ tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support-answers = { path = "../tool-support-answers" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 savings-fake = { path = "../savings-fake" }
 shared = { path = "../shared", features = ["test-support"] }

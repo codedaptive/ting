@@ -1,5 +1,6 @@
 //! `CheckpointCliCommand`: the `checkpoint` command answered in the machine server (server spec rules 39 and 40).
 
+use tool_protocol::ProjectHandle;
 use cli_nav_snapshot::{CheckpointArgs, print_checkpoint};
 use super::failed::failed;
 use cli_nav_fresh::{fresh_checkpoint, resolve_fresh_settle_timeout_ms, settle_fresh_sync};
@@ -13,7 +14,6 @@ use ::store::StateRead;
 use ::tool_support::checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,
 };
-use ::tool_support::project::{with_indexed_project, IndexedProject};
 use std::io::Write;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
@@ -62,11 +62,7 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
         Ok(handle) => handle,
         Err(message) => return failed(&glyphs, err, &message),
     };
-    with_indexed_project(handle.as_ref(), |project| print_answer(call, project, &args, &glyphs, out, err))
-        .unwrap_or_else(|| {
-            let message = format!("the project at {} is not an indexed project", call.index_root.display());
-            failed(&glyphs, err, &message)
-        })
+    handle.answer(|project| print_answer(call, project, &args, &glyphs, out, err))
 }
 
 /// The rebuild warning, then the checkpoint, read now or after the `--fresh` wait, with the index state it was read
@@ -75,7 +71,7 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
 /// command's failure.
 fn print_answer(
     call: &CliCommandCall<'_>,
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &CheckpointArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,

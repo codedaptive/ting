@@ -11,7 +11,6 @@ use ::tool_support::handlers::xiu::{
     NOT_INDEXED,
 };
 use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 
@@ -22,7 +21,7 @@ use std::path::{Path, PathBuf};
 /// stale (`answer_json_in_one_state`, rule 53). Only a missing, non-string or empty `file` is an error, and it names
 /// no state.
 pub fn answer_symbols_in(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {
@@ -35,7 +34,7 @@ pub fn answer_symbols_in(
     };
     let root = project.root();
     if let (Some(fresh_sync), Some((path, rel, _))) = (fresh_sync, on_disk(root, file)) {
-        let record = project.graph().store().file_by_path(&rel).ok().flatten();
+        let record = project.graph().file_by_path(&rel).ok().flatten();
         if (record.is_some() || indexes_path(root, &rel)) && is_stale(record.as_ref(), &path) {
             catch_up(project, fresh_sync);
         }
@@ -49,19 +48,19 @@ pub fn answer_symbols_in(
 /// with its disk hash and no symbols (rule 36). A fresh file answers each indexed symbol with its lines and byte span
 /// in the raw disk bytes. The hash and the byte spans come from one read, so a write during the call never pairs one
 /// version's offsets with another's hash. The file used is the file answered.
-fn symbols_in_read(project: &IndexedProject, file: &str) -> OneStateAnswer {
+fn symbols_in_read(project: &dyn ProjectHandle, file: &str) -> OneStateAnswer {
     let root = project.root();
     let Some((path, rel, bytes)) = on_disk(root, file) else {
         return answered(&no_file(file, root), Vec::new());
     };
-    let record = project.graph().store().file_by_path(&rel).ok().flatten();
+    let record = project.graph().file_by_path(&rel).ok().flatten();
     let not_indexed = record.is_none() && !indexes_path(root, &rel);
     let stale = !not_indexed && is_stale(record.as_ref(), &path);
     let hash = bytes_hash(&bytes);
     let symbols = if stale || not_indexed {
         Vec::new()
     } else {
-        file_symbol_nodes(project.graph(), &rel)
+        file_symbol_nodes(project.reader(), &rel)
             .iter()
             .map(|node| symbol_answer_of(node, Some(&bytes), &hash, false))
             .collect()

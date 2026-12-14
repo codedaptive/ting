@@ -5,15 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-protocol = { path = "../tool-protocol" }
 graph = { path = "../graph" }
 shared = { path = "../shared" }
 tool-explore-boundaries = { path = "../tool-explore-boundaries" }
 tool-explore-flow = { path = "../tool-explore-flow" }
 tool-explore-gather = { path = "../tool-explore-gather" }
 tool-support-focus = { path = "../tool-support-focus" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

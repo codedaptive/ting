@@ -1,13 +1,13 @@
 //! Camel-infix and compound candidates use the store's substring API, not tools-owned SQL.
+use tool_protocol::ProjectHandle;
+use search_api::SearchResult;
 use crate::context_substring_matches;
 use search::search::js_length;
-use search::search::rank::SearchResult;
 use search::search::scoring::PathRelevanceQuery;
 use shared::is_test_file;
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 pub(super) fn context_camel_matches(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     symbols: &[String],
     results: &mut Vec<SearchResult>,
@@ -15,7 +15,7 @@ pub(super) fn context_camel_matches(
 ) -> Result<(), String> {
     let test = query.to_lowercase().contains("test") || query.to_lowercase().contains("spec");
     let path = PathRelevanceQuery::new(query, None);
-    let deprioritized = project.deprioritized_paths();
+    let deprioritized = project.search().deprioritized_paths();
     let mut known = results.iter().map(|r| r.node.id.clone()).collect::<HashSet<_>>();
     let mut searched = HashSet::new();
     let mut accumulated: Vec<(SearchResult, usize)> = Vec::new();

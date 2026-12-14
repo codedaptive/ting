@@ -26,12 +26,12 @@ tool-explore-summary = { path = "../tool-explore-summary" }
 tool-support-answers = { path = "../tool-support-answers" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-focus = { path = "../tool-support-focus" }
-tool-support-project = { path = "../tool-support-project" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-savings = { path = "../tool-support-savings" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
+project-fake = { path = "../project-fake" }
 source-model = { path = "../source-model" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

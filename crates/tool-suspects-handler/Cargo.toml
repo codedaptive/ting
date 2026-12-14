@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 resolve-base-store = { path = "../resolve-base-store" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 tool-protocol = { path = "../tool-protocol" }
@@ -17,6 +18,8 @@ tool-suspects-report = { path = "../tool-suspects-report" }
 tool-suspects-store = { path = "../tool-suspects-store" }
 
 [dev-dependencies]
+tool-support-project = { path = "../tool-support-project" }
+project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-allowlist = { path = "../server-core-allowlist" }
 server-core-projects = { path = "../server-core-projects" }

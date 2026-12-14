@@ -13,7 +13,6 @@ use store::StateRead;
 use tool_explore_budget::ExploreAnswer;
 use tool_explore_session::{ExploreEmission, ExploreProjectState};
 use tool_support_answers::OneStateAnswer;
-use tool_support_project::IndexedProject;
 use tool_support_revision::{catch_up, RevisionMove};
 
 /// One read of explore's answer in one state of the index, with the records of its used files and whether the index's
@@ -29,7 +28,7 @@ pub(super) enum Settled {
     Guidance(StateRead<OneStateAnswer>, Option<RevisionMove>),
 }
 
-/// Builds explore's answer to `query` in one state of `project`'s index (`IndexedProject::read_state`;
+/// Builds explore's answer to `query` in one state of `project`'s index (`ProjectHandle::read_state`;
 /// SPEC-ting-server rule 54). The used files are those of the answer's file sections
 /// (`ExploreAnswer::section_paths`), their records read in the same state (`used_records`). Every read but a failure
 /// gives the folder's checked-out revision move from the one its top layer records (`folder_move`: a branch switch or
@@ -60,7 +59,7 @@ pub(super) enum Settled {
 /// `one_state_text_with_folder`'s unsettled text (`cut-short`, and `incomplete-index` when a last state seen is not
 /// complete), its `Folder:` line when the revision moved, with no rows, no emission and no files noted.
 pub fn explore_parts(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     args: &Map<String, Value>,
     prior: Option<&ExploreProjectState>,

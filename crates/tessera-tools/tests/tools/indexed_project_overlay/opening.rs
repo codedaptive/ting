@@ -59,16 +59,15 @@ pub(super) fn zit_overlay_answers_callers_and_explore_through_the_opener() {
     use tool_explore::handlers::explore::handle_explore::handle_explore;
     use tool_nav::handlers::callers::handle_callers::handle_callers;
     use tool_support::project::open_indexed_project_over::open_indexed_project_over;
-    use tool_support::project::with_indexed_project::with_indexed_project;
 
     let f = fixture("overlay-opener-tools");
     let handle = open_indexed_project_over(&f.overlay, &[f.base.clone()]).unwrap();
-    let (callers, explore) = with_indexed_project(handle.as_ref(), |project| {
+    let (callers, explore) = handle.answer(|project| {
         (
             handle_callers(project, &args(json!({"symbol":"KeptUnique"})), None),
             handle_explore(project, &args(json!({"query":"BaseOnly OverlayOnly KeptUnique"})), None),
         )
-    }).unwrap();
+    });
     for (result, expected) in [
         (callers, &["BaseOnly", "OverlayOnly"][..]),
         (explore, &["BaseOnly", "OverlayOnly", "KeptUnique"][..]),

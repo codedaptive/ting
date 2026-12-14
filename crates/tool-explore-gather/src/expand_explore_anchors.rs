@@ -1,13 +1,12 @@
+use tool_protocol::ProjectHandle;
 use crate::ExploreGather;
-use graph::graph::reader::GraphReader;
 use shared::NodeKind;
 use tool_explore_session::ExploreLineRange;
-use tool_support_project::IndexedProject;
 
-pub(crate) fn expand_explore_anchors(project: &IndexedProject, g: &mut ExploreGather) {
+pub(crate) fn expand_explore_anchors(project: &dyn ProjectHandle, g: &mut ExploreGather) {
     for anchor in &g.anchors {
         let mut enclosing = project
-            .graph()
+            .reader()
             .nodes_by_file(&anchor.file)
             .into_iter()
             .filter(|n| {

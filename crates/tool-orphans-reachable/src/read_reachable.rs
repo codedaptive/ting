@@ -14,19 +14,18 @@ use ::tool_protocol::ProjectHandle;
 use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, used_records};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 
 /// `target`'s reach (`find_reach`, over the index, the project's files, the workspace units `workspace_unit` reads
 /// through a `StoreContext` over the index and the root, and `shape`) as the answer's parts: the body
 /// `reachable_json` gives; the completeness of `nodes_completeness` over `target`, with the guessed `by` uses as
 /// `name-only`; and the records of the target's file and every `by` entry's file. A failed store read is the
 /// `tool_failure` with its message.
-pub(super) fn read_reachable(project: &IndexedProject, target: &Node, shape: &FolderShape) -> OneStateAnswer {
+pub(super) fn read_reachable(project: &dyn ProjectHandle, target: &Node, shape: &FolderShape) -> OneStateAnswer {
     let search = |pattern: &str, max_hits: usize| search_project(project, pattern, max_hits);
     let io = ProjectIo { root: project.root(), search: &search };
-    let ctx = StoreContext::new(project.graph().store(), project.root());
+    let ctx = StoreContext::new(project.graph(), project.root());
     let unit_of = |file: &str| workspace_unit(&ctx, file);
-    let reach = match find_reach(&orphans_store_over(project.graph().store()), &io, &unit_of, &target.id, shape) {
+    let reach = match find_reach(&orphans_store_over(project.graph()), &io, &unit_of, &target.id, shape) {
         Ok(reach) => reach,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
     };

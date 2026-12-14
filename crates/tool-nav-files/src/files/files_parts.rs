@@ -5,7 +5,6 @@ use ::shared::FileRecord;
 use ::shared::PROGRAM_NAME;
 use ::tool_support::folder::{is_outside_folder, outside_folder_text};
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 
 use super::files_args::FilesArgs;
 use super::files_format::FilesFormat;
@@ -22,8 +21,8 @@ use super::normalize_path_filter::normalize_path_filter;
 /// file left under a `path` filter outside a partial folder (`is_outside_folder`) gives `outside_folder_text` for the
 /// path as given. A failed store read is `Failed` (`tool_failure`). The answer has no completeness line of its own, and its used
 /// files are none: a listing shows no file's content, so no listed file's staleness changes what it shows.
-pub(crate) fn files_parts(project: &IndexedProject, args: &FilesArgs) -> OneStateAnswer {
-    let all = match project.graph().store().all_files() {
+pub(crate) fn files_parts(project: &dyn ProjectHandle, args: &FilesArgs) -> OneStateAnswer {
+    let all = match project.graph().all_files() {
         Ok(all) => all,
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),
     };
@@ -44,7 +43,7 @@ pub(crate) fn files_parts(project: &IndexedProject, args: &FilesArgs) -> OneStat
         .collect();
     if files.is_empty() {
         let tail = match args.path.as_deref() {
-            Some(path) if is_outside_folder(ProjectHandle::root(project), path) => outside_folder_text(path),
+            Some(path) if is_outside_folder(project.root(), path) => outside_folder_text(path),
             _ => "No files found matching the criteria.".to_string(),
         };
         return answer(String::new(), tail);

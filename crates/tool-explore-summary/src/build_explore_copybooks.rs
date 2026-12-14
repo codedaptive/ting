@@ -1,14 +1,14 @@
 //! Named COBOL includes are a location list, not fabricated static call edges.
+use tool_protocol::ProjectHandle;
 use graph::graph::cobol_copybooks::{find_named_copybooks, MAX_COPYBOOK_INCLUDES};
 use tool_support_focus::in_focus;
-use tool_support_project::IndexedProject;
 pub(crate) fn build_explore_copybooks(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     query: &str,
     prefixes: Option<&[String]>,
 ) -> Result<String, String> {
     let mut blocks = Vec::new();
-    for mut copybook in find_named_copybooks(project.graph(), query) {
+    for mut copybook in find_named_copybooks(project.reader(), query) {
         copybook.files.retain(|n| in_focus(&n.file_path, prefixes));
         copybook.includes.retain(|n| in_focus(&n.file_path, prefixes));
         if copybook.files.is_empty() && copybook.includes.is_empty() {
@@ -68,7 +68,7 @@ pub(crate) fn build_explore_copybooks(
         }
         blocks.push(String::new());
     }
-    if let Some(error) = project.graph().take_error() {
+    if let Some(error) = project.take_error() {
         return Err(error.to_string());
     }
     Ok(blocks.join("\n"))

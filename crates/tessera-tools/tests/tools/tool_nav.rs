@@ -5,6 +5,7 @@
 //! `handleCallers` and `handleCallees` at 4fdda779). Some tests name a parity golden whose query shape they use
 //! (`crates/tessera/tests/parity/queries.tsv`); those goldens are the fork's CLI, whose text is the CLI's own.
 
+use search_api::SearchRead;
 use serde_json::json;
 
 use crate::indexed_repo::IndexedRepo;

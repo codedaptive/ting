@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+search-api = { path = "../search-api" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 search = { path = "../search" }
 serde_json.workspace = true
@@ -13,4 +14,7 @@ shared = { path = "../shared" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api" }
+search-api = { path = "../search-api", features = ["contracts"] }
+project-fake = { path = "../project-fake" }
 tool-support = { path = "../tool-support", features = ["test-support"] }

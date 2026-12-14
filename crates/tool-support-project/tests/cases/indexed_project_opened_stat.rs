@@ -1,3 +1,4 @@
+use tool_protocol::ProjectHandle;
 use ::shared::Language;
 
 use crate::test_project::TestProject;

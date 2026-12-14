@@ -1,0 +1,72 @@
+use crate::test_project::{file_record, TestProject};
+use shared::Language;
+use std::sync::Arc;
+use tool_support_project::open_indexed_project;
+
+#[test]
+fn independent_handles() {
+    let first = TestProject::new("seam-a", &[("a.rs", Language::Rust, 1)], false);
+    let second = TestProject::new("seam-b", &[("b.rs", Language::Rust, 3)], false);
+    let a = open_indexed_project(first.root()).unwrap();
+    let b = open_indexed_project(second.root()).unwrap();
+    assert_eq!(a.graph().counts().unwrap().nodes, 1);
+    assert_eq!(b.graph().counts().unwrap().nodes, 3);
+    let weak = Arc::downgrade(&a);
+    drop(a);
+    assert!(weak.upgrade().is_none());
+}
+
+#[test]
+fn populated_project() {
+    let node = search_api::contracts::definition();
+    let file = file_record(&node.file_path, Language::Rust, 1);
+    let fixture = TestProject::with_rows("project-reads", &[node], &[], &[file], false);
+    std::fs::write(fixture.root().join("widget.rs"), b"fn parseWidget() {}").unwrap();
+    let handle = open_indexed_project(fixture.root()).unwrap();
+    let bytes = std::fs::metadata(handle.db_path()).unwrap().len();
+    tool_protocol::contracts::populated_project(handle.as_ref(), fixture.root(), bytes);
+    search_api::contracts::reads(handle.search());
+}
+
+#[test]
+fn overlay_project() {
+    use shared::test_support::TempDir;
+    use store::{location::database_path, FileWrites, LayeredStore, Store, StoreBatch};
+    use tool_support_project::open_indexed_project_over;
+
+    let base = TestProject::new("layer-base", &[("base.rs", Language::Rust, 1)], false);
+    let top = TempDir::new("layer-top");
+    let reader = Store::open_reader(&database_path(base.root())).unwrap();
+    let layer = LayeredStore::create(&database_path(&top.path), Box::new(reader)).unwrap();
+    let node = search_api::contracts::definition();
+    let file = file_record(&node.file_path, Language::Rust, 1);
+    layer.replace_file_rows(&[], &StoreBatch {
+        nodes: &[node], files: &[file], ..Default::default()
+    }).unwrap();
+    drop(layer);
+
+    let handle = open_indexed_project_over(&top.path, &[base.root().to_owned()]).unwrap();
+    tool_protocol::contracts::overlay_project(handle.as_ref());
+}
+
+#[test]
+fn named_index_does_not_fall_back_to_the_default() {
+    use store::{location::database_path_in, Store};
+    use tool_protocol::ProjectHandle;
+    use tool_support_project::{open_indexed_project_in, open_indexed_project_over_in, IndexedProject};
+
+    let fixture = TestProject::new("explicit-folder", &[("base.rs", Language::Rust, 1)], true);
+    let root = fixture.root();
+    let folder = Some("alternate");
+    assert!(open_indexed_project_in(root, folder).is_err());
+    let db = database_path_in(root, folder);
+    Store::open_writer(&db).unwrap().close().unwrap();
+    let opened = IndexedProject::open_in(root, folder).unwrap();
+    assert_eq!(opened.db_path(), db);
+    assert!(opened.search().unwrap().is_none());
+    opened.close().unwrap();
+    let handle = open_indexed_project_over_in(root, &[], folder).unwrap();
+    assert!(!handle.has_base());
+    assert_eq!(handle.graph().counts().unwrap().nodes, 0);
+    assert!(open_indexed_project_over_in(root, &[root.join("missing")], folder).is_err());
+}

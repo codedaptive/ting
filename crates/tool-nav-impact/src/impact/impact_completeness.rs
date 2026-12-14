@@ -1,11 +1,11 @@
 //! `impact_completeness`: whether an impact answer may be missing edges.
 
+use tool_protocol::ProjectHandle;
 use std::collections::HashSet;
 
 use ::graph::graph::traversal::{GraphTraverser, Subgraph};
 use ::shared::Node;
 use ::tool_support::completeness::{nodes_completeness, Completeness};
-use ::tool_support::project::IndexedProject;
 use ::tool_support::queries_shared::is_candidate_edge;
 
 /// The reasons an impact answer over `radii` may be missing edges (SPEC-codegraph-server rule 46): the public
@@ -16,7 +16,7 @@ use ::tool_support::queries_shared::is_candidate_edge;
 /// `incomplete-index` and `stale` are added when the answer finishes (`Completeness::add_state` in
 /// `one_state_text` and `one_state_json`).
 pub fn impact_completeness(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     traverser: &GraphTraverser,
     radii: &[Subgraph],
     depth: u32,

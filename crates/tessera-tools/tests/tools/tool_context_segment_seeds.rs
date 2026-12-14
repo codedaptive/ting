@@ -8,7 +8,6 @@ use ::store::location::database_path;
 use ::store::Store;
 use ::store::StoreBatch;
 use ::tool_support::project::open_indexed_project;
-use ::tool_support::project::with_indexed_project;
 
 use crate::search_index::sym;
 
@@ -34,8 +33,7 @@ fn project(label: &str, nodes: &[Node]) -> TempDir {
 /// The seeds the project at `dir` answers for `query`, opened as the server opens it.
 fn seeds(dir: &TempDir, query: &str) -> Vec<String> {
     let handle = open_indexed_project(&dir.path).unwrap();
-    with_indexed_project(&*handle, |p| p.context_segment_seeds(query))
-        .unwrap()
+    handle.search().context_segment_seeds(query)
         .unwrap()
 }
 

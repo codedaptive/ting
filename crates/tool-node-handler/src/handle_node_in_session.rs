@@ -1,12 +1,12 @@
 //! `handle_node_in_session`: answer `node` in a session, catching a stale file up first.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use serde_json::{Map, Value};
 
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::tool_support::project::IndexedProject;
 
 use super::node_answer::node_answer;
 
@@ -15,7 +15,7 @@ use super::node_answer::node_answer;
 /// and 55). `files` gets the files the settled answer used, for the tokens-saved estimate (rule 25). The
 /// worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_node_in_session(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
     fresh_sync: Option<&dyn FreshSync>,

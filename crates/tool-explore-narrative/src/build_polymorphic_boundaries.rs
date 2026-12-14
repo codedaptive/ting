@@ -1,12 +1,11 @@
 //! Report a named method's real implementing family, not unrelated classes sharing a lifecycle base.
+use tool_protocol::ProjectHandle;
 use crate::{container_of, supertype_member_status, MemberDeclaration};
-use graph::graph::reader::GraphReader;
 use graph::graph::type_hierarchy::count_implementers;
 use shared::{EdgeKind, Node, NodeKind};
 use std::collections::HashSet;
 use tool_explore_flow::ExploreFlow;
-use tool_support_project::IndexedProject;
-pub(crate) fn build_polymorphic_boundaries(project: &IndexedProject, flow: &ExploreFlow) -> String {
+pub(crate) fn build_polymorphic_boundaries(project: &dyn ProjectHandle, flow: &ExploreFlow) -> String {
     let classy = |kind| {
         matches!(
             kind,
@@ -38,9 +37,9 @@ pub(crate) fn build_polymorphic_boundaries(project: &IndexedProject, flow: &Expl
             let Some(owner) = container_of(project, m).filter(|n| classy(n.kind)) else {
                 continue;
             };
-            for e in project.graph().outgoing_edges(&owner.id, &[EdgeKind::Extends, EdgeKind::Implements]) {
+            for e in project.reader().outgoing_edges(&owner.id, &[EdgeKind::Extends, EdgeKind::Implements]) {
                 let Some(s) =
-                    project.graph().node_by_id(&e.target).filter(|n| classy(n.kind) && n.name.len() >= 3)
+                    project.reader().node_by_id(&e.target).filter(|n| classy(n.kind) && n.name.len() >= 3)
                 else {
                     continue;
                 };
@@ -59,7 +58,7 @@ pub(crate) fn build_polymorphic_boundaries(project: &IndexedProject, flow: &Expl
             if support < 2 {
                 continue;
             }
-            let count = count_implementers(project.graph(), &node.id);
+            let count = count_implementers(project.reader(), &node.id);
             if count < 8
                 || best.as_ref().is_some_and(|(_, n, _)| count <= *n)
                 || supertype_member_status(project, &node.id, &first.name, callable) == MemberDeclaration::Absent

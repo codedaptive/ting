@@ -1,13 +1,12 @@
 //! `read_status_facts_with_measure`: read status facts with a supplied changes measurement.
 
+use tool_protocol::ProjectHandle;
 use std::path::Path;
 
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
-use ::store::Store;
+use graph_api::ProjectGraph;
 use ::store::StoreError;
-use ::tool_support::project::stat_index;
-use ::tool_support::project::IndexedProject;
 
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
@@ -19,15 +18,15 @@ use super::status_facts::StatusFacts;
 /// and clock through `read_status_changes`, at most once per call (`FnMut`, so a retried one-state read can call it
 /// again); its errors mean unknown changes, while other store errors keep their text.
 pub fn read_status_facts_with_measure(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     measure: impl FnMut(
         &Path,
-        &Store,
+        &dyn ProjectGraph,
         &ChangesSinceIndexOptions<'_>,
     ) -> Result<Option<PendingChangeCounts>, StoreError>,
 ) -> Result<StatusFacts, String> {
     let read = || -> Result<StatusFacts, StoreError> {
-        let store = project.graph().store();
+        let store = project.graph();
         let counts = store.counts()?;
         let mut nodes_by_kind: Vec<(String, usize)> = store
             .node_kind_counts()?
@@ -50,10 +49,10 @@ pub fn read_status_facts_with_measure(
             files: counts.files,
             nodes: counts.nodes,
             edges: counts.edges,
-            db_bytes: stat_index(project.db_path()).db_bytes,
+            db_bytes: project.db_size_bytes(),
             last_indexed_ms,
             changes: read_status_changes(project, measure),
-            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
+            search_sidecar: project.search().has_sidecar(),
             pending_references: counts.pending_references,
             nodes_by_kind,
             files_by_language,

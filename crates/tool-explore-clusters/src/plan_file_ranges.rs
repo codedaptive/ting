@@ -1,6 +1,5 @@
 //! Granular definitions, edge sites and exact line anchors; whole-file envelopes cannot swallow them.
 use crate::{ExploreRange, EXACT_IMPORTANCE};
-use graph::graph::reader::GraphReader;
 use shared::NodeKind;
 use std::collections::HashSet;
 use tool_explore_budget::RenderContext;
@@ -22,7 +21,7 @@ pub(crate) fn plan_file_ranges(
         if nodes.iter().any(|n| &n.id == id) {
             continue;
         }
-        if let Some(n) = ctx.project.graph().node_by_id(id) {
+        if let Some(n) = ctx.project.reader().node_by_id(id) {
             if n.file_path == group.path {
                 nodes.push(n);
             }

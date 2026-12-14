@@ -1,10 +1,10 @@
+use tool_protocol::ProjectHandle;
 use graph::graph::traversal::GraphTraverser;
 use shared::Node;
 use std::collections::HashSet;
-use tool_support_project::IndexedProject;
 
 pub(crate) fn select_explore_name_seeds(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     candidates: Vec<Node>,
     types: &[String],
 ) -> (Vec<Node>, HashSet<String>) {
@@ -12,7 +12,7 @@ pub(crate) fn select_explore_name_seeds(
         types.iter().any(|t| n.file_path.to_lowercase().contains(t) || n.qualified_name.to_lowercase().contains(t))
     };
     if candidates.len() <= 3 {
-        let traverser = GraphTraverser::new(project.graph());
+        let traverser = GraphTraverser::new(project.reader());
         let counts = candidates.iter().map(|n| traverser.get_callers(&n.id, 1).len()).collect::<Vec<_>>();
         let max = counts.iter().copied().max().unwrap_or(1).max(1);
         let tier = candidates

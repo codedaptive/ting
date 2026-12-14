@@ -1,12 +1,12 @@
 //! `handle_node_js_offset`: answer `node` with the offset given as a JavaScript number.
 
+use tool_protocol::ProjectHandle;
 use std::cell::RefCell;
 
 use serde_json::{Map, Value};
 
 use ::tool_protocol::ToolResult;
 use repo_state_worktrees::WorktreeIndexMismatch;
-use ::tool_support::project::IndexedProject;
 
 use super::node_answer::node_answer;
 
@@ -15,7 +15,7 @@ use super::node_answer::node_answer;
 /// caught up and the single read is answered, its source left out and the file listed `Stale:` at the end. The
 /// worktree notice is the caller's (`_mismatch` is unread).
 pub fn handle_node_js_offset(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     offset: Option<f64>,
     _mismatch: Option<&WorktreeIndexMismatch>,

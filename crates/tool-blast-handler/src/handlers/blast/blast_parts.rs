@@ -7,7 +7,6 @@ use crate::jin::{jin_json, jin_lines, jin_tests_for, JinTest};
 use tool_blast_render::{json_report, markdown_report, text_report};
 use ::tool_support::completeness::used_records;
 use ::tool_support::handlers::{tool_failure, OneStateAnswer};
-use ::tool_support::project::IndexedProject;
 use ::tool_support::queries_shared::store_over;
 
 /// `run_blast` over `project`'s store, as the answer's parts: the used files are every file the report names, and
@@ -15,8 +14,8 @@ use ::tool_support::queries_shared::store_over;
 /// one closing newline, so `indexState` is spliced into the report object. Text and markdown are the `tail` with an
 /// empty body: a blast report is never cut (the CLI prints the same answer whole), and the `tail` is the part
 /// `one_state_text` keeps whole; its closing newline is trimmed because the footer starts with its own blank line.
-pub(crate) fn blast_parts(project: &IndexedProject, checked: &CheckedBlast, args: &BlastArgs) -> OneStateAnswer {
-    let report = match run_blast(&store_over(project.graph().store()), checked, args) {
+pub(crate) fn blast_parts(project: &dyn ProjectHandle, checked: &CheckedBlast, args: &BlastArgs) -> OneStateAnswer {
+    let report = match run_blast(&store_over(project.graph()), checked, args) {
         Ok(report) => report,
         Err(error) => return OneStateAnswer::Failed(tool_failure(&error.to_string())),
     };

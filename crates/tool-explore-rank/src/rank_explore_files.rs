@@ -1,11 +1,11 @@
 //! Composes relative floor, restart mass, signature-type rescue and pinned comparator stages, each in its own file.
+use tool_protocol::ProjectHandle;
 use crate::{group_explore_files, RankedExplore};
 use std::collections::HashSet;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_gather::ExploreGather;
-use tool_support_project::IndexedProject;
 pub fn rank_explore_files(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     g: &mut ExploreGather,
     flow: &ExploreFlow,
     prefixes: Option<&[String]>,
@@ -91,7 +91,7 @@ pub fn rank_explore_files(
     }
     all.retain(|f| f.meta.score < floor && !relevant.iter().any(|r| r.path == f.path));
     all.sort_by(|a, b| b.meta.score.total_cmp(&a.meta.score));
-    if let Some(e) = project.graph().take_error() {
+    if let Some(e) = project.take_error() {
         return Err(e.to_string());
     }
     Ok(RankedExplore {

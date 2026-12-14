@@ -133,6 +133,8 @@ The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite h
 ## TopLevelSignatureNodes
 - top_level_signature_nodes returns matching whole nodes and rejects wrong languages, kinds and empty names → contract::top_level_signature_nodes
 ## TopLevelSignatureReads, composite bounds
+- ProjectGraph combines indexed rows and metadata reads → contract::index_read and contract::sync_reads
+- NodeEdges admits both directions of lookup for indexed definitions → contract::node_reads and contract::edge_reads
 - top_level_signatures_mentioning requires a top-level signature and case-sensitive substring and avoids duplicate hits → contract::top_level_signature_reads
 - top_level_signatures_mentioning returns nothing when any input list is empty → contract::top_level_signature_reads
 - A write through IndexWrite is visible through IndexRead and OverlayBase trait objects → contract::overlay_base
@@ -144,6 +146,4 @@ The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite h
 - Parking one sibling makes it discoverable by tail and leaves the other pending → contract::commit_resolution
 - A missing deletion and a failure without a row id change nothing → contract::commit_resolution
 ## Wave 2 removes
-- `Store`'s inherent methods that share their names with graph-api's trait methods (the 107 consumers of the concrete
-  `store` still call them; they move to the traits in wave 2, and then the inherent copies go).
-- `From<GraphError> for StoreError` and `StoreError::Graph`, which exist only for those inherent methods.
+The matching inherent Store methods and their error bridge (`From<GraphError> for StoreError` and `StoreError::Graph`) go when their remaining consumers move to the traits.

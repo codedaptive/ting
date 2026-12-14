@@ -3,13 +3,13 @@
 //! It opens the index and reads files on disk, so it has no unit test: crates/tessera/tests/tools/xiu_references.rs
 //! (`zit_xiu_references_rust`, `zit_xiu_references_python`, `zit_xiu_references_stale_file_omits_places`) proves it.
 
+use tool_protocol::ProjectHandle;
 use super::read_references::read_references;
 use ::tool_protocol::{FreshSync, ToolResult};
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{
     answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, required_string, OneStateAnswer,
 };
-use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Answers the `symbol` argument, an id or a name, looked up as `symbol` looks it up (`lookup_target`, rule 57), as
@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 /// layer is not caught up over its base's new revision, answers the catch-up guidance object with its `not-run`
 /// completeness instead (rule 11).
 pub fn answer_references(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> ToolResult {

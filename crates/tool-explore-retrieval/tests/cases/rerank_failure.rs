@@ -1,3 +1,4 @@
+use tool_protocol::ProjectHandle;
 use tool_explore_retrieval::find_relevant_context;
 use tool_support_project::test_project::TestProject;
 #[test]

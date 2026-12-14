@@ -1,7 +1,7 @@
 //! `read_status_facts`: read what `status` reports from one project.
 
+use tool_protocol::ProjectHandle;
 use repo_state_freshness::changes_since_index;
-use ::tool_support::project::IndexedProject;
 
 use super::read_status_facts_with_measure::read_status_facts_with_measure;
 use super::status_facts::StatusFacts;
@@ -13,6 +13,6 @@ use super::status_facts::StatusFacts;
 /// Errors from counts, grouped counts and the latest-time read propagate in the store's words. An unavailable or
 /// failed changes measurement becomes unknown; sidecar errors mean unavailable, and stat failures use `stat_index`'s
 /// fallback size.
-pub fn read_status_facts(project: &IndexedProject) -> Result<StatusFacts, String> {
+pub fn read_status_facts(project: &dyn ProjectHandle) -> Result<StatusFacts, String> {
     read_status_facts_with_measure(project, changes_since_index)
 }

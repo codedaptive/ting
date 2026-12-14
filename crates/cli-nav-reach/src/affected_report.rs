@@ -15,7 +15,6 @@ use ::tool_protocol::ProjectHandle;
 use ::shared::{is_test_path, Edge, FileRecord, Node};
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::queries_shared::mark_edge;
 use std::io::Write;
 use std::sync::Arc;
@@ -58,16 +57,15 @@ pub fn affected_report(
     };
     let is_test = |path: &str| filter.as_ref().map_or_else(|| is_test_path(path), |matches| matches(path));
     let handle = open().map_err(failure)?;
-    with_indexed_project(handle.as_ref(), |project| {
+    handle.answer(|project| {
         warn_rebuild_in_progress(handle.root(), folder, glyphs, err)?;
         report(project, changed, options, &is_test, glyphs, out, err)
     })
-    .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", handle.root().display())))
     .map_err(failure)
 }
 
 /// Reads the walk of `changed`'s dependents to `--depth` (`parseInt` of it, `"5"` when absent or empty), its
-/// completeness and the records of the files it used, all in one state of the index (`IndexedProject::read_state`;
+/// completeness and the records of the files it used, all in one state of the index (`ProjectHandle::read_state`;
 /// SPEC-ting-server rule 54); after the read adds the state's reasons and the used files that differ on disk
 /// (`stale_files`, `Completeness::add_state`) and prints the report (`print_affected`: under
 /// `--quiet` its entries on `out` and its other lines on `err`). A read that failed over an overlay layer not caught
@@ -75,7 +73,7 @@ pub fn affected_report(
 /// carries as a rule 45 answer (`answer_stale_layer`; rule 11): on `out`, or on `err` under `--quiet` without
 /// `--json`, since it has no entries. Fails on any other store error the read met.
 fn report(
-    project: &IndexedProject,
+    project: &dyn ProjectHandle,
     changed: &[String],
     options: &NavArgs,
     is_test: &dyn Fn(&str) -> bool,
@@ -109,16 +107,16 @@ fn report(
 /// (`affected_completeness`, `cut short by depth <n>` when the depth stopped it); and the records (`used_records`) of
 /// the changed files, then every file the walk asked the dependents of, then the tests it reached.
 fn read_affected(
-    p: &IndexedProject,
+    p: &dyn ProjectHandle,
     changed: &[String],
     max_depth: f64,
     is_test: &dyn Fn(&str) -> bool,
 ) -> (AffectedWalk, Completeness, Vec<FileRecord>) {
-    let queries = GraphQueryManager::new(p.graph());
+    let queries = GraphQueryManager::new(p.reader());
     let mut walked = Vec::new();
     let mut asked = Vec::new();
     let walk = collect_affected_tests(changed, max_depth, is_test, &mut |file| {
-        let inbound = inbound_file_edges(p.graph(), file);
+        let inbound = inbound_file_edges(p.reader(), file);
         let steps = queries
             .get_file_dependents(file)
             .into_iter()
