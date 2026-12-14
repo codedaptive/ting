@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use server_core_projects::projects::{ProjectOpener, ProjectOpenerIn};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -19,21 +19,20 @@ impl Counts {
     }
 }
 
-struct Counted {
-    root: PathBuf,
-    counts: Arc<Counts>,
-}
-
-impl ProjectHandle for Counted {
-    fn root(&self) -> &Path {
-        &self.root
-    }
-}
+struct Counted(Arc<Counts>);
 
 impl Drop for Counted {
     fn drop(&mut self) {
-        self.counts.closed.fetch_add(1, Ordering::SeqCst);
+        self.0.closed.fetch_add(1, Ordering::SeqCst);
     }
+}
+
+fn handle(root: &Path, counts: &Arc<Counts>) -> Arc<dyn ProjectHandle> {
+    Arc::new(project_fake::FakeProject {
+        root: root.to_owned(),
+        guard: Some(Box::new(Counted(counts.clone()))),
+        ..Default::default()
+    })
 }
 
 /// An opener for other data folders that counts into `counts` and records each folder name it is asked for in
@@ -42,7 +41,7 @@ pub fn counting_opener_in(counts: Arc<Counts>, names: Arc<Mutex<Vec<String>>>) -
     Arc::new(move |root: &Path, name: &str| {
         names.lock().unwrap().push(name.to_string());
         counts.opened.fetch_add(1, Ordering::SeqCst);
-        Ok(Arc::new(Counted { root: root.to_owned(), counts: counts.clone() }) as Arc<dyn ProjectHandle>)
+        Ok(handle(root, &counts))
     })
 }
 
@@ -53,6 +52,6 @@ pub fn counting_opener(counts: Arc<Counts>) -> ProjectOpener {
             return Err(format!("cannot open {}", root.display()));
         }
         counts.opened.fetch_add(1, Ordering::SeqCst);
-        Ok(Arc::new(Counted { root: root.to_path_buf(), counts: counts.clone() }) as Arc<dyn ProjectHandle>)
+        Ok(handle(root, &counts))
     })
 }

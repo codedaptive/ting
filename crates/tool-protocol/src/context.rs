@@ -14,6 +14,13 @@ pub trait ToolListing: Send + Sync {
 pub trait ProjectHandle: Any + Send + Sync {
     /// The canonical root the project was opened for.
     fn root(&self) -> &Path;
+
+    /// The graph opened for this root.
+    fn index(&self) -> &dyn graph_api::IndexRead;
+
+    /// Visit the resolver view once and report any graph error it encountered.
+    fn with_resolution(&self, visit: &mut dyn FnMut(&dyn resolve_base_model::context::ResolutionContext))
+        -> Result<(), String>;
 }
 
 /// Opens projects without exposing the server's cache or its lifecycle controls.

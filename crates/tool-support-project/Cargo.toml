@@ -5,6 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-store = { path = "../resolve-base-store" }
 server-core-projects = { path = "../server-core-projects" }
 tool-protocol = { path = "../tool-protocol" }
 fts-tokens = { path = "../fts-tokens" }
@@ -18,6 +21,7 @@ store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }
 
 [dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }

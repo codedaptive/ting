@@ -130,5 +130,8 @@ pub fn extract_tree_sitter_with(
             code: Some("parse_error".into()),
         });
     }
+    if matches!(extractor.language(), Language::Rust | Language::Python) {
+        extract_unit_facts::record(&mut ctx.result, tree.root_node(), |node| layer.text(node, &parsed));
+    }
     Ok(ctx.result)
 }

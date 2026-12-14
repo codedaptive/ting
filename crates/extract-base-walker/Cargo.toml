@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+extract-unit-facts = { path = "../extract-unit-facts" }
 source-files-limits = { path = "../source-files-limits" }
 extract-base-body = { path = "../extract-base-body" }
 extract-base-commonjs = { path = "../extract-base-commonjs" }

@@ -27,6 +27,7 @@ pub fn cwd_route(command: &str, args: &[String]) -> Option<(CwdCommand, Vec<Stri
         "symbols-in" => ::cli_host::tool_forms::symbols_in_command,
         "changed" => ::cli_host::tool_forms::changed_command,
         "references" => ::cli_host::tool_forms::references_command,
+        "refactor-candidates" => ::cli_host::tool_forms::refactor::command,
         "reachable" => ::cli_host::tool_forms::reachable_command,
         "orphaned-by" => ::cli_host::tool_forms::orphaned_by_command,
         "module-path" => ::cli_host::tool_forms::module_path_command,

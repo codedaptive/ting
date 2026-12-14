@@ -11,6 +11,8 @@ kind = "interface"
 contracts = []
 
 [dependencies]
+graph-api = { path = "../graph-api" }
+resolve-base-model = { path = "../resolve-base-model" }
 serde.workspace = true
 serde_json.workspace = true
 

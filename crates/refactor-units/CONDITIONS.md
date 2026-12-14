@@ -1,0 +1,21 @@
+# Python projection
+
+- folder gives the empty path a root name → tests/projection.rs::folder_names
+- folder preserves nonempty paths → tests/projection.rs::folder_names
+- python_unit places loose files at the project root → tests/projection.rs::folder_names
+- python_unit registers both short and dotted folder names → tests/projection.rs::folder_names
+- visible requires a public top-level definition → tests/projection.rs::public_names
+- visible hides underscore names by default → tests/projection.rs::public_names
+- Explicit exports choose the visible top-level names → tests/projection.rs::public_names
+- A method needs a known and exported owner → tests/projection.rs::public_names
+- A private method stays hidden on a public owner → tests/projection.rs::public_names
+- bind resolves roots from earlier constants, newest first, excluding later inserts → tests/projection.rs::search_order_and_aliases
+- Local aliases retain the resolved folder and both import sites → tests/projection.rs::search_order_and_aliases
+- Only public package imports become re-exports → tests/projection.rs::search_order_and_aliases
+- Test imports never become re-exports → tests/projection.rs::search_order_and_aliases
+- Unknown and unbound symbolic roots retain their lines → tests/projection.rs::unresolved_sites
+- External imports contribute no missing sites → tests/projection.rs::unresolved_sites
+- Missing relative wildcard imports retain the module → tests/projection.rs::unresolved_sites
+- Missing named imports retain the module → tests/projection.rs::unresolved_sites
+- Missing dotted imports retain the module → tests/projection.rs::unresolved_sites
+- Missing simple imports retain the module without creating a binding → tests/projection.rs::unresolved_sites

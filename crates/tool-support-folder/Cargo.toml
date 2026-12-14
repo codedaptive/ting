@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+index-status = { path = "../index-status" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
 shared = { path = "../shared" }

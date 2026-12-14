@@ -1,4 +1,4 @@
-//! Parsing kernel: mounts the upstream kernel subtree (`kernel/`, unchanged).
+//! Parsing kernel: mounts the upstream kernel subtree (`kernel/`) with native tree access for Rust and Python.
 
 // The kernel's seven vendored grammars (kotlin, lua, scala, dart, swift, typescript, tsx) come compiled from the
 // kernel-grammars crate.

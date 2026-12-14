@@ -5,6 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+tool-refactor = { path = "../tool-refactor" }
+cli-support = { path = "../cli-support" }
+serde_json.workspace = true
 cli-host-checks = { path = "../cli-host-checks" }
 cli-host-forms = { path = "../cli-host-forms" }
 cli-host-grep = { path = "../cli-host-grep" }

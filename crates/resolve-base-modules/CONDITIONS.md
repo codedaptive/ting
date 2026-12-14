@@ -1,0 +1,19 @@
+# Python modules
+- build_python_module_index limits test and fixture roots → tests/cases/build_python_module_index.rs::zit_local_and_non_project_service_reach
+- An enclosing package restricts a service → tests/cases/build_python_module_index.rs::zit_package_enclosure_limits_service_reach
+- A service package stays local → tests/cases/build_python_module_index.rs::zit_service_that_is_a_package_reaches_only_itself
+- A service exposes src → tests/cases/build_python_module_index.rs::zit_src_service_root_and_setup_py
+- Wider claims win → tests/cases/build_python_module_index.rs::zit_two_local_claims_on_one_root_keep_the_wider_reach
+- python_dotted_name drops the longest root → tests/cases/python_dotted_name.rs::dotted_names_below_the_longest_root
+- is_python_external_head checks standard library names → tests/cases/is_python_external_head.rs::only_standard_library_heads_are_external
+- resolve_python_module rejects invalid and external names → tests/cases/resolve_python_module.rs::zut_specifier_shape_and_stdlib_heads
+- Relative dots stay in the package → tests/cases/resolve_python_module.rs::zut_relative_climb_boundaries_and_from_dot
+- A containing root shadows others → tests/cases/resolve_python_module.rs::zut_nearest_containing_root_and_concrete_head_stop
+- Only one concrete root may resolve → tests/cases/resolve_python_module.rs::zut_one_or_multiple_external_concrete_roots
+- Ambiguous namespace roots fail → tests/cases/resolve_python_module.rs::zut_namespace_ambiguity
+- import_site handles dotted, wildcard and from imports → tests/import_site.rs::roots_and_packages
+- Relative imports ignore inserted roots → tests/import_site.rs::roots_and_packages
+- Inserted roots take priority for absolute imports → tests/import_site.rs::roots_and_packages
+- Unknown modules give no site → tests/import_site.rs::roots_and_packages
+- Dotted standard library names are external → tests/cases/is_python_external_head.rs::only_standard_library_heads_are_external
+- Relative modules and names sharing a prefix stay local → tests/cases/is_python_external_head.rs::only_standard_library_heads_are_external

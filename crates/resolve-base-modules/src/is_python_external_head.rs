@@ -1,24 +1,35 @@
-//! `is_python_external_head`: whether a Python module specifier is headed by a standard-library name.
+//! Top-level names from CPython 3.15 sys.stdlib_module_names, including older Python 3 modules.
+const PYTHON_EXTERNAL_HEADS: &str = "\
+__future__ _abc _aix_support _android_support _apple_support _ast _ast_unparse _asyncio _bisect _blake2
+_bz2 _codecs _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw _collections
+_collections_abc _colorize _compat_pickle _contextvars _csv _ctypes _curses _curses_panel _datetime _dbm
+_decimal _elementtree _frozen_importlib _frozen_importlib_external _functools _gdbm _hashlib _heapq _hmac
+_imp _interpchannels _interpqueues _interpreters _io _ios_support _json _locale _lsprof _lzma _markupbase
+_math_integer _md5 _multibytecodec _multiprocessing _opcode _opcode_metadata _operator _osx_support
+_overlapped _pickle _posixshmem _posixsubprocess _py_abc _py_warnings _pydatetime _pydecimal _pyio _pylong
+_pyrepl _queue _random _remote_debugging _scproxy _sha1 _sha2 _sha3 _signal _sitebuiltins _socket _sqlite3
+_sre _ssl _stat _statistics _string _strptime _struct _suggestions _symtable _sysconfig _thread
+_threading_local _tkinter _tokenize _tracemalloc _types _typing _uuid _warnings _weakref _weakrefset
+_winapi _wmi _zoneinfo _zstd abc aifc annotationlib antigravity argparse array ast asynchat asyncio
+asyncore atexit audioop base64 bdb binascii bisect builtins bz2 cProfile calendar cgi cgitb chunk cmath
+cmd code codecs codeop collections colorsys compileall compression concurrent configparser contextlib
+contextvars copy copyreg crypt csv ctypes curses dataclasses datetime dbm decimal difflib dis distutils
+doctest email encodings ensurepip enum errno faulthandler fcntl filecmp fileinput fnmatch fractions ftplib
+functools gc genericpath getopt getpass gettext glob graphlib grp gzip hashlib heapq hmac html http
+idlelib imaplib imghdr imp importlib inspect io ipaddress itertools json keyword lib2to3 linecache locale
+logging lzma mailbox mailcap marshal math mimetypes mmap modulefinder msilib msvcrt multiprocessing netrc
+nis nntplib nt ntpath nturl2path numbers opcode operator optparse os ossaudiodev pathlib pdb pickle
+pickletools pipes pkgutil platform plistlib poplib posix posixpath pprint profile profiling pstats pty pwd
+py_compile pyclbr pydoc pydoc_data pyexpat queue quopri random re readline reprlib resource rlcompleter
+runpy sched secrets select selectors shelve shlex shutil signal site smtpd smtplib sndhdr socket
+socketserver spwd sqlite3 ssl stat statistics string stringprep struct subprocess sunau symtable sys
+sysconfig syslog tabnanny tarfile telnetlib tempfile termios textwrap this threading time timeit tkinter
+token tokenize tomllib trace traceback tracemalloc tty turtle turtledemo types typing unicodedata unittest
+urllib uu uuid venv warnings wave weakref webbrowser winreg winsound wsgiref xdrlib xml xmlrpc zipapp
+zipfile zipimport zlib zoneinfo";
 
-/// The standard-library heads the fork's `isExternalImport` treats as external for Python (import-resolver.ts:1322-1328).
-const PYTHON_EXTERNAL_HEADS: &[&str] = &[
-    "os",
-    "sys",
-    "json",
-    "re",
-    "math",
-    "datetime",
-    "collections",
-    "typing",
-    "pathlib",
-    "logging",
-];
-
-/// Whether the Python specifier `specifier` is external by its head, the text before its first `.` (fork
-/// `isExternalImport`'s Python arm, import-resolver.ts:1322-1328): `os`, `os.path` and `re` are; `pkg.os` is not, and
-/// neither is a relative specifier (`.os`), whose head is empty. It reads no index: `resolve_python_module` asks it
-/// before reading its `PythonModuleIndex`, as the fork's `resolveImportPath` asks `isExternalImport` before
-/// `resolvePythonModule` (import-resolver.ts:451-461).
+/// Absolute standard library names and their submodules are external. Relative names stay local.
 pub fn is_python_external_head(specifier: &str) -> bool {
-    PYTHON_EXTERNAL_HEADS.contains(&specifier.split('.').next().unwrap_or(specifier))
+    let head = specifier.split('.').next().unwrap_or_default();
+    PYTHON_EXTERNAL_HEADS.split_ascii_whitespace().any(|name| name == head)
 }

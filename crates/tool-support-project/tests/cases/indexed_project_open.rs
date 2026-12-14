@@ -29,3 +29,9 @@ fn no_index_is_the_database_open_failure_and_creates_nothing() {
     assert!(err.contains("no index at"), "{err}");
     assert!(!database_path(&dir.path).exists());
 }
+
+#[test]
+fn indexed_units() {
+    let project=TestProject::new("units",&[("p/x.py",Language::Python,1)],false);
+    tool_protocol::contracts::indexed_project(&project.open(), "p/x.py");
+}

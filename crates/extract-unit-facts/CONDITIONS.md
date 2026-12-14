@@ -1,0 +1,32 @@
+# record
+- Renaming and whitespace preserve the body hash → tests/source.rs::bodies
+- Two distinct names differ from one repeated name → tests/source.rs::bodies
+- The count measures leaf tokens including punctuation → tests/source.rs::bodies
+- Restricted Rust visibility is excluded → tests/source.rs::bodies
+- Python literals retain their whitespace → tests/source.rs::bodies
+- A class member is not a module export → tests/source.rs::bodies
+- Existing edge metadata is preserved → tests/source.rs::bodies
+- Static search roots resolve from file parents → tests/source.rs::paths_and_local_imports
+- Imported roots retain the name and suffix → tests/source.rs::paths_and_local_imports
+- Dynamic insertions retain their line → tests/source.rs::paths_and_local_imports
+- Imports inside a function retain their line without becoming public → tests/source.rs::paths_and_local_imports
+- Aliased process and file calls give evidence → tests/source.rs::effects
+- Comments, strings and unrelated receivers give no effects → tests/source.rs::effects
+- Rust test modules contribute no library effects → tests/source.rs::effects
+- Public module names survive extraction → tests/source.rs::effects
+- An inline test is marked and never exported → tests/source.rs::effects
+- A trait declaration records its signature without a body → tests/source.rs::bodies
+- Only unrestricted public types export Rust methods → tests/source.rs::bodies
+- A one-expression default has three tokens → tests/source.rs::clone_boundary_uses_real_tokens
+- The extractor distinguishes 24 and 25 tokens in parsed functions → tests/source.rs::clone_boundary_uses_real_tokens
+- Variants and their type paths stay distinct in macros → tests/identity.rs::variants_and_methods_keep_their_identity
+- collect and count keep different fingerprints → tests/identity.rs::variants_and_methods_keep_their_identity
+- Parameters, locals, closures and loop variables can change spelling → tests/identity.rs::lexical_names
+- Shadowing ends at a block boundary → tests/identity.rs::lexical_names
+- Argument order keeps parameter identity → tests/identity.rs::lexical_names
+- Fields, callees, paths and macro names stay literal → tests/identity.rs::lexical_names
+- Returned Rust tail calls and explicit returns record their call line → tests/identity.rs::only_returned_calls_forward
+- A Python return can forward an argument → tests/identity.rs::only_returned_calls_forward
+- Discarded results, additional work, fixed keys and nested calls cannot forward → tests/identity.rs::only_returned_calls_forward
+- Recorded function facts carry the current version → tests/identity.rs::only_returned_calls_forward
+- Global names, shorthand fields and bare variants keep their spelling → tests/identity.rs::lexical_names

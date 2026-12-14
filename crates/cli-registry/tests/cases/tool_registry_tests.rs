@@ -30,7 +30,8 @@ fn zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required(
             "orphaned_by",
             "module_path",
             "imports",
-            "inline_check"
+            "inline_check",
+            "refactor_candidates"
         ]
     );
     for definition in &definitions {

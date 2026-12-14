@@ -1,0 +1,13 @@
+[package]
+name = "tool-refactor"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "logic"
+
+[dependencies]
+index-data = { path = "../index-data" }
+refactor-candidates = { path = "../refactor-candidates" }
+serde_json.workspace = true
