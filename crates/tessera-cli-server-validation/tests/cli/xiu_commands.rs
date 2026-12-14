@@ -6,9 +6,7 @@ use crate::index_state_masked::masked_json;
 use crate::process_slot::process_slot;
 use crate::cli_server::{started, Server};
 use serde_json::{json, Value};
-use std::io::Write;
 use std::path::Path;
-use std::process::Stdio;
 
 fn fixture() -> ::shared::test_support::TempDir {
     let dir = ::shared::test_support::TempDir::new("cli-xiu-commands");
@@ -49,12 +47,7 @@ fn run(server: &Server, root: &Path, args: &[&str]) -> String {
 }
 
 fn run_with_stdin(server: &Server, root: &Path, args: &[&str], content: &[u8]) -> String {
-    let mut child = server.command(root).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    if let Err(e) = child.stdin.take().unwrap().write_all(content) {
-        // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
-        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
-    }
-    let output = child.wait_with_output().unwrap();
+    let output = crate::input::with_input(server.command(root).args(args), content);
     assert_eq!(output.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
     String::from_utf8(output.stdout).unwrap()
 }

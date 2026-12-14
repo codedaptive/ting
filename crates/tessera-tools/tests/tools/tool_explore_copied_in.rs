@@ -14,7 +14,7 @@ use ::index_search::NoSearchSink;
 use ::ccvcslib::{GitVcs, Vcs};
 use ::search_writer::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::{FreshSyncError, SessionCall, ToolCall};
 use graph_data::status::INDEXED_AT_COMMIT_KEY;

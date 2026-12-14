@@ -1,14 +1,11 @@
 use tool_grep_index::group::grep_index;
-use ::source_model::hash_content;
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Language;
-use ::shared::NodeKind;
-use ::tool_support::text_search::GrepError;
-use ::tool_support::text_search::GrepOptions;
-use graph_reader::contracts::rows::file;
-use graph_reader::contracts::rows::node;
 use project_fake::FakeProject;
+use graph_api::StoreBatch;
+use tool_support_hits::GrepError;
+use tool_support_grep::GrepOptions;
 
 fn incoming(source: &str, target: &str) -> Edge {
     Edge {
@@ -31,12 +28,7 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
     ];
     let records: Vec<_> = files
         .iter()
-        .map(|(path, body)| {
-            let mut row = file(path, Language::Typescript);
-            row.size = body.len().try_into().unwrap();
-            row.content_hash = hash_content(body);
-            row
-        })
+        .map(|(path, body)| project_fake::record(path, Language::Typescript, body, 1))
         .collect();
     let mut nodes = Vec::new();
     for (id, path, line, name) in [
@@ -46,7 +38,7 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
         ("b", "b.ts", 1, "bee"),
         ("c", "c.ts", 1, "see"),
     ] {
-        let mut n = node(id, NodeKind::Function, name, name, path, Language::Typescript, line);
+        let mut n = project_fake::node(id, name, "function", "typescript", path, line);
         n.start_line = line;
         n.end_line = line;
         n.end_column = 100;
@@ -61,12 +53,13 @@ fn zit_grep_index_ranks_groups_stably_then_assigns_ids_and_counts_kept_hits() {
         incoming("x4", "a2"),
         incoming("x5", "b"),
     ];
-    let dir = shared::test_support::TempDir::new("grep-index-order");
-    let rows = graph_api::StoreBatch { nodes: &nodes, edges: &edges, files: &records, ..Default::default() };
-    let mut project = FakeProject::with_rows(&dir.path, &rows).unwrap();
+    let p = shared::test_support::TempDir::new("grep-index-order");
+    let mut project = FakeProject::with_rows(&p.path, &StoreBatch {
+        nodes: &nodes, edges: &edges, files: &records, ..Default::default()
+    }).unwrap();
     for (path, body) in files {
-        std::fs::write(dir.join(path), body).unwrap();
-        project.sources.insert(dir.join(path), body, 1);
+        std::fs::write(p.join(path), body).unwrap();
+        project.sources.insert(p.join(path), body, 1000);
     }
     let opts = GrepOptions::default();
     let result = grep_index(&project, "needle", &opts).unwrap();

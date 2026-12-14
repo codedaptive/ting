@@ -9,8 +9,6 @@ use super::tool_explore_calls::explore;
 use ::shared::NodeKind;
 use ::tool_explore::explore::context::{find_relevant_context, FindRelevantContextOptions};
 use serde_json::json;
-use std::path::{Path, PathBuf};
-use std::process::Command;
 
 const TESTPROG: &str = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TESTPROG.\n       PROCEDURE DIVISION.\n       UP-INCLUDE-COPYBOOK SECTION.\n       UP-INCLUDE-COPYBOOK-10.\n           EXEC SQL INCLUDE MYCOPYBOOK END-EXEC.\n";
 

@@ -1,21 +1,13 @@
 use super::*;
 
 fn prompt_hook(server: &Server, root: &Path) -> String {
-    let mut child = server.command(root)
-        .env("CCTING_DIR", ".custom")
-        .arg("prompt-hook")
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn().unwrap();
     // Names a symbol of each index, so a hook that reads the default folder instead of `.custom` answers, unless a
     // rebuild holds the default folder.
     let prompt = "where are customOnly and defaultOnly defined";
-    if let Err(e) = write!(child.stdin.take().unwrap(), "{}", json!({"prompt": prompt, "cwd": root})) {
-        // If the hook has already exited when this write runs, it fails with BrokenPipe; its exit and output are checked below.
-        assert_eq!(e.kind(), ErrorKind::BrokenPipe, "stdin write: {e}");
-    }
-    let output = child.wait_with_output().unwrap();
+    let output = crate::input::with_input(
+        server.command(root).env("CCTING_DIR", ".custom").arg("prompt-hook"),
+        json!({"prompt": prompt, "cwd": root}).to_string().as_bytes(),
+    );
     assert_eq!(output.status.code(), Some(0));
     assert!(output.stderr.is_empty(), "{}", String::from_utf8_lossy(&output.stderr));
     String::from_utf8(output.stdout).unwrap()

@@ -29,6 +29,7 @@ pub mod indexes_path;
 pub mod lookup_target;
 pub mod not_found;
 pub mod root_relative;
+pub mod source_file;
 pub mod symbol_answer;
 pub mod symbol_answer_of;
 mod symbol_answer_to_json;

@@ -4,7 +4,7 @@
 //! fresh, a writer lock this test process holds makes `--fresh` contention that ends not fresh at its bound with nothing synced, and a
 //! store the count cannot read gives pending unknown. The one-edit and unreadable-store tests hold that lock too, so the builder's
 //! first-open catch-up cannot change what they count. Each test has its own state dir, so its own server, which
-//! `Server`'s drop stops.
+//! `State`'s drop stops.
 
 mod freshness;
 use freshness::*;
@@ -23,32 +23,6 @@ use ::store::location::database_path;
 use serde_json::Value;
 
 use crate::fixture::{init_repo, TempDir};
-
-/// The machine server of one state dir, stopped when dropped.
-struct Server {
-    state: PathBuf,
-}
-
-impl Server {
-    /// The binary run from `cwd` against this state dir, with `env` added.
-    fn command(&self, cwd: &Path, env: &[(&str, &str)]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting-accept"));
-        command
-            .current_dir(cwd)
-            .env("CCTING_STATE_DIR", &self.state)
-            .env("CCTING_NO_WATCHDOG", "1")
-            .env("CCTING_PPID_POLL_MS", "0")
-            .env_remove("CCTING_NO_DAEMON")
-            .envs(env.iter().copied());
-        command
-    }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        let _ = self.command(&std::env::temp_dir(), &[]).args(["daemon", "--stop"]).output();
-    }
-}
 
 /// A git repository (`src/app/main.ts`, committed; the index folder excluded) built into its own index folder
 /// (`DEFAULT_INDEX_DIR`), recording no git state.
@@ -75,8 +49,8 @@ fn indexed_with(tag: &str, git: Option<&dyn ::ccvcslib::Vcs>) -> TempDir {
 
 /// `checkpoint <args>` run from `cwd` through the server of `tmp`'s state dir: exit code, stdout, stderr.
 fn checkpoint(tmp: &TempDir, args: &[&str], cwd: &Path, env: &[(&str, &str)]) -> (i32, String, String) {
-    let server = Server { state: tmp.path.join("state") };
-    let output = server.command(cwd, env).arg("checkpoint").args(args).output().unwrap();
+    let server = crate::process::State::new(&tmp.path.join("state"));
+    let output = server.command(cwd).envs(env.iter().copied()).arg("checkpoint").args(args).output().unwrap();
     (
         output.status.code().unwrap(),
         String::from_utf8(output.stdout).unwrap(),

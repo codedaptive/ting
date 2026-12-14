@@ -8,7 +8,7 @@
 
 use crate::{file_stale, SymbolId};
 use tool_protocol::ProjectHandle;
-use shared::Node;
+use shared_model::Node;
 use std::path::PathBuf;
 
 /// True when a catch-up may change the answer: a matched node's file is gone from disk or stale against its record,

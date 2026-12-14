@@ -17,7 +17,7 @@ use ::index_types::IndexOptions;
 use ::index_git::INDEXED_WITH_EXTRACTION_VERSION_KEY;
 use ::index_git::INDEXED_WITH_VERSION_KEY;
 use ::search_writer::SearchWriter;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::tool_protocol::ToolCall;

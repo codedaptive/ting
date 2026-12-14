@@ -22,14 +22,14 @@ fn projects_by_root_and_folder() {
     for path in [root, &root.join("child")] {
         for folder in [None, Some("other")] {
             let handle: Arc<dyn ProjectHandle> = Arc::new(FakeProject::new(path));
-            session.insert(handle.clone(), folder);
+            session.register(folder, handle.clone());
             assert!(Arc::ptr_eq(&handle, &session.open_in(path, folder).unwrap()));
         }
     }
     contracts::projects(&session, root);
     let named = session.open_in(root, Some("other")).unwrap();
     assert!(!Arc::ptr_eq(&named, &session.open(root).unwrap()));
-    session.insert(named.clone(), None);
+    session.register(None, named.clone());
     assert!(Arc::ptr_eq(&named, &session.open(root).unwrap()));
 }
 
@@ -46,9 +46,8 @@ fn listed_tools() {
 fn selects_only_the_serving_folder_without_opening() {
     let mut table = Table::default();
     let root = Path::new("/repo");
-    table.folder = Some("named".into());
-    table.insert(Arc::new(FakeProject::new(root.join("indexed"))), Some("named"));
-    table.insert(Arc::new(FakeProject::new(root.join("other"))), None);
+    table.register(Some("named"), Arc::new(FakeProject::new(root.join("indexed"))));
+    table.register(None, Arc::new(FakeProject::new(root.join("other"))));
     contracts::selection(&table, root, Some("named"));
     assert!(table.roots().is_empty());
 }
@@ -57,17 +56,11 @@ fn selects_only_the_serving_folder_without_opening() {
 fn linked_and_nested_checkouts() {
     let mut table = Table::default();
     let root = Path::new("/main");
-    table.insert(Arc::new(FakeProject::new(root)), None);
     for (tree, store) in [("/main", "/git"), ("/linked", "/git"), ("/main/nested", "/other")] {
-        table.worktrees.insert(tree.into(), store.into());
+        table.roots.checkouts.insert(tree.into(), Some(store.into()));
     }
-    let anchor = tool_protocol::RepoAnchor { launch_dir: root.into(), root: root.into(), common_dir: Some("/git".into()) };
-    let linked = Path::new("/linked");
-    let nested = root.join("nested");
-    assert!(table.admission(&anchor, linked).is_none());
-    assert!(table.admission(&anchor, &nested).is_some());
-    assert_eq!(table.mismatch(linked, root).unwrap().worktree_root, linked);
-    assert!(table.mismatch(&nested, root).is_none());
-    assert!(table.select_index(&nested, true).is_none());
-    assert_eq!(table.select_index(&nested, false).as_deref(), Some(root));
+    let probe = table.root_probe();
+    assert_eq!(probe.common_dir(root), probe.common_dir(Path::new("/linked")));
+    assert_ne!(probe.common_dir(root), probe.common_dir(&root.join("nested")));
+    assert_eq!(probe.worktree(&root.join("nested/file")), Some(root.join("nested")));
 }

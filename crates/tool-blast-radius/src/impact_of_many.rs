@@ -3,7 +3,7 @@
 use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 use super::BLAST_WALK_KINDS;
 use std::collections::{HashMap, HashSet};
-use store::StoreError;
+use graph_api::GraphError;
 
 /// One walk's state: whether it skips questionable call edges, what it has seen, found, and will expand next.
 struct Walk {
@@ -30,7 +30,7 @@ pub(crate) fn impact_of_many(
     seeds: &[BlastNode],
     max_depth: Option<u32>,
     skip_questionable: &[bool],
-) -> Result<Vec<Vec<WalkHit>>, StoreError> {
+) -> Result<Vec<Vec<WalkHit>>, GraphError> {
     let mut walks: Vec<Walk> = skip_questionable
         .iter()
         .map(|&skip| Walk {

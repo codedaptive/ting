@@ -5,7 +5,6 @@
 //! shared project admission.
 
 mod admit_call_root;
-mod call_data_folder;
 mod not_indexed_text;
 pub mod project_answer;
 pub mod project_tool;
@@ -18,7 +17,6 @@ mod refuse_path_argument;
 mod refuse_sensitive_path;
 
 pub use admit_call_root::admit_call_root;
-pub use call_data_folder::call_data_folder;
 pub use not_indexed_text::not_indexed_text;
 pub use project_answer::ProjectAnswer;
 pub use project_tool::ProjectTool;

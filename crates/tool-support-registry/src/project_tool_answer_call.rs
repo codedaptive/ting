@@ -2,9 +2,10 @@
 //! `call_with_session_answer`.
 use crate::not_indexed_text::not_indexed_text;
 use crate::project_tool::ProjectTool;
-use crate::{admit_call_root, call_data_folder};
+use crate::admit_call_root;
+use project_roots::call_data_folder;
+use repo_state_worktrees::detect_worktree_index_mismatch;
 use graph_data::{worktree_mismatch_notice, WorktreeIndexMismatch};
-
 use serde_json::{json, Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_protocol::{FreshSync, ToolCall, ToolResult};
@@ -57,11 +58,11 @@ impl ProjectTool {
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
         };
-        let handle = match call.projects.open_in(&root, call_data_folder(call.projects.as_ref(), cli_index_root, cli_folder).as_deref()) {
+        let handle = match call.projects.open_in(&root, call_data_folder(cli_index_root, cli_folder).as_deref()) {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };
-        let mismatch = call.projects.mismatch(&call.project_path, &root);
+        let mismatch = detect_worktree_index_mismatch(handle.vcs().as_ref(), &call.project_path, &root);
         // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));

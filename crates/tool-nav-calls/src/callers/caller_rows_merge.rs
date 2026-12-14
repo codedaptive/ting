@@ -1,7 +1,7 @@
 //! `CallerRows::merge`.
 
-use ::shared::Edge;
-use ::shared::Node;
+use shared_model::Edge;
+use shared_model::Node;
 
 use super::caller_rows::CallerRows;
 

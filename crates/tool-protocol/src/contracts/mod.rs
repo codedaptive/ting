@@ -124,15 +124,9 @@ pub fn unchanged_overlay(handle: &dyn ProjectHandle) {
 /// An indexed directory and an unindexed sibling under a launch folder outside git.
 pub fn selection(table: &dyn Projects, root: &Path, folder: Option<&str>) {
     let index = root.join("indexed");
-    let child = index.join("child");
-    let other = root.join("other");
-    assert_eq!(table.data_folder().as_deref(), folder);
-    for builder in [false, true] {
-        assert_eq!(table.select_index(&child, builder).as_ref(), Some(&index));
-        assert!(table.select_index(&other, builder).is_none());
-    }
-    let anchor = crate::RepoAnchor { launch_dir: index.clone(), root: index.clone(), common_dir: None };
-    assert_eq!(table.admission(&anchor, &child), None);
-    assert!(table.admission(&anchor, &other).is_some_and(|text| !text.is_empty()));
-    assert!(table.mismatch(&child, &index).is_none());
+    let probe = table.root_probe();
+    assert!(probe.initialized(&index, folder));
+    assert!(!probe.initialized(&root.join("other"), folder));
+    assert_eq!(probe.canonical(&index), index);
+    assert_eq!(probe.common_dir(&index), None);
 }

@@ -4,20 +4,22 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+source-data = { path = "../source-data" }
+shared-model = { path = "../shared-model" }
+source-api = { path = "../source-api" }
+tool-support-edges = { path = "../tool-support-edges" }
+tool-support-grep = { path = "../tool-support-grep" }
+tool-support-hits = { path = "../tool-support-hits" }
 graph-api = { path = "../graph-api" }
 tool-protocol = { path = "../tool-protocol" }
-shared = { path = "../shared" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
-source-data = { path = "../source-data" }
 source-model = { path = "../source-model" }
 
-[target.'cfg(unix)'.dependencies]
-libc.workspace = true
-
 [dev-dependencies]
-graph-reader = { path = "../graph-reader", features = ["contracts"] }
+shared = { path = "../shared", features = ["test-support"] }
+source-memory = { path = "../source-memory" }
 project-fake = { path = "../project-fake" }
 serde_json.workspace = true
-shared = { path = "../shared", features = ["test-support"] }

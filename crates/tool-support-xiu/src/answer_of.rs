@@ -3,7 +3,7 @@
 
 use crate::{file_stale, symbol_answer_of, SymbolAnswer};
 use tool_protocol::ProjectHandle;
-use shared::Node;
+use shared_model::Node;
 use tool_support_revision::bytes_hash;
 
 /// `node`'s answer from one read of its file on disk: the hash, byte span and, when `with_source`, the source all

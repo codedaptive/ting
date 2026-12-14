@@ -3,12 +3,13 @@
 use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
-use ::graph::graph::symbol_lookup::group_definitions;
-use ::graph::graph::traversal::{GraphTraverser, Subgraph};
-use ::store::StoreError;
-use ::tool_support::completeness::{not_found_completeness, used_records};
-use ::tool_support::handlers::clamped_number;
-use ::tool_support::handlers::symbols::find_all_symbols;
+use graph_lookup::group_definitions;
+use graph_traversal::{GraphTraverser, Subgraph};
+use graph_api::GraphError;
+use tool_support_completeness::not_found_completeness;
+use tool_support_state::used_records;
+use tool_support_arguments::clamped_number;
+use tool_support_lookup::find_all_symbols;
 
 use super::impact_completeness;
 use super::impact_lookup::ImpactLookup;
@@ -23,12 +24,12 @@ pub(crate) fn look_up_impact<'a>(
     project: &dyn ProjectHandle,
     args: &'a Map<String, Value>,
     symbol: &str,
-) -> Result<ImpactLookup<'a>, StoreError> {
+) -> Result<ImpactLookup<'a>, GraphError> {
     let depth = clamped_number(args, "depth", 2.0, 1.0, 10.0).ceil() as u32;
     let file = args.get("file").and_then(Value::as_str);
     let matches = find_all_symbols(project, symbol);
     if let Some(err) = project.take_error() {
-        return Err(err.into());
+        return Err(err);
     }
     if matches.nodes.is_empty() {
         let completeness = not_found_completeness(project, symbol)?;
@@ -41,7 +42,7 @@ pub(crate) fn look_up_impact<'a>(
     let completeness = impact_completeness(project, &traverser, &radii, depth);
     let used = used_records(project, radii.iter().flat_map(Subgraph::nodes).map(|node| node.file_path.as_str()));
     if let Some(err) = project.take_error() {
-        return Err(err.into());
+        return Err(err);
     }
     Ok(ImpactLookup::Found { depth, file, note: matches.note, grouped, radii, completeness, used })
 }

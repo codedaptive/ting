@@ -34,7 +34,7 @@ pub fn with_state(answer: &str) -> String {
 /// The binary with `args` from `cwd`, its machine server (which `explore`, `node` and `suspects` start when none
 /// runs) at `state`: no watchdog or watcher, `CCTING_NO_DAEMON` unset (set, it adds a stderr line to routed
 /// runs), the glyphs pinned to Unicode, and no colour signal from the environment unless `env` gives one. A
-/// caller that lets the binary start a server owns its stop (`ServerStop`, or a `Project`).
+/// caller that lets the binary start a server owns its stop (`State` or a `Project`).
 pub fn ccting(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
     let output = Command::new(env!("CARGO_BIN_EXE_ccting-accept"))
         .args(args)

@@ -5,7 +5,8 @@ use std::sync::{Arc, Mutex};
 use tool_explore_controller::{explore_definition, handle_explore};
 use tool_explore_registry::explore_tool::ExploreTool;
 use tool_explore_session::ExploreSessionState;
-use tool_protocol::{RepoAnchor, SessionCall, Tool, ToolCall};
+use root_api::RepoAnchor;
+use tool_protocol::{SessionCall, Tool, ToolCall};
 use tool_support_registry::project_tool::ProjectTool;
 
 fn explore() -> ExploreTool {
@@ -25,7 +26,7 @@ fn request(dir: &TempDir, args: serde_json::Value) -> ToolCall {
         project_path: root.clone(),
         anchor: RepoAnchor { launch_dir: root.clone(), root, common_dir: None },
         args: args.as_object().unwrap().clone(),
-        projects: Arc::new(project_fake::Table::at(&dir.path, None)),
+        projects: Arc::new(project_fake::Table::at(&dir.path)),
         focus: Vec::new(),
     }
 }

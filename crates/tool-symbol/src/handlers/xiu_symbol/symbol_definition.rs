@@ -1,6 +1,6 @@
 //! `symbol_definition`: the MCP definition of `symbol` (Xiu's A1).
 
-use ::tool_support::handlers::read_only_annotations;
+use tool_support_arguments::read_only_annotations;
 use serde_json::{json, Value};
 
 /// The definition of Xiu's A1 (server spec rules 33-36): one symbol by id or name, with the read-only annotations

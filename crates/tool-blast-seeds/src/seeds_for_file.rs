@@ -7,9 +7,9 @@ use super::segment_owners::segment_owners;
 use super::set_aside_lines::set_aside_lines;
 use super::span::Span;
 use super::span_bounds::span_bounds;
-use ::search::search::is_js_whitespace;
-use store::StoreError;
-use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};
+use search_text::is_js_whitespace;
+use graph_api::GraphError;
+use tool_support_diff::{ChangedFile, Hunk, LineRange};
 
 /// The fork's `seedsForFile` (blast.ts:194-260): the symbols that own the code lines of `file`'s changed ranges,
 /// and whether the file node is a seed.
@@ -24,7 +24,7 @@ use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};
 pub fn seeds_for_file(
     store: &dyn BlastStore,
     file: &ChangedFile,
-) -> Result<FileSeeds, StoreError> {
+) -> Result<FileSeeds, GraphError> {
     let mut seeds = FileSeeds {
         symbols: Vec::new(),
         file: file.ranges.is_empty(),

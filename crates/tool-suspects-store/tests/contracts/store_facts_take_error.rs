@@ -1,6 +1,6 @@
-use crate::test_reads::FakeReads;
+use project_fake::Observed as FakeReads;
 use resolve_context_memory::MemoryContext;
-use store::{GraphError, StoreError};
+use graph_api::GraphError;
 use tool_suspects_rank::SuspectFacts;
 use tool_suspects_store::StoreFacts;
 
@@ -15,10 +15,10 @@ fn only_the_first_error_is_saved_until_taken_and_the_next_error_is_saved_again()
     let facts = StoreFacts::new(&reads, &context);
     facts.definitions("f", "rust");
     facts.imports("a.rs");
-    assert!(matches!(facts.take_error(), Some(StoreError::Graph(GraphError::Backend(message))) if message == (StoreError::NoIndex { path: "name-error".into() }).to_string()));
+    assert!(matches!(facts.take_error(), Some(GraphError::Backend(message)) if message == "name-error"));
     assert!(facts.take_error().is_none());
     facts.imports("a.rs");
-    assert!(matches!(facts.take_error(), Some(StoreError::Graph(GraphError::Backend(message))) if message == (StoreError::InvalidPath { path: "file-error".into() }).to_string()));
+    assert!(matches!(facts.take_error(), Some(GraphError::Backend(message)) if message == "file-error"));
     assert!(facts.take_error().is_none());
 }
 

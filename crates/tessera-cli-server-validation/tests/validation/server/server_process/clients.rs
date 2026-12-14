@@ -15,7 +15,7 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     let lock = f.wait_for_lock();
     f.wait_until_listening();
     let server_pid = lock["pid"].as_i64().unwrap();
-    assert_ne!(server_pid, first.child.borrow().id() as i64);
+    assert_ne!(server_pid, first.child.0.id() as i64);
     assert_eq!(lock["version"], json!(env!("CARGO_PKG_VERSION")));
 
     // A second client joins the same server.
@@ -99,7 +99,7 @@ pub(super) fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
         ("CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS", "200"),
     ];
     // Its stdin stays open, as a host that killed the launcher chain but kept the pipes leaves it.
-    let silent = Launcher::start(&f, &extra);
-    let exited = wait_until(|| silent.child.borrow_mut().try_wait().unwrap());
+    let mut silent = Launcher::start(&f, &extra);
+    let exited = wait_until(|| silent.child.0.try_wait().unwrap());
     assert_eq!(exited.expect("the abandoned launch exits").code(), Some(0));
 }

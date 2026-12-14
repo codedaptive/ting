@@ -34,7 +34,7 @@ impl Tool for StatusTool {
     }
 }
 
-struct Server(Daemon);
+use crate::process::RunningDaemon as Server;
 
 impl Server {
     fn start(state: &Path) -> Self {
@@ -55,10 +55,6 @@ impl Server {
         assert_ne!(port, 0);
         port
     }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) { self.0.stop(); }
 }
 
 #[cfg(unix)]

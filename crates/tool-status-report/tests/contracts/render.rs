@@ -4,8 +4,8 @@ use graph_data::WorktreeIndexMismatch;
 use ::shared::PROGRAM_NAME;
 
 use tool_status_report::render_status;
-use tool_status_report::ChangeCounts;
-use tool_status_report::StatusFacts;
+use repo_state_freshness::PendingChangeCounts;
+use tool_status_facts::StatusFacts;
 
 pub(super) fn facts() -> StatusFacts {
     StatusFacts {
@@ -97,7 +97,7 @@ fn zut_prints_the_forks_lines_in_indexed_status_without_stamps() {
 fn zut_counts_changes_pending_references_and_no_sidecar_have_their_lines() {
     let facts = StatusFacts {
         last_indexed_ms: None,
-        changes: Some(ChangeCounts {
+        changes: Some(PendingChangeCounts {
             added: 1,
             modified: 2,
             removed: 0,

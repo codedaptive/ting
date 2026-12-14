@@ -94,7 +94,7 @@ pub mod queries_shared {
 }
 pub mod registry {
     pub use tool_support_registry::{
-        admit_call_root, call_data_folder, not_indexed_text, project_answer, project_tool, refuse_path_argument,
+        admit_call_root, not_indexed_text, project_answer, project_tool, refuse_path_argument,
         refuse_sensitive_path, ProjectAnswer, ProjectTool,
     };
 }

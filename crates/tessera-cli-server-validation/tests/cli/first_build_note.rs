@@ -12,9 +12,9 @@ pub(crate) fn zit_a_command_during_a_first_build_answers_the_building_note() {
     let root = fixture.repo();
     std::fs::write(root.join("src/auth.ts"), "export function util() {}\n").unwrap();
     let server = Server::outside_root();
-    let mut init = server.command(&root).args(["init", "-y"]).arg(&root)
+    let mut init = crate::process::ManagedChild(server.command(&root).args(["init", "-y"]).arg(&root)
         .env("CCTING_BUILDER_COLD_BUILD_DELAY_MS", "3600000")
-        .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+        .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap());
     let deadline = Instant::now() + Duration::from_secs(60);
     let lock = loop {
         if let Some(lock) = ::host_lock::writer::read_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE) {
@@ -22,7 +22,7 @@ pub(crate) fn zit_a_command_during_a_first_build_answers_the_building_note() {
                 break Some(lock);
             }
         }
-        if init.try_wait().unwrap().is_some() || Instant::now() >= deadline { break None; }
+        if init.wait_for_exit(Duration::ZERO).is_some() || Instant::now() >= deadline { break None; }
         std::thread::sleep(Duration::from_millis(20));
     };
     let rows: &[&[&str]] = &[
@@ -36,8 +36,7 @@ pub(crate) fn zit_a_command_during_a_first_build_answers_the_building_note() {
     } else {
         Vec::new()
     };
-    let _ = init.kill();
-    init.wait().unwrap();
+    drop(init);
     let lock = lock.expect("first build did not park with an uninitialized index");
     assert_eq!(lock.root.as_deref(), Some(root.to_str().unwrap()));
     let note = format!("Ting is building the index for {}", root.display());

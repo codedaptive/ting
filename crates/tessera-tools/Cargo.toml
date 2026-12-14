@@ -14,6 +14,8 @@ blast-store-api = { path = "../blast-store-api" }
 shared-git = { path = "../shared-git" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 reference-data = { path = "../reference-data" }
+root-api = { path = "../root-api" }
+tool-grep-query = { path = "../tool-grep-query" }
 tool-orphans-store = { path = "../tool-orphans-store" }
 project-fake = { path = "../project-fake" }
 graph-memory = { path = "../graph-memory" }

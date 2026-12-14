@@ -3,10 +3,10 @@
 use tool_protocol::ProjectHandle;
 use std::collections::HashSet;
 
-use ::graph::graph::traversal::{GraphTraverser, Subgraph};
-use ::shared::Node;
-use ::tool_support::completeness::{nodes_completeness, Completeness};
-use ::tool_support::queries_shared::is_candidate_edge;
+use graph_traversal::{GraphTraverser, Subgraph};
+use shared_model::Node;
+use tool_support_completeness::{nodes_completeness, Completeness};
+use tool_support_edges::is_candidate_edge;
 
 /// The reasons an impact answer over `radii` may be missing edges (SPEC-codegraph-server rule 46): the public
 /// answer-level judge, public so the MCP impact answer and a CLI impact form can print the same completeness line

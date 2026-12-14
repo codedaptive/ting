@@ -26,7 +26,7 @@ fn scope_uses_project_sources_for_existing_and_missing_files() {
 fn answers_read_the_project_and_reject_escaping_ids() {
     use project_fake::test_graph::{source_project, symbol};
     use tool_support_xiu::{answer_of, files_json, id_file};
-    let node = symbol("id", shared::NodeKind::Function, "alpha", "lib.rs", 1);
+    let node = symbol("id", shared_model::NodeKind::Function, "alpha", "lib.rs", 1);
     let mut project = source_project("answers", &[("lib.rs", "fn alpha() {}")], std::slice::from_ref(&node), &[]);
     let answer = answer_of(&project, &node, true).unwrap();
     assert!(!answer.stale);

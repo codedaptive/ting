@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use ::index_types::IndexOptions;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;

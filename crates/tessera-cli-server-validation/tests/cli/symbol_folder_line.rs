@@ -49,8 +49,7 @@ pub(crate) fn zit_symbol_folder_line() {
     let opener = Arc::new(::tool_support_project::open_indexed_project);
     let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
     let _daemon = crate::RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap());
-    // The binary is run with `cli_server::Server::command`'s settings, not through a `Server`: its drop runs
-    // `daemon --stop`, which signals the lock's process, and this daemon's process is the test's own.
+    // The in-process daemon owns shutdown. The client uses the same settings as the CLI fixture.
     let command = || {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting-accept"));
         command

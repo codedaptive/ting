@@ -1,7 +1,8 @@
 use super::fixture::engine;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::resolve_repo_anchor;
-use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
+use server_core_projects::DiskRoots;
+use ::project_roots::resolve_repo_anchor;
+use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::server_core_tools::protocol::fake_tool::echo;
 use ::server_core_tools::protocol::fake_tool::FailingTool;
 use ::server_core_tools::protocol::ToolRegistry;
@@ -27,7 +28,7 @@ fn allow_session(repo: &std::path::Path, allowlist: ToolAllowlist) -> Session {
     registry.register(Box::new(FailingTool));
     tool_protocol::contracts::tool(registry.get("explore").unwrap());
     tool_protocol::contracts::tool(registry.get("fail").unwrap());
-    Session::shared(Some(resolve_repo_anchor(repo)), &[], Arc::new(engine(registry))).with_allowlist(allowlist)
+    Session::shared(Some(resolve_repo_anchor(&DiskRoots, repo)), &[], Arc::new(engine(registry))).with_allowlist(allowlist)
 }
 
 fn allow_call(session: &Session, name: &str, arguments: Value) -> Value {
@@ -77,7 +78,7 @@ fn session_scope() {
         (vec![], json!([])),
     ] {
         let entries = focus.into_iter().map(String::from).collect::<Vec<_>>();
-        let s = Session::shared(Some(resolve_repo_anchor(&repo)), &entries, engine.clone());
+        let s = Session::shared(Some(resolve_repo_anchor(&DiskRoots, &repo)), &entries, engine.clone());
         let args = json!({"projectPath":repo,"__cgSessionFocus":["wrong"],"__cgSessionTools":1,"_cgExploreSession":2});
         let echo: Value = serde_json::from_str(&text_of(&allow_call(&s, "explore", args))).unwrap();
         assert_eq!(echo["focus"], expected);

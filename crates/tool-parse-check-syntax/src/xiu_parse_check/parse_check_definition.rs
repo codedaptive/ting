@@ -1,7 +1,7 @@
 //! `parse_check_definition`: the MCP definition of `parse_check` (Xiu's A3).
 
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::tool_support::handlers::{project_path_property, read_only_annotations};
+use tool_support_arguments::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
 
 /// The definition of Xiu's A3 (server spec rule 37): a file's path and the text to check.

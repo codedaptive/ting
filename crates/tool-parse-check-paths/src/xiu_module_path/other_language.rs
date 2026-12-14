@@ -1,5 +1,4 @@
-use shared::{FileRecord, Language};
-use source_files::detect_language;
+use shared_model::{FileRecord, Language};
 use tool_protocol::ProjectHandle;
 
 /// Why `rel`, on disk when `on_disk`, is not a `language` file, in plain words: its `record` reads it as another
@@ -20,7 +19,7 @@ pub(super) fn other_language(
         Some(record) => (record.language.as_str() != language)
             .then(|| format!("{rel} is indexed as {}, not {language}.", record.language)),
         None => {
-            let detected = detect_language(rel, None, None, Some(project.root()));
+            let detected = project.sources().detect_language(project.root(), rel, None, None);
             (indexed && detected != Language::Unknown && detected.as_str() != language)
                 .then(|| format!("{rel} is a {detected} file, not {language}."))
         }

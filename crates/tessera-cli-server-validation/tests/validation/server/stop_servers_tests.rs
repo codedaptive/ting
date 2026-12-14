@@ -1,6 +1,6 @@
 //! Parsing process arguments and finding servers of an unused state directory.
 
-use crate::server::stop_servers::{environment_bytes_from_procargs2, servers_of};
+use crate::process::stop_servers::{environment_bytes_from_procargs2, servers_of};
 
 fn validation_procargs2_returns_exact_environment_entries() {
     let mut buf = 2_i32.to_ne_bytes().to_vec();

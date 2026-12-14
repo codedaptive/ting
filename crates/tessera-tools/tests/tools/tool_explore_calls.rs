@@ -2,7 +2,7 @@
 //! session focus or without, and the text of an answer that is not an error.
 
 use serde_json::Value;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use super::tool_registry;

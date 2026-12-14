@@ -1,24 +1,21 @@
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use project_fake::{record, FakeProject};
+use tool_protocol::ProjectHandle;
+use graph_api::StoreBatch;
+use std::path::Path;
+use project_fake::session::RecordingSync;
 
-use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
-use ::search::search::corpus::SearchWriter;
 use ::tool_protocol::ToolResult;
-use ::tool_protocol::{FreshSync, FreshSyncError};
-use ::shared::test_support::TempDir;
-use ::store::{location::database_path, Store};
-use ::tool_support_project::IndexedProject;
+use tool_protocol::FreshSyncError;
 use serde_json::Value;
 
 pub struct Repo {
-    pub dir: TempDir,
-    pub project: IndexedProject,
+    pub project: FakeProject,
 }
 
 impl Repo {
     pub fn new() -> Self {
-        let dir = TempDir::new("xiu-c");
-        for (path, text) in [
+        let root = Path::new("/xiu-c");
+        let sources = [
             (
                 "Cargo.toml",
                 "[package]\nname = \"my-lib\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
@@ -33,55 +30,43 @@ impl Repo {
             ("pkg/mod.py", "from ..pkg import a, b as c\nimport a.b, c as d\n"),
             ("imports.rs", "use a::{b::C, d::{E, F as G}, self};\nuse regex;\n"),
             ("other.js", "export function f() {}\n"),
-        ] {
-            let full = dir.path.join(path);
-            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
-            std::fs::write(full, text).unwrap();
+        ];
+        let mut files = vec![];
+        for (path, text) in sources {
+            let language = source_model::project_language(path, Some(text), None, |_| false);
+            files.push(record(path, language, text, 0));
         }
-        let db = database_path(&dir.path);
-        let store = Store::open_writer(&db).unwrap();
-        let mut sidecar = SearchWriter::open(&db).unwrap();
-        let options = IndexOptions {
-            threads: 1,
-            ..IndexOptions::default()
-        };
-        assert!(
-            index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None)
-                .unwrap()
-                .success
-        );
-        store.close().unwrap();
-        let project = IndexedProject::open(&dir.path).unwrap();
-        Self { dir, project }
+        let mut project = FakeProject::with_rows(root, &StoreBatch {
+            files: &files, ..Default::default()
+        }).unwrap();
+        for (path, text) in sources {
+            project.sources.insert(root.join(path), text, 1000);
+        }
+        Self { project }
     }
 }
 
-#[derive(Default)]
-pub struct SyncingFreshSync(pub Mutex<Vec<PathBuf>>);
-
-impl FreshSync for SyncingFreshSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        self.0.lock().unwrap().push(root.to_path_buf());
-        let store = Store::open_writer(&database_path(root)).map_err(|e| FreshSyncError::Failed(e.to_string()))?;
-        let options = IndexOptions {
-            threads: 1,
-            ..IndexOptions::default()
-        };
-        let synced = sync_repo(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None)
-            .map_err(|e| FreshSyncError::Failed(e.to_string()))?;
-        store.close().map_err(|e| FreshSyncError::Failed(e.to_string()))?;
-        Ok(synced.added.len() + synced.modified.len() + synced.removed.len())
-    }
-}
-
-#[derive(Default)]
-pub struct RecordingFreshSync(pub Mutex<Vec<PathBuf>>);
-
-impl FreshSync for RecordingFreshSync {
-    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        self.0.lock().unwrap().push(root.to_path_buf());
-        Ok(0)
-    }
+pub fn syncing(project: &FakeProject) -> RecordingSync<impl Fn(&Path) -> Result<usize, FreshSyncError> + '_> {
+    RecordingSync::new(move |root| {
+        assert_eq!(root, project.root());
+        let old = project.graph().all_files().unwrap();
+        let mut files = vec![];
+        let mut changed = 0;
+        for row in old {
+            if let Ok(bytes) = project.sources().read_unbounded_source(&root.join(&row.path)) {
+                let text = String::from_utf8_lossy(&bytes);
+                let new = record(&row.path, row.language, &text, row.node_count);
+                changed += usize::from(new != row);
+                files.push(new);
+            } else {
+                changed += 1;
+            }
+        }
+        if changed != 0 {
+            assert!(project.finish(&StoreBatch { files: &files, ..Default::default() }));
+        }
+        Ok(changed)
+    })
 }
 
 pub fn json_answer(result: ToolResult) -> Value {

@@ -6,7 +6,7 @@
 
 use serde_json::{json, Map, Value};
 use ::graph_data::WorktreeIndexMismatch;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::tool_support::registry::project_tool::ProjectTool;

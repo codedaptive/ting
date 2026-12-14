@@ -2,7 +2,8 @@ use project_fake::session::Listing;
 use project_fake::Table;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
-use tool_protocol::{RepoAnchor, SessionCall, Tool, ToolCall, ToolResult};
+use root_api::RepoAnchor;
+use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 
 struct Probe;
 

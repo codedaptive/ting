@@ -51,7 +51,7 @@ struct Session {
     to_server: Option<std::io::PipeWriter>,
     from_server: BufReader<std::io::PipeReader>,
     server: Option<std::thread::JoinHandle<i32>>,
-    daemon: Daemon,
+    _daemon: crate::process::RunningDaemon,
 }
 
 impl Session {
@@ -60,7 +60,7 @@ impl Session {
         std::fs::create_dir_all(&state).unwrap();
         let engine = Engine::new(tool_registry(), OpenProjects::new(Arc::new(open_indexed_project), None));
         let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap();
-        let daemon = Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap();
+        let daemon = crate::process::RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap());
         let (server_in, to_server) = std::io::pipe().unwrap();
         let (from_server, server_out) = std::io::pipe().unwrap();
         let launch_dir = launch_dir.to_path_buf();
@@ -69,7 +69,7 @@ impl Session {
             serve_command(&["--mcp".into()], &launch_dir, tool_registry(), &env, false,
                 BufReader::new(server_in), server_out, &mut Vec::new())
         });
-        Session { to_server: Some(to_server), from_server: BufReader::new(from_server), server: Some(server), daemon }
+        Session { to_server: Some(to_server), from_server: BufReader::new(from_server), server: Some(server), _daemon: daemon }
     }
 
     fn call_text(&mut self, id: u64, tool: &str, arguments: Value) -> String {
@@ -98,6 +98,5 @@ impl Drop for Session {
     fn drop(&mut self) {
         drop(self.to_server.take());
         if let Some(server) = self.server.take() { let _ = server.join(); }
-        self.daemon.stop();
     }
 }

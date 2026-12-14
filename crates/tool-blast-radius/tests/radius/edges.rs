@@ -44,3 +44,15 @@ fn only_dependency_edges_reach_locatable_nodes_in_kind_then_source_order() {
         ]
     );
 }
+
+#[test]
+fn a_graph_error_stops_the_walk_but_an_empty_diff_needs_no_reads() {
+    let mut s = store();
+    s.fail_file = true;
+    let graph = s;
+    let empty = blast_radius(&graph, vec![], "HEAD", None, false).unwrap();
+    assert!(empty.seeds.is_empty() && empty.impacted.is_empty() && empty.areas.is_empty());
+    let file = with_hunk(range(4, 4, false), vec![], None, 0);
+    assert!(matches!(blast_radius(&graph, vec![file], "HEAD", None, false),
+        Err(graph_api::GraphError::Backend(message)) if message == "file-error"));
+}

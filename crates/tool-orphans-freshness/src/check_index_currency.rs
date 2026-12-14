@@ -1,7 +1,7 @@
 //! `check_index_currency`: the changed files whose content on disk the index has not caught up with.
 
 use super::{is_inside_root, unsynced_files};
-use ::source_model::{hash_content, indexed_hash_input};
+use source_model::indexed_hash;
 use source_api::SourceRead;
 use graph_data::GraphError;
 use tool_orphans_model::OrphansStore;
@@ -24,15 +24,6 @@ pub fn check_index_currency(reads: &dyn OrphansStore, sources: &dyn SourceRead, 
         files,
         &|rel| stored.get(rel).cloned(),
         &|rel| sources.stat(&root.join(rel)).is_ok(),
-        &|rel| indexed_hash_of(sources, &root.join(rel)),
+        &|rel| sources.read_bounded_source(&root.join(rel)).ok().map(|source| indexed_hash(&source)),
     ))
-}
-
-/// The hash the index would store for the file at `path`, or `None` when it cannot be read.
-fn indexed_hash_of(sources: &dyn SourceRead, path: &Path) -> Option<String> {
-    let source = sources.read_bounded_source(path).ok()?;
-    let text = indexed_hash_input(source.stat.size, || {
-        String::from_utf8_lossy(source.bytes.as_deref().unwrap_or_default()).into_owned()
-    });
-    Some(hash_content(&text))
 }

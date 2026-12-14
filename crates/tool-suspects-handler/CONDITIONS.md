@@ -13,6 +13,9 @@
 - Invalid arguments are refused in fork order → tests/contracts/parse_suspects_args.rs::invalid_arguments_are_refused_in_fork_order
 - Unit b tool name and definition include checkpoint properties → tests/contracts/suspects_tool_call.rs::unit_b_tool_name_and_definition_include_checkpoint_properties
 - Tool fresh route session syncs index root → tests/contracts/suspects_tool_call.rs::rit_tool_fresh_route_session_syncs_index_root
-- Tool fresh route bare call reports read only → tests/contracts/suspects_tool_call.rs::rit_tool_fresh_route_bare_call_reports_read_only
+- A read-only session reports a pending source → tests/contracts/suspects_tool_call.rs::read_only_session_reports_pending_file
 - Suspects merge base and overlay and hide deleted calls → tests/overlay_suspects.rs::zit_suspects_merge_base_and_overlay_and_hide_deleted_calls
 - An empty request reports the index returned by the opener → tests/project_handle.rs::empty_request_reports_the_open_index
+- run_suspects accepts maximum counts and returns plain text without a footer → tests/contracts/handle_suspects.rs::checked_arguments_select_the_report_and_propagate_read_errors
+- An unlimited target count with zero edges can return an empty JSON report → tests/contracts/handle_suspects.rs::checked_arguments_select_the_report_and_propagate_read_errors
+- A failed candidate read returns the original graph error → tests/contracts/handle_suspects.rs::checked_arguments_select_the_report_and_propagate_read_errors

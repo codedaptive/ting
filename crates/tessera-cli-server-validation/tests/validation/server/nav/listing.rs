@@ -8,7 +8,7 @@ use files::*;
 mod color_and_help;
 use color_and_help::*;
 
-use super::support::{fixture, language, masked, ccting, with_state, Outcome, Project, ServerStop};
+use super::support::{fixture, language, masked, ccting, with_state, Outcome, Project};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use ::cli_support_terminal::{ASCII_GLYPHS, UNICODE_GLYPHS};

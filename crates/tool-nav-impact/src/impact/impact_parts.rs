@@ -4,15 +4,15 @@ use std::collections::HashSet;
 
 use serde_json::{Map, Value};
 
-use ::graph::graph::traversal::Subgraph;
+use graph_traversal::Subgraph;
 use ::tool_protocol::ProjectHandle;
-use ::shared::Node;
-use ::tool_support::folder::is_outside_folder;
-use ::tool_support::handlers::focus::focus_prefixes_of_call;
-use ::tool_support::handlers::symbols::file_filter_note;
-use ::tool_support::handlers::symbols::line_suffix;
-use ::tool_support::handlers::tool_failure;
-use ::tool_support::handlers::OneStateAnswer;
+use shared_model::Node;
+use tool_support_folder::is_outside_folder;
+use tool_support_focus::focus_prefixes_of_call;
+use tool_support_lookup::file_filter_note;
+use tool_support_symbols::line_suffix;
+use tool_support_arguments::tool_failure;
+use tool_support_answers::OneStateAnswer;
 
 use super::format_focused_impact;
 use super::impact_lookup::ImpactLookup;

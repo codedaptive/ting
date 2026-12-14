@@ -3,8 +3,8 @@ use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::ToolResult;
 use shared_git::default_vcs;
-use ::tool_support::handlers::focus::{focus_prefixes_of_call, SESSION_FOCUS_ARG};
-use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
+use tool_support_focus::{focus_prefixes_of_call, SESSION_FOCUS_ARG};
+use tool_support_answers::{answer_in_one_state, answer_json_in_one_state};
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `blastTool.handle` and blast/index.ts `blastToolHandler`: inputs of the wrong type, a bad

@@ -1,6 +1,6 @@
 //! `imports_json`: C2's answer for one file, as JSON.
 
-use ::extract::xiu_reads::ImportStatement;
+use extract_imports::ImportStatement;
 use serde_json::{json, Value};
 
 /// C2's answer (server spec rule 63) for `file`, the index's repo-relative key: the `hash` of its disk bytes (null

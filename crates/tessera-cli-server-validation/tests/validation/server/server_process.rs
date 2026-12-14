@@ -15,11 +15,10 @@ mod shutdown;
 
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
-use std::cell::RefCell;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::rc::Rc;
+use std::process::{ChildStdin, Command, Stdio};
+use crate::process::ManagedChild;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -36,7 +35,6 @@ use launcher::*;
 struct Fixture {
     r: crate::repo::Repo,
     created: SystemTime,
-    launchers: RefCell<Vec<Rc<RefCell<Child>>>>,
 }
 
 impl Fixture {
@@ -44,7 +42,6 @@ impl Fixture {
         Fixture {
             created: SystemTime::now(),
             r: crate::repo::Repo::new(&format!("proc-{tag}")),
-            launchers: RefCell::new(Vec::new()),
         }
     }
     fn repo(&self) -> PathBuf {
@@ -68,10 +65,7 @@ impl Fixture {
 
 impl Drop for Fixture {
     fn drop(&mut self) {
-        for child in self.launchers.get_mut() {
-            stop_launcher(&mut child.borrow_mut());
-        }
-        crate::server::stop_servers::stop_servers_of(&self.state(), self.created);
+        crate::process::stop_servers::stop_servers_of(&self.state(), self.created);
     }
 }
 
@@ -105,8 +99,7 @@ fn validation_a_test_that_panics_before_its_server_published_leaves_no_process()
         panic!("simulate a failing test before publication");
     }));
     assert!(result.is_err());
-    // A fork not yet exec'd when the launcher is killed cannot be seen by the guard: an accepted leftover.
-    assert!(crate::server::stop_servers::servers_of(&state.unwrap()).is_empty());
+    assert!(crate::process::stop_servers::servers_of(&state.unwrap()).is_empty());
 }
 
 #[test]

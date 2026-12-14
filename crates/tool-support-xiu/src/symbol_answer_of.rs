@@ -1,7 +1,7 @@
 //! `symbol_answer_of`: one indexed node as a Xiu symbol answer.
 
 use crate::{byte_range, SymbolAnswer, SymbolId};
-use shared::Node;
+use shared_model::Node;
 
 /// The answer for `node` in a file whose disk hash is `hash`. With the file's raw disk `bytes` (a fresh file) it
 /// carries the node's lines, the byte span of its text in those bytes (`byte_range` of its stored lines and UTF-16

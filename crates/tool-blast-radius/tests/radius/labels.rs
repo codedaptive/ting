@@ -25,3 +25,9 @@ fn the_first_nonempty_hub_name_is_shortened_before_falling_back_to_the_directory
         assert_eq!(short_label(label), expected);
     }
 }
+
+#[test]
+fn test_signal_words() {
+    use tool_blast_radius::AreaTests::*;
+    assert_eq!([Changed, Stale, Untested, Na].map(|test| test.as_str()), ["changed", "stale", "none", "na"]);
+}

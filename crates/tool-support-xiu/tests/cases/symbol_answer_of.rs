@@ -1,4 +1,4 @@
-use ::shared::{Language, Node, NodeKind};
+use ::shared_model::{Language, Node, NodeKind};
 use tool_support_xiu::{symbol_answer_of, SymbolAnswer};
 
 /// `Widget::work` on line 3 of `struct Widget;\nimpl Widget {\n    fn work(&self) {}\n}\n`, columns 4 to 21.

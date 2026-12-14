@@ -85,7 +85,7 @@ pub(super) fn validation_node_with_neither_name_nor_file_asks_for_one_even_witho
     let p = fixture();
     assert_eq!(p.run(&["node", "-p", &p.repo_text()]), Outcome { code: 1, out: String::new(), err: text.clone() });
     let bare = TempDir::new("cli-nav-bare");
-    let server = ServerStop(bare.join("state"));
+    let server = crate::process::State::new(&bare.join("state"));
     let r = ccting(&bare.path, &server.0, &[], &["node"]);
     assert_eq!(r, Outcome { code: 1, out: String::new(), err: text });
     assert!(!r.err.contains("missing required argument"));
@@ -94,7 +94,7 @@ pub(super) fn validation_node_with_neither_name_nor_file_asks_for_one_even_witho
 pub(super) fn validation_node_and_files_without_an_index_say_so() {
     let bare = TempDir::new("cli-nav-uninit");
     let path = bare.path.to_str().unwrap();
-    let server = ServerStop(bare.join("state"));
+    let server = crate::process::State::new(&bare.join("state"));
     let state = &server.0;
     let files = ccting(&bare.path, state, &[], &["files"]);
     let expected = format!("{} Ting not initialized in {path}\n", UNICODE_GLYPHS.err);

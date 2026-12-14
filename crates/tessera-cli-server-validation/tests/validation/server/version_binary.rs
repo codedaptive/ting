@@ -28,6 +28,7 @@ impl TempDir {
 
 impl Drop for TempDir {
     fn drop(&mut self) {
+        crate::process::stop(&self.0.join("state"), std::time::UNIX_EPOCH);
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }

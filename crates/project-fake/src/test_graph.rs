@@ -18,16 +18,7 @@ pub fn graph_files(nodes: &[Node]) -> Vec<FileRecord> {
     for node in nodes {
         *counts.entry(node.file_path.as_str()).or_insert(0) += 1;
     }
-    counts.into_iter().map(|(path, count)| source_record(path, "", count)).collect()
-}
-
-/// The index row for a source at one second after the epoch.
-pub fn source_record(path: &str, text: &str, node_count: u32) -> FileRecord {
-    FileRecord {
-        content_hash: source_model::hash_content(text), size: text.len() as u64,
-        node_count, modified_at: 1000, indexed_at: 1000, generated: Some(false),
-        path: path.into(), language: Language::Rust, errors: None,
-    }
+    counts.into_iter().map(|(path, count)| crate::record(path, Language::Rust, "", count)).collect()
 }
 
 /// Seed a graph with empty, current files for every node path.
@@ -43,7 +34,7 @@ pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> FakeProject
 
 /// Seed exactly the supplied files, including files with no graph nodes.
 pub fn source_project(label: &str, sources: &[(&str, &str)], nodes: &[Node], edges: &[Edge]) -> FakeProject {
-    let files: Vec<_> = sources.iter().map(|(path, text)| source_record(path, text, 1)).collect();
+    let files: Vec<_> = sources.iter().map(|(path, text)| crate::record(path, Language::Rust, text, 1)).collect();
     let rows = graph_api::StoreBatch { nodes, edges, files: &files, ..Default::default() };
     let mut project = FakeProject::with_rows(std::path::Path::new("/").join(label), &rows).unwrap();
     for (path, text) in sources {

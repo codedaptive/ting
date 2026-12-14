@@ -20,6 +20,12 @@
 //! `ignored_repo_offer` checks the offer to include nested ignored repositories; `affected_held_build` checks an
 //! unfinished index, and `first_build_note` checks commands during a first build.
 
+#[path = "../fixtures/process/mod.rs"]
+mod process;
+#[path = "../fixtures/process/input.rs"]
+mod input;
+#[path = "../fixtures/process/builder.rs"]
+mod running_builder;
 #[macro_use]
 #[path = "../fixtures/cases.rs"]
 mod cases;
@@ -27,6 +33,7 @@ mod cases;
 mod serve;
 mod launch;
 use launch::*;
+use process::RunningDaemon;
 
 mod affected_held_build;
 mod affected_route;

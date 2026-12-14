@@ -1,13 +1,13 @@
 use super::in_degree::in_degree;
-use ::shared::Node;
+use shared_model::Node;
 use graph_api::IndexRead;
-use ::store::StoreError;
+use graph_api::GraphError;
 use crate::fresh::PathChecks;
 use crate::lookup::enclosing_node;
 use crate::result::GrepGroup;
 use crate::result::GrepHit;
 use crate::result::GrepSymbolRef;
-use ::tool_support::text_search::RawHit;
+use tool_support_hits::RawHit;
 use std::collections::{hash_map::Entry, HashMap};
 
 /// Port of grep-core.ts `groupHits`: attribute fresh hits and preserve group creation order.
@@ -16,7 +16,7 @@ pub(crate) fn group_hits(
     kept: &[RawHit],
     strict: bool,
     checks: &PathChecks,
-) -> Result<Vec<GrepGroup>, StoreError> {
+) -> Result<Vec<GrepGroup>, GraphError> {
     let mut nodes = HashMap::new();
     let mut indices = HashMap::new();
     let mut groups: Vec<GrepGroup> = Vec::new();
@@ -68,7 +68,7 @@ fn new_group(
     path: &str,
     strict: bool,
     stale: bool,
-) -> Result<GrepGroup, StoreError> {
+) -> Result<GrepGroup, GraphError> {
     let counts = match node {
         Some(node) => in_degree(store, node)?,
         None => Default::default(),

@@ -3,8 +3,6 @@ use super::*;
 pub(super) fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let _slot = process_slot(false);
     let p = Project::new();
-    #[cfg(unix)]
-    let _server = ServerGuard::new(&p);
     let env = [("CCTING_NO_WATCH", "1")];
     let state = p.0.join("state");
     p.init_env(&env);

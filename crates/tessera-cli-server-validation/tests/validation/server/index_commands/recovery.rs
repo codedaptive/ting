@@ -1,39 +1,19 @@
 use super::*;
 
 #[cfg(unix)]
-pub(super) struct ServerGuard {
-    state: PathBuf,
-    created: std::time::SystemTime,
-}
-
-#[cfg(unix)]
-impl ServerGuard {
-    pub(super) fn new(p: &Project) -> Self {
-        Self { state: p.0.join("state"), created: std::time::SystemTime::now() }
-    }
-}
-
-#[cfg(unix)]
-impl Drop for ServerGuard {
-    fn drop(&mut self) {
-        crate::server::stop_servers::stop_servers_of(&self.state, self.created);
-    }
-}
-
-#[cfg(unix)]
 pub(super) fn validation_recovery_cli_sync_prints_the_summary_of_an_edit() {
     let _slot = process_slot(false);
     let p = Project::new();
-    let server = ServerGuard::new(&p);
+    let state = p.0.join("state");
     let env = [("CCTING_NO_WATCH", "1")];
     p.init_env(&env);
-    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
+    let warm = run_output(&p.0, &state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
     p.source("updated");
-    let r = run_output(&p.0, &server.state, &env, &["sync"]);
+    let r = run_output(&p.0, &state, &env, &["sync"]);
     assert_eq!(r.status.code(), Some(0), "{}", String::from_utf8_lossy(&r.stderr));
     assert!(String::from_utf8_lossy(&r.stdout).contains("Synced 1 changed files"), "{}", String::from_utf8_lossy(&r.stdout));
-    assert!(server.state.join("server.pid").is_file());
+    assert!(state.join("server.pid").is_file());
     assert!(p.names().iter().any(|n| n == "updated"));
 }
 
@@ -41,17 +21,17 @@ pub(super) fn validation_recovery_cli_sync_prints_the_summary_of_an_edit() {
 pub(super) fn validation_recovery_cli_sync_refuses_a_live_foreign_writer_through_a_started_server() {
     let _slot = process_slot(false);
     let p = Project::new();
-    let server = ServerGuard::new(&p);
+    let state = p.0.join("state");
     p.init();
     let writer = p.0.join(DEFAULT_INDEX_DIR).join("writer.pid");
     let record = "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n";
     std::fs::write(&writer, record).unwrap();
-    let r = run_output(&p.0, &server.state, &[], &["sync"]);
+    let r = run_output(&p.0, &state, &[], &["sync"]);
     let stderr = String::from_utf8_lossy(&r.stderr);
     assert_eq!(r.status.code(), Some(1), "{stderr}");
     assert!(stderr.contains("Failed to sync:"), "{stderr}");
     assert!(stderr.contains("writer lock held by PID 1"), "{stderr}");
-    assert!(server.state.join("server.pid").is_file());
+    assert!(state.join("server.pid").is_file());
     assert_eq!(std::fs::read_to_string(&writer).unwrap(), record);
 }
 
@@ -84,12 +64,12 @@ pub(super) fn resolution_failure() {
     crate::cases::table(rows, |_, args| {
         let _slot = process_slot(false);
         let p = resolution_failing_project();
-        let server = ServerGuard::new(&p);
+        let state = p.0.join("state");
         let env = [("CCTING_NO_WATCH", "1")];
-        let warm = run_output(&p.0, &server.state, &env, &["sync"]);
+        let warm = run_output(&p.0, &state, &env, &["sync"]);
         assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
         fail_next_resolution(&p);
-        let r = run_output(&p.0, &server.state, &env, args);
+        let r = run_output(&p.0, &state, &env, args);
         let stderr = String::from_utf8_lossy(&r.stderr);
         assert_eq!(r.status.code(), Some(1), "{stderr}");
         if args.contains(&"--quiet") {
@@ -100,7 +80,7 @@ pub(super) fn resolution_failure() {
             assert!(stderr.contains("refused by the fixture"), "{stderr}");
             assert!(!stderr.contains("does not hold"), "{stderr}");
         }
-        assert!(server.state.join("server.pid").is_file());
+        assert!(state.join("server.pid").is_file());
     });
 }
 
@@ -108,19 +88,19 @@ pub(super) fn resolution_failure() {
 pub(super) fn validation_recovery_cli_sync_refuses_a_live_writer_in_the_owner_data_directory() {
     let _slot = process_slot(false);
     let p = Project::new(); p.source("alpha");
-    let server = ServerGuard::new(&p);
+    let state = p.0.join("state");
     let custom = [("CCTING_DIR", ".custom")];
-    let r = run_env(&p.0, &server.state, &custom, &["init", "--yes"]);
+    let r = run_env(&p.0, &state, &custom, &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
     let writer = p.0.join(".custom").join("writer.pid");
     let record = "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n";
     std::fs::write(&writer, record).unwrap();
-    let r = run_output(&p.0, &server.state, &custom, &["sync"]);
+    let r = run_output(&p.0, &state, &custom, &["sync"]);
     let stderr = String::from_utf8_lossy(&r.stderr);
     assert_eq!(r.status.code(), Some(1), "{stderr}");
     assert!(stderr.contains("Failed to sync:"), "{stderr}");
     assert!(stderr.contains("writer lock held by PID 1"), "{stderr}");
     assert!(stderr.contains(&writer.display().to_string()), "{stderr}");
-    assert!(server.state.join("server.pid").is_file());
+    assert!(state.join("server.pid").is_file());
     assert_eq!(std::fs::read_to_string(&writer).unwrap(), record);
 }

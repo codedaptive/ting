@@ -5,8 +5,8 @@ use serde_json::{Map, Value};
 
 use ::tool_protocol::ToolResult;
 use graph_data::WorktreeIndexMismatch;
-use ::tool_support::handlers::symbols::neighbour_answer;
-use ::tool_support::handlers::symbols::NeighbourSide;
+use tool_support_symbols::neighbour_answer;
+use tool_support_symbols::NeighbourSide;
 
 /// The fork's `handleCallees`: the callees of the definitions `symbol` names, through `neighbour_answer`. The
 /// worktree notice is the caller's (`_mismatch` is unread).

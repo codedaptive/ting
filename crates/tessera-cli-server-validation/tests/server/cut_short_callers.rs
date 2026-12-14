@@ -8,7 +8,8 @@ use ::cli::registry::tool_registry;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::search_writer::SearchWriter;
-use ::server_core_anchor::anchor::resolve_repo_anchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::resolve_repo_anchor;
 use ::server_core_projects::projects::OpenProjects;
 use ::server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::server_host_session::engine::Engine;
@@ -58,7 +59,7 @@ pub(crate) fn zit_mcp_callers_on_a_cut_short_index_answers_its_state_not_the_bui
 
     let projects = OpenProjects::new(Arc::new(open_indexed_project), None);
     let engine = Engine::new(tool_registry(), projects).with_builder(Arc::new(BuildingBuilder(repo.clone())));
-    let session = Session::shared(Some(resolve_repo_anchor(&repo)), &[], Arc::new(engine));
+    let session = Session::shared(Some(resolve_repo_anchor(&DiskRoots, &repo)), &[], Arc::new(engine));
     let mut client = Client::start(session);
     let reply = client.request(1, "tools/call", json!({
         "name": "callers",

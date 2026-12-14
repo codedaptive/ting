@@ -1,4 +1,4 @@
-use ::graph_api::{IndexCompletion, LayerId, LayerState};
+use graph_data::{IndexCompletion, LayerId, LayerState};
 
 use tool_support_state::*;
 

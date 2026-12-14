@@ -24,7 +24,6 @@ pub(super) fn validation_selected_target_rebuild_then_sync_reuses_the_database_f
     let _slot = process_slot(false);
     use std::os::unix::fs::MetadataExt;
     let p = Project::new();
-    let _server = ServerGuard::new(&p);
     let env = [("CCTING_NO_WATCH", "1")];
     let state = p.0.join("state");
     p.init_env(&env); p.source("replacement");

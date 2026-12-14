@@ -79,7 +79,7 @@ pub(super) fn validation_callers_text_reports_unlinked_references() {
         let isolated = update.map(|sql| {
             let source = std::fs::read_to_string(p.repo().join("src/lib.rs")).unwrap();
             let project = Project::indexed("cli-nav-unlinked-callers-exact-name-only", &[("src/lib.rs", &source)]);
-            drop(super::super::support::ServerStop(project.state()));
+            crate::process::stop(&project.state(), std::time::UNIX_EPOCH);
             let conn = rusqlite::Connection::open(database_path(&project.repo())).unwrap();
             assert_eq!(conn.execute(sql, []).unwrap(), 1, "exact-name-only");
             project

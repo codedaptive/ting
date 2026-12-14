@@ -1,7 +1,7 @@
 //! `unsettled_json`: the JSON answer of a read whose every try saw the index change.
 
 use serde_json::json;
-use graph_api::LayerState;
+use graph_data::LayerState;
 
 use crate::{index_state_json, unsettled_state_completeness};
 use tool_support_completeness::completeness_json;

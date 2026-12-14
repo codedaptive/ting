@@ -1,7 +1,7 @@
 //! `folder_move`: the move of the folder's revision a source answer names, none while the index is copied in.
 
 use ::tool_protocol::ProjectHandle;
-use ::graph_api::LayerState;
+use graph_data::LayerState;
 
 use tool_support_revision::{revision_moved, RevisionMove};
 

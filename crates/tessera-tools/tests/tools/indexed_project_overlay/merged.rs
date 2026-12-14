@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) fn zit_overlay_tools_answer_merged_rows() {
     use tool_explore::handlers::explore::handle_explore::handle_explore;
-    use tool_grep::handlers::grep::handle_grep::handle_grep;
+    use tool_grep_query::handle_grep;
     use tool_nav::handlers::{
         callees::handle_callees::handle_callees, callers::handle_callers::handle_callers,
         files::handle_files::handle_files, impact::handle_impact::handle_impact,

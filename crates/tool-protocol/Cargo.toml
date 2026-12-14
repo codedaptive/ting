@@ -13,6 +13,7 @@ contracts = []
 [dependencies]
 ccvcslib.workspace = true
 graph-data = { path = "../graph-data" }
+root-api = { path = "../root-api" }
 graph-reader = { path = "../graph-reader" }
 graph-api = { path = "../graph-api" }
 source-api = { path = "../source-api" }

@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::tool_protocol::SessionCall;

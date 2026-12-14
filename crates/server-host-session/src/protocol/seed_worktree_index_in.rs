@@ -5,8 +5,9 @@ use ::server_core_tools::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
 use shared_paths::canonical_path;
 use vcs_worktree::root_by_stat;
-use ::tool_protocol::RepoAnchor;
-use ::server_core::anchor::{index_root_admission, select_index_root_for_call};
+use ::root_api::RepoAnchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::{index_root_admission, select_index_root_for_call};
 use ::server_core_wire::protocol::unbuilt_directory_note::unbuilt_directory_note;
 use ::server_core_wire::protocol::unseeded_worktree_note::unseeded_worktree_note;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -43,20 +44,20 @@ pub(super) fn seed_worktree_index_in(
         // `root` stands in for `project_path`: the index the command picked is the one to ensure, whatever start
         // below it the call names (blast and orphans send their start path; explore, node and suspects send the
         // root itself), so needs_builder_ensure's git entry below the index is not asked.
-        if index_root_admission(anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root), folder) {
+        if index_root_admission(&DiskRoots, anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root), folder) {
             builder.ensure_in(root, &anchor.root, folder);
         }
         return None;
     }
-    let selected = select_index_root_for_call(project_path, true);
-    if !selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some())
+    let selected = select_index_root_for_call(&DiskRoots, project_path, true);
+    if !selected.as_deref().is_some_and(|root| index_root_admission(&DiskRoots, anchor, root).is_some())
         && needs_builder_ensure(engine, builder, project_path, selected.as_deref(), folder)
     {
         if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder) {
             return Some(note);
         }
     }
-    if select_index_root_for_call(project_path, true).is_some() {
+    if select_index_root_for_call(&DiskRoots, project_path, true).is_some() {
         return None;
     }
     let guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
@@ -78,7 +79,7 @@ fn ensure_and_remember(
 ) -> Option<String> {
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {
-        if select_index_root_for_call(project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
+        if select_index_root_for_call(&DiskRoots, project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
             || ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild")
         {
             return None;

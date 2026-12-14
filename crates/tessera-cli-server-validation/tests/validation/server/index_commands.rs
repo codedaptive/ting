@@ -1,5 +1,7 @@
 //! Pinned fork init/index path, schema-less repair, and maintenance command contracts.
 
+#[cfg(unix)]
+mod lifetime;
 mod init;
 use init::*;
 mod maintenance;
@@ -20,12 +22,12 @@ use ::store::location::{database_path, DATABASE_FILENAME};
 use ::store::Store;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
-struct Project(PathBuf);
+struct Project(PathBuf, std::time::SystemTime);
 impl Project {
     fn new() -> Self {
         let raw = std::env::temp_dir().join(format!("ccting-cli-index-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&raw).unwrap();
-        Self(std::fs::canonicalize(raw).unwrap())
+        Self(std::fs::canonicalize(raw).unwrap(), std::time::SystemTime::now())
     }
     fn source(&self, name: &str) { std::fs::write(self.0.join("a.py"), format!("def {name}():\n    return 1\n")).unwrap(); }
     fn run(&self, args: &[&str]) -> (i32, String) { run(&self.0, &self.0.join("state"), args) }
@@ -37,7 +39,12 @@ impl Project {
     }
     fn names(&self) -> Vec<String> { names_at(&database_path(&self.0)) }
 }
-impl Drop for Project { fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); } }
+impl Drop for Project {
+    fn drop(&mut self) {
+        crate::process::stop(&self.0.join("state"), self.1);
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 /// The `a.py` names the store at `db` holds, read from that exact file.
 fn names_at(db: &Path) -> Vec<String> {
     let store = Store::open_reader(db).unwrap();

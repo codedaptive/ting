@@ -10,7 +10,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
@@ -56,7 +56,7 @@ fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResu
 /// The status answer for `repo` with its changes counted inline from the project's root, reader and scan.
 fn status_counted(repo: &IndexedRepo) -> ToolResult {
     handle_status_with_measure(&repo.project(), &Map::new(), None, |root, store, options| {
-        ::repo_state_freshness::count_changes_since_index(&source_files::DiskSource, root, store, &options.scan).map(Some)
+        ::repo_state_freshness::count_changes_since_index(&source_files::DiskSource, root, store, &options.scan).map(Some).map_err(Into::into)
     })
 }
 

@@ -5,8 +5,8 @@ use super::grep_parts::grep_parts;
 use super::pattern_refusal::pattern_refusal;
 use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
-use ::tool_support::text_search::js_pattern_error;
+use tool_support_answers::{answer_in_one_state, answer_json_in_one_state};
+use tool_support_pattern::js_pattern_error;
 use serde_json::{Map, Value};
 
 /// Port of grep-mcp.ts `handleGrepTool`. A missing `pattern` and a `strict` that is not a boolean are refused before

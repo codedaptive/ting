@@ -6,7 +6,20 @@
 - Routed answers and index state → tests/cli/main.rs::routed_answers_and_index_state
 - No CLI command opens the index the server answers → tests/cli/no_cli_index_open.rs::zit_no_cli_command_opens_the_index_the_server_answers
 - Partial command answers → tests/cli/partial_answer_sign/rows.rs::partial_command_answers
-- Outside paths errors and hooks → tests/cli/partial_answer_sign/rows.rs::outside_paths_errors_and_hooks
+- Full indexes give ordinary outside-path guidance → tests/cli/partial_answer_sign/rows.rs::outside_paths_full
+- Sparse indexes explain paths outside the checkout → tests/cli/partial_answer_sign/rows.rs::outside_paths_sparse
+- Implementations distinguish full and sparse outside paths in text and JSON → tests/cli/partial_answer_sign/rows.rs::implementations_outside
+- Impact distinguishes full and sparse outside paths in text and JSON → tests/cli/partial_answer_sign/rows.rs::impact_outside
+- Callers distinguishes full and sparse outside paths → tests/cli/partial_answer_sign/rows.rs::callers_outside
+- Invalid implementations arguments omit the partial index sign → tests/cli/partial_answer_sign/hooks.rs::zit_cli_partial_implementations_error_has_no_sign
+- Invalid grep patterns omit the partial index sign → tests/cli/partial_answer_sign/hooks.rs::zit_cli_partial_error_has_no_sign
+- Sparse hook context includes the sign → tests/cli/partial_answer_sign/hooks.rs::zit_cli_partial_hook
+- The partial sign fits inside the hook truncation limit → tests/cli/partial_answer_sign/hooks.rs::zit_cli_partial_hook_over_cap
+- Prompt hooks emit only context → tests/cli/prompt_hook_quiet.rs::zit_prompt_hook_normal_is_quiet
+- Disabling the daemon still yields quiet context → tests/cli/prompt_hook_quiet.rs::zit_prompt_hook_no_daemon_is_quiet
+- Relative state paths suppress hook output → tests/cli/prompt_hook_quiet.rs::zit_prompt_hook_relative_state_dir_is_quiet
+- An unverified older server produces no hook output → tests/cli/prompt_hook_quiet.rs::zit_prompt_hook_unverified_older_server_is_quiet
+- Pooled resolution preserves sequential writes and reports each hundred references → tests/validation/index_parallel_resolution.rs::pooled_batches_match_sequential_writes_and_report_every_hundred_references
 - Process slot recovers after a panic with an alone guard → tests/cli/process_slot_tests.rs::process_slot_recovers_after_a_panic_with_an_alone_guard
 - Process slot shared holders coexist → tests/cli/process_slot_tests.rs::process_slot_shared_holders_coexist
 - Process slot alone excludes shared until dropped → tests/cli/process_slot_tests.rs::process_slot_alone_excludes_shared_until_dropped
@@ -54,3 +67,7 @@
 - Sqlite search oracles → tests/validation/tools/mod.rs::sqlite_search_oracles
 - Three level callers over three thousand nodes → tests/validation/tools/store_timing.rs::rit_three_level_callers_over_three_thousand_nodes
 - Tools fresh through the real builder syncs an edit before the answer → tests/validation/tools/tool_fresh_served.rs::rit_tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer
+- Returning normally kills and reaps a running child → tests/validation/server/process_cleanup.rs::child_is_reaped_on_return_panic_and_timeout
+- A panic kills and reaps a running child → tests/validation/server/process_cleanup.rs::child_is_reaped_on_return_panic_and_timeout
+- A timed-out wait kills and reaps the child on unwind → tests/validation/server/process_cleanup.rs::child_is_reaped_on_return_panic_and_timeout
+- A failed index test leaves no detached server or builder → tests/validation/server/index_commands/lifetime.rs::index_fixture_stops_server_and_builder_on_unwind

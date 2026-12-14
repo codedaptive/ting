@@ -2,6 +2,7 @@ use super::*;
 
 pub(super) fn validation_each_command_needs_its_symbol_and_an_index() {
     let tmp = TempDir::new("cli-nav-graph-uninit");
+    let _guard = crate::process::State::new(&tmp.join("state"));
     let path = tmp.path.to_str().unwrap();
     for command in COMMANDS {
         let missing = ccting(&tmp.path, &tmp.join("state"), &[], &[command, "-p", path]);
@@ -70,6 +71,7 @@ pub(super) fn validation_graph_help_is_commanders_on_stdout_with_status_zero_and
     // commander 14 documented behaviour (inferred, not in the fork): the layout (padding, default, wrapping at 80
     // columns), stdout, status 0, and help winning over a missing symbol, an unknown option and extra arguments.
     let tmp = TempDir::new("cli-nav-graph-help");
+    let _guard = crate::process::State::new(&tmp.join("state"));
     let impact = format!(
         "Usage: {PROGRAM_NAME} impact [options] <symbol>\n\nAnalyze what code is affected by changing a symbol\n\n\
          Edge confidence is a ranking of how the edge was bound, not a probability.\n\nOptions:\n\

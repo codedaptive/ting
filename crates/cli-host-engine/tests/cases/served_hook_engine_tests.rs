@@ -74,7 +74,7 @@ fn accepts_a_project_without_an_indexed_type() {
     use cli_host_engine::ServedHookEngine;
     use cli_host_injection::HookEngine;
     use std::path::Path;
-    let engine = ServedHookEngine { projects: &project_fake::Table::at("/repo", Some("other")), folder: Some("other") };
+    let engine = ServedHookEngine { projects: &project_fake::Table::at(Path::new("/repo")), folder: Some("other") };
     let index = engine.open(Path::new("/repo")).unwrap();
     assert!(!index.has_symbol("missing"));
     assert!(!index.segment_vocab_usable());

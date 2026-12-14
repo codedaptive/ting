@@ -45,13 +45,15 @@ pub(crate) fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_a
     let state = temp.path.join("state");
     std::fs::create_dir_all(&state).unwrap();
     let launcher = Path::new(env!("CARGO_BIN_EXE_ccting-accept-builder"));
+    let _state_guard = crate::process::State::new(&state);
     let builder = Arc::new(BuilderOnDemand::new(launcher, &state));
+    let running = crate::running_builder::RunningBuilder(builder.clone());
     let releaser = builder.clone();
     let projects = OpenProjects::new(Arc::new(::tool_support_project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli::registry::tool_registry(), projects).with_builder(builder.clone());
-    let daemon = Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap();
-    let mut writer = UnixStream::connect(&daemon.socket_path).unwrap();
+    let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
+    let mut writer = UnixStream::connect(&daemon.0.socket_path).unwrap();
     writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let mut reader = BufReader::new(writer.try_clone().unwrap());
     let mut hello = String::new();
@@ -92,6 +94,6 @@ pub(crate) fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_a
 
     drop(writer);
     drop(reader);
-    daemon.stop();
-    builder.stop();
+    drop(daemon);
+    drop(running);
 }

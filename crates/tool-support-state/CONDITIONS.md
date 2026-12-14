@@ -8,3 +8,4 @@
 - Repeated records appear once in first-use order → tests/project_handle.rs::records_and_stale_paths_preserve_first_use_order
 - Missing and changed files remain in order, unchanged files drop out → tests/project_handle.rs::records_and_stale_paths_preserve_first_use_order
 - Absolute and parent-relative paths never appear stale → tests/project_handle.rs::records_and_stale_paths_preserve_first_use_order
+- No records means no stale files → tests/project_handle.rs::records_and_stale_paths_preserve_first_use_order

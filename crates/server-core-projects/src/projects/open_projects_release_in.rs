@@ -6,7 +6,7 @@ use vcs_worktree::canonical_with_missing_tail;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
-use crate::anchor::server_data_folder;
+use project_roots::server_data_folder;
 
 /// How often a release looks again whether the calls still using the project have finished. Short against a
 /// tool call; the release only waits while one is running.

@@ -1,6 +1,6 @@
 //! `StatusFacts`: what `status` reports.
 
-use super::change_counts::ChangeCounts;
+use repo_state_freshness::PendingChangeCounts;
 
 /// The status measurements read from one project (`read_status_facts`). `render_status` combines these with
 /// a separately supplied worktree mismatch without reading the store or disk.
@@ -17,7 +17,7 @@ pub struct StatusFacts {
     /// The latest `indexed_at` of any file, in milliseconds since the epoch; `None` when no file is indexed.
     pub last_indexed_ms: Option<i64>,
     /// The working tree's changes since the index; `None` when the measurement is unavailable or fails.
-    pub changes: Option<ChangeCounts>,
+    pub changes: Option<PendingChangeCounts>,
     /// Whether the project has a search sidecar to search with.
     pub search_sidecar: bool,
     /// References still pending resolution (an interrupted index run left them).

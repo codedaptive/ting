@@ -1,4 +1,5 @@
-use crate::test_support::{changed, hit, module, node, report};
+use blast_store_fake::node;
+use crate::test_support::{changed, hit, module, report};
 use tool_blast_radius::{Area, AreaTests, OutsideFocus, Seed};
 use tool_blast_render::json_report;
 use tool_support::queries_shared::{ChangeStatus, Hunk, HunkLine, HunkShape, LineRange};

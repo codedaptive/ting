@@ -9,8 +9,9 @@ pub(crate) fn maintenance_record_is_absent_from_machine_server_answers() {
         "\"root\":null,\"outcome\":{\"failed\":\"distinctive_step_failure\"}}],",
         "\"error\":\"distinctive_window_error\"}\n"
     )).unwrap();
-    let daemon = start(&tmp.path, None);
-    let mut client = Client::connect(&daemon, &repo, &[]);
+    let running = crate::process::RunningDaemon(start(&tmp.path, None));
+    let daemon = &running.0;
+    let mut client = Client::connect(daemon, &repo, &[]);
     // A hang guard only, as `wait_until`'s: nothing here is timed, and a starved run can take tens of seconds to reply.
     client.writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let init = client.request(1, "initialize", json!({"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"test","version":"0"}}));
@@ -26,20 +27,20 @@ pub(crate) fn maintenance_record_is_absent_from_machine_server_answers() {
             assert!(!text.contains(secret), "record leaked in {text}");
         }
     }
-    daemon.stop();
 }
 
 #[test]
 fn a_second_client_joins_and_the_server_survives_the_first_leaving() {
     let tmp = TempDir::new("ms-join");
     let repo = init_repo(&tmp.path.join("repo"));
-    let daemon = start(&tmp.path, None);
-    let mut first = Client::connect(&daemon, &repo, &["src/app"]);
+    let running = crate::process::RunningDaemon(start(&tmp.path, None));
+    let daemon = &running.0;
+    let mut first = Client::connect(daemon, &repo, &["src/app"]);
     assert_eq!(
         first.explore(1, &repo),
         json!({"root": repo, "focus": ["src/app"]})
     );
-    let mut second = Client::connect(&daemon, &repo, &[]);
+    let mut second = Client::connect(daemon, &repo, &[]);
     assert_eq!(second.explore(2, &repo), json!({"root": repo, "focus": []}));
     assert!(wait_until(|| daemon.client_count() == 2));
     // Both sessions share the server's one open project.
@@ -48,14 +49,14 @@ fn a_second_client_joins_and_the_server_survives_the_first_leaving() {
     assert!(wait_until(|| daemon.client_count() == 1));
     assert_eq!(second.request(3, "ping", json!({}))["result"], json!({}));
     assert_eq!(second.explore(4, &repo)["root"], json!(repo));
-    daemon.stop();
 }
 
 pub(crate) fn an_idle_project_closes_and_a_released_one_closes_at_once() {
     let tmp = TempDir::new("ms-idle");
     let repo = init_repo(&tmp.path.join("repo"));
-    let daemon = start(&tmp.path, Some(Duration::from_millis(150)));
-    let mut client = Client::connect(&daemon, &repo, &[]);
+    let running = crate::process::RunningDaemon(start(&tmp.path, Some(Duration::from_millis(150))));
+    let daemon = &running.0;
+    let mut client = Client::connect(daemon, &repo, &[]);
     client.explore(1, &repo);
     assert_eq!(daemon.engine.projects.roots(), vec![repo.clone()]);
     assert!(
@@ -67,14 +68,14 @@ pub(crate) fn an_idle_project_closes_and_a_released_one_closes_at_once() {
     let released = client.request(3, "ccting/releaseProject", json!({"root": repo}));
     assert_eq!(released["result"], json!({"released": true}));
     assert!(daemon.engine.projects.roots().is_empty());
-    daemon.stop();
 }
 
 pub(crate) fn stop_closes_every_client_and_removes_the_lock_and_socket() {
     let tmp = TempDir::new("ms-stop");
     let repo = init_repo(&tmp.path.join("repo"));
-    let daemon = start(&tmp.path, None);
-    let mut client = Client::connect(&daemon, &repo, &[]);
+    let running = crate::process::RunningDaemon(start(&tmp.path, None));
+    let daemon = &running.0;
+    let mut client = Client::connect(daemon, &repo, &[]);
     client.explore(1, &repo);
     daemon.stop();
     let mut rest = String::new();

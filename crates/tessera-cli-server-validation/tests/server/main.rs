@@ -14,6 +14,12 @@
 //! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
 //! `stop_signal_at_publish` checks shutdown when SIGTERM arrives as the server lock appears.
 
+#[path = "../fixtures/process/mod.rs"]
+mod process;
+#[path = "../fixtures/process/input.rs"]
+mod input;
+#[path = "../fixtures/process/builder.rs"]
+mod running_builder;
 #[macro_use]
 #[path = "../fixtures/cases.rs"]
 mod cases;
@@ -67,8 +73,8 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use ::server_core_anchor::anchor::resolve_repo_anchor;
-use ::server_core_anchor::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::project_roots::resolve_repo_anchor;
+use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::server_host_session::protocol::serve_lines;
 use ::server_host_session::protocol::Session;
 use ::server_core_tools::protocol::ToolRegistry;

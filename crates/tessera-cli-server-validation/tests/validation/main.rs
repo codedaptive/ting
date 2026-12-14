@@ -8,6 +8,8 @@
 //! `tools` holds the tools lane's tests that run a real binary or process, or time a traversal.
 //! `process_slot`, `hold_slot`, `repo` and `echo` are tests/cli's, included by path so this binary holds its own lock.
 
+#[path = "../fixtures/process/mod.rs"]
+mod process;
 #[macro_use]
 #[path = "../fixtures/cases.rs"]
 mod cases;

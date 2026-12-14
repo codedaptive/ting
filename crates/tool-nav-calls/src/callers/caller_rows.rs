@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::shared::{Edge, Node};
+use shared_model::{Edge, Node};
 
 /// A definition group (empty for the union) with its call-site rows merged as the CLI merges callers: `nodes` in
 /// the order first met, `edges` once per site, and the ids of callers that are the definition itself (`recursive`).

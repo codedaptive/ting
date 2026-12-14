@@ -40,7 +40,7 @@ pub(super) fn validation_a_lone_color_flag_is_no_command_and_other_commands_are_
 /// `args` from an empty folder with no index.
 fn without_index(args: &[&str]) -> Outcome {
     let tmp = TempDir::new("cli-nav-help");
-    let server = ServerStop(tmp.join("state"));
+    let server = crate::process::State::new(&tmp.join("state"));
     ccting(&tmp.path, &server.0, &[], args)
 }
 

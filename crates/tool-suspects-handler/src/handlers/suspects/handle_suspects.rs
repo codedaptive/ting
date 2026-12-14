@@ -4,7 +4,7 @@ use tool_protocol::ProjectHandle;
 use super::{parse_suspects_args, suspects_parts::suspects_parts, SuspectsFormat};
 use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::{answer_in_one_state, answer_json_in_one_state};
+use tool_support_answers::{answer_in_one_state, answer_json_in_one_state};
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `suspectsTool.handle`: a refused argument is success-shaped guidance, never an error (the

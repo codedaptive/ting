@@ -1,6 +1,7 @@
 //! `folder_key`: the data-folder part of an open-project row's key (spec rule 39).
 
-use crate::anchor::{same_data_folder, server_data_folder};
+use crate::same_data_folder::same_data_folder;
+use project_roots::server_data_folder;
 use ::store::location::index_dir_in;
 use std::path::Path;
 

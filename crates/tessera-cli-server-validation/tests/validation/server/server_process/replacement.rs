@@ -12,9 +12,8 @@ pub(super) fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     let socket = paths.sockets[0].clone();
     let _ = std::fs::remove_file(&socket);
     let listener = UnixListener::bind(&socket).unwrap();
-    let mut old = Command::new("sleep").arg("30").spawn().unwrap();
-    let old_pid = old.id();
-    let reaped = std::thread::spawn(move || old.wait().unwrap());
+    let mut old = ManagedChild(Command::new("sleep").arg("30").spawn().unwrap());
+    let old_pid = old.0.id();
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let Ok(mut stream) = stream else { return };
@@ -36,10 +35,24 @@ pub(super) fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     });
     std::fs::write(f.state().join("server.pid"), lock.to_string()).unwrap();
 
-    let mut client = Launcher::start(&f, &[]);
-    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
-    // The old one was signalled and exited; one from this install holds the lock now.
-    assert!(!reaped.join().unwrap().success());
+    // Reap the stand-in while the launcher waits for its exit. On unwind the sender
+    // drops, letting the scope join the poller before ManagedChild kills any survivor.
+    let client = std::thread::scope(|scope| {
+        let (cancel, stopped) = channel::<()>();
+        let reaped = scope.spawn(move || loop {
+            if let Some(status) = old.wait_for_exit(Duration::from_millis(10)) {
+                return Some(status);
+            }
+            if stopped.try_recv().is_err_and(|e| e == std::sync::mpsc::TryRecvError::Disconnected) {
+                return None;
+            }
+        });
+        let mut client = Launcher::start(&f, &[]);
+        assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
+        assert!(!reaped.join().unwrap().unwrap().success());
+        drop(cancel);
+        client
+    });
     let new = wait_until(|| f.server_lock().filter(|l| l["pid"] != json!(old_pid)))
         .expect("a server from this install takes the lock");
     assert_eq!(new["version"], json!(env!("CARGO_PKG_VERSION")));

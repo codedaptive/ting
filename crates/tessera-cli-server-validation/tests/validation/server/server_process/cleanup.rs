@@ -36,7 +36,7 @@ pub(super) fn validation_a_test_that_panics_after_its_server_started_leaves_no_p
         let f = Fixture::new("panic-started");
         state = Some(f.state());
         let mut launcher = Launcher::start(&f, &[]);
-        launcher_pid = Some(i64::from(launcher.child.borrow().id()));
+        launcher_pid = Some(i64::from(launcher.child.0.id()));
         assert_eq!(launcher.request(1, "ping", json!({}))["result"], json!({}));
         server_pid = Some(f.wait_for_lock()["pid"].as_i64().unwrap());
         panic!("simulate a failing test");

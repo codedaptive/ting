@@ -3,8 +3,9 @@
 use super::{run_suspects, SuspectsArgs};
 use ::resolve_base_store::StoreContext;
 use ::tool_protocol::ProjectHandle;
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use tool_support_state::used_records;
+use tool_support_arguments::tool_failure;
+use tool_support_answers::OneStateAnswer;
 
 /// The ranked suspects of `project` for checked `args` (fork `suspectsTool.handle`), as `handle_suspects` runs it
 /// inside one state: the report in `args.format` (`run_suspects`) is the `body`, which the text answer may cut and

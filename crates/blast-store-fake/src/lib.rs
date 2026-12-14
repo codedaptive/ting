@@ -6,6 +6,7 @@ use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 /// Nodes and edges are the only graph inputs. Read counters observe traversal costs.
 #[derive(Default)]
 pub struct FakeStore {
+    pub fail_file: bool,
     pub edge_reads: std::cell::Cell<usize>,
     pub node_reads: std::cell::Cell<usize>,
     pub nodes: Vec<BlastNode>,
@@ -16,6 +17,7 @@ impl BlastStore for FakeStore {
         Ok(self.nodes.iter().find(|n| n.path == path && n.kind == "file").cloned())
     }
     fn symbols_overlapping(&self, path: &str, start: u32, end: u32) -> Result<Vec<BlastNode>, GraphError> {
+        if self.fail_file { return Err(GraphError::Backend("file-error".into())); }
         let mut matches: Vec<_> = self.nodes.iter().filter_map(|node| {
             if node.path != path || matches!(node.kind.as_str(), "file" | "import" | "export" | "parameter" | "route") {
                 return None;
@@ -59,5 +61,16 @@ impl BlastStore for FakeStore {
             *degrees.entry(edge.target.clone()).or_default() += 1;
         }
         Ok(degrees)
+    }
+}
+
+/// A blast row whose display name is its id.
+pub fn node(id: &str, path: &str, kind: &str, span: &str) -> BlastNode {
+    BlastNode {
+        id: id.into(),
+        name: id.into(),
+        path: path.into(),
+        kind: kind.into(),
+        span: span.into(),
     }
 }

@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+root-api = { path = "../root-api" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 shared-git = { path = "../shared-git" }
 ccvcslib.workspace = true

@@ -29,6 +29,8 @@ cli = { path = "../cli" }
 [dev-dependencies]
 graph-data = { path = "../graph-data" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+project-roots = { path = "../project-roots" }
+root-api = { path = "../root-api" }
 cli-registry = { path = "../cli-registry" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
@@ -75,9 +77,7 @@ resolve-synthesis = { path = "../resolve-synthesis" }
 search-rank = { path = "../search-rank" }
 search-writer = { path = "../search-writer" }
 server-core-allowlist = { path = "../server-core-allowlist" }
-server-core-anchor = { path = "../server-core-anchor" }
 server-core-projects = { path = "../server-core-projects" }
-server-core-selection = { path = "../server-core-selection" }
 server-core-tools = { path = "../server-core-tools" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-wire = { path = "../server-core-wire" }

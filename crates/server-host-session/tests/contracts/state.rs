@@ -1,4 +1,5 @@
-use ::server_core::anchor::resolve_repo_anchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::resolve_repo_anchor;
 use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::SessionCall;
@@ -79,8 +80,8 @@ fn separate_sessions_on_one_engine_keep_their_state_isolated_across_threads() {
     let repo = init_repo(&tmp.join("repo"));
     let drops = Arc::new(AtomicUsize::new(0));
     let engine = Arc::new(probe_engine(drops.clone()));
-    let first = Session::shared(Some(resolve_repo_anchor(&repo)), &[], engine.clone());
-    let second = Session::shared(Some(resolve_repo_anchor(&repo)), &[], engine.clone());
+    let first = Session::shared(Some(resolve_repo_anchor(&DiskRoots, &repo)), &[], engine.clone());
+    let second = Session::shared(Some(resolve_repo_anchor(&DiskRoots, &repo)), &[], engine.clone());
     std::thread::scope(|scope| {
         for session in [&first, &second] {
             let repo = &repo;

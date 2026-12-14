@@ -1,6 +1,6 @@
 //! `imports_definition`: the MCP definition of `imports` (Xiu's C2).
 
-use ::tool_support::handlers::{project_path_property, read_only_annotations};
+use tool_support_arguments::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
 
 /// The definition of Xiu's C2 (server spec rules 57 and 63): each import statement in one file, as written, with

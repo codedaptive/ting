@@ -19,3 +19,10 @@
 - An unindexed project-relative file can name an id → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
 - Dot-relative spellings remain names → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
 - An escaping link supplies neither an id nor a hash → tests/project_handle.rs::answers_read_the_project_and_reject_escaping_ids
+- SourceFile::read resolves a link to its canonical key and preserves invalid UTF-8 → tests/sources.rs::raw_source
+- SourceFile::read preserves every byte beyond the indexing limit → tests/sources.rs::raw_source
+- SourceFile::read rejects missing paths, directories and dangling links → tests/sources.rs::refusals
+- SourceFile::read and files_json refuse lexical and symbolic escapes → tests/sources.rs::refusals
+- indexes_path accepts current and absent source names → tests/sources.rs::source_scope
+- indexes_path excludes ignored files, ignored missing names and unsupported paths → tests/sources.rs::source_scope
+- id_file recognizes only exact existing keys for unrecorded files → tests/sources.rs::source_scope

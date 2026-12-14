@@ -3,15 +3,12 @@
 
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::symbols::SymbolMatches;
-use ::tool_support::handlers::xiu::{
-    answer_of, behind, bytes_hash, candidates_json, catch_up, file_stale, id_file, indexes_path,
-    not_found, symbol_lookup, SymbolAnswer, SymbolId, NOT_INDEXED,
-};
-use ::tool_support::handlers::{
-    answer_json_in_one_state_with_folder, error_result, read_moved_caught_up, OneStateAnswer,
-};
+use tool_support_state::used_records;
+use tool_support_lookup::SymbolMatches;
+use tool_support_xiu::{answer_of, behind, candidates_json, file_stale, id_file, indexes_path, not_found, symbol_lookup, SymbolAnswer, SymbolId, NOT_INDEXED};
+use tool_support_revision::{bytes_hash, catch_up};
+use tool_support_answers::{answer_json_in_one_state_with_folder, read_moved_caught_up, OneStateAnswer};
+use tool_support_arguments::error_result;
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
@@ -120,7 +117,7 @@ fn not_indexed(
     if recorded || indexes_path(project, &id.file) {
         return None;
     }
-    Some(match std::fs::read(path) {
+    Some(match project.sources().read_unbounded_source(path) {
         Ok(bytes) => {
             json!({"id": query, "file": id.file, "hash": bytes_hash(&bytes), "not_indexed": NOT_INDEXED})
         }
@@ -138,7 +135,7 @@ fn unanswered(
 ) -> Value {
     if let Some((id, Some(path))) = id_file {
         if file_stale(project, &id.file, path) {
-            if let Ok(bytes) = std::fs::read(path) {
+            if let Ok(bytes) = project.sources().read_unbounded_source(path) {
                 return json!({"id": query, "file": id.file, "hash": bytes_hash(&bytes), "stale": true});
             }
         }

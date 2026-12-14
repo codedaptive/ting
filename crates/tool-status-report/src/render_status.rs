@@ -1,10 +1,10 @@
 //! `render_status`: the text of `status`.
 
-use ::shared::iso_utc;
+use shared_text::iso_utc;
 use ::shared::PROGRAM_NAME;
 use repo_state_worktrees::worktree_mismatch_warning;
 use graph_data::WorktreeIndexMismatch;
-use ::tool_support::text::megabytes_fixed_two;
+use tool_support_text::megabytes_fixed_two;
 
 use super::index_build_label::index_build_label;
 use super::language_line::language_line;

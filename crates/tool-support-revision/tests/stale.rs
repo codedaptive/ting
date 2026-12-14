@@ -1,5 +1,5 @@
 use graph_reader::contracts::rows::file;
-use shared::Language;
+use shared_model::Language;
 use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use source_memory::MemorySource;
 use source_model::{hash_content, indexed_hash_input};
@@ -40,4 +40,23 @@ fn dangling_link_is_unreadable_but_a_removed_parent_is_stale() {
     assert!(!is_stale(&sources, Some(&row), path));
     sources.insert("/tree/parent", "", 1);
     assert!(is_stale(&sources, Some(&row), Path::new("/tree/parent/link.rs")));
+}
+
+use project_fake::{record, FakeProject};
+use tool_protocol::ProjectHandle;
+
+#[test]
+fn content_and_presence() {
+    let mut project = FakeProject::new("/fixture");
+    let file = project.root.join("file.rs");
+    let row = record("file.rs", Language::Rust, "�", 0);
+    assert!(is_stale(project.sources(), Some(&row), &file));
+    project.put("file.rs", [0xff]);
+    assert!(is_stale(project.sources(), None, &file));
+    assert!(!is_stale(project.sources(), Some(&row), &file));
+    project.sources.overwrite(&file, [0], 2000).unwrap();
+    assert!(is_stale(project.sources(), Some(&row), &file));
+    project.sources.symlink(&file, "/missing");
+    assert!(!is_stale(project.sources(), Some(&row), &file));
+    assert!(!is_stale(project.sources(), Some(&row), &project.root));
 }

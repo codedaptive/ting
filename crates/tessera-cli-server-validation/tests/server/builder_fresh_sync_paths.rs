@@ -31,7 +31,9 @@ pub(crate) fn zit_fresh_sync_paths_passes_through_the_builder_result() {
     // (at most 300 ms) however long the full debounce is; when the named request reaches the builder's queue later than that, as on a
     // loaded machine, the watcher's own `watch-sync` job runs first, indexes both edits, and the named job counts 0.
     let launcher = Path::new(env!("CARGO_BIN_EXE_ccting-accept-builder"));
+    let _state_guard = crate::process::State::new(&state);
     let builder = Arc::new(BuilderOnDemand::new(launcher, &state));
+    let running = crate::running_builder::RunningBuilder(builder.clone());
     assert_eq!(builder.ensure(&repo, &repo), ProjectEnsureOutcome::Ready { root: repo.clone() });
 
     // Ensure returns after the hold opens, so wait for its initial catch-up before editing.
@@ -54,7 +56,7 @@ pub(crate) fn zit_fresh_sync_paths_passes_through_the_builder_result() {
         "src/app/new.ts".into(),
         "ignored/skip.rs".into(),
     ]);
-    builder.stop();
+    drop(running);
     let job_log = std::fs::read_to_string(state.join("builder.log")).unwrap_or_default();
     assert_eq!(result, Ok(PathsSync {
         accepted: vec!["src/app/main.ts".into(), "src/app/new.ts".into()],

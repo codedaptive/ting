@@ -1,10 +1,8 @@
 //! Parse-check tool calls over clean and broken source, including a project-mapped extension.
 
-use std::fs;
 use std::sync::Arc;
 
-use ::tool_protocol::RepoAnchor;
-use ::server_core_projects::projects::OpenProjects;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::{Tool, ToolCall};
 use ::tool_parse_check_syntax::xiu_parse_check::{parse_check_definition, ParseCheckTool};
 use serde_json::{json, Value};
@@ -13,10 +11,10 @@ use serde_json::{json, Value};
 fn zit_parse_check_tool() {
     let dir = ::shared::test_support::TempDir::new("parse-check-mapping");
     let root = &dir.path;
-    ::store::Store::open_writer(&::store::location::database_path(root)).unwrap().close().unwrap();
-    fs::write(root.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
-    let projects = Arc::new(OpenProjects::new(Arc::new(|_| Err("project must not be opened".into())), None));
-    let tool = ParseCheckTool;
+    let mut settings = source_memory::MemorySource::default();
+    settings.insert(root.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string(), 1);
+    let tool = ParseCheckTool(settings);
+    let projects = Arc::new(project_fake::Table::default());
     assert_eq!(tool.name(), "parse_check");
     assert_eq!(tool.definition(), parse_check_definition());
 
@@ -59,6 +57,6 @@ fn zit_parse_check_tool() {
             other => failures.push(format!("{name}: expected one successful text item, got {other:?}")),
         }
     }
-    assert!(projects.roots().is_empty(), "parse check opened a project");
+    assert!(projects.opens.lock().unwrap().is_empty(), "parse check opened a project");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

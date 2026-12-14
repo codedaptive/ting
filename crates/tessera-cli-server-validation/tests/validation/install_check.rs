@@ -6,7 +6,8 @@
 
 use std::io::Read;
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
+use crate::process::ManagedChild;
 use std::time::{Duration, Instant};
 
 /// How long a wait may run before the test fails rather than hangs.
@@ -33,7 +34,7 @@ impl Drop for Scratch {
 }
 
 struct Server {
-    child: Child,
+    child: ManagedChild,
     exe: PathBuf,
     state: PathBuf,
     socket: PathBuf,
@@ -56,7 +57,7 @@ impl Server {
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn().unwrap();
-        let mut server = Self { child, exe, state, socket: PathBuf::new(), _tmp: tmp };
+        let mut server = Self { child: ManagedChild(child), exe, state, socket: PathBuf::new(), _tmp: tmp };
         let deadline = Instant::now() + HANG_GUARD;
         loop {
             if let Ok(raw) = std::fs::read_to_string(server.state.join("server.pid")) {
@@ -67,7 +68,7 @@ impl Server {
                     }
                 }
             }
-            assert!(server.child.try_wait().unwrap().is_none(), "server exited before publishing its lock");
+            assert!(server.child.0.try_wait().unwrap().is_none(), "server exited before publishing its lock");
             assert!(Instant::now() < deadline, "server did not publish its lock");
             std::thread::sleep(Duration::from_millis(10));
         }
@@ -75,25 +76,13 @@ impl Server {
     }
 
     fn finish(&mut self) -> String {
-        let deadline = Instant::now() + HANG_GUARD;
-        let status = loop {
-            if let Some(status) = self.child.try_wait().unwrap() { break status; }
-            assert!(Instant::now() < deadline, "server did not exit after install changed");
-            std::thread::sleep(Duration::from_millis(10));
-        };
+        let status = self.child.wait_for_exit(HANG_GUARD).expect("server did not exit after install changed");
         let mut stderr = String::new();
-        self.child.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+        self.child.0.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
         assert_eq!(status.code(), Some(0), "{stderr}");
         assert!(!self.state.join("server.pid").exists());
         assert!(!self.socket.exists());
         stderr
-    }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
     }
 }
 

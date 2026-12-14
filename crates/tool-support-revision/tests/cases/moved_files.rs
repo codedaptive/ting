@@ -1,8 +1,8 @@
 use vcs_fake::Repository;
 use ::ccvcslib::{ChangesSince, Vcs, VcsError};
-use shared::Language;
+use shared_model::Language;
 use std::path::Path;
-use graph_reader::contracts::rows::file;
+use project_fake::record;
 use tool_support_revision::moved_files::moved_files;
 
 use vcs_steps::Step;
@@ -10,7 +10,7 @@ use vcs_steps::Step;
 #[test]
 fn moved_files_lists_the_used_files_changed_since_the_recorded_revision() {
     let root = Path::new("/repo");
-    let used = ["src/c.rs", "src/a.rs", "src/b.rs", "src/old.rs"].map(|path| file(path, Language::Rust));
+    let used = ["src/c.rs", "src/a.rs", "src/b.rs", "src/old.rs"].map(|path| record(path, Language::Rust, "", 1));
     let rows: &[(&str, &[Step<'_, VcsError>], &[&str])] = &[
         ("used order", &[Step::Write("src/a.rs", "edited"), Step::Remove("src/c.rs")], &["src/c.rs", "src/a.rs"]),
         ("rename", &[Step::Remove("src/old.rs"), Step::Write("src/new.rs", "move")], &["src/old.rs"]),

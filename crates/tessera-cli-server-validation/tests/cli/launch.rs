@@ -12,11 +12,6 @@ fn registry() -> ToolRegistry {
 /// server answers the echo tool in well under a second, so a reply missing after a minute is lost, not slow.
 const REPLY_WAIT: Duration = Duration::from_secs(60);
 
-pub(super) struct RunningDaemon(pub(super) Daemon);
-impl Drop for RunningDaemon {
-    fn drop(&mut self) { self.0.stop(); }
-}
-
 pub(super) fn serve(args: &[&str], cwd: &Path, requests: &[Value]) -> (i32, Vec<Value>, String) {
     serve_with_tools(args, cwd, None, requests)
 }

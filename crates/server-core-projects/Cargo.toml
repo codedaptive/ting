@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-graph-data = { path = "../graph-data" }
-shared-git = { path = "../shared-git" }
+store-location = { path = "../store-location" }
+project-roots = { path = "../project-roots" }
+root-api = { path = "../root-api" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
-server-core-anchor = { path = "../server-core-anchor" }
+shared-git = { path = "../shared-git" }
 tool-protocol = { path = "../tool-protocol" }
-server-core-selection = { path = "../server-core-selection" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 vcs-worktree = { path = "../vcs-worktree" }
@@ -20,3 +20,5 @@ graph-data = { path = "../graph-data" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }
+root-api = { path = "../root-api", features = ["contracts"] }
+serde_json.workspace = true

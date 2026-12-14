@@ -7,9 +7,15 @@ publish.workspace = true
 [package.metadata.ting]
 kind = "logic"
 
+[features]
+test-support = ["shared/test-support"]
+
 [dependencies]
 source-api = { path = "../source-api" }
 graph-data = { path = "../graph-data" }
+root-api = { path = "../root-api" }
+project-roots = { path = "../project-roots" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }

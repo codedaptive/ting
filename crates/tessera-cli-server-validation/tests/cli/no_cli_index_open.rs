@@ -28,9 +28,8 @@ use crate::repo::Repo;
 use crate::cli_server::{started, Server};
 use graph_data::DEFAULT_INDEX_DIR;
 use ::store::location::{DATABASE_FILENAME};
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 
 const SANDBOX_EXEC: &str = "/usr/bin/sandbox-exec";
 

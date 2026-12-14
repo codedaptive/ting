@@ -68,6 +68,7 @@ pub(crate) fn zit_seeds_a_worktree_from_its_indexed_sibling() {
     let _slot = process_slot(false);
     let (repo, _source, target) = worktrees("project-seed-indexed", true);
     let state = repo.dir.join("state");
+    let _state_guard = crate::process::State::new(&state);
     let (code, out, err) = seed(&target, &state, Path::new(env!("CARGO_BIN_EXE_ccting-accept")));
     assert_eq!(code, 0, "stdout: {out}; stderr: {err}");
     assert_seeded(&state, &target);
@@ -78,6 +79,7 @@ pub(crate) fn zit_a_worktree_with_no_indexed_sibling_exits_3() {
     let _slot = process_slot(false);
     let (repo, _source, target) = worktrees("project-seed-no-sibling", false);
     let state = repo.dir.join("state");
+    let _state_guard = crate::process::State::new(&state);
     let (code, out, err) = seed(&target, &state, Path::new(env!("CARGO_BIN_EXE_ccting-accept")));
     assert_eq!(code, 3, "stdout: {out}; stderr: {err}");
     assert!(out.lines().any(|line| line == format!("[i] Could not seed {}: no sibling worktree has an index", target.display())), "{out}");
@@ -88,6 +90,7 @@ pub(crate) fn zit_a_seed_that_fails_exits_1() {
     let _slot = process_slot(false);
     let (repo, _source, target) = worktrees("project-seed-failed", true);
     let state = repo.dir.join("state");
+    let _state_guard = crate::process::State::new(&state);
     let (code, out, err) = seed(&target, &state, &repo.dir.join("missing-builder"));
     assert_eq!(code, 1, "stdout: {out}; stderr: {err}");
     assert!(err.lines().any(|line| line.starts_with(&format!("[ERR] Could not seed {}: ", target.display()))), "{err}");
@@ -100,11 +103,13 @@ pub(crate) fn zit_seeds_through_a_running_server() {
     let state = repo.dir.join("state");
     std::fs::create_dir_all(&state).unwrap();
     let program = Path::new(env!("CARGO_BIN_EXE_ccting-accept"));
+    let _state_guard = crate::process::State::new(&state);
     let builder = Arc::new(BuilderOnDemand::new(program, &state));
+    let running = crate::running_builder::RunningBuilder(builder.clone());
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
         .with_builder(builder.clone());
     let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap();
-    let daemon = Daemon::start(&paths, engine, "test", None).unwrap();
+    let daemon = crate::process::RunningDaemon(Daemon::start(&paths, engine, "test", None).unwrap());
     let maintenance = builder.run_maintenance();
     let deadline = Instant::now() + Duration::from_secs(60);
     while !state.join("builder.pid").exists() && Instant::now() < deadline {
@@ -112,8 +117,8 @@ pub(crate) fn zit_seeds_through_a_running_server() {
     }
     let builder_running = state.join("builder.pid").exists();
     let result = if builder_running { Some(seed(&target, &state, program)) } else { None };
-    daemon.stop();
-    builder.stop();
+    drop(daemon);
+    drop(running);
     assert!(matches!(maintenance, Some(Ok(_))), "builder maintenance did not start successfully");
     assert!(builder_running, "server builder did not acquire builder.pid");
     let (code, out, err) = result.unwrap();

@@ -3,7 +3,7 @@
 //! builder is the ccting binary under test (`ccting builder`), on a committed git repository indexed by
 //! `index_repo` (`BlastRepo`). A file written after the index is synced by the builder through the server session's
 //! `BuilderFreshSync` before `files` answers: the answer holds the new file and ends `pending=0 fresh=yes`.
-//! `ServedSession`'s drop stops the processes the test starts, within the limit stated in `served_session.rs`.
+//! `ServedSession`'s drop stops the processes the test starts, including on failure.
 //! Builds on macOS and Linux only, as its fixture `served_session.rs` does, gated at its `mod` in `validation/tools/mod.rs`.
 
 use serde_json::json;

@@ -51,12 +51,7 @@ pub(super) fn sandboxed(server: &Server, root: &Path, profile: &str, args: &[&st
     command.envs(env.iter().copied());
     if let Some(input) = stdin {
         command.env_remove("CCTING_NO_PROMPT_HOOK").env_remove("CCTING_PROMPT_HOOK");
-        let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-        if let Err(e) = child.stdin.take().unwrap().write_all(input.as_bytes()) {
-            // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
-            assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
-        }
-        child.wait_with_output().unwrap()
+        crate::input::with_input(&mut command, input.as_bytes())
     } else {
         command.output().unwrap()
     }

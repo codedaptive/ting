@@ -1,7 +1,7 @@
 //! `used_records`: the index records of the files an answer used.
 
 use tool_protocol::ProjectHandle;
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 
 
 /// The records (`file_by_path`, through the graph's store) of the distinct `paths`, first seen first, for the stale

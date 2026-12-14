@@ -3,9 +3,10 @@
 use serde_json::{Map, Value};
 
 use ::tool_protocol::ProjectHandle;
-use ::tool_support::folder::is_outside_folder;
-use ::tool_support::handlers::symbols::file_miss_note_text;
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use tool_support_folder::is_outside_folder;
+use tool_support_lookup::file_miss_note_text;
+use tool_support_arguments::tool_failure;
+use tool_support_answers::OneStateAnswer;
 
 use super::impact_json;
 use super::impact_lookup::ImpactLookup;

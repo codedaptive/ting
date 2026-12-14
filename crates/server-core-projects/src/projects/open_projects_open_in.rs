@@ -7,27 +7,13 @@ use vcs_worktree::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
-use crate::anchor::server_data_folder;
+use project_roots::server_data_folder;
 
 /// The answer to an open once `close_all` has run.
 const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl Projects for OpenProjects {
-    fn select_index(&self, path: &Path, has_builder: bool) -> Option<std::path::PathBuf> {
-        crate::anchor::select_index_root_for_call(path, has_builder)
-    }
-
-    fn admission(&self, anchor: &tool_protocol::RepoAnchor, root: &Path) -> Option<String> {
-        server_core_anchor::anchor::index_root_admission(anchor, root)
-    }
-
-    fn data_folder(&self) -> Option<String> {
-        server_data_folder()
-    }
-
-    fn mismatch(&self, path: &Path, root: &Path) -> Option<graph_data::WorktreeIndexMismatch> {
-        repo_state_worktrees::detect_worktree_index_mismatch(&shared_git::default_vcs(), path, root)
-    }
+    fn root_probe(&self) -> &dyn root_api::RootProbe { &crate::DiskRoots }
 
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
     /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are

@@ -2,7 +2,7 @@
 
 use graph_api::GraphError;
 use graph_data::StateRead;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
 /// The listing policy the session applies to the registered tools.
@@ -65,33 +65,12 @@ impl dyn ProjectHandle + '_ {
 
 /// Opens projects without exposing the server's cache or its lifecycle controls.
 pub trait Projects: Send + Sync {
-    /// Select an index without opening a project, using the trusted builder flag.
-    fn select_index(&self, path: &Path, has_builder: bool) -> Option<PathBuf>;
-
-    /// Explain why the selected root is outside the session, if it is.
-    fn admission(&self, anchor: &RepoAnchor, root: &Path) -> Option<String>;
-
-    /// The data folder for ordinary server calls.
-    fn data_folder(&self) -> Option<String>;
-
-    /// Identify a borrowed worktree before answering.
-    fn mismatch(&self, path: &Path, root: &Path) -> Option<graph_data::WorktreeIndexMismatch>;
+    /// Inspect checkout and index locations without opening a project.
+    fn root_probe(&self) -> &dyn root_api::RootProbe;
 
     /// Opens the root in the serving process's data folder or returns the opener's message.
     fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String>;
 
     /// Opens the root in the request's folder, using the root's default when unset.
     fn open_in(&self, root: &Path, folder: Option<&str>) -> Result<Arc<dyn ProjectHandle>, String>;
-}
-
-/// The repository a session answers for (spec item 4), resolved from its launch directory by
-/// `resolve_repo_anchor`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RepoAnchor {
-    /// Realpath of the launch directory; a relative `projectPath` resolves against it.
-    pub launch_dir: PathBuf,
-    /// Git worktree root of `launch_dir` (realpath), or `launch_dir` itself when it is not in git.
-    pub root: PathBuf,
-    /// Canonical git common dir, shared by every worktree of the repository; None outside git.
-    pub common_dir: Option<PathBuf>,
 }

@@ -2,9 +2,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ::graph::graph::traversal::Subgraph;
-use ::shared::{EdgeKind, Node};
-use ::tool_support::queries_shared::mark_edge;
+use graph_traversal::Subgraph;
+use shared_model::{EdgeKind, Node};
+use tool_support_edges::mark_edge;
 
 /// The ids of the nodes of `radii` that no radius root reaches through unmarked radius edges (SPEC-codegraph-server
 /// rules 49 and 50): an edge is marked when `mark_edge`, judged from its source's file to its target's, gives name

@@ -7,7 +7,8 @@ use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::Session;
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
-use ::server_core::anchor::{nearest_index_root_in, resolve_repo_anchor};
+use server_core_projects::DiskRoots;
+use ::project_roots::{nearest_index_root_in, resolve_repo_anchor};
 use ::server_core::projects::folder_key;
 use ::server_core_wire::protocol::building_note::building_note;
 use ::tool_protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSync};
@@ -94,7 +95,7 @@ fn first_build_answer(root: &Path) -> Result<Value, (ErrorCode, String, Option<&
 /// `index_root`, after `engine`'s builder is asked to hold it in the folder `folder` keys, under its own repository
 /// anchor (`seed_worktree_index_in`).
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder);
+    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&DiskRoots, &index_root), Some(&index_root), folder);
     index_root
 }
 
@@ -106,6 +107,6 @@ fn server_picked_root(request: &CliCommandRequest) -> Option<PathBuf> {
     if request.start_is_root {
         is_initialized_in(&request.start, folder).then(|| request.start.clone())
     } else {
-        nearest_index_root_in(&request.start, folder)
+        nearest_index_root_in(&DiskRoots, &request.start, folder)
     }
 }

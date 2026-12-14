@@ -4,25 +4,30 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 graph-data = { path = "../graph-data" }
+extract-imports = { path = "../extract-imports" }
+shared-model = { path = "../shared-model" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-checkpoint = { path = "../tool-support-checkpoint" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-registry = { path = "../tool-support-registry" }
+tool-support-revision = { path = "../tool-support-revision" }
+tool-support-state = { path = "../tool-support-state" }
+tool-support-xiu = { path = "../tool-support-xiu" }
 resolve-base-paths = { path = "../resolve-base-paths" }
 resolve-paths = { path = "../resolve-paths" }
 resolve-rust-layout = { path = "../resolve-rust-layout" }
 tool-protocol = { path = "../tool-protocol" }
 resolve-base-store = { path = "../resolve-base-store" }
-extract = { path = "../extract" }
-graph = { path = "../graph" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
-tool-support-project = { path = "../tool-support-project" }
+graph-api = { path = "../graph-api" }
+source-model = { path = "../source-model" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-index = { path = "../index" }
-search = { path = "../search" }
-shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }

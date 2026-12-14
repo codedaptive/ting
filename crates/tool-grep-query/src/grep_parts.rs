@@ -8,13 +8,14 @@ use tool_grep_index::result::GrepResult;
 use super::pattern_refusal::pattern_refusal;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::ToolResult;
-use ::tool_support::completeness::used_records;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
-use ::tool_support::handlers::error_result;
-use ::tool_support::handlers::focus::focus_prefixes_of_call;
-use ::tool_support::handlers::focus::nothing_in_focus_text;
-use ::tool_support::handlers::OneStateAnswer;
-use ::tool_support::text_search::{GrepError, GrepOptions};
+use tool_support_state::used_records;
+use tool_support_folder::{is_outside_folder, outside_folder_text};
+use tool_support_arguments::error_result;
+use tool_support_focus::focus_prefixes_of_call;
+use tool_support_focus::nothing_in_focus_text;
+use tool_support_answers::OneStateAnswer;
+use tool_support_hits::GrepError;
+use tool_support_grep::GrepOptions;
 use serde_json::{Map, Value};
 
 /// What one grep found: its hits, or the sentence that stands for none.

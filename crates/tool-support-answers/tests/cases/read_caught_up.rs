@@ -1,21 +1,22 @@
-use ::tool_protocol::{FreshSync};
-use ::shared::{FileRecord, Language};
-use source_model::hash_content;
+use ::tool_protocol::FreshSync;
+use project_fake::session::RecordingSync;
+use ::shared_model::{FileRecord, Language};
 use std::path::Path;
-use std::sync::Mutex;
 use tool_support_answers::{one_state_text, read_caught_up, OneStateAnswer};
-use graph_reader::contracts::rows::file;
-use project_fake::FakeProject;
+use project_fake::{FakeProject, record};
 
 const INDEXED: &str = "fn a() {}\n";
 
-use project_fake::session::RecordingSync;
+fn project(label: &str, current: &str) -> (FakeProject, FileRecord) {
+    let row = record("src/a.rs", Language::Rust, INDEXED, 1);
+    let rows = graph_api::StoreBatch { files: std::slice::from_ref(&row), ..Default::default() };
+    let mut project = FakeProject::with_rows(Path::new("/repo").join(label), &rows).unwrap();
+    project.put("src/a.rs", current);
+    (project, row)
+}
 
 #[test]
 fn read_caught_up_catch_up_rows_and_stale_fallback() {
-    tool_protocol::contracts::fresh_sync::immediate(
-        &RecordingSync::new(|_| Ok(1)), Path::new("/repo"), Ok(1),
-    );
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, answer)
         (
@@ -41,19 +42,15 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
             "read 2\n\nStale: src/a.rs\nIndex: no revision write 1",
         ),
     ];
-    for (name, on_disk, catches_up, syncs, expected) in rows {
-        let indexed = FileRecord { content_hash: hash_content(INDEXED), ..file("src/a.rs", Language::Rust) };
-        let rows = graph_api::StoreBatch { files: std::slice::from_ref(&indexed), ..Default::default() };
-        let mut opened = FakeProject::with_rows("/fixture", &rows).unwrap();
-        opened.sources.insert(opened.root.join("src/a.rs"), on_disk, 1);
-        let record = Mutex::new(indexed);
-        let sync = catches_up.map(|advance| {
-            let record = &record;
-            RecordingSync::new(move |_| {
-                if advance { record.lock().unwrap().content_hash = hash_content(on_disk); }
-                Ok(1)
-            })
-        });
+    for (row, (name, on_disk, catches_up, syncs, expected)) in rows.into_iter().enumerate() {
+        let (opened, record) = project(&format!("caught-up-{row}"), on_disk);
+        let sources = &opened.sources;
+        let sync = catches_up.map(|catches_up| RecordingSync::new(move |root| {
+            if catches_up {
+                sources.overwrite(&root.join("src/a.rs"), INDEXED, 1000).unwrap();
+            }
+            Ok(usize::from(catches_up))
+        }));
         let mut reads = 0;
         let result = match read_caught_up(&opened, false, sync.as_ref().map(|s| s as &dyn FreshSync), |_| {
             reads += 1;
@@ -61,7 +58,7 @@ fn read_caught_up_catch_up_rows_and_stale_fallback() {
                 body: format!("read {reads}"),
                 tail: String::new(),
                 completeness: None,
-                used: vec![record.lock().unwrap().clone()],
+                used: vec![record.clone()],
             }
         }) {
             Ok((outcome, stale)) => one_state_text(outcome, &stale),

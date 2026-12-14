@@ -118,12 +118,6 @@ The table cases use the smaller root and empty-query checks.
 - layer_ids is empty when the overlay is unchanged → src/contracts/mod.rs::unchanged_overlay
 - The merged graph reports both current layers → src/contracts/mod.rs::unchanged_overlay
 
-- Select the serving folder without an open → src/contracts/mod.rs::selection
-- Both builder modes select an indexed ancestor → src/contracts/mod.rs::selection
-- An unindexed sibling selects nothing → src/contracts/mod.rs::selection
-- Admit an anchor descendant → src/contracts/mod.rs::selection
-- Give guidance for a root outside the anchor → src/contracts/mod.rs::selection
-- An index in the same plain tree has no worktree mismatch → src/contracts/mod.rs::selection
-
 - The checkout without a repository has no repository entry → src/contracts/mod.rs::populated_project
 - A changed or newly discovered definition counts once → src/contracts/mod.rs::populated_project
+- Projects::root_probe identifies initialized folders without opening a handle → src/contracts/mod.rs::selection

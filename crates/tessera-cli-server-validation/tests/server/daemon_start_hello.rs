@@ -13,7 +13,8 @@ pub(crate) fn takes_the_lock_listens_and_greets_every_connection_with_its_hello(
     let tmp = TempDir::new("daemon-start");
     let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
-    let daemon = Daemon::start(&paths, engine, "9.9.9", None).unwrap();
+    let running = crate::process::RunningDaemon(Daemon::start(&paths, engine, "9.9.9", None).unwrap());
+    let daemon = &running.0;
     assert_eq!(daemon.socket_path, paths.sockets[0]);
     let lock = ServerLock::decode(&std::fs::read_to_string(&paths.pid_file).unwrap()).unwrap();
     assert_eq!(lock, daemon.lock);
@@ -37,5 +38,4 @@ pub(crate) fn takes_the_lock_listens_and_greets_every_connection_with_its_hello(
             protocol: 1
         }
     );
-    daemon.stop();
 }

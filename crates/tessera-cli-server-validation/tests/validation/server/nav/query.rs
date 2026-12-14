@@ -94,6 +94,7 @@ fn validation_search_error_is_reported_on_stderr() {
 
 fn validation_uninitialized_project_is_reported_on_stderr() {
     let tmp = TempDir::new("nav-query-uninitialized");
+    let _guard = crate::process::State::new(&tmp.join("state"));
     let r = ccting(&tmp.path, &tmp.join("state"), &[], &["query", "util"]);
     assert_eq!(r.code, 1, "{r:?}");
     assert_eq!(r.out, "");
@@ -102,6 +103,7 @@ fn validation_uninitialized_project_is_reported_on_stderr() {
 
 fn validation_query_help_is_printed_without_an_index() {
     let tmp = TempDir::new("nav-query-help");
+    let _guard = crate::process::State::new(&tmp.join("state"));
     let r = ccting(&tmp.path, &tmp.join("state"), &[], &["query", "-h"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
     assert!(r.out.contains("query [options] <search>"), "{r:?}");

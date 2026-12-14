@@ -10,17 +10,17 @@ fn zit_changed_index_state() {
         asked: Mutex::new(vec![]),
         roots: Mutex::new(vec![]),
     };
-    let rows: [(&str, Option<&dyn FreshSync>, Expected, bool); 4] = [
-        ("accepted path re-read", Some(&WritingFreshSync("960b7ddc8ead20ef925e0e6ceedba3fcc8a872cf3e7c6b354620455014dd487a")), |root| json!({
+    let rows: [(&str, Option<&str>, Expected, bool); 4] = [
+        ("accepted path re-read", Some("960b7ddc8ead20ef925e0e6ceedba3fcc8a872cf3e7c6b354620455014dd487a"), |root| json!({
             "accepted": ["src/a.rs"], "refused": [], "changed": 1,
             "indexState": [{"folder": root, "revision": null, "writes": 2}],
         }), false),
-        ("accepted path stale", Some(&WritingFreshSync("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")), |root| json!({
+        ("accepted path stale", Some("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"), |root| json!({
             "accepted": ["src/a.rs"], "refused": [], "changed": 1,
             "indexState": [{"folder": root, "revision": null, "writes": 2}],
             "staleFiles": ["src/a.rs"],
         }), true),
-        ("lock contended", Some(&contended), |root| json!({
+        ("lock contended", None, |root| json!({
             "accepted": [], "refused": [{"path": "src/a.rs", "reason": "Another process is writing this index; ask again."}],
             "changed": 0, "indexState": [{"folder": root, "revision": null, "writes": 1}],
         }), false),
@@ -30,11 +30,14 @@ fn zit_changed_index_state() {
     ];
     for (name, sync, expected, stale_last) in rows {
         let repo = IndexedRepo::new(&format!("xiu-changed-state-{}", name.replace(' ', "-")), &[("src/a.rs", ALPHA)]);
-        let answer = repo.call(&changed_tool(), json!({"paths": ["src/a.rs"]}), sync);
+        let writer = sync.map(|hash| WritingFreshSync(hash, &repo.project));
+        let sync = writer.as_ref().map(|w| w as &dyn FreshSync)
+            .or_else(|| (name == "lock contended").then_some(&contended as &dyn FreshSync));
+        let answer = repo.call(json!({"paths": ["src/a.rs"]}), sync);
         assert!(!answer.is_error, "{name}");
         let text = &answer.content[0].text;
         let actual = serde_json::from_str(text).unwrap_or_else(|_| Value::String(text.clone()));
-        assert_eq!(actual, expected(&repo.root().to_string_lossy()), "{name}");
+        assert_eq!(actual, expected(""), "{name}");
         if stale_last {
             assert!(text.ends_with("\"src/a.rs\"\n  ]\n}"), "{name}: {text}");
         }
@@ -49,7 +52,7 @@ fn zit_changed_invalid_paths_name_no_index_state() {
         ("empty paths", json!({"paths": []})),
         ("empty path", json!({"paths": [""]})),
     ] {
-        let answer = repo.call(&changed_tool(), args, None);
+        let answer = repo.call(args, None);
         assert!(answer.is_error, "{name}");
         assert!(!answer.content[0].text.contains("indexState"), "{name}: {}", answer.content[0].text);
     }

@@ -2,7 +2,7 @@
 
 use std::path::{Component, Path};
 
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 use tool_protocol::ProjectHandle;
 
 use tool_support_revision::is_stale;

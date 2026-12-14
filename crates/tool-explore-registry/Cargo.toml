@@ -18,6 +18,7 @@ tool-support-checkpoint = { path = "../tool-support-checkpoint" }
 tool-support-registry = { path = "../tool-support-registry" }
 
 [dev-dependencies]
+root-api = { path = "../root-api" }
 project-fake = { path = "../project-fake" }
 shared = { path = "../shared" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

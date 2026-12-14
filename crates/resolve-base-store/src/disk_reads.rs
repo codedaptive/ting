@@ -1,5 +1,5 @@
 //! Disk and indexed file reads for the store context.
-use super::list_subdirectories::disk_entry_exists;
+use super::list_subdirectories::{disk_entry_exists, lexical_path_within_root};
 use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
 use resolve_base_model::context::{file_lines::split_lines, ResolutionContext};
@@ -10,7 +10,13 @@ impl StoreContext<'_> {
     /// (resolution/index.ts:1051) is not: a `tsconfig` `extends` outside the root is read through it.
     pub(super) fn disk_read_file(&self, path: &str) -> Option<String> {
         self.memoized("read_file", path, |m| &mut m.file_text, || {
-            Ok(self.read("disk:read_file", || std::fs::read_to_string(self.disk_path(path)).ok()))
+            Ok(self.read("disk:read_file", || {
+                let full = self.disk_path(path);
+                match self.sources {
+                    Some(sources) => String::from_utf8(sources.read_unbounded_source(&full).ok()?).ok(),
+                    None => std::fs::read_to_string(full).ok(),
+                }
+            }))
         })
     }
 
@@ -30,7 +36,12 @@ impl StoreContext<'_> {
     pub(super) fn disk_file_exists(&self, path: &str) -> bool {
         self.memoized("file_exists", path, |m| &mut m.file_exists, || {
             Ok(self.known_file(path) == Some(true)
-                || self.read("disk:is_file", || disk_entry_exists(&self.root, path)))
+                || self.read("disk:is_file", || match self.sources {
+                    Some(sources) => lexical_path_within_root(&self.root, path).is_some_and(|full| {
+                        sources.stat(&full).is_ok() || sources.path_within_root(&self.root, path).is_some()
+                    }),
+                    None => disk_entry_exists(&self.root, path),
+                }))
         })
     }
 

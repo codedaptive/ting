@@ -20,9 +20,8 @@ mod hooks;
 mod rows;
 
 use crate::cli_server::Server;
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use crate::index_state_masked::{masked, masked_json};
 use crate::settle_index::settle_index;

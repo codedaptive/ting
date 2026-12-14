@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::tool_protocol::SessionCall;
@@ -107,4 +107,22 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
     scenarios!(cases;
         rit_nested_subproject_uses_nearest_index_in_bare_and_session_calls,
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn pre_epoch_source_and_index_agree() {
+    use std::time::{Duration, UNIX_EPOCH};
+
+    let tmp = TempDir::new("grep-early-mtime");
+    let path = tmp.join("early.rs");
+    fs::write(&path, "fn early() {}\n").unwrap();
+    let early = UNIX_EPOCH - Duration::from_secs(1);
+    fs::OpenOptions::new().write(true).open(&path).unwrap().set_modified(early).unwrap();
+    assert!(fs::metadata(&path).unwrap().modified().unwrap() < UNIX_EPOCH);
+    index(&tmp.path);
+    let project = open_indexed_project(&tmp.path).unwrap();
+    let row = project.graph().file_by_path("early.rs").unwrap().unwrap();
+    assert_eq!(row.modified_at, 0);
+    assert_eq!(project.sources().stat(&path).unwrap().modified_at, row.modified_at);
 }

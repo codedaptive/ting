@@ -8,7 +8,7 @@ use crate::{answer_of, behind, candidates_json, id_file, not_found, symbol_looku
 use serde_json::Value;
 use tool_protocol::ProjectHandle;
 use tool_protocol::FreshSync;
-use shared::Node;
+use shared_model::Node;
 use tool_support_revision::catch_up;
 
 /// `query`, an id or a name, looked up as `symbol` looks it up (`id_file`, `symbol_lookup`). When `fresh_sync` is

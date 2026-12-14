@@ -5,4 +5,4 @@ This crate defines no functions or trait methods. Callers import [tool interface
 
 The implementation-specific cases are listed in
 [projects](../server-core-projects/CONDITIONS.md), [policy](../server-core-allowlist/CONDITIONS.md) and
-[admission](../server-core-anchor/CONDITIONS.md).
+[admission](../project-roots/CONDITIONS.md).

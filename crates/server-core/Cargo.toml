@@ -5,9 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-server-core-selection = { path = "../server-core-selection" }
 server-core-allowlist = { path = "../server-core-allowlist" }
-server-core-anchor = { path = "../server-core-anchor" }
 session-focus = { path = "../session-focus" }
 server-core-projects = { path = "../server-core-projects" }
 server-core-wire = { path = "../server-core-wire" }

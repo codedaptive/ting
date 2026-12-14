@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_host_session::engine::Engine;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;

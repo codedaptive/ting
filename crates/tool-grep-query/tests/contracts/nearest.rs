@@ -1,12 +1,12 @@
 use tool_grep_query::answer_from_nearest;
-use server_core_projects::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
-use tool_protocol::{RepoAnchor, ToolCall};
+use root_api::RepoAnchor;
+use tool_protocol::ToolCall;
 use shared::test_support::TempDir;
-use store::{location::{database_path, database_path_in}, Store};
-use tool_support_project::{open_indexed_project, open_indexed_project_in};
 use serde_json::json;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use project_fake::FakeProject;
+use project_fake::Table;
 
 #[test]
 fn rit_nearest_sensitive_root_returns_unprefixed_error() {
@@ -14,14 +14,7 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
     let outer = tmp.join("outer");
     let nearest = outer.join("nested");
     std::fs::create_dir_all(&nearest).unwrap();
-    for root in [&outer, &nearest] {
-        Store::open_writer(&database_path(root))
-            .unwrap()
-            .close()
-            .unwrap();
-    }
-    let project = ::tool_support_project::IndexedProject::open(&outer).unwrap();
-    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let project = FakeProject::new(&outer);
     let call = ToolCall {
         project_path: nearest.join("missing"),
         focus: vec![],
@@ -31,9 +24,10 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
             root: outer,
             common_dir: None,
         },
-        projects: Arc::new(OpenProjects::new(opener, None)),
+        projects: Arc::new(Table::at(&nearest)),
     };
-    let result = answer_from_nearest(&call, &project, &call.args, None, None, None, |path| {
+    let result = answer_from_nearest(&call, &project, &call.args, None, None, None,
+        |path| {
         (path == nearest).then(|| "chosen nearest root is sensitive".to_string())
     });
     assert!(result.is_error, "{}", result.content[0].text);
@@ -55,39 +49,55 @@ fn answer_from_nearest_picks_and_opens_in_the_calls_data_folder() {
     for dir in [&nested, &passed] {
         std::fs::create_dir_all(dir).unwrap();
     }
-    for db in [database_path_in(&outer, None), database_path_in(&passed, None), database_path_in(&nested, Some("cli-data"))] {
-        Store::open_writer(&db).unwrap().close().unwrap();
-    }
-    let project = ::tool_support_project::IndexedProject::open_in(&passed, None).unwrap();
-    // (row, cli_index_root, cli_folder, the opens recorded as "opener root[ folder]").
-    let rows: [(&str, Option<&Path>, Option<&str>, &[&str]); 2] = [
-        ("folder without a cli root", None, Some("cli-data"), &["default outer"]),
-        ("cli root with a named folder", Some(&nested), Some("cli-data"), &["in outer/nested cli-data"]),
-    ];
-    let mut failures = Vec::new();
-    for (row, cli_root, cli_folder, expected) in rows {
-        let opens = Arc::new(Mutex::new(Vec::<String>::new()));
-        let (log, log_in, base, base_in) = (opens.clone(), opens.clone(), tmp.path.clone(), tmp.path.clone());
-        let opener: ProjectOpener = Arc::new(move |root| {
-            log.lock().unwrap().push(format!("default {}", root.strip_prefix(&base).unwrap().display()));
-            open_indexed_project(root)
-        });
-        let opener_in: ProjectOpenerIn = Arc::new(move |root, name| {
-            log_in.lock().unwrap().push(format!("in {} {name}", root.strip_prefix(&base_in).unwrap().display()));
-            open_indexed_project_in(root, Some(name))
-        });
+    let project = FakeProject::new(&passed);
+    for (cli_root, selected, folder) in [(None, &outer, None), (Some(nested.as_path()), &nested, Some("cli-data"))] {
+        let mut projects = Table::default();
+        projects.register(None, Arc::new(FakeProject::new(&outer)));
+        projects.register(Some("cli-data"), Arc::new(FakeProject::new(&nested)));
+        let projects = Arc::new(projects);
         let call = ToolCall {
             project_path: nested.join("missing"),
             focus: vec![],
-            args: json!({"pattern": "needle"}).as_object().unwrap().clone(),
+            args: json!({"pattern":"needle"}).as_object().unwrap().clone(),
             anchor: RepoAnchor { launch_dir: outer.clone(), root: outer.clone(), common_dir: None },
-            projects: Arc::new(OpenProjects::new(opener, None).with_opener_in(opener_in)),
+            projects: projects.clone(),
         };
-        let result = answer_from_nearest(&call, &project, &call.args, None, cli_root, cli_folder, |_| None);
-        let recorded = opens.lock().unwrap().clone();
-        if result.is_error || recorded != expected {
-            failures.push(format!("{row}: expected opens {expected:?}, got {recorded:?} answering {:?}", result.content[0].text));
-        }
+        let result = answer_from_nearest(&call, &project, &call.args, None, cli_root, Some("cli-data"),
+            |_| None);
+        assert!(!result.is_error, "{result:?}");
+        assert_eq!(*projects.opens.lock().unwrap(), [(selected.clone(), folder.map(str::to_owned))]);
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn selected_root_routes_without_extra_opens() {
+    let root = Path::new("/project");
+    let project = FakeProject::new(root);
+    let log = Arc::new(Table::default());
+    let call = ToolCall {
+        project_path: root.into(),
+        focus: vec![],
+        args: Default::default(),
+        anchor: RepoAnchor { launch_dir: root.into(), root: root.into(), common_dir: None },
+        projects: log.clone(),
+    };
+    let query = |selected: Option<&Path>| answer_from_nearest(
+        &call, &project, &call.args, None, selected, None, |_| None,
+    );
+    for selection in [None, Some(root)] {
+        let reply = query(selection);
+        assert!(!reply.is_error);
+        assert_eq!(reply.content[0].text, "grep needs a `pattern` string (a regex, or a literal with fixed: true).");
+    }
+    let refusal = query(Some(Path::new("/outside")));
+    assert!(!refusal.is_error);
+    assert!(refusal.content[0].text.contains("at /outside, outside that repository"));
+    assert!(log.opens.lock().unwrap().is_empty());
+    let missing = root.join("missing");
+    let failed = query(Some(&missing));
+    assert!(failed.is_error);
+    assert_eq!(failed.content[0].text, format!(
+        "Error: unregistered project {}{}", missing.display(), tool_support_arguments::OPEN_FAILURE_GUIDANCE
+    ));
+    assert_eq!(log.opens.lock().unwrap()[0].0, missing);
 }

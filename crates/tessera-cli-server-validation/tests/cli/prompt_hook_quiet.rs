@@ -9,23 +9,13 @@ use ::server_host_session::engine::Engine;
 use ::shared::{Language, NodeKind};
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 
 fn hook(mut command: Command, root: &Path) -> Output {
-    let mut child = command.arg("prompt-hook")
-        .env_remove("CCTING_NO_PROMPT_HOOK")
-        .env_remove("CCTING_PROMPT_HOOK")
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
-        .spawn().unwrap();
-    if let Err(e) = write!(child.stdin.take().unwrap(), "{}", serde_json::json!({
-        "prompt": "how does alpha work?", "cwd": root
-    })) {
-        // If the hook has already exited when this write runs, it fails with BrokenPipe; its output is checked.
-        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
-    }
-    child.wait_with_output().unwrap()
+    crate::input::with_input(command.arg("prompt-hook")
+        .env_remove("CCTING_NO_PROMPT_HOOK").env_remove("CCTING_PROMPT_HOOK"),
+        serde_json::json!({"prompt": "how does alpha work?", "cwd": root}).to_string().as_bytes())
 }
 
 /// An indexed project holding `alpha`, and a server that has already answered a command for it.

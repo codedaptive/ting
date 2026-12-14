@@ -5,7 +5,7 @@
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
-use std::process::{Child, Command};
+use std::process::Command;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -19,15 +19,6 @@ use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use serde_json::{json, Value};
 
 use super::fixture::{init_repo, TempDir};
-
-struct WriterHolder(Child);
-
-impl Drop for WriterHolder {
-    fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
-    }
-}
 
 fn request(writer: &mut UnixStream, reader: &mut BufReader<UnixStream>, id: u64, root: &Path) -> Value {
     writeln!(writer, "{}", json!({
@@ -72,7 +63,7 @@ pub(crate) fn zit_cli_command_first_open_queues_one_catch_up() {
     assert_eq!(store.write_count().unwrap(), 0);
     store.close().unwrap();
 
-    let holder = WriterHolder(Command::new("sleep").arg("600").spawn().unwrap());
+    let holder = crate::process::ManagedChild(Command::new("sleep").arg("600").spawn().unwrap());
     let lock_path = writer_pid_path(&repo, WRITER_LOCK_FILE);
     std::fs::write(&lock_path, format!("{}\n", serde_json::to_string(&WriterLockInfo {
         pid: holder.0.id(),
@@ -86,13 +77,15 @@ pub(crate) fn zit_cli_command_first_open_queues_one_catch_up() {
     }).unwrap())).unwrap();
 
     let launcher = Path::new(env!("CARGO_BIN_EXE_ccting-accept-builder"));
+    let _state_guard = crate::process::State::new(&state);
     let builder = Arc::new(BuilderOnDemand::new(launcher, &state));
+    let running = crate::running_builder::RunningBuilder(builder.clone());
     let releaser = builder.clone();
     let projects = OpenProjects::new(Arc::new(::tool_support_project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli::registry::tool_registry(), projects).with_builder(builder.clone());
-    let daemon = Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap();
-    let mut writer = UnixStream::connect(&daemon.socket_path).unwrap();
+    let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
+    let mut writer = UnixStream::connect(&daemon.0.socket_path).unwrap();
     writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let mut reader = BufReader::new(writer.try_clone().unwrap());
     let mut hello = String::new();
@@ -121,8 +114,8 @@ pub(crate) fn zit_cli_command_first_open_queues_one_catch_up() {
     assert!(!incomplete(&second), "second answer: {second}");
     drop(writer);
     drop(reader);
-    daemon.stop();
-    builder.stop();
+    drop(daemon);
+    drop(running);
     assert_eq!(count(), 1, "two CLI requests must queue one catch-up");
     // The builder stamps each job line with `iso_utc` too, a fixed-width form, so text order is time order: the one
     // catch-up did not start before `released`, taken just before the lock record was removed. This shows only that

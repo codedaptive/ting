@@ -1,25 +1,26 @@
 //! Parse checks admit the root they read, including the no-index fallback.
 
-use std::fs;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use ::server_core_allowlist::allowlist::ToolAllowlist;
-use ::server_core_anchor::anchor::index_root_admission;
-use ::tool_protocol::RepoAnchor;
-use ::server_core_projects::projects::OpenProjects;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::sensitive_path::validate_project_path;
 use ::tool_parse_check_syntax::xiu_parse_check::ParseCheckTool;
-use ::tool_support::handlers::error_result;
+use tool_support_arguments::error_result;
 use serde_json::{json, Value};
 
 #[test]
 fn zit_parse_check_admits_every_root() {
     let project = ::shared::test_support::TempDir::new("parse-root-project");
     let other = ::shared::test_support::TempDir::new("parse-root-anchor");
-    fs::write(project.path.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
-    let projects = Arc::new(OpenProjects::new(Arc::new(|_| Err("project must not be opened".into())), None));
+    let mut settings = source_memory::MemorySource::default();
+    settings.insert(project.path.join(::source_data::PROJECT_CONFIG_FILENAME), json!({"extensions": {".foo": "typescript"}}).to_string(), 1);
+    let tool = ParseCheckTool(settings);
+    let mut projects = project_fake::Table::default();
+    #[cfg(unix)]
+    projects.roots.aliases.insert("/etc".into(), std::fs::canonicalize("/etc").unwrap());
+    let projects = Arc::new(projects);
     let anchor = |root: &Path| RepoAnchor {
         launch_dir: root.to_path_buf(),
         root: root.to_path_buf(),
@@ -31,19 +32,24 @@ fn zit_parse_check_admits_every_root() {
             "outside anchor",
             project.path.as_path(),
             anchor(&other.path),
-            Some(ToolResult::text(index_root_admission(&anchor(&other.path), &project.path).unwrap())),
+            Some(ToolResult::text(format!(
+                "This Ting session answers only for the repository it was launched in, {}, and its git worktrees, \
+                 or, launched outside git, only the launch directory and what is below it. The index that covers the path \
+                 you gave is at {}, outside that repository, so Ting does not answer from it. Use your built-in tools \
+                 (Read/Grep/Glob) for this code.", other.path.display(), project.path.display()
+            ))),
         ),
         #[cfg(unix)]
         (
             "sensitive project path",
             Path::new("/etc"),
             // A session's anchor root is canonical (/etc is /private/etc on macOS), so admission passes.
-            anchor(&fs::canonicalize("/etc").unwrap()),
+            anchor(&std::fs::canonicalize("/etc").unwrap()),
             Some(error_result(&validate_project_path(Path::new("/etc")).unwrap())),
         ),
     ];
     let slot = Mutex::new(None);
-    let allowlist = ToolAllowlist::default();
+    let allowlist = project_fake::session::Listing::default();
     let session = SessionCall::new(&slot, true, &allowlist);
     let mut failures = Vec::new();
     for (name, root, anchor, expected) in rows {
@@ -59,7 +65,7 @@ fn zit_parse_check_admits_every_root() {
             anchor,
             projects: projects.clone(),
         };
-        match ParseCheckTool.call_in_session(&call, &session) {
+        match tool.call_in_session(&call, &session) {
             Ok(actual) => {
                 let parsed = actual.content.first().and_then(|item| serde_json::from_str::<Value>(&item.text).ok());
                 let matches = match &expected {
@@ -78,6 +84,6 @@ fn zit_parse_check_admits_every_root() {
             Err(error) => failures.push(format!("{name}: call failed: {error}")),
         }
     }
-    assert!(projects.roots().is_empty(), "parse check opened a project");
+    assert!(projects.opens.lock().unwrap().is_empty(), "parse check opened a project");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

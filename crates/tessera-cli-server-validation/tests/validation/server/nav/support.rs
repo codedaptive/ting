@@ -128,25 +128,6 @@ impl Project {
 
 impl Drop for Project {
     fn drop(&mut self) {
-        drop(ServerStop(self.state()));
-    }
-}
-
-/// Stops the machine server of the state folder it holds when dropped (`daemon --stop` with that
-/// `CCTING_STATE_DIR`), so a server a run started is asked to stop before the folder goes: a caller declares
-/// it after the folder's owner, so it drops first. A folder that was never made had no server, so there is
-/// nothing to stop.
-pub struct ServerStop(pub PathBuf);
-
-impl Drop for ServerStop {
-    fn drop(&mut self) {
-        if self.0.exists() {
-            let _ = Command::new(env!("CARGO_BIN_EXE_ccting-accept"))
-                .args(["daemon", "--stop"])
-                .current_dir(std::env::temp_dir())
-                .stdin(Stdio::null())
-                .env("CCTING_STATE_DIR", &self.0)
-                .output();
-        }
+        crate::process::stop(&self.state(), std::time::UNIX_EPOCH);
     }
 }

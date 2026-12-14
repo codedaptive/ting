@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
 
-/// The machine server botlink started for `state`, stopped with `daemon --stop` from `repo` on drop.
+/// The machine server botlink started for `state`, stopped with its builder on drop.
 pub struct StopServer {
     pub repo: PathBuf,
     pub state: PathBuf,
@@ -26,13 +26,7 @@ impl StopServer {
 
 impl Drop for StopServer {
     fn drop(&mut self) {
-        let _ = Command::new(env!("CARGO_BIN_EXE_ccting-accept"))
-            .args(["daemon", "--stop"])
-            .current_dir(&self.repo)
-            .env("CCTING_STATE_DIR", &self.state)
-            .env_remove("CCTING_MCP_TOOLS")
-            .stdin(Stdio::null())
-            .output();
+        crate::process::stop(&self.state, std::time::UNIX_EPOCH);
     }
 }
 

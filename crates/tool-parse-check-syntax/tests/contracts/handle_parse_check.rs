@@ -18,3 +18,18 @@ fn zut_handle_parse_check() {
     }).collect();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn path_bound_counts_utf16_units_and_empty_content_is_valid() {
+    let prefix = "😀".repeat(4998);
+    for (suffix, error) in [("a.rs", false), ("aa.rs", true)] {
+        let args = json!({"path":format!("{prefix}{suffix}"), "content":""});
+        let result = handle_parse_check(args.as_object().unwrap(), None);
+        assert_eq!(result.is_error, error);
+        assert_eq!(result.content[0].text, if error {
+            "Error: path exceeds maximum length of 10000 characters (got 10001)"
+        } else {
+            r#"{"parses":true}"#
+        });
+    }
+}

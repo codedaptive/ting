@@ -11,9 +11,7 @@ use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-#[cfg(unix)]
-use std::time::SystemTime;
-use ::server_core_anchor::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::server_host_daemon::daemon::Daemon;
 use ::server_host_daemon::daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
@@ -70,7 +68,8 @@ pub(crate) fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     let _slot = process_slot(true);
     let r = crate::repo::Repo::new("botlink-ops");
     let state = r.dir.join("state");
-    let daemon = start_server(&state);
+    let running = crate::process::RunningDaemon(start_server(&state));
+    let daemon = &running.0;
     let bot = |args: &[&str], extra: &[(&str, &str)]| {
         let mut all = vec!["botlink"];
         all.extend_from_slice(args);
@@ -121,5 +120,4 @@ pub(crate) fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
         out["result"]["tools"][0]["name"],
         json!("explore")
     );
-    daemon.stop();
 }

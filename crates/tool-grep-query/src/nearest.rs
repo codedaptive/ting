@@ -1,13 +1,12 @@
+use project_roots::{index_root_admission, nearest_index_root_in};
 use graph_data::WorktreeIndexMismatch;
-use ::server_core_anchor::anchor::index_root_admission;
-use ::server_core_selection::anchor::nearest_index_root_in;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::error_result;
-use ::tool_support::handlers::OPEN_FAILURE_GUIDANCE;
-use ::tool_support::registry::call_data_folder;
-use ::tool_support::registry::refuse_sensitive_path;
+use tool_support_arguments::error_result;
+use tool_support_arguments::OPEN_FAILURE_GUIDANCE;
+use project_roots::call_data_folder;
+use tool_support_registry::refuse_sensitive_path;
 use serde_json::{Map, Value};
 use super::handle_grep;
 
@@ -22,10 +21,10 @@ pub fn answer_from_nearest(
     cli_folder: Option<&str>,
     validate: impl Fn(&std::path::Path) -> Option<String>,
 ) -> ToolResult {
-    let folder = call_data_folder(call.projects.as_ref(), cli_index_root, cli_folder);
+    let folder = call_data_folder(cli_index_root, cli_folder);
     let nearest = match cli_index_root {
         Some(root) => Some(root.to_path_buf()),
-        None => nearest_index_root_in(&call.project_path, folder.as_deref()),
+        None => nearest_index_root_in(call.projects.root_probe(), &call.project_path, folder.as_deref()),
     };
     // Fork src/extensions/queries/grep/grep-mcp.ts:42-51, :78-79: a refusal of the chosen root
     // (the CLI-chosen root when set, else the nearest root) reached after shared admission is
@@ -47,7 +46,7 @@ pub fn answer_from_nearest(
     {
         return handle_grep(project, args, mismatch);
     }
-    if let Some(refusal) = index_root_admission(&call.anchor, &nearest) {
+    if let Some(refusal) = index_root_admission(call.projects.root_probe(), &call.anchor, &nearest) {
         return ToolResult::text(refusal);
     }
     let handle = match call.projects.open_in(&nearest, folder.as_deref()) {

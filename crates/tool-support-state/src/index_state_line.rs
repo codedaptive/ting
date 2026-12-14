@@ -1,6 +1,6 @@
 //! `index_state_line`: the index states an answer was read from, as text lines.
 
-use ::graph_api::LayerState;
+use graph_data::LayerState;
 
 /// One `Index: <revision> write <count>` line per layer, top layer first, joined with "\n" and with no trailing
 /// newline (SPEC-codegraph-server rule 53); `<revision>` is the layer's recorded revision, or `no revision` when none

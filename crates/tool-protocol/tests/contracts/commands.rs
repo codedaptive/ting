@@ -51,7 +51,7 @@ fn answers() {
         let mut call = CliCommandCall {
             request: &request,
             index_root: "/repo".into(),
-            projects: Arc::new(Table::at("/repo", None)),
+            projects: Arc::new(Table::at(Path::new("/repo"))),
             fresh_sync: None,
         };
         let answer = command.answer(&call);
@@ -95,11 +95,11 @@ fn gate() {
     let gate: &dyn CliIndexGate = &Gate;
     let root = Path::new("/repo");
     let nested = root.join("nested");
-    contracts::cli_index_gate(gate, &Table::at(root, Some("other")), root, &[
+    contracts::cli_index_gate(gate, &Table::at(root), root, &[
         ("blast", &nested, Some("other"), true),
         ("blast", root, Some("other"), false),
         ("blast", &nested, None, false),
         ("node", &nested, Some("other"), false),
     ]);
-    contracts::cli_index_gate(gate, &Table::at(root, Some("other")), Path::new("/"), &[("blast", &nested, Some("other"), false)]);
+    contracts::cli_index_gate(gate, &Table::default(), Path::new("/"), &[("blast", &nested, Some("other"), false)]);
 }

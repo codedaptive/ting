@@ -5,7 +5,7 @@ fn zit_changed_json_answers() {
     let repo = IndexedRepo::new("xiu-changed-json", &[("src/a.rs", "fn a() {}\n")]);
     // The fake builder writes nothing, so every answer names the index as the repo made it: one finished job, no
     // revision.
-    let state = json!([{"folder": repo.root().to_string_lossy(), "revision": null, "writes": 1}]);
+    let state = json!([{"folder": "", "revision": null, "writes": 1}]);
     for (name, paths, result, expected) in [
         (
             "accepted",
@@ -49,9 +49,9 @@ fn zit_changed_json_answers() {
             &PathsFreshSync { result: result.clone(), asked: Mutex::default(), roots: Mutex::default() },
             repo.root(), &paths.iter().map(|p| p.to_string()).collect::<Vec<_>>(), result.clone(),
         );
-        tool_protocol::contracts::fresh_sync::immediate(&WritingFreshSync("unused"), repo.root(), Ok(0));
+        tool_protocol::contracts::fresh_sync::immediate(&WritingFreshSync("unused", &repo.project), repo.root(), Ok(0));
         let sync = PathsFreshSync { result, asked: Mutex::new(vec![]), roots: Mutex::new(vec![]) };
-        let answer = repo.call(&changed_tool(), json!({"paths": paths}), Some(&sync));
+        let answer = repo.call(json!({"paths": paths}), Some(&sync));
         assert!(!answer.is_error, "{name}");
         let actual: Value = serde_json::from_str(&answer.content[0].text).unwrap();
         assert_eq!(actual, expected, "{name}");
@@ -71,9 +71,9 @@ fn incomplete_index_changed_json_answers() {
     let mut failures = Vec::new();
     for (incomplete, state) in [(false, "complete"), (true, "incomplete")] {
         if incomplete {
-            Store::open_writer(&database_path(repo.root())).unwrap().begin_index_job(1000).unwrap();
+            repo.project.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1000");
         }
-        let answer = repo.call(&changed_tool(), json!({"paths": ["src/a.rs"]}), Some(&sync));
+        let answer = repo.call(json!({"paths": ["src/a.rs"]}), Some(&sync));
         let text = &answer.content[0].text;
         let parsed = serde_json::from_str::<Value>(text);
         let ok = parsed.as_ref().is_ok_and(|value| {
@@ -107,7 +107,7 @@ fn zit_changed_plain_text_answers() {
         let sync = result.map(|result| PathsFreshSync {
             result, asked: Mutex::new(vec![]), roots: Mutex::new(vec![]),
         });
-        let answer = repo.call(&changed_tool(), json!({"paths": ["src/a.rs"]}),
+        let answer = repo.call(json!({"paths": ["src/a.rs"]}),
             sync.as_ref().map(|sync| sync as &dyn FreshSync));
         assert!(!answer.is_error, "{name}");
         assert_eq!(answer.content[0].text, expected, "{name}");

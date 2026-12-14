@@ -2,7 +2,7 @@
 
 use crate::engine::Engine;
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::focus::session_focus_entries;
 use std::any::Any;
 use std::sync::{Arc, Mutex};

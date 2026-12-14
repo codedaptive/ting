@@ -46,7 +46,7 @@ fn rit_tools_status_handler_renders_the_injected_counts_line_once() {
     let calls = Cell::new(0);
     let result = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| {
         calls.set(calls.get() + 1);
-        measured(2, 1, 3)
+        measured(2, 1, 3).map_err(Into::into)
     });
     assert!(!result.is_error, "{}", text(&result));
     assert!(
@@ -65,7 +65,7 @@ fn rit_tools_status_handler_renders_the_unknown_line_for_no_answer_and_for_a_fai
     );
     let none = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| Ok(None));
     let failed = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| {
-        Err(unreadable())
+        Err(unreadable().into())
     });
     for result in [&none, &failed] {
         assert!(!result.is_error, "{}", text(result));

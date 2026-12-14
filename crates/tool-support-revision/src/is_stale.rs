@@ -1,9 +1,8 @@
 //! `is_stale`: whether a file on disk is behind its index record.
 
-use ::shared::FileRecord;
-use ::source_model::{hash_content, indexed_hash_input};
+use ::shared_model::FileRecord;
 use source_api::SourceRead;
-use std::io::ErrorKind;
+use source_model::indexed_hash;
 use std::path::Path;
 
 /// True when the file at `path` differs from what the index holds for it. A file with no `record` is stale: an
@@ -16,19 +15,9 @@ use std::path::Path;
 /// where a folder was (`NotADirectory`, as a checkout that turns a folder into a file leaves). Any other failure to
 /// stat or read the file, a dangling symlink included, is not stale: there is no slice of it to get wrong.
 pub fn is_stale(sources: &dyn SourceRead, record: Option<&FileRecord>, path: &Path) -> bool {
-    let Some(record) = record else {
+    let Some(record) = record else { return true };
+    if sources.entry_missing(path) {
         return true;
-    };
-    let source = match sources.read_bounded_source(path) {
-        Ok(source) => source,
-        Err(error) if matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => {
-            // SourceRead follows links. A dangling link still has a directory entry.
-            return sources.entry_missing(path);
-        }
-        Err(_) => return false,
-    };
-    let text = indexed_hash_input(source.stat.size, || {
-        String::from_utf8_lossy(source.bytes.as_deref().unwrap_or_default()).into_owned()
-    });
-    hash_content(&text) != record.content_hash
+    }
+    sources.read_bounded_source(path).is_ok_and(|source| indexed_hash(&source) != record.content_hash)
 }

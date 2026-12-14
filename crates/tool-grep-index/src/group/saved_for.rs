@@ -1,11 +1,11 @@
 use graph_api::IndexRead;
-use ::store::StoreError;
+use graph_api::GraphError;
 use crate::result::GrepGroup;
 use crate::result::GrepSaved;
 use std::collections::HashSet;
 
 /// Port of grep-core.ts `savedFor`: sum indexed sizes once per retained path with a row.
-pub fn saved_for(store: &dyn IndexRead, groups: &[GrepGroup]) -> Result<Option<GrepSaved>, StoreError> {
+pub fn saved_for(store: &dyn IndexRead, groups: &[GrepGroup]) -> Result<Option<GrepSaved>, GraphError> {
     let mut seen = HashSet::new();
     let mut saved = GrepSaved {
         files: 0,

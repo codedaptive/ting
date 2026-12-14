@@ -8,7 +8,7 @@
 use crate::{cli_server::Server, index_state_masked::masked, process_slot::process_slot, repo::Repo};
 use graph_data::DEFAULT_INDEX_DIR;
 use ::store::location::DATABASE_FILENAME;
-use std::{io::Write, path::Path, process::{Output, Stdio}};
+use std::{path::Path, process::Output};
 
 /// The fork's `cli-affected-paths` fixture (src/util.ts <- src/helper.ts <- src/helper.test.ts) with a `parseToken`
 /// for `context` and `grep`.
@@ -21,12 +21,7 @@ const FILES: &[(&str, &str)] = &[
 
 /// The binary with `args`, run from `cwd` through `server`, with `stdin` as its input.
 fn run(server: &Server, cwd: &Path, args: &[&str], stdin: &str) -> Output {
-    let mut child = server.command(cwd).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    if let Err(e) = child.stdin.take().unwrap().write_all(stdin.as_bytes()) {
-        // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
-        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
-    }
-    child.wait_with_output().unwrap()
+    crate::input::with_input(server.command(cwd).args(args), stdin.as_bytes())
 }
 
 fn text(output: &Output) -> (Option<i32>, String, String) {

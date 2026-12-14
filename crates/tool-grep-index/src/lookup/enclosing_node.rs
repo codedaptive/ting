@@ -1,5 +1,5 @@
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// Port of grep-core.ts `ENCLOSING_SQL`: columns rank line-containing nodes, never filter them.
 pub fn enclosing_node(nodes: &[Node], line: u32, column: Option<u32>) -> Option<&Node> {

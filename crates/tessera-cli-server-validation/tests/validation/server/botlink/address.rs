@@ -5,10 +5,7 @@ pub(crate) fn validation_a_non_local_address_is_refused_with_64_and_nothing_star
     let _slot = process_slot(true);
     let r = crate::repo::Repo::new("botlink-refused");
     let state = r.dir.join("state");
-    let _server = StopServer {
-        state: state.clone(),
-        created: SystemTime::now(),
-    };
+    let _server = crate::process::State::new(&state);
     for args in [
         &["botlink", "ping", "--socket", "http://example.com:4242"][..],
         &["botlink", "list", "--socket", "10.0.0.1:4242"],
@@ -28,10 +25,7 @@ pub(crate) fn validation_a_link_named_program_botlink_starts_the_machine_server_
     let state = r.dir.join("state");
     let link = r.dir.join(format!("{}-botLink", shared::PROGRAM_NAME));
     std::os::unix::fs::symlink(ccting(), &link).unwrap();
-    let _server = StopServer {
-        state: state.clone(),
-        created: SystemTime::now(),
-    };
+    let _server = crate::process::State::new(&state);
     let (code, out) = run(&link, &["ping"], &r.repo(), &state, &[]);
     assert_eq!(code, 0, "{out:?}");
     let out = out.unwrap();
@@ -47,18 +41,4 @@ pub(crate) fn validation_a_link_named_program_botlink_starts_the_machine_server_
     assert!(!tools[0]["description"].as_str().unwrap().is_empty());
     assert!(tools[0]["inputSchema"].is_object());
     assert_eq!(tools[0]["inputSchema"]["type"], json!("object"));
-}
-
-#[cfg(unix)]
-/// Waits for this guard's discoverable servers to exit before Repo deletes their state directory.
-struct StopServer {
-    state: PathBuf,
-    created: SystemTime,
-}
-
-#[cfg(unix)]
-impl Drop for StopServer {
-    fn drop(&mut self) {
-        crate::server::stop_servers::stop_servers_of(&self.state, self.created);
-    }
 }

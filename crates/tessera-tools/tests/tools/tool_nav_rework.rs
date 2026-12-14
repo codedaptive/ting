@@ -3,7 +3,7 @@
 //! Status calls share a lock through measurement cleanup.
 
 use serde_json::{json, Value};
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::store::location::database_path;

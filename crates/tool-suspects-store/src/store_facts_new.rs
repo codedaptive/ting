@@ -3,7 +3,7 @@
 use super::StoreFacts;
 use resolve_base_model::context::ResolutionContext;
 use std::cell::RefCell;
-use store::NodeReads;
+use graph_api::NodeReads;
 
 impl<'a> StoreFacts<'a> {
     pub fn new(reads: &'a dyn NodeReads, context: &'a dyn ResolutionContext) -> Self {

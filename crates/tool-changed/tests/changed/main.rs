@@ -5,10 +5,6 @@ use std::sync::Mutex;
 use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
 use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::{FileRecord, Language};
-use ::store::location::database_path;
-use ::store::{Store, StoreBatch};
-use ::tool_changed::handlers::xiu_changed::{changed_definition, handle_changed, ChangedTool};
-use ::tool_support::registry::ProjectTool;
 use serde_json::{json, Value};
 
 use crate::changed_repo::IndexedRepo;
@@ -32,11 +28,11 @@ impl FreshSync for PathsFreshSync {
 }
 
 /// A builder that finishes an index job writing a record for `src/a.rs` with the supplied hash.
-struct WritingFreshSync(&'static str);
+struct WritingFreshSync<'a>(&'static str, &'a project_fake::FakeProject);
 
 const ALPHA: &str = "fn alpha() {}\n";
 
-impl FreshSync for WritingFreshSync {
+impl FreshSync for WritingFreshSync<'_> {
     fn sync_now(&self, _root: &Path) -> Result<usize, FreshSyncError> {
         Ok(0)
     }
@@ -53,23 +49,9 @@ impl FreshSync for WritingFreshSync {
             errors: None,
             generated: Some(false),
         };
-        let store = Store::open_writer(&database_path(root)).unwrap();
-        store
-            .finish_index_job(&StoreBatch { files: &[record], ..StoreBatch::default() }, &[], 1_700_000_000_000)
-            .unwrap();
-        store.close().unwrap();
+        assert_eq!(root, self.1.root);
+        assert!(self.1.finish(&graph_api::StoreBatch { files: &[record], ..Default::default() }));
         Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 })
-    }
-}
-
-fn changed_tool() -> ChangedTool {
-    ChangedTool {
-        project: ProjectTool {
-            name: "changed",
-            definition: changed_definition,
-            answer: handle_changed,
-            worktree_notice: false,
-        },
     }
 }
 

@@ -12,6 +12,9 @@ shared-model = { path = "../shared-model" }
 source-model = { path = "../source-model" }
 vcs-fake = { path = "../vcs-fake" }
 ccvcslib.workspace = true
+root-memory = { path = "../root-memory" }
+root-api = { path = "../root-api" }
+serde_json.workspace = true
 graph-data = { path = "../graph-data" }
 search-memory = { path = "../search-memory" }
 graph-reader = { path = "../graph-reader" }
@@ -24,7 +27,7 @@ tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
-shared = { path = "../shared" }
 search-api = { path = "../search-api", features = ["contracts"] }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-serde_json.workspace = true
+shared = { path = "../shared", features = ["test-support"] }
+graph-api = { path = "../graph-api", features = ["contracts"] }

@@ -1,9 +1,9 @@
 //! `SuspectFacts` for `StoreFacts`: the fork's statements and helpers behind the flags.
 
 use super::{StoreFacts, SuspectFacts};
-use shared::{Language, NodeKind};
+use shared_model::{Language, NodeKind};
 use std::cell::RefCell;
-use store::StoreError;
+use graph_api::GraphError;
 
 impl SuspectFacts for StoreFacts<'_> {
     /// Resolve's standard-method names for the language; a language name that does not parse has none.
@@ -19,7 +19,7 @@ impl SuspectFacts for StoreFacts<'_> {
 
     /// Fork `definitionsStmt`: function and method nodes with this name and language.
     fn definitions(&self, name: &str, language: &str) -> usize {
-        let nodes = neutral(&self.error, self.reads.nodes_by_name(name).map_err(StoreError::from));
+        let nodes = neutral(&self.error, self.reads.nodes_by_name(name));
         nodes
             .iter()
             .filter(|node| node.language.as_str() == language)
@@ -29,13 +29,13 @@ impl SuspectFacts for StoreFacts<'_> {
 
     /// Fork `importsStmt`: the names of the file's import nodes, in read order.
     fn imports(&self, file: &str) -> Vec<String> {
-        let nodes = neutral(&self.error, self.reads.nodes_by_file(file).map_err(StoreError::from));
+        let nodes = neutral(&self.error, self.reads.nodes_by_file(file));
         nodes.into_iter().filter(|node| node.kind == NodeKind::Import).map(|node| node.name).collect()
     }
 }
 
 /// A read's value, or an empty one with its error kept when no earlier error is.
-fn neutral<T: Default>(kept: &RefCell<Option<StoreError>>, result: Result<T, StoreError>) -> T {
+fn neutral<T: Default>(kept: &RefCell<Option<GraphError>>, result: Result<T, GraphError>) -> T {
     result.unwrap_or_else(|error| {
         kept.borrow_mut().get_or_insert(error);
         T::default()

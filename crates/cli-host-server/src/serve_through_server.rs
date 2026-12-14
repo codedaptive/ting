@@ -4,7 +4,8 @@ use super::install_liveness_watchdog::install_liveness_watchdog;
 use super::install_ppid_watchdog::install_ppid_watchdog;
 use ::cli_support::ServeEnv;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::resolve_repo_anchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::resolve_repo_anchor;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::ProjectHandle;
 use ::server_core_tools::protocol::ToolRegistry;
@@ -45,7 +46,7 @@ pub fn serve_through_server(
     let state = env.state_dir_for_serve(errors).map_err(std::io::Error::other)?;
     let tools = env.tools.clone().unwrap_or_default();
     let engine = Engine::new(registry, OpenProjects::new(Arc::new(opens_nothing), None));
-    let local = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, Arc::new(engine))
+    let local = Session::shared(Some(resolve_repo_anchor(&DiskRoots, launch_dir)), focus, Arc::new(engine))
         .with_allowlist(ToolAllowlist::told(&tools));
     let host = parse_host_ppid(env.host_ppid.as_deref());
     let hello = ClientHello {

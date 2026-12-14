@@ -5,6 +5,7 @@ use serde_json::json;
 
 use project_fake::{Table, FakeProject};
 use std::sync::Arc;
+use project_roots::index_root_admission;
 use tool_protocol::ToolResult;
 use shared::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
@@ -15,8 +16,8 @@ use tool_support_registry::admit_call_root;
 
 /// The guidance a root outside the anchor gets, as a text answer that is not an error.
 fn outside(anchor: &Path, root: &Path) -> ToolResult {
-    assert!(!root.starts_with(anchor));
-    ToolResult::text(format!("Outside session: {}", root.display()))
+    let call = wire_call(anchor, anchor, json!({}), &Arc::new(Table::default()));
+    ToolResult::text(index_root_admission(call.projects.root_probe(), &call.anchor, root).expect("the root is outside the anchor"))
 }
 
 #[test]
@@ -38,8 +39,8 @@ fn admit_call_root_picks_and_refuses_in_fork_order() {
     let sub = indexed.join("sub");
     fs::create_dir_all(&sub).unwrap();
     let mut projects = Table::default();
-    projects.insert(Arc::new(FakeProject::new(&indexed)), None);
-    projects.insert(Arc::new(FakeProject::new(&sub)), Some("cli-data"));
+    projects.register(None, Arc::new(FakeProject::new(&indexed)));
+    projects.register(Some("cli-data"), Arc::new(FakeProject::new(&sub)));
     let projects = Arc::new(projects);
     // (row, projectPath, anchor, args, cli_index_root, no_index_root, expected)
     let rows: [(

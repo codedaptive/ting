@@ -1,9 +1,9 @@
 use blast_store_api::IncomingEdge;
 mod test_support;
-use crate::test_support::{changed, node};
-use blast_store_fake::FakeStore;
+use crate::test_support::changed;
+use blast_store_fake::{node, FakeStore};
 use tool_blast_radius::{blast_radius, AreaTests};
-use tool_support::queries_shared::{ChangeStatus, ChangedFile, Hunk, HunkLine, HunkShape, LineRange};
+use tool_support_diff::{ChangeStatus, ChangedFile, Hunk, HunkLine, HunkShape, LineRange};
 
 fn store() -> FakeStore {
     FakeStore {

@@ -2,11 +2,11 @@
 use crate::catch_up_ends::catch_up_ends;
 use crate::wait_for_catch_up::wait_for_catch_up;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
-use std::time::{Duration, Instant};
+use std::process::{Command, Output};
 
 pub(crate) struct Server {
     pub(crate) state: PathBuf,
+    guard: crate::process::State,
     /// The folder `outside_root` made for `state`, removed after `drop` has stopped the server.
     _state_dir: Option<::shared::test_support::TempDir>,
 }
@@ -14,6 +14,7 @@ pub(crate) struct Server {
 impl Server {
     pub(crate) fn new(state: PathBuf) -> Self {
         Self {
+            guard: crate::process::State::new(&state),
             state,
             _state_dir: None,
         }
@@ -27,52 +28,20 @@ impl Server {
     pub(crate) fn outside_root() -> Self {
         let dir = ::shared::test_support::TempDir::new("cli-server-state");
         Self {
+            guard: crate::process::State::new(&dir.path),
             state: dir.path.clone(),
             _state_dir: Some(dir),
         }
     }
 
     pub(crate) fn command(&self, cwd: &Path) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting-accept"));
+        let mut command = self.guard.command(cwd);
         command
-            .current_dir(cwd)
-            .env("CCTING_STATE_DIR", &self.state)
             // Blast runs in the daemon. Model Jin being absent from the very first launch,
             // including the unsandboxed warm-up, so it cannot discover an installed ccjin.
             .env("CCTING_JIN", "/dev/null/ccjin")
-            .env("CCTING_NO_WATCHDOG", "1")
-            .env("CCTING_PPID_POLL_MS", "0")
-            .env_remove("CCTING_NO_DAEMON")
             .env_remove("CCTING_MCP_TOOLS");
         command
-    }
-}
-
-impl Drop for Server {
-    /// Stops this test's machine server, waiting at most 60 seconds for `daemon --stop`; one that hangs is killed
-    /// and fails the test instead of hanging it (when the test has not already failed).
-    fn drop(&mut self) {
-        let mut child = self
-            .command(std::env::temp_dir().as_path())
-            .args(["daemon", "--stop"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("start daemon --stop");
-        let deadline = Instant::now() + Duration::from_secs(60);
-        while child.try_wait().expect("poll daemon --stop").is_none() {
-            if Instant::now() >= deadline {
-                let _ = child.kill();
-                let _ = child.wait();
-                // A test already failing is unwinding: a second panic would abort the whole binary.
-                if !std::thread::panicking() {
-                    panic!("daemon --stop did not exit within 60 seconds");
-                }
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
     }
 }
 

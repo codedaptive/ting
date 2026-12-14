@@ -1,7 +1,6 @@
-use shared::NodeKind;
+use blast_store_fake::{node, FakeStore};
 use tool_blast_seeds::seeds_for_file;
-use project_fake::test_graph::{graph_project, symbol};
-use tool_support::queries_shared::{store_over, ChangeStatus, ChangedFile, Hunk, HunkLine, LineRange};
+use tool_support_diff::{ChangeStatus, ChangedFile, Hunk, HunkLine, LineRange};
 
 fn file(range: LineRange, hunk: Option<Hunk>) -> ChangedFile {
     ChangedFile {
@@ -17,11 +16,11 @@ fn r(start: u32, end: u32, deletion: bool) -> LineRange {
     LineRange { start, end, deletion }
 }
 fn seeds(f: &ChangedFile) -> (Vec<String>, bool) {
-    let mut inner = symbol("inner", NodeKind::Method, "inner", "a.rs", 3);
-    inner.end_line = 5;
-    let project = graph_project("blast-mismatched-hunk", &[inner], &[]);
-    let reader = project;
-    let got = seeds_for_file(&store_over(tool_protocol::ProjectHandle::graph(&reader)), f).unwrap();
+    let reader = FakeStore {
+        nodes: vec![node("inner", "a.rs", "method", "L3-L5")],
+        ..Default::default()
+    };
+    let got = seeds_for_file(&reader, f).unwrap();
     (got.symbols.into_iter().map(|n| n.id).collect(), got.file)
 }
 
@@ -63,16 +62,25 @@ fn an_ownerless_deletion_with_an_unmatched_hunk_seeds_the_file() {
 
 #[test]
 fn ranges_split_at_symbol_boundaries_and_repeated_owners_keep_their_first_place() {
-    let mut outer = symbol("outer", NodeKind::Class, "outer", "a.rs", 1);
-    outer.end_line = 8;
-    let mut method = symbol("method", NodeKind::Method, "method", "a.rs", 1);
-    method.end_line = 3;
-    let repo = graph_project("blast-segments", &[outer, method], &[]);
-    let reader = repo;
+    let reader = FakeStore {
+        nodes: vec![node("outer", "a.rs", "class", "L1-L8"), node("method", "a.rs", "method", "L1-L3")],
+        ..Default::default()
+    };
     let mut diff = file(r(1, 9, false), None);
     diff.ranges.push(r(1, 2, false));
-    let got = seeds_for_file(&store_over(tool_protocol::ProjectHandle::graph(&reader)), &diff).unwrap();
+    let got = seeds_for_file(&reader, &diff).unwrap();
     let ids: Vec<_> = got.symbols.iter().map(|s| s.id.as_str()).collect();
     assert_eq!(ids, ["method", "outer"]);
     assert!(got.file);
+}
+
+#[test]
+fn a_rename_needs_no_symbol_read_but_a_changed_range_propagates_failure() {
+    let reads = FakeStore { fail_file: true, ..Default::default() };
+    let mut diff = file(r(1, 1, false), None);
+    assert!(matches!(seeds_for_file(&reads, &diff),
+        Err(graph_api::GraphError::Backend(message)) if message == "file-error"));
+    diff.ranges.clear();
+    let seeds = seeds_for_file(&reads, &diff).unwrap();
+    assert!(seeds.file && seeds.symbols.is_empty());
 }

@@ -23,8 +23,7 @@ fn project_tool_definition_includes_answer_checkpoint_properties() {
 
 mod integration {
     use super::*;
-    use crate::admission::wire_call;
-    use project_fake::{Table, session::{pending_project, RecordingSync}};
+    use project_fake::{Table, session::{pending_call, restore_pending, RecordingSync}};
     use tool_protocol::SessionCall;
     use std::path::Path;
     use std::sync::{Arc, Mutex};
@@ -32,19 +31,13 @@ mod integration {
     fn fixture(args: Value) -> (tool_protocol::ToolCall, Arc<project_fake::FakeProject>) {
         // Admission validates the directory itself. All indexed rows and source bytes are in memory.
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let project = pending_project(root);
-        let mut table = Table::default();
-        table.insert(project.clone(), None);
-        (wire_call(root, root, args, &Arc::new(table)), project)
+        pending_call(root, args)
     }
 
     #[test]
     fn tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
         let (call, project) = fixture(json!({"fresh": true}));
-        let sync = RecordingSync::new(|root| {
-            project.sources.overwrite(&root.join("pending.rs"), "", 2).unwrap();
-            Ok(1)
-        });
+        let sync = RecordingSync::new(restore_pending(&project));
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
         let slot = Mutex::new(None);
         let allowlist = Table::default();

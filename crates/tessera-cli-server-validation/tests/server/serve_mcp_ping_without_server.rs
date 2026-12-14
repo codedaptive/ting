@@ -30,7 +30,8 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
             let _ = accepted_tx.send(stream);
         }
     });
-    let mut child = Command::new(env!("CARGO_BIN_EXE_ccting-accept"))
+    let _guard = crate::process::State::new(&state);
+    let mut child = crate::process::ManagedChild(Command::new(env!("CARGO_BIN_EXE_ccting-accept"))
         .args(["serve", "--mcp"])
         .current_dir(&repo)
         .env("CCTING_STATE_DIR", &state)
@@ -43,9 +44,9 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .expect("spawn serve --mcp");
-    let mut stdin = child.stdin.take().unwrap();
-    let stdout = BufReader::new(child.stdout.take().unwrap());
+        .expect("spawn serve --mcp"));
+    let mut stdin = child.0.stdin.take().unwrap();
+    let stdout = BufReader::new(child.0.stdout.take().unwrap());
     let (lines_tx, lines) = mpsc::channel();
     std::thread::spawn(move || {
         for line in stdout.lines().map_while(Result::ok) {
@@ -67,8 +68,7 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
             break;
         }
     }
-    let _ = child.kill();
-    let _ = child.wait();
+    drop(child);
     drop(held);
     assert_eq!(pong, Some(json!({"jsonrpc": "2.0", "id": 2, "result": {}})));
 }

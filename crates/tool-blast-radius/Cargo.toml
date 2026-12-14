@@ -4,14 +4,18 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 blast-store-api = { path = "../blast-store-api" }
+graph-api = { path = "../graph-api" }
+search-text = { path = "../search-text" }
+shared-text = { path = "../shared-text" }
+tool-support-diff = { path = "../tool-support-diff" }
+tool-support-edges = { path = "../tool-support-edges" }
 regex.workspace = true
-search = { path = "../search" }
-shared = { path = "../shared" }
-store = { path = "../store" }
 tool-blast-seeds = { path = "../tool-blast-seeds" }
-tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 blast-store-fake = { path = "../blast-store-fake" }

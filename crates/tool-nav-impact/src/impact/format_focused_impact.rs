@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use ::shared::Node;
-use ::tool_support::handlers::focus::split_by_focus;
+use shared_model::Node;
+use tool_support_focus::split_by_focus;
 
 /// The fork's `formatImpact`: the headline counts all inside symbols, or with none inside reads
 /// `No impact found in the index for "X"` (SPEC-codegraph-server rule 47); both sides are grouped by file in

@@ -27,3 +27,8 @@
 - An incomplete sync keeps the changed Rust module stale → tests/contracts/module_sync.rs::zit_xiu_module_path_stale_sync_incomplete
 - Rust imports retain nested names, aliases and self → tests/contracts/xiu_imports.rs::zit_xiu_imports_rust
 - Python imports preserve relative module names and aliases → tests/contracts/xiu_imports.rs::zit_xiu_imports_python
+- An unrecorded regular source triggers catch-up and the module hash uses the replacement bytes → tests/contracts/module_sync.rs::unrecorded_module_sync_reads_the_replacement
+- A missing path or directory without a record triggers no module sync and has no hash → tests/contracts/module_sync.rs::unrecorded_module_sync_reads_the_replacement
+- A dangling link retains the missing source answer → tests/contracts/missing_imports.rs::absent_sources_are_distinguished_from_ignored_and_non_source_paths
+- A file replacing a parent directory makes its child missing → tests/contracts/missing_imports.rs::absent_sources_are_distinguished_from_ignored_and_non_source_paths
+- A link to a file outside the root gives no hash or imports → tests/contracts/missing_imports.rs::zit_xiu_imports_outside_root

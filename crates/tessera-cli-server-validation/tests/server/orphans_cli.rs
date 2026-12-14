@@ -5,63 +5,16 @@ use index_project::build_project_index;
 use index_types::IndexOptions;
 use shared::test_repo::git;
 use shared::test_support::TempDir;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::path::Path;
+use std::process::Command;
+use std::time::Duration;
 use store::location::database_path;
-
-/// The binary run with its machine server's state in `state`; the server is stopped on drop.
-struct Server {
-    state: PathBuf,
-}
-
-impl Server {
-    fn command(&self, args: &[&str]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting-accept"));
-        command
-            .args(args)
-            .current_dir("/")
-            .env("CCTING_STATE_DIR", &self.state)
-            .env("CCTING_NO_WATCHDOG", "1")
-            .env("CCTING_PPID_POLL_MS", "0")
-            .env_remove("CCTING_NO_DAEMON")
-            .env_remove("CCTING_MCP_TOOLS");
-        command
-    }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        let mut child = self.command(&["daemon", "--stop"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("start daemon --stop");
-        let deadline = Instant::now() + Duration::from_secs(60);
-        loop {
-            if child.try_wait().expect("poll daemon --stop").is_some() {
-                break;
-            }
-            if Instant::now() >= deadline {
-                let _ = child.kill();
-                let _ = child.wait();
-                // A test already failing is unwinding: a second panic would abort the whole binary.
-                if !std::thread::panicking() {
-                    panic!("daemon --stop did not exit within 60 seconds");
-                }
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
-    }
-}
 
 /// `orphans <args>` run from `/` with a machine server of its own.
 fn run(args: &[&str]) -> (i32, String, String) {
     let state = TempDir::new("cli-orphans-state");
-    let server = Server { state: state.path.clone() };
-    let output = server.command(&[&["orphans"][..], args].concat()).output().unwrap();
+    let server = crate::process::State::new(&state.path);
+    let output = server.command(Path::new("/")).env_remove("CCTING_MCP_TOOLS").arg("orphans").args(args).output().unwrap();
     (output.status.code().unwrap(), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap())
 }
 

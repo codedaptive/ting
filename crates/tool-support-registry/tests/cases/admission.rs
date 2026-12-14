@@ -2,7 +2,8 @@ use serde_json::Value;
 use project_fake::Table;
 use std::path::Path;
 use std::sync::Arc;
-use tool_protocol::{RepoAnchor, ToolCall};
+use root_api::RepoAnchor;
+use tool_protocol::ToolCall;
 
 pub fn wire_call(path: &Path, anchor: &Path, args: Value, projects: &Arc<Table>) -> ToolCall {
     ToolCall {

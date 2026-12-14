@@ -2,7 +2,7 @@
 
 use blast_store_api::BlastNode;
 use super::{hub_label, Area, AreaTests};
-use shared::locale_compare;
+use shared_text::locale_compare;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// A seed's name and how it ranks as the area's hub.

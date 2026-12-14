@@ -12,7 +12,30 @@ The [project contracts](../tool-protocol/CONDITIONS.md#open-project) run in test
 - Seeding an overlay exposes the supplied ids in the merged project → tests/projects.rs::overlay_project
 
 - over_base accepts an empty changed-id list without losing the base → tests/projects.rs::unchanged_overlay
-- The handle exposes the configured search failure → tests/projects.rs::failed_search
+
+- FakeProject::seeded with seeded rows agrees across traversal, graph, search and source reads → tests/project.rs::live_views
+- FakeProject::new with zero writes and no sidecar gives an unrecorded index → tests/project.rs::first_build
+- FakeProject::stamp changes completion without replacing the index → tests/project.rs::live_views
+- FakeProject::finish publishes new rows and completes the first job → tests/project.rs::first_build
+- An empty replacement clears all views and preserves the sidecar → tests/project.rs::live_views
+- A second replacement fails without advancing writes → tests/project.rs::live_views
+- Table::register separates roots and folders and records rejected opens → tests/project.rs::selected_folders
+- Registering a replacement changes only the selected entry → tests/project.rs::selected_folders
+- node preserves identity, language and source location → tests/project.rs::live_views
+- record hashes nonempty text and records its byte count → tests/project.rs::live_views
+- record accepts empty files without symbols → tests/project.rs::first_build
+- edge retains the call site and object evidence → tests/project.rs::first_build
+- edge omits non-object evidence → tests/project.rs::first_build
+- Observed runs the node and edge contracts with failures disabled → tests/project.rs::observed_reads
+- Observed records frontiers and document lookups even when a selected lookup fails → tests/project.rs::observed_reads
+- FakeProject::put creates and replaces bytes in memory without a disk write or index change → tests/project.rs::working_copy
+- Observed seeds once and respects later deletions → tests/project.rs::observed_reads
+- pending_call registers one pending edit at the given root and preserves the arguments → tests/project.rs::pending_edit
+- revert_edit removes one pending file, then reports zero when absent → tests/project.rs::pending_edit
+- revert_edit reports an error for an unremovable edit → tests/project.rs::pending_edit
+- Table::at registers only the supplied root in the default and alternate folders → tests/projects.rs::opens
+- Publishing a new overlay preserves the base and layer ids → tests/projects.rs::overlay_project
+- search_mut exposes failures on both initial and replacement snapshots → tests/projects.rs::failed_search
 
 The [tool protocol contracts](../tool-protocol/CONDITIONS.md) also run against these session fixtures.
 
@@ -34,14 +57,15 @@ The [tool protocol contracts](../tool-protocol/CONDITIONS.md) also run against t
 - Select the configured folder, skipping a root registered only in the default folder → tests/table.rs::selects_only_the_serving_folder_without_opening
 - Selection records no opens → tests/table.rs::selects_only_the_serving_folder_without_opening
 
-- A linked checkout is admitted → tests/table.rs::linked_and_nested_checkouts
-- Reject a nested checkout with an independent store → tests/table.rs::linked_and_nested_checkouts
-- Borrowing a linked index identifies both trees → tests/table.rs::linked_and_nested_checkouts
-- A builder stops at the nested checkout → tests/table.rs::linked_and_nested_checkouts
+- A linked checkout shares the main store → tests/table.rs::linked_and_nested_checkouts
+- A nested checkout has an independent store → tests/table.rs::linked_and_nested_checkouts
+- A nested file belongs to the inner checkout → tests/table.rs::linked_and_nested_checkouts
 
 - A symbol keeps the supplied name and spans three more lines → tests/projects.rs::graph_rows_and_sources_agree
 - graph_files counts definitions once per distinct path → tests/projects.rs::graph_rows_and_sources_agree
 - graph_project gives all records matching empty sources → tests/projects.rs::graph_rows_and_sources_agree
 - source_project preserves supplied UTF-8 bytes and newlines → tests/projects.rs::graph_rows_and_sources_agree
-- source_record hashes the supplied text → tests/projects.rs::graph_rows_and_sources_agree
+- record hashes the supplied text → tests/projects.rs::graph_rows_and_sources_agree
 - pending_project counts an edit until the indexed bytes return → tests/projects.rs::graph_rows_and_sources_agree
+- restore_pending clears the registered edit → tests/project.rs::pending_edit
+- restore_pending rejects an absent path → tests/project.rs::pending_edit

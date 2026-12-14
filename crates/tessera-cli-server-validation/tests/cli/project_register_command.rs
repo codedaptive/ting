@@ -12,7 +12,7 @@ use ::cli_support_terminal::ASCII_GLYPHS;
 use ::server_core_projects::projects::OpenProjects;
 use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host_builder::builder::{BuilderOnDemand, ProjectBuilder};
+use ::server_host_builder::builder::BuilderOnDemand;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 use std::path::{Path, PathBuf};
@@ -34,26 +34,25 @@ pub(crate) fn worktree(tag: &str) -> (Repo, PathBuf) {
 /// A machine server on a state dir, served by this process with the built binary as its builder; dropping it
 /// stops the server and then the builder, also when a row panics.
 struct RunningServer {
-    daemon: Daemon,
-    builder: Arc<BuilderOnDemand>,
+    _daemon: crate::process::RunningDaemon,
+    _builder: crate::running_builder::RunningBuilder,
+    _guard: crate::process::State,
 }
 
 impl RunningServer {
     fn start(state: &Path) -> Self {
         std::fs::create_dir_all(state).unwrap();
+        let guard = crate::process::State::new(state);
         let builder = Arc::new(BuilderOnDemand::new(Path::new(env!("CARGO_BIN_EXE_ccting-accept")), state));
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
         // The command replaces a server of another version, so this one carries the binary's own.
         let daemon = Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, state).unwrap(), engine, env!("CARGO_PKG_VERSION"), None).unwrap();
-        Self { daemon, builder }
-    }
-}
-
-impl Drop for RunningServer {
-    fn drop(&mut self) {
-        self.daemon.stop();
-        self.builder.stop();
+        Self {
+            _daemon: crate::process::RunningDaemon(daemon),
+            _builder: crate::running_builder::RunningBuilder(builder),
+            _guard: guard,
+        }
     }
 }
 
