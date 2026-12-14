@@ -1672,6 +1672,7 @@ dependencies = [
 name = "cli-registry"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "cli-host",
  "cli-index",
  "cli-nav",
@@ -1679,6 +1680,7 @@ dependencies = [
  "index-status",
  "persistence-kit",
  "project-fake",
+ "repo-state-worktrees",
  "resolve-base-store",
  "resolve-paths",
  "search",
@@ -1686,21 +1688,31 @@ dependencies = [
  "server-core",
  "server-core-tools",
  "shared",
+ "shared-git",
  "source-files",
  "store",
+ "store-tails",
  "tool-blast",
  "tool-changed",
  "tool-explore",
  "tool-grep",
  "tool-nav",
  "tool-node",
- "tool-orphans",
+ "tool-orphans-handler",
+ "tool-orphans-inline-check",
+ "tool-orphans-io",
+ "tool-orphans-model",
+ "tool-orphans-orphaned-by",
+ "tool-orphans-reachable",
+ "tool-orphans-references",
+ "tool-orphans-store",
  "tool-parse-check",
  "tool-protocol",
  "tool-refactor",
  "tool-status",
  "tool-support",
  "tool-support-arguments",
+ "tool-support-checkpoint",
  "tool-support-edges",
  "tool-support-folder",
  "tool-suspects",
@@ -8260,6 +8272,7 @@ name = "source-files"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "graph-disk",
  "serde_json",
  "shared",
  "shared-files",
@@ -8315,6 +8328,7 @@ name = "source-memory"
 version = "1.0.0"
 dependencies = [
  "shared-model",
+ "shared-paths",
  "source-api",
  "source-data",
  "source-model",
@@ -8863,6 +8877,7 @@ dependencies = [
  "cli-host-server",
  "cli-index-maintenance",
  "cli-nav-server",
+ "cli-registry",
  "cli-support-server",
  "cli-support-terminal",
  "extract",
@@ -8922,7 +8937,6 @@ dependencies = [
  "tool-explore",
  "tool-nav",
  "tool-node",
- "tool-orphans",
  "tool-protocol",
  "tool-support",
  "vcs-worktree",
@@ -9112,12 +9126,14 @@ dependencies = [
  "source-files-limits",
  "source-model",
  "store",
+ "store-tails",
  "tool-blast",
  "tool-explore",
  "tool-grep",
  "tool-nav",
  "tool-node",
  "tool-orphans",
+ "tool-orphans-store",
  "tool-protocol",
  "tool-status",
  "tool-support",
@@ -9917,7 +9933,6 @@ dependencies = [
  "tool-orphans-freshness",
  "tool-orphans-handler",
  "tool-orphans-inline-check",
- "tool-orphans-io",
  "tool-orphans-mentions",
  "tool-orphans-model",
  "tool-orphans-orphaned-by",
@@ -9928,43 +9943,55 @@ dependencies = [
  "tool-orphans-report",
  "tool-orphans-rules",
  "tool-orphans-run",
- "tool-orphans-store",
+]
+
+[[package]]
+name = "tool-orphans-fake"
+version = "1.0.0"
+dependencies = [
+ "graph-data",
+ "regex",
+ "tool-orphans-model",
 ]
 
 [[package]]
 name = "tool-orphans-find"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "serde_json",
- "store",
+ "tool-orphans-fake",
  "tool-orphans-graph",
  "tool-orphans-mentions",
  "tool-orphans-model",
  "tool-orphans-report",
  "tool-orphans-rules",
- "tool-support",
+ "tool-support-diff",
 ]
 
 [[package]]
 name = "tool-orphans-freshness"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "shared",
- "source-files-limits",
+ "source-api",
+ "source-memory",
  "source-model",
- "store",
- "tool-support",
+ "tool-orphans-fake",
+ "tool-orphans-model",
+ "tool-support-diff",
 ]
 
 [[package]]
 name = "tool-orphans-graph"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "regex",
- "store",
+ "tool-orphans-fake",
  "tool-orphans-model",
  "tool-orphans-parse",
- "tool-support",
 ]
 
 [[package]]
@@ -9974,22 +10001,22 @@ dependencies = [
  "ccvcslib",
  "graph-api",
  "project-fake",
- "repo-state-worktrees",
  "serde_json",
- "server-core-allowlist",
- "server-core-projects",
  "shared",
- "shared-git",
- "store",
- "tool-orphans-io",
+ "store-types",
+ "tool-orphans-fake",
  "tool-orphans-model",
  "tool-orphans-render",
  "tool-orphans-report",
  "tool-orphans-run",
- "tool-orphans-store",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-completeness",
+ "tool-support-registry",
+ "tool-support-state",
+ "vcs-fake",
 ]
 
 [[package]]
@@ -9999,12 +10026,11 @@ dependencies = [
  "extract",
  "graph",
  "project-fake",
- "repo-state-worktrees",
  "serde_json",
  "shared",
- "tool-orphans-io",
+ "tool-orphans-fake",
+ "tool-orphans-model",
  "tool-orphans-references",
- "tool-orphans-store",
  "tool-orphans-verdict",
  "tool-protocol",
  "tool-support",
@@ -10015,14 +10041,16 @@ name = "tool-orphans-io"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "graph",
+ "graph-api",
  "project-fake",
  "shared",
- "store",
+ "shared-model",
+ "source-api",
+ "source-data",
+ "source-memory",
  "tool-orphans-model",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-grep",
  "vcs-fake",
  "vcs-steps",
 ]
@@ -10038,33 +10066,33 @@ dependencies = [
 name = "tool-orphans-model"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "serde_json",
- "shared",
- "store",
- "tool-support",
+ "shared-model",
 ]
 
 [[package]]
 name = "tool-orphans-orphaned-by"
 version = "1.0.0"
 dependencies = [
- "graph",
+ "graph-api",
+ "graph-reader",
  "project-fake",
- "repo-state-worktrees",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
+ "tool-orphans-fake",
  "tool-orphans-find",
  "tool-orphans-graph",
- "tool-orphans-io",
  "tool-orphans-mentions",
  "tool-orphans-model",
  "tool-orphans-report",
  "tool-orphans-rules",
- "tool-orphans-store",
  "tool-protocol",
- "tool-support",
- "tool-support-project",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-state",
+ "tool-support-xiu",
 ]
 
 [[package]]
@@ -10081,71 +10109,79 @@ dependencies = [
 name = "tool-orphans-reachable"
 version = "1.0.0"
 dependencies = [
- "graph",
+ "graph-api",
  "project-fake",
- "repo-state-worktrees",
  "resolve-base-store",
  "resolve-paths",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
+ "tool-orphans-fake",
  "tool-orphans-graph",
- "tool-orphans-io",
  "tool-orphans-model",
  "tool-orphans-rules",
- "tool-orphans-store",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-edges",
+ "tool-support-folder",
+ "tool-support-state",
+ "tool-support-xiu",
 ]
 
 [[package]]
 name = "tool-orphans-references"
 version = "1.0.0"
 dependencies = [
- "graph",
+ "graph-api",
  "project-fake",
- "repo-state-worktrees",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
+ "shared-text",
  "strip-comments",
+ "tool-orphans-fake",
  "tool-orphans-graph",
- "tool-orphans-io",
  "tool-orphans-mentions",
  "tool-orphans-model",
  "tool-orphans-rules",
- "tool-orphans-store",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-state",
+ "tool-support-xiu",
 ]
 
 [[package]]
 name = "tool-orphans-render"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "serde_json",
- "store",
  "tool-orphans-report",
- "tool-support",
+ "tool-support-completeness",
+ "tool-support-state",
 ]
 
 [[package]]
 name = "tool-orphans-report"
 version = "1.0.0"
 dependencies = [
- "store",
- "tool-support",
+ "graph-data",
 ]
 
 [[package]]
 name = "tool-orphans-rules"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "regex",
- "store",
+ "serde_json",
+ "shared-model",
+ "tool-orphans-fake",
  "tool-orphans-graph",
  "tool-orphans-model",
- "tool-support",
+ "tool-support-edges",
 ]
 
 [[package]]
@@ -10153,15 +10189,22 @@ name = "tool-orphans-run"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "graph-api",
+ "graph-memory",
  "serde_json",
- "shared",
- "source-files",
- "store",
+ "shared-model",
+ "source-api",
+ "source-memory",
+ "tool-orphans-fake",
  "tool-orphans-find",
  "tool-orphans-freshness",
  "tool-orphans-model",
  "tool-orphans-report",
- "tool-support",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-diff",
+ "tool-support-edges",
+ "tool-support-folder",
  "vcs-fake",
  "vcs-steps",
 ]
@@ -10170,11 +10213,13 @@ dependencies = [
 name = "tool-orphans-store"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
+ "store-tails",
  "tool-orphans-model",
- "tool-support",
+ "tool-support-edges",
 ]
 
 [[package]]
