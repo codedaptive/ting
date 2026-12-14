@@ -1,7 +1,7 @@
 //! A shared lifecycle base dispatches only members it or an ancestor actually declares.
 use tool_protocol::ProjectHandle;
 use crate::MemberDeclaration;
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 use std::collections::HashSet;
 fn visit(
     project: &dyn ProjectHandle,

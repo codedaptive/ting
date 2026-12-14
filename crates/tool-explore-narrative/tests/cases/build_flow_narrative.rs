@@ -1,26 +1,22 @@
-use store::StoreError;
+use shared_model::{Node, NodeKind};
+use graph_reader::contracts::rows::t_node;
+use graph_api::GraphError;
 use tool_protocol::ProjectHandle;
-use tool_explore_flow::{resolve_named_flow, ExploreFlow};
+use tool_explore_flow::ExploreFlow;
 use tool_explore_narrative::*;
-use tool_support_project::test_project::TestProject;
+use explore_fixtures::indexed_source;
 #[test]
-fn single_token_and_empty_narrative_exits_still_propagate_pending_errors() {
+fn empty_narrative_propagates_pending_errors() {
     let project = project_fake::FakeProject::new("/fixture");
-    project.record_error(StoreError::ReadOnly.into());
+    project.record_error(GraphError::ReadOnly);
     assert!(build_flow_narrative(&project, &mut ExploreFlow::default(), None, false).is_err());
-    project.record_error(StoreError::ReadOnly.into());
-    assert!(resolve_named_flow(&project, "alpha", None).is_err());
 }
 #[test]
 fn the_narrative_forwards_the_trusted_capability_to_runtime_boundaries() {
-    let node = crate::explore_render_fixture_tests::sym("alpha", 1, 3);
-    let fixture = TestProject::with_rows("narrative-capability", &[node.clone()], &[], &[], false);
-    std::fs::write(
-        fixture.root().join("a.ts"),
-        "function alpha(action) {\n  this.handlers[action.type](action);\n}",
-    )
-    .unwrap();
-    let project = fixture.open();
+    let node = Node { file_path: "a.ts".into(), end_line: 3, ..t_node("alpha", NodeKind::Function) };
+    let tree = indexed_source(&node, explore_fixtures::DYNAMIC_SOURCE);
+    let mut project = project_fake::FakeProject::with_rows(&tree.dir.path, &tree.rows()).unwrap();
+    project.sources.insert(tree.path, tree.text, tree.record.modified_at);
     let flow = || ExploreFlow {
         tokens: vec!["alpha".into(), "other".into()],
         named: vec![node.clone()],

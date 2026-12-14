@@ -2,7 +2,7 @@
 //! line ends with its uncertainty marks (SPEC rule 49).
 use tool_protocol::ProjectHandle;
 use crate::synth_edge_note;
-use shared::{Edge, Node, Provenance};
+use shared_model::{Edge, Node, Provenance};
 use std::collections::{HashMap, HashSet};
 use tool_explore_flow::{flow_edge_marks, ExploreFlow};
 use tool_explore_gather::is_low_value_file;

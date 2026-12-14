@@ -1,6 +1,6 @@
 //! Interface signatures are members of a shape, not callable implementations.
 use tool_protocol::ProjectHandle;
-use shared::{EdgeKind, Node, NodeKind};
+use shared_model::{EdgeKind, Node, NodeKind};
 pub fn is_interface_owned_member(project: &dyn ProjectHandle, node: &Node) -> bool {
     matches!(node.kind, NodeKind::Method | NodeKind::Property)
         && project

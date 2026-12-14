@@ -1,5 +1,5 @@
 //! A fold discards its unserved remainder from both completeness and history; pointers retain only proof.
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::FileSection;
 use tool_explore_dedup::{format_back_reference, merge_ranges, symbols_in_spans};
 use tool_explore_parts::BuiltSource;

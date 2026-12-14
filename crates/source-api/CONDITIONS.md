@@ -16,6 +16,12 @@ same named generic function in source_api::contracts.
 - path_within_root rejects a dangling link → tests/contract.rs::links
 - path_within_root rejects an existing target outside the root → tests/contract.rs::links
 - read_unbounded_source follows a file link → tests/contract.rs::links
+- entry_missing reports an absent leaf → tests/contract.rs::reads
+- entry_missing reports a parent replaced by a file → tests/contract.rs::reads
+- entry_missing rejects a present file or directory → tests/contract.rs::reads
+- entry_missing rejects invalid path spellings → tests/contract.rs::reads
+- entry_missing treats a dangling link as present → tests/contract.rs::links
+- entry_missing treats a link outside the root as present → tests/contract.rs::links
 - stat returns the byte length and the modification time used by the read → tests/contract.rs::reads
 - stat rejects a directory as InvalidInput → tests/contract.rs::reads
 - stat reports a missing path as NotFound → tests/contract.rs::reads

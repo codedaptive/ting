@@ -18,3 +18,11 @@ The shared trait conditions are in ../source-api/CONDITIONS.md.
 - track leaves root exclusions in force → tests/contract.rs::git_tree
 - symlink resolves file targets for reads and discovery → tests/contract.rs::links
 - symlink leaves missing targets unreadable and outside discovery → tests/contract.rs::links
+- A cycle fails the read while a dangling link remains missing → tests/contract.rs::cyclic_links_fail
+- A NUL in a path fails before lookup → tests/contract.rs::invalid_spelling
+- overwrite updates the bytes, size and timestamp seen through a shared reader → tests/overwrite.rs::open_tree_observes_edits_through_links
+- overwrite follows a link without replacing it → tests/overwrite.rs::open_tree_observes_edits_through_links
+- overwrite rejects a directory → tests/overwrite.rs::edits_require_an_existing_file
+- overwrite rejects a missing file without creating it → tests/overwrite.rs::edits_require_an_existing_file
+- overwrite rejects a NUL in the path → tests/overwrite.rs::edits_require_an_existing_file
+- overwrite reports a link cycle → tests/overwrite.rs::edits_require_an_existing_file

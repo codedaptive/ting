@@ -1,5 +1,5 @@
 //! Dedup requires host opt-in: a socket need not be a conversation boundary.
-use ::search::search::is_js_whitespace;
+use ::search_text::is_js_whitespace;
 
 /// Match the host's JavaScript trim/lowercase policy; Rust's `trim` treats NEL and BOM differently.
 pub fn explore_dedup_enabled(value: Option<&str>) -> bool {

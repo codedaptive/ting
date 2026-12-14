@@ -1,5 +1,5 @@
 //! File and import bookkeeping are excluded except the named COBOL include entries the gather admitted.
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 use tool_explore_budget::RenderContext;
 use tool_explore_notes::ExploreWantedSpan;

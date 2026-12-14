@@ -1,6 +1,6 @@
 //! Read the family evidence before admission; only indexed hierarchy edges establish polymorphic redundancy.
 use crate::AdaptiveRoles;
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 use tool_explore_budget::RenderContext;
 use tool_explore_rank::ExploreFileGroup;
 pub(crate) fn collect_adaptive_roles<'a>(

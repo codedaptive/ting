@@ -5,8 +5,7 @@ use tool_explore_flow::ExploreFlow;
 use tool_explore_summary::ExplorePrefix;
 #[test]
 fn history_requires_the_same_disk_bytes_in_a_surviving_section() {
-    let fixture = project();
-    let project = fixture.open();
+    let project = project();
     let g = gather();
     let flow = ExploreFlow::default();
     for variant in ["source", "changed", "signature", "pointer"] {
@@ -56,15 +55,14 @@ fn a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
         false,
     )
     .unwrap();
-    assert!(::search::search::js_length(&answer.text) <= 19_500);
+    assert!(::search_text::js_length(&answer.text) <= 19_500);
     assert!(answer.text.contains("output truncated to budget"));
     assert!(answer.emission.files.is_empty());
     assert!(!answer.text.contains("```"));
 }
 #[test]
 fn prepended_flow_is_budgeted_and_its_summary_is_filled_at_the_carried_slot() {
-    let fixture = project();
-    let project = fixture.open();
+    let project = project();
     let g = gather();
     let flow = ExploreFlow::default();
     let ctx = context(&project, &g, &flow);

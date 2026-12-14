@@ -1,8 +1,8 @@
 //! Conventional exact names precede ranked candidates, all verified by normalized containment.
 use tool_protocol::ProjectHandle;
 use crate::{BoundaryCandidate, BoundaryShortlist};
-use search::search::scoring::normalize_name_token;
-use shared::{EdgeKind, Node, NodeKind};
+use search_scoring::normalize_name_token;
+use shared_model::{EdgeKind, Node, NodeKind};
 use std::collections::HashSet;
 pub(crate) fn shortlist_boundary_candidates(
     project: &dyn ProjectHandle,

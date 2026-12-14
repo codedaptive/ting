@@ -1,6 +1,6 @@
 use tool_protocol::ProjectHandle;
 use crate::ExploreFileGroup;
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 use std::collections::{HashMap, HashSet};
 use tool_explore_gather::{is_type_kind, ExploreGather};
 use tool_support_focus::in_focus;

@@ -1,32 +1,21 @@
 use ::tool_support::checkpoint::fresh_checkpoint;
 use ::tool_support::project::test_project::TestProject;
-use ::tool_protocol::{FreshSync, FreshSyncError};
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use ::tool_protocol::FreshSyncError;
 
 mod integration {
     use super::*;
 
-    #[derive(Default)]
-    struct RecordingSync(Mutex<Vec<PathBuf>>);
-
-    impl FreshSync for RecordingSync {
-        fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-            self.0.lock().unwrap().push(root.to_path_buf());
-            std::fs::remove_file(root.join("pending.rs")).unwrap();
-            Ok(1)
-        }
-    }
+    use project_fake::session::{remove_pending, RecordingSync};
 
     fn rit_fresh_checkpoint_syncs_pending_root_and_remeasures() {
         let project = TestProject::new("fresh-checkpoint-sync", &[], false);
         std::fs::write(project.root().join("pending.rs"), "fn pending() {}\n").unwrap();
-        tool_protocol::contracts::fresh_sync::paths(&RecordingSync::default(), project.root(), &[], Err(FreshSyncError::NoBuilder));
-        let sync = RecordingSync::default();
+        tool_protocol::contracts::fresh_sync::paths(&RecordingSync::new(remove_pending), project.root(), &[], Err(FreshSyncError::NoBuilder));
+        let sync = RecordingSync::new(remove_pending);
 
         let checkpoint = fresh_checkpoint(&project.open(), Some(&sync));
 
-        assert_eq!(*sync.0.lock().unwrap(), vec![project.root().to_path_buf()]);
+        assert_eq!(*sync.roots.lock().unwrap(), vec![project.root().to_path_buf()]);
         assert_eq!(checkpoint.pending, Some(0));
         assert!(checkpoint.fresh);
         assert_eq!(checkpoint.sync_error, None);
@@ -79,11 +68,11 @@ mod integration {
 
     fn rit_fresh_checkpoint_does_not_sync_when_nothing_is_pending() {
         let project = TestProject::new("fresh-checkpoint-empty", &[], false);
-        let sync = RecordingSync::default();
+        let sync = RecordingSync::new(remove_pending);
 
         let checkpoint = fresh_checkpoint(&project.open(), Some(&sync));
 
-        assert!(sync.0.lock().unwrap().is_empty());
+        assert!(sync.roots.lock().unwrap().is_empty());
         assert_eq!(checkpoint.pending, Some(0));
         assert!(checkpoint.fresh);
     }

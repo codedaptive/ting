@@ -1,6 +1,6 @@
 //! Adaptive signatures use normalised whitespace; full and windowed body parts remain disk-exact.
 use crate::build_adaptive_source;
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_budget::{FileBudget, RenderContext};
 use tool_explore_notes::file_section_header;
 use tool_explore_parts::{dedupe_source_parts, wanted_from_nodes, BuiltSource};

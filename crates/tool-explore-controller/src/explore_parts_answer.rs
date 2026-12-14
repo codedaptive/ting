@@ -4,7 +4,7 @@ use crate::explore_parts::Settled;
 use tool_protocol::ToolResult;
 use std::cell::RefCell;
 use std::path::Path;
-use store::StateRead;
+use store_types::StateRead;
 use tool_explore_session::ExploreEmission;
 use tool_support_answers::{one_state_text_with_folder, stale_with_moved, OneStateAnswer};
 use tool_support_arguments::tool_failure;

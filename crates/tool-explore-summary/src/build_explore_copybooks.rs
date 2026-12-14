@@ -1,6 +1,6 @@
 //! Named COBOL includes are a location list, not fabricated static call edges.
 use tool_protocol::ProjectHandle;
-use graph::graph::cobol_copybooks::{find_named_copybooks, MAX_COPYBOOK_INCLUDES};
+use graph_copybooks::{find_named_copybooks, MAX_COPYBOOK_INCLUDES};
 use tool_support_focus::in_focus;
 pub(crate) fn build_explore_copybooks(
     project: &dyn ProjectHandle,

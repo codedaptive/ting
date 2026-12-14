@@ -17,6 +17,12 @@ impl SourceRead for DiskSource {
         source_files_limits::stat(path)
     }
 
+    fn entry_missing(&self, path: &Path) -> bool {
+        use std::io::ErrorKind;
+        std::fs::symlink_metadata(path)
+            .is_err_and(|e| matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory))
+    }
+
     fn path_within_root(&self, root: &Path, file: &str) -> Option<std::path::PathBuf> {
         graph_disk::path_within_root(root, file)
     }

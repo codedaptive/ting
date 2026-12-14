@@ -1,6 +1,6 @@
 //! One explore call's candidate evidence, never shared between sessions.
-use graph::graph::traversal::Subgraph;
-use search::search::paths::QueryLineAnchor;
+use graph_traversal::Subgraph;
+use search_paths::QueryLineAnchor;
 use std::collections::{HashMap, HashSet};
 use tool_explore_session::ExploreLineRange;
 pub struct ExploreGather {

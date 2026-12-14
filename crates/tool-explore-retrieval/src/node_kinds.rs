@@ -1,6 +1,6 @@
 //! Choose the definition kinds for ordinary and full-text matches.
 use crate::FindRelevantContextOptions;
-use shared::NodeKind;
+use shared_model::NodeKind;
 
 impl FindRelevantContextOptions {
     pub(super) fn ordinary_node_kinds(&self) -> &[NodeKind] {

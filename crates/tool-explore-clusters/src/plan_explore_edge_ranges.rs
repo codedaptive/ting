@@ -1,6 +1,6 @@
 use crate::ExploreRange;
-use ::shared::{Edge, Node};
-use graph::graph::traversal::Subgraph;
+use ::shared_model::{Edge, Node};
+use graph_traversal::Subgraph;
 use std::collections::HashSet;
 use tool_explore_budget::RenderContext;
 use tool_explore_gather::is_c_member_type_edge;
@@ -32,7 +32,7 @@ pub(super) fn plan_edge_ranges_over(
             let Some(line) = e.line.filter(|&line| line > 0 && line <= line_count) else {
                 continue;
             };
-            if e.kind == ::shared::EdgeKind::Contains
+            if e.kind == ::shared_model::EdgeKind::Contains
                 || is_c_member_type_edge(n, e.kind)
                 || !edge_lines.insert((line, e.target.clone()))
             {

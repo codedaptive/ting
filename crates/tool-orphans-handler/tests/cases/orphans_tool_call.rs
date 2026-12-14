@@ -18,7 +18,8 @@ fn orphans_definition_includes_answer_checkpoint_properties() {
 // Pin the root through trusted session context. Normal root selection probes a physical index.
 mod integration {
     use super::*;
-    use tool_protocol::{FreshSync, FreshSyncError, ProjectHandle, Projects, RepoAnchor, SessionCall, ToolCall, ToolListing};
+    use tool_protocol::{ProjectHandle, Projects, RepoAnchor, SessionCall, ToolCall};
+    use project_fake::session::{remove_pending, Listing, RecordingSync};
     use shared::test_repo::git;
     use shared::test_support::TempDir;
     use project_fake::FakeProject;
@@ -27,10 +28,6 @@ mod integration {
     use std::sync::{Arc, Mutex};
 
     struct Fixture;
-
-    impl ToolListing for Fixture {
-        fn is_listed(&self, name: &str) -> bool { name == "orphans" }
-    }
 
     impl Projects for Fixture {
         fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
@@ -45,16 +42,7 @@ mod integration {
         }
     }
 
-    #[derive(Default)]
-    struct RecordingSync(Mutex<Vec<PathBuf>>);
-
-    impl FreshSync for RecordingSync {
-        fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-            self.0.lock().unwrap().push(root.to_path_buf());
-            std::fs::remove_file(root.join("pending.rs")).unwrap();
-            Ok(1)
-        }
-    }
+    const LISTING: Listing<'static> = Listing(&["orphans"]);
 
     fn fresh_fixture() -> (TempDir, PathBuf, ToolCall, OrphansTool) {
         let tmp = TempDir::new("orphans-fresh-route");
@@ -78,19 +66,19 @@ mod integration {
     #[test]
     fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &fresh_fixture().1,
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::new(remove_pending), &fresh_fixture().1,
             std::time::Duration::ZERO, Ok(1));
-        let sync = RecordingSync::default();
+        let sync = RecordingSync::new(remove_pending);
         let slot = Mutex::new(None);
         tool_protocol::contracts::projects(&Fixture, &root);
-        tool_protocol::contracts::tool_listing(&Fixture, &["orphans"]);
-        let session = SessionCall::new(&slot, true, &Fixture).with_cli_index_root(&root).with_fresh_sync(&sync);
+        tool_protocol::contracts::tool_listing(&LISTING, &["orphans"]);
+        let session = SessionCall::new(&slot, true, &LISTING).with_cli_index_root(&root).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
         let text = &result.content[0].text;
         assert!(!result.is_error, "{text}");
-        assert_eq!(*sync.0.lock().unwrap(), vec![root]);
+        assert_eq!(*sync.roots.lock().unwrap(), vec![root]);
         assert!(text.lines().next().unwrap().starts_with("orphans — "), "{text}");
         assert!(text.contains("added symbols: 0"), "{text}");
         let last = text.lines().last().unwrap();
@@ -101,7 +89,7 @@ mod integration {
     fn fresh_route_without_sync_reports_read_only() {
         let (_tmp, root, call, tool) = fresh_fixture();
         let slot = Mutex::new(None);
-        let session = SessionCall::new(&slot, false, &Fixture).with_cli_index_root(&root);
+        let session = SessionCall::new(&slot, false, &LISTING).with_cli_index_root(&root);
         let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);

@@ -11,6 +11,7 @@ measurements = []
 [dev-dependencies]
 store-tails = { path = "../store-tails" }
 tool-orphans-store = { path = "../tool-orphans-store" }
+project-fake = { path = "../project-fake" }
 graph-memory = { path = "../graph-memory" }
 graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }

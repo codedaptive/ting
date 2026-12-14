@@ -2,7 +2,7 @@
 use crate::{
     adaptive_eligible, emit_adaptive_source, rank_adaptive_bodies, select_adaptive_bodies, AdaptiveSource,
 };
-use shared::NodeKind;
+use shared_model::NodeKind;
 use tool_explore_budget::{FileBudget, RenderContext};
 use tool_explore_rank::ExploreFileGroup;
 use tool_explore_source::{source_line_cost, SourceView};

@@ -23,6 +23,11 @@ pub fn reads<S: SourceRead + ?Sized>(source: &S, root: &Path) {
             (stat.size <= MAX_SOURCE_FILE_SIZE_BYTES).then_some(expected)
         );
     }
+    assert!(!source.entry_missing(root));
+    assert!(!source.entry_missing(&root.join("empty")));
+    assert!(source.entry_missing(&root.join("missing")));
+    assert!(source.entry_missing(&root.join("empty/child")));
+    assert!(!source.entry_missing(&root.join("bad\0path")));
     assert_eq!(source.path_within_root(root, ".."), None);
     assert_eq!(source.path_within_root(root, "missing"), None);
     for (path, error) in [

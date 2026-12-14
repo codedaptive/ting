@@ -63,6 +63,8 @@ pub fn links(source: &(impl SourceDiscovery + SourceRead + SourceScope), root: &
     assert_eq!(paths, ["alias.rs", "real.rs"]);
     let real = source.path_within_root(root, "real.rs").unwrap();
     assert_eq!(source.path_within_root(root, "alias.rs"), Some(real));
+    assert!(!source.entry_missing(&root.join("broken.rs")));
+    assert!(!source.entry_missing(&root.join("escape.txt")));
     assert_eq!(source.path_within_root(root, "broken.rs"), None);
     assert_eq!(source.path_within_root(root, "escape.txt"), None);
     assert_eq!(source.read_unbounded_source(&root.join("alias.rs")).unwrap(), b"target");

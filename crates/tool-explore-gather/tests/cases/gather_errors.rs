@@ -1,10 +1,9 @@
-use store::StoreError;
+use graph_api::GraphError;
 use tool_explore_gather::*;
-use tool_support_project::test_project::TestProject;
+use tool_protocol::ProjectHandle;
 #[test]
 fn an_empty_gather_does_not_turn_a_graph_failure_into_no_results() {
-    let fixture = TestProject::with_rows("gather-error", &[], &[], &[], false);
-    let project = fixture.open();
-    project.graph().record_error(StoreError::ReadOnly);
+    let project = project_fake::FakeProject::new("/fixture");
+    project.record_error(GraphError::ReadOnly);
     assert!(gather_explore(&project, "missingThing", 5, None).is_err());
 }

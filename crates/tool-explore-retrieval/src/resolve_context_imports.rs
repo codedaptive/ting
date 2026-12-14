@@ -1,7 +1,7 @@
 //! Imports and exports contribute their definitions, not unresolved declaration stubs.
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
-use shared::{EdgeKind, NodeKind};
+use shared_model::{EdgeKind, NodeKind};
 use std::collections::HashSet;
 pub(super) fn resolve_context_imports(project: &dyn ProjectHandle, results: Vec<SearchResult>) -> Vec<SearchResult> {
     let graph = project.reader();

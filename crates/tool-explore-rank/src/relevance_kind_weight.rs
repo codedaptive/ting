@@ -1,5 +1,5 @@
 //! Information value of one matched node, including uncorroborated weak declarations.
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 pub(crate) fn relevance_kind_weight(kind: NodeKind, signature_only: bool, isolated: bool) -> f64 {
     let weak = signature_only
         || matches!(

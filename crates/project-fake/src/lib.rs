@@ -1,4 +1,5 @@
 //! A project built entirely from in-memory rows and sources.
+pub mod session;
 mod table;
 pub use table::{open_fake_project, Table};
 
@@ -20,7 +21,7 @@ pub struct FakeProject {
     layer_ids: Option<Arc<Vec<String>>>,
     graph: MemoryGraph,
     reader: InMemoryGraph,
-    search: MemorySearch,
+    pub search: MemorySearch,
     error: Mutex<Option<GraphError>>,
     on_close: Option<Box<dyn FnOnce() + Send + Sync>>,
 }

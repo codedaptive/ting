@@ -2,7 +2,7 @@
 use crate::{
     cluster_focus_lines, note_cut_bodies, section_ranges_of, shrink_cluster, ClusterPlan, ExploreCluster,
 };
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_parts::{bare_section_text, dedupe_source_parts, ClusterRender};
 use tool_explore_source::window_to_ceiling;
 pub(crate) fn render_cluster(

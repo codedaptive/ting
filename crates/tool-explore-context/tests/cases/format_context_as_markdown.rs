@@ -1,6 +1,6 @@
 use crate::expand_context_tests::n;
-use graph::graph::traversal::Subgraph;
-use shared::NodeKind;
+use graph_traversal::Subgraph;
+use shared_model::NodeKind;
 use tool_explore_context::*;
 #[test]
 fn generated_entries_sort_last_and_related_generated_symbols_disappear() {

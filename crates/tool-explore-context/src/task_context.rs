@@ -1,7 +1,7 @@
 //! Structured context, independent of persistence and transport.
 use crate::{CodeBlock, ContextStats};
-use graph::graph::traversal::Subgraph;
-use shared::Node;
+use graph_traversal::Subgraph;
+use shared_model::Node;
 #[derive(Clone, Debug)]
 pub struct TaskContext {
     pub query: String,

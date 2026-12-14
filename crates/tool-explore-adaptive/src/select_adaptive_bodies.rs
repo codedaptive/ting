@@ -1,6 +1,6 @@
 //! Fund protected whole bodies first, then their windows, before spending any remainder on lower priorities.
 use crate::{AdaptiveBodies, AdaptiveBody};
-use shared::Node;
+use shared_model::Node;
 use tool_explore_budget::{RenderContext, ALLOCATION_POLICY};
 use tool_explore_parts::body_focus_lines;
 use tool_explore_session::ExploreLineRange;

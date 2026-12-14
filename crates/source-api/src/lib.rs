@@ -11,6 +11,9 @@ pub trait SourceRead {
     /// Return size and modification time, rejecting directories.
     fn stat(&self, path: &Path) -> io::Result<SourceStat>;
 
+    /// True only when the entry is gone, including a parent replaced by a file. A dangling link still exists.
+    fn entry_missing(&self, path: &Path) -> bool;
+
     /// Resolve an existing path under the root. Reject lexical escapes and links outside it.
     fn path_within_root(&self, root: &Path, file: &str) -> Option<std::path::PathBuf>;
 

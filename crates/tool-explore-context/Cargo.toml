@@ -4,13 +4,18 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-graph = { path = "../graph" }
-search = { path = "../search" }
+graph-hops = { path = "../graph-hops" }
+graph-traversal = { path = "../graph-traversal" }
+search-text = { path = "../search-text" }
 serde.workspace = true
 serde_json.workspace = true
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
 tool-explore-decimal = { path = "../tool-explore-decimal" }
 
 [dev-dependencies]
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }

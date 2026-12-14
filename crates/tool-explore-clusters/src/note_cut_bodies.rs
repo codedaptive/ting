@@ -53,7 +53,7 @@ pub(crate) fn note_cut_bodies(
                 if hole_end > end {
                     part.text.push_str(&elided_body_note(&plan.path, &host.name, end + 1, hole_end));
                 }
-                if ::search::search::js_length(&part.text) <= ::search::search::js_length(&p.text) {
+                if ::search_text::js_length(&part.text) <= ::search_text::js_length(&p.text) {
                     return part;
                 }
             }
