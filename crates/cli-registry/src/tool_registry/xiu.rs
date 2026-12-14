@@ -26,7 +26,7 @@ pub(super) fn register(registry: &mut ToolRegistry) {
             worktree_notice: false,
         },
     }));
-    registry.register(Box::new(ParseCheckTool));
+    registry.register(Box::new(ParseCheckTool(source_files::DiskSource)));
     registry.register(Box::new(ReferencesTool {
         project: ProjectTool {
             name: "references",

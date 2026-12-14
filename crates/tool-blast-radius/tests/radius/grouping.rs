@@ -9,7 +9,7 @@ fn existing_parents_absorb_children_before_deeper_groups_and_top_level_groups_st
     }
     let areas = |paths: &[&str]| {
         let diff = paths.iter().map(|p| changed(p)).collect();
-        blast_radius(&s, diff, "HEAD", None, false).unwrap().areas
+        blast_radius(&store_over(&s), diff, "HEAD", None, false).unwrap().areas
     };
     let folded = areas(&paths);
     assert_eq!(folded.len(), 5);
@@ -27,9 +27,9 @@ fn areas_rank_by_modules_reached_before_file_count_then_label() {
         s.nodes.push(node(file, file, "file", "L1-L2"));
     }
     s.nodes.push(node("consumer", "lib/s.rs", "function", "L1-L2"));
-    s.edges.push(edge("consumer", "small/f.rs", false));
+    s.edges.push(edge("consumer", "file:small/f.rs", false));
     let diff = files.iter().map(|p| changed(p)).collect();
-    let report = blast_radius(&s, diff, "HEAD", None, false).unwrap();
+    let report = blast_radius(&store_over(&s), diff, "HEAD", None, false).unwrap();
     let keys: Vec<_> = report.areas.iter().map(|a| a.key.as_str()).collect();
     assert_eq!(keys, ["small/", "big/", "y/", "z/"]);
 }

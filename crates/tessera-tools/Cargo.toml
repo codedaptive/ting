@@ -9,6 +9,8 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
+root-api = { path = "../root-api" }
+tool-grep-query = { path = "../tool-grep-query" }
 graph-memory = { path = "../graph-memory" }
 graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }

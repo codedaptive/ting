@@ -1,5 +1,5 @@
 use tool_blast_radius::{BlastReport, Impacted, Module};
-use tool_support::queries_shared::BlastNode;
+use tool_support_edges::BlastNode;
 
 pub fn node(id: &str, path: &str, kind: &str, span: &str) -> BlastNode {
     BlastNode {

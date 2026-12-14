@@ -3,16 +3,16 @@
 
 use super::CandidateRow;
 use serde_json::Value;
-use shared::{Edge, EdgeKind, Node};
+use shared_model::{Edge, EdgeKind, Node};
 use std::collections::{BTreeSet, HashMap};
-use store::{EdgeReads, NodeReads, StoreError};
-use tool_support::queries_shared::{edge_confidence, is_candidate_edge};
+use graph_api::{EdgeReads, NodeReads, GraphError};
+use tool_support_edges::{edge_confidence, is_candidate_edge};
 
 /// The candidate rows in the store's `edges.id` order (the fork's query sets no order). An edge whose caller or
 /// target node is missing is dropped, as the fork's inner joins drop it.
 /// The fork streams its rows; this reads every calls edge into memory once.
 /// Edges are first tested without their files (a superset of the final test), so only plausible endpoints are read.
-pub fn candidate_rows<R: NodeReads + EdgeReads + ?Sized>(reads: &R) -> Result<Vec<CandidateRow>, StoreError> {
+pub fn candidate_rows<R: NodeReads + EdgeReads + ?Sized>(reads: &R) -> Result<Vec<CandidateRow>, GraphError> {
     let edges: Vec<Edge> = reads
         .edges_of_kind(&[EdgeKind::Calls])?
         .into_iter()

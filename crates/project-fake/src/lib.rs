@@ -2,25 +2,31 @@
 mod table;
 pub use table::{open_fake_project, Table};
 
-use graph_api::{EdgeReads, FileReads, NodeReads, FileWrites, GraphError, MetadataWrites, StoreBatch};
+mod version;
+mod rows;
+mod observed;
+mod session;
+pub use rows::{edge, node, record};
+pub use observed::Observed;
+pub use session::{pending_call, Listing, RevertEdit};
+use version::Version;
+use graph_api::{GraphError, LayerStamps, MetadataWrites, StoreBatch};
 use graph_memory::MemoryGraph;
 use graph_reader::GraphReader;
-use graph_memory::InMemoryGraph;
 use search_api::SearchRead;
-use search_memory::MemorySearch;
 use source_memory::MemorySource;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use tool_protocol::ProjectHandle;
 
-/// One independent read-only fixture.
+/// A project with one initial snapshot and at most one published replacement.
 pub struct FakeProject {
     pub root: PathBuf,
     pub sources: MemorySource,
     layer_ids: Option<Arc<Vec<String>>>,
-    graph: MemoryGraph,
-    reader: InMemoryGraph,
-    search: MemorySearch,
+    initial: Version,
+    next: OnceLock<Version>,
+    base: Option<Arc<MemoryGraph>>,
     error: Mutex<Option<GraphError>>,
     on_close: Option<Box<dyn FnOnce() + Send + Sync>>,
 }
@@ -29,29 +35,55 @@ impl FakeProject {
     /// Build an empty project without opening the root.
     pub fn new(root: impl Into<PathBuf>) -> Self {
         Self {
-            root: root.into(), graph: MemoryGraph::default(), sources: MemorySource::default(),
-            reader: InMemoryGraph::default(), search: MemorySearch::default(), error: Mutex::default(),
+            root: root.into(), sources: MemorySource::default(), error: Mutex::default(),
+            initial: Version::default(), next: OnceLock::new(), base: None,
             layer_ids: None, on_close: None,
         }
     }
 
-    /// Seed graph, traversal and search from the same index batch.
+    /// Seed a completed first job without a search sidecar.
     pub fn with_rows(root: impl Into<PathBuf>, rows: &StoreBatch<'_>) -> Result<Self, GraphError> {
+        Self::seeded(root, rows, 1, false)
+    }
+
+    /// Build every view from the same rows, including an unrecorded job when writes is zero.
+    pub fn seeded(root: impl Into<PathBuf>, rows: &StoreBatch<'_>, writes: u64, sidecar: bool)
+        -> Result<Self, GraphError>
+    {
         let mut project = Self::new(root);
-        project.graph.write_batch(rows)?;
-        let ids: Vec<_> = rows.nodes.iter().map(|n| n.id.as_str()).collect();
-        let nodes = project.graph.nodes_by_ids(&ids)?;
-        project.reader = InMemoryGraph::new(nodes.clone(), project.graph.edges_of_kind(&[])?, project.graph.all_files()?);
-        project.search = MemorySearch::new(nodes);
-        project.graph.set_metadata(graph_data::status::WRITE_COUNT_KEY, "1", 1000)?;
-        project.graph.checkpoint();
+        project.initial = Version::build(rows, writes, sidecar)?;
         Ok(project)
     }
 
+    fn version(&self) -> &Version {
+        self.next.get().unwrap_or(&self.initial)
+    }
+
+    /// Publish graph, traversal and search together, preserving the sidecar and base.
+    pub fn finish(&self, rows: &StoreBatch<'_>) -> bool {
+        if self.next.get().is_some() { return false; }
+        let writes = self.initial.graph.layer_stamps().unwrap()[0].1.writes;
+        let mut version = Version::build(rows, writes + 1, self.initial.search.has_sidecar()).unwrap();
+        if let Some(base) = &self.base { version.graph.pin_base(base.clone()); }
+        self.next.set(version).is_ok()
+    }
+
+    /// Update only the in-memory source, leaving indexed rows and disk untouched.
+    pub fn put(&mut self, relative: &str, bytes: impl AsRef<[u8]>) {
+        self.sources.insert(self.root.join(relative), bytes.as_ref(), 2000);
+    }
+
+    /// Change the active build metadata without replacing rows.
+    pub fn stamp(&self, name: &str, value: &str) {
+        self.version().graph.set_metadata(name, value, 1000).unwrap();
+    }
+
     /// Treat the seeded rows as a merged view, even if no file differs from the base.
-    pub fn over_base(mut self, changed_ids: Vec<String>) -> Self {
+    pub fn over_base(mut self, base: Arc<MemoryGraph>, changed_ids: Vec<String>) -> Self {
         self.layer_ids = Some(Arc::new(changed_ids));
-        self.graph.pin_base(Arc::new(MemoryGraph::default()));
+        self.initial.graph.pin_base(base.clone());
+        if let Some(next) = self.next.get_mut() { next.graph.pin_base(base.clone()); }
+        self.base = Some(base);
         self
     }
 
@@ -72,10 +104,10 @@ impl Drop for FakeProject {
 
 impl ProjectHandle for FakeProject {
     fn root(&self) -> &Path { &self.root }
-    fn graph(&self) -> &dyn graph_api::ProjectGraph { &self.graph }
-    fn reader(&self) -> &dyn GraphReader { &self.reader }
+    fn graph(&self) -> &dyn graph_api::ProjectGraph { &self.version().graph }
+    fn reader(&self) -> &dyn GraphReader { &self.version().reader }
     fn sources(&self) -> &dyn source_api::SourceAccess { &self.sources }
-    fn search(&self) -> &dyn SearchRead { &self.search }
+    fn search(&self) -> &dyn SearchRead { &self.version().search }
     fn layer_ids(&self) -> Result<Arc<Vec<String>>, String> { Ok(self.layer_ids.clone().unwrap_or_default()) }
     fn has_base(&self) -> bool { self.layer_ids.is_some() }
 

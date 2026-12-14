@@ -1,0 +1,16 @@
+[package]
+name = "project-roots"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "logic"
+
+[dependencies]
+root-api = { path = "../root-api" }
+shared-paths = { path = "../shared-paths" }
+serde_json.workspace = true
+
+[dev-dependencies]
+root-memory = { path = "../root-memory" }

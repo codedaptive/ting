@@ -2,15 +2,9 @@ use savings_fake::TestSavings;
 use tool_protocol::contracts;
 use std::path::Path;
 use std::sync::Mutex;
-use tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolListing};
+use tool_protocol::{FreshSync, FreshSyncError, SessionCall};
 
-pub(super) struct Listing;
-
-impl ToolListing for Listing {
-    fn is_listed(&self, name: &str) -> bool {
-        name == "node"
-    }
-}
+use project_fake::Listing;
 
 struct Sync;
 
@@ -24,7 +18,7 @@ impl FreshSync for Sync {
 fn initial() {
     let slot = Mutex::new(None);
     for builder in [false, true] {
-        let call = SessionCall::new(&slot, builder, &Listing);
+        let call = SessionCall::new(&slot, builder, &Listing(&["node"]));
         assert!(std::ptr::eq(call.session_state, &slot));
         assert_eq!(call.has_builder, builder);
         contracts::tool_listing(call.allowlist, &["node"]);
@@ -38,7 +32,7 @@ fn context() {
     let slot = Mutex::new(None);
     let account = TestSavings::default();
     let root = Path::new("/repo");
-    let call = SessionCall::new(&slot, false, &Listing);
+    let call = SessionCall::new(&slot, false, &Listing(&["node"]));
     let call = call
         .with_cli_index_root(Path::new("/old"))
         .with_cli_folder(Some(" raw "))

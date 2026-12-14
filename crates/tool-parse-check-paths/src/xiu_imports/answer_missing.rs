@@ -5,11 +5,12 @@ use super::imports_json;
 use crate::xiu_module_path::{in_one_state, unsupported};
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::shared::Language;
-use ::source_files::detect_language;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::handlers::xiu::{catch_up, indexes_path, NOT_INDEXED};
-use ::tool_support::handlers::{answer_json_in_one_state, OneStateAnswer};
+use shared_model::Language;
+use tool_support_state::{stale_files, used_records};
+use tool_support_completeness::Completeness;
+use tool_support_revision::catch_up;
+use tool_support_xiu::{indexes_path, NOT_INDEXED};
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
 
 /// Answers `rel`, an index key inside the root with no bytes on disk, with a null hash and no imports. A path the
 /// index still holds a record for is never answered `not_indexed`, whatever the ignore rules now say (rule 35 is only
@@ -27,7 +28,7 @@ pub(super) fn answer_missing(project: &dyn ProjectHandle, rel: &str, fresh_sync:
     if !held && !indexes_path(root, rel) {
         return in_one_state(project, imports_json(rel, None, false, Some(NOT_INDEXED), &[]));
     }
-    let language = detect_language(rel, None, None, Some(root));
+    let language = project.sources().detect_language(root, rel, None, None);
     if !matches!(language, Language::Rust | Language::Python) {
         return unsupported(project, language.as_str());
     }

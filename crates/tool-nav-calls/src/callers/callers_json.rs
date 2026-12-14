@@ -3,8 +3,8 @@
 
 use serde_json::{json, Map, Value};
 
-use ::graph::graph::call_sites::call_site_lines;
-use ::shared::Edge;
+use graph_sites::call_site_lines;
+use shared_model::Edge;
 
 use tool_nav_json::cli_json::{cli_node, definition_node, edge_with_provenance};
 use super::caller_rows::CallerRows;

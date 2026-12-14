@@ -6,6 +6,6 @@
 - Json reports the checked depth and session focus → tests/contracts/guidance.rs::json_reports_the_checked_depth_and_session_focus
 - Jin lists distinct results in text and each file registration in JSON → tests/contracts/main.rs::jin_lists_distinct_results_in_text_and_each_file_registration_in_json
 - Tool fresh route session syncs index root → tests/contracts/sessions.rs::rit_tool_fresh_route_session_syncs_index_root
-- Tool fresh route bare call reports read only → tests/contracts/sessions.rs::rit_tool_fresh_route_bare_call_reports_read_only
-- Blast bare call and builder session use their own index selection → tests/contracts/sessions.rs::rit_blast_bare_call_and_builder_session_use_their_own_index_selection
+- A read-only session reports a pending source → tests/contracts/sessions.rs::read_only_session_reports_pending_file
+- A bare request without an index opens no project → tests/contracts/sessions.rs::bare_call_with_no_index_does_not_open_a_project
 - handle_blast rejects a boolean depth before inspecting the root → tests/project_handle.rs::boolean_depth_is_rejected_before_repository_access

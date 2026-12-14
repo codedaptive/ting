@@ -18,8 +18,9 @@ fn zit_xiu_imports_unsupported() {
 
 #[test]
 fn zit_xiu_imports_unsupported_stale_skips_sync() {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join("other.js"), "export function changed() {}\n").unwrap();
+    let mut repo = Repo::new();
+    std::fs::write(repo.dir.join("other.js"), "export function changed() {}\n").unwrap();
+    repo.project.put("other.js", "export function changed() {}\n");
     let sync = RecordingFreshSync::default();
     let args = json!({"file":"other.js"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));

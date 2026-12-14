@@ -1,8 +1,8 @@
 //! `handle_status_result`: the status facts as a one-state answer, success or failure.
 
 use repo_state_worktrees::WorktreeIndexMismatch;
-use ::tool_support::handlers::tool_failure::tool_failure;
-use ::tool_support::handlers::OneStateAnswer;
+use tool_support_arguments::tool_failure::tool_failure;
+use tool_support_answers::OneStateAnswer;
 
 use super::render_status::render_status;
 use tool_status_facts::StatusFacts;

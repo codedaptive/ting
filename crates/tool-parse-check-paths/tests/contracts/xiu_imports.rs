@@ -3,6 +3,19 @@ use serde_json::{json, Value};
 
 use crate::xiu_c_fixture::{assert_hash, json_answer, Repo};
 
+fn assert_files_last(result: &Value) {
+    assert_eq!(
+        result
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles"))
+            .last(),
+        Some("files")
+    );
+}
+
 fn check(file: &str, imports: Value) {
     let repo = Repo::new();
     let args = json!({"file": file});
@@ -19,16 +32,7 @@ fn check(file: &str, imports: Value) {
         json!([{"file":file,"hash":result["hash"],"stale":false}]),
         "{result}"
     );
-    assert_eq!(
-        result
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles"))
-            .last(),
-        Some("files")
-    );
+    assert_files_last(&result);
 }
 
 macro_rules! rows {
@@ -70,8 +74,9 @@ fn assert_stale(result: &Value, file: &str) {
 
 #[test]
 fn zit_xiu_imports_stale() {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join("pkg/mod.py"), "import changed\n").unwrap();
+    let mut repo = Repo::new();
+    std::fs::write(repo.dir.join("pkg/mod.py"), "import changed\n").unwrap();
+    repo.project.put("pkg/mod.py", "import changed\n");
     let args = json!({"file":"pkg/mod.py"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
     assert_eq!(result["file"], "pkg/mod.py");
@@ -88,57 +93,42 @@ fn zit_xiu_imports_stale() {
         "{result}"
     );
     assert_stale(&result, "pkg/mod.py");
-    assert_eq!(
-        result
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles"))
-            .last(),
-        Some("files")
-    );
+    assert_files_last(&result);
 }
 
 #[test]
 fn zit_xiu_imports_unindexed_on_disk() {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join("notes.txt"), "notes\n").unwrap();
+    let mut repo = Repo::new();
+    std::fs::write(repo.dir.join("notes.txt"), "notes\n").unwrap();
+    repo.project.put("notes.txt", "notes\n");
     let args = json!({"file":"notes.txt"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
     assert_eq!(result["file"], "notes.txt");
     assert_hash(&result["hash"]);
     assert_eq!(result["stale"], false);
-    assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
+    assert_eq!(result["not_indexed"], ::tool_support_xiu::NOT_INDEXED);
     assert_eq!(
         result["files"],
         json!([{"file":"notes.txt","hash":result["hash"],"stale":false}]),
         "{result}"
     );
-    assert_eq!(
-        result
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles"))
-            .last(),
-        Some("files")
-    );
+    assert_files_last(&result);
 }
 
 #[test]
 fn zit_xiu_imports_ignored_on_disk() {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join(".gitignore"), "ignored/\n").unwrap();
+    let mut repo = Repo::new();
+    std::fs::write(repo.dir.join(".gitignore"), "ignored/\n").unwrap();
+    repo.project.put(".gitignore", "ignored/\n");
     std::fs::create_dir_all(repo.dir.path.join("ignored")).unwrap();
-    std::fs::write(repo.dir.path.join("ignored/x.rs"), "use a::b;\n").unwrap();
+    std::fs::write(repo.dir.join("ignored/x.rs"), "use a::b;\n").unwrap();
+    repo.project.put("ignored/x.rs", "use a::b;\n");
     let args = json!({"file":"ignored/x.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
     assert_eq!(result["file"], "ignored/x.rs");
     assert_hash(&result["hash"]);
     assert_eq!(result["stale"], false, "{result}");
-    assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
+    assert_eq!(result["not_indexed"], ::tool_support_xiu::NOT_INDEXED);
     assert_eq!(result["imports"], json!([]));
     assert_eq!(
         result["files"],

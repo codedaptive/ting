@@ -33,11 +33,11 @@ fn assert_missing(result: &Value, file: &str, stale: bool) {
 fn zit_xiu_imports_deleted_synced() {
     let repo = Repo::new();
     std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
-    let sync = SyncingFreshSync::default();
+    let sync = SyncingFreshSync(Default::default(), &repo.project);
     let args = json!({"file":"src/orphan.rs"});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
     assert!(sync.0.lock().unwrap().contains(&repo.dir.path));
-    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync::default(), &repo.dir.path, Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync(Default::default(), &repo.project), &repo.dir.path, Ok(0));
     tool_protocol::contracts::fresh_sync::immediate(&RecordingFreshSync::default(), &repo.dir.path, Ok(0));
     assert_missing(&result, "src/orphan.rs", false);
     assert!(result.get("completeness").is_none(), "{result}");
@@ -58,8 +58,9 @@ fn zit_xiu_imports_deleted_sync_incomplete() {
 
 #[test]
 fn zit_xiu_imports_held_ignored_deleted() {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join(".gitignore"), "src/orphan.rs\n").unwrap();
+    let mut repo = Repo::new();
+    std::fs::write(repo.dir.join(".gitignore"), "src/orphan.rs\n").unwrap();
+    repo.project.put(".gitignore", "src/orphan.rs\n");
     std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
     let sync = RecordingFreshSync::default();
     let args = json!({"file":"src/orphan.rs"});
@@ -72,8 +73,9 @@ fn zit_xiu_imports_held_ignored_deleted() {
 
 #[test]
 fn absent_sources_are_distinguished_from_ignored_and_non_source_paths() {
-    let repo = Repo::new();
-    std::fs::write(repo.dir.path.join(".gitignore"), "ignored/\n").unwrap();
+    let mut repo = Repo::new();
+    std::fs::write(repo.dir.join(".gitignore"), "ignored/\n").unwrap();
+    repo.project.put(".gitignore", "ignored/\n");
     for (file, not_indexed) in [
         ("src/never.rs", false),
         ("pkg/never.py", false),
@@ -84,7 +86,7 @@ fn absent_sources_are_distinguished_from_ignored_and_non_source_paths() {
         let args = json!({"file":file});
         let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
         assert_missing(&result, file, false);
-        let reason = not_indexed.then_some(tool_support::handlers::xiu::NOT_INDEXED);
+        let reason = not_indexed.then_some(tool_support_xiu::NOT_INDEXED);
         assert_eq!(result.get("not_indexed").and_then(Value::as_str), reason, "{result}");
     }
 }

@@ -1,7 +1,10 @@
 mod test_support;
-use crate::test_support::{changed, node, FakeStore};
-use tool_blast_radius::{blast_radius, AreaTests, IncomingEdge};
-use tool_support::queries_shared::{ChangeStatus, ChangedFile, Hunk, HunkLine, HunkShape, LineRange};
+use crate::test_support::{changed, node};
+use project_fake::Observed as FakeStore;
+use shared_model::Edge;
+use tool_support_edges::store_over;
+use tool_blast_radius::{blast_radius, AreaTests};
+use tool_support_diff::{ChangeStatus, ChangedFile, Hunk, HunkLine, HunkShape, LineRange};
 
 fn store() -> FakeStore {
     FakeStore {
@@ -35,20 +38,16 @@ fn line(n: Option<u32>, sign: char, text: &str) -> HunkLine {
     }
 }
 fn seeds(s: &FakeStore, f: ChangedFile) -> Vec<String> {
-    blast_radius(s, vec![f], "HEAD", Some(1), false)
+    blast_radius(&store_over(s), vec![f], "HEAD", Some(1), false)
         .unwrap()
         .seeds
         .iter()
         .map(|s| s.node.id.clone())
         .collect()
 }
-fn edge(source: &str, target: &str, questionable: bool) -> IncomingEdge {
-    IncomingEdge {
-        source: source.into(),
-        target: target.into(),
-        kind: "calls".into(),
-        questionable,
-    }
+fn edge(source: &str, target: &str, questionable: bool) -> Edge {
+    let evidence = if questionable { serde_json::json!({"resolvedBy":"fuzzy"}) } else { serde_json::Value::Null };
+    project_fake::edge(source, target, evidence, 1)
 }
 
 mod areas;

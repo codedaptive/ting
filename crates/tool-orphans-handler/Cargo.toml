@@ -22,6 +22,7 @@ tool-orphans-store = { path = "../tool-orphans-store" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+root-api = { path = "../root-api" }
 tool-support-project = { path = "../tool-support-project" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

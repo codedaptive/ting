@@ -36,7 +36,7 @@ fn invalid_queries_leave_the_initialized_state_empty_and_unlocked() {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, false, &allowlist);
     let mut call = wire_call(fixture.root(), fixture.root(), json!({}), &open_table());
-    call.projects = std::sync::Arc::new(project_fake::Table);
+    call.projects = std::sync::Arc::new(project_fake::Table::at(fixture.root()));
     let answer = crate::explore_tool_call::explore().call_in_session(&call, &session).unwrap();
     assert!(answer.is_error);
     assert_eq!(answer.content[0].text, "Error: query must be a non-empty string");

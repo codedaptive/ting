@@ -40,3 +40,4 @@ The [ordered reader contract](../graph-reader/CONDITIONS.md) runs in `tests/read
 - checkpoint clears outstanding revision bytes → tests/project_graph.rs::checkpoint_and_duplicates
 - InMemoryGraph::new keeps the last node per id → tests/project_graph.rs::checkpoint_and_duplicates
 - Duplicate edges occupy one row → tests/project_graph.rs::checkpoint_and_duplicates
+- last_indexed_at rejects an overlay whose base has moved → tests/project_graph.rs::stale_stack

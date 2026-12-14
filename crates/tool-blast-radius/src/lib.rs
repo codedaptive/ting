@@ -32,4 +32,4 @@ pub use outside_focus::OutsideFocus;
 pub use parent_dir::parent_dir;
 pub use seed::Seed;
 pub use short_label::short_label;
-pub use tool_support::queries_shared::{BlastStore, IncomingEdge};
+use tool_support_edges::{BlastStore, IncomingEdge};

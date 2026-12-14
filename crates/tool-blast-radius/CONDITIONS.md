@@ -1,0 +1,35 @@
+# tool-blast-radius
+
+- Grouping excludes changed files and splits test only modules → tests/radius/areas.rs::grouping_excludes_changed_files_and_splits_test_only_modules
+- Area test signal tracks test sources and changed tests → tests/radius/areas.rs::area_test_signal_tracks_test_sources_and_changed_tests
+- Area without tests is untested and file seed is na → tests/radius/areas.rs::area_without_tests_is_untested_and_file_seed_is_na
+- Areas coarsen nested directories to five → tests/radius/areas.rs::areas_coarsen_nested_directories_to_five
+- Area hubs rank behaviour before types then degree → tests/radius/areas.rs::area_hubs_rank_behaviour_before_types_then_degree
+- Modules sort by size then label → tests/radius/areas.rs::modules_sort_by_size_then_label
+- Deletion belongs to symbol spanning both sides → tests/radius/deletions.rs::deletion_belongs_to_symbol_spanning_both_sides
+- Ownerless nonblank deletion seeds file → tests/radius/deletions.rs::ownerless_nonblank_deletion_seeds_file
+- Ownerless all blank deletion seeds nothing → tests/radius/deletions.rs::ownerless_all_blank_deletion_seeds_nothing
+- Counted blank deletion includes dropped lines → tests/radius/deletions.rs::counted_blank_deletion_includes_dropped_lines
+- Hand built blank deletion with dropped lines seeds file → tests/radius/deletions.rs::hand_built_blank_deletion_with_dropped_lines_seeds_file
+- No ranges seeds the whole file → tests/radius/deletions.rs::no_ranges_seeds_the_whole_file
+- Deleted and unindexed files are reported not seeded → tests/radius/deletions.rs::deleted_and_unindexed_files_are_reported_not_seeded
+- Only dependency edges reach locatable nodes in kind then source order → tests/radius/edges.rs::only_dependency_edges_reach_locatable_nodes_in_kind_then_source_order
+- Existing parents absorb children before deeper groups and top level groups stay separate → tests/radius/grouping.rs::existing_parents_absorb_children_before_deeper_groups_and_top_level_groups_stay_separate
+- Areas rank by modules reached before file count then label → tests/radius/grouping.rs::areas_rank_by_modules_reached_before_file_count_then_label
+- Directory labels keep the separator until the root → tests/radius/labels.rs::directory_labels_keep_the_separator_until_the_root
+- The first nonempty hub name is shortened before falling back to the directory → tests/radius/labels.rs::the_first_nonempty_hub_name_is_shortened_before_falling_back_to_the_directory
+- Innermost symbol alone owns a nested line → tests/radius/ownership.rs::innermost_symbol_alone_owns_a_nested_line
+- Equal innermost spans are both kept → tests/radius/ownership.rs::equal_innermost_spans_are_both_kept
+- Comment outside every symbol seeds the file → tests/radius/ownership.rs::comment_outside_every_symbol_seeds_the_file
+- Added blank separator is set aside when nothing removed → tests/radius/ownership.rs::added_blank_separator_is_set_aside_when_nothing_removed
+- Blank separator counts when hunk removed something → tests/radius/ownership.rs::blank_separator_counts_when_hunk_removed_something
+- All aside lines count instead of disappearing → tests/radius/ownership.rs::all_aside_lines_count_instead_of_disappearing
+- Counted shape sets aside dropped blank lines → tests/radius/ownership.rs::counted_shape_sets_aside_dropped_blank_lines
+- Depth limit and unbounded walk → tests/radius/walk.rs::depth_limit_and_unbounded_walk
+- Seeds are previsited and first reach wins → tests/radius/walk.rs::seeds_are_previsited_and_first_reach_wins
+- Questionable reach is marked and strict excludes it → tests/radius/walk.rs::questionable_reach_is_marked_and_strict_excludes_it
+- Certain reach clears questionable mark even if longer → tests/radius/walk.rs::certain_reach_clears_questionable_mark_even_if_longer
+- Certain reach from another file clears the mark → tests/radius/walk.rs::certain_reach_from_another_file_clears_the_mark
+- AreaTests::as_str distinguishes changed, stale, none and na → tests/radius/labels.rs::test_signal_words
+- Empty changes have no seeds, impacts or areas → tests/radius/edges.rs::a_graph_error_stops_the_walk_but_an_empty_diff_needs_no_reads
+- A failed symbol read stops the walk and returns the graph error → tests/radius/edges.rs::a_graph_error_stops_the_walk_but_an_empty_diff_needs_no_reads

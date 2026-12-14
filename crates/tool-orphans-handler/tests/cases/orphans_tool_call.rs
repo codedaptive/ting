@@ -17,7 +17,7 @@ fn orphans_definition_includes_answer_checkpoint_properties() {
 mod integration {
     use super::*;
     use ::server_core_allowlist::allowlist::ToolAllowlist;
-    use ::tool_protocol::RepoAnchor;
+    use ::root_api::RepoAnchor;
     use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
     use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
     use ::shared::test_repo::git;

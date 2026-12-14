@@ -27,6 +27,8 @@ fn stale_stack() {
     contract::stale_stack(&layer, || {
         base.write_batch(&StoreBatch { nodes: &[row], ..Default::default() }).unwrap();
     });
+    use graph_api::{GraphError, IndexLayer};
+    assert!(matches!(layer.last_indexed_at(), Err(GraphError::StaleLayer { .. })));
 }
 
 #[test]

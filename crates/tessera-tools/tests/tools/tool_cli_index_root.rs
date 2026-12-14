@@ -10,7 +10,7 @@ use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::search_writer::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
-use ::tool_protocol::RepoAnchor;
+use ::root_api::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{SessionCall, ToolCall};
 use ::shared::test_support::TempDir;

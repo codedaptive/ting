@@ -29,7 +29,7 @@ fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
     let call = CliCommandCall {
         request: &request,
         index_root: PathBuf::from("/r"),
-        projects: Arc::new(Table),
+        projects: Arc::new(Table::default()),
         fresh_sync: None,
     };
     registry.cli_command(name).map(|command| {

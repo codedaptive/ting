@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use tool_protocol::ToolResult;
 use tool_explore::handlers::explore::handle_explore::handle_explore;
-use tool_grep::handlers::grep::handle_grep::handle_grep;
+use tool_grep_query::handle_grep;
 use tool_nav::handlers::files::handle_files::handle_files;
 use tool_nav::handlers::search::handle_search::handle_search;
 use tool_node::handlers::node::handle_node::handle_node;

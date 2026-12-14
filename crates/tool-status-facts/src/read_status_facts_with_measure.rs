@@ -6,7 +6,7 @@ use std::path::Path;
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
 use graph_api::ProjectGraph;
-use ::store::StoreError;
+use graph_api::GraphError;
 
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
@@ -23,9 +23,9 @@ pub fn read_status_facts_with_measure(
         &Path,
         &dyn ProjectGraph,
         &ChangesSinceIndexOptions<'_>,
-    ) -> Result<Option<PendingChangeCounts>, StoreError>,
+    ) -> Result<Option<PendingChangeCounts>, GraphError>,
 ) -> Result<StatusFacts, String> {
-    let read = || -> Result<StatusFacts, StoreError> {
+    let read = || -> Result<StatusFacts, GraphError> {
         let store = project.graph();
         let counts = store.counts()?;
         let mut nodes_by_kind: Vec<(String, usize)> = store
@@ -44,7 +44,7 @@ pub fn read_status_facts_with_measure(
         let last_indexed_ms = store.last_indexed_at()?;
         // The light read: the index's metadata stamps and its last-indexed time, no file records, as the fork's MCP
         // status reads `getIndexBuildInfo` and `isIndexStale` (`4fdda779`, `src/mcp/tools.ts`:9532-9533).
-        let build = ::index::read_index_build_facts(store)?;
+        let build = index_status::read_index_build_facts(store)?;
         Ok(StatusFacts {
             files: counts.files,
             nodes: counts.nodes,
@@ -57,8 +57,8 @@ pub fn read_status_facts_with_measure(
             nodes_by_kind,
             files_by_language,
             running_version: env!("CARGO_PKG_VERSION").to_string(),
-            running_extraction_version: ::extract_base::EXTRACTION_VERSION,
-            parsed_by_language: ::extract_base::parsed_by_language(store.parsed_file_counts()?),
+            running_extraction_version: extract_base_records::EXTRACTION_VERSION,
+            parsed_by_language: extract_base_records::parsed_by_language(store.parsed_file_counts()?),
             built_with_version: build.built_with_version,
             built_with_extraction_version: build.built_with_extraction_version,
             reindex_recommended: build.stale,

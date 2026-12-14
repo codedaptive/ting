@@ -14,4 +14,3 @@ pub use handle_status::handle_status;
 pub use handle_status_with_measure::handle_status_with_measure;
 pub use render_status::render_status;
 pub use status_definition::status_definition;
-pub use tool_status_facts::{read_status_facts, ChangeCounts, StatusFacts};

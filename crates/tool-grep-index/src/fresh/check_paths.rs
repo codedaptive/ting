@@ -1,15 +1,13 @@
 use super::{file_matches_row, PathChecks};
-use graph_api::IndexRead;
+use tool_protocol::ProjectHandle;
 use crate::lookup::is_line_only_language;
-use ::tool_support::text_search::GrepError;
-use ::tool_support::text_search::RawHit;
+use tool_support_hits::GrepError;
+use tool_support_hits::RawHit;
 use std::collections::HashSet;
-use std::path::Path;
 
 /// Port of grep-core.ts `checkPaths`: one row lookup and freshness check per distinct retained path.
 pub(crate) fn check_paths(
-    store: &dyn IndexRead,
-    root: &Path,
+    project: &dyn ProjectHandle,
     kept: &[RawHit],
 ) -> Result<PathChecks, GrepError> {
     let mut seen = HashSet::new();
@@ -18,7 +16,7 @@ pub(crate) fn check_paths(
         if !seen.insert(&hit.path) {
             continue;
         }
-        let row = store
+        let row = project.graph()
             .file_by_path(&hit.path)
             .map_err(|error| GrepError::Failed(error.to_string()))?;
         let same = match row {
@@ -26,7 +24,7 @@ pub(crate) fn check_paths(
                 if is_line_only_language(row.language) {
                     checks.line_only.insert(hit.path.clone());
                 }
-                file_matches_row(&root.join(&hit.path), &row).unwrap_or(false)
+                file_matches_row(project.sources(), &project.root().join(&hit.path), &row).unwrap_or(false)
             }
             None => false,
         };

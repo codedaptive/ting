@@ -1,5 +1,5 @@
 use tool_parse_check_syntax::xiu_parse_check::parse_check_json;
-use ::extract::{ParseCheckAnswer, ParseError, UnsupportedReason};
+use extract_check::{ParseCheckAnswer, ParseError, UnsupportedReason};
 use serde_json::json;
 
 #[test]

@@ -14,7 +14,7 @@ mod tool_result;
 pub use cli_command::{
     CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, CliIndexGate,
 };
-pub use context::{ProjectHandle, Projects, RepoAnchor, ToolListing};
+pub use context::{ProjectHandle, Projects, ToolListing};
 pub use fresh_sync::{FreshSync, FreshSyncError, FreshSyncRace};
 pub use paths::{PathsSync, RefusalReason, RefusedPath};
 pub use savings_session::SavingsSession;

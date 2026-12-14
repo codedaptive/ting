@@ -3,15 +3,18 @@
 
 use super::other_language::other_language;
 use super::{inside_root, module_path_json, unsupported};
-use ::graph::disk::path_within_root;
+use graph_disk::path_within_root;
 use ::resolve_paths::module_path;
 use ::resolve_base_store::StoreContext;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::shared::FileRecord;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::handlers::xiu::{bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED};
-use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
+use shared_model::FileRecord;
+use tool_support_state::{stale_files, used_records};
+use tool_support_completeness::Completeness;
+use tool_support_revision::{bytes_hash, catch_up, is_stale};
+use tool_support_xiu::{files_json, indexes_path, NOT_INDEXED};
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
+use tool_support_arguments::required_string;
 use serde_json::{json, Map, Value};
 use std::cell::OnceCell;
 use std::path::Path;
@@ -68,7 +71,7 @@ pub fn answer_module_path(
     }
     let hash = path_within_root(root, file)
         .filter(|path| path.is_file())
-        .and_then(|path| std::fs::read(path).ok())
+        .and_then(|path| tool_source_read::bytes(|p| project.sources().read_bounded_source(p), &path).ok())
         .map(|bytes| bytes_hash(&bytes));
     answer_json_in_one_state(project, |project| {
         let used = used_records(project, [rel.as_str()]);

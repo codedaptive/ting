@@ -1,0 +1,21 @@
+# Repository admission and index selection
+
+- session_call_guard rejects missing, non-string and blank paths before anchor checks → tests/admission.rs::session_boundary
+- A valid path without an anchor gets restart guidance → tests/admission.rs::session_boundary
+- resolve_repo_anchor uses the launch directory outside Git → tests/admission.rs::session_boundary
+- resolve_repo_anchor identifies the worktree for a subdirectory → tests/admission.rs::session_boundary
+- Relative paths resolve against the launch directory → tests/admission.rs::session_boundary
+- is_inside_anchor admits linked worktrees and excludes nested repositories → tests/admission.rs::session_boundary
+- A directory link escaping a plain anchor is refused → tests/admission.rs::session_boundary
+- index_root_admission accepts a root within the boundary → tests/admission.rs::index_boundary
+- Outside indexes get guidance naming both roots → tests/admission.rs::index_boundary
+- server_data_folder reads the process variable as optional UTF-8 → tests/call_data_folder.rs::call_data_folder_is_the_clis_folder_only_on_a_cli_call
+- call_data_folder uses the raw CLI folder, including None, only for a CLI root → tests/call_data_folder.rs::call_data_folder_is_the_clis_folder_only_on_a_cli_call
+- nearest_index_root returns None without an initialized ancestor → tests/selection.rs::folders_and_missing_tails
+- nearest_index_root finds an ancestor in the process folder → tests/selection.rs::folders_and_missing_tails
+- nearest_index_root_in includes the starting directory and selects only the requested folder → tests/selection.rs::folders_and_missing_tails
+- nearest_index_root_in keeps lexical parents through links → tests/selection.rs::builder_requires_a_confirmed_shared_repository
+- select_index_root_for_call admits a plain ancestor in the process folder → tests/selection.rs::folders_and_missing_tails
+- select_index_root_for_call_in skips a subproject with or without an initialized worktree → tests/selection.rs::folders_and_missing_tails
+- Untrusted calls may use an ancestor above a nested checkout → tests/selection.rs::builder_requires_a_confirmed_shared_repository
+- A builder permits a shared checkout but rejects unknown and unrelated repositories → tests/selection.rs::builder_requires_a_confirmed_shared_repository

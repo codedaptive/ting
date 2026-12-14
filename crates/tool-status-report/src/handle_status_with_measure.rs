@@ -10,8 +10,8 @@ use repo_state_freshness::PendingChangeCounts;
 use repo_state_worktrees::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use graph_api::ProjectGraph;
-use ::store::StoreError;
-use ::tool_support::handlers::answer_in_one_state;
+use graph_api::GraphError;
+use tool_support_answers::answer_in_one_state;
 
 use super::handle_status_result::handle_status_result;
 use tool_status_facts::read_status_facts_with_measure;
@@ -27,7 +27,7 @@ pub fn handle_status_with_measure(
         &Path,
         &dyn ProjectGraph,
         &ChangesSinceIndexOptions<'_>,
-    ) -> Result<Option<PendingChangeCounts>, StoreError>,
+    ) -> Result<Option<PendingChangeCounts>, GraphError>,
 ) -> ToolResult {
     answer_in_one_state(project, |p| {
         handle_status_result(read_status_facts_with_measure(p, &mut measure), mismatch)

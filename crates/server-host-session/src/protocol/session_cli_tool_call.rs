@@ -4,8 +4,9 @@ use super::absolute_param::absolute_param;
 use super::absolute_param::first_build_root;
 use super::absolute_param::not_initialized_error;
 use super::Session;
-use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor};
-use ::tool_protocol::RepoAnchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor};
+use ::root_api::RepoAnchor;
 use ::server_core::projects::folder_key;
 use ::server_core_wire::protocol::building_note::building_note;
 use ::server_core_wire::protocol::ErrorCode;
@@ -48,7 +49,7 @@ impl Session {
         if let Some(root) = first_build_root(start, false, folder) {
             return first_build_result(&root);
         }
-        let Some(index_root) = nearest_index_root_in(start, folder) else {
+        let Some(index_root) = nearest_index_root_in(&DiskRoots, start, folder) else {
             return Err(not_initialized_error(start));
         };
         let mut params = params.cloned().unwrap_or_default();
@@ -91,7 +92,7 @@ fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&
 /// anchored on `index_root` and what is below it, compared as outside git (canonical paths, no common dir). A
 /// path outside both is still refused by the guard, naming the repository anchor's root.
 fn cli_call_anchor(launch_dir: &Path, index_root: &Path, project_path: Option<&str>) -> RepoAnchor {
-    let anchor = resolve_repo_anchor(launch_dir);
+    let anchor = resolve_repo_anchor(&DiskRoots, launch_dir);
     let Some(given) = project_path else {
         return anchor;
     };
@@ -101,7 +102,7 @@ fn cli_call_anchor(launch_dir: &Path, index_root: &Path, project_path: Option<&s
         root: canonical_path(index_root),
         common_dir: None,
     };
-    if !is_inside_anchor(&anchor, &resolved) && is_inside_anchor(&index_anchor, &resolved) {
+    if !is_inside_anchor(&DiskRoots, &anchor, &resolved) && is_inside_anchor(&DiskRoots, &index_anchor, &resolved) {
         return index_anchor;
     }
     anchor

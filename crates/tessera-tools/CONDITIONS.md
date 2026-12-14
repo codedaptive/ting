@@ -47,3 +47,4 @@
 - Status and file lists describe the selected index and report read failures → tests/tools/features.rs::status_and_files
 - Only settled, emitted file content counts toward token savings → tests/tools/features.rs::token_savings
 - Xiu answers preserve argument checks, file lookup and indexed evidence → tests/tools/features.rs::xiu
+- A file dated before 1970 has mtime zero in the index and source read → tests/tools/tool_grep_root.rs::pre_epoch_source_and_index_agree

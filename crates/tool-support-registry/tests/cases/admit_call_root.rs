@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use server_core_anchor::anchor::index_root_admission;
+use project_roots::index_root_admission;
 use tool_protocol::ToolResult;
 use shared::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
@@ -17,7 +17,7 @@ use tool_support_registry::admit_call_root;
 /// The guidance a root outside the anchor gets, as a text answer that is not an error.
 fn outside(anchor: &Path, root: &Path) -> ToolResult {
     let call = wire_call(anchor, anchor, json!({}), &open_table());
-    ToolResult::text(index_root_admission(&call.anchor, root).expect("the root is outside the anchor"))
+    ToolResult::text(index_root_admission(call.projects.root_probe(), &call.anchor, root).expect("the root is outside the anchor"))
 }
 
 #[test]

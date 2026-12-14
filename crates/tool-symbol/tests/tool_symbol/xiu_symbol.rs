@@ -3,20 +3,20 @@ use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;
 use crate::xiu_session::{
-    call, symbol_tool, symbols_in_tool, text, MissedFreshSync, SyncingFreshSync, ALPHA, ALPHA_HASH, SHIFTED,
+    call, text, MissedFreshSync, SyncingFreshSync, ALPHA, ALPHA_HASH, SHIFTED,
     SHIFTED_HASH,
 };
 
 /// The `indexState` of an answer from `repo`'s one index (server spec rule 53): its root, no revision (the test repos
 /// have no version control), and `writes` finished jobs (rule 52: the build, plus one per catch-up that wrote).
-pub fn index_state(repo: &IndexedRepo, writes: u64) -> Value {
-    json!([{"folder": repo.root(), "revision": null, "writes": writes}])
+pub fn index_state(_repo: &IndexedRepo, writes: u64) -> Value {
+    json!([{"folder": "", "revision": null, "writes": writes}])
 }
 
 #[test]
 fn zit_symbol_single_match() {
     let repo = IndexedRepo::new("xiu-symbol-single", &[("src/a.rs", ALPHA)]);
-    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync::default(), repo.root(), Ok(0));
+    tool_protocol::contracts::fresh_sync::immediate(&SyncingFreshSync(Default::default(), &repo), repo.root(), Ok(0));
     tool_protocol::contracts::fresh_sync::immediate(&MissedFreshSync::new(Ok(0)), repo.root(), Ok(0));
     for (name, query, expected) in [(
         "by-name",
@@ -25,7 +25,7 @@ fn zit_symbol_single_match() {
             "file":"src/a.rs", "start_line":1, "end_line":1, "start_byte":0, "end_byte":13,
             "hash":ALPHA_HASH, "source":"fn alpha() {}", "indexState":index_state(&repo, 1)}),
     )] {
-        let answer: Value = serde_json::from_str(&text(&repo, &symbol_tool(), json!({"symbol":query}), None)).unwrap();
+        let answer: Value = serde_json::from_str(&text(&repo, json!({"symbol":query}), None)).unwrap();
         assert_eq!(answer, expected, "{name}");
     }
 }
@@ -34,7 +34,7 @@ fn zit_symbol_single_match() {
 fn zit_symbol_candidates() {
     let repo = IndexedRepo::new("xiu-symbol-candidates", &[("src/a.rs", ALPHA), ("src/b.rs", ALPHA)]);
     let mut answer: Value =
-        serde_json::from_str(&text(&repo, &symbol_tool(), json!({"symbol":"alpha"}), None)).unwrap();
+        serde_json::from_str(&text(&repo, json!({"symbol":"alpha"}), None)).unwrap();
     answer["candidates"]
         .as_array_mut()
         .unwrap()
@@ -61,12 +61,11 @@ fn zit_symbol_id_and_qualified_name() {
         "hash":"5daa447f794831bc16eea6d801c8db6bab21a3e6362f07686b3c42de70ee5e79", "source":"fn work(&self) {}",
         "indexState":index_state(&repo, 1)});
     for (name, query) in [("id", "src/a.rs::Widget::work"), ("qualified-name", "Widget::work")] {
-        let answer: Value = serde_json::from_str(&text(&repo, &symbol_tool(), json!({"symbol":query}), None)).unwrap();
+        let answer: Value = serde_json::from_str(&text(&repo, json!({"symbol":query}), None)).unwrap();
         assert_eq!(answer, expected, "{name}");
     }
     let result = call(
         &repo,
-        &symbol_tool(),
         json!({"symbol":"src/a.rs::Widget::missing"}),
         None,
     );
@@ -82,11 +81,12 @@ fn zit_symbol_id_and_qualified_name() {
 
 #[test]
 fn zit_symbol_stale_caught_up() {
-    let repo = IndexedRepo::new("xiu-symbol-caught-up", &[("src/a.rs", ALPHA)]);
-    std::fs::write(repo.root().join("src/a.rs"), SHIFTED).unwrap();
-    let sync = SyncingFreshSync::default();
+    let mut repo = IndexedRepo::new("xiu-symbol-caught-up", &[("src/a.rs", ALPHA)]);
+    std::fs::write(repo.dir.join("src/a.rs"), SHIFTED).unwrap();
+    repo.project.put("src/a.rs", SHIFTED);
+    let sync = SyncingFreshSync(Default::default(), &repo);
     let answer: Value =
-        serde_json::from_str(&text(&repo, &symbol_tool(), json!({"symbol":"alpha"}), Some(&sync))).unwrap();
+        serde_json::from_str(&text(&repo, json!({"symbol":"alpha"}), Some(&sync))).unwrap();
     assert_eq!(
         answer,
         json!({"id":"src/a.rs::alpha", "name":"alpha", "kind":"function", "file":"src/a.rs",
@@ -104,12 +104,12 @@ fn zit_symbol_stale_past_bound() {
         ("zero", Some(Ok(0))),
         ("bare", None),
     ] {
-        let repo = IndexedRepo::new(name, &[("src/a.rs", ALPHA)]);
-        std::fs::write(repo.root().join("src/a.rs"), SHIFTED).unwrap();
+        let mut repo = IndexedRepo::new(name, &[("src/a.rs", ALPHA)]);
+        std::fs::write(repo.dir.join("src/a.rs"), SHIFTED).unwrap();
+        repo.project.put("src/a.rs", SHIFTED);
         let missed = result.map(MissedFreshSync::new);
         let answer: Value = serde_json::from_str(&text(
             &repo,
-            &symbol_tool(),
             json!({"symbol":"alpha"}),
             missed
                 .as_ref()

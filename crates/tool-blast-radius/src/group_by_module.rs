@@ -2,10 +2,10 @@
 
 use super::is_test_only::is_test_only;
 use super::{dir_label, hub_label, Impacted, Module};
-use shared::locale_compare;
+use shared_text::locale_compare;
 use std::cmp::Ordering;
 use std::collections::{BTreeSet, HashMap, HashSet};
-use tool_support::queries_shared::ChangedFile;
+use tool_support_diff::ChangedFile;
 
 /// The fork's `groupByModule` (blast.ts:518-555): `impacted` grouped into directory modules, returned as the
 /// modules and the test-only modules. `origins` carries, per dependent id, the changed files whose walk reached

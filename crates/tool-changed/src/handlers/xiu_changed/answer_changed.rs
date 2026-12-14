@@ -3,8 +3,9 @@
 use super::{changed_json, refusal_words};
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, FreshSyncError, ToolResult};
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
+use tool_support_state::used_records;
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
+use tool_support_arguments::error_result;
 use serde_json::{Map, Value};
 
 /// Said when no builder can re-read the paths: a bare call lends no handle, or the handle has no builder.

@@ -1,6 +1,7 @@
 //! The interface and guarded inputs for one MCP tool.
 
-use crate::{Projects, RepoAnchor, SessionCall, ToolResult};
+use root_api::RepoAnchor;
+use crate::{Projects, SessionCall, ToolResult};
 use serde_json::{Map, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -43,7 +44,7 @@ pub struct ToolCall {
     /// spelling) and the fork's internal session keys removed (a client cannot set them).
     pub args: Map<String, Value>,
     /// The session's anchor, for the admission check of the index a call is answered from
-    /// (`server::anchor::index_root_admission`).
+    /// (`project_roots::index_root_admission`).
     pub anchor: RepoAnchor,
     /// The server's open-project table: a tool opens the project it answers from here (`Projects::open`),
     /// so every session of the server shares one handle per project and the idle close applies to it.

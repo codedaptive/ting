@@ -87,7 +87,7 @@ mod integration {
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
         let mut call = wire_call(project.root(), project.root(), json!({}), &open_table());
-        call.projects = std::sync::Arc::new(project_fake::Table);
+        call.projects = std::sync::Arc::new(project_fake::Table::at(project.root()));
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);

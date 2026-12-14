@@ -2,7 +2,8 @@
 
 use super::ClientPeers;
 use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::anchor::resolve_repo_anchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::resolve_repo_anchor;
 use crate::engine::Engine;
 use crate::protocol::Session;
 use std::sync::Arc;
@@ -19,7 +20,7 @@ pub fn session_for_peers(
 ) -> Session {
     let anchor = peers
         .and_then(|p| p.launch_dir.as_deref())
-        .map(resolve_repo_anchor);
+        .map(|dir| resolve_repo_anchor(&DiskRoots, dir));
     let focus = peers.and_then(|p| p.focus.clone()).unwrap_or_default();
     let allowlist = match peers.and_then(|p| p.tools.as_deref()) {
         Some(tools) => ToolAllowlist::told(tools),

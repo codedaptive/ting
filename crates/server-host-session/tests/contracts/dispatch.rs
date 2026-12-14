@@ -1,5 +1,5 @@
 use super::fixture::engine;
-use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::server_core::instructions::SERVER_INSTRUCTIONS;
 use ::server_core_tools::protocol::fake_tool::echo;
 use ::server_core_tools::protocol::ToolRegistry;

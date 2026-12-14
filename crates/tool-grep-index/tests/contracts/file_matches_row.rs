@@ -1,65 +1,58 @@
 use tool_grep_index::fresh::file_matches_row;
-use ::source_model::hash_content;
-use ::source_model::oversize_stamp;
-use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
-use ::shared::test_support::TempDir;
-use ::shared::Language;
-use ::tool_support::project::test_project::file_record;
-use std::time::UNIX_EPOCH;
+use source_memory::MemorySource;
+use source_model::{hash_content, oversize_stamp};
+use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
+use shared_model::Language;
+use std::path::Path;
+use project_fake::record;
 
 #[test]
 fn equal_size_and_mtime_are_unchanged_without_hashing() {
-    let dir = TempDir::new("grep-stamp");
-    let path = dir.join("a");
-    std::fs::write(&path, "hello").unwrap();
-    let metadata = std::fs::metadata(&path).unwrap();
-    let mut row = file_record("a", Language::Typescript, 0);
-    row.size = metadata.len();
-    row.modified_at = i64::try_from(
-        metadata
-            .modified()
-            .unwrap()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_millis(),
-    )
-    .unwrap();
-    row.content_hash = "wrong".into();
-    assert!(file_matches_row(&path, &row).unwrap());
+    let mut tree = MemorySource::default();
+    tree.insert("a", "hello", 1000);
+    let row = record("a", Language::Typescript, "wrong", 0);
+    assert!(file_matches_row(&tree, Path::new("a"), &row).unwrap());
 }
 
 #[test]
 fn differing_stamp_uses_hash_even_when_size_is_unchanged() {
-    let dir = TempDir::new("grep-hash");
-    let path = dir.join("a");
-    std::fs::write(&path, "hello").unwrap();
-    let mut row = file_record("a", Language::Typescript, 0);
-    row.size = 5;
-    row.modified_at = 1;
-    row.content_hash = hash_content("hello");
-    assert!(file_matches_row(&path, &row).unwrap());
-    std::fs::write(&path, "jello").unwrap();
-    assert!(!file_matches_row(&path, &row).unwrap());
+    let mut tree = MemorySource::default();
+    tree.insert("a", "hello", 2);
+    let row = record("a", Language::Typescript, "hello", 0);
+    assert!(file_matches_row(&tree, Path::new("a"), &row).unwrap());
+    tree.insert("a", "jello", 3);
+    assert!(!file_matches_row(&tree, Path::new("a"), &row).unwrap());
 }
 
 #[test]
 fn oversize_is_checked_using_its_stamp() {
-    let dir = TempDir::new("grep-oversize");
-    let path = dir.join("large");
-    let size = u64::try_from(MAX_SOURCE_FILE_SIZE_BYTES).unwrap() + 1;
-    std::fs::File::create(&path).unwrap().set_len(size).unwrap();
-    let mut row = file_record("large", Language::Typescript, 0);
-    row.modified_at = 1;
+    let size = MAX_SOURCE_FILE_SIZE_BYTES + 1;
+    let mut tree = MemorySource::default();
+    tree.insert("large", vec![0; size as usize], 2);
+    let mut row = record("large", Language::Typescript, "", 0);
     row.content_hash = hash_content(&oversize_stamp(size));
-    assert!(file_matches_row(&path, &row).unwrap());
+    assert!(file_matches_row(&tree, Path::new("large"), &row).unwrap());
     row.content_hash = hash_content(&oversize_stamp(size + 1));
-    assert!(!file_matches_row(&path, &row).unwrap());
+    assert!(!file_matches_row(&tree, Path::new("large"), &row).unwrap());
 }
 
 #[test]
 fn directory_is_not_regular_and_missing_file_is_an_error() {
-    let dir = TempDir::new("grep-not-file");
-    let row = file_record("missing", Language::Typescript, 0);
-    assert!(!file_matches_row(&dir.path, &row).unwrap());
-    assert!(file_matches_row(&dir.join("missing"), &row).is_err());
+    let mut tree = MemorySource::default();
+    tree.insert("dir/a", "", 1);
+    let row = record("missing", Language::Typescript, "", 0);
+    assert!(!file_matches_row(&tree, Path::new("dir"), &row).unwrap());
+    assert!(file_matches_row(&tree, Path::new("missing"), &row).is_err());
+}
+
+#[test]
+fn pre_epoch_mtime_matches_the_indexers_zero_stamp() {
+    // source-files-limits::stat_of maps pre-epoch times to zero on both reads.
+    let mut tree = MemorySource::default();
+    tree.insert("early", "hello", 0);
+    let mut row = record("early", Language::Rust, "wrong", 0);
+    row.modified_at = 0;
+    assert!(file_matches_row(&tree, Path::new("early"), &row).unwrap());
+    row.modified_at = 1;
+    assert!(!file_matches_row(&tree, Path::new("early"), &row).unwrap());
 }

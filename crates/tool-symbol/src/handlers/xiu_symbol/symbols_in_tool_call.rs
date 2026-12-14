@@ -2,7 +2,7 @@
 
 use super::{answer_symbols_in, handle_symbols_in, symbols_in_tool::SymbolsInTool};
 use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use ::tool_support::checkpoint::with_answer_checkpoint_properties;
+use tool_support_checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 
 impl Tool for SymbolsInTool {

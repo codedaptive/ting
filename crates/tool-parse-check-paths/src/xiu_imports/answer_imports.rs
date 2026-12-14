@@ -1,19 +1,20 @@
 //! `answer_imports`: Xiu's C2 answer, each import statement in one file (server spec rules 54, 57 and 63).
 
-use super::on_disk::{on_disk, OnDisk};
+use tool_source_read::{on_disk, OnDisk};
+use tool_support_xiu::root_relative;
 use super::answer_missing::answer_missing;
 use super::imports_json;
 use crate::xiu_module_path::{inside_root, unsupported_json};
-use ::extract::xiu_reads::{imports, ImportsAnswer};
+use extract_imports::{imports, ImportsAnswer};
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::shared::{FileRecord, Language};
-use ::source_files::detect_language;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, files_json, indexes_path, is_stale, NOT_INDEXED,
-};
-use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
+use shared_model::{FileRecord, Language};
+use tool_support_state::{stale_files, used_records};
+use tool_support_completeness::Completeness;
+use tool_support_revision::{bytes_hash, catch_up, is_stale};
+use tool_support_xiu::{files_json, indexes_path, NOT_INDEXED};
+use tool_support_answers::{answer_json_in_one_state, OneStateAnswer};
+use tool_support_arguments::required_string;
 use serde_json::{json, Map, Value};
 use std::path::Path;
 
@@ -41,7 +42,7 @@ pub fn answer_imports(
     let Some(rel) = inside_root(root, file) else {
         return no_file(file, root);
     };
-    let Some(mut on_file) = on_disk(root, file) else {
+    let Some(mut on_file) = on_disk(|p| project.sources().read_bounded_source(p), root, file, root_relative) else {
         return miss(project, file, &rel, fresh_sync);
     };
     if let (Some(fresh_sync), Some((record, Language::Rust | Language::Python))) =
@@ -49,7 +50,7 @@ pub fn answer_imports(
     {
         if is_stale(record.as_ref(), &on_file.0) {
             catch_up(project, fresh_sync);
-            let Some(reread) = on_disk(root, file) else {
+            let Some(reread) = on_disk(|p| project.sources().read_bounded_source(p), root, file, root_relative) else {
                 return miss(project, file, &on_file.1, None);
             };
             on_file = reread;
@@ -108,7 +109,7 @@ fn indexed_language(project: &dyn ProjectHandle, (_, rel, bytes): &OnDisk) -> Op
             Some((Some(record), language))
         }
         None if !indexes_path(root, rel) => None,
-        None => Some((None, detect_language(rel, Some(&String::from_utf8_lossy(bytes)), None, Some(root)))),
+        None => Some((None, project.sources().detect_language(root, rel, Some(&String::from_utf8_lossy(bytes)), None))),
     }
 }
 

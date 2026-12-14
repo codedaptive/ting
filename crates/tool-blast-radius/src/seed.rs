@@ -1,6 +1,6 @@
 //! `Seed`: a changed node the blast walk starts from.
 
-use tool_support::queries_shared::BlastNode;
+use tool_support_edges::BlastNode;
 
 /// A node the diff changed, from which the walk follows incoming edges.
 #[derive(Debug, Clone, PartialEq, Eq)]

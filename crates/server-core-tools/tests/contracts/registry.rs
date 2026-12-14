@@ -25,7 +25,7 @@ impl CliIndexGate for Gate {
 #[test]
 fn gate_replacement() {
     let mut registry = ToolRegistry::new();
-    let projects = Table;
+    let projects = Table::default();
     let root = Path::new("/repo");
     for expected in [true, false] {
         registry.set_cli_index_gate(Box::new(Gate(expected)));

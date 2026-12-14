@@ -1,4 +1,4 @@
-use ::tool_support::handlers::read_only_annotations;
+use tool_support_arguments::read_only_annotations;
 use serde_json::{json, Value};
 
 /// Port of extension.ts `suspectsTool.definition`, with the read-only annotations the fork's registry sets on every

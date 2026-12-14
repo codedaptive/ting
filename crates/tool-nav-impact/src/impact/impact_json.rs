@@ -7,9 +7,9 @@ use std::hash::Hash;
 
 use serde_json::{json, Map, Value};
 
-use ::graph::graph::traversal::Subgraph;
-use ::shared::{Edge, Node};
-use ::tool_support::queries_shared::{edge_marks_json, mark_edge};
+use graph_traversal::Subgraph;
+use shared_model::{Edge, Node};
+use tool_support_edges::{edge_marks_json, mark_edge};
 
 use tool_nav_json::cli_json::{cli_node, definition_node, edge_with_provenance};
 use super::uncertain_entries;

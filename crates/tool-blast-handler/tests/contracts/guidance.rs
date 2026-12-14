@@ -1,11 +1,11 @@
 use serde_json::json;
 use tool_blast_handler::handlers::blast::handle_blast;
-use tool_support::project::test_project::TestProject;
+use project_fake::FakeProject;
 
 #[test]
 fn invalid_arguments_and_unavailable_diffs_give_guidance_before_reading_the_index() {
-    let repo = TestProject::new("blast-guidance", &[], false);
-    let project = repo.open();
+    let repo = shared::test_support::TempDir::new("blast-guidance");
+    let project = FakeProject::new(&repo.path);
     for (args, expected) in [
         (json!({"base":1}), "base must be a git ref"),
         (json!({"strict":"false"}), "strict must be true or false"),
@@ -34,15 +34,13 @@ fn invalid_arguments_and_unavailable_diffs_give_guidance_before_reading_the_inde
 #[test]
 fn json_reports_the_checked_depth_and_session_focus() {
     use shared::{test_repo::git, test_support::TempDir};
-    use store::{location::database_path, Store};
-    use tool_support::{handlers::focus::SESSION_FOCUS_ARG, project::IndexedProject};
+    use tool_support_focus::SESSION_FOCUS_ARG;
 
     let tmp = TempDir::new("blast-json");
     let root = &tmp.path;
     git(root, &["init", "-q"]);
     git(root, &["commit", "--allow-empty", "-q", "-m", "init"]);
-    Store::open_writer(&database_path(root)).unwrap().close().unwrap();
-    let project = IndexedProject::open(root).unwrap();
+    let project = FakeProject::new(root);
     for (depth, expected) in [
         (json!(null), json!(2)),
         (json!("all"), json!(null)),

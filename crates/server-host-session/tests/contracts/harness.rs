@@ -1,6 +1,7 @@
 //! Fixtures for the session's builder gate, using schema-bearing empty indexes and stand-in handles, never a real build.
 
-use ::server_core::anchor::resolve_repo_anchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::resolve_repo_anchor;
 use project_fake::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::tool_protocol::Tool;
@@ -72,7 +73,7 @@ impl Harness {
         let projects = OpenProjects::new(open_fake_project(), None)
             .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releasing.release(root)));
         let engine = Arc::new(Engine::new(registry, projects).with_builder(builder.clone()));
-        let session = Session::shared(Some(resolve_repo_anchor(anchor)), &[], engine.clone());
+        let session = Session::shared(Some(resolve_repo_anchor(&DiskRoots, anchor)), &[], engine.clone());
         Self { builder, engine, calls, seen_ensures, session }
     }
 
@@ -85,6 +86,6 @@ impl Harness {
     }
 
     pub(super) fn another_session(&self, anchor: &Path) -> Session {
-        Session::shared(Some(resolve_repo_anchor(anchor)), &[], self.engine.clone())
+        Session::shared(Some(resolve_repo_anchor(&DiskRoots, anchor)), &[], self.engine.clone())
     }
 }

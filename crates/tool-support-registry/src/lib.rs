@@ -5,7 +5,6 @@
 //! shared project admission.
 
 mod admit_call_root;
-mod call_data_folder;
 #[cfg(feature = "test-support")]
 pub mod index_root_fixture_tests;
 mod not_indexed_text;
@@ -20,7 +19,6 @@ mod refuse_path_argument;
 mod refuse_sensitive_path;
 
 pub use admit_call_root::admit_call_root;
-pub use call_data_folder::call_data_folder;
 pub use not_indexed_text::not_indexed_text;
 pub use project_answer::ProjectAnswer;
 pub use project_tool::ProjectTool;

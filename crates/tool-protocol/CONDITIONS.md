@@ -117,3 +117,5 @@ The table cases use the smaller root and empty-query checks.
 - has_base remains true without changed files → src/contracts/mod.rs::unchanged_overlay
 - layer_ids is empty when the overlay is unchanged → src/contracts/mod.rs::unchanged_overlay
 - The merged graph reports both current layers → src/contracts/mod.rs::unchanged_overlay
+
+- Projects::root_probe identifies initialized folders without opening a handle → ../project-fake/tests/project.rs::selected_folders and ../server-core-projects/tests/selection/folder.rs::checkout_observations

@@ -1,31 +1,28 @@
 use serde_json::{json, Value};
-use shared::{EdgeKind, NodeKind};
 use tool_nav_impact::impact::handle_impact;
-use tool_support::handlers::focus::SESSION_FOCUS_ARG;
-use tool_support::handlers::test_graph::{edge, graph_project, symbol};
+use tool_support_focus::SESSION_FOCUS_ARG;
+use project_fake::node;
+use project_fake::FakeProject;
+use graph_api::StoreBatch;
 
 #[test]
 fn marks_follow_uncertain_paths_until_a_certain_path_reaches_the_same_node() {
     let nodes = [
-        symbol("r", NodeKind::Function, "target", "src/lib.rs", 1),
-        symbol("a", NodeKind::Function, "possible", "lib/a.rs", 2),
-        symbol("b", NodeKind::Function, "indirect", "lib/a.rs", 6),
-        symbol("c", NodeKind::Function, "certain", "src/c.rs", 1),
-        symbol("d", NodeKind::Function, "both", "src/d.rs", 1),
+        node("r", "target", "function", "rust", "src/lib.rs", 1),
+        node("a", "possible", "function", "rust", "lib/a.rs", 2),
+        node("b", "indirect", "function", "rust", "lib/a.rs", 6),
+        node("c", "certain", "function", "rust", "src/c.rs", 1),
+        node("d", "both", "function", "rust", "src/d.rs", 1),
     ];
-    let calls = |a, b| edge(a, b, EdgeKind::Calls);
+    let calls = |a, b| project_fake::edge(a, b, serde_json::Value::Null, 1);
     let mut guessed = calls("a", "r");
     guessed.metadata = json!({"resolvedBy":"exact-match","confidence":0.9})
         .as_object()
         .cloned();
     let mut low = calls("d", "r");
     low.metadata = json!({"confidence":0.5}).as_object().cloned();
-    let repo = graph_project(
-        "impact-paths",
-        &nodes,
-        &[guessed, low, calls("b", "a"), calls("c", "r"), calls("d", "c")],
-    );
-    let project = repo.open();
+    let repo = FakeProject::with_rows("/impact-paths", &StoreBatch { nodes: &nodes, edges: &[guessed, low, calls("b", "a"), calls("c", "r"), calls("d", "c")], ..Default::default() }).unwrap();
+    let project = repo;
     let args = json!({"symbol":"target", "format":"json"});
     let answer = handle_impact(&project, args.as_object().unwrap(), None);
     let result: Value = serde_json::from_str(&answer.content[0].text).unwrap();

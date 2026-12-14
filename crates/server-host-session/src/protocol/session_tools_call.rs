@@ -8,9 +8,10 @@ use crate::builder::BuilderFreshSync;
 use ::tool_protocol::SessionCall;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::server_core::anchor::session_call_guard;
-use ::server_core::anchor::resolve_repo_anchor;
-use ::tool_protocol::RepoAnchor;
+use server_core_projects::DiskRoots;
+use ::project_roots::session_call_guard;
+use ::project_roots::resolve_repo_anchor;
+use ::root_api::RepoAnchor;
 use serde_json::{Map, Value};
 use std::path::Path;
 
@@ -63,7 +64,7 @@ impl Session {
         }
         // The guard gives a path only for a call with an anchor, so `(Ok, None)` does not occur; it is
         // answered as an internal error rather than left to a panic.
-        let answer = match (session_call_guard(&args, anchor), anchor) {
+        let answer = match (session_call_guard(&DiskRoots, &args, anchor), anchor) {
             (Err(text), _) => ToolResult::text(text),
             (Ok(_), None) => {
                 let fault = "Internal error: the call guard passed a session with no anchor";
@@ -78,7 +79,7 @@ impl Session {
                 args.insert("projectPath".to_string(), Value::String(spelled));
                 let note = match cli_index_root {
                     Some(root) => {
-                        let root_anchor = resolve_repo_anchor(root);
+                        let root_anchor = resolve_repo_anchor(&DiskRoots, root);
                         seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder)
                     }
                     None => seed_worktree_index(&self.engine, &project_path, anchor),

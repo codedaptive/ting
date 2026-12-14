@@ -1,6 +1,6 @@
 //! `Impacted`: a dependent the blast walk reached.
 
-use tool_support::queries_shared::BlastNode;
+use tool_support_edges::BlastNode;
 
 /// A dependent the walk reached from a seed.
 #[derive(Debug, Clone, PartialEq, Eq)]

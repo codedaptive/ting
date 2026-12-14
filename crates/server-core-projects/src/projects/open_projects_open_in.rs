@@ -7,12 +7,14 @@ use vcs_worktree::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
-use crate::anchor::server_data_folder;
+use project_roots::server_data_folder;
 
 /// The answer to an open once `close_all` has run.
 const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl Projects for OpenProjects {
+    fn root_probe(&self) -> &dyn root_api::RootProbe { &crate::DiskRoots }
+
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
     /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
     /// keyed by canonical root and `folder_key`: the server's own folder opens with the table's opener, another

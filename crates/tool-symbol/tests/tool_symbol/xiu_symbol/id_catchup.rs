@@ -9,7 +9,7 @@ enum IdCatchup {
 }
 
 fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
-    let repo = IndexedRepo::new(label, &[("src/a.rs", ALPHA)]);
+    let mut repo = IndexedRepo::new(label, &[("src/a.rs", ALPHA)]);
     let (file, bytes, id, hash, fresh_answer) = if new_file {
         (
             "src/b.rs",
@@ -33,8 +33,9 @@ fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
              "indexState":index_state(&repo, 2)}),
         )
     };
-    std::fs::write(repo.root().join(file), bytes).unwrap();
-    let syncing = SyncingFreshSync::default();
+    std::fs::write(repo.dir.join(file), bytes).unwrap();
+    repo.project.put(file, bytes);
+    let syncing = SyncingFreshSync(Default::default(), &repo);
     let missed = match mode {
         IdCatchup::Failed => Some(MissedFreshSync::new(Err(FreshSyncError::Failed("missed".into())))),
         IdCatchup::Contended => Some(MissedFreshSync::new(Err(FreshSyncError::LockContended("held".into())))),
@@ -54,7 +55,7 @@ fn check_symbol_id_catchup(label: &str, new_file: bool, mode: IdCatchup) {
         _ => json!({"id":id, "file":file, "hash":hash, "stale":true, "indexState":index_state(&repo, 1),
             "staleFiles":[file]}),
     };
-    let answer = text(&repo, &symbol_tool(), json!({"symbol":id}), sync);
+    let answer = text(&repo, json!({"symbol":id}), sync);
     assert_eq!(
         serde_json::from_str::<Value>(&answer).ok(),
         Some(expected),

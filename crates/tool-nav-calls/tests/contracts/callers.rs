@@ -1,29 +1,26 @@
 use serde_json::{json, Value};
-use shared::{EdgeKind, NodeKind};
 use tool_nav_calls::callers::handle_callers;
-use tool_support::handlers::test_graph::{edge, graph_project, symbol};
+use project_fake::node;
+use project_fake::FakeProject;
+use graph_api::StoreBatch;
 
 #[test]
 fn definitions_share_callers_but_keep_their_own_edges_and_limits() {
     let nodes = [
-        symbol("a", NodeKind::Function, "target", "src/a.rs", 1),
-        symbol("b", NodeKind::Function, "target", "src/b.rs", 1),
-        symbol("one", NodeKind::Function, "first", "src/c.rs", 10),
-        symbol("two", NodeKind::Function, "second", "src/d.rs", 20),
+        node("a", "target", "function", "rust", "src/a.rs", 1),
+        node("b", "target", "function", "rust", "src/b.rs", 1),
+        node("one", "first", "function", "rust", "src/c.rs", 10),
+        node("two", "second", "function", "rust", "src/d.rs", 20),
     ];
     let site = |caller, target, line| {
-        let mut e = edge(caller, target, EdgeKind::Calls);
+        let mut e = project_fake::edge(caller, target, serde_json::Value::Null, 1);
         e.line = Some(line);
         e
     };
-    let repo = graph_project(
-        "caller-union",
-        &nodes,
-        &[site("one", "a", 11), site("one", "b", 12), site("two", "b", 21)],
-    );
+    let repo = FakeProject::with_rows("/caller-union", &StoreBatch { nodes: &nodes, edges: &[site("one", "a", 11), site("one", "b", 12), site("two", "b", 21)], ..Default::default() }).unwrap();
     let query = |name, limit| {
         let args = json!({"symbol":name,"format":"json","limit":limit});
-        let result = handle_callers(&repo.open(), args.as_object().unwrap(), None);
+        let result = handle_callers(&repo, args.as_object().unwrap(), None);
         serde_json::from_str::<Value>(&result.content[0].text).unwrap()
     };
     let all = query("target", 20);
@@ -82,15 +79,15 @@ fn definitions_share_callers_but_keep_their_own_edges_and_limits() {
 fn callees_say_how_to_expand_a_cut_list_only_when_it_was_cut() {
     use tool_nav_calls::callees::handle_callees;
     let nodes = [
-        symbol("entry", NodeKind::Function, "entry", "src/main.rs", 1),
-        symbol("a", NodeKind::Function, "read_a", "src/a.rs", 1),
-        symbol("b", NodeKind::Function, "read_b", "src/b.rs", 1),
+        node("entry", "entry", "function", "rust", "src/main.rs", 1),
+        node("a", "read_a", "function", "rust", "src/a.rs", 1),
+        node("b", "read_b", "function", "rust", "src/b.rs", 1),
     ];
-    let edges = [edge("entry", "a", EdgeKind::Calls), edge("entry", "b", EdgeKind::Calls)];
-    let repo = graph_project("callees-limit", &nodes, &edges);
+    let edges = [project_fake::edge("entry", "a", serde_json::Value::Null, 1), project_fake::edge("entry", "b", serde_json::Value::Null, 1)];
+    let repo = FakeProject::with_rows("/callees-limit", &StoreBatch { nodes: &nodes, edges: &edges, ..Default::default() }).unwrap();
     for limit in [1, 2] {
         let args = json!({"symbol":"entry", "limit":limit});
-        let response = handle_callees(&repo.open(), args.as_object().unwrap(), None);
+        let response = handle_callees(&repo, args.as_object().unwrap(), None);
         let text = &response.content[0].text;
         let listed = ["read_a", "read_b"].iter().filter(|name| text.contains(**name)).count();
         assert_eq!(listed, limit, "{text}");

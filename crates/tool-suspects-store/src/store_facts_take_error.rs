@@ -1,11 +1,11 @@
 //! `StoreFacts::take_error`: the first read error the facts met.
 
 use super::StoreFacts;
-use store::StoreError;
+use graph_api::GraphError;
 
 impl StoreFacts<'_> {
     /// The first kept read error, once; `None` after it is taken or when every read succeeded.
-    pub fn take_error(&self) -> Option<StoreError> {
+    pub fn take_error(&self) -> Option<GraphError> {
         self.error.borrow_mut().take()
     }
 }
