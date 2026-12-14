@@ -6,14 +6,14 @@ use tool_orphans_graph::file_parse;
 use tool_orphans_graph::RunState;
 use tool_orphans_model::OrphanNode;
 use std::collections::{BTreeSet, HashSet};
-use store::StoreError;
+use graph_data::GraphError;
 
 /// How many `implements` / `extends` hops the check follows; a longer chain is not followed past it. A cycle needs no
 /// bound: each type is visited once.
 const CONFORMANCE_DEPTH: usize = 5;
 
 /// Whether `indexed_holder` finds a type holding `s.name`: the yes or no the implementation rules need.
-pub(super) fn implements_indexed(st: &mut RunState<'_>, s: &OrphanNode, starts: &[OrphanNode]) -> Result<bool, StoreError> {
+pub(super) fn implements_indexed(st: &mut RunState<'_>, s: &OrphanNode, starts: &[OrphanNode]) -> Result<bool, GraphError> {
     Ok(indexed_holder(st, s, starts)?.is_some())
 }
 
@@ -25,7 +25,7 @@ pub fn indexed_holder(
     st: &mut RunState<'_>,
     s: &OrphanNode,
     starts: &[OrphanNode],
-) -> Result<Option<OrphanNode>, StoreError> {
+) -> Result<Option<OrphanNode>, GraphError> {
     let mut seen: HashSet<String> = starts.iter().map(|t| t.id.clone()).collect();
     let mut frontier: Vec<String> = starts.iter().map(|t| t.id.clone()).collect();
     for _ in 0..CONFORMANCE_DEPTH {
@@ -58,7 +58,7 @@ pub fn indexed_holder(
     Ok(None)
 }
 
-fn load_conformances(st: &mut RunState<'_>, ids: &[String]) -> Result<(), StoreError> {
+fn load_conformances(st: &mut RunState<'_>, ids: &[String]) -> Result<(), GraphError> {
     let missing: Vec<String> = ids.iter().filter(|id| !st.conformances.contains_key(*id)).cloned().collect();
     if missing.is_empty() {
         return Ok(());
@@ -71,7 +71,7 @@ fn load_conformances(st: &mut RunState<'_>, ids: &[String]) -> Result<(), StoreE
     Ok(())
 }
 
-fn load_members(st: &mut RunState<'_>, ids: &[String]) -> Result<(), StoreError> {
+fn load_members(st: &mut RunState<'_>, ids: &[String]) -> Result<(), GraphError> {
     let missing: Vec<String> = ids.iter().filter(|id| !st.members.contains_key(*id)).cloned().collect();
     if missing.is_empty() {
         return Ok(());

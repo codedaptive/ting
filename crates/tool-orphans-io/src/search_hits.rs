@@ -1,7 +1,7 @@
 //! `search_hits`: indexed-text search's answer as the text-mention check reads it (fork index.ts `io.search`).
 
 use tool_orphans_model::{SearchHits, TextHit};
-use tool_support::text_search::RawSearchResult;
+use tool_support_grep::RawSearchResult;
 
 /// Each hit's path, line and text; `truncated` when the search dropped any hit past its cap; `unread` the indexed
 /// files it could not read.

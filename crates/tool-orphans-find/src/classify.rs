@@ -5,10 +5,11 @@ use tool_orphans_rules::exclusion;
 use tool_orphans_rules::Exclusion;
 use tool_orphans_graph::external_by_type;
 use tool_orphans_graph::RunState;
-use tool_orphans_model::{is_guess, IncomingUse, OrphanNode};
+use tool_orphans_rules::is_guess;
+use tool_orphans_model::{IncomingUse, OrphanNode};
 use tool_orphans_report::{GuessEdge, GuessedEntry, OrphanEntry, OrphansReport};
 use serde_json::Value;
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Classifies each added symbol, in order: excluded as a test, an entry point, an implementation, or a constructor of
 /// a used type (each counted in `report.excluded`); used, when it has a certain counted use (dropped); guessed, when
@@ -18,7 +19,7 @@ pub(super) fn classify(
     st: &mut RunState<'_>,
     added: &[OrphanNode],
     report: &mut OrphansReport,
-) -> Result<Vec<Suspect>, StoreError> {
+) -> Result<Vec<Suspect>, GraphError> {
     let external_by_type = external_by_type(st, added)?;
     let mut suspects = Vec::new();
     for s in added {

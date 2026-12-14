@@ -10,6 +10,10 @@ use std::path::Path;
 pub fn reads<S: SourceRead + ?Sized>(source: &S, root: &Path) {
     for (name, expected) in read_files() {
         let path = root.join(name);
+        let real = source.path_within_root(root, name).unwrap();
+        assert_eq!(source.path_within_root(root, &format!("tmp/../{name}")), Some(real.clone()));
+        assert_eq!(source.path_within_root(root, path.to_str().unwrap()), Some(real.clone()));
+        assert_eq!(source.read_unbounded_source(&real).unwrap(), expected);
         let stat = source.stat(&path).unwrap();
         assert_eq!(stat.size, expected.len() as u64);
         let read = source.read_bounded_source(&path).unwrap();
@@ -19,10 +23,13 @@ pub fn reads<S: SourceRead + ?Sized>(source: &S, root: &Path) {
             (stat.size <= MAX_SOURCE_FILE_SIZE_BYTES).then_some(expected)
         );
     }
+    assert_eq!(source.path_within_root(root, ".."), None);
+    assert_eq!(source.path_within_root(root, "missing"), None);
     for (path, error) in [
         (root.to_owned(), ErrorKind::InvalidInput),
         (root.join("missing"), ErrorKind::NotFound),
     ] {
+        assert_eq!(source.read_unbounded_source(&path).unwrap_err().kind(), error);
         assert_eq!(source.stat(&path).unwrap_err().kind(), error);
         assert_eq!(source.read_bounded_source(&path).unwrap_err().kind(), error);
     }

@@ -1,8 +1,8 @@
 //! `Tool` methods: shared admission, then `handle_orphans` on the project it opened.
 
-use super::{handle_orphans, OrphansTool};
+use super::OrphansTool;
 use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use ::tool_support::checkpoint::with_answer_checkpoint_properties;
+use tool_support_checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 
 impl Tool for OrphansTool {
@@ -15,10 +15,10 @@ impl Tool for OrphansTool {
     }
 
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
-        self.project.call_with_answer(call, false, handle_orphans)
+        self.project.call_with_answer(call, false, self.project.answer)
     }
 
     fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
-        self.project.call_with_session_answer(call, session, handle_orphans)
+        self.project.call_with_session_answer(call, session, self.project.answer)
     }
 }

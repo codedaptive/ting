@@ -1,4 +1,4 @@
-use tool_orphans_model::is_guess;
+use tool_orphans_rules::is_guess;
 use serde_json::json;
 
 #[test]

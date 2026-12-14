@@ -2,9 +2,10 @@
 
 use tool_protocol::ProjectHandle;
 use super::{orphans_text, read_orphans_args};
-use repo_state_worktrees::WorktreeIndexMismatch;
+use ccvcslib::{Revision, Vcs};
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use ::tool_protocol::ToolResult;
-use ::tool_support::handlers::tool_failure;
+use tool_support_arguments::tool_failure;
 use serde_json::{Map, Value};
 
 /// Port of extension.ts `orphansTool.handle` and index.ts `orphansToolHandler`: inputs of the wrong type and every
@@ -16,18 +17,19 @@ use serde_json::{Map, Value};
 /// none of these.
 /// An index layer not caught up over its base's new revision answers (`orphans_text`) the catch-up guidance with its
 /// `not-run` completeness, in the same two forms. Only a failed store read that is not a stale layer (`orphans_text`'s
-/// `Err`) is a tool failure. The worktree notice is the caller's
-/// (`_mismatch` is unread).
-pub fn handle_orphans(
+/// `Err`) is a tool failure. The caller supplies the store and builds file reads at the selected merge base.
+pub fn handle_orphans<'a>(
     project: &dyn ProjectHandle,
     args: &Map<String, Value>,
-    _mismatch: Option<&WorktreeIndexMismatch>,
+    vcs: &dyn Vcs,
+    store: &dyn OrphansStore,
+    io: &dyn Fn(&Revision) -> Box<dyn OrphansIo + 'a>,
 ) -> ToolResult {
     let orphans_args = match read_orphans_args(args) {
         Ok(orphans_args) => orphans_args,
         Err(guidance) => return ToolResult::text(guidance),
     };
-    match orphans_text(project, &orphans_args) {
+    match orphans_text(project, &orphans_args, vcs, store, io) {
         Ok(text) => ToolResult::text(text),
         Err(error) => tool_failure(&error.to_string()),
     }

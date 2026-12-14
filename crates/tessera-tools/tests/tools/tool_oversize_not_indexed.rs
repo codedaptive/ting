@@ -2,7 +2,7 @@ use serde_json::json;
 use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use tool_nav::handlers::callers::handle_callers::handle_callers;
 use tool_nav::handlers::impact::handle_impact::handle_impact;
-use tool_orphans::handlers::orphans::handle_orphans;
+use cli_registry::tool_registry::orphans::handle_orphans;
 
 use crate::blast_repo::BlastRepo;
 

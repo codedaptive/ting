@@ -4,10 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "pure"
+
 [dependencies]
 serde_json.workspace = true
 tool-orphans-report = { path = "../tool-orphans-report" }
-tool-support = { path = "../tool-support" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
-store = { path = "../store" }
+graph-data = { path = "../graph-data" }

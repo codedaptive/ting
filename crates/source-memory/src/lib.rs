@@ -41,13 +41,17 @@ impl MemorySource {
         self.links.insert(path, target.into());
     }
 
-    fn entry(&self, path: &Path) -> io::Result<&(Vec<u8>, i64)> {
-        let mut path = path;
+    fn resolve<'a>(&'a self, mut path: &'a Path) -> io::Result<&'a Path> {
         let mut remaining = self.links.len();
         while let Some(target) = self.links.get(path) {
             remaining = remaining.checked_sub(1).ok_or(io::ErrorKind::NotFound)?;
             path = target;
         }
+        Ok(path)
+    }
+
+    fn entry(&self, path: &Path) -> io::Result<&(Vec<u8>, i64)> {
+        let path = self.resolve(path)?;
         self.files.get(path).ok_or_else(|| {
             if self.files.keys().chain(self.links.keys()).any(|file| file.starts_with(path)) {
                 io::ErrorKind::InvalidInput.into()
@@ -76,6 +80,21 @@ impl SourceRead for MemorySource {
             size: bytes.len() as u64,
             modified_at: *modified_at,
         })
+    }
+
+    fn path_within_root(&self, root: &Path, file: &str) -> Option<PathBuf> {
+        let root = shared_paths::resolve_path(Path::new(""), root);
+        let path = shared_paths::resolve_path(&root, Path::new(file));
+        if !path.starts_with(&root) {
+            return None;
+        }
+        let real = shared_paths::resolve_path(Path::new(""), self.resolve(&path).ok()?);
+        let exists = self.files.keys().chain(self.links.keys()).any(|p| p.starts_with(&real));
+        (real.starts_with(root) && exists).then_some(real)
+    }
+
+    fn read_unbounded_source(&self, path: &Path) -> io::Result<Vec<u8>> {
+        Ok(self.entry(path)?.0.clone())
     }
 
     fn read_bounded_source(&self, path: &Path) -> io::Result<BoundedSource> {

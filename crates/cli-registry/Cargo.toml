@@ -5,6 +5,19 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ccvcslib.workspace = true
+repo-state-worktrees = { path = "../repo-state-worktrees" }
+tool-support-checkpoint = { path = "../tool-support-checkpoint" }
+shared-git = { path = "../shared-git" }
+store-tails = { path = "../store-tails" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-orphans-io = { path = "../tool-orphans-io" }
+tool-orphans-store = { path = "../tool-orphans-store" }
+tool-orphans-orphaned-by = { path = "../tool-orphans-orphaned-by" }
+tool-orphans-references = { path = "../tool-orphans-references" }
+tool-orphans-reachable = { path = "../tool-orphans-reachable" }
+tool-orphans-inline-check = { path = "../tool-orphans-inline-check" }
+tool-orphans-handler = { path = "../tool-orphans-handler" }
 graph-data = { path = "../graph-data" }
 resolve-base-store = { path = "../resolve-base-store" }
 index-status = { path = "../index-status" }
@@ -27,7 +40,6 @@ tool-explore = { path = "../tool-explore" }
 tool-grep = { path = "../tool-grep" }
 tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
-tool-orphans = { path = "../tool-orphans" }
 tool-parse-check = { path = "../tool-parse-check" }
 tool-status = { path = "../tool-status" }
 tool-support = { path = "../tool-support" }

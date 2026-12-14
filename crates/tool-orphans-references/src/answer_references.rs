@@ -1,15 +1,12 @@
 //! `answer_references`: Xiu's B1 answer, every place a symbol's own name is written (server spec rules 57 and 59).
-//!
-//! It opens the index and reads files on disk, so it has no unit test: crates/tessera/tests/tools/xiu_references.rs
-//! (`zit_xiu_references_rust`, `zit_xiu_references_python`, `zit_xiu_references_stale_file_omits_places`) proves it.
 
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use tool_protocol::ProjectHandle;
 use super::read_references::read_references;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::tool_support::handlers::xiu::lookup_target;
-use ::tool_support::handlers::{
-    answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, required_string, OneStateAnswer,
-};
+use tool_support_xiu::lookup_target;
+use tool_support_answers::{answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, OneStateAnswer};
+use tool_support_arguments::required_string;
 use serde_json::{Map, Value};
 
 /// Answers the `symbol` argument, an id or a name, looked up as `symbol` looks it up (`lookup_target`, rule 57), as
@@ -23,6 +20,8 @@ pub fn answer_references(
     project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
+    store: &dyn OrphansStore,
+    io: &dyn OrphansIo,
 ) -> ToolResult {
     let query = match required_string(args, "symbol") {
         Ok(query) => query,
@@ -35,7 +34,7 @@ pub fn answer_references(
         Some(_) => return ToolResult::text("✗ format must be json.".to_string()),
     }
     match lookup_target(project, query, fresh_sync) {
-        Ok(target) => answer_json_in_one_state_caught_up(project, fresh_sync, |p| read_references(p, &target)),
+        Ok(target) => answer_json_in_one_state_caught_up(project, fresh_sync, |p| read_references(p, &target, store, io)),
         Err(miss) => answer_json_judged_in_one_state(project, |_| OneStateAnswer::Answer {
             body: serde_json::to_string_pretty(&miss).unwrap_or_default(),
             tail: String::new(),

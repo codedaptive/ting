@@ -4,20 +4,28 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 ccvcslib.workspace = true
+graph-api = { path = "../graph-api" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-source-files = { path = "../source-files" }
-store = { path = "../store" }
+shared-model = { path = "../shared-model" }
+source-api = { path = "../source-api" }
 tool-orphans-find = { path = "../tool-orphans-find" }
 tool-orphans-freshness = { path = "../tool-orphans-freshness" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-report = { path = "../tool-orphans-report" }
-tool-support = { path = "../tool-support" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-diff = { path = "../tool-support-diff" }
+tool-support-edges = { path = "../tool-support-edges" }
+tool-support-folder = { path = "../tool-support-folder" }
 
 [dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
-tool-orphans-model = { path = "../tool-orphans-model", features = ["test-support"] }
+graph-memory = { path = "../graph-memory" }
+source-memory = { path = "../source-memory" }
+tool-orphans-fake = { path = "../tool-orphans-fake" }
 vcs-fake = { path = "../vcs-fake" }
 vcs-steps = { path = "../vcs-steps" }

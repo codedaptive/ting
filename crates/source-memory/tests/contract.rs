@@ -122,5 +122,7 @@ fn links() {
     for (name, target) in contracts::LINKS {
         tree.symlink(root.join(name), root.join(target));
     }
+    tree.insert("/outside/secret", b"outside", 123);
+    tree.symlink(root.join("escape.txt"), "/outside/secret");
     contracts::links(&tree, root);
 }

@@ -6,10 +6,16 @@ use std::collections::HashMap;
 use std::io;
 use std::path::Path;
 
-/// Read regular files without loading oversized contents.
+/// Resolve paths and read regular files with or without the indexing limit.
 pub trait SourceRead {
     /// Return size and modification time, rejecting directories.
     fn stat(&self, path: &Path) -> io::Result<SourceStat>;
+
+    /// Resolve an existing path under the root. Reject lexical escapes and links outside it.
+    fn path_within_root(&self, root: &Path, file: &str) -> Option<std::path::PathBuf>;
+
+    /// Read all bytes of a regular file, even above the indexing limit.
+    fn read_unbounded_source(&self, path: &Path) -> io::Result<Vec<u8>>;
 
     /// Return metadata and raw bytes up to the inclusive size limit.
     fn read_bounded_source(&self, path: &Path) -> io::Result<BoundedSource>;

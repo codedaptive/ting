@@ -1,19 +1,14 @@
 //! `answer_reachable`: Xiu's B2 answer, who reaches one symbol (server spec rules 57 and 60).
-//!
-//! It opens the index and reads files on disk, so it has no unit test. The integration test
-//! `crates/tessera/tests/tools/xiu_reachable.rs` proves it; the ZITs `zit_reachable_sparse_shape_follows_index_state`
-//! and `zit_reachable_keeps_a_pending_store_error` (`crates/tessera/tests/tools/partial_folder.rs`) prove its
-//! sparse shape follows the index state and the answer keeps a pending store error.
 
+use tool_orphans_model::{OrphansIo, OrphansStore};
 use tool_protocol::ProjectHandle;
 use super::read_reachable::read_reachable;
 use crate::reach::FolderShape;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::tool_support::folder::is_partial_index;
-use ::tool_support::handlers::xiu::lookup_target;
-use ::tool_support::handlers::{
-    answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, error_result, OneStateAnswer,
-};
+use tool_support_folder::is_partial_index;
+use tool_support_xiu::lookup_target;
+use tool_support_answers::{answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, OneStateAnswer};
+use tool_support_arguments::error_result;
 use serde_json::{Map, Value};
 
 /// Answers the `symbol` argument, an id or a name, always as JSON. A missing, non-string or empty `symbol` is an
@@ -29,6 +24,8 @@ pub fn answer_reachable(
     project: &dyn ProjectHandle,
     args: &Map<String, Value>,
     fresh_sync: Option<&dyn FreshSync>,
+    store: &dyn OrphansStore,
+    io: &dyn OrphansIo,
 ) -> ToolResult {
     let Some(query) = args.get("symbol").and_then(Value::as_str).filter(|query| !query.is_empty()) else {
         return error_result("symbol must be a non-empty string");
@@ -53,6 +50,6 @@ pub fn answer_reachable(
     };
     answer_json_in_one_state_caught_up(project, fresh_sync, |project| {
         let shape = FolderShape { sparse: is_partial_index(project), has_base: project.has_base() };
-        read_reachable(project, &target, &shape)
+        read_reachable(project, &target, &shape, store, io)
     })
 }

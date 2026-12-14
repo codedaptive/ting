@@ -45,7 +45,7 @@ pub(super) fn zit_callers_missing_unheld_sparse() {
 pub(super) fn zit_orphans_unheld_sparse() {
     let fixture = project(true);
     let args = json!({"base":"HEAD"});
-    let result = ::tool_orphans::handlers::orphans::handle_orphans(
+    let result = ::cli_registry::tool_registry::orphans::handle_orphans(
         &fixture.open(), args.as_object().unwrap(), None,
     );
     assert!(!result.is_error, "{:?}", result.content);
@@ -60,7 +60,8 @@ pub(super) fn zit_reachable_sparse_shape_follows_index_state() {
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
 
     let args = json!({"symbol":"alpha", "format":"json"});
-    let result = ::tool_orphans::handlers::reachable::answer_reachable(
+    let result = ::cli_registry::tool_registry::orphans::answer(
+        ::tool_orphans::handlers::reachable::answer_reachable,
         &p, args.as_object().unwrap(), None,
     );
     assert!(!result.is_error, "{:?}", result.content);
@@ -73,7 +74,8 @@ pub(super) fn zit_reachable_keeps_a_pending_store_error() {
     let p = fixture.open();
     p.graph().record_error(::store::StoreError::ReadOnly);
     let args = json!({"symbol":"alpha", "format":"json"});
-    let result = ::tool_orphans::handlers::reachable::answer_reachable(
+    let result = ::cli_registry::tool_registry::orphans::answer(
+        ::tool_orphans::handlers::reachable::answer_reachable,
         &p, args.as_object().unwrap(), None,
     );
     assert!(result.is_error, "{}", result.content[0].text);
@@ -86,7 +88,8 @@ pub(super) fn zit_reachable_keeps_a_pending_store_error() {
 pub(super) fn zit_reachable_unheld_sparse() {
     let fixture = project(true);
     let args = json!({"symbol":"alpha", "format":"json"});
-    let result = ::tool_orphans::handlers::reachable::answer_reachable(
+    let result = ::cli_registry::tool_registry::orphans::answer(
+        ::tool_orphans::handlers::reachable::answer_reachable,
         &fixture.open(), args.as_object().unwrap(), None,
     );
     assert!(!result.is_error, "{:?}", result.content);

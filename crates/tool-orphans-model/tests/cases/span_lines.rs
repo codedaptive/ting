@@ -1,4 +1,4 @@
-use tool_orphans_graph::span_lines;
+use tool_orphans_model::span_lines;
 
 #[test]
 fn reads_the_start_and_end_of_a_blast_span() {

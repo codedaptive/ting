@@ -1,15 +1,18 @@
 //! `failed_refs_over`: fork store.ts `failedRefsNamed`, the failed references naming a candidate, with their
 //! from-node's span.
 
-use ::store::reference_tail::reference_name_tail;
-use ::store::{ReferenceReads, StoreError};
+use graph_api::{ReferenceReads, GraphError};
 
 use super::as_strs::as_strs;
 use tool_orphans_model::FailedRef;
 
 /// Every failed unresolved reference whose name tail is one of `names`. The tail is the one the store parks the
 /// reference under; the path is the reference's own file, or its from-node's when that is absent or empty.
-pub(super) fn failed_refs_over<R: ReferenceReads + ?Sized>(reads: &R, names: &[String]) -> Result<Vec<FailedRef>, StoreError> {
+pub(super) fn failed_refs_over<R: ReferenceReads + ?Sized>(
+    reads: &R,
+    names: &[String],
+    reference_name_tail: fn(&str, Option<&str>) -> String,
+) -> Result<Vec<FailedRef>, GraphError> {
     if names.is_empty() {
         return Ok(Vec::new());
     }

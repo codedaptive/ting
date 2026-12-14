@@ -1,7 +1,8 @@
+use super::file;
 use tool_orphans_find::find_orphans;
-use tool_orphans_model::test_support::FakeIo;
-use tool_orphans_model::test_support::{edge, file, node, FakeStore};
-use tool_support::queries_shared::ChangeStatus;
+use tool_orphans_fake::FakeIo;
+use tool_orphans_fake::{edge, node, FakeStore};
+use tool_support_diff::ChangeStatus;
 
 #[test]
 fn test_path_and_name_take_precedence_over_entry_and_count_once() {
@@ -69,9 +70,9 @@ fn nested_runtime_names_are_not_entry_points() {
         node("rs-parent", "outer", "function", "rust.rs", 1, 8, "rust"),
         node("rs-main", "main", "function", "rust.rs", 3, 3, "rust"),
     ], ..Default::default() };
-    store.parents.insert("go-init".into(), vec!["go-parent".into()]);
-    store.parents.insert("py-get".into(), vec!["py-parent".into()]);
-    store.parents.insert("rs-main".into(), vec!["rs-parent".into()]);
+    store.relate("go-parent", "go-init", "contains");
+    store.relate("py-parent", "py-get", "contains");
+    store.relate("rs-parent", "rs-main", "contains");
     let files = [file("go.go", ChangeStatus::Modified, &[(3, 3)]), file("py.py", ChangeStatus::Modified, &[(3, 3)]), file("rust.rs", ChangeStatus::Modified, &[(3, 3)])];
     let report = find_orphans(&store, &files, &FakeIo::default()).unwrap();
     assert_eq!(report.excluded.entry, 0);
@@ -81,7 +82,7 @@ fn nested_runtime_names_are_not_entry_points() {
 #[test]
 fn rit_swift_main_type_and_its_main_are_entries() {
     let mut store = FakeStore { nodes: vec![node("app", "App", "struct", "app.swift", 1, 3, "swift"), node("main", "main", "method", "app.swift", 2, 2, "swift")], ..Default::default() };
-    store.parents.insert("main".into(), vec!["app".into()]);
+    store.relate("app", "main", "contains");
     let mut io = FakeIo::default(); io.sources.insert("app.swift".into(), "@main struct App {\n static func main() {}\n}\n".into());
     let report = find_orphans(&store, &[file("app.swift", ChangeStatus::Added, &[])], &io).unwrap();
     assert_eq!(report.excluded.entry, 2); assert!(report.orphans.is_empty());
@@ -95,7 +96,7 @@ fn used_interface_requirement_and_constructor_of_used_type_are_excluded() {
         node("class", "Widget", "class", "a.ts", 7, 10, "typescript"),
         node("ctor", "constructor", "method", "a.ts", 8, 8, "typescript"),
     ], uses: vec![edge("driver", "iface", "b.ts", "a.ts", "references", 1, 1), edge("maker", "class", "b.ts", "a.ts", "references", 2, 2)], ..Default::default() };
-    store.parents.insert("req".into(), vec!["iface".into()]); store.parents.insert("ctor".into(), vec!["class".into()]);
+    store.relate("iface", "req", "contains"); store.relate("class", "ctor", "contains");
     let report = find_orphans(&store, &[file("a.ts", ChangeStatus::Added, &[])], &FakeIo::default()).unwrap();
     assert_eq!(report.excluded.implementation, 1); assert_eq!(report.excluded.constructor, 1);
     assert!(report.orphans.is_empty());
@@ -105,14 +106,15 @@ fn used_interface_requirement_and_constructor_of_used_type_are_excluded() {
 fn indexed_conformance_follows_five_hops_but_not_six() {
     for (hops, excluded) in [(5, 1), (6, 0)] {
         let mut store = FakeStore { nodes: vec![node("class", "Thing", "class", "a.ts", 1, 10, "typescript"), node("method", "run", "method", "a.ts", 2, 2, "typescript")], ..Default::default() };
-        store.parents.insert("method".into(), vec!["class".into()]);
+        store.relate("class", "method", "contains");
         let mut previous = "class".to_string();
         for i in 1..=hops {
             let next = format!("base{i}");
             store.nodes.push(node(&next, &next, "interface", "base.ts", i, i, "typescript"));
-            store.conformances.insert(previous, vec![next.clone()]); previous = next;
+            store.relate(&previous, &next, "extends"); previous = next;
         }
-        store.members.insert(previous, ["run".to_string()].into_iter().collect());
+        store.nodes.push(node("req", "run", "method", "base.ts", hops, hops, "typescript"));
+        store.relate(&previous, "req", "contains");
         let report = find_orphans(&store, &[file("a.ts", ChangeStatus::Modified, &[(2, 2)])], &FakeIo::default()).unwrap();
         assert_eq!(report.excluded.implementation, excluded, "{hops} hops");
     }
@@ -122,7 +124,7 @@ fn indexed_conformance_follows_five_hops_but_not_six() {
 fn external_requirements_exclude_listed_members_and_preserve_unlisted_bases() {
     for (base, member, excluded, external) in [("std::fmt::Display", "fmt", 1, None), ("constructor", "work", 0, Some("constructor")), ("toString", "work", 0, Some("toString"))] {
         let mut store = FakeStore { nodes: vec![node("class", "Thing", "struct", "a.rs", 1, 5, "rust"), node("method", member, "method", "a.rs", 2, 2, "rust")], ..Default::default() };
-        store.parents.insert("method".into(), vec!["class".into()]); store.external.insert("class".into(), vec![base.into()]);
+        store.relate("class", "method", "contains"); store.failed.push(tool_orphans_fake::unresolved_base(&store.nodes[0], base));
         let report = find_orphans(&store, &[file("a.rs", ChangeStatus::Modified, &[(2, 2)])], &FakeIo::default()).unwrap();
         assert_eq!(report.excluded.implementation, excluded);
         if let Some(name) = external { assert_eq!(report.orphans[0].external_conformances.as_deref(), Some(&[name.to_string()][..])); }
@@ -132,7 +134,7 @@ fn external_requirements_exclude_listed_members_and_preserve_unlisted_bases() {
 #[test]
 fn rit_swift_protocol_requirement_is_taken_from_parsed_body() {
     let mut store = FakeStore { nodes: vec![node("type", "Server", "struct", "a.swift", 1, 4, "swift"), node("method", "serve", "method", "a.swift", 2, 2, "swift"), node("protocol", "Serving", "interface", "p.swift", 1, 3, "swift")], ..Default::default() };
-    store.parents.insert("method".into(), vec!["type".into()]); store.conformances.insert("type".into(), vec!["protocol".into()]);
+    store.relate("type", "method", "contains"); store.relate("type", "protocol", "implements");
     let mut io = FakeIo::default(); io.sources.insert("a.swift".into(), "struct Server {\n func serve() {}\n}\n".into()); io.sources.insert("p.swift".into(), "protocol Serving {\n func serve()\n}\n".into());
     let report = find_orphans(&store, &[file("a.swift", ChangeStatus::Modified, &[(2, 2)])], &io).unwrap();
     assert_eq!(report.excluded.implementation, 1);

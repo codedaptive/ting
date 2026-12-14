@@ -471,6 +471,7 @@ roots = [
     "crates/tool-node-details",
     "crates/tool-node-file",
     "crates/tool-node-handler",
+    "crates/tool-orphans-fake",
     "crates/tool-orphans-find",
     "crates/tool-orphans-freshness",
     "crates/tool-orphans-graph",

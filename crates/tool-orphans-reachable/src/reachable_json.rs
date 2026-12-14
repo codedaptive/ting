@@ -5,8 +5,8 @@
 
 use tool_protocol::ProjectHandle;
 use crate::reach::Reach;
-use ::shared::Node;
-use ::tool_support::handlers::xiu::{files_json, SymbolId};
+use shared_model::Node;
+use tool_support_xiu::{files_json, SymbolId};
 use serde_json::{json, Value};
 
 /// `{"id", "reached", "by", "from_outside", "files"}` for `target`'s `reach`: each `by` entry `{id, file, line,

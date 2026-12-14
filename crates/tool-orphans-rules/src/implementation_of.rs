@@ -10,7 +10,7 @@ use tool_orphans_graph::RunState;
 use super::{external_requirements, last_segment};
 use tool_orphans_model::OrphanNode;
 use std::collections::HashMap;
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Container kinds whose members are requirements.
 const REQUIREMENT_CONTAINER_KINDS: [&str; 3] = ["interface", "trait", "protocol"];
@@ -24,7 +24,7 @@ pub fn implementation_of(
     st: &mut RunState<'_>,
     s: &OrphanNode,
     external_by_type: &HashMap<String, Vec<String>>,
-) -> Result<Implementation, StoreError> {
+) -> Result<Implementation, GraphError> {
     if !MEMBER_KINDS.contains(&s.kind.as_str()) {
         return Ok(Implementation::Unproven(None));
     }

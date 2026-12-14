@@ -7,7 +7,7 @@ use super::implementation_of::implementation_of;
 use tool_orphans_graph::RunState;
 use tool_orphans_model::OrphanNode;
 use std::collections::HashMap;
-use store::StoreError;
+use graph_data::GraphError;
 use tool_orphans_graph::counted_uses;
 
 /// `implementation_of`'s verdict for `s` as the exclusion chain reads it: any rule that held is `Implementation`;
@@ -16,7 +16,7 @@ pub(super) fn member_check(
     st: &mut RunState<'_>,
     s: &OrphanNode,
     external_by_type: &HashMap<String, Vec<String>>,
-) -> Result<MemberCheck, StoreError> {
+) -> Result<MemberCheck, GraphError> {
     Ok(match implementation_of(st, s, external_by_type)? {
         Implementation::Unproven(external) => MemberCheck::Unproven(external),
         Implementation::Requirement(_) | Implementation::Indexed | Implementation::External => {

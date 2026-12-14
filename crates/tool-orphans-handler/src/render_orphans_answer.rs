@@ -2,11 +2,10 @@
 
 use tool_orphans_run::OrphansAnswer;
 use tool_orphans_render::{json_report, text_report};
-use ::store::{LayerState, StateRead};
-use ::tool_support::completeness::{
-    completeness_json, completeness_line, index_state_json, index_state_line, reason_details, stale_block,
-    unsettled_json, unsettled_text, Completeness, ReasonKind,
-};
+use store_types::StateRead;
+use graph_api::LayerState;
+use tool_support_completeness::{completeness_json, completeness_line, reason_details, Completeness, ReasonKind};
+use tool_support_state::{index_state_json, index_state_line, stale_block, unsettled_json, unsettled_text};
 
 /// The orphans answer of a one-state read (SPEC-codegraph-server rules 45, 53 and 54). `Guidance` (a refusal before
 /// the index was read) is returned as it is, with no `Index:` lines, in either format. `ReadGuidance` gets one

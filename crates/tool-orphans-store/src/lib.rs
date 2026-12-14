@@ -3,6 +3,7 @@
 mod as_strs;
 mod failed_refs_over;
 mod incoming_uses_over;
+mod orphan_node;
 mod orphans_store_over;
 mod orphans_store_over_orphans_store;
 mod orphans_store_over_type;

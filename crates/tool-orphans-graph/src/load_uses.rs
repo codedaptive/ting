@@ -7,15 +7,12 @@ use super::swift_group::swift_group;
 use super::type_kinds::TYPE_KINDS;
 use tool_orphans_model::OrphanNode;
 use std::collections::HashSet;
-use store::StoreError;
-
-/// Edge kinds that are never a use: a container holding a symbol, a module exporting it.
-const NOT_A_USE: [&str; 2] = ["contains", "exports"];
+use graph_data::GraphError;
 
 /// Loads the same-named type nodes of every Swift type that may group (added types and containing types), then the
 /// incoming uses of the added symbols and of those groups' nodes in one read, `contains` and `exports` edges dropped,
 /// and the `contains` ancestry of every use's source. Needs `load_containers` first.
-pub(super) fn load_uses(st: &mut RunState<'_>, added: &[OrphanNode]) -> Result<(), StoreError> {
+pub(super) fn load_uses(st: &mut RunState<'_>, added: &[OrphanNode]) -> Result<(), GraphError> {
     let mut needing: Vec<OrphanNode> = added.iter().filter(|n| TYPE_KINDS.contains(&n.kind.as_str())).cloned().collect();
     for s in added {
         needing.extend(st.containing.get(&s.id).cloned().unwrap_or_default());
@@ -42,9 +39,7 @@ pub(super) fn load_uses(st: &mut RunState<'_>, added: &[OrphanNode]) -> Result<(
         }
     }
     for u in st.store.incoming_uses(&targets)? {
-        if !NOT_A_USE.contains(&u.kind.as_str()) {
-            st.uses.entry(u.target.clone()).or_default().push(u);
-        }
+        st.uses.entry(u.target.clone()).or_default().push(u);
     }
     let sources: Vec<String> = st.uses.values().flatten().map(|u| u.source.clone()).collect();
     load_ancestors(st, &sources)

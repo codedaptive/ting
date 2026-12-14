@@ -4,7 +4,7 @@ use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
-use ::tool_orphans::handlers::orphans::handle_orphans;
+use ::cli_registry::tool_registry::orphans::handle_orphans;
 
 const SOURCE: &str = r#"
 pub fn target() {}

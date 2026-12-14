@@ -8,12 +8,13 @@ use tool_orphans_graph::cached_nodes;
 use tool_orphans_graph::file_lines;
 use tool_orphans_graph::file_text;
 use tool_orphans_graph::RunState;
-use tool_orphans_model::{is_guess, IncomingUse};
+use tool_orphans_rules::is_guess;
+use tool_orphans_model::{IncomingUse};
 use super::code_name_spans::code_name_spans;
 use super::name_span::name_span;
 use super::utf16_len::utf16_len;
 use super::Place;
-use store::StoreError;
+use graph_api::GraphError;
 
 /// The places `u`, an edge into a symbol named `name`, gives: kind `import` for an `imports` edge, else `use`.
 /// - On its recorded line: the name's span from the recorded column (0 when none), `verified` unless the edge is a
@@ -28,7 +29,7 @@ pub(super) fn use_places(
     u: &IncomingUse,
     name: &str,
     aliased: bool,
-) -> Result<Vec<Place>, StoreError> {
+) -> Result<Vec<Place>, GraphError> {
     let kind = if u.kind == "imports" { "import" } else { "use" };
     let guess = is_guess(&u.kind, u.metadata.as_ref(), &u.source_path, &u.target_path);
     let place = |line, (col, end_col), verified| Place {

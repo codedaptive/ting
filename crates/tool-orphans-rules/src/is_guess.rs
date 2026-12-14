@@ -1,8 +1,8 @@
 //! `is_guess`: the guess rule for one incoming edge (fork orphans.ts `isGuess`).
 
 use serde_json::{Map, Value};
-use shared::EdgeKind;
-use tool_support::queries_shared::is_candidate_edge;
+use shared_model::EdgeKind;
+use tool_support_edges::is_candidate_edge;
 
 /// True when an edge of `kind` carrying `metadata` is a guess. A `calls` edge is a guess exactly when tool-support's
 /// `is_candidate_edge` holds for it, given the caller's file `source_path` and the edge's own target's file

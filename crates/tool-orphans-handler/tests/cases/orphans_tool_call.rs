@@ -1,11 +1,13 @@
-use tool_orphans_handler::{handle_orphans, orphans_definition, OrphansTool};
+use super::handle_orphans::fixture_answer;
+use tool_orphans_handler::{orphans_definition, OrphansTool};
 use ::tool_protocol::Tool;
-use ::tool_support::registry::ProjectTool;
+use tool_support_registry::ProjectTool;
 use serde_json::json;
 
 #[test]
 fn orphans_definition_includes_answer_checkpoint_properties() {
-    let tool = OrphansTool { project: ProjectTool { name: "orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true } };
+    let tool = OrphansTool { project: ProjectTool { name: "orphans", definition: orphans_definition, answer: |p, a, _| fixture_answer(p, a), worktree_notice: true } };
+    tool_protocol::contracts::tool(&tool);
     let mut expected = orphans_definition();
     let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
     properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));
@@ -13,20 +15,35 @@ fn orphans_definition_includes_answer_checkpoint_properties() {
     assert_eq!(tool.definition(), expected);
 }
 
-// Real git repositories and a real store: integration.
+// Pin the root through trusted session context. Normal root selection probes a physical index.
 mod integration {
     use super::*;
-    use ::server_core_allowlist::allowlist::ToolAllowlist;
-    use ::tool_protocol::RepoAnchor;
-    use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
-    use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-    use ::shared::test_repo::git;
-    use ::shared::test_support::TempDir;
-    use ::store::location::database_path;
-    use ::store::{Store, StoreBatch};
-    use ::tool_support_project::open_indexed_project;
+    use tool_protocol::{FreshSync, FreshSyncError, ProjectHandle, Projects, RepoAnchor, SessionCall, ToolCall, ToolListing};
+    use shared::test_repo::git;
+    use shared::test_support::TempDir;
+    use project_fake::FakeProject;
+    use graph_api::StoreBatch;
     use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex};
+
+    struct Fixture;
+
+    impl ToolListing for Fixture {
+        fn is_listed(&self, name: &str) -> bool { name == "orphans" }
+    }
+
+    impl Projects for Fixture {
+        fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String> {
+            self.open_in(root, None)
+        }
+
+        fn open_in(&self, root: &Path, folder: Option<&str>) -> Result<Arc<dyn ProjectHandle>, String> {
+            if root.ends_with("closed") || !matches!(folder, None | Some("other")) {
+                return Err("unavailable".into());
+            }
+            Ok(Arc::new(FakeProject::with_rows(root, &StoreBatch::default()).unwrap()))
+        }
+    }
 
     #[derive(Default)]
     struct RecordingSync(Mutex<Vec<PathBuf>>);
@@ -44,20 +61,16 @@ mod integration {
         let root = tmp.path.clone();
         git(&root, &["init", "-q"]);
         git(&root, &["commit", "--allow-empty", "-q", "-m", "init"]);
-        let writer = Store::open_writer(&database_path(&root)).unwrap();
-        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-        writer.close().unwrap();
         std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
         let call = ToolCall {
             project_path: root.clone(),
             focus: vec![],
             args: json!({"base": "HEAD", "fresh": true}).as_object().unwrap().clone(),
             anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
-            projects: Arc::new(OpenProjects::new(opener, None)),
+            projects: Arc::new(Fixture),
         };
         let tool = OrphansTool { project: ProjectTool {
-            name: "orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true,
+            name: "orphans", definition: orphans_definition, answer: |p, a, _| fixture_answer(p, a), worktree_notice: true,
         }};
         (tmp, root, call, tool)
     }
@@ -69,8 +82,9 @@ mod integration {
             std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
-        let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
+        tool_protocol::contracts::projects(&Fixture, &root);
+        tool_protocol::contracts::tool_listing(&Fixture, &["orphans"]);
+        let session = SessionCall::new(&slot, true, &Fixture).with_cli_index_root(&root).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
@@ -84,12 +98,21 @@ mod integration {
     }
 
     #[test]
-    fn rit_tool_fresh_route_bare_call_reports_read_only() {
-        let (_tmp, _root, call, tool) = fresh_fixture();
-
-        let result = tool.call(&call).unwrap();
+    fn fresh_route_without_sync_reports_read_only() {
+        let (_tmp, root, call, tool) = fresh_fixture();
+        let slot = Mutex::new(None);
+        let session = SessionCall::new(&slot, false, &Fixture).with_cli_index_root(&root);
+        let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);
         assert!(result.content[0].text.ends_with("Note: the index could not be synced (this session holds the index read-only); 1 file is pending, and this answer may not reflect them."), "{}", result.content[0].text);
+    }
+
+    #[test]
+    fn bare_call_requires_an_index_before_opening_the_project() {
+        let (_tmp, root, call, tool) = fresh_fixture();
+        let result = tool.call(&call).unwrap();
+        assert!(!result.is_error);
+        assert_eq!(result.content[0].text, tool_support_registry::not_indexed_text(&root));
     }
 }

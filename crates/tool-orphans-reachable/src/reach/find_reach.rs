@@ -14,7 +14,7 @@ use super::crosses_unit::crosses_unit;
 use super::no_caller_rules::no_caller_rules;
 use super::reach_use_of::reach_use_of;
 use super::{from_outside, FolderShape, Reach};
-use store::StoreError;
+use graph_api::GraphError;
 
 /// The reach of the node `target_id`, its uses loaded as an orphans run loads an added symbol's (`prepare_run`).
 /// `by` holds one entry per use orphans counts (`counted_uses`: not `contains` or `exports`, not from inside its own
@@ -29,10 +29,10 @@ pub fn find_reach(
     unit_of: &dyn Fn(&str) -> Option<String>,
     target_id: &str,
     shape: &FolderShape,
-) -> Result<Reach, StoreError> {
+) -> Result<Reach, GraphError> {
     let mut st = RunState::new(store, io);
     let raw = store.nodes_by_ids(&[target_id.to_string()])?;
-    let added = prepare_run(&mut st, &raw)?;
+    let added = prepare_run(&mut st, raw)?;
     let mut by = Vec::new();
     let (mut ruled, mut runtime) = (false, false);
     if let Some(s) = added.first() {

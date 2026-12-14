@@ -1,34 +1,43 @@
 //! `OrphansStore` for `OrphansStoreOver`: the fork's SQL queries (store.ts `storeOn`) answered from `NodeReads`,
-//! `EdgeReads` and `ReferenceReads`. Blast's two lookups go through tool-support's `store_over`.
+//! `EdgeReads` and `ReferenceReads`. Blast selects the ordered seed ids for an overlapping span.
 
 use std::collections::{BTreeSet, HashMap};
 
-use ::shared::{EdgeKind, Node, ReferenceKind};
-use ::store::{EdgeReads, NodeReads, ReferenceReads, StoreError};
-use tool_support::queries_shared::{store_over, BlastNode, BlastStore};
+use shared_model::{EdgeKind, Node, ReferenceKind};
+use graph_api::{EdgeReads, FileReads, NodeReads, ReferenceReads, GraphError};
+use tool_support_edges::{store_over, BlastStore};
 
 use super::as_strs::as_strs;
 use super::failed_refs_over::failed_refs_over;
 use super::incoming_uses_over::incoming_uses_over;
+use super::orphan_node::orphan_node;
 use super::OrphansStoreOver;
 use tool_orphans_model::{FailedRef, IncomingUse, NodeDetail, OrphanNode, OrphansStore};
 
 /// Edge kinds that make one type conform to another (fork `CONFORMANCE_KINDS`).
 const CONFORMANCE_KINDS: [EdgeKind; 2] = [EdgeKind::Implements, EdgeKind::Extends];
 
-impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for OrphansStoreOver<'_, R> {
-    fn symbols_overlapping(&self, path: &str, start: u32, end: u32) -> Result<Vec<BlastNode>, StoreError> {
-        store_over(self.reads).symbols_overlapping(path, start, end)
+impl<R: FileReads + NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for OrphansStoreOver<'_, R> {
+    fn indexed_hash(&self, path: &str) -> Result<Option<String>, GraphError> {
+        Ok(self.reads.file_by_path(path)?.map(|record| record.content_hash))
     }
 
-    fn nodes_by_ids(&self, ids: &[String]) -> Result<Vec<BlastNode>, StoreError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        store_over(self.reads).nodes_by_ids(ids)
+    fn symbols_overlapping(&self, path: &str, start: u32, end: u32) -> Result<Vec<OrphanNode>, GraphError> {
+        let seeds = store_over(self.reads).symbols_overlapping(path, start, end)?;
+        Ok(seeds.into_iter().map(|seed| {
+            let (start_line, end_line) = tool_orphans_model::span_lines(&seed.span);
+            OrphanNode {
+                id: seed.id, name: seed.name, kind: seed.kind, path: seed.path, start_line, end_line,
+                start_column: 0, end_column: u32::MAX, language: String::new(),
+            }
+        }).collect())
     }
 
-    fn details(&self, ids: &[String]) -> Result<HashMap<String, NodeDetail>, StoreError> {
+    fn nodes_by_ids(&self, ids: &[String]) -> Result<Vec<OrphanNode>, GraphError> {
+        Ok(nodes(self.reads, ids)?.into_iter().map(orphan_node).collect())
+    }
+
+    fn details(&self, ids: &[String]) -> Result<HashMap<String, NodeDetail>, GraphError> {
         Ok(nodes(self.reads, ids)?
             .into_iter()
             .map(|n| {
@@ -43,11 +52,11 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
             .collect())
     }
 
-    fn incoming_uses(&self, target_ids: &[String]) -> Result<Vec<IncomingUse>, StoreError> {
+    fn incoming_uses(&self, target_ids: &[String]) -> Result<Vec<IncomingUse>, GraphError> {
         incoming_uses_over(self.reads, target_ids)
     }
 
-    fn parents(&self, child_ids: &[String]) -> Result<HashMap<String, Vec<String>>, StoreError> {
+    fn parents(&self, child_ids: &[String]) -> Result<HashMap<String, Vec<String>>, GraphError> {
         if child_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -55,7 +64,7 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
         Ok(grouped(edges.into_iter().map(|e| (e.target, e.source))))
     }
 
-    fn types_named(&self, names: &[String], kinds: &[&str]) -> Result<Vec<OrphanNode>, StoreError> {
+    fn types_named(&self, names: &[String], kinds: &[&str]) -> Result<Vec<OrphanNode>, GraphError> {
         if kinds.is_empty() {
             return Ok(Vec::new());
         }
@@ -68,7 +77,7 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
         Ok(out)
     }
 
-    fn conformances(&self, source_ids: &[String]) -> Result<HashMap<String, Vec<String>>, StoreError> {
+    fn conformances(&self, source_ids: &[String]) -> Result<HashMap<String, Vec<String>>, GraphError> {
         if source_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -76,7 +85,7 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
         Ok(grouped(edges.into_iter().map(|e| (e.source, e.target))))
     }
 
-    fn member_names(&self, container_ids: &[String]) -> Result<HashMap<String, BTreeSet<String>>, StoreError> {
+    fn member_names(&self, container_ids: &[String]) -> Result<HashMap<String, BTreeSet<String>>, GraphError> {
         if container_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -93,7 +102,7 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
         Ok(out)
     }
 
-    fn external_conformances(&self, node_ids: &[String]) -> Result<HashMap<String, Vec<String>>, StoreError> {
+    fn external_conformances(&self, node_ids: &[String]) -> Result<HashMap<String, Vec<String>>, GraphError> {
         if node_ids.is_empty() {
             return Ok(HashMap::new());
         }
@@ -102,13 +111,13 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
         Ok(grouped(refs.into_iter().map(|r| (r.from_node_id, r.reference_name))))
     }
 
-    fn failed_refs_named(&self, names: &[String]) -> Result<Vec<FailedRef>, StoreError> {
-        failed_refs_over(self.reads, names)
+    fn failed_refs_named(&self, names: &[String]) -> Result<Vec<FailedRef>, GraphError> {
+        failed_refs_over(self.reads, names, self.reference_tail)
     }
 }
 
 /// The index's nodes for `ids`; none asked, none read.
-fn nodes<R: NodeReads + ?Sized>(reads: &R, ids: &[String]) -> Result<Vec<Node>, StoreError> {
+fn nodes<R: NodeReads + ?Sized>(reads: &R, ids: &[String]) -> Result<Vec<Node>, GraphError> {
     if ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -122,18 +131,4 @@ fn grouped(pairs: impl Iterator<Item = (String, String)>) -> HashMap<String, Vec
         out.entry(key).or_default().push(value);
     }
     out
-}
-
-fn orphan_node(n: Node) -> OrphanNode {
-    OrphanNode {
-        kind: n.kind.as_str().to_owned(),
-        language: n.language.as_str().to_owned(),
-        id: n.id,
-        name: n.name,
-        path: n.file_path,
-        start_line: n.start_line,
-        end_line: n.end_line,
-        start_column: n.start_column,
-        end_column: n.end_column,
-    }
 }

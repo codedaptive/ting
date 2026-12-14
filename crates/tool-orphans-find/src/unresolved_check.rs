@@ -9,7 +9,7 @@ use tool_orphans_model::{language_key, FailedRef};
 use tool_orphans_mentions::ref_rank;
 use tool_orphans_report::{GuessedEntry, OrphansReport, UnresolvedEvidence, EVIDENCE_KEPT};
 use std::collections::{HashMap, HashSet};
-use store::StoreError;
+use graph_data::GraphError;
 
 /// Guesses each suspect named by a failed unresolved reference of its language family made from outside it (the
 /// own-span test), with those references as evidence: most telling first (`ref_rank`), then by path, line and name;
@@ -19,7 +19,7 @@ pub(super) fn unresolved_check(
     st: &mut RunState<'_>,
     suspects: Vec<Suspect>,
     report: &mut OrphansReport,
-) -> Result<Vec<Suspect>, StoreError> {
+) -> Result<Vec<Suspect>, GraphError> {
     if suspects.is_empty() {
         return Ok(suspects);
     }

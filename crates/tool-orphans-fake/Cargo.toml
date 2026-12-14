@@ -1,0 +1,16 @@
+[package]
+name = "tool-orphans-fake"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+graph-data = { path = "../graph-data" }
+regex.workspace = true
+tool-orphans-model = { path = "../tool-orphans-model" }
+
+[dev-dependencies]
+tool-orphans-model = { path = "../tool-orphans-model", features = ["contracts"] }

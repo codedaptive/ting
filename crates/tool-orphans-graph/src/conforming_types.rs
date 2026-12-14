@@ -5,7 +5,7 @@ use super::swift_group::swift_group;
 use tool_orphans_model::OrphanNode;
 use super::member_kinds::MEMBER_KINDS;
 use std::collections::{HashMap, HashSet};
-use store::StoreError;
+use graph_data::GraphError;
 
 /// `s`'s containing types (via `contains`) and, for a Swift type, every node of its Swift group: each once, in
 /// first-seen order.
@@ -27,7 +27,7 @@ pub fn conforming_types(st: &mut RunState<'_>, s: &OrphanNode) -> Vec<OrphanNode
 pub fn external_by_type(
     st: &mut RunState<'_>,
     nodes: &[OrphanNode],
-) -> Result<HashMap<String, Vec<String>>, StoreError> {
+) -> Result<HashMap<String, Vec<String>>, GraphError> {
     let mut member_types = Vec::new();
     let mut seen = HashSet::new();
     for s in nodes.iter().filter(|s| MEMBER_KINDS.contains(&s.kind.as_str())) {

@@ -14,7 +14,7 @@ use super::test_name_places::test_name_places;
 use super::use_places::use_places;
 use super::Place;
 use std::collections::{BTreeMap, HashSet};
-use store::StoreError;
+use graph_api::GraphError;
 
 /// The places of the node `target_id`, ordered by file, line and column (a pick: the spec gives no order); none when
 /// the index does not hold it.
@@ -28,10 +28,10 @@ pub fn find_references(
     store: &dyn OrphansStore,
     io: &dyn OrphansIo,
     target_id: &str,
-) -> Result<Vec<Place>, StoreError> {
+) -> Result<Vec<Place>, GraphError> {
     let mut st = RunState::new(store, io);
     let raw = store.nodes_by_ids(&[target_id.to_string()])?;
-    let Some(target) = prepare_run(&mut st, &raw)?.pop() else {
+    let Some(target) = prepare_run(&mut st, raw)?.pop() else {
         return Ok(Vec::new());
     };
     let uses = st.uses.get(&target.id).cloned().unwrap_or_default();

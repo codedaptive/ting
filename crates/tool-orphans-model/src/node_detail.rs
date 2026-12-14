@@ -1,6 +1,6 @@
 //! `NodeDetail`: the columns, language and modifiers a `BlastNode` lacks (fork store.ts `NodeDetail`).
 
-use shared::Visibility;
+use shared_model::Visibility;
 
 /// What `find_orphans` adds to a `BlastNode` to make an `OrphanNode`, and what the `dynamic` reason reads of a node.
 #[derive(Debug, Clone, PartialEq, Eq)]

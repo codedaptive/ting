@@ -4,12 +4,11 @@ use tool_orphans_graph::file_parse;
 use super::has_mark::has_mark;
 use super::has_mark::MarkSite;
 use tool_orphans_graph::RunState;
-use tool_orphans_graph::span_lines;
 use tool_orphans_model::OrphanNode;
 use regex::Regex;
 use std::sync::LazyLock;
-use store::StoreError;
-use tool_support::queries_shared::TEST_PATH;
+use graph_data::GraphError;
+use tool_support_edges::TEST_PATH;
 
 /// Test-function naming conventions: `testFoo` / `test_foo` / `test1` (XCTest, Rust, Python), `TestFoo` (Go).
 static TEST_NAME: LazyLock<Regex> =
@@ -18,7 +17,7 @@ static TEST_NAME: LazyLock<Regex> =
 /// Whether `s` is a test: its file is a test file (`TEST_PATH`); its name or attribute marks it; it lies inside
 /// another symbol of its file that its name or attribute marks (read in `s`'s language); or, in Rust, it lies inside
 /// a `#[cfg(test)]` module.
-pub fn is_test(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, StoreError> {
+pub fn is_test(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, GraphError> {
     let site = MarkSite { name: &s.name, path: &s.path, start_line: s.start_line, start_column: Some(s.start_column) };
     if TEST_PATH.is_match(&s.path) || is_test_by_mark(st, &site, &s.language) {
         return Ok(true);
@@ -27,7 +26,7 @@ pub fn is_test(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, StoreError
         if n.id == s.id {
             continue;
         }
-        let (start, end) = span_lines(&n.span);
+        let (start, end) = (n.start_line, n.end_line);
         let encloses = start <= s.start_line && end >= s.end_line && (start < s.start_line || end > s.end_line);
         let site = MarkSite { name: &n.name, path: &n.path, start_line: start, start_column: None };
         if encloses && is_test_by_mark(st, &site, &s.language) {

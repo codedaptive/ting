@@ -1,11 +1,11 @@
 //! `added_symbols`: the candidates a diff added (fork orphans.ts `findOrphans`, "which symbols were added").
 
-use tool_orphans_graph::span_lines;
 use tool_orphans_mentions::contains_word;
 use tool_orphans_model::{OrphansIo, OrphansStore};
 use std::collections::HashMap;
-use store::StoreError;
-use tool_support::queries_shared::{BlastNode, ChangeStatus, ChangedFile};
+use graph_data::GraphError;
+use tool_orphans_model::OrphanNode;
+use tool_support_diff::{ChangeStatus, ChangedFile};
 
 /// The candidates `changed` added, and how many modified or renamed files with a candidate in range had a pre-image
 /// that could not be read.
@@ -16,7 +16,7 @@ pub(super) fn added_symbols(
     store: &dyn OrphansStore,
     changed: &[ChangedFile],
     io: &dyn OrphansIo,
-) -> Result<(Vec<BlastNode>, usize), StoreError> {
+) -> Result<(Vec<OrphanNode>, usize), GraphError> {
     let mut added = Vec::new();
     let mut pre_image_unread = 0;
     for file in changed {
@@ -32,7 +32,7 @@ pub(super) fn added_symbols(
         if in_range.is_empty() {
             continue;
         }
-        match io.pre_image(file) {
+        match io.pre_image(file.old_path.as_deref().unwrap_or(&file.path)) {
             None => {
                 pre_image_unread += 1;
                 added.extend(in_range);
@@ -43,16 +43,16 @@ pub(super) fn added_symbols(
     Ok((added, pre_image_unread))
 }
 
-fn is_candidate(n: &BlastNode) -> bool {
+fn is_candidate(n: &OrphanNode) -> bool {
     CANDIDATE_KINDS.contains(&n.kind.as_str())
 }
 
 /// The file's candidates whose declaration line lies inside one of its ranges (`symbols_overlapping` answers by
 /// overlap), each once, in first-seen order; every candidate of the file when it has no ranges.
-fn declared_in_ranges(store: &dyn OrphansStore, file: &ChangedFile) -> Result<Vec<BlastNode>, StoreError> {
-    let mut nodes: Vec<BlastNode> = Vec::new();
+fn declared_in_ranges(store: &dyn OrphansStore, file: &ChangedFile) -> Result<Vec<OrphanNode>, GraphError> {
+    let mut nodes: Vec<OrphanNode> = Vec::new();
     let mut at: HashMap<String, usize> = HashMap::new();
-    let mut put = |n: BlastNode| match at.get(&n.id) {
+    let mut put = |n: OrphanNode| match at.get(&n.id) {
         Some(&i) => nodes[i] = n,
         None => {
             at.insert(n.id.clone(), nodes.len());
@@ -64,7 +64,7 @@ fn declared_in_ranges(store: &dyn OrphansStore, file: &ChangedFile) -> Result<Ve
     }
     for range in &file.ranges {
         for n in store.symbols_overlapping(&file.path, range.start, range.end)? {
-            let (start, _) = span_lines(&n.span);
+            let start = n.start_line;
             if is_candidate(&n) && start >= range.start && start <= range.end {
                 put(n);
             }

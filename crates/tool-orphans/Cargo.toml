@@ -9,7 +9,6 @@ tool-orphans-find = { path = "../tool-orphans-find" }
 tool-orphans-freshness = { path = "../tool-orphans-freshness" }
 tool-orphans-handler = { path = "../tool-orphans-handler" }
 tool-orphans-inline-check = { path = "../tool-orphans-inline-check" }
-tool-orphans-io = { path = "../tool-orphans-io" }
 tool-orphans-mentions = { path = "../tool-orphans-mentions" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-orphaned-by = { path = "../tool-orphans-orphaned-by" }
@@ -20,4 +19,3 @@ tool-orphans-render = { path = "../tool-orphans-render" }
 tool-orphans-report = { path = "../tool-orphans-report" }
 tool-orphans-rules = { path = "../tool-orphans-rules" }
 tool-orphans-run = { path = "../tool-orphans-run" }
-tool-orphans-store = { path = "../tool-orphans-store" }

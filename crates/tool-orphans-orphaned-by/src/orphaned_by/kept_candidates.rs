@@ -9,7 +9,7 @@ use tool_orphans_graph::RunState;
 use tool_orphans_graph::Span;
 use tool_orphans_model::{IncomingUse, OrphanNode};
 use super::in_set::in_set;
-use store::StoreError;
+use graph_api::GraphError;
 
 /// The `candidates`, in order, that are neither in the set nor inside it, have at least one counted use
 /// (`counted_uses`) with every one inside the set, and that `exclusion` keeps: not a test, an entry point or an
@@ -18,7 +18,7 @@ pub(super) fn kept_candidates(
     st: &mut RunState<'_>,
     set: &[OrphanNode],
     candidates: &[OrphanNode],
-) -> Result<Vec<OrphanNode>, StoreError> {
+) -> Result<Vec<OrphanNode>, GraphError> {
     let external = external_by_type(st, candidates)?;
     let mut kept = Vec::new();
     for c in candidates {

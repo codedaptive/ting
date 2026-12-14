@@ -2,7 +2,7 @@
 
 use super::OrphansArgs;
 use serde_json::{Map, Value};
-use tool_support::handlers::format_refusal;
+use tool_support_arguments::format_refusal;
 
 /// The fork's `orphansTool.handle` checks (orphans/extension.ts), in its order; a JSON null is absent. A missing or
 /// empty `base` answers the required guidance, a non-string one the git-ref guidance, a non-string `format` the

@@ -1,13 +1,13 @@
 use tool_orphans_render::{json_report, JSON_EVIDENCE_CAP};
 use tool_orphans_report::{Excluded, GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, OrphansOutput, OrphansReport, UnresolvedEvidence};
-use store::{IndexCompletion, LayerId, LayerState};
-use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
+use graph_data::{IndexCompletion, LayerId, LayerState};
+use tool_support_completeness::{Completeness, CompletenessReason, ReasonKind};
 
 fn entry() -> OrphanEntry {
     OrphanEntry { id: "x".into(), name: "unused".into(), kind: "function".into(), path: "src/x.rs".into(), span: "L1-L3".into(), external_conformances: None }
 }
 
-fn output() -> OrphansOutput {
+fn output() -> OrphansOutput<Completeness> {
     OrphansOutput { basis: "main...HEAD".into(), merge_base: "123456789".into(), report: OrphansReport { added: 1, orphans: vec![], guessed: vec![], excluded: Excluded { test: 0, implementation: 0, constructor: 0, entry: 0 }, pre_image_unread: 0, search_unread: 0, unresolved_refs: 0 }, completeness: Completeness::default(), index_state: vec![], stale_files: vec![] }
 }
 
