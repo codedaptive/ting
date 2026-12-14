@@ -11,9 +11,7 @@ extract-base = { path = "../extract-base" }
 index = { path = "../index" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 shared = { path = "../shared" }
-source-files = { path = "../source-files" }
 store = { path = "../store" }
-tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }

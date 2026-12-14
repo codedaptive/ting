@@ -1,16 +1,12 @@
-#[path = "../../graph/tests/support/fixture.rs"]
-mod fixture;
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::Edge;
 use ::shared::EdgeKind as E;
 use ::shared::NodeKind as K;
-use fixture::graph_fixture;
-use graph_reader::InMemoryGraph;
+use graph_reader::contracts::fixture::graph_fixture;
+use graph_memory::InMemoryGraph;
 use graph_traversal::GraphTraverser;
-use support::edge;
-use support::t_node;
+use graph_reader::contracts::rows::edge;
+use graph_reader::contracts::rows::t_node;
 
 /// The fork's `seed`: nodes in graph.ts, each edge on line `i + 1`.
 fn seed(ids: &[&str], edges: Vec<Edge>) -> InMemoryGraph {
@@ -39,7 +35,7 @@ fn path_ids(g: &InMemoryGraph, from: &str, to: &str, kinds: &[E]) -> Option<Vec<
 
 #[test]
 fn missing_nodes_have_no_path() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     assert!(GraphTraverser::new(&g).find_path("non-existent-1", "non-existent-2", &[]).is_none());
 }
 
@@ -72,7 +68,7 @@ fn keeps_shortest_paths_and_filters_with_cycles_and_parallel_edges() {
 
 #[test]
 fn returns_subtypes_and_implementors_not_only_ancestors_2833() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let t = GraphTraverser::new(&g);
     let from_base = t.get_type_hierarchy("class:BaseClass");
     assert!(from_base.contains("class:DerivedClass"));
@@ -87,7 +83,7 @@ fn returns_subtypes_and_implementors_not_only_ancestors_2833() {
 
 #[test]
 fn holds_the_focus_its_callers_and_its_callees() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let sub = GraphTraverser::new(&g).get_call_graph("fn:processValue", 2);
     let ids: Vec<&str> = sub.nodes().iter().map(|n| n.id.as_str()).collect();
     assert_eq!(ids, ["fn:processValue", "fn:main", "fn:formatValue"]);

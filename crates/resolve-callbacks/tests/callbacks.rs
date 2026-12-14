@@ -2,7 +2,8 @@
 //! first, unique-or-drop across files.
 
 use ::resolve_base_resolver::JsImportResolver;
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::{Language, Node, NodeKind, ReferenceKind};
 use resolve_callbacks::resolve_function_ref;

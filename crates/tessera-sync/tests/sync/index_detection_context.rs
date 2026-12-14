@@ -3,7 +3,7 @@
 
 use ::index_frameworks::DetectionContext;
 use shared::test_repo::TempDir;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {

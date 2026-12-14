@@ -27,7 +27,7 @@ pub fn shutdown_settles_measurement(shutdown: impl FnOnce() + Send + 'static) {
         let options = ChangesSinceIndexOptions { timeout: Duration::from_secs(60), ..Default::default() };
         let counts = changes_since_index_with_phases(
             &project,
-            &reader,
+            reader.path(),
             &options,
             Arc::new(move |phase, _| {
                 if phase == MeasurementPhase::Discovery {
@@ -50,6 +50,6 @@ pub fn shutdown_settles_measurement(shutdown: impl FnOnce() + Send + 'static) {
     release.send(()).unwrap();
     done.recv_timeout(LIMIT).expect("shutdown did not finish after worker release");
     stopper.join().unwrap();
-    let next = changes_since_index(&root, &db, &ChangesSinceIndexOptions::default()).unwrap();
+    let next = changes_since_index(&root, db.path(), &ChangesSinceIndexOptions::default()).unwrap();
     assert!(next.is_some(), "shutdown left the measurement registry closed");
 }

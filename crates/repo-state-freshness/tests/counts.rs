@@ -28,7 +28,7 @@ fn inline_and_bounded_counts_follow_content_and_scope_without_updating_the_index
     }
     let mut options = ChangesSinceIndexOptions::default();
     assert_eq!(
-        changes_since_index(&root, &db, &options).unwrap(),
+        changes_since_index(&root, db.path(), &options).unwrap(),
         Some(PendingChangeCounts::default())
     );
     let path = root.join("a.rs");
@@ -52,7 +52,7 @@ fn inline_and_bounded_counts_follow_content_and_scope_without_updating_the_index
         count_changes_since_index(&root, &db, &options.scan).unwrap(),
         expected
     );
-    assert_eq!(changes_since_index(&root, &db, &options).unwrap(), Some(expected));
+    assert_eq!(changes_since_index(&root, db.path(), &options).unwrap(), Some(expected));
     end_freshness_measurements();
     assert_eq!(db.revision().unwrap(), revision);
     assert_eq!(db.file_hashes().unwrap(), hashes);
@@ -78,7 +78,7 @@ fn inline_reads_the_open_connection_while_the_worker_reports_a_missing_index() {
         1
     );
     let options = ChangesSinceIndexOptions::default();
-    let error = changes_since_index(&root, &reader, &options).unwrap_err();
+    let error = changes_since_index(&root, reader.path(), &options).unwrap_err();
     assert!(matches!(error, store::StoreError::NoIndex {path: p} if p == path));
     assert!(!path.exists());
 }

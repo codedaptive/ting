@@ -11,7 +11,7 @@ use crate::folder_move::folder_move;
 use crate::one_state_answer::OneStateAnswer;
 use crate::stale_layer_read::stale_layer_read;
 use crate::stale_with_moved::stale_with_moved;
-use crate::read_one_state::index_failure;
+use tool_support_arguments::tool_failure::tool_failure;
 use tool_support_revision::RevisionMove;
 use tool_support_state::stale_files;
 
@@ -31,7 +31,7 @@ pub(crate) fn read_one_state_moved(
     mut read: impl FnMut(&dyn ProjectHandle) -> OneStateAnswer,
 ) -> Result<MovedRead, ToolResult> {
     let outcome = project.read_state(|p| {
-        let copied_in = p.copied_in()?;
+        let copied_in = p.graph().copied_in()?;
         Ok((read(p), copied_in))
     });
     if let Some(guidance) = stale_layer_read(project, judged) {
@@ -41,7 +41,7 @@ pub(crate) fn read_one_state_moved(
         return Ok((guidance, Vec::new(), moved));
     }
     let root = project.root();
-    Ok(match outcome.map_err(index_failure)? {
+    Ok(match outcome.map_err(|error| tool_failure(&error.to_string()))? {
         StateRead::Read { value: (answer, copied_in), states } => {
             let (stale, moved) = match &answer {
                 OneStateAnswer::Answer { used, .. } => {

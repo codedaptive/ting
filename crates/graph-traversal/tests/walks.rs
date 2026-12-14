@@ -1,17 +1,13 @@
-#[path = "../../graph/tests/support/fixture.rs"]
-mod fixture;
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::EdgeKind as E;
 use ::shared::NodeKind as K;
-use fixture::graph_fixture;
-use graph_reader::InMemoryGraph;
+use graph_reader::contracts::fixture::graph_fixture;
+use graph_memory::InMemoryGraph;
 use graph_traversal::GraphTraverser;
 use graph_traversal::TraversalDirection;
 use graph_traversal::TraversalOptions;
-use support::edge;
-use support::t_node;
+use graph_reader::contracts::rows::edge;
+use graph_reader::contracts::rows::t_node;
 
 fn opts(max_depth: Option<u32>, direction: TraversalDirection) -> TraversalOptions {
     TraversalOptions { max_depth, direction, ..TraversalOptions::default() }
@@ -72,7 +68,7 @@ fn goes_deep_before_wide() {
 
 #[test]
 fn does_not_climb_the_contains_edge_to_sibling_members_536() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let sub = GraphTraverser::new(&g).get_impact_radius("method:DerivedClass.getName", 3);
     assert!(!sub.contains("class:DerivedClass"));
     assert!(sub.contains("method:DerivedClass.print") && sub.contains("fn:main"));

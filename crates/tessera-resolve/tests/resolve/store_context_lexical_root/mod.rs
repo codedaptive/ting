@@ -2,10 +2,10 @@
 //! files, for two lexical-root cases. The relative-import reader is reached through public `resolve_import_path`;
 //! outside-root config reads intentionally differ from import existence probes.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::resolve_import_path;
-use ::resolve_base::path_aliases::load_project_aliases;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_paths_import::resolve_import_path;
+use ::resolve_base_aliases::load_project_aliases;
+use ::resolve_base_config::ProjectConfig;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::Language;
 

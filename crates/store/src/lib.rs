@@ -24,8 +24,8 @@ pub use store_location as location;
 pub use store_tails as reference_tail;
 pub mod schema {
     pub use ::store_schema::{
-        store_schema, BASE_CONTENT_REVISION_KEY, COPIED_IN_KEY, INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY,
-        LAYER_KIND_INDEX, LAYER_KIND_KEY, LAYER_KIND_OVERLAY, STORE_KIT_ID, STORE_SCHEMA_VERSION, WRITE_COUNT_KEY,
+        store_schema, BASE_CONTENT_REVISION_KEY,
+        LAYER_KIND_INDEX, LAYER_KIND_KEY, LAYER_KIND_OVERLAY, STORE_KIT_ID, STORE_SCHEMA_VERSION,
     };
 }
 pub mod row {

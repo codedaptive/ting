@@ -9,8 +9,8 @@ use crate::has_synthesis_pattern::has_synthesis_pattern;
 use resolve_jsx_candidates::has_markup;
 use resolve_jsx_files::imported_tag_modules;
 use resolve_react_components::lazy_value_modules;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_config::ProjectConfig;
 
 /// A file whose tags the JSX pass reads: a script, or a single-file component's (fork `JSX_INPUT_FILE`, :2045).
 static JSX_INPUT_FILE: LazyLock<Result<Regex, regex::Error>> =

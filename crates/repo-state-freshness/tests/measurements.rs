@@ -21,7 +21,7 @@ fn join(root: &std::path::Path, database: &std::path::Path, signal: mpsc::Sender
         clock: &|| panic!("joiners inherit the owner's clock"),
         ..Default::default()
     };
-    changes_since_index_with_phases(root, &reader, &options, Arc::new(move |_, _| {
+    changes_since_index_with_phases(root, reader.path(), &options, Arc::new(move |_, _| {
         let _ = &signal;
         panic!("joiner started a second scan");
     }))
@@ -95,7 +95,7 @@ fn a_late_old_settlement_does_not_remove_a_new_pending_entry_for_the_same_root()
                 ..Default::default()
             };
             let reader = Store::open_reader(database).unwrap();
-            changes_since_index_with_phases(root, &reader, &options, hook)
+            changes_since_index_with_phases(root, reader.path(), &options, hook)
         });
         // Shutdown clears the old key and joins its worker while the owner is still in its clock.
         ready.recv_timeout(LONG).unwrap();

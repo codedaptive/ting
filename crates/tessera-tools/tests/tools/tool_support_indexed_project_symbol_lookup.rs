@@ -28,7 +28,7 @@ fn rit_names_search_and_generated_files_come_from_the_index() {
     ];
     let project = TestProject::with_rows("lookup-host", &nodes, &[], &files, true);
     let opened = project.open();
-    let host: &dyn SymbolLookupHost = &opened;
+    let host = graph_lookup::ProjectLookup(&opened);
     let by_name: Vec<String> = host
         .nodes_by_name("Send")
         .into_iter()

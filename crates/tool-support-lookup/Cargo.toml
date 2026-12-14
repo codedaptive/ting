@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-lookup = { path = "../graph-lookup" }
 tool-protocol = { path = "../tool-protocol" }
 graph = { path = "../graph" }
 shared = { path = "../shared" }
@@ -12,6 +13,7 @@ store = { path = "../store" }
 tool-support-folder = { path = "../tool-support-folder" }
 
 [dev-dependencies]
+graph-memory = { path = "../graph-memory" }
 graph-api = { path = "../graph-api" }
 search-api = { path = "../search-api", features = ["contracts"] }
 project-fake = { path = "../project-fake" }

@@ -13,7 +13,7 @@ pub(super) fn read_implementations(
 ) -> Result<Found, StoreError> {
     let packages = GoPackageReader::new(root);
     let package_of = |path: &str| packages.package_of(path);
-    let found = lookup_symbol_nodes(project, symbol, Some(&package_of)).nodes;
+    let found = lookup_symbol_nodes(&graph_lookup::ProjectLookup(project), symbol, Some(&package_of)).nodes;
     let Some(first) = found.first() else {
         return Ok(Found::Nothing(suggested_names(project, symbol)));
     };

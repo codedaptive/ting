@@ -21,7 +21,7 @@ pub(super) fn read_explore(
     node_listed: bool,
 ) -> Result<ExploreRead, StoreError> {
     let outcome = project.read_state(|p| {
-        let copied_in = p.copied_in()?;
+        let copied_in = p.graph().copied_in()?;
         Ok(build_explore_with_capabilities(p, query, args, prior, node_listed).map(|answer| {
             let used = used_records(p, answer.section_paths.iter().map(String::as_str));
             (answer, used, copied_in)

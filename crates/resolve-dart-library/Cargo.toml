@@ -9,3 +9,6 @@ resolve-base-model = { path = "../resolve-base-model" }
 resolve-dart-directives = { path = "../resolve-dart-directives" }
 resolve-dart-packages = { path = "../resolve-dart-packages" }
 resolve-name-memo = { path = "../resolve-name-memo" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

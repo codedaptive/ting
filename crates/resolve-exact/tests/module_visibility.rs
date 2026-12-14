@@ -8,7 +8,7 @@ use resolve_name_memo::ExactNameMemo;
 
 #[test]
 fn go_unexported_foreign_node_yields_to_same_package_node() {
-    let mut ctx = ::resolve_base_model::context::MemoryContext::default();
+    let mut ctx = ::resolve_context_memory::MemoryContext::default();
     ctx.add_file("mux.go", "package chi\n\nfunc route() { var n node; _ = n }\n");
     ctx.add_file("tree.go", "package chi\n\ntype node struct{}\n");
     ctx.add_file("_examples/custom-handler/main.go", "package main\n\ntype node struct{}\n");

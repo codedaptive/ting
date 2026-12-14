@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_config::ProjectConfig;
 use ::shared::{Edge, Node};
 
 use resolve_jsx_code::jsx_code;

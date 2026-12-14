@@ -5,7 +5,7 @@
 //! in scope) tests the fork's Scala gates, which come with resolve-jvm.
 
 use resolve_base_generics::{gate_type_parameter, TypeParameterMemo};
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::test_support::node;
 use resolve_base_model::test_support::uref;
 use resolve_base_model::types::ResolvedBy;

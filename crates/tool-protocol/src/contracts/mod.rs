@@ -74,7 +74,7 @@ pub fn cli_command(command: &dyn CliCommand, request: &CliCommandRequest, picks:
 }
 
 /// Check a plain project with a parseWidget definition and its source file.
-pub fn populated_project(handle: &dyn ProjectHandle, root: &Path, db_bytes: u64) {
+pub fn populated_project(handle: &dyn ProjectHandle, root: &Path) {
     use graph_api::GraphError;
     project_handle(handle, root);
     let node = handle.graph().node_by_id("parse").unwrap().unwrap();
@@ -84,15 +84,14 @@ pub fn populated_project(handle: &dyn ProjectHandle, root: &Path, db_bytes: u64)
     assert_eq!(source.bytes.unwrap(), b"fn parseWidget() {}");
     assert_eq!(handle.search().search_nodes(&node.name, &[], 1).unwrap()[0].node.id, node.id);
     assert!(!handle.has_base());
-    assert_eq!(handle.completion().unwrap(), graph_api::IndexCompletion::Complete);
-    assert_eq!(handle.db_size_bytes(), db_bytes);
-    assert_eq!(handle.wal_size_bytes(), 0);
-    assert!(!handle.copied_in().unwrap());
-    assert!(handle.stale_layer_states().is_none());
-    assert!(!handle.db_path().as_os_str().is_empty());
-    assert!(handle.failed_references_with_full_name(&[]).unwrap().is_empty());
+    assert_eq!(handle.graph().completion().unwrap(), graph_api::IndexCompletion::Complete);
+    assert!(handle.graph().db_size_bytes() > 0);
+    assert_eq!(handle.graph().wal_size_bytes(), 0);
+    assert!(!handle.graph().copied_in().unwrap());
+    assert!(graph_api::stale_layer_states(handle.graph()).is_none());
+    assert!(handle.graph().failed_references_with_full_name(&[]).unwrap().is_empty());
     assert!(matches!(handle.read_state(|p| Ok(p.reader().node_count())).unwrap(),
-        store_types::StateRead::Read { value: 1, states } if states.len() == 1));
+        store_types::StateRead::Read { value: 1, states } if states.len() == 1 && states[0].writes == 1));
     handle.record_error(GraphError::ReadOnly);
     handle.record_error(GraphError::ReservedPin);
     assert!(matches!(handle.read_state(|_| Ok(())), Err(GraphError::ReadOnly)));
@@ -110,4 +109,12 @@ pub fn overlay_project(handle: &dyn ProjectHandle) {
     assert_eq!(node.name, "parseWidget");
     assert_eq!(handle.search().search_nodes(&node.name, &[], 1).unwrap()[0].node.id, node.id);
     assert_eq!(handle.layer_ids().unwrap(), ids);
+}
+
+/// An overlay can be identical to its base.
+pub fn unchanged_overlay(handle: &dyn ProjectHandle) {
+    assert!(handle.has_base());
+    assert!(handle.layer_ids().unwrap().is_empty());
+    assert_eq!(handle.graph().layer_stamps().unwrap().len(), 2);
+    assert!(graph_api::stale_layer_states(handle.graph()).is_none());
 }

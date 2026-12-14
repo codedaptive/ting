@@ -1,8 +1,8 @@
 //! `exported_local`: the component behind a module's own export of a local name (4fdda779
 //! frameworks/react.ts:554-590).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::default_export_binding;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_exports::default_export_binding;
 use ::shared::{Node, NodeKind};
 
 use resolve_react_scopes::is_exported_component_kind;

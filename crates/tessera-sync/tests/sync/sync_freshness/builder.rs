@@ -37,7 +37,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
             let store = Store::open_writer(&db).unwrap();
             store.begin_index_job(1).unwrap();
-            store.set_metadata(::store_schema::WRITE_COUNT_KEY, "not-a-count", 1).unwrap();
+            store.set_metadata(::graph_data::status::WRITE_COUNT_KEY, "not-a-count", 1).unwrap();
             store.close().unwrap();
             let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
             let root_text = root.to_string_lossy().into_owned();
@@ -49,7 +49,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&start)).count(), 1, "{next}");
             assert_eq!(Store::open_reader(&db).unwrap().completion().unwrap(), IndexCompletion::Incomplete);
             let store = Store::open_writer(&db).unwrap();
-            store.set_metadata(::store_schema::WRITE_COUNT_KEY, "1", 1).unwrap();
+            store.set_metadata(::graph_data::status::WRITE_COUNT_KEY, "1", 1).unwrap();
             store.close().unwrap();
             assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&start)).count(), 1, "{next}: unsolicited retry");
             assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);

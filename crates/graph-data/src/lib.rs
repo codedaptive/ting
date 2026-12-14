@@ -25,3 +25,6 @@ pub const PREREQUISITE_KINDS: [&str; 3] = ["imports", "extends", "implements"];
 
 mod retry;
 pub use retry::{receiver_name, retryable_ids};
+
+/// Metadata keys used by layer stamps.
+pub mod status;

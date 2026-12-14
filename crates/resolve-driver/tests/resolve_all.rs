@@ -1,6 +1,7 @@
 //! `resolve_all`: the prerequisite order, the counts, and denormalized fields filled from the from-node.
 
-use ::resolve_base_model::test_support::{context_of, node};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::node;
 use ::shared_model::{EdgeKind, Language, NodeKind, UnresolvedReference};
 use resolve_driver::ReferenceResolver;
 
@@ -18,7 +19,7 @@ fn reference(name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
     }
 }
 
-fn graph() -> ::resolve_base_model::context::MemoryContext {
+fn graph() -> ::resolve_context_memory::MemoryContext {
     context_of(vec![
         node(
             "caller",

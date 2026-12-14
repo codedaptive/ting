@@ -11,7 +11,7 @@ use crate::is_request_helper::is_request_helper;
 use crate::this_rooted_calls::this_rooted_calls;
 use crate::request_call::RequestCall;
 use crate::test_request_path::TEST_VERBS;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 
 /// The request calls in comment-stripped PHP `safe`, in the fork's pass order: `$this->getJson(…)`-style requests,
 /// `$this->json('GET', …)` and `->call(…)`, the project's own verb-named helpers (`$this->getAs(…)`, checked with

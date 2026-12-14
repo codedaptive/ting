@@ -1,4 +1,4 @@
-use graph::graph::reader::InMemoryGraph;
+use graph_memory::InMemoryGraph;
 use shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use tool_explore_retrieval::*;
 use tool_support_project::test_project::node;

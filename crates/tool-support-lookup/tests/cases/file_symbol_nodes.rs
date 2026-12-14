@@ -1,4 +1,4 @@
-use graph::graph::reader::InMemoryGraph;
+use graph_memory::InMemoryGraph;
 use shared::NodeKind;
 
 use tool_support_arguments::test_graph::symbol;

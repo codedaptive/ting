@@ -17,9 +17,9 @@ fn shutdown_settles_an_admitted_probe_as_unknown_and_allows_a_clean_restart() {
         clock: &clock,
         ..Default::default()
     };
-    assert_eq!(changes_since_index(&root, &db, &options).unwrap(), None);
+    assert_eq!(changes_since_index(&root, db.path(), &options).unwrap(), None);
     std::fs::write(root.join("after.rs"), "fn after() {}").unwrap();
-    let answer = changes_since_index(&root, &db, &ChangesSinceIndexOptions::default()).unwrap();
+    let answer = changes_since_index(&root, db.path(), &ChangesSinceIndexOptions::default()).unwrap();
     assert_eq!(answer.unwrap().added, 1);
     end_freshness_measurements();
 }

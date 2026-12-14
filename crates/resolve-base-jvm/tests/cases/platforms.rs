@@ -1,6 +1,7 @@
 //! Platform selection among expect/actual declarations.
 
-use resolve_base_model::{test_support::context_of, types::UnresolvedRef};
+use resolve_context_memory::context_of;
+use resolve_base_model::types::UnresolvedRef;
 
 fn target(nodes: Vec<Node>, r: &UnresolvedRef) -> String {
     resolve_base_jvm::resolve_jvm_import(r, &context_of(nodes)).unwrap().target_node_id

@@ -7,7 +7,6 @@ use super::measurement_registry::MeasurementRegistry;
 use super::measurement_root::measurement_root;
 use super::measurement_worker::{measurement_worker, MeasurementHook};
 use super::{ChangesSinceIndexOptions, PendingChangeCounts};
-use graph_api::ProjectGraph;
 use ::store::StoreError;
 
 pub(super) static ACTIVE_MEASUREMENTS: MeasurementRegistry = MeasurementRegistry::new();
@@ -21,7 +20,7 @@ pub(super) static ACTIVE_MEASUREMENTS: MeasurementRegistry = MeasurementRegistry
 /// and answer, even if later options specify zero. Completed answers are not cached. One caller receives an original
 /// Store error; other sharers receive `StoreError::Unreadable` with the pinned index path and original Display.
 ///
-/// The worker owns a reader opened from `store.layer_id().path()`, without index-record writes, healing or migration; SQLite
+/// The worker owns a reader opened from the supplied database path, without index-record writes, healing or migration; SQLite
 /// may create WAL/shared-memory files. `Ok(None)` is unknown, never a partial count: the deadline expired, two live
 /// workers occupy the slots for a new root, shutdown intervened, root resolution failed, or the worker could not start
 /// or exited without an answer. The default bound is set by `set_default_measurement_timeout` (initially eight seconds)
@@ -32,28 +31,27 @@ pub(super) static ACTIVE_MEASUREMENTS: MeasurementRegistry = MeasurementRegistry
 /// including final delivery.
 pub fn changes_since_index(
     root: &Path,
-    store: &dyn ProjectGraph,
+    database: &Path,
     options: &ChangesSinceIndexOptions<'_>,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
-    measure(root, store, options, MeasurementHook::default())
+    measure(root, database, options, MeasurementHook::default())
 }
 
 fn measure(
     root: &Path,
-    store: &dyn ProjectGraph,
+    database: &Path,
     options: &ChangesSinceIndexOptions<'_>,
     hook: MeasurementHook,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
     let Ok(root) = measurement_root(root) else {
         return Ok(None);
     };
-    let database = store.layer_id().path().to_path_buf();
     let scan = options.scan.clone();
-    let (worker_root, worker_database) = (root.clone(), database.clone());
+    let (worker_root, worker_database) = (root.clone(), database.to_owned());
     bounded_measurement(
         &ACTIVE_MEASUREMENTS,
         &root,
-        &database,
+        database,
         options.timeout,
         options.clock,
         move |progress, stop| {
@@ -65,9 +63,9 @@ fn measure(
 #[cfg(any(debug_assertions, feature = "test-support"))]
 pub fn changes_since_index_with_phases(
     root: &Path,
-    store: &dyn ProjectGraph,
+    database: &Path,
     options: &ChangesSinceIndexOptions<'_>,
     hook: super::measurement_phase::PhaseHook,
 ) -> Result<Option<PendingChangeCounts>, StoreError> {
-    measure(root, store, options, Some(hook))
+    measure(root, database, options, Some(hook))
 }

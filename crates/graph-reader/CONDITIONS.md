@@ -1,0 +1,26 @@
+# Ordered graph reads
+
+- outgoing_edges sorts by kind, target and optional location → src/contracts/mod.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- A kind filter limits outgoing rows → src/contracts/mod.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- edge_count counts all stored edges → src/contracts/mod.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- outgoing_edges_from ignores repeated sources → src/contracts/mod.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- incoming_edges_to ignores repeated targets and filters kinds → src/contracts/mod.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- Empty source and target batches return nothing → src/contracts/mod.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- incoming_edges sorts by kind and then source → src/contracts/mod.rs::incoming_edges_sort_by_kind_then_source
+- nodes_by_name orders by file, line and id → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- nodes_by_file orders by line and id → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- nodes_by_kind limits results to the requested kind → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- all_files sorts by path → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- has_files_of_language distinguishes present and absent languages → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- node_count includes all kinds → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- node_count_by_kind excludes other kinds → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- nodes_by_ids omits missing ids → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- node_by_id distinguishes present and missing nodes → src/contracts/mod.rs::node_lists_use_the_fork_orders
+- dependency_file_paths follows cross-file edges → src/contracts/mod.rs::file_dependencies_follow_every_edge_kind_but_contains
+- dependent_file_paths finds callers across files → src/contracts/mod.rs::file_dependencies_follow_every_edge_kind_but_contains
+- Both directions exclude the source file → src/contracts/mod.rs::file_dependencies_follow_every_edge_kind_but_contains
+- edge_count_by_kind counts only the selected kind → src/contracts/mod.rs::file_dependencies_follow_every_edge_kind_but_contains
+- cobol_includes_by_member accepts mixed case and excludes other languages → src/contracts/mod.rs::copybooks
+- A zero include limit returns nothing → src/contracts/mod.rs::copybooks
+- cobol_files_by_stem matches the exact stem ignoring case → src/contracts/mod.rs::copybooks
+- Partial stems do not match → src/contracts/mod.rs::copybooks

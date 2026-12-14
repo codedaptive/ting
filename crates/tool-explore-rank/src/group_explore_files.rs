@@ -17,7 +17,7 @@ pub(crate) fn group_explore_files(project: &dyn ProjectHandle, g: &ExploreGather
         }
     }
     let paths = g.subgraph.nodes().iter().map(|n| n.file_path.clone()).collect::<Vec<_>>();
-    let generated = project.generated_file_predicate(&paths);
+    let generated = graph_lookup::generated_files(project.graph(), &paths, |error| project.record_error(error));
     let ambient = ambient_declaration_files(project, &paths);
     let mut groups: Vec<ExploreFileGroup> = Vec::new();
     let mut peripheral: HashMap<String, f64> = HashMap::new();

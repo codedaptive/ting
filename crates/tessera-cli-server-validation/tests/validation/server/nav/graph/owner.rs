@@ -9,7 +9,7 @@ pub(super) fn owner<T>(p: &Project, f: impl FnOnce(&IndexedProject) -> T) -> T {
 
 /// The one definition named `name` in `path`.
 pub(super) fn def(p: &Project, name: &str, path: &str) -> Node {
-    owner(p, |project| SymbolLookupHost::nodes_by_name(project, name))
+    owner(p, |project| SymbolLookupHost::nodes_by_name(&graph_lookup::ProjectLookup(project), name))
         .into_iter()
         .find(|n| n.file_path == path)
         .unwrap_or_else(|| panic!("no {name} in {path}"))

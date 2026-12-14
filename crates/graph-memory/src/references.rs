@@ -58,21 +58,7 @@ impl ReferenceReads for MemoryGraph {
     }
 
     fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>> {
-        let rows = self.rows();
-        let mut matches: Vec<_> = rows
-            .references
-            .iter()
-            .filter_map(|r| {
-                let tail = r.parked.as_deref()?;
-                if !tails.contains(&tail) {
-                    return None;
-                }
-                let (_, n) = rows.nodes.iter().find(|(_, n)| n.id == r.value.from_node_id)?;
-                Some((tail, &r.value, n))
-            })
-            .collect();
-        matches.sort_by_key(|&(tail, ..)| tail);
-        Ok(matches.into_iter().map(|(_, r, n)| (r.clone(), n.clone())).collect())
+        Ok(self.rows().paired(tails, false))
     }
 
     fn failed_references_from_nodes(&self, ids: &[&str], kinds: &[ReferenceKind]) -> Result<Vec<UnresolvedReference>> {
@@ -87,5 +73,27 @@ impl ReferenceReads for MemoryGraph {
             .collect();
         found.sort_by(|a, b| a.from_node_id.cmp(&b.from_node_id));
         Ok(found)
+    }
+}
+
+impl graph_api::FailedReferenceReads for MemoryGraph {
+    fn failed_references_with_full_name(&self, names: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>> {
+        Ok(self.rows().paired(names, true))
+    }
+}
+
+impl Rows {
+    fn paired(&self, names: &[&str], full: bool) -> Vec<(UnresolvedReference, Node)> {
+        let mut matches: Vec<_> = self.references.iter().filter_map(|r| {
+            let tail = r.parked.as_deref()?;
+            let key = if full { r.value.reference_name.as_str() } else { tail };
+            if !names.contains(&key) {
+                return None;
+            }
+            let (_, node) = self.nodes.iter().find(|(_, n)| n.id == r.value.from_node_id)?;
+            Some((key, &r.value, node))
+        }).collect();
+        matches.sort_by_key(|&(key, reference, _)| (key, reference.row_id));
+        matches.into_iter().map(|(_, r, n)| (r.clone(), n.clone())).collect()
     }
 }

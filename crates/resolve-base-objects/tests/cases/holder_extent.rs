@@ -1,7 +1,8 @@
 //! `holder_extent`: a holder's own columns, comments blanked, and string contents blanked in its code.
 
 use resolve_base_objects::holder_extent;
-use resolve_base_model::test_support::{context_of, node};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::node;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;

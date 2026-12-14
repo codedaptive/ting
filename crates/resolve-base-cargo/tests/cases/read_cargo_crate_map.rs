@@ -1,5 +1,5 @@
 use resolve_base_cargo::read_cargo_crate_map;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 
 fn manifests(files: &[(&str, &str)]) -> MemoryContext {
     let mut ctx = MemoryContext::default();

@@ -37,6 +37,9 @@ impl Server {
         command
             .current_dir(cwd)
             .env("CCTING_STATE_DIR", &self.state)
+            // Blast runs in the daemon. Model Jin being absent from the very first launch,
+            // including the unsandboxed warm-up, so it cannot discover an installed ccjin.
+            .env("CCTING_JIN", "/dev/null/ccjin")
             .env("CCTING_NO_WATCHDOG", "1")
             .env("CCTING_PPID_POLL_MS", "0")
             .env_remove("CCTING_NO_DAEMON")

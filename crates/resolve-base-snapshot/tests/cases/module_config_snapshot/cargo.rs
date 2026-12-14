@@ -4,7 +4,7 @@ use super::*;
 fn zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent() {
     let strict = r#"{"compilerOptions":{"strict":true,"paths":{"@shared/*":["src/*"]}}}"#;
     let paths = r#"{"compilerOptions":{"paths":{"@shared/*":["lib/*"]}}}"#;
-    let original = DiskFake::new(
+    let original = MemoryContext::rooted_disk(
         "/w/project",
         &[
             ("tsconfig.json", ROOT.into()),
@@ -13,7 +13,7 @@ fn zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent() {
         ],
         &[],
     );
-    let strict_edit = DiskFake::new(
+    let strict_edit = MemoryContext::rooted_disk(
         "/w/project",
         &[
             ("tsconfig.json", ROOT.into()),
@@ -22,7 +22,7 @@ fn zut_snapshot_strict_edit_is_unchanged_but_paths_edit_identifies_parent() {
         ],
         &[],
     );
-    let paths_edit = DiskFake::new(
+    let paths_edit = MemoryContext::rooted_disk(
         "/w/project",
         &[
             ("tsconfig.json", ROOT.into()),

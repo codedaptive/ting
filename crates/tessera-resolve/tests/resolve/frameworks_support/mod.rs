@@ -21,7 +21,7 @@ pub use project::Project;
 pub use store::{persist, store_edges, store_run, store_run_with_refs};
 pub use workspace::{crate_dir, workspace};
 
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::Language;
 use ::shared_model::Node;
 use ::shared_model::NodeKind;

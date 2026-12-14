@@ -19,21 +19,3 @@ pub struct Searches<'a> {
     /// Try the method name alone.
     pub by_method: &'a dyn Fn(&str, &str) -> Option<ResolvedRef>,
 }
-
-impl Searches<'_> {
-    /// Try a dotted declaration first. A decided miss suppresses both weaker searches.
-    pub fn on_member(&self, split: Option<(&str, &str, bool)>, try_class: bool) -> Option<ResolvedRef> {
-        if let Some((owner, method, true)) = split {
-            if let Some(answer) = (self.typed)(owner, method) {
-                return answer;
-            }
-        }
-        if try_class {
-            if let Some(found) = (self.class)() {
-                return Some(found);
-            }
-        }
-        let (owner, method, dotted) = split?;
-        (self.guess)(owner, method, dotted)
-    }
-}

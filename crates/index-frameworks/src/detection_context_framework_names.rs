@@ -1,7 +1,7 @@
 //! `DetectionContext::framework_names`: the frameworks detected over the context's files.
 
 use crate::detection_context::DetectionContext;
-use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve_frameworks::FrameworkRegistry;
 
 impl DetectionContext<'_> {
     /// The fork's `ensureDetectedFrameworks` name handoff (`4fdda779`, `src/extraction/index.ts`:2302-2309): the names

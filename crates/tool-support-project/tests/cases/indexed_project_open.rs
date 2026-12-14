@@ -13,9 +13,9 @@ fn opens_the_index_under_the_canonical_root_with_its_sidecar() {
     let spelled = project.root().join("src").join("..");
     let opened = IndexedProject::open(&spelled).unwrap();
     assert_eq!(opened.root(), project.root());
-    assert_eq!(opened.db_path(), database_path(project.root()));
+    assert_eq!(opened.graph().store().path(), database_path(project.root()));
     assert_eq!(opened.graph().node_count(), 3);
-    assert!(opened.search().unwrap().is_some());
+    assert!(opened.sidecar().unwrap().is_some());
     assert!(opened.opened_stat().db_bytes > 0);
 }
 
@@ -28,4 +28,13 @@ fn no_index_is_the_database_open_failure_and_creates_nothing() {
     assert!(err.starts_with("Could not open the Ting database at "), "{err}");
     assert!(err.contains("no index at"), "{err}");
     assert!(!database_path(&dir.path).exists());
+}
+
+#[test]
+fn indexed_units() {
+    let project=TestProject::new("units",&[("p/x.py",Language::Python,1)],false);
+    let opened = project.open();
+    let graph = ProjectHandle::graph(&opened);
+    assert_eq!(graph.nodes_by_file("p/x.py").unwrap(), opened.reader().nodes_by_file("p/x.py"));
+    assert!(graph.nodes_by_file("absent.py").unwrap().is_empty());
 }

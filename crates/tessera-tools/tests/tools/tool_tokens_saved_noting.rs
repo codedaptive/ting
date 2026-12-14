@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 
 use ::tool_protocol::ToolResult;
 use ::store::location::database_path;
-use ::store::schema::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::store::{Store, StoreBatch};
 use ::tool_support::handlers::{answer_in_one_state, OneStateAnswer};
 use ::tool_support::tokens_saved::answer_noting_in_one_state;

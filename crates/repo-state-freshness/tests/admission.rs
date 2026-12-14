@@ -20,7 +20,7 @@ fn a_third_root_is_rejected_while_two_owners_can_still_count_inline() {
         if second.swap(false, Ordering::Relaxed) {
             let reader = Store::open_reader(&path).unwrap();
             let options = ChangesSinceIndexOptions::default();
-            assert_eq!(changes_since_index(&tmp.join("c"), &reader, &options).unwrap(), None);
+            assert_eq!(changes_since_index(&tmp.join("c"), reader.path(), &options).unwrap(), None);
             assert_eq!(
                 count_changes_since_index(&tmp.join("c"), &reader, &options.scan)
                     .unwrap()
@@ -37,7 +37,7 @@ fn a_third_root_is_rejected_while_two_owners_can_still_count_inline() {
                 clock: &inner,
                 ..Default::default()
             };
-            assert!(changes_since_index(&tmp.join("b"), &reader, &options)
+            assert!(changes_since_index(&tmp.join("b"), reader.path(), &options)
                 .unwrap()
                 .is_some());
         }
@@ -48,7 +48,7 @@ fn a_third_root_is_rejected_while_two_owners_can_still_count_inline() {
         timeout: Duration::from_secs(30),
         ..Default::default()
     };
-    assert!(changes_since_index(&tmp.join("a"), &db, &options).unwrap().is_some());
+    assert!(changes_since_index(&tmp.join("a"), db.path(), &options).unwrap().is_some());
     assert!(!second.load(Ordering::Relaxed));
     end_freshness_measurements();
 }

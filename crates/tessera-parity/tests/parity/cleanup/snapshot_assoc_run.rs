@@ -28,9 +28,11 @@ impl AssocRun {
 /// Runs one named case of the process runner in its own node process.
 pub(super) fn run_case(case: &str) -> AssocRun {
     let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
+    let dir = crate::test_dir::TestDir::new("snapshot");
+    let tool = crate::cleanup::install_stop::install_stop(&dir.path);
     let output = Command::new("node")
         .arg(tests.join("cleanup/fixtures/snapshot_assoc_process_runner.mjs"))
-        .arg(tests.join("tool/process_snapshot.mjs"))
+        .arg(tool.join("process_snapshot.mjs"))
         .arg(case)
         .env("SNAP_ASSOC_SECRET_TAIL", SECRET_TAIL)
         .env("SNAP_ASSOC_SECRET_STDERR", SECRET_STDERR)

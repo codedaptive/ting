@@ -3,8 +3,8 @@
 
 use ::resolve_interface::interface_override_edges;
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::node;
 use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use ::store::StoreBatch;
 

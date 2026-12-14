@@ -1,4 +1,3 @@
-use tool_protocol::ProjectHandle;
 use std::path::Path;
 use std::time::Duration;
 
@@ -25,10 +24,10 @@ fn zit_open_in_selects_index_and_its_search_sidecar() {
     build(&root.path, Some(NAME), "pub fn beta() {}\n");
     {
         let project = IndexedProject::open_in(&root.path, Some(NAME)).unwrap();
-        assert_eq!(project.db_path(), root.path.join(NAME).join(::store::location::DATABASE_FILENAME));
+        assert_eq!(project.graph().store().path(), root.path.join(NAME).join(::store::location::DATABASE_FILENAME));
         let nodes = project.graph().nodes_by_name("beta");
         assert_eq!(nodes.len(), 1);
-        let mut search = project.search().unwrap();
+        let mut search = project.sidecar().unwrap();
         let matches = search.as_mut().unwrap().phrase_matches(&["beta".into()], false).unwrap();
         assert_eq!(matches.ids, vec![nodes[0].id.clone()]);
     }
@@ -38,7 +37,7 @@ fn zit_open_in_selects_index_and_its_search_sidecar() {
         (Some(NAME), "beta", "alpha", NAME),
     ] {
         let project = IndexedProject::open_in(&root.path, folder).unwrap();
-        assert_eq!(project.db_path(), root.path.join(dir).join(::store::location::DATABASE_FILENAME));
+        assert_eq!(project.graph().store().path(), root.path.join(dir).join(::store::location::DATABASE_FILENAME));
         assert_eq!(project.graph().nodes_by_name(present).len(), 1, "{present}");
         assert!(project.graph().nodes_by_name(absent).is_empty(), "{absent}");
     }

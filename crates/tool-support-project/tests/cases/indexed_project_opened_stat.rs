@@ -1,4 +1,3 @@
-use tool_protocol::ProjectHandle;
 use ::shared::Language;
 
 use crate::test_project::TestProject;
@@ -22,5 +21,5 @@ fn is_the_stat_taken_before_the_open_and_stays_while_the_files_change() {
     )
     .unwrap();
     assert_eq!(opened.opened_stat(), at_open);
-    assert_ne!(stat_index(opened.db_path()), at_open);
+    assert_ne!(stat_index(opened.graph().store().path()), at_open);
 }

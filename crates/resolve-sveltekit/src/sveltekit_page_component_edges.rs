@@ -6,7 +6,7 @@
 
 use resolve_framework_sveltekit_router::sveltekit_table;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Node, NodeKind, Provenance};
 
 /// One `calls` edge per distinct page of every app's exact routes (first-seen order), to the first `component` node

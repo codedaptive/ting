@@ -9,7 +9,7 @@ use crate::read_request_path::read_request_path;
 use crate::test_request_path::test_request_path;
 use crate::test_site::TestSite;
 use resolve_synthesis_graph::{enclosing_fn, make_line_at};
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{Language, Node, NodeKind};
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 

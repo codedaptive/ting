@@ -45,7 +45,7 @@ impl IndexedProject {
     /// An error, in the form of the fork's `DatabaseOpenError` ("Could not open the Ting database at <path>:
     /// <reason>.", the store's reason in place of SQLite's message, without its result code and hint), when there is
     /// no index file, it is not a Ting index of this format, or it cannot be read. A sidecar that cannot be read is
-    /// not an error here: the project opens without one and `search` reports it.
+    /// not an error here: the project opens without one and `sidecar` reports it.
     pub(super) fn open_at(root: PathBuf, db_path: PathBuf) -> Result<IndexedProject, String> {
         let opened_stat = stat_index(&db_path);
         let graph = StoreGraph::open(&db_path).map_err(|err| database_open_error(&db_path, err))?;
@@ -56,8 +56,7 @@ impl IndexedProject {
         };
         Ok(IndexedProject {
             root,
-            search_path: db_path.clone(),
-            db_path,
+            search_path: db_path,
             graph,
             base: None,
             layer_ids: Mutex::new(None),

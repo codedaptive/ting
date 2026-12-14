@@ -85,7 +85,7 @@ fn search_hits(
     };
     let paths: Vec<String> = results.iter().map(|hit| hit.node.file_path.clone()).collect();
     let (results, truncated) = cut_query_results(
-        rank_query_results(results, &*project.generated_file_predicate(&paths)),
+        rank_query_results(results, &*graph_lookup::generated_files(project.graph(), &paths, |error| project.record_error(error))),
         limit,
     );
     let used = used_records(project, results.iter().map(|hit| hit.node.file_path.as_str()));

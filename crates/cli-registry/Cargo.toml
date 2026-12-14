@@ -5,6 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
+resolve-base-store = { path = "../resolve-base-store" }
+index-status = { path = "../index-status" }
+tool-support-folder = { path = "../tool-support-folder" }
+source-files = { path = "../source-files" }
+tool-protocol = { path = "../tool-protocol" }
+resolve-paths = { path = "../resolve-paths" }
+tool-support-edges = { path = "../tool-support-edges" }
+tool-refactor = { path = "../tool-refactor" }
+tool-support-arguments = { path = "../tool-support-arguments" }
 server-core-tools = { path = "../server-core-tools" }
 cli-host = { path = "../cli-host" }
 cli-index = { path = "../cli-index" }

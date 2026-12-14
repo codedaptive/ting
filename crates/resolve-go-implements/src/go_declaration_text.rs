@@ -1,7 +1,7 @@
 //! `go_declaration_text`: the source a Go type declaration starts with (fork 4fdda779,
 //! callback-synthesizer.ts:1024-1028, `goDeclarationText`).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::Node;
 
 /// The node's first line and the two after it, for a list that wraps, joined by `\n` (fewer at the end of the

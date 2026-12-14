@@ -104,14 +104,6 @@ The table cases use the smaller root and empty-query checks.
 - sources reads the bytes of the indexed definition's file → src/contracts/mod.rs::populated_project
 - search returns the seeded definition for its name → src/contracts/mod.rs::populated_project
 - has_base is false for a standalone project → src/contracts/mod.rs::populated_project
-- completion reports a finished index job → src/contracts/mod.rs::populated_project
-- db_path identifies the open index → src/contracts/mod.rs::populated_project
-- db_size_bytes reports the current database length or zero for memory → src/contracts/mod.rs::populated_project
-- wal_size_bytes is zero with no pending log → src/contracts/mod.rs::populated_project
-- copied_in is false when no catch-up mark was written → src/contracts/mod.rs::populated_project
-- stale_layer_states returns no guidance on a plain index → src/contracts/mod.rs::populated_project
-- failed_references_with_full_name returns no rows for an empty name list → src/contracts/mod.rs::populated_project
-- snapshot supplies the state of the settled layer → src/contracts/mod.rs::populated_project
 - read_state preserves the settled callback value → src/contracts/mod.rs::populated_project
 - record_error keeps the first of two failures → src/contracts/mod.rs::populated_project
 - read_state gives the first graph failure priority over a successful callback → src/contracts/mod.rs::populated_project
@@ -120,3 +112,8 @@ The table cases use the smaller root and empty-query checks.
 - has_base identifies an overlay whose base has no widget.rs → src/contracts/mod.rs::overlay_project
 - layer_ids yields the added definition id on successive reads → src/contracts/mod.rs::overlay_project
 - Search and graph agree on the definition added above the base → src/contracts/mod.rs::overlay_project
+
+- read_state returns the recorded write count of the settled graph → src/contracts/mod.rs::populated_project
+- has_base remains true without changed files → src/contracts/mod.rs::unchanged_overlay
+- layer_ids is empty when the overlay is unchanged → src/contracts/mod.rs::unchanged_overlay
+- The merged graph reports both current layers → src/contracts/mod.rs::unchanged_overlay

@@ -9,3 +9,7 @@ graph-reader = { path = "../graph-reader" }
 graph-traversal = { path = "../graph-traversal" }
 regex.workspace = true
 shared = { path = "../shared" }
+
+[dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+graph-memory = { path = "../graph-memory" }

@@ -1,5 +1,4 @@
-# Graph contracts
-The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite handles and each supported memory interface.
+# Graph contracts for [SQLite and memory implementations](tests/contract/CONDITIONS.md)
 ## NodeReads
 - node_by_id returns None for an absent id → contract::node_reads
 - node_by_id returns the complete stored node → contract::node_reads
@@ -140,10 +139,8 @@ The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite h
 - A write through IndexWrite is visible through IndexRead and OverlayBase trait objects → contract::overlay_base
 - IndexRead exposes distinct layer identities for independent graphs → contract::index_read
 - A reader shared across threads sees committed rows and leaves other instances empty → contract::index_read
-## CommitResolution
-- Duplicate edges count separately from successful inserts → contract::commit_resolution
-- Deleting one repeated row id leaves equal-key siblings intact → contract::commit_resolution
-- Parking one sibling makes it discoverable by tail and leaves the other pending → contract::commit_resolution
-- A missing deletion and a failure without a row id change nothing → contract::commit_resolution
+
+[Resolution commits and project graph reads](PROJECT-CONDITIONS.md)
+
 ## Wave 2 removes
 The matching inherent Store methods and their error bridge (`From<GraphError> for StoreError` and `StoreError::Graph`) go when their remaining consumers move to the traits.

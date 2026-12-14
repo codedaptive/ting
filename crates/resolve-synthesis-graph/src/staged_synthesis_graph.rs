@@ -60,7 +60,7 @@ impl SynthesisGraph for StagedSynthesisGraph<'_> {
 /// a staged edge equal on (source, target, kind, line, column) to a non-synthesized stored edge or an earlier staged
 /// one.
 fn overlay<'e>(inner: Vec<Edge>, staged: impl Iterator<Item = &'e Edge>, kinds: &[EdgeKind]) -> Vec<Edge> {
-    let mut edges: Vec<Edge> = inner.into_iter().filter(|edge| !is_synthesized(edge)).collect();
+    let mut edges: Vec<Edge> = inner.into_iter().filter(|edge| !is_synthesized(edge.metadata.as_ref())).collect();
     for edge in staged.filter(|edge| kinds.is_empty() || kinds.contains(&edge.kind)) {
         if !edges.iter().any(|kept| same_identity(kept, edge)) {
             edges.push(edge.clone());

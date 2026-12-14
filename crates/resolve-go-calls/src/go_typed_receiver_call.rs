@@ -6,8 +6,7 @@ use resolve_go_types::{go_declared_type_package, go_has_no_project_methods, go_m
 use resolve_go_values::go_valued_has_no_project_methods;
 use resolve_go_qualifiers::go_ref_local_decl;
 use resolve_go_memo::GoMemo;
-use crate::infer_go_local_receiver::infer_go_local_receiver;
-use crate::GoReceiverDecl;
+use resolve_go_values::{infer_go_local_receiver, GoReceiverDecl};
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 

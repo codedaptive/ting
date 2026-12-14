@@ -2,12 +2,12 @@
 
 use std::collections::HashMap;
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::Edge;
+use shared_model::EdgeKind;
+use shared_model::FileRecord;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 
 /// The reads the graph algorithms need, each one the fork's `QueryBuilder` method of the same meaning
 /// (src/db/queries.ts). An empty `kinds` slice means every edge kind. Where an order is given it is the fork's SQL

@@ -9,9 +9,9 @@ use crate::one_state_answer::OneStateAnswer;
 use crate::stale_layer_answer::stale_layer_answer;
 
 /// The answer every tool-support one-state read (`read_one_state`), explore and orphans give when an overlay layer of
-/// `project` is not caught up over its base's new revision (`ProjectHandle::stale_layer_states`; SPEC-codegraph-server
+/// `project` is not caught up over its base's new revision (`graph_api::stale_layer_states`; SPEC-codegraph-server
 /// rule 11): `stale_layer_answer`'s guidance naming the layer that is behind, with the stack's states, completeness
 /// only when `judged`. `None` when every layer is caught up, so the caller answers from its own read.
 pub fn stale_layer_read(project: &dyn ProjectHandle, judged: bool) -> Option<StateRead<OneStateAnswer>> {
-    project.stale_layer_states().map(|(behind, states)| stale_layer_answer(&behind, states, judged))
+    graph_api::stale_layer_states(project.graph()).map(|(behind, states)| stale_layer_answer(&behind, states, judged))
 }

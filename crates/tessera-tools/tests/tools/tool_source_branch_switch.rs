@@ -48,7 +48,8 @@ use checkout::*;
 
 pub(super) fn run_guidance(tool: &str) {
     use ::shared::NodeKind;
-    use ::store::{schema::INDEXED_AT_COMMIT_KEY, LayeredStore, StoreBatch};
+    use graph_data::status::INDEXED_AT_COMMIT_KEY;
+    use ::store::{LayeredStore, StoreBatch};
     use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
     use ::tool_support::project::test_project::TestProject;
     use crate::project::{file, node};

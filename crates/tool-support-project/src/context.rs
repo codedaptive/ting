@@ -19,7 +19,7 @@ impl ContextRead for IndexedProject {
         limit: usize,
     ) -> Result<Vec<SearchResult>, String> {
         let layer_node_ids = self.base.is_some().then(|| self.layer_ids()).transpose()?;
-        let mut reader = self.search()?;
+        let mut reader = self.sidecar()?;
         let had_reader = reader.is_some();
         let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
         let results = search_nodes(

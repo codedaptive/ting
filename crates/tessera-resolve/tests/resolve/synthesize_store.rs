@@ -5,7 +5,7 @@
 use ::resolve_synthesis::{synth_passes, synthesize_callback_edges, synthesize_store};
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use crate::support::TempStore;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use graph_api::GraphError;

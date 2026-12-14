@@ -48,13 +48,15 @@ pub fn extract_file_within(
     let budget_ms = resolve_parse_budget_ms(parse_timeout_ms, pre.encode_utf16().count());
     let content: &str = &pre;
     let lang = language.as_str();
+    let mut tree = None;
+    let mut save = |(tables, parsed)| { tree = Some(parsed); tables };
     let walked = ::kernel::parse_budget::with_budget(Some(budget_ms), || {
         ::kernel::stack::run_guarded(|| match lang {
             "java" => ::kernel::java::extract(file_path, content),
-            "python" => ::kernel::python::extract(file_path, content),
+            "python" => ::kernel::python::extract_with_tree(file_path, content).map(&mut save),
             "go" => ::kernel::go::extract(file_path, content),
             "c" | "cpp" => ::kernel::ccpp::extract(file_path, content, lang),
-            "rust" => ::kernel::rustlang::extract(file_path, content),
+            "rust" => ::kernel::rustlang::extract_with_tree(file_path, content).map(&mut save),
             "csharp" => ::kernel::csharp::extract(file_path, content),
             "ruby" => ::kernel::ruby::extract(file_path, content),
             "php" => ::kernel::php::extract(file_path, content),
@@ -73,6 +75,9 @@ pub fn extract_file_within(
         Err(message) => return Err(kernel_message_error(message)),
     };
     let mut result = decode_tables(&out, file_path, language)?;
+    if let Some(tree) = tree {
+        extract_unit_facts::record(&mut result, tree.root_node(), |node| &content[node.byte_range()]);
+    }
     result.unresolved_references.extend(commonjs_require_refs(file_path, source, language));
     result.duration_ms = started.elapsed().as_secs_f64() * 1000.0;
     if language == Language::Cpp {

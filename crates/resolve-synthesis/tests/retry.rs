@@ -6,7 +6,7 @@ use graph_api::FileWrites;
 use resolve_synthesis::{refresh_synthesis, synthesis_due};
 use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use graph_api::{EdgeReads, GraphError, MetadataWrites, StoreBatch};
 

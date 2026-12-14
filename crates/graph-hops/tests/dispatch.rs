@@ -1,5 +1,3 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use serde_json::{json, Value};
 
@@ -8,7 +6,7 @@ use ::shared::Provenance;
 use graph_hops::describe_synthesized_hop;
 use graph_hops::SynthesizedHop;
 use shared::Edge;
-use support::edge;
+use graph_reader::contracts::rows::edge;
 
 const AT: &str = "src/wire.ts:7";
 

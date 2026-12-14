@@ -14,6 +14,7 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 
 [dev-dependencies]
+graph-memory = { path = "../graph-memory" }
 project-fake = { path = "../project-fake" }
 rusqlite.workspace = true
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

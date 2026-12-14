@@ -1,7 +1,7 @@
 //! `inside_root`: a C1 or C2 `file` argument as the index's key, when it stays inside the project root.
 
 use ::graph::disk::path_within_root;
-use ::resolve_base::paths::lexical_normalize;
+use ::resolve_base_paths::lexical_normalize;
 use ::tool_support::handlers::xiu::root_relative;
 use std::path::Path;
 

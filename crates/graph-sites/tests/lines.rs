@@ -1,8 +1,6 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 use ::shared::EdgeKind;
 use graph_sites::call_site_lines;
-use support::edge;
+use graph_reader::contracts::rows::edge;
 
 #[test]
 fn call_site_lines_are_sorted_unique_and_positive() {

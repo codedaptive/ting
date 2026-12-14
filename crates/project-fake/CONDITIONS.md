@@ -10,3 +10,5 @@ The [project contracts](../tool-protocol/CONDITIONS.md#open-project) run in test
 - An inserted source is available through the same handle → tests/projects.rs::populated_project
 - on_close waits until the last reference goes away → tests/projects.rs::close_waits_for_last_reference
 - Seeding an overlay exposes the supplied ids in the merged project → tests/projects.rs::overlay_project
+
+- over_base accepts an empty changed-id list without losing the base → tests/projects.rs::unchanged_overlay

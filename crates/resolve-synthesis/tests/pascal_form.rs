@@ -2,8 +2,8 @@
 
 use graph_api::{FileWrites, StoreBatch};
 use graph_memory::MemoryGraph;
-use resolve_base::context::MemoryContext;
-use resolve_base::test_support::node;
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::test_support::node;
 use resolve_synthesis::synth_passes;
 use resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
 use shared::{EdgeKind, FileRecord, Language, NodeKind};

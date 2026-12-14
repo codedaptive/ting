@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::override_filter::override_filter;
 use resolve_synthesis_graph::MAX_CALLBACKS_PER_CHANNEL;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Language, Node, Provenance};
 
 /// Calls from each of a base's methods to the implementation methods sharing its `key` (the base's `method_key`),

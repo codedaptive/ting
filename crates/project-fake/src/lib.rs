@@ -2,23 +2,22 @@
 mod table;
 pub use table::{open_fake_project, Table};
 
-use graph_api::{EdgeReads, FileReads, NodeReads, FileWrites, GraphError, IndexCompletion, IndexLayer, LayerId, LayerState, StoreBatch};
+use graph_api::{EdgeReads, FileReads, NodeReads, FileWrites, GraphError, MetadataWrites, StoreBatch};
 use graph_memory::MemoryGraph;
-use graph_reader::{GraphReader, InMemoryGraph};
+use graph_reader::GraphReader;
+use graph_memory::InMemoryGraph;
 use search_api::SearchRead;
 use search_memory::MemorySearch;
-use shared_model::{Node, UnresolvedReference};
 use source_memory::MemorySource;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use store_types::StateRead;
 use tool_protocol::ProjectHandle;
 
 /// One independent read-only fixture.
 pub struct FakeProject {
     pub root: PathBuf,
     pub sources: MemorySource,
-    pub layer_ids: Arc<Vec<String>>,
+    layer_ids: Option<Arc<Vec<String>>>,
     graph: MemoryGraph,
     reader: InMemoryGraph,
     search: MemorySearch,
@@ -32,7 +31,7 @@ impl FakeProject {
         Self {
             root: root.into(), graph: MemoryGraph::default(), sources: MemorySource::default(),
             reader: InMemoryGraph::default(), search: MemorySearch::default(), error: Mutex::default(),
-            layer_ids: Arc::default(), on_close: None,
+            layer_ids: None, on_close: None,
         }
     }
 
@@ -43,8 +42,17 @@ impl FakeProject {
         let ids: Vec<_> = rows.nodes.iter().map(|n| n.id.as_str()).collect();
         let nodes = project.graph.nodes_by_ids(&ids)?;
         project.reader = InMemoryGraph::new(nodes.clone(), project.graph.edges_of_kind(&[])?, project.graph.all_files()?);
-        project.search = MemorySearch(nodes);
+        project.search = MemorySearch::new(nodes);
+        project.graph.set_metadata(graph_data::status::WRITE_COUNT_KEY, "1", 1000)?;
+        project.graph.checkpoint();
         Ok(project)
+    }
+
+    /// Treat the seeded rows as a merged view, even if no file differs from the base.
+    pub fn over_base(mut self, changed_ids: Vec<String>) -> Self {
+        self.layer_ids = Some(Arc::new(changed_ids));
+        self.graph.pin_base(Arc::new(MemoryGraph::default()));
+        self
     }
 
     /// Observe when the last handle releases this project.
@@ -62,45 +70,14 @@ impl Drop for FakeProject {
     }
 }
 
-impl graph_lookup::SymbolLookupHost for FakeProject {
-    fn nodes_by_name(&self, name: &str) -> Vec<Node> { self.reader.nodes_by_name(name) }
-
-    fn search_nodes(&self, query: &str, limit: usize) -> Vec<Node> {
-        self.search.search_nodes(query, &[], limit).unwrap().into_iter().map(|r| r.node).collect()
-    }
-
-    fn generated_file_predicate(&self, paths: &[String]) -> Box<dyn Fn(&str) -> bool + '_> {
-        let generated: HashSet<_> = self.reader.all_files().into_iter()
-            .filter(|f| f.generated == Some(true) && paths.contains(&f.path)).map(|f| f.path).collect();
-        Box::new(move |path| generated.contains(path))
-    }
-}
-
-use std::collections::HashSet;
-
 impl ProjectHandle for FakeProject {
     fn root(&self) -> &Path { &self.root }
     fn graph(&self) -> &dyn graph_api::ProjectGraph { &self.graph }
     fn reader(&self) -> &dyn GraphReader { &self.reader }
     fn sources(&self) -> &dyn source_api::SourceAccess { &self.sources }
     fn search(&self) -> &dyn SearchRead { &self.search }
-    fn layer_ids(&self) -> Result<Arc<Vec<String>>, String> { Ok(self.layer_ids.clone()) }
-    fn db_path(&self) -> &Path { &self.root }
-    fn has_base(&self) -> bool { !self.layer_ids.is_empty() }
-    fn db_size_bytes(&self) -> u64 {
-        0
-    }
-
-    fn wal_size_bytes(&self) -> u64 {
-        0
-    }
-
-    fn completion(&self) -> Result<graph_api::IndexCompletion, GraphError> {
-        Ok(IndexCompletion::Complete)
-    }
-
-    fn copied_in(&self) -> Result<bool, GraphError> { Ok(false) }
-    fn stale_layer_states(&self) -> Option<(LayerId, Vec<LayerState>)> { None }
+    fn layer_ids(&self) -> Result<Arc<Vec<String>>, String> { Ok(self.layer_ids.clone().unwrap_or_default()) }
+    fn has_base(&self) -> bool { self.layer_ids.is_some() }
 
     fn take_error(&self) -> Option<GraphError> {
         self.error.lock().unwrap().take()
@@ -108,19 +85,5 @@ impl ProjectHandle for FakeProject {
 
     fn record_error(&self, error: GraphError) {
         self.error.lock().unwrap().get_or_insert(error);
-    }
-
-    fn snapshot(&self, read: &mut dyn FnMut()) -> Result<StateRead<()>, GraphError> {
-        read();
-        let state = LayerState {
-            layer: self.graph.layer_id(), writes: self.graph.revision()?,
-            recorded_revision: None, completion: IndexCompletion::Complete,
-        };
-        Ok(StateRead::Read { states: vec![state], value: () })
-    }
-
-    fn failed_references_with_full_name(&self, _: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, GraphError> {
-        // Batches seed pending references only.
-        Ok(Vec::new())
     }
 }

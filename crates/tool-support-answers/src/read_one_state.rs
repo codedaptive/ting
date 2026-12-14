@@ -25,15 +25,10 @@ pub fn read_one_state(
     if let Some(guidance) = stale_layer_read(project, judged) {
         return Ok((guidance, Vec::new()));
     }
-    let outcome = outcome.map_err(index_failure)?;
+    let outcome = outcome.map_err(|error| tool_failure(&error.to_string()))?;
     let stale = match &outcome {
         StateRead::Read { value: OneStateAnswer::Answer { used, .. }, .. } => stale_files(project.root(), used),
         _ => Vec::new(),
     };
     Ok((outcome, stale))
-}
-
-/// Keep the index diagnostic that tool callers received before reads crossed the graph interface.
-pub(crate) fn index_failure(error: graph_api::GraphError) -> ToolResult {
-    tool_failure(&store::StoreError::from(error).to_string())
 }

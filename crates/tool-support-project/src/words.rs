@@ -20,7 +20,7 @@ impl IndexedProject {
         }
         let tokens = phrase.iter().map(|t| t.text.clone()).collect::<Vec<_>>();
         let mut offered = {
-            let mut slot = self.search()?;
+            let mut slot = self.sidecar()?;
             let Some(reader) = slot.as_mut() else {
                 return Ok(None);
             };

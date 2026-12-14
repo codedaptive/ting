@@ -22,7 +22,8 @@ fn unused(_: &dyn tool_protocol::ProjectHandle, _: &Map<String, Value>, _: Optio
 
 /// The name of the data folder the opened project's database is in.
 fn data_folder(project: &dyn tool_protocol::ProjectHandle, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
-    let folder = project.db_path().parent().and_then(|dir| dir.file_name());
+    let layer = project.graph().layer_id();
+    let folder = layer.path().parent().and_then(|dir| dir.file_name());
     ToolResult::text(folder.map(|name| name.to_string_lossy().into_owned()).unwrap_or_default())
 }
 

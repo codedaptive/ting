@@ -6,3 +6,6 @@ publish.workspace = true
 
 [dependencies]
 shared = { path = "../shared" }
+
+[dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }

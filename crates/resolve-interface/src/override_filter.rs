@@ -7,8 +7,8 @@ use crate::compare_parameter_types::compare_parameter_types;
 use crate::csharp_parameter_types::csharp_parameter_types;
 use crate::fit::Fit;
 use crate::signature_parameter_count::signature_parameter_count;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::type_parameters::{type_parameters_in_scope, TypeParameterMemo};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_generics::{type_parameters_in_scope, TypeParameterMemo};
 use ::shared::{Language, Node};
 
 /// The methods of `methods` that can override `base`, in their order. For a C# base, whose overrides repeat the

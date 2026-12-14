@@ -39,7 +39,7 @@ pub(crate) fn scoped_search_hits(
     }
     if !hits.is_empty() {
         let paths: Vec<String> = hits.iter().map(|h| h.node.file_path.clone()).collect();
-        let is_generated = project.generated_file_predicate(&paths);
+        let is_generated = graph_lookup::generated_files(project.graph(), &paths, |error| project.record_error(error));
         hits.sort_by_key(|h| is_generated(&h.node.file_path));
     }
     Ok((hits, found))

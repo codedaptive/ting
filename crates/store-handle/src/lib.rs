@@ -24,6 +24,7 @@ mod reference_traits;
 mod references;
 mod resolve;
 mod search;
+mod status;
 mod sync;
 mod vocabulary;
 

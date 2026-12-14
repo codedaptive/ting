@@ -21,7 +21,7 @@ pub(super) fn measure_pending_with(
     measure: impl FnOnce(&Path, &dyn graph_api::ProjectGraph, &ScanConfig) -> Result<PendingChangeCounts, StoreError>,
 ) -> Option<usize> {
     let store = project.graph();
-    if !matches!(project.completion(), Ok(IndexCompletion::Complete)) {
+    if !matches!(project.graph().completion(), Ok(IndexCompletion::Complete)) {
         return None;
     }
     let root = project.root();

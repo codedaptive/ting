@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use ::resolve_base::import_path::resolve_import_path;
+use ::resolve_base_paths_import::resolve_import_path;
 
 use crate::imports_of::ImportsOf;
 use crate::jsx_file::JsxFile;

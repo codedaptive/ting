@@ -2,7 +2,7 @@
 
 use resolve_base_paths_import::resolve_import_path;
 use crate::fixtures::project;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_config::ProjectConfig;
 use ::shared::Language;
 

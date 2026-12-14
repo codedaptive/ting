@@ -5,6 +5,8 @@ mod graph;
 mod index;
 mod layers;
 mod row_ids;
+mod status;
+pub use status::*;
 mod sync;
 mod top_level_signature_nodes;
 

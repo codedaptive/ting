@@ -1,14 +1,12 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind as K;
 use graph_copybooks::find_named_copybooks;
-use graph_reader::InMemoryGraph;
-use support::edge;
-use support::file;
-use support::node;
+use graph_memory::InMemoryGraph;
+use graph_reader::contracts::rows::edge;
+use graph_reader::contracts::rows::file;
+use graph_reader::contracts::rows::node;
 
 /// COPYBOOK_PROJECT plus TESTPROG.cbl: CVACT01Y.cpy COPY'd by two programs, CBACT01C.cbl one edit away and
 /// including nothing, COACTUPC.cbl a program named like a member, and an EXEC SQL INCLUDE of an unindexed member.

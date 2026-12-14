@@ -28,4 +28,5 @@
 - Sync answering at the deadline ends timed out → tests/cases/wait_for_fresh_deadline.rs::sync_answering_at_the_deadline_ends_timed_out
 - Appends properties in order and preserves the definition exposes the registered argument schema → tests/cases/with_answer_checkpoint_properties.rs::appends_properties_in_order_and_preserves_the_definition
 - Creates missing properties → tests/cases/with_answer_checkpoint_properties.rs::creates_missing_properties
-- Empty index against an empty folder has no pending files → tests/project_handle.rs::empty_index_against_an_empty_folder_has_no_pending_files
+- An unrecorded index has an unknown pending count → tests/project_handle.rs::empty_index_against_an_empty_folder_has_no_pending_files
+- A completed empty index against an empty folder has no pending files → tests/project_handle.rs::empty_index_against_an_empty_folder_has_no_pending_files

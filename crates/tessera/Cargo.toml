@@ -15,9 +15,23 @@ cli = { path = "../cli" }
 test-support = []
 
 [dev-dependencies]
+tool-support-edges = { path = "../tool-support-edges" }
+index-build = { path = "../index-build" }
+index-types = { path = "../index-types" }
+index-search = { path = "../index-search" }
+store = { path = "../store" }
+resolve-paths = { path = "../resolve-paths" }
+refactor-candidates = { path = "../refactor-candidates" }
+serde_json.workspace = true
 index-data = { path = "../index-data" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-resolver = { path = "../resolve-base-resolver" }
+resolve-context-memory = { path = "../resolve-context-memory" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-frameworks = { path = "../resolve-frameworks" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 resolve-store-parallel = { path = "../resolve-store-parallel" }
 resolve-synthesis = { path = "../resolve-synthesis" }
 resolve-store-driver = { path = "../resolve-store-driver" }
 resolve-base-store = { path = "../resolve-base-store" }
+tempfile = "3"

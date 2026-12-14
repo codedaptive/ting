@@ -21,7 +21,7 @@ fn imports(name: &str, file: &str) -> UnresolvedRef {
     )
 }
 
-fn app() -> resolve_base_model::context::MemoryContext {
+fn app() -> resolve_context_memory::MemoryContext {
     let mut ctx = project(
         &[
             ("src/config.ts", "export const themes = [];\n"),

@@ -93,8 +93,8 @@ fn read_facts(
         let store = project.graph();
         let facts = StatusFacts {
             index_path: index_path.clone(),
-            db_bytes: project.db_size_bytes(),
-            wal_bytes: project.wal_size_bytes(),
+            db_bytes: project.graph().db_size_bytes(),
+            wal_bytes: project.graph().wal_size_bytes(),
             wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
             changes: count_changes_since_index(project.root(), store, &scan)?,
             search_sidecar: project.search().has_sidecar(),

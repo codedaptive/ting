@@ -13,11 +13,11 @@ use store_revisions::CONTENT_REVISION_KEY;
 use store_revisions::REVISION_KEY;
 use store_row::ABSENT_COORDINATE;
 use store_schema::BASE_CONTENT_REVISION_KEY;
-use store_schema::COPIED_IN_KEY;
-use store_schema::INDEXED_AT_COMMIT_KEY;
-use store_schema::INDEX_INCOMPLETE_KEY;
+use graph_data::status::COPIED_IN_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEX_INCOMPLETE_KEY;
 use store_schema::LAYER_KIND_KEY;
-use store_schema::WRITE_COUNT_KEY;
+use graph_data::status::WRITE_COUNT_KEY;
 
 /// The metadata keys the store reads or maintains as state; a removal list never deletes them.
 const RESERVED_KEYS: [&str; 9] = [

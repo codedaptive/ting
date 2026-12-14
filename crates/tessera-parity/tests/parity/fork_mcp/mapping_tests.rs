@@ -3,7 +3,7 @@ use std::fs;
 use serde_json::{json, Value};
 use super::fixture::{fork_fixture, query, rows};
 
-// Each row launches a shell and Node for a fake MCP call; rows run on up to 8 worker threads, each with its own fixture.
+// Map the entire corpus in one Node invocation. No launcher participates in argument parsing.
 fn fork_mcp_maps_every_supported_query_row() {
     let f = "apps/mootx01/rust/src/commands/mod.rs";
     let kit = "packages/kits/QueueKit";
@@ -63,23 +63,39 @@ fn fork_mcp_maps_every_supported_query_row() {
     let supported: BTreeSet<_> = rows.iter().filter(|r| !["checkpoint", "cli-explore", "context", "affected", "implementations", "cycles"].contains(&r[0].as_str()) && !r[2..].iter().any(|x| x == "-j"))
         .map(|r| (r[0].as_str(), r[1].as_str())).collect();
     assert_eq!(supported, cases.iter().map(|(t, id, _)| (*t, *id)).collect());
-    let named = cases.iter().map(|(tool, id, want)| (format!("{tool}/{id}"), (*tool, *id, want)));
-    crate::cases::check(8, named, |(tool, id, want)| {
-        let dir = fork_fixture();
-        let repo = dir.path.join("repo").display().to_string();
-        let row = rows.iter().find(|r| r[0] == tool && r[1] == id).unwrap();
-        let run = query(&dir.path, tool, &row[2..], false);
-        assert_eq!(run.code, 0, "{tool}/{id}: {}{}", run.stdout, run.stderr);
-        let mut want = want.clone();
-        want["projectPath"] = json!(repo);
-        let answer: Value = serde_json::from_str(&run.stdout).unwrap();
-        assert_eq!(answer, json!({"name":format!("codegraph_{tool}"),"arguments":want}), "{tool}/{id}");
-        let log = fs::read_to_string(dir.path.join("fork.log")).unwrap();
-        let calls: Vec<Value> = log.lines().map(|s| serde_json::from_str(s).unwrap()).collect();
-        assert_eq!(calls.len(), 1, "{tool}/{id}: one launcher per call");
-        assert_eq!(calls[0], json!({"cwd":repo,"argv":["serve","--mcp"],
-            "home":dir.path.join("home"),"state":dir.path.join("state")}), "{tool}/{id}");
-    });
+    let script = r#"
+        import { mcpArgs } from './tests/parity/tool/mcp_args.mjs';
+        const rows = JSON.parse(process.argv[1]);
+        console.log(JSON.stringify(rows.map(([tool, id, ...tokens]) => mcpArgs(tool, tokens, '/repo'))));
+    "#;
+    let output = std::process::Command::new("node")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["--input-type=module", "-e", script, &json!(rows).to_string()])
+        .output().unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let answers: Vec<Value> = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(answers.len(), rows.len());
+    for (tool, id, mut want) in cases {
+        let i = rows.iter().position(|r| r[0] == tool && r[1] == id).unwrap();
+        want["projectPath"] = json!("/repo");
+        assert_eq!(answers[i], json!({"arguments": want}), "{tool}/{id}");
+    }
+}
+
+#[test]
+fn fork_mcp_launches_once_with_the_clone_and_isolated_state() {
+    let dir = fork_fixture();
+    let repo = dir.path.join("repo");
+    let run = query(&dir.path, "node", &["McpClient".into()], false);
+    assert_eq!(run.code, 0, "{}{}", run.stdout, run.stderr);
+    let answer: Value = serde_json::from_str(&run.stdout).unwrap();
+    assert_eq!(answer, json!({"name":"codegraph_node","arguments":{
+        "projectPath":repo, "symbol":"McpClient", "includeCode":true
+    }}));
+    let log = fs::read_to_string(dir.path.join("fork.log")).unwrap();
+    let call: Value = serde_json::from_str(&log).expect("exactly one launcher");
+    assert_eq!(call, json!({"cwd":repo, "argv":["serve","--mcp"],
+        "home":dir.path.join("home"), "state":dir.path.join("state")}));
 }
 
 fn fork_mcp_prints_error_text_and_exits_one() {

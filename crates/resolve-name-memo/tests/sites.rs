@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_language_fake::call;
 use resolve_name_memo::{has_no_receiver_on_line, is_receiver_less_call, kotlin_file_scope, ref_line, ExactNameMemo};
 use shared_model::{Language, ReferenceKind};

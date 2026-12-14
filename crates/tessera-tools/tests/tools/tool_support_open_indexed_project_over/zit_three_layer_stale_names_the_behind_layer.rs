@@ -1,5 +1,5 @@
 use super::*;
-use store::schema::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 
 fn check(middle_behind: bool, json_format: bool) {
     let nodes = [node("target", NodeKind::Function, "Target", "base.rs", 1)];

@@ -20,7 +20,7 @@ fn python_call(file: &str, name: &str, line: u32) -> resolve_base_model::types::
 }
 
 fn assert_python_target(
-    ctx: &resolve_base_model::context::MemoryContext,
+    ctx: &resolve_context_memory::MemoryContext,
     r: &resolve_base_model::types::UnresolvedRef,
     id: &str,
 ) {

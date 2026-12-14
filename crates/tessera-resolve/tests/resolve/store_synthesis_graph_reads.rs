@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use ::store::StoreBatch;
 

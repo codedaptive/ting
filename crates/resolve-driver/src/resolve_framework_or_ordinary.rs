@@ -9,7 +9,7 @@ use resolve_base_resolver::is_cobol_copybook_ref;
 use resolve_visibility::gate_language_match;
 use resolve_standard_methods::is_std_method_name;
 use shared_model::Language;
-use crate::match_reference;
+use crate::language_search::ordinary;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
 
@@ -42,15 +42,7 @@ impl ReferenceResolver<'_> {
         }
         if is_chain_call(r) {
             return gate_language_match(
-                match_reference(
-                    r,
-                    self.ctx,
-                    &self.swift,
-                    &self.rust,
-                    &self.exact,
-                    &self.go,
-                    &self.type_imports,
-                ),
+                self.with_languages(|rules| ordinary(r, self.ctx, &self.swift, &self.exact, &self.go, rules)),
                 r,
                 self.ctx,
             );

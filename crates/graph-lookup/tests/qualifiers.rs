@@ -1,11 +1,9 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use graph_lookup::matches_symbol;
-use support::node;
+use graph_reader::contracts::rows::node;
 
 fn fake(kind: NodeKind, name: &str, qn: &str, path: &str, language: Language) -> Node {
     node("n1", kind, name, qn, path, language, 1)

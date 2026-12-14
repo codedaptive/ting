@@ -29,5 +29,6 @@ store-wal = { path = "../store-wal" }
 store-writes = { path = "../store-writes" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api", features = ["contracts"] }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }

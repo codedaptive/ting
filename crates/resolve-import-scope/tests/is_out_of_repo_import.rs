@@ -1,4 +1,4 @@
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_config::ProjectConfig;
 use ::shared_model::Language;
 use resolve_import_scope::is_out_of_repo_import;

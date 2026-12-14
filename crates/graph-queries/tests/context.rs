@@ -1,14 +1,10 @@
-#[path = "../../graph/tests/support/fixture.rs"]
-mod fixture;
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
-use fixture::graph_fixture;
+use graph_reader::contracts::fixture::graph_fixture;
 use graph_queries::GraphQueryManager;
 
 #[test]
 fn returns_the_context_of_a_node() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let ctx = GraphQueryManager::new(&g).get_context("class:DerivedClass").unwrap();
     assert_eq!(ctx.focal.id, "class:DerivedClass");
     let ids = |v: &[::shared::Node]| v.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
@@ -24,13 +20,13 @@ fn returns_the_context_of_a_node() {
 
 #[test]
 fn errs_for_a_missing_node() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let err = GraphQueryManager::new(&g).get_context("non-existent-id").unwrap_err();
     assert!(err.contains("Node not found"));
 }
 
 fn names(pattern: &str) -> Vec<String> {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     GraphQueryManager::new(&g).find_by_qualified_name(pattern).into_iter().map(|n| n.id).collect()
 }
 
@@ -62,7 +58,7 @@ fn every_other_character_is_literal() {
 
 #[test]
 fn keeps_the_filtered_nodes_and_the_edges_between_them() {
-    let g = graph_fixture();
+    let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let q = GraphQueryManager::new(&g);
     let sub = q.get_filtered_subgraph(&|n| n.file_path == "src/utils.ts", true);
     let ids: Vec<&str> = sub.nodes().iter().map(|n| n.id.as_str()).collect();

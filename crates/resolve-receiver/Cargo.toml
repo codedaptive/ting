@@ -9,5 +9,6 @@ resolve-base-model = { path = "../resolve-base-model" }
 resolve-language-api = { path = "../resolve-language-api" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }
 shared-model = { path = "../shared-model" }

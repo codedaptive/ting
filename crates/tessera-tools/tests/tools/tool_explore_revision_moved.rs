@@ -17,7 +17,8 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::database_path, schema::INDEXED_AT_COMMIT_KEY, LayeredStore, MetadataWrites, Store, StoreBatch};
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
+use ::store::{location::database_path, LayeredStore, MetadataWrites, Store, StoreBatch};
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
 

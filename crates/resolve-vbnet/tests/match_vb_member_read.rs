@@ -1,7 +1,7 @@
 use resolve_vbnet::match_vb_member_read;
 mod support;
 use support::{box_fixture, fixture, reference, theme, vb};
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared_model::{EdgeKind, NodeKind};
 

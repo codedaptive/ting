@@ -21,5 +21,6 @@ store-wal = { path = "../store-wal" }
 test-support = []
 
 [dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
 graph-api = { path = "../graph-api", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }

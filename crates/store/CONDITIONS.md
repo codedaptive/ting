@@ -37,3 +37,5 @@ The individual method conditions are in [graph-api](../graph-api/CONDITIONS.md).
 - Unbuilt statistics return Unreadable → tests/errors.rs::read_only_and_unbuilt_counts
 - Direct writes to an overlay pin return ReservedPin → tests/errors.rs::reserved_and_stale_pin
 - An unpinned layer reports StaleLayer with its identity → tests/errors.rs::reserved_and_stale_pin
+
+- The merged handle exposes the stale overlay and raw base states → tests/contract.rs::stale_stack

@@ -2,7 +2,8 @@
 
 use resolve_base_jvm::resolve_jvm_import;
 use crate::fixtures::{declaration, reference};
-use resolve_base_model::test_support::{context_of, node};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::node;
 use resolve_base_model::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 

@@ -6,8 +6,9 @@ publish.workspace = true
 
 [dependencies]
 graph-api = { path = "../graph-api" }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-rust-roots = { path = "../resolve-rust-roots" }
+resolve-standard-methods = { path = "../resolve-standard-methods" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }
@@ -17,4 +18,5 @@ tool-suspects-rank = { path = "../tool-suspects-rank" }
 [dev-dependencies]
 tool-protocol = { path = "../tool-protocol" }
 project-fake = { path = "../project-fake" }
+resolve-context-memory = { path = "../resolve-context-memory" }
 shared = { path = "../shared", features = ["test-support"] }

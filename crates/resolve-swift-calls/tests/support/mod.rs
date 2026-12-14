@@ -3,7 +3,7 @@
 
 use ::source_model::detect_language;
 use ::extract::extract_file;
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::context::ResolutionContext;
 
 use ::shared_model::EdgeKind;

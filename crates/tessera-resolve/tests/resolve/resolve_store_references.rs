@@ -3,9 +3,9 @@
 
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_store_results::StoreResolution;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use crate::support::TempStore;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;

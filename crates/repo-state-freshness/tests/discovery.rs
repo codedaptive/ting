@@ -39,7 +39,7 @@ fn check_both(root: &Path, store: &Store, scan: ScanConfig) {
         scan,
         ..Default::default()
     };
-    assert_eq!(changes_since_index(root, store, &options).unwrap(), Some(REMOVED));
+    assert_eq!(changes_since_index(root, store.path(), &options).unwrap(), Some(REMOVED));
     assert_eq!(
         count_changes_since_index(root, store, &options.scan).unwrap(),
         REMOVED
@@ -98,13 +98,13 @@ fn rit_discovered_file_gone_before_read_is_removed_on_the_first_count() {
         }
     });
     let options = ChangesSinceIndexOptions::default();
-    let first = changes_since_index_with_phases(&root, &db, &options, hook).unwrap();
+    let first = changes_since_index_with_phases(&root, db.path(), &options, hook).unwrap();
     assert!(
         removed.load(Ordering::SeqCst),
         "z.rs was deleted between discovery and read"
     );
     assert_eq!(first, Some(REMOVED));
-    assert_eq!(changes_since_index(&root, &db, &options).unwrap(), Some(REMOVED));
+    assert_eq!(changes_since_index(&root, db.path(), &options).unwrap(), Some(REMOVED));
     end_freshness_measurements();
 }
 

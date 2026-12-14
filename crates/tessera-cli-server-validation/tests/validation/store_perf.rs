@@ -17,14 +17,14 @@ use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::time::Instant;
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::ContextProfile;
 use ::resolve_base_store::MemoBounds;
 use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references_with_progress;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared::UnresolvedReference;
 use ::store::Store;
 use ::index_build::index_repo;

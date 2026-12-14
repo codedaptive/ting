@@ -22,7 +22,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let options = IndexOptions { indexed_at: Some(1), ..IndexOptions::default() };
         let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(result.success);
-        let snapshot: serde_json::Value = serde_json::from_str(&store.metadata(::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY).unwrap().unwrap()).unwrap();
+        let snapshot: serde_json::Value = serde_json::from_str(&store.metadata(::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY).unwrap().unwrap()).unwrap();
         assert!(snapshot["tsconfig.json"].as_str().is_some_and(|value| value != "absent"));
         assert_eq!(snapshot["jsconfig.json"], "absent");
 
@@ -30,7 +30,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let options = IndexOptions { indexed_at: Some(2), ..IndexOptions::default() };
         let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(result.success);
-        let snapshot: serde_json::Value = serde_json::from_str(&store.metadata(::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY).unwrap().unwrap()).unwrap();
+        let snapshot: serde_json::Value = serde_json::from_str(&store.metadata(::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY).unwrap().unwrap()).unwrap();
         assert_eq!(snapshot["tsconfig.json"], "absent");
         assert_eq!(snapshot["jsconfig.json"], "absent");
         assert_eq!(snapshot["tsconfig.base.json"], "absent");
@@ -44,7 +44,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let store = Store::open_writer(&dir.join("index.db")).unwrap();
         let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(result.success, "cold build failed: {result:?}");
-        let snapshot = store.metadata(::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY).unwrap();
+        let snapshot = store.metadata(::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY).unwrap();
         assert!(snapshot.is_some(), "cold build must store the module config snapshot");
         let snapshot: serde_json::Value = serde_json::from_str(snapshot.as_deref().unwrap()).unwrap();
         let entries = snapshot.as_object().unwrap();

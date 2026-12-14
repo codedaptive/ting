@@ -94,3 +94,7 @@ The [graph contracts](../graph-api/CONDITIONS.md) cover the graph methods.
 - layered_delete_references_by_row_id removes a pending overlay id → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
 - layered_persist_resolve_batch inserts a replacement edge and removes the pending reference → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
 - layered_replace_edges_with_references hides a base edge and adds pending rows → ../store-overlay/tests/stack/row_ids.rs::handle_row_id_calls_answer_without_writing_the_base
+
+- The writer satisfies the graph status contract → tests/index/project_graph.rs::index_status
+- The writer satisfies the paired reference contract → tests/index/project_graph.rs::paired_reads
+- The writer satisfies the graph retry contract → tests/index/project_graph.rs::snapshots

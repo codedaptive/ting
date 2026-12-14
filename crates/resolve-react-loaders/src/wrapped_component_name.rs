@@ -3,7 +3,7 @@
 
 use std::sync::LazyLock;
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::Node;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::Regex;

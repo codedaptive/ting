@@ -8,6 +8,7 @@ mod nodes;
 mod parking;
 mod references;
 mod statistics;
+mod status;
 mod sync;
 mod resolve;
 mod writes;
@@ -20,7 +21,9 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 /// An independent graph with positive catalog, reference and edge ids.
 pub struct MemoryGraph {
     id: LayerId,
+    base: Option<(std::sync::Arc<MemoryGraph>, u64)>,
     rows: Mutex<Rows>,
+    resolution_capacity: usize,
 }
 
 #[derive(Default)]
@@ -31,6 +34,7 @@ struct Rows {
     references: Vec<Reference>,
     metadata: BTreeMap<String, (String, i64)>,
     inputs: std::collections::BTreeSet<String>,
+    checkpoint: u64,
     revision: u64,
     content: u64,
 }
@@ -53,3 +57,10 @@ impl MemoryGraph {
 }
 
 type Result<T> = std::result::Result<T, graph_api::GraphError>;
+
+mod in_memory_graph;
+mod in_memory_graph_new;
+mod in_memory_graph_reader;
+mod rows;
+mod sql_order;
+pub use in_memory_graph::InMemoryGraph;

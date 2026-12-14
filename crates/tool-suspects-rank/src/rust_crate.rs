@@ -1,7 +1,7 @@
 //! `rust_crate`: the Cargo crate a Rust file belongs to (fork `rustCrate`).
 
 use super::CargoMember;
-use resolve::swift::module::ModuleOf;
+use resolve_swift_module::ModuleOf;
 
 /// The first member (longest directory first) whose `dir + "/"` prefixes the path, with `\` read as `/`; the root
 /// member (`""`) matches every path. `None` when no member contains the file. The id is the member directory, the

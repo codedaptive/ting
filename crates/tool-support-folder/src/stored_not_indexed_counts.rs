@@ -7,12 +7,7 @@ use ::store::{FileReads, StoreError, SyncReads};
 
 use crate::{is_counted_source, NotIndexedCounts};
 
-/// The metadata keys holding the last whole-tree walk's counts: source files discovery passed over for their
-/// extension (counted as code), and the data files it passed over and ignored paths (counted as data). Sync writes
-/// them; the strings are written out here because tools takes no dependency on the `index` crate.
-const PASSED_OVER_KEY: &str = "not_indexed_passed_over";
-const PASSED_OVER_DATA_KEY: &str = "not_indexed_passed_over_data";
-const IGNORED_DATA_KEY: &str = "not_indexed_ignored_data";
+use index_status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY};
 
 /// SPEC-ting-server rule 46's files not in the index, from what the index holds. `code`: store's failed-parse
 /// and needs-reindex files (`FileReads::failed_parse_count`, all source, since Ting parses them), the no-extractor
@@ -29,8 +24,8 @@ pub fn stored_not_indexed_counts(
     overrides: Option<&HashMap<String, Language>>,
 ) -> Result<NotIndexedCounts, StoreError> {
     let mut counts = NotIndexedCounts {
-        code: files.failed_parse_count()? + walk_count(metadata, PASSED_OVER_KEY)?,
-        data: walk_count(metadata, PASSED_OVER_DATA_KEY)? + walk_count(metadata, IGNORED_DATA_KEY)?,
+        code: files.failed_parse_count()? + walk_count(metadata, NOT_INDEXED_PASSED_OVER_KEY)?,
+        data: walk_count(metadata, NOT_INDEXED_PASSED_OVER_DATA_KEY)? + walk_count(metadata, NOT_INDEXED_IGNORED_DATA_KEY)?,
     };
     let no_extractor = files.no_extractor_counts_by_extension()?;
     for (extension, count) in no_extractor.into_iter().chain(files.fallback_only_counts_by_extension()?) {

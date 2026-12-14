@@ -49,7 +49,7 @@ pub fn read_status_facts_with_measure(
             files: counts.files,
             nodes: counts.nodes,
             edges: counts.edges,
-            db_bytes: project.db_size_bytes(),
+            db_bytes: project.graph().db_size_bytes(),
             last_indexed_ms,
             changes: read_status_changes(project, measure),
             search_sidecar: project.search().has_sidecar(),

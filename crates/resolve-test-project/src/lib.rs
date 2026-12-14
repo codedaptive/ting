@@ -46,8 +46,5 @@ impl<G> Drop for TempProject<G> {
     }
 }
 
-mod disk_fake;
-mod disk_fake_new;
-pub use disk_fake::DiskFake;
 mod calls;
 pub use calls::call_project;

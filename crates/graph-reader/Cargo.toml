@@ -5,4 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
+
+[package.metadata.ting]
+kind = "interface"
+
+[features]
+contracts = []

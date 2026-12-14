@@ -7,8 +7,8 @@
 //! The non-Swift extraction guard is tested directly: the same `use:` route text yields no nodes or references for a
 //! non-`.swift` path and yields a route and reference for a `.swift` path.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_framework_api::FrameworkExtractionResult;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_framework_api::FrameworkResolver;

@@ -1,7 +1,7 @@
 //! Public module-path and workspace-unit reads over small in-memory projects.
 
 use ::resolve_paths::{module_path, workspace_unit};
-use ::resolve_base::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 
 type ModuleAnswer<'a> = Option<(&'a str, Option<&'a str>, Option<&'a str>)>;
 

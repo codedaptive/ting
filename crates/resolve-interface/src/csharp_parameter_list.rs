@@ -2,7 +2,7 @@
 //! override-parameters.ts:189-252).
 
 use crate::closing_bracket::closing_bracket;
-use ::resolve_base::context::{file_lines, ResolutionContext};
+use ::resolve_base_model::context::{file_lines, ResolutionContext};
 use ::shared::Node;
 
 /// How far a declaration is read for its parameter list: attributes, then a parameter a line.

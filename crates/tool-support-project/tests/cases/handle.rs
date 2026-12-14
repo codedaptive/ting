@@ -23,8 +23,7 @@ fn populated_project() {
     let fixture = TestProject::with_rows("project-reads", &[node], &[], &[file], false);
     std::fs::write(fixture.root().join("widget.rs"), b"fn parseWidget() {}").unwrap();
     let handle = open_indexed_project(fixture.root()).unwrap();
-    let bytes = std::fs::metadata(handle.db_path()).unwrap().len();
-    tool_protocol::contracts::populated_project(handle.as_ref(), fixture.root(), bytes);
+    tool_protocol::contracts::populated_project(handle.as_ref(), fixture.root());
     search_api::contracts::reads(handle.search());
 }
 
@@ -38,6 +37,9 @@ fn overlay_project() {
     let top = TempDir::new("layer-top");
     let reader = Store::open_reader(&database_path(base.root())).unwrap();
     let layer = LayeredStore::create(&database_path(&top.path), Box::new(reader)).unwrap();
+    let unchanged = open_indexed_project_over(&top.path, &[base.root().to_owned()]).unwrap();
+    tool_protocol::contracts::unchanged_overlay(unchanged.as_ref());
+    drop(unchanged);
     let node = search_api::contracts::definition();
     let file = file_record(&node.file_path, Language::Rust, 1);
     layer.replace_file_rows(&[], &StoreBatch {
@@ -52,7 +54,6 @@ fn overlay_project() {
 #[test]
 fn named_index_does_not_fall_back_to_the_default() {
     use store::{location::database_path_in, Store};
-    use tool_protocol::ProjectHandle;
     use tool_support_project::{open_indexed_project_in, open_indexed_project_over_in, IndexedProject};
 
     let fixture = TestProject::new("explicit-folder", &[("base.rs", Language::Rust, 1)], true);
@@ -62,11 +63,21 @@ fn named_index_does_not_fall_back_to_the_default() {
     let db = database_path_in(root, folder);
     Store::open_writer(&db).unwrap().close().unwrap();
     let opened = IndexedProject::open_in(root, folder).unwrap();
-    assert_eq!(opened.db_path(), db);
-    assert!(opened.search().unwrap().is_none());
+    assert_eq!(opened.graph().store().path(), db);
+    assert!(opened.sidecar().unwrap().is_none());
     opened.close().unwrap();
     let handle = open_indexed_project_over_in(root, &[], folder).unwrap();
     assert!(!handle.has_base());
     assert_eq!(handle.graph().counts().unwrap().nodes, 0);
     assert!(open_indexed_project_over_in(root, &[root.join("missing")], folder).is_err());
+}
+
+#[test]
+fn indexed_search() {
+    let node = search_api::contracts::documented();
+    let file = file_record(&node.file_path, Language::Rust, 1);
+    let fixture = TestProject::with_rows("indexed-search", &[node], &[], &[file], true);
+    std::fs::write(fixture.root().join("go.mod"), "module example.org/orchard\n").unwrap();
+    let handle = open_indexed_project(fixture.root()).unwrap();
+    search_api::contracts::indexed(handle.search());
 }

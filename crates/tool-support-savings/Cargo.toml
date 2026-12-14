@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-api = { path = "../graph-api" }
 serde_json.workspace = true
 tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared" }

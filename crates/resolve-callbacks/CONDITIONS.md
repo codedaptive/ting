@@ -15,3 +15,15 @@
 - Swift scope contract other type method is refused: tests/swift_callbacks.rs::swift_scope_contract_other_type_method_is_refused
 - Swift scope contract extension method shorter prefix resolves: tests/swift_callbacks.rs::swift_scope_contract_extension_method_shorter_prefix_resolves
 - Swift scope contract enclosing method overloads are refused: tests/swift_callbacks.rs::swift_scope_contract_enclosing_method_overloads_are_refused
+- resolve_function_ref recognizes a unique matching owner at 0.8: tests/go_members.rs::go_method_values_require_a_unique_matching_owner
+- resolve_function_ref refuses an unrelated owner and ambiguous methods: tests/go_members.rs::go_method_values_require_a_unique_matching_owner
+- resolve_function_ref uses a typed variable at 0.9 → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains
+- A unique named type selects its own method → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains
+- Dotted values take only the field-chain result → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains
+- No declaration yields no method value → tests/go_members.rs::go_method_values_require_a_unique_matching_owner
+- Multiple namesake types are ambiguous → tests/go_members.rs::go_method_values_require_a_unique_matching_owner
+- A callback cannot select itself → tests/go_members.rs::go_method_values_require_a_unique_matching_owner
+- An asserted project type resolves its own method at 0.9 → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains
+- An asserted external type blocks a project match → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains
+- A type literal cannot select a project method → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains
+- An outside parameter type blocks a project match → tests/go_members.rs::go_method_values_respect_declarations_and_field_chains

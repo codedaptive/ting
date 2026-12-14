@@ -3,7 +3,7 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 
-use ::resolve_base::types::crosses_code_boundary;
+use ::resolve_base_model::types::crosses_code_boundary;
 use ::shared::{Edge, Node, NodeKind};
 
 use resolve_react_loaders::wrapped_component_name;

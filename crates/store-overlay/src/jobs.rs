@@ -1,3 +1,4 @@
+use graph_data::status::stack_completion;
 use crate::LayeredStore;
 use graph_api::LayerStamps;
 use graph_data::BatchReport;
@@ -89,26 +90,5 @@ impl LayeredStore {
     pub fn completion(&self) -> Result<IndexCompletion, StoreError> {
         self.stack.require_current_pin()?;
         Ok(stack_completion(self.layer_stamps()?.into_iter().map(|(_, state, _)| state.completion)))
-    }
-}
-
-/// A stack's completion from its layers' (server spec rules 52 and 56): `Incomplete` when any layer is `Incomplete`,
-/// else `Unrecorded` when any layer is `Unrecorded`, else `Complete`. No layers answers `Unrecorded`: nothing records
-/// a finished job. Layer order does not matter.
-fn stack_completion(layers: impl IntoIterator<Item = IndexCompletion>) -> IndexCompletion {
-    let mut any_layer = false;
-    let mut any_unrecorded = false;
-    for layer in layers {
-        any_layer = true;
-        match layer {
-            IndexCompletion::Incomplete => return IndexCompletion::Incomplete,
-            IndexCompletion::Unrecorded => any_unrecorded = true,
-            IndexCompletion::Complete => {}
-        }
-    }
-    if any_layer && !any_unrecorded {
-        IndexCompletion::Complete
-    } else {
-        IndexCompletion::Unrecorded
     }
 }

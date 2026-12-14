@@ -73,12 +73,14 @@
   {
    "source": "file:recovered.rs",
    "target": "trait:6c7be65e290cb7a80d535f3c8219eb60",
-   "kind": "contains"
+   "kind": "contains",
+   "metadata": {"fileFacts":{"constants":{},"effects":[],"imports":[[3,"use model::Item as Local;",false]],"modules":[],"roots":[],"symbolic":[],"unknown":[]}}
   },
   {
    "source": "trait:6c7be65e290cb7a80d535f3c8219eb60",
    "target": "method:79ff06014bf473483222cc5cbebb11a8",
-   "kind": "contains"
+   "kind": "contains",
+   "metadata": {"functionFacts":{"body":null,"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}}
   },
   {
    "source": "file:recovered.rs",
@@ -88,12 +90,14 @@
   {
    "source": "file:recovered.rs",
    "target": "method:879a06d91eb24bb0c246c462f63bc097",
-   "kind": "contains"
+   "kind": "contains",
+   "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}}
   },
   {
    "source": "struct:7c7646d5f6d07e3727352b42ac441000",
    "target": "method:879a06d91eb24bb0c246c462f63bc097",
-   "kind": "contains"
+   "kind": "contains",
+   "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}}
   }
  ],
  "unresolvedReferences": [

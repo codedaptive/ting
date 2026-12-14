@@ -11,9 +11,7 @@ kind = "interface"
 contracts = []
 
 [dependencies]
-shared-model = { path = "../shared-model" }
 store-types = { path = "../store-types" }
-graph-lookup = { path = "../graph-lookup" }
 graph-reader = { path = "../graph-reader" }
 graph-api = { path = "../graph-api" }
 source-api = { path = "../source-api" }

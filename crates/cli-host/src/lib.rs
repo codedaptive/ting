@@ -8,6 +8,7 @@ pub mod install {
 }
 
 pub mod tool_forms {
+    pub mod refactor;
     pub mod blast { pub use cli_host_checks::blast_command; }
     pub mod orphans { pub use cli_host_checks::orphans_command; }
     pub mod suspects { pub use cli_host_checks::suspects_command; }

@@ -1,9 +1,9 @@
 //! `project_import`: the project module a file imports a name from (4fdda779 callback-synthesizer.ts:2093-2106).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::resolve_import_path;
-use ::resolve_base::project_config::ProjectConfig;
-use ::resolve_base::types::ImportMapping;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_paths_import::resolve_import_path;
+use ::resolve_base_config::ProjectConfig;
+use ::resolve_base_model::types::ImportMapping;
 use ::shared::NodeKind;
 
 use crate::language_for_jsx_file::language_for_jsx_file;

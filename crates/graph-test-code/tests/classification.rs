@@ -1,11 +1,9 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::{Language, NodeKind};
 use graph_test_code::in_cfg_test_module;
 use graph_test_code::is_test_code;
 use graph_test_code::is_test_scope;
-use support::node;
+use graph_reader::contracts::rows::node;
 
 const SOURCE: &str = "#[cfg(test)]\nmod tests {\n    fn helper() {}\n}";
 

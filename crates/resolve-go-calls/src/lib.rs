@@ -13,12 +13,6 @@ mod go_receiver;
 
 mod language;
 pub use language::GoResolver;
-mod go_member_function_ref;
-pub use go_member_function_ref::go_member_function_ref;
 mod go_typed_receiver_call;
-mod go_field_chain_call;
 mod match_go_package_value_call;
 mod match_go_stdlib_named_local_call;
-mod infer_go_local_receiver;
-mod go_receiver_decl;
-use go_receiver_decl::GoReceiverDecl;

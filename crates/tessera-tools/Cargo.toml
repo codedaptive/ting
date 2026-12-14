@@ -9,6 +9,8 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
+graph-memory = { path = "../graph-memory" }
+graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }
 savings-fake = { path = "../savings-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

@@ -8,9 +8,9 @@ use ::shared::EdgeKind as E;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind as K;
-use graph_reader::InMemoryGraph;
+use graph_memory::InMemoryGraph;
 
-use super::support::{edge, node};
+use graph_reader::contracts::rows::{edge, node};
 use shared::{Edge, EdgeKind, Provenance};
 
 /// A heuristic (synthesized) edge carrying `metadata`.

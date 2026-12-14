@@ -20,7 +20,7 @@ fn rit_nav_rework_failed_symbol_search_keeps_the_error_for_the_callers_report() 
         [],
     )
     .unwrap();
-    assert!(SymbolLookupHost::search_nodes(&opened, "leaf", 10).is_empty());
+    assert!(SymbolLookupHost::search_nodes(&graph_lookup::ProjectLookup(&opened), "leaf", 10).is_empty());
     let error = opened.graph().take_error();
     assert!(
         error.is_some(),
@@ -32,6 +32,6 @@ fn rit_nav_rework_failed_symbol_search_keeps_the_error_for_the_callers_report() 
     );
     conn.execute("UPDATE nodes SET kind = 'function' WHERE id = 'leaf'", [])
         .unwrap();
-    assert!(!SymbolLookupHost::search_nodes(&opened, "leaf", 10).is_empty());
+    assert!(!SymbolLookupHost::search_nodes(&graph_lookup::ProjectLookup(&opened), "leaf", 10).is_empty());
     assert!(opened.graph().take_error().is_none());
 }

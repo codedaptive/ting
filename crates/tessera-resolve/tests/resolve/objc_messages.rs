@@ -13,10 +13,10 @@
 //! and file-scope-variable extraction cases): extraction's. objc-same-name-protocol (a class implementing its
 //! namesake protocol in its own header): its indexed version, which indexes the real header, is not tested here.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::Node;

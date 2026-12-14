@@ -61,7 +61,7 @@ impl SearchRead for IndexedProject {
     }
 
     fn has_sidecar(&self) -> bool {
-        matches!(self.search().as_deref(), Ok(Some(_)))
+        matches!(self.sidecar().as_deref(), Ok(Some(_)))
     }
 
     fn project_name_tokens(&self) -> Option<&std::collections::HashSet<String>> {
@@ -96,7 +96,7 @@ impl IndexedProject {
             ..self.search_options.clone()
         };
         let store = self.graph.store();
-        match self.search() {
+        match self.sidecar() {
             Ok(mut reader) => {
                 let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
                 search_nodes_core(store, &mut catalog, &mut reader, query, &options, limit)

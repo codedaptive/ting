@@ -6,7 +6,7 @@ use resolve_base_resolver::ExportWant;
 use resolve_base_resolver::JsImportResolver;
 use resolve_base_resolver::REEXPORT_MAX_DEPTH;
 use crate::fixtures::{decl, member, project};
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use ::shared::Language;
 use ::shared::NodeKind;
 

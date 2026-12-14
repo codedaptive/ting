@@ -22,13 +22,11 @@ use crate::IndexStat;
 /// nodes the layers hold over it (`layer_ids`) offered beside its hits.
 ///
 /// No sidecar (none written yet, a format this Tessera cannot read, no corpus yet) is the fork with FTS5 unavailable:
-/// search answers by LIKE and fuzzy only. `search` tries to open one again on each use while there is none.
+/// search answers by LIKE and fuzzy only. `sidecar` tries to open one again on each use while there is none.
 pub struct IndexedProject {
     /// The canonical root the project was opened for.
     pub(super) root: PathBuf,
-    /// The index file (`store::location::database_path` or `database_path_in` of the root): on an overlay, the overlay file.
-    pub(super) db_path: PathBuf,
-    /// The index whose search sidecar `search` reads: `db_path` on a plain index, the database of the bottom index of
+    /// The index whose search sidecar `sidecar` reads: `db_path` on a plain index, the database of the bottom index of
     /// the stack on an overlay.
     pub(super) search_path: PathBuf,
     /// The graph and the store under it.

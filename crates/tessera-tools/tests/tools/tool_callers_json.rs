@@ -1,6 +1,6 @@
 //! JSON callers answers over a real index with certain and name-only callers.
 use ::store::location::database_path;
-use ::store::schema::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::store::{Store, StoreBatch};
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use ::tool_support::project::IndexedProject;

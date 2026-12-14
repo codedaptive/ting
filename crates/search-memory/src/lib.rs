@@ -1,4 +1,4 @@
-//! Search a small, ordered set of definitions without a sidecar.
+//! Search a small, ordered set of definitions with optional full-text evidence.
 use search_api::{ContextRead, ExploreMissDiagnostics, MissRead, NameRead, RankingPaths, SearchRead, SearchResult, SegmentMatch};
 use shared_model::{Node, NodeKind};
 use std::collections::HashSet;
@@ -6,12 +6,39 @@ use std::sync::Arc;
 
 /// Definitions in fixture order. Equal scores preserve that order.
 #[derive(Default)]
-pub struct MemorySearch(pub Vec<Node>);
+pub struct MemorySearch {
+    nodes: Vec<Node>,
+    sidecar: bool,
+    tokens: Option<HashSet<String>>,
+}
 
 impl MemorySearch {
-    fn select(&self, kinds: &[NodeKind], limit: usize, include: impl Fn(&str) -> bool) -> Vec<SearchResult> {
-        self.0.iter().filter(|n| kinds.is_empty() || kinds.contains(&n.kind))
-            .filter(|n| include(&n.name)).take(limit)
+    /// Search the supplied definitions without a text index.
+    pub fn new(nodes: Vec<Node>) -> Self {
+        Self { nodes, ..Self::default() }
+    }
+
+    /// Include the definitions' text in searches and absence checks.
+    pub fn with_sidecar(mut self) -> Self {
+        self.sidecar = true;
+        self
+    }
+
+    /// Supply the name tokens used by this fixture.
+    pub fn with_tokens(mut self, tokens: HashSet<String>) -> Self {
+        self.tokens = Some(tokens);
+        self
+    }
+
+    fn matches(&self, node: &Node, needle: &str) -> bool {
+        node.name.to_lowercase().contains(needle) || self.sidecar &&
+            [Some(&node.qualified_name), node.signature.as_ref(), node.docstring.as_ref()]
+                .into_iter().flatten().any(|text| text.to_lowercase().contains(needle))
+    }
+
+    fn select(&self, kinds: &[NodeKind], limit: usize, include: impl Fn(&Node) -> bool) -> Vec<SearchResult> {
+        self.nodes.iter().filter(|n| kinds.is_empty() || kinds.contains(&n.kind))
+            .filter(|n| include(n)).take(limit)
             .map(|node| SearchResult { node: node.clone(), score: 1.0 }).collect()
     }
 }
@@ -19,7 +46,7 @@ impl MemorySearch {
 impl SearchRead for MemorySearch {
     fn search_nodes(&self, query: &str, kinds: &[NodeKind], limit: usize) -> Result<Vec<SearchResult>, String> {
         let needle = query.trim().to_lowercase();
-        Ok(self.select(kinds, limit, |name| !needle.is_empty() && name.to_lowercase().contains(&needle)))
+        Ok(self.select(kinds, limit, |node| !needle.is_empty() && self.matches(node, &needle)))
     }
 
     fn search_nodes_js_limit(&self, query: &str, kinds: &[NodeKind], limit: f64) -> Result<Vec<SearchResult>, String> {
@@ -40,11 +67,11 @@ impl SearchRead for MemorySearch {
         self.search_nodes_js_limit(query, &kinds, limit)
     }
 
-    fn has_sidecar(&self) -> bool { false }
+    fn has_sidecar(&self) -> bool { self.sidecar }
 
-    fn project_name_tokens(&self) -> Option<&HashSet<String>> { None }
+    fn project_name_tokens(&self) -> Option<&HashSet<String>> { self.tokens.as_ref() }
 
-    fn is_name_segment_vocab_empty(&self) -> Result<bool, String> { Ok(self.0.is_empty()) }
+    fn is_name_segment_vocab_empty(&self) -> Result<bool, String> { Ok(self.nodes.is_empty()) }
 }
 
 impl ContextRead for MemorySearch {
@@ -53,12 +80,12 @@ impl ContextRead for MemorySearch {
     }
 
     fn context_exact_matches(&self, names: &[String], kinds: &[NodeKind], limit: usize) -> Result<Vec<SearchResult>, String> {
-        Ok(self.select(kinds, limit, |name| names.iter().any(|n| n.eq_ignore_ascii_case(name))))
+        Ok(self.select(kinds, limit, |node| names.iter().any(|n| n.eq_ignore_ascii_case(&node.name))))
     }
 
     fn segment_matches(&self, words: &[String], limit: usize) -> Result<Vec<SegmentMatch>, String> {
         let mut seen = HashSet::new();
-        Ok(self.0.iter().filter(|n| !matches!(n.kind, NodeKind::File | NodeKind::Import))
+        Ok(self.nodes.iter().filter(|n| !matches!(n.kind, NodeKind::File | NodeKind::Import))
              .filter(|n| {
                 let name = n.name.to_lowercase();
                 words.iter().filter(|w| name.contains(&w.to_lowercase())).collect::<HashSet<_>>().len() >= 2
@@ -80,9 +107,16 @@ impl RankingPaths for MemorySearch {
 }
 
 impl NameRead for MemorySearch {
-    fn unseen_explore_names(&self, _: &[String]) -> Result<Vec<String>, String> {
-        // Without a sidecar there is no evidence that a name is absent from full text.
-        Ok(Vec::new())
+    fn unseen_explore_names(&self, names: &[String]) -> Result<Vec<String>, String> {
+        if !self.sidecar {
+            return Ok(Vec::new());
+        }
+        let mut seen = HashSet::new();
+        Ok(names.iter().filter(|name| !name.is_empty() && name.encode_utf16().count() <= 128)
+            .filter(|name| seen.insert(*name)).take(16).filter(|name| {
+                let member = name.split("::").flat_map(|s| s.split('.')).last().unwrap_or("").replace('"', "");
+                !member.is_empty() && !self.nodes.iter().any(|n| self.matches(n, &member.to_lowercase()))
+            }).cloned().collect())
     }
 }
 
@@ -94,9 +128,9 @@ impl MissRead for MemorySearch {
         let checked: Vec<_> = words.iter().filter(|w| w.encode_utf16().count() <= 64).take(16).cloned().collect();
         let limited = words.len() != checked.len();
         let mut names = HashSet::new();
-        let candidates = self.0.iter().filter(|n| checked.iter().any(|w| n.name.to_lowercase().contains(w)))
+        let candidates = self.nodes.iter().filter(|n| checked.iter().any(|w| n.name.to_lowercase().contains(w)))
             .filter(|n| names.insert(&n.name)).take(12).map(|n| n.name.clone()).collect();
-        let (matched, unmatched) = checked.into_iter().partition(|w| self.0.iter().any(|n| n.name.to_lowercase().contains(w)));
-        Ok(ExploreMissDiagnostics { matched, unmatched, candidates, limited, full_text: false })
+        let (matched, unmatched) = checked.into_iter().partition(|w| self.nodes.iter().any(|n| self.matches(n, w)));
+        Ok(ExploreMissDiagnostics { matched, unmatched, candidates, limited, full_text: self.sidecar || words.is_empty() })
     }
 }

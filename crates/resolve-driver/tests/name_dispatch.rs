@@ -1,7 +1,8 @@
 //! Port of resolution.test.ts "Name Matcher" and "Ubiquitous-name ceiling" cases, over `MemoryContext`.
 
 use ::resolve_base_resolver::JsImportResolver;
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_go_memo::GoMemo;
@@ -114,4 +115,21 @@ fn swift_chained_and_member_calls_go_through_the_receiver_strategies() {
         reached("Reader.read"),
         Some(("Reader::read".into(), ResolvedBy::QualifiedName, 0.85))
     );
+}
+
+#[test]
+fn language_registrations_do_not_overlap() {
+    let ctx = resolve_context_memory::MemoryContext::default();
+    resolve_driver::ReferenceResolver::new(&ctx).with_languages(|rules| {
+        let mut seen = std::collections::HashSet::new();
+        for rule in rules {
+            assert!(!rule.languages().is_empty());
+            for &language in rule.languages() {
+                assert!(seen.insert(language), "two resolvers claim {language:?}");
+            }
+        }
+        for language in [Language::Swift, Language::Cpp, Language::Erlang, Language::Cfquery, Language::Cobol] {
+            assert!(seen.contains(&language), "missing {language:?}");
+        }
+    });
 }

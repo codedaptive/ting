@@ -25,7 +25,7 @@ static ANSWERS: OnceLock<Answers> = OnceLock::new();
 /// is computed and not stored. The lock is not held while the folder is read.
 pub fn is_partial_index(project: &dyn ProjectHandle) -> bool {
     let root = project.root();
-    let states = match project.snapshot(&mut || {}) {
+    let states = match graph_api::snapshot(project.graph(), || Ok::<_, graph_api::GraphError>(())) {
         Ok(StateRead::Read { states, .. } | StateRead::Unsettled { states }) => states,
         Err(_) => return is_partial_folder(root),
     };

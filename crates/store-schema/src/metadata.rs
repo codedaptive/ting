@@ -5,22 +5,6 @@
 /// `reference_copy_ordinal_migration` on an overlay it clears.
 pub const BASE_CONTENT_REVISION_KEY: &str = "base_content_revision";
 
-/// Present while an index copied in from a sibling has not finished its catch-up (server spec rule 55): its answers
-/// name the sibling's state until then. Its value is the stamp it was set at, in milliseconds since the epoch, in
-/// decimal. `Store::mark_copied_in` writes it; the first finished job deletes it (`Store::finish_index_job`,
-/// `Store::finish_index_job_removing`), as does `Store::record_caught_up`.
-pub const COPIED_IN_KEY: &str = "copied_in";
-
-/// Present while an index job has started and not finished (server spec rule 56); its value is the start stamp in
-/// milliseconds since the epoch, in decimal. `Store::begin_index_job` writes it in the job's first write;
-/// `Store::finish_index_job` deletes it in the same write that raises the write count (`WRITE_COUNT_KEY`).
-pub const INDEX_INCOMPLETE_KEY: &str = "index_incomplete";
-
-/// Its value is the revision the index was last brought up to date at (server spec rules 11 and 52). The index
-/// crate re-exports it (crates/index/src/git_state/indexed_at_commit_key.rs) and its builds and syncs write the
-/// value; the store reads it for `LayerStamps` and refuses a removal list that names it.
-pub const INDEXED_AT_COMMIT_KEY: &str = "indexed_at_commit";
-
 /// Marks a store file as an index: a base layer, which holds its own rows and nothing hidden. Nothing
 /// writes it: a file without `LAYER_KIND_KEY` is an index too.
 pub const LAYER_KIND_INDEX: &str = "index";
@@ -51,8 +35,3 @@ pub const STORE_KIT_ID: &str = "tessera.store";
 /// `unresolved_refs.copy_ordinal`, the ordinal an overlay's copy of a base reference answers at
 /// (`reference_copy_ordinal_migration`, which also clears an overlay that holds a reference override).
 pub const STORE_SCHEMA_VERSION: i32 = 9;
-
-/// Its value is the number of index jobs (cold build, sync, catch-up, fold) finished on this index, in decimal
-/// (server spec rule 52). It starts at 0 and an index without the row reads 0. `Store::finish_index_job` raises it by
-/// one in the same write as the job's finishing rows; `Store::write_count` reads it.
-pub const WRITE_COUNT_KEY: &str = "write_count";

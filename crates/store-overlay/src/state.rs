@@ -9,7 +9,7 @@ use graph_data::GraphError;
 use graph_data::LayerId;
 use graph_data::LayerState;
 use shared::UnresolvedReference;
-use store_jobs::read_settled;
+use graph_api::snapshot;
 use store_kit::StoreError;
 use store_schema::BASE_CONTENT_REVISION_KEY;
 use store_shadow::shadowed_paths;
@@ -71,7 +71,7 @@ impl LayeredStore {
         &self,
         mut read: impl FnMut(&LayeredStore) -> Result<T, StoreError>,
     ) -> Result<StateRead<T>, StoreError> {
-        read_settled(|| Ok(self.layer_stamps()?), || read(self))
+        snapshot(self, || read(self))
     }
 }
 

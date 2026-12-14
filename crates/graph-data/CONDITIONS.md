@@ -1,8 +1,6 @@
 # Graph values
 
 - GraphError::fmt preserves backend, busy, row and unreadable diagnostics → tests/values.rs::diagnostics_retain_context
-- GraphError::fmt identifies read-only and protected pin failures → tests/values.rs::diagnostics_retain_context
-- GraphError::fmt includes the stale layer, its pin and current revision → tests/values.rs::diagnostics_retain_context
 
 ## Keys and filters
 - EdgeKey::from keeps absent and zero coordinates distinct → tests/keys.rs::keys_only_include_identity_columns
@@ -61,3 +59,12 @@
 - retryable_ids combines tail and member populations and accepts equality → tests/retry.rs::independent_limits
 - retryable_ids limits whole names independently → tests/retry.rs::independent_limits
 - retryable_ids applies the separate module ceiling and deduplicates ids → tests/retry.rs::independent_limits
+
+- ReadOnly preserves the builder instruction → tests/values.rs::index_diagnostics_are_exact
+- ReservedPin lists the permitted pin writers → tests/values.rs::index_diagnostics_are_exact
+- StaleLayer names the file, pin and current revision and requests a rebuild → tests/values.rs::index_diagnostics_are_exact
+- A missing pin names the current base revision and requests a rebuild → tests/values.rs::index_diagnostics_are_exact
+- An empty stack has no recorded job → tests/values.rs::completion_folds_the_whole_stack
+- Every layer complete means complete → tests/values.rs::completion_folds_the_whole_stack
+- An unrecorded job wins over complete → tests/values.rs::completion_folds_the_whole_stack
+- Any incomplete layer wins in either order → tests/values.rs::completion_folds_the_whole_stack

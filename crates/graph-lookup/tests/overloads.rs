@@ -1,10 +1,8 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::Language;
 use ::shared::NodeKind as K;
 use graph_lookup::group_definitions;
-use support::node;
+use graph_reader::contracts::rows::node;
 
 #[test]
 fn same_file_overloads_group_together_and_a_file_hint_narrows() {

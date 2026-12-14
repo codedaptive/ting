@@ -15,9 +15,6 @@
 - ancestor finds no inherited method without declarations: contracts::check
 - facade finds no aliased method without declarations: contracts::check
 - instance finds no inherited instance method without declarations: contracts::check
-- Searches::on_member stops at a decided no-target: contracts::check
-- Searches::on_member skips typing for a scope separator: contracts::check
-- Searches::on_member tries classes only when requested: contracts::check
 - restrict leaves untyped candidates intact: contracts::check
 - exported admits an ordinary local declaration: contracts::check
 - recursive requires evidence of a receiver binding: contracts::check
@@ -41,3 +38,53 @@
 - conformances supplies no additional names without declarations: contracts::check
 - typed_methods cannot create a method from an empty set: contracts::check
 - typed_methods preserves an unambiguous declaration: contracts::check
+- allows_fuzzy enables the nine supported source languages and the local stand-in → contracts::check
+- All remaining registrations disable the fuzzy fallback → contracts::check
+- direct binds only the requested Erlang arity → contracts::calls::check
+- direct selects the C++ constructor with the specified argument count → contracts::calls::check
+- direct owns a Swift type path even with no matching nested declaration → contracts::calls::swift
+- finish chooses the Swift sibling with matching argument labels → contracts::calls::swift
+- extension admits a matching project overload on an external Swift type → contracts::calls::swift
+- conformances adds a Swift extension-only supertype → contracts::calls::swift
+- retarget selects the unique fitting Kotlin or Scala overload → contracts::calls::check
+- priority prevents a Go field-chain miss from selecting an unrelated method → contracts::calls::check
+- priority prevents a missing TypeScript field from falling through → contracts::calls::check
+- priority selects the Java parameter type's method → contracts::calls::check
+- before_name resolves a decorated ArkTS helper → contracts::calls::check
+- before_name prevents Rust self calls from falling back outside the caller → contracts::calls::check
+- typed_methods prefers inherent Rust declarations to trait implementations → contracts::calls::check
+- reaches follows Objective-C class ownership → contracts::members::check
+- reaches follows PHP parent declarations → contracts::members::check
+- ancestor resolves the inherited PHP method → contracts::members::check
+- facade follows a PHP accessor to its implementation → contracts::members::check
+- unnamed allows an inherited PHP method only through a unique unimported class → contracts::members::check
+- classes prefers PHP declarations visible by name → contracts::members::check
+- classes prefers the Ruby constant in scope → contracts::members::check
+- methods orders Ruby class methods before instance namesakes → contracts::members::check
+- typed_methods prefers Ruby instance methods → contracts::members::check
+- ancestor selects the inherited Ruby class method → contracts::members::check
+- instance selects the inherited Ruby instance method → contracts::members::check
+- fuzzy_target excludes unnamed Dart extensions → contracts::members::check
+- exported hides unnamed Dart extensions across library boundaries → contracts::members::check
+- before_name resolves an indexed Dart import URI → contracts::members::check
+- tie prefers the VB.NET call site's own declaration → contracts::members::check
+- library excludes project namesakes of Lua library calls → contracts::members::check
+- primitive recognizes a numeric Kotlin bitwise operator → contracts::members::check
+- in_scope rejects a Kotlin extension from an unimported package → contracts::members::check
+- restrict keeps only extensions on a built-in C# receiver → contracts::members::check
+- recursive identifies a C# extension called on a lambda parameter → contracts::members::check
+- name_rules supplies the language's exact filter or ordering on bare calls → contracts::scopes::check
+- name_rules rejects a foreign method on a bare call where required → contracts::scopes::check
+- importable excludes a private script module declaration → contracts::scopes::scripts
+- reachable rejects a private winner from a different file → contracts::scopes::scripts
+- imported identifies a namespace receiver → contracts::scopes::scripts
+- binds recognizes the root of an import → contracts::scopes::scripts
+- type_site flags a TypeScript primitive → contracts::scopes::scripts
+- scope excludes namesakes of a declared package import → contracts::scopes::scripts
+- name_rules refuses a remote namesake when a local variable binds it → contracts::scopes::scripts
+- The local stand-in resolves unique dot and bang calls from graph nodes → contracts::scopes::local_names
+- The local stand-in restricts scope to declarations in the same file → contracts::scopes::local_names
+- The local stand-in excludes remote private declarations and abstract methods → contracts::scopes::local_names
+- classes prefers VB.NET declarations from the current file → contracts::members::check
+- classes orders globally visible C# types before hidden namespaces → contracts::members::check
+- The local stand-in returns unresolved parents for the requested node → contracts::scopes::local_names

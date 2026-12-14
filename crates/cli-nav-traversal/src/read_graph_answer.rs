@@ -26,7 +26,7 @@ pub fn read_graph_answer<'a>(
 ) -> Result<Option<(GraphAnswer<'a>, Vec<Node>)>, StoreError> {
     let symbol = options.positionals[0].as_str();
     let packages = GoPackageReader::new(root);
-    let targets = lookup_symbol_nodes(project, symbol, Some(&|path| packages.package_of(path))).nodes;
+    let targets = lookup_symbol_nodes(&graph_lookup::ProjectLookup(project), symbol, Some(&|path| packages.package_of(path))).nodes;
     if let Some(error) = project.take_error() {
         return Err(error.into());
     }

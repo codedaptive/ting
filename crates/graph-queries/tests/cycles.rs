@@ -1,5 +1,3 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use graph_queries::find_file_cycles;
 
@@ -38,8 +36,8 @@ fn equal_size_groups_use_locale_order() {
 
 use ::shared::{EdgeKind, Language, NodeKind};
 use graph_queries::GraphQueryManager;
-use graph_reader::InMemoryGraph;
-use support::{edge, file, node};
+use graph_memory::InMemoryGraph;
+use graph_reader::contracts::rows::{edge, file, node};
 
 #[test]
 fn calls_loop_is_not_an_import_cycle() {

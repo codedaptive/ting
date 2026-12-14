@@ -36,7 +36,7 @@ fn a_zero_budget_joiner_inherits_the_first_scan_and_never_samples_its_own_clock(
         let owner = scope.spawn(|| {
             let reader = Store::open_reader(&path).unwrap();
             while !joined.load(Ordering::Acquire) && Instant::now() < limit {
-                let answer = changes_since_index(&root, &reader, &Default::default()).unwrap();
+                let answer = changes_since_index(&root, reader.path(), &Default::default()).unwrap();
                 if let Some(counts) = answer {
                     assert_eq!(counts, expected);
                 }
@@ -45,7 +45,7 @@ fn a_zero_budget_joiner_inherits_the_first_scan_and_never_samples_its_own_clock(
         // Only a join can answer a zero-budget call. Retry between scans without timing the worker.
         while Instant::now() < limit {
             let before = calls.load(Ordering::Relaxed);
-            if let Some(counts) = changes_since_index(&alias, &writer, &options).unwrap() {
+            if let Some(counts) = changes_since_index(&alias, writer.path(), &options).unwrap() {
                 joined.store(true, Ordering::Release);
                 assert_eq!(counts, expected);
                 assert_eq!(calls.load(Ordering::Relaxed), before);

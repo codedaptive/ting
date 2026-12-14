@@ -1,4 +1,4 @@
-//! Checks for a catalog containing one definition and no sidecar.
+//! Checks for a catalog containing one definition with and without a sidecar.
 use crate::{Node, NodeKind, SearchRead};
 
 /// A single searchable definition with two distinct name segments.
@@ -37,7 +37,7 @@ pub fn reads(search: &dyn SearchRead) {
     assert!(!search.has_sidecar());
     assert!(search.unseen_explore_names(&["absent".into()]).unwrap().is_empty());
     assert!(search.deprioritized_paths().is_none());
-    assert!(search.project_name_tokens().is_none_or(|tokens| !tokens.contains("unrelated")));
+    assert!(!search.project_name_tokens().unwrap().contains("unrelated"));
     assert!(!search.is_name_segment_vocab_empty().unwrap());
     assert_eq!(search.segment_matches(&["parse".into(), "widget".into()], 1).unwrap()[0].name, *name);
     assert!(search.segment_matches(&["widget".into()], 1).unwrap().is_empty());
@@ -46,4 +46,24 @@ pub fn reads(search: &dyn SearchRead) {
     assert_eq!(miss.matched, ["widget"]);
     assert_eq!(miss.unmatched, ["zzzabsent"]);
     assert!(!miss.full_text);
+}
+
+/// This word is present only in the definition's documentation.
+pub fn documented() -> Node {
+    Node { docstring: Some("Decodes marigold records".into()), ..definition() }
+}
+
+/// Check the same live catalog with a text index and a package named orchard.
+pub fn indexed(search: &dyn SearchRead) {
+    assert!(search.has_sidecar());
+    let tokens = search.project_name_tokens().unwrap();
+    assert!(tokens.contains("orchard"));
+    assert!(!tokens.contains("unrelated"));
+    let names = ["parseWidget", "marigold", "zzzabsent", "zzzabsent", ""].map(String::from);
+    assert_eq!(search.unseen_explore_names(&names).unwrap(), ["zzzabsent"]);
+    let miss = search.explore_miss_diagnostics("marigold zzzabsent").unwrap();
+    assert!(miss.full_text);
+    assert_eq!(miss.matched, ["marigold"]);
+    assert_eq!(miss.unmatched, ["zzzabsent"]);
+    assert_eq!(search.search_nodes("marigold", &[], 1).unwrap()[0].node.id, "parse");
 }

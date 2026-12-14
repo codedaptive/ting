@@ -1,0 +1,27 @@
+# Symbol lookup
+
+- nodes_by_name selects the exact case → src/contracts.rs::host
+- A missing name returns no rows → src/contracts.rs::host
+- search_nodes respects the requested limit → src/contracts.rs::host
+- A zero search limit returns nothing → src/contracts.rs::host
+- generated_file_predicate recognizes flagged files among the requested paths → src/contracts.rs::host
+- Filename conventions apply outside the requested paths → src/contracts.rs::host
+- Unlisted flags are ignored → src/contracts.rs::host
+- ProjectLookup combines the reader, search and flags from one project → tests/names.rs::lookup_host
+- is_qualified_symbol distinguishes plain names from scoped names → tests/names.rs::qualified_fallback_matches_only_the_requested_owner
+- last_qualifier_part removes the owner → tests/names.rs::qualified_fallback_matches_only_the_requested_owner
+- qualified_symbol_matches uses the last part after a miss → tests/names.rs::qualified_fallback_matches_only_the_requested_owner
+- An unrelated owner yields no hits → tests/names.rs::qualified_fallback_matches_only_the_requested_owner
+- lookup_symbol_nodes resolves Rust paths with crate and module prefixes → tests/names.rs::module_qualified_rust_names_pick_their_module
+- Distinct definitions of a bare name are ambiguous → tests/names.rs::a_bare_name_is_every_exact_definition_and_ambiguous
+- Fuzzy or missing symbols have no definition → tests/names.rs::unknown_or_fuzzy_names_resolve_to_nothing
+- Search can find a file by basename → tests/names.rs::a_file_basename_is_found_through_the_search
+- Generated stubs follow other matches without changing their order → tests/names.rs::keepers_come_before_generated_stubs_in_a_stable_order
+- group_definitions groups same-file overloads → tests/overloads.rs::same_file_overloads_group_together_and_a_file_hint_narrows
+- A matching path narrows the result → tests/overloads.rs::same_file_overloads_group_together_and_a_file_hint_narrows
+- An unmatched path retains all groups and marks the miss → tests/overloads.rs::same_file_overloads_group_together_and_a_file_hint_narrows
+- An empty path leaves all groups → tests/overloads.rs::same_file_overloads_group_together_and_a_file_hint_narrows
+- matches_symbol checks the Go package clause only for Go → tests/qualifiers.rs::a_root_package_is_named_by_the_package_clause_of_go_files_only
+- Python module paths must match → tests/qualifiers.rs::a_python_package_module_class_method
+- Type members require their own qualifier → tests/qualifiers.rs::a_type_member_needs_its_own_type_in_a_path_qualifier
+- Explicit Erlang arity must match → tests/qualifiers.rs::an_erlang_arity_must_match_when_the_node_has_one

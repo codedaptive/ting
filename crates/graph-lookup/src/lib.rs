@@ -22,3 +22,9 @@ pub use qualified_symbol_matches::qualified_symbol_matches;
 pub use rust_path_prefixes::RUST_PATH_PREFIXES;
 pub use symbol_lookup_host::SymbolLookupHost;
 pub use symbol_lookup_result::SymbolLookupResult;
+
+mod project;
+pub use project::{generated_files, ProjectLookup};
+
+#[cfg(feature = "contracts")]
+pub mod contracts;

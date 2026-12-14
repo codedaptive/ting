@@ -60,3 +60,15 @@ fn status_reads_the_table_handle_even_when_the_disk_index_differs() {
     assert!(!result.is_error, "{}", text(&result));
     assert!(text(&result).contains("**Files indexed:** 0"), "{}", text(&result));
 }
+
+#[test]
+fn refactor_reads_the_supplied_graph_and_resolver() {
+    let fixture = TestProject::new("rule-73", &[("other.go", Language::Go, 1)], false);
+    let root = fixture.root();
+    let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
+    let result = call("refactor_candidates", root, root, json!({}), fake).unwrap();
+    assert!(!result.is_error, "{}", text(&result));
+    let answer: Value = serde_json::from_str(text(&result)).unwrap();
+    assert_eq!(answer["candidates"], json!([]));
+    assert_eq!(answer["total"], 0);
+}

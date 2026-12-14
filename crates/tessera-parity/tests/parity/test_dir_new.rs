@@ -11,9 +11,12 @@ impl TestDir {
     /// A new empty folder named after `label`, the process id and a counter, so tests running side by side, or two
     /// test runs at once, never share one.
     pub fn new(label: &str) -> TestDir {
+        // Resolve only the system temp parent. Ownership checks must still see any
+        // links below it, and Node reports a physical cwd even for a linked TMPDIR.
+        let parent = fs::canonicalize(std::env::temp_dir()).expect("physical temp folder");
         create_with_candidates(|| {
             let n = NEXT.fetch_add(1, Ordering::SeqCst);
-            std::env::temp_dir().join(format!("tessera-parity-{label}-{}-{n}", std::process::id()))
+            parent.join(format!("tessera-parity-{label}-{}-{n}", std::process::id()))
         })
     }
 }
@@ -32,6 +35,5 @@ fn create_with_candidates(mut next: impl FnMut() -> PathBuf) -> TestDir {
     }
 }
 
-#[cfg(test)]
 #[path = "test_dir_new_tests.rs"]
 pub(super) mod test_dir_new_tests;

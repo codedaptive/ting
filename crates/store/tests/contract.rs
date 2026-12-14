@@ -42,3 +42,16 @@ contracts!(
     overlay_base
 );
 contracts!(index_read);
+
+#[test]
+fn stale_stack() {
+    let dir = TempDir::new("project-stack");
+    let path = dir.join("base.db");
+    let writer = Store::open_writer(&path).unwrap();
+    let reader = Store::open_reader(&path).unwrap();
+    let layer = LayeredStore::create(&dir.join("top.db"), Box::new(reader)).unwrap().into_store();
+    let row = graph_reader::contracts::rows::t_node("new", shared::NodeKind::Function);
+    graph_api::contract::stale_stack(&layer, || {
+        writer.write_batch(&store::StoreBatch { nodes: &[row], ..Default::default() }).unwrap();
+    });
+}

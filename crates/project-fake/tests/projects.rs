@@ -24,7 +24,7 @@ fn populated_project() {
     let rows = graph_api::StoreBatch { nodes: &[node], ..Default::default() };
     let mut project = project_fake::FakeProject::with_rows(root, &rows).unwrap();
     project.sources.insert(root.join("widget.rs"), b"fn parseWidget() {}", 1000);
-    contracts::populated_project(&project, root, 0);
+    contracts::populated_project(&project, root);
 }
 
 #[test]
@@ -45,7 +45,12 @@ fn close_waits_for_last_reference() {
 #[test]
 fn overlay_project() {
     let rows = graph_api::StoreBatch { nodes: &[search_api::contracts::definition()], ..Default::default() };
-    let mut project = project_fake::FakeProject::with_rows("/fixture", &rows).unwrap();
-    project.layer_ids = std::sync::Arc::new(vec![rows.nodes[0].id.clone()]);
+    let project = project_fake::FakeProject::with_rows("/fixture", &rows).unwrap()
+        .over_base(vec![rows.nodes[0].id.clone()]);
     contracts::overlay_project(&project);
+}
+
+#[test]
+fn unchanged_overlay() {
+    contracts::unchanged_overlay(&project_fake::FakeProject::new("/fixture").over_base(vec![]));
 }

@@ -25,3 +25,13 @@ definition, a live segment vocabulary and no full-text sidecar.
 - search_nodes_js_limit rejects NaN for a matching text query without a sidecar → src/contracts.rs::reads
 - search_nodes_js_limit_raw_kind still checks a fractional limit when the kind is unknown → src/contracts.rs::reads
 - segment_matches cannot seed from one word occurring in just one name → src/contracts.rs::reads
+
+- has_sidecar reports a populated text index → src/contracts.rs::indexed
+- project_name_tokens contains the package name → src/contracts.rs::indexed
+- Unrelated words are absent from name tokens → src/contracts.rs::indexed
+- An exact name is never unseen → src/contracts.rs::indexed
+- A word in documentation is visible to unseen_explore_names → src/contracts.rs::indexed
+- A repeated absent name is reported once → src/contracts.rs::indexed
+- An empty name is skipped → src/contracts.rs::indexed
+- Diagnostics distinguish full-text evidence from missing words → src/contracts.rs::indexed
+- Text search finds the documented definition → src/contracts.rs::indexed

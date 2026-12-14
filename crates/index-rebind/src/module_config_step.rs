@@ -6,7 +6,7 @@ use index_sync::open_synthesis;
 use crate::plan_rebind::plan_rebind;
 use index_sync::SyncRun;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
-use ::resolve_base::module_config::{
+use ::resolve_base_snapshot::{
     changed_module_configs, module_config_languages, module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
 };
 use ::resolve_base_store::StoreContext;

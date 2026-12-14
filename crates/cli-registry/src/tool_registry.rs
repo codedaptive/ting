@@ -1,5 +1,6 @@
 //! `tool_registry`: the tools the server serves.
 
+mod refactor;
 mod xiu;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
@@ -40,7 +41,6 @@ use ::tool_suspects::handlers::suspects::SuspectsTool;
 use ::tool_symbol::handlers::xiu_symbol::{
     handle_symbol, handle_symbols_in, symbol_definition, symbols_in_definition, SymbolTool, SymbolsInTool,
 };
-
 use ::tool_explore::registry::explore_tool::ExploreTool;
 use ::tool_support::registry::project_answer::ProjectAnswer;
 use ::tool_support::registry::project_tool::ProjectTool;
@@ -134,6 +134,7 @@ pub fn tool_registry() -> ToolRegistry {
         },
     }));
     xiu::register(&mut registry);
+    refactor::register(&mut registry);
     registry.set_cli_index_gate(Box::new(::cli_host::tool_forms::ToolFormIndexGate));
     for name in ["node", "files", "query", "callers", "callees", "impact", "implementations", "cycles"] {
         registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));

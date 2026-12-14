@@ -27,3 +27,8 @@ The individual method conditions are in [graph-api](../../CONDITIONS.md).
 - `overlay_base` exercises OverlayBase, IndexRead and IndexWrite on a fresh graph → ../../../store/tests/contract.rs::overlay_base
 - `index_read` exercises the shared IndexRead object → ../../../store/tests/contract.rs::index_read
 - The same commit contract runs against a store writer and MemoryGraph → ../../../resolve-store-parallel/tests/commit.rs::commit_resolution and ../../../graph-memory/tests/contract.rs::commit_resolution
+
+## Wave 2 removes
+- `Store`'s inherent methods that share their names with graph-api's trait methods (the 107 consumers of the concrete
+  `store` still call them; they move to the traits in wave 2, and then the inherent copies go).
+- `From<GraphError> for StoreError` and `StoreError::Graph`, which exist only for those inherent methods.

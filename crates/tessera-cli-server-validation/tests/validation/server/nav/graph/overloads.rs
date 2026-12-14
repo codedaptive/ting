@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) fn validation_same_file_overloads_stay_one_definition() {
     let p = &grouping();
-    assert!(owner(p, |project| SymbolLookupHost::nodes_by_name(project, "convert")).len() > 1);
+    assert!(owner(p, |project| SymbolLookupHost::nodes_by_name(&graph_lookup::ProjectLookup(project), "convert")).len() > 1);
     for command in COMMANDS {
         let out = json(p, command, "convert", &[]);
         assert_eq!(array(&out["definitions"]).len(), 1, "{command}");

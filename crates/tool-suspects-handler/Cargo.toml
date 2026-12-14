@@ -6,10 +6,10 @@ publish.workspace = true
 
 [dependencies]
 graph-api = { path = "../graph-api" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-store = { path = "../resolve-base-store" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 tool-protocol = { path = "../tool-protocol" }
-resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }

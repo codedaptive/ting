@@ -43,29 +43,6 @@ fn calls_and_files_form_one_batch_per_path() {
 }
 
 #[test]
-fn disk_paths_distinguish_existence_from_readability() {
-    use resolve_base_model::context::ResolutionContext;
-    let disk = resolve_test_project::DiskFake::new("/project", &[("../config".into(), "x".into())], &["empty"]);
-    assert!(disk.is_directory("empty") && disk.file_exists("empty"));
-    assert!(!disk.file_exists("../config"));
-    assert_eq!(disk.read_file("../config").as_deref(), Some("x"));
-    assert_eq!(disk.project_root().unwrap(), std::path::Path::new("/project"));
-}
-
-#[test]
-fn disk_fixture_reads_the_index_and_loose_files() {
-    use resolve_base_model::{context::ResolutionContext, test_support::node};
-    use shared_model::{Language, NodeKind};
-    let mut ctx = resolve_test_project::DiskFake::new("/project", &[("config", "x".into())], &[]);
-    ctx.files.add_file("src/main.cbl", "module\r\n");
-    ctx.files.add_node(node("m", NodeKind::Module, "Main", "app.Main", "src/main.cbl", Language::Cobol, 1));
-    resolve_base_model::contract::resolution_context(&ctx);
-    ctx.files.record_unresolved_supertype("m", "Other");
-    assert_eq!(ctx.supertype_generation(), 1);
-    assert_eq!(ctx.get_unresolved_supertype_names("m"), ["Other"]);
-}
-
-#[test]
 fn a_failed_batch_stops_the_fixture_and_removes_the_project() {
     let mut index = None;
     let error = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

@@ -14,5 +14,7 @@ use super::status_facts::StatusFacts;
 /// failed changes measurement becomes unknown; sidecar errors mean unavailable, and stat failures use `stat_index`'s
 /// fallback size.
 pub fn read_status_facts(project: &dyn ProjectHandle) -> Result<StatusFacts, String> {
-    read_status_facts_with_measure(project, changes_since_index)
+    read_status_facts_with_measure(project, |root, graph, options| {
+        changes_since_index(root, graph.layer_id().path(), options)
+    })
 }

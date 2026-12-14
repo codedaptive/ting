@@ -17,4 +17,5 @@ shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }

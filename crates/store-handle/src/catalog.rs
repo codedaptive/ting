@@ -6,11 +6,11 @@ use graph_data::CatalogNode;
 use graph_data::GraphError;
 use graph_data::LayerId;
 use graph_data::LayerState;
-use store_jobs::read_settled;
+use graph_api::snapshot;
 use store_kit::StoreError;
 use store_revisions::read_revision;
-use store_schema::COPIED_IN_KEY;
-use store_schema::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::COPIED_IN_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use store_types::StateRead;
 
 impl Store {
@@ -100,7 +100,7 @@ impl LayerStamps for Store {
 
 impl Store {
     /// Run `read` on this store so every row it uses comes from one state (server spec rule 54): a write that commits
-    /// while it reads is not in its answer, and the next call sees it. A bracket of stamp reads (`read_settled`),
+    /// while it reads is not in its answer, and the next call sees it. A bracket of stamp reads (`snapshot`),
     /// since the store has no read snapshot: it takes no writer lock and writes nothing, so it works on a reader.
     /// `read` may run up to `STATE_READ_TRIES` times. On an overlay write handle the states are the stack's, top
     /// layer first.
@@ -108,7 +108,7 @@ impl Store {
         &self,
         mut read: impl FnMut(&Store) -> Result<T, StoreError>,
     ) -> Result<StateRead<T>, StoreError> {
-        read_settled(|| Ok(self.layer_stamps()?), || read(self))
+        snapshot(self, || read(self))
     }
 }
 

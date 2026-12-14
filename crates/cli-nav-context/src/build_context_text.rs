@@ -47,7 +47,7 @@ pub(super) fn build_context_text(
     }
     // The generated-file check reads the store once for these paths (`context/index.ts:338-342`); a file it cannot
     // load reads as not generated, its store error left in the graph's error slot for the one-state read.
-    let markdown = format_context_as_markdown(&context, &*project.generated_file_predicate(&paths));
+    let markdown = format_context_as_markdown(&context, &*graph_lookup::generated_files(project.graph(), &paths, |error| project.record_error(error)));
     let note = if relevant.low_confidence {
         build_low_confidence_note(&context.entry_points)
     } else {

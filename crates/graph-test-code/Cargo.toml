@@ -8,3 +8,6 @@ publish.workspace = true
 regex.workspace = true
 shared = { path = "../shared" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }

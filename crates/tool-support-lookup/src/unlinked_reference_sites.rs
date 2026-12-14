@@ -5,7 +5,7 @@ use tool_protocol::ProjectHandle;
 use std::collections::HashSet;
 
 use shared::{Node, UnresolvedReference};
-use store::{ReferenceReads, StoreError};
+use store::StoreError;
 
 use crate::failed_reference_sites::failed_reference_sites;
 
@@ -20,8 +20,8 @@ pub fn unlinked_reference_sites(
         return Ok(Vec::new());
     }
     let store = project.graph();
-    let by_tail = ReferenceReads::failed_references_named(store, names)?;
-    let by_full_name = project.failed_references_with_full_name(names)?;
+    let by_tail = store.failed_references_named(names)?;
+    let by_full_name = store.failed_references_with_full_name(names)?;
     Ok(failed_reference_sites(each_reference_once(by_tail.into_iter().chain(by_full_name))))
 }
 

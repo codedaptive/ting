@@ -7,3 +7,6 @@ publish.workspace = true
 [dependencies]
 serde_json.workspace = true
 shared = { path = "../shared" }
+
+[dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }

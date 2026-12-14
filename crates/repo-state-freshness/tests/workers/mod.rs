@@ -97,7 +97,7 @@ impl HeldCall {
                 ..Default::default()
             };
             let reader = Store::open_reader(&database).unwrap();
-            let _ = answer_tx.send(changes_since_index_with_phases(&root, &reader, &options, hook));
+            let _ = answer_tx.send(changes_since_index_with_phases(&root, reader.path(), &options, hook));
         });
         let call = Self {
             release,

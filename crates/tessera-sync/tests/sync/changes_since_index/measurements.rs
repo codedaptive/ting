@@ -50,7 +50,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         set_default_measurement_timeout(Duration::from_secs(90));
         assert_eq!(ChangesSinceIndexOptions::default().timeout, Duration::from_secs(90));
         assert_eq!(
-            changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
+            changes_since_index(&root, reader.path(), &ChangesSinceIndexOptions::default()).unwrap(),
             Some(PendingChangeCounts {
                 added: 1,
                 modified: 0,
@@ -61,7 +61,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let early = ChangesSinceIndexOptions::default();
         set_default_measurement_timeout(Duration::ZERO);
         assert_eq!(
-            changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
+            changes_since_index(&root, reader.path(), &ChangesSinceIndexOptions::default()).unwrap(),
             None
         );
         assert_eq!(early.timeout, Duration::from_secs(90));

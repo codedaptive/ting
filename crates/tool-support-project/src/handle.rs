@@ -1,10 +1,9 @@
 //! Access the open project and release its readers.
-use store::StateRead;
 use crate::IndexStat;
 use crate::IndexedProject;
 use graph::graph::store_reader::StoreGraph;
 use search_api::SearchRead;
-use graph_api::{GraphError, LayerId, LayerState};
+use graph_api::GraphError;
 use tool_protocol::ProjectHandle;
 use std::path::Path;
 use std::sync::PoisonError;
@@ -54,28 +53,8 @@ impl ProjectHandle for IndexedProject {
         &self.graph
     }
 
-    fn db_path(&self) -> &Path {
-        &self.db_path
-    }
-
     fn has_base(&self) -> bool {
         self.base.is_some()
-    }
-
-    fn db_size_bytes(&self) -> u64 {
-        crate::stat_index(&self.db_path).db_bytes
-    }
-
-    fn wal_size_bytes(&self) -> u64 {
-        self.graph.store().wal_size_bytes()
-    }
-
-    fn completion(&self) -> Result<graph_api::IndexCompletion, GraphError> {
-        self.graph.store().completion().map_err(Into::into)
-    }
-
-    fn copied_in(&self) -> Result<bool, GraphError> {
-        self.graph.store().copied_in().map_err(Into::into)
     }
 
     fn take_error(&self) -> Option<GraphError> {
@@ -85,38 +64,10 @@ impl ProjectHandle for IndexedProject {
     fn record_error(&self, error: GraphError) {
         self.graph.record_error(error.into());
     }
-
-    fn snapshot(&self, read: &mut dyn FnMut()) -> Result<store::StateRead<()>, GraphError> {
-        self.graph.store().read_one_state(|_| Ok(read())).map_err(Into::into)
-    }
-
-    fn failed_references_with_full_name(&self, names: &[&str])
-        -> Result<Vec<(shared::UnresolvedReference, shared::Node)>, GraphError>
-    {
-        self.graph.store().failed_references_with_full_name(names).map_err(Into::into)
-    }
-
-    /// The layer that is behind and the states of every layer of an overlay's stack, top first, when the graph's
-    /// store's change stamp (`Store::revision`, which checks each layer's pin) fails with `store::StoreError::StaleLayer`: a
-    /// layer was built over a base revision that has since moved (SPEC-codegraph-server rule 11, No mixed revisions).
-    /// The behind layer is the error's `layer`: in a stack a behind middle layer's error passes up unchanged through
-    /// the top's pin check, so it names the middle layer, not the top. The states come from a read in one state that
-    /// reads no rows (`Store::read_one_state`), whose stamps check no pin. `None` on a plain index, when the stamp
-    /// answers, when it fails with any other error, or when the states cannot be read.
-    fn stale_layer_states(&self) -> Option<(LayerId, Vec<LayerState>)> {
-        self.base.as_ref()?;
-        let store = self.graph().store();
-        let Err(store::StoreError::StaleLayer { layer, .. }) = store.revision() else {
-            return None;
-        };
-        match store.read_one_state(|_| Ok(())).ok()? {
-            StateRead::Read { states, .. } | StateRead::Unsettled { states } => Some((layer, states)),
-        }
-    }
 }
 
 impl IndexedProject {
-    /// The index files' stat taken as the project opened; `stat_index(self.db_path())` is the stat now.
+    /// Return the index file sizes and timestamps captured at open.
     pub fn opened_stat(&self) -> IndexStat {
         self.opened_stat
     }

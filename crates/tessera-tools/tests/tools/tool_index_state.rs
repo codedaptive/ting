@@ -7,7 +7,7 @@ use std::process::Command;
 use serde_json::{json, Value};
 use ::store::{IndexCompletion, StateRead, Store, StoreBatch};
 use ::store::location::database_path;
-use ::store::schema::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use ::tool_nav::handlers::callees::handle_callees::handle_callees;
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;

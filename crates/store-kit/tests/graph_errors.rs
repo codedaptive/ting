@@ -28,16 +28,30 @@ fn graph_base_failures_survive_store_operations() {
         GraphError::Backend("database".into()),
     ] {
         let store = StoreError::from(error.clone());
+        assert_eq!(store.to_string(), error.to_string());
         assert_eq!(store.is_busy(), matches!(error, GraphError::Busy(_)));
         match &error {
             GraphError::ReadOnly => assert!(matches!(store, StoreError::ReadOnly)),
             GraphError::ReservedPin => assert!(matches!(store, StoreError::PinBySetMetadata)),
             GraphError::StaleLayer { .. } => assert!(matches!(store, StoreError::StaleLayer { .. })),
             _ => {
-                assert_eq!(store.to_string(), error.to_string());
                 assert_eq!(store.source().unwrap().to_string(), error.to_string());
             }
         }
         assert_eq!(GraphError::from(store), error);
+    }
+}
+
+#[test]
+fn sync_contention_requires_a_backend_lock() {
+    use persistence_kit::StorageError;
+    for text in ["database table is locked", "database is busy", "database is locked", "disk I/O error"] {
+        let error = StoreError::Kit(StorageError::BackendError { underlying: format!("write: {text}") });
+        assert_eq!(error.is_busy(), text == "database is locked");
+        assert_eq!(error.is_lock_contention(), text != "disk I/O error");
+        assert_eq!(matches!(GraphError::from(error), GraphError::Busy(_)), text != "disk I/O error");
+        let constraint = StoreError::Kit(StorageError::ConstraintViolation { detail: text.into() });
+        assert!(!constraint.is_lock_contention());
+        assert!(matches!(GraphError::from(constraint), GraphError::Backend(_)));
     }
 }

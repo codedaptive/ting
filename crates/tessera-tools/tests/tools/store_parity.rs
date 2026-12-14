@@ -9,7 +9,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::graph_queries::GraphQueryManager;
 use ::graph_reader::GraphReader;
-use ::graph_reader::InMemoryGraph;
+use graph_memory::InMemoryGraph;
 use ::graph_store::StoreGraph;
 use ::graph_traversal::GraphTraverser;
 use ::graph_traversal::TraversalDirection;

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-lookup = { path = "../graph-lookup" }
 tool-protocol = { path = "../tool-protocol" }
 cli-nav-support = { path = "../cli-nav-support" }
 graph = { path = "../graph" }

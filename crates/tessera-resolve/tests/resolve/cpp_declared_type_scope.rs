@@ -1,9 +1,9 @@
 //! Declared-type lookup for the doctest.hpp shapes in the fork's C++ parity edges.
 
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::ResolvedBy;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, NodeKind};
 
 fn doctest_project() -> MemoryContext {

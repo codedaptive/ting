@@ -1,0 +1,47 @@
+# candidates
+- Empty graph gives no entries → tests/answers.rs::unsupported
+- A language without units gives its unsupported message → tests/answers.rs::unsupported
+- Four library links count and three do not → tests/answers.rs::deep
+- A test dependency does not lengthen the library chain → tests/answers.rs::deep
+- A cycle collapses to one candidate with the closing site and three resulting units → tests/answers.rs::collapsed_cycle
+- A direct use under a dependency names the intermediate unit and site → tests/answers.rs::around
+- Equal normalized bodies in different units give both places → tests/answers.rs::duplicate
+- Selecting a third place keeps the whole clone group → tests/answers.rs::duplicate
+- Distinct normalized bodies do not match → tests/answers.rs::duplicate
+- A public function used by one other unit names that unit → tests/answers.rs::misplaced
+- Several callers may share a lower destination → tests/answers.rs::lower_dependency
+- The current owner alone cannot establish a shared destination → tests/answers.rs::lower_must_be_reachable_without_the_owner
+- Direct dependents alone do not prove a hub → tests/answers.rs::hub
+- Observed effects give the direct dependent list and weight → tests/answers.rs::hub
+- Equal weights sort deterministically by kind, unit and items → tests/answers.rs::page_and_ties
+- Exactly fifty rows do not mark an answer cut short → tests/answers.rs::page_and_ties
+- Fifty-one rows give fifty entries and a cut-short reason → tests/answers.rs::page_and_ties
+- A Rust dependency used only through a re-export is not a bypass → tests/answers.rs::reexport_is_not_a_bypass
+- A plain shared library has no bypass until a public function wraps that item → tests/answers.rs::around
+- A non-public wrapper does not provide a route → tests/answers.rs::around
+- Bodies with 24 tokens are ignored → tests/answers.rs::duplicate
+- Bodies with 25 tokens give one candidate with every place → tests/answers.rs::duplicate
+- A mixed group marks the test and library copies → tests/answers.rs::duplicate
+- An all-test group is test setup → tests/answers.rs::duplicate
+- Selecting a non-leading member returns the cycle → tests/answers.rs::collapsed_cycle
+- Imports can close a cycle but are never calls → tests/imports.rs::imports_are_links_only
+- A caller inside the owner vetoes a move → tests/imports.rs::owner_vetoes_a_move
+- An out-edge reachable only through the owner blocks a move → tests/imports.rs::destination_must_cover_outgoing_edges
+- A destination with the required dependencies can hold the function → tests/imports.rs::destination_must_cover_outgoing_edges
+- An owner type in the signature prevents a move → tests/imports.rs::signature_needs_an_owner_type
+- A diamond counts the indirect dependent once → tests/imports.rs::indirect_dependents_count_once
+- A public re-export names the local binding → tests/imports.rs::reexport_names_the_binding
+- Access through that binding is not a bypass → tests/imports.rs::reexport_names_the_binding
+- A different associated type cannot prove the same method → tests/imports.rs::mismatched_qualifiers_and_unbound_variables
+- A local variable without a matching import cannot prove a callback → tests/imports.rs::mismatched_qualifiers_and_unbound_variables
+- Name-only evidence is stable under edge reversal and disclosed → tests/imports.rs::name_only_is_counted_and_disclosed
+- Two uses by one caller add only one dependency → tests/imports.rs::name_only_is_counted_and_disclosed
+- A spurious call edge on an import line cannot establish a caller → tests/imports.rs::imports_are_links_only
+- A recursive call in the owner prevents a move → tests/imports.rs::owner_vetoes_a_move
+- A public method can wrap an item but cannot move separately from its type → tests/imports.rs::public_method_wraps_but_cannot_move_alone
+- A public call without a forwarder fact cannot wrap a function → tests/answers.rs::around
+- A cycle spanning any two units of a bypass suppresses it → tests/rule73.rs::cycle_excludes_each_pair
+- One crate can contain a library body and its test copy → tests/rule73.rs::test_copy_in_one_crate
+- Cycle weight multiplies dependents by closing path length → tests/answers.rs::collapsed_cycle
+- Two distinct use sites double the move weight → tests/imports.rs::name_only_is_counted_and_disclosed
+- A same-unit import alone has no weight, but a local callback reference vetoes a move → tests/rule73.rs::local_callback_blocks_move

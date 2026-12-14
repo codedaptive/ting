@@ -1,5 +1,5 @@
 use resolve_base_python_scope::python_own_lines;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::test_support::node;
 use ::shared::{Language, NodeKind};
 

@@ -77,7 +77,6 @@ impl IndexedProject {
         };
         Ok(IndexedProject {
             root,
-            db_path,
             search_path,
             graph,
             base: Some(base),

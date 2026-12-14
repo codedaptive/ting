@@ -2,7 +2,7 @@
 //! `Win32` read from a class `Caller`, a value `Theme` named like its type, and a type `Box` with a `Shared` member
 //! named like an instance one.
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};

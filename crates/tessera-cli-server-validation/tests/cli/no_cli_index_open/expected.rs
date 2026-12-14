@@ -79,6 +79,7 @@ pub(super) const ROWS: &[(&[&str], &str)] = &[
     (&["node", "alpha"], "pub fn alpha()"),
     (&["node", "-f", "src/a.rs", "--symbols-only", "--json"], "gamma"),
     (&["explore", "alpha"], "pub fn alpha()"),
+    (&["refactor-candidates", "--unit", "src/app", "--json"], "not supported for typescript yet"),
     (&["suspects"], "No suspect call edges."),
     (&["prompt-hook"], "<ccting_context"),
     // Last: `changed` has the server re-read the file, so no row after it reads an index it moved.

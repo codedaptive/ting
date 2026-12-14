@@ -1,5 +1,3 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 #[path = "support/index.rs"]
 mod support_index;
 
@@ -10,8 +8,8 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 use graph_lookup::SymbolLookupHost;
-use support::file;
-use support::node;
+use graph_reader::contracts::rows::file;
+use graph_reader::contracts::rows::node;
 
 use graph_store::StoreLookupHost;
 use support_index::TestIndex;
@@ -88,12 +86,20 @@ fn stored_edges_respect_line_order_and_kind_filters() {
     use shared::EdgeKind::{Calls, References};
     let rows = nodes();
     let edges = [
-        support::edge("a", "b", Calls, Some(6)),
-        support::edge("a", "b", References, Some(2)),
-        support::edge("a", "b", Calls, Some(3)),
+        graph_reader::contracts::rows::edge("a", "b", Calls, Some(6)),
+        graph_reader::contracts::rows::edge("a", "b", References, Some(2)),
+        graph_reader::contracts::rows::edge("a", "b", Calls, Some(3)),
     ];
     let index = TestIndex::new("edge-order", &rows, &edges, &[]);
     assert_eq!(index.graph.outgoing_edges("a", &[Calls]), [edges[2].clone(), edges[0].clone()]);
     assert_eq!(index.graph.incoming_edges("b", &[References]), [edges[1].clone()]);
     assert!(index.graph.take_error().is_none());
+}
+
+#[test]
+fn lookup_host() {
+    let flagged = FileRecord { generated: Some(true), ..file("src/send.go", Language::Go) };
+    let rows = [node("send", NodeKind::Function, "Send", "Send", &flagged.path, Language::Go, 1)];
+    let index = TestIndex::new("lookup-host", &rows, &[], &[flagged]);
+    graph_lookup::contracts::host(&host(&index));
 }

@@ -16,7 +16,7 @@ index-stamps = { path = "../index-stamps" }
 index-status = { path = "../index-status" }
 index-types = { path = "../index-types" }
 index-workers = { path = "../index-workers" }
-resolve = { path = "../resolve" }
+resolve-framework-api = { path = "../resolve-framework-api" }
 search = { path = "../search" }
 shared = { path = "../shared" }
 store = { path = "../store" }

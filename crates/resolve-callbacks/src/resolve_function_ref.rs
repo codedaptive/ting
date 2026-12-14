@@ -14,7 +14,7 @@ use shared_model::NodeKind;
 
 use resolve_go_qualifiers::{find_go_package_member, go_ref_qualification};
 use resolve_go_memo::GoMemo;
-use resolve_go_calls::go_member_function_ref;
+use crate::go_member_function_ref::go_member_function_ref;
 use crate::swift_implicit_self_methods::swift_implicit_self_methods;
 
 

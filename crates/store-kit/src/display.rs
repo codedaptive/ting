@@ -28,30 +28,19 @@ impl fmt::Display for StoreError {
             StoreError::SchemaVersion { found, expected } => {
                 write!(f, "index format version {found}; this Ting reads version {expected}")
             }
-            StoreError::ReadOnly => write!(f, "the index was opened for reading; writes need the builder"),
+            StoreError::ReadOnly =>
+                graph_data::GraphError::ReadOnly.fmt(f),
             StoreError::OverlayNeedsBase { path } => {
                 write!(f, "the index at {} is an overlay; it opens only over its base", path.display())
             }
-            StoreError::StaleLayer { layer, pinned: Some(pinned), base } => write!(
-                f,
-                "the overlay at {} is pinned to base content revision {pinned}, but its base is at {base}; \
-                 rebuild the overlay",
-                layer.path().display()
-            ),
-            StoreError::StaleLayer { layer, pinned: None, base } => write!(
-                f,
-                "the overlay at {} is not pinned to a base content revision (its base is at {base}); \
-                 rebuild the overlay",
-                layer.path().display()
-            ),
+            StoreError::StaleLayer { layer, pinned, base } =>
+                graph_data::GraphError::StaleLayer { layer: layer.clone(), pinned: *pinned, base: *base }.fmt(f),
             StoreError::NotAnOverlay { path } => write!(f, "the index at {} is not an overlay", path.display()),
             StoreError::LayerExists { path } => {
                 write!(f, "a file already exists at {}; an overlay is created only at a new path", path.display())
             }
-            StoreError::PinBySetMetadata => write!(
-                f,
-                "the overlay's base pin is set by `create`, `write_batch_pinned` or `write_batch_with_metadata`; `set_metadata` does not write it"
-            ),
+            StoreError::PinBySetMetadata =>
+                graph_data::GraphError::ReservedPin.fmt(f),
             StoreError::ReservedMetadataKey { key } => {
                 write!(f, "the metadata key `{key}` has its own writer; a removal list cannot name it")
             }

@@ -1,8 +1,8 @@
 //! `lazy_value_modules`: the modules a file's values load lazily, with the barrels passed (4fdda779
 //! frameworks/react.ts:710-726).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_config::ProjectConfig;
 use ::shared::NodeKind;
 
 use resolve_react_bindings::is_pascal_case;

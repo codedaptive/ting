@@ -1,7 +1,7 @@
 //! `UnresolvedRef::from_reference` fills a missing file and language from the from-node.
 
 use resolve_base_model::types::UnresolvedRef;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::test_support::node;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;

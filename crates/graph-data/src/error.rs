@@ -22,11 +22,23 @@ pub enum GraphError {
 impl fmt::Display for GraphError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::ReadOnly => f.write_str("the graph was opened for reading"),
-            Self::StaleLayer { layer, pinned, base } => {
-                write!(f, "stale layer {} (pin {pinned:?}, base {base})", layer.path().display())
-            }
-            Self::ReservedPin => f.write_str("metadata cannot change the base pin"),
+            Self::ReadOnly => write!(f, "the index was opened for reading; writes need the builder"),
+            Self::StaleLayer { layer, pinned: Some(pinned), base } => write!(
+                f,
+                "the overlay at {} is pinned to base content revision {pinned}, but its base is at {base}; \
+                 rebuild the overlay",
+                layer.path().display()
+            ),
+            Self::StaleLayer { layer, pinned: None, base } => write!(
+                f,
+                "the overlay at {} is not pinned to a base content revision (its base is at {base}); \
+                 rebuild the overlay",
+                layer.path().display()
+            ),
+            Self::ReservedPin => write!(
+                f,
+                "the overlay's base pin is set by `create`, `write_batch_pinned` or `write_batch_with_metadata`; `set_metadata` does not write it"
+            ),
             Self::Busy(s) | Self::Unreadable(s) | Self::InvalidRow(s) | Self::Backend(s) => f.write_str(s),
         }
     }

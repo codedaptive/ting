@@ -34,7 +34,7 @@ fn a_winner_in_a_sealed_module_is_rejected_without_promoting_a_runner_up() {
         ("the best match, exporting", open, true, Some("near")),
     ];
     for (label, near_text, with_far, expected) in rows {
-        let mut ctx = ::resolve_base_model::context::MemoryContext::default();
+        let mut ctx = ::resolve_context_memory::MemoryContext::default();
         ctx.add_file("src/use.js", "function run(){ helper() }\n");
         ctx.add_file("src/near.js", near_text);
         ctx.add_node(func("near", "helper", "src/near.js", Language::Javascript, 2));
@@ -56,7 +56,7 @@ fn a_winner_in_a_sealed_module_is_rejected_without_promoting_a_runner_up() {
 
 #[test]
 fn an_imports_reference_skips_a_sealed_module_candidate() {
-    let mut ctx = ::resolve_base_model::context::MemoryContext::default();
+    let mut ctx = ::resolve_context_memory::MemoryContext::default();
     ctx.add_file("play/test.js", "import x from 'external';\nconst vite = x();\n");
     ctx.add_node(node("local", NodeKind::Constant, "vite", "vite", "play/test.js", Language::Javascript, 2));
     let mut exported = node("pkg", NodeKind::Constant, "vite", "vite", "packages/vite/index.js", Language::Javascript, 1);

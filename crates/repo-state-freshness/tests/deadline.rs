@@ -26,10 +26,10 @@ fn zero_and_expired_budgets_answer_unknown_instead_of_a_partial_count() {
         timeout: Duration::ZERO,
         scan: Default::default(),
     };
-    assert_eq!(changes_since_index(&tmp.path, &db, &options).unwrap(), None);
+    assert_eq!(changes_since_index(&tmp.path, db.path(), &options).unwrap(), None);
     assert_eq!(calls.load(Ordering::Relaxed), 1);
     options.timeout = Duration::from_secs(30);
-    assert_eq!(changes_since_index(&tmp.path, &db, &options).unwrap(), None);
+    assert_eq!(changes_since_index(&tmp.path, db.path(), &options).unwrap(), None);
     assert!(calls.load(Ordering::Relaxed) > 1);
     end_freshness_measurements();
 }

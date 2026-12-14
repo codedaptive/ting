@@ -5,8 +5,6 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
 use resolve_language_api::{Decision, LanguageResolver};
 
-mod strategies;
-
 /// An exclusive answer skips ordinary matching, including inheritance and overload retries.
 /// An unread binding instead supplies its line to the receiver search. A rejected target has no runner-up.
 pub fn match_reference(
@@ -23,7 +21,7 @@ pub fn match_reference(
         Some(Decision::Unread(line)) => Some(line),
         Some(Decision::NotApplicable) | None => None,
     };
-    let candidate = qualified().or_else(|| receiver(language, binding, strategies::has_fuzzy_match(r.language)));
+    let candidate = qualified().or_else(|| receiver(language, binding, language.is_some_and(LanguageResolver::allows_fuzzy)));
     let found = allowed(candidate)?;
     if found.target_node_id == r.from_node_id && is_inheritance_ref(r) {
         return other_supertype_named(r, ctx);

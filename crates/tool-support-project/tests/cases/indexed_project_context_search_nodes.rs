@@ -59,7 +59,7 @@ fn a_failed_reader_is_reported_and_released_without_changing_legacy_fallback() {
     writer.discard(&db).unwrap();
     let reason = strict.context_search_nodes("alpha", &[], 10).unwrap_err();
     assert!(reason.contains("full-text"), "{reason}");
-    assert!(strict.search().unwrap().is_none());
+    assert!(strict.sidecar().unwrap().is_none());
     assert!(!legacy.search_nodes("alpha", &[], 10).unwrap().is_empty());
     assert!(!strict.context_search_nodes("alpha", &[], 10).unwrap().is_empty());
 }

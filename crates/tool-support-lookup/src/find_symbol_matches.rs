@@ -13,16 +13,16 @@ pub fn find_symbol_matches(project: &dyn ProjectHandle, symbol: &str) -> Vec<Nod
     let mut nodes = if is_qualified_symbol(symbol) {
         let packages = GoPackageReader::new(project.root());
         let package_of = |path: &str| packages.package_of(path);
-        qualified_symbol_matches(project, symbol, Some(&package_of))
+        qualified_symbol_matches(&graph_lookup::ProjectLookup(project), symbol, Some(&package_of))
     } else {
-        let exact = project.nodes_by_name(symbol);
+        let exact = project.reader().nodes_by_name(symbol);
         if exact.is_empty() {
-            return SymbolLookupHost::search_nodes(project, symbol, 10).into_iter().take(1).collect();
+            return SymbolLookupHost::search_nodes(&graph_lookup::ProjectLookup(project), symbol, 10).into_iter().take(1).collect();
         }
         exact
     };
     let paths: Vec<String> = nodes.iter().map(|n| n.file_path.clone()).collect();
-    let is_generated = project.generated_file_predicate(&paths);
+    let is_generated = graph_lookup::generated_files(project.graph(), &paths, |error| project.record_error(error));
     nodes.sort_by_key(|n| is_generated(&n.file_path));
     drop(is_generated);
     nodes

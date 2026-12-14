@@ -1,5 +1,5 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use resolve_framework_express::ExpressFramework;
 
 #[test]

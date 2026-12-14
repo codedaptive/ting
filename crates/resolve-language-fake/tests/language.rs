@@ -3,5 +3,5 @@ use shared_model::Language;
 
 #[test]
 fn language_contract() {
-    contracts::check(&resolve_language_fake::LocalNames(Language::Java), &[Language::Java]);
+    contracts::check(&resolve_language_fake::LocalNames(Language::Unknown), &[Language::Unknown], resolve_context_memory::graph);
 }

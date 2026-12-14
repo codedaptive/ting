@@ -1,7 +1,7 @@
 //! `find_suspects`: the suspect call edges of one index, ranked (fork `findSuspectsInDb`).
 
 use super::{candidate_rows, rank_suspects, StoreFacts, Suspect, SuspectOptions};
-use resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use store::StoreError;
 
 /// The candidate rows ranked over the store's and the project's facts. A read error from the rows, or the first one

@@ -19,3 +19,24 @@ The individual method conditions are in [graph-api](../graph-api/CONDITIONS.md).
 - Replacing derived edges records only existing input paths → tests/contract.rs::synthesis_writes
 - Stored top-level signatures support case-sensitive lookup → tests/contract.rs::top_level_signature_reads
 - persist_resolve_batch satisfies the shared row-id commit contract → tests/contract.rs::commit_resolution
+- with_resolution_capacity refuses a batch above capacity → tests/contract.rs::commit_resolution
+- Duplicate edges only consume capacity once → tests/contract.rs::commit_resolution
+- A zero limit permits a batch containing only a previously stored edge → tests/contract.rs::zero_capacity_keeps_prior_edges_and_accepts_duplicates
+- At zero capacity the first new edge fails without disturbing prior edges → tests/contract.rs::zero_capacity_keeps_prior_edges_and_accepts_duplicates
+
+The [ordered reader contract](../graph-reader/CONDITIONS.md) runs in `tests/reader.rs`.
+
+- The reader satisfies the outgoing edges sort by kind text then target line column case → tests/reader.rs::outgoing_edges_sort_by_kind_text_then_target_line_column
+- The reader satisfies the incoming edges sort by kind then source case → tests/reader.rs::incoming_edges_sort_by_kind_then_source
+- The reader satisfies the node lists use the fork orders case → tests/reader.rs::node_lists_use_the_fork_orders
+- The reader satisfies the file dependencies follow every edge kind but contains case → tests/reader.rs::file_dependencies_follow_every_edge_kind_but_contains
+- The reader satisfies the copybooks case → tests/reader.rs::copybooks
+
+- A write advances the in-memory stamp → tests/contract.rs::layer_stamps
+- pin_base tracks the supplied base revision and detects a later content write → tests/project_graph.rs::stale_stack
+- Stored rows and metadata satisfy the index status contract → tests/project_graph.rs::index_status
+- Parked rows satisfy the shared paired reference contract → tests/project_graph.rs::paired_reads
+- Concurrent revisions satisfy the shared retry contract → tests/project_graph.rs::snapshots
+- checkpoint clears outstanding revision bytes → tests/project_graph.rs::checkpoint_and_duplicates
+- InMemoryGraph::new keeps the last node per id → tests/project_graph.rs::checkpoint_and_duplicates
+- Duplicate edges occupy one row → tests/project_graph.rs::checkpoint_and_duplicates

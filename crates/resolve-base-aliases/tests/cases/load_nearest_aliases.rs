@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use resolve_base_aliases::{apply_aliases, load_nearest_aliases};
-use resolve_base_model::test_support::disk_context;
+use resolve_context_memory::disk_context;
 
 fn config(path: &'static str, paths: serde_json::Value) -> (&'static str, String) {
     (

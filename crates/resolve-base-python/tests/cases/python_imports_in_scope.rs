@@ -1,5 +1,5 @@
 use resolve_base_python::python_imports_in_scope;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::test_support::{node, uref};
 use resolve_base_model::types::ImportMapping;
 use ::shared::{EdgeKind, Language, NodeKind};

@@ -12,6 +12,8 @@ pub struct ObjcResolver<'a> {
 }
 
 impl LanguageResolver for ObjcResolver<'_> {
+    fn allows_fuzzy(&self) -> bool { true }
+
     fn languages(&self) -> &[Language] {
         &[Language::Objc]
     }

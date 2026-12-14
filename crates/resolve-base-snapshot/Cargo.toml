@@ -19,5 +19,5 @@ sha2.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
-resolve-test-project = { path = "../resolve-test-project" }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }

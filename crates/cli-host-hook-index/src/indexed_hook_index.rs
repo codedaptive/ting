@@ -32,7 +32,7 @@ pub struct IndexedHookIndex {
 
 impl HookIndex for IndexedHookIndex {
     fn has_symbol(&self, name: &str) -> bool {
-        let found = !self.project.nodes_by_name(name).is_empty();
+        let found = !self.project.reader().nodes_by_name(name).is_empty();
         // A failed lookup reads as no symbol and leaves its error in the shared slot: empty it for later calls.
         let _ = self.project.take_error();
         found

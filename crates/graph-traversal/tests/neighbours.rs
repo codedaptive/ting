@@ -1,13 +1,11 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 
 use ::shared::EdgeKind as E;
 use ::shared::NodeKind as K;
-use graph_reader::InMemoryGraph;
+use graph_memory::InMemoryGraph;
 use graph_traversal::CallSiteDirection as D;
 use graph_traversal::GraphTraverser;
-use support::edge;
-use support::t_node;
+use graph_reader::contracts::rows::edge;
+use graph_reader::contracts::rows::t_node;
 
 #[test]
 fn call_site_rows_group_all_sites_by_caller() {

@@ -14,5 +14,6 @@ resolve-rust-types = { path = "../resolve-rust-types" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }
 resolve-scope-data = { path = "../resolve-scope-data" }

@@ -5,12 +5,12 @@ use resolve_base_aliases::load_project_aliases;
 mod lexical_root_flow {
     use super::*;
     use resolve_base_model::context::ResolutionContext;
-    use resolve_test_project::DiskFake;
+    use resolve_context_memory::MemoryContext;
 
     #[test]
     fn zut_parity_extends_absolute_base_inherits_paths() {
         // The fork resolves absolute extends paths outside the project (path-aliases.ts:159).
-        let ctx = DiskFake::new("/w/p", &[
+        let ctx = MemoryContext::rooted_disk("/w/p", &[
             ("tsconfig.json", r#"{"extends":"/w/base.json"}"#.into()),
             ("../base.json", r#"{"compilerOptions":{"paths":{"@shared/*":["lib/*"]}}}"#.into()),
         ], &[]);
@@ -23,7 +23,7 @@ mod lexical_root_flow {
 
     #[test]
     fn zut_lexical_root_extends_outside_the_root_keeps_its_paths() {
-        let ctx = DiskFake::new("/w/p", &[
+        let ctx = MemoryContext::rooted_disk("/w/p", &[
             ("tsconfig.json", r#"{"extends":"../base.json"}"#.into()),
             ("../base.json", r#"{"compilerOptions":{"baseUrl":".","paths":{"@shared/*":["lib/*"]}}}"#.into()),
         ], &[]);

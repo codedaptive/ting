@@ -34,3 +34,10 @@ categories through [store](../store/CONDITIONS.md).
 - StoreError::from exposes the original graph error as the cause of diagnostic failures → tests/graph_errors.rs::graph_base_failures_survive_store_operations
 - StoreError::is_busy recognizes graph contention and rejects other graph errors → tests/graph_errors.rs::graph_base_failures_survive_store_operations
 - GraphError::from returns graph failures unchanged through a store operation → tests/graph_errors.rs::graph_base_failures_survive_store_operations
+- is_lock_contention recognizes table locks and converts them to Busy → tests/graph_errors.rs::sync_contention_requires_a_backend_lock
+- Explicit busy text becomes Busy → tests/graph_errors.rs::sync_contention_requires_a_backend_lock
+- Ordinary locks retain their retry policy → tests/graph_errors.rs::sync_contention_requires_a_backend_lock
+- Unrelated backend failures stay Backend → tests/graph_errors.rs::sync_contention_requires_a_backend_lock
+- Constraint text cannot mark a sync busy → tests/graph_errors.rs::sync_contention_requires_a_backend_lock
+
+- Structured store and graph failures have identical diagnostics → tests/graph_errors.rs::graph_base_failures_survive_store_operations

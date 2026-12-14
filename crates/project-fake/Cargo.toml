@@ -8,14 +8,12 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 search-memory = { path = "../search-memory" }
-store-types = { path = "../store-types" }
-graph-lookup = { path = "../graph-lookup" }
 graph-reader = { path = "../graph-reader" }
 graph-api = { path = "../graph-api" }
 graph-memory = { path = "../graph-memory" }
 search-api = { path = "../search-api" }
-shared-model = { path = "../shared-model" }
 source-api = { path = "../source-api" }
 source-memory = { path = "../source-memory" }
 tool-protocol = { path = "../tool-protocol" }
@@ -23,3 +21,4 @@ tool-protocol = { path = "../tool-protocol" }
 [dev-dependencies]
 search-api = { path = "../search-api", features = ["contracts"] }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+serde_json.workspace = true

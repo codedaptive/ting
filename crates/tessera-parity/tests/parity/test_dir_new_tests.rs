@@ -67,6 +67,12 @@ fn occupied_symlink_candidate_is_skipped_and_kept() {
     );
 }
 
+#[test]
+fn fixture_root_has_no_linked_ancestors() {
+    let root = TestDir::new("physical-parent");
+    assert_eq!(root.path, root.path.canonicalize().unwrap());
+}
+
 case_table! {
     occupied_directory_candidate_is_skipped_and_kept,
     occupied_symlink_candidate_is_skipped_and_kept,

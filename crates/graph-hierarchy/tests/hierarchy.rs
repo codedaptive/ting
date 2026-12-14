@@ -1,10 +1,8 @@
-#[path = "../../graph/tests/support/rows.rs"]
-mod support;
 #[path = "support/tree.rs"]
 mod tree;
 
 use graph_reader::GraphReader;
-use graph_reader::InMemoryGraph;
+use graph_memory::InMemoryGraph;
 use tree::hierarchy_fixture;
 use tree::stub_fan;
 

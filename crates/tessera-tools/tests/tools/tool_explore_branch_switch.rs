@@ -28,7 +28,8 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::database_path, schema::{INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY}, Store};
+use graph_data::status::{INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY};
+use ::store::{location::database_path, Store};
 use ::tool_support::project::open_indexed_project;
 
 use crate::blast_repo::BlastRepo;

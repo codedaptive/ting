@@ -9,4 +9,6 @@ graph-reader = { path = "../graph-reader" }
 shared = { path = "../shared" }
 
 [dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+graph-memory = { path = "../graph-memory" }
 serde_json.workspace = true

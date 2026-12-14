@@ -1,7 +1,7 @@
 //! `Built`: what a `Project` run left, read back as the tests assert it: the nodes, every edge, and the resolver's own
 //! answers (with the strategy and confidence each one carries).
 
-use ::resolve_base::types::ResolvedRef;
+use ::resolve_base_model::types::ResolvedRef;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Node;

@@ -16,4 +16,5 @@ strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-cpp-overloads = { path = "../resolve-cpp-overloads" }

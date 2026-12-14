@@ -1,8 +1,8 @@
 //! A Go project for the go-implements tests (fork 4fdda779, callback-synthesizer.ts:1132-1482): types and their
 //! methods, embedding edges and failed `extends` rows in a real store, files in a `MemoryContext`.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use graph_memory::MemoryGraph;
 use graph_api::{FileWrites, ReferenceReads, ReferenceWrites, ReferenceKey, StoreBatch};

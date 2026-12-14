@@ -12,8 +12,6 @@ store-kit = { path = "../store-kit" }
 store-reads = { path = "../store-reads" }
 store-revisions = { path = "../store-revisions" }
 store-row = { path = "../store-row" }
-store-schema = { path = "../store-schema" }
-store-types = { path = "../store-types" }
 store-writes = { path = "../store-writes" }
 
 [dev-dependencies]

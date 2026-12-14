@@ -40,6 +40,8 @@ pub trait LanguageResolver {
     fn name_rules<'a>(&'a self, _r: &'a UnresolvedRef, _ctx: &'a dyn ResolutionContext, _fuzzy: bool) -> NameRules<'a> {
         NameRules::default()
     }
+    /// May a unique fuzzy match answer after exact lookup misses?
+    fn allows_fuzzy(&self) -> bool { false }
     /// Can a declaration of this language participate in a fuzzy search from any language?
     fn fuzzy_target(&self, _n: &Node, _ctx: &dyn ResolutionContext) -> bool {
         true

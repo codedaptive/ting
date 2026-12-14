@@ -31,8 +31,8 @@ The [project](../tool-protocol/CONDITIONS.md#open-project) and [search](../searc
 - Absence needs a sidecar and only live definitions count → tests/cases/indexed_project_indexed_word_matches.rs::absence_needs_a_sidecar_and_only_live_definitions_count
 - A missing live row cannot prove a prefix match → tests/cases/indexed_project_indexed_word_matches.rs::a_missing_live_row_cannot_prove_a_prefix_match
 - open reports a database error for a missing index and creates no file → tests/cases/indexed_project_open.rs::no_index_is_the_database_open_failure_and_creates_nothing
-- search retries a missing sidecar and picks up a later write → tests/cases/indexed_project_search.rs::no_sidecar_is_none_until_one_is_written
-- search reports an unreadable sidecar → tests/cases/indexed_project_search.rs::a_sidecar_that_cannot_be_read_is_an_error
+- sidecar retries a missing sidecar and picks up a later write → tests/cases/indexed_project_search.rs::no_sidecar_is_none_until_one_is_written
+- sidecar reports an unreadable sidecar → tests/cases/indexed_project_search.rs::a_sidecar_that_cannot_be_read_is_an_error
 - The search ranks the exact name first and filters by kind → tests/cases/indexed_project_search_nodes.rs::the_search_ranks_the_exact_name_first_and_filters_by_kind
 - Without a readable sidecar the search still answers by name → tests/cases/indexed_project_search_nodes.rs::without_a_readable_sidecar_the_search_still_answers_by_name
 - Deprioritize config search nodes damps the name bonus and takes the path penalty once → tests/cases/indexed_project_search_nodes.rs::deprioritize_config_search_nodes_damps_the_name_bonus_and_takes_the_path_penalty_once
@@ -49,3 +49,8 @@ The [project](../tool-protocol/CONDITIONS.md#open-project) and [search](../searc
 - Deprioritize config JS limit without a config keeps the order and scores → tests/cases/indexed_project_search_nodes_js_limit_ranking.rs::deprioritize_config_js_limit_without_a_config_keeps_the_order_and_scores
 - Deprioritize config JS limit rereads the config on each call of one open project → tests/cases/indexed_project_search_nodes_js_limit_ranking.rs::deprioritize_config_js_limit_rereads_the_config_on_each_call_of_one_open_project
 - stat_index measures the database and log separately and returns zero for missing files → tests/cases/stat_index.rs::reads_the_database_and_its_wal_and_missing_files_as_empty
+
+- A newly pinned overlay can have no changed files → tests/cases/handle.rs::overlay_project
+- The indexed search contract sees documentation and project name tokens → tests/cases/handle.rs::indexed_search
+- Graph and traversal read the same Python definition → tests/cases/indexed_project_open.rs::indexed_units
+- An absent file has no definitions → tests/cases/indexed_project_open.rs::indexed_units

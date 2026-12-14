@@ -22,8 +22,8 @@ const SUGGESTIONS: usize = 3;
 pub fn find_all_symbols(project: &dyn ProjectHandle, symbol: &str) -> SymbolMatches {
     if is_nix_option_path(symbol) {
         let store = project.graph();
-        let mut hits = project.nodes_by_name(&format!("options.{symbol}"));
-        hits.extend(project.nodes_by_name(symbol));
+        let mut hits = project.reader().nodes_by_name(&format!("options.{symbol}"));
+        hits.extend(project.reader().nodes_by_name(symbol));
         match store.nodes_by_name_prefix(&format!("{symbol}."), 12) {
             Ok(prefixes) => hits.extend(prefixes),
             Err(error) => project.record_error(error),
@@ -41,13 +41,13 @@ pub fn find_all_symbols(project: &dyn ProjectHandle, symbol: &str) -> SymbolMatc
     let mut nodes = if is_qualified_symbol(symbol) {
         let packages = GoPackageReader::new(project.root());
         let package_of = |path: &str| packages.package_of(path);
-        qualified_symbol_matches(project, symbol, Some(&package_of))
+        qualified_symbol_matches(&graph_lookup::ProjectLookup(project), symbol, Some(&package_of))
     } else {
-        project.nodes_by_name(symbol)
+        project.reader().nodes_by_name(symbol)
     };
     if nodes.is_empty() {
         let mut names: Vec<String> = Vec::new();
-        for hit in SymbolLookupHost::search_nodes(project, symbol, 5) {
+        for hit in SymbolLookupHost::search_nodes(&graph_lookup::ProjectLookup(project), symbol, 5) {
             if hit.name != symbol && !names.contains(&hit.name) {
                 names.push(hit.name);
             }
@@ -64,7 +64,7 @@ pub fn find_all_symbols(project: &dyn ProjectHandle, symbol: &str) -> SymbolMatc
         return SymbolMatches { nodes, note: String::new() };
     }
     let paths: Vec<String> = nodes.iter().map(|n| n.file_path.clone()).collect();
-    let is_generated = project.generated_file_predicate(&paths);
+    let is_generated = graph_lookup::generated_files(project.graph(), &paths, |error| project.record_error(error));
     nodes.sort_by_key(|n| is_generated(&n.file_path));
     drop(is_generated);
     let places: Vec<String> =

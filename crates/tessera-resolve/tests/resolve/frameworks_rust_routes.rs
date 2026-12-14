@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use ::resolve_base::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_framework_api::FrameworkExtractionResult;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_framework_api::FrameworkResolver;

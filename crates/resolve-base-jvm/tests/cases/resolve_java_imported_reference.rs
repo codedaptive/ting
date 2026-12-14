@@ -3,7 +3,8 @@
 
 use resolve_base_jvm::resolve_java_imported_reference;
 use resolve_base_imports::extract_import_mappings;
-use resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 
 #[test]

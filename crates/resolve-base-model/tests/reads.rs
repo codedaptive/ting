@@ -40,17 +40,6 @@ fn lines_and_stems_preserve_empty_and_non_ascii_parts() {
 }
 
 #[test]
-fn memory_context_reads() {
-    use resolve_base_model::{context::MemoryContext, test_support::node};
-    use shared_model::{Language, NodeKind};
-    let mut ctx = MemoryContext::default();
-    ctx.add_node(node("m", NodeKind::Module, "Main", "app.Main", "src/main.cbl", Language::Cobol, 1));
-    ctx.add_file("src/main.cbl", "module\r\n");
-    ctx.add_disk_file("config", "x");
-    resolve_base_model::contract::resolution_context(&ctx);
-}
-
-#[test]
 fn new_resolution_preserves_inputs_and_starts_without_overrides() {
     use resolve_base_model::{test_support::uref, types::ResolvedRef};
     use shared_model::{EdgeKind, Language};
@@ -70,17 +59,14 @@ fn new_resolution_preserves_inputs_and_starts_without_overrides() {
 
 #[test]
 fn fixture_source_positions_and_declarations_are_file_specific() {
-    use resolve_base_model::{context::ResolutionContext, test_support::*};
+    use resolve_base_model::test_support::*;
+    use resolve_context_memory::context_of;
     use shared_model::{EdgeKind, Language, NodeKind};
     let make = |file| node(file, NodeKind::Function, "run", "run", file, Language::Rust, 1);
     let ctx = context_of(vec![make("a.rs"), make("b.rs")]);
     assert_eq!(declared(&ctx, "b.rs", "run"), make("b.rs"));
-    assert_eq!(ctx.get_nodes_by_name("run"), [make("a.rs"), make("b.rs")]);
     assert_eq!(make("a.rs").end_line, 11);
     assert!(make("a.rs").signature.is_none());
-    let disk = disk_context(&[("a.rs", "old".into()), ("a.rs", "new".into())]);
-    assert_eq!(disk.read_file("a.rs").as_deref(), Some("new"));
-    assert!(disk.get_all_files().is_empty());
     for (source, line, column) in [("run", 1, 0), ("\nα run run", 2, 3)] {
         let r = source_ref(source, "run", "run", "a", "a.rs", EdgeKind::Calls.into());
         assert_eq!((r.line, r.column, r.language), (line, column, Language::Rust));
@@ -89,7 +75,8 @@ fn fixture_source_positions_and_declarations_are_file_specific() {
 
 #[test]
 fn absent_fixture_declaration() {
-    use resolve_base_model::test_support::{context_of, declared};
+    use resolve_context_memory::context_of;
+    use resolve_base_model::test_support::declared;
     let error = std::panic::catch_unwind(|| declared(&context_of(vec![]), "a.rs", "missing")).unwrap_err();
     assert_eq!(error.downcast_ref::<String>().unwrap(), "a.rs: no missing");
 }

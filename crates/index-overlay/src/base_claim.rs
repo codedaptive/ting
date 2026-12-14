@@ -3,7 +3,7 @@
 use crate::overlay_error::OverlayError;
 use crate::overlay_build_key::FOLD_IN_KEY;
 use index_git::INDEXED_AT_COMMIT_KEY;
-use ::store::schema::INDEX_INCOMPLETE_KEY;
+use ::graph_data::status::INDEX_INCOMPLETE_KEY;
 use ::store::OverlayBase;
 
 /// The base's settled revision (`ClaimedBase`): reads its content revision, then its `INDEXED_AT_COMMIT_KEY`,

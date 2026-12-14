@@ -1,6 +1,3 @@
-mod memory_context_resolution;
-mod memory_context_record_supertype;
-mod memory_context_record_unresolved_supertype;
 mod file_lines;
 mod resolution_context;
 mod from_reference;

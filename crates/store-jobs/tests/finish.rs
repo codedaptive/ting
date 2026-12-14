@@ -25,3 +25,20 @@ fn only_a_valid_finish_replaces_metadata_and_clears_copy_and_incomplete_marks() 
     assert!(!copied_in(&db).unwrap());
     assert_eq!(own_completion(&db).unwrap(), IndexCompletion::Complete);
 }
+
+#[test]
+fn catch_up_preserves_the_job_count() {
+    let dir = TempDir::new("catch-up");
+    let db = Database::open_writer(&dir.join("index.db")).unwrap();
+    assert_eq!(completion(&db).unwrap(), IndexCompletion::Unrecorded);
+    assert_eq!(write_count(&db).unwrap(), 0);
+    mark_copied_in(&db, 1).unwrap();
+    record_caught_up(&db, &[("head", "new")], 2).unwrap();
+    assert!(!copied_in(&db).unwrap());
+    assert_eq!(store_reads::metadata(&db, "head").unwrap().as_deref(), Some("new"));
+    assert_eq!(write_count(&db).unwrap(), 0);
+    begin_index_job(&db, 3).unwrap();
+    assert_eq!(completion(&db).unwrap(), IndexCompletion::Incomplete);
+    finish_index_job_removing(&db, &Default::default(), &[], &[], 4).unwrap();
+    assert_eq!(completion(&db).unwrap(), IndexCompletion::Complete);
+}

@@ -10,11 +10,11 @@ impl SuspectFacts for StoreFacts<'_> {
     fn is_std_method(&self, language: &str, name: &str) -> bool {
         language
             .parse::<Language>()
-            .is_ok_and(|language| resolve::name_match::is_std_method_name(language, name))
+            .is_ok_and(|language| resolve_standard_methods::is_std_method_name(language, name))
     }
 
     fn cargo_crate_map(&self) -> Vec<(String, String)> {
-        resolve::rust::workspace_crate_map(self.context)
+        resolve_rust_roots::workspace_crate_map(self.context)
     }
 
     /// Fork `definitionsStmt`: function and method nodes with this name and language.

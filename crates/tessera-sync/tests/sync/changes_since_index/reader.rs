@@ -33,7 +33,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         };
         end_freshness_measurements();
         assert_eq!(
-            changes_since_index(&root, &reader, &options).unwrap(),
+            changes_since_index(&root, reader.path(), &options).unwrap(),
             Some(PendingChangeCounts::default())
         );
         assert_eq!(
@@ -55,7 +55,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         );
         std::fs::remove_file(root.join("gone.rs")).unwrap();
         assert_eq!(
-            changes_since_index(&root, &reader, &options).unwrap(),
+            changes_since_index(&root, reader.path(), &options).unwrap(),
             Some(PendingChangeCounts {
                 added: 1,
                 modified: 1,
@@ -74,7 +74,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             timeout: Duration::ZERO,
             ..Default::default()
         };
-        assert_eq!(changes_since_index(&root, &reader, &zero).unwrap(), None);
+        assert_eq!(changes_since_index(&root, reader.path(), &zero).unwrap(), None);
         let start = Instant::now();
         let reads = AtomicU64::new(0);
         let clock = || start + Duration::from_millis(reads.fetch_add(1, Ordering::SeqCst));
@@ -83,7 +83,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
             clock: &clock,
             ..Default::default()
         };
-        assert_eq!(changes_since_index(&root, &reader, &tiny).unwrap(), None);
+        assert_eq!(changes_since_index(&root, reader.path(), &tiny).unwrap(), None);
         end_freshness_measurements();
         assert_eq!(
             (

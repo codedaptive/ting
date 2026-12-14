@@ -5,8 +5,8 @@ use crate::frameworks_support::{hand_node, reference, store_run_with_refs};
 use ::shared_model::{EdgeKind, NodeKind, ReferenceKind};
 use crate::support::store_index::StoreIndex;
 use ::resolve_frameworks::{extract_frameworks, FrameworkRegistry};
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::Language;
 
 pub(crate) const CASES: &[crate::Case] = &[

@@ -9,12 +9,14 @@ use crate::split_lua_method_ref::split_lua_method_ref;
 pub struct LuaResolver;
 
 impl LanguageResolver for LuaResolver {
+    fn allows_fuzzy(&self) -> bool { true }
+
     fn languages(&self) -> &[Language] {
         &[Language::Lua, Language::Luau]
     }
 
     fn receiver(&self, r: &UnresolvedRef, _: &dyn ResolutionContext, search: &Searches<'_>) -> Option<ResolvedRef> {
-        search.on_member(split_lua_method_ref(&r.reference_name), true)
+        resolve_receiver::on_member(search, split_lua_method_ref(&r.reference_name), true)
     }
 
     fn library(&self, owner: &str, method: &str, r: &UnresolvedRef, candidate: &shared_model::Node) -> bool {

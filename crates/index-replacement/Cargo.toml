@@ -12,7 +12,7 @@ index-frameworks = { path = "../index-frameworks" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 index-workers = { path = "../index-workers" }
-resolve-base = { path = "../resolve-base" }
+resolve-base-resurrect = { path = "../resolve-base-resurrect" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 

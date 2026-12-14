@@ -11,7 +11,7 @@ fn timed_out_workers_keep_the_two_slots_until_they_exit() {
     let mut second = b.hold(MeasurementPhase::Hashes, true);
     assert_eq!(first.answer().unwrap(), None);
     assert_eq!(second.answer().unwrap(), None);
-    let third = || changes_since_index(&c.root, &c.db, &Default::default()).unwrap();
+    let third = || changes_since_index(&c.root, c.db.path(), &Default::default()).unwrap();
     assert_eq!(third(), None, "a third worker cannot start");
     first.release();
     second.release();
@@ -81,7 +81,7 @@ fn rit_ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
     let mut again = a.hold(MeasurementPhase::Hashes, false);
     let mut second = b.hold(MeasurementPhase::Hashes, false);
     assert_eq!(
-        changes_since_index(&c.root, &c.db, &Default::default()).unwrap(),
+        changes_since_index(&c.root, c.db.path(), &Default::default()).unwrap(),
         None
     );
     again.release();

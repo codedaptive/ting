@@ -1,6 +1,6 @@
 //! A Go call through a type assertion (fork `matchGoAssertedCall`, name-matcher.ts:26050-26068).
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, NodeKind};

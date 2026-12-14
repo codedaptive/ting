@@ -1,6 +1,6 @@
 # resolve-base-model
 
-The shared ResolutionContext checks in tests/checks/mod.rs also run in resolve-base-store/tests/graph.rs.
+The shared ResolutionContext checks in tests/checks/mod.rs run against the store and both rooted and unrooted MemoryContext fixtures.
 
 - crosses_code_boundary separates distinct code families → tests/cases/crosses_code_boundary.rs::only_distinct_code_families_cross_boundaries
 - Related languages and non-code inputs leave the boundary open → tests/cases/crosses_code_boundary.rs::only_distinct_code_families_cross_boundaries
@@ -17,26 +17,6 @@ The shared ResolutionContext checks in tests/checks/mod.rs also run in resolve-b
 - Other reference kinds are rejected → tests/cases/is_inheritance_ref.rs::only_extends_and_implements_are_inheritance
 - is_supertype_target admits type declarations → tests/cases/is_supertype_target.rs::supertypes_exclude_values_including_scala_objects
 - Values and Scala singleton modules are excluded → tests/cases/is_supertype_target.rs::supertypes_exclude_values_including_scala_objects
-- record_supertype advances the generation on every call → tests/cases/memory_context_record_supertype.rs::zut_record_supertype_changes_generation_on_each_call
-- get_supertype_nodes preserves edge order → tests/cases/memory_context_record_supertype.rs::supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped
-- An unknown target is omitted → tests/cases/memory_context_record_supertype.rs::supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped
-- record_unresolved_supertype advances the generation on every call → tests/cases/memory_context_record_unresolved_supertype.rs::zut_record_unresolved_supertype_changes_generation_on_each_call
-- get_unresolved_supertype_names sorts names and keeps sources separate → tests/cases/memory_context_record_unresolved_supertype.rs::unresolved_names_are_sorted_per_node
-- add_node preserves insertion order in name and file reads → tests/cases/memory_context_resolution.rs::node_lookups_keep_insertion_order
-- get_nodes_by_qualified_name matches the full name → tests/cases/memory_context_resolution.rs::node_lookups_keep_insertion_order
-- get_node_by_id returns the matching node → tests/cases/memory_context_resolution.rs::node_lookups_keep_insertion_order
-- add_file records readable indexed text → tests/cases/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
-- get_all_files returns sorted indexed paths → tests/cases/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
-- add_disk_file makes readable files that is_indexed_file excludes → tests/cases/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
-- read_file misses return None → tests/cases/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
-- is_directory recognizes the root and implied directories → tests/cases/memory_context_resolution.rs::a_directory_is_not_a_file_and_the_root_is_a_directory
-- file_exists excludes directories in MemoryContext → tests/cases/memory_context_resolution.rs::a_directory_is_not_a_file_and_the_root_is_a_directory
-- list_directories sorts distinct immediate children → tests/cases/memory_context_resolution.rs::subdirectories_are_listed_sorted_and_once
-- Leaves and unknown paths give an empty list → tests/cases/memory_context_resolution.rs::subdirectories_are_listed_sorted_and_once
-- shared_nodes_by_lower_name folds ASCII letters → tests/cases/memory_context_resolution.rs::zut_nodes_by_lower_name_fold_ascii_case_only
-- Non-ASCII case stays distinct → tests/cases/memory_context_resolution.rs::zut_nodes_by_lower_name_fold_ascii_case_only
-- Adding a repeated id updates the id lookup → tests/cases/memory_context_resolution.rs::replacing_an_id_keeps_both_declarations_in_the_name_and_file_indexes
-- Both declarations remain visible by file and name → tests/cases/memory_context_resolution.rs::replacing_an_id_keeps_both_declarations_in_the_name_and_file_indexes
 - shared_nodes_by_name agrees with owned reads on hits and misses → tests/cases/resolution_context.rs::shared_node_reads_default_to_the_owned_nodes_in_order
 - shared_nodes_in_file agrees with owned reads on hits and misses → tests/cases/resolution_context.rs::shared_node_reads_default_to_the_owned_nodes_in_order
 - same_language_family joins related language variants → tests/cases/same_language_family.rs::language_families_do_not_overlap
@@ -53,45 +33,27 @@ The shared ResolutionContext checks in tests/checks/mod.rs also run in resolve-b
 - stem_index groups Unicode case variants across path separators in input order → tests/reads.rs::lines_and_stems_preserve_empty_and_non_ascii_parts
 - Dotfiles keep their initial dot and multi-dot names lose only their final suffix → tests/reads.rs::lines_and_stems_preserve_empty_and_non_ascii_parts
 - No files yield no stems → tests/reads.rs::lines_and_stems_preserve_empty_and_non_ascii_parts
-- resolution_context binds exact id, name, file and qualified reads to the same declaration → tests/reads.rs::memory_context_reads
-- Missing reads return empty answers → tests/reads.rs::memory_context_reads
-- has_cobol_module recognizes a module in a COBOL file → tests/reads.rs::memory_context_reads
-- indexed_files_by_stem ignores case and returns no unrelated paths → tests/reads.rs::memory_context_reads
-- Disk-only files remain readable and outside the catalog → tests/reads.rs::memory_context_reads
-- read_lines preserves the final empty line and misses return None → tests/reads.rs::memory_context_reads
-- Directory reads return immediate children only → tests/reads.rs::memory_context_reads
-- An untouched context has generation zero and no supertype answers → tests/reads.rs::memory_context_reads
+- resolution_context binds exact id, name, file and qualified reads to the same declaration → contract::resolution_context
+- Missing reads return empty answers → contract::resolution_context
+- has_cobol_module recognizes a module in a COBOL file → contract::resolution_context
+- indexed_files_by_stem ignores case and returns no unrelated paths → contract::resolution_context
+- Disk-only files remain readable and outside the catalog → contract::resolution_context
+- read_lines preserves the final empty line and misses return None → contract::resolution_context
+- Directory reads return immediate children only → contract::resolution_context
+- An untouched context has generation zero and no supertype answers → contract::resolution_context
 - uref starts at column ten with no row, candidates or name tail → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - ResolvedRef::new retains source row, target and strategy → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - Zero, intermediate and unit confidence are preserved → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - A new resolution has no overrides, metadata, name-only flag or other targets → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - node starts without a signature and spans ten lines past the start → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
-- context_of indexes every node in order → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
-- disk_context keeps the last text per path without indexing → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - declared selects the requested file among repeated names → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - A missing declaration identifies the broken fixture → tests/reads.rs::absent_fixture_declaration
 - source_ref uses one-based lines and zero-based byte columns at the first occurrence → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - Missing text fails fixture construction → tests/reads.rs::absent_fixture_text
-# Conditions
-- Only distinct code families cross boundaries: tests/cases/crosses_code_boundary.rs::only_distinct_code_families_cross_boundaries
-- Lines split at lf or crlf and a missing file is none: tests/cases/file_lines.rs::lines_split_at_lf_or_crlf_and_a_missing_file_is_none
-- Denormalized fields are used when present: tests/cases/from_reference.rs::denormalized_fields_are_used_when_present
-- Missing or empty fields come from the from node: tests/cases/from_reference.rs::missing_or_empty_fields_come_from_the_from_node
-- An unknown from node gives empty and unknown: tests/cases/from_reference.rs::an_unknown_from_node_gives_empty_and_unknown
-- Case insensitive languages are the forks set: tests/cases/is_case_insensitive_language.rs::zut_case_insensitive_languages_are_the_forks_set
-- Only top level kinds can be imported: tests/cases/is_importable_kind.rs::only_top_level_kinds_can_be_imported
-- Only extends and implements are inheritance: tests/cases/is_inheritance_ref.rs::only_extends_and_implements_are_inheritance
-- Supertypes exclude values including scala objects: tests/cases/is_supertype_target.rs::supertypes_exclude_values_including_scala_objects
-- Record supertype changes generation on each call: tests/cases/memory_context_record_supertype.rs::zut_record_supertype_changes_generation_on_each_call
-- Supertype nodes come back in edge order and unknown ids are dropped: tests/cases/memory_context_record_supertype.rs::supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped
-- Record unresolved supertype changes generation on each call: tests/cases/memory_context_record_unresolved_supertype.rs::zut_record_unresolved_supertype_changes_generation_on_each_call
-- Unresolved names are sorted per node: tests/cases/memory_context_record_unresolved_supertype.rs::unresolved_names_are_sorted_per_node
-- Node lookups keep insertion order: tests/cases/memory_context_resolution.rs::node_lookups_keep_insertion_order
-- Indexed files are sorted and disk files are not indexed: tests/cases/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
-- A directory is not a file and the root is a directory: tests/cases/memory_context_resolution.rs::a_directory_is_not_a_file_and_the_root_is_a_directory
-- Subdirectories are listed sorted and once: tests/cases/memory_context_resolution.rs::subdirectories_are_listed_sorted_and_once
-- Nodes by lower name fold ascii case only: tests/cases/memory_context_resolution.rs::zut_nodes_by_lower_name_fold_ascii_case_only
-- Replacing an id keeps both declarations in the name and file indexes: tests/cases/memory_context_resolution.rs::replacing_an_id_keeps_both_declarations_in_the_name_and_file_indexes
-- Shared node reads default to the owned nodes in order: tests/cases/resolution_context.rs::shared_node_reads_default_to_the_owned_nodes_in_order
-- Language families do not overlap: tests/cases/same_language_family.rs::language_families_do_not_overlap
-- Cpp ranking language truth table: tests/cases/same_ranking_language.rs::zut_cpp_ranking_language_truth_table
+- admits recognizes a namespace member even without an indexed target → contract::import_strategy
+- A prefix without a dot is not a binding → contract::import_strategy
+- Import bindings apply to their declaring file only → contract::import_strategy
+- binds_namespace requires the complete namespace name → contract::import_strategy
+- resolve_via_import selects the exported declaration over a namesake at 0.9 → contract::import_strategy
+- An import preserves the reference and identifies its strategy → contract::import_strategy
+- Missing exports return no import resolution → contract::import_strategy

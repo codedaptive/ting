@@ -11,14 +11,15 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
 use ::extract::extract_language_source;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_synthesis::synthesize_store;
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
-use ::resolve::frameworks::{extract_frameworks, FrameworkRegistry, FrameworkResolver};
-use ::resolve_base::context::MemoryContext;
+use ::resolve_frameworks::{extract_frameworks, FrameworkRegistry};
+use resolve_framework_api::FrameworkResolver;
+use ::resolve_context_memory::MemoryContext;
 use std::sync::Arc;
 use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, UnresolvedReference};
 use ::store::location::DATABASE_FILENAME;
@@ -147,7 +148,7 @@ impl SynthIndex {
             _dir: dir,
         };
         let imports = JsImportResolver::new();
-        let imports: Option<&dyn ::resolve_base::driver::ImportStrategy> =
+        let imports: Option<&dyn ::resolve_base_model::driver::ImportStrategy> =
             with_imports.then_some(&imports as _);
         resolve_store_references(&resolve_store_parallel::store_writer(&index.store), &index.ctx(), imports, 1000).expect("resolve");
         index

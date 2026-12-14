@@ -42,21 +42,11 @@ pub(super) fn run_scenario(root: &Path, scenario: &str) -> StopRun {
 }
 
 fn run_with(root: &Path, inject_arg: &str, scenario: &str) -> StopRun {
-    for dir in ["tool", "bin", "state", "home"] {
+    for dir in ["state", "home"] {
         fs::create_dir_all(root.join(dir)).unwrap();
     }
-    let copies = [
-        ("tool/stop_owned.mjs", "tool/stop_owned.mjs"),
-        ("tool/stop_budget.mjs", "tool/stop_budget.mjs"),
-        ("bin/safe_path.mjs", "bin/safe_path.mjs"),
-        (
-            "cleanup/fixtures/snapshot_assoc_identity_model.mjs",
-            "tool/process_identity.mjs",
-        ),
-    ];
-    for (from, to) in copies {
-        fs::copy(manifest(from), root.join(to)).unwrap();
-    }
+    let tool = crate::cleanup::install_stop::install_stop(root);
+    fs::copy(manifest("cleanup/fixtures/snapshot_assoc_identity_model.mjs"), tool.join("process_identity.mjs")).unwrap();
     let output = Command::new("node")
         .arg(manifest("cleanup/fixtures/snapshot_assoc_stop_runner.mjs"))
         .arg(root)

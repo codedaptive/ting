@@ -1,4 +1,4 @@
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::{node, uref};
 use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_python_builtins::is_python_built_in_dropped_call;

@@ -1,0 +1,43 @@
+# Native extraction
+- rustlang::extract_with_tree retains the complete Rust source span → tests/native_trees.rs::rust_tree_and_tables
+- Rust tables agree with the flat extract API → tests/native_trees.rs::rust_tree_and_tables
+- Invalid Rust still defers to recovery → tests/native_trees.rs::rust_tree_and_tables
+- python::extract_with_tree retains the complete Python source span → tests/native_trees.rs::python_tree_and_tables
+- Python tables agree with the flat extract API → tests/native_trees.rs::python_tree_and_tables
+- Invalid Python still defers to recovery → tests/native_trees.rs::python_tree_and_tables
+
+## Existing native kernel checks
+- Row sizes match constants → ../../kernel/src/buffers.rs::tests::row_sizes_match_constants
+- Strip blanks comments keeps strings → ../../kernel/src/cfnptr.rs::tests::strip_blanks_comments_keeps_strings
+- Typedef forms → ../../kernel/src/cfnptr.rs::tests::typedef_forms
+- Init modifier backtrack → ../../kernel/src/cfnptr.rs::tests::init_modifier_backtrack
+- Dispatch backtracks segments → ../../kernel/src/cfnptr.rs::tests::dispatch_backtracks_segments
+- Field assign pairs → ../../kernel/src/cfnptr.rs::tests::field_assign_pairs
+- Alias shapes → ../../kernel/src/cfnptr.rs::tests::alias_shapes
+- Includes from raw → ../../kernel/src/cfnptr.rs::tests::includes_from_raw
+- col16 agrees with UTF-16 lengths for long lines in either order → tests/col16.rs::col16_long_lines
+- col16 panics past the last byte of a long line → tests/col16.rs::col16_long_line_past_end_panics
+- col16 panics inside a multibyte character on a long line → tests/col16.rs::col16_long_line_inside_char_panics
+- The ignored timing measurement requires a local three.min.js fixture → tests/col16.rs::col16_three_min_js
+- Strips line and block markers → ../../kernel/src/docstring.rs::tests::strips_line_and_block_markers
+- Crlf matches js reference → ../../kernel/src/docstring.rs::tests::crlf_matches_js_reference
+- Steps over only the listed kinds → ../../kernel/src/docstring.rs::tests::steps_over_only_the_listed_kinds
+- Skips the comments that trail code → ../../kernel/src/docstring.rs::tests::skips_the_comments_that_trail_code
+- Skips the comments a blank line detaches → ../../kernel/src/docstring.rs::tests::skips_the_comments_a_blank_line_detaches
+- Recognizes go directives → ../../kernel/src/docstring.rs::tests::recognizes_go_directives
+- Skips directives in the text only → ../../kernel/src/docstring.rs::tests::skips_directives_in_the_text_only
+- Collision only identity vectors → ../../kernel/src/ids.rs::tests::collision_only_identity_vectors
+- Matches known ts output → ../../kernel/src/ids.rs::tests::matches_known_ts_output
+- A parse that never ends times out → ../../kernel/src/parse_budget.rs::tests::a_parse_that_never_ends_times_out
+- A parse within its budget is unchanged → ../../kernel/src/parse_budget.rs::tests::a_parse_within_its_budget_is_unchanged
+- The deadline ends with its extraction → ../../kernel/src/parse_budget.rs::tests::the_deadline_ends_with_its_extraction
+- Normalize matches node posix → ../../kernel/src/ruby.rs::tests::normalize_matches_node_posix
+- Os bounds are sane on this platform → ../../kernel/src/stack.rs::tests::os_bounds_are_sane_on_this_platform
+- Small stack reports its own bounds → ../../kernel/src/stack.rs::tests::small_stack_reports_its_own_bounds
+- Deep braces c defer instead of crashing → ../../kernel/src/stack.rs::tests::deep_braces_c_defer_instead_of_crashing
+- Deep parens cpp rust ts python defer instead of crashing → ../../kernel/src/stack.rs::tests::deep_parens_cpp_rust_ts_python_defer_instead_of_crashing
+- Normal files are untouched by the guard → ../../kernel/src/stack.rs::tests::normal_files_are_untouched_by_the_guard
+- Latch resets between runs → ../../kernel/src/stack.rs::tests::latch_resets_between_runs
+- Utf16 cols → ../../kernel/src/textutil.rs::tests::utf16_cols
+- Init sig short and long → ../../kernel/src/textutil.rs::tests::init_sig_short_and_long
+- Generated patterns → ../../kernel/src/textutil.rs::tests::generated_patterns

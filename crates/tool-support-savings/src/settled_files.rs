@@ -10,7 +10,7 @@ use store::StateRead;
 use tool_support_answers::OneStateAnswer;
 
 /// The files `take` gives from the `body` and `used` records of `outcome`'s answer, when the read settled on an
-/// `Answer` and no overlay layer of `project` is behind its base (`ProjectHandle::stale_layer_states`); otherwise
+/// `Answer` and no overlay layer of `project` is behind its base (`graph_api::stale_layer_states`); otherwise
 /// none. An unsettled read, a failed one and the catch-up guidance print no rows, so they credit no files (server
 /// spec rule 25).
 pub fn settled_files(
@@ -20,7 +20,7 @@ pub fn settled_files(
 ) -> Vec<String> {
     match outcome {
         StateRead::Read { value: OneStateAnswer::Answer { body, used, .. }, .. }
-            if project.stale_layer_states().is_none() =>
+            if graph_api::stale_layer_states(project.graph()).is_none() =>
         {
             take(body, used)
         }

@@ -8,7 +8,7 @@ use super::reachable_json::reachable_json;
 use tool_orphans_io::{search_project, ProjectIo};
 use crate::reach::{find_reach, FolderShape};
 use tool_orphans_store::orphans_store_over;
-use ::resolve::workspace_unit;
+use ::resolve_paths::workspace_unit;
 use ::resolve_base_store::StoreContext;
 use ::tool_protocol::ProjectHandle;
 use ::shared::Node;

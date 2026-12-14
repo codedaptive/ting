@@ -1,12 +1,13 @@
 //! `create_edges`: kind promotions, fan-out and the metadata keys.
 
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef};
 use ::shared_model::{Edge, EdgeKind, Language, NodeKind, ReferenceKind};
 use resolve_gates::create_edges;
 use serde_json::json;
 
-fn kinds() -> ::resolve_base_model::context::MemoryContext {
+fn kinds() -> ::resolve_context_memory::MemoryContext {
     let n = |id: &str, kind, lang| node(id, kind, id, id, "f", lang, 1);
     context_of(vec![
         n("fn", NodeKind::Function, Language::Typescript),

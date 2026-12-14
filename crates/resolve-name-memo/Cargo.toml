@@ -16,4 +16,5 @@ resolve-type-memo = { path = "../resolve-type-memo" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }

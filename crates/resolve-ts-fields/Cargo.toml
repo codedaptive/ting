@@ -26,4 +26,5 @@ resolve-written-receiver = { path = "../resolve-written-receiver" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }
