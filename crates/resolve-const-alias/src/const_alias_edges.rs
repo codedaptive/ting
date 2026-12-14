@@ -10,8 +10,8 @@ use crate::is_fn_kind::is_fn_kind;
 use crate::is_value::is_value;
 use resolve_jsx_candidates::is_js_family;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_resolver::JsImportResolver;
 use ::shared::{is_generated_file, Edge, EdgeKind, Node, NodeKind, Provenance};
 
 /// Every TypeScript, JavaScript, TSX and JSX constant and variable, both kinds together in file path, start line and

@@ -27,7 +27,7 @@ fn method(
 
 #[test]
 fn js_match_receiver_routes_typed_calls_to_instance_methods() {
-    use ::resolve_base_model::context::MemoryContext;
+    use ::resolve_context_memory::MemoryContext;
     for language in [Language::Typescript, Language::Javascript, Language::Tsx, Language::Jsx] {
         let mut ctx = MemoryContext::default();
         ctx.add_file("use.js", "const expansion = new SemanticExpansionController();\nexpansion.intent(c);");
@@ -41,7 +41,7 @@ fn js_match_receiver_routes_typed_calls_to_instance_methods() {
 
 #[test]
 fn js_host_global_called_only_as_receiver_takes_no_project_class() {
-    use ::resolve_base_model::context::MemoryContext;
+    use ::resolve_context_memory::MemoryContext;
     let mut ctx = MemoryContext::default();
     ctx.add_file("use.ts", "let router: Router;\nrouter.back();\nhistory.back();");
     ctx.add_node(method("back", "back", "Router::back", "router.ts", Language::Typescript, 2));
@@ -56,7 +56,7 @@ fn js_host_global_called_only_as_receiver_takes_no_project_class() {
 
 #[test]
 fn js_host_global_name_the_file_declares_is_typed() {
-    use ::resolve_base_model::context::MemoryContext;
+    use ::resolve_context_memory::MemoryContext;
     let mut ctx = MemoryContext::default();
     ctx.add_file("use.ts", "let router: Router;\nhistory: Router;\nhistory.back();");
     ctx.add_node(method("back", "back", "Router::back", "router.ts", Language::Typescript, 2));

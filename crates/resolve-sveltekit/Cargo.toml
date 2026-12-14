@@ -6,7 +6,7 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-framework-href = { path = "../resolve-framework-href" }
 resolve-framework-route-table = { path = "../resolve-framework-route-table" }
 resolve-framework-sveltekit-router = { path = "../resolve-framework-sveltekit-router" }
@@ -15,4 +15,5 @@ serde_json.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }

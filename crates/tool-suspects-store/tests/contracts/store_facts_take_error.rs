@@ -1,5 +1,5 @@
 use crate::test_reads::FakeReads;
-use resolve_base::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use store::{GraphError, StoreError};
 use tool_suspects_rank::SuspectFacts;
 use tool_suspects_store::StoreFacts;

@@ -15,3 +15,6 @@ resolve-scope-data = { path = "../resolve-scope-data" }
 resolve-visibility = { path = "../resolve-visibility" }
 shared-model = { path = "../shared-model" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

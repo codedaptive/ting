@@ -5,10 +5,10 @@
 
 use ::source_model::detect_language;
 use ::extract::extract_file;
-use ::resolve_base::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;

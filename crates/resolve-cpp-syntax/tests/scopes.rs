@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_cpp_syntax::*;
 
 #[test]

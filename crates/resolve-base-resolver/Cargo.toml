@@ -17,5 +17,6 @@ resolve-base-python = { path = "../resolve-base-python" }
 shared = { path = "../shared" }
 
 [dev-dependencies]
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support", "contracts"] }
+resolve-context-memory = { path = "../resolve-context-memory" }
 serde_json.workspace = true

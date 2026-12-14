@@ -1,4 +1,4 @@
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Language, Node, NodeKind};
 use graph_api::{FileWrites, GraphError, StoreBatch, TopLevelSignatureReads};
 use graph_memory::MemoryGraph;
@@ -99,7 +99,7 @@ fn aliases_link_functions_but_not_cycles_or_calls() {
     }
     let db = MemoryGraph::default();
     db.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
-    let ctx = resolve_base::test_support::context_of(nodes);
+    let ctx = resolve_context_memory::context_of(nodes);
     let edges = const_alias_edges(&StoreSynthesisGraph::new(&db), &ctx);
     assert_eq!(edges.len(), 1);
     assert_eq!((edges[0].source.as_str(), edges[0].target.as_str()), ("alias", "run"));

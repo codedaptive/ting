@@ -1,7 +1,7 @@
 //! Groups 1-7: StoreContext's indexed-first answers over the real Store catalogue.
 
 use super::{disk_probes, file_exists_hits, indexed};
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::{MemoBounds, StoreContext};
 
 pub(crate) const CASES: &[crate::Case] = &[

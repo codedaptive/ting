@@ -1,8 +1,9 @@
 //! `resolve_object_literal_member`: a member found by containment (fork name-matcher.ts:15431-15479).
 
 use resolve_base_objects::resolve_object_literal_member;
-use resolve_base_model::context::MemoryContext;
-use resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::MemoryContext;
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use resolve_base_model::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 

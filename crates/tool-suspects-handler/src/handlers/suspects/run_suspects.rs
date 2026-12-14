@@ -4,7 +4,7 @@ use super::{SuspectsArgs, SuspectsFormat};
 use tool_suspects_rank::{Suspect, SuspectOptions};
 use tool_suspects_report::{format_suspects, suspects_json_text};
 use tool_suspects_store::find_suspects;
-use resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use store::{EdgeReads, NodeReads, StoreError};
 
 /// The body of the fork's `suspectsTool.handle` for checked `args`: the ranked suspects (`find_suspects`, at most

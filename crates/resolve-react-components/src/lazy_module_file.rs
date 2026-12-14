@@ -1,8 +1,8 @@
 //! `lazy_module_file`: the file a lazily loaded module is (4fdda779 frameworks/react.ts:474-483).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::resolve_import_path;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_paths_import::resolve_import_path;
+use ::resolve_base_config::ProjectConfig;
 use ::shared::Language;
 
 use resolve_react_bindings::script_language;

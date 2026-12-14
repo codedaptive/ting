@@ -7,7 +7,7 @@
 //! (callback-synthesizer.ts:3705-3745, sveltekit-synthesizer.ts:47-163, registered :5370, :5438-5439).
 
 use ::resolve_frameworks::FrameworkRegistry;
-use ::resolve_base::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::shared_model::{Edge, EdgeKind, NodeKind, Provenance};
 
 use crate::support::synth_index::{metadata_json, SynthIndex};

@@ -1,6 +1,6 @@
 use graph_api::{FileWrites, StoreBatch};
 use graph_memory::MemoryGraph;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use serde_json::json;
 
 #[test]

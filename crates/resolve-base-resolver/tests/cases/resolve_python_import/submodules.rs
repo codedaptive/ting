@@ -36,7 +36,7 @@ fn zut_python_chase_submodules_and_package_bound_names_resolve_distinctly() {
     }
 }
 
-pub(super) fn assert_module_member(ctx: &resolve_base_model::context::MemoryContext, r: &resolve_base_model::types::UnresolvedRef, id: &str) {
+pub(super) fn assert_module_member(ctx: &resolve_context_memory::MemoryContext, r: &resolve_base_model::types::UnresolvedRef, id: &str) {
     let found = JsImportResolver::new().resolve_via_import(r, ctx);
     assert_eq!(found.map(|r| (r.target_node_id, r.confidence, r.resolved_by)),
         Some((id.to_string(), 0.85, resolve_base_model::types::ResolvedBy::Import)));

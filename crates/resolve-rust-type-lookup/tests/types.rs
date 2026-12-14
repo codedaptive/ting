@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_language_fake::call;
 use resolve_rust_context::RustCx;
 use resolve_rust_type_lookup::*;

@@ -8,9 +8,9 @@
 
 use crate::support::e2e::{at, Graph};
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{node, uref};
-use ::resolve_base::types::ResolvedBy;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, NodeKind};
 
 fn cfml_build_url(file: &str, text: &str, language: Language, line: u32) -> Option<(String, ResolvedBy, f64)> {

@@ -4,7 +4,7 @@ use resolve_base_snapshot::{
     changed_module_configs, module_config_digest, module_config_snapshot,
     parse_module_config_snapshot, resolved_module_config_snapshot,
 };
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 
 use crate::module_config_snapshot::{cargo_fixture, cargo_fixture_stamp, CARGO_CORE, CARGO_ROOT};
 

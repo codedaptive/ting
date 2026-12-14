@@ -2,8 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_config::ProjectConfig;
 
 use crate::exported_component_in::exported_component_in;
 use crate::lazy_module_file::lazy_module_file;

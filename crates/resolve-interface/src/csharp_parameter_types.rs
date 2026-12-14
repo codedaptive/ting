@@ -6,7 +6,7 @@ use crate::csharp_parameter_list::csharp_parameter_list;
 use crate::normalize_csharp_type::normalize_csharp_type;
 use crate::split_parameters::split_parameters;
 use crate::top_level_index::top_level_index;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::Node;
 
 /// The modifiers written before a parameter's type; `this`, `params` and `scoped` are no part of the type.

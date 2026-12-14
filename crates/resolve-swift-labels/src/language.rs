@@ -9,6 +9,8 @@ use resolve_receiver_words::split_method_ref;
 pub struct SwiftResolver<'a>(pub &'a resolve_type_memo::SwiftMemo);
 
 impl LanguageResolver for SwiftResolver<'_> {
+    fn allows_fuzzy(&self) -> bool { true }
+
     fn languages(&self) -> &[Language] {
         &[Language::Swift]
     }
@@ -35,7 +37,7 @@ impl LanguageResolver for SwiftResolver<'_> {
     }
 
     fn receiver(&self, r: &UnresolvedRef, _: &dyn ResolutionContext, search: &Searches<'_>) -> Option<ResolvedRef> {
-        search.on_member(split_method_ref(&r.reference_name), false)
+        resolve_receiver::on_member(search, split_method_ref(&r.reference_name), false)
     }
 
     fn extension(&self, n: &shared_model::Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {

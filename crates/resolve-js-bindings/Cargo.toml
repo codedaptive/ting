@@ -18,4 +18,5 @@ shared-model = { path = "../shared-model" }
 strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }

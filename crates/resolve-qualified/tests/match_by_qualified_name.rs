@@ -1,6 +1,7 @@
 //! Qualified-name matching: exact hit, same-file preference, partial match at a scope boundary.
 
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_go_memo::GoMemo;

@@ -4,7 +4,8 @@ use std::collections::BTreeSet;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use super::{MemoryContext, ResolutionContext};
+use crate::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
 use ::shared_model::Node;
 
 impl MemoryContext {
@@ -50,15 +51,21 @@ impl ResolutionContext for MemoryContext {
     }
 
     fn read_file(&self, path: &str) -> Option<String> {
+        *self.reads.lock().unwrap().entry(path.to_owned()).or_default() += 1;
         self.disk.get(path).cloned()
     }
 
     fn file_exists(&self, path: &str) -> bool {
-        self.disk.contains_key(path)
+        (!self.confined || !resolve_base_paths::escapes_root(path))
+            && (self.disk.contains_key(path) || self.dirs.contains(path))
+    }
+
+    fn project_root(&self) -> Option<std::path::PathBuf> {
+        self.root.clone()
     }
 
     fn is_directory(&self, path: &str) -> bool {
-        path.is_empty()
+        path.is_empty() || self.dirs.contains(path)
             || self.disk.keys().any(|f| {
                 f.strip_prefix(path)
                     .is_some_and(|rest| rest.starts_with('/'))

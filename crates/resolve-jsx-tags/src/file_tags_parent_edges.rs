@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::resolve_base::types::crosses_code_boundary;
+use ::resolve_base_model::types::crosses_code_boundary;
 use ::shared::{Edge, Node};
 
 use crate::file_tags::FileTags;

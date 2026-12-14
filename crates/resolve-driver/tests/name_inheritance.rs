@@ -2,7 +2,7 @@
 //! name gets the other type of that name the fork's `otherSupertypeNamed` picks (name-matcher.ts 29354). Driven through
 //! the public `match_reference` only.
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::{ResolvedRef, UnresolvedRef};

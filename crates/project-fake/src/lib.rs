@@ -11,7 +11,7 @@ pub struct FakeProject {
     /// Optional lifetime token released when the last project reference goes away.
     pub guard: Option<Box<dyn Send + Sync>>,
     pub index: graph_memory::MemoryGraph,
-    pub context: resolve_base_model::context::MemoryContext,
+    pub context: resolve_context_memory::MemoryContext,
 }
 
 impl ProjectHandle for FakeProject {

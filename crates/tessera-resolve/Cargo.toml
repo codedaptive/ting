@@ -6,6 +6,14 @@ publish.workspace = true
 
 [dev-dependencies]
 graph-api = { path = "../graph-api" }
+resolve-base-aliases = { path = "../resolve-base-aliases" }
+resolve-base-config = { path = "../resolve-base-config" }
+resolve-base-exports = { path = "../resolve-base-exports" }
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-base-paths-import = { path = "../resolve-base-paths-import" }
+resolve-base-resolver = { path = "../resolve-base-resolver" }
+resolve-base-snapshot = { path = "../resolve-base-snapshot" }
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-test-project = { path = "../resolve-test-project" }
 resolve-base-store = { path = "../resolve-base-store" }
 extract = { path = "../extract" }
@@ -18,7 +26,6 @@ index-status = { path = "../index-status" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 regex.workspace = true
-resolve-base = { path = "../resolve-base", features = ["test-support"] }
 resolve-const-alias = { path = "../resolve-const-alias" }
 resolve-driver = { path = "../resolve-driver" }
 resolve-framework-api = { path = "../resolve-framework-api" }

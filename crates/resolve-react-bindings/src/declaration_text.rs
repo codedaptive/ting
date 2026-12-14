@@ -1,9 +1,9 @@
 //! `declaration_text`: a declarator's own source text (4fdda779 frameworks/react.ts:832-840).
 
-use ::resolve_base::context::{file_lines, ResolutionContext};
+use ::resolve_base_model::context::{file_lines, ResolutionContext};
 use ::shared::Node;
 
-use ::resolve_base::source_text::rust_byte_column;
+use ::resolve_base_text::rust_byte_column;
 
 /// The node's lines, the last cut at its end column (when it has one) and the first from its start column: `B =
 /// lazy(…)` in `const A = lazy(…), B = lazy(…)`. Columns count UTF-16 units, as the fork's do. Empty when the file

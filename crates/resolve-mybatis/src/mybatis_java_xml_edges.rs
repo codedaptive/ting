@@ -8,7 +8,7 @@
 use std::collections::{HashMap, HashSet};
 
 use resolve_synthesis_graph::SynthesisGraph;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 pub fn mybatis_java_xml_edges(graph: &dyn SynthesisGraph, _ctx: &dyn ResolutionContext) -> Vec<Edge> {

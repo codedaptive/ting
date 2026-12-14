@@ -4,7 +4,7 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use crate::go_types_outside::GoOutside;
 use crate::go_types_own_methods::GoOwnMethods;
 use resolve_synthesis_graph::SynthesisGraph;

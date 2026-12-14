@@ -10,8 +10,9 @@ shared-model = { path = "../shared-model" }
 serde_json.workspace = true
 
 [features]
-contracts = []
+contracts = ["test-support"]
 test-support = []
 
 [dev-dependencies]
-resolve-base-model = { path = ".", features = ["test-support", "contracts"] }
+resolve-base-model = { path = ".", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }

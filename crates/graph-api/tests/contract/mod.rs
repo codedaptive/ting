@@ -17,6 +17,7 @@ pub use signatures::*;
 pub use sync::*;
 
 /// Distinguish identical pending rows and commit their outcomes with the surviving edge.
+/// Supply a writer that refuses the two distinct edges at lines 2 and 3 together.
 pub fn commit_resolution(graph: &(impl crate::IndexRead + crate::FileWrites), commit: &crate::CommitResolution<'_>) {
     use fixtures::{edge, node, reference};
     let r = reference("run");
@@ -29,6 +30,13 @@ pub fn commit_resolution(graph: &(impl crate::IndexRead + crate::FileWrites), co
     let rows = pending();
     let id = rows[0].row_id.unwrap();
     let e = edge("a", "b", 2);
+    // The failed transaction requests all three mutations. No prefix may become visible.
+    let revision = graph.content_revision().unwrap();
+    assert!(commit(&[e.clone(), edge("a", "b", 3)], &[id], &rows[1..2]).is_err());
+    assert_eq!(pending(), rows);
+    assert!(graph.failed_references_named(&["run"]).unwrap().is_empty());
+    assert!(graph.edges_out("a", &[]).unwrap().is_empty());
+    assert_eq!(graph.content_revision().unwrap(), revision);
     let report = commit(&[e.clone(), e.clone()], &[id, id], &rows[1..2]).unwrap();
     assert_eq!((report.written.edges, report.written.duplicate_edges), (1, 1));
     assert_eq!((report.deleted, report.parked), (1, 1));

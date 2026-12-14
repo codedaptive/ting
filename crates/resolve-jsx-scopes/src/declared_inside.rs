@@ -1,7 +1,7 @@
 //! `declared_inside`: what a tag renders when its parent binds the name itself (4fdda779
 //! callback-synthesizer.ts:2286-2297).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::Node;
 
 use resolve_jsx_candidates::is_jsx_child_kind;

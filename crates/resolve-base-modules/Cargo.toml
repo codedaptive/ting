@@ -10,4 +10,4 @@ resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-paths = { path = "../resolve-base-paths" }
 
 [dev-dependencies]
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }

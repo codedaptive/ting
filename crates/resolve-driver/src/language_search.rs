@@ -26,23 +26,24 @@ pub fn match_reference(
     go: &GoMemo,
     imports: &JsImportResolver,
 ) -> Option<ResolvedRef> {
-    let languages: &[&dyn LanguageResolver] = &[
-        &resolve_php_receiver::PhpResolver { swift, exact },
-        &resolve_csharp_receiver::CsharpResolver { swift, exact },
-        &resolve_lua_receiver::LuaResolver,
-        &resolve_jvm_receiver::JvmResolver { swift, exact },
-        &resolve_dart_members::DartResolver { exact },
-        &resolve_rust_receivers::RustResolver { rust, swift },
-        &resolve_cfml::CfmlResolver(exact),
-        &resolve_swift_labels::SwiftResolver(swift),
-        &resolve_pascal_calls::PascalResolver,
-        &resolve_ruby_scope::RubyResolver { memo: &exact.ruby },
-        &resolve_vbnet::VbResolver,
-        &resolve_objc::ObjcResolver { swift },
-        &resolve_go_calls::GoResolver { go },
-        &resolve_python_attributes::PythonResolver { swift, exact },
-        &resolve_ts_fields::ScriptResolver { exact, swift, imports },
-    ];
+    let cpp = resolve_cpp_using::CppDeclaredMemos {
+        templates: &Default::default(), usings: &Default::default(), bases: &Default::default(),
+        renames: &Default::default(), includers: &Default::default(), macros: &Default::default(), imports,
+    };
+    crate::registry::with_languages(swift, rust, exact, go, cpp, |languages| {
+        ordinary(r, ctx, swift, exact, go, languages)
+    })
+}
+
+/// Run the common strategies with the same language rules that checked direct calls.
+pub(crate) fn ordinary(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    exact: &ExactNameMemo,
+    go: &GoMemo,
+    languages: &[&dyn LanguageResolver],
+) -> Option<ResolvedRef> {
     let by_name = |name: &UnresolvedRef| match_by_exact_name(name, ctx, languages, exact, go);
     let fuzzy = |name: &UnresolvedRef| match_fuzzy(name, ctx, languages, go);
     let types = resolve_method_on_type::TypeSearch {

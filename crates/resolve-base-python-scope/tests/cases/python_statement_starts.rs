@@ -1,5 +1,5 @@
 use resolve_base_python_scope::python_statement_starts;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 
 // Fork name-matcher.ts:567-589: brackets and backslashes continue statements, but quoted brackets do not.
 #[test]

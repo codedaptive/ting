@@ -2,8 +2,8 @@
 //! public surface: `local_export_aliases` (fork `extractLocalExportAliases`) and `default_export_binding`
 //! (fork `defaultExportBinding`).
 
-use ::resolve_base::default_export_binding;
-use ::resolve_base::local_export_aliases;
+use ::resolve_base_exports::default_export_binding;
+use ::resolve_base_exports::local_export_aliases;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("local_export_aliases_pairs_each_exported_name_with_its_local_name", || {

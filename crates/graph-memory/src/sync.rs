@@ -37,7 +37,7 @@ impl SyncReads for MemoryGraph {
     fn has_synthesized_edges_touching_file(&self, path: &str) -> Result<bool> {
         let rows = self.rows();
         let ids: BTreeSet<_> = rows.nodes.iter().filter(|(_, n)| n.file_path == path).map(|(_, n)| &n.id).collect();
-        Ok(rows.edges.iter().any(|(_, e)| is_synthesized(e) && (ids.contains(&e.source) || ids.contains(&e.target))))
+        Ok(rows.edges.iter().any(|(_, e)| is_synthesized(e.metadata.as_ref()) && (ids.contains(&e.source) || ids.contains(&e.target))))
     }
 
     fn was_synthesis_input(&self, path: &str) -> Result<bool> {
@@ -49,7 +49,7 @@ impl SynthesisWrites for MemoryGraph {
     fn replace_synthesized_edges(&self, edges: &[Edge], input_files: &[&str]) -> Result<SynthesisReplaceReport> {
         self.commit(|rows| {
             let before = rows.edges.len();
-            rows.edges.retain(|(_, edge)| !is_synthesized(edge));
+            rows.edges.retain(|(_, edge)| !is_synthesized(edge.metadata.as_ref()));
             let removed_edges = before - rows.edges.len();
             if removed_edges > 0 {
                 rows.content = rows.revision;

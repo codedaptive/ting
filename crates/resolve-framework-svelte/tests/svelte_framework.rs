@@ -1,5 +1,5 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};

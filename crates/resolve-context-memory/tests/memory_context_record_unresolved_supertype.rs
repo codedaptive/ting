@@ -1,6 +1,7 @@
 //! Recorded unresolved supertype names read back through the trait.
 
-use resolve_base_model::context::{MemoryContext, ResolutionContext};
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
 
 #[test]
 fn zut_record_unresolved_supertype_changes_generation_on_each_call() {

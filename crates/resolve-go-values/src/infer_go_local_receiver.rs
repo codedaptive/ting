@@ -6,7 +6,7 @@ use resolve_receiver_patterns::normalize_inferred_type_name;
 use resolve_go_declarations::GoDecl;
 use resolve_go_syntax::{go_named_type, go_value_is_call};
 use resolve_go_types::go_written_type;
-use resolve_go_values::{go_asserted_local_type, go_declared_value_type};
+use crate::{go_asserted_local_type, go_declared_value_type};
 use resolve_go_qualifiers::go_ref_local_decl;
 use resolve_go_memo::GoMemo;
 use resolve_base_model::context::ResolutionContext;
@@ -24,7 +24,7 @@ use resolve_base_model::types::UnresolvedRef;
 /// - else the declaration patterns (`infer_local_receiver_reading`), which set `raw` and `line`.
 ///
 /// A declared or valued type answers after its qualifier: `PassiveClock` for `clock.PassiveClock`.
-pub(crate) fn infer_go_local_receiver(
+pub fn infer_go_local_receiver(
     receiver: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,

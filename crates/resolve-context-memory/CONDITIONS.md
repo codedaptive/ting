@@ -1,0 +1,42 @@
+# resolve-context-memory
+
+- record_supertype advances the generation on every call → tests/memory_context_record_supertype.rs::zut_record_supertype_changes_generation_on_each_call
+- get_supertype_nodes preserves edge order → tests/memory_context_record_supertype.rs::supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped
+- An unknown target is omitted → tests/memory_context_record_supertype.rs::supertype_nodes_come_back_in_edge_order_and_unknown_ids_are_dropped
+- record_unresolved_supertype advances the generation on every call → tests/memory_context_record_unresolved_supertype.rs::zut_record_unresolved_supertype_changes_generation_on_each_call
+- get_unresolved_supertype_names sorts names and keeps sources separate → tests/memory_context_record_unresolved_supertype.rs::unresolved_names_are_sorted_per_node
+- add_node preserves insertion order in name and file reads → tests/memory_context_resolution.rs::node_lookups_keep_insertion_order
+- get_nodes_by_qualified_name matches the full name → tests/memory_context_resolution.rs::node_lookups_keep_insertion_order
+- get_node_by_id returns the matching node → tests/memory_context_resolution.rs::node_lookups_keep_insertion_order
+- add_file records readable indexed text → tests/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
+- get_all_files returns sorted indexed paths → tests/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
+- add_disk_file makes readable files that is_indexed_file excludes → tests/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
+- read_file misses return None → tests/memory_context_resolution.rs::indexed_files_are_sorted_and_disk_files_are_not_indexed
+- is_directory recognizes the root and implied directories → tests/memory_context_resolution.rs::a_directory_is_not_a_file_and_the_root_is_a_directory
+- file_exists excludes directories in MemoryContext → tests/memory_context_resolution.rs::a_directory_is_not_a_file_and_the_root_is_a_directory
+- list_directories sorts distinct immediate children → tests/memory_context_resolution.rs::subdirectories_are_listed_sorted_and_once
+- Leaves and unknown paths give an empty list → tests/memory_context_resolution.rs::subdirectories_are_listed_sorted_and_once
+- shared_nodes_by_lower_name folds ASCII letters → tests/memory_context_resolution.rs::zut_nodes_by_lower_name_fold_ascii_case_only
+- Non-ASCII case stays distinct → tests/memory_context_resolution.rs::zut_nodes_by_lower_name_fold_ascii_case_only
+- Adding a repeated id updates the id lookup → tests/memory_context_resolution.rs::replacing_an_id_keeps_both_declarations_in_the_name_and_file_indexes
+- Both declarations remain visible by file and name → tests/memory_context_resolution.rs::replacing_an_id_keeps_both_declarations_in_the_name_and_file_indexes
+- context_of indexes every node in order → tests/reads.rs::builders_preserve_order_and_last_disk_text
+- disk_context keeps the last text per path without indexing → tests/reads.rs::builders_preserve_order_and_last_disk_text
+- rooted_disk preserves the supplied root → tests/disk.rs::disk_paths_distinguish_existence_from_readability
+- Explicit directories exist without a file → tests/disk.rs::disk_paths_distinguish_existence_from_readability
+- Outside text can be read but fails the existence check → tests/disk.rs::disk_paths_distinguish_existence_from_readability
+- A rooted disk satisfies the shared resolution reads with indexed nodes and loose files → tests/disk.rs::disk_fixture_reads_the_index_and_loose_files
+- Recording a missing supertype changes its generation and visible names → tests/disk.rs::disk_fixture_reads_the_index_and_loose_files
+- MemoryContext satisfies the shared graph reads → tests/reads.rs::memory_context_reads
+- graph with no inputs is empty → tests/reads.rs::indexed_graph_connects_supplied_declarations
+- graph indexes supplied source text → tests/reads.rs::indexed_graph_connects_supplied_declarations
+- graph resolves supertype edges by id → tests/reads.rs::indexed_graph_connects_supplied_declarations
+- An unindexed parent is recorded by name → tests/reads.rs::indexed_graph_connects_supplied_declarations
+- Default contexts have no root → tests/disk.rs::root_and_read_counts_are_independent_of_existence_checks
+- with_root preserves ordinary file existence → tests/disk.rs::root_and_read_counts_are_independent_of_existence_checks
+- reads starts at zero → tests/disk.rs::root_and_read_counts_are_independent_of_existence_checks
+- reads counts hits and misses separately by path → tests/disk.rs::root_and_read_counts_are_independent_of_existence_checks
+- BoundImport satisfies the import strategy contract → tests/reads.rs::namespace_imports_select_indexed_exports
+- A named binding is not a namespace → tests/reads.rs::named_imports_require_a_target_and_can_skip_admission
+- A missing target id cannot supply an answer → tests/reads.rs::named_imports_require_a_target_and_can_skip_admission
+- Disabling admission leaves explicit lookup and its confidence intact → tests/reads.rs::named_imports_require_a_target_and_can_skip_admission

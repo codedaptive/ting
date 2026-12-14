@@ -27,6 +27,8 @@ path = "tests/server/partial_index_one_listing.rs"
 cli = { path = "../cli" }
 
 [dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-store-parallel = { path = "../resolve-store-parallel" }
 resolve-base-store = { path = "../resolve-base-store" }
 source-files-limits = { path = "../source-files-limits" }
@@ -61,7 +63,6 @@ index-project = { path = "../index-project" }
 index-search = { path = "../index-search" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-resolve-base = { path = "../resolve-base" }
 resolve-driver = { path = "../resolve-driver" }
 resolve-frameworks = { path = "../resolve-frameworks" }
 resolve-store-driver = { path = "../resolve-store-driver" }

@@ -9,7 +9,7 @@ fn segs(path: &str) -> Vec<String> {
 
 #[test]
 fn path_module_walks_down_and_back_to_crate_root() {
-    let mut ctx = ::resolve_base_model::context::MemoryContext::default();
+    let mut ctx = ::resolve_context_memory::MemoryContext::default();
     ctx.add_file("Cargo.toml", "[package]\nname = \"app\"\n");
     ctx.add_file("src/lib.rs", "#[path = \"x/other.rs\"] mod foo;\npub fn top() {}\n");
     ctx.add_file("src/x/other.rs", "pub fn bar() {}\nfn call() { super::top(); crate::top(); }\n");

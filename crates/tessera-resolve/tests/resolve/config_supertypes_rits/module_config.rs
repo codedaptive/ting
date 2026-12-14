@@ -6,7 +6,7 @@ use super::{fixture::Indexed, symbol};
 use ::index_project::sync_project_with_store;
 use ::index_types::{IndexOptions, ResolutionOutcome};
 use ::index_sync::SyncResult;
-use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
+use ::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY;
 use ::shared_model::{Edge, EdgeKind};
 use ::watcher::ChangeSet;
 

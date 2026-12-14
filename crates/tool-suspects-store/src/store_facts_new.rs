@@ -1,7 +1,7 @@
 //! `StoreFacts::new`: facts over one store and one project, with no error kept yet.
 
 use super::StoreFacts;
-use resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use std::cell::RefCell;
 use store::NodeReads;
 

@@ -15,7 +15,7 @@ use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
 use shared::test_repo::TempDir;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
-use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
+use ::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use ::store_handle::Store;
 use ::graph_data::StoreBatch;

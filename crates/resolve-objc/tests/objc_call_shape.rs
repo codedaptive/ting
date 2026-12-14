@@ -1,4 +1,4 @@
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::uref;
 use ::shared_model::{EdgeKind, Language, ReferenceKind};
 use resolve_objc::{ObjcShape, objc_call_shape};

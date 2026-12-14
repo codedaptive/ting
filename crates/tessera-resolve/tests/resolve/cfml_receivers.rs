@@ -4,8 +4,9 @@
 //! (`shared_nodes_by_lower_name`, in `component_by_name`).
 
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::context::{MemoryContext, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 fn node(kind: NodeKind, name: &str, qualified: &str, file: &str, language: Language, start: u32, end: u32) -> Node {

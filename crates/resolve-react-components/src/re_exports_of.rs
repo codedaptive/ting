@@ -1,9 +1,9 @@
 //! `re_exports_of`: a barrel's re-exports, JS/TS or Python, read as the fork's context reads them (4fdda779
 //! index.ts:1259-1279).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_text::extract_re_exports;
-use ::resolve_base::types::ReExport;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_imports::extract_re_exports;
+use ::resolve_base_model::types::ReExport;
 use ::shared::Language;
 
 /// The re-exports of `file_path`, parsed in the barrel's own language: TypeScript for a JS-family file (`.d.ts`,

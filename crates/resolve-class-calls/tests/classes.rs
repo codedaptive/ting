@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_class_calls::ClassSearch;
 use resolve_class_calls::{class_strategy_method, find_own_method, inherited_class_method, reachable_classes};
 use resolve_language_fake::{call, graph_node, LocalNames};

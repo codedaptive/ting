@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use resolve_go_implements::go_implements_edges;
 use resolve_go_method_contains::go_method_contains_edges;
 use resolve_synthesis_graph::{StagedSynthesisGraph, SynthPass, SynthesisGraph, is_manual_mock_path};
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{is_test_path, Edge, Language};
 
 /// The fork's Go pre-passes, run in order before SYNTH_PASSES (4fdda779 callback-synthesizer.ts:5345-5351,

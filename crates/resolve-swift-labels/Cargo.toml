@@ -12,6 +12,7 @@ resolve-base-text = { path = "../resolve-base-text" }
 resolve-call-syntax = { path = "../resolve-call-syntax" }
 resolve-go-memo = { path = "../resolve-go-memo" }
 resolve-language-api = { path = "../resolve-language-api" }
+resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
 resolve-swift-call-shape = { path = "../resolve-swift-call-shape" }
 resolve-swift-calls = { path = "../resolve-swift-calls" }
@@ -23,4 +24,5 @@ resolve-visibility = { path = "../resolve-visibility" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

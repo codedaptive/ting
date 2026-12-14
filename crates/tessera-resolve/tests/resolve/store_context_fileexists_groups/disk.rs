@@ -1,7 +1,7 @@
 //! Groups 8-11: root-relative disk reads, lexical guards, unguarded reads and root identity.
 
 use super::indexed;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
 use std::path::PathBuf;
 

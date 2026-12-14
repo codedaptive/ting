@@ -1,5 +1,6 @@
 //! Callbacks for reference resolution.
 
+mod go_member_function_ref;
 mod owner_type_call_edges;
 mod resolve_function_ref;
 mod swift_implicit_self_methods;

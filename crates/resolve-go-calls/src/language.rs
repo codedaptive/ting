@@ -6,7 +6,7 @@ use resolve_language_api::{LanguageResolver, Searches};
 use shared_model::Language;
 use resolve_go_memo::GoMemo;
 use resolve_receiver_words::split_method_ref;
-use crate::go_field_chain_call::go_field_chain_call;
+use resolve_go_values::go_field_chain_call;
 /// Select the searches used by Go references.
 pub struct GoResolver<'a> {
     pub go: &'a resolve_go_memo::GoMemo,

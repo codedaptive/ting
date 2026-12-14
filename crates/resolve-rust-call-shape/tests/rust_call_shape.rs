@@ -1,6 +1,6 @@
 //! Original-text location, UTF-16 coordinates, continuation bounds, and the Rust-only call-shape gate.
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use resolve_language_fake::call;
 use ::shared_model::{EdgeKind, Language};
 use resolve_rust_call_shape::{RustCallShapeKind, rust_call_shape};

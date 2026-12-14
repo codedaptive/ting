@@ -13,3 +13,6 @@ resolve-framework-syntax = { path = "../resolve-framework-syntax" }
 resolve-scope-data = { path = "../resolve-scope-data" }
 shared-model = { path = "../shared-model" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

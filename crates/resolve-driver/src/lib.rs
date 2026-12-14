@@ -23,3 +23,4 @@ mod visible_name_match;
 pub use reference_resolver::ReferenceResolver;
 mod language_search;
 pub use language_search::match_reference;
+mod registry;

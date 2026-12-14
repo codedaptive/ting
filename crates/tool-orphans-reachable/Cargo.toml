@@ -5,12 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-paths = { path = "../resolve-paths" }
 tool-protocol = { path = "../tool-protocol" }
 resolve-base-store = { path = "../resolve-base-store" }
 graph = { path = "../graph" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }

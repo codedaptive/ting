@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use ::shared_model::Node;
 use std::sync::atomic::Ordering;
 
-/// The in-memory implementation of `ResolutionContext`, for tests and for tools that already hold the graph. Build it
+/// The in-memory implementation of `ResolutionContext`, for resolver tests. Build it
 /// with `add_node`, `add_file` and `add_disk_file`; record resolved supertype edges and unresolved supertype names
 /// with `record_supertype` and `record_unresolved_supertype` (they take `&self`, so a resolver can hold the context). Directories are implied by file paths. It does not invent file
 /// nodes: add a `NodeKind::File` node where one is wanted. Its supertype generation starts at 0 and goes up by one at
@@ -14,6 +14,10 @@ use std::sync::atomic::Ordering;
 /// not yet added comes back once it is): add every node before a resolver reads the context.
 #[derive(Debug, Default)]
 pub struct MemoryContext {
+    pub(super) root: Option<std::path::PathBuf>,
+    pub(super) dirs: BTreeSet<String>,
+    pub(super) confined: bool,
+    pub(super) reads: Mutex<HashMap<String, usize>>,
     pub(super) nodes: Vec<Node>,
     pub(super) by_id: HashMap<String, usize>,
     pub(super) by_name: HashMap<String, Vec<usize>>,
@@ -88,5 +92,26 @@ impl MemoryContext {
                 .push(name.to_string());
         }
         self.supertype_generation.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+impl MemoryContext {
+    /// Set the project root without changing the catalog or how paths are checked.
+    pub fn with_root(mut self, root: &str) -> Self {
+        self.root = Some(root.into());
+        self
+    }
+
+    /// Make an explicit disk fixture. Outside files can be read but fail existence checks.
+    pub fn rooted_disk(root: &str, files: &[(&str, String)], dirs: &[&str]) -> Self {
+        let mut ctx = crate::disk_context(files).with_root(root);
+        ctx.dirs.extend(dirs.iter().map(|dir| dir.to_string()));
+        ctx.confined = true;
+        ctx
+    }
+
+    /// Count file reads, including misses, so a test can observe cache reuse.
+    pub fn reads(&self, path: &str) -> usize {
+        self.reads.lock().unwrap().get(path).copied().unwrap_or(0)
     }
 }

@@ -16,3 +16,4 @@
 - Another class s method of the same name does not match: tests/match_class_method.rs::another_class_s_method_of_the_same_name_does_not_match
 - A method in another language family is skipped: tests/match_class_method.rs::a_method_in_another_language_family_is_skipped
 - The registered resolver satisfies the shared language contract: tests/language.rs::language_contract
+- CFQuery and COBOL use class lookup and allow fuzzy matching → tests/language.rs::fuzzy_names_contract

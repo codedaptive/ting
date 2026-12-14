@@ -1,6 +1,7 @@
 //! Rust calls reached through the public dispatcher.
 
-use ::resolve_base_model::context::{MemoryContext, ResolutionContext};
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
 use ::resolve_base_model::test_support::{declared, source_ref};
 use ::resolve_base_model::types::ResolvedRef;
 use ::shared_model::{EdgeKind, ReferenceKind};

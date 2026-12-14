@@ -1,6 +1,6 @@
 //! `own_export`: the local name a module's own `export` gives a name (4fdda779 frameworks/react.ts:606-620).
 
-use ::resolve_base::local_export_aliases;
+use ::resolve_base_exports::local_export_aliases;
 use regex::Regex;
 
 use crate::default_exported_name::default_exported_name;

@@ -11,6 +11,7 @@ kind = "implementation"
 graph-memory = { path = "../graph-memory" }
 graph-api = { path = "../graph-api" }
 resolve-base-model = { path = "../resolve-base-model" }
+resolve-context-memory = { path = "../resolve-context-memory" }
 tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]

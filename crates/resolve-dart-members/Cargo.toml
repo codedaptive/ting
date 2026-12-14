@@ -20,9 +20,11 @@ resolve-local-types = { path = "../resolve-local-types" }
 resolve-member-types = { path = "../resolve-member-types" }
 resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-rank = { path = "../resolve-rank" }
+resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
 resolve-syntax = { path = "../resolve-syntax" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

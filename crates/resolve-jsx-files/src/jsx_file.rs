@@ -4,9 +4,9 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::project_config::ProjectConfig;
-use ::resolve_base::types::ImportMapping;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_config::ProjectConfig;
+use ::resolve_base_model::types::ImportMapping;
 
 use resolve_react_components::DeclaredComponent;
 

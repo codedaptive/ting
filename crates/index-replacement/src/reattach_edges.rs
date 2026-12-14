@@ -2,7 +2,7 @@
 
 use crate::incoming_edge::IncomingEdge;
 use crate::pair_reindexed_nodes::pair_reindexed_nodes;
-use ::resolve_base::resurrect_ref::resurrect_ref_from_dropped_edge;
+use ::resolve_base_resurrect::resurrect_ref_from_dropped_edge;
 use ::shared::Edge;
 use ::shared::Node;
 use ::shared::UnresolvedReference;

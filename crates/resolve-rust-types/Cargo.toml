@@ -18,4 +18,5 @@ resolve-rust-tokens = { path = "../resolve-rust-tokens" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }

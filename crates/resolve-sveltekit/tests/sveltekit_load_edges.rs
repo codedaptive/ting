@@ -1,5 +1,5 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 use resolve_sveltekit::sveltekit_load_edges;
 use resolve_synthesis_graph::SynthesisGraph;

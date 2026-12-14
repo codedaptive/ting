@@ -1,8 +1,8 @@
 //! `load_project_aliases` joins `StoreContext`, a real Store and disk configs for root-target extends.
 //! Absolute-root and ./ specs inherit ../root.json, not the in-root .json decoy.
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::path_aliases::load_project_aliases;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_aliases::load_project_aliases;
 use ::resolve_base_store::StoreContext;
 use crate::support::TempStore;
 

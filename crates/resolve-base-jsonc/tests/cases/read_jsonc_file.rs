@@ -1,7 +1,7 @@
 //! `read_jsonc_file` reads through the context and demands an object.
 
 use resolve_base_jsonc::read_jsonc_file;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 
 #[test]
 fn reads_an_object_with_comments() {

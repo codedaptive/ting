@@ -2,7 +2,7 @@
 //! Shared fixtures and selective-invalidation coverage stay in the parent.
 
 use super::{class, extends, ids, supertype_reference};
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
 use ::store::StoreBatch;
 

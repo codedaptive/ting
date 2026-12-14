@@ -17,7 +17,7 @@ use ::resolve_frameworks::extract_frameworks;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::Edge;
 use ::shared_model::FileRecord;
 use ::shared_model::Language;

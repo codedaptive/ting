@@ -1,5 +1,5 @@
 use resolve_base_python_scope::python_main_block_lines;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 
 // Fork name-matcher.ts:1232-1244: script body lines are excluded, including an inline statement.
 #[test]

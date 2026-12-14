@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use ::resolve::frameworks::{FrameworkRegistry, FrameworkResolver};
+use ::resolve_frameworks::FrameworkRegistry;
+use resolve_framework_api::FrameworkResolver;
 
 /// Keep registry order, as the fork's worker `frameworkNames` handoff does
 /// (`4fdda779`, `src/extraction/index.ts`:2618-2622). Names cross the pool because resolvers are not `Send + Sync`.

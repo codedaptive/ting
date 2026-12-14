@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use crate::fit::Fit;
-use ::resolve_base::cached_regex::cached_regex;
+use ::resolve_base_cache::cached_regex::cached_regex;
 
 /// Past this length a type is not matched against a pattern: each type parameter in it is a `.+`.
 const MAX_PATTERN_TYPE_LENGTH: usize = 200;

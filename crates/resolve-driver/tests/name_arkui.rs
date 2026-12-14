@@ -1,9 +1,10 @@
 //! ArkUI attribute matching owns dotted ArkTS references and accepts only decorated functions.
 
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_resolver::JsImportResolver;
 use resolve_driver::match_reference;
 

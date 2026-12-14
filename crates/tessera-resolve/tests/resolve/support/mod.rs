@@ -11,12 +11,12 @@ pub mod store_index;
 pub mod synth_index;
 
 use serde_json::Value;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::driver::ImportStrategy;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::driver::ImportStrategy;
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::EdgeKind;
 use ::shared_model::Node;
 use ::shared_model::NodeKind;
@@ -112,7 +112,7 @@ impl Project {
 
     fn find(&self, file: &str, name: &str) -> Node {
         let nodes =
-            ::resolve_base::context::ResolutionContext::get_nodes_in_file(&self.ctx, file);
+            ::resolve_base_model::context::ResolutionContext::get_nodes_in_file(&self.ctx, file);
         nodes
             .into_iter()
             .find(|n| n.name == name)
@@ -165,7 +165,7 @@ impl Project {
     /// `name@file` of what the node `id` is (a file node reads `file <path>`).
     pub fn describe(&self, resolved: &Option<ResolvedRef>) -> Option<String> {
         let resolved = resolved.as_ref()?;
-        let n = ::resolve_base::context::ResolutionContext::get_node_by_id(
+        let n = ::resolve_base_model::context::ResolutionContext::get_node_by_id(
             &self.ctx,
             &resolved.target_node_id,
         )?;
@@ -207,7 +207,7 @@ impl Project {
     }
 
     fn describe_id(&self, id: &str) -> String {
-        let n = ::resolve_base::context::ResolutionContext::get_node_by_id(&self.ctx, id)
+        let n = ::resolve_base_model::context::ResolutionContext::get_node_by_id(&self.ctx, id)
             .expect("edge target");
         format!("{}@{}", n.name, n.file_path)
     }

@@ -16,7 +16,7 @@ impl LanguageResolver for DartResolver<'_> {
     }
 
     fn receiver(&self, r: &UnresolvedRef, _: &dyn ResolutionContext, search: &Searches<'_>) -> Option<ResolvedRef> {
-        search.on_member(split_method_ref(&r.reference_name), true)
+        resolve_receiver::on_member(search, split_method_ref(&r.reference_name), true)
     }
 
     fn before_name(&self, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> resolve_language_api::Decision {

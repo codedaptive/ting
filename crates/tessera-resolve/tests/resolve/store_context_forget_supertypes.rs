@@ -2,9 +2,9 @@
 //! and only the named nodes' answers go. These integration tests join resolve's StoreContext with the real store,
 //! including its generation contract (pinned fork resolution/index.ts:436-443, :1106-1145).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;

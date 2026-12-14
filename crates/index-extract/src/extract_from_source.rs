@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::append_frameworks::append_frameworks;
 use ::extract::extract_language_source_with;
 use ::extract_base::{ExtractCancel, KernelError};
-use ::resolve::frameworks::FrameworkResolver;
+use ::resolve_framework_api::FrameworkResolver;
 use ::shared::{ExtractionResult, Language};
 
 /// Run the language step (`extract_language_source_with`, stopped by `cancel`), then append frameworks in the

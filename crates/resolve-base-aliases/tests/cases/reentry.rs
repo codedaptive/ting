@@ -4,12 +4,12 @@ use resolve_base_aliases::{alias_and_base_url_candidates, apply_aliases, load_pr
 
 mod integration {
     use super::*;
-    use resolve_test_project::DiskFake;
+    use resolve_context_memory::MemoryContext;
 
-    fn project(base: &str) -> DiskFake {
-        let mut ctx = DiskFake::new("/work/repo", &[], &[]);
-        ctx.files.add_disk_file("tsconfig.json", r#"{"extends":"../shared/base.json"}"#);
-        ctx.files.add_disk_file("../shared/base.json", base);
+    fn project(base: &str) -> MemoryContext {
+        let mut ctx = MemoryContext::rooted_disk("/work/repo", &[], &[]);
+        ctx.add_disk_file("tsconfig.json", r#"{"extends":"../shared/base.json"}"#);
+        ctx.add_disk_file("../shared/base.json", base);
         ctx
     }
 

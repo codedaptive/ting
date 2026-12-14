@@ -19,6 +19,7 @@ shared-model = { path = "../shared-model" }
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-cpp-headers = { path = "../resolve-cpp-headers" }
 resolve-cpp-macros = { path = "../resolve-cpp-macros" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

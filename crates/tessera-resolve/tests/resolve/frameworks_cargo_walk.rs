@@ -12,8 +12,8 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_framework_api::FrameworkResolver;
 use ::resolve_scope_data::RustMemo;

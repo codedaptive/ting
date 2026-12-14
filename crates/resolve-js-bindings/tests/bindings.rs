@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_js_bindings::*;
 use resolve_language_fake::graph_node;
 use resolve_name_memo::ExactNameMemo;

@@ -1,13 +1,13 @@
 //! `go_member_function_ref`: a Go method value through a variable or a type's name.
 
-use crate::go_field_chain_call::go_field_chain_call;
+use resolve_go_values::go_field_chain_call;
 use resolve_receiver_words::receiver_link;
 use resolve_call_syntax::is_python_property;
 use resolve_receiver_words::shares_receiver_word;
 use resolve_go_types::{go_declared_type_package, go_has_no_project_methods, go_method_on_type};
 use resolve_go_values::go_valued_has_no_project_methods;
 use resolve_go_memo::GoMemo;
-use crate::infer_go_local_receiver::infer_go_local_receiver;
+use resolve_go_values::infer_go_local_receiver;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
 use shared_model::{Language, NodeKind};
@@ -20,7 +20,7 @@ use shared_model::{Language, NodeKind};
 /// type's method, and none when several are. An untyped receiver no struct or interface is named like takes the
 /// fork's unique-name fallback (:384-392, `lone_member`). A receiver with a `.` of its own takes the field chain's
 /// answer alone (`go_field_chain_call`, :331), an instance-method edge at 0.85 or none.
-pub fn go_member_function_ref(
+pub(super) fn go_member_function_ref(
     receiver: &str,
     member: &str,
     r: &UnresolvedRef,

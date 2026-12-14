@@ -13,3 +13,6 @@ resolve-rust-context = { path = "../resolve-rust-context" }
 resolve-rust-layout = { path = "../resolve-rust-layout" }
 resolve-scope-data = { path = "../resolve-scope-data" }
 shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

@@ -86,3 +86,5 @@
 - Ruby bare call outside its class ancestry stays unresolved: tests/ruby_names.rs::ruby_bare_call_outside_its_class_ancestry_stays_unresolved
 - A winner in a sealed module is rejected without promoting a runner up: tests/module_visibility.rs::a_winner_in_a_sealed_module_is_rejected_without_promoting_a_runner_up
 - An imports reference skips a sealed module candidate: tests/module_visibility.rs::an_imports_reference_skips_a_sealed_module_candidate
+- with_languages registers direct and ordinary rules together → tests/name_dispatch.rs::language_registrations_do_not_overlap
+- Each language has a single owner → tests/name_dispatch.rs::language_registrations_do_not_overlap

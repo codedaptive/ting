@@ -2,8 +2,7 @@ use resolve_base_snapshot::{
     changed_module_configs, module_config_digest, module_config_snapshot,
     parse_module_config_snapshot,
 };
-use resolve_base_model::context::MemoryContext;
-use resolve_test_project::DiskFake;
+use resolve_context_memory::MemoryContext;
 use std::collections::BTreeMap;
 
 const ROOT: &str = r#"{"extends":"./tsconfig.base.json"}"#;
@@ -12,7 +11,7 @@ const SHARED: &str = r#"{"compilerOptions":{"paths":{"@shared/*":["src/*"]}}}"#;
 
 #[test]
 fn zut_go_mod_root_snapshot_marks_legacy_snapshot_as_changed() {
-    let ctx = DiskFake::new("/w/project", &[("go.mod", "module example.com/app\n".into())], &[]);
+    let ctx = MemoryContext::rooted_disk("/w/project", &[("go.mod", "module example.com/app\n".into())], &[]);
     let previous = r#"{"jsconfig.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#;
     let now = module_config_snapshot(&ctx, Some(previous));
     assert_eq!(changed_module_configs(Some(previous), &now), ["go.mod"]);
@@ -39,7 +38,7 @@ fn zut_snapshot_preserves_stamped_go_module_digests() {
 
 #[test]
 fn zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate() {
-    let ctx = DiskFake::new(
+    let ctx = MemoryContext::rooted_disk(
         "/w/project",
         &[
             ("tsconfig.json", ROOT.into()),
@@ -71,7 +70,7 @@ fn zut_snapshot_records_the_entire_extends_chain_and_absent_root_candidate() {
 
 #[test]
 fn zut_snapshot_retains_previous_keys_and_reads_their_current_values() {
-    let ctx = DiskFake::new(
+    let ctx = MemoryContext::rooted_disk(
         "/w/project",
         &[("packages/x/tsconfig.json", "{}".into())],
         &[],

@@ -1,5 +1,5 @@
 use resolve_framework_api::FrameworkResolver;
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::uref;
 use ::shared_model::{EdgeKind, Language};
 use resolve_framework_terraform::TerraformFramework;

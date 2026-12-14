@@ -8,8 +8,10 @@ publish.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-language-api = { path = "../resolve-language-api" }
 resolve-lua = { path = "../resolve-lua" }
+resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

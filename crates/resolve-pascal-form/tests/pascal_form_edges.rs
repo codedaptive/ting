@@ -1,7 +1,7 @@
 //! Fork 4fdda779 callback-synthesizer.ts:3666-3688.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, NodeKind, Provenance};
 mod support;
 use support::Graph;

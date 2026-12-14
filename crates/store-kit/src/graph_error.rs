@@ -11,7 +11,7 @@ impl From<StoreError> for GraphError {
             StoreError::StaleLayer { layer, pinned, base } => Self::StaleLayer { layer, pinned, base },
             StoreError::Unreadable { .. } => Self::Unreadable(error.to_string()),
             StoreError::Row(_) => Self::InvalidRow(error.to_string()),
-            _ if error.is_busy() => Self::Busy(error.to_string()),
+            _ if error.is_lock_contention() => Self::Busy(error.to_string()),
             _ => Self::Backend(error.to_string()),
         }
     }
