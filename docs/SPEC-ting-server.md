@@ -453,12 +453,15 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
         the first link becomes a dependency on an interface the next unit implements; for a cycle, the closing link
         goes through an interface the lower unit owns.
       - **around**: unit A uses an item of unit C directly while A depends on unit B, B depends on C, and B's own
-        public items wrap that same item of C (a public item of B calls it or re-exports it): B is the interface
-        over that part of C, and A reaches under it. Using a shared library that B also happens to use is not
+        public items wrap that same item of C (B re-exports it, or a public item of B forwards to it: its body is
+        that one call, returning its result): B is the interface over that part of C, and A reaches under it. A unit
+        pair inside one cycle is reported as the cycle (deep), never as around. Using a shared library that B also happens to use is not
         around. Evidence: each use, with file and line, and the item of B that wraps it. Fix: A uses B's item.
-      - **duplicate**: two or more functions in different units whose bodies are the same once names and
-        whitespace are normalised (the clone measure of the slop receipt), and at least 25 tokens long after that, so
-        one-line accessors and constructors are not counted. Identical bodies form one candidate listing every place,
+      - **duplicate**: two or more functions whose bodies are the same once names and
+        whitespace are normalised (only names bound inside the function are renamed: its parameters, locals, closure and
+        loop variables; called functions, fields, variants, paths and macros keep their names), and at least 25 tokens
+        long after that, so
+        one-line accessors and constructors are not counted. Copies may be in one unit or several. Identical bodies form one candidate listing every place,
         not one per pair. A copy in a test file of a function in library code counts (a test stand-in copied from
         the real code); two test files sharing a body count as a test-setup duplicate. Evidence: every place.
         Fix: one copy, in the lowest unit that covers every caller.
