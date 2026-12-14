@@ -8,7 +8,12 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+graph-memory = { path = "../graph-memory" }
+graph-api = { path = "../graph-api" }
+resolve-base-model = { path = "../resolve-base-model" }
 tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+serde_json.workspace = true
+shared-model = { path = "../shared-model" }

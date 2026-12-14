@@ -28,7 +28,7 @@ fn finds_each_opened_project_from_its_own_handle() {
 
 #[test]
 fn another_openers_handle_is_not_an_indexed_project() {
-    let fake = FakeProject { root: PathBuf::from("/nowhere") };
+    let fake = FakeProject { root: PathBuf::from("/nowhere"), ..Default::default() };
     assert_eq!(with_indexed_project(&fake, |_| ()), None);
 }
 

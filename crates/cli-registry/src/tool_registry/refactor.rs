@@ -1,0 +1,68 @@
+use super::*;
+use tool_protocol::{ProjectHandle, ToolResult};
+
+pub(super) fn register(registry: &mut ToolRegistry) {
+    registry.register(Box::new(ProjectTool {
+        name: "refactor_candidates",
+        definition: refactor_definition,
+        answer: |project, args, _| {
+            let graph = project.index();
+            let units = || {
+                let mut result = None;
+                project.with_resolution(&mut |ctx| result = Some(resolve_paths::units(graph, ctx)))?;
+                let mut projection = result
+                    .ok_or("missing resolution context")?
+                    .map_err(|err| err.to_string())?;
+                let root = project.root();
+                let config = source_files::load_scan_config(root);
+                let overrides = Some(&config.overrides);
+                let counts = tool_support_folder::stored_not_indexed_counts(graph, graph, overrides)
+                    .map_err(|err| err.to_string())?;
+                let missing = counts.code + tool_support_folder::size_exceeded_not_indexed_count(graph, overrides, root)
+                    .map_err(|err| err.to_string())?;
+                projection.data_files = counts.data;
+                if missing > 0 {
+                    projection.reasons.push(("not-indexed".into(), format!("{missing} files not in the index")));
+                }
+                let pending = graph.counts().map_err(|err| err.to_string())?.pending_references;
+                let metadata = |key| graph.metadata(key).map_err(|err| err.to_string());
+                let state = metadata(index_status::INDEX_STATE_KEY)?;
+                if pending > 0 || metadata(store_schema::INDEX_INCOMPLETE_KEY)?.is_some()
+                    || index_status::parse_index_state(state.as_deref()) == Some(index_status::IndexState::Indexing)
+                {
+                    projection.reasons.push((
+                        "incomplete-index".into(),
+                        format!("the last build or sync did not finish; {pending} references wait for resolution"),
+                    ));
+                }
+                Ok(projection)
+            };
+            let read = |projection| {
+                resolve_paths::read(graph, projection, tool_support_edges::is_candidate_edge)
+                    .map_err(|err| err.to_string())
+            };
+            match tool_refactor::answer(args, units, read) {
+                Ok(data) => ToolResult::text(data.to_string()),
+                Err(message) => {
+                    let mut result = ToolResult::text(message);
+                    result.is_error = true;
+                    result
+                }
+            }
+        },
+        worktree_notice: false,
+    }));
+}
+
+fn refactor_definition() -> serde_json::Value {
+    serde_json::json!({
+        "name":"refactor_candidates",
+        "description":"Rank deep chains, interface bypasses, clones, misplaced functions and side-effect hubs.",
+        "inputSchema":{"type":"object","required":["projectPath"],"properties":{
+            "projectPath":tool_support_arguments::project_path_property(),
+            "units":{"type":"array","items":{"type":"string","minLength":1}},
+            "all":{"type":"boolean","default":false}
+        }},
+        "annotations":tool_support_arguments::read_only_annotations()
+    })
+}

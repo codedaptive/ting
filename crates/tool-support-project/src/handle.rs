@@ -11,6 +11,21 @@ impl ProjectHandle for IndexedProject {
     fn root(&self) -> &Path {
         &self.root
     }
+
+    fn index(&self) -> &dyn graph_api::IndexRead {
+        self.graph.store()
+    }
+
+    fn with_resolution(&self, visit: &mut dyn FnMut(&dyn resolve_base_model::context::ResolutionContext))
+        -> Result<(), String>
+    {
+        let ctx = resolve_base_store::StoreContext::new(self.graph.store(), &self.root);
+        visit(&ctx);
+        match ctx.errors.take() {
+            Some(error) => Err(error.to_string()),
+            None => Ok(()),
+        }
+    }
 }
 
 impl IndexedProject {

@@ -655,12 +655,21 @@ name = "ccting"
 version = "1.0.0"
 dependencies = [
  "cli",
+ "index-build",
  "index-data",
+ "index-search",
+ "index-types",
+ "refactor-candidates",
  "resolve-base-store",
+ "resolve-paths",
  "resolve-store-driver",
  "resolve-store-parallel",
  "resolve-synthesis",
  "resolve-synthesis-graph",
+ "serde_json",
+ "store",
+ "tempfile",
+ "tool-support-edges",
 ]
 
 [[package]]
@@ -789,6 +798,9 @@ dependencies = [
  "cli-host-project",
  "cli-host-server",
  "cli-host-xiu",
+ "cli-support",
+ "serde_json",
+ "tool-refactor",
 ]
 
 [[package]]
@@ -1628,14 +1640,18 @@ dependencies = [
  "cli-host",
  "cli-index",
  "cli-nav",
+ "index-status",
  "persistence-kit",
  "project-fake",
+ "resolve-paths",
  "search",
  "serde_json",
  "server-core",
  "server-core-tools",
  "shared",
+ "source-files",
  "store",
+ "store-schema",
  "tool-blast",
  "tool-changed",
  "tool-explore",
@@ -1645,8 +1661,12 @@ dependencies = [
  "tool-orphans",
  "tool-parse-check",
  "tool-protocol",
+ "tool-refactor",
  "tool-status",
  "tool-support",
+ "tool-support-arguments",
+ "tool-support-edges",
+ "tool-support-folder",
  "tool-suspects",
  "tool-symbol",
 ]
@@ -2441,6 +2461,7 @@ dependencies = [
  "extract-base-positions",
  "extract-base-symbols",
  "extract-base-types",
+ "extract-unit-facts",
  "kernel",
  "shared",
  "source-files-limits",
@@ -2609,6 +2630,7 @@ dependencies = [
  "extract-kernel-errors",
  "extract-preparse-methods",
  "extract-preparse-text",
+ "extract-unit-facts",
  "kernel",
  "serde",
  "serde_json",
@@ -3006,6 +3028,20 @@ dependencies = [
  "kernel-grammars",
  "tree-sitter",
  "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-unit-facts"
+version = "1.0.0"
+dependencies = [
+ "index-data",
+ "resolve-base-paths",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared-model",
+ "tree-sitter",
+ "tree-sitter-python",
+ "tree-sitter-rust",
 ]
 
 [[package]]
@@ -4381,6 +4417,11 @@ dependencies = [
 name = "project-fake"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
+ "resolve-base-model",
+ "serde_json",
+ "shared-model",
  "tool-protocol",
 ]
 
@@ -4447,6 +4488,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
  "bitflags 2.13.2",
+]
+
+[[package]]
+name = "refactor-candidates"
+version = "1.0.0"
+dependencies = [
+ "index-data",
+ "serde",
+ "serde_json",
+ "shared-model",
+]
+
+[[package]]
+name = "refactor-units"
+version = "1.0.0"
+dependencies = [
+ "index-data",
+ "resolve-base-model",
+ "resolve-base-paths",
 ]
 
 [[package]]
@@ -4701,6 +4761,7 @@ dependencies = [
 name = "resolve-base-modules"
 version = "1.0.0"
 dependencies = [
+ "index-data",
  "resolve-base-model",
  "resolve-base-paths",
 ]
@@ -6309,13 +6370,26 @@ dependencies = [
 name = "resolve-paths"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
+ "index-data",
+ "refactor-units",
+ "resolve-base-imports",
  "resolve-base-model",
+ "resolve-base-modules",
  "resolve-base-packages",
+ "resolve-base-paths",
  "resolve-base-paths-import",
+ "resolve-rust-cargo",
  "resolve-rust-context",
  "resolve-rust-layout",
  "resolve-rust-modules",
+ "resolve-rust-uses",
  "resolve-scope-data",
+ "serde_json",
+ "shared-files",
+ "shared-model",
+ "source-model",
 ]
 
 [[package]]
@@ -9925,11 +9999,22 @@ dependencies = [
 name = "tool-protocol"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
  "project-fake",
+ "resolve-base-model",
  "savings-fake",
  "serde",
  "serde_json",
  "tool-protocol",
+]
+
+[[package]]
+name = "tool-refactor"
+version = "1.0.0"
+dependencies = [
+ "index-data",
+ "refactor-candidates",
+ "serde_json",
 ]
 
 [[package]]
@@ -10101,6 +10186,7 @@ name = "tool-support-folder"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "index-status",
  "shared",
  "shared-git",
  "source-files",
@@ -10158,8 +10244,11 @@ version = "1.0.0"
 dependencies = [
  "fts-tokens",
  "graph",
+ "graph-api",
  "project-fake",
  "regex",
+ "resolve-base-model",
+ "resolve-base-store",
  "rusqlite",
  "search",
  "server-core-projects",

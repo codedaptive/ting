@@ -68,3 +68,17 @@ pub fn cli_command(command: &dyn CliCommand, request: &CliCommandRequest, picks:
     assert_eq!(command.picks_its_own_index(), picks);
     assert_eq!(command.own_index_root(request).as_deref(), root);
 }
+
+/// Graph and resolver must return the same indexed definitions and omit an absent path.
+pub fn indexed_project(handle: &dyn ProjectHandle, file: &str) {
+    let nodes = handle.index().nodes_by_file(file).unwrap();
+    assert!(!nodes.is_empty());
+    assert!(handle.index().nodes_by_file("absent.py").unwrap().is_empty());
+    let mut visits = 0;
+    handle.with_resolution(&mut |ctx| {
+        visits += 1;
+        assert_eq!(ctx.get_nodes_in_file(file), nodes);
+        assert!(ctx.get_nodes_in_file("absent.py").is_empty());
+    }).unwrap();
+    assert_eq!(visits, 1);
+}

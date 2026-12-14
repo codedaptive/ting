@@ -447,23 +447,35 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
     [--unit <unit>...] [--all] [--json]`). A unit is a crate or package as rule 67 reads them.
     - **Kinds**, each computed from the index's units, items and edges (the edges `reachable` counts, rule 60):
       - **deep**: a unit whose longest chain of unit-to-unit dependencies (its library's, not its tests') has more than
-        3 links. Evidence: the chain. Fix: the first link becomes a dependency on an interface the next unit
-        implements.
-      - **around**: unit A uses items of unit C while A depends on unit B and B depends on C: A reaches under B
-        instead of through it. Evidence: each use, with file and line. Fix: B's interface offers what A needs, or the
-        item moves to the lowest unit both reach.
-      - **duplicate**: two functions in different units whose bodies are the same once names and whitespace are
-        normalised (the clone measure of the slop receipt). Evidence: both places. Fix: one copy, in the lowest unit
-        that covers every caller.
-      - **misplaced**: a public function whose every caller is in one other unit, or whose callers' lowest common
-        dependency is lower than where it lives. Evidence: the callers. Fix: move it there.
+        3 links, measured after each cycle of units (units that depend on each other, directly or through others) is
+        collapsed into one. A cycle is itself a deep candidate, reported once, naming its units and the import or use
+        that closes it (an import inside a function body counts; it is how cycles hide). Evidence: the chain. Fix:
+        the first link becomes a dependency on an interface the next unit implements; for a cycle, the closing link
+        goes through an interface the lower unit owns.
+      - **around**: unit A uses an item of unit C directly while A depends on unit B, B depends on C, and B's own
+        public items wrap that same item of C (B re-exports it, or a public item of B forwards to it: its body is
+        that one call, returning its result): B is the interface over that part of C, and A reaches under it. A unit
+        pair inside one cycle is reported as the cycle (deep), never as around. Using a shared library that B also happens to use is not
+        around. Evidence: each use, with file and line, and the item of B that wraps it. Fix: A uses B's item.
+      - **duplicate**: two or more functions whose bodies are the same once names and
+        whitespace are normalised (only names bound inside the function are renamed: its parameters, locals, closure and
+        loop variables; called functions, fields, variants, paths and macros keep their names), and at least 25 tokens
+        long after that, so
+        one-line accessors and constructors are not counted. Copies may be in one unit or several. Identical bodies form one candidate listing every place,
+        not one per pair. A copy in a test file of a function in library code counts (a test stand-in copied from
+        the real code); two test files sharing a body count as a test-setup duplicate. Evidence: every place.
+        Fix: one copy, in the lowest unit that covers every caller.
+      - **misplaced**: a public function whose callers are all outside its own unit and all in one other unit, or
+        whose callers' lowest common dependency is lower than where it lives. A public function whose callers are
+        all inside its own unit is not misplaced (it is a candidate to narrow, as rule 67 lists). Evidence: the
+        callers. Fix: move it there.
       - **hub**: a unit with side effects (it opens files, a database, a socket or a process, as the index's calls to
         the standard library show) that other units depend on directly, ranked by how many. Evidence: the dependent
         units. Fix: an interface unit (traits) the others depend on, with this unit as its implementation, joined by
         the program.
     - **Answer**: `{"candidates": [{"kind", "unit", "items", "evidence", "fix", "weight"}], "shown", "total",
       "completeness"}`, highest weight first. The weight is how many units' tests the place makes deeper or wider
-      (dependent units times the depth or the uses it adds), so the first candidates are the ones whose fix shortens
+      (dependent units times the depth or the uses it adds, for every kind on that one scale; dependent units are all units whose tests compile the place, directly or not; a caller or a use is a call or reference from a function or method, never an import or `use` line), so the first candidates are the ones whose fix shortens
       the most tests. The first 50 are shown, with rule 46's cut-short line; `--all` shows every one.
     - **Deterministic**: the same index gives the same answer, byte for byte. Languages without units in the index
       answer `{"unsupported": ...}` as rule 67's do; completeness and its reasons are given as rule 45 says.

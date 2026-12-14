@@ -94,3 +94,8 @@ The tests for the real services and their stand-ins supply the fixture and expec
 
 Remove `ProjectHandle: Any`, `project_as_any` and all downcasts to `IndexedProject`.
 Tools will use project accessors instead.
+
+## ProjectHandle graph reads
+- index and with_resolution return the same stored definitions → contracts::indexed_project in ../project-fake/tests/projects.rs::indexed_project and ../tool-support-project/tests/cases/indexed_project_open.rs::indexed_units
+- An absent path is empty in both views → contracts::indexed_project in ../project-fake/tests/projects.rs::indexed_project and ../tool-support-project/tests/cases/indexed_project_open.rs::indexed_units
+- with_resolution invokes the visitor once → contracts::indexed_project in ../project-fake/tests/projects.rs::indexed_project and ../tool-support-project/tests/cases/indexed_project_open.rs::indexed_units

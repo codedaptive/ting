@@ -2,53 +2,68 @@
   "edges": [
     {
       "kind": "contains",
-      "source": "class:066eb79e83cf3105cebd14593747068f",
-      "target": "method:3ac9d03b2b42036d5064669684b96d97"
+      "metadata": {"fileFacts":{"constants":{"API_BASE":"local"},"effects":[],"imports":[[2,"import os, sys",true],[3,"import os.path as osp",true],[4,"from collections import OrderedDict, defaultdict",true],[5,"from .relative import thing",true],[6,"from mypkg.handlers import target_cb",true]],"modules":[],"roots":[],"symbolic":[],"unknown":[]}},
+      "source": "file:torture.py",
+      "target": "import:0dc560d291ced9a60dcfc92b3d1517c1"
     },
     {
       "kind": "contains",
+      "metadata": {"functionFacts":{"body":["0d5c6170dc997b105bb4a5e573133a8130a78bfcee4a8eaa89e0c5b3105d6224",1],"forwarded":null,"identifiers":["on_event","self"],"public":false,"test":false,"version":2}},
       "source": "class:066eb79e83cf3105cebd14593747068f",
       "target": "method:8b33f99493ca56b33c661cb49cf02640"
     },
     {
       "kind": "contains",
-      "source": "class:066eb79e83cf3105cebd14593747068f",
-      "target": "method:ea9d3d2b24e0b1e6559d12766186eb52"
+      "metadata": {"functionFacts":{"body":["22cf8ad45509b74da694ee72b01774c6464253d28ce2d08631a1be9994025537",5],"forwarded":null,"identifiers":["API_BASE","shadowed"],"public":true,"test":false,"version":2}},
+      "source": "file:torture.py",
+      "target": "function:f66e04344be6aab3cf448175c414d5ed"
     },
     {
       "kind": "contains",
+      "metadata": {"functionFacts":{"body":["6dd97b846b061f6f656efb2e6a8c56d249bc8a701ad05fabeacb46dcc8c8b068",2],"forwarded":null,"identifiers":["API_BASE","inner"],"public":false,"test":false,"version":2}},
+      "source": "function:692077921d04b315880bc35a0bc872a9",
+      "target": "function:d2fae347c5c9176a3642fc94640462a6"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["774220c966a27f3ee1db902c16a9f6110bcfe6b6866da8197009030b780e470e",57],"forwarded":null,"identifiers":["again","append","bucket_chains","d","get","items","k","make","obj","run","setdefault","v"],"public":true,"test":false,"version":2}},
+      "source": "file:torture.py",
+      "target": "function:fdace61258b1ce2e795b000effa9d472"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["b9ef55537b296fdaaf806a211286ccd9f754b77ffefe59bd5f37b11b837ed530",15],"forwarded":null,"identifiers":["__init__","on_event","queue","register","registry","self","target_cb"],"public":false,"test":false,"version":2}},
       "source": "class:066eb79e83cf3105cebd14593747068f",
       "target": "method:fbe990aa0f9630ab6f709c19c88d51da"
     },
     {
       "kind": "contains",
-      "source": "file:torture.py",
-      "target": "class:066eb79e83cf3105cebd14593747068f"
-    },
-    {
-      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["c474edff4b5a4510918ed3d242454ee0eb6e9524d44025d7fd16bb75e46e9d8f",37],"forwarded":null,"identifiers":["append","fabrication_shapes","get","key","rows","rows_by_file","self_like"],"public":true,"test":false,"version":2}},
       "source": "file:torture.py",
       "target": "function:401cee81900ccc20ec60b28121564cd9"
     },
     {
       "kind": "contains",
+      "metadata": {"functionFacts":{"body":["cb2e6a5661e43dc643d1db1a293cee1c013fb35c9b99913eaed3c950e7aff001",5],"forwarded":23,"identifiers":["arg","helper","transform"],"public":false,"test":false,"version":2}},
+      "source": "class:066eb79e83cf3105cebd14593747068f",
+      "target": "method:3ac9d03b2b42036d5064669684b96d97"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["ebb83075f4a5e60eb64ebb431ac16866b826e3ebfcd0d88494e974e5e5250a4f",35],"forwarded":null,"identifiers":["API_BASE","RETRY_LIMITS","cfg","deep","fetch","join","limit","lookup","method_chain","obj","registry","run","self"],"public":false,"test":false,"version":2}},
+      "source": "class:066eb79e83cf3105cebd14593747068f",
+      "target": "method:ea9d3d2b24e0b1e6559d12766186eb52"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["f0ab722370b2b2ae0d2147107c2de223d47e4bf9c42b4df2ca2ececb437aa743",11],"forwarded":null,"identifiers":["API_BASE","inner","view"],"public":true,"test":false,"version":2}},
       "source": "file:torture.py",
       "target": "function:692077921d04b315880bc35a0bc872a9"
     },
     {
       "kind": "contains",
       "source": "file:torture.py",
-      "target": "function:f66e04344be6aab3cf448175c414d5ed"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.py",
-      "target": "function:fdace61258b1ce2e795b000effa9d472"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.py",
-      "target": "import:0dc560d291ced9a60dcfc92b3d1517c1"
+      "target": "class:066eb79e83cf3105cebd14593747068f"
     },
     {
       "kind": "contains",
@@ -116,23 +131,14 @@
       "target": "variable:fb450996c12f335b36201ead67a34f64"
     },
     {
-      "kind": "contains",
-      "source": "function:692077921d04b315880bc35a0bc872a9",
-      "target": "function:d2fae347c5c9176a3642fc94640462a6"
-    },
-    {
       "kind": "references",
-      "metadata": {
-        "valueRef": true
-      },
+      "metadata": {"valueRef":true},
       "source": "method:ea9d3d2b24e0b1e6559d12766186eb52",
       "target": "variable:8fef25ea8abe486ee94190ed47c3644b"
     },
     {
       "kind": "references",
-      "metadata": {
-        "valueRef": true
-      },
+      "metadata": {"valueRef":true},
       "source": "variable:788d75a828c79f9847e0be0e2b73a196",
       "target": "variable:8fef25ea8abe486ee94190ed47c3644b"
     }

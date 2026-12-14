@@ -2,6 +2,348 @@
   "edges": [
     {
       "kind": "contains",
+      "metadata": {"fileFacts":{"constants":{},"effects":[],"imports":[[4,"use std::fmt;",false],[5,"use crate::mod_a::Item;",false],[6,"use crate::mod_b::{A, B as C, sub::D};",false],[7,"use a::{b::{c, d}};",false],[8,"use foo_single;",false],[9,"use std::collections::*;",false]],"modules":[],"public_types":["BufSource","Container","Deep","Doc","FileSource","Holder","Later","Pair","Parents","Shape","Unit","Widget"],"roots":[],"symbolic":[],"unknown":[]}},
+      "source": "file:torture.rs",
+      "target": "import:0c1b73471235c7fdd7de97f568ceb0a6"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["084565e00c739d53b01d66d0d4fa53b955295aec179063bdd8264f8a6fc451d3",6],"forwarded":221,"identifiers":["Vec","Widget","build_list","vec_ret","w"],"public":true,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:ba49d8dd538cbcb208019e76452ba1ff"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["0a1c4d136c00d6a4faad0be1c22d816ccb1b2f481a767ce89bddf52f6d22920b",3],"forwarded":null,"identifiers":["None","Option","next","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:b739f420ee12a433408dfb1f4a2911de"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["0a1c4d136c00d6a4faad0be1c22d816ccb1b2f481a767ce89bddf52f6d22920b",3],"forwarded":null,"identifiers":["None","Option","next","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:4ea1b361173ba3f6b1b2e8dfe74e13d3",
+      "target": "method:b739f420ee12a433408dfb1f4a2911de"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["0c63c48992be048e443de67089fec230e7d55a6543bf89798c3d96c0cdcb515b",6],"forwarded":null,"identifiers":["f","register"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:6f633832ff3f38466a7aa48927e3a7ce"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["1e458aa2653746f199ba5f2845e47eb81b7fb090fa9b21d42b333e1087de401c",5],"forwarded":217,"identifiers":["Error","Result","Vec","Widget","make_result","nested_ret"],"public":true,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:02cfacca44da619a726b3d6598667357"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["29c2c6db45c8c4d623b9699c79ce0ac473a32e0ac9f7c973fc0ddf789348ad48",24],"forwarded":null,"identifiers":["self","turbofish_self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:d1706b96ad652479726d12914762760d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["2e11fd0f4f2656f41c64ba53cd5a11b6e5e17c0c4fa4c67cdec7527c1f49c939",45],"forwarded":null,"identifiers":["self","via_field"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:126fc37c11f8a7d4489e67e45639fdb1"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["2e11fd0f4f2656f41c64ba53cd5a11b6e5e17c0c4fa4c67cdec7527c1f49c939",45],"forwarded":null,"identifiers":["self","via_field"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:126fc37c11f8a7d4489e67e45639fdb1"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["4ae3a85e0ca0ca7015831c94f06750d2ace788998b47d157d47305654c60e639",133],"forwarded":null,"identifiers":["TfPool","TfStore","Vec","_","_a","_b","_c","_d","_e","_f","_g","_h","create","items","new","s","tf_free","tf_run","turbofish_calls","with_capacity"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:fc210af8aa00263fb2391959c24fc36f"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5408ef4cadaeeb1789b05613808fa3452eee229d8c6816c0ad75e257f93ffea1",7],"forwarded":44,"identifiers":["Size","default","hint","self"],"public":false,"test":false,"version":2}},
+      "source": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "target": "method:7fe7437d650d086d067a7cc00ec38cca"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["cb_a"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:0fd52cd79135f673b22b732e22626389"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["cb_b"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:00f78633c1d7188ab6d16e2e73d1fc63"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["crate","crate_fn"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:15e65e06a66b48be74da4de7cc2f2a99"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["fns","invoke_all"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:2c6dbf5da8ca38ee9504bbe941435687"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["handler"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:198d7df136a39a740591d0a31094b02d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["handler2"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:c89db2b8bd7990221c2657b473194a5f"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["helper_pub"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:0ef98dd37c57016b7f1a486029b0d425"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["hidden"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:cfb5ca20af121b51d5f232a13022b1f8"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:b951abb9eb66b92ce671266642a2a7f4"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:64996a1706443006da9f4a15b38abbe2"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:ee9f186763c4ce9337ce728d7b8c54e9"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:22cb841d7a3265379018f5b56364e98c",
+      "target": "method:ee9f186763c4ce9337ce728d7b8c54e9"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "target": "method:64996a1706443006da9f4a15b38abbe2"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5a9985be72b42c4de4844a3fe2194673e4f841419a9971b652072fc20031d624",2],"forwarded":null,"identifiers":["self","touch"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:9a4701fe7bce9185f36a98800bd3d323"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5f44f6452186becc86489e09939aaa045974dd172cc3e318ee9092939e2e33cc",5],"forwarded":null,"identifiers":["T","self","unwrap"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:bf79e82e64a3df305e219d034086b2b0"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["5f44f6452186becc86489e09939aaa045974dd172cc3e318ee9092939e2e33cc",5],"forwarded":null,"identifiers":["T","self","unwrap"],"public":false,"test":false,"version":2}},
+      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "target": "method:bf79e82e64a3df305e219d034086b2b0"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["6b9062a0480ffaeb6824c069d97d86929bff3123b0d033f82fa003d26be3cbc4",34],"forwarded":null,"identifiers":["Deep","Self","String","Widget","assoc","clone_self","new","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:ac9d754fee3741f21584a0086c577453"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["6b9062a0480ffaeb6824c069d97d86929bff3123b0d033f82fa003d26be3cbc4",34],"forwarded":null,"identifiers":["Deep","Self","String","Widget","assoc","clone_self","new","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:ac9d754fee3741f21584a0086c577453"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["71ed413c91f30d22f6cc2dd4cdaadb80c0d1840d9204cfe6e1feb8c79cd07673",9],"forwarded":159,"identifiers":["T","dup","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:0843076b0b3cc6a4287f1bbbb3ec931d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["71ed413c91f30d22f6cc2dd4cdaadb80c0d1840d9204cfe6e1feb8c79cd07673",9],"forwarded":159,"identifiers":["T","dup","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "target": "method:0843076b0b3cc6a4287f1bbbb3ec931d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["7212d4992460733f8d814a6f8586cee2dbfe68e1e54b42ba29fb3258e621ee8c",10],"forwarded":null,"identifiers":["FileSource","Self","from","n"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:c19898b8b84cce6cc2b80007d1b6f588"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["7212d4992460733f8d814a6f8586cee2dbfe68e1e54b42ba29fb3258e621ee8c",10],"forwarded":null,"identifiers":["FileSource","Self","from","n"],"public":false,"test":false,"version":2}},
+      "source": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "target": "method:c19898b8b84cce6cc2b80007d1b6f588"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["8506ca23796a416e7691151a71d4d04e6a605fe5710934ca01ebb80f13f9be91",12],"forwarded":null,"identifiers":["MAX_LIMIT","shadowed_read"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:3dc78b6a98fe429bf47bce2ae5721a61"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["895892d572c6fc60e326b6fd1fc778b07944e34ae61e88987e320c3bf2023132",9],"forwarded":null,"identifiers":["area","mul","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:1ae04d31ad28c2d9a9c63e5a2c13123d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["895892d572c6fc60e326b6fd1fc778b07944e34ae61e88987e320c3bf2023132",9],"forwarded":null,"identifiers":["area","mul","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:1ae04d31ad28c2d9a9c63e5a2c13123d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["9013c6e51067a8e8167b21140ebc175bf8294c4465fc3e1f4bbf37c33a5a2ebc",3],"forwarded":null,"identifiers":["read","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:ebf2f082376e23dff7ba2531c9a9d71f"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["9013c6e51067a8e8167b21140ebc175bf8294c4465fc3e1f4bbf37c33a5a2ebc",3],"forwarded":null,"identifiers":["read","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:22cb841d7a3265379018f5b56364e98c",
+      "target": "method:ebf2f082376e23dff7ba2531c9a9d71f"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["90858c7e102c2a9864372fef5ff55e5f8dcde491bd142c8d8c7fc31eceba5368",5],"forwarded":null,"identifiers":["read","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:35091377684dd9ce1422bc199925f095"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["90858c7e102c2a9864372fef5ff55e5f8dcde491bd142c8d8c7fc31eceba5368",5],"forwarded":null,"identifiers":["read","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "target": "method:35091377684dd9ce1422bc199925f095"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["92ad9a7d0cc8f8b874610ccb227b280e688a3904685beda636b498dd358b753f",13],"forwarded":null,"identifiers":["Formatter","Result","_","f","fmt","n","self","write"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:6109ec2817c2c7669710ba0ccf46bdd9"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["92ad9a7d0cc8f8b874610ccb227b280e688a3904685beda636b498dd358b753f",13],"forwarded":null,"identifiers":["Formatter","Result","_","f","fmt","n","self","write"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:6109ec2817c2c7669710ba0ccf46bdd9"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["b56dd782580bf28461e249ea3570077dcf12ead6b8bb40c6483f2aee0592358e",25],"forwarded":null,"identifiers":["Error","Response","Result","body","client","fetch_data","get","url"],"public":true,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:e236b03480d5c55d9e587dfa12ffb095"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["bde70a3d79faa83f361befdc613eb63f4267dab09bbfa1486c394e5d61d5c8df",5],"forwarded":null,"identifiers":["MAX_LIMIT","OTHER_LIMIT","reads_limits"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:6b41d1f030d08725e63e9e5da3a3db7e"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["c435af56ec942a4c568161b53074ec5b642f8ad2c65d8f10d0599ee55d4dd421",7],"forwarded":null,"identifiers":["draw","render","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:fc93d61b2caa73e9feea003464e6332d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["c435af56ec942a4c568161b53074ec5b642f8ad2c65d8f10d0599ee55d4dd421",7],"forwarded":null,"identifiers":["draw","render","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:fc93d61b2caa73e9feea003464e6332d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["d6fc6b6ee42894c9ee7fcb080a12fda6b0e927af598b4da27b3e0dc6b8986e3e",60],"forwarded":null,"identifiers":["Holder","arr","cb_a","cb_b","foo_single","h","handler","handler2","invoke","invoke_all","local","o","register","t1","t2","wiring"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:9b6443d4c37bde42b8401a18f5bcc622"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["d8da0361584804ce6f759e99e50a73b103085b4ee43b41a0ef0eb1cc4c89d924",3],"forwarded":null,"identifiers":["Widget","borrow_widget","self"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:04a53200fc347c7f6addb793e5b4a417"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["d8da0361584804ce6f759e99e50a73b103085b4ee43b41a0ef0eb1cc4c89d924",3],"forwarded":null,"identifiers":["Widget","borrow_widget","self"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:04a53200fc347c7f6addb793e5b4a417"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["d8da0361584804ce6f759e99e50a73b103085b4ee43b41a0ef0eb1cc4c89d924",3],"forwarded":null,"identifiers":["inner_helper","v"],"public":false,"test":false,"version":2}},
+      "source": "method:33b9ee32f8b91f95c3f3d82418b043d8",
+      "target": "method:1ecca3d16e2cdc41ee916d22153359c2"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["d8da0361584804ce6f759e99e50a73b103085b4ee43b41a0ef0eb1cc4c89d924",3],"forwarded":null,"identifiers":["inner_helper","v"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:1ecca3d16e2cdc41ee916d22153359c2"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["dffb517cac866442dd44332e957791a819dffbbb1eaedcbe78e15ac991c594f7",39],"forwarded":null,"identifiers":["a","b","c","catchers","health_h","index_h","mount","not_found_h","r","rocket","routes","skipped","x"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:d4f2d47c764ecc01cc68245d713ac47f"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["eaf1345d5b966c8b7a7d6f546d4fdea8be82fdbe5d38b131ed1e1e308614b933",150],"forwarded":null,"identifiers":["Deep","Foo","Widget","caller","f","helper","helper2","m","make_name","n2","new","r","s","t","takes","v","w","x","y"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "function:54ce1322eb82d876d2324d1a1e50a65d"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["f8e972b81de2ea9d5d84a599853371268bb0325e0282d3a7df45192776c52fa9",20],"forwarded":null,"identifiers":["inner_helper","outer","self","v"],"public":false,"test":false,"version":2}},
+      "source": "file:torture.rs",
+      "target": "method:33b9ee32f8b91f95c3f3d82418b043d8"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":["f8e972b81de2ea9d5d84a599853371268bb0325e0282d3a7df45192776c52fa9",20],"forwarded":null,"identifiers":["inner_helper","outer","self","v"],"public":false,"test":false,"version":2}},
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:33b9ee32f8b91f95c3f3d82418b043d8"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":null,"forwarded":null,"identifiers":["read","self"],"public":false,"test":false,"version":2}},
+      "source": "trait:7cbd29a1473d80a74da70be5024bc1d6",
+      "target": "method:5f23af2b373950fe2a4c01962e426926"
+    },
+    {
+      "kind": "contains",
+      "metadata": {"functionFacts":{"body":null,"forwarded":null,"identifiers":["render","self"],"public":false,"test":false,"version":2}},
+      "source": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "target": "method:1edca63b63663ee826e2349f6d040e1c"
+    },
+    {
+      "kind": "contains",
       "source": "enum:17acc88a5112f35e068a0eed30bf9761",
       "target": "enum_member:0e3904a0b597a2bc7b7c817ce48fd3ec"
     },
@@ -23,106 +365,6 @@
     {
       "kind": "contains",
       "source": "file:torture.rs",
-      "target": "function:00f78633c1d7188ab6d16e2e73d1fc63"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:02cfacca44da619a726b3d6598667357"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:0ef98dd37c57016b7f1a486029b0d425"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:0fd52cd79135f673b22b732e22626389"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:15e65e06a66b48be74da4de7cc2f2a99"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:198d7df136a39a740591d0a31094b02d"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:2c6dbf5da8ca38ee9504bbe941435687"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:3dc78b6a98fe429bf47bce2ae5721a61"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:54ce1322eb82d876d2324d1a1e50a65d"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:6b41d1f030d08725e63e9e5da3a3db7e"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:6f633832ff3f38466a7aa48927e3a7ce"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:9b6443d4c37bde42b8401a18f5bcc622"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:b951abb9eb66b92ce671266642a2a7f4"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:ba49d8dd538cbcb208019e76452ba1ff"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:c89db2b8bd7990221c2657b473194a5f"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:cfb5ca20af121b51d5f232a13022b1f8"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:d4f2d47c764ecc01cc68245d713ac47f"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:e236b03480d5c55d9e587dfa12ffb095"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "function:fc210af8aa00263fb2391959c24fc36f"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "import:0c1b73471235c7fdd7de97f568ceb0a6"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
       "target": "import:103483ce64b82685f7994d8932ab4c4f"
     },
     {
@@ -139,91 +381,6 @@
       "kind": "contains",
       "source": "file:torture.rs",
       "target": "import:e1b4746e9dd972ef6759c8bc7e229474"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:04a53200fc347c7f6addb793e5b4a417"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:0843076b0b3cc6a4287f1bbbb3ec931d"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:126fc37c11f8a7d4489e67e45639fdb1"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:1ae04d31ad28c2d9a9c63e5a2c13123d"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:33b9ee32f8b91f95c3f3d82418b043d8"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:35091377684dd9ce1422bc199925f095"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:6109ec2817c2c7669710ba0ccf46bdd9"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:64996a1706443006da9f4a15b38abbe2"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:9a4701fe7bce9185f36a98800bd3d323"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:ac9d754fee3741f21584a0086c577453"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:b739f420ee12a433408dfb1f4a2911de"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:bf79e82e64a3df305e219d034086b2b0"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:c19898b8b84cce6cc2b80007d1b6f588"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:d1706b96ad652479726d12914762760d"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:ebf2f082376e23dff7ba2531c9a9d71f"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:ee9f186763c4ce9337ce728d7b8c54e9"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture.rs",
-      "target": "method:fc93d61b2caa73e9feea003464e6332d"
     },
     {
       "kind": "contains",
@@ -401,110 +558,8 @@
       "target": "variable:f26d5ec570544c3e0d460e35306c9f2a"
     },
     {
-      "kind": "contains",
-      "source": "method:33b9ee32f8b91f95c3f3d82418b043d8",
-      "target": "method:1ecca3d16e2cdc41ee916d22153359c2"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:04a53200fc347c7f6addb793e5b4a417"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:126fc37c11f8a7d4489e67e45639fdb1"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:1ae04d31ad28c2d9a9c63e5a2c13123d"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:1ecca3d16e2cdc41ee916d22153359c2"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:33b9ee32f8b91f95c3f3d82418b043d8"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:6109ec2817c2c7669710ba0ccf46bdd9"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:ac9d754fee3741f21584a0086c577453"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
-      "target": "method:fc93d61b2caa73e9feea003464e6332d"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:22cb841d7a3265379018f5b56364e98c",
-      "target": "method:ebf2f082376e23dff7ba2531c9a9d71f"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:22cb841d7a3265379018f5b56364e98c",
-      "target": "method:ee9f186763c4ce9337ce728d7b8c54e9"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:4ea1b361173ba3f6b1b2e8dfe74e13d3",
-      "target": "method:b739f420ee12a433408dfb1f4a2911de"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:8af466b07dba0b708a3b1922902ab00a",
-      "target": "method:35091377684dd9ce1422bc199925f095"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:8af466b07dba0b708a3b1922902ab00a",
-      "target": "method:c19898b8b84cce6cc2b80007d1b6f588"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
-      "target": "method:0843076b0b3cc6a4287f1bbbb3ec931d"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
-      "target": "method:64996a1706443006da9f4a15b38abbe2"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
-      "target": "method:bf79e82e64a3df305e219d034086b2b0"
-    },
-    {
-      "kind": "contains",
-      "source": "trait:7cbd29a1473d80a74da70be5024bc1d6",
-      "target": "method:5f23af2b373950fe2a4c01962e426926"
-    },
-    {
-      "kind": "contains",
-      "source": "trait:a58fd1ab5cf02f43676433b760728c37",
-      "target": "method:1edca63b63663ee826e2349f6d040e1c"
-    },
-    {
-      "kind": "contains",
-      "source": "trait:a58fd1ab5cf02f43676433b760728c37",
-      "target": "method:7fe7437d650d086d067a7cc00ec38cca"
-    },
-    {
       "kind": "references",
-      "metadata": {
-        "valueRef": true
-      },
+      "metadata": {"valueRef":true},
       "source": "function:6b41d1f030d08725e63e9e5da3a3db7e",
       "target": "variable:5b7fa5259fcb37da98c6153f240f8506"
     }

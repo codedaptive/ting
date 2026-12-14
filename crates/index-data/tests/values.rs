@@ -129,3 +129,21 @@ fn resolution_and_timing_on_the_wire() {
         assert!(from_value::<IndexResult>(wire).is_err());
     }
 }
+
+#[test]
+fn structural_facts_version() {
+    use index_data::units::{FunctionFacts, FUNCTION_FACTS_VERSION};
+    let facts = FunctionFacts {
+        version: FUNCTION_FACTS_VERSION,
+        body: Some(("hash".into(),25)),
+        forwarded: Some(4),
+        ..Default::default()
+    };
+    let mut value = serde_json::to_value(facts).unwrap();
+    let stored: FunctionFacts = serde_json::from_value(value.clone()).unwrap();
+    assert_eq!(stored.version, FUNCTION_FACTS_VERSION);
+    assert_eq!(stored.body, Some(("hash".into(),25)));
+    assert_eq!(stored.forwarded, Some(4));
+    value.as_object_mut().unwrap().remove("version");
+    assert!(serde_json::from_value::<FunctionFacts>(value).is_err());
+}

@@ -2,7 +2,7 @@ use super::*;
 
 /// All the reads of a searchable graph.
 pub trait IndexRead:
-    IndexLayer + NodeReads + EdgeReads + FileReads + ReferenceReads + CountReads + CatalogReads + StatsReads
+    IndexLayer + NodeReads + EdgeReads + FileReads + ReferenceReads + CountReads + CatalogReads + StatsReads + SyncReads
 {
 }
 
@@ -15,6 +15,7 @@ impl<
             + CountReads
             + CatalogReads
             + StatsReads
+            + SyncReads
             + ?Sized,
     > IndexRead for T
 {
@@ -29,7 +30,6 @@ impl<T: FileWrites + EdgeWrites + ReferenceWrites + MetadataWrites + SynthesisWr
 pub trait OverlayBase:
     IndexRead
     + SegmentVocabReads
-    + SyncReads
     + TopLevelSignatureReads
     + Send
     + Sync
