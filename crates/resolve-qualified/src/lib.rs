@@ -18,4 +18,4 @@ pub use erlang_existence_name::erlang_existence_name;
 pub use match_erlang_arity::match_erlang_arity;
 pub use match_class_method::match_class_method;
 mod language;
-pub use language::ErlangResolver;
+pub use language::{ErlangResolver, FuzzyNames};

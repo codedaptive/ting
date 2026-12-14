@@ -1,5 +1,5 @@
 use crate::test_reads::{edge, node, FakeReads};
-use resolve_base::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use serde_json::json;
 use store::{GraphError, StoreError};
 use tool_suspects_rank::{SuspectFlag, SuspectOptions};

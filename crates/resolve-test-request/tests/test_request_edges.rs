@@ -1,8 +1,8 @@
 //! `test_request_edges` on a Laravel suite (4fdda779 tier-synthesizer.ts:1179-1218); the store-backed Spring case is
 //! the resolve integration test `synthesis_test_request`.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, NodeKind, Provenance};
 use resolve_test_request::test_request_edges;
 mod support;

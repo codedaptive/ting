@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::extract_one_with::extract_one_with;
 use crate::file_bundle::FileBundle;
 use ::extract_base::ExtractCancel;
-use ::resolve::frameworks::FrameworkResolver;
+use ::resolve_framework_api::FrameworkResolver;
 use ::shared::Language;
 
 /// `extract_one_with` with a token nothing sets: the file's extraction is never cancelled.

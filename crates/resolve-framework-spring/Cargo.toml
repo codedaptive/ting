@@ -16,3 +16,6 @@ resolve-visibility = { path = "../resolve-visibility" }
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

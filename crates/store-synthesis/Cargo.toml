@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 graph-data = { path = "../graph-data" }
+graph-synthesis = { path = "../graph-synthesis" }
 persistence-kit.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
@@ -13,3 +14,6 @@ store-connection = { path = "../store-connection" }
 store-kit = { path = "../store-kit" }
 store-query = { path = "../store-query" }
 store-writes = { path = "../store-writes" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }

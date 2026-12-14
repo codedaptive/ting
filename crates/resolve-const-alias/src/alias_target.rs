@@ -3,10 +3,11 @@
 
 use resolve_import_scope::import_mappings_of;
 use resolve_literal_holder::resolve_object_literal_binding;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::{is_stated_default_export, JsImportResolver};
-use ::resolve_base::object_literal::resolve_object_literal_member;
-use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_exports::is_stated_default_export;
+use resolve_base_resolver::JsImportResolver;
+use ::resolve_base_objects::resolve_object_literal_member;
+use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
 use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
 
 /// What a file's own top-level name can be, for a value to name it or a member of it (fork :44).

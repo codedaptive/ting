@@ -1,7 +1,7 @@
 //! `handed_component`: the component of its own file a wrapper call around a declaration hands over (4fdda779
 //! frameworks/react.ts:873-886).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::Node;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 

@@ -1,7 +1,8 @@
 //! Pascal source fixtures extracted through the production language route.
 
 use ::shared_model::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
-use resolve_base_model::context::{MemoryContext, ResolutionContext};
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
 use resolve_driver::ReferenceResolver;
 

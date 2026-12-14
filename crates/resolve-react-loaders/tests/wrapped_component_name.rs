@@ -1,5 +1,5 @@
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::node;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Language, Node, NodeKind};
 use resolve_react_loaders::wrapped_component_name;
 

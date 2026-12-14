@@ -1,5 +1,5 @@
 use super::*;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 
 #[test]
 fn rit_pooled_inherited_calls_resolve_after_earlier_prerequisite_probes_and_writes() {

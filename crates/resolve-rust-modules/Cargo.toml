@@ -14,3 +14,4 @@ resolve-scope-data = { path = "../resolve-scope-data" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model" }
+resolve-context-memory = { path = "../resolve-context-memory" }

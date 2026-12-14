@@ -6,7 +6,7 @@ fn vb(id: &str, kind: NodeKind, name: &str, qn: &str, file: &str, start: u32, en
     n.end_line = end;
     n
 }
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::uref;
 use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};

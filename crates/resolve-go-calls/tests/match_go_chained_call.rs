@@ -1,6 +1,6 @@
 //! A Go call on a receiver the extractor keeps no name for (fork `matchGoChainedCall`, name-matcher.ts:26939-26961).
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, NodeKind};
@@ -72,22 +72,15 @@ fn resolves_go_chained_call() {
 }
 
 #[test]
-fn go_member_references_use_a_unique_matching_owner() {
-    use resolve_base_model::context::MemoryContext;
+fn missing_type_target_is_preserved() {
+    use resolve_context_memory::MemoryContext;
     use resolve_base_model::types::{ResolvedBy, ResolvedRef};
-    use resolve_go_calls::{go_member_function_ref, go_type_position_target};
-    use resolve_language_fake::{call, graph_node};
+    use resolve_go_calls::go_type_position_target;
+    use resolve_language_fake::call;
     use shared_model::Language;
-    let mut ctx = MemoryContext::default();
+    let ctx = MemoryContext::default();
     let memo = Default::default();
     let r = call("box.run", Language::Go);
     let missing = ResolvedRef::new(&r, "missing", 0.8, ResolvedBy::ExactMatch);
     assert_eq!(go_type_position_target(missing.clone(), &r, &ctx, &memo), Some(missing));
-    ctx.add_node(graph_node("first", "file", r.language));
-    let hit = go_member_function_ref("box", "run", &r, &ctx, &memo).unwrap();
-    assert_eq!(hit.target_node_id, "first");
-    assert_eq!(hit.confidence, 0.8);
-    assert!(go_member_function_ref("other", "run", &r, &ctx, &memo).is_none());
-    ctx.add_node(graph_node("second", "other", r.language));
-    assert!(go_member_function_ref("box", "run", &r, &ctx, &memo).is_none());
 }

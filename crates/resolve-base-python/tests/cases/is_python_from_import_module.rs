@@ -1,4 +1,5 @@
-use resolve_base_model::{test_support::{disk_context, uref}, types::UnresolvedRef};
+use resolve_context_memory::disk_context;
+use resolve_base_model::{test_support::uref, types::UnresolvedRef};
 use resolve_base_python::is_python_from_import_module;
 use shared::{EdgeKind, Language, ReferenceKind};
 

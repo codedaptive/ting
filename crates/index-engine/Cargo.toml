@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-base-snapshot = { path = "../resolve-base-snapshot" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 resolve-synthesis = { path = "../resolve-synthesis" }
 resolve-base-store = { path = "../resolve-base-store" }
@@ -22,7 +23,6 @@ index-status = { path = "../index-status" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 repo-state-candidates = { path = "../repo-state-candidates" }
-resolve-base = { path = "../resolve-base" }
 search = { path = "../search" }
 serde_json.workspace = true
 store = { path = "../store" }

@@ -15,4 +15,5 @@ resolve-swift-call-shape = { path = "../resolve-swift-call-shape" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }

@@ -1,7 +1,7 @@
 //! `match_cpp_receiver_call`: only calls are decided; a C call is decided only as a chain; a C++ receiver call's
 //! "no project method" and a bare call's method of the caller's class pass through.
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::ResolvedBy;

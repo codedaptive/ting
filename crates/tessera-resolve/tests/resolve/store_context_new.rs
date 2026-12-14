@@ -1,6 +1,6 @@
 //! `StoreContext::new`: a fresh context reads files under the root it is given and holds no error and no names.
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
 
 pub(crate) const CASES: &[crate::Case] = &[

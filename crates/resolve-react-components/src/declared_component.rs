@@ -1,8 +1,8 @@
 //! `declared_component`: a value a file declares under a component's name, and what it renders (4fdda779
 //! frameworks/react.ts:672-698).
 
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_config::ProjectConfig;
 
 use crate::declared_component_type::DeclaredComponent;
 use crate::declared_value::declared_value;

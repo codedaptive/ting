@@ -12,10 +12,12 @@ resolve-pascal-outline = { path = "../resolve-pascal-outline" }
 resolve-pascal-routines = { path = "../resolve-pascal-routines" }
 resolve-pascal-types = { path = "../resolve-pascal-types" }
 resolve-pascal-units = { path = "../resolve-pascal-units" }
+resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

@@ -1,7 +1,8 @@
 //! Dart receiver decisions through the resolution driver.
 
-use ::resolve_base_model::context::MemoryContext;
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_context_memory::MemoryContext;
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_driver::ReferenceResolver;

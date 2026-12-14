@@ -8,14 +8,17 @@ publish.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-call-syntax = { path = "../resolve-call-syntax" }
-resolve-go-calls = { path = "../resolve-go-calls" }
 resolve-go-memo = { path = "../resolve-go-memo" }
 resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
+resolve-go-types = { path = "../resolve-go-types" }
+resolve-go-values = { path = "../resolve-go-values" }
 resolve-import-scope = { path = "../resolve-import-scope" }
 resolve-python-builtins = { path = "../resolve-python-builtins" }
+resolve-receiver-words = { path = "../resolve-receiver-words" }
 resolve-syntax = { path = "../resolve-syntax" }
 resolve-visibility = { path = "../resolve-visibility" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }

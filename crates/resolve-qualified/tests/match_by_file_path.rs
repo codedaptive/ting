@@ -1,6 +1,7 @@
 //! Path-like references resolve to file nodes, with exact and suffix matches ranked first.
 
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::ResolvedBy;
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_qualified::match_by_file_path;

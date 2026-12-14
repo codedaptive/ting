@@ -1,6 +1,6 @@
 //! Fixtures for the import resolver's unit tests: files with their nodes in a `MemoryContext`.
 
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::test_support::node;
 
 use ::shared::Language;

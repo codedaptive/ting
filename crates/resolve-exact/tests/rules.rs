@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_exact::{match_by_exact_name, match_fuzzy};
 use resolve_language_fake::{call, graph_node, LocalNames};
 use shared_model::Language;

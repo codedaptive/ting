@@ -10,7 +10,7 @@ use crate::support::pending_index::PendingIndex;
 use ::index_project::sync_project_with_store;
 use ::index_types::IndexOptions;
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::{EdgeKind, Node, ReferenceKind};
 use ::store::StoreBatch;
@@ -168,7 +168,7 @@ pub(crate) const CASES: &[crate::Case] = &[
                 assert_eq!(answer.confidence, 0.9);
                 assert_eq!(
                     answer.resolved_by,
-                    ::resolve_base::types::ResolvedBy::InstanceMethod
+                    ::resolve_base_model::types::ResolvedBy::InstanceMethod
                 );
             }
             index

@@ -9,6 +9,8 @@ use shared_model::{Language, Node, NodeKind};
 pub struct LocalNames(pub Language);
 
 impl LanguageResolver for LocalNames {
+    fn allows_fuzzy(&self) -> bool { true }
+
     fn languages(&self) -> &[Language] {
         std::slice::from_ref(&self.0)
     }

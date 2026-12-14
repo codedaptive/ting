@@ -3,14 +3,15 @@
 use resolve_base_resolver::JsImportResolver;
 
 use resolve_base_model::driver::ImportStrategy;
-use resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use resolve_base_model::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, NodeKind};
 
 mod integration {
     use super::*;
 
-    fn java_import_fixture(call: &str) -> resolve_base_model::context::MemoryContext {
+    fn java_import_fixture(call: &str) -> resolve_context_memory::MemoryContext {
         let use_file = "src/main/java/org/lucee/lucli/cli/commands/AiCommand.java";
         let source_file = "src/main/java/org/lucee/lucli/StringOutput.java";
         let decoy_file = "src/main/java/other/Quick.java";
@@ -53,4 +54,9 @@ fn jvm_strategy_dispatch_resolves_java_fqn() {
     assert_eq!(found.target_node_id, "foo");
     assert_eq!(found.confidence, 0.95);
     assert_eq!(found.resolved_by, ResolvedBy::Import);
+}
+
+#[test]
+fn namespace_import_contract() {
+    resolve_base_model::contract::import_strategy(&JsImportResolver::new(), resolve_context_memory::graph);
 }

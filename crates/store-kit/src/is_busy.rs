@@ -11,6 +11,12 @@ use crate::store_error::StoreError;
 const SQLITE_BUSY_MESSAGE: &str = "database is locked";
 
 impl StoreError {
+    /// Include shared-cache table locks and explicit busy diagnostics when classifying a sync.
+    pub fn is_lock_contention(&self) -> bool {
+        self.is_busy() || matches!(self, Self::Kit(StorageError::BackendError { underlying })
+            if underlying.contains("database table is locked") || underlying.contains("database is busy"))
+    }
+
     /// True when the Kit's backend error carries SQLite's busy message: another connection held SQLite's lock,
     /// usually past the store's busy timeout (`Store::open_writer_with_busy_timeout`), though SQLite may also give
     /// up early to avoid a deadlock. The call may be retried once the other writer is done. False for every other

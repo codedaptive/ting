@@ -9,7 +9,7 @@ use resolve_framework_route_table::{HrefDestination, RouteTable, destinations_fo
 use resolve_framework_href::{HOLE, HrefLiteral, read_string_at, to_href};
 use resolve_framework_sveltekit_router::sveltekit_table;
 use resolve_synthesis_graph::{SynthesisGraph, enclosing_fn, make_line_at};
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{is_test_path, Edge, EdgeKind, Node, Provenance};
 
 /// `<a … href=…`, the attribute anywhere in the tag, quoted or bound (:50). `(?-u:\b)` is JavaScript's ASCII word

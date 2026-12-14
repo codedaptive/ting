@@ -1,6 +1,6 @@
 //! `declared_value`: the module-level value a file declares under a name (4fdda779 frameworks/react.ts:728-732).
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{Node, NodeKind};
 
 /// The first `const`, `let` or `var` node in `file_path` named `name` whose qualified name is the name alone (a

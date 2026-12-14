@@ -6,7 +6,7 @@ use regex::Regex;
 
 use resolve_syntax::cached_bytes_regex;
 use resolve_go_types::{go_declared_type_package, go_has_no_project_methods, go_method_on_type, is_go_builtin_field_type};
-use resolve_go_values::go_valued_has_no_project_methods;
+use crate::go_valued_has_no_project_methods;
 use resolve_go_packages::{go_import_package_dir, go_package_dir};
 use resolve_go_memo::GoMemo;
 use resolve_rank::prefer_call_site_file;
@@ -31,7 +31,7 @@ static BLOCK_COMMENT: LazyLock<Option<Regex>> =
 /// `/* a // b */ conn *T` loses its field). `None` for a chain of other than two segments, an untyped base, a base
 /// asserted to a type with no project method or declared or valued as a type from outside the project, and for a
 /// field whose type is builtin, from a package outside the project, an alias of an outside type, or lacks `method`.
-pub(crate) fn go_field_chain_call(
+pub fn go_field_chain_call(
     receiver_chain: &str,
     method: &str,
     r: &UnresolvedRef,

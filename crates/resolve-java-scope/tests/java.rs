@@ -1,7 +1,8 @@
 //! Exact-name matching: the Java bare-call method scope filter.
 
-use ::resolve_base_model::context::MemoryContext;
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use ::resolve_context_memory::MemoryContext;
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_java_scope::java_exact_name_filter;
 use resolve_base_model::context::ResolutionContext;

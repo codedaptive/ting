@@ -1,5 +1,4 @@
-# Graph contracts
-The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite handles and each supported memory interface.
+# Graph contracts for [SQLite and memory implementations](tests/contract/CONDITIONS.md)
 ## NodeReads
 - node_by_id returns None for an absent id → contract::node_reads
 - node_by_id returns the complete stored node → contract::node_reads
@@ -143,7 +142,8 @@ The [contract functions](tests/contract/CONDITIONS.md) run against both SQLite h
 - Deleting one repeated row id leaves equal-key siblings intact → contract::commit_resolution
 - Parking one sibling makes it discoverable by tail and leaves the other pending → contract::commit_resolution
 - A missing deletion and a failure without a row id change nothing → contract::commit_resolution
-## Wave 2 removes
-- `Store`'s inherent methods that share their names with graph-api's trait methods (the 107 consumers of the concrete
-  `store` still call them; they move to the traits in wave 2, and then the inherent copies go).
-- `From<GraphError> for StoreError` and `StoreError::Graph`, which exist only for those inherent methods.
+- A failed commit leaves no inserted edges → contract::commit_resolution
+- A failed commit retains every pending row id → contract::commit_resolution
+- A failed commit parks no rows → contract::commit_resolution
+- Failure preserves the content revision → contract::commit_resolution
+- The same writer accepts a subsequent valid batch → contract::commit_resolution

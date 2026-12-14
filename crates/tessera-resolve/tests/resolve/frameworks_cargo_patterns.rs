@@ -19,7 +19,7 @@
 //! than `MAX_LENGTH` (65536 UTF-16 units). Such a glob expands to nothing; other members and resolution continue.
 //! Literal members bypass the matcher; supported glob forms within the limit follow the implemented picomatch subset.
 
-use ::resolve_base::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_scope_data::RustMemo;
 use ::shared_model::EdgeKind;

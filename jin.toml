@@ -243,6 +243,7 @@ roots = [
     "crates/resolve-cfml",
     "crates/resolve-class-calls",
     "crates/resolve-const-alias",
+    "crates/resolve-context-memory",
     "crates/resolve-cpp-overloads",
     "crates/resolve-cpp-receiver",
     "crates/resolve-cpp-syntax",

@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
+graph-synthesis = { path = "../graph-synthesis" }
 persistence-kit.workspace = true
 serde_json.workspace = true
 shared = { path = "../shared" }
@@ -25,7 +26,6 @@ store-revisions = { path = "../store-revisions" }
 store-row = { path = "../store-row" }
 store-schema = { path = "../store-schema" }
 store-shadow = { path = "../store-shadow" }
-store-synthesis = { path = "../store-synthesis" }
 store-tails = { path = "../store-tails" }
 store-types = { path = "../store-types" }
 store-vocab = { path = "../store-vocab" }

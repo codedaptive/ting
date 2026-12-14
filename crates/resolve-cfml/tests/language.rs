@@ -3,5 +3,5 @@ use shared_model::Language;
 
 #[test]
 fn language_contract() {
-    contracts::check(&resolve_cfml::CfmlResolver(&Default::default()), &[Language::Cfml, Language::Cfscript]);
+    contracts::check(&resolve_cfml::CfmlResolver(&Default::default()), &[Language::Cfml, Language::Cfscript], resolve_context_memory::graph);
 }

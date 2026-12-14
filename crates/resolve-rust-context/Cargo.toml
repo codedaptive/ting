@@ -16,3 +16,6 @@ resolve-rust-uses = { path = "../resolve-rust-uses" }
 resolve-scope-data = { path = "../resolve-scope-data" }
 shared-model = { path = "../shared-model" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_language_fake::{call, graph_node};
 use resolve_receiver_patterns::*;
 use shared_model::Language;

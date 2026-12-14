@@ -19,3 +19,4 @@ store = { path = "../store" }
 [dev-dependencies]
 graph-api = { path = "../graph-api", features = ["contracts"] }
 resolve-test-project = { path = "../resolve-test-project" }
+rusqlite.workspace = true

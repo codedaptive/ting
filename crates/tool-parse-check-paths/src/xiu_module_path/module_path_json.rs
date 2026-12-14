@@ -1,6 +1,6 @@
 //! `module_path_json`: C1's answer for one file, as JSON.
 
-use ::resolve::ModulePath;
+use ::resolve_rust_layout::ModulePath;
 use serde_json::{json, Value};
 
 /// C1's answer (server spec rule 62) for `file`, the index's repo-relative key, read as `language`: its disk `hash`

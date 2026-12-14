@@ -1,5 +1,4 @@
-//! Fixtures for the resolve unit tests: a node and a reference with the fields a test does not care about filled in,
-//! and helpers to populate a context.
+//! Source positions, declarations and references for resolver fixtures.
 
 use ::shared_model::Language;
 use ::shared_model::Node;
@@ -67,23 +66,4 @@ pub fn uref(
         row_id: None,
         name_tail: None,
     }
-}
-
-/// A `MemoryContext` holding the given nodes.
-pub fn context_of(nodes: Vec<Node>) -> super::context::MemoryContext {
-    let mut ctx = super::context::MemoryContext::default();
-    for n in nodes {
-        ctx.add_node(n);
-    }
-    ctx
-}
-
-/// A `MemoryContext` whose files are on disk only (not indexed), with the given contents. A JSON file is written
-/// with `serde_json::json!(...).to_string()`.
-pub fn disk_context(files: &[(&str, String)]) -> super::context::MemoryContext {
-    let mut ctx = super::context::MemoryContext::default();
-    for (path, content) in files {
-        ctx.add_disk_file(path, content);
-    }
-    ctx
 }

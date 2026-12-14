@@ -4,8 +4,8 @@
 use serde_json::json;
 
 use resolve_base_packages::{load_workspace_packages, PackageEntries};
-use resolve_base_model::context::MemoryContext;
-use resolve_base_model::test_support::disk_context;
+use resolve_context_memory::MemoryContext;
+use resolve_context_memory::disk_context;
 
 fn pkg(name: &str) -> String {
     json!({ "name": name }).to_string()

@@ -28,3 +28,10 @@ pub use go_package_value_type_of::GoPackageValueType;
 pub use go_package_value_type_of::go_package_value_type_of;
 pub use go_receiver_chain_type::go_receiver_chain_type;
 pub use go_valued_has_no_project_methods::go_valued_has_no_project_methods;
+
+mod go_receiver_decl;
+mod infer_go_local_receiver;
+mod go_field_chain_call;
+pub use go_receiver_decl::GoReceiverDecl;
+pub use infer_go_local_receiver::infer_go_local_receiver;
+pub use go_field_chain_call::go_field_chain_call;

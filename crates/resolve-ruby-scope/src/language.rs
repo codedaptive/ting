@@ -16,7 +16,7 @@ impl LanguageResolver for RubyResolver<'_> {
     }
 
     fn receiver(&self, r: &UnresolvedRef, _: &dyn ResolutionContext, search: &Searches<'_>) -> Option<ResolvedRef> {
-        search.on_member(split_ruby_method_ref(&r.reference_name), false)
+        resolve_receiver::on_member(search, split_ruby_method_ref(&r.reference_name), false)
     }
 
     fn typed_methods(&self, methods: Vec<shared_model::Node>, _: &str, _: &dyn ResolutionContext) -> Vec<shared_model::Node> {

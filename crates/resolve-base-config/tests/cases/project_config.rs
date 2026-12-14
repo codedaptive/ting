@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use resolve_base_config::ProjectConfig;
-use resolve_base_model::test_support::disk_context;
+use resolve_context_memory::disk_context;
 
 #[test]
 fn the_nearest_aliases_are_kept_per_directory() {

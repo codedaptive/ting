@@ -2,10 +2,10 @@
 
 use super::fixture::Indexed;
 use ::resolve_frameworks::FrameworkRegistry;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 const PROGRAM: &str = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SOURCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY ALPHA.\n       COPY BETA.\n       COPY GAMMA.\n       PROCEDURE DIVISION.\n           STOP RUN.\n";

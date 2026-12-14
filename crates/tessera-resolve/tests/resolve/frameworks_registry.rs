@@ -16,9 +16,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use ::extract::extract_file;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::driver::ImportStrategy;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::driver::ImportStrategy;
 use ::resolve_driver::ReferenceResolver;
 use ::resolve_go_memo::GoMemo;
 use ::resolve_frameworks::applicable_frameworks;
@@ -31,10 +31,10 @@ use ::resolve_driver::match_reference;
 use ::resolve_name_memo::ExactNameMemo;
 use ::resolve_scope_data::RustMemo;
 use ::resolve_type_memo::SwiftMemo;
-use ::resolve_base::import_resolver::JsImportResolver;
-use ::resolve_base::types::ResolvedBy;
-use ::resolve_base::types::ResolvedRef;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_resolver::JsImportResolver;
+use ::resolve_base_model::types::ResolvedBy;
+use ::resolve_base_model::types::ResolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
@@ -56,7 +56,7 @@ fn list(items: Vec<Fake>) -> Vec<Arc<dyn FrameworkResolver>> {
         .collect()
 }
 
-fn swift_call(name: &str) -> ::resolve_base::types::UnresolvedRef {
+fn swift_call(name: &str) -> ::resolve_base_model::types::UnresolvedRef {
     reference(
         "fn:App/Caller.swift:caller:1",
         name,

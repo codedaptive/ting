@@ -1,9 +1,7 @@
 # Conditions
 
 - The registered resolver satisfies the shared language contract: tests/language.rs::language_contract
-- go_type_position_target preserves a missing target: tests/match_go_chained_call.rs::go_member_references_use_a_unique_matching_owner
-- go_member_function_ref recognizes a unique matching owner at 0.8: tests/match_go_chained_call.rs::go_member_references_use_a_unique_matching_owner
-- go_member_function_ref refuses an unrelated owner and ambiguous methods: tests/match_go_chained_call.rs::go_member_references_use_a_unique_matching_owner
+- go_type_position_target preserves a missing target: tests/match_go_chained_call.rs::missing_type_target_is_preserved
 - match_go_asserted_call selects u_get at 0.9 for an asserted project type's method, over its namesake: tests/match_go_asserted_call.rs::resolves_go_asserted_call
 - match_go_asserted_call refuses a project target for an asserted outside type: tests/match_go_asserted_call.rs::resolves_go_asserted_call
 - match_go_asserted_call leaves the call open for no assertion on the line: tests/match_go_asserted_call.rs::resolves_go_asserted_call

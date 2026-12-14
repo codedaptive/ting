@@ -255,8 +255,9 @@ pub(crate) const CASES: &[crate::Case] = &[
         check(rows, |row| {
             if matches!(row.case, "C++ local constructor" | "C sole visible tail") {
     use ::resolve_driver::ReferenceResolver;
-                use ::resolve_base::context::{MemoryContext, ResolutionContext};
-                use ::resolve_base::test_support::{node, uref};
+                use resolve_context_memory::MemoryContext;
+                use resolve_base_model::context::ResolutionContext;
+                use ::resolve_base_model::test_support::{node, uref};
                 use ::shared_model::{EdgeKind, Language, NodeKind};
 
                 let mut ctx = MemoryContext::default();

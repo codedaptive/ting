@@ -35,13 +35,13 @@ use std::sync::Arc;
 
 use ::source_model::detect_language;
 use ::extract::extract_file;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_driver::ReferenceResolver;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_framework_api::FrameworkResolver;
 use ::resolve_scope_data::RustMemo;
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;

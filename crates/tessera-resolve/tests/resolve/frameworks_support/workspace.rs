@@ -2,8 +2,8 @@
 //! crate per `(directory, package)`, and a module node at each crate's `src/lib.rs`. `crate_dir` asks the Rust framework
 //! for the crate a package name resolves to, through its public `resolve`.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_scope_data::RustMemo;
 use ::shared_model::EdgeKind;

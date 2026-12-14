@@ -1,4 +1,4 @@
-use crate::is_synthesized;
+use graph_synthesis::is_synthesized;
 use persistence_kit::Column;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
@@ -17,7 +17,10 @@ pub(crate) fn synthesized_edges(rows: &dyn RowStore, columns: &[&str]) -> Result
     let found = rows.query_projected("edges", columns, Some(&predicate), &[], None, None).map_err(StoreError::Kit)?;
     Ok(found
         .into_iter()
-        .filter(|row| matches!(row.get("metadata"), Some(TypedValue::Text(metadata)) if is_synthesized(metadata)))
+        .filter(|row| match row.get("metadata") {
+            Some(TypedValue::Text(text)) => is_synthesized(serde_json::from_str(text).ok().as_ref()),
+            _ => false,
+        })
         .collect())
 }
 

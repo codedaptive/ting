@@ -1,4 +1,4 @@
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::{node, uref};
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared_model::{EdgeKind, Language, NodeKind};

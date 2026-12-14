@@ -1,4 +1,4 @@
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::types::{ResolvedBy, ResolvedRef};
 use resolve_language_fake::{LocalNames, call};
 use shared_model::Language;
@@ -28,16 +28,27 @@ fn qualified_hit_skips_receiver_and_still_crosses_gate() {
 
 #[test]
 fn missing_registration_still_uses_common_searches() {
-    for (language, fuzzy) in [(Language::Swift, true), (Language::Go, false)] {
+    for language in [Language::Swift, Language::Go] {
         let r = call("unclaimed", language);
         let answer = ResolvedRef::new(&r, "target", 0.85, ResolvedBy::QualifiedName);
         let found = match_reference(&r, &MemoryContext::default(), &[&LocalNames(Language::Java)],
             &|| None, &|rule, binding, allow| {
                 assert!(rule.is_none());
                 assert_eq!(binding, None);
-                assert_eq!(allow, fuzzy);
+                assert!(!allow);
                 Some(answer.clone())
             }, &|result| result);
         assert_eq!(found, Some(answer));
     }
+}
+
+#[test]
+fn registered_rule_controls_fuzzy_lookup() {
+    let r = call("unclaimed", Language::Java);
+    let found = match_reference(&r, &MemoryContext::default(), &[&LocalNames(Language::Java)],
+        &|| None, &|_, _, allow| {
+            assert!(allow);
+            Some(ResolvedRef::new(&r, "target", 0.5, ResolvedBy::Fuzzy))
+        }, &|result| result);
+    assert_eq!(found.unwrap().resolved_by, ResolvedBy::Fuzzy);
 }

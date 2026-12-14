@@ -4,7 +4,7 @@ use resolve_go_types::GoTypeText;
 /// The fork's `GoReceiverDecl` (name-matcher.ts:26112-26132). Each field's outer `None` is the fork's unset
 /// (`undefined`); an inner `None` is its `null`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct GoReceiverDecl {
+pub struct GoReceiverDecl {
     /// The type as the declaration spells it (`pkg.Type`, `*server`): its qualifier says which package declares it.
     pub raw: Option<String>,
     /// The file `raw` is written in when it is not the call's: a callee's signature spells a result's type.

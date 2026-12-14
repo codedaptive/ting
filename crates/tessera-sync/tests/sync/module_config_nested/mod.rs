@@ -12,7 +12,7 @@ use ::index_types::{IndexOptions, ResolutionOutcome};
 use index_data::IndexPhase;
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
-use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
+use ::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY;
 use ::shared::{Edge, EdgeKind};
 use ::watcher::ChangeSet;
 use fixture::Indexed;

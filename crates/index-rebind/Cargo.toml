@@ -6,6 +6,8 @@ publish.workspace = true
 
 [dependencies]
 index-data = { path = "../index-data" }
+resolve-base-resurrect = { path = "../resolve-base-resurrect" }
+resolve-base-snapshot = { path = "../resolve-base-snapshot" }
 resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
 resolve-const-alias = { path = "../resolve-const-alias" }
 resolve-store-results = { path = "../resolve-store-results" }
@@ -14,6 +16,5 @@ resolve-base-store = { path = "../resolve-base-store" }
 index-resolution = { path = "../index-resolution" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-resolve-base = { path = "../resolve-base" }
 shared = { path = "../shared" }
 store = { path = "../store" }

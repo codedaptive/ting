@@ -1,0 +1,41 @@
+# Go values
+
+- infer_go_local_receiver normalizes a pointer parameter → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- An unbound local supplies no type → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- go_field_chain_call follows a pointer field at 0.85 → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- Missing or empty segments are rejected → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- More than two segments are rejected → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- Unknown bases or fields cannot match → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- Built-in fields have no project methods → tests/members.rs::declarations_and_fields_select_methods_in_their_package
+- infer_go_local_receiver records an asserted project type → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- An external assertion has no project target → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- A literal declaration has no named type → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- A local call result supplies its return type → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- go_asserted_local_type reads a type assertion → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- A parameter is not an assertion → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- go_declared_value_type retains a qualified parameter type → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- go_valued_has_no_project_methods excludes external types → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- go_local_value_of excludes external parameters → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- go_local_value_of recognizes a project assertion → tests/members.rs::local_declarations_distinguish_asserted_literal_and_inferred_types
+- go_method_on_element resolves the named project method → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- One pointer preserves the method → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- A second pointer excludes project methods → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- Type literals exclude project methods → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- Predeclared types decide a miss → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- Unknown names leave lookup open → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- An empty constraint leaves the method unknown → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- A non-method constraint decides a miss → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- A named constraint supplies its methods → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- go_valued_has_no_project_methods leaves unknown and project types open → tests/values.rs::elements_distinguish_unreadable_types_from_decided_misses
+- go_package_value_type_of reads an explicit pointer type → tests/values.rs::package_values_use_written_or_inferred_types
+- A composite literal supplies the type → tests/values.rs::package_values_use_written_or_inferred_types
+- An external call has no project type → tests/values.rs::package_values_use_written_or_inferred_types
+- Grouped constants inherit the preceding type → tests/values.rs::package_values_use_written_or_inferred_types
+- An untyped constant leaves the type unknown → tests/values.rs::package_values_use_written_or_inferred_types
+- A mismatched declaration is ignored → tests/values.rs::package_values_use_written_or_inferred_types
+- Line zero has no type → tests/values.rs::package_values_use_written_or_inferred_types
+- go_receiver_chain_type reads a final assertion at the depth limit → tests/values.rs::chain_assertion_sets_only_the_first_result_within_the_depth_limit
+- Beyond the limit there is no type → tests/values.rs::chain_assertion_sets_only_the_first_result_within_the_depth_limit
+- A non-call supplies no second result → tests/values.rs::chain_assertion_sets_only_the_first_result_within_the_depth_limit
+- A non-operand cannot start the chain → tests/values.rs::chain_assertion_sets_only_the_first_result_within_the_depth_limit
+- An empty chain has no type → tests/values.rs::chain_assertion_sets_only_the_first_result_within_the_depth_limit

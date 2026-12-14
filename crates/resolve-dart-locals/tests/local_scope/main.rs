@@ -1,6 +1,6 @@
 //! Contract cases for the Dart local-scope gate.
 
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::uref;
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef};
 use ::shared_model::{EdgeKind, Language, ReferenceKind};

@@ -1,15 +1,39 @@
 //! The same observable boundaries for every language and the test resolver.
 
 use super::*;
-use resolve_base_model::context::MemoryContext;
 use resolve_base_model::types::ResolvedBy;
 use shared_model::{EdgeKind, NodeKind};
+use resolve_base_model::test_support::{node, uref};
 
-/// Check registration, unowned references, empty graphs and the identity of search results.
-pub fn check(resolver: &dyn LanguageResolver, languages: &[Language]) {
+mod calls;
+mod members;
+mod scopes;
+
+type Build<C> = fn(Vec<Node>, &[(&str, &str)], &[(&str, &str)]) -> C;
+
+fn call(language: Language, name: &str, file: &str, line: u32) -> UnresolvedRef {
+    let mut r = uref("caller", name, EdgeKind::Calls.into(), file, language, line);
+    r.column = 0;
+    r
+}
+
+fn method(language: Language, id: &str, qualified: &str, file: &str, line: u32) -> Node {
+    let name = qualified.rsplit("::").next().unwrap();
+    node(id, NodeKind::Method, name, qualified, file, language, line)
+}
+
+fn class(language: Language, name: &str, file: &str, line: u32) -> Node {
+    node(name, NodeKind::Class, name, name, file, language, line)
+}
+
+/// Check registration, fallback behavior and decisions on indexed declarations and source files.
+pub fn check<C: ResolutionContext>(
+    resolver: &dyn LanguageResolver, languages: &[Language],
+    build: Build<C>,
+) {
     assert!(!languages.is_empty());
     assert_eq!(resolver.languages(), languages);
-    let empty = MemoryContext::default();
+    let empty = build(vec![], &[], &[]);
     for (i, &language) in languages.iter().enumerate() {
         assert!(!languages[..i].contains(&language));
         let mut r = UnresolvedRef {
@@ -24,12 +48,7 @@ pub fn check(resolver: &dyn LanguageResolver, languages: &[Language]) {
         let found = ResolvedRef::new(&r, "chosen", 0.85, ResolvedBy::QualifiedName);
         assert_eq!(resolver.finish(found.clone(), &r, &empty), found);
         assert_eq!(resolver.retarget(found.clone(), &r, &empty), found);
-        let candidate = Node {
-            id: "other".into(), kind: NodeKind::Method, name: "run".into(), qualified_name: "Other::run".into(),
-            file_path: "other".into(), language, start_line: 1, end_line: 1, start_column: 0, end_column: 0,
-            docstring: None, signature: None, visibility: None, is_exported: None, is_async: None, is_static: None,
-            is_abstract: None, decorators: None, type_parameters: None, return_type: None, updated_at: 0,
-        };
+        let candidate = method(language, "other", "Other::run", "other", 1);
         let local = Node {
             kind: NodeKind::Function, file_path: r.file_path.clone(), name: r.reference_name.clone(),
             qualified_name: r.reference_name.clone(), ..candidate.clone()
@@ -88,13 +107,13 @@ pub fn check(resolver: &dyn LanguageResolver, languages: &[Language]) {
             guess: &|o, n, dotted| { assert!(dotted); hit(o, n) },
             by_class: &hit, capitalized: &hit, by_method: &hit,
         };
-        let split = Some(("widget", "run", true));
-        let refusal = Searches { typed: &|_, _| Some(None), ..searches };
-        assert_eq!(refusal.on_member(split, true), None);
-        let class_only = Searches { guess: &|_, _, _| None, ..refusal };
-        assert_eq!(class_only.on_member(Some(("widget", "run", false)), true), Some(result.clone()));
-        assert_eq!(class_only.on_member(None, true), Some(result.clone()));
-        assert_eq!(class_only.on_member(None, false), None);
-        assert_eq!(resolver.receiver(&r, &empty, &searches), Some(result));
+        let graph = build(vec![method(language, "widget-run", "Widget::run", "widget", 1)], &[], &[]);
+        assert_eq!(resolver.receiver(&r, &graph, &searches), Some(result));
+        assert_eq!(resolver.allows_fuzzy(), matches!(language, Language::Swift | Language::Objc | Language::Rust
+            | Language::Cfml | Language::Cfscript | Language::Cfquery | Language::Lua | Language::Luau
+            | Language::Cobol | Language::Unknown));
+        calls::check(resolver, language, build);
+        members::check(resolver, language, build);
+        scopes::check(resolver, language, build);
     }
 }

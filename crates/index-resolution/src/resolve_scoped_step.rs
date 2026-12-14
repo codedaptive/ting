@@ -13,7 +13,7 @@ use index_pool::read_pool_machine;
 use ::resolve_store_driver::resolve_store_references_in_files_with_progress;
 use ::resolve_store_parallel::resolve_store_references_parallel;
 use ::resolve_store_driver::resolve_store_references_with_progress;
-use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
 use ::store::Store;
 

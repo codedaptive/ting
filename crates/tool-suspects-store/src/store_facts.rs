@@ -1,7 +1,7 @@
 //! `StoreFacts`: the `SuspectFacts` a ranking reads from the index and the project (the fork's `definitionsStmt`,
 //! `importsStmt`, `options.isStdMethod` and `getCargoWorkspaceCrateMap` inside `findSuspectsInDb`).
 
-use resolve_base::context::ResolutionContext;
+use resolve_base_model::context::ResolutionContext;
 use std::cell::RefCell;
 use store::{NodeReads, StoreError};
 

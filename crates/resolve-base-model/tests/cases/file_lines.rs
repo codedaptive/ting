@@ -1,7 +1,7 @@
 //! A file's lines.
 
 use resolve_base_model::context::file_lines;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 
 #[test]
 fn lines_split_at_lf_or_crlf_and_a_missing_file_is_none() {

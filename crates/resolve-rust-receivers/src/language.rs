@@ -18,6 +18,8 @@ pub struct RustResolver<'a> {
 }
 
 impl LanguageResolver for RustResolver<'_> {
+    fn allows_fuzzy(&self) -> bool { true }
+
     fn languages(&self) -> &[Language] {
         &[Language::Rust]
     }

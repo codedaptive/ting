@@ -2,7 +2,7 @@
 
 
 
-use ::resolve_base::test_support::node;
+use ::resolve_base_model::test_support::node;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use graph_memory::MemoryGraph;
 use graph_api::{FileWrites, StoreBatch};

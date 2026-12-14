@@ -6,7 +6,7 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
-resolve-base = { path = "../resolve-base" }
+resolve-base-model = { path = "../resolve-base-model" }
 resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
 resolve-jsx-syntax = { path = "../resolve-jsx-syntax" }
 resolve-syntax = { path = "../resolve-syntax" }

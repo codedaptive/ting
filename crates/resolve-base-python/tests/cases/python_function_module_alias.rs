@@ -1,5 +1,5 @@
 use resolve_base_python::python_function_module_alias;
-use resolve_base_model::context::MemoryContext;
+use resolve_context_memory::MemoryContext;
 use resolve_base_model::test_support::{node, uref};
 use ::shared::{EdgeKind, Language, NodeKind};
 

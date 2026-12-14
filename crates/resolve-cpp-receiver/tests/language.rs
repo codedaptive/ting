@@ -14,5 +14,5 @@ fn language_contract() {
         macros: &Default::default(),
         imports: &Default::default(),
     });
-    contracts::check(&rule, &[Language::C, Language::Cpp]);
+    contracts::check(&rule, &[Language::C, Language::Cpp], resolve_context_memory::graph);
 }

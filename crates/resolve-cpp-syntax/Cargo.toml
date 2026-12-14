@@ -9,3 +9,6 @@ regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-syntax = { path = "../resolve-syntax" }
 strip-comments = { path = "../strip-comments" }
+
+[dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }

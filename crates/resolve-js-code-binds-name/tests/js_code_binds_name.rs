@@ -1,4 +1,4 @@
-use ::resolve_base_model::context::MemoryContext;
+use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::test_support::node;
 use ::shared_model::{Language, NodeKind};
 use resolve_js_code_binds_name::js_code_binds_name;

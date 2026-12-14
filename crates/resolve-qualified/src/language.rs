@@ -22,3 +22,18 @@ impl LanguageResolver for ErlangResolver {
         (search.class)()
     }
 }
+
+/// CFQuery and COBOL retain class-only receiver search and the unique-name fallback.
+pub struct FuzzyNames;
+
+impl LanguageResolver for FuzzyNames {
+    fn languages(&self) -> &[Language] {
+        &[Language::Cfquery, Language::Cobol]
+    }
+
+    fn allows_fuzzy(&self) -> bool { true }
+
+    fn receiver(&self, _: &UnresolvedRef, _: &dyn ResolutionContext, search: &Searches<'_>) -> Option<ResolvedRef> {
+        (search.class)()
+    }
+}

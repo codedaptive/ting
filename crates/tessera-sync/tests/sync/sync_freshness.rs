@@ -11,7 +11,7 @@ use ::index_types::IndexOptions;
 use index_data::{IndexPhase, IndexProgress};
 use ::index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ccvcslib::GitVcs;
-use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
+use ::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY;
 use ::search_sidecar::search_sidecar_path;
 use ::search_writer::SearchWriter;
 use ::shared::{FileRecord, Language};

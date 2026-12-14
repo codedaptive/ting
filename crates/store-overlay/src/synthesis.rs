@@ -15,12 +15,12 @@ use std::collections::HashSet;
 use store_kit::StoreError;
 use store_overrides::hide_base_edge;
 use store_shadow::ShadowedReads;
-use store_synthesis::is_synthesized;
+use graph_synthesis::is_synthesized;
 use store_writes::delete_edge_rows_by_key;
 use store_writes::insert_edges;
 
 /// One overlay transaction answering what `Store::replace_synthesized_edges` answers on a single index holding the
-/// merged view. Every synthesized edge the base shows (`made_by_synthesis` over its `edges_of_kind`) is
+/// merged view. Every synthesized edge the base shows (`is_synthesized` over its `edges_of_kind`) is
 /// hidden by an `edge_overrides` row and the overlay's own are deleted: `removed_edges` counts the synthesized edges
 /// the merged view showed. A new edge whose key a remaining base edge shows is a duplicate, as is one the overlay
 /// already holds (`insert_edges`); the rest go into the overlay. `synthesis_inputs` is rewritten with the distinct
@@ -37,14 +37,14 @@ impl SynthesisWrites for LayeredStore {
         let base: Vec<Edge> =
             self.stack.base.edges_of_kind(&[])?.into_iter().filter(|edge| !shadow.hides_edge(edge)).collect();
         let shown: HashSet<EdgeKey> = base.iter().map(EdgeKey::from).collect();
-        let (synthesized, kept): (Vec<&Edge>, Vec<&Edge>) = base.iter().partition(|edge| made_by_synthesis(edge));
+        let (synthesized, kept): (Vec<&Edge>, Vec<&Edge>) = base.iter().partition(|edge| is_synthesized(edge.metadata.as_ref()));
         let kept: HashSet<EdgeKey> = kept.into_iter().map(EdgeKey::from).collect();
         let own: Vec<EdgeKey> = self
             .stack
             .overlay
             .edges_of_kind(&[])?
             .iter()
-            .filter(|edge| made_by_synthesis(edge))
+            .filter(|edge| is_synthesized(edge.metadata.as_ref()))
             .map(EdgeKey::from)
             .collect();
         let removed_edges = synthesized.len() + own.iter().filter(|key| !shown.contains(key)).count();
@@ -94,15 +94,6 @@ fn merged_inputs<'a>(
         }
     }
     Ok((inputs, recorded))
-}
-
-/// Whether `edge` is one synthesis made: its metadata, written back as the JSON text the edges table stores, passes
-/// `is_synthesized`, the test `Store::replace_synthesized_edges` applies. An edge with no metadata never does.
-fn made_by_synthesis(edge: &Edge) -> bool {
-    edge.metadata
-        .as_ref()
-        .and_then(|metadata| serde_json::to_string(metadata).ok())
-        .is_some_and(|text| is_synthesized(&text))
 }
 
 /// The pin check (`shadowed_reads`), then the base's nodes whose row the overlay hides

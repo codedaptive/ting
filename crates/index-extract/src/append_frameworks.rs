@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use crate::framework_reference::framework_reference;
-use ::resolve::frameworks::{extract_frameworks, FrameworkResolver};
+use ::resolve_frameworks::extract_frameworks;
+use resolve_framework_api::FrameworkResolver;
 use ::shared::{ExtractionError, ExtractionResult, Language, Severity};
 
 /// Append nodes, converted references and failure warnings in their supplied order, as in the fork's

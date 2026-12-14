@@ -12,6 +12,7 @@ resolve-language-api = { path = "../resolve-language-api" }
 resolve-lua = { path = "../resolve-lua" }
 resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-qualified = { path = "../resolve-qualified" }
+resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
 resolve-visibility = { path = "../resolve-visibility" }
 shared-files = { path = "../shared-files" }
@@ -19,4 +20,5 @@ shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

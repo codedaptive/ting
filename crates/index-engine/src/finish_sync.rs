@@ -8,7 +8,7 @@ use index_sync::SyncResult;
 use index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use index_stamps::NOT_INDEXED_REMOVED_KEYS;
 use ccvcslib::Vcs;
-use ::resolve_base::module_config::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
+use ::resolve_base_snapshot::{resolved_module_config_snapshot, MODULE_CONFIG_METADATA_KEY};
 use ::resolve_base_store::StoreContext;
 use ::store::{Store, StoreBatch, StoreError};
 

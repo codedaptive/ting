@@ -1,6 +1,6 @@
 //! `JsxFile::mappings`: the file's imports (4fdda779 callback-synthesizer.ts:2089, 2101, 2207).
 
-use ::resolve_base::types::ImportMapping;
+use ::resolve_base_model::types::ImportMapping;
 
 use resolve_import_scope::import_mappings_of;
 

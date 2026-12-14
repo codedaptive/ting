@@ -13,7 +13,7 @@ pub fn js_regex(pattern: &str) -> Result<Regex, regex::Error> {
         .replace(r"\w", "[0-9A-Za-z_]")
         .replace(r"\b", r"(?-u:\b)");
     // A clone shares the cached compiled program; a pattern that does not compile is compiled again for its error.
-    match ::resolve_base::cached_regex::cached_regex(&translated) {
+    match ::resolve_base_cache::cached_regex::cached_regex(&translated) {
         Some(re) => Ok((*re).clone()),
         None => Regex::new(&translated),
     }

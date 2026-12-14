@@ -7,7 +7,7 @@
 use std::collections::HashSet;
 
 use resolve_synthesis_graph::SynthesisGraph;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::{Edge, EdgeKind, NodeKind, Provenance};
 
 /// One `references` edge from each indexed `.pas` unit's file node to the file node of its same-path `.dfm` or

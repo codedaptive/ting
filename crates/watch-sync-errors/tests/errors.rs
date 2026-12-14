@@ -26,3 +26,21 @@ fn every_other_error_is_a_failure() {
     assert!(matches!(classify_store_error(&backend("disk I/O error")), WatchSyncError::Failed(_)));
     assert!(matches!(classify_store_error(&StoreError::ReadOnly), WatchSyncError::Failed(_)));
 }
+
+#[test]
+fn graph_round_trip_preserves_lock_classification() {
+    for text in ["database is locked", "database table is locked", "database is busy", "disk I/O error"] {
+        let error = backend(&format!("refresh: {text}"));
+        let expected = classify_store_error(&error);
+        let returned = StoreError::from(graph_data::GraphError::from(error));
+        assert_eq!(classify_store_error(&returned), expected);
+    }
+}
+
+#[test]
+fn all_modes_keep_their_diagnostic() {
+    for error in [WatchSyncError::LockUnavailable("x".into()), WatchSyncError::Failed("x".into()),
+                  WatchSyncError::NotHeld("x".into())] {
+        assert_eq!(error.message(), "x");
+    }
+}

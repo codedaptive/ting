@@ -21,6 +21,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 pub struct MemoryGraph {
     id: LayerId,
     rows: Mutex<Rows>,
+    resolution_capacity: usize,
 }
 
 #[derive(Default)]

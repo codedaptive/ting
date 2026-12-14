@@ -8,8 +8,8 @@
 //! The fork's `rustResolver.resolve` Cargo cases at `frameworks.test.ts` 1556–1858 are covered in
 //! `frameworks_cargo_patterns.rs`, with the workspace policy they test.
 
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_context_memory::MemoryContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_framework_api::FrameworkResolver;
 use ::resolve_scope_data::RustMemo;

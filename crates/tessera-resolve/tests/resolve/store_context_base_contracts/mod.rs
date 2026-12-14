@@ -1,7 +1,7 @@
 //! `StoreContext` joined to a real `Store` and project disk: separate read/method profiles, failed reads,
 //! first-error retention, an empty initial profile, rooted disk reads and uncached file-catalogue lookups.
 
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::{ContextProfile, MemoBounds, StoreContext};
 use ::shared_model::{FileRecord, Language};
 use ::store::location::DATABASE_FILENAME;
@@ -79,8 +79,8 @@ pub(crate) const CASES: &[crate::Case] = &[
         assert_eq!(ctx.read_file("src/a.ts").as_deref(), Some("x"));
         assert_eq!(ctx.read_file("top.txt").as_deref(), Some("y"));
         for (path, expected) in [("lines.txt", &["one", "two", "three", ""][..])] {
-            let first = ::resolve_base::context::file_lines(&ctx, path).unwrap();
-            let second = ::resolve_base::context::file_lines(&ctx, path).unwrap();
+            let first = ::resolve_base_model::context::file_lines(&ctx, path).unwrap();
+            let second = ::resolve_base_model::context::file_lines(&ctx, path).unwrap();
             assert_eq!(&*first, expected);
             assert!(std::sync::Arc::ptr_eq(&first, &second));
         }

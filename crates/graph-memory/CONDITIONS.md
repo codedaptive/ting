@@ -19,3 +19,7 @@ The individual method conditions are in [graph-api](../graph-api/CONDITIONS.md).
 - Replacing derived edges records only existing input paths → tests/contract.rs::synthesis_writes
 - Stored top-level signatures support case-sensitive lookup → tests/contract.rs::top_level_signature_reads
 - persist_resolve_batch satisfies the shared row-id commit contract → tests/contract.rs::commit_resolution
+- with_resolution_capacity refuses a batch above capacity → tests/contract.rs::commit_resolution
+- Duplicate edges only consume capacity once → tests/contract.rs::commit_resolution
+- A zero limit permits a batch containing only a previously stored edge → tests/contract.rs::zero_capacity_keeps_prior_edges_and_accepts_duplicates
+- At zero capacity the first new edge fails without disturbing prior edges → tests/contract.rs::zero_capacity_keeps_prior_edges_and_accepts_duplicates

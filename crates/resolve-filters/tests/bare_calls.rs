@@ -1,6 +1,7 @@
 //! Exact-name matching: the C/C++ macro-call, JS/Go receiver-less, PHP, Lua and Python bare call filters.
 
-use ::resolve_base_model::test_support::{context_of, node, uref};
+use resolve_context_memory::context_of;
+use resolve_base_model::test_support::{node, uref};
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_filters::exact_name_filter;
 use resolve_base_model::context::ResolutionContext;

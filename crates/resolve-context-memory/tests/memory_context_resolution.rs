@@ -1,6 +1,7 @@
 //! `MemoryContext` answers the `ResolutionContext` reads, in insertion order.
 
-use resolve_base_model::context::{MemoryContext, ResolutionContext};
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::test_support::node;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;

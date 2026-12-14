@@ -8,7 +8,7 @@ use regex::Regex;
 use resolve_framework_object_literal::match_bracket;
 use resolve_syntax::is_js_space;
 use resolve_react_bindings::{declaration_text, initializer_at};
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base_model::context::ResolutionContext;
 use ::shared::Node;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 

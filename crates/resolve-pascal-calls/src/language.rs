@@ -14,6 +14,6 @@ impl LanguageResolver for PascalResolver {
     }
 
     fn receiver(&self, r: &UnresolvedRef, _: &dyn ResolutionContext, search: &Searches<'_>) -> Option<ResolvedRef> {
-        search.on_member(split_method_ref(&r.reference_name), false)
+        resolve_receiver::on_member(search, split_method_ref(&r.reference_name), false)
     }
 }

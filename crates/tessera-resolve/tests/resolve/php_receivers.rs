@@ -1,8 +1,9 @@
 //! PHP call resolution over source files and hand-made extractor-shaped nodes and references.
 
 use ::resolve_driver::ReferenceResolver;
-use ::resolve_base::context::{MemoryContext, ResolutionContext};
-use ::resolve_base::types::UnresolvedRef;
+use resolve_context_memory::MemoryContext;
+use resolve_base_model::context::ResolutionContext;
+use ::resolve_base_model::types::UnresolvedRef;
 use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 fn node(kind: NodeKind, qualified: &str, file: &str, start: u32, end: u32) -> Node {

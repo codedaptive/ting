@@ -5,13 +5,14 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-framework-api = { path = "../resolve-framework-api" }
+resolve-frameworks = { path = "../resolve-frameworks" }
 source-files-limits = { path = "../source-files-limits" }
 index-data = { path = "../index-data" }
 extract = { path = "../extract" }
 extract-base = { path = "../extract-base" }
 index-types = { path = "../index-types" }
-resolve = { path = "../resolve" }
-resolve-base = { path = "../resolve-base" }
 shared = { path = "../shared" }
 store = { path = "../store" }
 source-data = { path = "../source-data" }
@@ -19,6 +20,8 @@ source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model" }
+resolve-framework-api = { path = "../resolve-framework-api" }
 resolve-scope-data = { path = "../resolve-scope-data" }
 index-extract = { path = ".", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

@@ -3,10 +3,10 @@
 //! the disk:is_file profile key and its zero count.
 
 use super::indexed;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::import_path::resolve_import_path;
-use ::resolve_base::path_aliases::load_project_aliases;
-use ::resolve_base::project_config::ProjectConfig;
+use ::resolve_base_model::context::ResolutionContext;
+use ::resolve_base_paths_import::resolve_import_path;
+use ::resolve_base_aliases::load_project_aliases;
+use ::resolve_base_config::ProjectConfig;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::Language;
 

@@ -1,5 +1,5 @@
-pub(super) fn rust_project(files: &[(&str, &str)]) -> resolve_base_model::context::MemoryContext {
-    let mut ctx = resolve_base_model::context::MemoryContext::default();
+pub(super) fn rust_project(files: &[(&str, &str)]) -> resolve_context_memory::MemoryContext {
+    let mut ctx = resolve_context_memory::MemoryContext::default();
     for &(path, text) in files {
         if path.ends_with(".toml") {
             ctx.add_disk_file(path, text);

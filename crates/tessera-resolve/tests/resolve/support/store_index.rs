@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
 use ::extract::{extract_file, extract_language_source};
-use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_store_results::StoreResolution;
@@ -111,7 +111,7 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
     }
     let ctx = StoreContext::new(&store, root);
     let imports = JsImportResolver::new();
-    let imports: Option<&dyn ::resolve_base::driver::ImportStrategy> =
+    let imports: Option<&dyn ::resolve_base_model::driver::ImportStrategy> =
         with_imports.then_some(&imports as _);
     let outcome = resolve_store_references(&resolve_store_parallel::store_writer(&store), &ctx, imports, batch_size).expect("resolve");
     let ids: Vec<&str> = ids
