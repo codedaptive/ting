@@ -4264,6 +4264,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "parity-process-api"
+version = "1.0.0"
+
+[[package]]
+name = "parity-process-fake"
+version = "1.0.0"
+dependencies = [
+ "parity-process-api",
+]
+
+[[package]]
 name = "parking_lot"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8857,6 +8868,8 @@ name = "tessera-parity"
 version = "1.0.0"
 dependencies = [
  "libc",
+ "parity-process-api",
+ "parity-process-fake",
  "regex",
  "serde_json",
  "shared-model",
