@@ -3,9 +3,10 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use graph::graph::store_reader::StoreGraph;
-use search::search::corpus::SearchReader;
-use search::search::rank::{NodeCatalog, SearchOptions};
+use graph_store::StoreGraph;
+use search_reader::SearchReader;
+use search_catalog::NodeCatalog;
+use search_rank::SearchOptions;
 use source_files::DiskSource;
 use store::Store;
 

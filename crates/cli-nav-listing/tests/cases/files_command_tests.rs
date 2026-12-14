@@ -11,7 +11,7 @@ use cli_nav_support::{empty_file_record, set_index_job, write_empty_files, NavAr
 use ::cli_support::{UNICODE_GLYPHS as G};
 use ::shared::{FileRecord, Language, PROGRAM_NAME};
 use ::store::StateRead;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 
 /// A `TestProject` indexing `files`, each written empty under its root.

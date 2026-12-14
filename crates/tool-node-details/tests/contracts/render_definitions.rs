@@ -1,12 +1,12 @@
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::source_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::source_project;
+use ::tool_support_project::test_graph::symbol;
 
 use tool_node_details::render_definitions;
 
 /// A project with every poll's file on disk as indexed.
-fn polls_project(label: &str, nodes: &[Node]) -> ::tool_support::project::test_project::TestProject {
+fn polls_project(label: &str, nodes: &[Node]) -> ::tool_support_project::test_project::TestProject {
     let sources: Vec<(String, &str)> = nodes
         .iter()
         .map(|n| (n.file_path.clone(), "fn poll() {}\n"))

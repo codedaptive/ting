@@ -1,7 +1,7 @@
 use ::shared::Language;
 use ::graph_reader::GraphReader;
 
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 
 fn rit_reads_the_projects_rows_and_its_store() {
     let files = [("a.rs", Language::Rust, 2), ("b.py", Language::Python, 1)];

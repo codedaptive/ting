@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 use tool_protocol::ToolResult;
-use store::StateRead;
+use store_types::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use tool_support_completeness::completeness_json;

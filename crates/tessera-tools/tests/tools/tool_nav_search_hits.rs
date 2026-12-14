@@ -1,8 +1,8 @@
 use search_api::SearchRead;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::TestProject;
 
 use ::tool_nav::handlers::search::search_hits;
 

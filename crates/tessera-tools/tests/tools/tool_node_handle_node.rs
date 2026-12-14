@@ -3,9 +3,9 @@ use serde_json::{json, Map, Value};
 use ::tool_protocol::ToolResult;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::source_project;
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_graph::source_project;
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::TestProject;
 
 use ::tool_node::handlers::node::handle_node::handle_node;
 

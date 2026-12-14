@@ -10,7 +10,6 @@ mod fresh_asked;
 mod fresh_checkpoint;
 mod fresh_wait;
 mod measure_pending;
-mod measure_pending_with;
 mod read_checkpoint;
 mod read_dirty;
 mod read_only_sync_error;

@@ -6,8 +6,6 @@
 
 mod admit_call_root;
 mod call_data_folder;
-#[cfg(feature = "test-support")]
-pub mod index_root_fixture_tests;
 mod not_indexed_text;
 pub mod project_answer;
 pub mod project_tool;

@@ -23,13 +23,14 @@ fn project_tool_definition_includes_answer_checkpoint_properties() {
 
 mod integration {
     use super::*;
-    use crate::index_root_fixture_tests::open_table;
+    use crate::index_root_fixture_tests::completed;
     use crate::index_root_fixture_tests::wire_call;
-    use ::server_core_allowlist::allowlist::ToolAllowlist;
+    use tool_session_fake::Session;
     use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall};
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
-    use tool_support_project::test_project::TestProject;
+    use shared::test_support::TempDir;
+    use crate::index_root_fixture_tests::index_at;
 
     #[derive(Default)]
     struct RecordingSync(Mutex<Vec<PathBuf>>);
@@ -42,28 +43,29 @@ mod integration {
         }
     }
 
-    fn pending_project(label: &str) -> TestProject {
-        let project = TestProject::new(label, &[], false);
-        std::fs::write(project.root().join("pending.rs"), "fn pending() {}\n").unwrap();
+    fn pending_project(label: &str) -> TempDir {
+        let project = TempDir::new(label);
+        index_at(&project.path);
+        std::fs::write(project.join("pending.rs"), "fn pending() {}\n").unwrap();
         project
     }
 
     #[test]
     fn tool_fresh_session_syncs_and_ends_with_fresh_checkpoint() {
         let project = pending_project("tool-fresh-session");
-        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), pending_project("sync-contract").root(),
+        tool_protocol::contracts::fresh_sync::done(&RecordingSync::default(), &pending_project("sync-contract").path,
             std::time::Duration::ZERO, Ok(1));
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let call = wire_call(project.root(), project.root(), json!({"fresh": true}), &open_table());
+        let call = wire_call(&project.path, &project.path, json!({"fresh": true}), &completed(&project.path));
         let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
+        let allowlist = Session::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();
 
         assert!(!result.is_error);
-        assert_eq!(*sync.0.lock().unwrap(), vec![project.root().to_path_buf()]);
+        assert_eq!(*sync.0.lock().unwrap(), vec![project.path.clone()]);
         let last = result.content[0].text.lines().last().unwrap();
         assert!(last.starts_with("Checkpoint:"), "{last}");
         assert!(last.contains("fresh=yes"), "{last}");
@@ -73,7 +75,7 @@ mod integration {
     fn tool_fresh_bare_call_reports_read_only() {
         let project = pending_project("tool-fresh-bare");
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let call = wire_call(project.root(), project.root(), json!({"fresh": true}), &open_table());
+        let call = wire_call(&project.path, &project.path, json!({"fresh": true}), &completed(&project.path));
 
         let result = tool.call(&call).unwrap();
 
@@ -86,10 +88,10 @@ mod integration {
         let project = pending_project("tool-fresh-absent");
         let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
-        let mut call = wire_call(project.root(), project.root(), json!({}), &open_table());
+        let mut call = wire_call(&project.path, &project.path, json!({}), &completed(&project.path));
         call.projects = std::sync::Arc::new(project_fake::Table);
         let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
+        let allowlist = Session::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
 
         let result = tool.call_in_session(&call, &session).unwrap();

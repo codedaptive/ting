@@ -2,8 +2,8 @@
 use tool_protocol::ProjectHandle;
 use crate::IndexedProject;
 use fts_tokens::fts_tokens;
-use search::search::js_length;
-use search::search::rank::{node_fts_columns, phrase_column_instances};
+use search_text::js_length;
+use search_bm25::{node_fts_columns, phrase_column_instances};
 use shared::{Node, NodeKind};
 use std::sync::PoisonError;
 

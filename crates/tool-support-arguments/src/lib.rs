@@ -8,8 +8,6 @@ pub mod open_failure_guidance;
 pub mod project_path_property;
 pub mod read_only_annotations;
 pub mod required_string;
-#[cfg(feature = "test-support")]
-pub mod test_graph;
 pub mod tool_failure;
 
 pub use clamped_number::clamped_number;

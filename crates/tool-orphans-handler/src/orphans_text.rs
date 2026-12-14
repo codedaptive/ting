@@ -30,7 +30,7 @@ pub fn orphans_text(project: &dyn ProjectHandle, args: &OrphansArgs) -> Result<S
     let json = args.format.as_deref() == Some("json");
     let outcome = project.read_state(|p| {
         let search = |pattern: &str, max_hits: usize| search_project(p, pattern, max_hits);
-        let answer = orphans_text_over(&default_vcs(), p.graph(), &search, p.root(), args, unheld_paths(p))?;
+        let answer = orphans_text_over(&default_vcs(), p.graph(), &search, p.root(), p.sources(), args, unheld_paths(p))?;
         let used = match &answer {
             OrphansAnswer::Report { output, .. } => used_records(p, listed_paths(&output.report)),
             OrphansAnswer::ReadGuidance { used, .. } => used_records(p, used.iter().map(String::as_str)),
@@ -44,7 +44,7 @@ pub fn orphans_text(project: &dyn ProjectHandle, args: &OrphansArgs) -> Result<S
     }
     let (outcome, stale) = match outcome? {
         StateRead::Read { value: (value, used), states } => {
-            (StateRead::Read { value, states }, stale_files(project.root(), &used))
+            (StateRead::Read { value, states }, stale_files(project, &used))
         }
         StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new()),
     };
@@ -59,13 +59,14 @@ pub(super) fn orphans_text_over(
     reads: &dyn graph_api::ProjectGraph,
     search: &dyn Fn(&str, usize) -> Result<SearchHits, String>,
     root: &Path,
+    sources: &dyn source_api::SourceAccess,
     args: &OrphansArgs,
     unheld: NotIndexedCounts,
 ) -> Result<OrphansAnswer, StoreError> {
     let io = |merge_base: &Revision| -> Box<dyn OrphansIo + '_> {
         Box::new(OrphansIoOver { vcs, root, merge_base: merge_base.clone(), search })
     };
-    run_orphans(vcs, &orphans_store_over(reads), reads, reads, &io, root, args, unheld)
+    run_orphans(vcs, &orphans_store_over(reads), reads, reads, &io, root, sources, args, unheld)
 }
 
 /// The paths of the files `report` lists, with repeats: the orphaned entries' files, then per guessed entry its own

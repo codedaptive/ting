@@ -8,3 +8,7 @@
 - Symbol id parse → tests/cases/symbol_id_parse.rs::symbol_id_parse
 - Symbols in answer to JSON → tests/cases/symbols_in_answer_to_json.rs::symbols_in_answer_to_json
 - No definition or id needs no catch up → tests/project_handle.rs::no_definition_or_id_needs_no_catch_up
+- An existing supported file follows discovery → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files
+- A missing supported file follows its name and scope → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files
+- Configuration excludes existing and missing paths → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files
+- Unsupported extensions are rejected on either path → tests/project_handle.rs::scope_uses_project_sources_for_existing_and_missing_files

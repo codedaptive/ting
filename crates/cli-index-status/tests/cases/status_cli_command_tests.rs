@@ -9,7 +9,7 @@ mod integration {
     use std::sync::Arc;
     use store::location::{database_path, database_path_in};
     use store::Store;
-    use tool_support::project::{open_indexed_project, open_indexed_project_in};
+    use tool_support_project::{open_indexed_project, open_indexed_project_in};
 
     /// A project of one source file, indexed in its default index folder.
     fn indexed() -> TempDir {

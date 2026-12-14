@@ -1,7 +1,7 @@
 use shared::Language;
 use store::location::database_path;
 use tool_status_report::handle_status;
-use tool_support::project::test_project::TestProject;
+use tool_support_project::test_project::TestProject;
 
 #[test]
 fn a_store_error_is_a_tool_failure_without_an_index_footer() {

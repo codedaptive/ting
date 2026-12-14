@@ -15,7 +15,7 @@ use ::cli_support_server::ServeMode;
 use ::server_core_projects::projects::OpenProjects;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use ::cli_support_server::ServeEnv;
 use ::store::location::database_path;
 use ::store::Store;

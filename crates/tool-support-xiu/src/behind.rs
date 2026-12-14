@@ -7,7 +7,7 @@
 //! `zit_symbol_id_deleted_past_bound`.
 
 use crate::{file_stale, SymbolId};
-use graph::disk::path_within_root;
+use graph_disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use shared::Node;
 use std::path::PathBuf;

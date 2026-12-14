@@ -1,5 +1,5 @@
 use ::tool_support::checkpoint::fresh_checkpoint;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use ::tool_protocol::{FreshSync, FreshSyncError};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -68,7 +68,7 @@ mod integration {
             }
             store.close().unwrap();
 
-            let project = ::tool_support::project::IndexedProject::open(&repo.path).unwrap();
+            let project = ::tool_support_project::IndexedProject::open(&repo.path).unwrap();
             let checkpoint = fresh_checkpoint(&project, None);
 
             assert_eq!(checkpoint.pending, None, "{name}");

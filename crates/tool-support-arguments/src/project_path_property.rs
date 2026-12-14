@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use ::store::location::DEFAULT_INDEX_DIR;
+use store_kit::DEFAULT_INDEX_DIR;
 
 /// The fork's `projectPathProperty`, word for word. The server lists it as required (`ToolRegistry::definitions`).
 pub fn project_path_property() -> Value {

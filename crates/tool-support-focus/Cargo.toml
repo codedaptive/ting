@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 server-core-focus = { path = "../server-core-focus" }
 tool-protocol = { path = "../tool-protocol" }
@@ -13,6 +16,5 @@ shared-git = { path = "../shared-git" }
 vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
-tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

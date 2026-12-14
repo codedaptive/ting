@@ -1,6 +1,6 @@
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::source_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::source_project;
+use ::tool_support_project::test_graph::symbol;
 
 use ::tool_node::handlers::node::{handle_node, stale_node_section};
 use serde_json::json;

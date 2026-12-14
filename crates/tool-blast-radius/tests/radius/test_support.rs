@@ -1,5 +1,5 @@
 use std::collections::{BTreeSet, HashMap};
-use store::StoreError;
+use graph_api::GraphError as StoreError;
 use tool_blast_radius::{BlastStore, IncomingEdge};
 use tool_support::queries_shared::{BlastNode, ChangeStatus, ChangedFile};
 
@@ -84,4 +84,18 @@ impl BlastStore for FakeStore {
             .map(|(k, v)| (k.clone(), *v))
             .collect())
     }
+}
+
+#[test]
+fn fake_satisfies_blast_contract() {
+    tool_support_edges::contracts::blast_store(|nodes, edges| {
+        let mut store = FakeStore { nodes, edges, ..Default::default() };
+        for edge in &store.edges {
+            *store.degrees.entry(edge.target.clone()).or_default() += 1;
+            if let Some(source) = store.nodes.iter().find(|n| n.id == edge.source) {
+                store.incoming.entry(edge.target.clone()).or_default().insert(source.path.clone());
+            }
+        }
+        store
+    });
 }

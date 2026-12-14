@@ -4,7 +4,7 @@ mod integration {
     use ::cli_support::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
     use std::path::Path;
-    use tool_support::project::test_project::TestProject;
+    use tool_support_project::test_project::TestProject;
 
     fn pin(state: &TempDir, cwd: &Path, path: &str) -> (i32, String, String) {
         let (mut out, mut err) = (Vec::new(), Vec::new());

@@ -2,7 +2,7 @@ use serde_json::{json, Value};
 use shared::{EdgeKind, NodeKind};
 use tool_nav_impact::impact::handle_impact;
 use tool_support::handlers::focus::SESSION_FOCUS_ARG;
-use tool_support::handlers::test_graph::{edge, graph_project, symbol};
+use tool_support_project::test_graph::{edge, graph_project, symbol};
 
 #[test]
 fn marks_follow_uncertain_paths_until_a_certain_path_reaches_the_same_node() {

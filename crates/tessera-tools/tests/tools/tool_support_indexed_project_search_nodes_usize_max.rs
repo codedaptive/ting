@@ -9,7 +9,7 @@ use ::shared::NodeKind;
 use ::store::location::DATABASE_FILENAME;
 use ::store::location::DEFAULT_INDEX_DIR;
 
-use ::tool_support::project::test_project::{file_record, node, TestProject};
+use ::tool_support_project::test_project::{file_record, node, TestProject};
 
 fn named(id: &str, kind: NodeKind, name: &str) -> Node {
     Node {

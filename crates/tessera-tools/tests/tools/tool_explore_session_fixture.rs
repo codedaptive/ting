@@ -14,7 +14,7 @@ use ::store::location::database_path;
 use ::store::Store;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use ::cli_registry::tool_registry;
 use ::search_writer::SearchWriter;
 

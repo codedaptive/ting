@@ -18,5 +18,5 @@ pub fn unheld_paths(project: &dyn ProjectHandle) -> NotIndexedCounts {
     if project.has_base() || !is_partial_index(project) {
         return NotIndexedCounts::default();
     }
-    unheld_path_counts(project.root())
+    unheld_path_counts(project.root(), project.sources())
 }

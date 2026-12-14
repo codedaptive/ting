@@ -1,7 +1,7 @@
 //! `test_graph`: a small graph in a real index for the handlers' unit tests. Test-only.
 
 use shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind};
-use tool_support_project::test_project::{file_record, node, TestProject};
+use crate::test_project::{file_record, node, TestProject};
 
 /// A node of `kind` named `name` (also its qualified name) in `path` at `line`, ending three lines later.
 pub fn symbol(id: &str, kind: NodeKind, name: &str, path: &str, line: u32) -> Node {

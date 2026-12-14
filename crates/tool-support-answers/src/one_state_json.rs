@@ -1,7 +1,7 @@
 //! `one_state_json`: a tool's JSON answer from its one-state read, ending with the state it was read from.
 
 use tool_protocol::ToolResult;
-use store::StateRead;
+use store_types::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use crate::one_state_json_with_folder::one_state_json_with_folder;

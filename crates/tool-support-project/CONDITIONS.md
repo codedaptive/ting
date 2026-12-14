@@ -54,3 +54,13 @@ The [project](../tool-protocol/CONDITIONS.md#open-project) and [search](../searc
 - The indexed search contract sees documentation and project name tokens → tests/cases/handle.rs::indexed_search
 - Graph and traversal read the same Python definition → tests/cases/indexed_project_open.rs::indexed_units
 - An absent file has no definitions → tests/cases/indexed_project_open.rs::indexed_units
+
+## Test fixtures
+
+- A symbol takes the supplied location, kind and name → ../tool-node-details/tests/contracts/format_node_details.rs::the_code_is_fenced_and_numbered_from_the_start_line
+- graph_project writes a file for each path in the graph → ../tool-node-details/tests/contracts/node_code.rs::the_lines_of_the_node_are_read_from_disk
+- source_project preserves the supplied text and line positions → ../tool-node-details/tests/contracts/render_definitions.rs::rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed
+- index_at writes a completed index that open_table can open → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_own_index_beats_a_subproject_index_in_every_form
+- wire_call carries the requested path, anchor and wire keys unchanged → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_wire_keys_named_like_the_trusted_flag_choose_nothing
+- answer dispatches bare and session calls with the supplied builder flag → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_trusted_builder_refuses_an_ancestor_index_above_a_nested_repository
+- sentinel_kept verifies the original slot is untouched by selection → ../cli-registry/tests/cases/index_roots.rs::zit_tools_index_root_own_index_beats_a_subproject_index_in_every_form

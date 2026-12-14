@@ -32,7 +32,7 @@ fn existing_link_to_sensitive_home_names_link_and_target() {
 fn missing_path_refuses_the_selected_sensitive_index_root() {
     let home = TempDir::new("refuse-root-home");
     let root = home.join(".config");
-    index_at(&root, &["nvim.rs"]);
+    index_at(&root);
     let missing = root.join("no-such-dir");
     let selected = select_index_root_for_call(&missing, false);
     assert_eq!(selected.as_deref(), Some(root.as_path()));
@@ -61,7 +61,7 @@ fn existing_file_gets_exactly_its_sensitive_folders_answer() {
 fn ordinary_indexed_root_is_allowed() {
     let home = TempDir::new("refuse-normal-home");
     let project = home.join("project");
-    index_at(&project, &["main.rs"]);
+    index_at(&project);
     let root = select_index_root_for_call(&project, false);
     assert_eq!(root.as_deref(), Some(project.as_path()));
     assert_eq!(

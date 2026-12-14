@@ -5,7 +5,7 @@
 
 use tool_protocol::ProjectHandle;
 use tool_protocol::ToolResult;
-use store::StateRead;
+use store_types::StateRead;
 
 use crate::folder_move::folder_move;
 use crate::one_state_answer::OneStateAnswer;
@@ -46,7 +46,7 @@ pub(crate) fn read_one_state_moved(
             let (stale, moved) = match &answer {
                 OneStateAnswer::Answer { used, .. } => {
                     let moved = folder_move(project, &states, Some(copied_in));
-                    (stale_with_moved(root, stale_files(root, used), moved.as_ref(), used), moved)
+                    (stale_with_moved(root, stale_files(project, used), moved.as_ref(), used), moved)
                 }
                 OneStateAnswer::Failed(_) => (Vec::new(), None),
             };

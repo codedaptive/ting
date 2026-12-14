@@ -10,7 +10,7 @@ use ::shared::test_repo::init_repo;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::Store;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use ::tool_support::registry::ProjectTool;
 use serde_json::json;
 use std::sync::{Arc, Mutex};

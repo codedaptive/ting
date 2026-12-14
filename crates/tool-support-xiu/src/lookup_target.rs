@@ -5,7 +5,7 @@
 //! B1-B3.
 
 use crate::{answer_of, behind, candidates_json, id_file, not_found, symbol_lookup};
-use graph::disk::path_within_root;
+use graph_disk::path_within_root;
 use serde_json::Value;
 use tool_protocol::ProjectHandle;
 use tool_protocol::FreshSync;

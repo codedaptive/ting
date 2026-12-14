@@ -5,9 +5,9 @@ use shared::test_support::TempDir;
 use shared::{Language, NodeKind};
 use store::location::database_path;
 use store::{LayeredStore, Store, StoreBatch};
-use tool_support::project::open_indexed_project::open_indexed_project;
-use tool_support::project::open_indexed_project_over::open_indexed_project_over;
-use tool_support::project::test_project::TestProject;
+use tool_support_project::open_indexed_project::open_indexed_project;
+use tool_support_project::open_indexed_project_over::open_indexed_project_over;
+use tool_support_project::test_project::TestProject;
 
 use crate::project::{file, node};
 

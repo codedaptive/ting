@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use crate::{call_site_location, edge_label, NeighbourRows, NeighbourSide};
-use graph::graph::traversal::{CallSiteDirection, GraphTraverser};
+use graph_traversal::{CallSiteDirection, GraphTraverser};
 use shared::{Edge, Node};
 use std::collections::HashMap;
 

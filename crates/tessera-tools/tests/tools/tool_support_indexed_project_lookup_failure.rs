@@ -1,4 +1,4 @@
-use ::tool_support::project::test_project::{node, TestProject};
+use ::tool_support_project::test_project::{node, TestProject};
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::store::location::database_path;

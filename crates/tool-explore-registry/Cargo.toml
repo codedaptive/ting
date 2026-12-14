@@ -20,4 +20,3 @@ tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 server-core-allowlist = { path = "../server-core-allowlist" }
 shared = { path = "../shared", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
-tool-support-registry = { path = "../tool-support-registry", features = ["test-support"] }

@@ -41,7 +41,7 @@ mod integration {
 
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
-    use tool_support::project::test_project::TestProject;
+    use tool_support_project::test_project::TestProject;
 
     /// An indexed root holding `app.ts`, as the fork's project-cli.test.ts fixture makes it (4fdda779 :53-59). The
     /// state dir in a temp folder of its own, used as the working directory too, is this fixture's choice: the fork

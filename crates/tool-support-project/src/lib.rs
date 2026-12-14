@@ -38,6 +38,10 @@ mod read;
 pub mod stat_index;
 #[cfg(feature = "test-support")]
 pub mod test_project;
+#[cfg(feature = "test-support")]
+pub mod index_root_fixture_tests;
+#[cfg(feature = "test-support")]
+pub mod test_graph;
 mod words;
 
 pub use indexed_project::IndexedProject;

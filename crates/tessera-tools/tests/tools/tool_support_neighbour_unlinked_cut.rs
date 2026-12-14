@@ -5,12 +5,12 @@
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::tool_support::handlers::symbols::{neighbour_answer, NeighbourSide};
-use ::tool_support::handlers::test_graph::edge;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::edge;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
 use serde_json::{json, Value};
 
-fn answer(project: &::tool_support::project::test_project::TestProject, side: NeighbourSide, args: Value) -> String {
+fn answer(project: &::tool_support_project::test_project::TestProject, side: NeighbourSide, args: Value) -> String {
     let result = neighbour_answer(&project.open(), args.as_object().unwrap(), side);
     assert!(!result.is_error, "{}", result.content[0].text);
     result.content[0].text.clone()

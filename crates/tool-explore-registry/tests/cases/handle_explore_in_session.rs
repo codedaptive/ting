@@ -4,7 +4,7 @@ use tool_protocol::SessionCall;
 use tool_protocol::Tool;
 use tool_explore_session::ExploreSessionState;
 use tool_support_project::test_project::TestProject;
-use tool_support_registry::index_root_fixture_tests::{open_table, wire_call};
+use tool_support_project::index_root_fixture_tests::{open_table, wire_call};
 
 use std::sync::Mutex;
 

@@ -8,7 +8,7 @@ use std::path::Path;
 use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
 use shared_git::default_vcs;
 use shared::Language;
-use source_files::load_scan_config;
+use source_api::SourceAccess;
 
 use crate::{is_counted_source, jj_sparse_prefixes, paths_outside_prefixes, NotIndexedCounts};
 
@@ -24,12 +24,12 @@ use crate::{is_counted_source, jj_sparse_prefixes, paths_outside_prefixes, NotIn
 /// paths left out of the working tree (`WorkTreeState::LeftOut`), from one whole-index listing (`Vcs::tracked_entries`)
 /// because a count is needed and ccvcslib has no count of left-out paths (`Vcs::is_sparse` answers only whether any
 /// is). Any error counts none.
-pub fn unheld_path_counts(root: &Path) -> NotIndexedCounts {
+pub fn unheld_path_counts(root: &Path, sources: &dyn SourceAccess) -> NotIndexedCounts {
     let vcs = default_vcs();
     if !matches!(vcs.own_repository(root), Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)) {
         return NotIndexedCounts::default();
     }
-    let overrides = load_scan_config(root).overrides;
+    let overrides = sources.load_scan_config(root).overrides;
     let tree_state = root.join(".jj/working_copy/tree_state");
     if !tree_state.exists() {
         return vcs.tracked_entries(root).map_or(NotIndexedCounts::default(), |entries| {
@@ -38,7 +38,7 @@ pub fn unheld_path_counts(root: &Path) -> NotIndexedCounts {
                 .filter(|entry| entry.state == WorkTreeState::LeftOut)
                 .map(|entry| entry.path.to_string_lossy().into_owned())
                 .collect();
-            let (code, data) = split(left_out.iter().map(String::as_str), &overrides, root);
+            let (code, data) = split(left_out.iter().map(String::as_str), &overrides, root, sources);
             NotIndexedCounts { code: code.len(), data: data.len() }
         });
     }
@@ -51,7 +51,7 @@ pub fn unheld_path_counts(root: &Path) -> NotIndexedCounts {
     vcs.revision(root).and_then(|revision| vcs.files_at_revision(root, &revision)).map_or(
         NotIndexedCounts::default(),
         |entries| {
-            let (code, data) = split(entries.iter().map(|entry| entry.path.as_str()), &overrides, root);
+            let (code, data) = split(entries.iter().map(|entry| entry.path.as_str()), &overrides, root, sources);
             NotIndexedCounts {
                 code: paths_outside_prefixes(code, &prefixes),
                 data: paths_outside_prefixes(data, &prefixes),
@@ -66,9 +66,10 @@ fn split<'a>(
     paths: impl Iterator<Item = &'a str>,
     overrides: &HashMap<String, Language>,
     root: &Path,
+    sources: &dyn SourceAccess,
 ) -> (Vec<&'a str>, Vec<&'a str>) {
     let (code, other): (Vec<&str>, Vec<&str>) =
-        paths.partition(|path| is_counted_source(path, Some(overrides), Some(root)));
+        paths.partition(|path| is_counted_source(path, Some(overrides), Some((sources, root))));
     let data = other
         .into_iter()
         .filter(|path| path.rsplit('/').next().and_then(|name| name.rfind('.')).is_some_and(|dot| dot > 0))

@@ -2,9 +2,9 @@ use serde_json::json;
 
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::edge;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::edge;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
 
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
 use super::indexed_repo::IndexedRepo;

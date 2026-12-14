@@ -22,10 +22,10 @@ use ::store::schema::STORE_KIT_ID;
 use ::store::schema::STORE_SCHEMA_VERSION;
 use ::tool_status::handlers::status::handle_status_with_measure;
 use ::tool_status::handlers::status::status_definition;
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::open_indexed_project;
+use ::tool_support_project::test_project::TestProject;
 
-use ::tool_support::registry::index_root_fixture_tests::{
+use ::tool_support_project::index_root_fixture_tests::{
     answer as answer_with, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, SessionSlot, FORMS,
 };
 use ::tool_support::registry::project_answer::ProjectAnswer;

@@ -6,7 +6,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 
-use ::tool_support::project::test_project::{file_record, node, TestProject};
+use ::tool_support_project::test_project::{file_record, node, TestProject};
 
 type Answer = Result<Vec<(String, f64)>, String>;
 

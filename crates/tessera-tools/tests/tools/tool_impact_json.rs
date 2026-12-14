@@ -3,7 +3,7 @@ use ::store::location::database_path;
 use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::store::{Store, StoreBatch};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 use serde_json::{json, Value};
 
 use super::indexed_repo::IndexedRepo;

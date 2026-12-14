@@ -18,5 +18,5 @@ pub(super) fn unlinked_callers_text(
     if command != "callers" || collected.iter().all(|definition| !definition.nodes.is_empty()) {
         return Ok(String::new());
     }
-    ::tool_support::handlers::symbols::unlinked_names_note(project, targets).map_err(|error| error.to_string())
+    tool_support_lookup::unlinked_names_note(tool_support_lookup::failed_references(project.graph()), targets).map_err(|error| error.to_string())
 }

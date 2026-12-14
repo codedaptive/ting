@@ -19,4 +19,4 @@ graph-api = { path = "../graph-api" }
 search-api = { path = "../search-api", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

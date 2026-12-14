@@ -4,9 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-lookup = { path = "../graph-lookup" }
+graph-sites = { path = "../graph-sites" }
+graph-traversal = { path = "../graph-traversal" }
 tool-protocol = { path = "../tool-protocol" }
-graph = { path = "../graph" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 tool-support-answers = { path = "../tool-support-answers" }
@@ -19,8 +24,7 @@ tool-support-savings = { path = "../tool-support-savings" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api" }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+source-model = { path = "../source-model" }
 project-fake = { path = "../project-fake" }
-rusqlite.workspace = true
-store = { path = "../store" }
-tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

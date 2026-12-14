@@ -4,7 +4,7 @@
 use cli_nav_traversal::read_graph_answer;
 use cli_nav_support::NavArgs;
 use ::shared::{Edge, Node};
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::json;
 
 fn node(id: &str, name: &str, path: &str) -> Node {

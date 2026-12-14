@@ -46,7 +46,7 @@ pub(crate) fn zit_symbol_folder_line() {
 
     let state = TempDir::new("symbol-folder-server");
     let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state.path).unwrap();
-    let opener = Arc::new(::tool_support::project::open_indexed_project);
+    let opener = Arc::new(::tool_support_project::open_indexed_project);
     let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
     let _daemon = crate::RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap());
     // The binary is run with `cli_server::Server::command`'s settings, not through a `Server`: its drop runs

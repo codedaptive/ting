@@ -42,4 +42,4 @@ persistence-kit.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
 tool-status = { path = "../tool-status", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

@@ -98,7 +98,7 @@ fn search(project: &dyn ProjectHandle, parsed: &GrepCliArgs, out: &mut dyn Write
     });
     let (read, stale) = match read {
         Ok(StateRead::Read { value: (answer, used), states }) => {
-            (StateRead::Read { value: answer, states }, stale_files(project.root(), &used))
+            (StateRead::Read { value: answer, states }, stale_files(project, &used))
         }
         Ok(StateRead::Unsettled { states }) => (StateRead::Unsettled { states }, Vec::new()),
         Err(error) => {

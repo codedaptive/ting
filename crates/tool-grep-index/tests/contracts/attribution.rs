@@ -1,7 +1,7 @@
 use serde_json::json;
 use shared::{EdgeKind, NodeKind};
 use tool_grep_index::grep_index;
-use tool_support::handlers::test_graph::{edge, source_project, symbol};
+use tool_support_project::test_graph::{edge, source_project, symbol};
 use tool_support::text_search::GrepOptions;
 
 #[test]

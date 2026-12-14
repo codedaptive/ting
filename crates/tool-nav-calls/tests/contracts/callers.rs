@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 use shared::{EdgeKind, NodeKind};
 use tool_nav_calls::callers::handle_callers;
-use tool_support::handlers::test_graph::{edge, graph_project, symbol};
+use tool_support_project::test_graph::{edge, graph_project, symbol};
 
 #[test]
 fn definitions_share_callers_but_keep_their_own_edges_and_limits() {

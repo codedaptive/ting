@@ -6,9 +6,9 @@ use ::shared::Language;
 use ::shared::NodeKind;
 use ::tool_support::text_search::GrepError;
 use ::tool_support::text_search::GrepOptions;
-use ::tool_support::project::test_project::file_record;
-use ::tool_support::project::test_project::node;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::file_record;
+use ::tool_support_project::test_project::node;
+use ::tool_support_project::test_project::TestProject;
 
 fn incoming(source: &str, target: &str) -> Edge {
     Edge {

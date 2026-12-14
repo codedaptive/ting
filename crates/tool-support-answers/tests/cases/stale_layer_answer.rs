@@ -1,5 +1,6 @@
 use ::tool_protocol::ToolResult;
-use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
+use graph_api::{IndexCompletion, LayerId, LayerState};
+use store_types::StateRead;
 
 use tool_support_answers::*;
 use tool_support_answers::{one_state_json, one_state_text};

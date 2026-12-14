@@ -20,4 +20,4 @@ project-fake = { path = "../project-fake" }
 server-core-projects = { path = "../server-core-projects" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path_in;
 use ::store::{LayeredStore, Store, StoreBatch};
-use ::tool_support::project::{open_indexed_project_over_in, IndexedProject};
+use ::tool_support_project::{open_indexed_project_over_in, IndexedProject};
 
 use crate::project::{file, node};
 use super::tool_support_open_indexed_project_in::NAME;
@@ -73,7 +73,7 @@ fn zit_open_indexed_project_over_in_returns_handle_and_refuses_missing_named_bas
     drop(plain);
     drop(handle);
     std::fs::remove_dir_all(bottom.join(NAME)).unwrap();
-    let Err(error) = ::tool_support::project::open_indexed_project_over_in::open_indexed_project_over_in(&top, &[bottom.clone()], Some(NAME)) else {
+    let Err(error) = ::tool_support_project::open_indexed_project_over_in::open_indexed_project_over_in(&top, &[bottom.clone()], Some(NAME)) else {
         panic!("opened a missing named base");
     };
     assert!(error.starts_with("Could not open the Ting database"), "{error}");

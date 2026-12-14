@@ -24,7 +24,7 @@ use ::tool_support::handlers::{answer_json_in_one_state, OneStateAnswer};
 pub(super) fn answer_missing(project: &dyn ProjectHandle, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
     let root = project.root();
     let held = project.graph().file_by_path(rel).ok().flatten().is_some();
-    if !held && !indexes_path(root, rel) {
+    if !held && !indexes_path(project, rel) {
         return in_one_state(project, imports_json(rel, None, false, Some(NOT_INDEXED), &[]));
     }
     let language = detect_language(rel, None, None, Some(root));
@@ -40,7 +40,7 @@ pub(super) fn answer_missing(project: &dyn ProjectHandle, rel: &str, fresh_sync:
             body: serde_json::to_string_pretty(&imports_json(rel, None, !used.is_empty(), None, &[]))
                 .unwrap_or_default(),
             tail: String::new(),
-            completeness: (!stale_files(project.root(), &used).is_empty()).then(Completeness::default),
+            completeness: (!stale_files(project, &used).is_empty()).then(Completeness::default),
             used,
         }
     })

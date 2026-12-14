@@ -8,4 +8,6 @@
 - Failed references use the callers path and sort each site once → tests/cases/unlinked_names_note.rs::failed_references_use_the_callers_path_and_sort_each_site_once
 - Unlinked names note returns store read error → tests/cases/unlinked_names_note.rs::unlinked_names_note_returns_store_read_error
 - Unlinked empty names succeed when store reads fail → tests/cases/unlinked_reference_sites.rs::unlinked_empty_names_succeed_when_store_reads_fail
-- Exact name finds the seeded definition exposes the registered argument schema → tests/project_handle.rs::exact_name_finds_the_seeded_definition
+- Exact name finds the seeded definition → tests/project_handle.rs::exact_name_finds_the_seeded_definition
+- Tail and full-name hits for the same parked reference count once → tests/cases/unlinked_names_note.rs::failed_references_use_the_callers_path_and_sort_each_site_once
+- An empty graph has no unlinked note → tests/cases/unlinked_names_note.rs::failed_references_use_the_callers_path_and_sort_each_site_once

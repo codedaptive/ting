@@ -6,8 +6,8 @@ use ::server_core::projects::ProjectOpener;
 use ::shared::test_support::TempDir;
 use ::shared::Language;
 
-use ::tool_support::project::open_indexed_project::open_indexed_project;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::open_indexed_project::open_indexed_project;
+use ::tool_support_project::test_project::TestProject;
 
 fn rit_is_an_opener_the_servers_table_opens_projects_with() {
     let project = TestProject::new("opener", &[("a.rs", Language::Rust, 2)], false);

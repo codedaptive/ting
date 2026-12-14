@@ -1,6 +1,6 @@
 use tool_nav_json::cli_json::edge_with_provenance;
 use ::shared::{Edge, EdgeKind, Provenance};
-use ::tool_support::handlers::test_graph::edge;
+use ::tool_support_project::test_graph::edge;
 use serde_json::json;
 
 #[test]

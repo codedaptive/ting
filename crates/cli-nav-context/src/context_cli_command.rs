@@ -76,7 +76,7 @@ fn print_context(
     let read = match read {
         StateRead::Read { value, states } => {
             let (text, used) = value?;
-            StateRead::Read { value: (text, stale_files(project.root(), &used)), states }
+            StateRead::Read { value: (text, stale_files(project, &used)), states }
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };

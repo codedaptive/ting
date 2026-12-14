@@ -35,7 +35,7 @@ pub fn answer_symbols_in(
     let root = project.root();
     if let (Some(fresh_sync), Some((path, rel, _))) = (fresh_sync, on_disk(root, file)) {
         let record = project.graph().file_by_path(&rel).ok().flatten();
-        if (record.is_some() || indexes_path(root, &rel)) && is_stale(record.as_ref(), &path) {
+        if (record.is_some() || indexes_path(project, &rel)) && is_stale(project.sources(), record.as_ref(), &path) {
             catch_up(project, fresh_sync);
         }
     }
@@ -54,8 +54,8 @@ fn symbols_in_read(project: &dyn ProjectHandle, file: &str) -> OneStateAnswer {
         return answered(&no_file(file, root), Vec::new());
     };
     let record = project.graph().file_by_path(&rel).ok().flatten();
-    let not_indexed = record.is_none() && !indexes_path(root, &rel);
-    let stale = !not_indexed && is_stale(record.as_ref(), &path);
+    let not_indexed = record.is_none() && !indexes_path(project, &rel);
+    let stale = !not_indexed && is_stale(project.sources(), record.as_ref(), &path);
     let hash = bytes_hash(&bytes);
     let symbols = if stale || not_indexed {
         Vec::new()

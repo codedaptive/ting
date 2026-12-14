@@ -58,7 +58,7 @@ pub(super) fn zit_overlay_open_refusals() {
 pub(super) fn zit_overlay_answers_callers_and_explore_through_the_opener() {
     use tool_explore::handlers::explore::handle_explore::handle_explore;
     use tool_nav::handlers::callers::handle_callers::handle_callers;
-    use tool_support::project::open_indexed_project_over::open_indexed_project_over;
+    use tool_support_project::open_indexed_project_over::open_indexed_project_over;
 
     let f = fixture("overlay-opener-tools");
     let handle = open_indexed_project_over(&f.overlay, &[f.base.clone()]).unwrap();

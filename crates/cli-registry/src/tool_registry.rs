@@ -49,7 +49,7 @@ use ::tool_support::registry::project_tool::ProjectTool;
 /// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
 /// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
-/// `tool_support::project::open_indexed_project`. Xiu's tools follow suspects, in this order:
+/// `tool_support_project::open_indexed_project`. Xiu's tools follow suspects, in this order:
 /// `symbol`, `symbols_in`, `changed`, `parse_check`, `references`,
 /// `reachable`, `orphaned_by`, `module_path`, `imports` and
 /// `inline_check`; each answers JSON with no worktree notice, and parse-check reads no index rows.

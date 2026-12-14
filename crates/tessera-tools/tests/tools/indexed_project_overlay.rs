@@ -8,7 +8,7 @@ use shared::test_support::TempDir;
 use shared::{Edge, EdgeKind, FileRecord, Node, NodeKind};
 use store::location::database_path;
 use store::{FileWrites, LayeredStore, Store, StoreBatch};
-use tool_support::project::IndexedProject;
+use tool_support_project::IndexedProject;
 
 use crate::project::{edge, file, node};
 

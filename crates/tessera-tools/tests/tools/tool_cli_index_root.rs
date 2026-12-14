@@ -15,7 +15,7 @@ use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{SessionCall, ToolCall};
 use ::shared::test_support::TempDir;
 use ::store::{location::database_path, Store};
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use serde_json::{json, Value};
 
 fn git(dir: &Path, args: &[&str]) {

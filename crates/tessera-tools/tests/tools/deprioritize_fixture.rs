@@ -9,7 +9,7 @@ use ::shared::NodeKind;
 use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::tool_explore::explore::context::find_relevant_context;
 use ::tool_explore::explore::context::FindRelevantContextOptions;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 
 use super::indexed_repo::IndexedRepo;
 

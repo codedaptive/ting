@@ -13,4 +13,4 @@ tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

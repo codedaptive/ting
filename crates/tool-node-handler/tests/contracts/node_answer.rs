@@ -1,6 +1,6 @@
 use ::tool_protocol::{FreshSync, FreshSyncError};
 use ::shared::{Node, NodeKind};
-use ::tool_support::handlers::test_graph::{source_project, symbol};
+use ::tool_support_project::test_graph::{source_project, symbol};
 use serde_json::{json, Map, Value};
 use std::cell::RefCell;
 use std::path::Path;

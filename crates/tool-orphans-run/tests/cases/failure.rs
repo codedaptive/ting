@@ -15,7 +15,7 @@ fn a_failed_currency_read_returns_the_original_error_before_search() {
     vcs.stage_all(root).unwrap();
     let args = OrphansArgs { base: Some("base".into()), format: None };
     let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads,
-        &|_| panic!("unexpected search"), Path::new("/fixture"), &args, Default::default());
+        &|_| panic!("unexpected search"), Path::new("/fixture"), &source_memory::MemorySource::default(), &args, Default::default());
     assert!(matches!(result, Err(StoreError::Graph(GraphError::Unreadable(message)))
         if message == (StoreError::Unreadable { path: "/fake/index".into(), reason: "currency read failed".into() }).to_string()));
 }

@@ -28,7 +28,7 @@ use ::shared::FileRecord;
 use ::shared::PROGRAM_NAME;
 use ::store::location::database_path;
 use ::store::Store;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use serde_json::{json, Value};
 
 use super::tool_status_changes::status_calls::status_calls;

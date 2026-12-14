@@ -7,7 +7,7 @@ use tool_orphans_model::{OrphansError, OrphansIo, OrphansStore};
 use tool_orphans_freshness::{check_index_currency, currency_failure};
 use crate::OrphansArgs;
 use tool_orphans_report::OrphansOutput;
-use source_files::load_scan_config;
+use source_api::SourceAccess;
 use std::path::Path;
 use store::{FileReads, StoreError, SyncReads};
 use tool_support::completeness::NotIndexedCounts;
@@ -35,6 +35,7 @@ pub fn run_orphans<'a>(
     metadata: &dyn SyncReads,
     io: &dyn Fn(&Revision) -> Box<dyn OrphansIo + 'a>,
     root: &Path,
+    sources: &dyn SourceAccess,
     args: &OrphansArgs,
     unheld: NotIndexedCounts,
 ) -> Result<OrphansAnswer, StoreError> {
@@ -56,8 +57,8 @@ pub fn run_orphans<'a>(
             return Ok(not_run(&msg, "the text-mention check could not settle a name".into()))
         }
     };
-    let overrides = load_scan_config(root).overrides;
-    let completeness = orphans_completeness(&report, store, files, metadata, Some(&overrides), root, unheld)?;
+    let overrides = sources.load_scan_config(root).overrides;
+    let completeness = orphans_completeness(&report, store, files, metadata, Some(&overrides), root, sources, unheld)?;
     let output = OrphansOutput {
         basis: diff.basis,
         merge_base,

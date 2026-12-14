@@ -17,7 +17,7 @@ use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use ::store::{location::database_path, Store};
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 use serde_json::{json, Value};
 
 use crate::blast_repo::BlastRepo;
@@ -50,8 +50,8 @@ pub(super) fn run_guidance(tool: &str) {
     use ::shared::NodeKind;
     use graph_data::status::INDEXED_AT_COMMIT_KEY;
     use ::store::{LayeredStore, StoreBatch};
-    use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
-    use ::tool_support::project::test_project::TestProject;
+    use ::tool_support_project::open_indexed_project_over::open_indexed_project_over;
+    use ::tool_support_project::test_project::TestProject;
     use crate::project::{file, node};
 
     let nodes = [node("target", NodeKind::Function, "Target", "base.rs", 1)];

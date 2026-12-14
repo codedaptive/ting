@@ -1,33 +1,51 @@
 use serde_json::{json, Value};
 
 use shared::{EdgeKind, Node, NodeKind};
-use tool_support_arguments::test_graph::{edge, graph_project, symbol};
-use tool_support_project::test_project::TestProject;
+use graph_reader::contracts::rows as row;
+use project_fake::FakeProject;
+use tool_protocol::ProjectHandle;
+
+fn graph_project(label: &str, nodes: &[Node], edges: &[shared::Edge]) -> FakeProject {
+    let paths: std::collections::BTreeSet<_> = nodes.iter().map(|n| n.file_path.as_str()).collect();
+    let files: Vec<_> = paths.into_iter().map(|path| {
+        shared::FileRecord {
+            content_hash: source_model::hash_content(""),
+            node_count: nodes.iter().filter(|node| node.file_path == path).count() as u32,
+            ..row::file(path, shared::Language::Rust)
+        }
+    }).collect();
+    let rows = graph_api::StoreBatch { nodes, edges, files: &files, ..Default::default() };
+    let mut project = FakeProject::with_rows(format!("/{label}"), &rows).unwrap();
+    for file in files {
+        project.sources.insert(project.root.join(file.path), "", 1);
+    }
+    project
+}
 
 use tool_support_symbols::neighbour_answer::neighbour_answer;
 use tool_support_symbols::NeighbourSide;
 
-fn answer(project: &TestProject, side: NeighbourSide, args: Value) -> String {
+fn answer(project: &FakeProject, side: NeighbourSide, args: Value) -> String {
     let Value::Object(map) = args else { panic!("not an object") };
-    let result = neighbour_answer(&project.open(), &map, side);
+    let result = neighbour_answer(project, &map, side);
     assert!(!result.is_error, "{}", result.content[0].text);
     result.content[0].text.clone()
 }
 
 /// `run` is called by `main` and `serve` (through an import) and calls `helper` and `Shape::new`.
-fn project(label: &str) -> TestProject {
+fn project(label: &str) -> FakeProject {
     let nodes = [
-        symbol("run", NodeKind::Function, "run", "src/cli.rs", 10),
-        symbol("main", NodeKind::Function, "main", "src/main.rs", 3),
-        symbol("serve", NodeKind::Function, "serve", "src/serve.rs", 7),
-        symbol("helper", NodeKind::Function, "helper", "src/cli.rs", 30),
-        symbol("new", NodeKind::Method, "new", "src/shape.rs", 2),
+        row::node("run", NodeKind::Function, "run", "run", "src/cli.rs", shared::Language::Rust, 10),
+        row::node("main", NodeKind::Function, "main", "main", "src/main.rs", shared::Language::Rust, 3),
+        row::node("serve", NodeKind::Function, "serve", "serve", "src/serve.rs", shared::Language::Rust, 7),
+        row::node("helper", NodeKind::Function, "helper", "helper", "src/cli.rs", shared::Language::Rust, 30),
+        row::node("new", NodeKind::Method, "new", "new", "src/shape.rs", shared::Language::Rust, 2),
     ];
     let edges = [
-        edge("main", "run", EdgeKind::Calls),
-        edge("serve", "run", EdgeKind::Imports),
-        edge("run", "helper", EdgeKind::Calls),
-        edge("run", "new", EdgeKind::Instantiates),
+        row::edge("main", "run", EdgeKind::Calls, None),
+        row::edge("serve", "run", EdgeKind::Imports, None),
+        row::edge("run", "helper", EdgeKind::Calls, None),
+        row::edge("run", "new", EdgeKind::Instantiates, None),
     ];
     graph_project(label, &nodes, &edges)
 }
@@ -71,12 +89,12 @@ fn several_definitions_get_a_section_each_and_file_narrows() {
     let nodes = [
         Node {
             qualified_name: "Outbox::insert".into(),
-            ..symbol("o", NodeKind::Method, "insert", "src/outbox.rs", 44)
+            ..row::node("o", NodeKind::Method, "insert", "insert", "src/outbox.rs", shared::Language::Rust, 44)
         },
-        Node { qualified_name: "Fed::insert".into(), ..symbol("f", NodeKind::Method, "insert", "src/fed.rs", 31) },
-        symbol("append", NodeKind::Method, "append", "src/outbox.rs", 76),
+        Node { qualified_name: "Fed::insert".into(), ..row::node("f", NodeKind::Method, "insert", "insert", "src/fed.rs", shared::Language::Rust, 31) },
+        row::node("append", NodeKind::Method, "append", "append", "src/outbox.rs", shared::Language::Rust, 76),
     ];
-    let edges = [edge("append", "o", EdgeKind::Calls)];
+    let edges = [row::edge("append", "o", EdgeKind::Calls, None)];
     let project = graph_project("neighbours-groups", &nodes, &edges);
     let text = answer(&project, NeighbourSide::Callers, json!({"symbol": "insert"}));
     assert_eq!(

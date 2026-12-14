@@ -2,9 +2,9 @@ use ::tool_support::handlers::symbols::{neighbour_answer, NeighbourSide};
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::edge;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::edge;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
 use serde_json::{json, Value};
 
 fn answer(nodes: &[Node], edges: &[::shared::Edge], args: Value) -> String {

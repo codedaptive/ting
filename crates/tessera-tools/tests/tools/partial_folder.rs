@@ -22,9 +22,9 @@ use ::tool_support::folder::{
     PARTIAL_INDEX_SIGN,
 };
 use ::tool_support::completeness::NotIndexedCounts;
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::open_indexed_project;
+use ::tool_support_project::test_project::{file_record, TestProject};
 use ::tool_support::registry::project_tool::ProjectTool;
 use serde_json::json;
 

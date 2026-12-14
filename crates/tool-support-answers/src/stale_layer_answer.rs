@@ -1,6 +1,7 @@
 //! `stale_layer_answer`: the answer of a layer not yet caught up over its base's new revision.
 
-use ::store::{LayerId, LayerState, StateRead};
+use graph_api::{LayerId, LayerState};
+use store_types::StateRead;
 
 use crate::one_state_answer::OneStateAnswer;
 use tool_support_completeness::{reason_details, Completeness, ReasonKind};

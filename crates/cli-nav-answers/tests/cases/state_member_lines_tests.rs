@@ -5,7 +5,7 @@
 use cli_nav_answers::state_member_lines;
 use ::shared::{Edge, Node};
 use ::tool_nav::handlers::impact::handle_impact;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Map, Value};
 
 #[test]

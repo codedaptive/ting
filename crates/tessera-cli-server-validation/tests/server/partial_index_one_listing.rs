@@ -15,9 +15,9 @@ use server_core_projects::projects::OpenProjects;
 use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use shared::{Language, NodeKind};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
-use tool_support::handlers::test_graph::symbol;
-use tool_support::project::open_indexed_project;
-use tool_support::project::test_project::{file_record, TestProject};
+use tool_support_project::test_graph::symbol;
+use tool_support_project::open_indexed_project;
+use tool_support_project::test_project::{file_record, TestProject};
 
 fn git(root: &Path, args: &[&str]) {
     let output = Command::new("git")

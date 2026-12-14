@@ -2,10 +2,11 @@
 use crate::database_open_error::database_open_error;
 use crate::stat_index::stat_index;
 use crate::IndexedProject;
-use graph::graph::store_reader::StoreGraph;
-use search::search::corpus::SearchReader;
-use search::search::rank::{NodeCatalog, SearchOptions};
-use search::search::scoring::derive_project_name_tokens;
+use graph_store::StoreGraph;
+use search_reader::SearchReader;
+use search_catalog::NodeCatalog;
+use search_rank::SearchOptions;
+use search_scoring::derive_project_name_tokens;
 use shared_paths::canonical_path;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;

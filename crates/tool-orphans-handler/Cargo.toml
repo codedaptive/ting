@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
 ccvcslib.workspace = true
 repo-state-worktrees = { path = "../repo-state-worktrees" }

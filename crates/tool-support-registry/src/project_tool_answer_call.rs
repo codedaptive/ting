@@ -68,7 +68,7 @@ impl ProjectTool {
         let (mut result, partial) = handle.answer(|project| {
             let fresh = fresh_asked(&args).then(|| fresh_checkpoint(project, fresh_sync));
             let result = append_checkpoint_footer(answer(project, &args, mismatch.as_ref()), &args, fresh, || {
-                read_checkpoint(project.root(), &default_vcs(), || measure_pending(project))
+                read_checkpoint(project.root(), &default_vcs(), || measure_pending(project.root(), project.graph(), project.sources()))
             });
             let partial = !result.is_error && is_partial_index(project);
             (result, partial)

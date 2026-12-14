@@ -1,6 +1,6 @@
 use ::shared::Language;
 
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 
 fn rit_closes_its_readers_and_the_project_opens_again() {
     let project = TestProject::new("close", &[("a.rs", Language::Rust, 1)], true);

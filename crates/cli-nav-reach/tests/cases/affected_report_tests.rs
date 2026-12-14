@@ -8,7 +8,7 @@ use ::tool_protocol::ProjectHandle;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::store::{IndexCompletion, StateRead};
 use cli_nav_support::{empty_file_record, write_empty_files};
-use ::tool_support::project::test_project::{node, TestProject};
+use ::tool_support_project::test_project::{node, TestProject};
 use serde_json::{json, Value};
 use std::sync::Arc;
 

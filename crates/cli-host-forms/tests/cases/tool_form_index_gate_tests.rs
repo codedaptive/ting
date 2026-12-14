@@ -4,8 +4,8 @@ mod integration {
     use tool_protocol::contracts;
     use shared::{test_repo::init_repo, Language};
     use std::sync::Arc;
-    use tool_support::project::open_indexed_project;
-    use tool_support::project::test_project::TestProject;
+    use tool_support_project::open_indexed_project;
+    use tool_support_project::test_project::TestProject;
 
     /// A git repository whose index holds `vendor/child/src/deep/sub/leaf.ts` when `covered`, with the ignored
     /// repository `vendor/child` nested in it.

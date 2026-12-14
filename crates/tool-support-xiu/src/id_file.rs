@@ -5,7 +5,7 @@
 //! `zit_symbol_id_dot_relative_reads_as_name`, `zit_symbol_id_absolute_reads_as_name` and `zit_symbol_id_unindexed_file`.
 
 use crate::{root_relative, SymbolId};
-use graph::disk::path_within_root;
+use graph_disk::path_within_root;
 use tool_protocol::ProjectHandle;
 use std::path::PathBuf;
 

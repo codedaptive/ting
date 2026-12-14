@@ -3,9 +3,9 @@ use serde_json::{json, Map};
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::shared::Provenance;
-use ::tool_support::handlers::test_graph::edge;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::edge;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
 
 use ::tool_node::handlers::node::format_trail;
 

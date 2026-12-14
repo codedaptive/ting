@@ -13,7 +13,7 @@ use cli_nav_support::{set_index_job, NavArgs};
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, FileRecord, Language, Node};
 use ::store::StateRead;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
 use std::path::Path;
 

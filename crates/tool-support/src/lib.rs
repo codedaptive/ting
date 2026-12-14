@@ -1,6 +1,6 @@
 //! Shared MCP tool support.
 //!
-//! `project` is the open project a tool answers from; `handlers` provide shared tool answers, and
+//! `handlers` provide shared tool answers, and
 //! `file_symbol_nodes` (from `handlers::node`) is re-exported at the root;
 //! `registry` supports tool registration; `text` holds shared orderings and formats;
 //! `queries_shared` holds the candidate-edge predicate, the diff source blast is to share with orphans and its
@@ -46,8 +46,6 @@ pub mod handlers {
         one_state_text_with_folder, read_caught_up, read_moved_caught_up, stale_layer_answer, stale_layer_read,
         stale_with_moved, OneStateAnswer,
     };
-    #[cfg(feature = "test-support")]
-    pub use tool_support_arguments::test_graph;
     pub use tool_support_arguments::{
         clamped_number, error_result, format_refusal, js_number, open_failure_guidance, project_path_property,
         read_only_annotations, required_string, tool_failure, OPEN_FAILURE_GUIDANCE,
@@ -83,14 +81,6 @@ pub mod handlers {
         };
     }
 }
-#[cfg(feature = "test-support")]
-pub mod project {
-    pub use tool_support_project::test_project;
-    pub use tool_support_project::{
-        open_indexed_project, open_indexed_project_in, open_indexed_project_over, open_indexed_project_over_in,
-        stat_index, IndexStat, IndexedProject,
-    };
-}
 pub mod queries_shared {
     pub use tool_support_diff::{
         apply_hunks, changed_files, ref_exists, ChangeStatus, ChangedFile, ChangedSet, Hunk, HunkLine, HunkShape,
@@ -103,8 +93,6 @@ pub mod queries_shared {
     };
 }
 pub mod registry {
-    #[cfg(feature = "test-support")]
-    pub use tool_support_registry::index_root_fixture_tests;
     pub use tool_support_registry::{
         admit_call_root, call_data_folder, not_indexed_text, project_answer, project_tool, refuse_path_argument,
         refuse_sensitive_path, ProjectAnswer, ProjectTool,

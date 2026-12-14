@@ -5,9 +5,9 @@ pub(super) fn guidance_note_case(case: &str) {
     let repo = Repo::new(case);
     let fixture = fixture();
     let suspects_answer = if case == "suspects" {
-        let projects = ::tool_support::registry::index_root_fixture_tests::open_table();
+        let projects = ::tool_support_project::index_root_fixture_tests::open_table();
         let args = serde_json::json!({"limit": 50, "maxEdgesPerTarget": 5, "format": "text"});
-        let call = ::tool_support::registry::index_root_fixture_tests::wire_call(fixture.root(), fixture.root(), args, &projects);
+        let call = ::tool_support_project::index_root_fixture_tests::wire_call(fixture.root(), fixture.root(), args, &projects);
         let registry = ::cli::registry::tool_registry();
         let tool = registry.get("suspects").unwrap();
         Some(tool.call(&call).unwrap())
@@ -36,7 +36,7 @@ pub(super) fn guidance_note_case(case: &str) {
     if node {
         assert_server_running(&server, &repo.repo(), true);
     }
-    let project = ::tool_support::project::IndexedProject::open(&sub).unwrap();
+    let project = ::tool_support_project::IndexedProject::open(&sub).unwrap();
     let result = match case {
         "explore" => {
             let args = serde_json::json!({"query": "alpha"});

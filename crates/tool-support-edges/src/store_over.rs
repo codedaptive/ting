@@ -1,7 +1,7 @@
 //! `store_over`: the constructor of `BlastStoreOver`, the blast walk's queries over the index's read traits (fork
 //! store.ts `storeOver`).
 
-use store::{EdgeReads, NodeReads};
+use graph_api::{EdgeReads, NodeReads};
 
 use crate::BlastStoreOver;
 

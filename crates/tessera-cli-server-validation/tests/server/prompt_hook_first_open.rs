@@ -47,7 +47,7 @@ pub(crate) fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_a
     let launcher = Path::new(env!("CARGO_BIN_EXE_ccting-accept-builder"));
     let builder = Arc::new(BuilderOnDemand::new(launcher, &state));
     let releaser = builder.clone();
-    let projects = OpenProjects::new(Arc::new(::tool_support::project::open_indexed_project), None)
+    let projects = OpenProjects::new(Arc::new(::tool_support_project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli::registry::tool_registry(), projects).with_builder(builder.clone());
     let daemon = Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap();

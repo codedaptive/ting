@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 use ::store::location::database_path;
 use ::store::Store;
 use ::store::StoreBatch;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 
 use crate::search_index::sym;
 

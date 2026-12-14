@@ -1,11 +1,6 @@
 //! `indexes_path`: whether Tessera indexes a file, and the words for one it does not.
-//! It reads the project's config, ignore files and git, so it has no unit test. The ZITs prove it: the path-only
-//! branch by `zit_xiu_imports_ignored_missing_rust`, `zit_xiu_imports_ignored_missing_python`,
-//! `zit_xiu_imports_never_existing_unindexed` (crates/tool-parse-check/tests/parse_check/xiu_imports.rs) and
-//! `zit_xiu_module_path_ignored_missing` (xiu_module_path.rs); the on-disk branch by `zit_xiu_imports_ignored_on_disk`,
-//! `zit_xiu_module_path_ignored_on_disk` (tool-parse-check) and `zit_symbols_in_without_index_record` (tool-symbol).
 
-use ::source_files::{build_scope_ignore, is_source_file, load_scan_config, would_index};
+use tool_protocol::ProjectHandle;
 use ::source_data::IndexAnswer;
 use std::path::Path;
 
@@ -26,11 +21,13 @@ pub const NOT_INDEXED: &str =
 /// is a source file by its name (`is_source_file` with the config's custom extensions, and for a Shopify theme's
 /// `templates/` or `sections/` JSON file, by the theme folders under `root`), and the workspace scope
 /// (`build_scope_ignore`: ignore files, git's ignored folders, `include` and `exclude`) does not drop it.
-pub fn indexes_path(root: &Path, rel: &str) -> bool {
-    let config = load_scan_config(root);
-    if !root.join(rel).is_file() {
-        return is_source_file(rel, Some(&config.overrides), Some(root))
-            && !build_scope_ignore(root, &config, None).ignores(rel);
+pub fn indexes_path(project: &dyn ProjectHandle, rel: &str) -> bool {
+    let root = project.root();
+    let sources = project.sources();
+    let config = sources.load_scan_config(root);
+    if sources.stat(&root.join(rel)).is_err() {
+        return sources.is_source_file(root, rel, Some(&config.overrides))
+            && !sources.build_scope_ignore(root, &config, None)(rel);
     }
-    would_index(root, Path::new(rel), &config) == IndexAnswer::Indexed
+    sources.would_index(root, Path::new(rel), &config) == IndexAnswer::Indexed
 }

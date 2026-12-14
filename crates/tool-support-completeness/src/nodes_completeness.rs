@@ -1,13 +1,12 @@
 //! `nodes_completeness`: whether an answer over a set of nodes may be missing edges.
 
 use ::shared::{EdgeKind, Node, NodeKind};
-use ::store::StoreError;
+use ::graph_api::GraphError;
 use tool_protocol::ProjectHandle;
-use source_files::load_scan_config;
 
 use crate::{dispatch_reachable, reason_details, unheld_paths, Completeness, ReasonKind};
 use tool_support_folder::{size_exceeded_not_indexed_count, stored_not_indexed_counts};
-use tool_support_lookup::unlinked_reference_sites;
+use tool_support_lookup::{failed_references, unlinked_reference_sites};
 
 /// The reasons an answer over `nodes` may be missing edges (SPEC-ting-server rule 46): failed references
 /// carrying the nodes' distinct names, first seen first (`unresolved`), the `name_only` edges the caller counted
@@ -43,12 +42,12 @@ pub fn nodes_completeness<'a>(
             dynamic.push(&node.name);
         }
     }
-    let unresolved = counted(project, unlinked_reference_sites(project, &names).map(|sites| sites.len()));
+    let unresolved = counted(project, unlinked_reference_sites(failed_references(project.graph()), &names).map(|sites| sites.len()));
     let store = project.graph();
-    let overrides = load_scan_config(project.root()).overrides;
+    let overrides = project.sources().load_scan_config(project.root()).overrides;
     let mut not_indexed =
-        counted(project, stored_not_indexed_counts(store, store, Some(&overrides))) + unheld_paths(project);
-    not_indexed.code += counted(project, size_exceeded_not_indexed_count(store, Some(&overrides), project.root()));
+        counted(project, stored_not_indexed_counts(store, |key| store.metadata(key), Some(&overrides))) + unheld_paths(project);
+    not_indexed.code += counted(project, size_exceeded_not_indexed_count(store, Some(&overrides), project.root(), project.sources()));
     let mut judged = Completeness::default();
     judged.add(reason_details(ReasonKind::Unresolved, unresolved, &names));
     judged.add(reason_details(ReasonKind::NameOnly, name_only, &[]));
@@ -62,9 +61,9 @@ pub fn nodes_completeness<'a>(
 }
 
 /// The count read, or none with the error kept in the graph's error slot.
-fn counted<T: Default>(project: &dyn ProjectHandle, read: Result<T, StoreError>) -> T {
+fn counted<T: Default>(project: &dyn ProjectHandle, read: Result<T, GraphError>) -> T {
     read.unwrap_or_else(|error| {
-        project.record_error(error.into());
+        project.record_error(error);
         T::default()
     })
 }

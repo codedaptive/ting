@@ -5,7 +5,7 @@ use ::graph_reader::GraphReader;
 use ::index_types::IndexOptions;
 use ::shared::test_support::TempDir;
 use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
-use ::tool_support::project::{open_indexed_project_in, IndexedProject};
+use ::tool_support_project::{open_indexed_project_in, IndexedProject};
 
 pub(super) const NAME: &str = "alt-data";
 

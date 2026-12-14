@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use ::shared::Language;
-use ::store::{FileReads, StoreError, SyncReads};
+use ::graph_api::{FileReads, GraphError};
 
 use crate::{is_counted_source, NotIndexedCounts};
 
@@ -20,12 +20,12 @@ use index_status::{NOT_INDEXED_IGNORED_DATA_KEY, NOT_INDEXED_PASSED_OVER_DATA_KE
 /// a whole number, adds 0.
 pub fn stored_not_indexed_counts(
     files: &dyn FileReads,
-    metadata: &dyn SyncReads,
+    metadata: impl Fn(&str) -> Result<Option<String>, GraphError>,
     overrides: Option<&HashMap<String, Language>>,
-) -> Result<NotIndexedCounts, StoreError> {
+) -> Result<NotIndexedCounts, GraphError> {
     let mut counts = NotIndexedCounts {
-        code: files.failed_parse_count()? + walk_count(metadata, NOT_INDEXED_PASSED_OVER_KEY)?,
-        data: walk_count(metadata, NOT_INDEXED_PASSED_OVER_DATA_KEY)? + walk_count(metadata, NOT_INDEXED_IGNORED_DATA_KEY)?,
+        code: files.failed_parse_count()? + walk_count(&metadata, NOT_INDEXED_PASSED_OVER_KEY)?,
+        data: walk_count(&metadata, NOT_INDEXED_PASSED_OVER_DATA_KEY)? + walk_count(&metadata, NOT_INDEXED_IGNORED_DATA_KEY)?,
     };
     let no_extractor = files.no_extractor_counts_by_extension()?;
     for (extension, count) in no_extractor.into_iter().chain(files.fallback_only_counts_by_extension()?) {
@@ -39,6 +39,6 @@ pub fn stored_not_indexed_counts(
 }
 
 /// The whole number stored under `key`, or 0 when it is absent or does not parse.
-fn walk_count(metadata: &dyn SyncReads, key: &str) -> Result<usize, StoreError> {
-    Ok(metadata.metadata(key)?.and_then(|value| value.parse::<usize>().ok()).unwrap_or(0))
+fn walk_count(metadata: &impl Fn(&str) -> Result<Option<String>, GraphError>, key: &str) -> Result<usize, GraphError> {
+    Ok(metadata(key)?.and_then(|value| value.parse::<usize>().ok()).unwrap_or(0))
 }

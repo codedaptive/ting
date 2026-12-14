@@ -3,8 +3,8 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::store::location::database_path;
 use ::tool_nav::handlers::impact::handle_impact;
-use ::tool_support::project::test_project::node;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::node;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::json;
 
 #[test]

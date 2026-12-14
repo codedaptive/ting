@@ -5,7 +5,7 @@ use crate::neighbour_side::NeighbourSide;
 use crate::single_definition_listing::single_definition_listing;
 use crate::unlinked_suffix;
 use ::shared::{Edge, Node};
-use graph::graph::symbol_lookup::group_definitions;
+use graph_lookup::group_definitions;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_support_answers::OneStateAnswer;

@@ -4,22 +4,24 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
-source-data = { path = "../source-data" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
 repo-state-freshness = { path = "../repo-state-freshness" }
 serde_json.workspace = true
 sha2.workspace = true
 shared-git = { path = "../shared-git" }
-store = { path = "../store" }
-source-files = { path = "../source-files" }
 
 [dev-dependencies]
+source-data = { path = "../source-data" }
+graph-memory = { path = "../graph-memory" }
+graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }
 project-fake = { path = "../project-fake" }
-rusqlite.workspace = true
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 vcs-fake = { path = "../vcs-fake" }
 vcs-steps = { path = "../vcs-steps" }

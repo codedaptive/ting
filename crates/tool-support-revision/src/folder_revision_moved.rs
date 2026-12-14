@@ -6,7 +6,7 @@ use crate::revision_move::RevisionMove;
 use crate::revision_moved::revision_moved;
 use shared_git::default_vcs;
 use std::path::Path;
-use store::LayerState;
+use graph_api::LayerState;
 
 /// `revision_moved` over the program's `Vcs` (`default_vcs`), so a caller with no dependency on it can ask. A `root`
 /// that does not exist (the folder itself is gone) is not moved, and the `Vcs` is not asked.

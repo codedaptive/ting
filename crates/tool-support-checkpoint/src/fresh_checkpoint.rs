@@ -21,7 +21,7 @@ pub fn fresh_checkpoint(project: &dyn ProjectHandle, fresh_sync: Option<&dyn Fre
     let started = Instant::now();
     let wait = synced_fresh_wait(
         root,
-        &mut || measure_pending(project),
+        &mut || measure_pending(project.root(), project.graph(), project.sources()),
         fresh_sync,
         resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref()),
         POLL_MS,

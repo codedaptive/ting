@@ -8,7 +8,7 @@ use ::shared::Language;
 use ::store::StoreError;
 use repo_state_freshness::PendingChangeCounts;
 use ::repo_state_worktrees::WorktreeIndexMismatch;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 
 use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
 

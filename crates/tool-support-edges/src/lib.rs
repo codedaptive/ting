@@ -32,3 +32,7 @@ pub use mark_edge::mark_edge;
 pub use store_over::store_over;
 pub use suspect_confidence_cutoff::SUSPECT_CONFIDENCE_CUTOFF;
 pub use test_path::TEST_PATH;
+
+/// Checks shared by blast graph implementations.
+#[cfg(feature = "contracts")]
+pub mod contracts;

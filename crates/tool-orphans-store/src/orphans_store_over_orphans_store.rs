@@ -18,14 +18,14 @@ const CONFORMANCE_KINDS: [EdgeKind; 2] = [EdgeKind::Implements, EdgeKind::Extend
 
 impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for OrphansStoreOver<'_, R> {
     fn symbols_overlapping(&self, path: &str, start: u32, end: u32) -> Result<Vec<BlastNode>, StoreError> {
-        store_over(self.reads).symbols_overlapping(path, start, end)
+        store_over(self.reads).symbols_overlapping(path, start, end).map_err(Into::into)
     }
 
     fn nodes_by_ids(&self, ids: &[String]) -> Result<Vec<BlastNode>, StoreError> {
         if ids.is_empty() {
             return Ok(Vec::new());
         }
-        store_over(self.reads).nodes_by_ids(ids)
+        store_over(self.reads).nodes_by_ids(ids).map_err(Into::into)
     }
 
     fn details(&self, ids: &[String]) -> Result<HashMap<String, NodeDetail>, StoreError> {

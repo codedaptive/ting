@@ -10,7 +10,7 @@ mod integration {
     use std::sync::Arc;
     use std::time::Duration;
     use store::location::database_path_in;
-    use tool_support::project::{open_indexed_project, open_indexed_project_in};
+    use tool_support_project::{open_indexed_project, open_indexed_project_in};
 
     /// A temp folder holding `orders.ts`, indexed into the data folder `folder` (None: the default folder).
     fn indexed_in(tag: &str, folder: Option<&str>) -> TempDir {

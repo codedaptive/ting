@@ -25,9 +25,9 @@ use crate::catch_up_ends::catch_up_ends;
 use crate::wait_for_catch_up::wait_for_catch_up;
 use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::node;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::node;
+use ::tool_support_project::test_project::{file_record, TestProject};
 use std::path::{Path, PathBuf};
 
 fn indexed_file(path: &str, language: Language, source: &str) -> FileRecord {

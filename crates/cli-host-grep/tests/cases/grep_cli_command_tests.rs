@@ -9,9 +9,10 @@ mod integration {
     use store::StateRead;
     use std::path::Path;
     use std::sync::Arc;
-    use tool_support::project::open_indexed_project;
+    use tool_support_project::open_indexed_project;
     use tool_grep::grep::{format::{format_grep_result, grep_result_json, zero_hit_note}, grep_index};
-    use tool_support::{project::test_project::TestProject, text_search::GrepOptions};
+    use tool_support_project::test_project::TestProject;
+use tool_support::text_search::GrepOptions;
 
     /// The server's answer to `grep <args>` for the index at `root`: exit code, stdout, stderr.
     fn run(args: &[&str], root: &Path) -> (i32, String, String) {

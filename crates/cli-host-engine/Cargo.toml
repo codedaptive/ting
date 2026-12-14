@@ -26,4 +26,4 @@ serde_json.workspace = true
 server-host = { path = "../server-host", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

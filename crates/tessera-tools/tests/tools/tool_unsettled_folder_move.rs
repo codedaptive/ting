@@ -9,7 +9,7 @@ use ::store::{StateRead, Store, StoreBatch};
 use ::tool_support::handlers::one_state_answer::OneStateAnswer;
 use ::tool_support::handlers::one_state_text_with_folder::one_state_text_with_folder;
 use ::tool_support::handlers::read_moved_caught_up::read_moved_caught_up;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 
 use super::blast_repo::BlastRepo;
 

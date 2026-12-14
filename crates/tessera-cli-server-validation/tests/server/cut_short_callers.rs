@@ -15,7 +15,7 @@ use ::server_host_session::engine::Engine;
 use ::server_host_session::protocol::Session;
 use ::store::location::database_path;
 use ::store::{IndexCompletion, Store};
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 
 use crate::fixture::{init_repo, TempDir};
 use crate::Client;

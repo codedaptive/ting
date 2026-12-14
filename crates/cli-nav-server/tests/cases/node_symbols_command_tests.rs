@@ -8,7 +8,7 @@ mod integration {
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
     use ::tool_node::handlers::node::handle_node;
-    use ::tool_support::project::IndexedProject;
+    use ::tool_support_project::IndexedProject;
     use serde_json::{json, Value};
     use std::time::Duration;
 

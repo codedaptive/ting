@@ -8,7 +8,7 @@ use super::deprioritize_fixture::{
     search_text_for, write_config, HELPER, OTHER_HELPER, PRODUCT,
 };
 use super::indexed_repo::IndexedRepo;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 
 fn rank(files: &[String], path: &str) -> usize {
     files

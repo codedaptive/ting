@@ -30,3 +30,5 @@
 - Creates missing properties → tests/cases/with_answer_checkpoint_properties.rs::creates_missing_properties
 - An unrecorded index has an unknown pending count → tests/project_handle.rs::empty_index_against_an_empty_folder_has_no_pending_files
 - A completed empty index against an empty folder has no pending files → tests/project_handle.rs::empty_index_against_an_empty_folder_has_no_pending_files
+- Invalid completion metadata makes pending unknown → tests/cases/pending.rs::measurement_counts_unexcluded_pending_files_and_propagates_failure
+- An incomplete job is never measured → tests/cases/pending.rs::measurement_counts_unexcluded_pending_files_and_propagates_failure

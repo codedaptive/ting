@@ -4,7 +4,7 @@ use ::source_model::oversize_stamp;
 use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use ::shared::test_support::TempDir;
 use ::shared::Language;
-use ::tool_support::project::test_project::file_record;
+use ::tool_support_project::test_project::file_record;
 use std::time::UNIX_EPOCH;
 
 #[test]

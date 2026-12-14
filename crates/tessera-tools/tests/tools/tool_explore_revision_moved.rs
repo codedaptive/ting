@@ -19,8 +19,8 @@ use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::store::{location::database_path, LayeredStore, MetadataWrites, Store, StoreBatch};
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
+use ::tool_support_project::open_indexed_project;
+use ::tool_support_project::open_indexed_project_over::open_indexed_project_over;
 
 use crate::blast_repo::BlastRepo;
 

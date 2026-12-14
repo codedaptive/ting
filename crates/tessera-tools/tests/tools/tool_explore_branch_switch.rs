@@ -30,7 +30,7 @@ use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use graph_data::status::{INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY};
 use ::store::{location::database_path, Store};
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 
 use crate::blast_repo::BlastRepo;
 

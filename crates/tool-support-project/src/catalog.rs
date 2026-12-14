@@ -1,6 +1,6 @@
 //! Open the sidecar reader on demand.
 use crate::IndexedProject;
-use search::search::corpus::SearchReader;
+use search_reader::SearchReader;
 use std::sync::{MutexGuard, PoisonError};
 
 impl IndexedProject {

@@ -7,8 +7,8 @@ use ::server_core_projects::projects::OpenProjects;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 use ::shared::{Language, NodeKind};
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::{file_record, TestProject};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
@@ -97,7 +97,7 @@ fn zit_prompt_hook_unverified_older_server_is_quiet() {
     assert!(String::from_utf8_lossy(&output.stdout).starts_with("<ccting_context"), "{output:?}");
     let state = ::shared::test_support::TempDir::new("quiet-older-state");
     let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state.path).unwrap();
-    let opener = std::sync::Arc::new(::tool_support::project::open_indexed_project);
+    let opener = std::sync::Arc::new(::tool_support_project::open_indexed_project);
     let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
     let daemon = crate::RunningDaemon(Daemon::start(&paths, engine, "0.0.1", None).unwrap());
     // The real older server answers, but its lock has a different version, so it cannot be signalled.

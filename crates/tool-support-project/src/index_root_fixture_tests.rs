@@ -14,8 +14,8 @@ use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use shared::{FileRecord, Language, Node, NodeKind};
 use store::location::database_path;
 use store::{Store, StoreBatch};
-use tool_support_project::open_indexed_project;
-use tool_support_project::test_project::{file_record, node};
+use crate::open_indexed_project;
+use crate::test_project::{file_record, node};
 
 /// One session's opaque slot, as `SessionCall` carries it.
 pub type SessionSlot = Mutex<Option<Box<dyn Any + Send + Sync>>>;

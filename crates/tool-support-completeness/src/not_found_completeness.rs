@@ -1,13 +1,12 @@
 //! `not_found_completeness`: whether an answer for a symbol not found may be missing it.
 
 use tool_protocol::ProjectHandle;
-use source_files::load_scan_config;
-use store::reference_tail::reference_name_tail;
-use store::StoreError;
+use store_tails::reference_name_tail;
+use graph_api::GraphError;
 
 use crate::{reason_details, unheld_paths, Completeness, ReasonKind};
 use tool_support_folder::{size_exceeded_not_indexed_count, stored_not_indexed_counts};
-use tool_support_lookup::unlinked_reference_sites;
+use tool_support_lookup::{failed_references, unlinked_reference_sites};
 
 /// The judgement of a callers or impact answer for `symbol` not found (SPEC-codegraph-server rules 45-47), its
 /// reasons in rule 46's order: `unresolved` counts the failed references named `symbol` or its simple name
@@ -18,15 +17,15 @@ use tool_support_lookup::unlinked_reference_sites;
 /// (`size_exceeded_not_indexed_count`, counted in `not-indexed`) and the paths a sparse folder with no base does not hold (`unheld_paths`).
 /// `incomplete-index` is added when
 /// the answer finishes (`Completeness::add_state`). A failed read is returned for the caller to report.
-pub fn not_found_completeness(project: &dyn ProjectHandle, symbol: &str) -> Result<Completeness, StoreError> {
+pub fn not_found_completeness(project: &dyn ProjectHandle, symbol: &str) -> Result<Completeness, GraphError> {
     let mut judged = Completeness::default();
     let tail = reference_name_tail(symbol, None);
     let names: &[&str] = if tail == symbol { &[symbol] } else { &[symbol, &tail] };
-    judged.add(reason_details(ReasonKind::Unresolved, unlinked_reference_sites(project, names)?.len(), &[symbol]));
+    judged.add(reason_details(ReasonKind::Unresolved, unlinked_reference_sites(failed_references(project.graph()), names)?.len(), &[symbol]));
     let store = project.graph();
-    let overrides = load_scan_config(project.root()).overrides;
-    let mut not_indexed = stored_not_indexed_counts(store, store, Some(&overrides))? + unheld_paths(project);
-    not_indexed.code += size_exceeded_not_indexed_count(store, Some(&overrides), project.root())?;
+    let overrides = project.sources().load_scan_config(project.root()).overrides;
+    let mut not_indexed = stored_not_indexed_counts(store, |key| store.metadata(key), Some(&overrides))? + unheld_paths(project);
+    not_indexed.code += size_exceeded_not_indexed_count(store, Some(&overrides), project.root(), project.sources())?;
     judged.add(reason_details(ReasonKind::NotIndexed, not_indexed.code, &[]));
     judged.add(reason_details(ReasonKind::DataFiles, not_indexed.data, &[]));
     Ok(judged)

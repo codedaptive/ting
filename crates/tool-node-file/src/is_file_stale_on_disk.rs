@@ -14,5 +14,5 @@ pub fn is_file_stale_on_disk(project: &dyn ProjectHandle, rel_path: &str) -> boo
     let Ok(Some(record)) = project.graph().file_by_path(rel_path) else {
         return false;
     };
-    !stale_files(project.root(), std::slice::from_ref(&record)).is_empty()
+    !stale_files(project, std::slice::from_ref(&record)).is_empty()
 }

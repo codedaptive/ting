@@ -5,7 +5,7 @@ use store::{LayeredStore, MetadataWrites, Store};
 use tool_nav::handlers::callers::handle_callers::handle_callers;
 use tool_nav::handlers::impact::handle_impact::handle_impact;
 use tool_orphans::handlers::orphans::handle_orphans;
-use tool_support::project::IndexedProject;
+use tool_support_project::IndexedProject;
 
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;

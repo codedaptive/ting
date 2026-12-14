@@ -3,7 +3,7 @@
 mod integration {
     use cli_nav_answers::suggested_names;
     use ::shared::Node;
-    use ::tool_support::project::test_project::TestProject;
+    use ::tool_support_project::test_project::TestProject;
     use serde_json::json;
 
     #[test]

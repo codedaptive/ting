@@ -1,4 +1,5 @@
-use search::search::corpus::{search_sidecar_path, SearchWriter};
+use search_sidecar::search_sidecar_path;
+use search_writer::SearchWriter;
 use shared::Language;
 
 use crate::test_project::TestProject;

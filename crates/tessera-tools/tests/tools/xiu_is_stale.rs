@@ -59,7 +59,7 @@ fn stale_case(name: &str, case: StaleCase) {
         _ => path,
     };
     assert_eq!(
-        is_stale(case.has_record.then_some(&record), &path),
+        is_stale(&source_files::DiskSource, case.has_record.then_some(&record), &path),
         case.expected,
         "{name}"
     );

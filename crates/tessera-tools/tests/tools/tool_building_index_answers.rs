@@ -11,7 +11,7 @@ use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::store::{location::database_path, IndexCompletion, Store};
-use ::tool_support::project::open_indexed_project;
+use ::tool_support_project::open_indexed_project;
 
 fn explore(root: &Path, projects: &Arc<OpenProjects>) -> Result<ToolResult, String> {
     let Value::Object(args) = json!({"query":"coldBuildTarget"}) else { unreachable!() };

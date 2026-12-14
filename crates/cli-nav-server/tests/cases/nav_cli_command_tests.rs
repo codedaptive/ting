@@ -11,8 +11,8 @@ pub(crate) mod integration {
     use ::tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
     use ::shared::test_support::TempDir;
     use ::shared::Language;
-    use ::tool_support::project::{open_indexed_project, open_indexed_project_in};
-    use ::tool_support::project::test_project::TestProject;
+    use ::tool_support_project::{open_indexed_project, open_indexed_project_in};
+    use ::tool_support_project::test_project::TestProject;
     use serde_json::{json, Value};
     use std::path::Path;
     use std::sync::Arc;

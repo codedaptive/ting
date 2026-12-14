@@ -1,36 +1,11 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use ::shared::{FileRecord, Language, Node};
-use ::store::{DominantFileResult, FileReads, GraphError};
-
-use tool_support_folder::*;
-
-/// A store whose only files over the size limit are `paths`.
-struct Oversize {
-    paths: Vec<String>,
-}
-
-impl FileReads for Oversize {
-    fn all_files(&self) -> Result<Vec<FileRecord>, GraphError> {
-        Ok(Vec::new())
-    }
-    fn file_by_path(&self, _path: &str) -> Result<Option<FileRecord>, GraphError> {
-        Ok(None)
-    }
-    fn file_hashes(&self) -> Result<Vec<(String, String)>, GraphError> {
-        Ok(Vec::new())
-    }
-    fn cobol_files_by_stem(&self, _member: &str) -> Result<Vec<Node>, GraphError> {
-        Ok(Vec::new())
-    }
-    fn dominant_file(&self) -> Result<Option<DominantFileResult>, GraphError> {
-        Ok(None)
-    }
-    fn size_exceeded_paths(&self) -> Result<Vec<String>, GraphError> {
-        Ok(self.paths.clone())
-    }
-}
+use graph_api::{FileWrites, StoreBatch};
+use graph_memory::MemoryGraph;
+use shared::Language;
+use source_memory::MemorySource;
+use tool_support_folder::size_exceeded_not_indexed_count;
 
 #[test]
 fn counts_oversize_source_files_only() {
@@ -48,8 +23,10 @@ fn counts_oversize_source_files_only() {
     ];
     let mut failures = Vec::new();
     for (case, overrides, paths, expected) in rows {
-        let files = Oversize { paths: paths.iter().map(|p| p.to_string()).collect() };
-        match size_exceeded_not_indexed_count(&files, overrides, root) {
+        let files = MemoryGraph::default();
+        let rows: Vec<_> = paths.iter().map(|path| crate::issue(path, "size_exceeded")).collect();
+        files.write_batch(&StoreBatch { files: &rows, ..Default::default() }).unwrap();
+        match size_exceeded_not_indexed_count(&files, overrides, root, &MemorySource::default()) {
             Ok(actual) if actual == expected => {}
             other => failures.push(format!("{case}: expected {expected}, got {other:?}")),
         }

@@ -31,6 +31,7 @@ pub(crate) fn orphans_completeness(
     metadata: &dyn SyncReads,
     overrides: Option<&HashMap<String, Language>>,
     root: &Path,
+    sources: &dyn source_api::SourceLanguage,
     unheld: NotIndexedCounts,
 ) -> Result<Completeness, StoreError> {
     let mut completeness = Completeness::default();
@@ -43,8 +44,8 @@ pub(crate) fn orphans_completeness(
         .count();
     completeness.add(reason_details(ReasonKind::NameOnly, name_only, &[]));
     completeness.add(reason_details(ReasonKind::Dynamic, 0, &dispatch_names(report, store)?));
-    let mut not_indexed = stored_not_indexed_counts(files, metadata, overrides)? + unheld;
-    not_indexed.code += size_exceeded_not_indexed_count(files, overrides, root)?;
+    let mut not_indexed = stored_not_indexed_counts(files, |key| metadata.metadata(key), overrides)? + unheld;
+    not_indexed.code += size_exceeded_not_indexed_count(files, overrides, root, sources)?;
     completeness.add(reason_details(ReasonKind::NotIndexed, not_indexed.code, &[]));
     completeness.add(reason_details(ReasonKind::DataFiles, not_indexed.data, &[]));
     Ok(completeness)

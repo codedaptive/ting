@@ -117,7 +117,7 @@ fn not_indexed(
         return None;
     };
     let recorded = matches!(project.graph().file_by_path(&id.file), Ok(Some(_)));
-    if recorded || indexes_path(project.root(), &id.file) {
+    if recorded || indexes_path(project, &id.file) {
         return None;
     }
     Some(match std::fs::read(path) {

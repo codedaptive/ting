@@ -15,7 +15,7 @@ use ::shared::FileRecord;
 use ::store::location::database_path;
 use ::store::Store;
 use ::tool_node::handlers::node::handle_node;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 
 /// The shared fixture's sources: two directories holding a same-named function, a nested directory, a Python file
 /// and a capitalised top-level file (byte order puts it first, `localeCompare` last).

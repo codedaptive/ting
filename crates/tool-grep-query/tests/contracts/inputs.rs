@@ -1,5 +1,5 @@
 use tool_grep_query::handle_grep;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 
 #[test]

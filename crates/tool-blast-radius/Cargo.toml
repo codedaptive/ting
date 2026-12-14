@@ -11,3 +11,7 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 tool-blast-seeds = { path = "../tool-blast-seeds" }
 tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+graph-api = { path = "../graph-api" }
+tool-support-edges = { path = "../tool-support-edges", features = ["contracts"] }

@@ -1,9 +1,9 @@
 use ::tool_nav::handlers::impact::handle_impact;
 use ::shared::EdgeKind;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::edge;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::edge;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
 use serde_json::json;
 
 fn rit_nav_rework_traverses_through_outside_nodes_before_partitioning_the_full_radius() {

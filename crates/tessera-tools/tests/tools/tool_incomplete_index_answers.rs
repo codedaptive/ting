@@ -16,7 +16,7 @@ use ::tool_nav::handlers::files::handle_files::handle_files;
 use ::tool_nav::handlers::search::handle_search::handle_search;
 use ::tool_node::handlers::node::handle_node::handle_node;
 use ::tool_status::handlers::status::handle_status::handle_status;
-use ::tool_support::project::{open_indexed_project, IndexedProject};
+use ::tool_support_project::{open_indexed_project, IndexedProject};
 
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;

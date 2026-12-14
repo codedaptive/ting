@@ -17,10 +17,10 @@ use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::tool_nav::handlers::callees::handle_callees;
 use ::tool_nav::handlers::callers::handle_callers;
 use ::tool_orphans::handlers::orphans::handle_orphans;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 use ::tool_nav::handlers::impact::handle_impact;
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
 use std::path::Path;
 

@@ -1,13 +1,15 @@
-//! `measure_pending`: how many source files the open project's index has not caught up with.
-
-use tool_protocol::ProjectHandle;
+//! Measure changed source files against a completed index.
+use graph_api::{IndexCompletion, ProjectGraph};
 use repo_state_freshness::count_changes_since_index;
+use source_api::SourceSettings;
+use std::path::Path;
 
-use crate::measure_pending_with::measure_pending_with;
-
-/// The served count: `measure_pending_with` over `count_changes_since_index`, counted inline on the caller's thread
-/// and the project's open store, with no worker, deadline or slot, under the scan settings of the project's
-/// `ccting.json`, as the sync's. `None` when the index does not read complete (rule 56) or the measurement fails.
-pub fn measure_pending(project: &dyn ProjectHandle) -> Option<usize> {
-    measure_pending_with(project, |root, graph, scan| count_changes_since_index(root, graph, scan))
+/// Count added, changed and removed paths with the settings from this project's source tree.
+/// An incomplete or unrecorded index and a failed read all give an unknown count.
+pub fn measure_pending(root: &Path, graph: &dyn ProjectGraph, sources: &dyn SourceSettings) -> Option<usize> {
+    if graph.completion().ok()? != IndexCompletion::Complete {
+        return None;
+    }
+    let counts = count_changes_since_index(root, graph, &sources.load_scan_config(root)).ok()?;
+    Some(counts.added + counts.modified + counts.removed)
 }

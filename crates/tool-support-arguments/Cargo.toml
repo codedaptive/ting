@@ -4,14 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-search = { path = "../search" }
+search-text = { path = "../search-text" }
+store-kit = { path = "../store-kit" }
 serde_json.workspace = true
 tool-protocol = { path = "../tool-protocol" }
-shared = { path = "../shared", optional = true }
-source-model = { path = "../source-model", optional = true }
-store = { path = "../store" }
-tool-support-project = { path = "../tool-support-project", optional = true }
-
-[features]
-test-support = ["dep:source-model", "dep:shared", "dep:tool-support-project", "shared/test-support", "tool-support-project/test-support"]

@@ -8,7 +8,7 @@ use search_api::SearchResult;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use search::search::corpus::search_sidecar_path;
+use search_sidecar::search_sidecar_path;
 use shared::{Language, Node, NodeKind};
 
 use crate::indexed_project_deprioritized_paths::deprioritized_loss;

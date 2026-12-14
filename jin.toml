@@ -492,6 +492,7 @@ roots = [
     "crates/tool-parse-check-syntax",
     "crates/tool-protocol",
     "crates/tool-refactor",
+    "crates/tool-session-fake",
     "crates/tool-status-facts",
     "crates/tool-status-report",
     "crates/tool-support-answers",

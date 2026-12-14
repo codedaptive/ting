@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use crate::test_project::{node, TestProject};
-use search::search::scoring::{name_match_bonus, DEPRIORITIZED_NAME_BONUS_SCALE};
+use search_scoring::{name_match_bonus, DEPRIORITIZED_NAME_BONUS_SCALE};
 use shared::{Language, NodeKind};
 
 /// What a deprioritized node loses against the same node undeprioritized: 15 points from the off-target path penalty,

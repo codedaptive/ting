@@ -9,6 +9,7 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 graph-memory = { path = "../graph-memory" }
 graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }
@@ -53,7 +54,7 @@ tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
 tool-orphans = { path = "../tool-orphans" }
 tool-status = { path = "../tool-status", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support = { path = "../tool-support" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-files-limits = { path = "../source-files-limits" }

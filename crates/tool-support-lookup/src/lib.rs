@@ -24,4 +24,4 @@ pub use is_config_leaf_node::is_config_leaf_node;
 pub use symbol_matches::SymbolMatches;
 pub use unlinked_callers_note::unlinked_callers_note;
 pub use unlinked_names_note::unlinked_names_note;
-pub use unlinked_reference_sites::unlinked_reference_sites;
+pub use unlinked_reference_sites::{failed_references, unlinked_reference_sites};

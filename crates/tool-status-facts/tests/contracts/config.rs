@@ -1,5 +1,5 @@
 use tool_status_facts::read_status_facts;
-use tool_support::project::test_project::TestProject;
+use tool_support_project::test_project::TestProject;
 
 #[test]
 fn rit_tools_status_changes_excludes_configured_folder_from_added_count() {

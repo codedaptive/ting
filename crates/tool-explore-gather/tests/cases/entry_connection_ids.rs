@@ -1,6 +1,6 @@
 use shared::{EdgeKind, NodeKind};
 use tool_explore_gather::*;
-use tool_support_arguments::test_graph::{edge, symbol};
+use tool_support_project::test_graph::{edge, symbol};
 use tool_support_project::test_project::TestProject;
 #[test]
 fn type_only_references_are_not_execution_neighbors() {

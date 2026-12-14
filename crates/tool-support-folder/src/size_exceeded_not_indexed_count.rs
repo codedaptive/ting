@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use ::shared::Language;
-use ::store::{FileReads, StoreError};
+use ::graph_api::{FileReads, GraphError};
 
 use crate::is_counted_source;
 
@@ -16,6 +16,7 @@ pub fn size_exceeded_not_indexed_count(
     files: &dyn FileReads,
     overrides: Option<&HashMap<String, Language>>,
     root: &Path,
-) -> Result<usize, StoreError> {
-    Ok(files.size_exceeded_paths()?.iter().filter(|path| is_counted_source(path, overrides, Some(root))).count())
+    sources: &dyn source_api::SourceLanguage,
+) -> Result<usize, GraphError> {
+    Ok(files.size_exceeded_paths()?.iter().filter(|path| is_counted_source(path, overrides, Some((sources, root)))).count())
 }

@@ -22,4 +22,4 @@ tool-support = { path = "../tool-support" }
 project-fake = { path = "../project-fake" }
 cli-nav-support = { path = "../cli-nav-support", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

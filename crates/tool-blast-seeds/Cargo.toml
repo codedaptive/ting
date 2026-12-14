@@ -12,4 +12,4 @@ tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 shared = { path = "../shared" }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

@@ -3,8 +3,8 @@ use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
-use ::tool_support::project::test_project::node;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::node;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 
 fn edge(source: &str, target: &str, kind: EdgeKind, line: Option<u32>) -> Edge {

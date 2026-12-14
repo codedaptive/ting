@@ -32,3 +32,11 @@ fn an_overlong_string_is_refused_with_its_length() {
     let map = args(json!("é".repeat(10_001)));
     assert_eq!(refusal(&map), "Error: symbol exceeds maximum length of 10000 characters (got 10001)");
 }
+
+#[test]
+fn utf16_limit_is_inclusive() {
+    let value = "😀".repeat(5000);
+    assert_eq!(required_string(&args(json!(value)), "symbol").unwrap(), value);
+    assert_eq!(refusal(&args(json!(value + "a"))),
+        "Error: symbol exceeds maximum length of 10000 characters (got 10001)");
+}

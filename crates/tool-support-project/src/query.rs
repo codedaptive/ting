@@ -2,7 +2,7 @@
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
 use crate::IndexedProject;
-use search::search::rank::{search_nodes_core, SearchLimit, SearchOptions};
+use search_rank::{search_nodes_core, SearchLimit, SearchOptions};
 use shared::NodeKind;
 use std::sync::PoisonError;
 

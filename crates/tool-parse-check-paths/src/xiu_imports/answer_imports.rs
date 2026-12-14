@@ -47,7 +47,7 @@ pub fn answer_imports(
     if let (Some(fresh_sync), Some((record, Language::Rust | Language::Python))) =
         (fresh_sync, indexed_language(project, &on_file))
     {
-        if is_stale(record.as_ref(), &on_file.0) {
+        if is_stale(project.sources(), record.as_ref(), &on_file.0) {
             catch_up(project, fresh_sync);
             let Some(reread) = on_disk(root, file) else {
                 return miss(project, file, &on_file.1, None);
@@ -64,7 +64,7 @@ pub fn answer_imports(
         OneStateAnswer::Answer {
             body: serde_json::to_string_pretty(&value).unwrap_or_default(),
             tail: String::new(),
-            completeness: (!stale_files(project.root(), &used).is_empty()).then(Completeness::default),
+            completeness: (!stale_files(project, &used).is_empty()).then(Completeness::default),
             used,
         }
     })
@@ -87,7 +87,7 @@ fn read_imports(project: &dyn ProjectHandle, on_file: &OnDisk) -> Value {
     if !matches!(language, Language::Rust | Language::Python) {
         return unsupported_json(language.as_str());
     }
-    let stale = is_stale(record.as_ref(), path);
+    let stale = is_stale(project.sources(), record.as_ref(), path);
     let found = match record.filter(|_| !stale) {
         Some(record) => match imports(&String::from_utf8_lossy(bytes), record.language) {
             ImportsAnswer::Imports(found) => found,
@@ -107,7 +107,7 @@ fn indexed_language(project: &dyn ProjectHandle, (_, rel, bytes): &OnDisk) -> Op
             let language = record.language;
             Some((Some(record), language))
         }
-        None if !indexes_path(root, rel) => None,
+        None if !indexes_path(project, rel) => None,
         None => Some((None, detect_language(rel, Some(&String::from_utf8_lossy(bytes)), None, Some(root)))),
     }
 }

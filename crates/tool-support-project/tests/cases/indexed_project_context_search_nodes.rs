@@ -6,7 +6,8 @@ use std::time::{Duration, SystemTime};
 
 use crate::indexed_project_deprioritized_paths::deprioritized_loss;
 use crate::test_project::{node, TestProject};
-use search::search::corpus::{search_sidecar_path, SearchWriter};
+use search_sidecar::search_sidecar_path;
+use search_writer::SearchWriter;
 use shared::{Language, Node, NodeKind};
 use store::location::database_path;
 

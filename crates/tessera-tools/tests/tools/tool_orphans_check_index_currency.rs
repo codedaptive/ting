@@ -6,7 +6,7 @@ mod integration {
     use ::shared::{FileRecord, Language};
     use ::store::location::database_path;
     use ::store::{Store, StoreBatch};
-    use ::tool_support::project::IndexedProject;
+    use ::tool_support_project::IndexedProject;
     use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
     #[cfg(unix)]
     use std::os::unix::fs::symlink;

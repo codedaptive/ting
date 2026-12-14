@@ -2,9 +2,9 @@ use serde_json::{json, Map, Value};
 
 use ::tool_protocol::ToolResult;
 use ::shared::NodeKind;
-use ::tool_support::handlers::test_graph::graph_project;
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_graph::graph_project;
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::TestProject;
 
 use tool_nav_search::search::handle_search;
 

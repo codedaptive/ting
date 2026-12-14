@@ -5,7 +5,7 @@ mod integration {
     use ::shared::test_support::TempDir;
     use ::shared::Language;
     use ::store::location::{database_path, is_initialized};
-    use ::tool_support::project::test_project::TestProject;
+    use ::tool_support_project::test_project::TestProject;
     use std::time::Duration;
 
     /// The fork's `indexProject` (cli-cycles.test.ts:23-33): writes `files` under a fresh folder and builds its index.

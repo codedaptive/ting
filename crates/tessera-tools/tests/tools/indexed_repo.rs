@@ -16,8 +16,8 @@ use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::store::Store;
 use super::{index_repo, IndexOptions, SearchWriter, tool_registry};
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::open_indexed_project;
+use ::tool_support_project::IndexedProject;
 
 /// A repository root, indexed, and the server's table over it. Dropping it removes the folder.
 pub struct IndexedRepo {

@@ -15,11 +15,11 @@ pub(super) fn register(registry: &mut ToolRegistry) {
                 }
                 let mut projection = result.map_err(|err| err.to_string())?;
                 let root = project.root();
-                let config = source_files::load_scan_config(root);
+                let config = project.sources().load_scan_config(root);
                 let overrides = Some(&config.overrides);
-                let counts = tool_support_folder::stored_not_indexed_counts(graph, graph, overrides)
+                let counts = tool_support_folder::stored_not_indexed_counts(graph, |key| graph.metadata(key), overrides)
                     .map_err(|err| err.to_string())?;
-                let missing = counts.code + tool_support_folder::size_exceeded_not_indexed_count(graph, overrides, root)
+                let missing = counts.code + tool_support_folder::size_exceeded_not_indexed_count(graph, overrides, root, project.sources())
                     .map_err(|err| err.to_string())?;
                 projection.data_files = counts.data;
                 if missing > 0 {

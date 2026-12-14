@@ -4,13 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-api = { path = "../graph-api" }
+store-types = { path = "../store-types" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-store = { path = "../store" }
 tool-support-completeness = { path = "../tool-support-completeness" }
 tool-support-revision = { path = "../tool-support-revision" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
+graph-api = { path = "../graph-api" }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
+source-model = { path = "../source-model" }

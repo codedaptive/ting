@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use ::tool_protocol::ProjectHandle;
-use ::store::{LayerState, StateRead};
+use graph_api::LayerState;
+use store_types::StateRead;
 
 use crate::is_partial_folder;
 

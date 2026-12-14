@@ -57,7 +57,7 @@ pub(super) fn callers_answer(
         }
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };
-    let stale = stale_files(project.root(), &used);
+    let stale = stale_files(project, &used);
     completeness.add_state(&states, &stale);
     let members = state_members(Some(&completeness), &states, &stale);
     let (answer, targets) = match found {

@@ -1,4 +1,4 @@
-use graph::graph::reader::GraphReader;
+use graph_reader::GraphReader;
 use tool_protocol::ProjectHandle;
 use shared::test_support::TempDir;
 use shared::Language;

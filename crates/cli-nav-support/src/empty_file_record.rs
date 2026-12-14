@@ -5,7 +5,7 @@
 //! stale.
 
 use ::shared::{FileRecord, Language};
-use ::tool_support::project::test_project::file_record;
+use ::tool_support_project::test_project::file_record;
 
 /// The record of `path` with `symbols` symbols in `language`, matching an empty file.
 pub fn empty_file_record(path: &str, language: Language, symbols: u32) -> FileRecord {

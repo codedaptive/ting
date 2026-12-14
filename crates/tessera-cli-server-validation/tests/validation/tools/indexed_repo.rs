@@ -11,8 +11,8 @@ use ::store::location::database_path;
 use ::store::Store;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
-use ::tool_support::project::open_indexed_project;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::open_indexed_project;
+use ::tool_support_project::IndexedProject;
 use ::search_writer::SearchWriter;
 
 /// A repository root, indexed, and the server's table over it. Dropping it removes the folder.

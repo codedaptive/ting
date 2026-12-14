@@ -6,8 +6,8 @@ use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
-use ::tool_support::handlers::test_graph::symbol;
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_graph::symbol;
+use ::tool_support_project::test_project::{file_record, TestProject};
 use std::path::Path;
 
 /// `alpha` (a.rs) calls `beta` (b.rs); each file record matches its source on disk, so the server keeps the rows.

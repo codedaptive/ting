@@ -16,7 +16,7 @@ pub fn read_explore_file(project: &dyn ProjectHandle, path: &str) -> Result<File
     let record = project.graph().file_by_path(path).map_err(|e| e.to_string())?;
     let Some(full) = path_within_root(project.root(), path) else {
         return match record {
-            Some(record) if !stale_files(project.root(), std::slice::from_ref(&record)).is_empty() => {
+            Some(record) if !stale_files(project, std::slice::from_ref(&record)).is_empty() => {
                 Ok(FileSnapshot { text: String::new(), fingerprint: file_fingerprint(""), stale: true })
             }
             _ => Err(format!("source file `{path}` is missing, unreadable or outside the project root")),
@@ -24,7 +24,7 @@ pub fn read_explore_file(project: &dyn ProjectHandle, path: &str) -> Result<File
     };
     let bytes = std::fs::read(&full).map_err(|e| format!("reading source `{path}`: {e}"))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("reading source `{path}` as UTF-8: {e}"))?;
-    let stale = record.is_some_and(|r| is_stale(Some(&r), &full));
+    let stale = record.is_some_and(|r| is_stale(project.sources(), Some(&r), &full));
     let fingerprint = file_fingerprint(&text);
     Ok(FileSnapshot { text, fingerprint, stale })
 }

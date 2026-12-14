@@ -17,7 +17,6 @@ tool-support-grep = { path = "../tool-support-grep" }
 tool-support-hits = { path = "../tool-support-hits" }
 tool-support-lookup = { path = "../tool-support-lookup" }
 tool-support-pattern = { path = "../tool-support-pattern" }
-tool-support-project = { path = "../tool-support-project", optional = true }
 tool-support-registry = { path = "../tool-support-registry" }
 tool-support-revision = { path = "../tool-support-revision" }
 tool-support-savings = { path = "../tool-support-savings" }
@@ -25,6 +24,3 @@ tool-support-state = { path = "../tool-support-state" }
 tool-support-symbols = { path = "../tool-support-symbols" }
 tool-support-text = { path = "../tool-support-text" }
 tool-support-xiu = { path = "../tool-support-xiu" }
-
-[features]
-test-support = ["tool-support-arguments/test-support", "tool-support-project/test-support", "tool-support-registry/test-support"]

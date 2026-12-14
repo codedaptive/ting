@@ -1,0 +1,32 @@
+use graph_reader::contracts::rows::file;
+use shared::Language;
+use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
+use source_memory::MemorySource;
+use source_model::{hash_content, indexed_hash_input};
+use std::path::Path;
+use tool_support_revision::is_stale;
+
+#[test]
+fn checks_current_bytes_even_at_the_same_size_and_time() {
+    let path = Path::new("/memory/file.rs");
+    let mut sources = MemorySource::default();
+    let mut record = file("file.rs", Language::Rust);
+    record.content_hash = hash_content("abc");
+    assert!(is_stale(&sources, Some(&record), path));
+    sources.insert(path, "abc", 0);
+    assert!(is_stale(&sources, None, path));
+    assert!(!is_stale(&sources, Some(&record), path));
+    sources.insert(path, "xyz", 0);
+    assert!(is_stale(&sources, Some(&record), path));
+}
+
+#[test]
+fn oversize_hash_uses_the_stamp() {
+    let path = Path::new("/memory/big.rs");
+    let mut sources = MemorySource::default();
+    let size = MAX_SOURCE_FILE_SIZE_BYTES + 1;
+    sources.insert(path, vec![0; size as usize], 0);
+    let mut record = file("big.rs", Language::Rust);
+    record.content_hash = hash_content(&indexed_hash_input(size, || unreachable!()));
+    assert!(!is_stale(&sources, Some(&record), path));
+}

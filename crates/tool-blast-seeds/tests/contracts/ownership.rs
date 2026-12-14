@@ -1,6 +1,6 @@
 use shared::NodeKind;
 use tool_blast_seeds::seeds_for_file;
-use tool_support::handlers::test_graph::{graph_project, symbol};
+use tool_support_project::test_graph::{graph_project, symbol};
 use tool_support::queries_shared::{store_over, ChangeStatus, ChangedFile, Hunk, HunkLine, LineRange};
 
 fn file(range: LineRange, hunk: Option<Hunk>) -> ChangedFile {

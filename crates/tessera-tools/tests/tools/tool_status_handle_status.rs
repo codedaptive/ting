@@ -6,8 +6,8 @@ use serde_json::Map;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::store::location::database_path;
-use ::tool_support::project::test_project::file_record;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::file_record;
+use ::tool_support_project::test_project::TestProject;
 
 use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
 

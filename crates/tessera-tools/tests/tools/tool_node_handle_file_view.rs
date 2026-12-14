@@ -1,6 +1,6 @@
 use ::shared::{EdgeKind, FileRecord, Language, Node, NodeKind, PROGRAM_NAME};
-use ::tool_support::handlers::test_graph::{edge, source_project, symbol};
-use ::tool_support::project::test_project::{file_record, TestProject};
+use ::tool_support_project::test_graph::{edge, source_project, symbol};
+use ::tool_support_project::test_project::{file_record, TestProject};
 
 use ::tool_node::handlers::node::handle_file_view;
 

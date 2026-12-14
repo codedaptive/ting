@@ -9,7 +9,7 @@ use ::tool_protocol::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{Tool, ToolCall, ToolResult};
 use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
-use ::tool_support::project::{open_indexed_project, IndexedProject};
+use ::tool_support_project::{open_indexed_project, IndexedProject};
 use ::tool_support::registry::ProjectTool;
 
 impl BlastRepo {

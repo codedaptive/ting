@@ -5,8 +5,8 @@ use ::shared::FileRecord;
 use ::shared::Language;
 use ::store::location::database_path;
 use ::store::StoreError;
-use ::tool_support::project::test_project::file_record;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::file_record;
+use ::tool_support_project::test_project::TestProject;
 
 use tool_status_facts::read_status_facts_with_measure;
 use tool_status_facts::ChangeCounts;

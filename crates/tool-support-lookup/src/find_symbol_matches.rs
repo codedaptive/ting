@@ -1,7 +1,7 @@
 //! `find_symbol_matches`: the definitions a `node` symbol names.
 
-use graph::graph::go_package::GoPackageReader;
-use graph::graph::symbol_lookup::{is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost};
+use graph_go::GoPackageReader;
+use graph_lookup::{is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost};
 use tool_protocol::ProjectHandle;
 use shared::Node;
 

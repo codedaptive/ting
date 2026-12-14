@@ -4,7 +4,7 @@
 use std::sync::PoisonError;
 
 use crate::IndexedProject;
-use search::search::js_length;
+use search_text::js_length;
 
 use search_api::{ExploreMissDiagnostics, MissRead};
 

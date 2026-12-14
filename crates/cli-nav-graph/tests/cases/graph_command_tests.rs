@@ -11,7 +11,7 @@ use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::Edge;
 use ::shared::Node;
 use ::store::{IndexCompletion, StateRead};
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 
 fn node(id: &str, name: &str, path: &str) -> Node {

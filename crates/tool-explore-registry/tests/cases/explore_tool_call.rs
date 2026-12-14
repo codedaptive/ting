@@ -5,7 +5,7 @@ use shared::test_repo::init_repo;
 use shared::test_support::TempDir;
 use tool_explore_controller::{explore_definition, handle_explore};
 use tool_explore_registry::explore_tool::ExploreTool;
-use tool_support_registry::index_root_fixture_tests::{
+use tool_support_project::index_root_fixture_tests::{
     answer, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, FORMS,
 };
 use tool_support_registry::project_tool::ProjectTool;

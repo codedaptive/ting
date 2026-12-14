@@ -14,7 +14,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use store::location::database_path;
-use tool_support::project::open_indexed_project;
+use tool_support_project::open_indexed_project;
 
 /// The fork's first fixture (:345): one class with one method.
 const ORDERS_AMBIGUOUS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return true; }\n}\n";

@@ -8,14 +8,25 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+search-writer = { path = "../search-writer", optional = true }
+graph-store = { path = "../graph-store" }
+search-bm25 = { path = "../search-bm25" }
+search-catalog = { path = "../search-catalog" }
+search-rank = { path = "../search-rank" }
+search-reader = { path = "../search-reader" }
+search-scoring = { path = "../search-scoring" }
+search-segments = { path = "../search-segments" }
+search-text = { path = "../search-text" }
+server-core-projects = { path = "../server-core-projects", optional = true }
+server-core-allowlist = { path = "../server-core-allowlist", optional = true }
+serde_json = { workspace = true, optional = true }
+source-model = { path = "../source-model", optional = true }
 graph-reader = { path = "../graph-reader" }
 graph-api = { path = "../graph-api" }
 search-api = { path = "../search-api" }
 tool-protocol = { path = "../tool-protocol" }
 fts-tokens = { path = "../fts-tokens" }
-graph = { path = "../graph" }
 regex.workspace = true
-search = { path = "../search" }
 source-api = { path = "../source-api" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
@@ -24,6 +35,8 @@ store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }
 
 [dev-dependencies]
+search-sidecar = { path = "../search-sidecar" }
+search-writer = { path = "../search-writer" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 search-api = { path = "../search-api", features = ["contracts"] }
 rusqlite.workspace = true
@@ -31,4 +44,4 @@ shared = { path = "../shared", features = ["test-support"] }
 source-data = { path = "../source-data" }
 
 [features]
-test-support = ["shared/test-support"]
+test-support = ["shared/test-support", "dep:search-writer", "dep:source-model", "dep:serde_json", "dep:server-core-projects", "dep:server-core-allowlist"]

@@ -1,6 +1,6 @@
 use serde_json::json;
 use tool_blast_handler::handlers::blast::handle_blast;
-use tool_support::project::test_project::TestProject;
+use tool_support_project::test_project::TestProject;
 
 #[test]
 fn invalid_arguments_and_unavailable_diffs_give_guidance_before_reading_the_index() {
@@ -35,7 +35,8 @@ fn invalid_arguments_and_unavailable_diffs_give_guidance_before_reading_the_inde
 fn json_reports_the_checked_depth_and_session_focus() {
     use shared::{test_repo::git, test_support::TempDir};
     use store::{location::database_path, Store};
-    use tool_support::{handlers::focus::SESSION_FOCUS_ARG, project::IndexedProject};
+    use tool_support::handlers::focus::SESSION_FOCUS_ARG;
+    use tool_support_project::IndexedProject;
 
     let tmp = TempDir::new("blast-json");
     let root = &tmp.path;

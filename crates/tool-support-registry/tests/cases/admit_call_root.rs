@@ -41,7 +41,7 @@ fn admit_call_root_picks_and_refuses_in_fork_order() {
     // `indexed` holds an index in the default folder; `indexed/sub` holds one only in the folder named `cli-data`.
     let indexed = home.join("indexed");
     let sub = indexed.join("sub");
-    index_at(&indexed, &["server.rs"]);
+    index_at(&indexed);
     fs::create_dir(&sub).unwrap();
     Store::open_writer(&database_path_in(&sub, Some("cli-data"))).unwrap().close().unwrap();
     // (row, projectPath, anchor, args, cli_index_root, no_index_root, expected)

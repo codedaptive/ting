@@ -8,7 +8,7 @@ use cli_nav_support::{set_index_job, NavArgs};
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
 use ::store::{IndexCompletion, LayerState, StateRead};
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 use std::path::Path;
 

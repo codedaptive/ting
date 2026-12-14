@@ -36,9 +36,9 @@ pub(super) fn answers(
     args: Value,
     words: &[&str],
 ) -> (Value, String) {
-    let projects = ::tool_support::registry::index_root_fixture_tests::open_table();
+    let projects = ::tool_support_project::index_root_fixture_tests::open_table();
     let call =
-        ::tool_support::registry::index_root_fixture_tests::wire_call(root, root, args, &projects);
+        ::tool_support_project::index_root_fixture_tests::wire_call(root, root, args, &projects);
     let registry = ::cli::registry::tool_registry();
     let mcp = registry.get(tool).unwrap().call(&call).unwrap();
     assert!(!mcp.is_error, "{mcp:?}");

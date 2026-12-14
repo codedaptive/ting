@@ -13,7 +13,7 @@ use ::tool_explore::explore::context::{
     find_relevant_context, format_context_as_markdown, BuildContextOptions,
     FindRelevantContextOptions,
 };
-use ::tool_support::project::{open_indexed_project, IndexedProject};
+use ::tool_support_project::{open_indexed_project, IndexedProject};
 use serde_json::Value;
 use std::path::Path;
 use std::sync::Arc;

@@ -21,7 +21,7 @@ pub(super) fn checkpoint_read(
         };
         return Ok((read, settled));
     }
-    let read = project.read_state(|p| Ok(measure_pending(p))).map_err(|error| error.to_string())?;
+    let read = project.read_state(|p| Ok(measure_pending(p.root(), p.graph(), p.sources()))).map_err(|error| error.to_string())?;
     let read = match read {
         StateRead::Read { value: pending, states } => {
             StateRead::Read { value: read_checkpoint(&call.index_root, &vcs, || pending), states }
@@ -44,7 +44,7 @@ fn waited_checkpoint(
     fresh_checkpoint(
         &call.index_root,
         vcs,
-        &mut || measure_pending(project),
+        &mut || measure_pending(project.root(), project.graph(), project.sources()),
         fresh_sync,
         timeout,
         &|| u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),

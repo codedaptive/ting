@@ -2,7 +2,7 @@
 
 use ::shared::FileRecord;
 use ::source_model::{hash_content, indexed_hash_input};
-use ::source_files_limits::stat_of;
+use source_api::SourceRead;
 use std::io::ErrorKind;
 use std::path::Path;
 
@@ -15,24 +15,22 @@ use std::path::Path;
 /// disk is stale: nothing is at `path` (`symlink_metadata` fails with `NotFound`), or a component of `path` is a file
 /// where a folder was (`NotADirectory`, as a checkout that turns a folder into a file leaves). Any other failure to
 /// stat or read the file, a dangling symlink included, is not stale: there is no slice of it to get wrong.
-pub fn is_stale(record: Option<&FileRecord>, path: &Path) -> bool {
+pub fn is_stale(sources: &dyn SourceRead, record: Option<&FileRecord>, path: &Path) -> bool {
     let Some(record) = record else {
         return true;
     };
-    if let Err(error) = std::fs::symlink_metadata(path) {
-        return matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory);
-    }
-    let Ok(metadata) = std::fs::metadata(path) else {
-        return false;
-    };
-    let stat = stat_of(&metadata, metadata.len());
-    let mut unreadable = false;
-    let text = indexed_hash_input(stat.size, || match std::fs::read(path) {
-        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
-        Err(_) => {
-            unreadable = true;
-            String::new()
+    let source = match sources.read_bounded_source(path) {
+        Ok(source) => source,
+        Err(error) if matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => {
+            // SourceRead follows links. A dangling link still has a directory entry.
+            return std::fs::symlink_metadata(path).is_err_and(|err| {
+                matches!(err.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory)
+            });
         }
+        Err(_) => return false,
+    };
+    let text = indexed_hash_input(source.stat.size, || {
+        String::from_utf8_lossy(source.bytes.as_deref().unwrap_or_default()).into_owned()
     });
-    !unreadable && hash_content(&text) != record.content_hash
+    hash_content(&text) != record.content_hash
 }

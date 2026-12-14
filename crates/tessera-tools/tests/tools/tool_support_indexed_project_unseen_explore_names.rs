@@ -1,5 +1,5 @@
 use search_api::NameRead;
-use ::tool_support::project::test_project::{node, TestProject};
+use ::tool_support_project::test_project::{node, TestProject};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;

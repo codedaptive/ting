@@ -20,5 +20,4 @@ tool-support-lookup = { path = "../tool-support-lookup" }
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
 search-api = { path = "../search-api", features = ["contracts"] }
-tool-support-arguments = { path = "../tool-support-arguments", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

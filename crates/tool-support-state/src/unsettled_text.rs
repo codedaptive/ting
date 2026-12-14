@@ -1,6 +1,6 @@
 //! `unsettled_text`: the text answer of a read whose every try saw the index change.
 
-use ::store::LayerState;
+use ::graph_api::LayerState;
 
 use crate::{index_state_line, unsettled_state_completeness};
 use tool_support_completeness::completeness_line;

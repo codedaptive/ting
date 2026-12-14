@@ -4,7 +4,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::graph_lookup::SymbolLookupHost;
 
-use ::tool_support::project::test_project::{file_record, node, TestProject};
+use ::tool_support_project::test_project::{file_record, node, TestProject};
 
 fn function(id: &str, name: &str, path: &str) -> Node {
     Node {

@@ -7,9 +7,9 @@ use cli_nav_support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Language, NodeKind};
 use ::store::StateRead;
-use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support_project::test_graph::symbol;
 use cli_nav_support::{empty_file_record, set_index_job, write_empty_files};
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};
 
 /// `query alpha` (with `--json` when `json`) on a project of one function `alpha` in `src/a.rs`, whose index job is

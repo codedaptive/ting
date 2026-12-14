@@ -3,7 +3,7 @@ use server_core_projects::projects::{OpenProjects, ProjectOpener, ProjectOpenerI
 use tool_protocol::{RepoAnchor, ToolCall};
 use shared::test_support::TempDir;
 use store::{location::{database_path, database_path_in}, Store};
-use tool_support::project::{open_indexed_project, open_indexed_project_in};
+use tool_support_project::{open_indexed_project, open_indexed_project_in};
 use serde_json::json;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -20,7 +20,7 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
             .close()
             .unwrap();
     }
-    let project = ::tool_support::project::IndexedProject::open(&outer).unwrap();
+    let project = ::tool_support_project::IndexedProject::open(&outer).unwrap();
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     let call = ToolCall {
         project_path: nearest.join("missing"),
@@ -58,7 +58,7 @@ fn answer_from_nearest_picks_and_opens_in_the_calls_data_folder() {
     for db in [database_path_in(&outer, None), database_path_in(&passed, None), database_path_in(&nested, Some("cli-data"))] {
         Store::open_writer(&db).unwrap().close().unwrap();
     }
-    let project = ::tool_support::project::IndexedProject::open_in(&passed, None).unwrap();
+    let project = ::tool_support_project::IndexedProject::open_in(&passed, None).unwrap();
     // (row, cli_index_root, cli_folder, the opens recorded as "opener root[ folder]").
     let rows: [(&str, Option<&Path>, Option<&str>, &[&str]); 2] = [
         ("folder without a cli root", None, Some("cli-data"), &["default outer"]),

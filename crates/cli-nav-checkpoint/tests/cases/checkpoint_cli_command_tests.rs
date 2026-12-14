@@ -12,7 +12,7 @@ mod integration {
     use std::sync::{mpsc, Arc, Mutex};
     use std::time::Duration;
     use store::{location::database_path, Store};
-    use tool_support::project::open_indexed_project;
+    use tool_support_project::open_indexed_project;
 
     /// A builder handle that must not be asked: the index is already fresh.
     struct NoSyncExpected;

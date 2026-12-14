@@ -11,7 +11,7 @@ mod integration {
     use std::time::Duration;
     use store::location::database_path;
     use shared::{NodeKind, PROGRAM_NAME};
-    use tool_support::project::IndexedProject;
+    use tool_support_project::IndexedProject;
     use search_api::SegmentMatch;
 
     /// The fork's hook fixture (`frontload-hook.test.ts` :421): `submitOrder` reaches `transition`.

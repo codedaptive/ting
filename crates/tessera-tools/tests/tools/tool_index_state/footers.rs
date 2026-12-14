@@ -62,7 +62,7 @@ pub(super) fn zit_index_state_orphans_json_layers_top_first() {
     layer.begin_index_job(AT).unwrap();
     let (_, writes) = layer.finish_index_job(&StoreBatch::default(), &[(INDEXED_AT_COMMIT_KEY, &revision)], AT).unwrap();
     drop(layer);
-    let project = ::tool_support::project::IndexedProject::open_overlay(&repo.root, &[base.root().to_path_buf()]).unwrap();
+    let project = ::tool_support_project::IndexedProject::open_overlay(&repo.root, &[base.root().to_path_buf()]).unwrap();
     let nav_args = json!({"symbol":"target"});
     let nav = handle_callers(&project, nav_args.as_object().unwrap(), None);
     assert!(!nav.is_error, "{:?}", nav.content);

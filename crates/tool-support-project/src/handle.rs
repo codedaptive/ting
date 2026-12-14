@@ -1,7 +1,7 @@
 //! Access the open project and release its readers.
 use crate::IndexStat;
 use crate::IndexedProject;
-use graph::graph::store_reader::StoreGraph;
+use graph_store::StoreGraph;
 use search_api::SearchRead;
 use graph_api::GraphError;
 use tool_protocol::ProjectHandle;

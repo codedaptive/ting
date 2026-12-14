@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 use shared::test_support::TempDir;
 use shared::{Edge, FileRecord, Language, Node, NodeKind};
 use store::location::database_path;

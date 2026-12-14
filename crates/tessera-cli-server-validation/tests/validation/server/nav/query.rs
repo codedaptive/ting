@@ -6,7 +6,7 @@ use crate::process_slot::process_slot;
 use serde_json::Value;
 use ::cli_support_terminal::UNICODE_GLYPHS;
 use ::shared::test_support::TempDir;
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 use ::search_rank::search_results_json;
 
 fn validation_text_answer_shows_kind_location_and_signature() {

@@ -4,7 +4,7 @@
 //! and `tool_explore_copied_in.rs` proves the copied-in case through explore's settled read.
 
 use ::tool_protocol::ProjectHandle;
-use ::store::LayerState;
+use ::graph_api::LayerState;
 
 use tool_support_revision::{folder_revision_moved, RevisionMove};
 
@@ -13,7 +13,7 @@ use tool_support_revision::{folder_revision_moved, RevisionMove};
 /// revision (SPEC-codegraph-server rule 55). `copied_in` is the mark as the read that gave `states` read it. A read
 /// with none (an unsettled read, or the guidance for a layer not caught up over its base) passes `None`, and the mark
 /// is read now (`Store::copied_in`): set, or a read that fails, gives no move; a layer whose pin no longer matches
-/// (`StoreError::StaleLayer`) reads as not marked, since a seed marks only a plain store, never an overlay.
+/// (`GraphError::StaleLayer`) reads as not marked, since a seed marks only a plain store, never an overlay.
 pub fn folder_move(
     project: &dyn ProjectHandle,
     states: &[LayerState],

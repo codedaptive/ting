@@ -1,7 +1,7 @@
 use graph_memory::InMemoryGraph;
 use shared::NodeKind;
 
-use tool_support_arguments::test_graph::symbol;
+use graph_reader::contracts::rows as row;
 use tool_support_lookup::file_symbol_nodes::file_symbol_nodes;
 
 #[test]
@@ -11,12 +11,12 @@ fn file_symbol_nodes_keeps_symbols_of_the_file_in_line_order() {
         (
             "file, import and export dropped; function, class and method kept",
             vec![
-                symbol("file", NodeKind::File, "a.rs", a, 1),
-                symbol("imp", NodeKind::Import, "std", a, 2),
-                symbol("exp", NodeKind::Export, "out", a, 3),
-                symbol("f", NodeKind::Function, "run", a, 4),
-                symbol("c", NodeKind::Class, "Shape", a, 5),
-                symbol("m", NodeKind::Method, "area", a, 6),
+                row::node("file", NodeKind::File, "a.rs", "a.rs", a, shared::Language::Rust, 1),
+                row::node("imp", NodeKind::Import, "std", "std", a, shared::Language::Rust, 2),
+                row::node("exp", NodeKind::Export, "out", "out", a, shared::Language::Rust, 3),
+                row::node("f", NodeKind::Function, "run", "run", a, shared::Language::Rust, 4),
+                row::node("c", NodeKind::Class, "Shape", "Shape", a, shared::Language::Rust, 5),
+                row::node("m", NodeKind::Method, "area", "area", a, shared::Language::Rust, 6),
             ],
             a,
             vec!["f", "c", "m"],
@@ -24,8 +24,8 @@ fn file_symbol_nodes_keeps_symbols_of_the_file_in_line_order() {
         (
             "a node in another file is absent",
             vec![
-                symbol("f", NodeKind::Function, "run", a, 4),
-                symbol("other", NodeKind::Function, "elsewhere", "src/b.rs", 1),
+                row::node("f", NodeKind::Function, "run", "run", a, shared::Language::Rust, 4),
+                row::node("other", NodeKind::Function, "elsewhere", "elsewhere", "src/b.rs", shared::Language::Rust, 1),
             ],
             a,
             vec!["f"],
@@ -33,9 +33,9 @@ fn file_symbol_nodes_keeps_symbols_of_the_file_in_line_order() {
         (
             "result is in the reader's start-line order",
             vec![
-                symbol("late", NodeKind::Function, "late", a, 30),
-                symbol("early", NodeKind::Function, "early", a, 10),
-                symbol("mid", NodeKind::Function, "mid", a, 20),
+                row::node("late", NodeKind::Function, "late", "late", a, shared::Language::Rust, 30),
+                row::node("early", NodeKind::Function, "early", "early", a, shared::Language::Rust, 10),
+                row::node("mid", NodeKind::Function, "mid", "mid", a, shared::Language::Rust, 20),
             ],
             a,
             vec!["early", "mid", "late"],
@@ -43,13 +43,13 @@ fn file_symbol_nodes_keeps_symbols_of_the_file_in_line_order() {
         (
             "nodes on one line stay in nodes_by_file's (start line, id) order",
             vec![
-                symbol("t2", NodeKind::Function, "tie_b", a, 20),
-                symbol("t1", NodeKind::Function, "tie_a", a, 20),
+                row::node("t2", NodeKind::Function, "tie_b", "tie_b", a, shared::Language::Rust, 20),
+                row::node("t1", NodeKind::Function, "tie_a", "tie_a", a, shared::Language::Rust, 20),
             ],
             a,
             vec!["t1", "t2"],
         ),
-        ("a path with no nodes", vec![symbol("f", NodeKind::Function, "run", a, 4)], "src/none.rs", vec![]),
+        ("a path with no nodes", vec![row::node("f", NodeKind::Function, "run", "run", a, shared::Language::Rust, 4)], "src/none.rs", vec![]),
     ];
     for (row, nodes, path, expected) in rows {
         let graph = InMemoryGraph::new(nodes, vec![], vec![]);

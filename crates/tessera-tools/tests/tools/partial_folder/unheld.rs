@@ -15,7 +15,7 @@ pub(super) fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
         "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
         _ => {}
     }
-    assert_eq!(unheld_path_counts(&dir.path), expected, "{case}");
+    assert_eq!(unheld_path_counts(&dir.path, &source_files::DiskSource), expected, "{case}");
 }
 
 pub(super) fn callers_unheld(partial: bool) {

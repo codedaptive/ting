@@ -9,7 +9,7 @@ use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
 use ::store::{IndexCompletion, LayerState, StateRead};
 use ::tool_nav::handlers::callees::handle_callees;
-use ::tool_support::project::test_project::TestProject;
+use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Map, Value};
 
 /// `caller` (main.ts) calls `parseToken` (lex.ts), in an index whose last job finished or, when not

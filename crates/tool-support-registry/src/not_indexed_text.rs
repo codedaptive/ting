@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use shared::PROGRAM_NAME;
-use store::location::DEFAULT_INDEX_DIR;
+use store_kit::DEFAULT_INDEX_DIR;
 
 /// The fork's answer when no index is found walking up from `project_path` (its `NotIndexedError` text for a
 /// handler with no builder), with `PROGRAM_NAME` for the command. Answered as text, not as an error: an error

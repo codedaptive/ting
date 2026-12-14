@@ -45,7 +45,7 @@ use ::shared::{Edge, Node, PROGRAM_NAME};
 use ::store::{location::database_path, Store};
 use ::graph_lookup::SymbolLookupHost;
 use ::graph_traversal::{CallSiteDirection, GraphTraverser};
-use ::tool_support::project::IndexedProject;
+use ::tool_support_project::IndexedProject;
 
 const COMMANDS: [&str; 3] = ["callers", "callees", "impact"];
 

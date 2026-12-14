@@ -4,7 +4,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use ::shared::{Edge, EdgeKind, Node, NodeKind};
-use store::{EdgeReads, NodeReads, StoreError};
+use graph_api::{EdgeReads, NodeReads, GraphError};
 
 use crate::{is_candidate_edge, BlastNode, BlastStore, BlastStoreOver, IncomingEdge};
 
@@ -15,13 +15,13 @@ const NON_SEED_KINDS: [NodeKind; 5] =
     [NodeKind::File, NodeKind::Import, NodeKind::Export, NodeKind::Parameter, NodeKind::Route];
 
 impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for BlastStoreOver<'_, R> {
-    fn file_node(&self, path: &str) -> Result<Option<BlastNode>, StoreError> {
+    fn file_node(&self, path: &str) -> Result<Option<BlastNode>, GraphError> {
         // File node ids are `file:<path>` (extraction).
         let node = self.reads.node_by_id(&format!("file:{path}"))?;
         Ok(node.filter(|n| n.kind == NodeKind::File).map(blast_node))
     }
 
-    fn symbols_overlapping(&self, path: &str, start: u32, end: u32) -> Result<Vec<BlastNode>, StoreError> {
+    fn symbols_overlapping(&self, path: &str, start: u32, end: u32) -> Result<Vec<BlastNode>, GraphError> {
         let mut nodes: Vec<Node> = self
             .reads
             .nodes_by_file(path)?
@@ -35,7 +35,7 @@ impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for BlastStoreOver<'_, R> {
         Ok(nodes.into_iter().map(blast_node).collect())
     }
 
-    fn incoming_edges(&self, target_ids: &[String], kinds: &[&str]) -> Result<Vec<IncomingEdge>, StoreError> {
+    fn incoming_edges(&self, target_ids: &[String], kinds: &[&str]) -> Result<Vec<IncomingEdge>, GraphError> {
         // An unknown kind matches no edge, and an empty kind list would read every kind, so none parsed is none read.
         let kinds: Vec<EdgeKind> = kinds.iter().filter_map(|k| k.parse().ok()).collect();
         if target_ids.is_empty() || kinds.is_empty() {
@@ -64,14 +64,14 @@ impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for BlastStoreOver<'_, R> {
         Ok(out)
     }
 
-    fn nodes_by_ids(&self, ids: &[String]) -> Result<Vec<BlastNode>, StoreError> {
+    fn nodes_by_ids(&self, ids: &[String]) -> Result<Vec<BlastNode>, GraphError> {
         Ok(self.reads.nodes_by_ids(&as_strs(ids))?.into_iter().map(blast_node).collect())
     }
 
     fn incoming_source_paths(
         &self,
         target_ids: &[String],
-    ) -> Result<HashMap<String, BTreeSet<String>>, StoreError> {
+    ) -> Result<HashMap<String, BTreeSet<String>>, GraphError> {
         let edges = every_edge_into(self.reads, target_ids)?;
         let sources: BTreeSet<&str> = edges.iter().map(|e| e.source.as_str()).collect();
         let files = file_paths(self.reads, &sources.into_iter().collect::<Vec<_>>())?;
@@ -85,7 +85,7 @@ impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for BlastStoreOver<'_, R> {
         Ok(out)
     }
 
-    fn in_degree(&self, target_ids: &[String]) -> Result<HashMap<String, u32>, StoreError> {
+    fn in_degree(&self, target_ids: &[String]) -> Result<HashMap<String, u32>, GraphError> {
         let mut out: HashMap<String, u32> = HashMap::new();
         for edge in every_edge_into(self.reads, target_ids)? {
             *out.entry(edge.target).or_default() += 1;
@@ -95,7 +95,7 @@ impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for BlastStoreOver<'_, R> {
 }
 
 /// Incoming edges of every kind (an empty kind list reads them all); no targets, no edges.
-fn every_edge_into<R: EdgeReads + ?Sized>(reads: &R, target_ids: &[String]) -> Result<Vec<Edge>, StoreError> {
+fn every_edge_into<R: EdgeReads + ?Sized>(reads: &R, target_ids: &[String]) -> Result<Vec<Edge>, GraphError> {
     if target_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -103,7 +103,7 @@ fn every_edge_into<R: EdgeReads + ?Sized>(reads: &R, target_ids: &[String]) -> R
 }
 
 /// The file path of each id's node; an id with no node is absent, as SQL's NULL.
-fn file_paths<R: NodeReads + ?Sized>(reads: &R, ids: &[&str]) -> Result<HashMap<String, String>, StoreError> {
+fn file_paths<R: NodeReads + ?Sized>(reads: &R, ids: &[&str]) -> Result<HashMap<String, String>, GraphError> {
     Ok(reads.nodes_by_ids(ids)?.into_iter().map(|n| (n.id, n.file_path)).collect())
 }
 

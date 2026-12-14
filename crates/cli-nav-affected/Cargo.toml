@@ -18,4 +18,4 @@ index = { path = "../index" }
 search = { path = "../search" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
-tool-support = { path = "../tool-support", features = ["test-support"] }
+tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
