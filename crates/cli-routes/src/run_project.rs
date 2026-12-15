@@ -1,7 +1,8 @@
 //! `run_project`: `<program> project` from the process's working directory and terminal.
 
-use ::cli_host::project_command;
-use ::cli_support::{glyphs_for_terminal, ServeEnv};
+use ::cli_host_project::project_command;
+use cli_support_terminal::glyphs_for_terminal;
+use cli_support_server::ServeEnv;
 use std::path::{Path, PathBuf};
 
 /// Runs `project_command` against the working directory. When that cannot be read the command still runs, with an

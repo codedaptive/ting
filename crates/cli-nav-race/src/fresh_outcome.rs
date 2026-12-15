@@ -2,7 +2,7 @@
 //! checkpoint fields and `settled`).
 
 use ::tool_protocol::FreshSyncError;
-use ::tool_support::checkpoint::FreshWait;
+use ::tool_support_checkpoint::FreshWait;
 use std::sync::mpsc::Receiver;
 
 /// The wait's pending count, time waited, bound and sync error, and `settled`: the answer of a sync still running

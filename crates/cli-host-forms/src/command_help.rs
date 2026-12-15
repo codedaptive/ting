@@ -1,4 +1,4 @@
-use ::cli_support::{command_help_row, commander_help_item, wrap_words, HELP_WIDTH};
+use ::cli_support_help::{command_help_row, commander_help_item, wrap_words, HELP_WIDTH};
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 

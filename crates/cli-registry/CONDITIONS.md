@@ -24,6 +24,15 @@
 
 ## Orphan tool registration
 - The four current-tree queries expose the tool contract and keep registration order → tests/cases/tool_registry_tests.rs::zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required
-- handle_orphans uses the admitted graph and merge-base text for the report → ../tessera-tools/tests/tools/features.rs::completeness
-- answer supplies current sources and graph reads to the Xiu queries → ../tessera-tools/tests/tools/features.rs::xiu
-- answer preserves pending graph errors and sparse folder state → ../tessera-tools/tests/tools/features.rs::partial_folders
+- rebuilding returns false without a lock: tests/cases/index_roots.rs::rebuild_probe_requires_a_finished_index_and_the_requested_folder
+- rebuilding returns false during an initial build: tests/cases/index_roots.rs::rebuild_probe_requires_a_finished_index_and_the_requested_folder
+- rebuilding recognizes a live lock over a completed default index: tests/cases/index_roots.rs::rebuild_probe_requires_a_finished_index_and_the_requested_folder
+- rebuilding recognizes a live lock over a completed named index: tests/cases/index_roots.rs::rebuild_probe_requires_a_finished_index_and_the_requested_folder
+- rebuilding ignores a lock in another folder: tests/cases/index_roots.rs::rebuild_probe_requires_a_finished_index_and_the_requested_folder
+- answer preserves the current project, the arguments and an absent sync handle: tests/orphans.rs::current_tree_queries_read_the_admitted_snapshot_and_live_source
+- answer supplies the indexed hash even for an edited file: tests/orphans.rs::current_tree_queries_read_the_admitted_snapshot_and_live_source
+- answer supplies current source without a merge-base image: tests/orphans.rs::current_tree_queries_read_the_admitted_snapshot_and_live_source
+- answer exposes no hash or source for an unknown file: tests/orphans.rs::current_tree_queries_read_the_admitted_snapshot_and_live_source
+- answer returns the query result unchanged: tests/orphans.rs::current_tree_queries_read_the_admitted_snapshot_and_live_source
+- handle_orphans explains a missing base without setting the tool error flag: tests/orphans.rs::invalid_bases_return_guidance_without_opening_a_diff
+- handle_orphans rejects a non-string base with git ref guidance: tests/orphans.rs::invalid_bases_return_guidance_without_opening_a_diff

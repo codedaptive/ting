@@ -5,5 +5,20 @@
 - Missing values precede unknown options then operand counts → tests/cases/commander_options_tests.rs::missing_values_precede_unknown_options_then_operand_counts
 - Value flag takes the next token whatever it is → tests/cases/commander_options_tests.rs::zut_value_flag_takes_the_next_token_whatever_it_is
 - Declared help skips the too many arguments check → tests/cases/commander_options_tests.rs::zut_declared_help_skips_the_too_many_arguments_check
-- Uncovered only for a nested repository the index holds nothing under → tests/cases/tool_form_index_gate_tests.rs::rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under
 - An unscoped tool needs no coverage → tests/project_handle.rs::an_unscoped_tool_needs_no_coverage
+- The coverage gate rejects an unindexed nested repository for blast and orphans: tests/cases/tool_form_index_gate_tests.rs::rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under
+- The coverage gate accepts an indexed child and ignores similarly prefixed siblings: tests/cases/tool_form_index_gate_tests.rs::rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under
+- The coverage gate treats an open failure as insufficient evidence to refuse the request: tests/cases/tool_form_index_gate_tests.rs::rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under
+- The coverage gate accepts other tools and non-nested starts: tests/cases/tool_form_index_gate_tests.rs::rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under
+- commander_scan reads attached short and long values in order: tests/options.rs::scan_keeps_positionals_and_stops_at_the_double_dash
+- commander_scan preserves negative exponent numbers and a lone dash as operands: tests/options.rs::scan_keeps_positionals_and_stops_at_the_double_dash
+- commander_scan treats help after the delimiter as positional: tests/options.rs::scan_keeps_positionals_and_stops_at_the_double_dash
+- commander_scan honors a help switch over an earlier unknown token: tests/options.rs::scan_keeps_positionals_and_stops_at_the_double_dash
+- commander_scan rejects a value attached to a switch: tests/options.rs::scan_keeps_positionals_and_stops_at_the_double_dash
+- command_help uses the program description for a known command with no options: tests/options.rs::command_help_aligns_options_and_reports_a_refused_write
+- command_help aligns the terms of an unknown command and supplies generic usage: tests/options.rs::command_help_aligns_options_and_reports_a_refused_write
+- command_help names the failed command on stderr and exits 1 when stdout refuses a write: tests/options.rs::command_help_aligns_options_and_reports_a_refused_write
+- ask_tool_form replaces an existing projectPath with the launch directory: tests/tool_request.rs::tool_form_replaces_the_project_path_and_keeps_other_arguments
+- ask_tool_form preserves other arguments and returns the tool answer: tests/tool_request.rs::tool_form_replaces_the_project_path_and_keeps_other_arguments
+- ask_tool_form includes the start path and init guidance when no index exists: tests/tool_request.rs::tool_form_replaces_the_project_path_and_keeps_other_arguments
+- ask_tool_form prefixes a connection error with the failure glyph: tests/tool_request.rs::tool_form_replaces_the_project_path_and_keeps_other_arguments

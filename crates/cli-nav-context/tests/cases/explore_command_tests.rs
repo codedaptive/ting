@@ -2,7 +2,7 @@
 //! not-initialized guidance is an integration test in crates/tessera/tests/cli/tool_form_commands.rs, and its routed
 //! answers are the integration tests in crates/tessera/tests/cli/routed_tool_commands.rs and partial_answer_sign.rs.
 
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use std::path::Path;
 
 use cli_nav_context::explore_command;
@@ -11,7 +11,7 @@ fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let status = explore_command(&args, cwd, &ASCII_GLYPHS, &mut out, &mut err);
+    let status = explore_command(&cli_request_fake::NO_CONTACT, &args, cwd, &ASCII_GLYPHS, &mut out, &mut err);
     (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

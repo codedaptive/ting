@@ -2,7 +2,7 @@
 
 use cli_index_holder::LockRepair;
 use super::unlock_deps::UnlockDeps;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;

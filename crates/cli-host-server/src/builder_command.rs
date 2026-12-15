@@ -1,7 +1,7 @@
 //! `<program> builder`: the index builder process as a command of the one binary (SPEC item 9).
 
-use ::cli_support::ServeEnv;
-use ::server_host::daemon::state_dir;
+use ::cli_support_server::ServeEnv;
+use ::server_host_proxy::daemon::state_dir;
 use ::builder_process::run_builder;
 use ::builder_process::BuilderProcessOptions;
 use std::io::{Read, Write};

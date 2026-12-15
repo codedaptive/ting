@@ -1,16 +1,17 @@
 //! The engine `serve` serves from.
 
 use cli_host_layers::{catch_up_layers, layer_bases};
-use ::builder::{read_layer_currency, CatchUpOutcome};
-use ::builder::registry::project_layer_of;
-use ::index::overlay::OverlayCurrency;
-use ::server_host::builder::ProjectBuilder;
-use ::server_host::engine::Engine;
-use ::server_host::pinned_open::root_is_pinned;
-use ::server_core::projects::OpenProjects;
-use ::server_core::projects::ProjectOpener;
+use builder_layers::read_layer_currency;
+use builder_protocol::CatchUpOutcome;
+use ::builder_registry::project_layer_of;
+use ::index_overlay::OverlayCurrency;
+use ::server_host_builder::builder::ProjectBuilder;
+use ::server_host_session::engine::Engine;
+use ::server_host_pinned::pinned_open::root_is_pinned;
+use ::server_core_projects::projects::OpenProjects;
+use ::server_core_projects::projects::ProjectOpener;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::tool_support::checkpoint::resolve_fresh_timeout_ms;
+use ::tool_support_checkpoint::resolve_fresh_timeout_ms;
 use tool_support_project::{open_indexed_project_over, open_indexed_project_over_in};
 use std::path::Path;
 use std::sync::Arc;
@@ -40,11 +41,11 @@ pub fn serve_engine(
 ) -> Engine {
     let state = state_dir.to_path_buf();
     let opener: ProjectOpener = Arc::new(move |root: &Path| {
-        open_indexed_project_over(root, &layer_bases(root, |at| project_layer_of(&state, at)))
+        open_indexed_project_over(root, &bases_in(&state, root))
     });
     let state = state_dir.to_path_buf();
     let projects = OpenProjects::new(opener, idle).with_opener_in(Arc::new(move |root: &Path, name: &str| {
-        open_indexed_project_over_in(root, &layer_bases(root, |at| project_layer_of(&state, at)), Some(name))
+        open_indexed_project_over_in(root, &bases_in(&state, root), Some(name))
     }));
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
@@ -57,7 +58,7 @@ pub fn serve_engine(
     let projects = projects
         .with_release_hook_in(Arc::new(move |root: &Path, folder: Option<&str>| releaser.release_in(root, folder)))
         .with_open_hook(Arc::new(move |root: &Path| {
-            let bases = layer_bases(root, |at| project_layer_of(&state, at));
+            let bases = bases_in(&state, root);
             let is_stale = |layer: &Path| {
                 matches!(read_layer_currency(&state, layer), Ok(Some(c)) if c != OverlayCurrency::Current)
             };
@@ -68,4 +69,9 @@ pub fn serve_engine(
             catch_up_layers(root, &bases, is_stale, catch_up, Duration::from_millis(bound));
         }));
     Engine::new(registry, projects).with_builder(builder)
+}
+
+/// Read only the layer kind and base path for each step of the walk.
+fn bases_in(state: &Path, root: &Path) -> Vec<std::path::PathBuf> {
+    layer_bases(root, |at| project_layer_of(state, at).map(|layer| (layer.kind, layer.base)))
 }

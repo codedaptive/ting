@@ -1,6 +1,6 @@
 //! `InstallEnv`: what `install` and `uninstall` read from the process, passed in so tests use a fake home.
 
-use super::install_system::InstallSystem;
+use cli_install_api::InstallSystem;
 use std::path::PathBuf;
 
 /// The process facts install and uninstall act on. `path` is `$PATH` (for the PATH note), `xdg_state_home` places

@@ -4,7 +4,7 @@ use cli_botlink_operations::{bot_call, bot_failure, bot_list, bot_ping, bot_rpc,
 use super::connect_bot_transport::connect_bot_transport;
 use super::connect_http_transport::connect_http_transport;
 use cli_botlink_args::{parse_bot_args, BotVerb};
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use std::io::{Read, Write};
 use std::path::Path;
 

@@ -2,7 +2,7 @@
 //! (`codegraph.ts:2881-2896` at `4fdda779`).
 
 use ::globset::GlobBuilder;
-use ::shared::posix_basename;
+use ::shared_files::posix_basename;
 
 /// The predicate for `pattern`, matched against the whole project-relative path: a trailing `/` selects
 /// everything under that folder; a pattern without `/` matches the file name at any depth; one starting with `/`

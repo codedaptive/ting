@@ -5,10 +5,9 @@
 use super::checkpoint_args::CheckpointArgs;
 use super::format_checkpoint_json::format_checkpoint_json;
 use graph_data::StateRead;
-use ::tool_support::checkpoint::{format_checkpoint_text, AnswerCheckpoint};
-use ::tool_support::completeness::{
-    completeness_line, index_state_line, state_completeness, unsettled_json, unsettled_text,
-};
+use ::tool_support_checkpoint::{format_checkpoint_text, AnswerCheckpoint};
+use tool_support_completeness::completeness_line;
+use tool_support_state::{index_state_line, state_completeness, unsettled_json, unsettled_text};
 use std::io::Write;
 
 /// The fork's `EXIT_NOT_FRESH`: files still pending, or the count unknown.

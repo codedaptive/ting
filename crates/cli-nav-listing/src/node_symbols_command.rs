@@ -3,7 +3,7 @@
 
 use tool_protocol::ProjectHandle;
 use super::node_symbols_json::node_symbols_json;
-use ::tool_node::handlers::node::resolve_indexed_file;
+use ::tool_node_file::resolve_indexed_file;
 use std::io::Write;
 
 /// Resolves `file_arg` the way the node tool does and prints the one file it names with its symbols in store order

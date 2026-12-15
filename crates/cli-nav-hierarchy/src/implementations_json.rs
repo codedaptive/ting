@@ -4,7 +4,7 @@ use cli_nav_answers::cli_definition;
 use super::relation_name::relation_name;
 use super::implementation_row::ImplementationRow;
 use super::implementations_answer::ImplementationsAnswer;
-use ::tool_nav::handlers::cli_json::{cli_node, definition_node};
+use ::tool_nav_json::cli_json::{cli_node, definition_node};
 use serde_json::{json, Map, Value};
 
 /// Builds the JSON object in the fork's key order. `JSON.stringify` drops undefined values, so an absent `file`,

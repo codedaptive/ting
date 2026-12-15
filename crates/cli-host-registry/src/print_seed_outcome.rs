@@ -1,8 +1,8 @@
 //! `print_seed_outcome`: the line and exit code of one `project seed` outcome (fork
 //! `worktree-lifecycle/cli.ts:97-155`, `printSeedOutcome` and `projectSeedExitCode`).
 
-use ::builder::SeedOutcome;
-use ::cli_support::Glyphs;
+use ::builder_protocol::SeedOutcome;
+use ::cli_support_terminal::Glyphs;
 use std::io::Write;
 use std::path::Path;
 

@@ -4,9 +4,10 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 tool-protocol = { path = "../tool-protocol" }
-cli-support = { path = "../cli-support" }
-tool-support = { path = "../tool-support" }
-
-[dev-dependencies]
+tool-support-folder = { path = "../tool-support-folder" }
+cli-support-requests = { path = "../cli-support-requests" }

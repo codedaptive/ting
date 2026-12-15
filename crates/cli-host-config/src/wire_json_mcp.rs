@@ -1,6 +1,7 @@
 //! `wire_json_mcp`: add the `ccting` MCP entry to a JSON config (Claude's, Cursor's).
 
-use cli_host_manifest::{create_dirs, InstallManifest, ItemKind, ManifestItem, McpWiring, record_item, recorded_item};
+use cli_install_data::McpWiring;
+use cli_host_manifest::{create_dirs, InstallManifest, ItemKind, ManifestItem, record_item, recorded_item};
 use cli_host_harness::Harness;
 use cli_host_json::{add_json_http_entry, add_json_mcp_entry, has_json_ccting_entry, remove_json_mcp_entry, NAME};
 use serde_json::{json, Value};
@@ -28,7 +29,7 @@ pub fn wire_json_mcp(
     let mut config = if existed { read_config(path)? } else { json!({}) };
     let created_servers = config.get("mcpServers").is_none();
     if has_json_ccting_entry(&config) {
-        let recorded = recorded_item(manifest, ItemKind::Mcp, path).map(McpWiring::of_item);
+        let recorded = recorded_item(manifest, ItemKind::Mcp, path).map(ManifestItem::wiring);
         // Removing from a copy asks whether the entry is the recorded one; the add below replaces it in place.
         if !recorded.is_some_and(|old| remove_json_mcp_entry(&mut config.clone(), &old)) {
             let _ = writeln!(out, "skipped MCP for {}: {} has a ccting entry install did not write", harness.id(), path.display());

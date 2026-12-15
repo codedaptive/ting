@@ -11,3 +11,7 @@
 - Open reads the index in the engines folder → tests/cases/served_hook_engine_tests.rs::rit_open_reads_the_index_in_the_engines_folder
 - Rebuild in progress reads the lock in the engines folder → tests/cases/served_hook_engine_tests.rs::rit_rebuild_in_progress_reads_the_lock_in_the_engines_folder
 - The served hook uses any valid handle and refuses a failed open → tests/cases/served_hook_engine_tests.rs::accepts_a_project_without_an_indexed_type
+- Opening and closing a registered project passes the HookEngine suite: tests/cases/served_hook_engine_tests.rs::project_access
+- Home as the root gives no subprojects: tests/store_probes.rs::rit_home_as_the_root_gives_no_subprojects
+- Probes read only the requests folder: tests/store_probes.rs::rit_probes_read_only_the_requests_folder
+- Workspace discovery passes the FrontloadProbes suite: tests/store_probes.rs::workspace_and_index

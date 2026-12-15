@@ -1,13 +1,10 @@
 //! A command's tool call through the machine server.
-//!
-//! Owed no unit test of its own beyond `command_state_dir_tests` and `open_failure_reason_tests`: everything else
-//! it does needs a real server, which the ZITs in crates/tessera/tests/cli/routed_tool_commands.rs run.
 
-use cli_support_server::cli_data_folder;
-use cli_support_server::command_state_dir;
-use cli_support_server::open_failure_reason;
+use crate::cli_data_folder;
+use crate::command_state_dir;
+use crate::open_failure_reason;
 use ::tool_protocol::ToolResult;
-use ::server_host::control::{call_tool, ControlFailure};
+use server_host_exchange::ControlFailure;
 use serde_json::{Map, Value};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -22,6 +19,7 @@ use std::path::{Path, PathBuf};
 /// why the server could not be reached, started or asked (rule 44), or the server's message on why it could not
 /// open the index, with its `Error: ` prefix and its MCP retry guidance removed (`open_failure_reason`, rule 39).
 pub fn ask_server_tool(
+    server: &crate::Server,
     env: &dyn Fn(&str) -> Option<String>,
     tool: &str,
     arguments: Map<String, Value>,
@@ -29,7 +27,7 @@ pub fn ask_server_tool(
     err: &mut dyn Write,
 ) -> Result<(ToolResult, PathBuf), ControlFailure> {
     let state = command_state_dir(env, err).map_err(ControlFailure::Failed)?;
-    let (result, index_root) = call_tool(&state, tool, arguments, start, cli_data_folder(env).as_deref())?;
+    let (result, index_root) = (server.tool)(&state, tool, arguments, start, cli_data_folder(env).as_deref())?;
     if let Some(reason) = open_failure_reason(&result) {
         return Err(ControlFailure::Failed(reason));
     }

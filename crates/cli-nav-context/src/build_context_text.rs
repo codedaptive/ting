@@ -2,13 +2,11 @@
 //! (`ContextBuilder.buildContext`, `context/index.ts:284-351` at `4fdda779`).
 
 use tool_protocol::ProjectHandle;
-use ::tool_explore::explore::context::{
-    build_call_paths_section, build_low_confidence_note, build_task_context, find_relevant_context,
-    format_context_as_json, format_context_as_markdown, BuildContextOptions, FindRelevantContextOptions,
-};
-use ::shared::FileRecord;
-use ::tool_node::handlers::node::node_code;
-use ::tool_support::completeness::used_records;
+use tool_explore_context::{build_call_paths_section, build_low_confidence_note, build_task_context, format_context_as_json, format_context_as_markdown, BuildContextOptions};
+use tool_explore_retrieval::{find_relevant_context, FindRelevantContextOptions};
+use ::shared_model::FileRecord;
+use ::tool_node_details::node_code;
+use ::tool_support_state::used_records;
 
 /// The task's context as JSON, or as markdown followed by the call-path section and, when retrieval matched
 /// mostly common words, the low-confidence note; with the records (`used_records`) of the files it names: its

@@ -1,7 +1,7 @@
 mod integration {
     use cli_index_small::unlock_command;
     use crate::fixture::initialized;
-    use ::cli_support::ASCII_GLYPHS;
+    use ::cli_support_terminal::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
     use graph_data::DEFAULT_INDEX_DIR;
     use std::path::Path;

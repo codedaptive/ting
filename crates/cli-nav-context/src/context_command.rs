@@ -3,7 +3,9 @@
 
 use super::parse_context_command::{parse_context_command, FAILURE};
 use cli_nav_support::{nav_error, nav_start, not_initialized_text};
-use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
+use cli_support_requests::ask_server_command;
+use server_host_exchange::ControlFailure;
+use cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::CliCommandRequest;
 use std::io::Write;
 use std::path::Path;
@@ -15,6 +17,7 @@ use std::path::Path;
 /// initialized index at or above the start; during a first build it answers the building note instead, exit 0), a server that cannot be
 /// reached or asked, or any failure the server reports; otherwise the server's exit status.
 pub fn context_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     glyphs: &Glyphs,
@@ -39,7 +42,7 @@ pub fn context_command(
         env: Default::default(),
         stdin: None,
     };
-    match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
+    match ask_server_command(server, &|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
         Err(ControlFailure::NotInitialized) => nav_error(glyphs, err, &not_initialized_text("context", &start)),
         Err(ControlFailure::Failed(why)) => nav_error(glyphs, err, &format!("{FAILURE}: {why}")),

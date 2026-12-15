@@ -6,12 +6,13 @@ use cli_host_patterns::parse_grep_args;
 use cli_host_patterns::write_grep_answer;
 use ::tool_protocol::ProjectHandle;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
-use ::tool_grep::grep::grep_index;
+use ::tool_grep_index::grep_index;
 use graph_data::StateRead;
-use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
-use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
-use ::tool_support::text_search::{GrepError, GrepOptions};
+use ::tool_support_state::{stale_files, used_records};
+use ::tool_support_folder::{is_outside_folder, is_partial_index, outside_folder_text};
+use ::tool_support_answers::{one_state_json, one_state_text, stale_layer_read};
+use tool_support_hits::GrepError;
+use tool_support_grep::GrepOptions;
 use std::io::Write;
 
 /// The `grep` command's `CliCommand`, registered under `grep`.

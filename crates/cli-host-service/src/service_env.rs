@@ -1,6 +1,6 @@
 //! `service_env`: the environment the login service runs the server with.
 
-use ::server_core::serve_env::DAEMON_INTERNAL_ENV;
+use ::server_core_wire::serve_env::DAEMON_INTERNAL_ENV;
 use std::path::Path;
 
 /// The daemon-internal flag, so `serve --mcp` runs the server itself rather than a proxy to one, and the state dir,

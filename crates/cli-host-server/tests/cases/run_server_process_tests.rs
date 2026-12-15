@@ -1,11 +1,11 @@
 use cli_host_server::run_server_process;
-use ::cli_support::ServeEnv;
-use ::cli_support::ServeMode;
-use ::server_host::daemon::Daemon;
-use ::server_host::daemon::ServerPaths;
-use ::server_host::engine::Engine;
+use ::cli_support_server::ServeEnv;
+use ::cli_support_server::ServeMode;
+use ::server_host_daemon::daemon::Daemon;
+use ::server_host_proxy::daemon::ServerPaths;
+use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
+use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 
 // The serving path blocks until a signal, so it is run through the binary (tests/validation/server); these are its exits.
@@ -33,7 +33,7 @@ fn a_lock_another_server_holds_exits_zero() {
     let state = std::env::temp_dir().join(format!("ccting-rsp-{}", std::process::id()));
     std::fs::create_dir_all(&state).unwrap();
     let state = std::fs::canonicalize(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).unwrap();
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),

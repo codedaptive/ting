@@ -3,7 +3,7 @@
 use cli_index_sync::print_sync_result;
 use cli_index_progress::IndexOptions;
 use index_data::SyncResult;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::io::{self, Write};
 
 /// Quiet: the exit status alone; otherwise the printed summary, or the failure it returns.

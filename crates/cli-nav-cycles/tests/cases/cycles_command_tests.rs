@@ -2,14 +2,14 @@
 //! server gives them (`serve`).
 
 use cli_nav_cycles::cycles_command;
-use ::cli_support::UNICODE_GLYPHS;
+use ::cli_support_terminal::UNICODE_GLYPHS;
 use std::path::Path;
 
 fn run(args: &[&str]) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|arg| (*arg).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let status = cycles_command(&args, Path::new("/"), &UNICODE_GLYPHS, &mut out, &mut err);
+    let status = cycles_command(&cli_request_fake::NO_CONTACT, &args, Path::new("/"), &UNICODE_GLYPHS, &mut out, &mut err);
     (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

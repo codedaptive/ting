@@ -1,6 +1,7 @@
 mod integration {
     use cli_host_harness::Harness;
-    use cli_host_manifest::{InstallManifest, McpWiring};
+    use cli_install_data::McpWiring;
+    use cli_host_manifest::InstallManifest;
     use cli_host_toml::ENTRY_PATH;
     use cli_host_config::wire_toml_mcp;
     use shared::test_support::TempDir;

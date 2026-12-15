@@ -2,10 +2,8 @@
 //! (SPEC-ting-server rules 53, 54 and 56).
 
 use graph_data::StateRead;
-use ::tool_support::completeness::{
-    completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines, state_completeness,
-    unsettled_json, unsettled_text,
-};
+use tool_support_completeness::{completeness_json, completeness_line};
+use tool_support_state::{index_state_json, index_state_line, stale_file_lines, state_completeness, unsettled_json, unsettled_text};
 use serde_json::{json, Map, Value};
 
 /// The answer for `read`, a newline-terminated string. A settled read holds the context text and the stale

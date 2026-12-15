@@ -4,5 +4,8 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "pure"
+
 [dependencies]
-cli-host-manifest = { path = "../cli-host-manifest" }
+cli-install-data = { path = "../cli-install-data" }

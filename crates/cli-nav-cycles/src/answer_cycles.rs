@@ -4,11 +4,11 @@
 use cli_nav_support::NavArgs;
 use super::print_cycles_json::print_cycles_json;
 use super::print_cycles_text::print_cycles_text;
-use ::cli_support::Glyphs;
-use ::graph::graph::queries::GraphQueryManager;
+use ::cli_support_terminal::Glyphs;
+use ::graph_queries::GraphQueryManager;
 use ::tool_protocol::ProjectHandle;
 use graph_data::StateRead;
-use ::tool_support::completeness::{
+use ::tool_support_state::{
     stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
 };
 use std::io::Write;

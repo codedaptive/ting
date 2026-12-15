@@ -1,7 +1,7 @@
 //! The client hello botlink sends the machine server.
 
-use ::cli_support::ServeEnv;
-use ::server_host::daemon::ClientHello;
+use ::cli_support_server::ServeEnv;
+use ::server_host_proxy::daemon::ClientHello;
 use std::path::Path;
 
 /// The hello that makes a botlink session any MCP client's: this process's pid and no host pid, `launch_dir` as

@@ -1,6 +1,6 @@
 //! `version_command`: the fork's `version` command (codegraph.ts:3446-3459 at `4fdda779`).
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;

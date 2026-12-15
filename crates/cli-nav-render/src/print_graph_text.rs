@@ -7,8 +7,8 @@ use super::print_impact_text::print_impact_text;
 use super::relationships::relationships;
 use cli_nav_traversal::CollectedDefinition;
 use cli_nav_traversal::GraphAnswer;
-use ::cli_support::Glyphs;
-use ::shared::EdgeKind;
+use ::cli_support_terminal::Glyphs;
+use ::shared_model::EdgeKind;
 use std::io::{self, Write};
 
 /// Prints warnings on stdout and keeps each definition's traversal in its own section.

@@ -1,7 +1,7 @@
 mod integration {
     use cli_index_offers::offer_for_repos;
     use cli_index_progress::LogStyle;
-    use ::cli_support::ASCII_GLYPHS;
+    use ::cli_support_terminal::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
     use ::source_data::PROJECT_CONFIG_FILENAME;
     use std::io::Cursor;

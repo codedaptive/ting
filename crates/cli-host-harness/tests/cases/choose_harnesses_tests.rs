@@ -9,7 +9,7 @@ mod integration {
     fn zit_targets_filter_to_detected_and_the_picker_runs_only_on_a_terminal() {
         let t = TempDir::new("choose-harnesses");
         for dir in [".codex", ".cursor"] { std::fs::create_dir_all(t.join("home").join(dir)).unwrap(); }
-        let mut env = InstallEnv::from_process(&|key| (key == "HOME").then(|| t.join("home").display().to_string()), Some(t.join("exe")), Some(t.join("home")), false).unwrap();
+        let mut env = InstallEnv::from_process(&|key| (key == "HOME").then(|| t.join("home").display().to_string()), Some(t.join("exe")), Some(t.join("home")), false, Box::new(cli_install_fake::FakeInstallSystem::new())).unwrap();
         let opts = |args: &[&str]| parse_install_args(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>()).ok().unwrap();
         let mut out = Vec::new();
         assert_eq!(ids(choose_harnesses(&env, &opts(&["--target", "claude,cursor"]), &mut "".as_bytes(), &mut out)), ["cursor"]);

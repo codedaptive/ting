@@ -2,7 +2,7 @@
 
 use super::name::NAME;
 use super::servers::SERVERS;
-use cli_host_manifest::McpWiring;
+use cli_install_data::McpWiring;
 use serde_json::Value;
 
 /// Removes `mcpServers.ccting` when it is `ours`: its `command` is the `Stdio` command, or its `url` the `Http`

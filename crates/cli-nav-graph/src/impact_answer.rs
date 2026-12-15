@@ -5,8 +5,8 @@ use cli_nav_support::NavArgs;
 use cli_nav_traversal::{impact_depth, impact_graph_answer};
 use cli_nav_answers::{not_found_line, print_graph_json, state_member_lines, suggested_names, write_answer_end};
 use cli_nav_render::print_graph_text;
-use ::cli_support::Glyphs;
-use ::tool_nav::handlers::impact::handle_impact;
+use ::cli_support_terminal::Glyphs;
+use ::tool_nav_impact::impact::handle_impact;
 use serde_json::{json, Map, Value};
 use std::io::Write;
 

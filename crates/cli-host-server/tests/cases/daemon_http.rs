@@ -1,11 +1,11 @@
 use super::{env_for, run};
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
+use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host::daemon::Daemon;
-use ::server_host::daemon::ServerPaths;
-use ::server_host::engine::Engine;
-use ::server_host::http::{read_http_request, write_http_response, HttpResponse};
+use ::server_host_daemon::daemon::Daemon;
+use ::server_host_proxy::daemon::ServerPaths;
+use ::server_host_session::engine::Engine;
+use ::server_host_transport::http::{read_http_request, write_http_response, HttpResponse};
 use ::shared::test_repo::TempDir;
 use std::io::BufReader;
 use std::net::{TcpListener, TcpStream};
@@ -33,7 +33,7 @@ fn answer_with_pid(stream: TcpStream, pid: u32) {
 fn zit_the_http_line_says_who_serves_the_recorded_port() {
     let _measurements = crate::MEASUREMENTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let tmp = TempDir::new("daemon-cmd-http");
-    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     let daemon = Daemon::start(&paths, engine, "1.2.3", None).unwrap();
     let free = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();

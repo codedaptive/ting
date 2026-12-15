@@ -39,7 +39,7 @@ pub fn install_command(
         let _ = write!(out, "{}", usage());
         return 0;
     }
-    let path = ::server_host::daemon::default_state_dir(env.xdg_state_home.as_deref(), &env.home).join("install.json");
+    let path = ::server_host_proxy::daemon::default_state_dir(env.xdg_state_home.as_deref(), &env.home).join("install.json");
     let mut manifest = match load_manifest(&path) {
         Ok(manifest) => manifest.unwrap_or(InstallManifest { path, items: Vec::new() }),
         Err(message) => {

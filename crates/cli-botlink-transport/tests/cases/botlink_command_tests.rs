@@ -1,6 +1,6 @@
 use cli_botlink_transport::botlink_command;
 use crate::test_daemon::start;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;

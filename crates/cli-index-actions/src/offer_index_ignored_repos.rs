@@ -7,7 +7,7 @@
 use cli_index_offers::offer_for_repos;
 use cli_index_progress::LogStyle;
 use index_data::IndexResult;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::source_files_git::find_unindexed_ignored_repos;
 use ::source_files::load_scan_config;
 use std::io::{self, BufRead, Write};

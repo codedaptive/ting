@@ -1,9 +1,9 @@
 //! `run_project_pin`: `project pin <path>` (fork `worktree-lifecycle/cli.ts:91-106` at `4fdda779`).
 
 use super::project_common_dir::project_common_dir;
-use ::builder::registry::{pin_project, register_project, RegisterOptions};
-use ::cli_support::index_commands::resolve_project_path;
-use ::cli_support::Glyphs;
+use ::builder_registry::{pin_project, register_project, RegisterOptions};
+use ::cli_support_server::resolve_project_path;
+use ::cli_support_terminal::Glyphs;
 use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;

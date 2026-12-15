@@ -3,7 +3,7 @@
 use std::io::Write;
 use std::path::Path;
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 
 use super::cwd_route::cwd_route;
 
@@ -14,6 +14,7 @@ use super::cwd_route::cwd_route;
 /// still read the process environment and working directory (its index lookup resolves a relative path against it)
 /// or contact the machine server.
 pub fn run_cwd_command(
+    server: &cli_support_requests::Server,
     command: &str,
     args: &[String],
     cwd: &Path,
@@ -22,5 +23,8 @@ pub fn run_cwd_command(
     err: &mut dyn Write,
 ) -> Option<i32> {
     let (routed, routed_args) = cwd_route(command, args)?;
-    Some(routed(&routed_args, cwd, glyphs, out, err))
+    Some(match routed {
+        crate::CwdCommand::Local(run) => run(&routed_args, cwd, glyphs, out, err),
+        crate::CwdCommand::Remote(run) => run(server, &routed_args, cwd, glyphs, out, err),
+    })
 }

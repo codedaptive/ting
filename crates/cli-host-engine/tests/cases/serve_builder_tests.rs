@@ -1,5 +1,5 @@
 use cli_host_engine::serve_builder;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use std::path::PathBuf;
 
 #[test]
@@ -30,9 +30,9 @@ fn a_program_and_a_state_dir_give_a_builder_that_has_not_started() {
 #[derive(Default)]
 struct ReleaseRecorder(std::sync::Mutex<Vec<String>>);
 
-impl ::server_host::builder::ProjectBuilder for ReleaseRecorder {
-    fn ensure(&self, _: &std::path::Path, _: &std::path::Path) -> ::server_host::builder::ProjectEnsureOutcome {
-        ::server_host::builder::ProjectEnsureOutcome::default()
+impl ::server_host_builder::builder::ProjectBuilder for ReleaseRecorder {
+    fn ensure(&self, _: &std::path::Path, _: &std::path::Path) -> ::server_host_builder::builder::ProjectEnsureOutcome {
+        ::server_host_builder::builder::ProjectEnsureOutcome::default()
     }
     fn release(&self, root: &std::path::Path) {
         self.0.lock().unwrap().push(format!("release {}", root.display()));

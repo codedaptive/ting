@@ -1,11 +1,12 @@
 //! `run_project_seed`: `project seed <path>` (fork `worktree-lifecycle/cli.ts:97-155`, `seedProjectNow`).
 
 use super::print_seed_outcome::print_seed_outcome;
-use ::builder::SeedOutcome;
+use ::builder_protocol::SeedOutcome;
 use ::builder_process::{BuilderClient, BuilderClientOptions};
-use ::cli_support::{cli_data_folder, Glyphs};
-use ::server_host::control::request_project_seed;
-use ::server_host::daemon::ServerPaths;
+use cli_support_requests::cli_data_folder;
+use cli_support_terminal::Glyphs;
+use ::server_host_control::control::request_project_seed;
+use ::server_host_proxy::daemon::ServerPaths;
 use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;
@@ -44,7 +45,7 @@ pub fn run_project_seed(
 fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcome {
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let folder = folder.as_deref();
-    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state_dir);
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, state_dir);
     if let Some(outcome) = paths.and_then(|paths| request_project_seed(&paths, absolute, folder, HELLO_TIMEOUT)) {
         return outcome;
     }

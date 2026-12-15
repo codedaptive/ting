@@ -4,9 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "pure"
+
 [dependencies]
 index-data = { path = "../index-data" }
-index = { path = "../index" }
 shared = { path = "../shared" }
 
 [dev-dependencies]

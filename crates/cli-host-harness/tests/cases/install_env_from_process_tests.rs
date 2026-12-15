@@ -6,7 +6,7 @@ fn fake(vars: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> Optio
 }
 
 fn build(vars: &'static [(&'static str, &'static str)], exe: Option<&str>, cwd: Option<&str>, interactive: bool) -> Result<InstallEnv, String> {
-    InstallEnv::from_process(&fake(vars), exe.map(PathBuf::from), cwd.map(PathBuf::from), interactive)
+    InstallEnv::from_process(&fake(vars), exe.map(PathBuf::from), cwd.map(PathBuf::from), interactive, Box::new(cli_install_fake::FakeInstallSystem::new()))
 }
 
 #[test]

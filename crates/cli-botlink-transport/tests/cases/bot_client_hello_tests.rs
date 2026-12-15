@@ -1,6 +1,6 @@
 use cli_botlink_transport::bot_client_hello;
-use ::cli_support::ServeEnv;
-use ::server_host::daemon::ClientHello;
+use ::cli_support_server::ServeEnv;
+use ::server_host_proxy::daemon::ClientHello;
 use std::path::Path;
 
 #[test]

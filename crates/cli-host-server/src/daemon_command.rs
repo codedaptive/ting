@@ -1,17 +1,17 @@
 use cli_host_forms::{command_help, commander_options};
-use ::cli_support::format_duration;
-use ::cli_support::Glyphs;
-use ::cli_support::ServeEnv;
-use ::server_host::control::probe_server;
-use ::server_host::control::stop_server;
-use ::server_host::control::StopOutcome;
-use ::server_host::daemon::state_dir;
-use ::server_host::daemon::ServerPaths;
-use ::server_host::http::{probe_http_server, read_http_port, HttpProbe};
+use ::cli_support_help::format_duration;
+use ::cli_support_terminal::Glyphs;
+use ::cli_support_server::ServeEnv;
+use ::server_host_control::control::probe_server;
+use ::server_host_control::control::stop_server;
+use ::server_host_control::control::StopOutcome;
+use ::server_host_proxy::daemon::state_dir;
+use ::server_host_proxy::daemon::ServerPaths;
+use ::server_host_transport::http::{probe_http_server, read_http_port, HttpProbe};
 use std::io::Write;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
+use crate::SERVER_STOP_WAIT;
 const STOP: &str = "--stop";
 const HELP: &str = "-h, --help";
 const DAEMON_OPTIONS: [(&str, &str); 2] = [
@@ -53,7 +53,7 @@ pub fn daemon_command(
         let _ = writeln!(out, "{} No Ting server running.", c.paint(c.blue, glyphs.info));
         0
     };
-    let Some(paths) = ServerPaths::for_state_dir(&::server_host::daemon::TING, &dir) else {
+    let Some(paths) = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &dir) else {
         return none(out);
     };
     if !stop {

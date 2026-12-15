@@ -10,7 +10,7 @@ pub struct ServeOptions {
     pub mcp: bool,
     /// `--focus <dir>` values in the order given (repeatable), relative to the repository root.
     pub focus: Vec<String>,
-    /// `--no-watch`: accepted for the fork's command line; this server runs no file watcher, so it changes
+    /// `--no-watch`: accepted for the fork's command line; this server runs no file watcher_policy, so it changes
     /// nothing.
     pub no_watch: bool,
 }

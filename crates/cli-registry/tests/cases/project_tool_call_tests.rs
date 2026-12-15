@@ -8,18 +8,18 @@ use serde_json::{json, Map, Value};
 
 use ::root_api::RepoAnchor;
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
-use ::server_core::projects::ProjectOpener;
+use ::server_core_projects::projects::OpenProjects;
+use ::server_core_projects::projects::ProjectOpener;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::shared::test_repo::init_repo;
 use ::shared::test_support::TempDir;
-use ::shared::Language;
-use ::store::location::database_path;
-use ::store::location::remove_database_files;
-use ::store::schema::store_schema;
-use ::store::schema::STORE_KIT_ID;
-use ::store::schema::STORE_SCHEMA_VERSION;
+use ::shared_model::Language;
+use ::store_location::database_path;
+use ::store_location::remove_database_files;
+use ::store_schema::store_schema;
+use ::store_schema::STORE_KIT_ID;
+use ::store_schema::STORE_SCHEMA_VERSION;
 use ::tool_status::handlers::status::handle_status_with_measure;
 use ::tool_status::handlers::status::status_definition;
 use ::tool_support_project::open_indexed_project;
@@ -28,8 +28,8 @@ use ::tool_support_project::test_project::TestProject;
 use ::tool_support_project::index_root_fixture_tests::{
     answer as answer_with, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, SessionSlot, FORMS,
 };
-use ::tool_support::registry::project_answer::ProjectAnswer;
-use ::tool_support::registry::project_tool::ProjectTool;
+use ::tool_support_registry::project_answer::ProjectAnswer;
+use ::tool_support_registry::project_tool::ProjectTool;
 use cli_registry::tool_registry;
 
 /// The registered tool named `tool`'s answer to `call`, through the shared index-root fixture.

@@ -6,7 +6,7 @@ fn zit_an_unknown_symbol_is_an_info_answer_with_the_searchs_names() {
     let line = format!("{} Symbol \"Squar\" not found in the index — did you mean: Square?", G.info);
     assert_eq!(run_on(&p, "Squar", &[]), (0, format!("{line}{}", index(&p))));
     let (status, text) = run_on(&p, "Squar", &[("--json", "true")]);
-    assert_eq!((status, masked(&text, p.root())), (0, guidance(&p, &line)));
+    assert_eq!((status, masked(&text)), (0, guidance(&p, &line)));
 }
 
 #[test]
@@ -19,7 +19,7 @@ fn zit_a_symbol_that_is_not_a_type_says_so() {
     );
     assert_eq!(run_on(&p, "measure", &[]), (0, format!("{line}{}", index(&p))));
     let (status, text) = run_on(&p, "measure", &[("--json", "true")]);
-    assert_eq!((status, masked(&text, p.root())), (0, guidance(&p, &line)));
+    assert_eq!((status, masked(&text)), (0, guidance(&p, &line)));
 }
 
 #[test]

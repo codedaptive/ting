@@ -5,8 +5,11 @@
 use cli_nav_support::{nav_error, not_initialized_text, warn_rebuild_in_progress, NavArgs};
 use super::node_args::{node_args, node_offset};
 use super::node_wire_offset::node_wire_offset;
-use ::cli_support::{ask_server_tool, cli_data_folder, write_partial_index_sign, ControlFailure, Glyphs};
-use ::tool_support::folder::PARTIAL_INDEX_SIGN;
+use cli_support_requests::ask_server_tool;
+use cli_support_requests::{cli_data_folder, write_partial_index_sign};
+use server_host_exchange::ControlFailure;
+use cli_support_terminal::Glyphs;
+use ::tool_support_folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 use std::path::Path;
 
@@ -21,6 +24,7 @@ use std::path::Path;
 /// reached or asked, cannot open the index, or a write (the warning's included) fails, or after the
 /// not-initialized line naming `start` when the server finds no initialized index at or above it (during a first build, the building note and 0); else 0.
 pub(crate) fn node_text_answer(
+    server: &cli_support_requests::Server,
     options: &NavArgs,
     start: &Path,
     glyphs: &Glyphs,
@@ -33,12 +37,12 @@ pub(crate) fn node_text_answer(
     if let Some(offset) = offset {
         arguments.insert("offset".to_string(), offset);
     }
-    let (reply, root) = match ask_server_tool(&|name| std::env::var(name).ok(), "node", arguments, start, err) {
+    let (reply, root) = match ask_server_tool(server, &|name| std::env::var(name).ok(), "node", arguments, start, err) {
         Ok(answered) => answered,
         Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_initialized_text("node", start)),
         Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("Node lookup failed: {why}")),
     };
-    if let Err(error) = warn_rebuild_in_progress(&root, cli_data_folder(&|name| std::env::var(name).ok()).as_deref(), glyphs, err) {
+    if let Err(error) = warn_rebuild_in_progress((server.rebuilding)(&root, cli_data_folder(&|name| std::env::var(name).ok()).as_deref()), glyphs, err) {
         return nav_error(glyphs, err, &format!("Node lookup failed: {error}"));
     }
     let first = reply.content.first().map_or("", |item| item.text.as_str());

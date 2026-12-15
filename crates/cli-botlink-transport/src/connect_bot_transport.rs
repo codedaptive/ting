@@ -5,11 +5,11 @@ use super::other_version_refusal::other_version_refusal;
 use super::reach_bot_server::reach_bot_server;
 use super::socket_exchange::socket_exchange;
 use cli_botlink_operations::BotTransport;
-use ::cli_support::ServeEnv;
-use ::server_host::local_ipc::local_endpoint;
-use ::server_host::proxy::connect_with_hello;
-use ::server_host::proxy::ServerConnect;
-use ::server_host::proxy::SERVER_HELLO_TIMEOUT;
+use ::cli_support_server::ServeEnv;
+use ::ccsrv_ipc::local_endpoint;
+use ::server_host_proxy::proxy::connect_with_hello;
+use ::server_host_proxy::proxy::ServerConnect;
+use ::server_host_proxy::proxy::SERVER_HELLO_TIMEOUT;
 use std::path::Path;
 
 /// A transport on a session of the machine server, or the failure to report (exit 1). The server is the one

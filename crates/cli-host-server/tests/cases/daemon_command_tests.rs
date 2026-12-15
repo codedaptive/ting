@@ -1,11 +1,11 @@
 use cli_host_server::daemon_command;
-use ::cli_support::ServeEnv;
-use ::cli_support::ASCII_GLYPHS;
-use ::server_host::daemon::Daemon;
-use ::server_host::daemon::ServerPaths;
-use ::server_host::engine::Engine;
+use ::cli_support_server::ServeEnv;
+use ::cli_support_terminal::ASCII_GLYPHS;
+use ::server_host_daemon::daemon::Daemon;
+use ::server_host_proxy::daemon::ServerPaths;
+use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
+use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 
@@ -36,7 +36,7 @@ fn shows_the_running_server_or_says_there_is_none() {
         (code, out.as_str()),
         (0, "[i] No Ting server running.\n")
     );
-    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),
@@ -91,8 +91,8 @@ fn stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running() {
         (code, out.as_str()),
         (0, "[i] No Ting server running.\n")
     );
-    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, &tmp.path).unwrap();
-    let lock = ::server_host::daemon::ServerLock {
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &tmp.path).unwrap();
+    let lock = ::server_host_proxy::daemon::ServerLock {
         pid: std::process::id(),
         version: "1.0.0".into(),
         socket_path: tmp.join("nothing.sock").display().to_string(),

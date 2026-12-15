@@ -1,10 +1,10 @@
 //! Reaching, or starting, the machine server of botlink's state dir.
 
-use ::cli_support::ServeEnv;
-use ::server_host::control::reach_or_start_server;
-use ::server_host::daemon::state_dir;
-use ::server_host::daemon::ClientHello;
-use ::server_host::local_ipc::LocalStream;
+use ::cli_support_server::ServeEnv;
+use ::server_host_control::control::reach_or_start_server;
+use ::server_host_proxy::daemon::state_dir;
+use ::server_host_proxy::daemon::ClientHello;
+use ::ccsrv_ipc::LocalStream;
 
 /// A connection, with `hello` sent, to the server of this release for the state dir `env` names, found or
 /// started as every CLI command finds or starts it (`reach_or_start_server`). botlink prints none of the replace

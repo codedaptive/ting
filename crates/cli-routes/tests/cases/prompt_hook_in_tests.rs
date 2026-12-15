@@ -2,7 +2,7 @@
 //! an unknown option or a positional is refused with 1, and no arguments end silently with 0.
 
 use cli_routes::prompt_hook_in;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use std::io::Read;
 
 /// Fails the test if the hook reads its payload.
@@ -19,7 +19,7 @@ fn without_cwd(args: &[&str]) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
     let cwd = Err(std::io::Error::other("the working directory is gone"));
-    let code = prompt_hook_in(&args, cwd, &mut NeverRead, &ASCII_GLYPHS, &mut out, &mut err);
+    let code = prompt_hook_in(&cli_request_fake::NO_CONTACT, &args, cwd, &mut NeverRead, &ASCII_GLYPHS, &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

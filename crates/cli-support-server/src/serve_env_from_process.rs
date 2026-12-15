@@ -2,10 +2,10 @@
 
 use super::serve_env::ServeEnv;
 use super::serve_mode::ServeMode;
-use ::server_core::allowlist::MCP_TOOLS_ENV;
-use ::server_core::projects::PROJECT_IDLE_ENV;
-use ::server_core::serve_env::DAEMON_INTERNAL_ENV;
-use ::server_core::serve_env::HOST_PPID_ENV;
+use ::server_core_allowlist::allowlist::MCP_TOOLS_ENV;
+use ::server_core_projects::projects::PROJECT_IDLE_ENV;
+use ::server_core_wire::serve_env::DAEMON_INTERNAL_ENV;
+use ::server_core_wire::serve_env::HOST_PPID_ENV;
 
 impl ServeEnv {
     /// The environment `env` describes (one variable's value by name; `std::env::var(..).ok()` in the binary)

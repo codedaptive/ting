@@ -22,6 +22,7 @@ use std::path::Path;
 /// `form.tool_args` of the operands for `--path` (default `cwd`) from the nearest index (`ask_tool_form`), and
 /// `write_xiu_answer` writes the answer; a failed call is its `✗` line on `err`, exit 1.
 pub(crate) fn xiu_command(
+    server: &cli_support_requests::Server,
     form: &XiuForm,
     args: &[String],
     cwd: &Path,
@@ -39,7 +40,7 @@ pub(crate) fn xiu_command(
         return xiu_help(form.command, out, err);
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
-    match ask_tool_form(form.tool, (form.tool_args)(&parsed.operands), &start, err) {
+    match ask_tool_form(server, form.tool, (form.tool_args)(&parsed.operands), &start, err) {
         Ok(result) => write_xiu_answer(&result, parsed.json, &form.render, out, err),
         Err(line) => {
             let _ = writeln!(err, "{line}");

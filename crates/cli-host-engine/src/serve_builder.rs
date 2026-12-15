@@ -1,9 +1,9 @@
 //! The index builder a serving process uses.
 
-use ::cli_support::ServeEnv;
-use ::server_host::builder::BuilderOnDemand;
-use ::server_host::builder::ProjectBuilder;
-use ::server_host::daemon::state_dir;
+use ::cli_support_server::ServeEnv;
+use ::server_host_builder::builder::BuilderOnDemand;
+use ::server_host_builder::builder::ProjectBuilder;
+use ::server_host_proxy::daemon::state_dir;
 use std::sync::Arc;
 
 /// The builder of the machine server, the one process that serves projects: `env.builder_program`

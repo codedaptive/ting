@@ -2,7 +2,7 @@
 //! (`codegraph.ts:366-367,2770` at `4fdda779`).
 
 use super::format_symbol_not_found::format_symbol_not_found;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 
 /// The info glyph painted blue, then `format_symbol_not_found` over `names` (the search's names
 /// for `symbol`, `suggested_names`), ending in "\n".

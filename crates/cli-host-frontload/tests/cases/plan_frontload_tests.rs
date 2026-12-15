@@ -1,34 +1,6 @@
-use cli_host_frontload::FrontloadPlan;
-use cli_host_frontload::FrontloadProbes;
-use cli_host_frontload::plan_frontload;
-use std::cell::RefCell;
-use std::collections::HashSet;
+use cli_host_frontload::{plan_frontload, FrontloadPlan};
+use cli_hook_fake::Probes as FakeProbes;
 use std::path::{Path, PathBuf};
-
-#[derive(Default)]
-struct FakeProbes {
-    initialized: HashSet<PathBuf>,
-    workspaces: HashSet<PathBuf>,
-    subs: Vec<PathBuf>,
-    calls: RefCell<Vec<(&'static str, PathBuf)>>,
-}
-
-impl FrontloadProbes for FakeProbes {
-    fn is_initialized(&self, dir: &Path) -> bool {
-        self.calls.borrow_mut().push(("initialized", dir.to_path_buf()));
-        self.initialized.contains(dir)
-    }
-
-    fn looks_like_project_root(&self, dir: &Path) -> bool {
-        self.calls.borrow_mut().push(("workspace", dir.to_path_buf()));
-        self.workspaces.contains(dir)
-    }
-
-    fn find_indexed_subproject_roots(&self, root: &Path) -> Vec<PathBuf> {
-        self.calls.borrow_mut().push(("scan", root.to_path_buf()));
-        self.subs.clone()
-    }
-}
 
 fn paths(values: &[&str]) -> Vec<PathBuf> {
     values.iter().map(PathBuf::from).collect()
@@ -120,4 +92,31 @@ fn zut_relative_cwd_is_made_absolute_and_normalized_lexically() {
     assert_eq!(plan_frontload(Path::new("frontload-relative/./child/.."), "", &probes), FrontloadPlan {
         explore_root: Some(base), nudge_projects: vec![], via_sub_scan: false,
     });
+}
+
+#[test]
+fn the_index_is_found_from_its_root_and_a_nested_directory() {
+    let probes = fake(&["/repo"], &[], &[]);
+    for dir in ["/repo", "/repo/src/deep"] {
+        assert_eq!(plan_frontload(Path::new(dir), "trace the flow", &probes), expected(Some("/repo"), &[], false));
+    }
+}
+
+#[test]
+fn workspace_selection_changes_with_the_number_of_indexes_and_the_prompt() {
+    let root = Path::new("/workspace");
+    let api = "/workspace/packages/api";
+    let web = "/workspace/packages/web";
+    let single = fake(&[], &["/workspace"], &[api]);
+    assert_eq!(plan_frontload(root, "trace the flow", &single), expected(Some(api), &[], true));
+    let several = fake(&[], &["/workspace"], &[api, web]);
+    assert_eq!(plan_frontload(root, "in packages/api", &several), expected(Some(api), &[web], true));
+    assert_eq!(plan_frontload(root, "trace the flow", &several), expected(None, &[api, web], true));
+}
+
+#[test]
+fn rit_non_workspace_dir_gives_nothing() {
+    let probes = fake(&[], &[], &["/repo/packages/api"]);
+    assert_eq!(plan_frontload(Path::new("/repo"), "api", &probes), expected(None, &[], false));
+    assert!(!probes.calls.borrow().iter().any(|(kind, _)| *kind == "scan"));
 }

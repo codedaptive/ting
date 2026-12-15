@@ -4,15 +4,15 @@
 
 use cli_nav_graph::graph_command;
 use cli_nav_support::NavArgs;
-use ::cli_support::UNICODE_GLYPHS as G;
-use ::shared::{Edge, Node};
+use ::cli_support_terminal::UNICODE_GLYPHS as G;
+use ::shared_model::{Edge, Node};
 use graph_data::StateRead;
-use ::store::{IndexCompletion, LayerState};
-use ::tool_support_project::test_project::TestProject;
+use ::graph_data::{IndexCompletion, LayerState};
+use project_fake::FakeProject;
 use serde_json::{json, Value};
 
 /// `parseToken` (lex.ts) called by `caller` (main.ts) through an edge bound by fuzzy name match: name only.
-fn project() -> TestProject {
+fn project() -> FakeProject {
     let node = |id: &str, name: &str, path: &str| -> Node {
         serde_json::from_value(json!({
             "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
@@ -25,26 +25,26 @@ fn project() -> TestProject {
     }))
     .unwrap();
     let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
-    TestProject::with_rows("nav-impact-answer", &nodes, &[edge], &[], true)
+    FakeProject::seeded("nav-impact-answer", &graph_data::StoreBatch {
+        nodes: &nodes, edges: &[edge], files: &[], references: &[],
+    }, 1, true).unwrap()
 }
 
 /// The project's one layer state, read from its index.
-fn layer_state(project: &TestProject) -> LayerState {
-    let opened = project.open();
-    let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    opened.close().unwrap();
+fn layer_state(project: &FakeProject) -> LayerState {
+    let StateRead::Read { states, .. } = (project as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
     states[0].clone()
 }
 
-fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String {
-    let opened = project.open();
+fn run(project: &FakeProject, symbol: &str, options: &[(&str, &str)]) -> String {
     let args = NavArgs {
         options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         positionals: vec![symbol.to_string()],
     };
     let mut out = Vec::new();
-    assert_eq!(graph_command("impact", &opened, project.root(), &args, &G, &mut out), Ok(0));
-    opened.close().unwrap();
+    assert_eq!(graph_command("impact", project, &project.root, &args, &G, &mut out), Ok(0));
+
     String::from_utf8(out).unwrap()
 }
 

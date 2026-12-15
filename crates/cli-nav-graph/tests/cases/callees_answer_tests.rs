@@ -4,18 +4,18 @@
 //! a symbol not found one object of `message`, with that `completeness` and `indexState` last.
 
 use cli_nav_graph::graph_command;
-use cli_nav_support::{set_index_job, NavArgs};
-use ::cli_support::UNICODE_GLYPHS as G;
-use ::shared::{Edge, Node};
+use cli_nav_support::NavArgs;
+use ::cli_support_terminal::UNICODE_GLYPHS as G;
+use ::shared_model::{Edge, Node};
 use graph_data::StateRead;
-use ::store::{IndexCompletion, LayerState};
-use ::tool_nav::handlers::callees::handle_callees;
-use ::tool_support_project::test_project::TestProject;
+use ::graph_data::{IndexCompletion, LayerState};
+use ::tool_nav_calls::callees::handle_callees;
+use project_fake::FakeProject;
 use serde_json::{json, Map, Value};
 
 /// `caller` (main.ts) calls `parseToken` (lex.ts), in an index whose last job finished or, when not
 /// `finished`, was begun and never finished.
-fn project(label: &str, finished: bool) -> TestProject {
+fn project(label: &str, finished: bool) -> FakeProject {
     let node = |id: &str, name: &str, path: &str| -> Node {
         serde_json::from_value(json!({
             "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
@@ -27,28 +27,28 @@ fn project(label: &str, finished: bool) -> TestProject {
     let edge: Edge =
         serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap();
     let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
-    let p = TestProject::with_rows(label, &nodes, &[edge], &[], true);
-    set_index_job(p.root(), finished);
+    let p = FakeProject::seeded(label, &graph_data::StoreBatch {
+        nodes: &nodes, edges: &[edge], files: &[], references: &[],
+    }, 1, true).unwrap();
+    if !finished { p.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1000"); }
     p
 }
 
 /// The project's one layer state, read from its index.
-fn layer_state(project: &TestProject) -> LayerState {
-    let opened = project.open();
-    let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    opened.close().unwrap();
+fn layer_state(project: &FakeProject) -> LayerState {
+    let StateRead::Read { states, .. } = (project as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
     states[0].clone()
 }
 
-fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String {
-    let opened = project.open();
+fn run(project: &FakeProject, symbol: &str, options: &[(&str, &str)]) -> String {
     let args = NavArgs {
         options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         positionals: vec![symbol.to_string()],
     };
     let mut out = Vec::new();
-    assert_eq!(graph_command("callees", &opened, project.root(), &args, &G, &mut out), Ok(0));
-    opened.close().unwrap();
+    assert_eq!(graph_command("callees", project, &project.root, &args, &G, &mut out), Ok(0));
+
     String::from_utf8(out).unwrap()
 }
 
@@ -119,16 +119,16 @@ mod integration {
     #[test]
     fn zit_callees_answer_ends_as_the_tool_does() {
         let p = project("nav-callees-answer-tool", true);
-        let opened = p.open();
+        let opened = &p;
         for symbol in ["caller", "zzzq"] {
             let args = Map::from_iter([("symbol".to_string(), json!(symbol))]);
-            let tool = handle_callees(&opened, &args, None).content[0].text.clone();
+            let tool = handle_callees(opened, &args, None).content[0].text.clone();
             let cli = run(&p, symbol, &[]);
             // The tool's text has no newline after its last line; the CLI's ends with one.
             let tool_end = format!("{tool}\n").rsplit_once("\n\n").map(|(_, end)| end.to_string());
             let cli_end = cli.rsplit_once("\n\n").map(|(_, end)| end.to_string());
             assert_eq!(cli_end, tool_end, "{symbol}: {cli:?} against {tool:?}");
         }
-        opened.close().unwrap();
+
     }
 }

@@ -8,12 +8,12 @@ use super::print_query_json::print_query_json;
 use super::print_query_text::print_query_text;
 use super::query_limit::query_limit;
 use super::rank_query_results::rank_query_results;
-use ::cli_support::Glyphs;
-use ::search::search::query::parse_query;
+use ::cli_support_terminal::Glyphs;
+use ::search_query::parse_query;
 use ::tool_protocol::ProjectHandle;
-use ::shared::{FileRecord, NodeKind};
+use ::shared_model::{FileRecord, NodeKind};
 use graph_data::StateRead;
-use ::tool_support::completeness::{
+use ::tool_support_state::{
     stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
 };
 use std::io::Write;

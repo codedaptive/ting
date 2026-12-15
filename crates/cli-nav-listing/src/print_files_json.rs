@@ -1,9 +1,9 @@
 //! CLI file JSON: one object whose `files` entries keep the fork's field order (path, isTest, language, nodeCount,
 //! size, errors) and optional error fields, followed by the answer's state members (SPEC-ting-server rules 53 and 56).
 
-use ::shared::FileRecord;
-use ::shared::is_test_path;
-use ::shared::Severity;
+use ::shared_model::FileRecord;
+use ::shared_files::is_test_path;
+use ::shared_model::Severity;
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::io::{self, Write};

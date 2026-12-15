@@ -36,7 +36,7 @@ const SANDBOX_EXEC: &str = "/usr/bin/sandbox-exec";
 /// Every command answers from a CLI process that cannot read the index, so none opens it itself.
 #[test]
 fn zit_no_cli_command_opens_the_index_the_server_answers() {
-    let registry = ::cli::registry::tool_registry();
+    let registry = ::cli_registry::tool_registry();
     let mut names: Vec<String> = registry.cli_command_names().into_iter().map(str::to_owned).collect();
     assert!(names.iter().any(|name| name == "prompt-hook"), "prompt-hook is not registered");
     names.extend(registry.definitions().into_iter().map(|definition| {

@@ -3,8 +3,8 @@
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-use ::cli_host::prompt_hook_command;
-use ::cli_support::Glyphs;
+use ::cli_host_hook::prompt_hook_command;
+use ::cli_support_terminal::Glyphs;
 
 /// Runs `prompt-hook args` from `cwd`, the result of reading the working directory. With a directory, it is
 /// `prompt_hook_command`. Without one, the arguments still come first: help prints with 0, and an unknown option or
@@ -12,6 +12,7 @@ use ::cli_support::Glyphs;
 /// and no directory end with no output, `input` unread, and 0: the fork's hook exits 0 on every failure
 /// (codegraph.ts:1682-1692, :1694-1749).
 pub fn prompt_hook_in(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: std::io::Result<PathBuf>,
     input: &mut dyn Read,
@@ -20,9 +21,9 @@ pub fn prompt_hook_in(
     err: &mut dyn Write,
 ) -> i32 {
     match cwd {
-        Ok(cwd) => prompt_hook_command(args, &cwd, input, glyphs, out, err),
+        Ok(cwd) => prompt_hook_command(server, args, &cwd, input, glyphs, out, err),
         Err(_) if args.is_empty() => 0,
         // Any argument is help or refused before `prompt_hook_command` reads the directory, so none is needed.
-        Err(_) => prompt_hook_command(args, Path::new(""), input, glyphs, out, err),
+        Err(_) => prompt_hook_command(server, args, Path::new(""), input, glyphs, out, err),
     }
 }

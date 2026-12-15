@@ -10,7 +10,7 @@ use cli_host_render::render_parse_check_text;
 use super::write_xiu_answer::write_xiu_answer;
 use super::xiu_form::XiuForm;
 use super::xiu_help::xiu_help;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared_paths::resolve_path;
 use serde_json::{Map, Value};
 use std::io::{Read, Write};
@@ -41,6 +41,7 @@ fn tool_args(operands: &[String]) -> Map<String, Value> {
 /// its `✗` line on `err`, exit 1. `write_xiu_answer` writes the answer, its text form prefixed with the path as
 /// typed and two spaces. `_glyphs` is unused: the `✗` lines carry a literal `✗`.
 pub fn parse_check_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     _glyphs: &Glyphs,
@@ -67,7 +68,7 @@ pub fn parse_check_command(
     let mut arguments = (FORM.tool_args)(&parsed.operands);
     arguments.insert("content".to_string(), Value::String(String::from_utf8_lossy(&bytes).into_owned()));
     let operand = &parsed.operands[0];
-    match ask_tool_form(FORM.tool, arguments, &start, err) {
+    match ask_tool_form(server, FORM.tool, arguments, &start, err) {
         Ok(result) => {
             let render = |answer: &Value| format!("{operand}  {}", (FORM.render)(answer));
             write_xiu_answer(&result, parsed.json, &render, out, err)

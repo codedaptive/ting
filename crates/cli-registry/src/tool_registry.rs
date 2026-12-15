@@ -5,21 +5,21 @@ mod xiu;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
 use ::tool_changed::handlers::xiu_changed::{changed_definition, handle_changed, ChangedTool};
-use ::tool_nav::handlers::callees::callees_definition;
-use ::tool_nav::handlers::callees::handle_callees;
-use ::tool_nav::handlers::callers::callers_definition;
-use ::tool_nav::handlers::callers::handle_callers;
-use ::tool_explore::handlers::explore::explore_definition;
-use ::tool_explore::handlers::explore::handle_explore;
-use ::tool_nav::handlers::files::files_definition;
-use ::tool_nav::handlers::files::handle_files;
-use ::tool_grep::handlers::grep::{grep_definition, GrepTool};
+use ::tool_nav_calls::callees::callees_definition;
+use ::tool_nav_calls::callees::handle_callees;
+use ::tool_nav_calls::callers::callers_definition;
+use ::tool_nav_calls::callers::handle_callers;
+use ::tool_explore_controller::explore_definition;
+use ::tool_explore_controller::handle_explore;
+use ::tool_nav_files::files::files_definition;
+use ::tool_nav_files::files::handle_files;
+use ::tool_grep_handler::{grep_definition, GrepTool};
 use ::tool_grep_query::handle_grep;
-use ::tool_nav::handlers::impact::handle_impact;
-use ::tool_nav::handlers::impact::impact_definition;
-use ::tool_node::handlers::node::handle_node;
-use ::tool_node::handlers::node::node_definition;
-use ::tool_node::handlers::node::NodeTool;
+use ::tool_nav_impact::impact::handle_impact;
+use ::tool_nav_impact::impact::impact_definition;
+use ::tool_node_handler::handle_node;
+use ::tool_node_handler::node_definition;
+use ::tool_node_handler::NodeTool;
 pub mod orphans;
 use tool_orphans_handler::{orphans_definition, OrphansTool};
 use ::tool_orphans_inline_check::{answer_inline_check, inline_check_definition};
@@ -29,19 +29,19 @@ use ::tool_orphans_references::{answer_references, references_definition};
 use ::tool_parse_check::handlers::xiu_imports::{handle_imports, imports_definition, ImportsTool};
 use ::tool_parse_check::handlers::xiu_module_path::{handle_module_path, module_path_definition, ModulePathTool};
 use ::tool_parse_check::handlers::xiu_parse_check::ParseCheckTool;
-use ::tool_nav::handlers::search::handle_search;
-use ::tool_nav::handlers::search::search_definition;
+use ::tool_nav_search::search::handle_search;
+use ::tool_nav_search::search::search_definition;
 use ::tool_status::handlers::status::handle_status;
 use ::tool_status::handlers::status::status_definition;
-use ::tool_suspects::handlers::suspects::handle_suspects;
-use ::tool_suspects::handlers::suspects::suspects_definition;
-use ::tool_suspects::handlers::suspects::SuspectsTool;
+use ::tool_suspects_handler::handlers::suspects::handle_suspects;
+use ::tool_suspects_handler::handlers::suspects::suspects_definition;
+use ::tool_suspects_handler::handlers::suspects::SuspectsTool;
 use ::tool_symbol::handlers::xiu_symbol::{
     handle_symbol, handle_symbols_in, symbol_definition, symbols_in_definition, SymbolTool, SymbolsInTool,
 };
-use ::tool_explore::registry::explore_tool::ExploreTool;
-use ::tool_support::registry::project_answer::ProjectAnswer;
-use ::tool_support::registry::project_tool::ProjectTool;
+use ::tool_explore_registry::explore_tool::ExploreTool;
+use ::tool_support_registry::project_answer::ProjectAnswer;
+use ::tool_support_registry::project_tool::ProjectTool;
 
 /// Tools in fork listing order, including `GrepTool` after files, then blast and orphans, which the fork registers
 /// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
@@ -133,15 +133,9 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     xiu::register(&mut registry);
     refactor::register(&mut registry);
-    registry.set_cli_index_gate(Box::new(::cli_host::tool_forms::ToolFormIndexGate));
-    for name in ["node", "files", "query", "callers", "callees", "impact", "implementations", "cycles"] {
-        registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));
-    }
-    registry.register_cli_command("checkpoint", Box::new(::cli_nav::checkpoint_command::CheckpointCliCommand));
-    registry.register_cli_command("status", Box::new(::cli_index::StatusCliCommand));
-    registry.register_cli_command("context", Box::new(::cli_nav::explore_commands::ContextCliCommand));
-    registry.register_cli_command("affected", Box::new(::cli_nav::explore_commands::AffectedCliCommand));
-    registry.register_cli_command("grep", Box::new(::cli_host::tool_forms::grep::GrepCliCommand));
-    registry.register_cli_command("prompt-hook", Box::new(::cli_host::prompt_hook_command::PromptHookCliCommand::default()));
+    commands::register(&mut registry);
     registry
 }
+
+mod commands;
+mod status;

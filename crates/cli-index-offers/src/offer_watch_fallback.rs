@@ -1,25 +1,25 @@
-//! The init offer for projects whose live watcher is disabled.
+//! The init offer for projects whose live watcher_policy is disabled.
 
-use ::cli_support::{clack_log, ClackLevel, Glyphs};
+use ::cli_support_terminal::{clack_log, ClackLevel, Glyphs};
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;
-use ::index::install_sync_hook_in;
-use ::index::is_git_repo_vcs;
-use ::index::sync_hook_installed_in;
-use ::watcher::watch_disabled_reason;
+use ::index_hooks::install_sync_hook_in;
+use ::index_hooks::is_git_repo_vcs;
+use ::index_hooks::sync_hook_installed_in;
+use ::watcher_policy::watch_disabled_reason;
 use ccvcslib::Vcs;
-use ::index::GitHookName;
-use ::index::GitHookResult;
-use ::watcher::WatchProbe;
-use ::index::DEFAULT_SYNC_HOOKS;
+use ::index_hooks::GitHookName;
+use ::index_hooks::GitHookResult;
+use ::watcher_policy::WatchProbe;
+use ::index_hooks::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 
-/// Explains the disabled watcher and offers the owner's git hooks, including default hook install under
+/// Explains the disabled watcher_policy and offers the owner's git hooks, including default hook install under
 /// `--yes`. Each notice is a clack log line at the fork's level; the hook-choice prompt is plain lines.
 /// EOF/cancellation skips the offer; hook installation is never reimplemented by the CLI.
 /// `vcs` answers whether `root` is in a working copy; `hooks_dir` names the hooks folder for `root` (`None`: none),
-/// and is asked only once the watcher is known to be disabled, so a live watcher costs no version-control call.
+/// and is asked only once the watcher_policy is known to be disabled, so a live watcher_policy costs no version-control call.
 pub fn offer_watch_fallback(
     root: &Path, yes: bool, vcs: &dyn Vcs, hooks_dir: &dyn Fn(&Path) -> Option<PathBuf>, probe: &WatchProbe,
     input: &mut dyn BufRead, g: &Glyphs, out: &mut dyn Write,

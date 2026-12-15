@@ -8,7 +8,8 @@ use std::path::Path;
 fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = ::cli::run_cwd_command(
+    let code = ::cli_routes::run_cwd_command(
+        &cli_request_fake::NO_CONTACT,
         word,
         &args,
         Path::new("/ccting-cli-route-tests-no-index"),

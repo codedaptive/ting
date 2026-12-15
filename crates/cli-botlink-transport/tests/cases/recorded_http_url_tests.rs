@@ -1,7 +1,7 @@
 use crate::test_daemon::start;
 use cli_botlink_transport::recorded_http_url;
 use cli_botlink_args::LocalHttpUrl;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use ::shared::test_repo::TempDir;
 
 mod integration {

@@ -9,7 +9,7 @@ fn empty_project_reports_no_hits() {
     };
     let mut out = Vec::new();
     cli_nav_query::query_command(
-        &project, &args, &cli_support::UNICODE_GLYPHS, &mut out, &mut Vec::new(),
+        &project, &args, &cli_support_terminal::UNICODE_GLYPHS, &mut out, &mut Vec::new(),
     ).unwrap();
     let text = String::from_utf8(out).unwrap();
     assert!(text.contains("No results found for"), "{text}");

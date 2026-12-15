@@ -1,6 +1,6 @@
 //! `project_common_dir`: the git common dir `project pin` records for a root (spec rule 11).
 
-use ::builder::registry::registered_project_of;
+use ::builder_registry::registered_project_of;
 use vcs_worktree::common_dir;
 use std::path::Path;
 

@@ -3,10 +3,11 @@
 
 use cli_index_notices::report_sync_answer;
 use cli_index_progress::IndexOptions;
-use ::cli_support::{cli_data_folder, Glyphs};
-use ::cli_support::ServeEnv;
-use ::server_host::control::{request_project_sync, ControlFailure};
-use ::store::location::is_initialized;
+use cli_support_requests::cli_data_folder;
+use cli_support_terminal::Glyphs;
+use ::cli_support_server::ServeEnv;
+use ::server_host_control::control::{request_project_sync, ControlFailure};
+use ::store_location::is_initialized;
 use std::io::{self, Write};
 use std::path::Path;
 

@@ -6,7 +6,7 @@ use cli_nav_listing::files_command;
 use cli_nav_options::nav_command_form;
 use super::signed_answer::signed_answer;
 use cli_nav_support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
-use ::cli_support::{GlyphChoice, Glyphs};
+use ::cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::Projects;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use std::io::Write;
@@ -14,7 +14,7 @@ use std::path::Path;
 
 /// The `CliCommand` registered under each navigation command's name. It renders with the command's own renderers,
 /// in the glyphs the CLI sent, from the server's open project at the request's index root in the request's data folder.
-pub struct NavCliCommand;
+pub struct NavCliCommand(pub fn(&std::path::Path, Option<&str>) -> bool);
 
 impl CliCommand for NavCliCommand {
     /// Parses the request's words as the CLI did (a parse error is its message on stderr, exit 1), opens the index
@@ -32,6 +32,7 @@ impl CliCommand for NavCliCommand {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let exit_code = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
             Ok(choice) => answer_command(
+                self,
                 &request.command,
                 &request.args,
                 &call.index_root,
@@ -55,6 +56,7 @@ impl CliCommand for NavCliCommand {
 }
 
 fn answer_command(
+    handler: &NavCliCommand,
     command: &str,
     args: &[String],
     root: &Path,
@@ -77,7 +79,7 @@ fn answer_command(
     };
     let answered = projects.open_in(root, folder).and_then(|handle| {
         handle.answer(|project| {
-            warn_rebuild_in_progress(root, folder, glyphs, err)?;
+            warn_rebuild_in_progress((handler.0)(root, folder), glyphs, err)?;
             match command {
                 "files" => files_command(project, &options, glyphs, out, err),
                 "cycles" => answer_cycles(project, &options, glyphs, out),

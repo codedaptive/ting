@@ -4,15 +4,15 @@ use cli_nav_answers::{guidance_answer, state_member_lines, state_members, write_
 use cli_nav_support::NavArgs;
 use super::print_files_json::print_files_json;
 use super::render_files::render_files;
-use ::cli_support::Glyphs;
-use ::shared::FileRecord;
+use ::cli_support_terminal::Glyphs;
+use ::shared_model::FileRecord;
 use ::tool_protocol::ProjectHandle;
 use ::shared::PROGRAM_NAME;
 use graph_data::StateRead;
-use ::store::{LayerState, StoreError};
-use ::tool_nav::handlers::files::glob_matches;
-use ::tool_support::completeness::{stale_files, state_completeness, unsettled_json, unsettled_text};
-use ::tool_support::folder::{
+use ::graph_data::{LayerState, GraphError};
+use ::tool_nav_files::files::glob_matches;
+use ::tool_support_state::{stale_files, state_completeness, unsettled_json, unsettled_text};
+use ::tool_support_folder::{
     is_outside_folder, is_partial_index, outside_folder_text, PARTIAL_INDEX_SIGN,
 };
 use serde_json::Value;
@@ -67,7 +67,7 @@ fn listed_files(
     project: &dyn ProjectHandle,
     filter: Option<&str>,
     options: &NavArgs,
-) -> Result<Option<Vec<FileRecord>>, StoreError> {
+) -> Result<Option<Vec<FileRecord>>, GraphError> {
     let all = project.graph().all_files()?;
     if all.is_empty() {
         return Ok(None);

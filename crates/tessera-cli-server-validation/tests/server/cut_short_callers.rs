@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use ::cli::registry::tool_registry;
+use ::cli_registry::tool_registry;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::search_writer::SearchWriter;

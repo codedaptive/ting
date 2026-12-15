@@ -1,7 +1,7 @@
 //! `implementations_depth`: the `--depth` value (fork 4fdda779 src/bin/codegraph.ts:2923).
 
 use cli_nav_support::js_parse_int;
-use ::graph::graph::type_hierarchy::MAX_DESCENDANT_DEPTH;
+use ::graph_hierarchy::MAX_DESCENDANT_DEPTH;
 
 /// Parses `--depth` as JavaScript's `parseInt`, defaulting to 1 and clamping to 1..=MAX_DESCENDANT_DEPTH.
 pub(super) fn implementations_depth(value: Option<&str>) -> u32 {

@@ -1,6 +1,6 @@
 use cli_botlink_transport::connect_bot_transport;
 use crate::test_daemon::start;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 

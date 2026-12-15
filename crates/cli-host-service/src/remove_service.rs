@@ -1,7 +1,7 @@
 //! `remove_service`: stop and unregister the login service install placed, and remove its file.
 
 use cli_host_manifest::{file_has_digest, ManifestItem};
-use cli_host_harness::InstallSystem;
+use cli_install_api::InstallSystem;
 use cli_host_files::remove_item;
 use super::launchd_domain::launchd_domain;
 use super::service_label::SERVICE_LABEL;

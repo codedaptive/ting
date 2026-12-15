@@ -1,47 +1,30 @@
-// `ServedHookEngine` is the host lock's and the server table's index calls, so its tests run them for real on indexes
-// in temp folders (rit_).
+fn fixture(project: std::sync::Arc<dyn tool_protocol::ProjectHandle>) -> Box<dyn cli_hook_api::HookIndex> {
+    Box::new(cli_hook_fake::Engine { roots: vec![project.root().into()], ..Default::default() })
+}
+
 mod integration {
-    use cli_host_injection::HookEngine;
+    use super::fixture;
+    use cli_hook_api::HookEngine;
     use cli_host_engine::ServedHookEngine;
-    use index::{build_project_index, IndexOptions};
-    use server_core::projects::OpenProjects;
+    use project_fake::{FakeProject, Table};
     use shared::test_support::TempDir;
-    use std::path::Path;
     use std::sync::Arc;
-    use std::time::Duration;
-    use store::location::database_path_in;
-    use tool_support_project::{open_indexed_project, open_indexed_project_in};
-
-    /// A temp folder holding `orders.ts`, indexed into the data folder `folder` (None: the default folder).
-    fn indexed_in(tag: &str, folder: Option<&str>) -> TempDir {
-        let tmp = TempDir::new(tag);
-        std::fs::write(tmp.join("orders.ts"), "export class OrderStateMachine {}\n").unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
-        let db = database_path_in(&tmp.path, folder);
-        let built = build_project_index(&tmp.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
-        assert!(built.success, "{built:?}");
-        tmp
-    }
-
-    fn table() -> OpenProjects {
-        OpenProjects::new(Arc::new(open_indexed_project), None)
-            .with_opener_in(Arc::new(|root: &Path, folder: &str| open_indexed_project_in(root, Some(folder))))
-    }
 
     #[test]
     fn rit_open_of_an_unindexed_folder_is_none() {
         let tmp = TempDir::new("hook-engine-unindexed");
-        let projects = table();
-        assert!(ServedHookEngine { projects: &projects, folder: None }.open(&tmp.path).is_none());
+        let projects = Table::default();
+        assert!(ServedHookEngine { index: fixture, projects: &projects, folder: None }.open(&tmp.path).is_none());
     }
 
     #[test]
     fn rit_open_reads_the_index_in_the_engines_folder() {
-        let tmp = indexed_in("hook-engine-folder", Some(".custom"));
-        let projects = table();
+        let tmp = TempDir::new("hook-engine-folder");
+        let mut projects = Table::default();
+        projects.register(Some(".custom"), Arc::new(FakeProject::new(&tmp.path)));
         // (case, the engine's folder, opens)
         for (case, folder, opens) in [("custom folder", Some(".custom"), true), ("unset folder", None, false)] {
-            let index = ServedHookEngine { projects: &projects, folder }.open(&tmp.path);
+            let index = ServedHookEngine { index: fixture, projects: &projects, folder }.open(&tmp.path);
             assert_eq!(index.is_some(), opens, "{case}");
             if let Some(index) = index {
                 index.close();
@@ -63,8 +46,8 @@ mod integration {
             std::fs::create_dir_all(tmp.join(held_in)).unwrap();
             // pid 1 is a live process that is not this one.
             std::fs::write(tmp.join(held_in).join("rebuild.pid"), r#"{"pid":1,"mode":"rebuild","startedAt":1}"#).unwrap();
-            let projects = table();
-            assert_eq!(ServedHookEngine { projects: &projects, folder }.rebuild_in_progress(&tmp.path), expected, "{case}");
+            let projects = Table::default();
+            assert_eq!(ServedHookEngine { index: fixture, projects: &projects, folder }.rebuild_in_progress(&tmp.path), expected, "{case}");
         }
     }
 }
@@ -72,11 +55,19 @@ mod integration {
 #[test]
 fn accepts_a_project_without_an_indexed_type() {
     use cli_host_engine::ServedHookEngine;
-    use cli_host_injection::HookEngine;
+    use cli_hook_api::HookEngine;
     use std::path::Path;
-    let engine = ServedHookEngine { projects: &project_fake::Table::at(Path::new("/repo")), folder: Some("other") };
+    let engine = ServedHookEngine { index: fixture, projects: &project_fake::Table::at(Path::new("/repo")), folder: Some("other") };
     let index = engine.open(Path::new("/repo")).unwrap();
     assert!(!index.has_symbol("missing"));
     assert!(!index.segment_vocab_usable());
     assert!(engine.open(Path::new("/repo/closed")).is_none());
+}
+
+#[test]
+fn project_access() {
+    let root = std::path::Path::new("/repo");
+    let projects = project_fake::Table::at(root);
+    let engine = cli_host_engine::ServedHookEngine { index: fixture, projects: &projects, folder: None };
+    cli_hook_api::contracts::engine(&engine, root);
 }

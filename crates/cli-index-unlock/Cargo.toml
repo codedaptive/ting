@@ -4,10 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 cli-index-holder = { path = "../cli-index-holder" }
-cli-support = { path = "../cli-support" }
 shared = { path = "../shared" }
+cli-support-terminal = { path = "../cli-support-terminal" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

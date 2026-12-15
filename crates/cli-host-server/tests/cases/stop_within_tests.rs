@@ -33,7 +33,7 @@ mod integration {
                     overrun_calls.fetch_add(1, Ordering::SeqCst);
                     release_tx.send(()).unwrap();
                     let _ = watcher_release_rx.recv();
-                    watcher_log.lock().unwrap().push("watcher-end");
+                    watcher_log.lock().unwrap().push("watcher_policy-end");
                 },
             );
             stop_log.lock().unwrap().push("stop-returned");
@@ -51,8 +51,8 @@ mod integration {
         );
         assert_eq!(
             *log.lock().unwrap(),
-            ["watcher-end", "stop-returned"],
-            "stop_within returned before its watcher ended"
+            ["watcher_policy-end", "stop-returned"],
+            "stop_within returned before its watcher_policy ended"
         );
     }
 
@@ -73,7 +73,7 @@ mod integration {
         });
         done_rx
             .recv_timeout(HANG_GUARD)
-            .expect("watcher did not end promptly");
+            .expect("watcher_policy did not end promptly");
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
 }

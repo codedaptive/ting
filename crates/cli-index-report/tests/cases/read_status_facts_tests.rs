@@ -1,7 +1,8 @@
 use cli_index_report::read_status_facts;
 use cli_index_report::StatusFacts;
-use ::shared::{EdgeKind, Language, NodeKind};
-use ::store::{CountReads, GraphCounts, IndexLayer, LayerId, GraphError, StoreError};
+use ::shared_model::{EdgeKind, Language, NodeKind};
+use graph_api::{CountReads, IndexLayer};
+use graph_data::{GraphCounts, LayerId, GraphError};
 
 struct FakeReader {
     fail_counts: bool,
@@ -10,10 +11,7 @@ struct FakeReader {
 impl CountReads for FakeReader {
     fn counts(&self) -> Result<GraphCounts, GraphError> {
         if self.fail_counts {
-            return Err(StoreError::Unreadable {
-                path: "/reader-error".into(),
-                reason: "counts unavailable".into(),
-            }.into());
+            return Err(GraphError::Unreadable("counts unavailable".into()));
         }
         Ok(GraphCounts { files: 11, nodes: 23, edges: 37, pending_references: 41 })
     }
@@ -66,12 +64,5 @@ fn status_uses_one_snapshot_with_sorted_counts_and_parsed_languages_in_reader_or
 #[test]
 fn counts_error_is_returned_without_replacement() {
     let result = read_status_facts(&FakeReader { fail_counts: true }, StatusFacts::default());
-    match result {
-        Err(StoreError::Graph(GraphError::Unreadable(message))) => {
-            assert_eq!(message, StoreError::Unreadable {
-                path: "/reader-error".into(), reason: "counts unavailable".into()
-            }.to_string());
-        }
-        other => panic!("expected the counts error, got {other:?}"),
-    }
+    assert_eq!(result.unwrap_err(), GraphError::Unreadable("counts unavailable".into()));
 }

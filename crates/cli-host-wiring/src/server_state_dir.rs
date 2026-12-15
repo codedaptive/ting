@@ -1,7 +1,7 @@
 //! `server_state_dir`: the state dir of this user's server, as install sees it.
 
 use cli_host_harness::InstallEnv;
-use ::server_host::daemon::state_dir;
+use ::server_host_proxy::daemon::state_dir;
 use std::path::PathBuf;
 
 /// The state dir the server of this user uses, resolved as the server resolves it (`state_dir`): `CCTING_STATE_DIR`

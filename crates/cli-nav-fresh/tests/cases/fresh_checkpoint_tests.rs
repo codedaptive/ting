@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{mpsc, Mutex};
 use std::time::Duration;
-use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
+use tool_support_checkpoint::{AnswerCheckpoint, Dirty};
 
 /// Records each `hold`, and answers each `sync_racing` with the next scripted race and records the time it was
 /// passed. A `StillRunning` race took all of that time on `clock`, as a real race does.

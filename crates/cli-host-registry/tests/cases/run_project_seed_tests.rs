@@ -1,5 +1,5 @@
 use cli_host_registry::run_project_seed;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use std::path::Path;
 
 mod integration {

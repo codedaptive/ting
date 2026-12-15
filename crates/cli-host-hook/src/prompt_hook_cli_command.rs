@@ -3,23 +3,28 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 
-use ::cli_support::GlyphChoice;
+use ::cli_support_terminal::GlyphChoice;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
 
-use cli_host_frontload::{FrontloadProbes, StoreProbes};
+use cli_hook_api::FrontloadProbes;
+use cli_hook_api::HookEngine;
 use cli_host_prompts::hook_plan;
 use cli_host_prompts::PlanMemo;
 use cli_host_injection::run_prompt_hook;
-use cli_host_engine::ServedHookEngine;
+use tool_protocol::Projects;
+
+type Probes = dyn Fn(Option<PathBuf>, Option<String>) -> Box<dyn FrontloadProbes> + Send + Sync;
+type Engine = for<'a> fn(&'a dyn Projects, Option<&'a str>) -> Box<dyn HookEngine + 'a>;
 
 /// The `prompt-hook` command's `CliCommand`, registered under `prompt-hook`. `memo` holds the last plan
 /// `own_index_root` made, with the request it was made for, and `answer` takes it when the kept plan's request
 /// matches this one (launch dir, stdin, folder, HOME); otherwise `answer` plans again from the files as they are then.
 /// A plan that panics keeps nothing and leaves any earlier kept plan in place. It is a field, not a static, so each
 /// registry (and each test's command) has its own slot.
-#[derive(Default)]
 pub struct PromptHookCliCommand {
     memo: PlanMemo,
+    probes: Box<Probes>,
+    engine: Engine,
 }
 
 impl CliCommand for PromptHookCliCommand {
@@ -32,7 +37,7 @@ impl CliCommand for PromptHookCliCommand {
     /// CLI writes nothing on stderr); always exit 0. A `glyphs` value that is not a glyph choice is an empty answer,
     /// exit 0: the hook never breaks the user's prompt.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
-        self.answer_with(call, &StoreProbes { home: request_home(call.request), folder: call.request.folder.clone() })
+        self.answer_with(call, (self.probes)(request_home(call.request), call.request.folder.clone()).as_ref())
     }
 
     /// True: the hook's front-load plan picks the index from the payload, as it does in the fork, so the server
@@ -47,11 +52,19 @@ impl CliCommand for PromptHookCliCommand {
     /// gate leaves alone, or no single indexed project in reach. A panic in the plan is caught here and is None too
     /// (no root, nothing held, no plan kept; a plan kept earlier stays).
     fn own_index_root(&self, request: &CliCommandRequest) -> Option<PathBuf> {
-        self.own_index_root_with(request, &StoreProbes { home: request_home(request), folder: request.folder.clone() })
+        self.own_index_root_with(request, (self.probes)(request_home(request), request.folder.clone()).as_ref())
     }
 }
 
 impl PromptHookCliCommand {
+    /// Give this registry its own plan slot and the factories for each request's folder.
+    pub fn new(
+        probes: impl Fn(Option<PathBuf>, Option<String>) -> Box<dyn FrontloadProbes> + Send + Sync + 'static,
+        engine: Engine,
+    ) -> Self {
+        Self { memo: PlanMemo::default(), probes: Box::new(probes), engine }
+    }
+
     /// `own_index_root` with the plan probing through `probes`.
     fn own_index_root_with(&self, request: &CliCommandRequest, probes: &dyn FrontloadProbes) -> Option<PathBuf> {
         let raw = request.stdin.as_deref().unwrap_or_default().as_bytes();
@@ -75,7 +88,7 @@ impl PromptHookCliCommand {
             &mut request.stdin.as_deref().unwrap_or_default().as_bytes(),
             planned,
             probes,
-            &ServedHookEngine { projects: call.projects.as_ref(), folder: request.folder.as_deref() },
+            (self.engine)(call.projects.as_ref(), request.folder.as_deref()).as_ref(),
             &choice.glyphs(),
             &mut out,
             &mut err,

@@ -1,7 +1,7 @@
-use ::cli_support::test_out::SharedOut;
+use crate::test_out::SharedOut;
 use cli_host_server::serve_through_server;
-use ::cli_support::ServeEnv;
-use ::cli_support::ServeMode;
+use ::cli_support_server::ServeEnv;
+use ::cli_support_server::ServeMode;
 use ::server_core_tools::protocol::ToolRegistry;
 use std::io::Cursor;
 

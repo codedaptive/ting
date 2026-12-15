@@ -1,7 +1,7 @@
 //! `with_index_facts`: folds the index's status facts into `StatusFacts`.
 
 use super::status_facts::StatusFacts;
-use ::index::IndexStatusFacts;
+use ::index_status::IndexStatusFacts;
 
 /// `facts` with the index's state, build stamps, re-index advice, framework changes and health taken from `index`;
 /// every other field passes through. `index.stale` is not carried: `reindex_recommended` already includes it.

@@ -1,6 +1,6 @@
 //! The context command's CLI side: its argument checks, answered before any index is looked for.
 
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use std::path::Path;
 
 use cli_nav_context::context_command;
@@ -9,7 +9,7 @@ fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let status = context_command(&args, cwd, &ASCII_GLYPHS, &mut out, &mut err);
+    let status = context_command(&cli_request_fake::NO_CONTACT, &args, cwd, &ASCII_GLYPHS, &mut out, &mut err);
     (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

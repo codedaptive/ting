@@ -1,7 +1,7 @@
 mod integration {
     use cli_host_registry::run_project_pin;
-    use ::builder::registry::{list_registered_projects, register_project, registered_project_of, RegisterOptions};
-    use ::cli_support::ASCII_GLYPHS;
+    use ::builder_registry::{list_registered_projects, register_project, registered_project_of, RegisterOptions};
+    use ::cli_support_terminal::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
     use std::path::Path;
     use tool_support_project::test_project::TestProject;

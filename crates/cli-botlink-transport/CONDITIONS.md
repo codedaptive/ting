@@ -1,0 +1,22 @@
+# cli-botlink-transport
+
+- The hello anchors at the launch dir with no focus and this processs allowlist: tests/cases/bot_client_hello_tests.rs::the_hello_anchors_at_the_launch_dir_with_no_focus_and_this_processs_allowlist
+- Usage errors exit 64 with ok false: tests/cases/botlink_command_tests.rs::usage_errors_exit_64_with_ok_false
+- No working directory or no server exits 1: tests/cases/botlink_command_tests.rs::no_working_directory_or_no_server_exits_1
+- The state dirs server is found and its session takes this processs allowlist: tests/cases/connect_bot_transport_tests.rs::the_state_dirs_server_is_found_and_its_session_takes_this_processs_allowlist
+- A named socket is used without the state dir: tests/cases/connect_bot_transport_tests.rs::a_named_socket_is_used_without_the_state_dir
+- A silent socket another version or a bad state dir is a failure: tests/cases/connect_bot_transport_tests.rs::a_silent_socket_another_version_or_a_bad_state_dir_is_a_failure
+- A non local address exits 64 and nothing connects: tests/cases/http_operations.rs::a_non_local_address_exits_64_and_nothing_connects
+- The operations over http: tests/cases/http_operations.rs::zit_the_operations_over_http
+- A server of another version is refused and its session ended: tests/cases/http_refusals.rs::zit_a_server_of_another_version_is_refused_and_its_session_ended
+- A connect that fails after the session id ends that session: tests/cases/http_refusals.rs::zit_a_connect_that_fails_after_the_session_id_ends_that_session
+- A session on the recorded port or a given url answers and ends after the last frame: tests/cases/http_sessions.rs::zit_a_session_on_the_recorded_port_or_a_given_url_answers_and_ends_after_the_last_frame
+- No server at a given url or a wrong path is a failure: tests/cases/http_sessions.rs::zit_no_server_at_a_given_url_or_a_wrong_path_is_a_failure
+- Every operation ends its session with one delete: tests/cases/http_sessions.rs::zit_every_operation_ends_its_session_with_one_delete
+- The refusal names the endpoint and both versions: tests/cases/other_version_refusal_tests.rs::the_refusal_names_the_endpoint_and_both_versions
+- The state dirs server is reached or the reason is the error: tests/cases/reach_bot_server_tests.rs::zit_the_state_dirs_server_is_reached_or_the_reason_is_the_error
+- The recorded port of the reached server is the url: tests/cases/recorded_http_url_tests.rs::zit_the_recorded_port_of_the_reached_server_is_the_url
+- Each frame gets the next reply line: tests/cases/socket_exchange_tests.rs::each_frame_gets_the_next_reply_line
+- A last frame without a reply is none and one that is not last is an error: tests/cases/socket_exchange_tests.rs::a_last_frame_without_a_reply_is_none_and_one_that_is_not_last_is_an_error
+- A reply that is not JSON is an error: tests/cases/socket_exchange_tests.rs::a_reply_that_is_not_json_is_an_error
+- The operations against a server: tests/cases/socket_operations.rs::the_operations_against_a_server

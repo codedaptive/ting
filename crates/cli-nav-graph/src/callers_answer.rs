@@ -6,13 +6,12 @@ use cli_nav_render::{graph_json, print_graph_text};
 use cli_nav_answers::{guidance_answer, not_found_line, print_graph_json, state_member_lines, state_members, suggested_names, unsettled_answer, write_answer_end};
 use cli_nav_traversal::{read_graph_answer, GraphAnswer};
 use super::unlinked_callers_text::unlinked_callers_text;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::tool_protocol::ProjectHandle;
-use ::shared::{FileRecord, Node};
+use ::shared_model::{FileRecord, Node};
 use graph_data::StateRead;
-use ::tool_support::completeness::{
-    callers_completeness, not_found_completeness, stale_files, used_records, Completeness,
-};
+use tool_support_completeness::{callers_completeness, not_found_completeness, Completeness};
+use tool_support_state::{stale_files, used_records};
 use serde_json::Value;
 use std::io::Write;
 use std::path::Path;

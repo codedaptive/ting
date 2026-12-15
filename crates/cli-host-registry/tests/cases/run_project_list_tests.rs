@@ -1,7 +1,7 @@
 mod integration {
     use cli_host_registry::run_project_list;
-    use ::builder::registry::{pin_project, register_project, RegisterOptions};
-    use ::cli_support::ASCII_GLYPHS;
+    use ::builder_registry::{pin_project, register_project, RegisterOptions};
+    use ::cli_support_terminal::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
 
     fn list(state: &TempDir, json: bool) -> (i32, String) {

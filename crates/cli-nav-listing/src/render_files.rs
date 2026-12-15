@@ -3,8 +3,8 @@
 use cli_nav_support::{js_parse_int, NavArgs};
 use super::print_file_list::print_file_list;
 use super::print_file_tree::print_file_tree;
-use ::cli_support::Glyphs;
-use ::shared::FileRecord;
+use ::cli_support_terminal::Glyphs;
+use ::shared_model::FileRecord;
 use std::io::{self, Write};
 
 /// `files` in the `--format` asked: `flat`, `grouped`, or the tree for any other or none, the tree cut at a set

@@ -1,35 +1,36 @@
-//! `query` read from a real index (SPEC-ting-server rules 53 and 56): the text answer ends with the completeness
+//! `query` read from a memory graph (SPEC-ting-server rules 53 and 56): the text answer ends with the completeness
 //! line from an unfinished index only, then a `Stale:` line per hit file that differs on disk, then the `Index:` line;
 //! `--json` is one object of `results`, `completeness` (unfinished only), `indexState` and `staleFiles` (stale only).
 
 use cli_nav_query::query_command;
 use cli_nav_support::NavArgs;
-use ::cli_support::UNICODE_GLYPHS as G;
-use ::shared::{Language, NodeKind};
+use ::cli_support_terminal::UNICODE_GLYPHS as G;
+use ::shared_model::{Language, NodeKind};
 use graph_data::StateRead;
 use ::project_fake::test_graph::symbol;
-use cli_nav_support::{empty_file_record, set_index_job, write_empty_files};
-use ::tool_support_project::test_project::TestProject;
+use project_fake::FakeProject;
 use serde_json::{json, Value};
 
 /// `query alpha` (with `--json` when `json`) on a project of one function `alpha` in `src/a.rs`, whose index job is
 /// `finished` or begun and not finished, and whose `src/a.rs` is on disk empty, as its record says, or differs from it
 /// when `stale`; with the write count its index shows, read back.
 fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
-    let files = [empty_file_record("src/a.rs", Language::Rust, 1)];
-    let p = TestProject::with_rows("nav-query-state", &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)], &[], &files, true);
-    write_empty_files(p.root(), &files);
-    set_index_job(p.root(), finished);
+    let files = [project_fake::record("src/a.rs", Language::Rust, "", 1)];
+    let mut p = FakeProject::seeded("nav-query-state", &graph_data::StoreBatch {
+        nodes: &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)], edges: &[], files: &files, references: &[],
+    }, 1, true).unwrap();
+    for file in &files { p.put(&file.path, ""); }
+    if !finished { p.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1000"); }
     if stale {
-        std::fs::write(p.root().join("src/a.rs"), "pub fn alpha() {}\n").unwrap();
+        p.put("src/a.rs", "pub fn alpha() {}\n");
     }
-    let project = p.open();
+    let project = &p;
     let options = if json { [("--json".to_string(), "true".to_string())].into_iter().collect() } else { Default::default() };
     let args = NavArgs { options, positionals: vec!["alpha".to_string()] };
     let mut out = Vec::new();
-    assert_eq!(query_command(&project, &args, &G, &mut out, &mut Vec::new()), Ok(0));
-    let StateRead::Read { states, .. } = (&project as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    project.close().unwrap();
+    assert_eq!(query_command(project, &args, &G, &mut out, &mut Vec::new()), Ok(0));
+    let StateRead::Read { states, .. } = (project as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
     (String::from_utf8(out).unwrap(), states[0].writes)
 }
 
@@ -75,14 +76,16 @@ mod integration {
 
 #[test]
 fn json_truncation_reports_the_numeric_limit_only_on_stderr() {
-    let files = [empty_file_record("src/a.rs", Language::Rust, 2)];
+    let files = [project_fake::record("src/a.rs", Language::Rust, "", 2)];
     let nodes = [
         symbol("first", NodeKind::Function, "alpha", "src/a.rs", 1),
         symbol("second", NodeKind::Function, "alpha", "src/a.rs", 2),
     ];
-    let p = TestProject::with_rows("query-cut", &nodes, &[], &files, true);
-    write_empty_files(p.root(), &files);
-    let project = p.open();
+    let mut p = FakeProject::seeded("query-cut", &graph_data::StoreBatch {
+        nodes: &nodes, edges: &[], files: &files, references: &[],
+    }, 1, true).unwrap();
+    for file in &files { p.put(&file.path, ""); }
+    let project = &p;
     for (limit, count, diagnostic) in [
         ("1x", 1, "Results truncated at 1; pass --limit to widen.\n"),
         ("-0", 0, "Results truncated at 0; pass --limit to widen.\n"),
@@ -93,10 +96,10 @@ fn json_truncation_reports_the_numeric_limit_only_on_stderr() {
             positionals: vec!["alpha".into()],
         };
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        assert_eq!(query_command(&project, &args, &G, &mut out, &mut err), Ok(0));
+        assert_eq!(query_command(project, &args, &G, &mut out, &mut err), Ok(0));
         let answer: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(answer["results"].as_array().unwrap().len(), count, "{limit}");
         assert_eq!(err, diagnostic.as_bytes(), "{limit}");
     }
-    project.close().unwrap();
+
 }

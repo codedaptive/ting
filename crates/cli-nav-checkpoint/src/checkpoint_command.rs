@@ -4,7 +4,9 @@
 use super::checkpoint_help::checkpoint_help;
 use super::failed::failed;
 use super::parse_checkpoint_args::parse_checkpoint_args;
-use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
+use cli_support_requests::ask_server_command;
+use server_host_exchange::ControlFailure;
+use cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::CliCommandRequest;
 use ::shared_paths::resolve_path;
 use std::io::Write;
@@ -26,6 +28,7 @@ const ENV: &[&str] = &["CCTING_FRESH_TIMEOUT_MS", "CCTING_FRESH_SETTLE_TIMEOUT_M
 /// answers the building note instead, exit 0) or a failure; help
 /// is 0. Error lines carry the error glyph uncoloured, as the fork's extension commands print them.
 pub fn checkpoint_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     glyphs: &Glyphs,
@@ -62,7 +65,7 @@ pub fn checkpoint_command(
         env: ENV.iter().filter_map(|name| Some(((*name).to_string(), std::env::var(name).ok()?))).collect(),
         stdin: None,
     };
-    match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
+    match ask_server_command(server, &|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
         Err(ControlFailure::NotInitialized) => not_initialized(err),
         Err(ControlFailure::Failed(why)) => failed(glyphs, err, &why),

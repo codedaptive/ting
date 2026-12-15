@@ -1,0 +1,26 @@
+# cli-support-requests
+
+- CLI data folder is the raw ccting dir: tests/cases/cli_data_folder_tests.rs::zut_cli_data_folder_is_the_raw_ccting_dir
+- command_state_dir accepts an absolute override: tests/cases/command_state_dir_tests.rs::zut_command_state_dir_says_no_daemon_is_ignored_and_names_a_bad_state_dir
+- command_state_dir warns for every set CCTING_NO_DAEMON value, including empty and zero: tests/cases/command_state_dir_tests.rs::zut_command_state_dir_says_no_daemon_is_ignored_and_names_a_bad_state_dir
+- command_state_dir rejects relative overrides: tests/cases/command_state_dir_tests.rs::zut_command_state_dir_says_no_daemon_is_ignored_and_names_a_bad_state_dir
+- command_state_dir uses an absolute XDG state home when the override is unset: tests/cases/command_state_dir_tests.rs::zut_command_state_dir_says_no_daemon_is_ignored_and_names_a_bad_state_dir
+- command_state_dir explains how to set the override when home is absent: tests/cases/command_state_dir_tests.rs::zut_command_state_dir_says_no_daemon_is_ignored_and_names_a_bad_state_dir
+- open_failure_reason strips one optional error prefix and the guidance suffix: tests/cases/open_failure_reason_tests.rs::open_failure_reason_keeps_only_the_reason_of_an_unopenable_index
+- open_failure_reason preserves multiline reasons: tests/cases/open_failure_reason_tests.rs::open_failure_reason_keeps_only_the_reason_of_an_unopenable_index
+- open_failure_reason ignores successful output and errors without guidance in the first item: tests/cases/open_failure_reason_tests.rs::open_failure_reason_keeps_only_the_reason_of_an_unopenable_index
+- write_partial_index_sign keeps JSON on stdout and writes the sign to stderr: tests/cases/write_partial_index_sign_tests.rs::zut_sign_follows_the_answer_on_its_stream
+- write_partial_index_sign follows nonempty text after a blank line: tests/cases/write_partial_index_sign_tests.rs::zut_sign_follows_the_answer_on_its_stream
+- write_partial_index_sign writes the sign alone for empty text: tests/cases/write_partial_index_sign_tests.rs::zut_sign_follows_the_answer_on_its_stream
+- ask_server_command rejects a relative state directory before contact: tests/state.rs::a_bad_state_directory_is_reported_to_the_caller
+- ask_server_tool rejects a relative state directory before contact: tests/state.rs::a_bad_state_directory_is_reported_to_the_caller
+- ask_server_command sends the configured state directory and raw folder without modifying the caller’s request: tests/state.rs::command_keeps_streams_and_exit_code_and_overrides_the_folder
+- ask_server_command preserves arguments, separate output streams and status 3: tests/state.rs::command_keeps_streams_and_exit_code_and_overrides_the_folder
+- ask_server_command stops before stderr if stdout fails: tests/state.rs::command_keeps_streams_and_exit_code_and_overrides_the_folder
+- ask_server_command returns a write failure if stderr refuses the answer: tests/state.rs::command_keeps_streams_and_exit_code_and_overrides_the_folder
+- ask_server_tool sends the tool name, arguments, state directory, start and raw folder: tests/state.rs::tool_preserves_arguments_and_root_and_strips_open_guidance
+- ask_server_tool returns the answering index root: tests/state.rs::tool_preserves_arguments_and_root_and_strips_open_guidance
+- ask_server_tool removes retry guidance and the error prefix from open failures: tests/state.rs::tool_preserves_arguments_and_root_and_strips_open_guidance
+- ask_server_tool leaves ordinary tool errors intact: tests/state.rs::tool_preserves_arguments_and_root_and_strips_open_guidance
+- ask_server_command preserves NotInitialized without printing: tests/state.rs::missing_indexes_and_transport_failures_reach_the_caller
+- ask_server_tool preserves a transport failure without printing: tests/state.rs::missing_indexes_and_transport_failures_reach_the_caller

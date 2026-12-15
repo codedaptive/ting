@@ -1,9 +1,9 @@
-use cli_host_harness::fake_install_system::FakeInstallSystem;
+use cli_install_fake::FakeInstallSystem;
 use cli_host_harness::{Harness, InstallLocation};
 use cli_host_json::NAME;
 use crate::test_support::{read, Fixture};
 use cli_host_toml::ENTRY_PATH;
-use ::server_host::daemon::default_state_dir;
+use ::server_host_proxy::daemon::default_state_dir;
 use serde_json::{json, Value};
 use shared::PROGRAM_NAME;
 #[cfg(unix)]

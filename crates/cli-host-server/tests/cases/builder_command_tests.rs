@@ -1,6 +1,6 @@
-use ::cli_support::test_out::SharedOut;
+use crate::test_out::SharedOut;
 use cli_host_server::builder_command;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use ::shared::test_support::TempDir;
 use serde_json::{json, Value};
 use std::io::Cursor;

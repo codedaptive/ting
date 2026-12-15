@@ -4,11 +4,12 @@ use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
 use cli_index_progress::format_number;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use repo_state_worktrees::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
-use ::tool_support::completeness::{completeness_line, index_state_line, state_completeness};
-use ::tool_support::text::megabytes_fixed_two;
+use tool_support_completeness::completeness_line;
+use tool_support_state::{index_state_line, state_completeness};
+use ::tool_support_text::megabytes_fixed_two;
 use std::io::{self, Write};
 
 /// Writes the report: the title and project, its warnings, the index statistics, nodes by kind and files by

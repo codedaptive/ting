@@ -1,7 +1,7 @@
 use cli_index_holder::LockRepair;
 use cli_index_unlock::run_unlock;
 use cli_index_unlock::UnlockDeps;
-use ::cli_support::{Glyphs, ASCII_GLYPHS};
+use ::cli_support_terminal::{Glyphs, ASCII_GLYPHS};
 use shared::PROGRAM_NAME;
 use std::cell::RefCell;
 use std::io::{self, Write};

@@ -9,7 +9,14 @@ name = "ccting"
 path = "src/main.rs"
 
 [dependencies]
-cli = { path = "../cli" }
+server-host-proxy = { path = "../server-host-proxy" }
+cli-botlink-transport = { path = "../cli-botlink-transport" }
+cli-index-maintenance = { path = "../cli-index-maintenance" }
+server-host-control = { path = "../server-host-control" }
+cli-host-server = { path = "../cli-host-server" }
+cli-support-requests = { path = "../cli-support-requests" }
+cli-registry = { path = "../cli-registry" }
+cli-dispatch = { path = "../cli-dispatch" }
 
 [features]
 test-support = []

@@ -4,11 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 tool-protocol = { path = "../tool-protocol" }
-cli-support-server = { path = "../cli-support-server" }
 serde_json.workspace = true
-server-host = { path = "../server-host" }
+server-host-exchange = { path = "../server-host-exchange" }
+server-host-proxy = { path = "../server-host-proxy" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-folder = { path = "../tool-support-folder" }
 
 [dev-dependencies]
-server-host = { path = "../server-host", features = ["test-support"] }
+cli-request-fake = { path = "../cli-request-fake" }

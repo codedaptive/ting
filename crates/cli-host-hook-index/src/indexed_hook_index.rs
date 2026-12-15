@@ -4,16 +4,15 @@ use search_api::SegmentMatch;
 use std::path::Path;
 use std::sync::Arc;
 
-use graph_data::{worktree_mismatch_notice};
-use repo_state_worktrees::detect_worktree_index_mismatch;
+use graph_data::{worktree_mismatch_notice, WorktreeIndexMismatch};
 use ::tool_protocol::ProjectHandle;
-use shared_git::default_vcs;
-use ::tool_explore::handlers::explore::handle_explore;
-use ::tool_support::{folder::{is_partial_index, PARTIAL_INDEX_SIGN}, text::trim_js_whitespace};
+use tool_protocol::ToolResult;
+use tool_support_folder::{is_partial_index, PARTIAL_INDEX_SIGN};
+use tool_support_text::trim_js_whitespace;
 use serde_json::{Map, Value};
 
-use cli_host_injection::HookAnswer;
-use cli_host_injection::HookIndex;
+use cli_hook_api::HookAnswer;
+use cli_hook_api::HookIndex;
 
 /// The most segment matches the hook lists: the fork's `getSegmentMatches` default (`index.ts` :2693 at
 /// `4fdda779`), which its hook relies on, so a prose prompt injects a short list rather than every related name.
@@ -29,6 +28,8 @@ const SEGMENT_MATCH_LIMIT: usize = 6;
 /// errors and no read leaves one for a later call. The segment reads go to the store directly and record none.
 pub struct IndexedHookIndex {
     pub project: Arc<dyn ProjectHandle>,
+    pub mismatch: fn(&dyn ProjectHandle, &Path) -> Option<WorktreeIndexMismatch>,
+    pub explore: fn(&dyn ProjectHandle, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
 }
 
 impl HookIndex for IndexedHookIndex {
@@ -40,11 +41,11 @@ impl HookIndex for IndexedHookIndex {
     }
 
     fn explore(&self, query: &str, cwd: &Path) -> HookAnswer {
-        let mismatch = detect_worktree_index_mismatch(&default_vcs(), cwd, self.project.root());
+        let mismatch = (self.mismatch)(self.project.as_ref(), cwd);
         let args = Map::from_iter([("query".to_string(), Value::String(query.to_string()))]);
         // The slot is shared with the server's other calls, so an error already in it is not explore's.
         let _ = self.project.take_error();
-        let result = handle_explore(self.project.as_ref(), &args, mismatch.as_ref());
+        let result = (self.explore)(self.project.as_ref(), &args, mismatch.as_ref());
         let is_error = result.is_error;
         let text = match (result.content.into_iter().next(), &mismatch) {
             (Some(first), Some(m)) if !is_error => {

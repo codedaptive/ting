@@ -11,7 +11,7 @@ fn zut_words_that_are_not_stdin_commands_have_no_route() {
 
 mod integration {
     use cli_routes::stdin_route;
-    use ::cli_support::ASCII_GLYPHS;
+    use ::cli_support_terminal::ASCII_GLYPHS;
     use ::shared::PROGRAM_NAME;
     use std::io::Read;
     use std::path::Path;
@@ -30,7 +30,7 @@ mod integration {
         let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         let named = stdin_route(word).unwrap_or_else(|| panic!("{word} has no route"));
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let code = named(&args, cwd, &ASCII_GLYPHS, input, &mut out, &mut err);
+        let code = named(&cli_request_fake::NO_CONTACT, &args, cwd, &ASCII_GLYPHS, input, &mut out, &mut err);
         (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
     }
 

@@ -1,7 +1,7 @@
 //! One summary line in either drawing.
 
 use super::log_style::LogStyle;
-use ::cli_support::{clack_log, ClackLevel, Glyphs};
+use ::cli_support_terminal::{clack_log, ClackLevel, Glyphs};
 use std::io::{self, Write};
 
 /// Writes `message` at `level`. `Plain`: the level's unpainted glyph (`ok`, `info`, `warn`, `err`), a space and

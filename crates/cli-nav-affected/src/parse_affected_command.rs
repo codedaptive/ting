@@ -2,7 +2,7 @@
 //! (`codegraph.ts:3018-3052` at `4fdda779`).
 
 use cli_nav_support::{nav_error, parse_nav_args, NavArgs};
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 

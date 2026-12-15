@@ -2,7 +2,7 @@
 //! then the name, with the search's names as suggestions when it has any.
 
 use cli_nav_answers::not_found_line;
-use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
+use ::cli_support_terminal::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
 
 #[test]
 fn zut_not_found_line() {

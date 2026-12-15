@@ -5,8 +5,8 @@ use cli_nav_answers::cli_definition;
 use super::own_call_site_lines::own_call_site_lines;
 use super::relationships::relationships;
 use cli_nav_traversal::{CollectedDefinition, GraphAnswer};
-use ::shared::Node;
-use ::tool_nav::handlers::cli_json::{cli_node, definition_node, edge_with_provenance};
+use ::shared_model::Node;
+use ::tool_nav_json::cli_json::{cli_node, definition_node, edge_with_provenance};
 use serde_json::{json, Map, Value};
 
 /// Preserves the fork's key order and omits absent file filters and notes.

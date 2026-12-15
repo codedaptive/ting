@@ -4,7 +4,7 @@
 use cli_nav_race::raced_fresh_wait;
 use ccvcslib::Vcs;
 use ::tool_protocol::{FreshSync, FreshSyncError};
-use ::tool_support::checkpoint::{checkpoint_of_wait, AnswerCheckpoint};
+use ::tool_support_checkpoint::{checkpoint_of_wait, AnswerCheckpoint};
 use std::path::Path;
 use std::sync::mpsc::Receiver;
 

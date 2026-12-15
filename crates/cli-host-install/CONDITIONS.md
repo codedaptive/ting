@@ -1,0 +1,32 @@
+# cli-host-install
+
+- Install zit detected harnesses default to both and preserve JSON: tests/cases/harness_selection.rs::install_zit_detected_harnesses_default_to_both_and_preserve_json
+- Cursor and target modes: tests/cases/harness_selection.rs::zit_cursor_and_target_modes
+- Install zit local claude config uses project not home: tests/cases/harness_selection.rs::install_zit_local_claude_config_uses_project_not_home
+- Foreign entries and skills are never replaced: tests/cases/harness_selection.rs::zit_foreign_entries_and_skills_are_never_replaced
+- Reinstall is idempotent and replaces owned binary: tests/cases/harness_selection.rs::zit_reinstall_is_idempotent_and_replaces_owned_binary
+- Absolute xdg state home hosts manifest: tests/cases/harness_selection.rs::zit_absolute_xdg_state_home_hosts_manifest
+- Interactive picker confirms detected both: tests/cases/harness_selection.rs::zit_interactive_picker_confirms_detected_both
+- Places executable without links and manifest: tests/cases/install_command_tests.rs::zit_places_executable_without_links_and_manifest
+- Install retires a recorded link and leaves a changed one: tests/cases/install_command_tests.rs::zit_install_retires_a_recorded_link_and_leaves_a_changed_one
+- Dangling JSON config reports error: tests/cases/install_command_tests.rs::zit_dangling_json_config_reports_error
+- No place and package prefixes skip binary copy: tests/cases/install_command_tests.rs::zit_no_place_and_package_prefixes_skip_binary_copy
+- Existing unowned binary is preserved: tests/cases/install_command_tests.rs::zit_existing_unowned_binary_is_preserved
+- Path note only when bin is not on path: tests/cases/install_command_tests.rs::zit_path_note_only_when_bin_is_not_on_path
+- Malformed MCP config does not prevent installing the skill: tests/cases/install_command_tests.rs::malformed_mcp_config_does_not_prevent_installing_the_skill
+- Install zit install http entries and login service: tests/cases/install_service.rs::install_zit_install_http_entries_and_login_service
+- Install zit install stops answering server before start: tests/cases/install_service.rs::install_zit_install_stops_answering_server_before_start
+- Install zit install stop failure leaves http entry without starting service: tests/cases/install_service.rs::install_zit_install_stop_failure_leaves_http_entry_without_starting_service
+- Install zit install windows uses stdio without service: tests/cases/install_service.rs::install_zit_install_windows_uses_stdio_without_service
+- Install zit install skill has no port or service: tests/cases/install_service.rs::install_zit_install_skill_has_no_port_or_service
+- Install zit install uses recorded http port: tests/cases/install_service.rs::install_zit_install_uses_recorded_http_port
+- Removes only the servers object install created: tests/cases/uninstall_command_tests.rs::zit_removes_only_the_servers_object_install_created
+- Uninstall retains an item it cannot look at: tests/cases/uninstall_command_tests.rs::zit_uninstall_retains_an_item_it_cannot_look_at
+- Uninstall removes only placed items and preserves config: tests/cases/uninstall_command_tests.rs::zit_uninstall_removes_only_placed_items_and_preserves_config
+- Uninstall preserves changed entries and links: tests/cases/uninstall_command_tests.rs::zit_uninstall_preserves_changed_entries_and_links
+- Failed removal stays recorded until a later uninstall removes it: tests/cases/uninstall_command_tests.rs::zit_failed_removal_stays_recorded_until_a_later_uninstall_removes_it
+- No manifest does not touch foreign files: tests/cases/uninstall_modes.rs::zit_no_manifest_does_not_touch_foreign_files
+- Uninstall on a terminal asks nothing and removes: tests/cases/uninstall_modes.rs::zit_uninstall_on_a_terminal_asks_nothing_and_removes
+- Uninstall yes flags have the same result as no flag: tests/cases/uninstall_modes.rs::zit_uninstall_yes_flags_have_the_same_result_as_no_flag
+- Install zit uninstall removes service before entries: tests/cases/uninstall_modes.rs::install_zit_uninstall_removes_service_before_entries
+- Install zit uninstall preserves changed service without calls: tests/cases/uninstall_modes.rs::install_zit_uninstall_preserves_changed_service_without_calls

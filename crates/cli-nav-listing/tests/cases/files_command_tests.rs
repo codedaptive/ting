@@ -7,56 +7,56 @@
 //! unless a row says otherwise.
 
 use cli_nav_listing::files_command;
-use cli_nav_support::{empty_file_record, set_index_job, write_empty_files, NavArgs};
-use ::cli_support::{UNICODE_GLYPHS as G};
-use ::shared::{FileRecord, Language, PROGRAM_NAME};
+use cli_nav_support::NavArgs;
+use ::cli_support_terminal::{UNICODE_GLYPHS as G};
+use shared_model::{FileRecord, Language};
+use shared::PROGRAM_NAME;
 use graph_data::StateRead;
-use ::tool_support_project::test_project::TestProject;
+use project_fake::FakeProject;
 use serde_json::{json, Value};
 
-/// A `TestProject` indexing `files`, each written empty under its root.
-fn project(label: &str, files: &[FileRecord]) -> TestProject {
-    let p = TestProject::with_rows(label, &[], &[], files, false);
-    write_empty_files(p.root(), files);
+/// A `FakeProject` indexing `files`, each written empty under its root.
+fn project(label: &str, files: &[FileRecord]) -> FakeProject {
+    let mut p = FakeProject::seeded(label, &graph_data::StoreBatch {
+        nodes: &[], edges: &[], files: files, references: &[],
+    }, 1, false).unwrap();
+    for file in files { p.put(&file.path, ""); }
     p
 }
 
 /// The write count `p`'s index shows, read back.
-fn writes(p: &TestProject) -> u64 {
-    let opened = p.open();
-    let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    opened.close().unwrap();
+fn writes(p: &FakeProject) -> u64 {
+    let StateRead::Read { states, .. } = (p as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
     assert_eq!(states[0].recorded_revision, None);
     states[0].writes
 }
 
-/// The end of every text answer on a `TestProject` of `files`: the `Index:` line of the state read from the index of
+/// The end of every text answer on a `FakeProject` of `files`: the `Index:` line of the state read from the index of
 /// one built as `run` builds it, finished and recording no revision, so no completeness line comes before it.
 fn index(files: &[FileRecord]) -> String {
     let p = project("nav-files-index", files);
-    set_index_job(p.root(), true);
     format!("Index: no revision write {}\n", writes(&p))
 }
 
 fn records() -> Vec<FileRecord> {
     vec![
-        empty_file_record("src/a.ts", Language::Typescript, 2),
-        empty_file_record("src/deep/b.ts", Language::Typescript, 1),
-        empty_file_record("lib/c.py", Language::Python, 3),
+        project_fake::record("src/a.ts", Language::Typescript, "", 2),
+        project_fake::record("src/deep/b.ts", Language::Typescript, "", 1),
+        project_fake::record("lib/c.py", Language::Python, "", 3),
     ]
 }
 
 fn run(files: &[FileRecord], options: &[(&str, &str)]) -> (i32, String) {
     let p = project("nav-files", files);
-    set_index_job(p.root(), true);
-    let project = p.open();
+    let project = &p;
     let args = NavArgs {
         options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         positionals: Vec::new(),
     };
     let mut out = Vec::new();
-    let status = files_command(&project, &args, &G, &mut out, &mut Vec::new()).unwrap();
-    project.close().unwrap();
+    let status = files_command(project, &args, &G, &mut out, &mut Vec::new()).unwrap();
+
     (status, String::from_utf8(out).unwrap())
 }
 
@@ -68,16 +68,16 @@ fn flat(paths: &[&str]) -> String {
 /// One answer of `files_command` with `options` on a project of `records()` whose index job is `finished` or not, and
 /// whose `src/a.ts` differs on disk when `stale`; with the write count its index shows.
 fn answer(finished: bool, stale: bool, options: &[(&str, &str)]) -> (String, u64) {
-    let p = project("nav-files-state", &records());
-    set_index_job(p.root(), finished);
+    let mut p = project("nav-files-state", &records());
+    if !finished { p.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1000"); }
     if stale {
-        std::fs::write(p.root().join("src/a.ts"), "export const edited = 1;\n").unwrap();
+        p.put("src/a.ts", "export const edited = 1;\n");
     }
-    let project = p.open();
+    let project = &p;
     let args = NavArgs { options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), positionals: Vec::new() };
     let mut out = Vec::new();
-    files_command(&project, &args, &G, &mut out, &mut Vec::new()).unwrap();
-    project.close().unwrap();
+    files_command(project, &args, &G, &mut out, &mut Vec::new()).unwrap();
+
     (String::from_utf8(out).unwrap(), writes(&p))
 }
 

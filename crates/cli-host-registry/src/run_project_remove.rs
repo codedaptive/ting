@@ -1,8 +1,8 @@
 //! `run_project_remove`: `project remove <path>` (fork `worktree-lifecycle/cli.ts:120-129` at `4fdda779`).
 
-use ::builder::registry::unregister_project;
-use ::cli_support::index_commands::resolve_project_path;
-use ::cli_support::Glyphs;
+use ::builder_registry::unregister_project;
+use ::cli_support_server::resolve_project_path;
+use ::cli_support_terminal::Glyphs;
 use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;

@@ -1,6 +1,6 @@
 use cli_host_replies::write_suspects_result;
 use tool_protocol::{ToolContent, ToolResult};
-use tool_support::folder::PARTIAL_INDEX_SIGN;
+use tool_support_folder::PARTIAL_INDEX_SIGN;
 
 fn write(text: &str, is_error: bool) -> (i32, String, String) {
     write_parts(&[text], false, is_error)

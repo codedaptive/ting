@@ -1,9 +1,9 @@
 use cli_index_report::render_status_text;
 use cli_index_report::StatusFacts;
-use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
+use cli_support_terminal::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
 use repo_state_freshness::PendingChangeCounts;
 use shared::PROGRAM_NAME;
-use store::{IndexCompletion, LayerId, LayerState};
+use graph_data::{IndexCompletion, LayerId, LayerState};
 
 /// The state of the layer whose database is `db`, recording `revision`, after `writes` writes.
 pub(super) fn layer(db: &str, revision: Option<&str>, writes: u64) -> LayerState {

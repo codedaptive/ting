@@ -3,7 +3,7 @@
 
 use cli_nav_support::js_slice_end;
 use cli_nav_traversal::GraphAnswer;
-use ::shared::Node;
+use ::shared_model::Node;
 use std::collections::HashSet;
 
 /// The callers `answer` shows and the limit it was cut at, if it was. Text (`json` false), which prints each

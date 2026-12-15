@@ -4,22 +4,18 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 graph-data = { path = "../graph-data" }
-tool-support-project = { path = "../tool-support-project", optional = true }
 tool-protocol = { path = "../tool-protocol" }
-cli-support = { path = "../cli-support" }
-host-lock = { path = "../host-lock" }
-search = { path = "../search" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
-source-model = { path = "../source-model" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+search-text = { path = "../search-text" }
+tool-support-answers = { path = "../tool-support-answers" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }
-
-[features]
-test-support = ["tool-support-project/test-support"]

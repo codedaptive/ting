@@ -1,7 +1,7 @@
 //! Definition attribution for a nonempty overload group.
 
-use ::shared::Node;
-use ::tool_nav::handlers::cli_json::definition_node;
+use ::shared_model::Node;
+use ::tool_nav_json::cli_json::definition_node;
 use serde_json::{json, Map, Value};
 
 /// The first overload supplies the heading; every overload contributes a root.

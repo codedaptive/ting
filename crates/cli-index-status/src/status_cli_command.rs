@@ -1,31 +1,25 @@
 //! `StatusCliCommand`: the `status` command answered in the machine server (server spec rule 39).
 
 use super::parse_status_args::parse_status_args;
-use cli_index_report::read_status_facts;
 use cli_index_report::render_status_json;
 use cli_index_report::render_status_text;
 use cli_index_report::StatusFacts;
-use cli_index_report::with_index_facts;
-use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
-use ::extract_base::EXTRACTION_VERSION;
-use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
-use ::index::read_index_status_facts;
-use repo_state_freshness::count_changes_since_index;
+use ::cli_support_terminal::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use graph_data::WorktreeIndexMismatch;
-use repo_state_worktrees::detect_worktree_index_mismatch;
 use ::tool_protocol::ProjectHandle;
-use shared_git::default_vcs;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
-use ::store::location::{database_path_in, index_dir_in};
 use graph_data::StateRead;
-use ::store::{StoreError, WAL_HEAL_THRESHOLD_BYTES};
-use ::tool_support::completeness::{unsettled_json, unsettled_text};
-use ::watcher::project_scan_config_in;
+use ::tool_support_state::{unsettled_json, unsettled_text};
 use std::io::{self, Write};
 use std::path::Path;
 
 /// The `status` command's `CliCommand`, registered under `status`.
-pub struct StatusCliCommand;
+pub struct StatusCliCommand {
+    pub mismatch: fn(&Path, &Path) -> Option<WorktreeIndexMismatch>,
+    pub read: fn(
+        &dyn ProjectHandle, &Path, Option<&str>, Option<WorktreeIndexMismatch>,
+    ) -> Result<StateRead<StatusFacts>, String>,
+}
 
 impl CliCommand for StatusCliCommand {
     /// What `status_command` prints for the request's words, computed on the index at the call's `index_root` (the
@@ -38,7 +32,7 @@ impl CliCommand for StatusCliCommand {
     /// the report is `<err glyph> Failed to get status: <message>` on stderr, exit 1. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let exit_code = answer_status(call, &mut out, &mut err);
+        let exit_code = answer_status(self, call, &mut out, &mut err);
         CliCommandAnswer {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
@@ -49,7 +43,7 @@ impl CliCommand for StatusCliCommand {
 
 /// Reads the request's glyphs and words, opens the index root in the request's data folder and prints the report;
 /// the exit code.
-fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+fn answer_status(handler: &StatusCliCommand, call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let g = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
         Ok(choice) => choice.glyphs(),
@@ -63,59 +57,16 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
         }
     };
     let project_path = &call.index_root;
-    let mismatch = detect_worktree_index_mismatch(&default_vcs(), &request.start, project_path);
+    let mismatch = (handler.mismatch)(&request.start, project_path);
     let folder = request.folder.as_deref();
     let facts = call.projects.open_in(project_path, folder).and_then(|handle| {
-        handle.answer(|project| read_facts(project, project_path, folder, mismatch))
+        handle.answer(|project| (handler.read)(project, project_path, folder, mismatch))
     });
     let written = facts.and_then(|read| write_answer(read, args.json, &g, out).map_err(|e| e.to_string()));
     match written {
         Ok(()) => 0,
         Err(message) => failed(&g, err, &message),
     }
-}
-
-/// The status of the index open at `project_path` from the data folder `folder` (None resolved per root, as
-/// `index_dir_in` gives it), read within one state of the index (`read_state`, server spec rule 54): the
-/// folder's path, its sizes, the changes since the index (the fork's unbounded `getChangedFiles`, walking the root
-/// past that folder), the sidecar, whether a rebuild of the root is in progress in that same folder (its
-/// `REBUILD_LOCK_FILE`, judged against its own database's identity: `is_rebuild_in_progress_at_path`) and the
-/// extraction version, then the graph statistics (`read_status_facts`) and the index's status facts
-/// (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health). A store error is its
-/// Display text.
-fn read_facts(
-    project: &dyn ProjectHandle,
-    project_path: &Path,
-    folder: Option<&str>,
-    mismatch: Option<WorktreeIndexMismatch>,
-) -> Result<StateRead<StatusFacts>, String> {
-    let index_path = index_dir_in(project_path, folder);
-    let scan = project_scan_config_in(project.root(), &index_path.file_name().unwrap_or_default().to_string_lossy());
-    let read = |project: &dyn ProjectHandle| -> Result<StatusFacts, StoreError> {
-        let store = project.graph();
-        let facts = StatusFacts {
-            index_path: index_path.clone(),
-            db_bytes: project.graph().db_size_bytes(),
-            wal_bytes: project.graph().wal_size_bytes(),
-            wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
-            changes: count_changes_since_index(&source_files::DiskSource, project.root(), store, &scan)?,
-            search_sidecar: project.search().has_sidecar(),
-            rebuild_in_progress: is_rebuild_in_progress_at_path(
-                project_path,
-                &index_path.join(REBUILD_LOCK_FILE),
-                folder,
-                || read_index_identity_at_database(&database_path_in(project_path, folder)),
-            ),
-            mismatch: mismatch.clone(),
-            current_extraction_version: EXTRACTION_VERSION,
-            version: env!("CARGO_PKG_VERSION").to_string(),
-            project_path: project_path.to_path_buf(),
-            ..Default::default()
-        };
-        let facts = read_status_facts(store, facts)?;
-        Ok(with_index_facts(facts, read_index_status_facts(store, project.root())?))
-    };
-    project.read_state(|p| read(p).map_err(Into::into)).map_err(|e| e.to_string())
 }
 
 /// The report of a settled read, its states in the facts (rule 53); or, when every try saw the index change, the

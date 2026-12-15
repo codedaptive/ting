@@ -1,7 +1,8 @@
 //! `read_status_facts`: the graph statistics `status` prints, read from the index.
 
 use super::status_facts::StatusFacts;
-use ::store::{CountReads, IndexLayer, StoreError};
+use graph_api::{CountReads, IndexLayer};
+use graph_data::GraphError;
 
 /// Returns `facts` with the graph statistics read from `reader`: the file, node, edge and pending-reference counts,
 /// the last index time, the node counts by kind and file counts by language (`as_str()` names, in name order), and
@@ -10,7 +11,7 @@ use ::store::{CountReads, IndexLayer, StoreError};
 pub fn read_status_facts<R: CountReads + IndexLayer + ?Sized>(
     reader: &R,
     facts: StatusFacts,
-) -> Result<StatusFacts, StoreError> {
+) -> Result<StatusFacts, GraphError> {
     let counts = reader.counts()?;
     let mut nodes_by_kind: Vec<(String, usize)> = reader
         .node_kind_counts()?

@@ -12,7 +12,7 @@ use std::path::PathBuf;
 pub struct StatusFacts {
     /// The resolved project path, printed as given (not canonicalised).
     pub project_path: PathBuf,
-    /// The project's data directory (`store::location::index_dir`).
+    /// The project's data directory (`store_location::index_dir`).
     pub index_path: PathBuf,
     pub files: usize,
     pub nodes: usize,
@@ -52,11 +52,11 @@ pub struct StatusFacts {
     /// Whether a full re-index is advised: the index is stale or its frameworks changed.
     pub reindex_recommended: bool,
     /// Frameworks found or lost since the last full index; `None` when none changed.
-    pub frameworks_changed: Option<::index::FrameworkChanges>,
+    pub frameworks_changed: Option<::index_status::FrameworkChanges>,
     /// How the last full index run ended; `None` when no known marker is stored.
-    pub index_state: Option<::index::IndexState>,
+    pub index_state: Option<::index_status::IndexState>,
     /// Files stored without their symbols, needing a re-index or carrying a parse error.
-    pub health: ::shared::IndexHealth,
+    pub health: ::shared_model::IndexHealth,
     /// The state of each layer the facts were read from, top layer first (SPEC-ting-server rule 53).
-    pub layer_states: Vec<::store::LayerState>,
+    pub layer_states: Vec<::graph_data::LayerState>,
 }

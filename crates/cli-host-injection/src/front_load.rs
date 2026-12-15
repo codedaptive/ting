@@ -4,13 +4,12 @@
 use std::io::Write;
 use std::path::Path;
 
-use ::cli_support::Glyphs;
-use ::shared::PROGRAM_NAME;
-use ::tool_support::text::trim_js_whitespace;
+use ::cli_support_terminal::Glyphs;
+use ::tool_support_text::trim_js_whitespace;
 
 use cli_host_frontload::FrontloadPlan;
 use cli_host_prompts::Gate;
-use super::hook_engine::HookEngine;
+use cli_hook_api::HookEngine;
 use super::segment_context::segment_context;
 use super::structural_context::structural_context;
 
@@ -34,15 +33,7 @@ pub(super) fn front_load(
         return None;
     }
     let index = engine.open(root)?;
-    if engine.rebuild_in_progress(root) {
-        let c = &glyphs.colors;
-        let _ = writeln!(
-            err,
-            "{} An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from \
-             the part of the index it has rebuilt so far.",
-            c.paint(c.yellow, glyphs.warn)
-        );
-    }
+    let _ = cli_nav_support::warn_rebuild_in_progress(engine.rebuild_in_progress(root), glyphs, err);
     let verified = gate.keyworded || gate.code_tokens.iter().any(|t| index.has_symbol(t));
     let answer = verified.then(|| index.explore(&gate.prompt, cwd));
     // The vocab is read only for the MEDIUM tier, and matching runs only on a vocab it reports usable.

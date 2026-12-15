@@ -4,13 +4,13 @@ use tool_protocol::ProjectHandle;
 use cli_nav_support::{js_parse_int, NavArgs};
 use super::collect_graph_definitions::collect_graph_definitions;
 use super::graph_answer::GraphAnswer;
-use ::graph::graph::go_package::GoPackageReader;
-use ::graph::graph::symbol_lookup::group_definitions;
-use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
-use ::shared::Node;
-use ::store::StoreError;
-use ::tool_support::folder::is_outside_folder;
-use ::tool_support::handlers::symbols::file_miss_note_text;
+use ::graph_go::GoPackageReader;
+use ::graph_lookup::group_definitions;
+use ::graph_lookup::lookup_symbol_nodes;
+use ::shared_model::Node;
+use ::graph_data::GraphError;
+use ::tool_support_folder::is_outside_folder;
+use ::tool_support_lookup::file_miss_note_text;
 use std::path::Path;
 
 /// Looks up the symbol (the first positional) once, grouped by definition and narrowed by `--file`, collects
@@ -23,12 +23,12 @@ pub fn read_graph_answer<'a>(
     root: &Path,
     command: &'a str,
     options: &'a NavArgs,
-) -> Result<Option<(GraphAnswer<'a>, Vec<Node>)>, StoreError> {
+) -> Result<Option<(GraphAnswer<'a>, Vec<Node>)>, GraphError> {
     let symbol = options.positionals[0].as_str();
     let packages = GoPackageReader::new(root);
     let targets = lookup_symbol_nodes(&graph_lookup::ProjectLookup(project), symbol, Some(&|path| packages.package_of(path))).nodes;
     if let Some(error) = project.take_error() {
-        return Err(error.into());
+        return Err(error);
     }
     if targets.is_empty() {
         return Ok(None);
@@ -38,7 +38,7 @@ pub fn read_graph_answer<'a>(
     let limit = options.options.get("--limit").map(String::as_str).filter(|value| !value.is_empty());
     let (collected, union) = collect_graph_definitions(project, grouped.groups, command);
     if let Some(error) = project.take_error() {
-        return Err(error.into());
+        return Err(error);
     }
     let answer = GraphAnswer {
         command,

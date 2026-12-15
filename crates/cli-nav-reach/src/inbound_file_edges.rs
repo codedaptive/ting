@@ -1,7 +1,7 @@
 //! `inbound_file_edges`: the edges from other files into one file's symbols, the steps the affected walk takes.
 
-use ::graph::graph::reader::GraphReader;
-use ::shared::{Edge, EdgeKind, Node};
+use ::graph_reader::GraphReader;
+use ::shared_model::{Edge, EdgeKind, Node};
 
 /// The edges of every kind but `contains` into the nodes of `file` (`nodes_by_file`, `incoming_edges_to`) whose
 /// source node lies in another file, each with that source node's file and its target node: the edges `file`'s

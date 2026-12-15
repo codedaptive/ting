@@ -3,8 +3,9 @@
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
 use ::serde_json::{json, Map, Value};
-use ::shared::iso_utc;
-use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
+use ::shared_text::iso_utc;
+use tool_support_completeness::completeness_json;
+use tool_support_state::{index_state_json, state_completeness};
 
 /// The JSON line, every key of the fork's in its order, without a trailing newline. `nodesByKind` holds the node
 /// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
@@ -52,7 +53,7 @@ pub fn render_status_json(facts: &StatusFacts) -> String {
             "currentExtractionVersion": facts.current_extraction_version,
             "reindexRecommended": facts.reindex_recommended,
             "frameworksChangedSinceIndex": frameworks,
-            "state": facts.index_state.map(::index::index_state_value),
+            "state": facts.index_state.map(::index_status::index_state_value),
             "pendingRefs": facts.pending_refs,
             "filesNeedingReindex": facts.health.needs_reindex.len(),
             "filesWithParseErrors": facts.health.parse_errors.len(),

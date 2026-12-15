@@ -2,9 +2,10 @@
 //! 48).
 
 use tool_protocol::ProjectHandle;
-use ::shared::{js_number_string, Edge, EdgeKind, Node};
-use ::tool_support::completeness::{nodes_completeness, Completeness};
-use ::tool_support::queries_shared::mark_edge;
+use shared_text::js_number_string;
+use shared_model::{Edge, EdgeKind, Node};
+use ::tool_support_completeness::{nodes_completeness, Completeness};
+use ::tool_support_edges::mark_edge;
 use std::collections::HashSet;
 
 /// The reasons `nodes_completeness` gives for the nodes the answer asks about, every node of the `changed` files,

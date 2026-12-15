@@ -4,7 +4,7 @@
 use super::print_graph_json::print_graph_json;
 use super::state_member_lines::state_member_lines;
 use super::write_answer_end::write_answer_end;
-use ::cli_support::{Glyphs, PLAIN_COLORS};
+use ::cli_support_terminal::{Glyphs, PLAIN_COLORS};
 use serde_json::{json, Map, Value};
 use std::io::Write;
 

@@ -1,3 +1,5 @@
+#[path = "cases/test_out.rs"]
+mod test_out;
 #[path = "cases/builder_command_tests.rs"]
 mod builder_command_tests;
 #[path = "cases/daemon_command_tests.rs"]

@@ -1,5 +1,5 @@
 //! Compatibility for the two resolve suites that include this shared fixture by path.
-use ::cli::registry::tool_registry;
+use ::cli_registry::tool_registry;
 use ::index::{index_repo, IndexOptions};
 use ::search::search::corpus::SearchWriter;
 

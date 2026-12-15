@@ -4,7 +4,7 @@ use cli_nav_options::ask_nav_server;
 use cli_nav_support::{nav_error, nav_start, parse_nav_args};
 use super::implementations_help::implementations_help;
 use cli_nav_options::IMPLEMENTATIONS_OPTIONS;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::io::Write;
 use std::path::Path;
 
@@ -15,6 +15,7 @@ use std::path::Path;
 /// instead, exit 0. From a partial folder an exit-0 answer is followed by the partial
 /// sign, through `signed_answer`.
 pub fn implementations_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     glyphs: &Glyphs,
@@ -39,5 +40,5 @@ pub fn implementations_command(
         return 1;
     }
     let start = nav_start(options.options.get("--path").map(String::as_str), cwd);
-    ask_nav_server("implementations", args, &start, cwd, glyphs, out, err)
+    ask_nav_server(server, "implementations", args, &start, cwd, glyphs, out, err)
 }

@@ -4,9 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-store = { path = "../store" }
+cli-hook-api = { path = "../cli-hook-api" }
 
 [dev-dependencies]
-graph-data = { path = "../graph-data" }
-shared = { path = "../shared", features = ["test-support"] }
+cli-hook-fake = { path = "../cli-hook-fake" }

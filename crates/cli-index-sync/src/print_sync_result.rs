@@ -1,9 +1,9 @@
 //! Script-visible sync summaries, with unsuccessful sync answers kept off the success path.
 
 use index_data::{ResolutionOutcome, SyncResult};
-use ::cli_support::format_duration;
+use ::cli_support_help::format_duration;
 use cli_index_progress::format_number;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::io::{self, Write};
 
 /// Prints a sync's warnings and the pinned success summary, or returns a failure for the command's diagnostic.

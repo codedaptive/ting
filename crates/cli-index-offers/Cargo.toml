@@ -4,18 +4,21 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 ccvcslib.workspace = true
 index-data = { path = "../index-data" }
 cli-index-progress = { path = "../cli-index-progress" }
-cli-support = { path = "../cli-support" }
-index = { path = "../index" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-watcher = { path = "../watcher" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+index-hooks = { path = "../index-hooks" }
+watcher-policy = { path = "../watcher-policy" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

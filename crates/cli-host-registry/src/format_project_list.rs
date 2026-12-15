@@ -1,7 +1,7 @@
 //! `format_project_list`: the output of `project list` (fork `worktree-lifecycle/cli.ts:66-89` at `4fdda779`).
 
-use ::builder::registry::{RegisteredProject, PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
-use ::cli_support::Glyphs;
+use ::builder_registry::{RegisteredProject, PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
+use ::cli_support_terminal::Glyphs;
 
 /// The registry listing. As JSON: one object holding the records as its array `projects`, pretty-printed with
 /// two-space indents, `{"projects": []}` when there are none (the listing reads no index, so it has no `completeness`

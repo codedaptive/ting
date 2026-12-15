@@ -4,27 +4,23 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-source-files = { path = "../source-files" }
 graph-data = { path = "../graph-data" }
 tool-protocol = { path = "../tool-protocol" }
 cli-index-report = { path = "../cli-index-report" }
-cli-support = { path = "../cli-support" }
-extract-base = { path = "../extract-base" }
-host-lock = { path = "../host-lock" }
-index = { path = "../index" }
-repo-state-freshness = { path = "../repo-state-freshness" }
-repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
-watcher = { path = "../watcher" }
+cli-support-requests = { path = "../cli-support-requests" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+server-host-exchange = { path = "../server-host-exchange" }
+store-location = { path = "../store-location" }
+tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
-server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+cli-request-fake = { path = "../cli-request-fake" }

@@ -1,0 +1,23 @@
+# cli-index-report
+
+- Status uses one snapshot with sorted counts and parsed languages in reader order: tests/cases/read_status_facts_tests.rs::status_uses_one_snapshot_with_sorted_counts_and_parsed_languages_in_reader_order
+- Counts error is returned without replacement: tests/cases/read_status_facts_tests.rs::counts_error_is_returned_without_replacement
+- Missing index text has title and guidance: tests/cases/render_not_initialized_tests.rs::missing_index_text_has_title_and_guidance
+- Missing index JSON has only ordered fields and newline: tests/cases/render_not_initialized_tests.rs::missing_index_json_has_only_ordered_fields_and_newline
+- Populated index facts are rendered: tests/cases/render_status_json_tests.rs::zut_populated_index_facts_are_rendered
+- Each index state uses the fork name: tests/cases/render_status_json_tests.rs::zut_each_index_state_uses_the_fork_name
+- Absent index facts are explicit nulls: tests/cases/render_status_json_tests.rs::zut_absent_index_facts_are_explicit_nulls
+- Parsed languages are rendered in order before pending changes: tests/cases/render_status_json_tests.rs::parsed_languages_are_rendered_in_order_before_pending_changes
+- Ordered JSON has null mismatch and filters zero kind and language names: tests/cases/render_status_json_tests.rs::ordered_json_has_null_mismatch_and_filters_zero_kind_and_language_names
+- Ordered JSON has mismatch object timestamp and no sidecar label: tests/cases/render_status_json_tests.rs::ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label
+- Unfinished layers add completeness before index state: tests/cases/render_status_json_tests.rs::unfinished_layers_add_completeness_before_index_state
+- Wal size is omitted at zero and warns only past both thresholds: tests/cases/render_status_text_tests.rs::wal_size_is_omitted_at_zero_and_warns_only_past_both_thresholds
+- Rebuild suppresses wal and pending reference warnings and stops after languages: tests/cases/render_status_text_tests.rs::rit_rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_languages
+- Pending references at rest are reported: tests/cases/render_status_text_tests.rs::pending_references_at_rest_are_reported
+- Pending counts determine sync advice before the index lines: tests/cases/render_status_text_tests.rs::pending_counts_determine_sync_advice_before_the_index_lines
+- Ties follow name order and zero rows are hidden: tests/cases/status_details.rs::ties_follow_name_order_and_zero_rows_are_hidden
+- Mismatch warns which worktree owns the index: tests/cases/status_details.rs::rit_mismatch_warns_which_worktree_owns_the_index
+- No sidecar has explicit limited search label: tests/cases/status_details.rs::no_sidecar_has_explicit_limited_search_label
+- Unfinished layers print the completeness line in place of up to date: tests/cases/status_details.rs::unfinished_layers_print_the_completeness_line_in_place_of_up_to_date
+- Copies index facts and preserves all other status fields: tests/cases/with_index_facts_tests.rs::zut_copies_index_facts_and_preserves_all_other_status_fields
+- Absent index facts replace existing facts and stale is not carried: tests/cases/with_index_facts_tests.rs::zut_absent_index_facts_replace_existing_facts_and_stale_is_not_carried

@@ -2,8 +2,8 @@
 //! completeness, its stale files, the folder's own revision when the answer carries `folderRevision`, and the
 //! index states it was read from. An answer that carries none of them, as `parse-check`'s does, gets no lines.
 
-use ::store::{IndexCompletion, LayerId, LayerState};
-use ::tool_support::completeness::{index_state_line, stale_block};
+use ::graph_data::{IndexCompletion, LayerId, LayerState};
+use ::tool_support_state::{index_state_line, stale_block};
 use serde_json::Value;
 
 /// The completeness line when `answer["completeness"]` is an object (`completeness_line`); then one

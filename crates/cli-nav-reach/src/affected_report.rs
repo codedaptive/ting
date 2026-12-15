@@ -9,13 +9,15 @@ use super::collect_affected_tests::collect_affected_tests;
 use super::inbound_file_edges::inbound_file_edges;
 use super::print_affected::print_affected;
 use cli_nav_support::{answer_stale_layer, js_parse_int, warn_rebuild_in_progress, NavArgs};
-use ::cli_support::Glyphs;
-use ::graph::graph::queries::GraphQueryManager;
+use ::cli_support_terminal::Glyphs;
+use ::graph_queries::GraphQueryManager;
 use ::tool_protocol::ProjectHandle;
-use ::shared::{is_test_path, Edge, FileRecord, Node};
+use shared_files::is_test_path;
+use shared_model::{Edge, FileRecord, Node};
 use graph_data::StateRead;
-use ::tool_support::completeness::{stale_files, used_records, Completeness};
-use ::tool_support::queries_shared::mark_edge;
+use tool_support_state::{stale_files, used_records};
+use tool_support_completeness::Completeness;
+use ::tool_support_edges::mark_edge;
 use std::io::Write;
 use std::sync::Arc;
 
@@ -24,7 +26,7 @@ const FAILURE: &str = "Affected analysis failed";
 /// With no `changed` file, writes the info line (nothing under `--quiet`) and stops before `--filter` is read, as
 /// the fork exits there. Otherwise compiles `--filter` before the project is opened (`open`, the server's open
 /// project, never closed here), so a bad pattern fails fast, then writes the rebuild warning on `err` while another
-/// process rebuilds the index in the data folder `folder` names (the one `open` opens), and prints the report (`report`; a read every try of which saw a write is an answer,
+/// process rebuilds the index in the requested data folder (the one `open` opens), and prints the report (`report`; a read every try of which saw a write is an answer,
 /// not an error; under `--quiet` only the entries go to `out`, its other lines to `err`).
 /// Errs with the whole diagnostic: `Invalid --filter pattern "…": …` for a malformed glob,
 /// `Affected analysis failed: …` for a failure to write, open or query.
@@ -34,7 +36,7 @@ pub fn affected_report(
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
-    folder: Option<&str>,
+    rebuilding: &dyn Fn(&std::path::Path) -> bool,
     open: &dyn Fn() -> Result<Arc<dyn ProjectHandle>, String>,
 ) -> Result<(), String> {
     let failure = |error: String| format!("{FAILURE}: {error}");
@@ -58,7 +60,7 @@ pub fn affected_report(
     let is_test = |path: &str| filter.as_ref().map_or_else(|| is_test_path(path), |matches| matches(path));
     let handle = open().map_err(failure)?;
     handle.answer(|project| {
-        warn_rebuild_in_progress(handle.root(), folder, glyphs, err)?;
+        warn_rebuild_in_progress(rebuilding(handle.root()), glyphs, err)?;
         report(project, changed, options, &is_test, glyphs, out, err)
     })
     .map_err(failure)

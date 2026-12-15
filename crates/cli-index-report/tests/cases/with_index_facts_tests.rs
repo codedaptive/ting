@@ -1,7 +1,7 @@
 use crate::render_status_text_tests::facts;
 use cli_index_report::with_index_facts;
-use ::index::{FrameworkChanges, IndexState, IndexStatusFacts};
-use ::shared::IndexHealth;
+use ::index_status::{FrameworkChanges, IndexState, IndexStatusFacts};
+use ::shared_model::IndexHealth;
 
 #[test]
 fn zut_copies_index_facts_and_preserves_all_other_status_fields() {

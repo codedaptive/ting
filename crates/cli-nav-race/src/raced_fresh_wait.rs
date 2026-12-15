@@ -3,10 +3,10 @@
 
 use super::fresh_outcome::FreshOutcome;
 use ::tool_protocol::FreshSyncRace;
-use ::tool_support::checkpoint::wait_for_fresh;
+use ::tool_support_checkpoint::wait_for_fresh;
 use std::time::Duration;
 
-/// `::tool_support::checkpoint::wait_for_fresh` with each sync raced through `race` against the time left that the
+/// `::tool_support_checkpoint::wait_for_fresh` with each sync raced through `race` against the time left that the
 /// wait passes it. A race that is `Done` gives the wait its answer, so a contended lock or files still pending poll
 /// and go again and a failed sync ends the wait with its error; a race `StillRunning` took the time left, so the
 /// wait ends timed out, with that sync's receiver in `settled`. Time comes only from `clock_ms` and passes only

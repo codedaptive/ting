@@ -3,7 +3,7 @@
 //! members, the message never carrying a colour escape.
 
 use cli_nav_answers::guidance_answer;
-use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
+use ::cli_support_terminal::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
 use serde_json::{json, Map, Value};
 
 /// The guidance line as the commands build it: the info glyph painted blue, then the words.

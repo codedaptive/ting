@@ -1,12 +1,9 @@
 //! A CLI-only command answered by the machine server.
-//!
-//! Owed no unit test of its own beyond `command_state_dir_tests`: everything else it does needs a real server,
-//! which the ZITs in crates/tessera/tests/cli run.
 
-use cli_support_server::cli_data_folder;
-use cli_support_server::command_state_dir;
+use crate::cli_data_folder;
+use crate::command_state_dir;
 use ::tool_protocol::CliCommandRequest;
-use ::server_host::control::{ask_cli_command, ControlFailure};
+use server_host_exchange::ControlFailure;
 use std::io::Write;
 
 /// Has the machine server answer `request` and prints its answer: the state dir from `env` (`command_state_dir`,
@@ -17,6 +14,7 @@ use std::io::Write;
 /// request's start (and no first build in progress: that is Ok, the building note on `out`), else `Failed` with the sentence the command prints before it exits 1: the bad state dir value
 /// (server spec rule 43), why the server could not be reached, started or asked (rule 44), or why a write failed.
 pub fn ask_server_command(
+    server: &crate::Server,
     env: &dyn Fn(&str) -> Option<String>,
     request: &CliCommandRequest,
     out: &mut dyn Write,
@@ -24,7 +22,7 @@ pub fn ask_server_command(
 ) -> Result<i32, ControlFailure> {
     let state = command_state_dir(env, err).map_err(ControlFailure::Failed)?;
     let request = CliCommandRequest { folder: cli_data_folder(env), ..request.clone() };
-    let answer = ask_cli_command(&state, &request)?;
+    let answer = (server.command)(&state, &request)?;
     out.write_all(answer.stdout.as_bytes())
         .and_then(|()| out.flush())
         .and_then(|()| err.write_all(answer.stderr.as_bytes()))

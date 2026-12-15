@@ -4,13 +4,14 @@ use std::io::{Read, Write};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 
 use super::context_nudge::context_nudge;
 use super::front_load::front_load;
-use cli_host_frontload::{FrontloadPlan, FrontloadProbes};
+use cli_host_frontload::{FrontloadPlan};
+use cli_hook_api::FrontloadProbes;
 use cli_host_prompts::Gate;
-use super::hook_engine::HookEngine;
+use cli_hook_api::HookEngine;
 use cli_host_prompts::hook_plan;
 
 /// Reads Claude Code's `UserPromptSubmit` payload (`{prompt, cwd, ...}` JSON) from `input` and, for a prompt with

@@ -2,7 +2,7 @@ use cli_index_report::render_status_json;
 use crate::render_status_text_tests::{facts, layer};
 use repo_state_freshness::PendingChangeCounts;
 use graph_data::WorktreeIndexMismatch;
-use store::IndexCompletion;
+use graph_data::IndexCompletion;
 
 #[test]
 fn zut_populated_index_facts_are_rendered() {
@@ -10,9 +10,9 @@ fn zut_populated_index_facts_are_rendered() {
     f.built_with_version = Some("1.6.2".into());
     f.built_with_extraction_version = Some(27);
     f.reindex_recommended = true;
-    f.frameworks_changed = Some(::index::FrameworkChanges { added: vec!["react".into()], removed: vec![] });
-    f.index_state = Some(::index::IndexState::Partial);
-    f.health = ::shared::IndexHealth {
+    f.frameworks_changed = Some(::index_status::FrameworkChanges { added: vec!["react".into()], removed: vec![] });
+    f.index_state = Some(::index_status::IndexState::Partial);
+    f.health = ::shared_model::IndexHealth {
         needs_reindex: vec!["a.rs".into(), "b.rs".into()],
         parse_errors: vec!["c.rs".into()],
     };
@@ -29,10 +29,10 @@ fn zut_populated_index_facts_are_rendered() {
 #[test]
 fn zut_each_index_state_uses_the_fork_name() {
     for (state, name) in [
-        (::index::IndexState::Indexing, "indexing"),
-        (::index::IndexState::Complete, "complete"),
-        (::index::IndexState::Partial, "partial"),
-        (::index::IndexState::Failed, "failed"),
+        (::index_status::IndexState::Indexing, "indexing"),
+        (::index_status::IndexState::Complete, "complete"),
+        (::index_status::IndexState::Partial, "partial"),
+        (::index_status::IndexState::Failed, "failed"),
     ] {
         let mut f = facts();
         f.index_state = Some(state);

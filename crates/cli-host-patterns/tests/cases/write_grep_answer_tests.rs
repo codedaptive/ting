@@ -1,9 +1,10 @@
 use cli_host_patterns::write_grep_answer;
 use graph_data::StateRead;
-use ::store::{IndexCompletion, LayerId, LayerState};
-use tool_grep::grep::result::{GrepGroup, GrepHit, GrepResult};
-use tool_support::folder::PARTIAL_INDEX_SIGN;
-use tool_support::text_search::{GrepError, GrepTruncated};
+use ::graph_data::{IndexCompletion, LayerId, LayerState};
+use tool_grep_index::result::{GrepGroup, GrepHit, GrepResult};
+use tool_support_folder::PARTIAL_INDEX_SIGN;
+use tool_support_hits::GrepError;
+use tool_support_grep::GrepTruncated;
 
 fn state() -> Vec<LayerState> {
     states(IndexCompletion::Complete)

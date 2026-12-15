@@ -2,9 +2,9 @@
 //! code (`<program> blast` and `<program> orphans`; fork blast/extension.ts:59-63 and orphans/extension.ts:61-65, the
 //! same writes), and the last step of `write_xiu_answer` for every Xiu command.
 
-use ::cli_support::write_partial_index_sign;
+use ::cli_support_requests::write_partial_index_sign;
 use ::tool_protocol::ToolResult;
-use ::tool_support::folder::PARTIAL_INDEX_SIGN;
+use ::tool_support_folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 
 /// A last content item that is exactly `PARTIAL_INDEX_SIGN` (`append_partial_index_sign`'s) is the sign; the other

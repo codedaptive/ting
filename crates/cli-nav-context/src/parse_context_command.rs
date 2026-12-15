@@ -4,7 +4,7 @@
 use super::context_args::ContextArgs;
 use super::context_options::context_options;
 use cli_nav_support::{nav_error, parse_nav_args};
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 

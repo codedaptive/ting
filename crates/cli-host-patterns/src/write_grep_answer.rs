@@ -1,17 +1,15 @@
 //! `write_grep_answer`: a grep answer read in one state of the index to the streams and the exit code (fork
 //! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-ting-server rules 53, 54 and 56).
 
-use ::cli_support::write_partial_index_sign;
+use ::cli_support_requests::write_partial_index_sign;
 use graph_data::StateRead;
-use ::store::LayerState;
-use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
-use ::tool_grep::grep::result::GrepResult;
-use ::tool_support::completeness::{
-    completeness_line, index_state_line, stale_file_lines, state_completeness,
-    unsettled_completeness,
-};
-use ::tool_support::handlers::{one_state_json, OneStateAnswer};
-use ::tool_support::text_search::GrepError;
+use ::graph_data::LayerState;
+use ::tool_grep_render::{format_grep_result, grep_result_json, zero_hit_note};
+use ::tool_grep_index::result::GrepResult;
+use tool_support_completeness::completeness_line;
+use tool_support_state::{index_state_line, stale_file_lines, state_completeness, unsettled_completeness};
+use ::tool_support_answers::{one_state_json, OneStateAnswer};
+use ::tool_support_hits::GrepError;
 use std::io::Write;
 
 /// The answer of `read`, the search run in one state of the index, with `stale` the used files that differ on disk.

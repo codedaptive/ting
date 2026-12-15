@@ -3,8 +3,8 @@
 use cli_nav_answers::describe_symbol_node;
 use cli_nav_traversal::CollectedDefinition;
 use cli_nav_traversal::GraphAnswer;
-use ::cli_support::Glyphs;
-use ::shared::Node;
+use ::cli_support_terminal::Glyphs;
+use ::shared_model::Node;
 use std::io::{self, Write};
 
 /// Paints impact titles, descriptions, files, kinds and locations; affected-node names stay plain. An entry in

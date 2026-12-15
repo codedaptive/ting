@@ -1,56 +1,15 @@
-use search_api::SegmentMatch;
-use cli_host_frontload::FrontloadProbes;
-use cli_host_injection::HookAnswer;
-use cli_host_injection::HookEngine;
-use cli_host_injection::HookIndex;
+use cli_hook_fake::{Engine, Probes};
 use cli_host_injection::run_prompt_hook;
-use cli_support::ASCII_GLYPHS;
+use cli_support_terminal::ASCII_GLYPHS;
 use shared::PROGRAM_NAME;
-use std::cell::{Cell, RefCell};
 use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
-struct Probes { initialized: Vec<PathBuf>, subs: Vec<PathBuf>, asked: RefCell<Vec<PathBuf>> }
-impl FrontloadProbes for Probes {
-    fn is_initialized(&self, dir: &Path) -> bool { self.asked.borrow_mut().push(dir.into()); self.initialized.iter().any(|p| p == dir) }
-    fn looks_like_project_root(&self, _: &Path) -> bool { !self.subs.is_empty() }
-    fn find_indexed_subproject_roots(&self, _: &Path) -> Vec<PathBuf> { self.subs.clone() }
-}
-#[derive(Default)]
-struct State { rebuild: RefCell<Vec<bool>>, opens: Cell<usize>, closes: Cell<usize>, names: RefCell<Vec<String>>, queries: RefCell<Vec<String>>, vocab_usable: Cell<bool>, events: RefCell<Vec<&'static str>>, matches: RefCell<Vec<SegmentMatch>>, segment_words: RefCell<Vec<Vec<String>>> }
-struct Engine { state: Rc<State>, open: bool, verified: bool, error: bool, text: String }
-struct Index { state: Rc<State>, verified: bool, error: bool, text: String }
-impl HookEngine for Engine {
-    fn rebuild_in_progress(&self, _: &Path) -> bool {
-        let mut values = self.state.rebuild.borrow_mut();
-        if values.is_empty() { false } else { values.remove(0) }
-    }
-    fn open(&self, _: &Path) -> Option<Box<dyn HookIndex>> {
-        self.state.opens.set(self.state.opens.get() + 1);
-        if !self.open { return None; }
-        Some(Box::new(Index { state: self.state.clone(), verified: self.verified, error: self.error, text: self.text.clone() }))
-    }
-}
-impl HookIndex for Index {
-    fn has_symbol(&self, name: &str) -> bool { self.state.names.borrow_mut().push(name.into()); self.verified }
-    fn explore(&self, query: &str, _: &Path) -> HookAnswer {
-        self.state.queries.borrow_mut().push(query.into());
-        HookAnswer { is_error: self.error, text: self.text.clone() }
-    }
-    fn segment_vocab_usable(&self) -> bool { self.state.events.borrow_mut().push("vocab_usable"); self.state.vocab_usable.get() }
-    fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch> {
-        self.state.segment_words.borrow_mut().push(words.to_vec());
-        self.state.matches.borrow().iter().map(|m| SegmentMatch {
-            name: m.name.clone(), kind: m.kind, file_path: m.file_path.clone(), start_line: m.start_line,
-        }).collect()
-    }
-    fn close(self: Box<Self>) { self.state.events.borrow_mut().push("close"); self.state.closes.set(self.state.closes.get() + 1); }
-}
 fn setup() -> (Probes, Engine) {
-    (Probes { initialized: vec![PathBuf::from("/work")], subs: vec![], asked: RefCell::default() }, Engine {
-        state: Rc::new(State::default()), open: true, verified: false, error: false, text: "result".into(),
-    })
+    let mut probes = Probes::default();
+    probes.initialized.insert("/work".into());
+    probes.workspaces.insert("/work".into());
+    (probes, Engine { text: "result".into(), open: true, ..Default::default() })
 }
 fn run(raw: &str, probes: &Probes, engine: &Engine) -> (i32, String, String) {
     let (mut out, mut err) = (Vec::new(), Vec::new());

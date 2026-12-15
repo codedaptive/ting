@@ -3,13 +3,14 @@
 
 use super::explore_handler_args::explore_handler_args;
 use cli_nav_support::{nav_error, parse_nav_args, warn_rebuild_in_progress};
-use ::cli_support::{ask_server_tool, cli_data_folder};
-use ::cli_support::ControlFailure;
-use ::cli_support::Glyphs;
+use cli_support_requests::ask_server_tool;
+use cli_support_requests::cli_data_folder;
+use ::server_host_exchange::ControlFailure;
+use ::cli_support_terminal::Glyphs;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::tool_support::folder::PARTIAL_INDEX_SIGN;
+use ::tool_support_folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 use std::path::Path;
 
@@ -38,6 +39,7 @@ const FAILURE: &str = "Explore failed";
 /// guidance naming the path; during a first build, the building note and exit 0 instead), a server that cannot be named, reached or asked or cannot open the index (the why on
 /// stderr), a tool error or an I/O failure.
 pub fn explore_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     glyphs: &Glyphs,
@@ -74,12 +76,12 @@ pub fn explore_command(
         &options.positionals,
         options.options.get("--max-files").map(String::as_str),
     );
-    let (answer, root) = match ask_server_tool(&|name| std::env::var(name).ok(), "explore", arguments, &start, err) {
+    let (answer, root) = match ask_server_tool(server, &|name| std::env::var(name).ok(), "explore", arguments, &start, err) {
         Ok(answered) => answered,
         Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_available),
         Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("{FAILURE}: {why}")),
     };
-    if let Err(error) = warn_rebuild_in_progress(&root, cli_data_folder(&|name| std::env::var(name).ok()).as_deref(), glyphs, err) {
+    if let Err(error) = warn_rebuild_in_progress((server.rebuilding)(&root, cli_data_folder(&|name| std::env::var(name).ok()).as_deref()), glyphs, err) {
         return nav_error(glyphs, err, &format!("{FAILURE}: {error}"));
     }
     let sign = if !answer.is_error && answer.content.iter().skip(1).any(|item| item.text == PARTIAL_INDEX_SIGN) {
