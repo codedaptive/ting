@@ -163,9 +163,10 @@ dependencies = [
 name = "builder-admission"
 version = "1.0.0"
 dependencies = [
+ "ccvcslib",
  "shared",
- "shared-git",
  "shared-paths",
+ "vcs-fake",
  "vcs-worktree",
 ]
 
@@ -181,16 +182,20 @@ dependencies = [
  "builder-registry",
  "builder-seed",
  "host-lock",
- "index",
+ "index-changes",
  "index-data",
+ "index-project",
+ "index-sync",
+ "index-types",
  "resolve-store-results",
  "shared",
  "shared-git",
  "shared-paths",
- "store",
+ "store-handle",
+ "store-location",
  "tool-protocol",
  "vcs-worktree",
- "watch-sync",
+ "watch-sync-errors",
 ]
 
 [[package]]
@@ -210,7 +215,8 @@ dependencies = [
  "shared",
  "shared-git",
  "shared-paths",
- "store",
+ "store-handle",
+ "store-location",
  "vcs-worktree",
 ]
 
@@ -222,7 +228,7 @@ dependencies = [
  "host-lock",
  "serde_json",
  "shared",
- "store",
+ "store-location",
 ]
 
 [[package]]
@@ -233,14 +239,21 @@ dependencies = [
  "builder-protocol",
  "builder-queue",
  "host-lock",
- "index",
- "search",
+ "index-sync",
+ "index-types",
+ "search-writer",
  "serde_json",
  "shared",
  "shared-paths",
- "store",
- "watch-sync",
- "watcher",
+ "shared-text",
+ "store-handle",
+ "store-location",
+ "watch-sync-driver",
+ "watch-sync-errors",
+ "watch-sync-hooks",
+ "watcher-bursts",
+ "watcher-events",
+ "watcher-scope",
 ]
 
 [[package]]
@@ -258,16 +271,24 @@ dependencies = [
  "builder-registry",
  "builder-seed",
  "host-lock",
- "index",
  "index-data",
+ "index-overlay",
+ "index-project",
+ "index-sync",
+ "index-types",
  "search",
+ "search-writer",
  "shared",
  "shared-git",
  "shared-paths",
- "store",
+ "store-handle",
+ "store-kit",
+ "store-location",
+ "store-schema",
  "vcs-worktree",
- "watch-sync",
- "watcher",
+ "watch-sync-errors",
+ "watcher-bursts",
+ "watcher-scope",
 ]
 
 [[package]]
@@ -276,10 +297,14 @@ version = "1.0.0"
 dependencies = [
  "builder-folder",
  "builder-registry",
- "index",
+ "graph-api",
  "index-data",
+ "index-overlay",
  "shared",
- "store",
+ "store-handle",
+ "store-kit",
+ "store-location",
+ "store-overlay",
 ]
 
 [[package]]
@@ -293,8 +318,10 @@ dependencies = [
  "builder-registry",
  "shared",
  "shared-git",
- "store",
- "watch-sync",
+ "store-handle",
+ "store-location",
+ "store-wal",
+ "watch-sync-errors",
 ]
 
 [[package]]
@@ -315,28 +342,33 @@ dependencies = [
  "builder-protocol",
  "builder-registry",
  "host-lock",
- "index",
  "index-data",
+ "index-overlay",
  "serde_json",
  "shared",
  "shared-paths",
  "tool-protocol",
- "watch-sync",
+ "watch-sync-errors",
 ]
 
 [[package]]
 name = "builder-process-host"
 version = "1.0.0"
 dependencies = [
- "builder",
+ "builder-holds",
  "builder-process-host",
+ "builder-protocol",
+ "builder-queue",
+ "builder-service",
  "host-lock",
- "index",
+ "index-sync",
  "libc",
  "serde_json",
  "shared",
- "watch-sync",
- "watcher",
+ "shared-paths",
+ "watch-sync-errors",
+ "watch-sync-hooks",
+ "watcher-policy",
 ]
 
 [[package]]
@@ -360,7 +392,8 @@ dependencies = [
  "sha2 0.10.9",
  "shared",
  "shared-paths",
- "watch-sync",
+ "watch-sync-errors",
+ "watch-sync-schedule",
 ]
 
 [[package]]
@@ -379,7 +412,8 @@ dependencies = [
  "sha2 0.10.9",
  "shared",
  "shared-paths",
- "store",
+ "shared-text",
+ "store-location",
  "vcs-fake",
  "vcs-steps",
 ]
@@ -393,11 +427,13 @@ dependencies = [
  "ccvcslib",
  "host-lock",
  "repo-state-git",
- "search",
+ "search-sidecar",
  "serde_json",
  "shared",
  "shared-git",
- "store",
+ "store-handle",
+ "store-kit",
+ "store-location",
 ]
 
 [[package]]
@@ -412,12 +448,14 @@ dependencies = [
  "builder-protocol",
  "builder-queue",
  "builder-service",
- "index",
+ "index-sync",
  "serde_json",
  "shared",
- "store",
- "watch-sync",
- "watcher",
+ "store-handle",
+ "store-location",
+ "watch-sync-errors",
+ "watch-sync-hooks",
+ "watcher-policy",
 ]
 
 [[package]]
@@ -2156,10 +2194,10 @@ name = "extract"
 version = "1.0.0"
 dependencies = [
  "extract-arg-side-effects",
+ "extract-base",
  "extract-check",
  "extract-imports",
  "extract-inline-facts",
- "extract-kernel",
  "extract-language",
  "extract-markup",
 ]
@@ -2170,7 +2208,7 @@ version = "1.0.0"
 dependencies = [
  "extract-xiu",
  "kernel",
- "shared",
+ "shared-model",
  "tree-sitter",
 ]
 
@@ -2179,8 +2217,12 @@ name = "extract-arkts"
 version = "1.0.0"
 dependencies = [
  "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel-grammars",
- "shared",
+ "serde_json",
+ "shared-model",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -2190,9 +2232,8 @@ name = "extract-astro"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-sfc",
  "regex",
- "shared",
+ "shared-model",
  "source-model",
 ]
 
@@ -2200,248 +2241,31 @@ dependencies = [
 name = "extract-base"
 version = "1.0.0"
 dependencies = [
- "extract-base-commonjs",
  "extract-base-context",
- "extract-base-control",
- "extract-base-cpp",
- "extract-base-dart",
- "extract-base-decode",
- "extract-base-javascript",
- "extract-base-lua",
- "extract-base-markup",
- "extract-base-members",
  "extract-base-positions",
- "extract-base-python",
- "extract-base-receivers",
  "extract-base-records",
- "extract-base-rust",
- "extract-base-swift",
- "extract-base-symbols",
- "extract-base-syntax",
- "extract-base-walker",
-]
-
-[[package]]
-name = "extract-base-body"
-version = "1.0.0"
-dependencies = [
- "extract-base-calls",
- "extract-base-context",
- "extract-base-cpp",
- "extract-base-imports",
- "extract-base-members",
- "extract-base-objects",
- "extract-base-positions",
- "extract-base-receivers",
- "extract-base-symbols",
- "extract-base-syntax",
- "extract-base-walker",
+ "extract-golden",
+ "extract-probes",
+ "extract-unit-facts",
  "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-calls"
-version = "1.0.0"
-dependencies = [
- "extract-base-cpp",
- "extract-base-positions",
- "extract-base-receivers",
- "extract-base-syntax",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-commonjs"
-version = "1.0.0"
-dependencies = [
- "shared",
+ "regex",
+ "serde_json",
+ "shared-files",
+ "shared-model",
+ "source-api",
+ "source-files-limits",
+ "source-memory",
  "source-model",
+ "tree-sitter",
+ "tree-sitter-rust",
 ]
 
 [[package]]
 name = "extract-base-context"
 version = "1.0.0"
 dependencies = [
- "extract-base-control",
- "extract-base-cpp",
- "extract-base-markup",
  "extract-base-positions",
- "extract-base-references",
- "extract-base-syntax",
- "kernel",
- "serde_json",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-control"
-version = "1.0.0"
-dependencies = [
- "shared",
-]
-
-[[package]]
-name = "extract-base-cpp"
-version = "1.0.0"
-dependencies = [
- "source-model",
-]
-
-[[package]]
-name = "extract-base-dart"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-positions",
- "extract-base-symbols",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-declarations"
-version = "1.0.0"
-dependencies = [
- "extract-base-body",
- "extract-base-context",
- "extract-base-imports",
- "extract-base-members",
- "extract-base-objects",
- "extract-base-pascal",
- "extract-base-positions",
- "extract-base-symbols",
- "extract-base-syntax",
- "extract-base-variables",
- "extract-base-walker",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-decode"
-version = "1.0.0"
-dependencies = [
- "extract-base-control",
- "kernel",
- "serde_json",
- "shared",
-]
-
-[[package]]
-name = "extract-base-imports"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-positions",
- "extract-base-walker",
- "kernel",
- "shared",
- "source-model",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-inheritance"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-cpp",
- "extract-base-positions",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-javascript"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-positions",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-lua"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-positions",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "shared",
- "source-model",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-markup"
-version = "1.0.0"
-dependencies = [
- "kernel",
- "shared",
- "source-model",
-]
-
-[[package]]
-name = "extract-base-members"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-cpp",
- "extract-base-positions",
- "extract-base-symbols",
- "extract-base-syntax",
- "extract-base-types",
- "kernel",
- "regex",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-objects"
-version = "1.0.0"
-dependencies = [
- "extract-base-calls",
- "extract-base-context",
- "extract-base-positions",
- "extract-base-symbols",
- "extract-base-syntax",
- "kernel",
- "regex",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-pascal"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-markup",
- "extract-base-positions",
- "extract-base-syntax",
- "kernel",
- "regex",
- "shared",
- "source-model",
+ "shared-model",
  "tree-sitter",
 ]
 
@@ -2449,32 +2273,8 @@ dependencies = [
 name = "extract-base-positions"
 version = "1.0.0"
 dependencies = [
- "kernel",
  "tree-sitter",
  "tree-sitter-rust",
-]
-
-[[package]]
-name = "extract-base-python"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-positions",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-receivers"
-version = "1.0.0"
-dependencies = [
- "extract-base-positions",
- "kernel",
- "shared",
- "tree-sitter",
 ]
 
 [[package]]
@@ -2484,179 +2284,24 @@ dependencies = [
  "kernel",
  "regex",
  "serde_json",
- "shared",
+ "shared-files",
+ "shared-model",
+ "shared-text",
  "source-data",
  "source-model",
-]
-
-[[package]]
-name = "extract-base-references"
-version = "1.0.0"
-dependencies = [
- "extract-base-positions",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-rust"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-control",
- "extract-base-positions",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "regex",
- "serde_json",
- "shared",
- "tree-sitter",
- "tree-sitter-rust",
-]
-
-[[package]]
-name = "extract-base-swift"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-positions",
- "extract-base-syntax",
- "extract-base-walker",
- "kernel",
- "regex",
- "serde_json",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-symbols"
-version = "1.0.0"
-dependencies = [
- "extract-base-calls",
- "extract-base-context",
- "extract-base-inheritance",
- "extract-base-markup",
- "extract-base-positions",
- "extract-base-syntax",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-syntax"
-version = "1.0.0"
-dependencies = [
- "extract-base-positions",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-types"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-markup",
- "extract-base-positions",
- "extract-base-syntax",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-variables"
-version = "1.0.0"
-dependencies = [
- "extract-base-context",
- "extract-base-objects",
- "extract-base-positions",
- "extract-base-symbols",
- "extract-base-syntax",
- "kernel",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-base-walker"
-version = "1.0.0"
-dependencies = [
- "extract-base-body",
- "extract-base-commonjs",
- "extract-base-context",
- "extract-base-control",
- "extract-base-declarations",
- "extract-base-imports",
- "extract-base-markup",
- "extract-base-objects",
- "extract-base-pascal",
- "extract-base-positions",
- "extract-base-symbols",
- "extract-base-types",
- "extract-unit-facts",
- "kernel",
- "shared",
- "source-files-limits",
- "source-model",
- "tree-sitter",
- "tree-sitter-pascal",
 ]
 
 [[package]]
 name = "extract-cfml"
 version = "1.0.0"
 dependencies = [
- "extract-cfml-query",
- "extract-cfml-script",
- "extract-cfml-tags",
-]
-
-[[package]]
-name = "extract-cfml-blocks"
-version = "1.0.0"
-dependencies = [
  "extract-base",
- "shared",
-]
-
-[[package]]
-name = "extract-cfml-query"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "kernel-grammars",
- "shared",
- "tree-sitter",
- "tree-sitter-language",
-]
-
-[[package]]
-name = "extract-cfml-script"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "kernel-grammars",
- "shared",
- "tree-sitter",
- "tree-sitter-language",
-]
-
-[[package]]
-name = "extract-cfml-tags"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-cfml-blocks",
- "extract-cfml-query",
- "extract-cfml-script",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel",
  "kernel-grammars",
- "shared",
+ "shared-model",
  "source-files-limits",
  "source-model",
  "tree-sitter",
@@ -2668,10 +2313,11 @@ name = "extract-check"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-preparse-text",
+ "extract-base-positions",
+ "extract-base-records",
  "extract-walkers",
  "kernel",
- "shared",
+ "shared-model",
  "source-files",
  "tree-sitter",
 ]
@@ -2681,9 +2327,12 @@ name = "extract-cobol"
 version = "1.0.0"
 dependencies = [
  "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel-grammars",
  "regex",
- "shared",
+ "shared-model",
  "source-model",
  "tree-sitter",
  "tree-sitter-language",
@@ -2706,38 +2355,25 @@ dependencies = [
 name = "extract-erlang"
 version = "1.0.0"
 dependencies = [
- "extract-erlang-walker",
-]
-
-[[package]]
-name = "extract-erlang-facts"
-version = "1.0.0"
-dependencies = [
  "extract-base",
- "tree-sitter",
- "tree-sitter-erlang",
-]
-
-[[package]]
-name = "extract-erlang-walker"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-erlang-facts",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-golden",
+ "extract-probes",
  "kernel",
- "shared",
+ "serde_json",
+ "shared-model",
  "source-model",
  "tree-sitter",
  "tree-sitter-erlang",
 ]
 
 [[package]]
-name = "extract-fallback"
+name = "extract-golden"
 version = "1.0.0"
 dependencies = [
- "extract-base",
- "kernel",
- "shared",
+ "serde_json",
+ "shared-model",
 ]
 
 [[package]]
@@ -2745,7 +2381,7 @@ name = "extract-imports"
 version = "1.0.0"
 dependencies = [
  "extract-xiu",
- "shared",
+ "shared-model",
  "tree-sitter",
 ]
 
@@ -2755,33 +2391,8 @@ version = "1.0.0"
 dependencies = [
  "extract-xiu",
  "kernel",
- "shared",
+ "shared-model",
  "tree-sitter",
-]
-
-[[package]]
-name = "extract-kernel"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-kernel-errors",
- "extract-preparse-methods",
- "extract-preparse-text",
- "extract-unit-facts",
- "kernel",
- "serde",
- "serde_json",
- "shared",
- "source-files",
- "source-files-limits",
- "source-model",
-]
-
-[[package]]
-name = "extract-kernel-errors"
-version = "1.0.0"
-dependencies = [
- "extract-base",
 ]
 
 [[package]]
@@ -2789,13 +2400,14 @@ name = "extract-language"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-kernel",
+ "extract-base-context",
+ "extract-base-records",
+ "extract-golden",
  "extract-markup",
  "extract-recovery",
  "extract-rust-refs",
- "serde",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -2806,7 +2418,7 @@ dependencies = [
  "jsonc-parser",
  "kernel",
  "regex",
- "shared",
+ "shared-model",
  "source-data",
  "source-model",
 ]
@@ -2817,7 +2429,10 @@ version = "1.0.0"
 dependencies = [
  "extract-astro",
  "extract-base",
+ "extract-base-context",
+ "extract-base-records",
  "extract-cfml",
+ "extract-golden",
  "extract-liquid",
  "extract-mybatis",
  "extract-pascal",
@@ -2825,9 +2440,8 @@ dependencies = [
  "extract-svelte",
  "extract-vue",
  "extract-walkers",
- "serde",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -2838,49 +2452,20 @@ dependencies = [
  "kernel",
  "regex",
  "serde_json",
- "shared",
+ "shared-model",
  "source-model",
-]
-
-[[package]]
-name = "extract-native"
-version = "1.0.0"
-dependencies = [
- "extract-arkts",
- "extract-base",
- "extract-erlang",
- "extract-nix",
- "extract-solidity",
- "serde",
- "serde_json",
- "shared",
 ]
 
 [[package]]
 name = "extract-nix"
 version = "1.0.0"
 dependencies = [
- "extract-nix-walker",
-]
-
-[[package]]
-name = "extract-nix-imports"
-version = "1.0.0"
-dependencies = [
  "extract-base",
- "shared",
- "source-model",
- "tree-sitter",
- "tree-sitter-nix",
-]
-
-[[package]]
-name = "extract-nix-walker"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-nix-imports",
- "shared",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-golden",
+ "extract-probes",
+ "shared-model",
  "source-model",
  "tree-sitter",
  "tree-sitter-nix",
@@ -2890,89 +2475,29 @@ dependencies = [
 name = "extract-objc"
 version = "1.0.0"
 dependencies = [
- "extract-objc-walker",
-]
-
-[[package]]
-name = "extract-objc-names"
-version = "1.0.0"
-dependencies = [
  "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel-grammars",
+ "shared-model",
  "tree-sitter",
  "tree-sitter-language",
-]
-
-[[package]]
-name = "extract-objc-walker"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-objc-names",
- "extract-preparse",
- "shared",
- "tree-sitter",
 ]
 
 [[package]]
 name = "extract-pascal"
 version = "1.0.0"
 dependencies = [
- "extract-pascal-forms",
- "extract-pascal-preparse",
- "extract-pascal-walker",
-]
-
-[[package]]
-name = "extract-pascal-forms"
-version = "1.0.0"
-dependencies = [
  "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel",
- "shared",
- "source-model",
-]
-
-[[package]]
-name = "extract-pascal-preparse"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "tree-sitter",
- "tree-sitter-pascal",
-]
-
-[[package]]
-name = "extract-pascal-walker"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-pascal-preparse",
- "shared",
+ "shared-model",
  "source-model",
  "tree-sitter",
  "tree-sitter-pascal",
-]
-
-[[package]]
-name = "extract-preparse"
-version = "1.0.0"
-dependencies = [
- "extract-preparse-ccpp",
- "extract-preparse-common",
- "extract-preparse-csharp",
- "extract-preparse-kotlin",
- "extract-preparse-methods",
- "extract-preparse-pointers",
- "extract-preparse-text",
-]
-
-[[package]]
-name = "extract-preparse-c"
-version = "1.0.0"
-dependencies = [
- "extract-preparse-common",
- "source-model",
 ]
 
 [[package]]
@@ -2980,30 +2505,15 @@ name = "extract-preparse-ccpp"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-preparse-methods",
- "extract-preparse-text",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-golden",
+ "extract-probes",
  "kernel",
  "regex",
  "serde_json",
- "shared",
+ "shared-model",
  "tree-sitter",
-]
-
-[[package]]
-name = "extract-preparse-common"
-version = "1.0.0"
-dependencies = [
- "regex",
- "source-model",
-]
-
-[[package]]
-name = "extract-preparse-cpp"
-version = "1.0.0"
-dependencies = [
- "extract-preparse-common",
- "regex",
- "source-model",
 ]
 
 [[package]]
@@ -3011,9 +2521,11 @@ name = "extract-preparse-csharp"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-preparse-text",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel",
- "shared",
+ "shared-model",
  "tree-sitter",
 ]
 
@@ -3022,22 +2534,12 @@ name = "extract-preparse-kotlin"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-preparse-text",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel",
- "shared",
+ "shared-model",
  "tree-sitter",
-]
-
-[[package]]
-name = "extract-preparse-methods"
-version = "1.0.0"
-dependencies = [
- "extract-base",
- "extract-preparse-text",
- "kernel",
- "regex",
- "shared",
- "source-model",
 ]
 
 [[package]]
@@ -3048,14 +2550,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "extract-preparse-text"
+name = "extract-probes"
 version = "1.0.0"
 dependencies = [
- "extract-preparse-c",
- "extract-preparse-cpp",
- "regex",
- "shared",
- "source-model",
+ "extract-base-context",
+ "extract-base-positions",
+ "kernel",
+ "shared-model",
+ "tree-sitter",
+ "tree-sitter-nix",
+ "tree-sitter-pascal",
 ]
 
 [[package]]
@@ -3063,10 +2567,8 @@ name = "extract-razor"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-kernel",
- "extract-sfc",
  "regex",
- "shared",
+ "shared-model",
  "source-model",
 ]
 
@@ -3075,46 +2577,23 @@ name = "extract-recovery"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-fallback",
- "extract-kernel",
+ "extract-base-context",
+ "extract-golden",
  "extract-preparse-ccpp",
  "extract-preparse-csharp",
  "extract-preparse-kotlin",
- "extract-preparse-methods",
- "extract-preparse-text",
- "serde",
- "serde_json",
- "shared",
-]
-
-[[package]]
-name = "extract-rust-calls"
-version = "1.0.0"
-dependencies = [
- "extract-base",
  "kernel",
+ "serde_json",
+ "shared-model",
 ]
 
 [[package]]
 name = "extract-rust-refs"
 version = "1.0.0"
 dependencies = [
- "extract-kernel",
- "extract-rust-calls",
- "kernel",
- "shared",
-]
-
-[[package]]
-name = "extract-sfc"
-version = "1.0.0"
-dependencies = [
  "extract-base",
- "extract-kernel",
  "kernel",
- "regex",
- "shared",
- "source-model",
+ "shared-model",
 ]
 
 [[package]]
@@ -3122,8 +2601,13 @@ name = "extract-solidity"
 version = "1.0.0"
 dependencies = [
  "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-golden",
+ "extract-probes",
  "kernel-grammars",
- "shared",
+ "serde_json",
+ "shared-model",
  "source-model",
  "tree-sitter",
  "tree-sitter-language",
@@ -3134,9 +2618,8 @@ name = "extract-svelte"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-sfc",
  "regex",
- "shared",
+ "shared-model",
  "source-model",
 ]
 
@@ -3144,25 +2627,12 @@ dependencies = [
 name = "extract-terraform"
 version = "1.0.0"
 dependencies = [
- "extract-terraform-blocks",
-]
-
-[[package]]
-name = "extract-terraform-blocks"
-version = "1.0.0"
-dependencies = [
  "extract-base",
- "extract-terraform-expressions",
- "shared",
- "tree-sitter",
-]
-
-[[package]]
-name = "extract-terraform-expressions"
-version = "1.0.0"
-dependencies = [
- "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel-grammars",
+ "shared-model",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -3186,8 +2656,11 @@ name = "extract-vbnet"
 version = "1.0.0"
 dependencies = [
  "extract-base",
+ "extract-base-context",
+ "extract-base-positions",
+ "extract-probes",
  "kernel-grammars",
- "shared",
+ "shared-model",
  "source-model",
  "tree-sitter",
  "tree-sitter-language",
@@ -3198,20 +2671,9 @@ name = "extract-vue"
 version = "1.0.0"
 dependencies = [
  "extract-base",
- "extract-sfc",
- "extract-vue-template",
  "kernel",
  "regex",
- "shared",
- "source-model",
-]
-
-[[package]]
-name = "extract-vue-template"
-version = "1.0.0"
-dependencies = [
- "extract-sfc",
- "regex",
+ "shared-model",
  "source-model",
 ]
 
@@ -3220,7 +2682,7 @@ name = "extract-walkers"
 version = "1.0.0"
 dependencies = [
  "extract-arkts",
- "extract-base",
+ "extract-base-context",
  "extract-cfml",
  "extract-cobol",
  "extract-erlang",
@@ -3230,7 +2692,7 @@ dependencies = [
  "extract-solidity",
  "extract-terraform",
  "extract-vbnet",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -3238,7 +2700,7 @@ name = "extract-xiu"
 version = "1.0.0"
 dependencies = [
  "kernel",
- "shared",
+ "shared-model",
  "tree-sitter",
 ]
 
@@ -3739,8 +3201,14 @@ name = "index-build"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "extract-base",
+ "extract-base-context",
+ "extract-language",
+ "graph-api",
+ "graph-data",
  "index-build",
+ "index-clock-api",
+ "index-clock-memory",
+ "index-clock-system",
  "index-data",
  "index-extract",
  "index-frameworks",
@@ -3749,15 +3217,21 @@ dependencies = [
  "index-search",
  "index-stamps",
  "index-status",
+ "index-time",
  "index-types",
  "index-workers",
  "resolve-framework-api",
- "search",
+ "resolve-frameworks",
+ "resolve-store-parallel",
+ "search-writer",
  "shared",
+ "shared-model",
+ "source-api",
  "source-data",
  "source-files",
  "source-model",
- "store",
+ "store-handle",
+ "store-kit",
  "vcs-fake",
 ]
 
@@ -3765,15 +3239,33 @@ dependencies = [
 name = "index-changes"
 version = "1.0.0"
 dependencies = [
- "extract-base",
+ "graph-api",
+ "graph-memory",
  "index-workers",
  "repo-state-candidates",
- "shared",
+ "shared-model",
+ "source-api",
  "source-data",
- "source-files",
- "source-files-limits",
+ "source-memory",
  "source-model",
- "store",
+]
+
+[[package]]
+name = "index-clock-api"
+version = "1.0.0"
+
+[[package]]
+name = "index-clock-memory"
+version = "1.0.0"
+dependencies = [
+ "index-clock-api",
+]
+
+[[package]]
+name = "index-clock-system"
+version = "1.0.0"
+dependencies = [
+ "index-clock-api",
 ]
 
 [[package]]
@@ -3790,9 +3282,13 @@ name = "index-engine"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "extract-language",
+ "graph-api",
+ "graph-data",
  "index-build",
  "index-changes",
  "index-data",
+ "index-extract",
  "index-frameworks",
  "index-git",
  "index-rebind",
@@ -3802,41 +3298,46 @@ dependencies = [
  "index-stamps",
  "index-status",
  "index-sync",
+ "index-time",
  "index-types",
  "repo-state-candidates",
  "resolve-base-snapshot",
  "resolve-base-store",
+ "resolve-frameworks",
+ "resolve-store-parallel",
  "resolve-synthesis",
  "resolve-synthesis-graph",
- "search",
- "serde_json",
+ "search-writer",
  "shared",
+ "shared-model",
+ "source-api",
  "source-data",
  "source-files",
  "source-model",
- "store",
- "watcher",
+ "store-handle",
+ "store-kit",
+ "store-schema",
+ "watcher-bursts",
 ]
 
 [[package]]
 name = "index-extract"
 version = "1.0.0"
 dependencies = [
- "extract",
  "extract-base",
+ "extract-base-records",
+ "graph-api",
+ "graph-memory",
  "index-data",
- "index-extract",
- "index-types",
+ "index-pool-api",
+ "index-time",
  "resolve-base-model",
  "resolve-framework-api",
- "resolve-frameworks",
- "resolve-scope-data",
- "shared",
+ "shared-model",
+ "source-api",
  "source-data",
- "source-files",
- "source-files-limits",
+ "source-memory",
  "source-model",
- "store",
 ]
 
 [[package]]
@@ -3847,6 +3348,7 @@ dependencies = [
  "resolve-framework-api",
  "resolve-frameworks",
  "shared",
+ "shared-model",
  "source-files-limits",
 ]
 
@@ -3855,12 +3357,13 @@ name = "index-git"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "graph-api",
  "graph-data",
+ "graph-memory",
  "serde_json",
  "shared",
  "source-data",
  "source-model",
- "store",
  "vcs-fake",
  "vcs-steps",
 ]
@@ -3880,6 +3383,7 @@ name = "index-overlay"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
+ "graph-api",
  "graph-data",
  "index-changes",
  "index-data",
@@ -3890,16 +3394,22 @@ dependencies = [
  "index-stamps",
  "index-status",
  "index-sync",
+ "index-time",
  "index-types",
- "search",
+ "search-writer",
  "serde_json",
  "shared",
+ "source-api",
  "source-data",
  "source-files",
- "store",
+ "store-handle",
+ "store-kit",
+ "store-overlay",
+ "store-schema",
  "vcs-fake",
  "vcs-steps",
- "watcher",
+ "watcher-bursts",
+ "watcher-scope",
 ]
 
 [[package]]
@@ -3907,6 +3417,18 @@ name = "index-pool"
 version = "1.0.0"
 dependencies = [
  "index-pool",
+]
+
+[[package]]
+name = "index-pool-api"
+version = "1.0.0"
+
+[[package]]
+name = "index-pool-memory"
+version = "1.0.0"
+dependencies = [
+ "index-clock-api",
+ "index-pool-api",
 ]
 
 [[package]]
@@ -3921,19 +3443,27 @@ dependencies = [
  "index-search",
  "index-sync",
  "index-types",
- "search",
+ "search-sidecar",
+ "search-writer",
  "shared",
+ "shared-model",
+ "shared-text",
+ "source-api",
  "source-files",
- "store",
- "watcher",
+ "store-handle",
+ "store-kit",
+ "store-location",
+ "watcher-bursts",
+ "watcher-scope",
 ]
 
 [[package]]
 name = "index-rebind"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "index-data",
- "index-resolution",
  "index-sync",
  "index-types",
  "resolve-base-resurrect",
@@ -3943,52 +3473,55 @@ dependencies = [
  "resolve-jsx-candidates",
  "resolve-store-results",
  "resolve-synthesis-graph",
- "shared",
- "store",
+ "shared-model",
+ "store-types",
 ]
 
 [[package]]
 name = "index-replacement"
 version = "1.0.0"
 dependencies = [
- "extract-base",
- "index-build",
+ "extract-base-context",
+ "graph-api",
+ "graph-memory",
  "index-data",
  "index-extract",
- "index-frameworks",
  "index-sync",
+ "index-time",
  "index-types",
  "index-workers",
  "resolve-base-resurrect",
- "shared",
- "store",
+ "shared-model",
 ]
 
 [[package]]
 name = "index-resolution"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "index-data",
- "index-extract",
  "index-pool",
+ "index-time",
  "index-types",
  "resolve-base-resolver",
  "resolve-base-store",
  "resolve-store-driver",
- "resolve-store-parallel",
+ "resolve-store-results",
  "resolve-synthesis",
  "resolve-synthesis-graph",
- "shared",
- "store",
+ "shared-model",
 ]
 
 [[package]]
 name = "index-search"
 version = "1.0.0"
 dependencies = [
- "search",
- "shared",
- "store",
+ "graph-api",
+ "graph-memory",
+ "search-writer",
+ "shared-model",
+ "store-location",
 ]
 
 [[package]]
@@ -3996,63 +3529,73 @@ name = "index-stamps"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "extract-base",
+ "extract-base-records",
+ "graph-api",
  "graph-data",
+ "graph-memory",
  "index-data",
  "index-frameworks",
  "index-git",
  "index-status",
- "index-types",
  "resolve-base-snapshot",
  "resolve-base-store",
  "serde_json",
- "shared",
+ "shared-text",
  "source-data",
- "store",
 ]
 
 [[package]]
 name = "index-status"
 version = "1.0.0"
 dependencies = [
- "extract-base",
+ "extract-base-records",
+ "graph-api",
+ "graph-memory",
  "index-frameworks",
  "index-git",
  "serde_json",
- "shared",
- "store",
+ "shared-model",
 ]
 
 [[package]]
 name = "index-sync"
 version = "1.0.0"
 dependencies = [
+ "graph-api",
+ "graph-memory",
  "index-data",
  "index-types",
  "resolve-store-results",
  "resolve-synthesis",
  "resolve-synthesis-graph",
- "store",
+ "shared-model",
 ]
+
+[[package]]
+name = "index-time"
+version = "1.0.0"
 
 [[package]]
 name = "index-types"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "extract-base",
+ "extract-base-context",
  "index-data",
  "resolve-store-results",
  "shared-model",
  "source-data",
- "store",
+ "store-kit",
 ]
 
 [[package]]
 name = "index-workers"
 version = "1.0.0"
 dependencies = [
- "index-workers",
+ "index-clock-api",
+ "index-clock-memory",
+ "index-pool-api",
+ "index-pool-memory",
 ]
 
 [[package]]
@@ -11366,14 +10909,20 @@ dependencies = [
 name = "watch-sync-driver"
 version = "1.0.0"
 dependencies = [
- "index-sync",
- "index-types",
+ "index-data",
+ "index-time",
+ "resolve-store-results",
  "shared",
+ "source-files",
  "source-model",
  "watch-sync-driver",
+ "watch-sync-errors",
  "watch-sync-hooks",
  "watch-sync-schedule",
- "watcher",
+ "watcher-bursts",
+ "watcher-events",
+ "watcher-policy",
+ "watcher-runtime",
 ]
 
 [[package]]
@@ -11381,17 +10930,19 @@ name = "watch-sync-errors"
 version = "1.0.0"
 dependencies = [
  "graph-data",
- "persistence-kit",
- "store-kit",
 ]
 
 [[package]]
 name = "watch-sync-hooks"
 version = "1.0.0"
 dependencies = [
- "index-sync",
- "index-types",
- "shared",
+ "index-data",
+ "index-time",
+ "resolve-store-results",
+ "shared-model",
+ "source-api",
+ "source-memory",
+ "watch-sync-errors",
  "watch-sync-metadata",
  "watch-sync-schedule",
  "watcher-policy",
@@ -11401,9 +10952,10 @@ dependencies = [
 name = "watch-sync-metadata"
 version = "1.0.0"
 dependencies = [
- "shared",
+ "shared-model",
+ "source-api",
  "source-data",
- "source-files-limits",
+ "source-memory",
 ]
 
 [[package]]
@@ -11419,17 +10971,17 @@ dependencies = [
 name = "watch-sync-store"
 version = "1.0.0"
 dependencies = [
- "index",
- "search",
+ "index-engine",
+ "index-search",
+ "index-sync",
+ "index-types",
+ "search-writer",
  "shared",
  "source-data",
  "source-files",
  "source-model",
- "store",
- "watch-sync-driver",
+ "store-handle",
  "watch-sync-errors",
- "watch-sync-hooks",
- "watcher",
  "watcher-bursts",
 ]
 
@@ -11493,6 +11045,8 @@ name = "watcher-scope"
 version = "1.0.0"
 dependencies = [
  "shared",
+ "shared-model",
+ "source-api",
  "source-data",
  "source-files",
  "source-model",
