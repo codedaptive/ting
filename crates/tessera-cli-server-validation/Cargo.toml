@@ -24,6 +24,7 @@ name = "server_partial_index_listing"
 path = "tests/server/partial_index_one_listing.rs"
 
 [dependencies]
+server-savings = { path = "../server-savings" }
 server-host-proxy = { path = "../server-host-proxy" }
 cli-botlink-transport = { path = "../cli-botlink-transport" }
 cli-index-maintenance = { path = "../cli-index-maintenance" }

@@ -4,3 +4,5 @@ mod install_command_tests;
 mod test_support;
 #[path = "cases/uninstall_command_tests.rs"]
 mod uninstall_command_tests;
+#[path = "cases/grok.rs"]
+mod grok;

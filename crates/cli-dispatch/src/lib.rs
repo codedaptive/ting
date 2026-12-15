@@ -14,6 +14,7 @@ pub struct Host {
     pub parent_pid: fn() -> u32,
     pub hook: fn(&mut dyn Read, &mut dyn Write) -> i32,
     pub builder: fn(&ServeEnv, Stdin, Stdout, &mut dyn Write) -> i32,
+    pub savings: fn(&Path, std::time::SystemTime, std::time::Duration, &mut dyn FnMut(String, u64)) -> std::io::Result<()>,
     pub daemon: fn(&[String], &ServeEnv, &Glyphs, &mut dyn Write, &mut dyn Write) -> i32,
     pub serve: fn(&[String], &Path, &ServeEnv, bool, &mut dyn BufRead, Stdout, &mut dyn Write) -> i32,
     pub botlink: fn(&[String], &ServeEnv, Option<&Path>, &mut dyn Read, &mut dyn Write) -> i32,

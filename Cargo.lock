@@ -734,6 +734,7 @@ dependencies = [
  "serde_json",
  "server-host-control",
  "server-host-proxy",
+ "server-savings",
  "store",
  "tempfile",
  "tool-protocol",
@@ -837,6 +838,7 @@ dependencies = [
  "cli-nav-support",
  "cli-request-fake",
  "cli-routes",
+ "cli-stats",
  "cli-support-requests",
  "cli-support-server",
  "cli-support-terminal",
@@ -1093,6 +1095,7 @@ name = "cli-host-manifest"
 version = "1.0.0"
 dependencies = [
  "cli-host-harness",
+ "cli-host-json",
  "cli-install-data",
  "host-lock",
  "serde_json",
@@ -1275,7 +1278,6 @@ dependencies = [
  "cli-host-service",
  "cli-install-data",
  "cli-install-fake",
- "serde_json",
  "server-host-proxy",
  "server-host-transport",
  "shared",
@@ -1941,6 +1943,14 @@ dependencies = [
  "cli-support-server",
  "cli-support-terminal",
  "shared",
+]
+
+[[package]]
+name = "cli-stats"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -7990,6 +8000,7 @@ version = "1.0.0"
 dependencies = [
  "chrono",
  "libc",
+ "serde",
  "serde_json",
  "tempfile",
  "tool-protocol",
@@ -8808,6 +8819,7 @@ dependencies = [
  "server-host-daemon",
  "server-host-proxy",
  "server-host-session",
+ "server-savings",
  "shared",
  "shared-git",
  "shared-paths",

@@ -15,3 +15,12 @@
 - A linked log or keys file never receives writes → tests/accounts.rs::links
 - Expired key files are removed without removing recent keys → tests/accounts.rs::expiry
 - A client returning after thirty days starts a new credit history → tests/accounts.rs::returning_after_expiry
+- read_estimates visits both log generations: tests/estimates.rs::both_generations_include_the_endpoints_and_skip_invalid_lines
+- read_estimates includes both time boundaries: tests/estimates.rs::both_generations_include_the_endpoints_and_skip_invalid_lines
+- read_estimates excludes older and future answers: tests/estimates.rs::both_generations_include_the_endpoints_and_skip_invalid_lines
+- read_estimates floors each individual saving at zero: tests/estimates.rs::both_generations_include_the_endpoints_and_skip_invalid_lines
+- read_estimates skips invalid bytes, malformed JSON and incomplete records: tests/estimates.rs::both_generations_include_the_endpoints_and_skip_invalid_lines
+- read_estimates skips invalid timestamps and negative counts: tests/estimates.rs::both_generations_include_the_endpoints_and_skip_invalid_lines
+- read_estimates treats missing logs as empty and creates nothing: tests/estimates.rs::absent_logs_create_nothing_and_disabled_accounts_still_count
+- read_estimates reads real account records with display disabled: tests/estimates.rs::absent_logs_create_nothing_and_disabled_accounts_still_count
+- read_estimates propagates an invalid file error: tests/estimates.rs::invalid_log_file_is_a_read_error

@@ -7,6 +7,11 @@ fn maintenance_receives_only_its_own_arguments_and_returns_its_status() {
     let host = Host {
         parent_pid: || 42,
         hook: |_, _| panic!("unexpected hook"),
+        savings: |_, _, period, visit| {
+            assert_eq!(period.as_secs(), 86400);
+            visit("/repo".into(), 12);
+            Ok(())
+        },
         daemon: |_, _, _, _, _| panic!("unexpected daemon"),
         builder: |_, _, _, _| panic!("unexpected builder"),
         serve: |_, _, _, _, _, _, _| panic!("unexpected server"),
@@ -23,6 +28,7 @@ fn maintenance_receives_only_its_own_arguments_and_returns_its_status() {
     };
     for (words, expected) in [
         ("help uninit", 0), ("init -q", 1), ("sync --color src", 3), ("index src --no-color", 3),
+        ("help stats", 0), ("stats --json --since 24h", 0), ("stats --since junk", 1),
         ("bogus", 1), ("--mcp", 1), ("", 1),
     ] {
         let args = words.split_whitespace().map(String::from).collect();

@@ -28,7 +28,10 @@ pub(super) fn install_harness(
         errors.extend(write_skill(&path, harness, manifest, out).err());
     }
     if mode != InstallMode::Skill {
-        let path = harness.mcp_path(&env.home, &env.cwd, location);
+        let Some(path) = harness.mcp_path(&env.home, &env.cwd, location) else {
+            errors.extend(super::grok::wire_grok(env, ours, manifest, out).err());
+            return (errors, false);
+        };
         let http = port.zip(harness.http_headers());
         let wiring = match http {
             Some((port, _)) => McpWiring::Http { url: format!("http://127.0.0.1:{port}/mcp") },

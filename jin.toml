@@ -89,6 +89,7 @@ roots = [
     "crates/cli-registry",
     "crates/cli-request-fake",
     "crates/cli-routes",
+    "crates/cli-stats",
     "crates/cli-support-help",
     "crates/cli-support-requests",
     "crates/cli-support-server",

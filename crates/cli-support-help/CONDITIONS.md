@@ -11,3 +11,4 @@
 - wrap_words counts Unicode characters at the width boundary: tests/usage.rs::wrapping_counts_characters_and_never_splits_a_word
 - wrap_words moves a word that exceeds the remaining width to the next line: tests/usage.rs::wrapping_counts_characters_and_never_splits_a_word
 - wrap_words keeps whole words at zero width: tests/usage.rs::wrapping_counts_characters_and_never_splits_a_word
+- program_help and command_help_row list stats: tests/usage.rs::program_help_expands_aliases_and_hides_internal_commands

@@ -56,6 +56,12 @@ pub fn uninstall_command(
     let mut failed = Vec::new();
     for item in removal_order(&manifest.items) {
         let removed = match (item.kind, ServiceManager::for_os(env.os)) {
+            (ItemKind::Mcp, _) if item.is_grok_mcp() => {
+                env.system.run("grok", &["mcp", "remove", cli_host_json::NAME]).map(|_| {
+                    let _ = writeln!(out, "removed the ccting entry from Grok Build");
+                    true
+                })
+            }
             (ItemKind::Service, Some(manager)) => remove_service(manager, item, env.system.as_ref(), out),
             (ItemKind::Service, None) => Err(format!("cannot remove the login service {}: this OS has no service manager", item.path.display())),
             _ => remove_item(item, out),

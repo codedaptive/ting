@@ -2,24 +2,22 @@ mod integration {
     use cli_install_fake::{FakeInstallSystem, test_env};
     use cli_host_harness::{Harness, InstallLocation, InstallMode, InstallOptions};
     use cli_host_manifest::InstallManifest;
-    use cli_host_json::NAME;
     use cli_host_wiring::wire_harnesses;
     use ::server_host_proxy::daemon::default_state_dir;
-    use serde_json::{json, Value};
     use shared::test_support::TempDir;
 
     #[test]
     fn zit_only_a_harness_with_headers_picks_a_port_and_registers_the_service() {
         // (os, harnesses, picks a port and registers the service)
         let rows = [
-            ("linux", vec![Harness::Cursor], false),
-            ("windows", vec![Harness::Cursor], false),
-            ("linux", vec![Harness::Claude, Harness::Cursor], true),
+            ("linux", vec![Harness::Grok], false),
+            ("windows", vec![Harness::Grok], false),
+            ("linux", vec![Harness::Claude, Harness::Grok], true),
         ];
         for (os, targets, serves) in rows {
             let t = TempDir::new("wire-harnesses");
             let home = t.join("home");
-            for dir in [".claude", ".cursor"] {
+            for dir in [".claude", ".grok"] {
                 std::fs::create_dir_all(home.join(dir)).unwrap();
             }
             let fake = FakeInstallSystem::new();
@@ -40,8 +38,8 @@ mod integration {
             let errors = wire_harnesses(&opts, &env, &ours, &mut manifest, &mut &b""[..], &mut out);
             let out = String::from_utf8(out).unwrap();
             assert_eq!(errors, Vec::<String>::new(), "{os} {targets:?}");
-            let cursor: Value = serde_json::from_str(&std::fs::read_to_string(home.join(".cursor/mcp.json")).unwrap()).unwrap();
-            assert_eq!(cursor["mcpServers"][NAME], json!({"command": ours.to_str().unwrap(), "args": ["serve", "--mcp"]}), "{os} {targets:?}");
+            assert!(out.contains("grok is not on PATH"));
+            assert!(!home.join(".grok/config.toml").exists());
             let state = default_state_dir(None, &home);
             let calls: Vec<String> = if serves {
                 vec![

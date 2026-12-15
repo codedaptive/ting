@@ -5,22 +5,25 @@
 pub enum Harness {
     Claude,
     Codex,
+    Grok,
+    /// Only old install records can name Cursor.
     Cursor,
 }
 
 impl Harness {
-    pub const ALL: [Harness; 3] = [Harness::Claude, Harness::Codex, Harness::Cursor];
+    pub const ALL: [Harness; 3] = [Harness::Claude, Harness::Codex, Harness::Grok];
 
     /// The harness's name on the command line and in the manifest.
     pub fn id(self) -> &'static str {
         match self {
             Harness::Claude => "claude",
             Harness::Codex => "codex",
+            Harness::Grok => "grok",
             Harness::Cursor => "cursor",
         }
     }
 
-    /// The harness a command-line or manifest id names.
+    /// The harness an active target id names.
     pub fn from_id(id: &str) -> Option<Harness> {
         Harness::ALL.into_iter().find(|harness| harness.id() == id)
     }

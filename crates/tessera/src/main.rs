@@ -8,6 +8,7 @@ fn main() {
             hook: cli_host_server::worktree_hook_command,
             builder: cli_host_server::builder_command,
             daemon: cli_host_server::daemon_command,
+            savings: server_savings::read_estimates,
             botlink: cli_botlink_transport::botlink_command,
             maintenance: cli_index_maintenance::index_maintenance_command,
             serve: |args, cwd, env, interactive, input, output, errors| {

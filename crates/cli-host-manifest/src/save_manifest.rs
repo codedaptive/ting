@@ -25,7 +25,12 @@ pub fn save_manifest(manifest: &InstallManifest) -> Result<(), String> {
 fn item_json(item: &ManifestItem) -> Value {
     let mut object = Map::new();
     object.insert("kind".into(), item.kind.name().into());
-    object.insert("path".into(), item.path.display().to_string().into());
+    if item.is_grok_mcp() {
+        object.insert("name".into(), cli_host_json::NAME.into());
+        object.insert("scope".into(), "user".into());
+    } else {
+        object.insert("path".into(), item.path.display().to_string().into());
+    }
     if let Some(target) = &item.target {
         object.insert("target".into(), target.display().to_string().into());
     }

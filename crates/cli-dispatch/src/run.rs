@@ -20,7 +20,7 @@ use std::io::IsTerminal;
 /// with the process's working directory, environment (`ServeEnv`, with this binary as the index builder's
 /// program), stdio and the tool registry (`cli_registry::tool_registry`), whose tools answer from
 /// the projects' indexes. `daemon` (alias `daemons`)
-/// shows or stops the machine server. `botlink` (also run when the binary is invoked as `<program>-botLink`,
+/// shows or stops the machine server. `stats` reports recorded token savings. `botlink` (also run when the binary is invoked as `<program>-botLink`,
 /// `botlink_argv`) runs one MCP operation against the machine server from the working directory, printing one
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
@@ -91,6 +91,17 @@ fn dispatch_command(
             let (mut stdin, mut stdout) = (std::io::stdin().lock(), std::io::stdout().lock());
             (host.botlink)(args, env, cwd.as_deref(), &mut stdin, &mut stdout)
         },
+        "stats" => {
+            let result = cli_stats::stats(args, |period, visit| {
+                let state = env.state_dir_for_serve(&mut std::io::stderr())?;
+                (host.savings)(&state, std::time::SystemTime::now(), period, visit)
+                    .map_err(|e| format!("cannot read savings in {}: {e}", state.display()))
+            });
+            match result {
+                Ok(report) => { println!("{report}"); 0 }
+                Err(message) => { eprintln!("error: {message}"); 1 }
+            }
+        }
         "daemon" | "daemons" => {
             let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
             (host.daemon)(args, env, &glyphs_for_terminal(), &mut out, &mut err)

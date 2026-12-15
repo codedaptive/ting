@@ -1,5 +1,6 @@
 //! Wire harnesses to the installed server.
 
+mod grok;
 mod http_port;
 mod http_server;
 mod install_harness;

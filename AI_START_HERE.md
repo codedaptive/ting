@@ -13,7 +13,7 @@ Ting indexes a project's symbols by name, with the calls, imports and inheritanc
 index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
 question. It matches names and indexed code words, not meaning. It runs one HTTP server per machine, not one per
 agent: every agent, project and git worktree reaches it over MCP, and the stdio relay is only for clients that need
-it (Cursor, clients that cannot take a URL, and Windows in 1.0.0). Ting is **released**, version `1.0.0`,
+it (Grok Build, clients that cannot take a URL, and Windows in 1.0.0). Ting is **released**, version `1.0.0`,
 for macOS, Linux and Windows. It makes no network call, and version 1.0.0 carries no CodeGraph name on its own things (`ccting`, `.ccting/ccting.db`,
 `~/.local/state/ccting`, `CCTING_*`).
 
@@ -50,13 +50,16 @@ The path that works, the same one the README and `llms.txt` give:
     ccting status                                  # ends with "Index is up to date"
     ccting callers <function>                      # every caller, with file and line
 
+`ccting stats` reports estimated tokens saved per repository and in total over seven days, even when
+the per-answer estimate is hidden. Use `ccting stats --since 24h --json` for the last day in JSON.
+
 - Packages (README, Install): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
   the SHA-256 the formula pins; the curl and Windows installers, which check `checksums.txt` and its minisign
   signature; or a release zip by hand, which the user checks against `checksums.txt`. Building this repository is
   the second way.
 - Once installed, `ccting install` sets the binary up for the user without root: it writes each AI client's MCP
-  entry (HTTP to the one server on the machine for Claude Code and Codex, the stdio relay for Cursor), and registers
-  a login service that keeps that server running (on Windows in 1.0.0 every entry is the stdio relay and no service
+  entry (HTTP to the one server on the machine for Claude Code and Codex, the stdio relay for Grok Build). An HTTP entry
+  also registers a login service that keeps that server running (on Windows in 1.0.0 every entry is the stdio relay and no service
   is registered). `ccting uninstall` removes exactly what
   it placed, the login service included ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
@@ -237,8 +240,8 @@ One Ting server runs per machine and serves MCP over HTTP on `127.0.0.1`, at the
 `~/.local/state/ccting/http-port`. The stdio relay, `ccting serve --mcp`, is one process per session that relays to
 that server or starts it; it is only for clients that need it.
 
-With the user's approval, `ccting install --target <claude|codex|cursor> --mode mcp` writes the entry for you. On
-macOS and Linux it also registers a login service that keeps the server running: on macOS the launchd LaunchAgent
+With the user's approval, `ccting install --target <claude|codex|grok> --mode mcp` writes the entry for you. On
+macOS and Linux an HTTP entry also registers a login service that keeps the server running: on macOS the launchd LaunchAgent
 `com.codedaptive.ccting` (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`), on Linux the systemd user unit
 `ccting.service`. `ccting uninstall` removes both. The entries it writes, which you can also add by hand:
 
@@ -264,9 +267,11 @@ macOS and Linux it also registers a login service that keeps the server running:
     url = "http://127.0.0.1:<port>/mcp"
     env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" = "CODETEAM_SESSION" }
 
-**Cursor** (`~/.cursor/mcp.json`), the stdio relay, since Cursor's config cannot send the session's launch folder.
-Use the same entry for a client that cannot take a URL (Claude Desktop), and for every client on Windows in 1.0.0,
-where install writes it and registers no service:
+**Grok Build** uses the stdio relay. `ccting install --target grok --mode both` places the skill in
+`~/.grok/skills/ccting/SKILL.md` and uses `grok mcp list` and `grok mcp add` for the user entry.
+A `~/.grok` folder alone suffices for the skill. The MCP step requires `grok` on PATH.
+
+For clients that need the stdio relay, including Claude Desktop and Windows clients, the JSON entry is
 
     {
       "mcpServers": {

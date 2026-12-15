@@ -9,16 +9,13 @@ fn install_zit_install_http_entries_and_login_service() {
         let mut f = Fixture::new();
         f.env.os = os;
         f.env.state_dir_var = Some(f.home("server-state").display().to_string());
-        for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
+        for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
         let (code, out, err) = f.install(&["-y", "--mode", mode], "");
         assert_eq!(code, 0, "{os}: {err}");
-        for (path, entry) in [
-            (".claude.json", json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}})),
-            (".cursor/mcp.json", json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]})),
-        ] {
-            let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-            assert_eq!(config["mcpServers"][NAME], entry, "{os} {path}");
-        }
+        assert!(out.contains("grok is not on PATH"));
+        let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
+        let entry = json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}});
+        assert_eq!(config["mcpServers"][NAME], entry, "{os}");
         let codex = read(f.home(".codex/config.toml"));
         assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
         assert!(codex.lines().any(|line| line == "url = \"http://127.0.0.1:47123/mcp\""));
@@ -65,13 +62,11 @@ fn install_zit_install_stop_failure_leaves_http_entry_without_starting_service()
 #[test]
 fn install_zit_install_windows_uses_stdio_without_service() {
     let mut f = Fixture::new(); f.env.os = "windows";
-    for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
+    for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
     let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
     assert_eq!(code, 0, "{err}");
-    for path in [".claude.json", ".cursor/mcp.json"] {
-        let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-        assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}), "{path}");
-    }
+    let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
+    assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}));
     let codex = read(f.home(".codex/config.toml"));
     assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
     assert!(codex.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/ccting").display())));

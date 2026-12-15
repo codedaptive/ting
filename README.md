@@ -342,7 +342,7 @@ wrong definition. `ccting suspects` lists the edges bound that way.
 ## Wire it into your agents
 
 `ccting install` sets Ting up for your user, without root: it writes a skill file, an MCP entry or both for the
-agent harnesses it finds (Claude, Codex, Cursor). A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS) or
+agent harnesses it finds (Claude, Codex, Grok Build). A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS) or
 `/home/linuxbrew/.linuxbrew` (Homebrew on Linux) stays where it is. One anywhere else is copied to `~/.local/bin/ccting`, unless a file install did not place is
 already there, such as the curl installer's link; then install uses the binary where it is and says so.
 `--no-place` always leaves it. The full contract is
@@ -355,7 +355,7 @@ ccting install -y   # -y takes every default; from a build: target/release/cctin
 | Command or option | What it does |
 |---|---|
 | `ccting install` | Copies the binary to `~/.local/bin/ccting` and offers to wire the agent harnesses it finds |
-| `--target <list>` | The harnesses to wire (`claude`, `codex`, `cursor`) instead of the interactive picker |
+| `--target <list>` | The harnesses to wire (`claude`, `codex`, `grok`) instead of the interactive picker |
 | `--mode skill\|mcp\|both` | Write Ting's skill file, wire its MCP server, or both |
 | `--location local` | Write the skill file into this project instead of the home folder (Claude) |
 | `-y` | No prompts: every detected harness, mode both. A run with no terminal does the same |
@@ -368,7 +368,10 @@ What install writes for each harness (the entries are under [MCP](#mcp)):
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/ccting/SKILL.md` (`--location local`: the project's `.claude/skills/ccting/SKILL.md`) | `~/.claude.json` (`--location local`: the project's `.mcp.json`) | HTTP |
 | Codex | `~/.agents/skills/ccting/SKILL.md` | `~/.codex/config.toml` | HTTP |
-| Cursor | `~/.cursor/skills/ccting/SKILL.md` | `~/.cursor/mcp.json` | stdio relay |
+| Grok Build | `~/.grok/skills/ccting/SKILL.md` | `grok mcp add` (user scope) | stdio relay |
+
+`ccting install --target grok` detects a `~/.grok` folder or a `grok` executable on PATH. With only
+the folder, it can install the skill and reports that it skipped MCP.
 
 On Windows every entry is the stdio relay, and no login service is registered.
 
@@ -401,6 +404,7 @@ working directory. Most accept `-j, --json`.
 | `ccting index [path]` | Rebuild the whole index from scratch. `-q, --quiet`, `-v, --verbose`, `-f, --force` |
 | `ccting sync [path]` | Bring the index up to date with the files changed since the last index. `-q, --quiet` |
 | `ccting status [path]` | Files, symbols and edges in the index, and whether it is up to date |
+| `ccting stats [--since 7d] [--json]` | Estimated tokens saved per repository and in total from the server’s savings logs. Defaults to seven days. Use `--since 24h` for the last day. |
 | `ccting checkpoint [path]` | The git state the index reflects (HEAD, a hash of uncommitted changes, files pending). Exit 0 when fresh, 3 when not. `--fresh` syncs first, then reports |
 | `ccting unlock [path]` | Remove a stale lock file that is blocking indexing |
 | `ccting uninit [path]` | Delete the project's `.ccting/` folder. `-f, --force` skips the confirmation |
@@ -473,12 +477,12 @@ The global options `--color` and `--no-color` force or disable ANSI colours; `NO
 
 **One HTTP server per machine.** One Ting server serves every client, project and worktree on the machine. A
 client reaches it with MCP over HTTP on `127.0.0.1`, at the port recorded in `~/.local/state/ccting/http-port`;
-`ccting daemon` shows the server and its URL. On macOS and Linux, `ccting install` registers a login service that
+`ccting daemon` shows the server and its URL. On macOS and Linux, installing an HTTP entry registers a login service that
 keeps the server running: the launchd LaunchAgent `com.codedaptive.ccting`, or the systemd user unit
 `ccting.service`.
 
 **The stdio relay only where a client needs it.** `ccting serve --mcp` is one process per session that relays to the
-same server, or starts it when none is running. Install uses it for Cursor, whose config cannot send the session's
+same server, or starts it when none is running. Install uses it for Grok Build, whose config cannot send the session's
 launch folder, and for every client on Windows in 1.0.0. Use it by hand for a client that cannot take a URL, such as
 Claude Desktop.
 
@@ -510,7 +514,10 @@ url = "http://127.0.0.1:<port>/mcp"
 env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" = "CODETEAM_SESSION" }
 ```
 
-**Cursor** (`~/.cursor/mcp.json`), and by hand any client that cannot take a URL, and every client on Windows:
+**Grok Build** uses `grok mcp list` to check ownership before `grok mcp add ccting -- <path-to-ccting> serve --mcp`.
+Uninstall runs `grok mcp remove ccting` for the recorded entry. Grok manages its own `~/.grok/config.toml`.
+
+For a JSON client that needs the stdio relay, including on Windows, use this entry:
 
 ```json
 {

@@ -7,6 +7,7 @@ fn program_help_expands_aliases_and_hides_internal_commands() {
     assert!(help.contains("\nOptions:\n") && help.contains("\nCommands:\n"));
     assert!(!help.contains("{program}"));
     assert!(help.ends_with('\n') && !help.ends_with("\n\n"));
+    assert!(help.contains(command_help_row("stats").unwrap().0));
     let daemon = command_help_row("daemon").unwrap();
     assert_eq!(command_help_row("daemons").unwrap(), daemon);
     assert!(help.contains(daemon.0));

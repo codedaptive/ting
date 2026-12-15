@@ -19,3 +19,14 @@
 - Unknown option errors: tests/cases/parse_uninstall_args_tests.rs::zut_unknown_option_errors
 - parse_uninstall_args defaults to no help and ignores confirmation flags: tests/cases/parse_uninstall_args_tests.rs::help_and_confirmation_are_independent
 - parse_uninstall_args honors either help spelling with or without confirmation: tests/cases/parse_uninstall_args_tests.rs::help_and_confirmation_are_independent
+- choose_harnesses ignores Cursor and a non-directory .grok: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- choose_harnesses detects a .grok folder without an executable: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- choose_harnesses detects Grok on PATH without a folder: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- choose_harnesses returns one Grok when both signals are present: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- InstallEnv::grok_on_path returns false without a PATH or matching file: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- InstallEnv::grok_on_path ignores non-executable Unix files: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- InstallEnv::grok_on_path accepts an executable for this platform: tests/cases/choose_harnesses_tests.rs::grok_detection_distinguishes_the_folder_from_the_command
+- Harness::mcp_path gives Grok no file to edit: tests/cases/harness_mcp_path_tests.rs::zut_mcp_config_paths_per_harness_and_location
+- Harness::skill_path keeps Grok in the user home even for local installs: tests/cases/harness_skill_path_tests.rs::zut_skill_paths_follow_the_host_map
+- Harness::http_headers gives Grok no HTTP headers: tests/cases/harness_http_headers_tests.rs::zut_each_harness_fills_the_headers_its_own_way
+- Harness::from_id excludes retired Cursor from install targets: tests/cases/parse_install_args_tests.rs::mandatory_values_and_exact_harness_ids
