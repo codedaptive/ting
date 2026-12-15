@@ -4,13 +4,13 @@ use super::builder_write_answer::builder_write_answer;
 use super::builder_write_answer::index_write_event_line;
 use super::builder_write_answer::sync_answer;
 use super::Session;
-use crate::builder::ProjectBuilder;
-use ::builder::SeedOutcome;
+use server_builder_api::ProjectBuilder;
+use ::builder_protocol::SeedOutcome;
 use index_data::{IndexProgress, SyncResult};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
-use ::server_core::projects::{folder_key, OpenProjects};
+use ::server_core_projects::projects::{folder_key, OpenProjects};
 use ::server_core_wire::protocol::ErrorCode;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -59,7 +59,7 @@ impl Session {
         }
         let key = folder_key(root, folder);
         let held_by = || {
-            let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
+            let existing = ::builder_folder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
             writer_lock_held_message(
                 existing.as_ref(),
                 &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE),
@@ -92,7 +92,7 @@ fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
 /// `index_with_progress` and hands `events` each progress report as an `index_write_event_line` as it comes.
 fn builder_write(
     projects: &OpenProjects,
-    builder: &dyn ProjectBuilder,
+    builder: &dyn ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync>,
     op: &str,
     root: &Path,
     folder: Option<&str>,
@@ -119,7 +119,7 @@ fn builder_write(
 /// it is asked to hold it (`ensure_in` anchored at the root itself, in that folder) and the sync is asked once more,
 /// and that second answer stands, a `NotHeld` included. Any other first answer stands as it is.
 fn held_sync(
-    builder: &dyn ProjectBuilder,
+    builder: &dyn ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync>,
     root: &Path,
     folder: Option<&str>,
 ) -> Option<Result<Option<SyncResult>, WatchSyncError>> {

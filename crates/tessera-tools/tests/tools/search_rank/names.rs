@@ -40,7 +40,7 @@ pub(super) fn rit_exact_names_fold_ascii_case_only() {
         .map(|r| r.node.id)
         .collect();
     assert!(found.contains(&"hr-1".to_string()) && found.contains(&"hr-2".to_string()));
-    index.catalog.refresh(&index.store).unwrap();
+    index.catalog.refresh(&index.store, &index.store).unwrap();
     let supplement = |query: &str, catalog| {
         let mut results = vec![Candidate {
             id: "seed".into(),

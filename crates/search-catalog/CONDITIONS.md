@@ -1,0 +1,31 @@
+# search-catalog
+
+- Kinds languages and field filters all have to pass → tests/cases/candidate_filters_admits.rs::kinds_languages_and_field_filters_all_have_to_pass
+- Raw kind unknown alone admits no kind → tests/cases/candidate_filters_admits.rs::raw_kind_unknown_alone_admits_no_kind
+- Raw kind unknown union keeps only listed kinds → tests/cases/candidate_filters_admits.rs::raw_kind_unknown_union_keeps_only_listed_kinds
+- Exact names ignoring ascii case are appended at the best score → tests/cases/exact_name_supplement.rs::exact_names_ignoring_ascii_case_are_appended_at_the_best_score
+- Nothing is added to no results and filters and the cap apply → tests/cases/exact_name_supplement.rs::nothing_is_added_to_no_results_and_filters_and_the_cap_apply
+- Any value found in a lowercased name and in a lowercased path can match → tests/cases/field_filters_can_match.rs::any_value_found_in_a_lowercased_name_and_in_a_lowercased_path_can_match
+- Every admitted node by name in byte order then row order scored one → tests/cases/filter_only_candidates.rs::every_admitted_node_by_name_in_byte_order_then_row_order_scored_one
+- Names within the distance come by distance then name order scored by distance → tests/cases/fuzzy_candidates.rs::names_within_the_distance_come_by_distance_then_name_order_scored_by_distance
+- A short text allows one edit → tests/cases/fuzzy_candidates.rs::a_short_text_allows_one_edit
+- Each name gives five nodes and the limit stops the scan → tests/cases/fuzzy_candidates.rs::each_name_gives_five_nodes_and_the_limit_stops_the_scan
+- Without field filters only the first fifty names are looked up → tests/cases/fuzzy_candidates.rs::without_field_filters_only_the_first_fifty_names_are_looked_up
+- Grades order by grade then name length then row → tests/cases/like_candidates.rs::grades_order_by_grade_then_name_length_then_row
+- Equal grade and length keep row order and exact is case sensitive → tests/cases/like_candidates.rs::equal_grade_and_length_keep_row_order_and_exact_is_case_sensitive
+- An ascii word in no name or qualified run answers nothing at once → tests/cases/like_candidates.rs::an_ascii_word_in_no_name_or_qualified_run_answers_nothing_at_once
+- Filters apply before offset and limit → tests/cases/like_candidates.rs::filters_apply_before_offset_and_limit
+- Equal coverage is ordered by length then name → tests/cases/node_catalog_segment_seed_names.rs::equal_coverage_is_ordered_by_length_then_name
+- A single rare word seeds names shortest first → tests/cases/node_catalog_segment_seed_names.rs::a_single_rare_word_seeds_names_shortest_first
+- A rare word held by one name seeds nothing → tests/cases/node_catalog_segment_seed_names.rs::a_rare_word_held_by_one_name_seeds_nothing
+- A rare word skips single segment names → tests/cases/node_catalog_segment_seed_names.rs::a_rare_word_skips_single_segment_names
+- Multi word and rare word seeds have different caps → tests/cases/node_catalog_segment_seed_names.rs::multi_word_and_rare_word_seeds_have_different_caps
+- A refresh keeps stale seeds but only live names consume the diagnostic limit → tests/cases/node_catalog_segment_seed_names.rs::a_refresh_keeps_stale_seeds_but_only_live_names_consume_the_diagnostic_limit
+- row_id gives insertion order for live ids and None for unknown ids → tests/cases/catalog.rs::live_rows
+- has_lower_name folds ASCII only → tests/cases/catalog.rs::live_rows
+- ordered_live_ids drops absent and duplicate ids before returning row order → tests/cases/catalog.rs::live_rows
+- Empty names and zero limits return no context → tests/cases/catalog.rs::context
+- Context combines case variants once and filters by kind → tests/cases/catalog.rs::context
+- Context adds twenty points only below ten distinct files → tests/cases/catalog.rs::context
+- refresh loads empty, changed and unchanged revisions → tests/cases/catalog.rs::refresh
+- A stale layer fails refresh and preserves the last usable catalog → tests/cases/catalog.rs::refresh

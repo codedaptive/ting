@@ -19,15 +19,13 @@ impl HttpApp for TingHttp {
     type Session = Session;
 
     fn open_session(&self, headers: &[(String, String)]) -> Session {
-        session_for_peers(
-            Some(&peers_from_headers(
-                find_header(headers, "Ccting-Launch-Dir"),
-                find_header(headers, "Ccting-Focus"),
-                find_header(headers, "Ccting-Tools"),
-            )),
-            self.engine.clone(),
-            self.process_tools.as_deref(),
-        )
+        let mut peers = peers_from_headers(
+            find_header(headers, "Ccting-Launch-Dir"),
+            find_header(headers, "Ccting-Focus"),
+            find_header(headers, "Ccting-Tools"),
+        );
+        peers.session = find_header(headers, "Ccting-Session").map(str::to_owned);
+        session_for_peers(Some(&peers), self.engine.clone(), self.process_tools.as_deref())
     }
 
     fn touch(&self) {

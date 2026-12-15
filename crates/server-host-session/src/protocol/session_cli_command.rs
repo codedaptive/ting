@@ -1,5 +1,6 @@
 //! `Session::cli_command`: the `ccting/cliCommand` request.
 
+use tool_protocol::Projects;
 use super::absolute_param::absolute_param;
 use super::absolute_param::first_build_root;
 use super::absolute_param::not_initialized_error;
@@ -7,13 +8,11 @@ use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::Session;
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
-use server_core_projects::DiskRoots;
 use ::project_roots::{nearest_index_root_in, resolve_repo_anchor};
-use ::server_core::projects::folder_key;
+use ::server_core_projects::projects::folder_key;
 use ::server_core_wire::protocol::building_note::building_note;
 use ::tool_protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, FreshSync};
 use ::server_core_wire::protocol::ErrorCode;
-use ::store::location::is_initialized_in;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -60,10 +59,10 @@ impl Session {
         let picked = if command.picks_its_own_index() {
             command.own_index_root(&request)
         } else {
-            if let Some(root) = first_build_root(&request.start, request.start_is_root, request.folder.as_deref()) {
+            if let Some(root) = first_build_root(self.engine.projects.root_probe(), &request.start, request.start_is_root, request.folder.as_deref()) {
                 return first_build_answer(&root);
             }
-            let Some(root) = server_picked_root(&request) else {
+            let Some(root) = server_picked_root(self.engine.projects.root_probe(), &request) else {
                 return Err(not_initialized_error(&request.start));
             };
             Some(root)
@@ -95,18 +94,18 @@ fn first_build_answer(root: &Path) -> Result<Value, (ErrorCode, String, Option<&
 /// `index_root`, after `engine`'s builder is asked to hold it in the folder `folder` keys, under its own repository
 /// anchor (`seed_worktree_index_in`).
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
-    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&DiskRoots, &index_root), Some(&index_root), folder);
+    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(engine.projects.root_probe(), &index_root), Some(&index_root), folder);
     index_root
 }
 
 /// The root the server picks for `request`, in the data folder the request names: `start` itself when
 /// `startIsRoot` and initialized in that folder there (None otherwise: no walk up); without `startIsRoot`, the
 /// nearest index initialized in that folder at or above `start`, None when there is none.
-fn server_picked_root(request: &CliCommandRequest) -> Option<PathBuf> {
+fn server_picked_root(probe: &dyn root_api::RootProbe, request: &CliCommandRequest) -> Option<PathBuf> {
     let folder = request.folder.as_deref();
     if request.start_is_root {
-        is_initialized_in(&request.start, folder).then(|| request.start.clone())
+        probe.initialized(&request.start, folder).then(|| request.start.clone())
     } else {
-        nearest_index_root_in(&DiskRoots, &request.start, folder)
+        nearest_index_root_in(probe, &request.start, folder)
     }
 }

@@ -1,5 +1,5 @@
 use crate::*;
-use search_bm25::Fts5CorpusStats;
+use search_corpus_api::Fts5CorpusStats;
 
 #[test]
 fn the_totals_follow_rebuilds_and_syncs() {

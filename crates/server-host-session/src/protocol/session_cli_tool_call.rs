@@ -1,17 +1,17 @@
 //! `Session::cli_tool_call`: the `ccting/cliToolCall` request.
 
+use tool_protocol::Projects;
 use super::absolute_param::absolute_param;
 use super::absolute_param::first_build_root;
 use super::absolute_param::not_initialized_error;
 use super::Session;
-use server_core_projects::DiskRoots;
 use ::project_roots::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor};
 use ::root_api::RepoAnchor;
-use ::server_core::projects::folder_key;
+use ::server_core_projects::projects::folder_key;
 use ::server_core_wire::protocol::building_note::building_note;
 use ::server_core_wire::protocol::ErrorCode;
 use ::tool_protocol::ToolResult;
-use ::shared_paths::{canonical_path, resolve_path};
+use ::shared_paths::resolve_path;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -44,12 +44,13 @@ impl Session {
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let unnamed = |(code, message)| (code, message, None);
+        let probe = self.engine.projects.root_probe();
         let start = absolute_param(params, "start").map_err(unnamed)?;
         let folder = params.and_then(|params| params.get("folder")).and_then(Value::as_str);
-        if let Some(root) = first_build_root(start, false, folder) {
+        if let Some(root) = first_build_root(probe, start, false, folder) {
             return first_build_result(&root);
         }
-        let Some(index_root) = nearest_index_root_in(&DiskRoots, start, folder) else {
+        let Some(index_root) = nearest_index_root_in(probe, start, folder) else {
             return Err(not_initialized_error(start));
         };
         let mut params = params.cloned().unwrap_or_default();
@@ -64,7 +65,7 @@ impl Session {
                 return Err(not_initialized_error(gate_start));
             }
         }
-        let anchor = cli_call_anchor(&index_root, &index_root, project_path);
+        let anchor = cli_call_anchor(probe, &index_root, &index_root, project_path);
         let key = folder_key(&index_root, folder);
         let mut result =
             self.tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref()).map_err(unnamed)?;
@@ -91,18 +92,18 @@ fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&
 /// nested below the root is. The index is the one picked for the command (server spec rule 39), so that call is
 /// anchored on `index_root` and what is below it, compared as outside git (canonical paths, no common dir). A
 /// path outside both is still refused by the guard, naming the repository anchor's root.
-fn cli_call_anchor(launch_dir: &Path, index_root: &Path, project_path: Option<&str>) -> RepoAnchor {
-    let anchor = resolve_repo_anchor(&DiskRoots, launch_dir);
+fn cli_call_anchor(probe: &dyn root_api::RootProbe, launch_dir: &Path, index_root: &Path, project_path: Option<&str>) -> RepoAnchor {
+    let anchor = resolve_repo_anchor(probe, launch_dir);
     let Some(given) = project_path else {
         return anchor;
     };
     let resolved = resolve_path(&anchor.launch_dir, Path::new(given));
     let index_anchor = RepoAnchor {
         launch_dir: anchor.launch_dir.clone(),
-        root: canonical_path(index_root),
+        root: probe.canonical(index_root),
         common_dir: None,
     };
-    if !is_inside_anchor(&DiskRoots, &anchor, &resolved) && is_inside_anchor(&DiskRoots, &index_anchor, &resolved) {
+    if !is_inside_anchor(probe, &anchor, &resolved) && is_inside_anchor(probe, &index_anchor, &resolved) {
         return index_anchor;
     }
     anchor

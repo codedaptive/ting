@@ -32,7 +32,7 @@ impl SymbolLookupHost for StoreLookupHost {
             limit,
             ..self.options.clone()
         };
-        match search_nodes(&self.graph.store, catalog, reader, query, &options) {
+        match search_nodes(&self.graph.store, &self.graph.store, catalog, reader, query, &options) {
             Ok(results) => results.into_iter().map(|r| r.node).collect(),
             Err(err) => {
                 self.keep_error(err);

@@ -4,13 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 
-[features]
-test-support = []
-
 [dev-dependencies]
+server-tool-fake = { path = "../server-tool-fake" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

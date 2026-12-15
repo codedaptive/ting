@@ -3,15 +3,16 @@
 //! rebuild replacing a base a reader has open, a term in every node, and the `SearchSink` calls. The 20,000-node
 //! measurement is available in release builds with the `measurements` feature.
 
+use search_corpus_api::CorpusRead;
 use ::shared::test_support::TempDir;
 use ::shared::Node;
 use ::shared::NodeKind as K;
 use ::search_writer::SearchSink;
 use ::search_sidecar::search_sidecar_path;
-use ::search_reader::PhraseMatches;
+use ::search_corpus_api::PhraseMatches;
 use ::search_reader::SearchReader;
 use ::search_writer::SearchWriter;
-use ::search_bm25::Fts5CorpusStats;
+use ::search_corpus_api::Fts5CorpusStats;
 
 use crate::project::node;
 

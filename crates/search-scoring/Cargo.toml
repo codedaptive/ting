@@ -4,11 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "pure"
+
 [dependencies]
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
 regex.workspace = true
 search-text = { path = "../search-text" }
-serde_json.workspace = true
-shared = { path = "../shared" }
 
 [dev-dependencies]
-shared = { path = "../shared", features = ["test-support"] }
+search-rows = { path = "../search-rows" }

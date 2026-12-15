@@ -2,7 +2,7 @@
 //! crates/tessera/tests/validation/tools/search_fts5_oracle.rs.
 
 use search_bm25::fts5_bm25;
-use search_bm25::Fts5CorpusStats;
+use search_corpus_api::Fts5CorpusStats;
 use search_bm25::Fts5PhraseInRow;
 use search_bm25::FORK_BM25_WEIGHTS;
 
@@ -38,4 +38,24 @@ fn a_phrase_in_most_rows_gets_the_clamped_idf_and_missing_weights_are_one() {
         tokens: 10,
     };
     close(fts5_bm25(&corpus, &[phrase(6, &[1])], 1, &[]), -1e-6);
+}
+
+#[test]
+fn columns() {
+    let mut row = search_rows::node("one", "two", "three");
+    let columns = search_bm25::node_fts_columns(&row);
+    assert_eq!(columns, ["one", "two", "three::two", "", ""].map(fts_tokens::fts_tokens));
+    row.docstring = Some("four".into());
+    row.signature = Some("five".into());
+    assert_eq!(search_bm25::node_fts_columns(&row),
+        ["one", "two", "three::two", "four", "five"].map(fts_tokens::fts_tokens));
+}
+
+#[test]
+fn frequency() {
+    use search_bm25::fts5_idf;
+    close(fts5_idf(10, 0), 21.0_f64.ln());
+    close(fts5_idf(10, 4), (6.5_f64 / 4.5).ln());
+    close(fts5_idf(10, 5), 1e-6);
+    close(fts5_idf(10, 10), 1e-6);
 }

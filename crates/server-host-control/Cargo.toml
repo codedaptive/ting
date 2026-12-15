@@ -4,13 +4,17 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+builder-protocol = { path = "../builder-protocol" }
+builder-registry = { path = "../builder-registry" }
 index-data = { path = "../index-data" }
 tool-protocol = { path = "../tool-protocol" }
 server-host-exchange = { path = "../server-host-exchange" }
 server-host-launch = { path = "../server-host-launch" }
 server-host-proxy = { path = "../server-host-proxy" }
-builder = { path = "../builder" }
 ccsrv-ipc.workspace = true
 host-lock = { path = "../host-lock" }
 serde_json.workspace = true

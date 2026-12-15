@@ -12,7 +12,7 @@ pub(crate) use tokenization::*;
 use ::search_query::fts_phrases;
 use ::search_bm25::fts5_bm25;
 use ::search_bm25::phrase_column_instances;
-use ::search_bm25::Fts5CorpusStats;
+use ::search_corpus_api::Fts5CorpusStats;
 use ::search_bm25::Fts5PhraseInRow;
 use ::search_bm25::FORK_BM25_WEIGHTS;
 use ::fts_tokens::fts_tokens;

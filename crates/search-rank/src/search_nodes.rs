@@ -5,9 +5,9 @@ use search_api::SearchResult;
 use super::search_limit::SearchLimit;
 use super::search_nodes_core::search_nodes_core;
 use super::search_options::SearchOptions;
-use ::store::Store;
+use graph_api::{CatalogReads, IndexLayer, NodeReads, SegmentVocabReads};
 use search_catalog::NodeCatalog;
-use search_reader::SearchReader;
+use search_corpus_api::CorpusRead;
 
 /// Search the nodes for `query` as the fork does, in its order (design note section 1):
 /// 1. bring `catalog` up to the store (`NodeCatalog::refresh`); parse the query (`parse_query`), its kinds and
@@ -26,14 +26,16 @@ use search_reader::SearchReader;
 /// `reader` so that the caller opens a new one; the error is not returned. Only a failed catalog refresh or a failed
 /// read of the final hits is an error.
 pub fn search_nodes(
-    store: &Store,
+    store: &(impl NodeReads + IndexLayer + CatalogReads),
+    vocabulary: &dyn SegmentVocabReads,
     catalog: &mut NodeCatalog,
-    reader: &mut Option<SearchReader>,
+    reader: &mut Option<impl CorpusRead>,
     query: &str,
     options: &SearchOptions,
 ) -> Result<Vec<SearchResult>, String> {
     search_nodes_core(
         store,
+        vocabulary,
         catalog,
         reader,
         query,

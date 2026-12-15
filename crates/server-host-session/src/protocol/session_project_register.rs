@@ -4,7 +4,7 @@ use super::absolute_param::absolute_param;
 use super::Session;
 use index_data::ProjectKind;
 use ::server_core_wire::protocol::ErrorCode;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -36,9 +36,7 @@ impl Session {
         };
         match builder.register(root, &base.to_string_lossy(), kind) {
             None => internal("the index builder is not running"),
-            Some(Ok(record)) => {
-                serde_json::to_value(record).map_err(|e| (ErrorCode::InternalError, e.to_string(), None))
-            }
+            Some(Ok(record)) => Ok(record),
             Some(Err(
                 WatchSyncError::LockUnavailable(m) | WatchSyncError::Failed(m) | WatchSyncError::NotHeld(m),
             )) => Err((ErrorCode::InternalError, m, None)),

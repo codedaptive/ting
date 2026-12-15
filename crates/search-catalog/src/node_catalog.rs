@@ -1,6 +1,6 @@
 //! `NodeCatalog`: the store's node catalog held in memory for the searches that are not full-text.
 
-use ::store::CatalogNode;
+use ::graph_api::CatalogNode;
 use std::collections::{BTreeMap, HashMap};
 
 /// Every node's catalog columns (`Store::node_catalog_after`) in row order, and the lookups the fork's SQL answers
@@ -47,10 +47,12 @@ impl NodeCatalog {
         self.by_id.get(id).map(|&at| self.rows[at].row_id)
     }
 
+    /// Check a name using ASCII case folding.
     pub fn has_lower_name(&self, name: &str) -> bool {
         self.by_lower_name.contains_key(&name.to_ascii_lowercase())
     }
 
+    /// Retain each live id once in catalog order.
     pub fn ordered_live_ids(&self, ids: Vec<String>) -> Vec<String> {
         let mut ids = ids
             .into_iter()

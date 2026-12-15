@@ -7,7 +7,7 @@ use ::server_core_wire::protocol::server_info;
 use ::server_core_wire::protocol::ErrorCode;
 use super::Session;
 use ::server_core_wire::protocol::PROTOCOL_VERSION;
-use ::server_core::instructions::SERVER_INSTRUCTIONS;
+use ::server_core_wire::instructions::SERVER_INSTRUCTIONS;
 use serde_json::{json, Value};
 
 impl Session {

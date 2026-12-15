@@ -1,17 +1,10 @@
 use project_fake::Table;
 use server_core_tools::protocol::ToolRegistry;
-use tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use tool_protocol::{CliCommandCall, CliCommandRequest};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-/// Answers with its label on stdout.
-struct Labelled(pub &'static str);
-
-impl CliCommand for Labelled {
-    fn answer(&self, _: &CliCommandCall<'_>) -> CliCommandAnswer {
-        CliCommandAnswer { stdout: self.0.to_string(), ..CliCommandAnswer::default() }
-    }
-}
+use server_tool_fake::RequestProbe;
 
 /// The stdout of the command `registry` holds under `name`, or None.
 fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
@@ -41,9 +34,9 @@ fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
 #[test]
 fn a_cli_command_is_registered_by_name_replaced_in_place_and_never_listed() {
     let mut registry = ToolRegistry::new();
-    registry.register_cli_command("callers", Box::new(Labelled("first")));
-    registry.register_cli_command("files", Box::new(Labelled("files")));
-    registry.register_cli_command("callers", Box::new(Labelled("second")));
+    registry.register_cli_command("callers", Box::new(RequestProbe(Some("first"))));
+    registry.register_cli_command("files", Box::new(RequestProbe(Some("files"))));
+    registry.register_cli_command("callers", Box::new(RequestProbe(Some("second"))));
     assert_eq!(answer_of(&registry, "callers").as_deref(), Some("second"));
     assert_eq!(answer_of(&registry, "files").as_deref(), Some("files"));
     assert_eq!(registry.cli_command_names(), ["callers", "files"]);

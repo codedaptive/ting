@@ -23,4 +23,3 @@ Call and session contracts are listed in [tool-protocol](../tool-protocol/CONDIT
 - insert_bounded retains entries up to 256 → tests/contracts/guidance.rs::full_guidance_maps_clear_before_a_new_or_replacement_note
 - insert_bounded clears a full map before a new key → tests/contracts/guidance.rs::full_guidance_maps_clear_before_a_new_or_replacement_note
 - insert_bounded clears a full map before a replacement key → tests/contracts/guidance.rs::full_guidance_maps_clear_before_a_new_or_replacement_note
-- echo creates a tool callable by its supplied name that returns text → ../server-host-session/tests/contracts/calls.rs::an_allowed_tool_runs_and_with_no_allowlist_an_unlisted_tool_runs_too

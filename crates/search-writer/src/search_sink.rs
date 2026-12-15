@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The search sidecar as the builder sees it (design note `search-core-design.md`, "Writer = the builder"). The
 /// tools lane's `SearchWriter` implements it and is the builder's sink; `NoSearchSink` is the sink of a build with no

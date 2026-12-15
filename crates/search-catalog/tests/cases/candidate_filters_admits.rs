@@ -1,7 +1,7 @@
 //! `CandidateFilters::admits`.
 
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use search_catalog::CandidateFilters;
 use search_query::FieldFilters;
 

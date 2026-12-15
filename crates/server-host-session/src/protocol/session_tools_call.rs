@@ -1,5 +1,6 @@
 //! `Session::tools_call`: the one dispatch of a tool call, from MCP `tools/call` or CLI `ccting/cliToolCall`.
 
+use tool_protocol::Projects;
 use super::seed_worktree_index_in::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use ::server_core_wire::protocol::ErrorCode;
@@ -8,7 +9,6 @@ use crate::builder::BuilderFreshSync;
 use ::tool_protocol::SessionCall;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use server_core_projects::DiskRoots;
 use ::project_roots::session_call_guard;
 use ::project_roots::resolve_repo_anchor;
 use ::root_api::RepoAnchor;
@@ -64,7 +64,7 @@ impl Session {
         }
         // The guard gives a path only for a call with an anchor, so `(Ok, None)` does not occur; it is
         // answered as an internal error rather than left to a panic.
-        let answer = match (session_call_guard(&DiskRoots, &args, anchor), anchor) {
+        let answer = match (session_call_guard(self.engine.projects.root_probe(), &args, anchor), anchor) {
             (Err(text), _) => ToolResult::text(text),
             (Ok(_), None) => {
                 let fault = "Internal error: the call guard passed a session with no anchor";
@@ -79,7 +79,7 @@ impl Session {
                 args.insert("projectPath".to_string(), Value::String(spelled));
                 let note = match cli_index_root {
                     Some(root) => {
-                        let root_anchor = resolve_repo_anchor(&DiskRoots, root);
+                        let root_anchor = resolve_repo_anchor(self.engine.projects.root_probe(), root);
                         seed_worktree_index_in(&self.engine, &project_path, &root_anchor, Some(root), hold_folder)
                     }
                     None => seed_worktree_index(&self.engine, &project_path, anchor),
@@ -96,6 +96,10 @@ impl Session {
                     };
                     let builder = self.engine.builder.clone();
                     let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist);
+                    let session = match self.savings.as_deref() {
+                        Some(account) => session.with_savings(account),
+                        None => session,
+                    };
                     let fresh_sync = builder.map(|builder| match cli_index_root {
                         Some(_) => BuilderFreshSync::new_in(builder, hold_folder.map(str::to_string)),
                         None => BuilderFreshSync::new(builder),

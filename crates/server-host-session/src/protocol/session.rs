@@ -1,9 +1,9 @@
 //! One MCP client's session.
 
 use crate::engine::Engine;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
-use ::server_core::focus::session_focus_entries;
+use ::session_focus::focus::session_focus_entries;
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
@@ -24,6 +24,7 @@ pub struct Session {
     pub(super) control_client: bool,
     /// Tools own the stored type; the session owns its lifetime, independently of the shared engine.
     pub(super) session_state: Mutex<Option<Box<dyn Any + Send + Sync>>>,
+    pub(super) savings: Option<Box<dyn tool_protocol::SavingsSession>>,
     pub(super) engine: Arc<Engine>,
 }
 
@@ -35,12 +36,24 @@ impl Session {
     /// It is not a control session, so `ccting/indexWrite`, `ccting/cliToolCall` and `ccting/cliCommand`
     /// are refused; `with_control_client` makes it one.
     pub fn shared(anchor: Option<RepoAnchor>, focus: &[String], engine: Arc<Engine>) -> Session {
+        Self::for_client(anchor, focus, engine, None, false)
+    }
+
+    /// Open one account for this connection using the client settings from its handshake.
+    pub fn for_client(
+        anchor: Option<RepoAnchor>,
+        focus: &[String],
+        engine: Arc<Engine>,
+        key: Option<&str>,
+        enabled: bool,
+    ) -> Self {
         Session {
             anchor,
             focus: session_focus_entries(focus),
             allowlist: ToolAllowlist::default(),
             control_client: false,
             session_state: std::sync::Mutex::new(None),
+            savings: engine.savings.as_ref().map(|open| open(key, enabled)),
             engine,
         }
     }

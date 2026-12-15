@@ -1,7 +1,7 @@
 //! The cheap gate that keeps reads of an open, held index off the builder's request pipe.
 
-use vcs_worktree::root_by_stat;
-use crate::builder::ProjectBuilder;
+use tool_protocol::Projects;
+use server_builder_api::ProjectBuilder;
 use crate::engine::Engine;
 use ::host_lock::writer::writer_pid_path_in;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
@@ -13,7 +13,7 @@ use std::path::Path;
 /// git entry below the selected index, requires the builder even if that index is already open and held.
 pub(super) fn needs_builder_ensure(
     engine: &Engine,
-    builder: &dyn ProjectBuilder,
+    builder: &dyn ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync>,
     project_path: &Path,
     selected: Option<&Path>,
     folder: Option<&str>,
@@ -27,6 +27,6 @@ pub(super) fn needs_builder_ensure(
     if writer_pid_path_in(root, folder, REBUILD_LOCK_FILE).exists() {
         return true;
     }
-    root_by_stat(&shared_git::default_vcs(), project_path)
+    engine.projects.root_probe().marker_root(project_path)
         .is_some_and(|git_root| git_root.as_path() != root && git_root.starts_with(root))
 }

@@ -1,5 +1,6 @@
 mod fixture;
 mod cases {
+    mod catalog;
     mod candidate_filters_admits;
     mod exact_name_supplement;
     mod field_filters_can_match;

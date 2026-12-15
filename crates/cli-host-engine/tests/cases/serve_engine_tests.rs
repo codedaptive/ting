@@ -1,6 +1,6 @@
 use tool_protocol::Projects;
 use cli_host_engine::serve_engine;
-use ::server_host::builder::test_builder::RecordingBuilder;
+use server_builder_fake::RecordingBuilder;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use std::sync::Arc;

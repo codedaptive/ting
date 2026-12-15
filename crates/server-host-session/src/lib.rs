@@ -3,5 +3,5 @@
 pub mod engine;
 pub mod protocol;
 
-use server_host_builder::builder;
+pub mod builder;
 use server_host_maintenance::maintenance;

@@ -4,7 +4,7 @@ use cli_host_layers::{catch_up_layers, layer_bases};
 use ::builder::{read_layer_currency, CatchUpOutcome};
 use ::builder::registry::project_layer_of;
 use ::index::overlay::OverlayCurrency;
-use ::server_host::builder::ProjectBuilder;
+use ::server_builder_api::ProjectBuilder;
 use ::server_host::engine::Engine;
 use ::server_host::pinned_open::root_is_pinned;
 use ::server_core::projects::OpenProjects;
@@ -35,7 +35,7 @@ use std::time::Duration;
 pub fn serve_engine(
     registry: impl Into<Arc<ToolRegistry>>,
     idle: Option<Duration>,
-    builder: Option<Arc<dyn ProjectBuilder>>,
+    builder: Option<Arc<dyn ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync>>>,
     state_dir: &Path,
 ) -> Engine {
     let state = state_dir.to_path_buf();

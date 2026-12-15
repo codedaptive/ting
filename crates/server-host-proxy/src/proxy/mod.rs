@@ -34,10 +34,30 @@ pub fn reach_server(
     replace_older: &dyn Fn(bool) -> bool,
     start: &dyn Fn(&ServerPaths) -> std::io::Result<()>,
 ) -> Result<LocalStream, ReachFailure> {
-    ccsrv_relay::reach_server(&TING, state_dir, version, hello_line, replace_older, start)
+    let hello = client_settings(hello_line);
+    ccsrv_relay::reach_server(&TING, state_dir, version, &hello, replace_older, start)
 }
 
 /// Starts `<this program> serve --mcp` detached as the Ting server of `paths` (`ccsrv_relay::spawn_detached_server`).
 pub fn spawn_detached_server(paths: &ServerPaths) -> std::io::Result<()> {
     ccsrv_relay::spawn_detached_server(&TING, paths, &["serve", "--mcp"])
+}
+
+/// Capture client settings before crossing into a server shared by unrelated launchers.
+fn client_settings(line: &str) -> String {
+    let key = std::env::var("CODETEAM_SESSION").ok().filter(|s| !s.is_empty());
+    let enabled = std::env::var("CCTING_TOKENS_SAVED").as_deref() == Ok("1");
+    if key.is_none() && !enabled {
+        return line.to_owned();
+    }
+    let Ok(mut hello) = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(line) else {
+        return line.to_owned();
+    };
+    if let Some(key) = key {
+        hello.insert("session".into(), key.into());
+    }
+    if enabled {
+        hello.insert("savingsLine".into(), true.into());
+    }
+    serde_json::Value::Object(hello).to_string()
 }

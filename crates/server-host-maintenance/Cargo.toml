@@ -4,12 +4,15 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-server-host-builder = { path = "../server-host-builder" }
-builder = { path = "../builder" }
+builder-protocol = { path = "../builder-protocol" }
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+server-builder-api = { path = "../server-builder-api" }
+server-builder-fake = { path = "../server-builder-fake" }
 shared = { path = "../shared", features = ["test-support"] }
-watch-sync = { path = "../watch-sync" }

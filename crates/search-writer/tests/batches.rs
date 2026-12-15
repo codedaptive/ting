@@ -3,7 +3,7 @@ use persistence_kit::{SchemaDeclaration, Storage};
 use search_sidecar::{base_path, delta_path, search_sidecar_path, sidecar_storage, SEARCH_KIT_ID};
 use search_writer::{SearchSink, SearchWriter};
 use shared::test_support::TempDir;
-use store::location::DATABASE_FILENAME;
+use store_location::DATABASE_FILENAME;
 
 #[test]
 fn only_writes_create_the_sidecar_and_only_commit_creates_the_delta() {

@@ -5,6 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+server-builder-api = { path = "../server-builder-api" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+server-host-builder = { path = "../server-host-builder" }
 tool-support-project = { path = "../tool-support-project" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
@@ -20,11 +23,12 @@ server-host = { path = "../server-host" }
 tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
+server-builder-fake = { path = "../server-builder-fake" }
+builder-protocol = { path = "../builder-protocol" }
 graph-data = { path = "../graph-data" }
 project-fake = { path = "../project-fake" }
 index-data = { path = "../index-data" }
 serde_json.workspace = true
-server-host = { path = "../server-host", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

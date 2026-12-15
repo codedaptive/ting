@@ -2,7 +2,6 @@
 
 use super::open_projects_folder_key::folder_key;
 use super::OpenProjects;
-use vcs_worktree::canonical_with_missing_tail;
 use std::path::{Path, PathBuf};
 
 impl OpenProjects {
@@ -14,7 +13,7 @@ impl OpenProjects {
     /// index inside `work`, so no call reads it half-written or holds it open: for `uninit` spec rule 40 asks for
     /// this, for `index` it is the server's own choice, keeping a rebuild off a held index.
     pub fn release_fenced_in<T>(&self, root: &Path, folder: Option<&str>, work: impl FnOnce() -> T) -> T {
-        let canonical = canonical_with_missing_tail(root);
+        let canonical = self.probe.canonical(root);
         let key = folder_key(&canonical, folder);
         self.table.lock().unwrap_or_else(|e| e.into_inner()).fences.push((canonical.clone(), key.clone()));
         let _fence = Fence { projects: self, root: canonical, key };

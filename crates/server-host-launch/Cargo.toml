@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
 server-host-proxy = { path = "../server-host-proxy" }
 ccsrv-daemon.workspace = true

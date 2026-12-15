@@ -1,4 +1,5 @@
-use crate::fixture::{catalog, node};
+use crate::fixture::catalog;
+use search_rows::node;
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|w| w.to_string()).collect()
@@ -69,10 +70,9 @@ fn multi_word_and_rare_word_seeds_have_different_caps() {
 #[test]
 fn a_refresh_keeps_stale_seeds_but_only_live_names_consume_the_diagnostic_limit() {
     use search_catalog::NodeCatalog;
-    use shared::test_support::TempDir;
-    use store::{Store, StoreBatch};
-    let dir = TempDir::new("refresh-vocabulary");
-    let store = Store::open_writer(&dir.join("ccting.db")).unwrap();
+    use graph_api::{FileWrites, StoreBatch};
+    let store = graph_memory::MemoryGraph::default();
+    let vocabulary = search_fixture::Vocabulary::default();
     let nodes = [
         node("a", "WidgetBox", "gone.rs"),
         node("b", "WidgetFactory", "live.rs"),
@@ -85,12 +85,13 @@ fn a_refresh_keeps_stale_seeds_but_only_live_names_consume_the_diagnostic_limit(
             references: &[],
         })
         .unwrap();
+    vocabulary.write_batch(&StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
     let mut cat = NodeCatalog::default();
     let query = words(&["widget"]);
-    cat.refresh(&store).unwrap();
+    cat.refresh(&store, &vocabulary).unwrap();
     assert_eq!(cat.segment_candidate_names(&query, 1), ["WidgetBox"]);
     store.delete_file_rows("gone.rs").unwrap();
-    cat.refresh(&store).unwrap();
+    cat.refresh(&store, &vocabulary).unwrap();
     assert_eq!(
         cat.segment_seed_names(&query),
         ["WidgetBox", "WidgetFactory"]

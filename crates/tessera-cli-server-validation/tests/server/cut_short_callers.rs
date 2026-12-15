@@ -11,7 +11,8 @@ use ::search_writer::SearchWriter;
 use server_core_projects::DiskRoots;
 use ::project_roots::resolve_repo_anchor;
 use ::server_core_projects::projects::OpenProjects;
-use ::server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use builder_protocol::EnsureOutcome;
+use ::server_builder_api::ProjectBuilder;
 use ::server_host_session::engine::Engine;
 use ::server_host_session::protocol::Session;
 use ::store::location::database_path;
@@ -23,12 +24,12 @@ use crate::Client;
 
 struct BuildingBuilder(PathBuf);
 
-impl ProjectBuilder for BuildingBuilder {
-    fn ensure(&self, _project_path: &Path, _anchor_root: &Path) -> ProjectEnsureOutcome {
-        ProjectEnsureOutcome::Building { root: self.0.clone() }
+impl ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync> for BuildingBuilder {
+    fn ensure(&self, _project_path: &Path, _anchor_root: &Path) -> EnsureOutcome {
+        EnsureOutcome::Building { root: self.0.to_string_lossy().into_owned() }
     }
 
-    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, _folder: Option<&str>) -> ProjectEnsureOutcome {
+    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, _folder: Option<&str>) -> EnsureOutcome {
         self.ensure(project_path, anchor_root)
     }
 

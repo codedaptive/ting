@@ -2,7 +2,6 @@
 
 pub use ccsrv_daemon::supervise;
 pub use ccsrv_ipc as local_ipc;
-pub use server_host_builder::builder;
 pub use server_host_control::control;
 pub use server_host_daemon::daemon;
 pub use server_host_hook::hook;

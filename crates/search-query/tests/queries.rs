@@ -1,6 +1,6 @@
 //! The public query grammar and the filters search applies before paging.
 use search_query::*;
-use shared::{Language, NodeKind};
+use shared_model::{Language, NodeKind};
 
 #[test]
 fn kinds_keep_order_and_repeats_and_language_aliases_fold_case() {

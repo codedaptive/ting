@@ -2,7 +2,7 @@
 
 use super::window_state::WindowState;
 use super::{last_window_record, LastCall, MaintenanceClock, MaintenanceWindow};
-use crate::builder::ProjectBuilder;
+use builder_protocol::MaintenanceReport;
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
 
@@ -10,13 +10,13 @@ impl MaintenanceWindow {
     /// Captures the current start time and recovers the last parseable record's finish, if any.
     pub fn new(
         state_dir: &Path,
-        builder: Arc<dyn ProjectBuilder>,
+        run: impl Fn() -> Option<Result<MaintenanceReport, String>> + Send + Sync + 'static,
         clock: MaintenanceClock,
         last_call: Arc<LastCall>,
     ) -> MaintenanceWindow {
         MaintenanceWindow {
             state_dir: state_dir.to_path_buf(),
-            builder,
+            run: Box::new(run),
             started_at: clock(),
             clock,
             last_call,

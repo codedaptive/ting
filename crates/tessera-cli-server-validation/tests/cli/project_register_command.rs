@@ -12,7 +12,7 @@ use ::cli_support_terminal::ASCII_GLYPHS;
 use ::server_core_projects::projects::OpenProjects;
 use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host_builder::builder::BuilderOnDemand;
+use server_host_builder::BuilderOnDemand;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 use std::path::{Path, PathBuf};

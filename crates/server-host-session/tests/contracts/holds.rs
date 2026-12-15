@@ -1,17 +1,16 @@
-use super::fixture::{assert_text, call, ensures, fresh, marker, HANDLER_TEXT};
+use super::fixture::{assert_text, call, ensures, fresh, HANDLER_TEXT};
 use super::harness::Harness;
 use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use serde_json::{json, Value};
-use server_host_builder::builder::ProjectEnsureOutcome;
+use builder_protocol::EnsureOutcome;
 use shared::test_repo::{init_repo, TempDir};
 
 #[test]
 fn sessions_share_the_hold_until_it_is_lost_or_the_project_is_released() {
     let tmp = TempDir::new("ensure-first-open");
     let root = init_repo(&tmp.join("repo"));
-    marker(&root);
     let h = Harness::new(&root, Some(&root));
-    h.outcome(ProjectEnsureOutcome::Ready { root: root.clone() });
+    h.outcome(EnsureOutcome::Ready { root: root.to_string_lossy().into_owned() });
     *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
 
     // A pushed hold is not enough: the server must first have opened the selected index itself.
@@ -46,13 +45,13 @@ fn sessions_share_the_hold_until_it_is_lost_or_the_project_is_released() {
 fn a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold() {
     let tmp = TempDir::new("ensure-rebuild-stat");
     let root = init_repo(&tmp.join("repo"));
-    marker(&root);
     let h = Harness::new(&root, Some(&root));
-    h.outcome(ProjectEnsureOutcome::Ready { root: root.clone() });
+    h.outcome(EnsureOutcome::Ready { root: root.to_string_lossy().into_owned() });
     *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
     assert_text(call(&h.session, &root), HANDLER_TEXT);
+    std::fs::create_dir_all(writer_pid_path(&root, REBUILD_LOCK_FILE).parent().unwrap()).unwrap();
     std::fs::write(writer_pid_path(&root, REBUILD_LOCK_FILE), b"not a decoded lock").unwrap();
-    h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
+    h.outcome(EnsureOutcome::Building { root: root.to_string_lossy().into_owned() });
     // The selected index is at the Building root, so the call answers from it (spec rule 56).
     assert_text(call(&h.session, &root), HANDLER_TEXT);
     assert_eq!(ensures(&h.builder).len(), 2);
@@ -63,7 +62,7 @@ fn a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_hold()
 fn pinned_lifecycle() {
     use super::fixture::engine;
     use server_core_tools::protocol::ToolRegistry;
-    use server_host_builder::builder::test_builder::RecordingBuilder;
+    use server_builder_fake::RecordingBuilder;
     use std::sync::Arc;
 
     let tmp = TempDir::new("pin");
@@ -74,10 +73,10 @@ fn pinned_lifecycle() {
     assert!(!engine.is_pinned_open(root));
     let builder = Arc::new(RecordingBuilder::default());
     let engine = engine.with_builder(builder.clone());
-    *builder.outcome.lock().unwrap() = ProjectEnsureOutcome::Building { root: root.clone() };
+    *builder.outcome.lock().unwrap() = Some(EnsureOutcome::Building { root: root.to_string_lossy().into_owned() });
     assert!(engine.open_pinned(root).unwrap_err().contains(&root.display().to_string()));
     assert!(engine.projects.roots().is_empty());
-    *builder.outcome.lock().unwrap() = ProjectEnsureOutcome::Ready { root: root.clone() };
+    *builder.outcome.lock().unwrap() = Some(EnsureOutcome::Ready { root: root.to_string_lossy().into_owned() });
     engine.open_pinned(root).unwrap();
     assert_eq!(ensures(&builder), vec![format!("ensure {} {}", root.display(), root.display()); 2]);
     assert!(!engine.is_pinned_open(root));

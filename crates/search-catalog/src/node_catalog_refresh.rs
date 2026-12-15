@@ -1,9 +1,8 @@
 //! `NodeCatalog::refresh`.
 
 use super::node_catalog::NodeCatalog;
-use ::store::CatalogNode;
-use ::store::SegmentVocabReads;
-use ::store::Store;
+use ::graph_api::CatalogNode;
+use graph_api::{CatalogReads, IndexLayer, SegmentVocabReads};
 use std::collections::BTreeMap;
 
 /// Nodes read per `node_catalog_after` page: large enough that a 200k-node index is 40 reads, small enough that a
@@ -19,7 +18,7 @@ impl NodeCatalog {
     /// (`load_segment_vocab`). The store's pages are separate reads, so the revision is read before the first page
     /// and after the vocabulary's last, and the read is repeated while it moved (at most three times; then an error,
     /// and the catalog keeps its old rows and vocabulary).
-    pub fn refresh(&mut self, store: &Store) -> Result<(), String> {
+    pub fn refresh(&mut self, store: &(impl IndexLayer + CatalogReads), vocabulary: &dyn SegmentVocabReads) -> Result<(), String> {
         let current = revision(store)?;
         if self.revision == Some(current) {
             return Ok(());
@@ -27,7 +26,7 @@ impl NodeCatalog {
         let mut before = current;
         for _ in 0..ATTEMPTS {
             let rows = all_pages(store)?;
-            let vocab = load_segment_vocab(store)?;
+            let vocab = load_segment_vocab(vocabulary)?;
             let after = revision(store)?;
             if after == before {
                 *self = NodeCatalog::from_rows(rows, vocab, Some(after));
@@ -41,14 +40,14 @@ impl NodeCatalog {
     }
 }
 
-fn revision(store: &Store) -> Result<u64, String> {
+fn revision(store: &dyn IndexLayer) -> Result<u64, String> {
     store
         .revision()
         .map_err(|err| format!("node catalog: reading the revision: {err}"))
 }
 
 /// Every catalog row, in row order.
-fn all_pages(store: &Store) -> Result<Vec<CatalogNode>, String> {
+fn all_pages(store: &dyn CatalogReads) -> Result<Vec<CatalogNode>, String> {
     let mut rows: Vec<CatalogNode> = Vec::new();
     loop {
         let after = rows.last().map_or(0, |row| row.row_id);

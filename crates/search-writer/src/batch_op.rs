@@ -1,7 +1,7 @@
 //! `BatchOp`: one call a sync batch holds until `commit`.
 
 use super::search_writer::SearchWriter;
-use ::shared::Node;
+use ::shared_model::Node;
 use search_sidecar::read_search_meta;
 use std::collections::HashMap;
 
@@ -50,10 +50,10 @@ impl SearchWriter {
 
     /// Inside a batch: the file at `path` now holds exactly `nodes`. The call is held, one node per id
     /// (`unique_nodes`), and `commit` replays it (`replay_batch`): the file's earlier live nodes, and any live node
-    /// with one of these ids, are retired; each node is posted in the delta tier under `store::node_search_tokens`,
+    /// with one of these ids, are retired; each node is posted in the delta tier under `graph_data::node_search_tokens`,
     /// recorded in `search_docs` under `path`, and counted in the live corpus totals. Nothing is written here, so a
     /// failure in that work surfaces at `commit`.
-    pub fn replace_file(&mut self, path: &str, nodes: &[::shared::Node]) -> Result<(), String> {
+    pub fn replace_file(&mut self, path: &str, nodes: &[::shared_model::Node]) -> Result<(), String> {
         if self.batch.is_none() {
             return Err("search sidecar: replace_file outside begin/commit".to_string());
         }

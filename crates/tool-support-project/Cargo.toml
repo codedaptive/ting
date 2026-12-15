@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+search-project-names = { path = "../search-project-names" }
+search-corpus-api = { path = "../search-corpus-api" }
 root-api = { path = "../root-api" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 shared-git = { path = "../shared-git" }

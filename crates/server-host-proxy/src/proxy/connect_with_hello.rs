@@ -19,5 +19,5 @@ pub fn connect_with_hello(
     hello: &ClientHello,
 ) -> ServerConnect {
     let line = serde_json::to_string(hello).unwrap_or_default();
-    connect_with_hello_line(socket, version, hello_timeout, &line)
+    connect_with_hello_line(socket, version, hello_timeout, &super::client_settings(&line))
 }

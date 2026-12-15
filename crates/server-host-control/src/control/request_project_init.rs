@@ -3,7 +3,7 @@
 use super::control_request_with_progress::control_request_with_progress;
 use server_host_exchange::routed_write_result;
 use super::ControlFailure;
-use ::builder::InitAnswer;
+use ::builder_protocol::InitAnswer;
 use index_data::IndexProgress;
 use serde_json::json;
 use std::path::Path;

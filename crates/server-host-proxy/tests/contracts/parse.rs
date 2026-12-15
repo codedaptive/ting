@@ -22,7 +22,7 @@ fn keeps_well_shaped_fields_and_drops_the_rest() {
         json!({"ccting_client": 1, "pid": 5, "hostPid": "x", "launchDir": "rel", "focus": ["a", 3], "tools": 7});
     assert_eq!(
         parse_client_hello_line(&line.to_string()),
-        Some(ClientPeers { pid: 5, host_pid: None, launch_dir: None, focus: None, tools: None, control: false })
+        Some(ClientPeers { pid: 5, host_pid: None, launch_dir: None, focus: None, tools: None, session: None, savings_line: false, control: false })
     );
     let many: Vec<String> = (0..65).map(|i| format!("d{i}")).collect();
     let line = json!({"ccting_client": 1, "pid": 5, "focus": many});
@@ -37,6 +37,8 @@ fn keeps_well_shaped_fields_and_drops_the_rest() {
             launch_dir: Some("/r".into()),
             focus: Some(vec!["src".into()]),
             tools: Some("node".into()),
+            session: None,
+            savings_line: false,
             control: false,
         })
     );
@@ -57,4 +59,15 @@ fn only_numeric_control_one_without_a_launch_directory_marks_a_control_client() 
         line.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
         assert_eq!(parse_client_hello_line(&line.to_string()).unwrap().control, expected, "{line}");
     }
+}
+
+#[test]
+fn savings() {
+    let parse = |session: serde_json::Value, switch: serde_json::Value| {
+        let line = json!({"ccting_client":1, "pid":4, "session":session, "savingsLine":switch});
+        let peers = parse_client_hello_line(&line.to_string()).unwrap();
+        (peers.session, peers.savings_line)
+    };
+    assert_eq!(parse(json!("a"), json!(true)), (Some("a".into()), true));
+    assert_eq!(parse(json!(2), json!(1)), (None, false));
 }

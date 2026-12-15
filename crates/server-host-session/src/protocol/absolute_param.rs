@@ -4,7 +4,6 @@ use ::server_core_wire::protocol::{ErrorCode, NOT_INITIALIZED};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use ::host_lock::writer::{RebuildInProgress, rebuild_in_progress_in};
-use ::store::location::is_initialized_in;
 
 /// The absolute path in `params[key]`, or the invalid-params error naming `key`: missing, not a string or blank
 /// ("Missing <key>"), or not absolute ("The <key> must be an absolute path: <value>").
@@ -25,7 +24,7 @@ pub(super) fn absolute_param<'a>(params: Option<&'a Value>, key: &str) -> Result
 /// ancestors with a first build, where the walk stops at the first directory with an initialized index that is not
 /// a first build (`is_initialized_in`): that is the index the command answers from, so it gives None. None when
 /// there is no first build.
-pub(super) fn first_build_root(start: &Path, start_is_root: bool, folder: Option<&str>) -> Option<PathBuf> {
+pub(super) fn first_build_root(probe: &dyn root_api::RootProbe, start: &Path, start_is_root: bool, folder: Option<&str>) -> Option<PathBuf> {
     let first_build = |dir: &Path| rebuild_in_progress_in(dir, folder) == Some(RebuildInProgress::FirstBuild);
     if start_is_root {
         return first_build(start).then(|| start.to_path_buf());
@@ -34,7 +33,7 @@ pub(super) fn first_build_root(start: &Path, start_is_root: bool, folder: Option
         if first_build(dir) {
             return Some(dir.to_path_buf());
         }
-        if is_initialized_in(dir, folder) {
+        if probe.initialized(dir, folder) {
             return None;
         }
     }

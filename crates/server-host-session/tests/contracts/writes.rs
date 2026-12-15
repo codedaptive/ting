@@ -1,13 +1,13 @@
 use super::fixture::assert_no_data_dir_env;
-use super::writer::{build_json, reply, session, FakeBuilder};
+use super::writer::{build_json, reply, session, writer};
 use serde_json::json;
 use project_fake::open_fake_project;
-use server_core::projects::OpenProjects;
+use server_core_projects::projects::OpenProjects;
 use server_core_tools::protocol::ToolRegistry;
 use server_host_session::{engine::Engine, protocol::Session};
 use std::path::PathBuf;
 use std::sync::Arc;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 #[test]
 fn init_index_and_uninit_route_to_their_builder_method_with_folder_and_quiet_and_reply_with_its_answer() {
@@ -65,7 +65,9 @@ fn init_index_and_uninit_route_to_their_builder_method_with_folder_and_quiet_and
         ),
     ];
     for (case, params, write_error, expected, asked) in rows {
-        let builder = Arc::new(FakeBuilder { write_error, ..Default::default() });
+        let mut fake = writer();
+        fake.write_error = write_error;
+        let builder = Arc::new(fake);
         let answer = reply(&session(Some(builder.clone())), params);
         let key = if expected.get("error").is_some() { "error" } else { "result" };
         assert_eq!(json!({key: answer[key]}), expected, "{case}");
@@ -80,16 +82,31 @@ fn init_index_and_uninit_route_to_their_builder_method_with_folder_and_quiet_and
 #[test]
 fn index_and_uninit_open_none_of_the_root_until_the_builder_answers() {
     for op in ["index", "uninit"] {
-        let builder = Arc::new(FakeBuilder::default());
+        let mut fake = writer();
+        let probe = Arc::new(std::sync::Mutex::new(None));
+        let events = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let projects = Arc::new(std::sync::OnceLock::<Arc<OpenProjects>>::new());
+        let (slot, log, table) = (probe.clone(), events.clone(), projects.clone());
+        fake.before_write = Some(Box::new(move |root| {
+            use tool_protocol::Projects;
+            let (root, events, projects) = (root.to_owned(), log.clone(), table.get().unwrap().clone());
+            *slot.lock().unwrap() = Some(std::thread::spawn(move || {
+                drop(projects.open_in(&root, None).unwrap());
+                events.lock().unwrap().push("opened");
+            }));
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            log.lock().unwrap().push("builder answered");
+        }));
+        let builder = Arc::new(fake);
         let engine = Arc::new(
             Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
                 .with_builder(builder.clone()),
         );
-        assert!(builder.projects.set(engine.projects.clone()).is_ok());
+        assert!(projects.set(engine.projects.clone()).is_ok());
         let session = Session::shared(None, &[], engine).with_control_client(true);
         assert!(reply(&session, json!({"root":"/r","op":op})).get("result").is_some(), "{op}");
-        builder.probe.lock().unwrap().take().unwrap().join().unwrap();
-        assert_eq!(*builder.events.lock().unwrap(), ["builder answered", "opened"], "{op}");
+        probe.lock().unwrap().take().unwrap().join().unwrap();
+        assert_eq!(*events.lock().unwrap(), ["builder answered", "opened"], "{op}");
     }
 }
 
@@ -110,7 +127,9 @@ fn sync_and_seed_ask_the_builder_in_the_requests_folder() {
             json!({"routed":false,"reason":"the server has no index builder"}),
             "{case}"
         );
-        let builder = Arc::new(FakeBuilder { answer: Some(Ok(None)), ..Default::default() });
+        let mut fake = writer();
+        fake.answer = Some(Ok(None));
+        let builder = Arc::new(fake);
         reply(&session(Some(builder.clone())), params);
         assert_eq!(*builder.asked_in.lock().unwrap(), [(method, PathBuf::from("/r"), folder)], "{case}");
     }

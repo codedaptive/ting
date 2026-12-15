@@ -1,6 +1,7 @@
 //! `field_filters_can_match`: the early exit for filters no node can pass.
 
-use crate::fixture::{catalog, node};
+use crate::fixture::catalog;
+use search_rows::node;
 use search_catalog::field_filters_can_match;
 use search_query::FieldFilters;
 

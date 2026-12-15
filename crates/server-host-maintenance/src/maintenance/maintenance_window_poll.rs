@@ -16,7 +16,7 @@ impl MaintenanceWindow {
         }
         state.running = true;
         drop(state);
-        let answer = self.builder.run_maintenance();
+        let answer = (self.run)();
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         state.running = false;
         if state.stopped {
@@ -29,7 +29,7 @@ impl MaintenanceWindow {
         };
         let (steps, error) = match answer {
             Ok(report) => (report.steps, None),
-            Err(error) => (Vec::new(), Some(error.message().to_string())),
+            Err(error) => (Vec::new(), Some(error)),
         };
         let record = WindowRecord { started_at, finished_at: (self.clock)(), steps, error };
         // Keep the lock through the write so stop cannot return between the stop check and recording.

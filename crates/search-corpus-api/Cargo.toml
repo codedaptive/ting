@@ -1,0 +1,13 @@
+[package]
+name = "search-corpus-api"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "interface"
+
+[dependencies]
+
+[features]
+contracts = []

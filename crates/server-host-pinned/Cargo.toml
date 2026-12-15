@@ -4,9 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-builder = { path = "../builder" }
-store = { path = "../store" }
+server-pin-api = { path = "../server-pin-api" }
+server-host-session = { path = "../server-host-session" }
+store-location = { path = "../store-location" }
+builder-registry = { path = "../builder-registry" }
 
 [dev-dependencies]
+server-pin-api = { path = "../server-pin-api", features = ["contracts"] }
+server-core-projects = { path = "../server-core-projects" }
+server-core-tools = { path = "../server-core-tools" }
+server-builder-fake = { path = "../server-builder-fake" }
+project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }

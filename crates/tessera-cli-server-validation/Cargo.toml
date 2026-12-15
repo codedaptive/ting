@@ -27,6 +27,9 @@ path = "tests/server/partial_index_one_listing.rs"
 cli = { path = "../cli" }
 
 [dev-dependencies]
+server-builder-api = { path = "../server-builder-api" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+search-corpus-api = { path = "../search-corpus-api" }
 graph-data = { path = "../graph-data" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 project-roots = { path = "../project-roots" }

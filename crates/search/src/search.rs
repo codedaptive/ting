@@ -9,7 +9,7 @@ pub use search_writer::{search_sink, SearchSink};
 
 /// The search sidecar beside the index, written by the builder and read by the server.
 pub mod corpus {
-    pub use search_reader::{PhraseMatches, SearchReader};
+    pub use search_reader::SearchReader;
     pub use search_sidecar::search_sidecar_path;
     pub use search_writer::SearchWriter;
 }

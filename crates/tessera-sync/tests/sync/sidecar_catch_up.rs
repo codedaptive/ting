@@ -1,5 +1,6 @@
 //! Catch-up keeps a folded or seeded worktree's search sidecar without a whole-corpus rebuild.
 
+use search_corpus_api::CorpusRead;
 use std::path::Path;
 
 use ::builder_seed::seed_from_sibling;

@@ -79,6 +79,7 @@ impl SearchIndex {
     pub fn search(&mut self, query: &str, options: &SearchOptions) -> Vec<SearchResult> {
         search_nodes(
             &self.store,
+            &self.store,
             &mut self.catalog,
             &mut self.reader,
             query,

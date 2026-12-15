@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use store::location::AdmitError;
+use store_location::AdmitError;
 
 use search_sidecar::sidecar_not_utf8_text;
 use search_sidecar::sidecar_opening_text;

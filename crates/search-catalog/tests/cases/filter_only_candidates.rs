@@ -1,7 +1,8 @@
 //! `filter_only_candidates`: a query that is only filters.
 
-use crate::fixture::{catalog, ids, node, of_kind};
-use ::shared::NodeKind;
+use crate::fixture::catalog;
+use search_rows::{ids, node, of_kind};
+use ::shared_model::NodeKind;
 use search_catalog::filter_only_candidates;
 use search_catalog::CandidateFilters;
 

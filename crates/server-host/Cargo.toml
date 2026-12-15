@@ -5,7 +5,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-server-host-builder = { path = "../server-host-builder" }
 server-host-control = { path = "../server-host-control" }
 server-host-daemon = { path = "../server-host-daemon" }
 server-host-hook = { path = "../server-host-hook" }
@@ -19,4 +18,4 @@ ccsrv-daemon.workspace = true
 ccsrv-ipc.workspace = true
 
 [features]
-test-support = ["server-host-session/test-support", "server-host-builder/test-support"]
+test-support = []

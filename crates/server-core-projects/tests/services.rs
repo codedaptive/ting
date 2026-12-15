@@ -73,13 +73,22 @@ fn opens() {
 
 #[test]
 fn selects_an_index_without_opening_it() {
-    let dir = shared::test_support::TempDir::new("project-selection");
-    let root = dir.path.canonicalize().unwrap();
-    let index = root.join("indexed");
-    std::fs::create_dir_all(index.join("child")).unwrap();
-    std::fs::create_dir(root.join("other")).unwrap();
-    store::Store::open_writer(&store::location::database_path(&index)).unwrap().close().unwrap();
-    let table = OpenProjects::new(open_fake_project(), None);
-    contracts::selection(&table, &root, std::env::var("CCTING_DIR").ok().as_deref());
+    let root = std::env::current_dir().unwrap();
+    let mut probe = root_memory::MemoryRoots::default();
+    probe.indexes.insert((root.join("indexed"), None));
+    let table = OpenProjects::new(open_fake_project(), None).with_root_probe(Arc::new(probe));
+    contracts::selection(&table, &root, None);
     assert!(table.roots().is_empty());
+}
+
+#[test]
+fn root_view() {
+    let mut probe = root_memory::MemoryRoots::default();
+    let root = std::env::current_dir().unwrap();
+    let alias = root.join("other");
+    probe.aliases.insert(alias.clone(), root.clone());
+    let projects = OpenProjects::new(open_fake_project(), None).with_root_probe(Arc::new(probe));
+    assert_eq!(projects.open(&alias).unwrap().root(), root);
+    assert_eq!(projects.roots(), [root.clone()]);
+    projects.release_fenced_in(&alias, None, || assert!(projects.roots().is_empty()));
 }

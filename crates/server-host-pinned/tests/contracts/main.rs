@@ -1,3 +1,2 @@
-mod fake;
-mod open;
 mod registry;
+mod adapter;

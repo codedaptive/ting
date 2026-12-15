@@ -5,6 +5,7 @@
 //! rebuilt on the hold's first sync. Searches read through tools' `SearchReader`, as the server does. Every wait is on
 //! a message or a job line, never a sleep.
 
+use search_corpus_api::CorpusRead;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 

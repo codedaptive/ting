@@ -12,6 +12,8 @@ use std::time::Duration;
 /// (`set_pin_check`), or when a client asks (`release`, `release_in`, `release_fenced_in`), pinned
 /// or not. There is no cap on how many are open: the idle close is the only bound, as in the fork.
 pub struct OpenProjects {
+    /// Resolves roots and indexes for the table and its sessions.
+    pub(super) probe: Arc<dyn root_api::RootProbe>,
     /// Opens a project from the server's own data folder.
     pub(super) opener: ProjectOpener,
     /// Opens a project from another named data folder (`with_opener_in`); None: such opens are refused.
@@ -40,6 +42,7 @@ impl OpenProjects {
     /// (`set_pin_check` sets one).
     pub fn new(opener: ProjectOpener, idle: Option<Duration>) -> OpenProjects {
         OpenProjects {
+            probe: Arc::new(crate::DiskRoots),
             opener,
             opener_in: None,
             idle,
@@ -49,6 +52,12 @@ impl OpenProjects {
             open_hook: None,
             pin_check: OnceLock::new(),
         }
+    }
+
+    /// Use this checkout and index view for both table keys and session admission.
+    pub fn with_root_probe(mut self, probe: Arc<dyn root_api::RootProbe>) -> Self {
+        self.probe = probe;
+        self
     }
 
     /// How long a project may go unused before it is closed; None for never.

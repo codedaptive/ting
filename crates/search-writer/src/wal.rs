@@ -2,7 +2,7 @@
 
 use persistence_kit::Storage;
 use std::path::Path;
-use store::checkpoint_wal_only;
+use store_wal::checkpoint_wal_only;
 
 pub(super) fn fold_wal(storage: &dyn Storage) {
     // The store adapter attempts the Kit's checkpoint and stops before VACUUM.

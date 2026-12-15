@@ -12,7 +12,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use ::host_lock::writer::{writer_pid_path, WriterLockInfo, WRITER_LOCK_FILE};
 
 use ::server_core_projects::projects::OpenProjects;
-use ::server_host_builder::builder::{BuilderOnDemand, ProjectBuilder};
+use server_host_builder::BuilderOnDemand;
+use ::server_builder_api::ProjectBuilder;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};

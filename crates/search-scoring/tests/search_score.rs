@@ -1,35 +1,13 @@
 //! `search_score`: the rescoring arithmetic of the fork's `searchNodes` (queries.ts:1886-1904).
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use search_scoring::search_score;
 use search_scoring::PathRelevanceQuery;
 
 fn node(name: &str, kind: NodeKind, file_path: &str) -> Node {
-    Node {
-        id: format!("{}:{name}", kind.as_str()),
-        kind,
-        name: name.to_string(),
-        qualified_name: name.to_string(),
-        file_path: file_path.to_string(),
-        language: Language::Typescript,
-        start_line: 1,
-        end_line: 1,
-        start_column: 0,
-        end_column: 0,
-        docstring: None,
-        signature: None,
-        visibility: None,
-        is_exported: None,
-        is_async: None,
-        is_static: None,
-        is_abstract: None,
-        decorators: None,
-        type_parameters: None,
-        return_type: None,
-        updated_at: 0,
-    }
+    let id = format!("{}:{name}", kind.as_str());
+    search_rows::of_kind(kind, search_rows::node(&id, name, file_path))
 }
 
 #[test]

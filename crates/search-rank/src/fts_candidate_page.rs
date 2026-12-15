@@ -4,8 +4,8 @@ use std::collections::BTreeSet;
 
 use ::fts_tokens::fts_tokens;
 use ::fts_tokens::FtsToken;
-use ::shared::Node;
-use ::store::Store;
+use ::shared_model::Node;
+use graph_api::NodeReads;
 use search_bm25::fts5_bm25;
 use search_bm25::phrase_column_instances;
 use search_bm25::Fts5PhraseInRow;
@@ -14,7 +14,7 @@ use search_catalog::Candidate;
 use search_catalog::CandidateFilters;
 use search_catalog::NodeCatalog;
 use search_query::fts_phrases;
-use search_reader::SearchReader;
+use search_corpus_api::CorpusRead;
 
 /// The rows FTS5 returns for the fork's `"term"* OR "term"* ...` query over `text`, with `|bm25(nodes_fts, 0, 20,
 /// 5, 1, 2)|` as each one's score.
@@ -22,7 +22,7 @@ use search_reader::SearchReader;
 /// The phrases are `fts_phrases(text)`, each tokenized as FTS5 does (`fts_tokens`), its last token a prefix; none
 /// means no FTS query (empty). A phrase whose text has no tokens (`->`) matches nothing and adds nothing, as FTS5
 /// does (the oracle's R4 probe). The sidecar offers the nodes holding every token of a phrase
-/// (`SearchReader::phrase_matches`), and `layer_ids` (an overlay's own nodes, which the sidecar never indexed) are
+/// (`CorpusRead::phrase_matches`), and `layer_ids` (an overlay's own nodes, which the sidecar never indexed) are
 /// offered beside them, so both are matched, filtered, scored and cut together; each offered node is read from the store (`nodes_by_ids`; one the store no
 /// longer has is dropped) and its five columns tokenized again, which settles adjacency per column and gives the
 /// instance counts. Every node holding at least one phrase is a match; a phrase's match count, the sidecar's corpus
@@ -33,9 +33,9 @@ use search_reader::SearchReader;
 /// that would overflow is never computed for a text with no phrases; `None` gives an empty page. A node the
 /// catalog does not hold (written after the catalog's revision) is left out.
 pub(crate) fn fts_candidate_page(
-    store: &Store,
+    store: &dyn NodeReads,
     catalog: &NodeCatalog,
-    reader: &mut SearchReader,
+    reader: &mut dyn CorpusRead,
     text: &str,
     layer_ids: &[String],
     filters: &CandidateFilters,

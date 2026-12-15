@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::node_catalog::NodeCatalog;
-use ::store::CatalogNode;
+use ::graph_api::CatalogNode;
 
 impl NodeCatalog {
     /// The catalog of `rows`, which are in row order, and the segment vocabulary `segment_vocab`, both read at

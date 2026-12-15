@@ -15,3 +15,5 @@
 - A deprioritized path loses to the same name elsewhere → tests/cases/search_nodes.rs::a_deprioritized_path_loses_to_the_same_name_elsewhere
 - A discarded sidecar is dropped and the search falls back → tests/cases/search_nodes.rs::a_discarded_sidecar_is_dropped_and_the_search_falls_back
 - Overlay nodes outside the sidecar compete for the FTS page → tests/cases/search_nodes.rs::overlay_nodes_outside_the_sidecar_compete_for_the_fts_page
+- Default searches take 100 from offset zero without kind, language, project or overlay settings → tests/cases/limits.rs::defaults_and_explicit_limit
+- search_nodes_core obeys an explicit zero Rust or JavaScript limit over the option default → tests/cases/limits.rs::defaults_and_explicit_limit

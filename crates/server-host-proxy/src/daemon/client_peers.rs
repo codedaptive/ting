@@ -13,6 +13,10 @@ pub struct ClientPeers {
     pub launch_dir: Option<PathBuf>,
     pub focus: Option<Vec<String>>,
     pub tools: Option<String>,
+    /// Optional credit key captured when this client connected.
+    pub session: Option<String>,
+    /// The local client's explicit environment switch.
+    pub savings_line: bool,
     /// True when the hello carried `control: 1` and no `launchDir` key at all: the ccting CLI's control
     /// connection, as the fork's daemon decides it, and the only connection `ccting/indexWrite` is answered on.
     pub control: bool,

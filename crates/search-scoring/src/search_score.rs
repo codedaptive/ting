@@ -4,7 +4,7 @@ use crate::kind_bonus;
 use crate::name_match_bonus;
 use crate::PathRelevanceQuery;
 use crate::DEPRIORITIZED_NAME_BONUS_SCALE;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// A candidate's final score: its source score (`|bm25|` for an FTS row, the fixed score of a LIKE, fuzzy or
 /// filter-only row, the best score so far for an exact-name supplement) plus `kind_bonus`, the path relevance, and

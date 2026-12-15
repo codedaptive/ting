@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::search_writer::SearchWriter;
 use crate::SearchSink;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The sync lane calls the sidecar through `SearchSink`; each call is the writer's method of the same name,
 /// `rebuild_with_progress`, `stamp`, `stamped`, `stamp_content_revision` and `stamped_content_revision` included (the

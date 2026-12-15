@@ -17,5 +17,3 @@ mod session_tools_call;
 pub use frame_awaits_reply::frame_awaits_reply;
 pub use serve_lines::serve_lines;
 pub use session::Session;
-#[cfg(feature = "test-support")]
-pub mod session_builder_support_tests;

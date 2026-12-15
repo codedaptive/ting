@@ -1,4 +1,4 @@
-use super::window::{builder, clock, report, Answer, DAY, MIN};
+use super::window::{job, builder, clock, report, Answer, DAY, MIN};
 use server_host_maintenance::maintenance::{
     last_window_record, LastCall, MaintenanceWindow, MAINTENANCE_RECORD_FILE,
 };
@@ -12,14 +12,14 @@ fn report_steps_are_recorded_and_restart_waits_a_day_from_finish() {
     let now = Arc::new(AtomicU64::new(DAY));
     let fake = builder(Answer::Report(report()));
     let last = Arc::new(LastCall::new(DAY - 30 * MIN));
-    let window = MaintenanceWindow::new(&dir.path, fake.clone(), clock(&now), last.clone());
+    let window = MaintenanceWindow::new(&dir.path, job(fake.clone()), clock(&now), last.clone());
     let record = window.poll().unwrap();
     assert_eq!((record.started_at, record.finished_at), (DAY, DAY));
     assert_eq!(record.steps, report().steps);
     assert!(record.error.is_none());
     assert_eq!(last_window_record(&dir.path).unwrap().steps, report().steps);
     assert!(dir.join(MAINTENANCE_RECORD_FILE).exists());
-    let restart = MaintenanceWindow::new(&dir.path, fake.clone(), clock(&now), last);
+    let restart = MaintenanceWindow::new(&dir.path, job(fake.clone()), clock(&now), last);
     now.store(2 * DAY - 1, Ordering::SeqCst);
     assert!(restart.poll().is_none());
     now.store(2 * DAY, Ordering::SeqCst);
@@ -33,7 +33,7 @@ fn builder_error_is_recorded_without_steps_and_counts_as_run() {
     let now = Arc::new(AtomicU64::new(DAY));
     let fake = builder(Answer::Error);
     let window =
-        MaintenanceWindow::new(&dir.path, fake.clone(), clock(&now), Arc::new(LastCall::new(DAY - 30 * MIN)));
+        MaintenanceWindow::new(&dir.path, job(fake.clone()), clock(&now), Arc::new(LastCall::new(DAY - 30 * MIN)));
     let record = window.poll().unwrap();
     assert!(record.steps.is_empty());
     assert_eq!(record.error.as_deref(), Some("builder failed"));
@@ -52,7 +52,7 @@ fn failed_record_write_still_advances_finish_in_memory() {
     let now = Arc::new(AtomicU64::new(DAY));
     let fake = builder(Answer::Report(report()));
     let window =
-        MaintenanceWindow::new(&missing, fake.clone(), clock(&now), Arc::new(LastCall::new(DAY - 30 * MIN)));
+        MaintenanceWindow::new(&missing, job(fake.clone()), clock(&now), Arc::new(LastCall::new(DAY - 30 * MIN)));
     assert!(window.poll().is_some());
     assert!(window.poll().is_none());
     assert_eq!(fake.calls.load(Ordering::SeqCst), 1);
@@ -65,7 +65,7 @@ fn unavailable_builder_records_nothing_and_retries_no_sooner_than_quiet() {
     let now = Arc::new(AtomicU64::new(DAY));
     let fake = builder(Answer::None);
     let window =
-        MaintenanceWindow::new(&dir.path, fake.clone(), clock(&now), Arc::new(LastCall::new(DAY - 30 * MIN)));
+        MaintenanceWindow::new(&dir.path, job(fake.clone()), clock(&now), Arc::new(LastCall::new(DAY - 30 * MIN)));
     assert!(window.poll().is_none());
     assert!(!dir.join(MAINTENANCE_RECORD_FILE).exists());
     assert_eq!(window.next_check_in(), Some(30 * MIN));

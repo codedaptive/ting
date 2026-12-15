@@ -30,9 +30,9 @@ fn a_program_and_a_state_dir_give_a_builder_that_has_not_started() {
 #[derive(Default)]
 struct ReleaseRecorder(std::sync::Mutex<Vec<String>>);
 
-impl ::server_host::builder::ProjectBuilder for ReleaseRecorder {
-    fn ensure(&self, _: &std::path::Path, _: &std::path::Path) -> ::server_host::builder::ProjectEnsureOutcome {
-        ::server_host::builder::ProjectEnsureOutcome::default()
+impl ::server_builder_api::ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync> for ReleaseRecorder {
+    fn ensure(&self, _: &std::path::Path, _: &std::path::Path) -> builder_protocol::EnsureOutcome {
+        server_builder_api::NO_INDEX
     }
     fn release(&self, root: &std::path::Path) {
         self.0.lock().unwrap().push(format!("release {}", root.display()));

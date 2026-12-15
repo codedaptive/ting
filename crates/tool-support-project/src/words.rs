@@ -1,4 +1,5 @@
 //! Check words and missing names against indexed definitions.
+use search_corpus_api::CorpusRead;
 use tool_protocol::ProjectHandle;
 use crate::IndexedProject;
 use fts_tokens::fts_tokens;
@@ -31,7 +32,7 @@ impl IndexedProject {
         offered.extend(self.layer_ids()?.iter().cloned());
         let ordered = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(self.graph.store())?;
+            catalog.refresh(self.graph.store(), self.graph.store())?;
             catalog.ordered_live_ids(offered)
         };
         let mut found = Vec::new();
@@ -87,7 +88,7 @@ impl search_api::NameRead for IndexedProject {
             }
             let exact = {
                 let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-                catalog.refresh(self.graph.store())?;
+                catalog.refresh(self.graph.store(), self.graph.store())?;
                 catalog.has_lower_name(member)
             };
             if exact {

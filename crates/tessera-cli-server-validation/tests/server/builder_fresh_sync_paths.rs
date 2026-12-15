@@ -8,7 +8,10 @@ use std::time::{Duration, Instant};
 
 use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
 use tool_protocol::FreshSync;
-use ::server_host_builder::builder::{BuilderFreshSync, BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
+use server_host_builder::BuilderOnDemand;
+use builder_protocol::EnsureOutcome;
+use ::server_host_session::builder::BuilderFreshSync;
+use server_builder_api::ProjectBuilder;
 use ::store::{location::database_path, Store};
 
 use crate::fixture::{init_repo, TempDir};
@@ -34,7 +37,7 @@ pub(crate) fn zit_fresh_sync_paths_passes_through_the_builder_result() {
     let _state_guard = crate::process::State::new(&state);
     let builder = Arc::new(BuilderOnDemand::new(launcher, &state));
     let running = crate::running_builder::RunningBuilder(builder.clone());
-    assert_eq!(builder.ensure(&repo, &repo), ProjectEnsureOutcome::Ready { root: repo.clone() });
+    assert_eq!(builder.ensure(&repo, &repo), EnsureOutcome::Ready { root: repo.to_string_lossy().into_owned() });
 
     // Ensure returns after the hold opens, so wait for its initial catch-up before editing.
     let deadline = Instant::now() + Duration::from_secs(60);

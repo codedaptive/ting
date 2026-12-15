@@ -14,6 +14,7 @@ fn closes_the_projects_idle_past_the_timeout_and_keeps_the_rest() {
     std::fs::create_dir_all(&b).unwrap();
     let counts = Arc::new(Counts::default());
     let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(600)));
+    assert_eq!(table.idle_timeout(), Some(Duration::from_secs(600)));
     drop(table.open(&a).unwrap());
     let a_used = Instant::now();
     assert!(table.close_idle(a_used + Duration::from_secs(300)).is_empty());
