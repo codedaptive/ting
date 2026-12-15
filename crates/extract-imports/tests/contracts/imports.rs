@@ -2,7 +2,7 @@
 
 use extract_imports::{ImportStatement, ImportsAnswer};
 use extract_imports::imports;
-use ::shared::Language;
+use ::shared_model::Language;
 
 fn statement(line: u32, text: &str, from: Option<&str>, names: &[&str]) -> ImportStatement {
     ImportStatement {

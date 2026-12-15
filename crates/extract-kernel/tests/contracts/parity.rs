@@ -1,7 +1,7 @@
 use crate::fixtures::{assert_matches_golden, extract_case, CASES, PREPARSE_CASES};
 use extract_kernel::extract_file;
 use extract_base::{KernelError, KERNEL_LANGUAGES};
-use shared::Language;
+use shared_model::Language;
 
 #[test]
 fn every_kernel_language_matches_its_golden() {
@@ -15,7 +15,7 @@ fn every_kernel_language_matches_its_golden() {
 /// parity`): the blanking keeps `\r` where it keeps a line ending, so every node keeps its name, lines and start.
 #[test]
 fn torture_files_extract_with_crlf_line_endings() {
-    let places = |r: &::shared::ExtractionResult| -> Vec<String> {
+    let places = |r: &::shared_model::ExtractionResult| -> Vec<String> {
         r.nodes.iter().map(|n| format!("{:?} {} {}:{}-{}", n.kind, n.qualified_name, n.start_line, n.start_column, n.end_line)).collect()
     };
     for (language, fixture) in PREPARSE_CASES {

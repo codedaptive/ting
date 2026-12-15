@@ -2,7 +2,7 @@
 
 use extract_kernel::extract_file;
 use extract_language::{extract_language_source};
-use ::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
 
 const SOURCE: &str = include_str!("../../../extract/tests/extract/fixtures/rust_macro_calls/globset_macros.rs");
 const PATH: &str = "globset_macros.rs";

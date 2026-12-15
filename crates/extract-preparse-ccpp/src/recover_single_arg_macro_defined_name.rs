@@ -2,7 +2,7 @@
 //! local `#define` uses its sole parameter as the function declarator (c-cpp.ts `recoverSingleArgMacroDefinedName`
 //! at 4fdda779). Enclosing scopes are walked, but never across conditional compilation or an `#undef`.
 
-use super::js_trimmed::js_trimmed;
+use extract_base::text::js_trimmed;
 use ::tree_sitter::Node;
 use regex::Regex;
 use std::sync::LazyLock;

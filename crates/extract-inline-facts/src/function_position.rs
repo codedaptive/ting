@@ -2,7 +2,7 @@
 //! No sibling test file: it is data with derived traits only, with no behaviour of its own a test could fail on.
 
 /// The start of a Rust `function_item` or a Python `function_definition` (after any decorators), as
-/// `shared::Node` carries it.
+/// `shared_model::Node` carries it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FunctionPosition {
     /// 1-based line.

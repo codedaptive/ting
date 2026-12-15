@@ -27,3 +27,9 @@ pub mod tree_sitter {
     pub use extract_base_syntax::{named_children, strip_quotes, strip_vb_type_args};
     pub use extract_base_walker::{extract_tree_sitter, extract_tree_sitter_timed, extract_tree_sitter_with, read_a_tree};
 }
+
+pub mod c_family;
+pub mod text;
+pub mod cpp_methods;
+pub mod components;
+pub mod preprocess;

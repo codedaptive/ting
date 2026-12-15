@@ -4,10 +4,10 @@ use extract_kernel::extract_file;
 use ::source_model::js::is_js_space;
 use ::source_model::js::js_view;
 use super::razor_code_blocks;
-use ::shared::ExtractionError;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Severity;
+use ::shared_model::ExtractionError;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Severity;
 
 /// The references the C# in the Razor file's code blocks makes (`units` is its text), all the component's, in a
 /// result holding nothing else but warnings. Each block that is not blank is wrapped in a class, as a Blazor

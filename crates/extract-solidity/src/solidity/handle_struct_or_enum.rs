@@ -4,7 +4,7 @@
 
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::NodeExtra;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_struct_or_enum(node: Node, ctx: &mut ExtractorContext) {

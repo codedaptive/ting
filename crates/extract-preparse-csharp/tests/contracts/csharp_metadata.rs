@@ -1,12 +1,7 @@
+use super::parse;
 use extract_preparse_csharp::CsharpExtractor;
 use ::extract_base::tree_sitter::{MetadataHooks, WalkSource};
-use ::shared::Visibility;
-
-fn parse(source: &str) -> ::tree_sitter::Tree {
-    let mut parser = ::tree_sitter::Parser::new();
-    parser.set_language(&::kernel::langs::grammar_for("csharp").unwrap()).unwrap();
-    parser.parse(source, None).unwrap()
-}
+use ::shared_model::Visibility;
 
 fn nodes<'a>(root: ::tree_sitter::Node<'a>, kind: &str) -> Vec<::tree_sitter::Node<'a>> {
     let mut all = vec![root];

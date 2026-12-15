@@ -4,12 +4,12 @@
 use std::collections::HashMap;
 
 use extract_vue::extract_vue;
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 fn component(r: &ExtractionResult) -> &Node {
     r.nodes.iter().find(|n| n.kind == NodeKind::Component).unwrap_or_else(|| panic!("component node"))

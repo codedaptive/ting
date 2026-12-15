@@ -1,6 +1,6 @@
 //! `ScriptFold`: the fork's `ScriptFold` (`src/extraction/sfc-script.ts`), how one script block joins its component.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Where a script block's extraction goes in its component file.
 #[derive(Debug, Clone, PartialEq, Eq)]

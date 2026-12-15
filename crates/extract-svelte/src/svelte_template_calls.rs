@@ -8,9 +8,9 @@ use ::source_model::js::js_regex;
 use ::source_model::js::line_ranges;
 use extract_sfc::{expression_calls, markup_ref};
 use super::SVELTE_RUNES;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::UnresolvedReference;
 
 /// A `{…}` expression on one line, not a block tag (`{#if}`, `{:else}`, `{/if}`, `{@html}`).
 static EXPR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\{([^}#/:@][^}]*)\}", ""));

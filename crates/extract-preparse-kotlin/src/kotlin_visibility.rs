@@ -1,6 +1,6 @@
 //! A declaration's visibility from its `modifiers` text (kotlin.ts:5-18 at 4fdda779, kotlinVisibility).
 
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 use ::extract_base::tree_sitter::WalkSource;
 

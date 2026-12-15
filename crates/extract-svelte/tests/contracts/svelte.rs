@@ -1,9 +1,9 @@
 use extract_svelte::extract_svelte;
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
-fn calls_from(result: &::shared::ExtractionResult, name: &str) -> Vec<String> {
+fn calls_from(result: &::shared_model::ExtractionResult, name: &str) -> Vec<String> {
     let calls = ReferenceKind::Edge(EdgeKind::Calls);
     result
         .unresolved_references

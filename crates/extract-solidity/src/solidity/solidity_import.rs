@@ -16,8 +16,8 @@ pub(crate) fn solidity_import(node: Node, source: &WalkSource<'_>) -> Option<Imp
         return None;
     }
     Some(ImportInfo {
-        module_name,
-        signature: js_trimmed(source.node_text(node)),
+        module_name: module_name.to_owned(),
+        signature: js_trimmed(source.node_text(node)).to_owned(),
         handled_refs: false,
     })
 }

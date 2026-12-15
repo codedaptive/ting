@@ -1,5 +1,5 @@
 //! Array and object creation pinned by fork-extract on Arrays.vb.
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use super::vbnet_support::{extract, node};
 
 // Fork tree-sitter.ts VB.NET instantiation branch; Arrays.vb fork output.

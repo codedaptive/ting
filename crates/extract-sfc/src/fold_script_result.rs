@@ -5,10 +5,10 @@ use std::collections::HashSet;
 use super::ScriptFold;
 use ::extract_base::markup::contains_edge;
 use ::kernel::ids::file_node_id;
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 /// What a per-instance block does at its top level, as opposed to what it imports.
 const INSTANCE_REF_KINDS: [ReferenceKind; 4] = [

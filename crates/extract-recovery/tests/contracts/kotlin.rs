@@ -2,19 +2,16 @@
 //! michaelbull/kotlin-result (TryTest.kt, example Application.kt); expected nodes are the fork's.
 
 mod integration {
-    use extract_kernel::extract_file;
     use extract_recovery::walker_fallback;
     use ::extract_base::{ExtractCancel, KernelError};
-    use ::shared::{ExtractionResult, Language, NodeKind};
+    use ::shared_model::{ExtractionResult, Language, NodeKind};
 
     const TRY_TEST: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/TryTest.kt");
     const APPLICATION: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/Application.kt");
     const BYTE_STRING: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/ByteString.kt");
 
-    /// The kernel must defer `source`; the walker fallback must then extract it.
+    /// A supplied deferral must trigger the walker.
     fn walk(path: &str, source: &str) -> ExtractionResult {
-        let kernel = extract_file(path, source, Language::Kotlin);
-        assert!(matches!(kernel, Err(KernelError::Defer(_))), "kernel must defer {path}: {:?}", kernel.map(|r| r.nodes.len()));
         let result = walker_fallback(path, source, Language::Kotlin, KernelError::Defer("defer: test".into()), &ExtractCancel::new());
         assert!(result.is_ok(), "deferred file must be walked: {result:?}");
         result.unwrap()

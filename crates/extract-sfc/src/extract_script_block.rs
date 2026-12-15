@@ -1,10 +1,10 @@
 //! `extract_script_block`: one script block through the kernel, where the fork runs its `TreeSitterExtractor`.
 
 use extract_kernel::extract_file;
-use ::shared::ExtractionError;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Severity;
+use ::shared_model::ExtractionError;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Severity;
 
 /// The extraction of `units` (a script block's text, UTF-16) as `language` at `file_path`, through `extract_file`,
 /// so the block gets the kernel's walker and the TypeScript-side steps `extract_file` applies. The kernel returns

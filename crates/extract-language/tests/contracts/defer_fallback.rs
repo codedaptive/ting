@@ -2,20 +2,11 @@
 //! crates/extract/tests/extract/defer_recipe/README.md describes for the Swift fixtures.
 //! `fallback_only_identifies_walker_results` checks the `fallback_only` mark instead, which no golden pins.
 
-use serde_json::{json, Value};
+use serde_json::Value;
 use extract_kernel::extract_file;
 use extract_language::{extract_language_source, extract_language_source_with};
 use ::extract_base::{ExtractCancel, KernelError};
-use ::shared::{ExtractionResult, Language, NodeKind};
-
-pub(crate) fn full_result(result: &ExtractionResult) -> Value {
-    let nodes: Vec<Value> = result.nodes.iter().map(|node| {
-        let mut value = serde_json::to_value(node).unwrap();
-        value.as_object_mut().unwrap().remove("updatedAt");
-        value
-    }).collect();
-    json!({"nodes": nodes, "edges": result.edges, "unresolvedReferences": result.unresolved_references, "errors": result.errors})
-}
+use ::shared_model::{Language, NodeKind};
 
 #[test]
 fn fallback_only_identifies_walker_results() {
@@ -51,7 +42,7 @@ fn deferred_files_match_the_forks_walkers_in_emission_order() {
         let golden = root.join("golden/defer_fallback").join(format!("{name}.json"));
         let expected: Value = serde_json::from_str(&std::fs::read_to_string(golden).unwrap()).unwrap();
         let actual = extract_language_source(name, &source, language).expect("walker fallback");
-        assert_eq!(full_result(&actual), expected, "{name}");
+        assert_eq!(extract_golden::ordered(&actual), expected, "{name}");
     }
     crate::defer_corpus::compare_if_configured();
 }
@@ -68,7 +59,7 @@ fn clean_files_keep_the_kernel_result() {
     ] {
         let kernel = extract_file(path, source, language).unwrap();
         let result = extract_language_source(path, source, language).unwrap();
-        assert_eq!(full_result(&result), full_result(&kernel), "{path}");
+        assert_eq!(extract_golden::ordered(&result), extract_golden::ordered(&kernel), "{path}");
     }
 }
 

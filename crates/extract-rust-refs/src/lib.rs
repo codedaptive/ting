@@ -2,3 +2,5 @@
 
 mod append_rust_macro_calls;
 pub use append_rust_macro_calls::append_rust_macro_calls;
+
+mod calls;

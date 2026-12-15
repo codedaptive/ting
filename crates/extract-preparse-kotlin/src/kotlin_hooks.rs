@@ -9,17 +9,17 @@ use super::kotlin_resolve_body::kotlin_resolve_body;
 use super::visit_kotlin_fun_interface::visit_kotlin_fun_interface;
 use super::visit_kotlin_property::visit_kotlin_property;
 use super::KotlinExtractor;
-use extract_preparse_text::pre_parse;
+use extract_base::preprocess;
 use ::extract_base::is_js_whitespace;
 use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
-use ::shared::{Language, NodeKind};
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 use ::extract_base::tree_sitter::WalkSource;
 
 impl LanguageHooks for KotlinExtractor {
-    fn pre_parse<'a>(&self, source: &'a str, path: &str) -> Cow<'a, str> {
-        pre_parse(path, source, Language::Kotlin)
+    fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
+        preprocess::kotlin(source)
     }
     /// An own-line accessor is consumed when its owner mints a node, which walked it (kotlin.ts:344-351); a
     /// destructured or local owner mints none, so its accessors fall through. A `lambda_literal` after a

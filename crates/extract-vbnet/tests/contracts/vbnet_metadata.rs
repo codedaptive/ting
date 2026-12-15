@@ -1,5 +1,5 @@
 //! Metadata pinned by running fork-extract on Metadata.vb; languages_vbnet.ts:25-44,90-101.
-use ::shared::{NodeKind, Visibility};
+use ::shared_model::{NodeKind, Visibility};
 use super::vbnet_support::{extract, node};
 
 const SOURCE: &str = "Class Meta\n    private hidden As Integer\n    PROTECTED inherited As Integer\n    friend inside As Integer\n    Dim normal As Integer\n    Shared cache As Integer\n    Const Count As Integer = 1\n    Shared ReadOnly Limit As Integer = 2\n    Public Async Function Load() As Foo\n    End Function\n    Function Generic() As List(Of Foo)\n    End Function\n    Function Qualified() As Ns.Foo\n    End Function\n    Function Primitive() As Integer\n    End Function\n    Function ArrayValue() As Foo()\n    End Function\n    Sub Go()\n    End Sub\nEnd Class\n";

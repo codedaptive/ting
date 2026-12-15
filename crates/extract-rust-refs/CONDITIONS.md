@@ -1,0 +1,44 @@
+# extract-rust-refs
+
+## append_rust_macro_calls
+- Appended refs keep kernel shape order and original results → tests/contracts/append.rs::appended_refs_keep_kernel_shape_order_and_original_results
+- Excessive macro nesting leaves result unchanged → tests/contracts/append.rs::excessive_macro_nesting_leaves_result_unchanged
+- Missing file node prevents all appends → tests/contracts/append.rs::missing_file_node_prevents_all_appends
+- Call already held as calls ref is not appended again → tests/contracts/append.rs::call_already_held_as_calls_ref_is_not_appended_again
+- R2 rework unit block arm with call without comma → tests/contracts/bodies/arms.rs::r2_rework_unit_block_arm_with_call_without_comma
+- R2 rework unit block without arrow unchanged → tests/contracts/bodies/arms.rs::r2_rework_unit_block_without_arrow_unchanged
+- Matches reads the scrutinee through operators and generics → tests/contracts/bodies/arms.rs::matches_reads_the_scrutinee_through_operators_and_generics
+- Patterns after block arms are not calls → tests/contracts/bodies/arms.rs::patterns_after_block_arms_are_not_calls
+- Macro arm if else body reads all calls → tests/contracts/bodies/arms.rs::macro_arm_if_else_body_reads_all_calls
+- Ignores qualified path calls → tests/contracts/bodies/arms.rs::ignores_qualified_path_calls
+- Ignores routes and catchers with or without path prefix → tests/contracts/bodies/patterns.rs::ignores_routes_and_catchers_with_or_without_path_prefix
+- Match guards and bodies exclude pattern constructors → tests/contracts/bodies/patterns.rs::match_guards_and_bodies_exclude_pattern_constructors
+- Skips qualified let pattern → tests/contracts/bodies/patterns.rs::skips_qualified_let_pattern
+- Reads calls before assignment and pipe → tests/contracts/bodies/patterns.rs::reads_calls_before_assignment_and_pipe
+- Skips enum variant fields but reads function body → tests/contracts/bodies/patterns.rs::skips_enum_variant_fields_but_reads_function_body
+- Reads all arguments of locally defined matches macro → tests/contracts/bodies/patterns.rs::reads_all_arguments_of_locally_defined_matches_macro
+- Keyword before absolute std matches reads no pattern call → tests/contracts/bodies/patterns.rs::keyword_before_absolute_std_matches_reads_no_pattern_call
+- Std matches reads generic argument before top level comma → tests/contracts/bodies/patterns.rs::std_matches_reads_generic_argument_before_top_level_comma
+- Text in comments and literals does not shadow matches → tests/contracts/bodies/patterns.rs::text_in_comments_and_literals_does_not_shadow_matches
+- Reads const block inside turbofish → tests/contracts/bodies/patterns.rs::reads_const_block_inside_turbofish
+- Reads fn names by path → tests/contracts/bodies/traits.rs::reads_fn_names_by_path
+- Ignores literal receivers → tests/contracts/bodies.rs::ignores_literal_receivers
+- Reads nested macros at all depths and all delimiters → tests/contracts/bodies.rs::reads_nested_macros_at_all_depths_and_all_delimiters
+- Reads call at 256 bracket levels → tests/contracts/bodies.rs::reads_call_at_256_bracket_levels
+- Skips calls at 257 bracket levels → tests/contracts/bodies.rs::skips_calls_at_257_bracket_levels
+- Reads each macro rule transcriber and repetition not patterns → tests/contracts/bodies.rs::reads_each_macro_rule_transcriber_and_repetition_not_patterns
+- Ignores metavariable receiver and callee but reads arguments → tests/contracts/bodies.rs::ignores_metavariable_receiver_and_callee_but_reads_arguments
+- Ignores attributes and reads other calls → tests/contracts/bodies.rs::ignores_attributes_and_reads_other_calls
+- Ignores definition names but reads bodies → tests/contracts/bodies.rs::ignores_definition_names_but_reads_bodies
+- Ignores patterns but reads expression constructors → tests/contracts/bodies.rs::ignores_patterns_but_reads_expression_constructors
+- Ignores matches patterns but reads scrutinee and guard → tests/contracts/bodies.rs::ignores_matches_patterns_but_reads_scrutinee_and_guard
+- Unmatched delimiters keep the readable calls → tests/contracts/bodies.rs::unmatched_delimiters_keep_the_readable_calls
+- Destructuring in loops, closures and function parameters emits only expression calls → tests/contracts/kernel_oracle.rs::pattern_bindings_regression_oracle
+- Macro calls match kernel r2 fn statements → tests/contracts/kernel_oracle.rs::macro_calls_match_kernel_r2_fn_statements
+- Macro calls match kernel names and positions for clean expressions → tests/contracts/kernel_oracle.rs::macro_calls_match_kernel_names_and_positions_for_clean_expressions
+- Innermost function or file owns each call → tests/contracts/owners.rs::innermost_function_or_file_owns_each_call
+- Ignores escaped strings raw and byte strings → tests/contracts/read_rust_macro_calls_lexer.rs::ignores_escaped_strings_raw_and_byte_strings
+- Distinguishes char literals from lifetimes → tests/contracts/read_rust_macro_calls_lexer.rs::distinguishes_char_literals_from_lifetimes
+- Ignores line nested block and doc comments → tests/contracts/read_rust_macro_calls_lexer.rs::ignores_line_nested_block_and_doc_comments
+- Positions use UTF-16 columns at the call head → tests/contracts/read_rust_macro_calls_lexer.rs::positions_use_utf16_columns_at_the_call_head
+- Chain calls share the head and other calls are position ordered → tests/contracts/read_rust_macro_calls_lexer.rs::chain_calls_share_the_head_and_other_calls_are_position_ordered

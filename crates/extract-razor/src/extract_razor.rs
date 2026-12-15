@@ -4,10 +4,10 @@ use std::time::Instant;
 
 use ::source_model::js::js_view;
 use ::extract_base::markup::now_ms;
-use extract_sfc::{component_name, component_node};
+use extract_base::components::{component_name, component_node};
 use super::{razor_block_refs, razor_directive_refs, razor_script_refs, razor_tag_refs};
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// The extraction of the Razor view (`.cshtml`) or Blazor component (`.razor`) `file_path` with text `source`:
 /// one component node (named for the file without `.razor` or `.cshtml`, any case) and no file node, as the fork

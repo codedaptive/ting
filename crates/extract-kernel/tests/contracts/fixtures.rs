@@ -3,11 +3,10 @@
 use std::path::PathBuf;
 
 use serde_json::Value;
-use crate::golden_case::{canon, golden_path};
 use extract_kernel::extract_file;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 /// (language, fixture file under `fixtures/`). The fixtures are the fork's `__tests__/fixtures/kernel-parity`
 /// files at f2b04c92, except TypeScript (`factory-closure-ts/src/services/metric-service.ts`: the kernel-parity
@@ -72,10 +71,7 @@ pub fn check_shape(fixture: &str, language: Language, result: &ExtractionResult)
 pub fn assert_matches_golden(language: Language, fixture: &str) {
     let (fixture, result) = extract_case(language, fixture);
     check_shape(&fixture, language, &result);
-    let golden = std::fs::read_to_string(golden_path(&fixture)).unwrap_or_else(|e| panic!("{fixture} golden: {e}"));
+    let golden = std::fs::read_to_string(dir("golden").join(format!("{fixture}.json"))).unwrap_or_else(|e| panic!("{fixture} golden: {e}"));
     let want: Value = serde_json::from_str(&golden).expect("golden JSON");
-    let got = canon(&result);
-    for key in ["nodes", "edges", "unresolvedReferences", "errors"] {
-        assert_eq!(got[key], want[key], "{fixture}: {key} differ from the golden");
-    }
+    assert!(extract_golden::matches(&result, &want), "{fixture} differs from its golden");
 }

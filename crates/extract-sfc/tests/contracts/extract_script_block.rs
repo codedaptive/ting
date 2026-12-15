@@ -1,7 +1,7 @@
 use extract_sfc::extract_script_block;
-use ::shared::Language;
-use ::shared::NodeKind;
-use ::shared::Severity;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
+use ::shared_model::Severity;
 
 fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()

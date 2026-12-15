@@ -3,7 +3,7 @@
 
 use super::{vbnet_call_name, vbnet_import, vbnet_member_read, visit_vbnet_member, VbnetExtractor};
 use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 use ::extract_base::tree_sitter::WalkSource;

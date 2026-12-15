@@ -1,0 +1,102 @@
+# extract-inline-facts
+
+## inline_facts
+- Rust add → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust return → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust expression statement → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python return → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python docstring → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python method → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python classmethod → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust method → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust mutable self → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust owned mutable self → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust pattern → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python parameter forms → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python bare star → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust attribute before pub → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust async → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python async → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust let → Defer, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust if let → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust while let → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust defer macro → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust qualified defer macro → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python yield → Defer, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python finally → Defer, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python with → Defer, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python async with → Defer, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python nested yield excluded → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python nested def yield excluded → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust spawn → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust spawn blocking → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust spawn local → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust scope → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust spawn macro → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python thread → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python process → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python timer → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python start_new_thread → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python create_task → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python ensure_future → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python run_in_executor → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python submit → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python spawn → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust nested spawn → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python nested spawn → Spawn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust capture parameter → Captures, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust capture local → Captures, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust own parameter not capture → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust unknown not capture → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python capture parameter → Captures, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python capture local → Captures, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python own parameter not capture → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python unknown not capture → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python nonlocal → Captures, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python top-level global → Captures, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust nested return → MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust question mark → MultiReturn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust nested closure question excluded → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust tail tuple → MultiReturn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust returned tuple → MultiReturn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python tuple return → MultiReturn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python parenthesized tuple return → MultiReturn, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python if return → MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python for return → MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python while return → MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python try return → MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python with return → Defer, MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python match return → MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust empty body → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust multiple statements → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python multiple statements → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust ordered reasons → Defer, Spawn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python ordered reasons → Defer, Spawn, Captures, MultiReturn, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python pass → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python raise → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python assert → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python del → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python import → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python from import → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python assignment → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python augmented assignment → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python annotated assignment → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python lone if → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python lone global → Captures, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python lone nonlocal → Captures, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python bare return → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust lone let → Defer, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust item in body → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust bare return → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust lone match → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust lone loop → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust lone for → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust lone block → no restrictions, body and parameters → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust blank position → NoFunction → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python blank position → NoFunction → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust struct → NoFunction → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Python class → NoFunction → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust trait declaration → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust async trait declaration → Defer, NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Unsupported go → Unsupported → tests/contracts/inline_facts.rs::inline_facts_reports_each_function
+- Rust utf16 column → NotSingleStatement, no inline body → tests/contracts/inline_facts.rs::inline_facts_reports_each_function

@@ -6,7 +6,7 @@ mod integration {
     use extract_kernel::extract_file;
     use extract_language::extract_language_source;
     use ::extract_base::KernelError;
-    use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+    use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
     const PATH: &str = "sample.py";
     const SOURCE: &str = "\

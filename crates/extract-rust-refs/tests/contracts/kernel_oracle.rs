@@ -1,17 +1,19 @@
 //! Kernel-oracle drift tests for Rust call names and positions.
 
-use extract_rust_calls::read_rust_macro_calls;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use super::calls;
+use ::shared_model::{EdgeKind, Language, ReferenceKind};
 
 fn assert_r2_oracle_with_omissions(source: &str, omitted: &[&str]) {
     let macro_source = format!("fn f() {{ m!({source}); }}");
     let kernel_source = format!("fn f() {{    {source}; }}");
-    let mut actual: Vec<_> = read_rust_macro_calls(&macro_source)
+    let mut actual: Vec<_> = calls(&macro_source)
         .into_iter()
-        .map(|call| (call.name, call.line, call.column))
+        .map(|call| (call.reference_name, call.line, call.column))
         .collect();
-    let mut expected: Vec<_> = extract_kernel::extract_file("t.rs", &kernel_source, Language::Rust)
-        .unwrap_or_else(|error| panic!("kernel could not parse {source}: {error}"))
+    let tables = kernel::rustlang::extract("t.rs", &kernel_source)
+        .unwrap_or_else(|error| panic!("kernel could not parse {source}: {error}"));
+    let mut expected: Vec<_> = extract_base::decode::decode_tables(&tables, "t.rs", Language::Rust)
+        .unwrap()
         .unresolved_references
         .into_iter()
         .filter(|reference| reference.reference_kind == ReferenceKind::Edge(EdgeKind::Calls))

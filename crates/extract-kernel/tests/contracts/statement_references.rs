@@ -3,7 +3,7 @@
 //! sources the fork parses without an error extract without a deferral (a parse error comes back as `Err`).
 
 use extract_kernel::extract_file;
-use ::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use ::shared_model::{EdgeKind, ExtractionResult, Language, ReferenceKind};
 
 fn extract(source: &str) -> ExtractionResult {
     extract_file("t.c", source, Language::C).unwrap_or_else(|e| panic!("{e:?}"))

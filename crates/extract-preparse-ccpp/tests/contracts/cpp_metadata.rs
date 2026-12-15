@@ -2,7 +2,7 @@
 
 use extract_preparse_ccpp::CppExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::extract_base::tree_sitter::WalkSource;
 
 #[test]

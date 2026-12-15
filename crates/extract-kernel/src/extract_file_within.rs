@@ -8,10 +8,10 @@ use ::extract_base::commonjs::commonjs_require_refs;
 use ::extract_base::decode::decode_tables;
 use ::extract_base::KernelError;
 use ::extract_base::KERNEL_LANGUAGES;
-use extract_preparse_methods::append_cpp_macro_methods;
+use extract_base::cpp_methods::append_cpp_macro_methods;
 use extract_preparse_text::pre_parse;
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 use ::source_model::parse_timeout_result;
 use ::source_model::resolve_parse_budget_ms;
 

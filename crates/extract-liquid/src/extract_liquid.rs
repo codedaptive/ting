@@ -11,8 +11,8 @@ use super::{
     group_text, silent_regions, LiquidOut,
 };
 use ::kernel::ids::NodeIdAllocator;
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// The quoted name of a `render`, `include`, `section` or `sections` tag.
 const QUOTED_NAME: &str = r#"['"]([^'"]+)['"]"#;

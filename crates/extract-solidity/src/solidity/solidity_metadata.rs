@@ -2,7 +2,7 @@
 
 use super::{solidity_signature, SolidityExtractor};
 use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 use ::extract_base::tree_sitter::WalkSource;
 

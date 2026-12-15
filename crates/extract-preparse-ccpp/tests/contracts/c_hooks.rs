@@ -2,7 +2,7 @@
 
 use extract_preparse_ccpp::CExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageHooks};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::extract_base::tree_sitter::WalkSource;
 
 #[test]

@@ -1,7 +1,7 @@
 //! Tests for `xiu_tree`: Rust and Python parse with their own grammar; any other language has no tree.
 
 use extract_xiu::xiu_tree;
-use ::shared::Language;
+use ::shared_model::Language;
 
 #[test]
 fn xiu_tree_parses_rust_and_python_only() {

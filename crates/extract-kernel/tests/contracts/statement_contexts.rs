@@ -1,5 +1,5 @@
 use extract_kernel::extract_file;
-use shared::Language;
+use shared_model::Language;
 
 fn parses(lines: &[&str]) {
     let source = lines.join("\n");

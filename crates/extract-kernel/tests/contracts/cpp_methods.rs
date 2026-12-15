@@ -1,10 +1,10 @@
 //! The fork's extraction-level cases (`__tests__/cpp-macro-defined-methods.test.ts`), through `extract_file`.
 
 use ::extract_kernel::extract_file;
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 fn lines(l: &[&str]) -> String {
     let mut text = l.join("\n");

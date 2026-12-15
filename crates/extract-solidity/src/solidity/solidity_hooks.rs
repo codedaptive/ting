@@ -9,7 +9,7 @@ use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::ImportHookOutcome;
 use ::extract_base::tree_sitter::LanguageHooks;
 use ::extract_base::tree_sitter::NodeExtra;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use ::extract_base::tree_sitter::WalkSource;
 

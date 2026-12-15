@@ -1,5 +1,5 @@
 use extract_kernel::extract_file_within;
-use ::shared::{ExtractionError, ExtractionResult, Language, Severity};
+use ::shared_model::{ExtractionError, ExtractionResult, Language, Severity};
 
 #[test]
 fn parse_budget_timeout_returns_fork_timeout_result() {

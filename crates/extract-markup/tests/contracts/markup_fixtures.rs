@@ -6,11 +6,10 @@
 
 use std::path::PathBuf;
 
-use crate::golden_case::{canon, golden_path};
 use extract_markup::extract_markup_file;
 use ::extract_base::FILE_LEVEL_LANGUAGES;
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// The XML fixtures under `fixtures/markup/`, each with a golden under `golden/markup/`.
 const XML_CASES: [&str; 7] =
@@ -45,16 +44,16 @@ fn extract(language: Language, fixture: &str) -> ExtractionResult {
 }
 
 fn golden(fixture: &str) -> PathBuf {
-    golden_path(&format!("markup/{fixture}"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract/tests/extract/golden/markup/{fixture}.json"))
 }
 
 #[test]
 fn every_xml_fixture_matches_its_golden() {
     for fixture in XML_CASES.into_iter().chain(EDGE_CASES) {
-        let got = canon(&extract(Language::Xml, fixture));
+        let result = extract(Language::Xml, fixture);
         let text = std::fs::read_to_string(golden(fixture)).unwrap_or_else(|e| panic!("{fixture} golden: {e}"));
         let want: serde_json::Value = serde_json::from_str(&text).expect("golden JSON");
-        assert_eq!(got, want, "{fixture} differs from its golden");
+        assert!(extract_golden::matches(&result, &want), "{fixture} differs from its golden");
     }
 }
 

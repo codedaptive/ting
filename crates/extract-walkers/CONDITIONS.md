@@ -1,0 +1,51 @@
+# extract-walkers
+
+## non_kernel_walker_extractor
+- ArkTS decorators match fork → tests/contracts/arkts_calls.rs::zit_arkts_decorators_match_fork
+- ArkTS component calls match fork → tests/contracts/arkts_calls.rs::zit_arkts_component_calls_match_fork
+- ArkTS account app matches fork goldens → tests/contracts/arkts_golden.rs::zit_arkts_account_app_matches_fork_goldens
+- A behaviour attribute emits an implements reference → tests/contracts/erlang_behaviour.rs::a_behaviour_attribute_emits_an_implements_reference
+- Callback declarations create no function symbols → tests/contracts/erlang_behaviour.rs::callback_declarations_create_no_function_symbols
+- Static MFA arguments of the spawn and apply family become call refs → tests/contracts/erlang_calls/references.rs::static_mfa_arguments_of_the_spawn_and_apply_family_become_call_refs
+- Dynamic spawn and apply stay silent but a fun body is still walked → tests/contracts/erlang_calls/references.rs::dynamic_spawn_and_apply_stay_silent_but_a_fun_body_is_still_walked
+- Module qualified calls to the own module are local calls → tests/contracts/erlang_calls/references.rs::module_qualified_calls_to_the_own_module_are_local_calls
+- Fun name arity values are function references → tests/contracts/erlang_calls/references.rs::fun_name_arity_values_are_function_references
+- Records used in bodies and argument patterns are references → tests/contracts/erlang_calls/references.rs::records_used_in_bodies_and_argument_patterns_are_references
+- Calls from every clause of a multi clause function belong to that function → tests/contracts/erlang_calls/references.rs::calls_from_every_clause_of_a_multi_clause_function_belong_to_that_function
+- Local calls are bare with arity and remote calls module qualified → tests/contracts/erlang_calls.rs::local_calls_are_bare_with_arity_and_remote_calls_module_qualified
+- Fun references and static MFA lists carry the written arity → tests/contracts/erlang_calls.rs::fun_references_and_static_mfa_lists_carry_the_written_arity
+- Dynamic dispatch through a variable module or fun emits no call → tests/contracts/erlang_calls.rs::dynamic_dispatch_through_a_variable_module_or_fun_emits_no_call
+- Gen server self calls connect to the module handlers at OTP arities → tests/contracts/erlang_calls.rs::gen_server_self_calls_connect_to_the_module_handlers_at_otp_arities
+- Gen server calls reach a registered name module directly or through an atom macro → tests/contracts/erlang_calls.rs::gen_server_calls_reach_a_registered_name_module_directly_or_through_an_atom_macro
+- Gen server calls with dynamic targets connect to no handler → tests/contracts/erlang_calls.rs::gen_server_calls_with_dynamic_targets_connect_to_no_handler
+- A module whose tree has errors and no symbols gets a parse error warning → tests/contracts/erlang_errors.rs::a_module_whose_tree_has_errors_and_no_symbols_gets_a_parse_error_warning
+- An escript behind a shebang yields its functions and calls → tests/contracts/erlang_escript_app.rs::an_escript_behind_a_shebang_yields_its_functions_and_calls
+- An app resource file links its callback module and dependency applications → tests/contracts/erlang_escript_app.rs::an_app_resource_file_links_its_callback_module_and_dependency_applications
+- Export flags are per arity → tests/contracts/erlang_functions.rs::export_flags_are_per_arity
+- A spec between two arities attaches to the arity it names → tests/contracts/erlang_functions.rs::a_spec_between_two_arities_attaches_to_the_arity_it_names
+- Exported functions are flagged and export all exports every function → tests/contracts/erlang_functions.rs::exported_functions_are_flagged_and_export_all_exports_every_function
+- The preceding spec is the signature and the comment above it the docstring → tests/contracts/erlang_functions.rs::the_preceding_spec_is_the_signature_and_the_comment_above_it_the_docstring
+- Without a spec the clause header is the signature → tests/contracts/erlang_functions.rs::without_a_spec_the_clause_header_is_the_signature
+- Arity and clause splits match ordered fork results → tests/contracts/erlang_golden.rs::arity_and_clause_splits_match_ordered_fork_results
+- A macro body calls belong to the macro and a function like use site links to it → tests/contracts/erlang_macros.rs::a_macro_body_calls_belong_to_the_macro_and_a_function_like_use_site_links_to_it
+- A bare macro read is a reference and never a call → tests/contracts/erlang_macros.rs::a_bare_macro_read_is_a_reference_and_never_a_call
+- Predefined macros are skipped and macro arguments keep their calls → tests/contracts/erlang_macros.rs::predefined_macros_are_skipped_and_macro_arguments_keep_their_calls
+- Macro to macro uses chain through the constants → tests/contracts/erlang_macros.rs::macro_to_macro_uses_chain_through_the_constants
+- Records are structs with their fields → tests/contracts/erlang_records_imports.rs::records_are_structs_with_their_fields
+- Types and opaques are aliases and their type expressions make no call refs → tests/contracts/erlang_records_imports.rs::types_and_opaques_are_aliases_and_their_type_expressions_make_no_call_refs
+- Define macros are constants → tests/contracts/erlang_records_imports.rs::define_macros_are_constants
+- Include include lib and import attributes are imports → tests/contracts/erlang_records_imports.rs::include_include_lib_and_import_attributes_are_imports
+- Arity delegation is extracted as a call to the higher arity not a self call → tests/contracts/erlang_resolution_preconditions.rs::arity_delegation_is_extracted_as_a_call_to_the_higher_arity_not_a_self_call
+- A remote call is emitted with the arity written at the call site → tests/contracts/erlang_resolution_preconditions.rs::a_remote_call_is_emitted_with_the_arity_written_at_the_call_site
+- A spawn with a variable argument list is an arity less module function reference → tests/contracts/erlang_resolution_preconditions.rs::a_spawn_with_a_variable_argument_list_is_an_arity_less_module_function_reference
+- Comments inside argument lists do not count toward arity → tests/contracts/erlang_resolution_preconditions.rs::comments_inside_argument_lists_do_not_count_toward_arity
+- An arity mismatched or self module dispatch leaves only the named arity for the bare self call → tests/contracts/erlang_resolution_preconditions.rs::an_arity_mismatched_or_self_module_dispatch_leaves_only_the_named_arity_for_the_bare_self_call
+- A module that exports a callback without declaring the behaviour has no implements reference → tests/contracts/erlang_resolution_preconditions.rs::a_module_that_exports_a_callback_without_declaring_the_behaviour_has_no_implements_reference
+- An exported callback is exported and a non exported one is not → tests/contracts/erlang_resolution_preconditions.rs::an_exported_callback_is_exported_and_a_non_exported_one_is_not
+- A dispatch site with a binary literal argument emits no call → tests/contracts/erlang_resolution_preconditions.rs::a_dispatch_site_with_a_binary_literal_argument_emits_no_call
+- An import attribute names the module and a bare call carries its arity → tests/contracts/erlang_resolution_preconditions.rs::an_import_attribute_names_the_module_and_a_bare_call_carries_its_arity
+- Each supported native language selects its language hooks → tests/contracts/routes.rs::non_kernel_walker_extractor_picks_the_walker_by_language_path_and_content
+- Pascal forms bypass the walker regardless of extension case → tests/contracts/routes.rs::non_kernel_walker_extractor_picks_the_walker_by_language_path_and_content
+- Bare CFML and CFScript use script hooks → tests/contracts/routes.rs::non_kernel_walker_extractor_picks_the_walker_by_language_path_and_content
+- Tag-based CFML and CFScript bypass script hooks → tests/contracts/routes.rs::non_kernel_walker_extractor_picks_the_walker_by_language_path_and_content
+- Kernel, component and file-level languages have no native walker → tests/contracts/routes.rs::non_kernel_walker_extractor_picks_the_walker_by_language_path_and_content

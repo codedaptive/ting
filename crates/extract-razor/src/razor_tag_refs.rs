@@ -8,9 +8,9 @@ use ::source_model::js::js_regex;
 use ::source_model::js::line_ranges;
 use extract_sfc::markup_ref;
 use super::{last_segment, BLAZOR_BUILTIN_COMPONENTS};
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::UnresolvedReference;
 
 /// A PascalCase opening or self-closing tag on one line, with its attributes.
 static TAG: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<([A-Z][A-Za-z0-9_]*)\b([^>]*)>", ""));

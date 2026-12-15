@@ -4,5 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-extract-objc-walker = { path = "../extract-objc-walker" }
+kernel-grammars.workspace = true
+tree-sitter-language.workspace = true
+extract-base = { path = "../extract-base" }
+shared-model = { path = "../shared-model" }
+tree-sitter.workspace = true

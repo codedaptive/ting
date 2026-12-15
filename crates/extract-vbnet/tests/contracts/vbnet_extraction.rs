@@ -1,5 +1,5 @@
 //! VB.NET extraction cases from fork extraction.test.ts.
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use super::vbnet_support::{extract, node, reference, SAMPLE};
 
 // extraction.test.ts:12350-12358

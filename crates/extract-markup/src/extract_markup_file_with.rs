@@ -10,7 +10,7 @@ use extract_vue::extract_vue;
 use extract_walkers::non_kernel_walker_extractor;
 use ::extract_base::tree_sitter::extract_tree_sitter_timed;
 use ::extract_base::{ExtractCancel, KernelError, FILE_LEVEL_LANGUAGES};
-use ::shared::{ExtractionResult, Language};
+use ::shared_model::{ExtractionResult, Language};
 
 /// Extract `content` (the text of `file_path`) as `language` the way the fork's `extractFromSource`
 /// (`src/extraction/tree-sitter.ts`) does for the `TS_SIDE_LANGUAGES` it routes to a hand-written extractor:

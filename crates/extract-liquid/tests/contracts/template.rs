@@ -3,10 +3,10 @@
 
 use extract_liquid::extract_liquid;
 use ::kernel::ids::node_id;
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn of_kind(result: &ExtractionResult, kind: NodeKind) -> Vec<&Node> {
     result.nodes.iter().filter(|n| n.kind == kind).collect()

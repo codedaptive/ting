@@ -1,15 +1,15 @@
 use extract_sfc::{fold_script_result, ScriptFold};
 use ::extract_base::markup::markup_node;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::ExtractionError;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
-use ::shared::Severity;
-use ::shared::UnresolvedReference;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionError;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
+use ::shared_model::Severity;
+use ::shared_model::UnresolvedReference;
 
 fn node(id: &str, kind: NodeKind, line: u32) -> Node {
     let mut n = markup_node(id.into(), kind, id, id.into(), "a.vue", Language::Typescript, 0);

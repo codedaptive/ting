@@ -1,7 +1,7 @@
 //! C reads only constness and return types; every other flag stays absent, as the fork's `cExtractor` has no hook.
 
 use super::extract_cpp_return_type::extract_cpp_return_type;
-use super::declarations::is_const_declaration;
+use extract_base::c_family::is_const_declaration;
 use super::CExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
 use ::tree_sitter::Node;

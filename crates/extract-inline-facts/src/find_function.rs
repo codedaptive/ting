@@ -2,7 +2,7 @@
 
 use super::FunctionPosition;
 use extract_xiu::utf16_column;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::{Node, Tree};
 
 /// The Rust `function_item` or body-less `function_signature_item`, or the Python `function_definition`, in `tree`

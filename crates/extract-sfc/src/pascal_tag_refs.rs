@@ -7,9 +7,9 @@ use regex::bytes::Regex;
 use ::source_model::js::js_regex;
 use ::source_model::js::line_ranges;
 use super::markup_ref;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::UnresolvedReference;
 
 static COMPONENT_TAG: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<([A-Z][a-zA-Z0-9_$]*)\b", ""));
 

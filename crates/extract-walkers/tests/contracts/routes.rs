@@ -1,5 +1,5 @@
 use extract_walkers::non_kernel_walker_extractor;
-use ::shared::Language as L;
+use ::shared_model::Language as L;
 
 #[test]
 fn non_kernel_walker_extractor_picks_the_walker_by_language_path_and_content() {

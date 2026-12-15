@@ -1,6 +1,6 @@
 use extract_markup::extract_markup_file_with;
 use ::extract_base::{ExtractCancel, KernelError};
-use ::shared::{EdgeKind, ReferenceKind, Language, NodeKind};
+use ::shared_model::{EdgeKind, ReferenceKind, Language, NodeKind};
 
 #[test]
 fn grammar_walkers_stop_on_cancellation() {

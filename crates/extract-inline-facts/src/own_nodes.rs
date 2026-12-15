@@ -1,6 +1,6 @@
 //! `own_nodes`: the named nodes of a function body that belong to that function, not to one nested in it.
 
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::Node;
 
 /// Every named node below `body`, without entering a nested function (Rust `function_item`, Python

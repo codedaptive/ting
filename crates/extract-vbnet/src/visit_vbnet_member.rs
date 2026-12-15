@@ -1,7 +1,7 @@
 //! The VB.NET members the declaration ladder does not name (languages/vbnet.ts:117-144): events and constructors.
 
 use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 /// An event is a `field` so `RaiseEvent X` / `Handles obj.X` flows have a findable declaration, and a Custom

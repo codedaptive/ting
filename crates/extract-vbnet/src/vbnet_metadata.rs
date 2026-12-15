@@ -3,7 +3,7 @@
 
 use super::{has_modifier, vbnet_return_type, VbnetExtractor};
 use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 use ::extract_base::tree_sitter::WalkSource;
 

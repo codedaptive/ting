@@ -12,3 +12,5 @@ pub use extract_vue::extract_vue;
 pub(crate) use kebab_to_pascal::kebab_to_pascal;
 pub(crate) use vue_tag_refs::vue_tag_refs;
 pub(crate) use vue_template_call_refs::vue_template_call_refs;
+
+mod template;

@@ -1,6 +1,6 @@
 use extract_kernel::extract_file_within;
 use ::extract_base::KernelError;
-use ::shared::Language;
+use ::shared_model::Language;
 
 #[test]
 fn a_language_outside_the_kernel_is_refused_before_any_budget() {

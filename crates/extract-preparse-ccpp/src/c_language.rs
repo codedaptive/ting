@@ -2,7 +2,7 @@
 
 use super::CExtractor;
 use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
-use ::shared::Language;
+use ::shared_model::Language;
 
 impl LanguageExtractor for CExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

@@ -5,8 +5,8 @@
 use super::inheritance_ancestors;
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::NodeExtra;
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 /// False when the declaration has no name, leaving it to the walker's own dispatch, as the fork does.

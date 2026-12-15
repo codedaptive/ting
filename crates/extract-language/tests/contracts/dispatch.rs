@@ -1,6 +1,6 @@
 use extract_language::{extract_language_source, extract_language_source_with};
 use ::extract_base::{ExtractCancel, KernelError};
-use ::shared::Language;
+use ::shared_model::Language;
 
 const PYTHON: (&str, &str, Language) = ("a.py", "def f():\n    pass\n", Language::Python);
 const ERLANG: (&str, &str, Language) = ("m.erl", "-module(m).\nf() -> ok.\n", Language::Erlang);
@@ -54,7 +54,7 @@ fn assert_route_handlers_once(source: &str) {
     for name in ["index_h", "health_h", "not_found_h"] {
         let refs: Vec<_> = result.unresolved_references.iter().filter(|r| r.reference_name == name).collect();
         assert_eq!(refs.len(), 1, "{name}: {:?}", result.unresolved_references);
-        assert_eq!(refs[0].reference_kind, ::shared::ReferenceKind::Edge(::shared::EdgeKind::References));
+        assert_eq!(refs[0].reference_kind, ::shared_model::ReferenceKind::Edge(::shared_model::EdgeKind::References));
     }
 }
 

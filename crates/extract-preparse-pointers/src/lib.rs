@@ -1,17 +1,14 @@
-//! The C function-pointer extraction sweep (upstream's `cfnptr_scan_files`, which its Node layer exposes) in Rust
-//! form: raw C text and struct extents in, the per-file facts resolve's fn-pointer synthesizer links out. The scan
-//! itself is the kernel's `crate::cfnptr::scan_file`; these types carry its input and output across the crate's
-//! public surface.
+//! Batch C function-pointer scans in source order.
 
-mod cfnptr_facts;
-mod cfnptr_field;
-mod cfnptr_file_in;
-mod cfnptr_scan_files;
-mod cfnptr_struct_in;
-mod cfnptr_struct_out;
-pub use cfnptr_facts::CfnptrFacts;
-pub use cfnptr_field::CfnptrField;
-pub use cfnptr_file_in::CfnptrFileIn;
-pub use cfnptr_scan_files::cfnptr_scan_files;
-pub use cfnptr_struct_in::CfnptrStructIn;
-pub use cfnptr_struct_out::CfnptrStructOut;
+use kernel::cfnptr::{scan_file, FileFacts, StructExtent};
+
+/// The source and the line ranges of its struct definitions.
+pub struct CfnptrFileIn {
+    pub text: String,
+    pub structs: Vec<StructExtent>,
+}
+
+/// Return one set of kernel facts per input, including files with no struct definitions.
+pub fn cfnptr_scan_files(files: Vec<CfnptrFileIn>) -> Vec<FileFacts> {
+    files.into_iter().map(|file| scan_file(&file.text, &file.structs)).collect()
+}

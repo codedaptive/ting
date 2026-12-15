@@ -8,9 +8,9 @@ use ::source_model::js::js_regex;
 use ::source_model::js::line_ranges;
 use extract_sfc::{covered_lines, markup_ref};
 use super::kebab_to_pascal;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::UnresolvedReference;
 
 static TAG: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<([A-Za-z][A-Za-z0-9_-]*)\b", ""));
 

@@ -3,9 +3,9 @@
 use ::source_model::js::line_ranges;
 use ::extract_base::markup::markup_node;
 use ::kernel::ids::file_node_id;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// The file node of the component file `file_path` whose source has `js_view` `view`: id `file:<path>` (the id the
 /// kernel gives a file node, so the script blocks' own file nodes fold into it), named for the path's last `/`

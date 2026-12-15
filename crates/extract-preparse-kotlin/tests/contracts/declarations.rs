@@ -2,7 +2,7 @@
 
 use extract_preparse_kotlin::KotlinExtractor;
 use ::extract_base::tree_sitter::extract_tree_sitter;
-use ::shared::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind, Visibility};
+use ::shared_model::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind, Visibility};
 
 fn call_owners<'a>(result: &'a ExtractionResult, name: &str) -> Vec<&'a str> {
     let mut owners: Vec<_> = result.unresolved_references.iter()

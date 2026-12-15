@@ -8,32 +8,14 @@
 //! The fork's tests pin parts of it; the unit tests in `crates/extract/src/sfc` check those, and the tests below a few
 //! through this surface.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use crate::golden_case::{canon, golden_path};
 use extract_markup::extract_markup_file;
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures/markup/sfc")
-}
-
-/// Every fixture under `sfc/`, as its path relative to it, sorted.
-fn fixtures() -> Vec<String> {
-    fn walk(dir: &Path, base: &Path, out: &mut Vec<String>) {
-        for entry in std::fs::read_dir(dir).expect("fixture dir").map(|e| e.expect("entry").path()) {
-            if entry.is_dir() {
-                walk(&entry, base, out);
-            } else {
-                out.push(entry.strip_prefix(base).expect("under base").to_string_lossy().replace('\\', "/"));
-            }
-        }
-    }
-    let mut out = Vec::new();
-    walk(&fixtures_dir(), &fixtures_dir(), &mut out);
-    out.sort();
-    out
 }
 
 fn language_of(fixture: &str) -> Language {
@@ -52,18 +34,18 @@ fn extract(fixture: &str) -> ExtractionResult {
 }
 
 fn golden(fixture: &str) -> PathBuf {
-    golden_path(&format!("markup/sfc/{fixture}"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract/tests/extract/golden/markup/sfc/{fixture}.json"))
 }
 
 #[test]
 fn every_sfc_fixture_matches_its_golden() {
-    let all = fixtures();
+    let all = super::fixtures(&fixtures_dir());
     assert!(all.len() >= 60, "{} fixtures", all.len());
     for fixture in all {
-        let got = canon(&extract(&fixture));
+        let result = extract(&fixture);
         let text = std::fs::read_to_string(golden(&fixture)).unwrap_or_else(|e| panic!("{fixture} golden: {e}"));
         let want: serde_json::Value = serde_json::from_str(&text).expect("golden JSON");
-        assert_eq!(got, want, "{fixture} differs from its golden");
+        assert!(extract_golden::matches(&result, &want), "{fixture} differs from its golden");
     }
 }
 

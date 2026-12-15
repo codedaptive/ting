@@ -5,7 +5,7 @@ use super::kotlin_signature::kotlin_signature;
 use super::kotlin_visibility::kotlin_visibility;
 use super::KotlinExtractor;
 use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 use ::extract_base::tree_sitter::WalkSource;
 

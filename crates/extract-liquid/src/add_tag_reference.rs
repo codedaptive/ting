@@ -3,8 +3,8 @@
 
 use ::extract_base::markup::bare_ref;
 use super::{add_liquid_node, group_text, liquid_position, LiquidOut, TagOccurrence};
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
 
 /// Add the tag `occurrence` (group 0 the tag name, group 1 the quoted name) to `out`: an import node named for the
 /// quoted name with the matched text as its signature, then a component node (id name and qualified name

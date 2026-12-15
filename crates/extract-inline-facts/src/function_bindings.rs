@@ -2,7 +2,7 @@
 
 use super::node_text::node_text;
 use super::own_nodes::own_nodes;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::Node;
 
 /// The names `function` binds: its parameters, and the locals its own `body` binds (Rust `let`, `if let`, `for`

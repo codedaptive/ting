@@ -58,3 +58,13 @@ fn clone_boundary_uses_real_tokens() {
     let counts: Vec<_> = rows.iter().map(|r| r.body.as_ref().unwrap().1).collect();
     assert_eq!(counts, [3, 24, 25]);
 }
+
+#[test]
+fn missing_file() {
+    let mut parser = tree_sitter::Parser::new();
+    parser.set_language(&tree_sitter_rust::LANGUAGE.into()).unwrap();
+    let tree = parser.parse("pub fn f() {}", None).unwrap();
+    let mut result = shared_model::ExtractionResult::default();
+    extract_unit_facts::record(&mut result, tree.root_node(), |_| panic!("unexpected text read"));
+    assert_eq!(result, shared_model::ExtractionResult::default());
+}

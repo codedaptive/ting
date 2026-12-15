@@ -2,8 +2,8 @@ use extract_kernel::extract_file;
 use ::extract_base::KernelError;
 use ::extract_base::KERNEL_LANGUAGES;
 use ::extract_base::TS_SIDE_LANGUAGES;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 #[test]
 fn every_kernel_language_dispatches_and_decodes_its_file_node() {

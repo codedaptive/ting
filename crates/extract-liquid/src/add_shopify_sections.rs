@@ -7,7 +7,7 @@ use ::source_model::liquid::json::parse_json;
 use ::source_data::JsonKind;
 use ::source_data::JsonValue;
 use super::{liquid_position, LiquidOut};
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 
 /// Add a `references` reference from the file to `sections/<type>.liquid` for each section a Shopify OS 2.0 JSON
 /// template or section group lists: the root object's `sections` object maps an id to `{ "type": … }`, and each

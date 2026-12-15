@@ -1,0 +1,50 @@
+# extract-recovery
+
+## walker_fallback
+- Context declarations keep their kinds and spans → tests/contracts/dart.rs::context_declarations_keep_their_kinds_and_spans
+- Dart recovery retains the annotated library imports and main function → tests/contracts/dart.rs::zit_walker_fallback_dart_annotated_library_imports_and_main
+- Nested class members keep their owners and spans → tests/contracts/kotlin.rs::nested_class_members_keep_their_owners_and_spans
+- Kotlin recovery identifies top-level functions and extension functions → tests/contracts/kotlin.rs::zit_walker_fallback_kotlin_top_level_and_extension_functions
+- Kotlin recovery applies syntax rewrites before walking the tree → tests/contracts/kotlin.rs::zit_walker_fallback_kotlin_pre_parse_reaches_the_walker
+- Lua recovery matches all expected records with LF → tests/contracts/lua.rs::parity_with_both_line_endings
+- With CRLF, long string signatures and block comments preserve source line endings while comment runs join with LF → tests/contracts/lua.rs::parity_with_both_line_endings
+- Consecutive Lua walks keep imports specific to the current input → tests/contracts/lua.rs::zit_walker_fallback_lua_sequential_parses
+- Deferred modules match the fork → tests/contracts/luau.rs::deferred_modules_match_the_fork
+- Luau recovery matches the same expected records with LF and CRLF → tests/contracts/luau.rs::parity_with_both_line_endings
+- Type annotations inside TypeScript function bodies keep their reference owners → tests/contracts/typescript/calls.rs::walker_fallback_ts_in_body_annotation_reference_owners
+- Awaited generic calls retain their names and columns → tests/contracts/typescript/calls.rs::walker_fallback_ts_awaited_generic_call_names_and_columns
+- TypeScript awaited generic call chains and comments → tests/contracts/typescript/calls.rs::walker_fallback_ts_awaited_generic_call_chains_and_comments
+- TypeScript generic tuple contract names → tests/contracts/typescript/calls.rs::walker_fallback_ts_generic_tuple_contract_names
+- TypeScript generic type literal noise is not indexed → tests/contracts/typescript/calls.rs::walker_fallback_ts_generic_type_literal_noise_is_not_indexed
+- A call in a TypeScript object initializer belongs to its enclosing declaration → tests/contracts/typescript/calls.rs::walker_fallback_ts_object_initializer_call_owners
+- Destructuring calls in each script grammar → tests/contracts/typescript/calls.rs::destructuring_calls_in_each_script_grammar
+- TypeScript file contains top level declarations → tests/contracts/typescript/calls.rs::walker_fallback_ts_file_contains_top_level_declarations
+- TypeScript class fields classification and call owners → tests/contracts/typescript/fields.rs::walker_fallback_ts_class_fields_classification_and_call_owners
+- TypeScript modifiers abstract members and enum → tests/contracts/typescript/fields.rs::walker_fallback_ts_modifiers_abstract_members_and_enum
+- TypeScript ambient export and function signatures → tests/contracts/typescript/fields.rs::walker_fallback_ts_ambient_export_and_function_signatures
+- TSX import names and signatures → tests/contracts/typescript/fields.rs::walker_fallback_tsx_import_names_and_signatures
+- The vanilla fixture retains symbol kinds, names and line ranges in order → tests/contracts/typescript/projects.rs::walker_fallback_ts_sample_vanilla
+- The react fixture retains symbol kinds, names and line ranges in order → tests/contracts/typescript/projects.rs::walker_fallback_ts_sample_react
+- The traditional fixture retains symbol kinds, names and line ranges in order → tests/contracts/typescript/projects.rs::walker_fallback_ts_sample_traditional
+- The subscribe with selector fixture retains symbol kinds, names and line ranges in order → tests/contracts/typescript/projects.rs::walker_fallback_ts_sample_subscribe_with_selector
+- The SSR fixture retains symbol kinds, names and line ranges in order → tests/contracts/typescript/projects.rs::walker_fallback_ts_sample_ssr
+- An exported TypeScript class owns its asynchronous method → tests/contracts/typescript.rs::walker_fallback_ts_class
+- Wrapped TypeScript declarations retain their docstrings → tests/contracts/typescript.rs::walker_fallback_ts_wrapped_docstrings
+- TypeScript member docstrings do not inherit class comment → tests/contracts/typescript.rs::walker_fallback_ts_member_docstrings_do_not_inherit_class_comment
+- TypeScript interface members are contained → tests/contracts/typescript.rs::walker_fallback_ts_interface_members_are_contained
+- TypeScript type literal method is not free function → tests/contracts/typescript.rs::walker_fallback_ts_type_literal_method_is_not_free_function
+- TypeScript interface signature type references → tests/contracts/typescript.rs::walker_fallback_ts_interface_signature_type_references
+- TypeScript arrow and function expression exports → tests/contracts/typescript.rs::walker_fallback_ts_arrow_and_function_expression_exports
+- TypeScript anonymous arrow is not a function node → tests/contracts/typescript.rs::walker_fallback_ts_anonymous_arrow_is_not_a_function_node
+- TypeScript generator declarations and expressions → tests/contracts/typescript.rs::walker_fallback_ts_generator_declarations_and_expressions
+- TypeScript type alias exports → tests/contracts/typescript.rs::walker_fallback_ts_type_alias_exports
+- TypeScript constant initializers → tests/contracts/typescript.rs::walker_fallback_ts_constant_initializers
+- TypeScript initializer call belongs to constant → tests/contracts/typescript.rs::walker_fallback_ts_initializer_call_belongs_to_constant
+- A failed parse, decode error, unsupported language or non-markup result bypasses the walker → tests/contracts/walker_fallback.rs::defer_fallback_non_defer_errors_are_returned_unchanged
+- A language with no recovery walker preserves the original deferral → tests/contracts/walker_fallback.rs::defer_fallback_without_an_extractor_returns_the_original_defer
+- Cancelled Swift recovery returns Cancelled → tests/contracts/walker_fallback.rs::set_token_propagates_cancelled_from_swift_fallback
+- Cancellation preserves errors other than deferrals → tests/contracts/walker_fallback.rs::set_token_preserves_non_defer_error
+- An exported JavaScript arrow produces an exported function node → tests/contracts/walker_fallback_js.rs::walker_fallback_js_exported_arrow
+- Named generators and assigned generator expressions produce function nodes → tests/contracts/walker_fallback_js.rs::walker_fallback_js_generators
+- JavaScript fields are named classified and own calls → tests/contracts/walker_fallback_js.rs::walker_fallback_js_fields_are_named_classified_and_own_calls
+- JSX signature and import → tests/contracts/walker_fallback_js.rs::walker_fallback_jsx_signature_and_import

@@ -4,7 +4,7 @@
 
 use super::kotlin_binding_is_val::kotlin_binding_is_val;
 use super::kotlin_property_name::kotlin_property_name;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use ::extract_base::tree_sitter::WalkSource;
 

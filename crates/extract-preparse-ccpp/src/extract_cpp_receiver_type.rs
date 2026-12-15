@@ -3,7 +3,7 @@
 
 use super::qualified_names::cpp_qualified_id_name;
 use super::qualified_names::find_declarator_qualified_id;
-use super::js_trimmed::js_trimmed;
+use extract_base::text::js_trimmed;
 use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;

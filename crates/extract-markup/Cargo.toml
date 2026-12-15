@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 extract-astro = { path = "../extract-astro" }
 extract-base = { path = "../extract-base" }
@@ -15,8 +18,8 @@ extract-razor = { path = "../extract-razor" }
 extract-svelte = { path = "../extract-svelte" }
 extract-vue = { path = "../extract-vue" }
 extract-walkers = { path = "../extract-walkers" }
-shared = { path = "../shared" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-serde.workspace = true
+extract-golden = { path = "../extract-golden" }
 serde_json.workspace = true

@@ -8,7 +8,7 @@ use super::SolidityExtractor;
 use ::extract_base::tree_sitter::LanguageExtractor;
 use ::extract_base::tree_sitter::LanguageHooks;
 use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Language;
+use ::shared_model::Language;
 
 impl LanguageExtractor for SolidityExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

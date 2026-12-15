@@ -1,10 +1,10 @@
 use extract_rust_refs::append_rust_macro_calls;
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{EdgeKind, NodeKind, ReferenceKind, UnresolvedReference};
 
 #[test]
 fn appended_refs_keep_kernel_shape_order_and_original_results() {
     let source = "fn owner() {\n    outside();\n    m!(first());\n    m!(second());\n}\n";
-    let mut result = extract_kernel::extract_file("shape.rs", source, Language::Rust).unwrap();
+    let mut result = super::graph();
     let original = result.clone();
     append_rust_macro_calls(&mut result, source);
     assert_eq!(result.nodes, original.nodes);
@@ -55,7 +55,7 @@ fn appended_refs_keep_kernel_shape_order_and_original_results() {
 #[test]
 fn excessive_macro_nesting_leaves_result_unchanged() {
     let mut result =
-        extract_kernel::extract_file("clean.rs", "fn clean() { existing(); }", Language::Rust).unwrap();
+        super::graph();
     assert!(!result.unresolved_references.is_empty());
     let original = result.clone();
     let source = format!(
@@ -74,7 +74,7 @@ fn excessive_macro_nesting_leaves_result_unchanged() {
 #[test]
 fn missing_file_node_prevents_all_appends() {
     let source = "fn owner() { m!(call()); }";
-    let mut result = extract_kernel::extract_file("no_file.rs", source, Language::Rust).unwrap();
+    let mut result = super::graph();
     result.nodes.retain(|node| node.kind != NodeKind::File);
     let original = result.clone();
     append_rust_macro_calls(&mut result, source);
@@ -97,7 +97,7 @@ fn call_already_held_as_calls_ref_is_not_appended_again() {
         ("held as a non-call ref", &[(references, 7)], &[(2, 7), (2, 7)]),
     ];
     for (row, held, expected) in rows {
-        let mut result = extract_kernel::extract_file("held.rs", source, Language::Rust).unwrap();
+        let mut result = super::graph();
         result.unresolved_references.retain(|r| r.reference_name != "first");
         let owner = result
             .nodes
