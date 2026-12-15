@@ -1,37 +1,30 @@
-# The parsing kernel (`kernel/`)
+# Ting's parsing kernel
 
-Owned by the orchestrator. The parser is `codegraph-kernel` as published by team-codegraph, pinned by commit and
-copied unchanged (`MISSION-tessera-2026-10-30.md`, "What it's built from", item 1). A fix goes to team-codegraph, and
-Ting moves its pin; Ting carries no change of its own.
+The parsing kernel turns source text into syntax trees. Ting uses those trees to identify definitions
+and references. The [kernel directory](../kernel/) contains the parser from
+[Codedaptive's CodeGraph fork](https://github.com/codedaptive/codegraph).
 
 ## Provenance
 
-- **Pinned source:** team-codegraph's fork, <https://github.com/codedaptive/codegraph>, branch `ours`, directory
-  `codegraph-kernel/`.
-- **Pin:** `e338c28355` (2026-11-27). `kernel/` holds that commit's `codegraph-kernel/` byte for byte, with the col16
-  per-line UTF-16 cache (`kernel/src/col16_cache.rs`).
-- **To move the pin:** copy `codegraph-kernel/` from the new commit unchanged
-  (`git subtree pull --prefix=kernel --squash` from a split of that commit), and update the pin above in the same
-  commit.
+The source is the `codegraph-kernel` directory on the fork's `ours` branch at commit `e338c28355`.
+Send parser fixes to that fork. To update Ting, copy the directory from the chosen commit into
+[kernel](../kernel/) unchanged and update the recorded commit here in the same change.
 
 ## How it is compiled
 
-Upstream's `lib.rs` is the Node layer (napi), so `kernel/src/lib.rs` is not compiled. The `kernel` crate's root,
-`crates/kernel/src/lib.rs`, takes its place: it mounts every other kernel module straight from `kernel/src/` (the
-modules call each other as `crate::<module>`, so they sit at the crate root, `col16_cache` included) and defines the
-`stack_guard!` macro. The seven grammars the kernel vendors as C (kotlin, lua, scala, dart, swift, and typescript
-and tsx, which keep upstream's layout, `kernel/grammars/typescript/<name>/src`) are compiled by a crate of their own
-at the repo root, `kernel-grammars/`: its `build.rs` compiles them as `kernel/build.rs` does, without its napi line, and the
-`kernel` crate links it. The same crate compiles the grammars of the languages the kernel lacks
-(`kernel-grammars/grammars/`; cobol's `scanner.c` carries a build-only MSVC patch, listed in
-`kernel-grammars/grammars/SOURCES`). The dependency lines in the workspace `Cargo.toml` are upstream's from
-`kernel/Cargo.toml`, napi left out; `Cargo.lock` started from `kernel/Cargo.lock`.
-`src/extract` is the entry point to the mounted modules (upstream's `extract_file` is the model).
+- [Ting's kernel crate](../crates/kernel/src/lib.rs) loads Rust modules from
+  [the upstream source](../kernel/src/) and defines the stack guard used by recursive parsers.
+- [The grammar build script](../kernel-grammars/build.rs) compiles the bundled C parsers from
+  [the kernel](../kernel/grammars/) and [Ting's additional grammars](../kernel-grammars/grammars/).
+  The [source list](../kernel-grammars/grammars/SOURCES) records the additional grammars' origins
+  and build patches.
+- [The extraction entry point](../crates/extract-base/src/kernel_parse/extract_file.rs) accepts a
+  file path, source text and language. It returns the definitions and references used to build the graph.
 
 ## License and attribution
 
-The kernel is Copyright (c) 2026 Colby Mchenry, MIT licensed. Its vendored grammars carry their own `LICENSE` files
-under `kernel/grammars/<name>/`. The upstream license text, as shipped at the commit above:
+The kernel is MIT licensed. [NOTICE](../NOTICE) lists the third-party licenses for the kernel and
+grammars. The upstream license follows.
 
     MIT License
 
@@ -54,11 +47,3 @@ under `kernel/grammars/<name>/`. The upstream license text, as shipped at the co
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
-
-## Known difference from the TypeScript fork
-
-Ting's kernel and the pinned fork's kernel are the same code. The TypeScript fork ships no kernel `.node`, so its
-extraction is the wasm/TypeScript path. Parity records the languages where answers differ because of this.
-
-An answer that differs only because the reference fork extracts through its wasm path is a known difference, not a
-parity failure (MISSION, "Done", item 1). The rows are in `crates/tessera/tests/parity/known-differences.tsv`.

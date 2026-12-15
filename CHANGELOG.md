@@ -18,8 +18,6 @@ All notable changes to Ting (`ccting`) are recorded here, newest first.
   [`SECURITY.md`](SECURITY.md) says why the four remaining advisories stay. The Code Chi VCS library (ccvcslib) is
   at 1.0.0. The unused `semver` dependency is gone.
 
-More entries are added as 1.0.0's remaining fixes land.
-
 ## 0.2.0 (2026-12-10)
 
 Ting now runs under its own name. It no longer presents itself as CodeGraph to agents or on disk.

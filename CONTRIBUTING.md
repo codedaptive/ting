@@ -1,134 +1,86 @@
 # Contributing to Ting
 
-Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
-the code is built, tested and written.
+Open an issue before starting a pull request. For an incorrect answer, include the command or
+Model Context Protocol (MCP) tool and its arguments, the expected and actual results, the platform,
+and the output of `ccting --version`. A small example in the original language helps reviewers
+reproduce the problem. Report security issues privately using [the security policy](SECURITY.md).
 
-The short version: **issues are welcome now.** Ting is released, version 1.0.0, under the MIT License
-([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
+## Build from source
 
----
+Use stable Rust with Cargo and rustfmt, a C compiler for the bundled language parsers, and Git.
+Cargo fetches dependencies from the registry and Git repositories. The
+[workspace manifest](Cargo.toml) also uses local paths for the server library, `ccsrvlib`.
+Place its checkout beside Ting so Cargo can find `../ccsrvlib/crates/` from the Ting root.
 
-## Issues: tell us what you saw
+Run these commands from the directory containing Ting's [Cargo.lock](Cargo.lock).
 
-The most useful report today is a wrong answer. Ting is checked against CodeGraph, answer for answer, and a
-case where the two differ, or where Ting is simply wrong about your code, is exactly what that work needs.
-
-A good issue includes:
-
-- the command or MCP tool and its arguments;
-- what Ting answered and what you expected;
-- the smallest piece of code that shows it, and its language;
-- `ccting --version`, or the commit you built, and your platform.
-
-A missed or wrong call edge is worth reporting even when `ccting suspects` already lists it.
-
----
-
-## Where a fix belongs
-
-Not every fix belongs in this repository.
-
-| The problem is in | The fix goes to |
-|---|---|
-| The parsing kernel, `kernel/` | Codedaptive's fork of CodeGraph, [codedaptive/codegraph](https://github.com/codedaptive/codegraph), `codegraph-kernel/`. This copy is used unchanged ([`docs/KERNEL.md`](docs/KERNEL.md)) |
-| A vendored grammar under `kernel/grammars/` or `kernel-grammars/grammars/` | That grammar's own repository. `kernel-grammars/grammars/SOURCES` names each one and the commit it was taken at |
-| Moot's PersistenceKit, QueueKit or CorpusKit | The Moot library repositories |
-| Everything under `crates/` | Here |
-
----
-
-## Build and test
-
-A fresh clone builds and tests with plain cargo. You need a stable Rust toolchain, a C compiler (the vendored
-grammars are C), `git` and network access for the public git dependencies:
-
-```bash
-git clone https://github.com/codedaptive/ting
-cd ting
-cargo build --release --locked -p ccting --bin ccting    # target/release/ccting
-cargo test --locked -p <crate>                          # one crate's tests, for example name-segments
-cargo check --workspace --all-targets
-cargo fmt
+```sh
+cargo build --release --locked -p ccting --bin ccting
+target/release/ccting --version
+target/release/ccting --help
 ```
 
-A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on an Apple Silicon Mac.
+On Windows the executable is `target\release\ccting.exe`. The package is named `ccting` in
+[crates/tessera/Cargo.toml](crates/tessera/Cargo.toml). Its [entry point](crates/tessera/src/main.rs)
+connects the command dispatcher to the server and installer. Use the [source map](docs/README.md)
+to follow a request from the terminal or an agent to the code that answers it.
 
-The maintainers use these `make` targets, which also need `make` and `python3`:
+## Choose where to make a change
 
-| Purpose | Command |
+- For a command, start with its argument parser and the tool or server operation it calls.
+  For example, [the installer](crates/cli-host-install/src/install_command.rs) calls
+  [the option parser](crates/cli-host-harness/src/parse_install_args.rs). The
+  [parser cases](crates/cli-host-harness/tests/cases/parse_install_args_tests.rs) exercise accepted
+  options and errors.
+- For an MCP tool, check the [registry](crates/cli-registry/src/tool_registry.rs), the input schema
+  and the handler. When a CLI command and an MCP tool answer the same question, keep the underlying
+  logic in one place and check both entry points.
+- For a missing call or an incorrect definition, follow the file through parsing, reference resolution
+  and graph lookup. Send upstream parser fixes to
+  [Codedaptive's CodeGraph fork](https://github.com/codedaptive/codegraph). Follow the
+  [kernel update procedure](docs/KERNEL.md) to bring them into Ting.
+- Send grammar changes to the grammar's own repository. The [grammar source list](kernel-grammars/grammars/SOURCES)
+  and [kernel build script](kernel/build.rs) record their origins.
+
+## Organize the code
+
+Follow the [small-files charter](docs/CHARTER-small-code-files-2026-10-30.md).
+Give each source file one purpose and name it after its public symbol. Keep private helpers with
+their caller. Use module roots to declare files and re-export the public interface.
+
+Put shared behavior in the lowest library that serves all its callers. Keep logic dependent on
+interfaces and connect concrete implementations at the program entry point. In an indexed checkout,
+`ccting refactor-candidates` can help you spot [dependency and duplication problems](README.md#find-refactoring-candidates).
+
+## Check the change
+
+Format the code, check the workspace and exercise the packages you changed. For the installer
+example above, run
+
+```sh
+cargo fmt
+cargo check --workspace --all-targets
+cargo test --locked -p cli-host-harness --test contract
+```
+
+The [Makefile](Makefile) also provides focused commands. The test targets use
+[scripts/test_one.sh](scripts/test_one.sh). The file-size check uses Python.
+
+| Task | Example |
 |---|---|
-| Type-check the whole workspace | `make check` |
-| Type-check one crate | `make check DIR=crates/<crate>` |
-| Format | `make fmt` |
-| One crate's unit tests | `make test-one DIR=crates/<crate>` |
-| One module's unit tests | `make test-one DIR=crates/<crate>/src/<module>` |
-| One test by name | add `CARGO_TEST_ARGS=<name>` |
-| One crate's integration tests | `make test-one DIR=crates/<crate> GROUP=integration` |
-| One integration target | `make test-one DIR=crates/<crate>/tests/<target> GROUP=integration` |
-| One crate's validation tests (release build) | `make test-one DIR=crates/<crate> GROUP=validation` |
-| Every crate in a group | `make test-group GROUP=integration` |
-| A debug binary | `make bin` |
-| The release binary | `make bin-release` |
-| Files over the size guideline | `make lines DIR=crates/<crate>` |
+| Check one crate and its targets | `make check DIR=crates/cli-host-harness` |
+| Run the integration group for one crate | `make test-one DIR=crates/cli-host-harness GROUP=integration` |
+| Run the release validation target | `make test-one DIR=crates/tessera-cli-server-validation GROUP=validation` |
+| Review source file sizes | `make lines DIR=crates/cli-host-harness` |
+| Build the debug or release executable | `make bin` or `make bin-release` |
 
-Every dependency is public; Moot's Kits come from Moot's public SDK release by git tag. The README's
-[Contribute](README.md#contribute) section has the same path.
+Use unit tests for isolated logic, integration tests for interactions between components and
+release validation for end-to-end behavior. Examples include [explore routing](crates/tessera-explore/tests/routing.rs),
+[refactoring across packages](crates/tessera/tests/refactor.rs) and
+[server behavior](crates/tessera-cli-server-validation/tests/server/).
 
-### Three kinds of test
+## Submit a pull request
 
-- **Unit** tests sit beside the code they test and run in milliseconds. A unit test is expected to touch no git,
-  file system, process, clock or network; one that does belongs in the integration group.
-- **Integration** tests exercise pieces working together: a library's `integration` modules and the test targets
-  in a crate's `tests/` folder. Tests that cross crates live in `crates/tessera/tests/`.
-- **Validation** tests run in release, from a crate's `tests/validation` target.
-
-A test proves that the code produces an outcome. It never measures how fast.
-
----
-
-## How the code is written
-
-Ting's own code, everything under `crates/`, follows a small-files rule
-([`docs/CHARTER-small-code-files-2026-10-30.md`](docs/CHARTER-small-code-files-2026-10-30.md)):
-
-- **One public symbol per file.** A file holds one public function, type or trait and the private helpers only it
-  uses. A type's methods each get their own file. The file is named after its symbol in snake_case.
-- **One objective per file,** with about 150 lines of code as the rough ceiling. Comments, blank lines and test
-  files do not count. `make lines` prints the files over it.
-- **A sibling test file** for each source file: `open_database.rs` has `open_database_tests.rs`.
-- **`mod.rs` and `lib.rs` are bridges.** They declare a folder's files and re-export its public symbols.
-- **A crate depends only on crates below it.** A new dependency upward is a design question; raise it in an issue.
-- **A function lives at the lowest level that covers all its callers.** When a second crate needs it, it moves to
-  a shared crate instead of being copied.
-
-Two more things reviewers look for:
-
-- **Comments say what the code does now** and why a non-obvious choice was made. No history, and no promise the
-  code does not keep.
-- **Output text is behaviour.** Ting's messages follow CodeGraph's wording, under Ting's own names, so that the two
-  can be compared.
-  Changing the wording of a message, a help text or a tool answer is a behaviour change; say so in the pull
-  request.
-
-The kernel under `kernel/` and the vendored grammars are not Ting's code and are not edited here.
-
----
-
-## Pull requests
-
-Keep a change focused, include the tests that prove it, and describe what it does and why. Run
-`cargo check --workspace --all-targets` (or `make check`), `cargo fmt` and the tests of the crates you touched
-before you open it. Contributions are accepted under the MIT License ([`LICENSE`](LICENSE)).
-
----
-
-## Reporting security issues
-
-**Do not report a security problem in a public issue.** Use GitHub's "Report a vulnerability" form under this
-repository's Security tab, or email <security@codedaptive.com>. [`SECURITY.md`](SECURITY.md) has the full policy.
-
----
-
-## A note on conduct
-
-Engage in good faith, assume good faith in others, and keep discussion focused on the work.
+Keep the change focused. Describe the behavior it changes, why it matters and how you checked it.
+Call out changes to command output, tool responses, exit codes or help text. Include a regression
+case for a bug fix. Contributions use the project's [MIT license](LICENSE).
