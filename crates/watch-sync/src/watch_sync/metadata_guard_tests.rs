@@ -18,6 +18,7 @@ fn record_of(path: &std::path::Path) -> FileRecord {
         indexed_at: 1,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: Some(false),
     }
 }

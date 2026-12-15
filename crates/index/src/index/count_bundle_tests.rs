@@ -38,6 +38,7 @@ fn oversize(language: Language) -> FileBundle {
         indexed_at: 0,
         node_count: 0,
         errors: Some(bundle.errors.clone()),
+        test_level: None,
         generated: Some(false),
     });
     bundle

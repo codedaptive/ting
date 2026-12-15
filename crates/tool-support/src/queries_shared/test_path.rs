@@ -5,6 +5,11 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+/// Keep the narrower blast and orphan path rules for files without a declaration.
+pub fn is_test_path(path: &str) -> bool {
+    ::shared::is_declared_test(path) || TEST_PATH.is_match(path)
+}
+
 /// Test directories (`test`, `tests`, `spec`, `specs`, `__tests__`), `.test`/`.spec` JS/TS files, and
 /// Go/Python/Ruby `_test` files, matched ASCII case-insensitively as the fork's `/i` does.
 pub static TEST_PATH: LazyLock<Regex> = LazyLock::new(|| {

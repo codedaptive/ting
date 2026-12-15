@@ -23,6 +23,7 @@ fn indexed(paths: &[&str]) -> TempStore {
             indexed_at: 0,
             node_count: 0,
             errors: None,
+            test_level: None,
             generated: None,
         })
         .collect();

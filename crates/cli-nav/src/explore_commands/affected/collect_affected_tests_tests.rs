@@ -21,7 +21,7 @@ fn graph(file: &str) -> Vec<(String, bool)> {
 
 fn walk(tests: &[&str], traversed: usize, uncertain: &[&str], cut_short: bool) -> AffectedWalk {
     let owned = |paths: &[&str]| paths.iter().map(|path| (*path).to_string()).collect();
-    AffectedWalk { tests: owned(tests), traversed, uncertain: owned(uncertain), cut_short }
+    AffectedWalk { levels: Default::default(), tests: owned(tests), traversed, uncertain: owned(uncertain), cut_short }
 }
 
 #[test]

@@ -19,6 +19,7 @@ fn cancelled_kernel_is_never_parsed() {
             severity: Severity::Error,
             code: Some("kernel_cancelled".into()),
         }]),
+        test_level: None,
         generated: None,
     };
     assert!(never_parsed(&record));
@@ -35,6 +36,7 @@ fn parser_error_marks_a_record_never_parsed() {
         indexed_at: 1,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: None,
     };
     assert!(!never_parsed(&record));

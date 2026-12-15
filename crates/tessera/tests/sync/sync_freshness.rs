@@ -267,7 +267,7 @@ fn zit_a_named_sync_on_an_unrecorded_index_checks_the_whole_tree() {
     let store = Store::open_writer(&database_path(&root)).unwrap();
     let files: Vec<_> = ["a.rs", "b.rs", "c.rs"].into_iter().map(|path| FileRecord {
         path: path.into(), content_hash: "old".into(), language: Language::Rust,
-        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, generated: None,
+        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, test_level: None, generated: None,
     }).collect();
     store.write_batch(&StoreBatch { files: &files, ..StoreBatch::default() }).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Unrecorded);
@@ -416,7 +416,7 @@ fn zit_builder_catches_up_an_unrecorded_index_when_first_held() {
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();
     let file = FileRecord { path: "a.rs".into(), content_hash: "old".into(), language: Language::Rust,
-        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, generated: None };
+        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, test_level: None, generated: None };
     store.write_batch(&StoreBatch { files: &[file], ..StoreBatch::default() }).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Unrecorded);
     store.close().unwrap();

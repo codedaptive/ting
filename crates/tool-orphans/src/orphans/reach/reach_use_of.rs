@@ -10,11 +10,11 @@ use super::super::{is_guess, IncomingUse};
 use super::{use_kind, ReachUse};
 use shared::NodeKind;
 use store::StoreError;
-use tool_support::queries_shared::TEST_PATH;
+use tool_support::queries_shared::is_test_path;
 
 /// `u` as an entry: its source node, or None when the source is a file node (a use at file level); its file and
 /// line; its kind, `test` when the source is a test (`is_test`, rule 58) or, at file level, when its file is a test
-/// file (`TEST_PATH`); and whether `is_guess` calls it a guess. A source the index no longer holds reads as file
+/// file (`is_test_path`); and whether `is_guess` calls it a guess. A source the index no longer holds reads as file
 /// level, since no symbol is left to name (a pick: the spec is silent).
 pub(super) fn reach_use_of(st: &mut RunState<'_>, u: &IncomingUse) -> Result<ReachUse, StoreError> {
     let source = cached_nodes(st, std::slice::from_ref(&u.source))?
@@ -22,7 +22,7 @@ pub(super) fn reach_use_of(st: &mut RunState<'_>, u: &IncomingUse) -> Result<Rea
         .filter(|n| n.kind != NodeKind::File.as_str());
     let by_test = match &source {
         Some(n) => is_test(st, n)?,
-        None => TEST_PATH.is_match(&u.source_path),
+        None => is_test_path(&u.source_path),
     };
     Ok(ReachUse {
         source: source.map(|n| n.id),

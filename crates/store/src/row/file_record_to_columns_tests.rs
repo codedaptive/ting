@@ -16,6 +16,7 @@ pub(super) fn bare_file() -> FileRecord {
         indexed_at: 20,
         node_count: 4,
         errors: None,
+        test_level: None,
         generated: None,
     }
 }
@@ -38,7 +39,8 @@ fn writes_every_column_of_the_table() {
             "indexed_at",
             "node_count",
             "errors",
-            "generated"
+            "generated",
+            "test_level"
         ]
     );
 }

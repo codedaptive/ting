@@ -1,6 +1,6 @@
 //! `store_schema`: the store's tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`.
 
-use persistence_kit::SchemaDeclaration;
+use persistence_kit::{ColumnDeclaration, Migration, SchemaDeclaration, SchemaOperation};
 
 use super::edge_overrides_table::edge_overrides_table;
 use super::edges_table::edges_table;
@@ -29,7 +29,7 @@ use super::unresolved_refs_table::unresolved_refs_table;
 /// `unresolved_refs`, `project_metadata`, `search_lengths`, `search_terms`, the overlay tables `path_tombstones`,
 /// `edge_overrides` and `reference_overrides`, and the segment vocabulary `name_segment_vocab`, under `STORE_KIT_ID`
 /// at `STORE_SCHEMA_VERSION`. Every column is `Int` or `Text`, so a reader that never calls `open` decodes every row
-/// exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT as `Text`). Eight migrations: version 1 to 2
+/// exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT as `Text`). Nine migrations: version 1 to 2
 /// (`synthesis_inputs_migration`) adds `synthesis_inputs` in SQL: it is not a declared table, because it has a
 /// foreign key to `files`, which the Kit cannot declare; version 2 to 3 (`search_counts_migration`) flags an index
 /// with nodes for `Store::fill_search_counts` (the count tables themselves are declared); version 3 to 4
@@ -40,7 +40,7 @@ use super::unresolved_refs_table::unresolved_refs_table;
 /// unique index `idx_nodes_row_id`; version 7 to 8 (`index_layout_migration`) drops the composite `unresolved_refs`
 /// indexes that the partial indexes `store_indices` declares replace, and the two `edges` indexes no read's plan
 /// uses; version 8 to 9 (`reference_copy_ordinal_migration`) adds the nullable `unresolved_refs.copy_ordinal`
-/// and clears an overlay that holds a reference override.
+/// and clears an overlay that holds a reference override. Version 10 adds files.test_level.
 pub fn store_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         STORE_KIT_ID,
@@ -69,5 +69,13 @@ pub fn store_schema() -> SchemaDeclaration {
         node_row_id_migration(),
         index_layout_migration(),
         reference_copy_ordinal_migration(),
+        Migration {
+            from_version: 9,
+            to_version: 10,
+            operations: vec![SchemaOperation::AddColumn {
+                table: "files".into(),
+                column: ColumnDeclaration::text("test_level").nullable(),
+            }],
+        },
     ])
 }

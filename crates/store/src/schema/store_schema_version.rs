@@ -12,4 +12,5 @@
 /// `idx_edges_source_kind` and `idx_edges_provenance` (`index_layout_migration`); version 9 adds
 /// `unresolved_refs.copy_ordinal`, the ordinal an overlay's copy of a base reference answers at
 /// (`reference_copy_ordinal_migration`, which also clears an overlay that holds a reference override).
-pub const STORE_SCHEMA_VERSION: i32 = 9;
+/// Version 10 adds the nullable declaration level on files.
+pub const STORE_SCHEMA_VERSION: i32 = 10;

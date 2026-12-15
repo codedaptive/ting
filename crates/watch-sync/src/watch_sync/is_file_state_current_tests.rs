@@ -15,6 +15,7 @@ fn record(size: u64, modified_at: i64) -> FileRecord {
         indexed_at: 1,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: Some(false),
     }
 }

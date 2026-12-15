@@ -78,7 +78,7 @@ fn zut_health_is_filled_from_files() {
     // fork index.ts:2992-3013, queries.ts:4426
     let files = [FileRecord {
         path: "missing.rs".into(), content_hash: "hash".into(), language: Language::Rust,
-        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, generated: None,
+        size: 1, modified_at: 0, indexed_at: 1, node_count: 0, errors: None, test_level: None, generated: None,
     }];
     let facts = assemble_index_status_facts(&empty_inputs(&files), 28, || panic!("not detected"));
     assert_eq!(facts.health, IndexHealth { needs_reindex: vec!["missing.rs".into()], parse_errors: vec![] });

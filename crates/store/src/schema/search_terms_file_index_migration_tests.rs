@@ -12,7 +12,7 @@ fn zut_search_terms_file_index_migration_drops_only_file_index_from_v5_to_v6() {
         panic!("expected exactly one DropIndex operation");
     };
     assert_eq!(name, "idx_search_terms_file");
-    assert_eq!(super::STORE_SCHEMA_VERSION, 9);
+    assert_eq!(super::STORE_SCHEMA_VERSION, 10);
     let schema = super::store_schema();
     let step = schema.migrations.iter().find(|step| step.to_version == 6).unwrap();
     assert_eq!((step.from_version, step.to_version), (5, 6));

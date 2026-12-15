@@ -13,6 +13,7 @@ fn a_record_round_trips_with_camel_case_keys() {
         indexed_at: 20,
         node_count: 4,
         errors: None,
+        test_level: None,
         generated: Some(false),
     };
     let json = serde_json::to_value(&record).unwrap();

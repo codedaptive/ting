@@ -50,6 +50,7 @@ impl FreshSync for WritingFreshSync {
             indexed_at: 1_700_000_000_000,
             node_count: 0,
             errors: None,
+            test_level: None,
             generated: Some(false),
         };
         let store = Store::open_writer(&database_path(root)).unwrap();

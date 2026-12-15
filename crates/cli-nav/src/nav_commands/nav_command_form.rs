@@ -13,6 +13,7 @@ const NODE_OPTIONS: &[&str] = &[
     "--symbols-only",
     "-j, --json",
 ];
+const TESTS_OPTIONS: &[&str] = &["-p, --path <path>", "--level <word>", "-j, --json"];
 const FILES_OPTIONS: &[&str] = &[
     "-p, --path <path>",
     "--filter <dir>",
@@ -31,6 +32,7 @@ pub(in crate::nav_commands) fn nav_command_form(
 ) -> Option<(&'static [&'static str], usize, &'static str)> {
     Some(match command {
         "node" => (NODE_OPTIONS, 1, "Node lookup failed"),
+        "tests" => (TESTS_OPTIONS, 0, "Failed to list tests"),
         "files" => (FILES_OPTIONS, 0, "Failed to list files"),
         "query" => (QUERY_OPTIONS, 1, "Search failed"),
         "callers" => (graph_options(command), 1, "callers failed"),

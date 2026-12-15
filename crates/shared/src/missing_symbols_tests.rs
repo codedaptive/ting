@@ -23,6 +23,7 @@ fn file(language: Language, node_count: u32, errors: Option<Vec<ExtractionError>
         indexed_at: 0,
         node_count,
         errors,
+        test_level: None,
         generated: Some(false),
     }
 }

@@ -299,7 +299,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **State.** Every answer names its index state (rule 53).
    - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Ting indexes.
 58. **Which functions are tests.** A function or method is a test when `orphans`' test rule says so (fork `orphans.ts` `isTest`; `crates/tool-orphans/src/orphans/is_test.rs`):
-   - its file is a test file;
+   - its file is a test file (rule 68: declared, or by its path);
    - its name or its attribute marks it as a test (`test_foo`, `testFoo`, `TestFoo`; Rust `#[test]` and its kin; Swift `@Test`);
    - it sits inside a symbol that is marked that way;
    - or, in Rust, it sits inside a `#[cfg(test)]` module.
@@ -424,3 +424,19 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **Deterministic.** The same index gives the same output, byte for byte, so the difference between two runs is exactly the interface change. `--diff <base> <head>` gives that difference directly, from the indexes of the two revisions (rule 11's copies or layers).
    - **Nothing is committed per change.** The docs pipeline writes the output to a file marked generated, at release only.
 
+## Test files that declare themselves
+
+68. **A file that declares itself a test is a test file, at the level it names** (Bob, 2026-12-15).
+    - The declaration is one comment line, in the language's own comment form, among the comments that come before
+      the file's first line of code: `codechi:test <level>`. `<level>` is one word of lowercase letters, digits and
+      hyphens. The first such line counts.
+    - Ting records the declaration and the level with the file, in the same parse that indexes it. Ting stores the
+      level as written and gives it no meaning or order.
+    - A declared file is a test file for every rule that asks (rules 48, 58, 59 and 60), whatever its path. A file
+      with no declaration is judged by its path, as before. Ting requires the line of no file.
+    - `ccting tests` answers every test file the index holds: its path, its level, and `declared` or `by-path`.
+      A file found by its path has no level. `--level <word>` keeps the files of that level. It follows rule 53 as
+      every answer does.
+    - `affected` gives the declared level of each test it lists, and `--level <word>` keeps that level only.
+    - `impact` marks each entry that lies in a test file.
+    - The line is a `directive` under rule 66.

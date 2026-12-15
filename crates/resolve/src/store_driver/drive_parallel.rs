@@ -39,6 +39,7 @@ pub(crate) fn drive_parallel<'env, S>(
 where
     S: for<'scope> FnMut(&'scope Scope<'scope, 'env>, usize) -> Option<ResolverPool<'scope>>,
 {
+    let _tests = store.test_scope()?;
     let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
     let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);

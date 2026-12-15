@@ -36,7 +36,7 @@ pub(crate) fn go_unread_package_files(dir: &str, ctx: &dyn ResolutionContext, go
 /// `files`' non-test `.go` files, grouped by package directory in their given order.
 fn by_package(files: Vec<String>) -> HashMap<String, Vec<String>> {
     let mut grouped: HashMap<String, Vec<String>> = HashMap::new();
-    for f in files.into_iter().filter(|f| f.ends_with(".go") && !f.ends_with("_test.go")) {
+    for f in files.into_iter().filter(|f| f.ends_with(".go") && !f.ends_with("_test.go") && !::shared::is_declared_test(f)) {
         grouped.entry(go_package_dir(&f)).or_default().push(f);
     }
     grouped

@@ -35,6 +35,7 @@ pub(in crate::nav_commands) fn signed_answer(
             let file = args.get("file").and_then(Value::as_str).unwrap_or_default();
             node_symbols_command(project, file, &mut answer)
         }
+        "tests" => super::listing::tests_command(project, options, &mut answer),
         "query" => query_command(project, options, glyphs, &mut answer, err),
         "implementations" => answer_implementations(project, root, options, glyphs, &mut answer),
         _ => graph_command(command, project, root, options, glyphs, &mut answer),

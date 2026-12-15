@@ -59,6 +59,7 @@ mod integration {
                 indexed_at: 1,
                 node_count: 0,
                 errors: None,
+                test_level: None,
                 generated: Some(false),
             }];
             let batch = ::store::StoreBatch { files: &files, ..::store::StoreBatch::default() };

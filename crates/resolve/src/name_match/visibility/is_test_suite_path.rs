@@ -36,6 +36,9 @@ fn patterns() -> &'static Patterns {
 /// Test support a project ships (`testing/`, `fakes/`, a `*-test` module) is a test path but no suite: its own code
 /// may use it. A `…Spec.java` alone is no test (okhttp's `ConnectionSpec`), nor a `useTests.ts` hook.
 pub(crate) fn is_test_suite_path(file_path: &str) -> bool {
+    if ::shared::is_declared_test(file_path) {
+        return true;
+    }
     if !is_test_path(file_path) {
         return false;
     }

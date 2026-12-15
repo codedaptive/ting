@@ -17,6 +17,7 @@ fn file(path: &str, language: Language) -> FileRecord {
         indexed_at: 0,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: None,
     }
 }

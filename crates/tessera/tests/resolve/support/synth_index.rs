@@ -54,6 +54,7 @@ fn record(path: &str, content: &str, extraction: &::shared::ExtractionResult) ->
         indexed_at: 0,
         node_count: extraction.nodes.len() as u32,
         errors: None,
+        test_level: None,
         generated: None,
     }
 }

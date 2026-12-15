@@ -21,6 +21,9 @@ use crate::database::explore::DominantFileResult;
 pub trait FileReads {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError>;
     fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError>;
+    fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {
+        Ok(self.all_files()?.into_iter().filter(|f| f.test_level.is_some()).map(|f| f.path).collect())
+    }
     fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError>;
     fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError>;
     fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError>;

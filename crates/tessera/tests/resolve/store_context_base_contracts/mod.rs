@@ -106,6 +106,7 @@ fn rit_store_context_with_memos_off_looks_up_store_files_without_reading_the_cat
         indexed_at: 0,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: None,
     });
     t.store

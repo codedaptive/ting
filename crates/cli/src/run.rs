@@ -103,7 +103,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "prompt-hook" => run_prompt_hook(args),
         "project" => crate::run_project::run_project(args, env),
         "install" | "uninstall" => crate::run_install::run_install(command, args, &mut std::io::stdout(), &mut std::io::stderr()),
-        "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
+        "node" | "files" | "tests" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         _ => {
             if command.starts_with('-') {
                 eprintln!("error: unknown option '{command}'");

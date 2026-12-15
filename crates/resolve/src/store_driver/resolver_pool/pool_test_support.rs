@@ -93,6 +93,7 @@ pub(super) fn write_file(t: &TempStore, path: &str, content: &str, language: Lan
         indexed_at: 0,
         node_count: found.nodes.len() as u32,
         errors: None,
+        test_level: None,
         generated: None,
     };
     t.store

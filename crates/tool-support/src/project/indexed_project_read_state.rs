@@ -15,7 +15,8 @@ impl IndexedProject {
         &self,
         mut read: impl FnMut(&IndexedProject) -> Result<T, StoreError>,
     ) -> Result<StateRead<T>, StoreError> {
-        self.graph().store().read_one_state(|_| {
+        self.graph().store().read_one_state(|store| {
+            let _tests = store.test_scope()?;
             let outcome = read(self);
             match self.graph().take_error() {
                 Some(error) => Err(error),

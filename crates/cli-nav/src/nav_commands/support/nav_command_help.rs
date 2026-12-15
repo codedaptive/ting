@@ -16,6 +16,14 @@ pub(crate) fn nav_command_help(command: &str) -> String {
              \x20 --symbols-only     File mode: just the symbol map + dependents\n\
              \x20 -h, --help         display help for command\n",
         ),
+        "tests" => (
+            "",
+            "List indexed test files and levels",
+            "  -p, --path <path>  Project path\n\
+             \x20 --level <word>     Keep only this declared level\n\
+             \x20 -j, --json         Output as JSON\n\
+             \x20 -h, --help         display help for command\n",
+        ),
         "files" => (
             "",
             "Show project file structure from the index",

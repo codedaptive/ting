@@ -19,6 +19,7 @@ fn a_record_round_trips() {
     let record = FileRecord {
         errors: Some(vec![error]),
         generated: Some(true),
+        test_level: Some("zut-2".into()),
         ..bare_file()
     };
     assert_eq!(

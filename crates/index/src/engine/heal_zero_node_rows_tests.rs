@@ -13,6 +13,7 @@ fn record(path: &str, language: Language, node_count: u32, errors: Option<Vec<Ex
         indexed_at: 1,
         node_count,
         errors,
+        test_level: None,
         generated: Some(false),
     }
 }

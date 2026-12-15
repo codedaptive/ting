@@ -16,6 +16,7 @@ mod file_level_languages;
 mod yields_symbols;
 mod parsed_by_language;
 mod generated;
+mod test_level;
 mod kernel_error;
 mod kernel_languages;
 mod is_js_whitespace;

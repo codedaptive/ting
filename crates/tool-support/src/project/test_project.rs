@@ -99,6 +99,7 @@ pub fn file_record(path: &str, language: Language, node_count: u32) -> FileRecor
         indexed_at: 1_000,
         node_count,
         errors: None,
+        test_level: None,
         generated: Some(false),
     }
 }

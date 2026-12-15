@@ -41,6 +41,8 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
         index("idx_edges_kind", "edges", &["kind"]),
         index("idx_files_language", "files", &["language"]),
         index("idx_files_indexed_at", "files", &["indexed_at"]),
+        index("idx_files_declared_tests", "files", &["path"])
+            .with_predicate(StoragePredicate::IsNotNull(Column::new("files", "test_level"))),
         index("idx_files_generated", "files", &["generated", "path"]),
         index(
             "idx_unresolved_from_name",

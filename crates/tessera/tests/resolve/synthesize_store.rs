@@ -78,6 +78,7 @@ fn project() -> TempStore {
                 indexed_at: 0,
                 node_count: 4,
                 errors: None,
+                test_level: None,
                 generated: None,
             }],
             ..StoreBatch::default()

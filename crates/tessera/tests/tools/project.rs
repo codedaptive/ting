@@ -61,6 +61,7 @@ pub fn file(path: &str) -> FileRecord {
         indexed_at: 3,
         node_count: 1,
         errors: None,
+        test_level: None,
         generated: Some(false),
     }
 }

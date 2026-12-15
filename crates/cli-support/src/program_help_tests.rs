@@ -37,6 +37,7 @@ Commands:
                                            the node MCP tool)
   files [options]                          Show project file structure from the
                                            index
+  tests [options]                          List indexed test files and levels
   daemon|daemons [options]                 Show the running Ting MCP server (one
                                            per machine) and optionally stop it
   unlock [path]                            Remove a stale lock file that is
