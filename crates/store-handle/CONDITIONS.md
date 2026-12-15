@@ -44,6 +44,11 @@ The [graph contracts](../graph-api/CONDITIONS.md) cover the graph methods.
 - Dropping the writer waits for WAL maintenance → tests/index/wal_heal.rs::zit_dropping_a_writer_store_waits_for_its_heal
 - Stat-only writes move only revision → tests/index/revisions.rs::file_stats_move_only_the_write_revision_and_content_moves_once_per_batch
 - Content changes move content_revision once per batch → tests/index/revisions.rs::file_stats_move_only_the_write_revision_and_content_moves_once_per_batch
+- with_cold_build refuses a reader before running the closure → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build relaxes durability only on the building writer → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build restores normal durability after a closure error → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build restores normal durability after a panic → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build restores normal durability after success → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
 - with_cold_build recovers after closure failure and panic → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
 - wal_size_bytes reports zero after a successful recovery → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
 - Opening a second reader preserves existing POSIX locks → tests/index/reader_lock.rs::opening_another_reader_preserves_the_live_readers_posix_lock

@@ -5,7 +5,7 @@
 /// `help [command]` comes last. The suspects row carries the spec's sentence that edge confidence is a ranking, not
 /// a probability, in place of the fork's ranking phrase.
 /// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
-pub const COMMANDS: [(&str, &str); 38] = [
+pub const COMMANDS: [(&str, &str); 39] = [
     (
         "init [options] [path]",
         "Initialize Ting in a project directory and build the initial index",
@@ -119,6 +119,10 @@ pub const COMMANDS: [(&str, &str); 38] = [
         "inline-check [options] <symbol>",
         "Whether one function or method can be inlined (same answer as the inline_check MCP \
          tool)",
+    ),
+    (
+        "refactor-candidates [options]",
+        "Rank deep dependencies, interface bypasses, duplicates, misplaced functions and side-effect hubs",
     ),
     (
         "install [options]",

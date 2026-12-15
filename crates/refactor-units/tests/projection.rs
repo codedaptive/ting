@@ -99,3 +99,15 @@ fn unresolved_sites() {
     assert_eq!(missed["import"], ["m.py:7 (lost)"]);
     assert!(u.bindings.is_empty());
 }
+
+#[test]
+fn package_owns_nested_import() {
+    let facts = FileFacts { imports: vec![(1, "from api import work".into(), false)], ..Default::default() };
+    let mut units = Units::default();
+    units.folders.insert("pkg/src/api.py".into(), "pkg".into());
+    bind("app.py", &facts, &BTreeMap::new(), &mut units, &mut BTreeMap::new(), mapping,
+        |line, _, name, _| Some(ImportSite {
+            file: "app.py".into(), line, name: name.into(), target: "pkg/src/api.py".into(),
+        }), |_| false);
+    assert_eq!(units.bindings["app.py"]["work"], ["pkg".into()].into());
+}

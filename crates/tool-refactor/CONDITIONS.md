@@ -13,3 +13,4 @@
 - Print unsupported language messages → tests/render.rs::evidence_is_text
 - Explain an empty answer → tests/render.rs::evidence_is_text
 - Clone groups show their test classification and size → tests/render.rs::evidence_is_text
+- Site text includes an indexed column and omits an unknown one → tests/render.rs::evidence_is_text

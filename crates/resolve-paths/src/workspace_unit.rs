@@ -20,12 +20,20 @@ pub fn workspace_unit(ctx: &dyn ResolutionContext, file: &str) -> Option<String>
     let memo = RustMemo::default();
     let crates = rust_crate_graph_of(RustCx { ctx, memo: &memo });
     let packages = load_workspace_packages(ctx).unwrap_or_default();
+    owner(&crates, &packages, file)
+}
+
+/// Use the same boundary for a single lookup and a whole index revision.
+pub(super) fn owner(
+    crates: &resolve_scope_data::RustCrateGraph,
+    packages: &resolve_base_packages::WorkspacePackages,
+    file: &str,
+) -> Option<String> {
     let package_dirs = packages.by_name.values().chain(packages.scoped_by_name.values().flat_map(|m| m.values()));
-    crates
-        .crates
-        .keys()
-        .chain(package_dirs)
+    let krate = resolve_rust_cargo::rust_crate_dir_of(file, crates);
+    package_dirs
         .filter(|folder| holds(folder, file))
+        .chain(krate.iter())
         .max_by_key(|folder| folder.len())
         .cloned()
 }

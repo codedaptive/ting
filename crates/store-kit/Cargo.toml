@@ -10,3 +10,6 @@ libc.workspace = true
 persistence-kit.workspace = true
 shared = { path = "../shared" }
 store-row = { path = "../store-row" }
+
+[dev-dependencies]
+persistence-kit = { workspace = true, features = ["test-support"] }

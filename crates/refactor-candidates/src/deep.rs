@@ -95,11 +95,20 @@ impl Model {
                 }
             }
         }
-        let from = chain[chain.len() - 2];
-        let closing = self.evidence.get(&(from.into(), key.into())).and_then(|s| s.first());
+        // Start after a recorded use if the arbitrary first member would close on a manifest alone.
+        let last = chain.len() - 1;
+        if let Some(i) = chain.windows(2).rposition(|edge| {
+            self.evidence.contains_key(&(edge[0].into(), edge[1].into()))
+        }) {
+            chain[..last].rotate_left((i + 1) % last);
+            chain[last] = chain[0];
+        }
+        let from = chain[last - 1];
+        let to = chain[last];
+        let closing = self.evidence.get(&(from.into(), to.into())).and_then(|s| s.first());
         let evidence = match closing {
-            Some(site) => json!({"from":from,"to":key,"site":site}),
-            None => json!({"from":from,"to":key,"manifest":format!("{from}/Cargo.toml")}),
+            Some(site) => json!({"from":from,"to":to,"site":site}),
+            None => json!({"from":from,"to":to,"manifest":format!("{from}/Cargo.toml")}),
         };
         Candidate {
             kind: "deep",
@@ -107,7 +116,7 @@ impl Model {
             items: group.iter().cloned().collect(),
             weight: self.fan(key) * (chain.len() - 1),
             evidence: json!({"cycle":group,"chain":chain,"closing":evidence}),
-            fix: format!("Route {from} → {key} through an interface owned by the lower unit."),
+            fix: format!("Route {from} → {to} through an interface owned by the lower unit."),
         }
     }
 }

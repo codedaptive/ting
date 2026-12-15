@@ -36,3 +36,5 @@
 - answer returns the query result unchanged: tests/orphans.rs::current_tree_queries_read_the_admitted_snapshot_and_live_source
 - handle_orphans explains a missing base without setting the tool error flag: tests/orphans.rs::invalid_bases_return_guidance_without_opening_a_diff
 - handle_orphans rejects a non-string base with git ref guidance: tests/orphans.rs::invalid_bases_return_guidance_without_opening_a_diff
+- Refactor checks the indexed hash against the supplied project sources → tests/cases/project_failures.rs::refactor_checks_the_projects_sources_and_job_state
+- An incomplete job names the finishing sync and omits a zero pending count → tests/cases/project_failures.rs::refactor_checks_the_projects_sources_and_job_state

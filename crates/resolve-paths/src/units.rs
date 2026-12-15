@@ -3,14 +3,10 @@ use graph_api::{GraphError, IndexRead};
 use index_data::units::Units;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_modules::build_python_module_index;
-use resolve_base_paths::dir_of;
-use resolve_rust_cargo::rust_crate_dir_of;
 use resolve_rust_context::{rust_crate_graph_of, RustCx};
 use resolve_scope_data::RustMemo;
 use shared_model::{Language, NodeKind};
 use std::collections::{BTreeMap, BTreeSet};
-
-use refactor_units::folder;
 
 /// Build a unit view from the same resolver context as indexing. Do not attribute edited bodies to old nodes.
 pub fn units(graph: &dyn IndexRead, ctx: &dyn ResolutionContext) -> Result<Units, GraphError> {
@@ -32,22 +28,13 @@ pub fn units(graph: &dyn IndexRead, ctx: &dyn ResolutionContext) -> Result<Units
     let mut names = BTreeSet::new();
     let mut facts = super::facts::Facts::read(graph)?;
     let mut missing = 0;
-    for file in graph.all_files()? {
+    let mut files = graph.all_files()?;
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    super::membership::assign(ctx, &rust, &files, &mut out);
+    for file in files {
         let path = &file.path;
         let py = file.language == Language::Python;
-        let unit = if py {
-            refactor_units::python_unit(path, &mut out)
-        } else if file.language == Language::Rust {
-            let Some(dir) = rust_crate_dir_of(path, &rust) else {
-                continue;
-            };
-            folder(&dir)
-        } else {
-            out.unsupported
-                .insert(folder(dir_of(path)), file.language.as_str().to_owned());
-            continue;
-        };
-        out.folders.insert(path.clone(), unit.clone());
+        let Some(unit) = out.folders.get(path).cloned() else { continue };
         let test = super::facts::is_test(path);
         if test {
             out.tests.insert(path.clone());

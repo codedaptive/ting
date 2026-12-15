@@ -19,3 +19,4 @@
 - Missing named imports retain the module → tests/projection.rs::unresolved_sites
 - Missing dotted imports retain the module → tests/projection.rs::unresolved_sites
 - Missing simple imports retain the module without creating a binding → tests/projection.rs::unresolved_sites
+- Imported names bind to the workspace unit when its source lives in a subfolder → tests/projection.rs::package_owns_nested_import

@@ -30,5 +30,6 @@ store-writes = { path = "../store-writes" }
 
 [dev-dependencies]
 graph-api = { path = "../graph-api", features = ["contracts"] }
+persistence-kit = { workspace = true, features = ["test-support"] }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }

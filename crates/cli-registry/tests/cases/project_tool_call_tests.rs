@@ -44,7 +44,7 @@ fn call(
     path: &Path,
     anchor: &Path,
     args: Value,
-    projects: Arc<OpenProjects>,
+    projects: Arc<dyn tool_protocol::Projects>,
 ) -> Result<ToolResult, String> {
     let Value::Object(args) = args else {
         panic!("not an object")
@@ -56,7 +56,7 @@ fn call(
 }
 
 /// The wire call `call` sends: `path` as the project path, `anchor` as the session's anchor, no focus.
-fn tool_call(path: &Path, anchor: &Path, args: Map<String, Value>, projects: Arc<OpenProjects>) -> ToolCall {
+fn tool_call(path: &Path, anchor: &Path, args: Map<String, Value>, projects: Arc<dyn tool_protocol::Projects>) -> ToolCall {
     ToolCall {
         project_path: path.to_path_buf(),
         focus: Vec::new(),

@@ -7,6 +7,8 @@ fn program_help_expands_aliases_and_hides_internal_commands() {
     assert!(help.contains("\nOptions:\n") && help.contains("\nCommands:\n"));
     assert!(!help.contains("{program}"));
     assert!(help.ends_with('\n') && !help.ends_with("\n\n"));
+    let (term, description) = command_help_row("refactor-candidates").unwrap();
+    assert!(help.contains(term) && description.contains("duplicates"));
     let daemon = command_help_row("daemon").unwrap();
     assert_eq!(command_help_row("daemons").unwrap(), daemon);
     assert!(help.contains(daemon.0));

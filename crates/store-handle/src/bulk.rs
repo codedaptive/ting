@@ -1,5 +1,5 @@
 use crate::Store;
-use persistence_kit::Storage;
+use persistence_kit::{BulkWriteOptions, Storage};
 use persistence_kit::StorageError;
 use std::time::Duration;
 use store_kit::StoreError;
@@ -48,8 +48,9 @@ impl Store {
         self.with_bulk_index_window_retrying(f, &mut std::thread::sleep)
     }
 
-    /// Run `build` once inside `Storage::with_bulk_writes`, on a writer only (a reader gets `StoreError::ReadOnly`,
-    /// writes nothing and `build` never runs). Before the bracket opens it makes one write of its own: the incomplete
+    /// Run a full build with relaxed durability on the writer. A power loss can damage this rebuildable index.
+    /// The Kit restores normal durability on return, error or unwind. A reader gets `StoreError::ReadOnly`,
+    /// writes nothing and `build` never runs. Before the bracket opens it makes one write of its own: the incomplete
     /// mark (`Store::begin_index_job`, server spec rule 56), its own commit; when that write fails its error is
     /// returned and `build` never runs. It never clears the mark: `build` does, by calling `Store::finish_index_job`
     /// as its last write when the job really finished, since only `build` knows that. A build that errors, panics,
@@ -74,7 +75,8 @@ impl Store {
         self.begin_index_job(now_millis())?;
         let mut build = Some(build);
         let mut outcome = None;
-        let bracket = self.db().storage().with_bulk_writes(&mut || {
+        let storage = self.db().storage();
+        let bracket = storage.with_bulk_writes_options(BulkWriteOptions::RELAXED_DURABILITY, &mut || {
             let Some(build) = build.take() else {
                 return Err(bracket_error("with_cold_build", "the build already ran"));
             };

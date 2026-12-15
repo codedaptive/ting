@@ -2,8 +2,9 @@ use serde_json::Value;
 
 fn location(site: &Value) -> String {
     let test = if site["test"] == true { " (test)" } else { "" };
+    let column = site["column"].as_u64().map(|c| format!(":{c}")).unwrap_or_default();
     format!(
-        "{} at {}:{}{test}",
+        "{} at {}:{}{column}{test}",
         site["item"].as_str().unwrap_or(""),
         site["file"].as_str().unwrap_or(""),
         site["line"]
