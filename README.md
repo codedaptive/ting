@@ -1,4 +1,4 @@
-<img src="docs/assets/ting-hero.png" alt="Code Chi Ting: a code index for coding agents. Callers, callees, impact and a symbol's source in one call, or explore by names or a question." width="100%">
+<img src="docs/assets/ting-hero.png" alt="Code Chi Ting. Find the callers." width="100%">
 
 <div align="center">
 
