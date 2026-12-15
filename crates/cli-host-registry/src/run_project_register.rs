@@ -4,8 +4,9 @@
 //! crates/tessera/tests/cli/project_register_command.rs.
 
 use index_data::ProjectKind;
-use ::cli_support::Glyphs;
-use ::server_host::control::{request_project_register, ControlFailure};
+use ::cli_support_terminal::Glyphs;
+use ::server_host_control::control::request_project_register;
+use cli_request_api::ControlFailure;
 use ::shared_paths::{canonical_path, resolve_path};
 use std::io::Write;
 use std::path::Path;

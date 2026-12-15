@@ -1,5 +1,5 @@
 use cli_index_progress::verbose_progress;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use index_data::IndexPhase;
 use index_data::IndexProgress;
 use std::io::{self, Write};

@@ -4,8 +4,8 @@ use cli_nav_answers::describe_symbol_node;
 use super::relation_name::relation_name;
 use super::implementation_row::ImplementationRow;
 use super::implementations_answer::ImplementationsAnswer;
-use ::cli_support::Glyphs;
-use ::graph::graph::type_hierarchy::{MAX_DESCENDANTS, MAX_DESCENDANT_DEPTH};
+use ::cli_support_terminal::Glyphs;
+use ::graph_hierarchy::{MAX_DESCENDANTS, MAX_DESCENDANT_DEPTH};
 use std::io::{self, Write};
 
 /// Prints the note, then each group's header, subtype rows indented by depth, and the bound line.

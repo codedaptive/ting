@@ -1,6 +1,6 @@
 use cli_index_sync::print_sync_result;
 use index_data::{IndexResult, IndexTimings, ResolutionOutcome, SyncResult};
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 
 fn result() -> SyncResult {
     SyncResult { success: true, cancelled: false, files_checked: 0, added: vec![], modified: vec![],

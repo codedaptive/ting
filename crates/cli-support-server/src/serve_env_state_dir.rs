@@ -1,6 +1,6 @@
 //! `ServeEnv::state_dir_for_serve`.
 
-use super::command_state_dir::command_state_dir;
+use cli_support_requests::command_state_dir;
 use super::serve_env::ServeEnv;
 use std::io::Write;
 use std::path::{Path, PathBuf};

@@ -14,7 +14,14 @@
 - An open and held root matches an equivalent path → tests/contracts/holds.rs::pinned_lifecycle
 - Freshness without an open row does not count as pinned → tests/contracts/holds.rs::pinned_lifecycle
 - stop closes the table, tolerates repetition and leaves the builder running → tests/contracts/holds.rs::pinned_lifecycle
-- stop waits for running measurements to settle → ../server-host-housekeeping/tests/contracts/shutdown.rs::stopping_background_work_settles_live_measurements_and_closes_the_project_table
+- stop waits for running measurements to settle → tests/shutdown.rs::shutdown_settles_measurement
+
+## Savings
+
+- with_savings opens one account per connection with its handshake key and switch → tests/contracts/state.rs::client_accounts
+- for_client lends the same account to repeated calls → tests/contracts/state.rs::client_accounts
+- shared supplies no key and starts independent credit → tests/contracts/state.rs::client_accounts
+- Without a factory calls have no savings session → tests/contracts/state.rs::client_accounts
 
 ## Session::shared and policy
 
@@ -79,3 +86,13 @@
 - Input errors are returned → tests/contracts/progress.rs::stream_boundaries
 - Reply writes and flushes propagate failures → tests/contracts/progress.rs::stream_boundaries
 - Progress writes and flushes propagate failures → tests/contracts/progress.rs::stream_boundaries
+
+## BuilderFreshSync
+
+- New in asks every builder call in its folder → tests/fresh/folders.rs::new_in_asks_every_builder_call_in_its_folder
+- Sync paths translates the builders answer → tests/fresh/paths.rs::sync_paths_translates_the_builders_answer
+- Sync within reports timeout when builder does not answer → tests/fresh/race.rs::sync_within_reports_timeout_when_builder_does_not_answer
+- Sync racing maps builder panic to failed → tests/fresh/race.rs::sync_racing_maps_builder_panic_to_failed
+- Sync racing hands back the still running sync → tests/fresh/race.rs::sync_racing_hands_back_the_still_running_sync
+- Sync now counts the files the sync added modified or removed → tests/fresh/sync.rs::sync_now_counts_the_files_the_sync_added_modified_or_removed
+- Sync racing answers done with the translated answer → tests/fresh/sync.rs::sync_racing_answers_done_with_the_translated_answer

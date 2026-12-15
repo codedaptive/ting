@@ -3,9 +3,9 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use ::search::search::corpus::SearchReader;
-use ::search::search::rank::NodeCatalog;
-use ::search::search::rank::SearchOptions;
+use search_reader::SearchReader;
+use search_catalog::NodeCatalog;
+use search_rank::SearchOptions;
 
 use super::store_graph::StoreGraph;
 

@@ -1,5 +1,5 @@
-use cli_host::tool_forms::refactor::command;
-use cli_support::ASCII_GLYPHS;
+use cli_host::command;
+use cli_support_terminal::ASCII_GLYPHS;
 use std::path::Path;
 
 #[test]
@@ -12,7 +12,7 @@ fn refactor_flags() {
         let (mut out, mut err) = (vec![], vec![]);
         let args: Vec<_> = flags.into_iter().map(String::from).collect();
         assert_eq!(
-            command(&args, Path::new("/unused"), &ASCII_GLYPHS, &mut out, &mut err),
+            command(&cli_request_fake::no_contact(), &args, Path::new("/unused"), &ASCII_GLYPHS, &mut out, &mut err),
             code
         );
         assert_eq!(err.is_empty(), code == 0);

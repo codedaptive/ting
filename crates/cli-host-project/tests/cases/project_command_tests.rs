@@ -1,6 +1,7 @@
 mod integration {
     use cli_host_project::project_command;
-    use ::cli_support::{ServeEnv, ASCII_GLYPHS};
+    use cli_support_server::ServeEnv;
+    use cli_support_terminal::ASCII_GLYPHS;
     use ::shared::PROGRAM_NAME;
     use std::path::Path;
 
@@ -40,7 +41,7 @@ mod integration {
     }
 
     use ::shared::test_support::TempDir;
-    use ::store::location::database_path;
+    use ::store_location::database_path;
     use tool_support_project::test_project::TestProject;
 
     /// An indexed root holding `app.ts`, as the fork's project-cli.test.ts fixture makes it (4fdda779 :53-59). The

@@ -2,7 +2,7 @@
 
 use crate::same_data_folder::same_data_folder;
 use project_roots::server_data_folder;
-use ::store::location::index_dir_in;
+use ::store_location::index_dir_in;
 use std::path::Path;
 
 /// The data-folder name a request's `folder` (its raw `CCTING_DIR`; None when unset) gives at `root`, or None

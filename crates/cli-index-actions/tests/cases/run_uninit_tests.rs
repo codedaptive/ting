@@ -1,8 +1,8 @@
 use cli_index_actions::run_uninit;
 use cli_index_progress::IndexOptions;
 use crate::fixture::initialized;
-use ::cli_support::ASCII_GLYPHS;
-use ::cli_support::ServeEnv;
+use ::cli_support_terminal::ASCII_GLYPHS;
+use ::cli_support_server::ServeEnv;
 use ::shared::test_support::TempDir;
 use graph_data::DEFAULT_INDEX_DIR;
 use std::io::Cursor;

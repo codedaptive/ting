@@ -1,5 +1,5 @@
 use cli_host_engine::serve_builder;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use std::path::PathBuf;
 
 #[test]
@@ -26,35 +26,13 @@ fn a_program_and_a_state_dir_give_a_builder_that_has_not_started() {
     builder.stop();
 }
 
-/// Records each `release_in` the engine's table hook asks, as "root folder-key".
-#[derive(Default)]
-struct ReleaseRecorder(std::sync::Mutex<Vec<String>>);
-
-impl ::server_host::builder::ProjectBuilder for ReleaseRecorder {
-    fn ensure(&self, _: &std::path::Path, _: &std::path::Path) -> ::server_host::builder::ProjectEnsureOutcome {
-        ::server_host::builder::ProjectEnsureOutcome::default()
-    }
-    fn release(&self, root: &std::path::Path) {
-        self.0.lock().unwrap().push(format!("release {}", root.display()));
-    }
-    fn release_in(&self, root: &std::path::Path, folder: Option<&str>) {
-        self.0.lock().unwrap().push(format!("release_in {} {folder:?}", root.display()));
-    }
-    fn stop(&self) {}
-}
-
 mod integration {
-    use super::*;
-
     #[test]
     fn zit_the_engine_releases_each_row_in_its_own_folder() {
         let tmp = ::shared::test_repo::TempDir::new("serve-engine-release-in");
         let root = std::fs::canonicalize(&tmp.path).unwrap();
-        for (folder, asked) in [
-            (None, format!("release_in {} None", root.display())),
-            (Some(".ccting-x"), format!("release_in {} Some(\".ccting-x\")", root.display())),
-        ] {
-            let recorder = std::sync::Arc::new(ReleaseRecorder::default());
+        for folder in [None, Some(".ccting-x")] {
+            let recorder = std::sync::Arc::new(server_builder_fake::RecordingBuilder::default());
             let engine = cli_host_engine::serve_engine(
                 ::server_core_tools::protocol::ToolRegistry::new(),
                 None,
@@ -62,7 +40,7 @@ mod integration {
                 &tmp.path.join("state"),
             );
             engine.projects.release_in(&tmp.path, folder);
-            assert_eq!(*recorder.0.lock().unwrap(), [asked], "{folder:?}");
+            assert_eq!(*recorder.asked_in.lock().unwrap(), [("release_in", root.clone(), folder.map(str::to_owned))]);
         }
     }
 }

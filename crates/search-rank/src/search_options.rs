@@ -1,7 +1,7 @@
 //! `SearchOptions`: what a node search is asked for beside its query.
 
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use std::collections::HashSet;
 use std::sync::Arc;
 

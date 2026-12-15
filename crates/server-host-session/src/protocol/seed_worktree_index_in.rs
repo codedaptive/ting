@@ -1,22 +1,21 @@
 //! The server's ensure gate and the lifecycle guidance a call must answer before its handler runs, in one folder.
 
+use tool_protocol::Projects;
 use ::server_core_wire::protocol::building_note::building_note;
 use ::server_core_tools::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
-use shared_paths::canonical_path;
-use vcs_worktree::root_by_stat;
 use ::root_api::RepoAnchor;
-use server_core_projects::DiskRoots;
 use ::project_roots::{index_root_admission, select_index_root_for_call};
 use ::server_core_wire::protocol::unbuilt_directory_note::unbuilt_directory_note;
 use ::server_core_wire::protocol::unseeded_worktree_note::unseeded_worktree_note;
-use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use builder_protocol::EnsureOutcome;
+use server_builder_api::ProjectBuilder;
 use crate::engine::Engine;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// None lets the handler run. Every builder call is asked in the folder `folder` keys (None: the server's own; a
-/// name: another folder, `server_core::projects::folder_key`'s key), and so is the rebuild fence read.
+/// name: another folder, `server_core_projects::projects::folder_key`'s key), and so is the rebuild fence read.
 ///
 /// `cli_index_root` None (an MCP call, which `seed_worktree_index` asks in the server's own folder): the gate works
 /// on the server's own index selection for `project_path`. Building answers the building note only when there is
@@ -44,25 +43,25 @@ pub(super) fn seed_worktree_index_in(
         // `root` stands in for `project_path`: the index the command picked is the one to ensure, whatever start
         // below it the call names (blast and orphans send their start path; explore, node and suspects send the
         // root itself), so needs_builder_ensure's git entry below the index is not asked.
-        if index_root_admission(&DiskRoots, anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root), folder) {
+        if index_root_admission(engine.projects.root_probe(), anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root), folder) {
             builder.ensure_in(root, &anchor.root, folder);
         }
         return None;
     }
-    let selected = select_index_root_for_call(&DiskRoots, project_path, true);
-    if !selected.as_deref().is_some_and(|root| index_root_admission(&DiskRoots, anchor, root).is_some())
+    let selected = select_index_root_for_call(engine.projects.root_probe(), project_path, true);
+    if !selected.as_deref().is_some_and(|root| index_root_admission(engine.projects.root_probe(), anchor, root).is_some())
         && needs_builder_ensure(engine, builder, project_path, selected.as_deref(), folder)
     {
         if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder) {
             return Some(note);
         }
     }
-    if select_index_root_for_call(&DiskRoots, project_path, true).is_some() {
+    if select_index_root_for_call(engine.projects.root_probe(), project_path, true).is_some() {
         return None;
     }
     let guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(unbuilt) = guidance.unbuilt_directories.get(project_path) {
-        return Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref()));
+        return Some(unbuilt_directory_note(project_path, Path::new(&unbuilt.root), unbuilt.unsafe_reason.as_deref()));
     }
     guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree))
 }
@@ -72,27 +71,30 @@ pub(super) fn seed_worktree_index_in(
 /// finds an index at the Building root (the handler answers from it) or a rebuild there has mode `rebuild`.
 fn ensure_and_remember(
     engine: &Engine,
-    builder: &dyn ProjectBuilder,
+    builder: &dyn ProjectBuilder<watch_sync_errors::WatchSyncError, tool_protocol::PathsSync>,
     project_path: &Path,
     anchor_root: &Path,
     folder: Option<&str>,
 ) -> Option<String> {
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
-    if let ProjectEnsureOutcome::Building { root } = &outcome {
-        if select_index_root_for_call(&DiskRoots, project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
-            || ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild")
+    if let EnsureOutcome::Building { root } = &outcome {
+        let root = Path::new(root);
+        let probe = engine.projects.root_probe();
+        if select_index_root_for_call(probe, project_path, true)
+            .is_some_and(|selected| probe.canonical(&selected) == probe.canonical(root))
+            || ::builder_folder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild")
         {
             return None;
         }
         return Some(building_note(root));
     }
     let (worktree, unbuilt) = match outcome {
-        ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
-        ProjectEnsureOutcome::None { worktree, unbuilt: None } => {
-            (worktree.or_else(|| root_by_stat(&shared_git::default_vcs(), project_path)), None)
+        EnsureOutcome::NoIndex { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
+        EnsureOutcome::NoIndex { worktree, unbuilt: None } => {
+            (worktree.map(Into::into).or_else(|| engine.projects.root_probe().marker_root(project_path)), None)
         }
-        ProjectEnsureOutcome::Ready { .. } => (None, None),
-        ProjectEnsureOutcome::Building { .. } => unreachable!(),
+        EnsureOutcome::Ready { .. } => (None, None),
+        EnsureOutcome::Building { .. } => unreachable!(),
     };
     let mut guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(unbuilt) = unbuilt {

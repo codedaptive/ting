@@ -4,24 +4,31 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+cli-request-api = { path = "../cli-request-api" }
 source-files-git = { path = "../source-files-git" }
 index-data = { path = "../index-data" }
-builder = { path = "../builder" }
 ccvcslib.workspace = true
 cli-index-notices = { path = "../cli-index-notices" }
 cli-index-offers = { path = "../cli-index-offers" }
 cli-index-progress = { path = "../cli-index-progress" }
-cli-support = { path = "../cli-support" }
-index = { path = "../index" }
-server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
-store = { path = "../store" }
 vcs-worktree = { path = "../vcs-worktree" }
-watcher = { path = "../watcher" }
+builder-protocol = { path = "../builder-protocol" }
+cli-support-server = { path = "../cli-support-server" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+index-hooks = { path = "../index-hooks" }
+server-host-control = { path = "../server-host-control" }
+store-location = { path = "../store-location" }
+watcher-policy = { path = "../watcher-policy" }
+cli-support-requests = { path = "../cli-support-requests" }
 
 [dev-dependencies]
 graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }
+store = { path = "../store" }

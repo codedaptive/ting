@@ -1,7 +1,7 @@
 use cli_nav_snapshot::{CheckpointArgs, print_checkpoint};
 use graph_data::StateRead;
-use store::{IndexCompletion, LayerId, LayerState};
-use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
+use graph_data::{IndexCompletion, LayerId, LayerState};
+use tool_support_checkpoint::{AnswerCheckpoint, Dirty};
 
 fn timed_out() -> AnswerCheckpoint {
     AnswerCheckpoint { head: Some("abc123".into()), dirty: Dirty::None, pending: Some(2), fresh: false, waited_ms: 5, timed_out: true, sync_error: None }

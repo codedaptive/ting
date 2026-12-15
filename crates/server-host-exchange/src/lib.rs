@@ -1,11 +1,10 @@
 //! Exchange one CLI request over a connected stream, forwarding progress before the answer.
 
-mod control_failure;
 mod index_write_reply;
 mod routed_write_result;
 
 use index_data::IndexProgress;
-pub use control_failure::ControlFailure;
+use cli_request_api::ControlFailure;
 pub use index_write_reply::index_write_reply;
 pub use routed_write_result::{routed_write_result, sync_reply_answer};
 use serde_json::{json, Value};

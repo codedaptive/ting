@@ -1,8 +1,8 @@
-use cli_host_harness::fake_install_system::FakeInstallSystem;
+use cli_install_fake::FakeInstallSystem;
 use cli_host_install::{install_command, uninstall_command};
 use cli_host_harness::InstallEnv;
 use shared::test_support::TempDir;
-use cli_host_harness::fake_install_system::test_env;
+use cli_install_fake::test_env;
 use std::path::{Path, PathBuf};
 
 /// `env` holds a clone of `system`, so a test reads the calls install made through `system`; `env.os` is "linux"
@@ -29,7 +29,7 @@ impl Fixture {
     pub fn home(&self, path: &str) -> PathBuf { self.env.home.join(path) }
     /// `rel` under the state dir the server of this fixture's environment uses by default.
     pub fn state(&self, rel: &str) -> PathBuf {
-        ::server_host::daemon::default_state_dir(self.env.xdg_state_home.as_deref(), &self.env.home).join(rel)
+        ::server_host_proxy::daemon::default_state_dir(self.env.xdg_state_home.as_deref(), &self.env.home).join(rel)
     }
     pub fn dir(&self, path: &str) { std::fs::create_dir_all(self.home(path)).unwrap(); }
     pub fn write(&self, path: &str, text: &str) {

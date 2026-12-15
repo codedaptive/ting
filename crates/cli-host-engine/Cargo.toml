@@ -4,27 +4,39 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+search-api = { path = "../search-api" }
+server-builder-api = { path = "../server-builder-api" }
+watch-sync-errors = { path = "../watch-sync-errors" }
 tool-support-project = { path = "../tool-support-project" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
-builder = { path = "../builder" }
-cli-host-hook-index = { path = "../cli-host-hook-index" }
-cli-host-injection = { path = "../cli-host-injection" }
 cli-host-layers = { path = "../cli-host-layers" }
-cli-support = { path = "../cli-support" }
 host-lock = { path = "../host-lock" }
-index = { path = "../index" }
-server-core = { path = "../server-core" }
-server-host = { path = "../server-host" }
-tool-support = { path = "../tool-support" }
+builder-layers = { path = "../builder-layers" }
+builder-protocol = { path = "../builder-protocol" }
+builder-registry = { path = "../builder-registry" }
+cli-support-server = { path = "../cli-support-server" }
+index-overlay = { path = "../index-overlay" }
+server-core-projects = { path = "../server-core-projects" }
+server-host-builder = { path = "../server-host-builder" }
+server-host-pinned = { path = "../server-host-pinned" }
+server-host-proxy = { path = "../server-host-proxy" }
+server-host-session = { path = "../server-host-session" }
+tool-support-checkpoint = { path = "../tool-support-checkpoint" }
+cli-hook-api = { path = "../cli-hook-api" }
+store-location = { path = "../store-location" }
 
 [dev-dependencies]
+server-builder-fake = { path = "../server-builder-fake" }
+cli-hook-fake = { path = "../cli-hook-fake" }
+cli-hook-api = { path = "../cli-hook-api", features = ["contracts"] }
 graph-data = { path = "../graph-data" }
 project-fake = { path = "../project-fake" }
 index-data = { path = "../index-data" }
 serde_json.workspace = true
-server-host = { path = "../server-host", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

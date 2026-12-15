@@ -1,7 +1,7 @@
 use cli_index_notices::report_sync_answer;
 use cli_index_progress::IndexOptions;
 use index_data::{IndexResult, IndexTimings, ResolutionOutcome, SyncResult};
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 
 fn answer(success: bool, added: &[&str], resolution_error: Option<&str>) -> SyncResult {
     SyncResult { success, cancelled: false, files_checked: 0, added: added.iter().map(|f| (*f).into()).collect(),

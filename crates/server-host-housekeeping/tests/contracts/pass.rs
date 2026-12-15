@@ -16,7 +16,7 @@ fn table() -> (OpenProjects, Arc<Mutex<Vec<PathBuf>>>) {
 }
 
 fn write_index(root: &Path) {
-    let db = ::store::location::database_path(root);
+    let db = ::store_location::database_path(root);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
     std::fs::write(db, b"index").unwrap();
 }

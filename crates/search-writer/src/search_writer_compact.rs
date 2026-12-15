@@ -2,7 +2,7 @@
 
 use super::admit_writer_sidecar::admit_writer_sidecar;
 use super::search_writer::SearchWriter;
-use ::shared::Node;
+use ::shared_model::Node;
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 use search_sidecar::read_search_meta;
 use search_sidecar::DocTier;

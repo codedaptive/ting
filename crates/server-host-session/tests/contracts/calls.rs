@@ -1,10 +1,10 @@
 use super::fixture::engine;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use server_core_projects::DiskRoots;
 use ::project_roots::resolve_repo_anchor;
 use ::project_roots::MISSING_PROJECT_PATH_TEXT;
-use ::server_core_tools::protocol::fake_tool::echo;
-use ::server_core_tools::protocol::fake_tool::FailingTool;
+use ::server_tool_fake::echo;
+use ::server_tool_fake::FailingTool;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;

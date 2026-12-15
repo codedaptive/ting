@@ -1,10 +1,9 @@
 //! The lines a graph answer ends with, from the state members of its JSON object (SPEC-ting-server rules 45,
 //! 53 and 56).
 
-use ::store::{IndexCompletion, LayerId, LayerState};
-use ::tool_support::completeness::{
-    completeness_line, index_state_line, stale_file_lines, Completeness, CompletenessReason, ReasonKind,
-};
+use ::graph_data::{IndexCompletion, LayerId, LayerState};
+use tool_support_completeness::{completeness_line, Completeness, CompletenessReason, ReasonKind};
+use tool_support_state::{index_state_line, stale_file_lines};
 use serde_json::Value;
 
 /// Every reason kind, so a JSON `kind` finds the one whose `as_str` it is.

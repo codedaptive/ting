@@ -8,8 +8,9 @@ use cli_host_registry::run_project_register;
 use cli_host_registry::run_project_remove;
 use cli_host_registry::run_project_seed;
 use cli_host_registry::run_project_unpin;
-use ::cli_support::{Glyphs, ServeEnv};
-use ::server_host::daemon::state_dir;
+use cli_support_terminal::Glyphs;
+use cli_support_server::ServeEnv;
+use ::server_host_proxy::daemon::state_dir;
 use std::io::Write;
 use std::path::Path;
 

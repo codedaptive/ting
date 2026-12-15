@@ -1,6 +1,6 @@
 //! `NodeCatalog::segment_candidate_names`: the vocabulary names a miss diagnostic proposes (queries.ts:2250-2300).
 
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use super::NodeCatalog;
 

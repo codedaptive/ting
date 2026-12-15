@@ -1,0 +1,21 @@
+# cli-host-harness
+
+- Targets filter to detected and the picker runs only on a terminal: tests/cases/choose_harnesses_tests.rs::zit_targets_filter_to_detected_and_the_picker_runs_only_on_a_terminal
+- Each harness fills the headers its own way: tests/cases/harness_http_headers_tests.rs::zut_each_harness_fills_the_headers_its_own_way
+- MCP config paths per harness and location: tests/cases/harness_mcp_path_tests.rs::zut_mcp_config_paths_per_harness_and_location
+- Skill paths follow the host map: tests/cases/harness_skill_path_tests.rs::zut_skill_paths_follow_the_host_map
+- InstallEnv::from_process retains environment paths, executable, working directory and interactive mode: tests/cases/install_env_from_process_tests.rs::zut_takes_each_field_from_what_it_is_given
+- InstallEnv::from_process reports missing or empty HOME: tests/cases/install_env_from_process_tests.rs::an_incomplete_process_environment_names_the_missing_input
+- InstallEnv::from_process reports a missing executable: tests/cases/install_env_from_process_tests.rs::an_incomplete_process_environment_names_the_missing_input
+- InstallEnv::from_process reports a missing working directory: tests/cases/install_env_from_process_tests.rs::an_incomplete_process_environment_names_the_missing_input
+- Install accepts short long and attached switches for its modes: tests/cases/parse_install_args_tests.rs::install_accepts_short_long_and_attached_switches_for_its_modes
+- Rejects invalid options with exact errors: tests/cases/parse_install_args_tests.rs::zut_rejects_invalid_options_with_exact_errors
+- parse_install_args requires a value for target, mode and location: tests/cases/parse_install_args_tests.rs::mandatory_values_and_exact_harness_ids
+- Harness::from_id reverses Harness::id for every member: tests/cases/parse_install_args_tests.rs::mandatory_values_and_exact_harness_ids
+- Harness::from_id rejects unknown, empty, untrimmed and case-shifted IDs: tests/cases/parse_install_args_tests.rs::mandatory_values_and_exact_harness_ids
+- pick_mode maps trimmed 1 to skill and 2 to MCP: tests/cases/parse_install_args_tests.rs::interactive_mode_defaults_to_both
+- pick_mode maps 3, other text, blank input and EOF to both: tests/cases/parse_install_args_tests.rs::interactive_mode_defaults_to_both
+- pick_mode writes the exact question and default: tests/cases/parse_install_args_tests.rs::interactive_mode_defaults_to_both
+- Unknown option errors: tests/cases/parse_uninstall_args_tests.rs::zut_unknown_option_errors
+- parse_uninstall_args defaults to no help and ignores confirmation flags: tests/cases/parse_uninstall_args_tests.rs::help_and_confirmation_are_independent
+- parse_uninstall_args honors either help spelling with or without confirmation: tests/cases/parse_uninstall_args_tests.rs::help_and_confirmation_are_independent

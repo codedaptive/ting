@@ -15,7 +15,7 @@ pub(super) fn normalize_index_path(file_path: &str, project_root: &Path) -> Stri
     } else {
         trimmed.to_string()
     };
-    let normalized = ::shared::posix_normalize(&relative).replace('\\', "/");
+    let normalized = ::shared_text::posix_normalize(&relative).replace('\\', "/");
     match normalized.strip_prefix("./") {
         Some(rest) => rest.to_string(),
         None => normalized,
@@ -25,8 +25,8 @@ pub(super) fn normalize_index_path(file_path: &str, project_root: &Path) -> Stri
 /// Node's `path.posix.relative` for two absolute paths: `..` for each of `from`'s segments past the shared
 /// prefix, then the rest of `to`; empty when they name the same place.
 fn posix_relative(from: &str, to: &str) -> String {
-    let from = ::shared::posix_normalize(from);
-    let to = ::shared::posix_normalize(to);
+    let from = ::shared_text::posix_normalize(from);
+    let to = ::shared_text::posix_normalize(to);
     let from: Vec<&str> = from.split('/').filter(|s| !s.is_empty()).collect();
     let to: Vec<&str> = to.split('/').filter(|s| !s.is_empty()).collect();
     let shared = from.iter().zip(&to).take_while(|(a, b)| a == b).count();

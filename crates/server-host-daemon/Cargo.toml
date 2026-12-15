@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+server-savings = { path = "../server-savings" }
 server-host-housekeeping = { path = "../server-host-housekeeping" }
 server-host-maintenance = { path = "../server-host-maintenance" }
 server-core-projects = { path = "../server-core-projects" }
@@ -16,5 +20,4 @@ ccsrv-ipc.workspace = true
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
 server-core-tools = { path = "../server-core-tools" }
-server-core = { path = "../server-core" }
 shared = { path = "../shared", features = ["test-support"] }

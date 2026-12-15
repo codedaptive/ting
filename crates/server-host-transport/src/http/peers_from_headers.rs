@@ -1,7 +1,7 @@
 //! The client peers of an HTTP session, from its `initialize` POST's headers.
 
 use crate::daemon::ClientPeers;
-use ::server_core::focus::MAX_FOCUS_ENTRIES;
+use ::session_focus::focus::MAX_FOCUS_ENTRIES;
 use std::path::PathBuf;
 
 /// The peers an `initialize` POST's `Ccting-Launch-Dir`, `Ccting-Focus` and `Ccting-Tools` header
@@ -32,6 +32,8 @@ pub fn peers_from_headers(
             })
             .filter(|entries| entries.len() <= MAX_FOCUS_ENTRIES),
         tools: tools.map(String::from),
+        session: None,
+        savings_line: false,
         control: false,
     }
 }

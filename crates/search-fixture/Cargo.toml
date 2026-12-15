@@ -1,0 +1,20 @@
+[package]
+name = "search-fixture"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+search-corpus-api = { path = "../search-corpus-api" }
+graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model" }
+name-segments = { path = "../name-segments" }
+graph-data = { path = "../graph-data" }
+
+[dev-dependencies]
+search-rows = { path = "../search-rows" }
+graph-api = { path = "../graph-api", features = ["contracts"] }
+search-corpus-api = { path = "../search-corpus-api", features = ["contracts"] }

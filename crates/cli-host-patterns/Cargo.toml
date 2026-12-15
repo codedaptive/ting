@@ -4,11 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 graph-data = { path = "../graph-data" }
-cli-support = { path = "../cli-support" }
-store = { path = "../store" }
-tool-grep = { path = "../tool-grep" }
-tool-support = { path = "../tool-support" }
+tool-grep-index = { path = "../tool-grep-index" }
+tool-grep-render = { path = "../tool-grep-render" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-hits = { path = "../tool-support-hits" }
+tool-support-state = { path = "../tool-support-state" }
+cli-support-requests = { path = "../cli-support-requests" }
 
 [dev-dependencies]
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-grep = { path = "../tool-support-grep" }

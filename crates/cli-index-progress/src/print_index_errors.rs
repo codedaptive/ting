@@ -3,8 +3,8 @@
 use super::format_number::format_number as number;
 use super::log_line::log_line;
 use super::log_style::LogStyle;
-use ::cli_support::{clack_note, ClackLevel, Glyphs};
-use ::shared::Severity;
+use ::cli_support_terminal::{clack_note, ClackLevel, Glyphs};
+use ::shared_model::Severity;
 use index_data::IndexResult;
 use graph_data::DEFAULT_INDEX_DIR;
 use std::io::{self, Write};

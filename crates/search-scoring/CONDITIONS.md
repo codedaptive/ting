@@ -1,0 +1,23 @@
+# search-scoring
+
+- Identifier signals exclude a sentence capital → tests/names.rs::identifier_signals_exclude_a_sentence_capital
+- The first applicable name bonus wins → tests/names.rs::the_first_applicable_name_bonus_wins
+- Declarations outrank values and imports → tests/names.rs::declarations_outrank_values_and_imports
+- Counts a single pascal case word once per path level → tests/paths.rs::counts_a_single_pascal_case_word_once_per_path_level
+- Still splits a word to match across naming conventions → tests/paths.rs::still_splits_a_word_to_match_across_naming_conventions
+- Credits distinct words matching different segments → tests/paths.rs::credits_distinct_words_matching_different_segments
+- Drops a project name word when other words remain → tests/paths.rs::drops_a_project_name_word_when_other_words_remain
+- Docks a path both test like and deprioritized once → tests/paths.rs::docks_a_path_both_test_like_and_deprioritized_once
+- Does not waive the user penalty for a test query → tests/paths.rs::does_not_waive_the_user_penalty_for_a_test_query
+- Scores by basename directory and path with word counts → tests/paths.rs::scores_by_basename_directory_and_path_with_word_counts
+- Adds kind path and name bonuses to the base score → tests/search_score.rs::adds_kind_path_and_name_bonuses_to_the_base_score
+- Rounds the damped bonus half up → tests/search_score.rs::rounds_the_damped_bonus_half_up
+- Strips ing with e and undoubled forms → tests/stems.rs::strips_ing_with_e_and_undoubled_forms
+- Strips tion sion and ment → tests/stems.rs::strips_tion_sion_and_ment
+- Folds plurals once by the first matching ending → tests/stems.rs::folds_plurals_once_by_the_first_matching_ending
+- Strips ed and er → tests/stems.rs::strips_ed_and_er
+- Compares the doubled letter as utf16 code units → tests/stems.rs::compares_the_doubled_letter_as_utf16_code_units
+- Keeps snake compounds and drops stop words and short words → tests/terms.rs::keeps_snake_compounds_and_drops_stop_words_and_short_words
+- Reads word boundaries as ascii → tests/terms.rs::reads_word_boundaries_as_ascii
+- Splits dots and any other non alphanumeric → tests/terms.rs::splits_dots_and_any_other_non_alphanumeric
+- Adds stem variants unless asked not to → tests/terms.rs::adds_stem_variants_unless_asked_not_to

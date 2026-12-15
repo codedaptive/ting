@@ -1,27 +1,17 @@
-//! The context command's answer in the server, over a real index opened through a server table.
+//! The context command reads the supplied project and its in-memory sources.
 
 use cli_nav_context::ContextCliCommand;
-use ::cli_support::{GlyphChoice, ASCII_GLYPHS};
-use ::index::{index_repo, IndexOptions};
-use ::search::search::corpus::SearchWriter;
-use ::server_core::projects::OpenProjects;
-use ::tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
-use ::shared::test_support::TempDir;
-use ::store::{location::database_path, Store};
-use ::tool_explore::explore::context::{
-    build_call_paths_section, build_low_confidence_note, build_task_context,
-    find_relevant_context, format_context_as_markdown, BuildContextOptions,
-    FindRelevantContextOptions,
-};
-use ::tool_support_project::{open_indexed_project, IndexedProject};
+use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
+use project_fake::{FakeProject, Table};
+use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 use serde_json::Value;
-use std::path::Path;
 use std::sync::Arc;
 
 const TASK: &[&str] = &["parseToken", "expiry", "handling"];
 
 /// The server's answer to `context <args>` for the index at `root`: exit code, stdout, stderr.
-fn run(args: &[&str], root: &Path) -> (i32, String, String) {
+fn run(args: &[&str], project: &Arc<FakeProject>) -> (i32, String, String) {
+    let root = &project.root;
     let request = CliCommandRequest {
         command: "context".into(),
         args: args.iter().map(|arg| arg.to_string()).collect(),
@@ -33,33 +23,37 @@ fn run(args: &[&str], root: &Path) -> (i32, String, String) {
         env: Default::default(),
         stdin: None,
     };
-    let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-    let answer = ContextCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
+    let mut table = Table::default();
+    table.register(None, project.clone());
+    let projects = Arc::new(table);
+    let answer = ContextCliCommand(|_, _| false).answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
     (answer.exit_code, answer.stdout, answer.stderr)
 }
 
-fn indexed(label: &str) -> TempDir {
+fn indexed(label: &str) -> Arc<FakeProject> {
     indexed_source(label, concat!(
         "export function parseToken(t: string){ return parseTokenExpiry(t) + t.trim().length; }\n",
         "export function parseTokenExpiry(t: string){ return Date.parse(t); }\n",
     ))
 }
 
-fn indexed_source(label: &str, source: &str) -> TempDir {
-    let dir = TempDir::new(label);
-    std::fs::create_dir(dir.path.join("src")).unwrap();
-    std::fs::write(dir.path.join("src/auth.ts"), source).unwrap();
-    let db = database_path(&dir.path);
-    let store = Store::open_writer(&db).unwrap();
-    let mut sidecar = SearchWriter::open(&db).unwrap();
-    let options = IndexOptions { threads: 1, ..IndexOptions::default() };
-    assert!(index_repo(&dir.path, &store, &options, &mut sidecar, &mut |_| {}, None).unwrap().success);
-    store.close().unwrap();
-    dir
+fn indexed_source(label: &str, source: &str) -> Arc<FakeProject> {
+    let path = "src/auth.ts";
+    let names = ["parseToken", "parseTokenExpiry", "parseExpiryValue"];
+    let names = &names[..source.lines().count()];
+    let nodes: Vec<_> = names.iter().enumerate().map(|(i, name)| {
+        project_fake::node(name, name, "function", "typescript", path, i as u32 + 1)
+    }).collect();
+    let edges: Vec<_> = names.windows(2).map(|pair| project_fake::edge(pair[0], pair[1], Value::Null, 1)).collect();
+    let files = [project_fake::record(path, shared_model::Language::Typescript, source, nodes.len() as u32)];
+    let rows = graph_data::StoreBatch { files: &files, nodes: &nodes, edges: &edges, references: &[] };
+    let mut project = FakeProject::seeded(format!("/{label}"), &rows, 1, true).unwrap();
+    project.put(path, source);
+    Arc::new(project)
 }
 
-fn json(args: &[&str], root: &Path) -> Value {
-    let (status, out, err) = run(args, root);
+fn json(args: &[&str], project: &Arc<FakeProject>) -> Value {
+    let (status, out, err) = run(args, project);
     assert_eq!((status, err.as_str()), (0, ""));
     assert!(out.ends_with('\n'));
     serde_json::from_str(&out).unwrap()
@@ -73,7 +67,7 @@ fn keys(value: &Value) -> Vec<&str> {
 #[test]
 fn rit_json_format_has_query_nodes_and_code_blocks() {
     let dir = indexed("context-json");
-    let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir.path);
+    let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir);
     assert_eq!(value["query"], "parseToken expiry handling");
     assert!(!value["nodes"].as_array().unwrap().is_empty());
     assert!(!value["codeBlocks"].as_array().unwrap().is_empty());
@@ -90,12 +84,12 @@ fn rit_json_format_has_query_nodes_and_code_blocks() {
 
 #[test]
 fn rit_a_named_file_that_differs_on_disk_is_stale() {
-    let dir = indexed("context-stale");
-    std::fs::write(dir.path.join("src/auth.ts"), "export function changed() {}\n").unwrap();
-    let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir.path);
+    let mut dir = indexed("context-stale");
+    Arc::get_mut(&mut dir).unwrap().put("src/auth.ts", "export function changed() {}\n");
+    let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir);
     assert_eq!(keys(&value).last().copied(), Some("staleFiles"));
     assert_eq!(value["staleFiles"], serde_json::json!(["src/auth.ts"]));
-    let (status, out, err) = run(TASK, &dir.path);
+    let (status, out, err) = run(TASK, &dir);
     assert_eq!((status, err.as_str()), (0, ""));
     assert!(out.ends_with("\n\nStale: src/auth.ts\nIndex: no revision write 1\n"), "{out}");
 }
@@ -103,14 +97,14 @@ fn rit_a_named_file_that_differs_on_disk_is_stale() {
 #[test]
 fn rit_max_nodes_one_bounds_the_symbol_set() {
     let dir = indexed("context-max-one");
-    let value = json(&["--format", "json", "--max-nodes", "1", TASK[0], TASK[1], TASK[2]], &dir.path);
+    let value = json(&["--format", "json", "--max-nodes", "1", TASK[0], TASK[1], TASK[2]], &dir);
     assert_eq!(value["nodes"].as_array().unwrap().len(), 1);
 }
 
 #[test]
 fn rit_no_code_omits_blocks_but_preserves_nodes() {
     let dir = indexed("context-no-code");
-    let value = json(&["--format", "json", "--max-nodes", "8", "--no-code", TASK[0], TASK[1], TASK[2]], &dir.path);
+    let value = json(&["--format", "json", "--max-nodes", "8", "--no-code", TASK[0], TASK[1], TASK[2]], &dir);
     assert_eq!(value["codeBlocks"], serde_json::json!([]));
     assert!(!value["nodes"].as_array().unwrap().is_empty());
 }

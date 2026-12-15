@@ -1,7 +1,7 @@
 use cli_index_actions::run_index;
 use cli_index_progress::IndexOptions;
-use ::cli_support::ASCII_GLYPHS;
-use ::cli_support::ServeEnv;
+use ::cli_support_terminal::ASCII_GLYPHS;
+use ::cli_support_server::ServeEnv;
 use ::shared::test_support::TempDir;
 use graph_data::DEFAULT_INDEX_DIR;
 use ::shared::PROGRAM_NAME;

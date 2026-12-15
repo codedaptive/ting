@@ -1,11 +1,11 @@
 mod integration {
     use cli_index_actions::run_init;
     use cli_index_progress::IndexOptions;
-    use ::cli_support::ASCII_GLYPHS;
-    use ::cli_support::ServeEnv;
+    use ::cli_support_terminal::ASCII_GLYPHS;
+    use ::cli_support_server::ServeEnv;
     use ::shared::test_support::TempDir;
-    use ::store::location::create_directory;
-    use ::store::location::database_path;
+    use ::store_location::create_directory;
+    use ::store_location::database_path;
     use std::io::Cursor;
 
     #[test]

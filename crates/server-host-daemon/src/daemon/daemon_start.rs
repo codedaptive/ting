@@ -26,13 +26,20 @@ impl Daemon {
         process_tools: Option<String>,
     ) -> Result<Daemon, DaemonStartError> {
         let bound = HostDaemon::<TingConnections>::bind(&TING, paths, version, wall_clock_ms())?;
-        let engine = Arc::new(engine);
+        let state = paths.state_dir.clone();
+        let config = std::env::var_os("XDG_CONFIG_HOME").map(std::path::PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join(".config")))
+            .map(|dir| dir.join("ccting/config.toml"));
+        let engine = Arc::new(engine.with_savings(move |key, enabled| {
+            Box::new(server_savings::Account::new(&state, config.as_deref(), key, enabled))
+        }));
         let maintenance = engine.builder.as_ref().map(|builder| {
             engine.last_call.touch(wall_clock_ms());
+            let builder = builder.clone();
             MaintenanceTimer::start(
                 MaintenanceWindow::new(
                     &paths.state_dir,
-                    builder.clone(),
+                    move || builder.run_maintenance().map(|answer| answer.map_err(|e| e.message().to_owned())),
                     Arc::new(wall_clock_ms),
                     engine.last_call.clone(),
                 ),

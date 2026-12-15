@@ -59,7 +59,7 @@ fn symbol_case(command: &str, operand: &str, tool: &str, args: Value, expected: 
     let server = settled_server(root);
     let projects = ::tool_support_project::index_root_fixture_tests::open_table();
     let call = ::tool_support_project::index_root_fixture_tests::wire_call(root, root, args, &projects);
-    let registry = ::cli::registry::tool_registry();
+    let registry = ::cli_registry::tool_registry();
     let mcp = registry.get(tool).unwrap().call(&call).unwrap();
     assert!(!mcp.is_error, "{mcp:?}");
     let path = root.join("src");

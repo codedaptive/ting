@@ -56,7 +56,7 @@ fn zit_partial_index_two_answers_share_one_read() {
 
     let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
     for (command, args, handler, expected) in [
-        ("files", vec![], &NavCliCommand as &dyn CliCommand, "a.rs"),
+        ("files", vec![], &NavCliCommand(|_, _| false) as &dyn CliCommand, "a.rs"),
         ("grep", vec!["alpha"], &GrepCliCommand as &dyn CliCommand, "alpha"),
     ] {
         let request = CliCommandRequest {

@@ -2,8 +2,9 @@
 
 use ::fts_tokens::fts_tokens;
 use ::fts_tokens::FtsToken;
-use ::shared::Node;
+use ::shared_model::Node;
 
+/// Tokenize each column in weight order, keeping empty optional columns in place.
 pub fn node_fts_columns(node: &Node) -> Vec<Vec<FtsToken>> {
     [
         node.id.as_str(),

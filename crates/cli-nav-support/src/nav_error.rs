@@ -1,6 +1,6 @@
 //! Error diagnostics shared by navigation commands.
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::io::Write;
 
 /// Paints only the error glyph (`codegraph.ts:359-360` at `4fdda779`) and returns failure.

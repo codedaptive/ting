@@ -3,9 +3,9 @@
 use cli_index_locks::repair_lock;
 use cli_index_unlock::run_unlock;
 use cli_index_unlock::UnlockDeps;
-use ::cli_support::index_commands::resolve_project_path;
-use ::cli_support::Glyphs;
-use ::store::location::is_initialized;
+use ::cli_support_server::resolve_project_path;
+use ::cli_support_terminal::Glyphs;
+use ::store_location::is_initialized;
 use std::io::Write;
 use std::path::Path;
 

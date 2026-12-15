@@ -3,13 +3,12 @@
 
 use cli_nav_reach::affected_report;
 use cli_nav_support::NavArgs;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use ::tool_protocol::ProjectHandle;
-use ::shared::{Edge, EdgeKind, Language, NodeKind};
+use ::shared_model::{Edge, EdgeKind, Language, NodeKind};
 use graph_data::StateRead;
-use ::store::{IndexCompletion};
-use cli_nav_support::{empty_file_record, write_empty_files};
-use ::tool_support_project::test_project::{node, TestProject};
+use ::graph_data::{IndexCompletion};
+use project_fake::FakeProject;
 use serde_json::{json, Value};
 use std::sync::Arc;
 
@@ -26,7 +25,7 @@ fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String,
     let changed: Vec<String> = changed.iter().map(|file| (*file).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &|| panic!("the project was opened"));
+    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, &|_| false, &|| panic!("the project was opened"));
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -46,13 +45,13 @@ fn zut_malformed_filter_fails_before_the_project_is_opened() {
 /// An index of `src/core.ts` and its dependents: `tests/fuzzy.test.ts` calls into it only by a fuzzy-bound edge,
 /// `tests/both.test.ts` by one too and also through `src/mid.ts`, whose edges are certain. Each file is on disk,
 /// empty, as its record says, so none is stale.
-fn indexed() -> TestProject {
+fn indexed() -> FakeProject {
     let ts = Language::Typescript;
     let nodes = [
-        node("core", NodeKind::Function, "src/core.ts", ts),
-        node("mid", NodeKind::Function, "src/mid.ts", ts),
-        node("fuzzy_spec", NodeKind::Function, "tests/fuzzy.test.ts", ts),
-        node("both_spec", NodeKind::Function, "tests/both.test.ts", ts),
+        project_fake::test_graph::symbol("core", NodeKind::Function, "core", "src/core.ts", 1),
+        project_fake::test_graph::symbol("mid", NodeKind::Function, "mid", "src/mid.ts", 1),
+        project_fake::test_graph::symbol("fuzzy_spec", NodeKind::Function, "fuzzy_spec", "tests/fuzzy.test.ts", 1),
+        project_fake::test_graph::symbol("both_spec", NodeKind::Function, "both_spec", "tests/both.test.ts", 1),
     ];
     let edge = |source: &str, target: &str, metadata: Value| Edge {
         source: source.into(),
@@ -70,9 +69,11 @@ fn indexed() -> TestProject {
         edge("mid", "core", Value::Null),
         edge("both_spec", "mid", Value::Null),
     ];
-    let files: Vec<_> = nodes.iter().map(|n| empty_file_record(&n.file_path, ts, 1)).collect();
-    let project = TestProject::with_rows("affected-report", &nodes, &edges, &files, false);
-    write_empty_files(project.root(), &files);
+    let files: Vec<_> = nodes.iter().map(|n| project_fake::record(&n.file_path, ts, "", 1)).collect();
+    let mut project = FakeProject::seeded("affected-report", &graph_data::StoreBatch {
+        nodes: &nodes, edges: &edges, files: &files, references: &[],
+    }, 1, false).unwrap();
+    for file in &files { project.put(&file.path, ""); }
     project
 }
 
@@ -81,14 +82,13 @@ mod integration {
 
     #[test]
     fn zit_affected_report_reads_one_state() {
-        let project = indexed();
-        let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
+        let project = Arc::new(indexed());
+        let open = || Ok(project.clone() as Arc<dyn ProjectHandle>);
         let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
         let uncertain = " [reached only through uncertain edges]";
         // The index records no revision; whether its last job finished and its write count come from it.
-        let opened = project.open();
-        let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-        opened.close().unwrap();
+        let StateRead::Read { states, .. } = (project.as_ref() as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
         let state = &states[0];
         assert_eq!(state.recorded_revision, None);
         let unfinished = match state.completion {
@@ -114,12 +114,12 @@ mod integration {
         for (row, pairs, expected_out, expected_err) in rows {
             let (mut out, mut err) = (Vec::new(), Vec::new());
             let result =
-                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &open);
+                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, &|_| false, &open);
             let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
             assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
         }
         let mut out = Vec::new();
-        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), None, &open);
+        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), &|_| false, &open);
         let answer: Value = serde_json::from_slice(&out).unwrap();
         assert_eq!(result, Ok(()));
         assert_eq!(

@@ -2,9 +2,9 @@
 
 use super::collected_implementations::CollectedImplementations;
 use super::implementation_row::ImplementationRow;
-use ::graph::graph::test_code::is_test_code;
-use ::graph::graph::type_hierarchy::TypeHierarchy;
-use ::shared::{Language, Node};
+use ::graph_test_code::is_test_code;
+use ::graph_hierarchy::TypeHierarchy;
+use ::shared_model::{Language, Node};
 use std::collections::HashMap;
 
 /// Lists each group's subtypes within `depth`, in the hierarchy's order, from the hierarchy of the group's first

@@ -1,7 +1,7 @@
 use cli_index_progress::print_index_result;
-use ::cli_support::ASCII_GLYPHS;
-use ::shared::ExtractionError;
-use ::shared::Severity;
+use ::cli_support_terminal::ASCII_GLYPHS;
+use ::shared_model::ExtractionError;
+use ::shared_model::Severity;
 use index_data::IndexResult;
 use index_data::IndexTimings;
 use index_data::ResolutionOutcome;

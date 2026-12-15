@@ -2,7 +2,7 @@
 
 use super::collected_definition::CollectedDefinition;
 use super::graph_answer::GraphAnswer;
-use ::shared::Node;
+use ::shared_model::Node;
 use serde_json::{json, Value};
 
 /// The `impact` answer for `symbol` and `file` from the object `value` that `handle_impact` answers with `format`

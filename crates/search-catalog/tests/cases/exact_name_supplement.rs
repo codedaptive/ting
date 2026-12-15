@@ -1,8 +1,9 @@
 //! `exact_name_supplement`: exact names always among the candidates.
 
-use crate::fixture::{catalog, ids, node, of_kind};
-use ::shared::Node;
-use ::shared::NodeKind;
+use crate::fixture::catalog;
+use search_rows::{ids, node, of_kind};
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use search_catalog::exact_name_supplement;
 use search_catalog::Candidate;
 use search_catalog::CandidateFilters;

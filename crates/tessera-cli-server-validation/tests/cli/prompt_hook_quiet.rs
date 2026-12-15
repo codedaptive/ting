@@ -88,7 +88,7 @@ fn zit_prompt_hook_unverified_older_server_is_quiet() {
     let state = ::shared::test_support::TempDir::new("quiet-older-state");
     let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state.path).unwrap();
     let opener = std::sync::Arc::new(::tool_support_project::open_indexed_project);
-    let engine = Engine::new(::cli::registry::tool_registry(), OpenProjects::new(opener, None));
+    let engine = Engine::new(::cli_registry::tool_registry(), OpenProjects::new(opener, None));
     let daemon = crate::RunningDaemon(Daemon::start(&paths, engine, "0.0.1", None).unwrap());
     // The real older server answers, but its lock has a different version, so it cannot be signalled.
     let mut lock = daemon.0.lock.clone();

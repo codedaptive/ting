@@ -1,10 +1,10 @@
 //! Test-only: a machine server of this release in the test process, serving two fake tools.
 
-use ::server_host::daemon::Daemon;
-use ::server_host::daemon::ServerPaths;
-use ::server_host::engine::Engine;
+use ::server_host_daemon::daemon::Daemon;
+use ::server_host_proxy::daemon::ServerPaths;
+use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
+use ::server_core_projects::projects::OpenProjects;
 use ::tool_protocol::Tool;
 use ::tool_protocol::ToolCall;
 use ::server_core_tools::protocol::ToolRegistry;
@@ -56,6 +56,6 @@ pub fn start(state: &Path, version: &str) -> Daemon {
     registry.register(Box::new(Refuses));
     tool_protocol::contracts::tool(registry.get("node").unwrap());
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
-    let paths = ServerPaths::for_state_dir(&::server_host::daemon::TING, state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, version, None).unwrap()
 }

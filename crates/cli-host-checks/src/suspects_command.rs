@@ -4,7 +4,9 @@
 use cli_host_validation::parse_suspects_cli_args;
 use cli_host_validation::suspects_handler_args;
 use cli_host_replies::write_suspects_result;
-use ::cli_support::{ask_server_tool, ControlFailure, Glyphs};
+use cli_support_requests::ask_server_tool;
+use cli_request_api::ControlFailure;
+use cli_support_terminal::Glyphs;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
@@ -32,6 +34,7 @@ const SUSPECTS_HELP: &str =
 /// partial-index sign for a partial folder. 0 with the report on `out`; 1 with the first failure's line on `err`.
 /// `_glyphs` is unused: the lines carry a literal `✗`.
 pub fn suspects_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     _glyphs: &Glyphs,
@@ -50,7 +53,7 @@ pub fn suspects_command(
             start.display()
         );
         let env = |name: &str| std::env::var(name).ok();
-        ask_server_tool(&env, "suspects", suspects_handler_args(&parsed)?, &start, err)
+        ask_server_tool(server, &env, "suspects", suspects_handler_args(&parsed)?, &start, err)
             .map(|(result, _)| Some((result, parsed.json)))
             .map_err(|failure| match failure {
                 ControlFailure::NotInitialized => no_index,

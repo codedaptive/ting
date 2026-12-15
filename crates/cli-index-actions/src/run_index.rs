@@ -1,18 +1,19 @@
 //! Full rebuild of exactly the selected project, never an explicit path's ancestor: the machine server's builder
 //! discards and rebuilds the index; the CLI asks and prints (server spec rule 40).
 
-use ::cli_support::effective_home;
-use ::cli_support::index_commands::resolve_project_path;
+use ::cli_support_server::effective_home;
+use ::cli_support_server::resolve_project_path;
 use cli_index_progress::{print_index_result, verbose_progress};
 use cli_index_progress::{IndexOptions, LogStyle};
-use ::cli_support::{cli_data_folder, Glyphs};
-use ::cli_support::ServeEnv;
+use cli_support_requests::cli_data_folder;
+use cli_support_terminal::Glyphs;
+use ::cli_support_server::ServeEnv;
 use super::offer_index_ignored_repos::offer_index_ignored_repos;
 use super::request_index_build::request_index_build;
-use ::shared::unsafe_index_root_reason;
+use ::shared_paths::sensitive_path::unsafe_index_root_reason;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::is_initialized;
+use ::store_location::is_initialized;
 use index_data::IndexProgress;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};

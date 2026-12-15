@@ -1,13 +1,14 @@
 //! `like_candidates`: the fork's LIKE fallback over the catalog.
 
-use crate::fixture::{catalog, ids, node, of_kind};
-use ::shared::NodeKind;
+use crate::fixture::catalog;
+use search_rows::{ids, node, of_kind};
+use ::shared_model::NodeKind;
 use search_catalog::like_candidates;
 use search_catalog::Candidate;
 use search_catalog::CandidateFilters;
 use search_query::FieldFilters;
 
-fn like(nodes: &[::shared::Node], text: &str, filters: &CandidateFilters) -> Vec<Candidate> {
+fn like(nodes: &[::shared_model::Node], text: &str, filters: &CandidateFilters) -> Vec<Candidate> {
     like_candidates(&catalog(nodes), text, filters, 10, 0)
 }
 

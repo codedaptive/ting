@@ -6,12 +6,11 @@ use super::failed::failed;
 use cli_nav_fresh::{fresh_checkpoint, resolve_fresh_settle_timeout_ms, settle_fresh_sync};
 use super::parse_checkpoint_args::parse_checkpoint_args;
 use cli_nav_support::warn_rebuild_in_progress;
-use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
+use ::cli_support_terminal::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ccvcslib::Vcs;
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
-use shared_git::default_vcs;
 use graph_data::StateRead;
-use ::tool_support::checkpoint::{
+use ::tool_support_checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,
 };
 use std::io::Write;
@@ -22,7 +21,7 @@ use std::time::{Duration, Instant};
 type Settled = Option<Receiver<Result<usize, FreshSyncError>>>;
 
 /// The `checkpoint` command's `CliCommand`, registered under `checkpoint`.
-pub struct CheckpointCliCommand;
+pub struct CheckpointCliCommand(pub fn(&std::path::Path, Option<&str>) -> bool);
 
 impl CliCommand for CheckpointCliCommand {
     /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
@@ -35,7 +34,7 @@ impl CliCommand for CheckpointCliCommand {
     /// too; past it, one stderr line says the sync keeps running in the index builder. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let exit_code = answer_checkpoint(call, &mut out, &mut err);
+        let exit_code = answer_checkpoint(self, call, &mut out, &mut err);
         CliCommandAnswer {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
@@ -45,7 +44,7 @@ impl CliCommand for CheckpointCliCommand {
 }
 
 /// Reads the request's glyphs and words, opens its index root in its data folder and prints the answer; the exit code.
-fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+fn answer_checkpoint(handler: &CheckpointCliCommand, call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let glyphs = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
         Ok(choice) => choice.glyphs(),
@@ -62,7 +61,7 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
         Ok(handle) => handle,
         Err(message) => return failed(&glyphs, err, &message),
     };
-    handle.answer(|project| print_answer(call, project, &args, &glyphs, out, err))
+    handle.answer(|project| print_answer(handler, call, project, &args, &glyphs, out, err))
 }
 
 /// The rebuild warning, then the checkpoint, read now or after the `--fresh` wait, with the index state it was read
@@ -70,6 +69,7 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
 /// the request's CCTING_FRESH_SETTLE_TIMEOUT_MS (`settle_fresh_sync`). A store error reading the state is the
 /// command's failure.
 fn print_answer(
+    handler: &CheckpointCliCommand,
     call: &CliCommandCall<'_>,
     project: &dyn ProjectHandle,
     args: &CheckpointArgs,
@@ -78,7 +78,7 @@ fn print_answer(
     err: &mut dyn Write,
 ) -> i32 {
     let root = &call.index_root;
-    if let Err(message) = warn_rebuild_in_progress(root, call.request.folder.as_deref(), glyphs, err) {
+    if let Err(message) = warn_rebuild_in_progress((handler.0)(root, call.request.folder.as_deref()), glyphs, err) {
         return failed(glyphs, err, &message);
     }
     let (read, settled) = match checkpoint_read(call, project, args.fresh) {

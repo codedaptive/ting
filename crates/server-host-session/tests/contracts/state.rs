@@ -1,12 +1,9 @@
 use server_core_projects::DiskRoots;
+use server_tool_fake::SessionProbe;
 use ::project_roots::resolve_repo_anchor;
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
-use ::tool_protocol::SessionCall;
-use ::tool_protocol::Tool;
-use ::tool_protocol::ToolCall;
+use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::tool_protocol::ToolResult;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
@@ -16,46 +13,9 @@ use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-struct StoredState {
-    calls: usize,
-    drops: Arc<AtomicUsize>,
-}
-
-impl Drop for StoredState {
-    fn drop(&mut self) {
-        self.drops.fetch_add(1, Ordering::SeqCst);
-    }
-}
-
-struct SessionProbe {
-    drops: Arc<AtomicUsize>,
-}
-
-impl Tool for SessionProbe {
-    fn name(&self) -> &str {
-        "explore"
-    }
-
-    fn definition(&self) -> Value {
-        json!({"name": self.name(), "inputSchema": {"type": "object"}})
-    }
-
-    fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
-        Err("the session context was not dispatched".into())
-    }
-
-    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
-        let mut slot = session.session_state.lock().unwrap();
-        let stored = slot.get_or_insert_with(|| Box::new(StoredState { calls: 0, drops: self.drops.clone() }));
-        let state = stored.downcast_mut::<StoredState>().unwrap();
-        state.calls += 1;
-        Ok(ToolResult::text(json!({"calls": state.calls, "has_builder": session.has_builder}).to_string()))
-    }
-}
-
 fn probe_engine(drops: Arc<AtomicUsize>) -> Engine {
     let mut registry = ToolRegistry::new();
-    registry.register(Box::new(SessionProbe { drops }));
+    registry.register(Box::new(SessionProbe { drops, ..Default::default() }));
     tool_protocol::contracts::tool(registry.get("explore").unwrap());
     Engine::new(registry, OpenProjects::new(open_fake_project(), None))
 }
@@ -99,4 +59,25 @@ fn separate_sessions_on_one_engine_keep_their_state_isolated_across_threads() {
     drop(second);
     assert_eq!(drops.load(Ordering::SeqCst), 2);
     assert!(engine.registry.get("explore").is_some());
+}
+
+#[test]
+fn client_accounts() {
+    let tmp = TempDir::new("client-accounts");
+    let repo = init_repo(&tmp.join("repo"));
+    let anchor = || Some(resolve_repo_anchor(&DiskRoots, &repo));
+    let requests = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let opened = requests.clone();
+    let engine = Arc::new(probe_engine(Arc::default()).with_savings(move |key, enabled| {
+        opened.lock().unwrap().push((key.map(str::to_owned), enabled));
+        Box::new(savings_fake::TestSavings::new(enabled))
+    }));
+    let first = Session::for_client(anchor(), &[], engine.clone(), Some("one"), true);
+    let second = Session::shared(anchor(), &[], engine);
+    assert_eq!(dispatch(&first, &repo)["credit"], json!([true, 1]));
+    assert_eq!(dispatch(&first, &repo)["credit"], json!([true, 0]));
+    assert_eq!(dispatch(&second, &repo)["credit"], json!([false, 1]));
+    assert_eq!(*requests.lock().unwrap(), [(Some("one".into()), true), (None, false)]);
+    let bare = Session::shared(anchor(), &[], Arc::new(probe_engine(Arc::default())));
+    assert_eq!(dispatch(&bare, &repo)["credit"], Value::Null);
 }

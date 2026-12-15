@@ -4,15 +4,16 @@ use super::install_liveness_watchdog::install_liveness_watchdog;
 use cli_host_engine::{serve_builder, serve_engine};
 use super::stop_within::stop_within;
 use super::server_stop_backstop::SERVER_STOP_BACKSTOP;
-use ::cli_support::ServeEnv;
+use ::cli_support_server::ServeEnv;
 use ::host_lock::lockfile::is_process_alive;
-use ::server_core::projects::project_idle_timeout;
+use ::server_core_projects::projects::project_idle_timeout;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host::control::{judge_lock_holder, probe_server_identity, LockHolder};
-use ::server_host::daemon::{
+use ::server_host_control::control::{judge_lock_holder, probe_server_identity, LockHolder};
+use server_host_daemon::daemon::Daemon;
+use ::server_host_proxy::daemon::{
     arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir,
     install_changed_line, install_changed_reason, install_check_interval, state_dir,
-    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
+    wait_for_stop_signal, DaemonStartError, InstallStamp, ServerPaths,
 };
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -37,7 +38,7 @@ use takeover::*;
 /// clients and runs the liveness watchdog (its heartbeat goes through the shared open-project table). Its
 /// engine opens projects from their indexes and runs the index builder of the state dir (`serve_builder`:
 /// started by the first tool call, stopped once the server has stopped). The server never exits for being idle.
-/// The stop runs under `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one line and exits 0. A
+/// The stop runs under `SERVER_STOP_BACKSTOP`: on overrun the watcher_policy attempts to log one line and exits 0. A
 /// later server can clear a stale lock and reuse a stale socket path, subject to the usual takeover and
 /// filesystem checks.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
@@ -48,7 +49,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let paths = state.and_then(|dir| {
         ensure_state_dir(&dir)
             .map_err(|e| format!("Cannot create the state dir {}: {e}", dir.display()))?;
-        ServerPaths::for_state_dir(&::server_host::daemon::TING, &dir).ok_or(format!("The state dir {} is gone.", dir.display()))
+        ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &dir).ok_or(format!("The state dir {} is gone.", dir.display()))
     });
     let paths = match paths {
         Ok(paths) => paths,

@@ -1,17 +1,16 @@
 use cli_host_layers::layer_bases;
-use ::builder::registry::ProjectLayer;
 use index_data::ProjectKind;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-fn layer(root: &str, kind: ProjectKind, base: &str) -> (PathBuf, ProjectLayer) {
-    let record = ProjectLayer { root: root.to_string(), kind, base: base.to_string() };
+fn layer(root: &str, kind: ProjectKind, base: &str) -> (PathBuf, (ProjectKind, String)) {
+    let record = (kind, base.to_string());
     (PathBuf::from(root), record)
 }
 
 #[test]
 fn layer_bases_follows_overlays_down_to_the_first_plain_index() {
-    let records: HashMap<PathBuf, ProjectLayer> = HashMap::from([
+    let records: HashMap<PathBuf, (ProjectKind, String)> = HashMap::from([
         layer("/plain", ProjectKind::Index, "/elsewhere"),
         layer("/one", ProjectKind::Overlay, "/plain"),
         layer("/top", ProjectKind::Overlay, "/mid"),

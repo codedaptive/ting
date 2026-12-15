@@ -29,6 +29,8 @@ fn peers(launch_dir: Option<&str>, focus: Option<&[&str]>, tools: Option<&str>) 
         launch_dir: launch_dir.map(Into::into),
         focus: focus.map(|f| f.iter().map(|d| d.to_string()).collect()),
         tools: tools.map(String::from),
+        session: None,
+        savings_line: false,
         control: false,
     }
 }

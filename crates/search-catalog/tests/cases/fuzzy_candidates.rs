@@ -1,8 +1,9 @@
 //! `fuzzy_candidates`: the fork's edit-distance fallback over the catalog.
 
-use crate::fixture::{catalog, ids, node, of_kind};
-use ::shared::Node;
-use ::shared::NodeKind;
+use crate::fixture::catalog;
+use search_rows::{ids, node, of_kind};
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use search_catalog::fuzzy_candidates;
 use search_catalog::CandidateFilters;
 use search_query::FieldFilters;

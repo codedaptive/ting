@@ -4,18 +4,22 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+cli-install-data = { path = "../cli-install-data" }
 cli-host-config = { path = "../cli-host-config" }
 cli-host-files = { path = "../cli-host-files" }
 cli-host-harness = { path = "../cli-host-harness" }
 cli-host-manifest = { path = "../cli-host-manifest" }
 cli-host-service = { path = "../cli-host-service" }
-server-host = { path = "../server-host" }
 shared = { path = "../shared" }
+server-host-proxy = { path = "../server-host-proxy" }
+server-host-transport = { path = "../server-host-transport" }
 
 [dev-dependencies]
-cli-host-harness = { path = "../cli-host-harness", features = ["test-support"] }
 cli-host-json = { path = "../cli-host-json" }
 serde_json.workspace = true
-server-host = { path = "../server-host", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
+cli-install-fake = { path = "../cli-install-fake" }

@@ -1,12 +1,12 @@
-//! `search_nodes`: the sources in turn, the supplement, the rescoring and the cut, over a real index.
+//! `search_nodes`: the sources in turn, the supplement, the rescoring and the cut, over independent graph and posting inputs.
 
 use search_api::SearchResult;
 use std::sync::Arc;
 
-use crate::fixture::{node, of_kind, RankIndex};
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::store::location::DATABASE_FILENAME;
+use crate::fixture::RankIndex;
+use search_rows::{node, of_kind};
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use search_catalog::NodeCatalog;
 use search_rank::search_nodes;
 use search_rank::SearchOptions;
@@ -15,6 +15,7 @@ fn search(index: &mut RankIndex, query: &str, options: &SearchOptions) -> Vec<Se
     let mut catalog = NodeCatalog::default();
     search_nodes(
         &index.store,
+        &index.vocabulary,
         &mut catalog,
         &mut index.reader,
         query,
@@ -40,7 +41,7 @@ fn without_a_sidecar_like_finds_camel_case_parts_and_fuzzy_finds_typos() {
         node("1", "signInWithGoogle", "a.rs"),
         node("2", "getUser", "b.rs"),
     ];
-    let mut index = RankIndex::new("search-no-fts", &nodes, false);
+    let mut index = RankIndex::new(&nodes, false);
     assert!(index.reader.is_none());
     assert_eq!(
         names(&search(&mut index, "signIn", &limit(10))),
@@ -68,7 +69,7 @@ fn an_exact_name_cut_off_by_the_fts_fetch_is_supplemented_and_ranked_first() {
         })
         .collect();
     nodes.push(node("bean", "getBean", "y.rs"));
-    let mut index = RankIndex::new("search-supplement", &nodes, true);
+    let mut index = RankIndex::new(&nodes, true);
     let got = search(&mut index, "getBean", &limit(1));
     assert_eq!(names(&got), ["getBean"]);
 }
@@ -78,7 +79,7 @@ fn an_empty_query_keeps_the_filter_only_order_and_length() {
     let nodes: Vec<Node> = (0..7)
         .map(|i| node(&format!("n{i}"), &format!("name{}", 6 - i), "a.rs"))
         .collect();
-    let mut index = RankIndex::new("search-empty", &nodes, true);
+    let mut index = RankIndex::new(&nodes, true);
     let got = search(&mut index, "", &limit(1));
     // limit * 5 rows by name, score 1, not rescored or cut to the limit.
     assert_eq!(names(&got), ["name0", "name1", "name2", "name3", "name4"]);
@@ -92,7 +93,7 @@ fn a_filter_only_query_is_rescored_with_the_raw_query_and_cut() {
         node("f", "alpha", "a.rs"),
         of_kind(NodeKind::Class, node("c2", "Beta", "a.rs")),
     ];
-    let mut index = RankIndex::new("search-filters", &nodes, true);
+    let mut index = RankIndex::new(&nodes, true);
     let got = search(&mut index, "kind:class", &limit(1));
     assert_eq!(names(&got), ["Beta"]);
     // 1 + kind_bonus(class) 8, no path or name bonus for `kind:class`.
@@ -106,7 +107,7 @@ fn a_deprioritized_path_loses_to_the_same_name_elsewhere() {
         node("v", "render", "vendor/lib.rs"),
         node("s", "render", "src/app.rs"),
     ];
-    let mut index = RankIndex::new("search-depr", &nodes, true);
+    let mut index = RankIndex::new(&nodes, true);
     assert_eq!(search(&mut index, "render", &limit(10))[0].node.id, "v");
     let options = SearchOptions {
         deprioritized: Some(Arc::new(|path: &str| path.starts_with("vendor/"))),
@@ -118,9 +119,8 @@ fn a_deprioritized_path_loses_to_the_same_name_elsewhere() {
 #[test]
 fn a_discarded_sidecar_is_dropped_and_the_search_falls_back() {
     let nodes = [node("1", "signInWithGoogle", "a.rs")];
-    let mut index = RankIndex::new("search-discarded", &nodes, true);
-    let db = index.dir.join(DATABASE_FILENAME);
-    index.writer.discard(&db).unwrap();
+    let mut index = RankIndex::new(&nodes, true);
+    index.reader.as_mut().unwrap().discard();
     assert_eq!(
         names(&search(&mut index, "signIn", &limit(10))),
         ["signInWithGoogle"]
@@ -133,8 +133,8 @@ fn overlay_nodes_outside_the_sidecar_compete_for_the_fts_page() {
     let base = node("a", "unrelated", "a.rs");
     let mut layer = node("b", "other", "b.rs");
     layer.docstring = Some("needle".into());
-    let mut index = RankIndex::new("overlay", &[base.clone(), layer], true);
-    index.writer.rebuild(&[base]).unwrap();
+    let mut index = RankIndex::new(&[base.clone(), layer], true);
+    index.reader = Some(search_fixture::Corpus::new(&[base]));
     assert!(search(&mut index, "needle", &limit(1)).is_empty());
     let options = SearchOptions {
         layer_node_ids: Some(Arc::new(vec!["b".into()])),

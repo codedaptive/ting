@@ -1,0 +1,49 @@
+# Index, builder and search integration
+
+- A locked layer times out and a later catch-up succeeds once the writer releases it → tests/sync/builder_catch_up_layer.rs::zit_catch_up_layer_outlasts_a_held_writer_lock_with_timed_out_and_a_later_call_answers_caught_up
+- A delayed cold build holds rebuild.pid until the stop request wakes it → tests/sync/builder_cold_build_delay.rs::rit_the_knob_parks_a_cold_build_holding_rebuild_pid_until_the_stop_ends_the_wait
+- A named watcher ignores its own data folder but still synchronizes source files → tests/sync/builder_hold_folder.rs::zit_named_watcher_skips_its_folder_but_syncs_source
+- A killed builder restarts and reacquires the roots needed by the waiting request → tests/sync/builder_process.rs::rit_a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again
+- The first ensure starts a cold build and the next ensure holds the completed index → tests/sync/builder_process/client.rs::ensure_builds_then_holds
+- A request still pending at the shutdown deadline leaves no builder.pid and exits successfully → tests/sync/builder_process/shutdown.rs::rit_a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builder_pid
+- Closing the pipe lets the running job finish before the builder exits → tests/sync/builder_process/shutdown.rs::rit_closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job
+- A new queue recovers a leased job after the old queue closes → tests/sync/builder_queue.rs::a_leased_job_is_recovered_by_the_next_queue_after_the_first_is_dropped
+- A second builder takes ownership only after the first releases writer.pid → tests/sync/builder_service.rs::builder_ownership_handoff
+- A queued sync precedes the maintenance steps and all steps answer in order → tests/sync/builder_service/maintenance.rs::rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answers_every_step
+- SIGTERM ends a delayed build before the grace period expires → tests/sync/builder_signal.rs::rit_sigterm_exits_before_the_running_cold_build_and_long_grace
+- A graceful SIGTERM removes builder.pid and exits successfully → tests/sync/builder_signal.rs::sigterm_exits_zero_and_removes_builder_pid
+- Refused paths leave the stored rows unchanged → tests/sync/builder_sync_paths.rs::zit_refused_paths_leave_the_store_unchanged
+- Sync completion reports the resulting freshness → tests/sync/features.rs::job_completion
+- The overlay stack builds and reports its status → tests/sync/features.rs::overlay_build
+- An overlay can catch up with changes in its base → tests/sync/features.rs::overlay_catch_up
+- Overlay currency reflects the recorded base revision → tests/sync/features.rs::overlay_currency
+- A cold build records deterministic project metadata and discarding it clears the index → tests/sync/features.rs::project_build_and_metadata
+- A sync applies file and module configuration changes to the selected project → tests/sync/features.rs::project_sync
+- Resolution produces consistent project edges in parallel → tests/sync/features.rs::resolution
+- A scope change or reversal updates the scope digest used by the next catch-up → tests/sync/features.rs::scope_digest
+- Client and service shutdown release their child processes and threads → tests/sync/features.rs::service_lifetime
+- Rebinding after a change updates synthesized references and honors the synthesis setting → tests/sync/features.rs::synthesis_and_rebinding
+- Worktree discovery tracks changes and counts files outside the indexed scope → tests/sync/features.rs::worktree_discovery_and_changes
+- Builder progress and path requests stay in the selected folder → tests/sync/features/builder.rs::builder_folders
+- The builder catches up the requested layer and reports its outcome → tests/sync/features/builder.rs::builder_layers
+- A nested registration preserves the project root and its base → tests/sync/features/builder.rs::builder_registration
+- Index and initialization requests resolve the intended repository root → tests/sync/features/builder.rs::builder_requests
+- Edits and deletes reach the searchable sidecar after sync → tests/sync/features/builder.rs::builder_search
+- Sibling seeding respects ignored files and preserves the sidecar through first catch-up → tests/sync/features/builder.rs::builder_seed
+- Reconciliation folds copied rows into the current revision → tests/sync/features/builder.rs::seed_reconciliation
+- Seeded registration keeps the selected project and base → tests/sync/features/builder.rs::seeded_registration
+- Abandoned and cut-short sibling indexes are distinguished during seed selection → tests/sync/features/builder.rs::sibling_eligibility
+- Killing a cold build leaves a visibly incomplete index → tests/sync/freshness_killed_jobs.rs::killed_cold_build_leaves_incomplete_index
+- Killing a sync leaves a visibly incomplete index → tests/sync/freshness_killed_jobs.rs::zit_done15_killed_sync_leaves_incomplete_index
+- Interrupted folding retains the marked revision and can resume → tests/sync/overlay_engine.rs::zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again
+- A search rebuild can begin while resolution is running → tests/sync/search_rebuild_beside_resolve.rs::zit_rebuild_enters_during_resolution
+- Readers see no gap when a file is replaced → tests/sync/sync_engine.rs::rit_a_reader_never_sees_a_replaced_file_absent
+- A step hook failure reaches the caller and the next sync retries → tests/sync/sync_freshness.rs::zit_step_hook_error_is_returned_and_next_sync_retries
+- Watching edits produces the same rows as a cold build → tests/sync/watch_sync_after_edits.rs::zit_watch_sync_after_edits_matches_a_cold_build
+- An unavailable sidecar logs a warning without aborting the build or sync → tests/sync/features/builder.rs::builder_search
+- A delta past the writer limit compacts the sidecar → tests/sync/features/builder.rs::builder_search
+- A stale sidecar stamp triggers a rebuild at the first held sync → tests/sync/features/builder.rs::builder_search
+- A resumed fold takes the search stamp before finishing → tests/sync/features/builder.rs::builder_search
+- A resumed whole-tree sync leaves the updated rows searchable → tests/sync/features/builder.rs::builder_search
+- A resumed cold build makes its rows searchable → tests/sync/features/builder.rs::builder_search
+- A one-file fold leaves a valid stamp and reopening skips the rebuild → tests/sync/features/builder.rs::builder_search

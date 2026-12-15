@@ -1,7 +1,7 @@
 //! `render_not_initialized`: `status` for a project with no index.
 
 use super::log_message::log_message;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::serde_json::json;
 use ::shared::PROGRAM_NAME;
 use std::io::{self, Write};

@@ -6,9 +6,9 @@
 //! crates/tessera/tests/cli/ignored_repo_offer.rs cover it.
 
 use index_data::IndexResult;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use index_data::IndexProgress;
-use ::server_host::control::request_project_index;
+use ::server_host_control::control::request_project_index;
 use std::io::{self, Write};
 use std::path::Path;
 use std::time::Instant;

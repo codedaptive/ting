@@ -5,7 +5,7 @@ use super::line_kind::LineKind;
 use super::line_kinds::line_kinds;
 use super::string_line::string_line;
 use super::table_header::table_header;
-use cli_host_manifest::McpWiring;
+use cli_install_data::McpWiring;
 
 /// `text` without the entry and the one blank line before it, if there is one. The entry is the table header whose
 /// key path is exactly `mcp_servers.ccting` (read as `table_header` reads it; a subtable never matches) up to the

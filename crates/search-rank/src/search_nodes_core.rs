@@ -4,14 +4,14 @@ use search_api::SearchResult;
 use std::collections::HashMap;
 
 use super::candidate_page::candidate_page;
-use super::{SearchOptions};
+use super::SearchOptions;
 use search_catalog::{
     exact_name_supplement, field_filters_can_match, Candidate, CandidateFilters, NodeCatalog,
 };
 
-use ::shared::Node;
-use ::store::Store;
-use search_reader::SearchReader;
+use ::shared_model::Node;
+use graph_api::{CatalogReads, IndexLayer, NodeReads, SegmentVocabReads};
+use search_corpus_api::CorpusRead;
 
 use search_query::field_filters_of;
 use search_query::parse_query;
@@ -25,14 +25,15 @@ use super::search_limit::SearchLimit;
 /// Refresh and filter the catalog, choose candidates, supplement exact names, then rescore and cut nonempty queries.
 /// `limit`, not `options.limit`, controls source budgets and the final cut; an FTS read failure drops the reader.
 pub fn search_nodes_core(
-    store: &Store,
+    store: &(impl NodeReads + IndexLayer + CatalogReads),
+    vocabulary: &dyn SegmentVocabReads,
     catalog: &mut NodeCatalog,
-    reader: &mut Option<SearchReader>,
+    reader: &mut Option<impl CorpusRead>,
     query: &str,
     options: &SearchOptions,
     limit: SearchLimit,
 ) -> Result<Vec<SearchResult>, String> {
-    catalog.refresh(store)?;
+    catalog.refresh(store, vocabulary)?;
     let parsed = parse_query(query);
     let filters = CandidateFilters {
         kinds: union(&options.kinds, &parsed.kinds),
@@ -103,7 +104,7 @@ fn union<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec<T> {
 }
 
 /// The candidates' nodes in candidate order, read in one batch; a candidate whose node is gone is dropped.
-fn with_nodes(store: &Store, candidates: Vec<Candidate>) -> Result<Vec<SearchResult>, String> {
+fn with_nodes(store: &dyn NodeReads, candidates: Vec<Candidate>) -> Result<Vec<SearchResult>, String> {
     let ids: Vec<&str> = candidates.iter().map(|c| c.id.as_str()).collect();
     let mut nodes: HashMap<String, Node> = store
         .nodes_by_ids(&ids)

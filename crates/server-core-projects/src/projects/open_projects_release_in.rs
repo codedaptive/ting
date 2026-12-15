@@ -2,7 +2,6 @@
 
 use super::open_projects_folder_key::folder_key;
 use super::OpenProjects;
-use vcs_worktree::canonical_with_missing_tail;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -22,7 +21,7 @@ impl OpenProjects {
     /// returns, so a client that wants the project closed (the CLI before it rebuilds an index) knows the server
     /// no longer holds it.
     pub fn release_in(&self, root: &Path, folder: Option<&str>) -> bool {
-        let root = canonical_with_missing_tail(root);
+        let root = self.probe.canonical(root);
         let key = folder_key(&root, folder);
         let released = {
             let mut table = self.table.lock().unwrap_or_else(|e| e.into_inner());

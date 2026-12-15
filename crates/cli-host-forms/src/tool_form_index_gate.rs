@@ -3,10 +3,8 @@
 //! `isUncoveredNestedRepo`; the fork's orphans/extension.ts:29-36 resolves its project the same way).
 
 use super::has_files_under::has_files_under;
-use repo_state_worktrees::nested_repository_below;
 use ::tool_protocol::Projects;
 use ::tool_protocol::CliIndexGate;
-use shared_git::default_vcs;
 use std::path::Path;
 
 /// The server's CLI index gate for `<program> blast` and `<program> orphans`: their tool calls
@@ -15,7 +13,7 @@ use std::path::Path;
 /// request names (`open_in`), holds no file under it; the start then has no index of its own. An index that cannot
 /// be opened, or whose files cannot be read, is no evidence the repository is left out, so it counts as covering
 /// it. Every other tool is covered.
-pub struct ToolFormIndexGate;
+pub struct ToolFormIndexGate(pub fn(&Path, &Path) -> Option<String>);
 
 impl CliIndexGate for ToolFormIndexGate {
     fn uncovered(
@@ -29,13 +27,13 @@ impl CliIndexGate for ToolFormIndexGate {
         if !matches!(tool, "blast" | "orphans") {
             return false;
         }
-        let Some(nested) = nested_repository_below(&default_vcs(), start, index_root) else {
+        let Some(nested) = (self.0)(start, index_root) else {
             return false;
         };
         let Ok(handle) = projects.open_in(index_root, folder) else {
             return false;
         };
         handle.answer(|project| project.graph().all_files())
-            .is_ok_and(|files| !has_files_under(&files, &nested.rel_path))
+            .is_ok_and(|files| !has_files_under(&files, &nested))
     }
 }

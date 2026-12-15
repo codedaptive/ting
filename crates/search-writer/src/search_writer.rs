@@ -4,7 +4,7 @@ use super::admit_writer_sidecar::admit_writer_sidecar;
 use super::batch_op::BatchOp;
 use super::writer_handles::open_writer_handles;
 use super::writer_handles::WriterHandles;
-use ::store::location::remove_database_files;
+use ::store_location::remove_database_files;
 use search_sidecar::delta_path;
 use search_sidecar::remove_base_files;
 use search_sidecar::search_sidecar_path;

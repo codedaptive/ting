@@ -3,8 +3,8 @@
 
 use search_api::SearchResult;
 use cli_nav_answers::{state_member_lines, write_answer_end};
-use cli_nav_support::js_number_text;
-use ::cli_support::Glyphs;
+use shared_text::js_number_string;
+use ::cli_support_terminal::Glyphs;
 use serde_json::{Map, Value};
 use std::io::{self, Write};
 
@@ -72,7 +72,7 @@ fn write_results(
                 c.dim,
                 &format!(
                     "Results truncated at {}; pass --limit to widen.",
-                    js_number_text(limit)
+                    js_number_string(limit)
                 )
             )
         )?;

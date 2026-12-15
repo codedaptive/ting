@@ -1,7 +1,7 @@
 //! A definition group and its ordered, deduplicated traversal results.
 
-use ::shared::Edge;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 use std::collections::HashSet;
 
 #[derive(Default)]

@@ -59,14 +59,14 @@ fn zit_the_json_answer_has_the_forks_shape() {
       "folder": "<root>",
       "revision": null,
       "writes": "#;
-    assert_eq!(masked(&text, p.root()), format!("{expected}{}\n    }}\n  ]\n}}\n", writes(&p)));
+    assert_eq!(masked(&text), format!("{expected}{}\n    }}\n  ]\n}}\n", writes(&p)));
 }
 
 #[test]
 fn zit_a_shown_file_that_differs_on_disk_is_named_stale() {
-    let records = [file_record("shapes.ts", Language::Typescript, 3)];
-    let p = project_with("nav-implementations-stale", &records, true);
-    std::fs::write(p.root().join("shapes.ts"), "interface Shape {}\n").unwrap();
+    let records = [project_fake::record("shapes.ts", Language::Typescript, "", 3)];
+    let mut p = project_with("nav-implementations-stale", &records, true);
+    p.put("shapes.ts", "interface Shape {}\n");
     let (status, text) = run_on(&p, "Shape", &[("--file", "shapes.ts")]);
     assert_eq!(status, 0);
     let end = format!("shapes.ts:2\n\nStale: shapes.ts\nIndex: no revision write {}\n", writes(&p));

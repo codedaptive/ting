@@ -16,7 +16,7 @@ pub mod request_project_uninit;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
-pub use server_host_exchange::ControlFailure;
+use cli_request_api::ControlFailure;
 pub use request_project_index::request_project_index;
 pub use request_project_init::request_project_init;
 pub use request_project_register::request_project_register;

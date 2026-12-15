@@ -12,7 +12,8 @@ use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
 use ccvcslib::GitVcs;
 use ::server_core_projects::projects::OpenProjects;
-use ::server_host_builder::builder::{BuilderOnDemand, ProjectBuilder};
+use server_host_builder::BuilderOnDemand;
+use ::server_builder_api::ProjectBuilder;
 use ::server_host_daemon::daemon::{Daemon, ServerPaths};
 use ::server_host_session::engine::Engine;
 use serde_json::{json, Value};
@@ -51,7 +52,7 @@ pub(crate) fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_a
     let releaser = builder.clone();
     let projects = OpenProjects::new(Arc::new(::tool_support_project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
-    let engine = Engine::new(::cli::registry::tool_registry(), projects).with_builder(builder.clone());
+    let engine = Engine::new(::cli_registry::tool_registry(), projects).with_builder(builder.clone());
     let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
     let mut writer = UnixStream::connect(&daemon.0.socket_path).unwrap();
     writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();

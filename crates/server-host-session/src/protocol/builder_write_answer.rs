@@ -1,7 +1,7 @@
 //! `builder_write_answer`: the `ccting/indexWrite` answer for an `init`, `index` or `uninit` the builder did.
 
 use ::server_core_wire::protocol::ErrorCode;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 use serde_json::{Value, json};
 use crate::builder::sync_files_changed;
 use index_data::{IndexProgress, SyncResult};

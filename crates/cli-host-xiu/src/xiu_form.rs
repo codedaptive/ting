@@ -1,5 +1,4 @@
 //! `XiuForm`: what one Xiu command needs to run, as data.
-//! Data only, so it has no sibling test (charter exemption for data-only types).
 
 use serde_json::{Map, Value};
 
@@ -13,4 +12,14 @@ pub(crate) struct XiuForm {
     pub variadic: bool,
     pub tool_args: fn(&[String]) -> Map<String, Value>,
     pub render: fn(&Value) -> String,
+}
+
+/// `{"symbol": <the operand as typed>}`.
+pub(super) fn symbol_args(operands: &[String]) -> Map<String, Value> {
+    Map::from_iter([("symbol".to_string(), Value::from(operands.first().cloned()))])
+}
+
+/// `{"file": <the operand as typed>}`.
+pub(super) fn file_args(operands: &[String]) -> Map<String, Value> {
+    Map::from_iter([("file".to_string(), Value::from(operands.first().cloned()))])
 }

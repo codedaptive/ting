@@ -3,13 +3,11 @@
 //! SPEC-ting-server rules 45, 48, 49, 53 and 54).
 
 use super::affected_walk::AffectedWalk;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use graph_data::StateRead;
-use ::store::LayerState;
-use ::tool_support::completeness::{
-    completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines,
-    unsettled_completeness, Completeness,
-};
+use ::graph_data::LayerState;
+use tool_support_completeness::{completeness_json, completeness_line, Completeness};
+use tool_support_state::{index_state_json, index_state_line, stale_file_lines, unsettled_completeness};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::io::{self, Write};

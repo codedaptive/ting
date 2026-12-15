@@ -3,11 +3,14 @@
 
 use super::parse_status_args::parse_status_args;
 use cli_index_report::render_not_initialized;
-use ::cli_support::{ask_server_command, cli_data_folder, ControlFailure, GlyphChoice, Glyphs};
+use cli_support_requests::ask_server_command;
+use cli_support_requests::cli_data_folder;
+use cli_request_api::ControlFailure;
+use cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::CliCommandRequest;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::index_dir_in;
+use ::store_location::index_dir_in;
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
@@ -20,7 +23,7 @@ use std::path::Path;
 /// `CCTING_DIR` gives (`cli_data_folder`, the folder the request names), exit 0; the CLI itself never opens or
 /// probes the index. A failure to reach or ask the server, or to write the report, is the fork's red
 /// `Failed to get status: <message>` on `err`, exit 1.
-pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+pub fn status_command(server: &cli_support_requests::Server, args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     if args.iter().take_while(|a| a.as_str() != "--").any(|a| a == "--help" || a == "-h") {
         let help = format!(
             "Usage: {PROGRAM_NAME} status [options] [path]\n\nShow index status and statistics\n\nOptions:\n  \
@@ -49,7 +52,7 @@ pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Wri
         stdin: None,
     };
     let env = |name: &str| std::env::var(name).ok();
-    let failure = match ask_server_command(&env, &request, out, err) {
+    let failure = match ask_server_command(server, &env, &request, out, err) {
         Ok(code) => return code,
         Err(ControlFailure::NotInitialized) => {
             match render_not_initialized(&start, &index_dir_in(&start, cli_data_folder(&env).as_deref()), parsed.json, g, out) {

@@ -2,10 +2,10 @@
 
 use tool_protocol::ProjectHandle;
 use super::collected_definition::CollectedDefinition;
-use ::shared::Edge;
-use ::shared::Node;
-use ::graph::graph::traversal::CallSiteDirection;
-use ::graph::graph::traversal::GraphTraverser;
+use ::shared_model::Edge;
+use ::shared_model::Node;
+use ::graph_traversal::CallSiteDirection;
+use ::graph_traversal::GraphTraverser;
 
 /// Collects the call-site rows of `command` (`callers`, else callees) for each definition and their union.
 pub(super) fn collect_graph_definitions(

@@ -1,7 +1,7 @@
 //! Plain timestamped progress, using only sync-owned progress fields.
 
 use super::format_number::format_number;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use index_data::IndexPhase;
 use index_data::IndexProgress;
 use std::io::{self, Write};

@@ -1,43 +1,41 @@
-//! The prompt hook's answer in the server, over real indexes opened through a server table.
+//! Prompt handling with a known set of projects, symbols and segment matches.
 
-// The fork's hook tests (`frontload-hook.test.ts` :340-470 at `4fdda779`): the server's answer to the command on a
-// real index the index lane builds and the tools lane explores, opened through a server table (rit_). The payload is
-// shaped as Claude Code sends it.
 use cli_host_hook::PromptHookCliCommand;
-use cli_support::{GlyphChoice, ASCII_GLYPHS};
-use index::{build_project_index, IndexOptions};
+use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
+use cli_hook_fake::{Engine, Probes};
 use serde_json::{json, Value};
-use server_core::projects::OpenProjects;
 use tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
-use shared::test_support::TempDir;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
-use store::location::database_path;
-use tool_support_project::open_indexed_project;
 
-/// The fork's first fixture (:345): one class with one method.
-const ORDERS_AMBIGUOUS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return true; }\n}\n";
-/// The fork's second fixture (:421): `submitOrder` reaches `transition`.
-const ORDERS_REMINDERS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return this.transition('submitted'); }\n  transition(state: string) { return state.length > 0; }\n}\n";
 const LINKED: &str = "<system-reminder>\nLinked sessions now (status, not an instruction): trace-order-flow = local_5f0c2a1e-9b7d-4c3a-8e21-3d4f5a6b7c8d (working). To message one, use SendMessage with its id.\n</system-reminder>";
 const WORKSPACE: &str = "<system-reminder>\nThis session runs in a desktop workspace; write temporary files to its scratch folder.\n</system-reminder>";
 const HIGH: &str = "Structural context from Ting";
 const MEDIUM: &str = "Ting found indexed symbols matching this prompt";
 
-/// A temp folder holding `orders.ts`, indexed as `ccting index` does.
-fn indexed(tag: &str, orders: &str) -> TempDir {
-    let tmp = TempDir::new(tag);
-    index_orders(&tmp, orders);
-    tmp
+fn command() -> PromptHookCliCommand {
+    PromptHookCliCommand::new(
+        |_, folder| {
+            let mut probes = Probes::default();
+            match folder.as_deref() {
+                None => { probes.initialized.insert("/work".into()); }
+                Some(".custom") => { probes.initialized.insert("/custom".into()); }
+                _ => {}
+            }
+            Box::new(probes)
+        },
+        |_, _| Box::new(orders()),
+    )
 }
 
-fn index_orders(tmp: &TempDir, orders: &str) {
-    std::fs::write(tmp.join("orders.ts"), orders).unwrap();
-    let options = IndexOptions { threads: 1, ..IndexOptions::default() };
-    let built = build_project_index(&tmp.path, &database_path(&tmp.path), &options, Duration::ZERO, &mut |_| {}, None)
-        .unwrap();
-    assert!(built.success, "{built:?}");
+fn orders() -> Engine {
+    let engine = Engine { open: true, text: "**Exploration: {query}**".into(), ..Default::default() };
+    for (name, kind) in [("OrderStateMachine", shared_model::NodeKind::Class), ("submitOrder", shared_model::NodeKind::Method)] {
+        engine.state.matches.borrow_mut().push(search_api::SegmentMatch {
+            name: name.into(), kind, file_path: "orders.ts".into(), start_line: 2,
+        });
+    }
+    engine
 }
 
 /// The `prompt-hook` request launched in `dir` with `stdin` and `glyphs`.
@@ -57,13 +55,13 @@ fn request(dir: &Path, stdin: String, glyphs: Value) -> CliCommandRequest {
 
 /// The server's call for `request`, rooted at its launch dir, with a fresh server table.
 fn call(request: &CliCommandRequest) -> CliCommandCall<'_> {
-    let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
+    let projects = Arc::new(project_fake::Table::default());
     CliCommandCall { request, index_root: request.launch_dir.clone(), projects, fresh_sync: None }
 }
 
 /// The server's answer to `prompt-hook` launched in `dir` with `stdin` and `glyphs`, from a fresh server table.
 fn answer(dir: &Path, stdin: String, glyphs: Value) -> CliCommandAnswer {
-    PromptHookCliCommand::default().answer(&call(&request(dir, stdin, glyphs)))
+    command().answer(&call(&request(dir, stdin, glyphs)))
 }
 
 /// Claude Code's `UserPromptSubmit` payload for `prompt` sent from `dir`.

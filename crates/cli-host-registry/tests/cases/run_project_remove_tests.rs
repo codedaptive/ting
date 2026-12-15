@@ -1,7 +1,7 @@
 mod integration {
     use cli_host_registry::run_project_remove;
-    use ::builder::registry::{list_registered_projects, pin_project, registered_project_of};
-    use ::cli_support::ASCII_GLYPHS;
+    use ::builder_registry::{list_registered_projects, pin_project, registered_project_of};
+    use ::cli_support_terminal::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
     use std::path::Path;
     use tool_support_project::test_project::TestProject;

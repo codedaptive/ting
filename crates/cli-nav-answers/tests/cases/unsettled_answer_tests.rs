@@ -3,7 +3,7 @@
 //! layer not complete, and those states.
 
 use cli_nav_answers::unsettled_answer;
-use ::store::{IndexCompletion, LayerId, LayerState};
+use ::graph_data::{IndexCompletion, LayerId, LayerState};
 
 #[test]
 fn zut_unsettled_answer() {

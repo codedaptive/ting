@@ -1,5 +1,6 @@
 use serde_json::{json, Value};
-use server_host_exchange::{exchange, index_write_reply, routed_write_result, sync_reply_answer, ControlFailure};
+use server_host_exchange::{exchange, index_write_reply, routed_write_result, sync_reply_answer};
+use cli_request_api::ControlFailure;
 use std::path::Path;
 
 #[test]

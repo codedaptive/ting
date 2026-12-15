@@ -1,6 +1,6 @@
 //! The pinned roots the registry lists (fork 4fdda779 pinned-open.ts:64-72).
 
-use builder::registry::{list_registered_projects, PROJECT_FLAG_PINNED};
+use builder_registry::{list_registered_projects, PROJECT_FLAG_PINNED};
 use std::path::{Path, PathBuf};
 
 /// The root of every record under `state_dir` whose flags carry `PROJECT_FLAG_PINNED`, in the registry's order

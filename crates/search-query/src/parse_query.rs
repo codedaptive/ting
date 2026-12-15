@@ -1,8 +1,8 @@
 //! `parse_query`: the fork's `parseQuery` (query-parser.ts).
 
 use crate::ParsedQuery;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use search_text::is_js_whitespace;
 
 /// Split `raw` into field filters and free text. Never fails.

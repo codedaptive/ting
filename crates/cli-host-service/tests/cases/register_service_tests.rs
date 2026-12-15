@@ -1,5 +1,5 @@
 mod integration {
-    use cli_host_harness::fake_install_system::FakeInstallSystem;
+    use cli_install_fake::FakeInstallSystem;
     use cli_host_manifest::{file_has_digest, InstallManifest, ItemKind, ManifestItem};
 use cli_host_service::{register_service, ServiceManager};
     use shared::test_support::TempDir;

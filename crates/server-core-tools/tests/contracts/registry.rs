@@ -1,6 +1,6 @@
 use project_fake::Table;
 use server_core_tools::protocol::ToolRegistry;
-use tool_protocol::{CliIndexGate, Projects};
+use server_tool_fake::UncoveredAt;
 use std::path::Path;
 
 #[test]
@@ -14,22 +14,14 @@ fn empty() {
     }
 }
 
-struct Gate(bool);
-
-impl CliIndexGate for Gate {
-    fn uncovered(&self, _: &str, _: &Path, _: &Path, _: Option<&str>, _: &dyn Projects) -> bool {
-        self.0
-    }
-}
-
 #[test]
 fn gate_replacement() {
     let mut registry = ToolRegistry::new();
     let projects = Table::default();
     let root = Path::new("/repo");
     for expected in [true, false] {
-        registry.set_cli_index_gate(Box::new(Gate(expected)));
+        registry.set_cli_index_gate(Box::new(UncoveredAt(if expected { root.into() } else { "/other".into() }, None)));
         let gate = registry.cli_index_gate().unwrap();
-        tool_protocol::contracts::cli_index_gate(gate, &projects, root, &[("blast", root, None, expected)]);
+        tool_protocol::contracts::cli_index_gate(gate, &projects, root, &[("explore", root, None, expected)]);
     }
 }

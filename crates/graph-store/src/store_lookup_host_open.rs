@@ -4,8 +4,8 @@ use std::path::Path;
 use std::sync::Mutex;
 
 use ::store::StoreError;
-use ::search::search::rank::NodeCatalog;
-use ::search::search::rank::SearchOptions;
+use search_catalog::NodeCatalog;
+use search_rank::SearchOptions;
 
 use super::store_graph::StoreGraph;
 use super::store_lookup_host::StoreLookupHost;

@@ -2,8 +2,8 @@
 //! diagnostics on the separate error stream (SPEC-ting-server rules 53 and 56).
 
 use search_api::SearchResult;
-use cli_nav_support::js_number_text;
-use ::search::search::rank::search_results_json;
+use shared_text::js_number_string;
+use ::search_rank::search_results_json;
 use serde_json::{Map, Value};
 use std::io::{self, Write};
 
@@ -28,7 +28,7 @@ pub(crate) fn print_query_json(
         writeln!(
             err,
             "Results truncated at {}; pass --limit to widen.",
-            js_number_text(limit)
+            js_number_string(limit)
         )?;
     }
     Ok(())

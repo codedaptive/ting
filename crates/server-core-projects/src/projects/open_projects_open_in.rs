@@ -3,7 +3,6 @@
 use super::open_projects_folder_key::folder_key;
 use super::{OpenProject, OpenProjects, ProjectTable};
 use tool_protocol::{ProjectHandle, Projects};
-use vcs_worktree::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
@@ -13,7 +12,7 @@ use project_roots::server_data_folder;
 const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl Projects for OpenProjects {
-    fn root_probe(&self) -> &dyn root_api::RootProbe { &crate::DiskRoots }
+    fn root_probe(&self) -> &dyn root_api::RootProbe { self.probe.as_ref() }
 
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
     /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
@@ -30,7 +29,7 @@ impl Projects for OpenProjects {
         root: &Path,
         folder: Option<&str>,
     ) -> Result<Arc<dyn ProjectHandle>, String> {
-        let root = canonical_with_missing_tail(root);
+        let root = self.probe.canonical(root);
         let key = folder_key(&root, folder);
         let mut table = self.unfenced_table(&root, key.as_deref())?;
         if let (Some(hook), None) = (&self.open_hook, &key) {

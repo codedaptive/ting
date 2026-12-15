@@ -1,6 +1,7 @@
 use std::path::Path;
 
-use ::shared::{Language, Node, NodeKind};
+use shared_model::Node;
+use search_rows::node;
 use search_writer::SearchSink;
 
 /// A sink that overrides none of the trait's defaults and records the node ids of each `rebuild` call.
@@ -32,39 +33,13 @@ impl SearchSink for RebuildRecorder {
     }
 }
 
-fn node(id: &str) -> Node {
-    Node {
-        id: id.into(),
-        kind: NodeKind::Function,
-        name: "f".into(),
-        qualified_name: "a.ts::f".into(),
-        file_path: "a.ts".into(),
-        language: Language::Typescript,
-        start_line: 1,
-        end_line: 2,
-        start_column: 0,
-        end_column: 0,
-        docstring: None,
-        signature: None,
-        visibility: None,
-        is_exported: None,
-        is_async: None,
-        is_static: None,
-        is_abstract: None,
-        decorators: None,
-        type_parameters: None,
-        return_type: None,
-        updated_at: 0,
-    }
-}
-
 #[test]
 fn rebuild_with_progress_defaults_to_one_rebuild_and_never_calls_progress() {
     let mut sink = RebuildRecorder::default();
     let mut pulses = 0;
 
     (&mut sink as &mut dyn SearchSink)
-        .rebuild_with_progress(&[node("n1"), node("n2")], &mut || pulses += 1)
+        .rebuild_with_progress(&[node("n1", "f", "a.ts"), node("n2", "f", "a.ts")], &mut || pulses += 1)
         .unwrap();
 
     assert_eq!(

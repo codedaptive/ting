@@ -29,3 +29,5 @@
 ## write_program_help
 - The help names the program and its commands → tests/cases/write_program_help_tests.rs::zut_the_help_names_the_program_and_its_commands
 - A refused write answers one → tests/cases/write_program_help_tests.rs::zut_a_refused_write_answers_one
+- run_install directs install help to stdout without touching services: tests/installation.rs::installation_help_selects_the_requested_command_without_side_effects
+- run_install directs uninstall help to stdout without touching services: tests/installation.rs::installation_help_selects_the_requested_command_without_side_effects

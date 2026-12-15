@@ -3,8 +3,7 @@
 use cli_host_render::render_symbol_text;
 use super::xiu_command::xiu_command;
 use super::xiu_form::XiuForm;
-use ::cli_support::Glyphs;
-use serde_json::{Map, Value};
+use ::cli_support_terminal::Glyphs;
 use std::io::Write;
 use std::path::Path;
 
@@ -13,17 +12,12 @@ const FORM: XiuForm = XiuForm {
     tool: "symbol",
     operands: &["symbol"],
     variadic: false,
-    tool_args,
+    tool_args: super::xiu_form::symbol_args,
     render: render_symbol_text,
 };
 
-/// `{"symbol": <the operand as typed>}`.
-fn tool_args(operands: &[String]) -> Map<String, Value> {
-    Map::from_iter([("symbol".to_string(), Value::from(operands.first().cloned()))])
-}
-
 /// Runs `symbol` on `args` (the words after the command) from `cwd` through `xiu_command` and returns the exit code.
 /// `_glyphs` is unused: the `✗` lines carry a literal `✗`.
-pub fn symbol_command(args: &[String], cwd: &Path, _glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    xiu_command(&FORM, args, cwd, out, err)
+pub fn symbol_command(server: &cli_support_requests::Server, args: &[String], cwd: &Path, _glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    xiu_command(server, &FORM, args, cwd, out, err)
 }

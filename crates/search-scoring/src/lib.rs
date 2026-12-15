@@ -3,7 +3,6 @@
 //! helpers explore shares (`extract_search_terms`, `is_distinctive_identifier`, ...).
 
 mod deprioritized_name_bonus_scale;
-pub mod derive_project_name_tokens;
 pub mod extract_search_terms;
 pub mod is_distinctive_identifier;
 mod is_stop_word;
@@ -17,7 +16,6 @@ mod search_score;
 mod split_camel_humps;
 pub mod stem_variants;
 pub use deprioritized_name_bonus_scale::DEPRIORITIZED_NAME_BONUS_SCALE;
-pub use derive_project_name_tokens::derive_project_name_tokens;
 pub use extract_search_terms::extract_search_terms;
 pub use is_distinctive_identifier::is_distinctive_identifier;
 pub use is_stop_word::is_stop_word;

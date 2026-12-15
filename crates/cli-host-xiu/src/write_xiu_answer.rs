@@ -2,7 +2,7 @@
 
 use cli_host_replies::write_tool_form_result;
 use ::tool_protocol::{ToolContent, ToolResult};
-use ::tool_support::folder::PARTIAL_INDEX_SIGN;
+use ::tool_support_folder::PARTIAL_INDEX_SIGN;
 use serde_json::Value;
 use std::io::Write;
 

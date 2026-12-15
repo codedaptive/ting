@@ -119,3 +119,22 @@ fn zit_tools_index_root_a_directory_outside_git_answers_from_its_index_in_every_
         assert!(sentinel_kept(&slot), "{form:?}");
     }
 }
+
+#[test]
+#[cfg(unix)]
+fn rebuild_probe_requires_a_finished_index_and_the_requested_folder() {
+    let tmp = TempDir::new("rebuild-probe");
+    let root = &tmp.path;
+    let dir = root.join(graph_data::DEFAULT_INDEX_DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let lock = dir.join("rebuild.pid");
+    assert!(!cli_registry::rebuilding(root, None));
+    std::fs::write(&lock, r#"{"pid":1,"mode":"rebuild"}"#).unwrap();
+    assert!(!cli_registry::rebuilding(root, None));
+    index_at(root, &["a.rs"]);
+    assert!(cli_registry::rebuilding(root, None));
+    assert!(!cli_registry::rebuilding(root, Some(".custom")));
+    std::fs::rename(&dir, root.join(".custom")).unwrap();
+    assert!(cli_registry::rebuilding(root, Some(".custom")));
+    assert!(!cli_registry::rebuilding(root, None));
+}

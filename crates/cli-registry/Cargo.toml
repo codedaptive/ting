@@ -4,12 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+cli-host-hook-index = { path = "../cli-host-hook-index" }
 tool-grep-query = { path = "../tool-grep-query" }
 ccvcslib.workspace = true
-repo-state-worktrees = { path = "../repo-state-worktrees" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
-shared-git = { path = "../shared-git" }
 reference-data = { path = "../reference-data" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-io = { path = "../tool-orphans-io" }
@@ -30,30 +32,50 @@ tool-support-edges = { path = "../tool-support-edges" }
 tool-refactor = { path = "../tool-refactor" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 server-core-tools = { path = "../server-core-tools" }
-cli-host = { path = "../cli-host" }
-cli-index = { path = "../cli-index" }
-cli-nav = { path = "../cli-nav" }
-search = { path = "../search" }
 serde_json.workspace = true
 tool-blast = { path = "../tool-blast" }
 tool-changed = { path = "../tool-changed" }
-tool-explore = { path = "../tool-explore" }
-tool-grep = { path = "../tool-grep" }
-tool-nav = { path = "../tool-nav" }
-tool-node = { path = "../tool-node" }
 tool-parse-check = { path = "../tool-parse-check" }
 tool-status = { path = "../tool-status" }
-tool-support = { path = "../tool-support" }
-tool-suspects = { path = "../tool-suspects" }
 tool-symbol = { path = "../tool-symbol" }
+cli-host-forms = { path = "../cli-host-forms" }
+cli-host-grep = { path = "../cli-host-grep" }
+cli-host-hook = { path = "../cli-host-hook" }
+cli-index-status = { path = "../cli-index-status" }
+cli-nav-affected = { path = "../cli-nav-affected" }
+cli-nav-checkpoint = { path = "../cli-nav-checkpoint" }
+cli-nav-context = { path = "../cli-nav-context" }
+cli-nav-server = { path = "../cli-nav-server" }
+tool-explore-controller = { path = "../tool-explore-controller" }
+tool-explore-registry = { path = "../tool-explore-registry" }
+tool-grep-handler = { path = "../tool-grep-handler" }
+tool-nav-calls = { path = "../tool-nav-calls" }
+tool-nav-files = { path = "../tool-nav-files" }
+tool-nav-impact = { path = "../tool-nav-impact" }
+tool-nav-search = { path = "../tool-nav-search" }
+tool-node-handler = { path = "../tool-node-handler" }
+tool-support-registry = { path = "../tool-support-registry" }
+tool-suspects-handler = { path = "../tool-suspects-handler" }
+host-lock = { path = "../host-lock" }
+repo-state-worktrees = { path = "../repo-state-worktrees" }
+shared-git = { path = "../shared-git" }
+cli-host-engine = { path = "../cli-host-engine" }
+cli-index-report = { path = "../cli-index-report" }
+extract-base = { path = "../extract-base" }
+repo-state-freshness = { path = "../repo-state-freshness" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
+store-wal = { path = "../store-wal" }
+watcher-scope = { path = "../watcher-scope" }
 
 [dev-dependencies]
 root-api = { path = "../root-api" }
 project-fake = { path = "../project-fake" }
-server-core = { path = "../server-core" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 persistence-kit.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }
 tool-status = { path = "../tool-status", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+server-core-projects = { path = "../server-core-projects" }
+shared-model = { path = "../shared-model" }
+store-schema = { path = "../store-schema" }

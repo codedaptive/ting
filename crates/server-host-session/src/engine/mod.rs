@@ -2,5 +2,3 @@
 
 mod engine;
 pub use engine::Engine;
-#[cfg(feature = "test-support")]
-pub mod shutdown_settles_measurement;

@@ -2,7 +2,9 @@ use super::grep_options::GREP_OPTIONS;
 use super::grep_usage::grep_usage;
 use cli_host_patterns::parse_grep_args;
 use cli_host_forms::command_help;
-use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
+use cli_support_requests::ask_server_command;
+use cli_request_api::ControlFailure;
+use cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::CliCommandRequest;
 use ::shared_paths::resolve_path;
 use ::shared::PROGRAM_NAME;
@@ -10,6 +12,7 @@ use std::io::Write;
 use std::path::Path;
 
 pub fn grep_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     glyphs: &Glyphs,
@@ -47,7 +50,7 @@ pub fn grep_command(
         env: Default::default(),
         stdin: None,
     };
-    match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
+    match ask_server_command(server, &|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
         Err(ControlFailure::NotInitialized) => no_index(err),
         Err(ControlFailure::Failed(why)) => {

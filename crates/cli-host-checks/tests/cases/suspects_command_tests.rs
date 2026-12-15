@@ -1,12 +1,12 @@
 use cli_host_checks::suspects_command;
-use cli_support::ASCII_GLYPHS;
+use cli_support_terminal::ASCII_GLYPHS;
 use std::path::Path;
 
 fn run(args: &[&str], cwd: &Path) -> (i32, String, String) {
     let mut out = Vec::new();
     let mut err = Vec::new();
     let argv: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-    let code = suspects_command(&argv, cwd, &ASCII_GLYPHS, &mut out, &mut err);
+    let code = suspects_command(&cli_request_fake::no_contact(), &argv, cwd, &ASCII_GLYPHS, &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

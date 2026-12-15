@@ -1,5 +1,5 @@
 use ::shared::test_repo::TempDir;
-use builder::registry::{pin_project, register_project, registry_dir, unpin_project, RegisterOptions};
+use builder_registry::{pin_project, register_project, registry_dir, unpin_project, RegisterOptions};
 use std::path::PathBuf;
 
 use server_host_pinned::pinned_open::pinned_roots_from_registry;

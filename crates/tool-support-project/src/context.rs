@@ -24,6 +24,7 @@ impl ContextRead for IndexedProject {
         let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
         let results = search_nodes(
             self.graph.store(),
+            self.graph.store(),
             &mut catalog,
             &mut reader,
             query,
@@ -53,7 +54,7 @@ impl ContextRead for IndexedProject {
         let store = self.graph.store();
         let candidates = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(store)?;
+            catalog.refresh(store, store)?;
             catalog.context_candidates(names, kinds, limit)
         };
         let ids = candidates.iter().map(|c| c.id.as_str()).collect::<Vec<_>>();
@@ -74,7 +75,7 @@ impl ContextRead for IndexedProject {
         // The catalog lock is released before any store lookup.
         let proposed = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(self.graph.store())?;
+            catalog.refresh(self.graph.store(), self.graph.store())?;
             catalog.segment_seed_names(words)
         };
         verify_segment_names(proposed, limit, |name| {

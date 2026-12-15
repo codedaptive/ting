@@ -16,15 +16,15 @@ pub fn handle_orphans(
     args: &Map<String, Value>,
     _: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
-    let vcs = shared_git::default_vcs();
+    let vcs = project.vcs();
     let store = orphans_store_over(project.graph(), reference_name_tail);
     let search = |pattern: &str, cap| search_project(project, pattern, cap);
     let io = |base: &Revision| -> Box<dyn OrphansIo + '_> {
         Box::new(OrphansIoOver {
-            vcs: &vcs, sources: project.sources(), root: project.root(), merge_base: base.clone(), search: &search,
+            vcs: vcs.as_ref(), sources: project.sources(), root: project.root(), merge_base: base.clone(), search: &search,
         })
     };
-    tool_orphans_handler::handle_orphans(project, args, &vcs, &store, &io)
+    tool_orphans_handler::handle_orphans(project, args, vcs.as_ref(), &store, &io)
 }
 
 /// A query that reads the current tree without a merge base.

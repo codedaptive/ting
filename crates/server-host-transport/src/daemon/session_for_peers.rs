@@ -1,8 +1,8 @@
 //! The session of one connection.
 
 use super::ClientPeers;
-use ::server_core::allowlist::ToolAllowlist;
-use server_core_projects::DiskRoots;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use tool_protocol::Projects;
 use ::project_roots::resolve_repo_anchor;
 use crate::engine::Engine;
 use crate::protocol::Session;
@@ -20,13 +20,17 @@ pub fn session_for_peers(
 ) -> Session {
     let anchor = peers
         .and_then(|p| p.launch_dir.as_deref())
-        .map(|dir| resolve_repo_anchor(&DiskRoots, dir));
+        .map(|dir| resolve_repo_anchor(engine.projects.root_probe(), dir));
     let focus = peers.and_then(|p| p.focus.clone()).unwrap_or_default();
     let allowlist = match peers.and_then(|p| p.tools.as_deref()) {
         Some(tools) => ToolAllowlist::told(tools),
         None => ToolAllowlist::untold(process_tools),
     };
-    Session::shared(anchor, &focus, engine)
+    Session::for_client(
+        anchor, &focus, engine,
+        peers.and_then(|p| p.session.as_deref()),
+        peers.is_some_and(|p| p.savings_line),
+    )
         .with_allowlist(allowlist)
         .with_control_client(peers.is_some_and(|p| p.control))
 }

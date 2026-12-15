@@ -2,10 +2,11 @@
 
 use std::path::Path;
 
-use ::search::search::segments::extract_prose_candidates;
+use ::search_segments::extract_prose_candidates;
 use serde_json::Value;
 
-use cli_host_frontload::{plan_frontload, FrontloadPlan, FrontloadProbes};
+use cli_host_frontload::{plan_frontload, FrontloadPlan};
+use cli_hook_api::FrontloadProbes;
 use super::gate::Gate;
 use super::payload_text::payload_text;
 use cli_host_text::{extract_code_tokens, has_structural_keyword, is_agent_message, is_cross_session_message, is_task_notification, strip_system_reminders};

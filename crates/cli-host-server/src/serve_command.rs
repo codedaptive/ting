@@ -2,17 +2,17 @@
 
 use super::serve_info_text::serve_info_text;
 use super::serve_tty_text::SERVE_TTY_TEXT;
-use ::cli_support::glyphs_for_terminal;
+use ::cli_support_terminal::glyphs_for_terminal;
 use super::parse_serve_args::parse_serve_args;
 use super::run_server_process::run_server_process;
 use super::serve_through_server::serve_through_server;
-use ::cli_support::ServeEnv;
-use ::cli_support::ServeMode;
-use ::server_core::focus::normalise_focus_args;
+use ::cli_support_server::ServeEnv;
+use ::cli_support_server::ServeMode;
+use ::session_focus::focus::normalise_focus_args;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host::supervise::arm_startup_alarm;
-use ::server_host::supervise::startup_handshake_timeout;
-use ::server_host::supervise::HeardInput;
+use ::ccsrv_daemon::supervise::arm_startup_alarm;
+use ::ccsrv_daemon::supervise::startup_handshake_timeout;
+use ::ccsrv_daemon::supervise::HeardInput;
 use ::shared_paths::resolve_path;
 use std::io::{BufRead, Write};
 use std::path::Path;

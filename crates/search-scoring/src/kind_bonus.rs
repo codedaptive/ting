@@ -1,6 +1,6 @@
 //! `kind_bonus`: the fork's `kindBonus` (query-utils.ts:483-510).
 
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 /// The ranking bonus for a node's kind: callables and type-like declarations above values and imports.
 pub fn kind_bonus(kind: NodeKind) -> i32 {

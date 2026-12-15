@@ -1,6 +1,7 @@
 //! `wire_toml_mcp`: add the `ccting` MCP entry to Codex's `config.toml`.
 
-use cli_host_manifest::{create_dirs, InstallManifest, ItemKind, ManifestItem, McpWiring, record_item, recorded_item};
+use cli_install_data::McpWiring;
+use cli_host_manifest::{create_dirs, InstallManifest, ItemKind, ManifestItem, record_item, recorded_item};
 use cli_host_harness::Harness;
 use cli_host_toml::{add_toml_http_entry, add_toml_mcp_entry, has_toml_ccting_entry, remove_toml_mcp_entry, ENTRY_PATH};
 use std::io::Write;
@@ -29,7 +30,7 @@ pub fn wire_toml_mcp(
         String::new()
     };
     if has_toml_ccting_entry(&text) {
-        let recorded = recorded_item(manifest, ItemKind::Mcp, path).map(McpWiring::of_item);
+        let recorded = recorded_item(manifest, ItemKind::Mcp, path).map(ManifestItem::wiring);
         match recorded.and_then(|old| remove_toml_mcp_entry(&text, &old)) {
             Some(rest) => text = rest,
             None => {

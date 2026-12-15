@@ -17,3 +17,7 @@
 - Empty values are unset → tests/cases/node_args_tests.rs::empty_values_are_unset
 - Limit and symbols only are handler arguments but offset is separate → tests/cases/node_args_tests.rs::limit_and_symbols_only_are_handler_arguments_but_offset_is_separate
 - files_command on an empty graph reports “No files indexed” → tests/project_handle.rs::empty_project_reports_no_files
+- node_symbols_command resolves relative and case-insensitive paths: tests/node_symbols.rs::zit_node_symbols_json_indexed_file
+- node_symbols_command preserves the field order and all 252 symbols in source order: tests/node_symbols.rs::zit_node_symbols_json_indexed_file
+- node_symbols_command ends JSON with exactly one newline: tests/node_symbols.rs::zit_node_symbols_json_indexed_file
+- node_symbols_command returns the requested path and empty symbols for a missing file or empty graph: tests/node_symbols.rs::zit_node_symbols_json_missing_file

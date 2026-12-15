@@ -99,11 +99,11 @@ impl IndexedProject {
         match self.sidecar() {
             Ok(mut reader) => {
                 let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-                search_nodes_core(store, &mut catalog, &mut reader, query, &options, limit)
+                search_nodes_core(store, store, &mut catalog, &mut reader, query, &options, limit)
             }
             Err(_) => {
                 let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-                search_nodes_core(store, &mut catalog, &mut None, query, &options, limit)
+                search_nodes_core(store, store, &mut catalog, &mut None::<search_reader::SearchReader>, query, &options, limit)
             }
         }
     }

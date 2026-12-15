@@ -3,9 +3,9 @@
 //! SPEC-ting-server rules 45 and 53, the same lines the MCP text answer ends with.
 
 use cli_nav_answers::state_member_lines;
-use ::shared::{Edge, Node};
-use ::tool_nav::handlers::impact::handle_impact;
-use ::tool_support_project::test_project::TestProject;
+use ::shared_model::{Edge, Node};
+use ::tool_nav_impact::impact::handle_impact;
+use project_fake::FakeProject;
 use serde_json::{json, Map, Value};
 
 #[test]
@@ -74,7 +74,7 @@ mod integration {
     use super::*;
 
     /// `parseToken` (lex.ts) called by `caller` (main.ts).
-    fn project() -> TestProject {
+    fn project() -> FakeProject {
         let node = |id: &str, name: &str, path: &str| -> Node {
             serde_json::from_value(json!({
                 "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
@@ -83,13 +83,15 @@ mod integration {
             .unwrap()
         };
         let edge: Edge = serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap();
-        TestProject::with_rows("nav-impact-state", &[node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")], &[edge], &[], true)
+        FakeProject::seeded("nav-impact-state", &graph_data::StoreBatch {
+        nodes: &[node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")], edges: &[edge], files: &[], references: &[],
+    }, 1, true).unwrap()
     }
 
     #[test]
     fn zit_state_member_lines_end_the_tools_text_answer() {
         let p = project();
-        let project = p.open();
+        let project = &p;
         for symbol in ["parseToken", "zzzq"] {
             let args = |format: Option<&str>| -> Map<String, Value> {
                 let mut args = Map::new();
@@ -99,12 +101,12 @@ mod integration {
                 }
                 args
             };
-            let value: Value = serde_json::from_str(&handle_impact(&project, &args(Some("json")), None).content[0].text).unwrap();
-            let text = handle_impact(&project, &args(None), None).content[0].text.clone();
+            let value: Value = serde_json::from_str(&handle_impact(project, &args(Some("json")), None).content[0].text).unwrap();
+            let text = handle_impact(project, &args(None), None).content[0].text.clone();
             let lines = state_member_lines(&value);
             // The MCP text puts a blank line before its end and no newline after the last line.
             assert!(format!("{text}\n").ends_with(&format!("\n\n{lines}")), "{symbol}: {text:?} does not end with {lines:?}");
         }
-        project.close().unwrap();
+
     }
 }

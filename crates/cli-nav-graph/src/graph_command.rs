@@ -5,7 +5,7 @@ use cli_nav_support::NavArgs;
 use super::callees_answer::callees_answer;
 use super::callers_answer::callers_answer;
 use super::impact_answer::impact_answer;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::{io::Write, path::Path};
 
 /// `impact` is `impact_answer` (the MCP tool's handler), `callers` is `callers_answer` and

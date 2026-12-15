@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
 session-focus = { path = "../session-focus" }
 ccsrv-daemon.workspace = true

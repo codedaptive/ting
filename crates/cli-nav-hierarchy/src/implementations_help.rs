@@ -1,6 +1,6 @@
 //! `implementations_help`: the command's help text (fork 4fdda779 src/bin/codegraph.ts:2905-2911).
 
-use ::graph::graph::type_hierarchy::MAX_DESCENDANT_DEPTH;
+use ::graph_hierarchy::MAX_DESCENDANT_DEPTH;
 use ::shared::PROGRAM_NAME;
 
 /// Commander's 80-column help for `implementations`: descriptions start at column 24 and wrap at 56 characters.

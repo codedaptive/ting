@@ -1,20 +1,6 @@
-use serde_json::{json, Value};
+use serde_json::json;
 use server_core_tools::protocol::ToolRegistry;
-use tool_protocol::{Tool, ToolCall, ToolResult};
-
-struct Schema(&'static str, Value);
-
-impl Tool for Schema {
-    fn name(&self) -> &str {
-        self.0
-    }
-    fn definition(&self) -> Value {
-        json!({"name":"old", "inputSchema":self.1})
-    }
-    fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
-        unreachable!()
-    }
-}
+use server_tool_fake::Schema;
 
 #[test]
 fn listing_requires_project_path_once_without_altering_the_tool() {

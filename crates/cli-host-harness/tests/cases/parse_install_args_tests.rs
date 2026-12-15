@@ -33,3 +33,26 @@ fn zut_rejects_invalid_options_with_exact_errors() {
         (vec!["--short-name"], "unknown option '--short-name'"),
     ] { assert_eq!(parse_install_args(&args(&input)).err().unwrap(), expected); }
 }
+
+#[test]
+fn mandatory_values_and_exact_harness_ids() {
+    for name in ["--target", "--location", "--mode"] {
+        assert_eq!(parse_install_args(&args(&[name])).err(), Some(format!("{name} needs a value")));
+    }
+    for harness in Harness::ALL {
+        assert_eq!(Harness::from_id(harness.id()), Some(harness));
+    }
+    for id in ["", "CLAUDE", " cursor", "unknown"] {
+        assert_eq!(Harness::from_id(id), None);
+    }
+}
+
+#[test]
+fn interactive_mode_defaults_to_both() {
+    use InstallMode::*;
+    for (input, mode) in [(" 1 \n", Skill), ("2\n", Mcp), ("3\n", Both), ("", Both), ("\n", Both), ("x\n", Both)] {
+        let mut output = vec![];
+        assert_eq!(cli_host_harness::pick_mode(&mut input.as_bytes(), &mut output), mode);
+        assert_eq!(output, b"Wire: 1. skill  2. MCP server  3. both [3]\n");
+    }
+}

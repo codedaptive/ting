@@ -5,7 +5,7 @@ use serde_json::Value;
 use ::root_api::RepoAnchor;
 use tool_protocol::ToolCall;
 use tool_protocol::ToolResult;
-use ::cli::registry::tool_registry;
+use ::cli_registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;
 

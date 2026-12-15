@@ -1,5 +1,5 @@
 use cli_host_json::{has_json_ccting_entry, NAME, remove_json_mcp_entry};
-use cli_host_manifest::McpWiring;
+use cli_install_data::McpWiring;
 use serde_json::{json, Value};
 
 fn stdio(command: &str) -> McpWiring {

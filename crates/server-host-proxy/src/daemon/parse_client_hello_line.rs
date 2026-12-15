@@ -29,6 +29,8 @@ pub fn parse_client_hello_line(line: &str) -> Option<ClientPeers> {
         launch_dir,
         focus,
         tools: o.get("tools").and_then(Value::as_str).map(String::from),
+        session: o.get("session").and_then(Value::as_str).map(String::from),
+        savings_line: o.get("savingsLine").and_then(Value::as_bool) == Some(true),
         control: o.get("control").and_then(Value::as_f64) == Some(1.0) && !o.contains_key("launchDir"),
     })
 }

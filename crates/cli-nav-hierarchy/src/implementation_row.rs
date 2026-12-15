@@ -1,7 +1,7 @@
 //! `ImplementationRow`: one listed subtype (fork 4fdda779 src/bin/codegraph.ts:2955-2964).
 
-use ::graph::graph::type_hierarchy::HierarchyRelation;
-use ::shared::Node;
+use ::graph_hierarchy::HierarchyRelation;
+use ::shared_model::Node;
 
 /// A subtype within the requested depth, with its tie to the type above it and its tags.
 pub(super) struct ImplementationRow {

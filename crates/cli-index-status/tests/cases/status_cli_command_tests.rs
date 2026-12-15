@@ -1,36 +1,13 @@
 mod integration {
     use cli_index_status::StatusCliCommand;
-    use cli_support::{GlyphChoice, ASCII_GLYPHS};
-    use index::{index_repo, IndexOptions, NoSearchSink};
-    use server_core::projects::OpenProjects;
+    use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
+    use project_fake::{FakeProject, Table};
     use tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
-    use shared::test_support::TempDir;
     use std::path::Path;
     use std::sync::Arc;
-    use store::location::{database_path, database_path_in};
-    use store::Store;
-    use tool_support_project::{open_indexed_project, open_indexed_project_in};
 
-    /// A project of one source file, indexed in its default index folder.
-    fn indexed() -> TempDir {
-        let dir = TempDir::new("status-cli-command");
-        index_at(&dir, &database_path(&dir.path));
-        dir
-    }
-
-    /// Indexes the one-source-file project in `dir` into the database at `db`.
-    fn index_at(dir: &TempDir, db: &Path) {
-        std::fs::create_dir(dir.path.join("src")).unwrap();
-        std::fs::write(dir.path.join("src/app.ts"), "export const x = 1;\n").unwrap();
-        let store = Store::open_writer(db).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
-        assert!(index_repo(&dir.path, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-        store.close().unwrap();
-    }
-
-    /// Whether `stderr` is status's failure to open the database, in tool-support's wording.
     fn opens_no_database(stderr: &str) -> bool {
-        stderr.starts_with("[ERR] Failed to get status: Could not open the Ting database at")
+        stderr.starts_with("[ERR] Failed to get status: unregistered project ")
     }
 
     fn answer(root: &Path, args: &[&str]) -> CliCommandAnswer {
@@ -50,24 +27,40 @@ mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
-            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
-        )));
-        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None })
+        let mut table = Table::default();
+        table.register(None, Arc::new(FakeProject::new("/main")));
+        table.register(Some(".custom"), Arc::new(FakeProject::new("/other")));
+        let projects = Arc::new(table);
+        let handler = StatusCliCommand {
+            mismatch: |start, root| { assert_eq!(start, root); None },
+            read: |project, root, folder, mismatch| {
+                assert_eq!(root, project.root());
+                project.read_state(|_| Ok(cli_index_report::StatusFacts {
+                    project_path: root.to_owned(),
+                    index_path: root.join(folder.unwrap_or(graph_data::DEFAULT_INDEX_DIR)),
+                    files: 1,
+                    nodes_by_kind: vec![("function".into(), 1)],
+                    version: "1.0".into(),
+                    mismatch: mismatch.clone(),
+                    ..Default::default()
+                })).map_err(|e| e.to_string())
+            },
+        };
+        handler.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None })
     }
 
     #[test]
     fn zit_status_is_answered_from_the_index_root() {
-        let dir = indexed();
-        let root = dir.path.display().to_string();
+        let dir = Path::new("/main");
+        let root = dir.display().to_string();
 
-        let text = answer(&dir.path, &[]);
+        let text = answer(dir, &[]);
         assert_eq!((text.exit_code, text.stderr.as_str()), (0, ""), "{text:?}");
         assert!(text.stdout.starts_with("\nTing Status\n\n"), "{text:?}");
         assert!(text.stdout.contains(&format!("Project: {root}\n")), "{text:?}");
         assert!(text.stdout.contains("Nodes by Kind:"), "{text:?}");
 
-        let json = answer(&dir.path, &["-j"]);
+        let json = answer(dir, &["-j"]);
         assert_eq!((json.exit_code, json.stderr.as_str()), (0, ""), "{json:?}");
         assert_eq!(json.stdout.lines().count(), 1, "{json:?}");
         let value: serde_json::Value = serde_json::from_str(&json.stdout).unwrap();
@@ -77,15 +70,15 @@ mod integration {
             "{value}"
         );
         assert!(!value["version"].as_str().unwrap().is_empty(), "{value}");
-        assert_eq!(value["indexState"][0]["folder"], serde_json::json!(root), "{value}");
+        assert_eq!(value["indexState"][0]["folder"], "", "{value}");
         assert_eq!(value["indexState"].as_array().map(Vec::len), Some(1), "{value}");
         let state = &value["indexState"][0];
         let revision = state["revision"].as_str().unwrap_or("no revision");
         let index_line = format!("Index: {revision} write {}", state["writes"]);
         assert_eq!(text.stdout.lines().last(), Some(index_line.as_str()), "{text:?}");
 
-        let empty = TempDir::new("status-cli-command-empty");
-        let missing = answer(&empty.path, &[]);
+        let empty = Path::new("/missing");
+        let missing = answer(empty, &[]);
         assert_eq!((missing.exit_code, missing.stdout.as_str()), (1, ""), "{missing:?}");
         assert!(
             opens_no_database(&missing.stderr),
@@ -95,11 +88,10 @@ mod integration {
 
     #[test]
     fn zit_status_reads_the_index_in_the_requests_data_folder() {
-        let dir = TempDir::new("status-cli-command-folder");
-        index_at(&dir, &database_path_in(&dir.path, Some(".custom")));
-        let root = dir.path.display().to_string();
+        let dir = Path::new("/other");
+        let root = dir.display().to_string();
 
-        let json = answer_in(&dir.path, &["-j"], Some(".custom"));
+        let json = answer_in(dir, &["-j"], Some(".custom"));
         assert_eq!((json.exit_code, json.stderr.as_str()), (0, ""), "{json:?}");
         let value: serde_json::Value = serde_json::from_str(&json.stdout).unwrap();
         assert_eq!(
@@ -108,7 +100,7 @@ mod integration {
             "{value}"
         );
 
-        let own = answer_in(&dir.path, &["-j"], None);
+        let own = answer_in(dir, &["-j"], None);
         assert_eq!((own.exit_code, own.stdout.as_str()), (1, ""), "{own:?}");
         assert!(opens_no_database(&own.stderr), "{own:?}");
     }

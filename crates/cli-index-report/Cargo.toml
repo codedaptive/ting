@@ -4,18 +4,25 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 graph-data = { path = "../graph-data" }
 cli-index-progress = { path = "../cli-index-progress" }
-cli-support = { path = "../cli-support" }
 extract-base = { path = "../extract-base" }
-index = { path = "../index" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-store = { path = "../store" }
-tool-support = { path = "../tool-support" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+graph-api = { path = "../graph-api" }
+index-status = { path = "../index-status" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-state = { path = "../tool-support-state" }
+tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

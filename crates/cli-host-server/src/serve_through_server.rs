@@ -2,21 +2,21 @@
 
 use super::install_liveness_watchdog::install_liveness_watchdog;
 use super::install_ppid_watchdog::install_ppid_watchdog;
-use ::cli_support::ServeEnv;
-use ::server_core::allowlist::ToolAllowlist;
+use ::cli_support_server::ServeEnv;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use server_core_projects::DiskRoots;
 use ::project_roots::resolve_repo_anchor;
-use ::server_core::projects::OpenProjects;
+use ::server_core_projects::projects::OpenProjects;
 use ::tool_protocol::ProjectHandle;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host::control::reach_or_start_server;
-use ::server_host::daemon::ClientHello;
-use ::server_host::engine::Engine;
-use ::server_host::protocol::Session;
-use ::server_host::proxy::parse_daemon_retry;
-use ::server_host::proxy::parse_host_ppid;
-use ::server_host::proxy::run_proxy;
-use ::server_host::proxy::ProxyLink;
+use ::server_host_control::control::reach_or_start_server;
+use ::server_host_proxy::daemon::ClientHello;
+use ::server_host_session::engine::Engine;
+use ::server_host_session::protocol::Session;
+use ::server_host_proxy::proxy::parse_daemon_retry;
+use ::server_host_proxy::proxy::parse_host_ppid;
+use ::server_host_proxy::proxy::run_proxy;
+use ::server_host_proxy::proxy::ProxyLink;
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::sync::Arc;
@@ -58,7 +58,7 @@ pub fn serve_through_server(
         tools,
     };
     let hello_line = serde_json::to_string(&hello).map_err(std::io::Error::other)?;
-    let link = ProxyLink::new(&::server_host::daemon::TING, local, Box::new(output));
+    let link = ProxyLink::new(&::server_host_proxy::daemon::TING, local, Box::new(output));
     let beat = link.clone();
     install_liveness_watchdog(env, move || beat.heartbeat());
     let version = env!("CARGO_PKG_VERSION");

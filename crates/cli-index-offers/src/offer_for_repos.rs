@@ -3,7 +3,7 @@
 
 use cli_index_progress::{format_number, log_line, print_index_result, LogStyle};
 use index_data::IndexResult;
-use ::cli_support::{ClackLevel, Glyphs};
+use ::cli_support_terminal::{ClackLevel, Glyphs};
 use ::source_files::add_include_ignored_patterns;
 use ::source_model::include_ignored_pattern_for;
 use ::source_data::PROJECT_CONFIG_FILENAME;

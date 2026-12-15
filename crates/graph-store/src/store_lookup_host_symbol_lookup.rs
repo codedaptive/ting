@@ -3,9 +3,9 @@
 use ::shared::Node;
 use graph_reader::GraphReader;
 use graph_lookup::SymbolLookupHost;
-use ::search::search::corpus::SearchReader;
-use ::search::search::rank::search_nodes;
-use ::search::search::rank::SearchOptions;
+use search_reader::SearchReader;
+use search_rank::search_nodes;
+use search_rank::SearchOptions;
 
 use super::store_lookup_host::StoreLookupHost;
 
@@ -32,7 +32,7 @@ impl SymbolLookupHost for StoreLookupHost {
             limit,
             ..self.options.clone()
         };
-        match search_nodes(&self.graph.store, catalog, reader, query, &options) {
+        match search_nodes(&self.graph.store, &self.graph.store, catalog, reader, query, &options) {
             Ok(results) => results.into_iter().map(|r| r.node).collect(),
             Err(err) => {
                 self.keep_error(err);

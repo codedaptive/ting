@@ -1,15 +1,15 @@
 //! Injectable entry point for the four finite index-maintenance commands.
 
 use super::index_command_help::index_command_help;
-use ::cli_support::index_commands::resolve_project_path;
+use ::cli_support_server::resolve_project_path;
 use cli_index_actions::run_index;
 use cli_index_actions::run_init;
 use cli_index_actions::run_sync;
 use cli_index_actions::run_uninit;
 use cli_index_progress::parse_index_args;
 use cli_index_progress::IndexOptions;
-use ::cli_support::{clack_log, ClackLevel, Glyphs};
-use ::cli_support::ServeEnv;
+use ::cli_support_terminal::{clack_log, ClackLevel, Glyphs};
+use ::cli_support_server::ServeEnv;
 use ::shared_paths::resolve_path;
 use std::io::{self, BufRead, Write};
 use std::path::Path;

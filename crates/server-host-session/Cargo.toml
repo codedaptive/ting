@@ -4,7 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+server-builder-api = { path = "../server-builder-api" }
+builder-folder = { path = "../builder-folder" }
+builder-protocol = { path = "../builder-protocol" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+server-core-allowlist = { path = "../server-core-allowlist" }
+session-focus = { path = "../session-focus" }
 server-core-projects = { path = "../server-core-projects" }
 project-roots = { path = "../project-roots" }
 root-api = { path = "../root-api" }
@@ -13,28 +22,21 @@ index-data = { path = "../index-data" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
 server-core-wire = { path = "../server-core-wire" }
-server-host-builder = { path = "../server-host-builder" }
 server-host-maintenance = { path = "../server-host-maintenance" }
-builder = { path = "../builder" }
 ccsrv-mcp.workspace = true
 host-lock = { path = "../host-lock" }
 serde.workspace = true
 serde_json.workspace = true
-server-core = { path = "../server-core" }
-shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
-store = { path = "../store" }
-vcs-worktree = { path = "../vcs-worktree" }
-watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
+repo-state-freshness = { path = "../repo-state-freshness", features = ["test-support"] }
+store-connection = { path = "../store-connection" }
+server-builder-fake = { path = "../server-builder-fake" }
+savings-fake = { path = "../savings-fake" }
+server-tool-fake = { path = "../server-tool-fake" }
+root-memory = { path = "../root-memory" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-server-host-builder = { path = "../server-host-builder", features = ["test-support"] }
 host-lock = { path = "../host-lock", features = ["test-support"] }
-server-core-tools = { path = "../server-core-tools", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
-
-[features]
-test-support = ["repo-state-freshness/test-support", "shared/test-support", "server-host-builder/test-support", "server-core-tools/test-support"]

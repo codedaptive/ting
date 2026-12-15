@@ -1,6 +1,6 @@
 use cli_nav_snapshot::format_checkpoint_json;
-use store::{IndexCompletion, LayerId, LayerState};
-use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
+use graph_data::{IndexCompletion, LayerId, LayerState};
+use tool_support_checkpoint::{AnswerCheckpoint, Dirty};
 
 fn clean() -> AnswerCheckpoint {
     AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None }

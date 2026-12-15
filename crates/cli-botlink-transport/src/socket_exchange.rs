@@ -1,7 +1,7 @@
 //! One frame to the machine server's socket, one reply back.
 
-use ::server_host::local_ipc::LocalStream;
-use ::server_host::protocol::frame_awaits_reply;
+use ::ccsrv_ipc::LocalStream;
+use ::server_host_session::protocol::frame_awaits_reply;
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
 use std::net::Shutdown;

@@ -1,0 +1,15 @@
+[package]
+name = "cli-install-fake"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+cli-host-harness = { path = "../cli-host-harness" }
+cli-install-api = { path = "../cli-install-api" }
+
+[dev-dependencies]
+cli-install-api = { path = "../cli-install-api", features = ["contracts"] }

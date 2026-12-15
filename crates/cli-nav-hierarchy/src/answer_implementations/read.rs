@@ -10,7 +10,7 @@ pub(super) fn read_implementations(
     symbol: &str,
     file: Option<&str>,
     depth: u32,
-) -> Result<Found, StoreError> {
+) -> Result<Found, GraphError> {
     let packages = GoPackageReader::new(root);
     let package_of = |path: &str| packages.package_of(path);
     let found = lookup_symbol_nodes(&graph_lookup::ProjectLookup(project), symbol, Some(&package_of)).nodes;
@@ -27,7 +27,7 @@ pub(super) fn read_implementations(
         grouped.groups,
         depth,
         &mut |focus| build_type_hierarchy(project.reader(), focus, false),
-        &mut |path| std::fs::read_to_string(root.join(path)).ok(),
+        &mut |path| String::from_utf8(project.sources().read_unbounded_source(&root.join(path)).ok()?).ok(),
     );
     let shown = collected
         .iter()

@@ -1,9 +1,9 @@
 //! What the machine server keeps of its housekeeping and its pinned opener.
 
-use super::pinned_engine::PinnedEngine;
+use server_pin_opener::PinnedOpener;
 use crate::engine::Engine;
 use crate::housekeeping::{run_housekeeping_pass, HousekeepingTimer};
-use crate::pinned_open::{root_is_pinned, PinnedOpener};
+use crate::pinned_open::{root_is_pinned, PinnedEngine};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

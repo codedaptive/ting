@@ -7,12 +7,12 @@
 
 use cli_nav_graph::graph_command;
 use cli_nav_support::NavArgs;
-use ::cli_support::UNICODE_GLYPHS as G;
-use ::shared::Edge;
-use ::shared::Node;
+use ::cli_support_terminal::UNICODE_GLYPHS as G;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 use graph_data::StateRead;
-use ::store::{IndexCompletion};
-use ::tool_support_project::test_project::TestProject;
+use ::graph_data::{IndexCompletion};
+use project_fake::FakeProject;
 use serde_json::{json, Value};
 
 fn node(id: &str, name: &str, path: &str) -> Node {
@@ -24,23 +24,25 @@ fn node(id: &str, name: &str, path: &str) -> Node {
 }
 
 /// `parseToken` (lex.ts) called by `caller` (main.ts).
-fn project() -> TestProject {
+fn project() -> FakeProject {
     let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
     let edges: Vec<Edge> = vec![serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap()];
-    TestProject::with_rows("nav-graph-command", &nodes, &edges, &[], true)
+    FakeProject::seeded("nav-graph-command", &graph_data::StoreBatch {
+        nodes: &nodes, edges: &edges, files: &[], references: &[],
+    }, 1, true).unwrap()
 }
 
 /// `command symbol` with `options` (long key, value): status and stdout.
 fn run(command: &str, symbol: &str, options: &[(&str, &str)]) -> (i32, String) {
     let p = project();
-    let project = p.open();
+    let project = &p;
     let args = NavArgs {
         options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         positionals: vec![symbol.to_string()],
     };
     let mut out = Vec::new();
-    let status = graph_command(command, &project, p.root(), &args, &G, &mut out).unwrap();
-    project.close().unwrap();
+    let status = graph_command(command, project, &p.root, &args, &G, &mut out).unwrap();
+
     (status, String::from_utf8(out).unwrap())
 }
 
@@ -58,9 +60,8 @@ fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {
 /// line only when the job did not finish (rule 56), then the `Index:` line.
 fn ends() -> (String, String) {
     let p = project();
-    let opened = p.open();
-    let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    opened.close().unwrap();
+    let StateRead::Read { states, .. } = (&p as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
     assert_eq!(states[0].recorded_revision, None);
     let index = format!("Index: no revision write {}\n", states[0].writes);
     match states[0].completion {

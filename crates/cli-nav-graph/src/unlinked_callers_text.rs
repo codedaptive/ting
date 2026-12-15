@@ -4,7 +4,7 @@
 
 use tool_protocol::ProjectHandle;
 use cli_nav_traversal::CollectedDefinition;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The note for the distinct names of `targets`, in order, when `command` is `callers` and some definition in
 /// `collected` has no callers; empty otherwise, or when no failed reference carries those names. A store read error

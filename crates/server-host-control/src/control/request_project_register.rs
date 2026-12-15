@@ -2,7 +2,7 @@
 
 use super::control_request_with_progress::control_request;
 use super::ControlFailure;
-use ::builder::registry::RegisteredProject;
+use ::builder_registry::RegisteredProject;
 use index_data::ProjectKind;
 use serde_json::json;
 use std::path::Path;

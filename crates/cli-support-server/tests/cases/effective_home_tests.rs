@@ -7,7 +7,7 @@ fn zut_injected_home_controls_admission_and_default_state_without_index_or_netwo
     let tmp = TempDir::new("cli-effective-home");
     let env = ServeEnv { home: Some(tmp.join("injected")), ..ServeEnv::default() };
     assert_eq!(effective_home(&env), env.home);
-    assert_eq!(::shared::unsafe_index_root_reason(
+    assert_eq!(::shared_paths::sensitive_path::unsafe_index_root_reason(
         env.home.as_deref().unwrap(), effective_home(&env).as_deref()), Some("your home directory"));
     assert!(!tmp.join("injected").exists());
     assert!(!tmp.join("state").exists());
@@ -32,7 +32,7 @@ mod integration {
         let env = ServeEnv::default();
         let home = effective_home(&env).expect("the native account has a home directory");
         assert!(home.is_absolute());
-        assert_eq!(::shared::unsafe_index_root_reason(&home, effective_home(&env).as_deref()),
+        assert_eq!(::shared_paths::sensitive_path::unsafe_index_root_reason(&home, effective_home(&env).as_deref()),
             Some("your home directory"));
     }
 }

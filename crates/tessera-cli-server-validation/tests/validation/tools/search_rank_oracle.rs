@@ -46,7 +46,7 @@ fn setup(label: &str) -> (SearchIndex, OracleTable, Vec<String>) {
         .map(|(i, r)| as_node(i, r))
         .collect();
     let mut index = SearchIndex::new(label, &nodes, true);
-    index.catalog.refresh(&index.store).unwrap();
+    index.catalog.refresh(&index.store, &index.store).unwrap();
     let stored: Vec<String> = index
         .store
         .node_catalog_after(0, 10_000)

@@ -10,7 +10,7 @@ use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
 
 use super::wal::{check_wal, fold_wal};
-use ::store::location::remove_database_files;
+use ::store_location::remove_database_files;
 use search_sidecar::sidecar_not_utf8_text;
 use search_sidecar::sidecar_storage;
 

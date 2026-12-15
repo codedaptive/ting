@@ -1,7 +1,7 @@
 //! `fts5_bm25`: FTS5's bm25() for one row (fts5Bm25Function in fts5_aux.c), from corpus statistics instead of an
 //! FTS5 table.
 
-use super::fts5_corpus_stats::Fts5CorpusStats;
+use search_corpus_api::Fts5CorpusStats;
 use super::fts5_idf::fts5_idf;
 use super::fts5_phrase_in_row::Fts5PhraseInRow;
 

@@ -16,5 +16,17 @@
 - Missing values precede unknown flags then operand errors → tests/cases/parse_nav_args_tests.rs::missing_values_precede_unknown_flags_then_operand_errors
 - A lone dash is an operand and a double dash ends the options → tests/cases/parse_nav_args_tests.rs::a_lone_dash_is_an_operand_and_a_double_dash_ends_the_options
 - Only exact color tokens are removed even after the end marker → tests/cases/strip_color_flags_tests.rs::only_exact_color_tokens_are_removed_even_after_the_end_marker
-- The rebuild warning reads the lock in the folder asked about → tests/cases/warn_rebuild_in_progress_tests.rs::zit_the_rebuild_warning_reads_the_lock_in_the_folder_asked_about
 - Plain index error writes no guidance → tests/project_handle.rs::plain_index_error_writes_no_guidance
+- warn_rebuild_in_progress emits nothing unless a finished index is being rebuilt: tests/cases/warn_rebuild_in_progress_tests.rs::only_a_rebuild_over_a_finished_index_warns
+- warn_rebuild_in_progress paints only the glyph when color is enabled: tests/cases/warn_rebuild_in_progress_tests.rs::only_a_rebuild_over_a_finished_index_warns
+- warn_rebuild_in_progress emits the uncolored warning with plain glyphs: tests/cases/warn_rebuild_in_progress_tests.rs::only_a_rebuild_over_a_finished_index_warns
+- nav_error writes the ASCII error marker and one newline: tests/diagnostics.rs::diagnostics_paint_only_the_glyph_and_always_fail
+- nav_error keeps uncolored Unicode text plain: tests/diagnostics.rs::diagnostics_paint_only_the_glyph_and_always_fail
+- nav_error colors only the error marker red: tests/diagnostics.rs::diagnostics_paint_only_the_glyph_and_always_fail
+- nav_error returns 1 even when stderr fails: tests/diagnostics.rs::diagnostics_paint_only_the_glyph_and_always_fail
+- nav_command_help describes node with an optional name and symbols-only mode: tests/diagnostics.rs::navigation_help_uses_each_commands_operand_and_defaults
+- nav_command_help defaults files to tree format: tests/diagnostics.rs::navigation_help_uses_each_commands_operand_and_defaults
+- nav_command_help distinguishes callers from callees: tests/diagnostics.rs::navigation_help_uses_each_commands_operand_and_defaults
+- nav_command_help gives impact a default depth of two: tests/diagnostics.rs::navigation_help_uses_each_commands_operand_and_defaults
+- nav_command_help defaults query to ten results: tests/diagnostics.rs::navigation_help_uses_each_commands_operand_and_defaults
+- nav_command_help returns empty text for an unknown command: tests/diagnostics.rs::navigation_help_uses_each_commands_operand_and_defaults

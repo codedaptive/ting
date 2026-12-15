@@ -5,7 +5,7 @@ use cli_index_holder::LockRepair;
 use cli_index_holder::removal_outcome;
 use ::host_lock::lockfile::{is_process_alive, remove_lock_if_unchanged, snapshot_lock};
 use ::host_lock::writer::is_foreign_lock_record;
-use ::store::location::index_dir;
+use ::store_location::index_dir;
 use std::path::Path;
 
 /// The index folder's lock file. Ting's index writes take no such lock; `unlock` removes a stale `ccting.lock`

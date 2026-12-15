@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-/// The sidecar's file name. It sits beside the store's index file (`::store::location::DATABASE_FILENAME`),
+/// The sidecar's file name. It sits beside the store's index file (`::store_location::DATABASE_FILENAME`),
 /// so discarding a project's data folder discards both.
 const SEARCH_SIDECAR_FILENAME: &str = "ccting-search.db";
 

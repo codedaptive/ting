@@ -10,7 +10,7 @@ use search_sidecar::SEARCH_KIT_ID;
 use search_sidecar::SEARCH_SCHEMA_VERSION;
 use std::path::Path;
 use std::sync::Arc;
-use store::location::{admit_existing, AdmitError};
+use store_location::{admit_existing, AdmitError};
 
 /// The sidecar at `sidecar`, opened through store's `admit_existing` for reads only: `Ok(None)` when no file is there
 /// or it holds no search schema yet (a version below `OLDEST_READABLE_SEARCH_SCHEMA_VERSION`). A sidecar a newer

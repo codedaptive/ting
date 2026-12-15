@@ -1,6 +1,6 @@
 //! Pretty CLI graph JSON with JavaScript's number spellings.
 
-use cli_nav_support::js_number_text;
+use shared_text::js_number_string;
 use serde_json::Value;
 use std::io::{self, Write};
 
@@ -17,7 +17,7 @@ fn write_value(value: &Value, depth: usize, out: &mut dyn Write) -> io::Result<(
             "{}",
             number
                 .as_f64()
-                .map_or_else(|| "null".to_string(), js_number_text)
+                .map_or_else(|| "null".to_string(), js_number_string)
         ),
         Value::Array(items) => {
             write!(out, "[")?;

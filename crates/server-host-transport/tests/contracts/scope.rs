@@ -1,9 +1,6 @@
 use project_fake::open_fake_project;
-use ::server_core::projects::OpenProjects;
-use ::tool_protocol::Tool;
-use ::tool_protocol::ToolCall;
+use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::tool_protocol::ToolResult;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
@@ -11,23 +8,9 @@ use server_host_session::engine::Engine;
 use server_host_transport::daemon::{session_for_peers, ClientPeers};
 use std::sync::Arc;
 
-struct Echo;
-
-impl Tool for Echo {
-    fn name(&self) -> &str {
-        "explore"
-    }
-    fn definition(&self) -> Value {
-        json!({"name": "explore", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
-    }
-    fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
-        Ok(ToolResult::text(json!({"focus": call.focus, "root": call.anchor.root}).to_string()))
-    }
-}
-
 fn engine() -> Arc<Engine> {
     let mut registry = ToolRegistry::new();
-    registry.register(Box::new(Echo));
+    registry.register(server_tool_fake::echo("explore"));
     tool_protocol::contracts::tool(registry.get("explore").unwrap());
     Arc::new(Engine::new(registry, OpenProjects::new(open_fake_project(), None)))
 }
@@ -40,7 +23,7 @@ fn call(session: &server_host_session::protocol::Session, path: &std::path::Path
 
 #[test]
 fn only_control_peers_can_issue_index_write() {
-    let peers = ClientPeers { pid: 5, host_pid: None, launch_dir: None, focus: None, tools: None, control: true };
+    let peers = ClientPeers { pid: 5, host_pid: None, launch_dir: None, focus: None, tools: None, session: None, savings_line: false, control: true };
     let line =
         json!({"jsonrpc":"2.0", "id":1, "method":"ccting/indexWrite", "params":{"op":"bogus", "root":"/r"}})
             .to_string();
@@ -68,12 +51,15 @@ fn the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
         launch_dir: Some(repo.join("src")),
         focus: Some(vec!["src/".into()]),
         tools: Some("explore".into()),
+        session: None,
+        savings_line: false,
         control: false,
     };
     let session = session_for_peers(Some(&peers), engine(), Some("node"));
     let answer: Value =
         serde_json::from_str(call(&session, &repo)["content"][0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!(answer, json!({"focus": ["src"], "root": repo}));
+    assert_eq!(answer["focus"], json!(["src"]));
+    assert_eq!(answer["anchorRoot"], json!(repo));
     let inherited = ClientPeers { tools: None, ..peers.clone() };
     let untold = session_for_peers(Some(&inherited), engine(), Some("node"));
     assert_eq!(

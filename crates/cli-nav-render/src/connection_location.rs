@@ -1,9 +1,9 @@
 //! CLI caller locations prefer call sites; callees use declaration locations.
 
 use super::own_call_site_lines::own_call_site_lines;
-use ::shared::Edge;
-use ::shared::Node;
-use ::graph::graph::call_sites::format_call_site_lines;
+use ::shared_model::Edge;
+use ::shared_model::Node;
+use ::graph_sites::format_call_site_lines;
 
 // Text caps the editable sites per caller; JSON retains every line.
 const CLI_CALL_SITES_SHOWN: usize = 10;

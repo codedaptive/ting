@@ -1,0 +1,11 @@
+[package]
+name = "cli-hook-api"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "interface"
+
+[features]
+contracts = []

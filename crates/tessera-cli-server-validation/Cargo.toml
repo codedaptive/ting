@@ -24,14 +24,27 @@ name = "server_partial_index_listing"
 path = "tests/server/partial_index_one_listing.rs"
 
 [dependencies]
-cli = { path = "../cli" }
+server-host-proxy = { path = "../server-host-proxy" }
+cli-botlink-transport = { path = "../cli-botlink-transport" }
+cli-index-maintenance = { path = "../cli-index-maintenance" }
+host-lock = { path = "../host-lock" }
+server-host-control = { path = "../server-host-control" }
+cli-host-server = { path = "../cli-host-server" }
+cli-support-requests = { path = "../cli-support-requests" }
+cli-registry = { path = "../cli-registry" }
+cli-dispatch = { path = "../cli-dispatch" }
 
 [dev-dependencies]
+server-builder-fake = { path = "../server-builder-fake" }
+server-builder-api = { path = "../server-builder-api" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+search-corpus-api = { path = "../search-corpus-api" }
+cli-request-fake = { path = "../cli-request-fake" }
+cli-routes = { path = "../cli-routes" }
 graph-data = { path = "../graph-data" }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 project-roots = { path = "../project-roots" }
 root-api = { path = "../root-api" }
-cli-registry = { path = "../cli-registry" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 
@@ -50,8 +63,6 @@ builder-protocol = { path = "../builder-protocol" }
 builder-registry = { path = "../builder-registry" }
 cli-host-grep = { path = "../cli-host-grep" }
 cli-host-project = { path = "../cli-host-project" }
-cli-host-server = { path = "../cli-host-server" }
-cli-index-maintenance = { path = "../cli-index-maintenance" }
 cli-nav-server = { path = "../cli-nav-server" }
 cli-support-server = { path = "../cli-support-server" }
 cli-support-terminal = { path = "../cli-support-terminal" }
@@ -61,7 +72,6 @@ graph-lookup = { path = "../graph-lookup" }
 graph-reader = { path = "../graph-reader" }
 graph-store = { path = "../graph-store" }
 graph-traversal = { path = "../graph-traversal" }
-host-lock = { path = "../host-lock" }
 index-build = { path = "../index-build" }
 index-engine = { path = "../index-engine" }
 index-git = { path = "../index-git" }

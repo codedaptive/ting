@@ -4,8 +4,8 @@
 use super::print_graph_json::print_graph_json;
 use super::state_member_lines::state_member_lines;
 use super::state_members::state_members;
-use ::store::LayerState;
-use ::tool_support::completeness::unsettled_completeness;
+use ::graph_data::LayerState;
+use ::tool_support_state::unsettled_completeness;
 use serde_json::Value;
 use std::io::Write;
 

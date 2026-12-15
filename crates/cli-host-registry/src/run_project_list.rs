@@ -1,8 +1,8 @@
 //! `run_project_list`: `project list [-j]` (fork `worktree-lifecycle/cli.ts:74-89` at `4fdda779`).
 
 use super::format_project_list::format_project_list;
-use ::builder::registry::list_registered_projects;
-use ::cli_support::Glyphs;
+use ::builder_registry::list_registered_projects;
+use ::cli_support_terminal::Glyphs;
 use std::io::Write;
 use std::path::Path;
 

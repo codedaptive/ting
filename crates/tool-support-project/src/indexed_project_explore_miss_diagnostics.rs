@@ -21,7 +21,7 @@ impl MissRead for IndexedProject {
         let limited = checked.len() != words.len();
         let (segment_candidates, segment_matches) = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-            catalog.refresh(self.graph.store())?;
+            catalog.refresh(self.graph.store(), self.graph.store())?;
             let candidates = catalog.segment_candidate_names(&checked, 12);
             let matched = checked
                 .iter()

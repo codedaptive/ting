@@ -3,9 +3,9 @@
 
 use cli_nav_render::print_graph_text;
 use cli_nav_traversal::{CollectedDefinition, GraphAnswer};
-use ::cli_support::{UNICODE_GLYPHS as G};
+use ::cli_support_terminal::{UNICODE_GLYPHS as G};
 
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 use serde_json::json;
 
 pub(super) fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {

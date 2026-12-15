@@ -1,13 +1,14 @@
 //! Remove one initialized project, through the machine server's builder, and its owned git sync-hook blocks.
 
 use cli_index_progress::IndexOptions;
-use ::cli_support::{cli_data_folder, Glyphs};
-use ::cli_support::ServeEnv;
-use ::server_host::control::request_project_uninit;
-use ::store::location::is_initialized;
-use ::index::remove_git_sync_hook_vcs;
+use cli_support_requests::cli_data_folder;
+use cli_support_terminal::Glyphs;
+use ::cli_support_server::ServeEnv;
+use ::server_host_control::control::request_project_uninit;
+use ::store_location::is_initialized;
+use ::index_hooks::remove_git_sync_hook_vcs;
 use ccvcslib::GitVcs;
-use ::index::DEFAULT_SYNC_HOOKS;
+use ::index_hooks::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 

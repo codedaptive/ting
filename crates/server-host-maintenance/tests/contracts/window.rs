@@ -1,12 +1,12 @@
-use ::builder::{MaintenanceReport, MaintenanceStep, StepOutcome};
+use ::builder_protocol::{MaintenanceReport, MaintenanceStep, StepOutcome};
 use ::shared::test_support::TempDir;
-use ::watch_sync::WatchSyncError;
-use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use server_builder_api::ProjectBuilder;
+use server_builder_fake::RecordingBuilder;
 use server_host_maintenance::maintenance::{
     append_window_record, LastCall, MaintenanceClock, MaintenanceWindow, WindowRecord,
 };
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 pub(super) const MIN: u64 = 60_000;
@@ -16,25 +16,6 @@ pub(super) enum Answer {
     Report(MaintenanceReport),
     Error,
     None,
-}
-pub(super) struct FakeBuilder {
-    pub(super) calls: AtomicUsize,
-    pub(super) answer: Answer,
-}
-impl ProjectBuilder for FakeBuilder {
-    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
-        ProjectEnsureOutcome::default()
-    }
-    fn release(&self, _: &Path) {}
-    fn stop(&self) {}
-    fn run_maintenance(&self) -> Option<Result<MaintenanceReport, WatchSyncError>> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
-        match &self.answer {
-            Answer::Report(report) => Some(Ok(report.clone())),
-            Answer::Error => Some(Err(WatchSyncError::Failed("builder failed".into()))),
-            Answer::None => None,
-        }
-    }
 }
 pub(super) fn report() -> MaintenanceReport {
     MaintenanceReport {
@@ -61,8 +42,18 @@ pub(super) fn seed(dir: &Path, finish: u64) {
     )
     .unwrap();
 }
-pub(super) fn builder(answer: Answer) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { calls: AtomicUsize::new(0), answer })
+pub(super) fn builder(answer: Answer) -> Arc<RecordingBuilder<String, ()>> {
+    let mut fake = RecordingBuilder::default();
+    fake.maintenance = match answer {
+        Answer::Report(report) => Some(Ok(report)),
+        Answer::Error => Some(Err("builder failed".into())),
+        Answer::None => None,
+    };
+    Arc::new(fake)
+}
+
+pub(super) fn job(builder: Arc<RecordingBuilder<String, ()>>) -> impl Fn() -> Option<Result<MaintenanceReport, String>> {
+    move || builder.run_maintenance()
 }
 
 #[test]
@@ -72,7 +63,7 @@ fn recent_touch_defers_due_work_until_thirty_minutes_after_touch() {
     let now = Arc::new(AtomicU64::new(2 * DAY));
     let last = Arc::new(LastCall::new(2 * DAY - 30 * MIN));
     let fake = builder(Answer::Report(report()));
-    let window = MaintenanceWindow::new(&dir.path, fake.clone(), clock(&now), last.clone());
+    let window = MaintenanceWindow::new(&dir.path, job(fake.clone()), clock(&now), last.clone());
     last.touch(2 * DAY - 10 * MIN);
     assert!(window.poll().is_none());
     now.store(2 * DAY + 20 * MIN - 1, Ordering::SeqCst);
@@ -93,7 +84,7 @@ fn activity_cannot_defer_maintenance_past_a_day_after_it_is_due() {
         let now = Arc::new(AtomicU64::new(due));
         let last = Arc::new(LastCall::new(due));
         let fake = builder(Answer::Report(report()));
-        let window = MaintenanceWindow::new(&dir.path, fake.clone(), clock(&now), last.clone());
+        let window = MaintenanceWindow::new(&dir.path, job(fake.clone()), clock(&now), last.clone());
         for minute in (0..24 * 60).step_by(10) {
             let t = due + minute * MIN;
             now.store(t, Ordering::SeqCst);

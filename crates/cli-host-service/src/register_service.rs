@@ -1,7 +1,7 @@
 //! `register_service`: stop a detached server, then record, write and start the login service that keeps the one server running.
 
 use cli_host_manifest::{content_digest, create_dirs, file_has_digest, InstallManifest, ItemKind, ManifestItem, record_item, recorded_item};
-use cli_host_harness::InstallSystem;
+use cli_install_api::InstallSystem;
 use super::launchd_domain::launchd_domain;
 use super::launchd_plist::launchd_plist;
 use super::service_label::SERVICE_LABEL;

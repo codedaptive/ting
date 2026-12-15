@@ -1,8 +1,9 @@
-use search_reader::{PhraseMatches, SearchReader};
+use search_corpus_api::{CorpusRead, PhraseMatches};
+use search_reader::SearchReader;
 use search_writer::SearchWriter;
 use shared::test_support::TempDir;
-use shared::{Language, Node, NodeKind};
-use store::location::DATABASE_FILENAME;
+use search_rows::node;
+use store_location::DATABASE_FILENAME;
 mod cases {
     mod admission;
     mod legacy;
@@ -11,29 +12,16 @@ mod cases {
     mod revisions;
     mod vocabulary;
 }
-/// A function node `id` named `name` in `file`, with qualified name `file::name` and no docstring or signature.
-fn node(id: &str, name: &str, file: &str) -> Node {
-    Node {
-        id: id.into(),
-        kind: NodeKind::Function,
-        name: name.into(),
-        qualified_name: format!("{file}::{name}"),
-        file_path: file.into(),
-        language: Language::Typescript,
-        start_line: 1,
-        end_line: 2,
-        start_column: 0,
-        end_column: 0,
-        docstring: None,
-        signature: None,
-        visibility: None,
-        is_exported: None,
-        is_async: None,
-        is_static: None,
-        is_abstract: None,
-        decorators: None,
-        type_parameters: None,
-        return_type: None,
-        updated_at: 0,
-    }
+#[test]
+fn postings() {
+    let dir = TempDir::new("corpus-contract");
+    let db = dir.join(DATABASE_FILENAME);
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[
+        node("z", "user_name", "a.ts"),
+        node("a", "user_names", "a.ts"),
+        node("x", "users_name", "a.ts"),
+    ]).unwrap();
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    search_corpus_api::contracts::corpus(&mut reader, |_| writer.discard(&db).unwrap());
 }

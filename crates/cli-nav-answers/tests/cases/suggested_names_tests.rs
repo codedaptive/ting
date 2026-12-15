@@ -1,9 +1,9 @@
-//! The names a not-found answer suggests: the search's hits for the symbol, read on a real store.
+//! The names a not-found answer suggests: the search's hits for the symbol, read on a memory graph.
 
 mod integration {
     use cli_nav_answers::suggested_names;
-    use ::shared::Node;
-    use ::tool_support_project::test_project::TestProject;
+    use ::shared_model::Node;
+    use project_fake::FakeProject;
     use serde_json::json;
 
     #[test]
@@ -14,13 +14,15 @@ mod integration {
             "startColumn": 0, "endColumn": 0, "updatedAt": 0,
         }))
         .unwrap();
-        let p = TestProject::with_rows("nav-suggested-names", &[node], &[], &[], true);
-        let project = p.open();
+        let p = FakeProject::seeded("nav-suggested-names", &graph_data::StoreBatch {
+        nodes: &[node], edges: &[], files: &[], references: &[],
+    }, 1, true).unwrap();
+        let project = &p;
         let rows: [(&str, &str, &[&str]); 2] =
             [("a near name", "parseTok", &["parseToken"]), ("nothing near", "zzzq", &[])];
         for (case, symbol, expected) in rows {
-            assert_eq!(suggested_names(&project, symbol).unwrap(), expected, "{case}");
+            assert_eq!(suggested_names(project, symbol).unwrap(), expected, "{case}");
         }
-        project.close().unwrap();
+
     }
 }

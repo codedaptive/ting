@@ -1,8 +1,8 @@
 #[path = "support/index.rs"]
 mod support_index;
 
-use ::search::search::corpus::SearchWriter;
-use ::search::search::rank::SearchOptions;
+use search_writer::SearchWriter;
+use search_rank::SearchOptions;
 use ::shared::FileRecord;
 use ::shared::Language;
 use ::shared::Node;

@@ -4,13 +4,13 @@ use cli_nav_reach::affected_report;
 use super::normalize_index_path::normalize_index_path;
 use super::parse_affected_command::{parse_affected_command, FAILURE};
 use cli_nav_support::nav_error;
-use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
+use ::cli_support_terminal::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::tool_protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use std::io::Write;
 use std::path::Path;
 
 /// The `affected` command's `CliCommand`, registered under `affected`.
-pub struct AffectedCliCommand;
+pub struct AffectedCliCommand(pub fn(&std::path::Path, Option<&str>) -> bool);
 
 impl CliCommand for AffectedCliCommand {
     /// What `affected_command` prints for the request's words (`parse_affected_command`) and, under `--stdin`, the
@@ -23,7 +23,7 @@ impl CliCommand for AffectedCliCommand {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let exit_code = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
-            Ok(choice) => answer_affected(call, &choice.glyphs(), &mut out, &mut err),
+            Ok(choice) => answer_affected(self, call, &choice.glyphs(), &mut out, &mut err),
             Err(error) => nav_error(&ASCII_GLYPHS, &mut err, &format!("{FAILURE}: invalid glyphs: {error}")),
         };
         CliCommandAnswer {
@@ -35,7 +35,7 @@ impl CliCommand for AffectedCliCommand {
 }
 
 /// Parses the request's words, collects the changed files and prints the report; the exit status.
-fn answer_affected(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+fn answer_affected(handler: &AffectedCliCommand, call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let options = match parse_affected_command(&request.args, glyphs, out, err) {
         Ok(options) => options,
@@ -43,7 +43,7 @@ fn answer_affected(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Wri
     };
     let stdin = request.stdin.as_deref().filter(|_| options.options.contains_key("--stdin")).unwrap_or("");
     let changed = changed_files(&options.positionals, stdin, &call.index_root);
-    match affected_report(&changed, &options, glyphs, out, err, request.folder.as_deref(), &|| {
+    match affected_report(&changed, &options, glyphs, out, err, &|root| (handler.0)(root, request.folder.as_deref()), &|| {
         call.projects.open_in(&call.index_root, request.folder.as_deref())
     }) {
         Ok(()) => 0,

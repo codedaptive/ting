@@ -1,7 +1,7 @@
 use super::fixture::engine;
 use ::project_roots::MISSING_PROJECT_PATH_TEXT;
-use ::server_core::instructions::SERVER_INSTRUCTIONS;
-use ::server_core_tools::protocol::fake_tool::echo;
+use ::server_core_wire::instructions::SERVER_INSTRUCTIONS;
+use ::server_tool_fake::echo;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::server_core_wire::protocol::PROTOCOL_VERSION;
 use serde_json::{json, Value};
@@ -44,7 +44,7 @@ fn tools_list_applies_the_session_selection_to_registered_tools() {
     registry.register(echo("explore"));
     registry.register(echo("node"));
     let s = Session::shared(None, &[], Arc::new(engine(registry)))
-        .with_allowlist(server_core::allowlist::ToolAllowlist::told("node"));
+        .with_allowlist(server_core_allowlist::allowlist::ToolAllowlist::told("node"));
     let tools = result_of(&s, "tools/list", json!({}))["tools"].clone();
     assert_eq!(tools.as_array().unwrap().len(), 1);
     assert_eq!(tools[0]["name"], json!("node"));

@@ -9,3 +9,6 @@
 - An unfinished index gives incomplete index alone → tests/cases/implementation_output.rs::zit_an_unfinished_index_gives_incomplete_index_alone
 - Implementations rejects invalid options and operand counts before lookup → tests/cases/implementations_command_tests.rs::implementations_rejects_invalid_options_and_operand_counts_before_lookup
 - answer_implementations on an empty graph reports “AbsentName” → tests/project_handle.rs::empty_project_reports_missing_type
+- Lists a traits implementors and marks the cfg test mock as test code: tests/cases/implementors.rs::rit_lists_a_traits_implementors_and_marks_the_cfg_test_mock_as_test_code
+- Prints one line per implementor with its location and a test tag: tests/cases/implementors.rs::rit_prints_one_line_per_implementor_with_its_location_and_a_test_tag
+- Lists direct implementors by default and follows subclasses with depth: tests/cases/implementors.rs::rit_lists_direct_implementors_by_default_and_follows_subclasses_with_depth

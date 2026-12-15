@@ -8,7 +8,7 @@ mod print_index_result_tests;
 mod verbose_progress_tests;
 
 use cli_index_progress::{format_number, log_line, phase_line, LogStyle};
-use cli_support::{ClackLevel, ASCII_GLYPHS};
+use cli_support_terminal::{ClackLevel, ASCII_GLYPHS};
 use index_data::{IndexPhase, IndexProgress};
 
 #[test]

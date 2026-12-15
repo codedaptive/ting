@@ -7,8 +7,8 @@ use search_text::is_js_whitespace;
 use std::collections::{HashMap, HashSet};
 
 use super::posix_dirname::posix_dirname;
-use ::shared::is_test_file;
-use ::shared::posix_basename;
+use ::shared_files::is_test_file;
+use ::shared_files::posix_basename;
 
 /// A query split for path scoring: each scored word's sub-terms with how often the word occurs, and whether the
 /// query is about tests. Made by `PathRelevanceQuery::new`, used by `score`.

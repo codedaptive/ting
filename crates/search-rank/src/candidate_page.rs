@@ -6,14 +6,14 @@ use search_catalog::{
     filter_only_candidates, fuzzy_candidate_page, like_candidates, like_gate_rejects, Candidate,
     CandidateFilters, NodeCatalog,
 };
-use search_reader::SearchReader;
+use search_corpus_api::CorpusRead;
 use search_text::js_length;
-use store::Store;
+use graph_api::NodeReads;
 
 pub(super) fn candidate_page(
-    store: &Store,
+    store: &dyn NodeReads,
     catalog: &NodeCatalog,
-    reader: &mut Option<SearchReader>,
+    reader: &mut Option<impl CorpusRead>,
     text: &str,
     layer_ids: &[String],
     filters: &CandidateFilters,

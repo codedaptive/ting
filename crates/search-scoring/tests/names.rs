@@ -1,6 +1,6 @@
 //! Which terms identify a symbol and how strongly its spelling matches.
 use search_scoring::*;
-use shared::NodeKind;
+use shared_model::NodeKind;
 
 #[test]
 fn identifier_signals_exclude_a_sentence_capital() {

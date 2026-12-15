@@ -1,10 +1,8 @@
 # Open projects
 
-The [Projects and ProjectHandle contracts](../tool-protocol/CONDITIONS.md#tool-and-session-interfaces)
-run in tests/services.rs::opens and cover the service a tool receives. The table also manages these lifecycle rules.
-
+- The table passes the [Projects contract](../tool-protocol/CONDITIONS.md#tool-and-session-interfaces) → tests/services.rs::opens
 - new starts empty and idle_timeout returns None when disabled → tests/services.rs::open_and_release
-- idle_timeout returns the configured interval → ../cli-host-engine/tests/cases/serve_engine_tests.rs::rit_opens_projects_from_their_index_and_without_a_builder_has_none
+- idle_timeout returns the configured interval → tests/contracts/idle.rs::closes_the_projects_idle_past_the_timeout_and_keeps_the_rest
 - with_open_hook runs once per new process-folder row and again after release → tests/services.rs::open_and_release
 - A cached row and a named-folder open skip the open hook → tests/services.rs::open_and_release
 - A failed process-folder opener leaves no row → tests/services.rs::shutdown
@@ -49,3 +47,4 @@ run in tests/services.rs::opens and cover the service a tool receives. The table
 - A database without a schema is ignored without modifying it → tests/selection/selection.rs::a_schema_less_ancestor_is_not_an_initialized_index
 - A subproject cannot stand in for its worktree → tests/selection/selection.rs::only_the_worktrees_own_index_can_answer_instead_of_a_subproject_index
 - Both builder modes resolve symlinks with missing tails → tests/selection/selection.rs::both_contexts_canonicalize_aliases_and_preserve_missing_tails_beneath_symlinks
+- with_root_probe uses the supplied checkout aliases for open, release and fenced release → tests/services.rs::root_view

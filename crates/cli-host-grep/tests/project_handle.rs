@@ -1,5 +1,5 @@
 use cli_host_grep::GrepCliCommand;
-use cli_support::{GlyphChoice, ASCII_GLYPHS};
+use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
 use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 
 #[test]

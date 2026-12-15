@@ -3,7 +3,7 @@
 use std::path::{Component, Path, PathBuf};
 
 use super::frontload_plan::FrontloadPlan;
-use super::frontload_probes::FrontloadProbes;
+use cli_hook_api::FrontloadProbes;
 
 /// Directories the up-walk checks, the working directory included (the fork's loop bound).
 const UP_WALK_DIRS: usize = 6;

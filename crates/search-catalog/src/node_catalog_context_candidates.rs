@@ -1,8 +1,9 @@
 //! Exact context candidates use the existing row-ordered catalog, not a second SQL matcher.
 use super::{Candidate, NodeCatalog};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use std::collections::HashSet;
 impl NodeCatalog {
+    /// Prefer exact matches from distinctive files, keeping the requested kinds and overall limit.
     pub fn context_candidates(
         &self,
         names: &[String],
@@ -12,7 +13,7 @@ impl NodeCatalog {
         if names.is_empty() {
             return Vec::new();
         }
-        let admitted = |row: &&::store::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
+        let admitted = |row: &&::graph_api::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
         let matching = |name: &str| {
             self.by_lower_name
                 .get(&name.to_ascii_lowercase())

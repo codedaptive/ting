@@ -4,7 +4,7 @@ use cli_nav_options::ask_nav_server;
 use cli_nav_support::{nav_error, nav_start, parse_nav_args};
 use super::cycles_help::cycles_help;
 use cli_nav_options::CYCLES_OPTIONS;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::io::Write;
 use std::path::Path;
 
@@ -14,6 +14,7 @@ use std::path::Path;
 /// an error line on stderr with a red glyph.
 /// Returns the exit status: 1 when there are cycles or on any error, else 0.
 pub fn cycles_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     glyphs: &Glyphs,
@@ -34,5 +35,5 @@ pub fn cycles_command(
         };
     }
     let start = nav_start(options.positionals.first().map(String::as_str), cwd);
-    ask_nav_server("cycles", args, &start, cwd, glyphs, out, err)
+    ask_nav_server(server, "cycles", args, &start, cwd, glyphs, out, err)
 }

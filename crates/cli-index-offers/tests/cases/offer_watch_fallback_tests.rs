@@ -1,12 +1,12 @@
 use cli_index_offers::offer_watch_fallback;
-use ::cli_support::ASCII_GLYPHS;
+use ::cli_support_terminal::ASCII_GLYPHS;
 use ::shared::test_repo::TempDir;
 use ::shared::test_repo::init_repo;
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;
-use ::watcher::WatchProbe;
-use ::index::sync_hook_installed_in;
-use ::index::DEFAULT_SYNC_HOOKS;
+use ::watcher_policy::WatchProbe;
+use ::index_hooks::sync_hook_installed_in;
+use ::index_hooks::DEFAULT_SYNC_HOOKS;
 use vcs_fake::Repository;
 use ccvcslib::Vcs;
 use std::collections::HashMap;
@@ -25,7 +25,7 @@ fn disk_hooks_dir(root: &Path) -> Option<PathBuf> {
     root.join(".git").is_dir().then(|| root.join(".git").join("hooks"))
 }
 
-/// The disabled-watcher notice (ASCII glyphs) that opens every offer.
+/// The disabled-watcher_policy notice (ASCII glyphs) that opens every offer.
 fn watch_notice() -> String {
     "|\n!  Live file watching is disabled here — CCTING_NO_WATCH=1 is set.\n\
      |\n•  Until you re-sync, the Ting index stays frozen — it will not pick up edits on its own.\n".to_string()
@@ -41,7 +41,7 @@ fn manual_guidance() -> String {
     format!("|\n•  Run `{PROGRAM_NAME} sync` after changing files to refresh the index.\n")
 }
 
-/// What the offer prints for `root` with `yes` and `answer` as the only input, with the watcher disabled.
+/// What the offer prints for `root` with `yes` and `answer` as the only input, with the watcher_policy disabled.
 fn offer_text(root: &Path, yes: bool, answer: &str) -> String {
     let mut out = Vec::new();
     offer_watch_fallback(root, yes, &disk_vcs(&root), &disk_hooks_dir, &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();

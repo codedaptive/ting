@@ -6,7 +6,7 @@ use graph_store::StoreGraph;
 use search_reader::SearchReader;
 use search_catalog::NodeCatalog;
 use search_rank::SearchOptions;
-use search_scoring::derive_project_name_tokens;
+use search_project_names::derive_project_name_tokens;
 use shared_paths::canonical_path;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;

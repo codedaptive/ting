@@ -1,0 +1,17 @@
+[package]
+name = "server-tool-fake"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "implementation"
+
+[dependencies]
+tool-protocol = { path = "../tool-protocol" }
+serde_json.workspace = true
+
+[dev-dependencies]
+tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
+project-fake = { path = "../project-fake" }
+root-api = { path = "../root-api" }

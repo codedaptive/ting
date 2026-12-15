@@ -1,6 +1,6 @@
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
-use ::store::location::database_path;
+use ::store_location::database_path;
 use server_core_projects::DiskRoots;
 use project_roots::select_index_root_for_call;
 use std::path::Path;
@@ -9,7 +9,7 @@ fn marker(root: &Path) {
     let path = database_path(root);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // Selection uses the store's initialization probe, so this fixture carries its real schema.
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+    drop(store_connection::Database::open_writer(&path).unwrap());
 }
 
 #[test]

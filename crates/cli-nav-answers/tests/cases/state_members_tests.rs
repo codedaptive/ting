@@ -2,8 +2,8 @@
 //! and `staleFiles` only when some used file is stale (SPEC-ting-server rules 45 and 53).
 
 use cli_nav_answers::state_members;
-use ::store::{IndexCompletion, LayerId, LayerState};
-use ::tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
+use ::graph_data::{IndexCompletion, LayerId, LayerState};
+use ::tool_support_completeness::{Completeness, CompletenessReason, ReasonKind};
 use serde_json::{json, Value};
 
 #[test]

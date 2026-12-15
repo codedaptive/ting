@@ -1,5 +1,5 @@
 use cli_nav_listing::nav_command;
-use ::cli_support::UNICODE_GLYPHS;
+use ::cli_support_terminal::UNICODE_GLYPHS;
 use ::shared::test_support::TempDir;
 use ::shared::PROGRAM_NAME;
 use std::path::Path;
@@ -8,7 +8,7 @@ use std::path::Path;
 fn nav(command: &str, args: &[&str], cwd: &Path) -> (Option<i32>, String, String) {
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = nav_command(command, &args, cwd, &UNICODE_GLYPHS, &mut out, &mut err);
+    let code = nav_command(&cli_request_fake::no_contact(), command, &args, cwd, &UNICODE_GLYPHS, &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 

@@ -1,7 +1,7 @@
 use super::fixture::{call, ensures};
 use super::harness::Harness;
 use serde_json::Value;
-use server_host_builder::builder::{ProjectEnsureOutcome, UnbuiltDirectory};
+use builder_protocol::{EnsureOutcome, UnbuiltDirectory};
 use shared::test_repo::{add_worktree, init_repo, TempDir};
 
 fn guidance(reply: Value) -> String {
@@ -17,7 +17,7 @@ fn a_first_build_names_the_building_root_without_running_the_tool() {
     let inside = root.join("src");
     std::fs::create_dir_all(&inside).unwrap();
     let h = Harness::new(&root, None);
-    h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
+    h.outcome(EnsureOutcome::Building { root: root.to_string_lossy().into_owned() });
     let note = guidance(call(&h.session, &inside));
     assert!(note.contains(&format!("building the index for {}.", root.display())));
     assert!(note.contains("retry Ting"));
@@ -52,9 +52,9 @@ fn a_refusal_or_failed_build_takes_priority_over_worktree_guidance() {
     let h = Harness::new(&root, None);
     // The empty reason follows the fork's truthiness check and names a failed build, not an empty refusal.
     for reason in [Some("your home directory"), None, Some("")] {
-        h.outcome(ProjectEnsureOutcome::None {
-            worktree: Some(tmp.join("must-not-win")),
-            unbuilt: Some(UnbuiltDirectory { root: root.clone(), unsafe_reason: reason.map(str::to_owned) }),
+        h.outcome(EnsureOutcome::NoIndex {
+            worktree: Some(tmp.join("must-not-win").to_string_lossy().into_owned()),
+            unbuilt: Some(UnbuiltDirectory { root: root.to_string_lossy().into_owned(), unsafe_reason: reason.map(str::to_owned) }),
         });
         let note = guidance(call(&h.session, &inside));
         assert!(note.contains(&root.display().to_string()));

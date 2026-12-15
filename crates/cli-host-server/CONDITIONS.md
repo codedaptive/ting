@@ -1,0 +1,26 @@
+# cli-host-server
+
+- A closed stdin after ready exits zero: tests/cases/builder_command_tests.rs::rit_a_closed_stdin_after_ready_exits_zero
+- A state dir that cannot be made exits two: tests/cases/builder_command_tests.rs::rit_a_state_dir_that_cannot_be_made_exits_two
+- A state dir it cannot name exits one: tests/cases/builder_command_tests.rs::a_state_dir_it_cannot_name_exits_one
+- Shows the running server or says there is none: tests/cases/daemon_command_tests.rs::shows_the_running_server_or_says_there_is_none
+- A bad state dir or an unknown option fails: tests/cases/daemon_command_tests.rs::a_bad_state_dir_or_an_unknown_option_fails
+- Stop with no server says so and a holder it cannot prove is left running: tests/cases/daemon_command_tests.rs::stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running
+- The http line says who serves the recorded port: tests/cases/daemon_http.rs::zit_the_http_line_says_who_serves_the_recorded_port
+- Opted out starts nothing and otherwise starts one: tests/cases/install_liveness_watchdog_tests.rs::opted_out_starts_nothing_and_otherwise_starts_one
+- An unknown parent init without a host or a zero poll starts nothing: tests/cases/install_ppid_watchdog_tests.rs::an_unknown_parent_init_without_a_host_or_a_zero_poll_starts_nothing
+- Serve preserves every option value and the order of focus paths: tests/cases/parse_serve_args_tests.rs::serve_preserves_every_option_value_and_the_order_of_focus_paths
+- Invalid serve arguments name the option or operand: tests/cases/parse_serve_args_tests.rs::invalid_serve_arguments_name_the_option_or_operand
+- A state dir it cannot name exits one: tests/cases/run_server_process_tests.rs::a_state_dir_it_cannot_name_exits_one
+- A lock another server holds exits zero: tests/cases/run_server_process_tests.rs::a_lock_another_server_holds_exits_zero
+- With MCP a state dir it cannot name fails naming the bad value: tests/cases/serve_command_tests.rs::zut_with_mcp_a_state_dir_it_cannot_name_fails_naming_the_bad_value
+- Without MCP it prints the info text and succeeds: tests/cases/serve_command_tests.rs::without_mcp_it_prints_the_info_text_and_succeeds
+- On a terminal it explains instead of waiting: tests/cases/serve_command_tests.rs::on_a_terminal_it_explains_instead_of_waiting
+- A bad option or focus fails with the message: tests/cases/serve_command_tests.rs::a_bad_option_or_focus_fails_with_the_message
+- A relative state dir is the error and nothing is served: tests/cases/serve_through_server_tests.rs::zut_a_relative_state_dir_is_the_error_and_nothing_is_served
+- Overrun releases a blocked stop on the calling thread: tests/cases/stop_within_tests.rs::overrun_releases_a_blocked_stop_on_the_calling_thread
+- Immediate stop cancels the long watcher without calling overrun: tests/cases/stop_within_tests.rs::immediate_stop_cancels_the_long_watcher_without_calling_overrun
+- Child clears its git variables and prints nothing for a foreign payload: tests/cases/worktree_hook_command_tests.rs::child_clears_its_git_variables_and_prints_nothing_for_a_foreign_payload
+- The command runs in a child process: tests/cases/worktree_hook_command_tests.rs::the_command_runs_in_a_child_process
+- The idle installer passes the InstallSystem suite: tests/installation.rs::idle_installation_services
+- Spawn and stderr failures name the command: tests/installation.rs::spawn_and_stderr_failures_name_the_command

@@ -1,7 +1,7 @@
 //! `node --file <path> --symbols-only --json`: a file's symbols as one compact JSON object.
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use serde::Serialize;
 use std::io::{self, Write};
 

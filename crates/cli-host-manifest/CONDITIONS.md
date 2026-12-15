@@ -1,0 +1,22 @@
+# cli-host-manifest
+
+- Reader error is returned: tests/cases/content_digest_tests.rs::zut_reader_error_is_returned
+- Records only the directories it created outermost first: tests/cases/create_dirs_tests.rs::zit_records_only_the_directories_it_created_outermost_first
+- Wrong or missing digest is false: tests/cases/file_has_digest_tests.rs::zit_wrong_or_missing_digest_is_false
+- Directory is false: tests/cases/file_has_digest_tests.rs::zit_directory_is_false
+- Symlink to a matching file is false: tests/cases/file_has_digest_tests.rs::zit_symlink_to_a_matching_file_is_false
+- Reads digest created servers and url with defaults: tests/cases/load_manifest_tests.rs::zit_reads_digest_created_servers_and_url_with_defaults
+- Reads items and tells missing from unreadable: tests/cases/load_manifest_tests.rs::zit_reads_items_and_tells_missing_from_unreadable
+- Replacement keeps created servers: tests/cases/record_item_tests.rs::zit_replacement_keeps_created_servers
+- Merges by kind and path keeping created file and saves: tests/cases/record_item_tests.rs::zit_merges_by_kind_and_path_keeping_created_file_and_saves
+- Saves digest created servers and url only when present: tests/cases/save_manifest_tests.rs::zit_saves_digest_created_servers_and_url_only_when_present
+- Writes items with only the fields each has: tests/cases/save_manifest_tests.rs::zit_writes_items_with_only_the_fields_each_has
+- A missing state folder is created owner only for its contents: tests/cases/save_manifest_tests.rs::zit_a_missing_state_folder_is_created_owner_only_for_its_contents
+- ManifestItem::new starts with no optional ownership records and both creation flags clear: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- ManifestItem::wiring returns an empty command when no command or URL was recorded: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- ManifestItem::wiring retains the recorded stdio command: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- ManifestItem::wiring gives the URL precedence over a command: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- recorded_item finds an exact match on kind and path: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- recorded_item rejects a different kind at the same path: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- recorded_item rejects the same kind at another path: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
+- ItemKind::name spells each of the six kinds as its lowercase manifest key: tests/items.rs::item_kind_names_are_stable_on_disk

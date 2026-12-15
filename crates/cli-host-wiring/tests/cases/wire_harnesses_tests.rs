@@ -1,10 +1,10 @@
 mod integration {
-    use cli_host_harness::fake_install_system::{FakeInstallSystem, test_env};
+    use cli_install_fake::{FakeInstallSystem, test_env};
     use cli_host_harness::{Harness, InstallLocation, InstallMode, InstallOptions};
     use cli_host_manifest::InstallManifest;
     use cli_host_json::NAME;
     use cli_host_wiring::wire_harnesses;
-    use ::server_host::daemon::default_state_dir;
+    use ::server_host_proxy::daemon::default_state_dir;
     use serde_json::{json, Value};
     use shared::test_support::TempDir;
 

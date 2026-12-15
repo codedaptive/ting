@@ -1,9 +1,9 @@
 //! The liveness watchdog of a `serve --mcp` process.
 
-use ::cli_support::ServeEnv;
-use ::server_host::supervise::kill_wedged_process;
-use ::server_host::supervise::liveness_timeout;
-use ::server_host::supervise::spawn_liveness_watchdog;
+use ::cli_support_server::ServeEnv;
+use ::ccsrv_daemon::supervise::kill_wedged_process;
+use ::ccsrv_daemon::supervise::liveness_timeout;
+use ::ccsrv_daemon::supervise::spawn_liveness_watchdog;
 
 /// Starts the liveness watchdog for this process (`spawn_liveness_watchdog`) with `beat` as its heartbeat, as
 /// the fork installs one in every long-lived mode (server, proxy): a heartbeat silent for longer than
@@ -16,7 +16,7 @@ pub fn install_liveness_watchdog(env: &ServeEnv, beat: impl Fn() + Send + 'stati
         return false;
     };
     spawn_liveness_watchdog(timeout, beat, |stalled| {
-        kill_wedged_process(&::server_host::daemon::TING, std::process::id(), stalled)
+        kill_wedged_process(&::server_host_proxy::daemon::TING, std::process::id(), stalled)
     });
     true
 }

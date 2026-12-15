@@ -21,7 +21,7 @@ use ::store::location::database_path;
 use ::store::Store;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
-use ::cli::registry::tool_registry;
+use ::cli_registry::tool_registry;
 use ::search_writer::SearchWriter;
 
 /// A committed repository at `dir` holding `src/app/main.ts` and `src/lib.rs`, indexed with its search sidecar.

@@ -26,3 +26,9 @@ pub use serve_options::ServeOptions;
 pub use serve_through_server::serve_through_server;
 pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
+
+mod process_install_system;
+pub use process_install_system::ProcessInstallSystem;
+
+/// Both install and daemon allow the server ten seconds to shut down.
+const SERVER_STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(10);

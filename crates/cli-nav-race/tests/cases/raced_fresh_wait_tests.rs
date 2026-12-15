@@ -1,7 +1,7 @@
 use cli_nav_race::raced_fresh_wait;
 use tool_protocol::{FreshSyncError, FreshSyncRace};
 use std::{cell::Cell, collections::VecDeque, sync::mpsc, time::Duration};
-use tool_support::checkpoint::FreshWait;
+use tool_support_checkpoint::FreshWait;
 
 /// Runs the wait from clock 100 with a 1000 ms bound and a 250 ms poll: the wait, whether a still-running sync was
 /// handed back, and the time each race was passed. A race answering `StillRunning` took the whole time it was passed.

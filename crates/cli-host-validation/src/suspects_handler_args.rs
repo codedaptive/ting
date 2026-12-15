@@ -2,7 +2,7 @@
 //! resolution/extension.ts `registerSuspectsCommand`, its limit and edges checks).
 
 use super::suspects_cli_args::SuspectsCliArgs;
-use ::tool_suspects::handlers::suspects::{parse_edges, parse_limit, DEFAULT_MAX_EDGES};
+use ::tool_suspects_handler::handlers::suspects::{parse_edges, parse_limit, DEFAULT_MAX_EDGES};
 use serde_json::{Map, Value};
 
 /// The CLI's target limit when `--limit` is absent (the MCP tool's is `MCP_DEFAULT_LIMIT`), as the fork's

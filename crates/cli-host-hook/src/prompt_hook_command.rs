@@ -3,7 +3,7 @@
 use std::io::{Read, Write};
 use std::path::Path;
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 
 use cli_host_prompts::forward_prompt_hook;
 use super::prompt_hook_help::prompt_hook_help;
@@ -15,6 +15,7 @@ use super::prompt_hook_help::prompt_hook_help;
 /// is the process's working directory; when stdin is a terminal the caller passes an empty `input`, which the hook
 /// answers with nothing.
 pub fn prompt_hook_command(
+    server: &cli_support_requests::Server,
     args: &[String],
     cwd: &Path,
     input: &mut dyn Read,
@@ -39,5 +40,5 @@ pub fn prompt_hook_command(
         );
         return 1;
     }
-    forward_prompt_hook(cwd, input, &|name| std::env::var(name).ok(), glyphs, out)
+    forward_prompt_hook(server, cwd, input, &|name| std::env::var(name).ok(), glyphs, out)
 }

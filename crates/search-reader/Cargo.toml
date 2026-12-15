@@ -4,15 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+search-corpus-api = { path = "../search-corpus-api" }
+store-location = { path = "../store-location" }
 corpus-kit.workspace = true
 fts-tokens = { path = "../fts-tokens" }
 persistence-kit.workspace = true
-search-bm25 = { path = "../search-bm25" }
 search-sidecar = { path = "../search-sidecar" }
-store = { path = "../store" }
 
 [dev-dependencies]
+search-rows = { path = "../search-rows" }
+search-corpus-api = { path = "../search-corpus-api", features = ["contracts"] }
 rusqlite.workspace = true
 search-writer = { path = "../search-writer" }
 shared = { path = "../shared", features = ["test-support"] }

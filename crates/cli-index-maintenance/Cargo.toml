@@ -4,15 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 cli-index-actions = { path = "../cli-index-actions" }
 cli-index-progress = { path = "../cli-index-progress" }
-cli-support = { path = "../cli-support" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
+cli-support-server = { path = "../cli-support-server" }
+cli-support-terminal = { path = "../cli-support-terminal" }
 
 [dev-dependencies]
 graph-data = { path = "../graph-data" }
-index = { path = "../index" }
 shared = { path = "../shared", features = ["test-support"] }
 store = { path = "../store" }
+store-location = { path = "../store-location" }

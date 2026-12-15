@@ -2,7 +2,7 @@ mod integration {
     use cli_host_harness::InstallEnv;
     use cli_host_manifest::{InstallManifest, ItemKind, load_manifest, ManifestItem};
     use cli_host_files::place_binary;
-    use cli_host_harness::fake_install_system::test_env;
+    use cli_install_fake::test_env;
     use shared::test_support::TempDir;
     use shared::PROGRAM_NAME;
     #[cfg(unix)]

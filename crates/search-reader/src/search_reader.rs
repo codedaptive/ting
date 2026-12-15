@@ -3,7 +3,6 @@
 use super::reader_view::ReaderView;
 use super::refresh_view::refresh_view;
 use persistence_kit::{RowStore, SqliteStorage};
-use search_bm25::Fts5CorpusStats;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -57,21 +56,5 @@ impl SearchReader {
         .ok()?
         .meta
         .store_revision
-    }
-
-    /// The corpus totals FTS5's bm25() reads, after a generation check (`refresh_view`): live nodes and their tokens
-    /// in all columns, kept by the writer in `search_meta` (the Kit gives no length sum, docs/MOOT-KIT-ISSUES.md
-    /// item 13).
-    pub fn corpus_stats(&mut self) -> Result<Fts5CorpusStats, String> {
-        let view = refresh_view(
-            &self.sidecar,
-            self.identity,
-            self.rows.as_ref(),
-            &mut self.view,
-        )?;
-        Ok(Fts5CorpusStats {
-            rows: view.meta.documents,
-            tokens: view.meta.total_tokens,
-        })
     }
 }

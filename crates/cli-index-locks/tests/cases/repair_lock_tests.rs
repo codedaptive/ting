@@ -22,7 +22,7 @@ mod integration {
         // The record names another root and other ids, so it is a copied lock.
         let tmp = TempDir::new("repair-foreign");
         std::fs::create_dir_all(tmp.join(DEFAULT_INDEX_DIR)).unwrap();
-        std::fs::write(::store::location::database_path_in(&tmp.path, None), "").unwrap();
+        std::fs::write(::store_location::database_path_in(&tmp.path, None), "").unwrap();
         let lock = tmp.join(DEFAULT_INDEX_DIR).join("ccting.lock");
         let pid = std::process::id();
         std::fs::write(&lock, format!("{pid}\n{{\"pid\":{pid},\"root\":\"/elsewhere\",\"dirId\":\"different-dir\",\"dbId\":\"different-db\"}}\n")).unwrap();

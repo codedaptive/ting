@@ -1,10 +1,10 @@
 //! The CLI side of a navigation command the machine server answers (server spec rule 39, third bullet).
-//! Owed no unit test (everything it does needs a real server); the integration tests in
-//! crates/tessera/tests/cli/nav_through_server.rs and partial_answer_sign.rs run it through the built binary.
 
 use super::nav_command_form::nav_command_form;
 use cli_nav_support::{nav_error, not_initialized_text};
-use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
+use cli_support_requests::ask_server_command;
+use cli_request_api::ControlFailure;
+use cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::CliCommandRequest;
 use std::collections::BTreeMap;
 use std::io::Write;
@@ -18,6 +18,7 @@ use std::path::Path;
 /// `not_initialized_text` after the error glyph and exit 1; a server that cannot be named, reached or asked,
 /// or a failed write, is `<failure prefix>: <why>` and exit 1.
 pub fn ask_nav_server(
+    server: &cli_support_requests::Server,
     command: &str,
     args: &[String],
     start: &Path,
@@ -39,7 +40,7 @@ pub fn ask_nav_server(
         env: BTreeMap::new(),
         stdin: None,
     };
-    match ask_server_command(&|name| std::env::var(name).ok(), &request, out, err) {
+    match ask_server_command(server, &|name| std::env::var(name).ok(), &request, out, err) {
         Ok(code) => code,
         Err(ControlFailure::NotInitialized) => nav_error(glyphs, err, &not_initialized_text(command, start)),
         Err(ControlFailure::Failed(why)) => {

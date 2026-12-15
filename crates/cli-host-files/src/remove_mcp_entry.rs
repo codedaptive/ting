@@ -2,7 +2,7 @@
 
 use cli_host_harness::Harness;
 use cli_host_json::remove_json_mcp_entry;
-use cli_host_manifest::{ManifestItem, McpWiring};
+use cli_host_manifest::ManifestItem;
 use cli_host_toml::remove_toml_mcp_entry;
 use serde_json::{json, Value};
 use std::io::Write;
@@ -15,7 +15,7 @@ use std::io::Write;
 pub(super) fn remove_mcp_entry(item: &ManifestItem, out: &mut dyn Write) -> Result<(), String> {
     let path = &item.path;
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
-    let ours = McpWiring::of_item(item);
+    let ours = item.wiring();
     let rest = if item.harness == Some(Harness::Codex) {
         remove_toml_mcp_entry(&text, &ours).map(|rest| (rest.trim().is_empty(), rest))
     } else {

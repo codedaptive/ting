@@ -1,8 +1,8 @@
 //! The CLI's flat and language-grouped file lists.
 
-use ::cli_support::Glyphs;
-use ::shared::locale_compare;
-use ::shared::FileRecord;
+use ::cli_support_terminal::Glyphs;
+use ::shared_text::locale_compare;
+use ::shared_model::FileRecord;
 use std::io::{self, Write};
 
 /// Prints a flat list or stable language groups with the fork's colour spans

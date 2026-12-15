@@ -1,7 +1,7 @@
 //! `Candidate`: a node a candidate source offers, before rescoring.
 
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use search_query::passes_field_filters;
 use search_query::FieldFilters;
 

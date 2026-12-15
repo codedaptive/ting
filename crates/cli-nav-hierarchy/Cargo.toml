@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 graph-data = { path = "../graph-data" }
 graph-lookup = { path = "../graph-lookup" }
@@ -11,16 +14,19 @@ tool-protocol = { path = "../tool-protocol" }
 cli-nav-answers = { path = "../cli-nav-answers" }
 cli-nav-options = { path = "../cli-nav-options" }
 cli-nav-support = { path = "../cli-nav-support" }
-cli-support = { path = "../cli-support" }
-graph = { path = "../graph" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-store = { path = "../store" }
-tool-nav = { path = "../tool-nav" }
-tool-support = { path = "../tool-support" }
+cli-support-terminal = { path = "../cli-support-terminal" }
+graph-go = { path = "../graph-go" }
+graph-hierarchy = { path = "../graph-hierarchy" }
+graph-test-code = { path = "../graph-test-code" }
+shared-model = { path = "../shared-model" }
+tool-nav-json = { path = "../tool-nav-json" }
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-lookup = { path = "../tool-support-lookup" }
+tool-support-state = { path = "../tool-support-state" }
+cli-support-requests = { path = "../cli-support-requests" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
-cli-nav-support = { path = "../cli-nav-support", features = ["test-support"] }
-shared = { path = "../shared", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+cli-request-fake = { path = "../cli-request-fake" }

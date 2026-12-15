@@ -45,13 +45,10 @@ fn zut_large_explore_text_is_capped_before_wrapping() {
 
 #[test]
 fn zut_panic_in_engine_is_swallowed() {
-    struct PanicEngine;
-    impl HookEngine for PanicEngine {
-        fn rebuild_in_progress(&self, _: &Path) -> bool { panic!("engine failure") }
-        fn open(&self, _: &Path) -> Option<Box<dyn HookIndex>> { panic!("engine failure") }
-    }
-    let (p, _) = setup(); let (mut out, mut err) = (Vec::new(), Vec::new());
-    assert_eq!(run_prompt_hook(Path::new("/work"), &mut Cursor::new(r#"{"prompt":"how does login work?"}"#), None, &p, &PanicEngine, &ASCII_GLYPHS, &mut out, &mut err), 0);
+    let (p, mut engine) = setup();
+    engine.panic_on_read = true;
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    assert_eq!(run_prompt_hook(Path::new("/work"), &mut Cursor::new(r#"{"prompt":"how does login work?"}"#), None, &p, &engine, &ASCII_GLYPHS, &mut out, &mut err), 0);
     assert!(out.is_empty() && err.is_empty());
 }
 
@@ -60,7 +57,7 @@ fn zut_prompt_without_keyword_token_or_prose_word_never_consults_probes() {
     // Empty of prose candidates in search's own `extract_prose_candidates` tests.
     let (p, e) = setup();
     assert_eq!(run(r#"{"prompt":"fix the bug in v2 at 1234"}"#, &p, &e), (0, String::new(), String::new()));
-    assert!(p.asked.borrow().is_empty());
+    assert!(p.calls.borrow().is_empty());
     assert_eq!(e.state.opens.get(), 0);
 }
 
@@ -73,7 +70,7 @@ fn zut_payload_cwd_absent_relative_and_absolute_set_where_the_plan_starts() {
     ] {
         let (mut p, e) = setup(); p.initialized.clear();
         run(raw, &p, &e);
-        assert_eq!(p.asked.borrow().first(), Some(&PathBuf::from(start)), "{raw}");
+        assert_eq!(p.calls.borrow().first().map(|(_, p)| p), Some(&PathBuf::from(start)), "{raw}");
     }
 }
 

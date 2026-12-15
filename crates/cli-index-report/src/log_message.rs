@@ -1,6 +1,6 @@
 //! `log_message`: one line of the fork's `info`/`warn`/`success` helpers.
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use std::io::{self, Write};
 
 /// Writes `glyph` painted in `color`, a space and `message`, as the fork's `info` (blue `info`), `warn` (yellow

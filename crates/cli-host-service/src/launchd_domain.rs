@@ -1,6 +1,6 @@
 //! `launchd_domain`: the launchd domain a user's LaunchAgent is loaded in.
 
-use cli_host_harness::InstallSystem;
+use cli_install_api::InstallSystem;
 
 /// `gui/<uid>`, the uid read from `id -u`: the domain `launchctl bootstrap`, `bootout` and `print` name.
 pub(super) fn launchd_domain(system: &dyn InstallSystem) -> Result<String, String> {

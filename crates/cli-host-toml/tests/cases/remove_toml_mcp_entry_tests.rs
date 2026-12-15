@@ -1,6 +1,6 @@
 const HEADER: &str = "[mcp_servers.ccting]";
 use cli_host_toml::{add_toml_http_entry, add_toml_mcp_entry, remove_toml_mcp_entry};
-use cli_host_manifest::McpWiring;
+use cli_install_data::McpWiring;
 
 fn stdio(command: &str) -> McpWiring {
     McpWiring::Stdio { command: command.into() }

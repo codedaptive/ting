@@ -1,5 +1,5 @@
 use cli_nav_server::NavCliCommand;
-use cli_support::{GlyphChoice, ASCII_GLYPHS};
+use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
 use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
 
 #[test]
@@ -9,7 +9,7 @@ fn unavailable_folder_reports_the_opener_error() {
         "start": "/fixture", "launchDir": "/fixture",
         "glyphs": GlyphChoice::of(&ASCII_GLYPHS),
     })).unwrap();
-    let answer = NavCliCommand.answer(&CliCommandCall {
+    let answer = NavCliCommand(|_, _| false).answer(&CliCommandCall {
         request: &request,
         index_root: request.start.clone(),
         projects: std::sync::Arc::new(project_fake::Table::default()),

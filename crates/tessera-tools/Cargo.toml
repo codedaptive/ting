@@ -9,6 +9,7 @@ publish.workspace = true
 measurements = []
 
 [dev-dependencies]
+search-corpus-api = { path = "../search-corpus-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 blast-store-api = { path = "../blast-store-api" }
 shared-git = { path = "../shared-git" }

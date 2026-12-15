@@ -1,6 +1,6 @@
 //! What `serve` without `--mcp` prints.
 
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared::PROGRAM_NAME;
 
 /// The fork's `serve` info text (src/bin/codegraph.ts, the `serve` action without `--mcp`), as written to

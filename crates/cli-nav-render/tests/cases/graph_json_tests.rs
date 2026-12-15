@@ -4,8 +4,8 @@
 
 use cli_nav_render::graph_json;
 use cli_nav_traversal::{CollectedDefinition, GraphAnswer};
-use ::shared::Edge;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 use serde_json::{json, Value};
 
 fn node(id: &str, path: &str, line: u32) -> Node {

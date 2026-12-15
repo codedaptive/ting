@@ -12,5 +12,3 @@ mod install_env_from_process_tests;
 mod parse_install_args_tests;
 #[path = "cases/parse_uninstall_args_tests.rs"]
 mod parse_uninstall_args_tests;
-#[path = "cases/process_install_system_tests.rs"]
-mod process_install_system_tests;

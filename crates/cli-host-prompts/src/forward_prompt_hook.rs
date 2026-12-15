@@ -3,9 +3,9 @@
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-use ::cli_support::{cli_data_folder, command_state_dir, GlyphChoice, Glyphs};
+use cli_support_requests::{cli_data_folder, command_state_dir};
+use cli_support_terminal::{GlyphChoice, Glyphs};
 use ::tool_protocol::CliCommandRequest;
-use ::server_host::control::ask_cli_command_quietly;
 use serde_json::json;
 
 use super::prompt_hook_disabled::prompt_hook_disabled;
@@ -21,6 +21,7 @@ use super::prompt_hook_disabled::prompt_hook_disabled;
 /// state dir, a server that cannot be reached or asked, or a failed write leaves nothing more written: the hook
 /// never breaks the user's prompt, so it always returns 0 (server spec rule 44).
 pub fn forward_prompt_hook(
+    server: &cli_support_requests::Server,
     cwd: &Path,
     input: &mut dyn Read,
     env: &dyn Fn(&str) -> Option<String>,
@@ -49,7 +50,7 @@ pub fn forward_prompt_hook(
     let Ok(state) = command_state_dir(env, &mut std::io::sink()) else {
         return 0;
     };
-    if let Ok(answer) = ask_cli_command_quietly(&state, &request) {
+    if let Ok(answer) = (server.quiet)(&state, &request) {
         // The prompt goes on whatever a failed write would say.
         let _ = out.write_all(answer.stdout.as_bytes());
     }

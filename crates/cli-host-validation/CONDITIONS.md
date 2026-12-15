@@ -1,0 +1,22 @@
+# cli-host-validation
+
+- blast_asks_help defaults to false: tests/blast_help.rs::blast_help_is_a_switch_and_never_an_option_value
+- blast_asks_help accepts either help switch: tests/blast_help.rs::blast_help_is_a_switch_and_never_an_option_value
+- blast_asks_help ignores a help token used as a value: tests/blast_help.rs::blast_help_is_a_switch_and_never_an_option_value
+- blast_asks_help returns the unknown option diagnostic: tests/blast_help.rs::blast_help_is_a_switch_and_never_an_option_value
+- blast_asks_help returns the missing value diagnostic: tests/blast_help.rs::blast_help_is_a_switch_and_never_an_option_value
+- Supplied values are strings and strict is true: tests/cases/blast_handler_args_tests.rs::zut_supplied_values_are_strings_and_strict_is_true
+- Project path and parse error never reach handler: tests/cases/blast_handler_args_tests.rs::zut_project_path_and_parse_error_never_reach_handler
+- Orphans tool args carry base as given and the format: tests/cases/orphans_tool_args_tests.rs::zut_orphans_tool_args_carry_base_as_given_and_the_format
+- Value options accept short long and equals forms and keep the last value: tests/cases/parse_blast_argv_tests.rs::value_options_accept_short_long_and_equals_forms_and_keep_the_last_value
+- A value must be nonempty and cannot be another known flag: tests/cases/parse_blast_argv_tests.rs::a_value_must_be_nonempty_and_cannot_be_another_known_flag
+- Ignores object prototype tokens: tests/cases/parse_blast_argv_tests.rs::zut_ignores_object_prototype_tokens
+- Strict switch rejects a value: tests/cases/parse_blast_argv_tests.rs::zut_strict_switch_rejects_a_value
+- Long short and repeated options keep the last value: tests/cases/parse_orphans_cli_args_tests.rs::long_short_and_repeated_options_keep_the_last_value
+- Missing values name the declaration: tests/cases/parse_orphans_cli_args_tests.rs::missing_values_name_the_declaration
+- Help only when read as a switch: tests/cases/parse_orphans_cli_args_tests.rs::zut_help_only_when_read_as_a_switch
+- Separate equals and attached values keep the last occurrence: tests/cases/parse_suspects_cli_args_tests.rs::separate_equals_and_attached_values_keep_the_last_occurrence
+- Missing values name the declaration: tests/cases/parse_suspects_cli_args_tests.rs::zut_missing_values_name_the_declaration
+- Separator makes option looking token positional: tests/cases/parse_suspects_cli_args_tests.rs::zut_separator_makes_option_looking_token_positional
+- Defaults use CLI limit edges and text: tests/cases/suspects_handler_args_tests.rs::zut_defaults_use_cli_limit_edges_and_text
+- Provided values remain strings and JSON is selected: tests/cases/suspects_handler_args_tests.rs::zut_provided_values_remain_strings_and_json_is_selected

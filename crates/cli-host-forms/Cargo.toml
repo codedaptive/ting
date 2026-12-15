@@ -4,18 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 tool-protocol = { path = "../tool-protocol" }
-cli-support = { path = "../cli-support" }
-repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true
 shared = { path = "../shared" }
-shared-git = { path = "../shared-git" }
-tool-support = { path = "../tool-support" }
+cli-support-help = { path = "../cli-support-help" }
+cli-support-requests = { path = "../cli-support-requests" }
+cli-request-api = { path = "../cli-request-api" }
+shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-server-core = { path = "../server-core" }
-shared = { path = "../shared", features = ["test-support"] }
-tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
+cli-request-fake = { path = "../cli-request-fake" }

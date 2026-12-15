@@ -1,6 +1,6 @@
 //! One completed maintenance window and its builder outcomes.
 
-use ::builder::MaintenanceStep;
+use ::builder_protocol::MaintenanceStep;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

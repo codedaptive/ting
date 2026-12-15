@@ -1,6 +1,6 @@
 use tool_protocol::Projects;
 use cli_host_engine::serve_engine;
-use ::server_host::builder::test_builder::RecordingBuilder;
+use server_builder_fake::RecordingBuilder;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 use std::sync::Arc;
@@ -43,29 +43,27 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
     );
 }
 
-// The pin check reads the real registry (`builder::registry`) and the table opens real indexes, so these run on
+// The pin check reads the real registry (`builder_registry`) and the table opens real indexes, so these run on
 // indexed roots in temp folders (the rit_ tests).
 mod integration {
     use tool_protocol::Projects;
     use super::DATABASE_OPEN_ERROR;
     use cli_host_engine::serve_engine;
-    use ::builder::registry::{layer_path, pin_project, register_project, ProjectLayer, RegisterOptions};
+    use ::builder_registry::{layer_path, pin_project, register_project, ProjectLayer, RegisterOptions};
     use index_data::ProjectKind;
-    use ::index::{build_project_index, IndexOptions};
     use ::server_core_tools::protocol::ToolRegistry;
     use ::shared::test_repo::TempDir;
-    use ::store::location::{database_path, database_path_in};
-    use ::store::{LayeredStore, Store, StoreBatch};
+    use ::store_location::{database_path, database_path_in};
+    use store::{LayeredStore, Store};
+    use graph_data::StoreBatch;
     use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
 
-    /// `root` with one source file, indexed; returned by its canonical path, the spelling the table keys roots by.
+    /// Open a completed, empty index at the canonical path the table keys by.
     fn indexed(root: &Path) -> PathBuf {
-        std::fs::write(root.join("main.ts"), "export function main() { return 1; }\n").unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
-        let built = build_project_index(root, &database_path(root), &options, Duration::ZERO, &mut |_| {}, None)
-            .unwrap();
-        assert!(built.success, "{built:?}");
+        let writer = Store::open_writer(&database_path(root)).unwrap();
+        writer.finish_index_job(&StoreBatch::default(), &[], 1000).unwrap();
+        writer.close().unwrap();
         std::fs::canonicalize(root).unwrap()
     }
 

@@ -2,7 +2,7 @@
 
 mod integration {
     use cli_routes::run_project;
-    use ::cli_support::ServeEnv;
+    use ::cli_support_server::ServeEnv;
 
     fn args(words: &[&str]) -> Vec<String> {
         words.iter().map(|w| w.to_string()).collect()

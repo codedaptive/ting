@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
-use store::location::admit_existing;
+use store_location::admit_existing;
 
 use super::admit_error_text::admit_error_text;
 use super::file_identity::file_identity;

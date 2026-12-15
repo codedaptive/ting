@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
 store-location = { path = "../store-location" }
 project-roots = { path = "../project-roots" }
@@ -11,11 +14,11 @@ root-api = { path = "../root-api" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 shared-git = { path = "../shared-git" }
 tool-protocol = { path = "../tool-protocol" }
-shared = { path = "../shared" }
-store = { path = "../store" }
 vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
+root-memory = { path = "../root-memory" }
+store-connection = { path = "../store-connection" }
 graph-data = { path = "../graph-data" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

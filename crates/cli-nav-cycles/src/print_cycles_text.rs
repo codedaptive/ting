@@ -2,9 +2,10 @@
 //! completeness, stale and index lines (SPEC-ting-server rules 53 and 56).
 
 use cli_nav_answers::write_answer_end;
-use ::cli_support::Glyphs;
-use ::store::LayerState;
-use ::tool_support::completeness::{completeness_line, index_state_line, stale_file_lines, Completeness};
+use ::cli_support_terminal::Glyphs;
+use ::graph_data::LayerState;
+use tool_support_completeness::{completeness_line, Completeness};
+use tool_support_state::{index_state_line, stale_file_lines};
 use std::io::{self, Write};
 
 /// Files printed per group; `--json` lists them all (fork 4fdda779 src/bin/codegraph.ts:3148-3149).

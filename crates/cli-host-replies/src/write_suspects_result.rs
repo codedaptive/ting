@@ -1,9 +1,9 @@
 //! `write_suspects_result`: `handle_suspects`'s answer to the streams and the exit code (fork
 //! resolution/extension.ts `registerSuspectsCommand`'s writes).
 
-use ::cli_support::write_partial_index_sign;
+use ::cli_support_requests::write_partial_index_sign;
 use ::tool_protocol::ToolResult;
-use ::tool_support::folder::PARTIAL_INDEX_SIGN;
+use ::tool_support_folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 
 /// A last content item that is exactly `PARTIAL_INDEX_SIGN` (`append_partial_index_sign`'s) is the sign; the other

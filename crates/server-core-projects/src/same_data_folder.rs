@@ -1,6 +1,6 @@
 //! `same_data_folder`: whether two data-folder names resolve to one folder at a root.
 
-use ::store::location::index_dir_in;
+use ::store_location::index_dir_in;
 use std::path::Path;
 
 /// Whether `folder` and `server` resolve to the same data folder at `root` (`index_dir_in`).

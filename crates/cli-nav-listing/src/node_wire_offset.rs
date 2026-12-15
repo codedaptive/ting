@@ -1,7 +1,7 @@
 //! `node_wire_offset`: the `--offset` number as `node` receives it, and the reply text that undoes the
 //! stand-in for +Infinity.
 
-use ::shared::js_number_string;
+use ::shared_text::js_number_string;
 use serde_json::Value;
 
 /// The offset to send, and the `(from, to)` pair to replace once in the reply's first text. The tool reads a NaN

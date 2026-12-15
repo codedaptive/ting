@@ -1,17 +1,17 @@
 //! MCP callers answers from a cut-short index while the builder reports a build.
 
-use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use ::cli::registry::tool_registry;
+use ::cli_registry::tool_registry;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::search_writer::SearchWriter;
 use server_core_projects::DiskRoots;
 use ::project_roots::resolve_repo_anchor;
 use ::server_core_projects::projects::OpenProjects;
-use ::server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use builder_protocol::EnsureOutcome;
+use server_builder_fake::RecordingBuilder;
 use ::server_host_session::engine::Engine;
 use ::server_host_session::protocol::Session;
 use ::store::location::database_path;
@@ -20,22 +20,6 @@ use ::tool_support_project::open_indexed_project;
 
 use crate::fixture::{init_repo, TempDir};
 use crate::Client;
-
-struct BuildingBuilder(PathBuf);
-
-impl ProjectBuilder for BuildingBuilder {
-    fn ensure(&self, _project_path: &Path, _anchor_root: &Path) -> ProjectEnsureOutcome {
-        ProjectEnsureOutcome::Building { root: self.0.clone() }
-    }
-
-    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, _folder: Option<&str>) -> ProjectEnsureOutcome {
-        self.ensure(project_path, anchor_root)
-    }
-
-    fn release(&self, _root: &Path) {}
-
-    fn stop(&self) {}
-}
 
 pub(crate) fn zit_mcp_callers_on_a_cut_short_index_answers_its_state_not_the_building_note() {
     let tmp = TempDir::new("cut-short-callers");
@@ -58,7 +42,9 @@ pub(crate) fn zit_mcp_callers_on_a_cut_short_index_answers_its_state_not_the_bui
     store.close().unwrap();
 
     let projects = OpenProjects::new(Arc::new(open_indexed_project), None);
-    let engine = Engine::new(tool_registry(), projects).with_builder(Arc::new(BuildingBuilder(repo.clone())));
+    let builder = RecordingBuilder::default();
+    *builder.outcome.lock().unwrap() = Some(EnsureOutcome::Building { root: repo.to_string_lossy().into_owned() });
+    let engine = Engine::new(tool_registry(), projects).with_builder(Arc::new(builder));
     let session = Session::shared(Some(resolve_repo_anchor(&DiskRoots, &repo)), &[], Arc::new(engine));
     let mut client = Client::start(session);
     let reply = client.request(1, "tools/call", json!({

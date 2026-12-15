@@ -1,7 +1,8 @@
 //! `install_harness`: write the skill and wire the MCP entry for one harness, as the mode asks.
 
 use cli_host_harness::{Harness, InstallEnv, InstallLocation, InstallMode};
-use cli_host_manifest::{InstallManifest, McpWiring};
+use cli_install_data::McpWiring;
+use cli_host_manifest::InstallManifest;
 use cli_host_config::{wire_json_mcp, wire_toml_mcp};
 use cli_host_files::write_skill;
 use std::io::Write;

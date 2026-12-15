@@ -5,9 +5,9 @@ use super::log_line::log_line;
 use super::print_index_errors::print_index_errors;
 use super::print_index_warnings::print_index_warnings;
 use super::log_style::LogStyle;
-use ::cli_support::format_duration;
-use ::cli_support::{ClackLevel, Glyphs};
-use ::shared::Severity;
+use ::cli_support_help::format_duration;
+use ::cli_support_terminal::{ClackLevel, Glyphs};
+use ::shared_model::Severity;
 use index_data::IndexResult;
 use std::io::{self, Write};
 

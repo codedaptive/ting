@@ -9,9 +9,9 @@ pub(super) fn checkpoint_read(
     project: &dyn ProjectHandle,
     fresh: bool,
 ) -> Result<(StateRead<AnswerCheckpoint>, Settled), String> {
-    let vcs = default_vcs();
+    let vcs = project.vcs();
     if fresh {
-        let (checkpoint, settled) = waited_checkpoint(call, project, &vcs)?;
+        let (checkpoint, settled) = waited_checkpoint(call, project, vcs.as_ref())?;
         // The wait syncs the index between its counts, so it cannot run inside one state; the state is read once
         // after it ends.
         let read = project.read_state(|_| Ok(())).map_err(|error| error.to_string())?;
@@ -24,7 +24,7 @@ pub(super) fn checkpoint_read(
     let read = project.read_state(|p| Ok(measure_pending(p.graph(), || p.count_changes()))).map_err(|error| error.to_string())?;
     let read = match read {
         StateRead::Read { value: pending, states } => {
-            StateRead::Read { value: read_checkpoint(&call.index_root, &vcs, || pending), states }
+            StateRead::Read { value: read_checkpoint(&call.index_root, vcs.as_ref(), || pending), states }
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };

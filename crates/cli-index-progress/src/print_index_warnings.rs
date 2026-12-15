@@ -3,9 +3,9 @@
 use super::format_number::format_number as number;
 use super::log_line::log_line;
 use super::log_style::LogStyle;
-use ::cli_support::{ClackLevel, Glyphs};
-use ::shared::ExtractionError;
-use ::shared::Severity;
+use ::cli_support_terminal::{ClackLevel, Glyphs};
+use ::shared_model::ExtractionError;
+use ::shared_model::Severity;
 use std::io::{self, Write};
 
 /// Prints parse warnings, all partial messages, then a salvage count and first-three-entry path sample, each at

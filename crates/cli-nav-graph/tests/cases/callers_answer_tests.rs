@@ -4,17 +4,17 @@
 //! object under `--json` is `zit_cli_callers_missing_symbol_is_json`'s (crates/tessera/tests/cli).
 
 use cli_nav_graph::graph_command;
-use cli_nav_support::{set_index_job, NavArgs};
-use ::cli_support::UNICODE_GLYPHS as G;
-use ::shared::{Edge, Node};
+use cli_nav_support::NavArgs;
+use ::cli_support_terminal::UNICODE_GLYPHS as G;
+use ::shared_model::{Edge, Node};
 use graph_data::StateRead;
-use ::store::{IndexCompletion, LayerState};
-use ::tool_support_project::test_project::TestProject;
+use ::graph_data::{IndexCompletion, LayerState};
+use project_fake::FakeProject;
 use serde_json::{json, Value};
-use std::path::Path;
+
 
 /// A project named `name` of the functions `(id, name, file)` and the `calls` edges `(source, target)` between them.
-fn project(name: &str, functions: &[(&str, &str, &str)], calls: &[(&str, &str)]) -> TestProject {
+fn project(name: &str, functions: &[(&str, &str, &str)], calls: &[(&str, &str)]) -> FakeProject {
     let nodes: Vec<Node> = functions
         .iter()
         .map(|(id, name, path)| {
@@ -29,26 +29,26 @@ fn project(name: &str, functions: &[(&str, &str, &str)], calls: &[(&str, &str)])
         .iter()
         .map(|(source, target)| serde_json::from_value(json!({"source": source, "target": target, "kind": "calls"})).unwrap())
         .collect();
-    TestProject::with_rows(name, &nodes, &edges, &[], true)
+    FakeProject::seeded(name, &graph_data::StoreBatch {
+        nodes: &nodes, edges: &edges, files: &[], references: &[],
+    }, 1, true).unwrap()
 }
 
 /// The project's one layer state, read from its index.
-fn layer_state(project: &TestProject) -> LayerState {
-    let opened = project.open();
-    let StateRead::Read { states, .. } = (&opened as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    opened.close().unwrap();
+fn layer_state(project: &FakeProject) -> LayerState {
+    let StateRead::Read { states, .. } = (project as &dyn tool_protocol::ProjectHandle).read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+
     states[0].clone()
 }
 
-fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String {
-    let opened = project.open();
+fn run(project: &FakeProject, symbol: &str, options: &[(&str, &str)]) -> String {
     let args = NavArgs {
         options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         positionals: vec![symbol.to_string()],
     };
     let mut out = Vec::new();
-    assert_eq!(graph_command("callers", &opened, project.root(), &args, &G, &mut out), Ok(0));
-    opened.close().unwrap();
+    assert_eq!(graph_command("callers", project, &project.root, &args, &G, &mut out), Ok(0));
+
     String::from_utf8(out).unwrap()
 }
 
@@ -106,7 +106,7 @@ mod integration {
         assert_eq!(value["completeness"], completeness);
         let layer = &value["indexState"][0];
         assert_eq!((&layer["revision"], &layer["writes"]), (&Value::Null, &json!(state.writes)));
-        assert!(Path::new(layer["folder"].as_str().unwrap()).ends_with(p.root().file_name().unwrap()), "{layer}");
+        assert_eq!(layer["folder"], "", "memory layers have no grandparent directory");
 
         // Two `parseToken` definitions with one caller each, in an index whose job was begun and never finished:
         // under `--limit 1` the JSON union of 2 callers is cut short, while each definition's text list of 1 is not.
@@ -115,7 +115,7 @@ mod integration {
             &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts"), ("q", "parseToken", "lex2.ts"), ("d", "other", "use.ts")],
             &[("c", "p"), ("d", "q")],
         );
-        set_index_job(two.root(), false);
+        two.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1000");
         let index = format!("Index: no revision write {}\n", layer_state(&two).writes);
         let value: Value = serde_json::from_str(&run(&two, "parseToken", &[("--json", "true"), ("--limit", "1")])).unwrap();
         let cut = json!({"complete": false, "reasons": [

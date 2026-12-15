@@ -1,43 +1,19 @@
-use ::builder::registry::RegisteredProject;
+use server_builder_fake::RecordingBuilder;
 use index_data::ProjectKind;
 use project_fake::open_fake_project;
-use server_core::projects::OpenProjects;
+use server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 use serde_json::{json, Value};
-use server_host_builder::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use server_host_session::engine::Engine;
 use server_host_session::protocol::Session;
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::path::PathBuf;
+use std::sync::Arc;
 
-type Answer = Option<Result<RegisteredProject, WatchSyncError>>;
+type Answer = Option<Result<serde_json::Value, WatchSyncError>>;
 
-struct FakeBuilder {
-    answer: Answer,
-    asked: Mutex<Vec<(PathBuf, String, ProjectKind)>>,
-}
-
-impl ProjectBuilder for FakeBuilder {
-    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome {
-        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
-    }
-    fn release(&self, _: &Path) {}
-    fn stop(&self) {}
-    fn register(&self, root: &Path, base: &str, kind: ProjectKind) -> Answer {
-        self.asked.lock().unwrap().push((root.to_owned(), base.to_string(), kind));
-        self.answer.clone()
-    }
-}
-
-fn record() -> RegisteredProject {
-    RegisteredProject {
-        root: "/r".into(),
-        common_dir: None,
-        flags: 0,
-        registered_at: "2026-12-03T00:00:00Z".into(),
-        seed_nonce: None,
-    }
+fn record() -> Value {
+    json!({"root": "/r", "commonDir": null, "flags": 0, "registeredAt": "2026-12-03T00:00:00Z"})
 }
 
 #[test]
@@ -82,7 +58,11 @@ fn project_register_checks_its_params_and_answers_with_the_builders_registration
         ),
     ];
     for (case, control, answer, params, expected) in rows {
-        let builder = answer.map(|answer| Arc::new(FakeBuilder { answer, asked: Mutex::new(Vec::new()) }));
+        let builder = answer.map(|answer| {
+            let mut fake = RecordingBuilder::default();
+            fake.registration = answer;
+            Arc::new(fake)
+        });
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
         let engine = match &builder {
             Some(b) => engine.with_builder(b.clone()),
@@ -94,7 +74,7 @@ fn project_register_checks_its_params_and_answers_with_the_builders_registration
         let reply = json!({"result": reply["result"].take(), "error": reply["error"].take()});
         let wanted = json!({"result": expected["result"], "error": expected["error"]});
         assert_eq!(reply, wanted, "{case}");
-        let asked = builder.map(|b| b.asked.lock().unwrap().clone()).unwrap_or_default();
+        let asked = builder.map(|b| b.registrations.lock().unwrap().clone()).unwrap_or_default();
         let asked_ok = match case {
             "builder not running" | "builder refuses" | "registered" => {
                 asked == [(PathBuf::from("/r"), "/b".to_string(), ProjectKind::Overlay)]

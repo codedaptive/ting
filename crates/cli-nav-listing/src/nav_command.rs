@@ -4,7 +4,7 @@ use cli_nav_support::{nav_command_help, nav_error, nav_start, parse_nav_args};
 use cli_nav_options::{ask_nav_server, nav_command_form};
 use super::node_args::node_args;
 use super::node_text_answer::node_text_answer;
-use ::cli_support::Glyphs;
+use ::cli_support_terminal::Glyphs;
 use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;
@@ -19,6 +19,7 @@ use std::path::Path;
 /// `node`, `query`, `callers`, `callees` or `impact` from a partial folder, a not-found answer included, is followed by
 /// `PARTIAL_INDEX_SIGN`: on stderr for `--json`, after a blank line on stdout for text. `files` signs its own answers.
 pub fn nav_command(
+    server: &cli_support_requests::Server,
     command: &str,
     args: &[String],
     cwd: &Path,
@@ -72,7 +73,7 @@ pub fn nav_command(
     let start = nav_start(options.options.get("--path").map(String::as_str), cwd);
     let text = !options.options.contains_key("--json");
     match command {
-        "node" if text => Some(node_text_answer(&options, &start, glyphs, out, err)),
-        _ => Some(ask_nav_server(command, args, &start, cwd, glyphs, out, err)),
+        "node" if text => Some(node_text_answer(server, &options, &start, glyphs, out, err)),
+        _ => Some(ask_nav_server(server, command, args, &start, cwd, glyphs, out, err)),
     }
 }

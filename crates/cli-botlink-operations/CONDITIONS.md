@@ -1,0 +1,24 @@
+# cli-botlink-operations
+
+- The tool is called by the name given and its raw result printed: tests/cases/bot_call_tests.rs::the_tool_is_called_by_the_name_given_and_its_raw_result_printed
+- Is error true is exit 2 with the result: tests/cases/bot_call_tests.rs::is_error_true_is_exit_2_with_the_result
+- A JSON rpc error is exit 1: tests/cases/bot_call_tests.rs::a_json_rpc_error_is_exit_1
+- One page is printed as the result object: tests/cases/bot_list_tests.rs::one_page_is_printed_as_the_result_object
+- Cursors are followed and the pages combined until an empty one: tests/cases/bot_list_tests.rs::cursors_are_followed_and_the_pages_combined_until_an_empty_one
+- A failed page or endless cursors exit 1: tests/cases/bot_list_tests.rs::a_failed_page_or_endless_cursors_exit_1
+- Ping reports the transport and the tool count: tests/cases/bot_ping_tests.rs::ping_reports_the_transport_and_the_tool_count
+- Unknown fields are left out: tests/cases/bot_ping_tests.rs::unknown_fields_are_left_out
+- A dead server is exit 1: tests/cases/bot_ping_tests.rs::a_dead_server_is_exit_1
+- Failures end the operation with exit 1: tests/cases/bot_reply_result_tests.rs::failures_end_the_operation_with_exit_1
+- The frame is sent last and the reply printed whole: tests/cases/bot_rpc_tests.rs::the_frame_is_sent_last_and_the_reply_printed_whole
+- No reply is empty stdout exit 0: tests/cases/bot_rpc_tests.rs::no_reply_is_empty_stdout_exit_0
+- An error member is exit 1 and is error exit 2 with the frame: tests/cases/bot_rpc_tests.rs::an_error_member_is_exit_1_and_is_error_exit_2_with_the_frame
+- A given frame or a multi line stdin frame parses: tests/cases/read_rpc_frame_tests.rs::a_given_frame_or_a_multi_line_stdin_frame_parses
+- A frame that is not an object is a usage error: tests/cases/read_rpc_frame_tests.rs::a_frame_that_is_not_an_object_is_a_usage_error
+- An oversized or non utf8 stdin frame is refused: tests/cases/read_rpc_frame_tests.rs::an_oversized_or_non_utf8_stdin_frame_is_refused
+- A failed read is exit 1: tests/cases/read_rpc_frame_tests.rs::a_failed_read_is_exit_1
+- bot_frame sends the largest unsigned request ID and keeps embedded newlines escaped: tests/frames.rs::requests_are_one_compact_line_with_an_unsigned_id_and_verbatim_params
+- bot_frame preserves a zero ID, an empty method and null parameters: tests/frames.rs::requests_are_one_compact_line_with_an_unsigned_id_and_verbatim_params
+- is_tool_error recognizes boolean true: tests/frames.rs::only_a_boolean_true_marks_a_tool_error
+- is_tool_error rejects a false, absent or non-boolean flag: tests/frames.rs::only_a_boolean_true_marks_a_tool_error
+- is_tool_error treats a non-object result as success: tests/frames.rs::only_a_boolean_true_marks_a_tool_error
