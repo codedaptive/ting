@@ -1,6 +1,6 @@
 use crate::merged_by_edge_key;
 use graph_api::LayeredRowIds;
-use graph_data::useful_file;
+use shared_files::useful_file;
 use graph_data::DominantFileResult;
 use shared::Edge;
 use shared::FileRecord;

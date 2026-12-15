@@ -41,7 +41,6 @@ pub use graph_api::{
     ReferenceReads, ReferenceWrites, SegmentVocabReads, StatsReads, SyncReads, SynthesisWrites, TopLevelSignatureNodes,
     TopLevelSignatureReads,
 };
-pub use graph_data::node_search_tokens;
 pub use graph_data::CatalogNode;
 pub use graph_data::{
     BatchReport, DominantFileResult, EdgeKey, GraphCounts, IndexCompletion, LayerState, NameSubstringMatch,

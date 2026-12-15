@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+source-hash = { path = "../source-hash" }
 index-pool-api = { path = "../index-pool-api" }
 index-time = { path = "../index-time" }
 extract-base = { path = "../extract-base" }
@@ -22,6 +23,7 @@ source-data = { path = "../source-data" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+serde_json.workspace = true
 index-pool-api = { path = "../index-pool-api", features = ["contracts"] }
 graph-memory = { path = "../graph-memory" }
 source-memory = { path = "../source-memory" }

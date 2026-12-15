@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+fts-tokens = { path = "../fts-tokens" }
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 graph-synthesis = { path = "../graph-synthesis" }

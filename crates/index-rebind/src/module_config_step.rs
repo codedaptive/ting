@@ -9,7 +9,7 @@ use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_snapshot::{
     changed_module_configs, module_config_languages, module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
 };
-use ::resolve_base_store::StoreContext;
+use resolve_base_model::context::ResolutionContext;
 use graph_api::GraphError;
 
 /// The fork's module-config check on every sync (fork `4fdda779`, `src/index.ts`:1324-1345): the snapshot of the
@@ -27,7 +27,9 @@ use graph_api::GraphError;
 /// With resolution off (`IndexOptions::resolve`) it does nothing, a Tessera choice: the fork's sync always resolves,
 /// and reopening here would spend the change before any sync resolves it.
 /// Returns whether a config changed; a store error while reading or reopening, or from `before_write`, is returned.
-pub fn module_config_step(
+/// Construct the context only after the metadata read succeeds and resolution is enabled.
+pub fn module_config_step<C: ResolutionContext>(
+    context: impl FnOnce() -> C,
     run: &SyncRun<'_, impl graph_api::ProjectGraph + graph_api::IndexWrite>,
     edges: &crate::RebindEdges,
     pending: &mut bool,
@@ -37,7 +39,7 @@ pub fn module_config_step(
         return Ok(false);
     }
     let stored = run.store.metadata(MODULE_CONFIG_METADATA_KEY)?;
-    let now = module_config_snapshot(&StoreContext::new(run.store, run.root), stored.as_deref());
+    let now = module_config_snapshot(&context(), stored.as_deref());
     let changed = changed_module_configs(stored.as_deref(), &now);
     if !changed.is_empty() {
         open_synthesis(pending, || Ok(true), || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at))?;

@@ -2,7 +2,7 @@
 
 use std::time::SystemTime;
 
-use source_data::ParsedConfig;
+use shared_model::ParsedConfig;
 
 pub(super) struct CacheEntry {
     pub mtime: SystemTime,

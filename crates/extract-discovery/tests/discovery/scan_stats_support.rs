@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 use ::source_files::scan_directory_with_options;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use ::source_data::ScanSkipStats;
 
 pub use crate::discovery_support::{temp_tree as tree, TempTree as Tree};

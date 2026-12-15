@@ -6,7 +6,7 @@ use persistence_kit::RowStore;
 use super::batch_op::BatchOp;
 use super::retire_docs::retire_docs;
 use ::shared_model::Node;
-use ::graph_data::node_search_tokens;
+use ::fts_tokens::node_search_tokens;
 use search_sidecar::doc_row;
 use search_sidecar::DocTier;
 use search_sidecar::SearchMeta;
@@ -14,7 +14,7 @@ use search_sidecar::SearchMeta;
 /// Apply `ops` in order through `rows` (the sidecar's open transaction) and `delta` writing through `delta_rows` (the
 /// delta file's open transaction), counting into `meta`. A `Remove` retires the file's live nodes (`retire_docs`). A
 /// `Replace` retires the file's earlier live nodes and any live node with one of its ids, then posts each node in the
-/// delta tier under `graph_data::node_search_tokens`, records it in `search_docs` under the path, and counts it in the
+/// delta tier under `fts_tokens::node_search_tokens`, records it in `search_docs` under the path, and counts it in the
 /// live totals. The first error stops the replay.
 pub(super) fn replay_batch(
     rows: &dyn RowStore,

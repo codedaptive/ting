@@ -47,7 +47,7 @@ fn on_disk(root: &Path, record: FileRecord) -> Result<FileRecord, String> {
     };
     let text = std::fs::read_to_string(&file).unwrap();
     Ok(FileRecord {
-        content_hash: ::source_model::hash_content(&text),
+        content_hash: ::source_hash::hash_content(&text),
         size: metadata.len(),
         modified_at: ::source_files_limits::stat_of(&metadata, metadata.len()).modified_at,
         ..record

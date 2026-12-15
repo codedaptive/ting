@@ -4,7 +4,7 @@ use std::path::Path;
 
 use index_data::{IndexPhase, IndexProgress};
 use source_api::SourceDiscovery;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use ::source_data::ScanSkipStats;
 
 /// Reports the start, then forwards discovery's accepted-file reports without sorting or rescanning.

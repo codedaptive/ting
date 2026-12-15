@@ -10,7 +10,7 @@ use crate::sync_scope::SyncScope;
 use ::resolve_synthesis::refresh_synthesis;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_store::StoreContext;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use ::store_kit::StoreError;
 use store_schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use index_changes::{reconcile, refresh_stats};
@@ -111,7 +111,7 @@ pub(super) fn run_sync(
         replace: &|ids, refs| Ok(run.store.replace_edges_with_references(ids, refs)?),
     };
     let configs_still = !result.cancelled
-        && !module_config_step(run, &edges, &mut pending, &mut || Ok(mark.mark(true)?))?;
+        && !module_config_step(|| StoreContext::new(run.store, run.root), run, &edges, &mut pending, &mut || Ok(mark.mark(true)?))?;
     result.extraction.resolution = if configs_still && written.is_empty() && result.removed.is_empty() {
         ResolutionOutcome::NotRun { reason: NOTHING_CHANGED.into() }
     } else {

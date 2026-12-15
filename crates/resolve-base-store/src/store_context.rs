@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use super::context_memo::ContextMemo;
 use super::ContextProfile;
 use graph_api::{IndexRead, SyncReads};
-use resolve_base_model::ReadErrors;
+use resolve_read_errors::ReadErrors;
 use super::{MemoBounds};
 
 /// The `ResolutionContext` a build resolves against (the fork's store-backed context): the graph reads go to the

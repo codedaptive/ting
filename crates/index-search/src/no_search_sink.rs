@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use shared_model::Node;
 
 /// Accepts every call and does nothing: the sink for a build with no search sidecar.

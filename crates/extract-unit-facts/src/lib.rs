@@ -7,7 +7,7 @@ mod pattern;
 mod tokens;
 mod visibility;
 
-use index_data::units::{FileFacts, FunctionFacts};
+use shared_model::facts::{FileFacts, FunctionFacts};
 use shared_model::{EdgeKind, ExtractionResult, Language, NodeKind};
 use std::collections::BTreeMap;
 use tree_sitter::Node;
@@ -130,7 +130,7 @@ fn function(n: Node, text: Text, python: bool, test: bool) -> FunctionFacts {
         stack.extend((0..child.named_child_count()).filter_map(|i| child.named_child(i)));
     }
     FunctionFacts {
-        version: index_data::units::FUNCTION_FACTS_VERSION,
+        version: shared_model::facts::FUNCTION_FACTS_VERSION,
         forwarded: forward::forwarded(n, text, python),
         body: n
             .child_by_field_name("body")

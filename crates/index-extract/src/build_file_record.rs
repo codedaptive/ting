@@ -1,12 +1,12 @@
 //! `build_file_record`: the `FileRecord` the index stores for one extracted file.
 
-use super::detect_generated_file;
+use extract_base_records::detect_generated_file;
 use ::shared_model::ExtractionError;
 use ::shared_model::ExtractionResult;
 use ::shared_model::FileRecord;
 use ::shared_model::Language;
 use ::shared_model::Severity;
-use ::source_model::hash_content;
+use ::source_hash::hash_content;
 use ::source_data::SourceStat;
 
 /// The fork's `buildFileRecord` (`src/extraction/index.ts`). `content` is the text that was extracted, from
@@ -14,7 +14,7 @@ use ::source_data::SourceStat;
 /// caller's clock in milliseconds since the epoch. The node count is the result's, before any store-time filtering;
 /// errors are the result's, `None` when there are none, except that a `fallback_only` result always gets `Some`: its
 /// errors followed by one `fallback_only` warning. `generated` is decided here, once, from the path and the content.
-pub fn build_file_record(
+pub(super) fn build_file_record(
     file_path: &str,
     content: &str,
     language: Language,

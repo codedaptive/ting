@@ -4,11 +4,17 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "program"
+
 [features]
 # The two 20,000-node release measurements are opt-in.
 measurements = []
 
 [dev-dependencies]
+search-sink-api = { path = "../search-sink-api" }
+shared-model = { path = "../shared-model" }
+source-hash = { path = "../source-hash" }
 search-corpus-api = { path = "../search-corpus-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 blast-store-api = { path = "../blast-store-api" }
@@ -66,4 +72,3 @@ tool-support = { path = "../tool-support" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-files-limits = { path = "../source-files-limits" }
-source-model = { path = "../source-model" }

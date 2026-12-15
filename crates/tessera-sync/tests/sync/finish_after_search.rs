@@ -7,8 +7,9 @@ use std::time::Duration;
 use ::index_build::index_repo;
 use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
-use ::index_search::{NoSearchSink, RecordingSearchSink, SinkCall};
-use ::search_writer::SearchSink;
+use index_search::NoSearchSink;
+use search_sink_fake::{RecordingSearchSink, SinkCall};
+use ::search_sink_api::SearchSink;
 use ::shared::Node;
 use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
@@ -125,4 +126,14 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         )));
         assert!(calls.calls.contains(&SinkCall::Stamp { revision: store.content_revision().unwrap() }));
     });
+}
+
+#[test]
+fn blocking_sink_contract() {
+    let mut sink = BlockingSink {
+        handshake: Arc::new((Mutex::new((false, true)), Condvar::new())),
+        calls: RecordingSearchSink::default(),
+    };
+    search_sink_api::contracts::check(&mut sink, Path::new("index.db"), false, false, &mut || {});
+    assert!(sink.handshake.0.lock().unwrap().0);
 }

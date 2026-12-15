@@ -2,7 +2,7 @@
 //! folders on both enumeration paths, plus index folders (Ting's `.ccting` and CodeGraph's `.codegraph`), which the
 //! fallback walk never enters. A nested `.gitignore` applies to its folder's subtree, not sibling folders.
 
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 
 use crate::scan_stats_support::{git_tree, plain_tree, scan, scan_both, tally};
 

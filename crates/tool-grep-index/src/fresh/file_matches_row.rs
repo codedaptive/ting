@@ -1,6 +1,7 @@
 use shared_model::FileRecord;
 use source_api::SourceRead;
-use source_model::{hash_content, oversize_stamp};
+use source_hash::hash_content;
+use source_hash::oversize_stamp;
 use std::io;
 use std::path::Path;
 

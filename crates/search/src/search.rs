@@ -5,7 +5,6 @@ pub use search_query as query;
 pub use search_scoring as scoring;
 pub use search_segments as segments;
 pub use search_text::{is_js_whitespace, js_length};
-pub use search_writer::{search_sink, SearchSink};
 
 /// The search sidecar beside the index, written by the builder and read by the server.
 pub mod corpus {

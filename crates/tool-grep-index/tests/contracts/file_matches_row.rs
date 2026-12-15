@@ -1,6 +1,7 @@
 use tool_grep_index::fresh::file_matches_row;
 use source_memory::MemorySource;
-use source_model::{hash_content, oversize_stamp};
+use source_hash::hash_content;
+use source_hash::oversize_stamp;
 use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use shared_model::Language;
 use std::path::Path;

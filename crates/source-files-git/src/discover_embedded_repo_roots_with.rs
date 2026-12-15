@@ -13,7 +13,7 @@ use source_model::defaults_only_ignore;
 use source_model::gitlink_embedded_repo_skipped;
 use source_model::normalize_path;
 use source_model::optional_rules;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 /// The body of `discover_embedded_repo_roots`, asking `vcs` for every listing and classification.
 pub fn discover_embedded_repo_roots_with(

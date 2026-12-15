@@ -8,11 +8,11 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+fts-tokens = { path = "../fts-tokens" }
 search-corpus-api = { path = "../search-corpus-api" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }
 name-segments = { path = "../name-segments" }
-graph-data = { path = "../graph-data" }
 
 [dev-dependencies]
 search-rows = { path = "../search-rows" }

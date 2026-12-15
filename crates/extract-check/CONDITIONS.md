@@ -11,3 +11,5 @@
 - `parse_check` — columns count UTF-16 code units after non-ASCII text: tests/contracts/parse_check.rs::parse_check_missing_and_document_order
 - `parse_check` — nested errors keep document order: tests/contracts/parse_check.rs::parse_check_missing_and_document_order
 - `parse_check` — separate errors keep document order: tests/contracts/parse_check.rs::parse_check_missing_and_document_order
+- parse_check respects overrides under a root with no theme marker → tests/markers.rs::theme_markers_use_the_supplied_source
+- parse_check gives a marker in the supplied source priority over an override → tests/markers.rs::theme_markers_use_the_supplied_source

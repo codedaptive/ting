@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use source_api::SourceDiscovery;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use ::source_data::ScanSkipStats;
 use store_handle::Store;
 use store_kit::StoreError;

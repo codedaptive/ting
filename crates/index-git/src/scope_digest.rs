@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use ccvcslib::{IgnoreRole, IgnoreRuleFile, Vcs};
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::source_model::hash_content;
+use ::source_hash::hash_content;
 
 /// The lowercase hex SHA-256 (`hash_content`) of the scope files under `root`, in this order: `root`'s
 /// `ccting.json`, `root`'s `.gitignore`, each file `vcs.ignore_rule_files(root)` names, in its order, as `rule`;

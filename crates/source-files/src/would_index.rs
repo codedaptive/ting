@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::would_index_all::would_index_all;
 use source_data::IndexAnswer;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 /// Whether `scan_directory(root, config)` would list `path` (or the same file under another case's spelling), for
 /// tools (a file that is not indexed answers so, not stale) and `changed`. `path` is root-relative or absolute under

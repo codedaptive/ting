@@ -1,6 +1,6 @@
 //! Store-backed synthesis read state (fork 4fdda779, callback-synthesizer.ts).
 
-use resolve_base_model::ReadErrors;
+use resolve_read_errors::ReadErrors;
 
 use graph_api::IndexRead;
 

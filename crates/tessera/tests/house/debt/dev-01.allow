@@ -1,0 +1,92 @@
+logic builder-commands dev implementation store-handle | Fixture in tests/requests.rs uses Store.
+logic builder-ensure dev implementation store-handle | Fixture in tests/automatic.rs uses Store.
+logic builder-holds dev implementation store-location | Fixture in tests/ownership.rs uses database_path.
+logic builder-jobs dev implementation builder-folder | Fixture in tests/runner.rs uses live_holder.
+logic builder-maintenance dev implementation store-handle | Fixture in tests/window.rs uses Store.
+implementation builder-process-host dev logic builder-service | Fixture in tests/pipes.rs uses take_stop_graces.
+implementation builder-registry dev implementation builder-folder | Fixture in tests/lifecycle.rs uses live_holder.
+implementation builder-seed dev implementation builder-folder | Fixture in tests/copy.rs uses release_writer_lock_in.
+logic builder-service dev implementation builder-queue | Fixture in tests/lifecycle/main.rs uses SystemClock.
+logic builder-service dev implementation store-handle | Fixture in tests/lifecycle/main.rs uses Store.
+logic builder-service dev implementation store-location | Fixture in tests/lifecycle/main.rs uses database_path_in.
+logic builder-service dev logic watch-sync-hooks | Fixture in tests/lifecycle/main.rs uses WatchSyncOptions.
+pure cli-botlink-args dev pure shared | tests/cases/botlink_argv_tests.rs uses PROGRAM_NAME through the shared facade.
+logic cli-botlink-transport dev logic project-roots | Fixture in tests/cases/botlink_command_tests.rs uses MISSING_PROJECT_PATH_TEXT.
+logic cli-botlink-transport dev implementation server-core-projects | Fixture in tests/cases/test_daemon.rs uses projects.
+logic cli-botlink-transport dev logic server-core-tools | Fixture in tests/cases/test_daemon.rs uses protocol.
+logic cli-botlink-transport dev implementation server-host-daemon | Fixture in tests/cases/test_daemon.rs uses daemon.
+logic cli-host-engine dev implementation store | tests/cases/serve_engine_tests.rs uses LayeredStore through the store facade.
+logic cli-host-grep dev logic tool-grep-render | Fixture in tests/cases/grep_cli_command_tests.rs uses format_grep_result.
+logic cli-host-manifest dev implementation host-lock | Fixture in tests/cases/save_manifest_tests.rs uses owner_only.
+logic cli-host-patterns dev logic tool-support-folder | Fixture in tests/cases/write_grep_answer_tests.rs uses PARTIAL_INDEX_SIGN.
+logic cli-host-patterns dev logic tool-support-grep | Fixture in tests/cases/write_grep_answer_tests.rs uses GrepTruncated.
+logic cli-host-project dev implementation store-location | Fixture in tests/cases/project_command_tests.rs uses database_path.
+logic cli-host-project dev implementation tool-support-project | Fixture in tests/cases/project_command_tests.rs uses test_project.
+pure cli-host-project-args dev pure shared | tests/cases/parse_project_args_tests.rs uses PROGRAM_NAME through the shared facade.
+logic cli-host-registry dev implementation tool-support-project | Fixture in tests/cases/run_project_pin_tests.rs uses test_project.
+logic cli-index-actions dev implementation store | tests/cases/fixture.rs uses Store through the store facade.
+logic cli-index-holder dev implementation host-lock | Fixture in tests/cases/removal_outcome_tests.rs uses lockfile.
+logic cli-index-maintenance dev implementation store | tests/cases/fixture.rs uses Store through the store facade.
+logic cli-index-maintenance dev implementation store-location | Fixture in tests/cases/fixture.rs uses create_directory.
+logic cli-index-small dev implementation store | tests/cases/fixture.rs uses Store through the store facade.
+logic cli-nav-answers dev logic tool-nav-impact | Fixture in tests/cases/state_member_lines_tests.rs uses impact.
+logic cli-nav-graph dev logic tool-nav-calls | Fixture in tests/cases/callees_answer_tests.rs uses callees.
+logic cli-registry dev implementation server-core-projects | Fixture in tests/cases/project_tool_call_tests.rs uses projects.
+logic cli-registry dev implementation store-schema | Fixture in tests/cases/project_tool_call_tests.rs uses store_schema.
+logic cli-registry dev logic tool-status | tests/cases/project_tool_call_tests.rs uses handlers through the tool-status facade.
+logic cli-registry dev implementation tool-support-project | Fixture in tests/cases/project_tool_call_tests.rs uses open_indexed_project.
+pure extract-base-records dev pure kernel | Fixture in tests/counts.rs uses langs.
+logic extract-discovery dev implementation source-files | Fixture in tests/discovery/config_errors.rs uses add_include_ignored_patterns.
+logic extract-discovery dev implementation source-files-git | Fixture in tests/discovery/discovery_git_repos.rs uses discover_embedded_repo_roots.
+logic extract-discovery dev implementation source-files-ignore | Fixture in tests/discovery/discovery_scope.rs uses build_default_ignore.
+implementation graph-store dev implementation search-writer | Fixture in tests/lookup.rs uses SearchWriter.
+logic index-engine dev logic index-build | Fixture in tests/paths.rs uses engine_test_support.
+implementation repo-state-freshness dev implementation source-files-limits | Fixture in tests/discovery.rs uses read_bounded_source.
+logic resolve-base-jvm dev logic resolve-base-imports | Fixture in tests/cases/resolve_java_imported_reference.rs uses extract_import_mappings.
+logic resolve-cpp-receiver dev logic resolve-base-resolver | Fixture in tests/match_cpp_receiver_call.rs uses JsImportResolver.
+logic resolve-cpp-receiver dev logic resolve-cpp-headers | Fixture in tests/match_cpp_receiver_call.rs uses CMacroRenameMemo.
+logic resolve-cpp-receiver dev logic resolve-cpp-macros | Fixture in tests/match_cpp_receiver_call.rs uses CppMacroMemo.
+logic resolve-driver dev logic extract | tests/pascal/main.rs uses extract_language_source through the extract facade.
+logic resolve-react-components dev logic resolve-base-config | Fixture in tests/declared_component.rs uses ProjectConfig.
+logic resolve-rust-receivers dev logic extract | tests/support/mod.rs uses extract_file through the extract facade.
+logic resolve-swift-calls dev logic extract | tests/support/mod.rs uses extract_file through the extract facade.
+pure search-bm25 dev pure search-rows | Fixture in tests/score.rs uses node.
+implementation search-reader dev implementation search-writer | Fixture in tests/contracts.rs uses SearchWriter.
+pure search-scoring dev pure search-rows | Fixture in tests/search_score.rs uses of_kind.
+implementation server-core-projects dev implementation store-connection | Fixture in tests/selection/folder.rs uses Database.
+implementation server-host-daemon dev logic server-core-tools | Fixture in tests/contracts/main.rs uses protocol.
+logic server-host-housekeeping dev implementation builder-registry | Fixture in tests/contracts/pins.rs uses pin_project.
+logic server-host-housekeeping dev logic server-core-tools | Fixture in tests/contracts/pins.rs uses protocol.
+implementation server-host-pinned dev implementation server-core-projects | Fixture in tests/contracts/adapter.rs uses projects.
+implementation server-host-pinned dev logic server-core-tools | Fixture in tests/contracts/adapter.rs uses protocol.
+logic server-host-session dev implementation host-lock | Fixture in tests/contracts/holds.rs uses writer.
+logic server-host-session dev implementation repo-state-freshness | Fixture in tests/shutdown.rs uses measurement_test_support.
+logic server-host-session dev implementation store-connection | Fixture in tests/shutdown.rs uses Database.
+implementation server-host-transport dev implementation server-core-projects | Fixture in tests/contracts/http.rs uses projects.
+implementation server-host-transport dev logic server-core-tools | Fixture in tests/contracts/http.rs uses protocol.
+implementation server-host-transport dev implementation server-savings | Fixture in tests/contracts/savings.rs uses Account.
+implementation server-host-transport dev logic tool-nav-search | Fixture in tests/contracts/savings.rs uses search.
+implementation server-host-transport dev logic tool-node-handler | Fixture in tests/contracts/savings.rs uses handle_node.
+implementation server-host-transport dev logic tool-support-registry | Fixture in tests/contracts/savings.rs uses ProjectTool.
+implementation server-tool-fake dev interface root-api | Fixture in tests/tools.rs uses RepoAnchor.
+data shared-model dev pure kernel | Fixture in tests/wire.rs uses buffers.
+pure shared-paths dev pure shared | tests/roots.rs uses test_support through the shared facade.
+implementation store-counts dev implementation store-writes | Fixture in tests/diagnostics.rs uses write_batch.
+implementation store-location dev implementation store-connection | Fixture in tests/files.rs uses Database.
+logic tool-explore-adaptive dev logic tool-explore-flow | Fixture in tests/cases/adaptive_signature_offsets.rs uses ExploreFlow.
+logic tool-explore-clusters dev logic tool-explore-flow | Fixture in tests/cases/delivery.rs uses ExploreFlow.
+logic tool-explore-delivery dev logic graph-traversal | Fixture in tests/cases/explore_test_fixture.rs uses Subgraph.
+logic tool-explore-delivery dev logic tool-explore-flow | Fixture in tests/cases/explore_test_fixture.rs uses ExploreFlow.
+logic tool-explore-parts dev logic tool-explore-flow | Fixture in tests/cases/body_focus_lines.rs uses ExploreFlow.
+logic tool-explore-rank dev logic graph-traversal | Fixture in tests/cases/rank_explore_files.rs uses Subgraph.
+logic tool-explore-render dev logic tool-explore-flow | Fixture in tests/cases/render_explore_files.rs uses ExploreFlow.
+logic tool-grep-render dev logic tool-support | tests/contracts/fixtures.rs uses text_search through the tool-support facade.
+logic tool-nav-files dev implementation tool-support-project | Fixture in tests/contracts/format_files_flat.rs uses test_project.
+implementation tool-orphans-io dev interface graph-api | Fixture in tests/cases/search_project.rs uses StoreBatch.
+implementation tool-support-project dev implementation search-sidecar | Fixture in tests/cases/indexed_project_context_search_nodes.rs uses search_sidecar_path.
+implementation tool-support-project dev implementation search-writer | Fixture in tests/cases/indexed_project_context_search_nodes.rs uses SearchWriter.
+implementation tool-support-project dev logic server-core-allowlist | src/index_root_fixture_tests.rs constructs a real open-project table with its allowlist.
+implementation tool-support-project dev implementation server-core-projects | src/index_root_fixture_tests.rs constructs a real open-project table with its allowlist.
+implementation watch-sync-store dev logic index-search | Fixture in tests/sync.rs uses NoSearchSink.
+implementation watch-sync-store dev implementation source-files | Fixture in tests/sync.rs uses build_scope_ignore.
+pure watcher-bursts dev pure shared | tests/bursts.rs uses test_support through the shared facade.

@@ -67,20 +67,3 @@ fn theme_markers() {
         assert!(!is_shopify_liquid_json(p, |_| panic!()));
     }
 }
-
-#[test]
-fn packets() {
-    assert!(has_mpeg_ts_extension("a.TS"));
-    assert!(!has_mpeg_ts_extension(".ts") && !has_mpeg_ts_extension("x.tsx"));
-    let mut head = vec![b' '; MPEG_TS_SNIFF_BYTES];
-    for i in (0..head.len()).step_by(188) {
-        head[i] = b'G';
-    }
-    head[1..47].fill(0);
-    assert!(!is_mpeg_transport_stream(&head));
-    head[47] = 0;
-    assert!(is_mpeg_transport_stream(&head));
-    assert!(!is_mpeg_transport_stream(&head[..188 * 15]));
-    head[188] = 0;
-    assert!(!is_mpeg_transport_stream(&head));
-}

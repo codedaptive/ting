@@ -5,7 +5,7 @@ use std::path::Path;
 
 use ::source_files::build_scope_ignore;
 use ::source_files_git::discover_embedded_repo_roots;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 
 use crate::discovery_support::{git, include_ignored, make_repo, scan, temp_tree, write};
 

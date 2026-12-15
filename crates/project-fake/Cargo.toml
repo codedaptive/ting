@@ -5,11 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [package.metadata.ting]
-kind = "test-support"
+kind = "implementation"
 
 [dependencies]
+source-hash = { path = "../source-hash" }
 shared-model = { path = "../shared-model" }
-source-model = { path = "../source-model" }
 vcs-fake = { path = "../vcs-fake" }
 ccvcslib.workspace = true
 root-memory = { path = "../root-memory" }

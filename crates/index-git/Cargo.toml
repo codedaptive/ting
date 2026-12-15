@@ -13,7 +13,7 @@ graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
 serde_json.workspace = true
 source-data = { path = "../source-data" }
-source-model = { path = "../source-model" }
+source-hash = { path = "../source-hash" }
 
 [dev-dependencies]
 graph-memory = { path = "../graph-memory" }

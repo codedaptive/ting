@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use crate::scan_directory_with_options::scan_directory_with_options;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 /// The fork's `scanDirectory`: root-relative, `/`-separated paths of the files to index. When git knows `root`, the
 /// files it shows (tracked, and untracked but not ignored, at every level; embedded repos, active submodules and

@@ -5,7 +5,7 @@ use std::path::Path;
 use super::merge_candidates::merge_candidates;
 use super::sync_candidate::SyncCandidate;
 use source_api::SourceDiscovery;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 
 /// The fork's full-scan candidates for the fallback of `getChangedFiles`: every file discovery lists under `root`
 /// with `scan` (in scope), and every file of `tracked` (`(path, content_hash)` from the store) discovery no longer

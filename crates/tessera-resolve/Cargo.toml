@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "program"
+
 [dev-dependencies]
 root-api = { path = "../root-api" }
 graph-api = { path = "../graph-api" }

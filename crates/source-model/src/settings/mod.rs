@@ -5,7 +5,7 @@ use extract_extensions::extract_extensions;
 use extract_pattern_list::extract_pattern_list;
 use source_data::JsonKind;
 
-use source_data::ParsedConfig;
+use shared_model::ParsedConfig;
 
 mod config_property;
 mod config_warning;
@@ -36,7 +36,7 @@ pub fn decode_settings(bytes: &[u8]) -> Option<(ParsedConfig, Vec<String>)> {
     }
     let mut warnings = Vec::new();
     let config = ParsedConfig {
-        scan: source_data::ScanConfig {
+        scan: shared_model::ScanConfig {
             overrides: extract_extensions(&parsed, &mut warnings),
             include_ignored: extract_pattern_list(&parsed, "includeIgnored", &mut warnings),
             exclude: extract_pattern_list(&parsed, "exclude", &mut warnings),

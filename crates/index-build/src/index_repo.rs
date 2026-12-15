@@ -9,7 +9,7 @@ use index_time::epoch_ms;
 use index_types::{IndexOptions, IndexResult};
 use index_data::IndexProgress;
 use index_git::scope_digest;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use store_handle::Store;
 use ::store_kit::StoreError;
 

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use shared::test_repo::{git, TempDir};
 use source_files::*;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use IndexAnswer::{Excluded, Ignored, Indexed, Missing, NotAFile, NotSource, OutsideRoot};
 
 fn write(root: &Path, rel: &str, body: &str) {

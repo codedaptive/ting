@@ -5,9 +5,9 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use ::index_build::index_repo;
-use ::index_search::{store_nodes, NoSearchSink, RecordingSearchSink, SinkCall};
+use {index_search::{store_nodes, NoSearchSink}, search_sink_fake::{RecordingSearchSink, SinkCall}};
 use {index_types::IndexOptions, index_data::{IndexPhase, IndexProgress}};
-use ::search_writer::SearchSink;
+use ::search_sink_api::SearchSink;
 use ::shared::{EdgeKind, Node};
 use ::store_handle::Store;
 
@@ -141,8 +141,8 @@ fn zit_rebuild_enters_during_resolution() {
 
 mod serial;
 use serial::*;
-
 mod progress;
+mod contracts;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     progress::cases(cases);

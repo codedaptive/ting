@@ -32,7 +32,7 @@ pub use index_project::{
     build_project_index, compact_search, discard_project_index, open_hold_search, path_scope_in, settle_search,
     sync_project_index, sync_project_with_store, update_index_error_log, ProjectIndexError, COLD_BUILD_FILES_PER_BATCH,
 };
-pub use index_search::{discard_index, is_sink_warning, store_nodes, NoSearchSink, RecordingSearchSink, SinkCall};
+pub use index_search::{discard_index, is_sink_warning, store_nodes, NoSearchSink};
 pub use index_status::{
     index_state_value, read_index_build_facts, read_index_status_facts, FrameworkChanges, IndexBuildFacts, IndexState,
     IndexStatusFacts, FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,

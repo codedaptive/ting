@@ -1,7 +1,7 @@
 //! `stamp_search`: tell the search sidecar which store content revision it now holds.
 
 use crate::sink_warning::sink_warning;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use graph_api::IndexRead;
 
 /// Inside an open batch, after the store's commits: reads `Store::content_revision` and hands it to `search.stamp`,

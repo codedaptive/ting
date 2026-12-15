@@ -1,6 +1,6 @@
 use repo_state_candidates::{merge_candidates::merge_candidates, whole_tree_candidates::whole_tree_candidates};
 use std::path::Path;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use source_data::SourceStat;
 
 #[test]

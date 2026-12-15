@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+fts-tokens = { path = "../fts-tokens" }
+shared-files = { path = "../shared-files" }
 graph-reader = { path = "../graph-reader" }
 graph-synthesis = { path = "../graph-synthesis" }
 reference-data = { path = "../reference-data" }

@@ -11,14 +11,14 @@ fn library_and_fixtures() {
         let text = "def fixture(): return 1";
         ctx.add_file(path, text);
         let file = serde_json::from_value(json!({"path":path,"language":"python",
-            "contentHash":source_model::hash_content(text),"size":23,"modifiedAt":0,"indexedAt":1,"nodeCount":1}))
+            "contentHash":source_hash::hash_content(text),"size":23,"modifiedAt":0,"indexedAt":1,"nodeCount":1}))
         .unwrap();
         let node = serde_json::from_value(json!({"id":path,"name":"fixture","qualifiedName":"fixture",
             "filePath":path,"kind":"function","language":"python","startLine":1,"endLine":1,
             "startColumn":0,"endColumn":23,"updatedAt":0}))
         .unwrap();
         let edge = serde_json::from_value(json!({"source":format!("file:{path}"),"target":path,
-            "kind":"contains","metadata":{"functionFacts":{"version":index_data::units::FUNCTION_FACTS_VERSION,"public":true,"test":false,
+            "kind":"contains","metadata":{"functionFacts":{"version":shared_model::facts::FUNCTION_FACTS_VERSION,"public":true,"test":false,
             "body":["abc",2],"identifiers":[]}}}))
         .unwrap();
         graph
@@ -45,7 +45,7 @@ fn methods_require_a_visible_owner() {
     let text = "class Api:\n def run(self): pass\nclass _Private:\n def run(self): pass";
     ctx.add_file("src/a.py", text);
     let file = serde_json::from_value(json!({"path":"src/a.py","language":"python",
-        "contentHash":source_model::hash_content(text),"size":text.len(),"modifiedAt":0,"indexedAt":1,"nodeCount":2}))
+        "contentHash":source_hash::hash_content(text),"size":text.len(),"modifiedAt":0,"indexedAt":1,"nodeCount":2}))
     .unwrap();
     let mut nodes = vec![];
     let mut edges = vec![];
@@ -58,7 +58,7 @@ fn methods_require_a_visible_owner() {
         );
         edges.push(
             serde_json::from_value(json!({"source":"file:src/a.py","target":id,
-            "kind":"contains","metadata":{"functionFacts":{"version":index_data::units::FUNCTION_FACTS_VERSION,"public":false,"test":false,"identifiers":[]}}}))
+            "kind":"contains","metadata":{"functionFacts":{"version":shared_model::facts::FUNCTION_FACTS_VERSION,"public":false,"test":false,"identifiers":[]}}}))
             .unwrap(),
         );
     }
@@ -83,7 +83,7 @@ fn old_facts_need_a_rebuild() {
         let src = "def f(): return run()";
         ctx.add_file(&path, src);
         let file = serde_json::from_value(json!({"path":path,"language":"python",
-            "contentHash":source_model::hash_content(src),"size":src.len(),"modifiedAt":0,"indexedAt":1,"nodeCount":1}))
+            "contentHash":source_hash::hash_content(src),"size":src.len(),"modifiedAt":0,"indexedAt":1,"nodeCount":1}))
         .unwrap();
         let node = serde_json::from_value(json!({"id":path,"name":"f","qualifiedName":"f",
             "filePath":path,"kind":"function","language":"python","startLine":1,"endLine":1,
@@ -113,9 +113,9 @@ fn python_imports_and_folders() {
         let text = imports.join("\n");
         ctx.add_file(path, &text);
         let file = serde_json::from_value(json!({"path":path,"language":"python",
-            "contentHash":source_model::hash_content(&text),"size":text.len(),"modifiedAt":0,"indexedAt":1,"nodeCount":0}))
+            "contentHash":source_hash::hash_content(&text),"size":text.len(),"modifiedAt":0,"indexedAt":1,"nodeCount":0}))
         .unwrap();
-        let mut facts = index_data::units::FileFacts::default();
+        let mut facts = shared_model::facts::FileFacts::default();
         facts.imports = imports.iter().enumerate().map(|(i,s)| (i as u32+1,s.to_string(),true)).collect();
         let edge = serde_json::from_value(json!({"source":format!("file:{path}"),"target":path,
             "kind":"contains","metadata":{"fileFacts":facts}})).unwrap();

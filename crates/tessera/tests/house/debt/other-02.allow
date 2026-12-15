@@ -1,0 +1,10 @@
+implementation watch-sync-store normal logic index-sync | src/sync_with_store.rs uses SyncResult from a separate logic crate.
+implementation watch-sync-store normal logic index-types | src/sync_with_store.rs uses IndexOptions from a separate logic crate.
+implementation watch-sync-store normal interface search-sink-api | src/sync_with_store.rs uses SearchSink from a separate contract.
+implementation watch-sync-store normal implementation store-handle | src/sync_with_store.rs uses Store directly. The adapter is still wired here.
+logic watcher normal logic watcher-scope | Facade exports watcher-scope until its callers move.
+implementation watcher-events normal implementation shared-git | src/watch_state_tick.rs uses default_vcs directly. The adapter is still wired here.
+implementation watcher-events normal logic watcher-scope | src/watch_state.rs uses EventFilter from a separate logic crate.
+implementation watcher-runtime normal implementation watcher-events | src/lib.rs uses SharedStatus directly. The adapter is still wired here.
+implementation watcher-runtime normal implementation watcher-worker | src/file_watcher.rs uses WorkerMessage directly. The adapter is still wired here.
+implementation watcher-worker normal implementation watcher-events | src/lib.rs uses WatchState directly. The adapter is still wired here.

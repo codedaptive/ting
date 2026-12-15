@@ -110,3 +110,10 @@ fn reads_the_clause_past_comments_and_build_constraints() {
     assert_eq!(go_package_clause("\u{FEFF}package main\n").as_deref(), Some("main"));
     assert_eq!(go_package_clause("// no clause\nfunc x() {}\n"), None);
 }
+
+#[test]
+fn last_segment() {
+    for (path, name) in [("", ""), ("/", ""), ("///", ""), ("a", "a"), ("a/b///", "b"), ("a\\b", "a\\b")] {
+        assert_eq!(posix_basename(path), name);
+    }
+}

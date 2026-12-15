@@ -8,8 +8,9 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+search-sink-api = { path = "../search-sink-api" }
+fts-tokens = { path = "../fts-tokens" }
 store-location = { path = "../store-location" }
-graph-data = { path = "../graph-data" }
 store-wal = { path = "../store-wal" }
 shared-model = { path = "../shared-model" }
 corpus-kit.workspace = true
@@ -17,5 +18,6 @@ persistence-kit.workspace = true
 search-sidecar = { path = "../search-sidecar" }
 
 [dev-dependencies]
+search-sink-api = { path = "../search-sink-api", features = ["contracts"] }
 search-rows = { path = "../search-rows" }
 shared = { path = "../shared", features = ["test-support"] }

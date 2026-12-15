@@ -1,4 +1,5 @@
-use index_data::units::{FileFacts, ImportSite, Units};
+use index_data::units::{ImportSite, Units};
+use shared_model::facts::FileFacts;
 use refactor_units::{bind, folder, python_unit, visible};
 use resolve_base_model::types::ImportMapping;
 use std::collections::BTreeMap;

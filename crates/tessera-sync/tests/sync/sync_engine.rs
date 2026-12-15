@@ -15,9 +15,9 @@ use ::watcher::ChangeSet;
 use ::index_types::IndexOptions;
 use index_data::IndexProgress;
 use ::index_search::NoSearchSink;
-use ::index_search::RecordingSearchSink;
-use ::search_writer::SearchSink;
-use ::index_search::SinkCall;
+use ::search_sink_fake::RecordingSearchSink;
+use ::search_sink_api::SearchSink;
+use ::search_sink_fake::SinkCall;
 use ::index_git::INDEXED_AT_COMMIT_KEY;
 use ::index_git::INDEXED_DIRTY_PATHS_KEY;
 
@@ -122,4 +122,17 @@ mod edits;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     edits::cases(cases);
+}
+
+#[test]
+fn committed_view_contract() {
+    let tree = temp_tree("committed-view-contract");
+    let db = tree.root.join("index.db");
+    let mut sink = CommittedView {
+        calls: RecordingSearchSink::default(),
+        reader: Store::open_writer(&db).unwrap(),
+        seen_at_begin: None,
+    };
+    search_sink_api::contracts::check(&mut sink, &db, false, false, &mut || {});
+    assert_eq!(sink.seen_at_begin, Some(vec![]));
 }

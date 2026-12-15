@@ -8,7 +8,7 @@ use store_handle::Store;
 use ::store_kit::StoreError;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use index_sync::SyncResult;
 
 /// The fork's `sync` without named paths: a whole-tree reconcile against disk, never against git. Discovery lists

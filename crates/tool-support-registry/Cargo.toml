@@ -13,7 +13,6 @@ test-support = ["shared/test-support"]
 [dependencies]
 source-api = { path = "../source-api" }
 graph-data = { path = "../graph-data" }
-root-api = { path = "../root-api" }
 project-roots = { path = "../project-roots" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 tool-protocol = { path = "../tool-protocol" }
@@ -26,6 +25,7 @@ tool-support-folder = { path = "../tool-support-folder" }
 tool-support-savings = { path = "../tool-support-savings" }
 
 [dev-dependencies]
+root-api = { path = "../root-api" }
 graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

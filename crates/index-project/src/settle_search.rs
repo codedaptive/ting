@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use index_search::sink_warning;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use search_writer::SearchWriter;
 
 /// After a build or sync, discard and drop `writer` when `behind`: a sidecar call failed (`is_sink_warning`), or

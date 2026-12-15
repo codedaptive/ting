@@ -1,6 +1,6 @@
 use shared::test_support::TempDir;
 use source_files::scan_directory_with_options;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use std::fs;
 
 #[test]

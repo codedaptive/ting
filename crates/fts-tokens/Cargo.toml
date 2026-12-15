@@ -4,5 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "pure"
+
 [features]
 test-support = []
+
+[dependencies]
+shared-model = { path = "../shared-model" }

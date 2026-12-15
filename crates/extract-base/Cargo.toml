@@ -17,7 +17,6 @@ regex.workspace = true
 serde_json.workspace = true
 shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }
-source-files-limits = { path = "../source-files-limits" }
 source-model = { path = "../source-model" }
 tree-sitter.workspace = true
 

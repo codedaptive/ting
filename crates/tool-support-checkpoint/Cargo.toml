@@ -8,7 +8,6 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true

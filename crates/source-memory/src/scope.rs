@@ -2,7 +2,7 @@ use crate::MemorySource;
 use source_api::SourceLanguage;
 use source_api::{SourceDiscovery, SourceScope};
 use source_data::IndexAnswer;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use source_model::{lexical_path, optional_rules};
 use std::path::Path;
 

@@ -24,6 +24,6 @@ fn empty_and_adjacent_ranges_coalesce_before_formatting() {
 fn fingerprint_uses_utf16_length_and_all_source_bytes() {
     use tool_explore_dedup::file_fingerprint;
     assert!(file_fingerprint("").starts_with("0:"));
-    assert_eq!(file_fingerprint("😀"), format!("2:{}", source_model::hash_content("😀")));
+    assert_eq!(file_fingerprint("😀"), format!("2:{}", source_hash::hash_content("😀")));
     assert_ne!(file_fingerprint("ab"), file_fingerprint("ba"));
 }

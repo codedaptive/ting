@@ -4,8 +4,8 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[dependencies]
-source-data = { path = "../source-data" }
+[package.metadata.ting]
+kind = "pure"
 
-[dev-dependencies]
+[dependencies]
 shared-model = { path = "../shared-model" }

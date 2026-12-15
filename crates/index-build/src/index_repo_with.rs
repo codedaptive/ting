@@ -11,7 +11,7 @@ use crate::index_seams::IndexSeams;
 use crate::rebuild_search_beside::rebuild_search_beside;
 use crate::scan_index_paths::scan_index_paths;
 use extract_base_context::ExtractCancel;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use ::source_data::ScanSkipStats;
 use store_handle::Store;
 use ::store_kit::StoreError;

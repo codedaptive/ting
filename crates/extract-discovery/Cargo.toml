@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 source-files-ignore = { path = "../source-files-ignore" }
 source-files-git = { path = "../source-files-git" }
 serde_json.workspace = true

@@ -1,0 +1,130 @@
+depth resolve-framework-sveltekit-router 4 | resolve-framework-route-table -> resolve-framework-href -> resolve-base-model -> shared-model
+depth resolve-framework-swift 9 | resolve-visibility -> resolve-literal-holder -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-frameworks 10 | resolve-framework-aspnet -> resolve-visibility -> resolve-literal-holder -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-gates 10 | resolve-filters -> resolve-visibility -> resolve-literal-holder -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-go-calls 8 | resolve-go-values -> resolve-local-types -> resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-go-implements 5 | resolve-go-qualifiers -> resolve-go-memo -> resolve-go-packages -> resolve-base-model -> shared-model
+depth resolve-go-packages 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-go-values 7 | resolve-local-types -> resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-import-scope 7 | resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-interface 6 | resolve-go-implements -> resolve-go-qualifiers -> resolve-go-memo -> resolve-go-packages -> resolve-base-model -> shared-model
+depth resolve-java-scope 4 | resolve-name-memo -> resolve-base-modules -> index-data -> shared-model
+depth resolve-javascript 7 | resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-js-bindings 5 | resolve-js-code-binds-name -> resolve-framework-object-literal -> resolve-framework-syntax -> resolve-base-model -> shared-model
+depth resolve-js-code-binds-name 4 | resolve-framework-object-literal -> resolve-framework-syntax -> resolve-base-model -> shared-model
+depth resolve-jsx-tags 10 | resolve-jsx-files -> resolve-react-components -> resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-jvm-receiver 6 | resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-local-types 6 | resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-lua 6 | resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-lua-receiver 7 | resolve-lua -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-matching 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-method-guesses 4 | resolve-class-calls -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-method-on-type 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-method-owners 5 | resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-mybatis 4 | resolve-synthesis-graph -> graph-api -> graph-data -> shared-model
+depth resolve-name-memo 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-objc 9 | resolve-visibility -> resolve-literal-holder -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-pascal-calls 7 | resolve-pascal-types -> resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-pascal-form 4 | resolve-synthesis-graph -> graph-api -> graph-data -> shared-model
+depth resolve-pascal-parenless 8 | resolve-pascal-calls -> resolve-pascal-types -> resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-paths 7 | resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-php-receiver 8 | resolve-php -> resolve-local-types -> resolve-method-owners -> resolve-swift-call-shape -> resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-python-attributes 13 | resolve-python-methods -> resolve-python-globals -> resolve-python-builtins -> resolve-python-classes -> resolve-python-module-scope -> resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-python-builtins 10 | resolve-python-classes -> resolve-python-module-scope -> resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-python-globals 11 | resolve-python-builtins -> resolve-python-classes -> resolve-python-module-scope -> resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-qualified 5 | resolve-go-qualifiers -> resolve-go-memo -> resolve-go-packages -> resolve-base-model -> shared-model
+depth resolve-react-components 8 | resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-react-loaders 6 | resolve-react-scopes -> resolve-react-bindings -> resolve-framework-object-literal -> resolve-framework-syntax -> resolve-base-model -> shared-model
+depth resolve-receiver 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-receiver-patterns 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-receiver-words 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-resolver-pool 4 | resolve-merge-chunks -> resolve-store-results -> graph-data -> shared-model
+depth resolve-ruby-scope 4 | resolve-receiver -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-rust-call-shape 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-rust-context 4 | resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-rust-impls 5 | resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-rust-modules 6 | resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-rust-receivers 15 | resolve-rust-values -> resolve-rust-dispatch -> resolve-rust-calls -> resolve-rust-type-lookup -> resolve-rust-lookup -> resolve-rust-types -> resolve-rust-scope -> resolve-rust-items -> resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-rust-roots 5 | resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-rust-type-lookup 11 | resolve-rust-lookup -> resolve-rust-types -> resolve-rust-scope -> resolve-rust-items -> resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-rust-types 9 | resolve-rust-scope -> resolve-rust-items -> resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-scala-scope 4 | resolve-name-memo -> resolve-base-modules -> index-data -> shared-model
+depth resolve-store-driver 17 | resolve-driver -> resolve-rust-receivers -> resolve-rust-values -> resolve-rust-dispatch -> resolve-rust-calls -> resolve-rust-type-lookup -> resolve-rust-lookup -> resolve-rust-types -> resolve-rust-scope -> resolve-rust-items -> resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-store-parallel 18 | resolve-store-driver -> resolve-driver -> resolve-rust-receivers -> resolve-rust-values -> resolve-rust-dispatch -> resolve-rust-calls -> resolve-rust-type-lookup -> resolve-rust-lookup -> resolve-rust-types -> resolve-rust-scope -> resolve-rust-items -> resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth resolve-sveltekit 5 | resolve-framework-sveltekit-router -> resolve-framework-route-table -> resolve-framework-href -> resolve-base-model -> shared-model
+depth resolve-swift-call-shape 4 | resolve-member-types -> resolve-receiver-patterns -> resolve-base-model -> shared-model
+depth resolve-swift-calls 8 | extract -> extract-language -> extract-markup -> extract-walkers -> extract-arkts -> extract-base -> extract-base-context -> extract-base-positions
+depth resolve-swift-labels 9 | resolve-visibility -> resolve-literal-holder -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-swift-paths 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth resolve-synthesis 11 | resolve-jsx-tags -> resolve-jsx-files -> resolve-react-components -> resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-synthesis-graph 4 | graph-memory -> graph-api -> graph-data -> shared-model
+depth resolve-test-request 4 | resolve-framework-object-literal -> resolve-framework-syntax -> resolve-base-model -> shared-model
+depth resolve-ts-declarations 7 | resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-ts-fields 8 | resolve-import-scope -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-vbnet 6 | resolve-vbnet-receiver -> resolve-vbnet-binding -> resolve-vbnet-source -> resolve-vbnet-kinds -> resolve-base-model -> shared-model
+depth resolve-visibility 8 | resolve-literal-holder -> resolve-base-resolver -> resolve-base-paths-import -> resolve-base-config -> resolve-base-aliases -> resolve-base-jsonc -> resolve-base-model -> shared-model
+depth resolve-written-receiver 4 | resolve-language-fake -> resolve-language-api -> resolve-base-model -> shared-model
+depth savings-fake 4 | tool-protocol -> graph-api -> graph-data -> shared-model
+depth search-catalog 4 | graph-memory -> graph-api -> graph-data -> shared-model
+depth search-rank 4 | search-catalog -> graph-api -> graph-data -> shared-model
+depth search-reader 6 | search-writer -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth search-writer 5 | store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth server-builder-fake 4 | server-builder-api -> builder-protocol -> index-data -> shared-model
+depth server-core-allowlist 4 | tool-protocol -> graph-api -> graph-data -> shared-model
+depth server-core-projects 7 | store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-core-tools 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth server-host-builder 24 | builder-process-client -> builder-layers -> builder-registry -> builder-seed -> builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-control 22 | builder-registry -> builder-seed -> builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-daemon 24 | server-host-housekeeping -> server-host-pinned -> builder-registry -> builder-seed -> builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-housekeeping 23 | server-host-pinned -> builder-registry -> builder-seed -> builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-launch 19 | host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-maintenance 5 | server-builder-fake -> server-builder-api -> builder-protocol -> index-data -> shared-model
+depth server-host-pinned 22 | builder-registry -> builder-seed -> builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-session 20 | builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-host-transport 21 | server-host-session -> builder-folder -> host-lock -> host-lock-rebuild -> host-lock-writer -> host-lock-index -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth server-savings 4 | tool-protocol -> graph-api -> graph-data -> shared-model
+depth server-tool-fake 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth source-files 4 | source-files-git -> source-files-ignore -> source-model -> shared-files
+depth store 14 | store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-bm25 7 | store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-connection 6 | store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-counts 9 | store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-handle 10 | store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-jobs 9 | store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-location 7 | store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-overlay 13 | store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-synthesis 9 | store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth store-wal 4 | store-kit -> store-row -> graph-data -> shared-model
+depth tool-blast-handler 13 | tool-blast-render -> tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-blast-radius 9 | tool-blast-seeds -> tool-support-diff -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-blast-render 12 | tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-blast-seeds 8 | tool-support-diff -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-changed 11 | tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-explore-adaptive 12 | tool-explore-parts -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-boundaries 9 | tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-budget 10 | tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-clusters 12 | tool-explore-parts -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-controller 14 | tool-explore-render -> tool-explore-adaptive -> tool-explore-parts -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-delivery 12 | tool-explore-summary -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-dynamic 7 | search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-flow 8 | tool-explore-guards -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-gather 6 | tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-explore-guards 7 | search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-narrative 10 | tool-explore-boundaries -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-notes 9 | tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-parts 12 | explore-render-fixtures -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-rank 9 | tool-explore-flow -> tool-explore-guards -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-registry 15 | tool-explore-controller -> tool-explore-render -> tool-explore-adaptive -> tool-explore-parts -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-render 13 | tool-explore-adaptive -> tool-explore-parts -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-retrieval 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-explore-snapshot 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-explore-source 8 | tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-explore-summary 12 | explore-render-fixtures -> tool-explore-budget -> tool-explore-notes -> tool-explore-source -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-grep-handler 13 | tool-grep-query -> tool-grep-render -> tool-grep-index -> tool-support-grep -> tool-support-hits -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-grep-index 10 | tool-support-grep -> tool-support-hits -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-grep-query 12 | tool-grep-render -> tool-grep-index -> tool-support-grep -> tool-support-hits -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-grep-render 12 | tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-nav-calls 13 | tool-nav-json -> tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-nav-files 17 | tool-support-project -> graph-store -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-nav-impact 13 | tool-nav-json -> tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-nav-json 12 | tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model

@@ -10,7 +10,7 @@ use ::store_kit::StoreError;
 use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use index_sync::SyncResult;
 
 /// The fork's `sync` with scoped paths (the watcher's fast path): the paths `changes` names, added, changed and

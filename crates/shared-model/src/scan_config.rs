@@ -1,6 +1,6 @@
 //! `ScanConfig`: the project settings discovery takes.
 
-use shared_model::Language;
+use crate::Language;
 use std::collections::HashMap;
 
 /// The parts of a project's `ccting.json` discovery reads, passed in by the caller (loading the file is not

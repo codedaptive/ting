@@ -1,0 +1,54 @@
+depth tool-nav-search 12 | tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-node-details 17 | graph -> graph-store -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-node-file 12 | tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-node-handler 18 | tool-node-details -> graph -> graph-store -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-find 8 | tool-support-diff -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-freshness 8 | tool-support-diff -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-graph 4 | tool-orphans-parse -> extract-base -> extract-base-context -> extract-base-positions
+depth tool-orphans-handler 11 | tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-orphans-inline-check 17 | graph -> graph-store -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-io 10 | tool-support-grep -> tool-support-hits -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-orphaned-by 9 | tool-orphans-find -> tool-support-diff -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-reachable 9 | tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-orphans-references 9 | tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-orphans-render 8 | tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-orphans-rules 5 | tool-orphans-graph -> tool-orphans-parse -> extract-base -> extract-base-context -> extract-base-positions
+depth tool-orphans-run 9 | tool-orphans-find -> tool-support-diff -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-orphans-store 4 | tool-support-edges -> blast-store-api -> graph-data -> shared-model
+depth tool-orphans-verdict 8 | extract -> extract-language -> extract-markup -> extract-walkers -> extract-arkts -> extract-base -> extract-base-context -> extract-base-positions
+depth tool-parse-check-paths 11 | tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-parse-check-syntax 11 | tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-protocol 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-status-facts 16 | repo-state-freshness -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-status-report 17 | tool-status-facts -> repo-state-freshness -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-support-answers 8 | tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-arguments 4 | tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-checkpoint 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-support-completeness 6 | tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-diff 7 | search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-support-edges 4 | graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-support-focus 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-support-folder 5 | project-fake -> graph-memory -> graph-api -> graph-data -> shared-model
+depth tool-support-grep 9 | tool-support-hits -> tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-support-hits 8 | tool-support-text -> search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-support-lookup 5 | graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-project 16 | graph-store -> store -> store-overlay -> store-merge -> store-shadow -> store-handle -> store-jobs -> store-writes -> store-bm25 -> store-connection -> store-revisions -> store-query -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-support-registry 10 | tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-revision 5 | tool-support-checkpoint -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-savings 9 | tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-state 7 | tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-symbols 10 | tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-support-text 7 | search -> search-reader -> store-location -> store-kit -> store-row -> graph-data -> shared-model
+depth tool-support-xiu 8 | tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-suspects-handler 14 | tool-suspects-report -> tool-suspects-rank -> tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-suspects-rank 12 | tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-suspects-report 13 | tool-suspects-rank -> tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-suspects-store 13 | tool-suspects-rank -> tool-support -> tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth tool-symbol 11 | tool-support-registry -> tool-support-savings -> tool-support-answers -> tool-support-state -> tool-support-completeness -> tool-support-lookup -> graph-lookup -> tool-protocol -> graph-api -> graph-data -> shared-model
+depth watch-sync-driver 10 | watch-sync-driver -> watcher-runtime -> watcher-worker -> watcher-events -> watcher-scope -> source-files -> source-files-git -> source-files-ignore -> source-model -> shared-files
+depth watch-sync-hooks 4 | watch-sync-schedule -> watch-sync-errors -> graph-data -> shared-model
+depth watch-sync-store 20 | index-engine -> index-resolution -> resolve-store-driver -> resolve-driver -> resolve-rust-receivers -> resolve-rust-values -> resolve-rust-dispatch -> resolve-rust-calls -> resolve-rust-type-lookup -> resolve-rust-lookup -> resolve-rust-types -> resolve-rust-scope -> resolve-rust-items -> resolve-rust-modules -> resolve-rust-roots -> resolve-rust-context -> resolve-rust-uses -> resolve-rust-tokens -> strip-comments -> strip-comments-languages
+depth watcher-events 6 | watcher-scope -> source-files -> source-files-git -> source-files-ignore -> source-model -> shared-files
+depth watcher-runtime 8 | watcher-worker -> watcher-events -> watcher-scope -> source-files -> source-files-git -> source-files-ignore -> source-model -> shared-files
+depth watcher-scope 5 | source-files -> source-files-git -> source-files-ignore -> source-model -> shared-files
+depth watcher-worker 7 | watcher-events -> watcher-scope -> source-files -> source-files-git -> source-files-ignore -> source-model -> shared-files

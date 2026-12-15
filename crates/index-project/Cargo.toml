@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+search-sink-api = { path = "../search-sink-api" }
 source-api = { path = "../source-api" }
 search-sidecar = { path = "../search-sidecar" }
 search-writer = { path = "../search-writer" }

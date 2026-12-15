@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 
 use crate::collect_included_files::collect_included_files;
 use crate::count_unheld_ignored::count_unheld_ignored;
-use source_data::{ScanConfig, ScanSkipStats, UniquePaths};
+use source_data::{ScanSkipStats, UniquePaths};
+use shared_model::ScanConfig;
 use source_model::tally_skip;
 use shared_files::GitignoreRules;
 use ccvcslib::Vcs;

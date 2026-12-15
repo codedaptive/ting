@@ -2,7 +2,7 @@
 
 use crate::rebuild_search::rebuild_search;
 use crate::sink_warning::sink_warning;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use graph_api::IndexRead;
 
 /// Run when the builder opens the sidecar of `store`'s index: keeps it only when its stamp (`SearchSink::stamped`)

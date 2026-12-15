@@ -1,5 +1,6 @@
 //! Bind recorded imports, including those inside a function, in search-path order.
-use index_data::units::{FileFacts, Units};
+use index_data::units::Units;
+use shared_model::facts::FileFacts;
 use resolve_base_model::types::ImportMapping;
 use index_data::units::ImportSite;
 use std::collections::BTreeMap;

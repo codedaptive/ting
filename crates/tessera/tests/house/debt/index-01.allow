@@ -1,0 +1,107 @@
+logic index normal logic index-build | Facade exports index-build until its callers move.
+logic index normal logic index-changes | Facade exports index-changes until its callers move.
+logic index normal logic index-engine | Facade exports index-engine until its callers move.
+logic index normal logic index-extract | Facade exports index-extract until its callers move.
+logic index normal logic index-frameworks | Facade exports index-frameworks until its callers move.
+logic index normal logic index-git | Facade exports index-git until its callers move.
+logic index normal logic index-hooks | Facade exports index-hooks until its callers move.
+logic index normal logic index-search | Facade exports index-search until its callers move.
+logic index normal logic index-status | Facade exports index-status until its callers move.
+logic index normal logic index-sync | Facade exports index-sync until its callers move.
+logic index normal logic index-types | Facade exports index-types until its callers move.
+logic index normal logic index-workers | Facade exports index-workers until its callers move.
+logic index-build normal logic extract-language | src/index_seams_default.rs uses extract_language_source_with from a separate logic crate.
+logic index-build normal logic index-extract | src/index_repo_with.rs uses IndexPoolEvents from a separate logic crate.
+logic index-build normal logic index-frameworks | src/index_repo_with.rs uses detect_framework_names_stamped from a separate logic crate.
+logic index-build normal logic index-git | src/index_repo.rs uses scope_digest from a separate logic crate.
+logic index-build normal logic index-resolution | src/link.rs uses link_and_prune from a separate logic crate.
+logic index-build normal logic index-search | src/engine_test_support.rs uses NoSearchSink from a separate logic crate.
+logic index-build normal logic index-stamps | src/index_repo_with.rs uses finish_index_build from a separate logic crate.
+logic index-build normal logic index-status | src/index_repo_with.rs uses index_state_value from a separate logic crate.
+logic index-build normal logic index-types | src/engine_test_support.rs uses IndexOptions from a separate logic crate.
+logic index-build normal logic index-workers | src/index_repo_with.rs uses run_watched_pool from a separate logic crate.
+logic index-build normal logic resolve-frameworks | src/index_seams_default.rs uses extract_frameworks from a separate logic crate.
+logic index-changes normal logic index-workers | src/reconcile.rs uses run_extraction_pool from a separate logic crate.
+logic index-changes normal logic repo-state-candidates | src/classify_path.rs uses path_change from a separate logic crate.
+data index-data normal data shared-model | src/index_result.rs uses ExtractionError as part of a shared record.
+logic index-engine normal logic extract-language | src/run_sync.rs uses extract_language_source_with from a separate logic crate.
+logic index-engine normal logic index-changes | src/run_sync.rs uses reconcile from a separate logic crate.
+logic index-engine normal logic index-extract | src/run_sync.rs uses extract_one from a separate logic crate.
+logic index-engine normal logic index-frameworks | src/run_sync.rs uses frameworks_named from a separate logic crate.
+logic index-engine normal logic index-git | src/finish_sync.rs uses finish_git_index_state from a separate logic crate.
+logic index-engine normal logic index-rebind | src/run_sync.rs uses definition_delta from a separate logic crate.
+logic index-engine normal logic index-replacement | src/run_sync.rs uses reextract from a separate logic crate.
+logic index-engine normal logic index-resolution | src/run_sync.rs uses resolve_scoped_step from a separate logic crate.
+logic index-engine normal logic index-search | src/run_sync.rs uses notify_search from a separate logic crate.
+logic index-engine normal logic index-stamps | src/finish_sync.rs uses NOT_INDEXED_REMOVED_KEYS from a separate logic crate.
+logic index-engine normal logic index-status | src/owned_index_state.rs uses close_index_state from a separate logic crate.
+logic index-engine normal logic index-sync | src/finish_sync.rs uses SyncRun from a separate logic crate.
+logic index-engine normal logic index-types | src/run_sync.rs uses pool_shape from a separate logic crate.
+logic index-engine normal logic repo-state-candidates | src/sync_paths_counted.rs uses sync_candidate from a separate logic crate.
+logic index-engine normal logic resolve-base-snapshot | src/finish_sync.rs uses resolved_module_config_snapshot from a separate logic crate.
+logic index-engine normal logic resolve-frameworks | src/run_sync.rs uses extract_frameworks from a separate logic crate.
+logic index-engine normal logic resolve-synthesis | src/run_sync.rs uses refresh_synthesis from a separate logic crate.
+logic index-engine normal logic resolve-synthesis-graph | src/run_sync.rs uses SYNTHESIS_PENDING_KEY from a separate logic crate.
+logic index-extract normal logic extract-base | src/extract_one.rs uses KernelError from a separate logic crate.
+logic index-frameworks normal logic resolve-frameworks | src/detection_context_framework_names.rs uses FrameworkRegistry from a separate logic crate.
+implementation index-overlay normal interface graph-api | src/base_claim.rs uses OverlayBase from a separate contract.
+implementation index-overlay normal logic index-changes | src/fold_start.rs uses heal_zero_node_rows from a separate logic crate.
+implementation index-overlay normal logic index-engine | src/sync_overlay.rs uses sync_paths from a separate logic crate.
+implementation index-overlay normal logic index-git | src/base_claim.rs uses INDEXED_AT_COMMIT_KEY from a separate logic crate.
+implementation index-overlay normal implementation index-project | src/fold_in.rs uses settle_search directly. The adapter is still wired here.
+implementation index-overlay normal logic index-search | src/fold_in.rs uses rebuild_search from a separate logic crate.
+implementation index-overlay normal logic index-stamps | src/fold_stamp.rs uses NOT_INDEXED_REMOVED_KEYS from a separate logic crate.
+implementation index-overlay normal logic index-status | src/fold_stamp.rs uses close_index_state from a separate logic crate.
+implementation index-overlay normal logic index-sync | src/build_overlay.rs uses SyncResult from a separate logic crate.
+implementation index-overlay normal logic index-types | src/build_overlay.rs uses IndexOptions from a separate logic crate.
+implementation index-overlay normal implementation search-writer | src/fold_in.rs uses SearchWriter directly. The adapter is still wired here.
+implementation index-overlay normal interface source-api | src/scope_changes.rs uses SourceDiscovery from a separate contract.
+implementation index-overlay normal implementation source-files | src/fold_in.rs uses env_index_folder directly. The adapter is still wired here.
+implementation index-overlay normal implementation store-handle | src/build_overlay.rs uses Store directly. The adapter is still wired here.
+implementation index-overlay normal implementation store-kit | src/fold_in.rs uses StoreError directly. The adapter is still wired here.
+implementation index-overlay normal implementation store-overlay | src/build_overlay.rs uses LayeredStore directly. The adapter is still wired here.
+implementation index-overlay normal implementation store-schema | src/build_overlay.rs uses BASE_CONTENT_REVISION_KEY directly. The adapter is still wired here.
+implementation index-overlay normal logic watcher-scope | src/fold_start.rs uses is_in_data_folder from a separate logic crate.
+implementation index-pool-memory normal interface index-clock-api | src/lib.rs uses PoolClock from a separate contract.
+implementation index-project normal logic index-build | src/build_project_index.rs uses index_repo from a separate logic crate.
+implementation index-project normal logic index-changes | src/path_scope_in.rs uses ScopeVerdict from a separate logic crate.
+implementation index-project normal logic index-engine | src/sync_project_with_store_counted.rs uses sync_paths_counted from a separate logic crate.
+implementation index-project normal logic index-git | src/build_project_index.rs uses scope_digest from a separate logic crate.
+implementation index-project normal logic index-search | src/build_project_index.rs uses is_sink_warning from a separate logic crate.
+implementation index-project normal logic index-sync | src/sync_project_index.rs uses SyncResult from a separate logic crate.
+implementation index-project normal logic index-types | src/build_project_index.rs uses IndexOptions from a separate logic crate.
+implementation index-project normal implementation search-sidecar | src/open_hold_search.rs uses search_sidecar_path directly. The adapter is still wired here.
+implementation index-project normal interface search-sink-api | src/build_project_index.rs uses SearchSink from a separate contract.
+implementation index-project normal implementation search-writer | src/build_project_index.rs uses SearchWriter directly. The adapter is still wired here.
+implementation index-project normal interface source-api | src/path_scope_in.rs uses SourceIgnore from a separate contract.
+implementation index-project normal implementation source-files | src/path_scope_in.rs uses DiskSource directly. The adapter is still wired here.
+implementation index-project normal implementation store-handle | src/build_project_index.rs uses Store directly. The adapter is still wired here.
+implementation index-project normal implementation store-kit | src/project_index_error.rs uses StoreError directly. The adapter is still wired here.
+implementation index-project normal implementation store-location | src/discard_project_index.rs uses remove_database_files directly. The adapter is still wired here.
+implementation index-project normal logic watcher-scope | src/build_project_index.rs uses project_index from a separate logic crate.
+logic index-rebind normal logic index-sync | src/module_config_step.rs uses open_synthesis from a separate logic crate.
+logic index-rebind normal logic index-types | src/rebind_step.rs uses IndexResult from a separate logic crate.
+logic index-rebind normal logic resolve-base-resurrect | src/plan_rebind.rs uses resurrect_ref_from_dropped_edge from a separate logic crate.
+logic index-rebind normal logic resolve-base-snapshot | src/module_config_step.rs uses changed_module_configs from a separate logic crate.
+logic index-rebind normal logic resolve-const-alias | src/delta_opens_synthesis.rs uses alias_may_name from a separate logic crate.
+logic index-rebind normal logic resolve-jsx-candidates | src/delta_opens_synthesis.rs uses is_jsx_child_candidate from a separate logic crate.
+logic index-rebind normal logic resolve-synthesis-graph | src/module_config_step.rs uses SYNTHESIS_PENDING_KEY from a separate logic crate.
+logic index-replacement normal logic index-extract | src/prepare_replacement.rs uses FileBundle from a separate logic crate.
+logic index-replacement normal logic index-sync | src/reextract.rs uses check_synthesis from a separate logic crate.
+logic index-replacement normal logic index-types | src/reextract.rs uses with_cancel_mirror from a separate logic crate.
+logic index-replacement normal logic index-workers | src/reextract.rs uses run_extraction_pool from a separate logic crate.
+logic index-replacement normal logic resolve-base-resurrect | src/reattach_edges.rs uses resurrect_ref_from_dropped_edge from a separate logic crate.
+logic index-resolution normal logic index-types | src/link_and_prune.rs uses IndexResult from a separate logic crate.
+logic index-resolution normal logic resolve-base-resolver | src/resolve_scoped_step.rs uses JsImportResolver from a separate logic crate.
+logic index-resolution normal logic resolve-store-driver | src/parallel_resolve_for.rs uses ParallelResolve from a separate logic crate.
+logic index-resolution normal logic resolve-synthesis | src/link_and_prune.rs uses synthesize_store from a separate logic crate.
+logic index-resolution normal logic resolve-synthesis-graph | src/link_and_prune.rs uses SYNTHESIS_PENDING_KEY from a separate logic crate.
+logic index-stamps normal logic index-frameworks | src/stamp_frameworks.rs uses stat_markers from a separate logic crate.
+logic index-stamps normal logic index-git | src/finish_index_build.rs uses finish_git_index_state from a separate logic crate.
+logic index-stamps normal logic index-status | src/stamp_index_state.rs uses index_state_value from a separate logic crate.
+logic index-stamps normal logic resolve-base-snapshot | src/stamp_module_config_snapshot.rs uses resolved_module_config_snapshot from a separate logic crate.
+logic index-status normal logic index-frameworks | src/read_index_status_facts.rs uses DetectionContext from a separate logic crate.
+logic index-status normal logic index-git | src/read_index_build_facts.rs uses INDEXED_WITH_EXTRACTION_VERSION_KEY from a separate logic crate.
+logic index-sync normal logic index-types | src/sync_run.rs uses IndexOptions from a separate logic crate.
+logic index-sync normal logic resolve-synthesis | src/check_synthesis.rs uses file_opens_synthesis from a separate logic crate.
+logic index-sync normal logic resolve-synthesis-graph | src/check_synthesis.rs uses SYNTHESIS_PENDING_KEY from a separate logic crate.

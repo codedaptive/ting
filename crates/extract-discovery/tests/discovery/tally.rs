@@ -1,4 +1,4 @@
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use crate::scan_stats_support::{
     assert_progress_matches, git_tree, plain_tree, scan, scan_both, scan_with, sorted, tally, write_bytes,
 };

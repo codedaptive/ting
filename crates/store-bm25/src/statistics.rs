@@ -1,5 +1,5 @@
 use crate::count_net_of_shadowed;
-use graph_data::node_search_tokens;
+use fts_tokens::node_search_tokens;
 use graph_data::SearchTotals;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;

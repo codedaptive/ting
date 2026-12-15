@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use crate::WatchProbe;
 
 /// The fork's `WatchOptions`, without the sync callbacks: the watcher syncs nothing, it hands change sets on.

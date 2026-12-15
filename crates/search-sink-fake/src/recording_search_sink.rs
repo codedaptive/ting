@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use crate::sink_call::SinkCall;
 use shared_model::Node;
 

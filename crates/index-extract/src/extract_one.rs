@@ -14,7 +14,7 @@ use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
 use extract_base::KernelError;
 use source_api::SourceAccess;
-use ::source_model::indexed_text;
+use ::source_hash::indexed_text;
 use ::source_model::size_exceeded_error;
 use resolve_framework_api::FrameworkExtractionResult;
 use shared_model::ExtractionResult;

@@ -1,6 +1,7 @@
 //! Turn a source file into a bundle of rows and write bundles in batches.
 
 mod append_frameworks;
+mod build_file_record;
 mod count_bundle;
 mod extract_one;
 mod file_bundle;

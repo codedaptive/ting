@@ -33,7 +33,7 @@ use std::path::{Path, PathBuf};
 
 fn indexed_file(path: &str, language: Language, source: &str) -> FileRecord {
     let mut file = file_record(path, language, 1);
-    file.content_hash = ::source_model::hash_content(source);
+    file.content_hash = ::source_hash::hash_content(source);
     file.size = source.len() as u64;
     file
 }

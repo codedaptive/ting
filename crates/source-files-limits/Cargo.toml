@@ -8,9 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
-tree-sitter.workspace = true
 source-data = { path = "../source-data" }
-source-model = { path = "../source-model" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
@@ -18,7 +16,6 @@ libc.workspace = true
 [dev-dependencies]
 shared = { path = "../shared" }
 source-files-limits = { path = ".", features = ["test-support"] }
-tree-sitter-rust.workspace = true
 
 [features]
 test-support = []

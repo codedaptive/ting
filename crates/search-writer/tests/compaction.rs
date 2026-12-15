@@ -53,7 +53,7 @@ fn retired_rows_count_toward_the_bound() {
 #[test]
 fn a_large_rebuild_reports_progress_before_publishing_the_base() {
     use search_sidecar::{base_path, search_sidecar_path};
-    use search_writer::SearchSink;
+    use search_sink_api::SearchSink;
     let dir = TempDir::new("rebuild-progress");
     let db = dir.join(DATABASE_FILENAME);
     let base = base_path(&search_sidecar_path(&db), 1);

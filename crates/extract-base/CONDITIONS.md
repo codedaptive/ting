@@ -81,3 +81,7 @@ See also [extraction cases](CONDITIONS-extraction.md), [parsing and scripts](CON
 - `ExtractorContext::create_node` — a missing property name leaves its sibling intact: tests/members.rs::missing_php_property_name_does_not_swallow_its_sibling
 - `ExtractorContext::visit_from_hook` — only selected children reach declaration dispatch and own their calls: tests/imports/hooks.rs::a_hook_can_select_one_declaration_for_default_dispatch
 - A native walk runs the shared walker contract and stops on cancellation: tests/language.rs::native_walker_contract
+
+- parse_within_budget cancels an expired parse → tests/budgets.rs::leaves_the_parser_usable_after_giving_up
+- parse_within_budget resets the parser for a successful retry → tests/budgets.rs::leaves_the_parser_usable_after_giving_up
+- parse_timeout_ms passes the environment value to the timeout policy → tests/budgets.rs::environment_selects_the_timeout

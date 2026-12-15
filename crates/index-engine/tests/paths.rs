@@ -1,6 +1,6 @@
 use index_build::engine_test_support::{built, put};
 use index_engine::sync_paths;
-use index_search::{RecordingSearchSink, SinkCall};
+use search_sink_fake::{RecordingSearchSink, SinkCall};
 use index_types::IndexOptions;
 use shared_model::FileRecord;
 use store_handle::Store;
@@ -41,9 +41,9 @@ fn only_the_named_files_that_changed_are_extracted_again() {
 fn a_named_file_the_project_now_excludes_leaves_the_index() {
     let (root, store) = built("sync-paths-excluded", &files());
     let options = IndexOptions {
-        scan: Some(::source_data::ScanConfig {
+        scan: Some(::shared_model::ScanConfig {
             exclude: vec!["b.rs".into()],
-            ..::source_data::ScanConfig::default()
+            ..::shared_model::ScanConfig::default()
         }),
         resolve_workers: Some(2),
         ..Default::default()

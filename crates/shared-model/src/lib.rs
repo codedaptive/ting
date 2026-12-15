@@ -36,3 +36,14 @@ pub use reference_kind::ReferenceKind;
 pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use visibility::Visibility;
+
+mod parsed_config;
+mod scan_config;
+mod scan_config_default;
+pub use parsed_config::ParsedConfig;
+pub use scan_config::ScanConfig;
+
+/// Folder used when no valid index directory is configured.
+pub const DEFAULT_INDEX_FOLDER: &str = ".ccting";
+
+pub mod facts;

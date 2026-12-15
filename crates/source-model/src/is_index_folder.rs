@@ -8,7 +8,7 @@ use crate::is_plain_folder_name::is_plain_folder_name;
 /// `.ccting-wsl`), `.codegraph` and any `.codegraph-*` sibling (CodeGraph's own index) whatever `folder` is, and
 /// `folder` itself when it is a plain folder name.
 pub fn is_index_folder(name: &str, folder: &str) -> bool {
-    name == source_data::DEFAULT_INDEX_FOLDER
+    name == shared_model::DEFAULT_INDEX_FOLDER
         || name.starts_with(".ccting-")
         || name == ".codegraph"
         || name.starts_with(".codegraph-")

@@ -3,3 +3,6 @@ name = "strip-comments-rust"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"

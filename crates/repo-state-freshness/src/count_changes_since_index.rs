@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::count_change_core::count_change_core;
 use super::PendingChangeCounts;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use ::store::IndexRead;
 use ::store::StoreError;
 use ::store::SyncReads;

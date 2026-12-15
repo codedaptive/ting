@@ -4,7 +4,7 @@ use super::{is_bare_script_cfml, CfmlExtractor};
 use ::extract_base::markup::now_ms;
 use ::shared_model::ExtractionResult;
 use ::shared_model::Language;
-use ::source_files_limits::parse_timeout_ms;
+use extract_base::parse_timeout_ms;
 use std::time::Instant;
 
 /// The extraction of the CFML file `file_path` with text `source`. tree-sitter-cfml splits CFML into a tag grammar

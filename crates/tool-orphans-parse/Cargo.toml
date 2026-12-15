@@ -4,8 +4,10 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-source-files-limits = { path = "../source-files-limits" }
 extract-base = { path = "../extract-base" }
 tree-sitter.workspace = true
 source-model = { path = "../source-model" }

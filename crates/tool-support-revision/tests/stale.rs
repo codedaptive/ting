@@ -2,7 +2,8 @@ use graph_reader::contracts::rows::file;
 use shared_model::Language;
 use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use source_memory::MemorySource;
-use source_model::{hash_content, indexed_hash_input};
+use source_hash::hash_content;
+use source_hash::indexed_hash_input;
 use std::path::Path;
 use tool_support_revision::is_stale;
 

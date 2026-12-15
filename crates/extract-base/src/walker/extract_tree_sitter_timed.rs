@@ -4,7 +4,7 @@
 
 use crate::walker::extract_tree_sitter_with;
 use ::shared_model::ExtractionResult;
-use ::source_files_limits::parse_timeout_ms;
+use crate::parse_timeout_ms;
 use crate::context::LanguageExtractor;
 use extract_base_context::ExtractCancel;
 use crate::control::KernelError;

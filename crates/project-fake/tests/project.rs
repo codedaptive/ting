@@ -15,7 +15,7 @@ fn live_views() {
     assert_eq!(nodes[0].id, "parse");
     assert_eq!(nodes[0].language, Language::Rust);
     assert_eq!((&nodes[0].file_path[..], nodes[0].start_line), ("widget.rs", 1));
-    assert_eq!(files[0].content_hash, source_model::hash_content(text));
+    assert_eq!(files[0].content_hash, source_hash::hash_content(text));
     assert_eq!(files[0].size, text.len() as u64);
     let rows = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
     let mut project = FakeProject::seeded(root, &rows, 1, true).unwrap();

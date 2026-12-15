@@ -8,13 +8,12 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
+source-hash = { path = "../source-hash" }
 source-api = { path = "../source-api" }
-graph-api = { path = "../graph-api" }
-source-data = { path = "../source-data" }
 repo-state-candidates = { path = "../repo-state-candidates" }
 store = { path = "../store" }
 source-files = { path = "../source-files" }
-source-model = { path = "../source-model" }
 
 [dev-dependencies]
 source-files-limits = { path = "../source-files-limits" }

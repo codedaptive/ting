@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 resolve-chunk-queue = { path = "../resolve-chunk-queue" }
 resolve-merge-chunks = { path = "../resolve-merge-chunks" }

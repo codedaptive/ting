@@ -34,7 +34,7 @@ fn automatic_window_allows_a_write_batch_and_four_items_per_worker() {
 #[test]
 fn explicit_scan_survives_option_cloning() {
     use index_types::IndexOptions;
-    use source_data::ScanConfig;
+    use shared_model::ScanConfig;
     let mut options = IndexOptions::default();
     assert!(options.scan.is_none());
     let scan = ScanConfig {

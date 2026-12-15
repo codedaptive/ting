@@ -8,13 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+source-hash = { path = "../source-hash" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }
 source-api = { path = "../source-api" }
 index-workers = { path = "../index-workers" }
 repo-state-candidates = { path = "../repo-state-candidates" }
 source-data = { path = "../source-data" }
-source-model = { path = "../source-model" }
 
 [dev-dependencies]
 graph-memory = { path = "../graph-memory" }

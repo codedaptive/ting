@@ -1,6 +1,6 @@
 use crate::{MemoryGraph, Result};
 use graph_api::{DominantFileResult, FileReads};
-use graph_data::useful_file;
+use shared_files::useful_file;
 use shared_model::{FileRecord, Language, Node, NodeKind};
 use std::collections::{BTreeMap, HashMap};
 

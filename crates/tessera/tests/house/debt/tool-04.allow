@@ -1,0 +1,28 @@
+logic tool-support-xiu normal logic tool-support-state | src/files_json.rs uses stale_files from a separate logic crate.
+logic tool-suspects normal logic tool-suspects-handler | Facade exports tool-suspects-handler until its callers move.
+logic tool-suspects normal logic tool-suspects-rank | Facade exports tool-suspects-rank until its callers move.
+logic tool-suspects normal logic tool-suspects-report | Facade exports tool-suspects-report until its callers move.
+logic tool-suspects normal logic tool-suspects-store | Facade exports tool-suspects-store until its callers move.
+logic tool-suspects-handler normal logic tool-support-answers | src/handlers/suspects/handle_suspects.rs uses answer_in_one_state from a separate logic crate.
+logic tool-suspects-handler normal logic tool-support-arguments | src/handlers/suspects/parse_suspects_args.rs uses format_refusal from a separate logic crate.
+logic tool-suspects-handler normal logic tool-support-checkpoint | src/handlers/suspects/suspects_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-suspects-handler normal logic tool-support-registry | src/handlers/suspects/suspects_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-suspects-handler normal logic tool-support-state | src/handlers/suspects/suspects_parts.rs uses used_records from a separate logic crate.
+logic tool-suspects-handler normal logic tool-support-text | src/handlers/suspects/parse_limit.rs uses trim_js_whitespace from a separate logic crate.
+logic tool-suspects-handler normal logic tool-suspects-rank | src/handlers/suspects/run_suspects.rs uses Suspect from a separate logic crate.
+logic tool-suspects-handler normal logic tool-suspects-report | src/handlers/suspects/run_suspects.rs uses format_suspects from a separate logic crate.
+logic tool-suspects-handler normal logic tool-suspects-store | src/handlers/suspects/run_suspects.rs uses find_suspects from a separate logic crate.
+logic tool-suspects-rank normal logic tool-support | src/edge_flags.rs uses queries_shared through the tool-support facade.
+logic tool-suspects-report normal logic tool-support | src/lib.rs uses queries_shared through the tool-support facade.
+logic tool-suspects-report normal logic tool-suspects-rank | src/lib.rs uses Suspect from a separate logic crate.
+logic tool-suspects-store normal logic resolve-rust-roots | src/store_facts_suspect_facts.rs uses workspace_crate_map from a separate logic crate.
+logic tool-suspects-store normal logic tool-support-edges | src/candidate_rows.rs uses edge_confidence from a separate logic crate.
+logic tool-suspects-store normal logic tool-suspects-rank | src/lib.rs uses rank_suspects from a separate logic crate.
+logic tool-symbol normal logic tool-support-answers | src/handlers/xiu_symbol/answer_symbol.rs uses answer_json_in_one_state_with_folder from a separate logic crate.
+logic tool-symbol normal logic tool-support-arguments | src/handlers/xiu_symbol/answer_symbol.rs uses error_result from a separate logic crate.
+logic tool-symbol normal logic tool-support-checkpoint | src/handlers/xiu_symbol/symbol_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-symbol normal logic tool-support-lookup | src/handlers/xiu_symbol/answer_symbol.rs uses SymbolMatches from a separate logic crate.
+logic tool-symbol normal logic tool-support-registry | src/handlers/xiu_symbol/symbol_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-symbol normal logic tool-support-revision | src/handlers/xiu_symbol/answer_symbol.rs uses bytes_hash from a separate logic crate.
+logic tool-symbol normal logic tool-support-state | src/handlers/xiu_symbol/answer_symbol.rs uses used_records from a separate logic crate.
+logic tool-symbol normal logic tool-support-xiu | src/handlers/xiu_symbol/answer_symbol.rs uses answer_of from a separate logic crate.

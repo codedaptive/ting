@@ -53,7 +53,7 @@ pub fn units(graph: &dyn IndexRead, ctx: &dyn ResolutionContext) -> Result<Units
             out.tests.insert(path.clone());
         }
         let src = ctx.read_file(path).unwrap_or_default();
-        if source_model::hash_content(&src) != file.content_hash {
+        if source_hash::hash_content(&src) != file.content_hash {
             stale.push(path.clone());
         }
         let empty = Default::default();

@@ -12,9 +12,6 @@ regex.workspace = true
 shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }
-source-data = { path = "../source-data" }
-source-model = { path = "../source-model" }
 
 [dev-dependencies]
 kernel = { path = "../kernel" }
-serde_json.workspace = true

@@ -67,3 +67,7 @@ pub trait SearchSink {
         false
     }
 }
+
+/// Exercise a fresh sink through the same transactions used by indexing.
+#[cfg(feature = "contracts")]
+pub mod contracts;

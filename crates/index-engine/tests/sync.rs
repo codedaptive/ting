@@ -3,7 +3,8 @@ use index_build::{
     index_repo,
 };
 use index_engine::sync_repo;
-use index_search::{NoSearchSink, RecordingSearchSink, SinkCall};
+use index_search::NoSearchSink;
+use search_sink_fake::{RecordingSearchSink, SinkCall};
 use index_types::{IndexOptions, ResolutionOutcome};
 use shared::test_repo::TempDir;
 use std::fs::{File, FileTimes};

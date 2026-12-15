@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use ::source_model::ScopeIgnore;
 
 /// The project's scan settings and the scope matcher `build_scope_ignore` makes from them (built-in defaults, root

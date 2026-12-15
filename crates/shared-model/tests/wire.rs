@@ -36,3 +36,45 @@ fn an_unspecified_modifier_stays_distinct_from_false_on_the_wire() {
     assert_eq!(node.is_static, None);
     assert_eq!(serde_json::to_value(node).unwrap(), json);
 }
+
+fn wire_names<T>(variants: &[T])
+where
+    T: std::fmt::Display + std::fmt::Debug + PartialEq + std::str::FromStr<Err = String>
+        + serde::Serialize + serde::de::DeserializeOwned,
+{
+    for variant in variants {
+        let name = variant.to_string();
+        assert_eq!(&name.parse::<T>().unwrap(), variant);
+        let json = serde_json::to_value(variant).unwrap();
+        assert_eq!(json, name);
+        assert_eq!(&serde_json::from_value::<T>(json).unwrap(), variant);
+    }
+    for invalid in ["", "not-a-variant"] {
+        assert!(invalid.parse::<T>().is_err());
+        assert!(serde_json::from_value::<T>(serde_json::json!(invalid)).is_err());
+    }
+    assert!(serde_json::from_value::<T>(serde_json::json!(42)).is_err());
+}
+
+#[test]
+fn closed_names() {
+    wire_names(NodeKind::ALL);
+    wire_names(EdgeKind::ALL);
+    wire_names(Language::ALL);
+    wire_names(shared_model::Visibility::ALL);
+    wire_names(shared_model::Severity::ALL);
+    wire_names(shared_model::Provenance::ALL);
+    let mut kinds: Vec<_> = EdgeKind::ALL.iter().copied().map(ReferenceKind::from).collect();
+    kinds.push(ReferenceKind::FunctionRef);
+    wire_names(&kinds);
+}
+
+#[test]
+fn empty_reference() {
+    let reference = shared_model::UnresolvedReference::default();
+    assert_eq!(reference.reference_kind, ReferenceKind::Edge(EdgeKind::Calls));
+    assert_eq!((reference.line, reference.column), (0, 0));
+    assert!(reference.from_node_id.is_empty() && reference.reference_name.is_empty());
+    assert!(reference.file_path.is_none() && reference.language.is_none());
+    assert!(reference.row_id.is_none() && reference.candidates.is_none());
+}

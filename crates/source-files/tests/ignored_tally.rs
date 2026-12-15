@@ -4,7 +4,7 @@ use std::path::Path;
 use shared::test_repo::{git, TempDir};
 use source_data::ScanSkipStats;
 use source_files::*;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);

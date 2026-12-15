@@ -6,7 +6,7 @@ use ccvcslib::Vcs;
 use source_files_git::discover_embedded_repo_roots_with;
 use source_files_git::list_git_ignored_directories;
 use source_files_ignore::build_default_ignore_with;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use source_model::ScopeIgnore;
 
 /// The body of `build_scope_ignore`, asking `vcs` for the embedded roots (when `embedded_roots` is `None`), each

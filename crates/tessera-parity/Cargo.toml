@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "program"
+
 [target.'cfg(unix)'.dev-dependencies]
 parity-process-api = { path = "../parity-process-api", features = ["contracts"] }
 parity-process-fake = { path = "../parity-process-fake" }

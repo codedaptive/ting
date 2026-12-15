@@ -7,7 +7,7 @@ use search_corpus_api::CorpusRead;
 use ::shared::test_support::TempDir;
 use ::shared::Node;
 use ::shared::NodeKind as K;
-use ::search_writer::SearchSink;
+use ::search_sink_api::SearchSink;
 use ::search_sidecar::search_sidecar_path;
 use ::search_corpus_api::PhraseMatches;
 use ::search_reader::SearchReader;

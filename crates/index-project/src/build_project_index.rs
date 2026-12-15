@@ -16,7 +16,7 @@ use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_types::IndexResult;
 use index_search::NoSearchSink;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use search_writer::SearchWriter;
 
 /// Builds into a fresh project index, returning the engine's result and sidecar warnings. The caller selects

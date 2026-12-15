@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 tool-orphans-find = { path = "../tool-orphans-find" }
 tool-orphans-freshness = { path = "../tool-orphans-freshness" }

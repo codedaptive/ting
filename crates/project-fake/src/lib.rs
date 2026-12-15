@@ -119,8 +119,8 @@ impl ProjectHandle for FakeProject {
         let mut changed = 0;
         for path in self.sources().scan_directory(&self.root, &config) {
             let source = self.sources().read_bounded_source(&self.root.join(&path)).ok()?;
-            if let Some(text) = source_model::indexed_text(&path, &source) {
-                let hash = source_model::hash_content(&text);
+            if let Some(text) = source_hash::indexed_text(&path, &source) {
+                let hash = source_hash::hash_content(&text);
                 changed += usize::from(indexed.remove(&path).as_ref() != Some(&hash));
             }
         }

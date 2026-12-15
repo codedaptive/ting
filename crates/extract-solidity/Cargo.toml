@@ -13,7 +13,6 @@ extract-base-context = { path = "../extract-base-context" }
 extract-base = { path = "../extract-base" }
 kernel-grammars.workspace = true
 shared-model = { path = "../shared-model" }
-source-model = { path = "../source-model" }
 tree-sitter.workspace = true
 tree-sitter-language.workspace = true
 

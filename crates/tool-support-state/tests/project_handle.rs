@@ -15,7 +15,7 @@ fn records_and_stale_paths_preserve_first_use_order() {
 
     let mut files = ["first.rs", "same.rs", "last.rs", "../outside", "/absolute"]
         .map(|path| file(path, Language::Rust));
-    files[1].content_hash = source_model::hash_content("same");
+    files[1].content_hash = source_hash::hash_content("same");
     let rows = StoreBatch { files: &files, ..Default::default() };
     let mut project = FakeProject::with_rows("/fixture", &rows).unwrap();
     project.sources.insert("/fixture/same.rs", "same", 0);

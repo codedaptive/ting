@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+source-hash = { path = "../source-hash" }
 shared-model = { path = "../shared-model" }
 graph-data = { path = "../graph-data" }
 source-api = { path = "../source-api" }
@@ -15,7 +16,6 @@ tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
 sha2.workspace = true
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
-source-model = { path = "../source-model" }
 
 [dev-dependencies]
 source-memory = { path = "../source-memory" }

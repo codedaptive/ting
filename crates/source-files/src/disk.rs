@@ -3,7 +3,7 @@
 use shared_model::Language;
 use source_api::{SourceDiscovery, SourceLanguage, SourceRead, SourceSettings};
 use source_data::{BoundedSource, ScanSkipStats, SourceStat};
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use std::collections::HashMap;
 use std::io;
 use std::path::Path;

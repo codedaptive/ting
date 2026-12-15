@@ -1,5 +1,6 @@
 use graph_api::{GraphError, IndexRead};
-use index_data::units::{FileFacts, FunctionFacts, Units};
+use index_data::units::Units;
+use shared_model::facts::{FileFacts, FunctionFacts};
 use shared_model::EdgeKind;
 use std::collections::BTreeMap;
 
@@ -17,7 +18,7 @@ impl Facts {
             if let Some(v) = data
                 .remove("functionFacts")
                 .and_then(|v| serde_json::from_value::<FunctionFacts>(v).ok())
-                .filter(|f| f.version == index_data::units::FUNCTION_FACTS_VERSION)
+                .filter(|f| f.version == shared_model::facts::FUNCTION_FACTS_VERSION)
             {
                 result.functions.insert(edge.target, v);
             }

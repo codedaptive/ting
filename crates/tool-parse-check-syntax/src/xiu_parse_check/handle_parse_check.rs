@@ -11,7 +11,7 @@ use std::path::Path;
 /// length bound. With a `root`, the language is detected as the indexer detects it: with the extension mappings of
 /// the ccting.json at `root` and `root` as the project directory. With none, it is detected from `path` and
 /// `content` alone. `projectPath` is not read here: the caller picks `root` from it.
-pub fn handle_parse_check(args: &Map<String, Value>, root: Option<(&Path, &dyn source_api::SourceSettings)>) -> ToolResult {
+pub fn handle_parse_check(args: &Map<String, Value>, root: Option<(&Path, &dyn source_api::SourceAccess)>) -> ToolResult {
     let path = match required_string(args, "path") {
         Ok(path) => path,
         Err(refusal) => return refusal,
@@ -22,7 +22,7 @@ pub fn handle_parse_check(args: &Map<String, Value>, root: Option<(&Path, &dyn s
     let answer = match root {
         Some((root, settings)) => {
             let overrides = settings.load_scan_config(root).overrides;
-            extract_check::parse_check(path, content, Some(&overrides), Some(root))
+            extract_check::parse_check(path, content, Some(&overrides), Some((root, settings)))
         }
         None => extract_check::parse_check(path, content, None, None),
     };

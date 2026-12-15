@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+shared-files = { path = "../shared-files" }
 graph-data = { path = "../graph-data" }
 persistence-kit.workspace = true
 regex.workspace = true

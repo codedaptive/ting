@@ -2,7 +2,7 @@
 
 use ::shared_model::FileRecord;
 use source_api::SourceRead;
-use source_model::indexed_hash;
+use source_hash::indexed_hash;
 use std::path::Path;
 
 /// True when the file at `path` differs from what the index holds for it. A file with no `record` is stale: an

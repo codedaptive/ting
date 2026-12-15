@@ -1,0 +1,24 @@
+logic search normal implementation search-reader | Facade exports search-reader until its callers move.
+logic search normal implementation search-sidecar | Facade exports search-sidecar until its callers move.
+logic search normal implementation search-writer | Facade exports search-writer until its callers move.
+logic server-core normal implementation server-core-projects | Facade exports server-core-projects until its callers move.
+logic server-host-housekeeping normal implementation server-core-projects | src/housekeeping/run_housekeeping_pass.rs uses projects directly. The adapter is still wired here.
+logic server-host-housekeeping normal implementation server-host-pinned | src/lib.rs uses pinned_open directly. The adapter is still wired here.
+logic server-host-housekeeping normal implementation store-location | src/housekeeping/run_housekeeping_pass.rs uses database_path directly. The adapter is still wired here.
+logic server-host-session normal implementation builder-folder | src/protocol/seed_worktree_index_in.rs uses read_writer_lock_in directly. The adapter is still wired here.
+logic server-host-session normal implementation host-lock | src/protocol/absolute_param.rs uses writer directly. The adapter is still wired here.
+logic server-host-session normal implementation repo-state-freshness | src/engine/engine.rs uses end_freshness_measurements directly. The adapter is still wired here.
+logic server-host-session normal implementation server-core-projects | src/engine/engine.rs uses projects directly. The adapter is still wired here.
+logic tool-blast-handler normal implementation shared-git | src/handlers/blast/handle_blast.rs uses default_vcs directly. The adapter is still wired here.
+logic tool-orphans-reachable normal implementation resolve-base-store | src/read_reachable.rs uses StoreContext directly. The adapter is still wired here.
+logic tool-parse-check-paths normal implementation resolve-base-store | src/xiu_module_path/answer_module_path.rs uses StoreContext directly. The adapter is still wired here.
+logic tool-status-facts normal implementation repo-state-freshness | src/read_status_changes.rs uses ChangesSinceIndexOptions directly. The adapter is still wired here.
+logic tool-status-report normal implementation repo-state-freshness | src/handle_status_with_measure.rs uses ChangesSinceIndexOptions directly. The adapter is still wired here.
+logic tool-suspects-handler normal implementation resolve-base-store | src/handlers/suspects/suspects_parts.rs uses StoreContext directly. The adapter is still wired here.
+logic watch-sync normal implementation watch-sync-store | Facade exports watch-sync-store until its callers move.
+logic watch-sync-driver normal implementation source-files | src/watch_sync_start.rs uses DiskSource directly. The adapter is still wired here.
+logic watch-sync-driver normal implementation watcher-events | src/start_watcher.rs uses WatchStartError directly. The adapter is still wired here.
+logic watch-sync-driver normal implementation watcher-runtime | src/driver_shared.rs uses FileWatcher directly. The adapter is still wired here.
+logic watcher normal implementation watcher-events | Facade exports watcher-events until its callers move.
+logic watcher normal implementation watcher-runtime | Facade exports watcher-runtime until its callers move.
+logic watcher-scope normal implementation source-files | src/event_filter_build.rs uses build_scope_ignore directly. The adapter is still wired here.

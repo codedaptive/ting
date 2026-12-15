@@ -2,7 +2,7 @@ use watcher_bursts::ChangeSet;
 use watch_sync_store::sync_with_store;
 use watch_sync_errors::WatchSyncError;
 use ::source_files::build_scope_ignore;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use store_handle::Store;
 use shared::test_support::TempDir;
 use index_types::IndexOptions;

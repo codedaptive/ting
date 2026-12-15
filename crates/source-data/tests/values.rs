@@ -2,10 +2,6 @@ use source_data::*;
 
 #[test]
 fn defaults() {
-    let config = ScanConfig::default();
-    assert!(config.include.is_empty() && config.exclude.is_empty() && config.include_ignored.is_empty());
-    assert!(config.overrides.is_empty());
-    assert_eq!(config.index_folder, ".ccting");
     let stats = ScanSkipStats::default();
     assert!(stats.unsupported_by_extension.is_empty());
     assert_eq!(
@@ -37,9 +33,6 @@ fn answers() {
 
 #[test]
 fn snapshot_and_paths() {
-    let settings = ParsedConfig::default();
-    assert_eq!(settings.scan, ScanConfig::default());
-    assert!(settings.deprioritize.is_empty());
     let mut paths = UniquePaths::default();
     assert!(paths.seen.is_empty() && paths.order.is_empty());
     for item in ["z", "a", "z", "A", "", ""] {

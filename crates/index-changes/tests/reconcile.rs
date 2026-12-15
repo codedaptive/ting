@@ -5,7 +5,7 @@ use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use index_changes::reconcile;
 
 use ::source_data::SourceStat;
-use ::source_model::hash_content;
+use ::source_hash::hash_content;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: hash, tracked_stat: None, never_parsed: false, in_scope }

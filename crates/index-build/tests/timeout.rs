@@ -63,7 +63,7 @@ fn rit_a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result
     assert!(late_nodes.recv().unwrap() > 0, "the late result had nodes");
 
     let row = store.file_by_path("src/slow.rs").unwrap().unwrap();
-    assert_eq!(row.content_hash, ::source_model::hash_content(SLOW_TEXT));
+    assert_eq!(row.content_hash, ::source_hash::hash_content(SLOW_TEXT));
     assert_eq!(row.node_count, 0);
     assert_eq!(row.errors, Some(vec![timeout_entry("src/slow.rs")]));
     assert!(store.nodes_by_file("src/slow.rs").unwrap().is_empty());

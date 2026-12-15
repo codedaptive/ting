@@ -2,7 +2,7 @@ use ::index_build::engine_test_support::put;
 use ::repo_state_candidates::sync_candidate::SyncCandidate;
 use ::repo_state_candidates::whole_tree_candidates::whole_tree_candidates;
 use shared::test_repo::TempDir;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 
 fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: tracked_hash.map(str::to_string), tracked_stat: None, never_parsed: false, in_scope }

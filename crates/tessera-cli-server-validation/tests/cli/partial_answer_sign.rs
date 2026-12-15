@@ -67,7 +67,7 @@ fn shape_project() -> TestProject {
 fn project_with_source(source: &str, indexed_source: bool, routed: bool, nodes: &[Node], edges: &[Edge]) -> TestProject {
     let mut file = file_record("inside/a.rs", Language::Rust, nodes.len() as u32);
     if indexed_source {
-        file.content_hash = ::source_model::hash_content(source);
+        file.content_hash = ::source_hash::hash_content(source);
         file.size = source.len() as u64;
     }
     let mut files = vec![file];
@@ -75,7 +75,7 @@ fn project_with_source(source: &str, indexed_source: bool, routed: bool, nodes: 
         // The server catches up held roots, so both file records must match disk.
         let source = "pub fn beta() {}\n";
         let mut file = file_record("outside/b.rs", Language::Rust, 0);
-        file.content_hash = ::source_model::hash_content(source);
+        file.content_hash = ::source_hash::hash_content(source);
         file.size = source.len() as u64;
         files.push(file);
     }

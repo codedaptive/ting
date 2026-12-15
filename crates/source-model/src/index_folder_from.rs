@@ -8,5 +8,5 @@ pub fn index_folder_from(value: Option<&std::ffi::OsStr>) -> String {
     value
         .map(|folder| folder.to_string_lossy().into_owned())
         .filter(|folder| is_plain_folder_name(folder))
-        .unwrap_or_else(|| source_data::DEFAULT_INDEX_FOLDER.to_string())
+        .unwrap_or_else(|| shared_model::DEFAULT_INDEX_FOLDER.to_string())
 }

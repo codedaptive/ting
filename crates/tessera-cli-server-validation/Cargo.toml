@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "program"
+
 # Build the shipped entry point under a distinct name so Cargo supplies its path
 # to the process fixtures without colliding with the workspace's ccting binary.
 [[bin]]
@@ -35,6 +38,7 @@ cli-registry = { path = "../cli-registry" }
 cli-dispatch = { path = "../cli-dispatch" }
 
 [dev-dependencies]
+source-hash = { path = "../source-hash" }
 server-builder-fake = { path = "../server-builder-fake" }
 server-builder-api = { path = "../server-builder-api" }
 watch-sync-errors = { path = "../watch-sync-errors" }

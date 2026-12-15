@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 search-bm25 = { path = "../search-bm25" }
 search-catalog = { path = "../search-catalog" }

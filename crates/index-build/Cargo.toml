@@ -14,7 +14,7 @@ index-clock-system = { path = "../index-clock-system" }
 extract-base-context = { path = "../extract-base-context" }
 index-time = { path = "../index-time" }
 resolve-store-parallel = { path = "../resolve-store-parallel" }
-search-writer = { path = "../search-writer" }
+search-sink-api = { path = "../search-sink-api" }
 shared-model = { path = "../shared-model" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
@@ -36,12 +36,13 @@ shared = { path = "../shared" }
 
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
-source-model = { path = "../source-model" }
 
 [features]
 test-support = ["shared/test-support"]
 
 [dev-dependencies]
+search-sink-fake = { path = "../search-sink-fake" }
+source-hash = { path = "../source-hash" }
 index-clock-memory = { path = "../index-clock-memory" }
 graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true

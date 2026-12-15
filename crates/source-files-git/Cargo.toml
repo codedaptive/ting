@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 ccvcslib.workspace = true
 shared-files = { path = "../shared-files" }
 shared-git = { path = "../shared-git" }

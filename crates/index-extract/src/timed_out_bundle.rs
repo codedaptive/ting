@@ -12,7 +12,7 @@ use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
 use shared_model::{ExtractionResult, Language};
 use source_api::SourceAccess;
-use ::source_model::indexed_text;
+use ::source_hash::indexed_text;
 
 /// The fork's `recordParseFailure` -> `storeResult` for a timed-out parse (`4fdda779`, `src/extraction/index.ts`:
 /// 2725-2738): the file at `root`/`file_path` is read and its language detected as `extract_one` does, and it is

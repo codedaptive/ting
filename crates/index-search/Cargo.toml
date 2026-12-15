@@ -9,9 +9,10 @@ kind = "logic"
 
 [dependencies]
 graph-api = { path = "../graph-api" }
-search-writer = { path = "../search-writer" }
+search-sink-api = { path = "../search-sink-api" }
 shared-model = { path = "../shared-model" }
-store-location = { path = "../store-location" }
 
 [dev-dependencies]
+search-sink-fake = { path = "../search-sink-fake" }
+search-sink-api = { path = "../search-sink-api", features = ["contracts"] }
 graph-memory = { path = "../graph-memory" }

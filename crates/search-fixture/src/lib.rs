@@ -3,7 +3,7 @@
 mod vocabulary;
 pub use vocabulary::Vocabulary;
 
-use graph_data::node_search_tokens;
+use fts_tokens::node_search_tokens;
 use search_corpus_api::{CorpusRead, Fts5CorpusStats, PhraseMatches};
 use shared_model::Node;
 use std::collections::BTreeMap;
