@@ -1,4 +1,5 @@
-use extract_base::tree_sitter::{extract_tree_sitter, LanguageExtractor};
+use extract_base::tree_sitter::extract_tree_sitter;
+use extract_base_context::LanguageExtractor;
 use shared_model::ExtractionResult;
 
 /// Keep grammar recovery out of cases that exercise only the declaration walk.

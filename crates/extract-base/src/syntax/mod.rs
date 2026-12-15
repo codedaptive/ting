@@ -23,7 +23,7 @@ pub use initializer_signature::initializer_signature;
 pub use is_builtin_type::is_builtin_type;
 pub use is_dart_type_name::is_dart_type_name;
 pub use is_js_whitespace::is_js_whitespace;
-pub use named_children::named_children;
+pub use named_children::{named_child_of_kind, named_children};
 pub use rust_impl_type_name::rust_impl_type_name;
 pub use scala_base_type_name::scala_base_type_name;
 pub use strip_quotes::strip_quotes;

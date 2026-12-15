@@ -1,6 +1,7 @@
 use extract_preparse_csharp::CsharpExtractor;
-use ::extract_base::{tree_sitter::extract_tree_sitter_with, ExtractCancel};
-use ::shared::{ExtractionResult, NodeKind};
+use extract_base::tree_sitter::extract_tree_sitter_with;
+use extract_base_context::ExtractCancel;
+use ::shared_model::{ExtractionResult, NodeKind};
 
 fn extract(source: &str) -> ExtractionResult {
     extract_tree_sitter_with("example.cs", source, &CsharpExtractor, &ExtractCancel::new(), 0, true, None).unwrap()

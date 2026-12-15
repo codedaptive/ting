@@ -6,7 +6,7 @@ use crate::rebind_reopen::rebind_reopen;
 use crate::rebind_wanted::rebind_wanted;
 use crate::resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
 use index_sync::SyncRun;
-use ::store::StoreError;
+use graph_api::GraphError;
 use index_types::IndexResult;
 
 /// Failed references reopened per name, and per module, past which the name or module is left out: the fork's
@@ -27,12 +27,13 @@ const RETRY_PER_MODULE_CEILING: usize = 5000;
 /// sync's sweep (`sweep_step`) resolves what it reopened. The parked references requeued by name return only a count, so their files are not checked
 /// (the fork's rebind checks none). A store error while reopening or checking is returned.
 pub fn rebind_step(
-    run: &SyncRun,
+    run: &SyncRun<'_, impl graph_api::IndexRead + graph_api::IndexWrite>,
+    edges: &crate::RebindEdges,
     delta: &[String],
     changed: &HashSet<String>,
     result: &IndexResult,
     pending: &mut bool,
-) -> Result<(), StoreError> {
+) -> Result<(), GraphError> {
     if !rebind_wanted(result.cancelled, delta, &result.resolution) {
         return Ok(());
     }
@@ -41,7 +42,7 @@ pub fn rebind_step(
     let counted_up_to = if changed.is_empty() { None } else { Some(run.store.max_edge_id()?) };
     let names: Vec<&str> = delta.iter().map(String::as_str).collect();
     rebind_reopen(
-        || resurrect_stale_resolution_edges(run.store, delta, changed, counted_up_to),
+        || resurrect_stale_resolution_edges(edges, delta, changed, counted_up_to),
         run,
         pending,
         || {

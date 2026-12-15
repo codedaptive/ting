@@ -1,0 +1,10 @@
+mod erlang_calls;
+mod erlang_functions;
+mod erlang_support;
+mod erlang_golden;
+mod erlang_records_imports;
+mod erlang_macros;
+mod erlang_escript_app;
+mod erlang_behaviour;
+mod erlang_errors;
+mod erlang_resolution_preconditions;

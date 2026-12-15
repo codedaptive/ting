@@ -1,5 +1,5 @@
 use extract_base_context::Walker as _;
-use crate::pascal::pascal_named_child;
+use crate::pascal::named_child_of_kind;
 use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use crate::context::{NativeWalker, NodeExtra};
@@ -10,7 +10,7 @@ pub(crate) fn extract_pascal_const(ctx: &mut NativeWalker, node: Node) {
         return;
     };
     let name = ctx.walk_source().node_text(name);
-    let signature = pascal_named_child(node, "defaultValue").map(|value| ctx.walk_source().node_text(value).to_string());
+    let signature = named_child_of_kind(node, "defaultValue").map(|value| ctx.walk_source().node_text(value).to_string());
     ctx.create_node(
         NodeKind::Constant,
         name,

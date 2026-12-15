@@ -3,8 +3,9 @@
 
 use super::CsharpExtractor;
 use ::extract_base::is_js_whitespace;
-use ::extract_base::tree_sitter::{MetadataHooks, WalkSource};
-use ::shared::Visibility;
+use extract_base_context::MetadataHooks;
+use extract_base_positions::WalkSource;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 
 /// Containers whose undeclared members default to `internal`.

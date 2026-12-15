@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use ::shared::{ExtractionError, Severity};
+use shared_model::{ExtractionError, Severity};
 
 /// The fork's entry for a parse that got no result in its whole window: `onHardTimeout` rejects it with
 /// "Parse timed out after {totalMs}ms" (`4fdda779`, `src/extraction/parse-pool.ts`:517), and `recordParseFailure`

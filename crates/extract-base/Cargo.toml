@@ -22,6 +22,9 @@ source-model = { path = "../source-model" }
 tree-sitter.workspace = true
 
 [dev-dependencies]
+source-memory = { path = "../source-memory" }
+source-api = { path = "../source-api" }
+extract-golden = { path = "../extract-golden" }
 extract-base-context = { path = "../extract-base-context", features = ["contracts"] }
 extract-probes = { path = "../extract-probes" }
 tree-sitter-rust.workspace = true

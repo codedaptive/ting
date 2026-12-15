@@ -3,8 +3,8 @@
 use ::extract_base::markup::contains_edge;
 use ::extract_base::markup::markup_node;
 use super::LiquidOut;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 /// Add a Liquid node of `kind` named `name` (qualified name `qualified`) at `(line, column)` to `out`, contained by
 /// the file node, and give its index in `out.result.nodes`. Its id is `out.ids.generate(path, kind, id_name, line,

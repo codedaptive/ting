@@ -1,7 +1,7 @@
 //! Zone integration test: the walker, `extract_tree_sitter_with`, with a zero parse budget on upstream's looping TSX
 //! input.
 use ::shared_model::{ExtractionError, ExtractionResult, Severity};
-use extract_base::ExtractCancel;
+use extract_base_context::ExtractCancel;
 use extract_base::tree_sitter::{extract_tree_sitter_with, read_a_tree};
 use extract_probes::Tsx;
 

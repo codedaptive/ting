@@ -91,7 +91,7 @@ fn a_timed_walk_records_elapsed_time_and_a_file_stamp() {
     use std::time::{SystemTime, UNIX_EPOCH};
     let start = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
     let mut result = extract_tree_sitter_timed(
-        "a.rs", "fn f() {}", &extract_probes::RustFunctions, &extract_base::ExtractCancel::new(),
+        "a.rs", "fn f() {}", &extract_probes::RustFunctions, &extract_base_context::ExtractCancel::new(),
     ).unwrap();
     let end = now_ms();
     assert!(result.duration_ms.is_finite() && result.duration_ms >= 0.0);

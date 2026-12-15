@@ -5,16 +5,17 @@ use std::sync::atomic::AtomicBool;
 
 use crate::index_repo_with::index_repo_with;
 use crate::index_seams::IndexSeams;
-use index_types::{now_ms, IndexOptions, IndexResult};
+use index_time::epoch_ms;
+use index_types::{IndexOptions, IndexResult};
 use index_data::IndexProgress;
 use index_git::scope_digest;
-use ::search::SearchSink;
-use ::store::Store;
-use ::store::StoreError;
+use search_writer::SearchSink;
+use store_handle::Store;
+use ::store_kit::StoreError;
 
 /// The fork's `indexAll`: discovers the in-scope files under `root`, sorts them, and detects frameworks once
 /// before extraction (`4fdda779`, `src/extraction/index.ts`:2505-2515). Each worker rebuilds its resolvers from
-/// those names (`index.ts`:2618-2622), extracts with `extract_one_with`, and hands the bundles over through
+/// those names (`index.ts`:2618-2622), extracts with `extract_one`, and hands the bundles over through
 /// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
 /// being extracted (`run_watched_pool`, on the system clock). Each file has the fork's parse budget from when a
 /// worker takes it, `IndexSeams::default`'s: `parse_budget` of its size on disk in bytes where the fork counts the JS
@@ -24,7 +25,7 @@ use ::store::StoreError;
 /// Nms" (`timed_out_bundle`) and counted errored, and its worker's late result is dropped (fork `onHardTimeout`
 /// and `recordParseFailure`, `src/extraction/parse-pool.ts`:507-520, `index.ts`:2725-2738). The fork's retry pass
 /// for timed-out files is not run. Then, unless `options.resolve` is off, resolves the stored references over the store
-/// (`resolve_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
+/// (`resolve_scoped_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
 /// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. A build
 /// deletes no graph row it did not write (resolution deletes only the reference rows it resolved). The segment
 /// vocabulary depends on what the store held at the start (fork `src/index.ts`:681, 715-722, 858-865): a store with
@@ -73,7 +74,7 @@ pub fn index_repo(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<IndexResult, StoreError> {
-    let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
+    let indexed_at = options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now()));
     let scope_digest = options.scope_digest.clone().or_else(|| options.git.map(|vcs| scope_digest(vcs, root)));
     let options = IndexOptions { indexed_at: Some(indexed_at), scope_digest, ..options.clone() };
     index_repo_with(root, store, &options, search, progress, cancel, IndexSeams::default())

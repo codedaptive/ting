@@ -4,7 +4,7 @@ use builder_queue::{test_support::row, BuilderQueue, BuilderQueueError, JobKind,
 use queuekit::{wall_now_secs, DrainLease, QueueBackend, HLC};
 use shared::test_repo::TempDir;
 use support::{open_queue, TestClock};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 #[test]
 fn claims_rows_in_stamp_order_coalescing_syncs_and_finishing_unreadable_rows() {

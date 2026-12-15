@@ -3,10 +3,10 @@
 use std::io;
 use std::path::Path;
 
-use ::store::location::remove_database_files;
+use ::store_location::remove_database_files;
 use index_search::discard_index;
 use index_search::sink_warning;
-use ::search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 
 /// Removes the database file at `db_path`, attempts WAL/SHM cleanup, then discards its search sidecar, delta and
 /// base tiers through `discard_index`. `db_path` is the caller-selected database file, not a project root; no

@@ -1,5 +1,5 @@
 //! Shared VB.NET sample from the fork's extraction.test.ts:12283-12348.
-use ::shared::{ExtractionResult, Node, NodeKind};
+use ::shared_model::{ExtractionResult, Node, NodeKind};
 
 pub(super) const SAMPLE: &str = r#"Imports System
 Imports System.Collections.Generic

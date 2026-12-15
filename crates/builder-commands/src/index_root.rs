@@ -3,11 +3,12 @@ use builder_ensure::close_held_root;
 use builder_folder::{index_folder, release_writer_lock_in};
 use builder_holds::{HoldKey, ServiceShared};
 use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use index::{discard_project_index, IndexResult};
+use index_project::discard_project_index;
+use index_types::IndexResult;
 use shared_paths::canonical_path;
 use std::path::Path;
-use store::location::{database_path_in, is_initialized_in};
-use watch_sync::WatchSyncError;
+use store_location::{database_path_in, is_initialized_in};
+use watch_sync_errors::WatchSyncError;
 
 /// Rebuilds the index of `root` (canonical) in the index folder `folder` (None: the default folder; its hold, lock
 /// files, index and build are all that folder's) and answers the build's `IndexResult`, whether or not the build

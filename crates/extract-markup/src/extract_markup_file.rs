@@ -2,9 +2,10 @@
 //! Solidity, Terraform, VB.NET and CFQuery extraction beside the kernel.
 
 use super::extract_markup_file_with::extract_markup_file_with;
-use ::extract_base::{ExtractCancel, KernelError};
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use extract_base_context::ExtractCancel;
+use extract_base::KernelError;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// Extract `content` (the text of `file_path`) as `language` through the markup and file-level routes: Svelte, Vue and
 /// Astro components, Razor views and Blazor components, Liquid templates and Shopify JSON templates, and XML through

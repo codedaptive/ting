@@ -5,12 +5,12 @@ use std::sync::atomic::AtomicBool;
 
 use crate::sync_project_with_store_counted::sync_project_with_store_counted;
 use crate::project_index_error::ProjectIndexError;
-use ::store::Store;
-use ::watcher::ChangeSet;
+use store_handle::Store;
+use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_sync::SyncResult;
-use ::search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 
 /// Borrows the caller's store and takes/returns its search writer without closing the store. Opens and checks search
 /// only when no writer is retained; a writer whose open or check warned is discarded and dropped before the sync,

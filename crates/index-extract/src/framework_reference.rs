@@ -1,7 +1,7 @@
 //! A framework reference converted to the extraction result's shared reference model.
 
 use ::resolve_base_model::types::UnresolvedRef;
-use ::shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 
 pub(crate) fn framework_reference(reference: UnresolvedRef) -> UnresolvedReference {
     // Exhaustive destructuring makes a new resolve field require an explicit conversion decision.

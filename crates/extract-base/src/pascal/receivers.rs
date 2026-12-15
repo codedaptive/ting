@@ -1,6 +1,6 @@
 use extract_base_context::Walker as _;
 use crate::pascal::{
-    extract_pascal_call, extract_pascal_parenless_name, is_pascal_header_name, pascal_local_type, pascal_named_child,
+    extract_pascal_call, extract_pascal_parenless_name, is_pascal_header_name, pascal_local_type, named_child_of_kind,
     pascal_scope_at, visit_pascal_block, PASCAL_ROUTINE_TYPE,
 };
 use ::shared_model::EdgeKind;
@@ -12,7 +12,7 @@ use crate::markup::bare_ref;
 /// arguments' routine values captured.
 pub(crate) fn extract_pascal_receiver_call(ctx: &mut NativeWalker, call: Node, receiver_link: bool) {
     extract_pascal_call(ctx, call, receiver_link);
-    if let Some(args) = pascal_named_child(call, "exprArgs") {
+    if let Some(args) = named_child_of_kind(call, "exprArgs") {
         ctx.capture_fn_refs(args);
     }
 }
@@ -40,7 +40,7 @@ pub(crate) fn extract_pascal_receiver_calls(ctx: &mut NativeWalker, node: Option
         "exprTpl" => extract_pascal_receiver_calls(ctx, node.named_child(0), false),
         "exprSubscript" => {
             extract_pascal_receiver_calls(ctx, node.named_child(0), names);
-            if let Some(index) = pascal_named_child(node, "exprArgs") {
+            if let Some(index) = named_child_of_kind(node, "exprArgs") {
                 visit_pascal_block(ctx, index, false);
             }
         }

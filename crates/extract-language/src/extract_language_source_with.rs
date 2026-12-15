@@ -1,11 +1,13 @@
 //! Per-file language extraction, stopped by a cancel token, with a walker fallback for supported kernel deferrals.
 
-use extract_kernel::extract_file;
+use extract_base::kernel_parse::extract_file;
 use extract_markup::extract_markup_file_with;
 use extract_rust_refs::append_rust_macro_calls;
 use extract_recovery::walker_fallback;
-use ::extract_base::{ExtractCancel, KernelError, KERNEL_LANGUAGES};
-use ::shared::{ExtractionResult, Language};
+use extract_base_context::ExtractCancel;
+use extract_base::KernelError;
+use extract_base_records::KERNEL_LANGUAGES;
+use ::shared_model::{ExtractionResult, Language};
 
 /// Extract the language part of the fork's `extractFromSource`: kernel languages use `extract_file`,
 /// and other languages use `extract_markup_file_with`. A kernel `Defer` tries the language's error-recovering

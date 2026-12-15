@@ -1,14 +1,13 @@
 use index_build::{engine_test_support::put, index_repo_with, IndexSeams};
-use index_extract::extract_one;
 use index_search::NoSearchSink;
 use index_types::IndexOptions;
 use index_data::{IndexPhase, IndexProgress};
-use index_workers::VirtualClock;
+use index_clock_memory::VirtualClock;
 use shared::test_repo::TempDir;
-use shared::{ExtractionError, Severity};
+use shared_model::{ExtractionError, Severity};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
-use store::Store;
+use store_handle::Store;
 
 const SLOW_TEXT: &str = "pub fn slow() {}\n";
 
@@ -35,13 +34,14 @@ fn rit_a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result
     let (release, held) = mpsc::channel::<()>();
     let held = Mutex::new(held);
     let (done, late_nodes) = mpsc::channel::<usize>();
+    let extract = IndexSeams::default().extract;
     let seams = IndexSeams {
         extract: Arc::new(move |root, path, overrides, at, frameworks, _cancel| {
             if path != "src/slow.rs" {
-                return extract_one(root, path, overrides, at, frameworks);
+                return extract(root, path, overrides, at, frameworks, &Default::default());
             }
             held.lock().unwrap().recv().unwrap();
-            let bundle = extract_one(root, path, overrides, at, frameworks);
+            let bundle = extract(root, path, overrides, at, frameworks, &Default::default());
             done.send(bundle.nodes.len()).unwrap();
             bundle
         }),

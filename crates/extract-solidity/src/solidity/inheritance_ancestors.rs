@@ -2,7 +2,7 @@
 //! names its final segment (fork solidity.ts:27-42).
 
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(crate) fn inheritance_ancestors(node: Node, source: &WalkSource<'_>) -> Vec<String> {
     let mut cursor = node.walk();

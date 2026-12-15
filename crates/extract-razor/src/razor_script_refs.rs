@@ -4,11 +4,12 @@ use std::collections::HashSet;
 
 use ::source_model::js::is_js_space;
 use ::source_model::js::js_view;
-use extract_sfc::{extract_script_block, script_blocks, sfc_script_language};
+use extract_base::components::sfc_script_language;
+use extract_base::sfc::{extract_script_block, script_blocks};
 use super::script::{blank_razor_comments, blank_razor_in_script, is_javascript_block};
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 /// The executable scripts' external references, attributed to the component in each block's language.
 /// Non-file, non-import node names across the blocks suppress references with matching root names; no nodes, edges

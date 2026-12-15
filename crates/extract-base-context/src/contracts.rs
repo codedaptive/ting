@@ -77,20 +77,25 @@ pub fn language(
 
 fn mappings(adapter: &dyn LanguageExtractor) {
     let options = adapter.options();
-    for names in [
+    let mappings = [
         adapter.function_types(), adapter.class_types(), adapter.method_types(), adapter.interface_types(),
         adapter.struct_types(), adapter.union_types(), adapter.enum_types(), adapter.enum_member_types(),
         adapter.type_alias_types(), adapter.field_types(), adapter.property_types(), adapter.variable_types(),
         adapter.import_types(), adapter.call_types(), adapter.instantiation_types(), adapter.package_types(),
-        options.extra_class_types, options.docstring_step_over, options.decorator_step_over,
-    ] {
+        options.extra_class_types,
+    ];
+    for names in mappings.into_iter().chain([options.docstring_step_over, options.decorator_step_over]) {
         for (i, name) in names.iter().enumerate() {
             assert!(!name.is_empty() && !names[..i].contains(name), "{names:?}");
         }
     }
-    for field in [adapter.name_field(), adapter.body_field(), adapter.params_field(), adapter.return_field()] {
-        assert!(!field.is_empty());
+    let fields = [adapter.name_field(), adapter.body_field(), adapter.params_field()];
+    if fields.contains(&"") {
+        // A hook may own all declarations without registering any grammar fields.
+        assert_eq!(fields, ["", "", ""]);
+        assert!(mappings.iter().all(|names| names.is_empty()));
     }
+    assert!(!adapter.return_field().is_empty());
 }
 
 mod walker;

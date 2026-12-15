@@ -1,0 +1,22 @@
+# Conditions
+
+- same scope bytes at another root → same digest: tests/scope.rs::scope_digest_changes_exactly_when_a_scope_file_content_changes
+- edited config or ignore rule → different digest: tests/scope.rs::scope_digest_changes_exactly_when_a_scope_file_content_changes
+- absent and empty rule → distinct digests: tests/scope.rs::scope_digest_changes_exactly_when_a_scope_file_content_changes
+- swapped roles or different invalid UTF-8 bytes → distinct digests: tests/scope.rs::scope_digest_changes_exactly_when_a_scope_file_content_changes
+- full scan → HEAD and current dirty paths: tests/snapshot.rs::only_a_partial_write_carries_forward_the_prior_dirty_paths
+- trusted partial scan → retain prior order and append unseen changes: tests/snapshot.rs::only_a_partial_write_carries_forward_the_prior_dirty_paths
+- untrusted or resumed partial scan → defer clearing prior state: tests/snapshot.rs::every_start_but_a_trusted_partial_one_writes_nothing_and_owes_a_clear_of_a_stored_value
+- unavailable VCS → no dirty list and no immediate write: tests/snapshot.rs::every_start_but_a_trusted_partial_one_writes_nothing_and_owes_a_clear_of_a_stored_value
+- empty keys → no clearing owed: tests/snapshot.rs::every_start_but_a_trusted_partial_one_writes_nothing_and_owes_a_clear_of_a_stored_value
+- absent, malformed or mismatched snapshot → no trusted paths: tests/snapshot.rs::rit_nothing_stored_another_commit_or_a_bad_value_is_not_trusted
+- empty, absolute, escaping or non-string entry → reject the whole list: tests/snapshot.rs::rit_nothing_stored_another_commit_or_a_bad_value_is_not_trusted
+- full finish → sorted deduplicated dirty and retry paths then HEAD: tests/support/finish.rs::finish_git_index_state_returns_the_dirty_set_then_a_full_writes_commit
+- partial finish → only dirty state under prior commit: tests/support/finish.rs::finish_git_index_state_returns_the_dirty_set_then_a_full_writes_commit
+- cleared nonempty partial stamp or unavailable dirty list → no pairs: tests/support/finish.rs::finish_git_index_state_returns_the_dirty_set_then_a_full_writes_commit
+- empty valid list → trusted empty list: tests/snapshot.rs::clear_and_read
+- clear → blank commit and dirty keys: tests/snapshot.rs::clear_and_read
+- second clear → both keys still blank: tests/snapshot.rs::clear_and_read
+- clean tree → empty path list: tests/snapshot.rs::dirty_path_queries
+- repository failure → no path list: tests/snapshot.rs::dirty_path_queries
+- multiple changes → preserve repository order: tests/snapshot.rs::dirty_path_queries

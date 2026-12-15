@@ -1,4 +1,5 @@
-use extract_base::{ExtractCancel, KernelError};
+use extract_base_context::ExtractCancel;
+use extract_base::KernelError;
 use extract_base::tree_sitter::{extract_tree_sitter, extract_tree_sitter_timed, extract_tree_sitter_with};
 use shared_model::{ExtractionError, Severity};
 use std::{cell::Cell, rc::Rc};

@@ -9,7 +9,7 @@ use super::extract_dart_constant::extract_dart_constant;
 use super::extract_dart_import::extract_dart_import;
 use super::link_dart_declared_types::link_dart_declared_types;
 use super::members::is_dart_field_or_top_level_entry;
-use super::navigation::dart_child;
+use crate::syntax::named_child_of_kind;
 use super::DartExtractor;
 use ::tree_sitter::Node;
 use extract_base_context::{ExtractorContext, ImportHookOutcome, LanguageHooks};
@@ -64,7 +64,7 @@ impl LanguageHooks for DartExtractor {
         match node.kind() {
             "type_alias" => return dart_type_alias_name(node).map(text),
             "class_definition" => {
-                if let Some(id) = dart_child(node, "mixin_application_class").and_then(|a| dart_child(a, "identifier")) {
+                if let Some(id) = named_child_of_kind(node, "mixin_application_class").and_then(|a| named_child_of_kind(a, "identifier")) {
                     return Some(text(id));
                 }
             }

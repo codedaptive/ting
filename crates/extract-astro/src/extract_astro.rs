@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use ::source_model::js::js_view;
 use ::extract_base::markup::now_ms;
-use extract_sfc::{
+use extract_base::sfc::{
     covered_lines, extract_script_block, fold_script_result, pascal_tag_refs, script_blocks, sfc_skeleton,
     ScriptFold,
 };

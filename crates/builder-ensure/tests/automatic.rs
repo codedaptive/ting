@@ -25,7 +25,8 @@ fn fixture() -> Arc<ServiceShared> {
 
 use builder_ensure::{ensure_root, seed_worktree};
 use builder_protocol::{EnsureOutcome, SeedOutcome};
-use store::{location::database_path_in, Store};
+use store_location::database_path_in;
+use store_handle::Store;
 
 #[test]
 fn repeated_requests_share_the_build_but_another_folder_gets_its_own_job() {

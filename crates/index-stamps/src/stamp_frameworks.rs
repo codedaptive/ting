@@ -6,7 +6,7 @@ use std::time::SystemTime;
 use index_frameworks::stat_markers;
 use crate::stamp_indexed_frameworks::stamp_indexed_frameworks;
 use index_frameworks::DetectionContext;
-use ::store::Store;
+use graph_api::ProjectGraph;
 
 /// A successful run's framework stamp (fork `src/index.ts`:901): `frameworks`, the detection made after the scan,
 /// extracted every file, and the resolver set is what detection finds over the files the store now holds, the set
@@ -22,7 +22,7 @@ use ::store::Store;
 /// Advisory like the fork's: a failed read of the store's files skips the stamp. The stamp's pairs go to `write`
 /// (`stamp_indexed_frameworks`); the cold build collects them into its finishing write (`finish_index_build`).
 pub(crate) fn stamp_frameworks(
-    store: &Store,
+    store: &dyn ProjectGraph,
     root: &Path,
     scanned: &[String],
     frameworks: &[String],

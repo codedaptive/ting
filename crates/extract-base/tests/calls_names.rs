@@ -7,7 +7,7 @@ use parse::with_syntax;
 
 use ::shared_model::Language;
 use ::tree_sitter::Node;
-use extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 fn calls<'t>(node: Node<'t>, kind: &str, found: &mut Vec<Node<'t>>) {
     if node.kind() == kind {

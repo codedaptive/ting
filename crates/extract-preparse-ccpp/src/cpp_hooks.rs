@@ -1,30 +1,30 @@
 //! C++'s names, receivers, scopes, method classification and misparse drops (c-cpp.ts `cppExtractor` at 4fdda779).
 
-use super::c_include_import::c_include_import;
-use super::declarations::c_type_alias_kind;
+use extract_base::c_family::c_include_import;
+use extract_base::c_family::c_type_alias_kind;
 use super::qualified_names::cpp_specialized_function_name;
 use super::cpp_written_class_parts::cpp_written_class_parts;
-use super::declarations::defining_declaration;
+use extract_base::c_family::defining_declaration;
 use super::extract_cpp_qualified_method_name::extract_cpp_qualified_method_name;
 use super::extract_cpp_receiver_type::extract_cpp_receiver_type;
 use super::classification::is_cpp_pure_virtual_method_decl;
 use super::classification::is_macro_misparsed_type_decl;
 use super::recover_mangled_cpp_name::recover_mangled_cpp_name;
-use super::declarations::unnamed_type_variable_name;
+use extract_base::c_family::unnamed_type_variable_name;
 use super::CppExtractor;
-use extract_preparse_text::pre_parse;
-use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
-use ::shared::{Language, NodeKind};
+use extract_base::preprocess;
+use extract_base_context::{ExtractorContext, ImportHookOutcome, LanguageHooks};
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// Keywords tree-sitter occasionally reads as function names inside macro-confused scopes.
 const CPP_KEYWORDS: [&str; 7] = ["switch", "if", "for", "while", "do", "case", "return"];
 
 impl LanguageHooks for CppExtractor {
     fn pre_parse<'a>(&self, source: &'a str, path: &str) -> Cow<'a, str> {
-        pre_parse(path, source, Language::Cpp)
+        preprocess::cpp(source, path)
     }
     fn resolve_name(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {
         extract_cpp_qualified_method_name(node, source)

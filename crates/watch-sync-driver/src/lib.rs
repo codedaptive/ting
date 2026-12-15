@@ -21,4 +21,5 @@ mod watch_sync_push_changes;
 pub use sync_runner::SyncRunner;
 pub use watch_sync::WatchSync;
 use watch_sync_hooks::WatchSyncOptions;
-use watch_sync_schedule::{PendingFile, WatchSyncError};
+use watch_sync_schedule::PendingFile;
+use watch_sync_errors::WatchSyncError;

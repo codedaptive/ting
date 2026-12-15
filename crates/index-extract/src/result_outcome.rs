@@ -1,9 +1,9 @@
 //! `result_outcome`: classify a returned extraction result for the file counts.
 
 use crate::file_outcome::FileOutcome;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Severity;
+use shared_model::ExtractionResult;
+use shared_model::Language;
+use shared_model::Severity;
 
 /// The fork's result precedence (`4fdda779`, `src/extraction/index.ts:2702-2720`), using its file-level language and
 /// grammar-load-failure tests (`src/extraction/grammars.ts:841-843, 911-913`). Classification does not change the result
@@ -19,7 +19,7 @@ pub(super) fn result_outcome(language: Language, result: &ExtractionResult) -> F
     if result.errors.iter().any(|error| error.severity == Severity::Error) {
         return FileOutcome::Errored;
     }
-    if ::extract_base::FILE_LEVEL_LANGUAGES.contains(&language) {
+    if shared_model::FILE_LEVEL_LANGUAGES.contains(&language) {
         return FileOutcome::Indexed;
     }
     FileOutcome::Empty

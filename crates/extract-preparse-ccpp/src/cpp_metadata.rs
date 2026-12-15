@@ -5,10 +5,10 @@ use super::classification::is_cpp_constructor_declaration;
 use super::classification::is_cpp_pure_virtual_method_decl;
 use super::recover_cpp_macro_defined_name::recover_cpp_macro_defined_name;
 use super::CppExtractor;
-use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use extract_base_context::MetadataHooks;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 impl MetadataHooks for CppExtractor {
     /// A constructor's parameter list, `;`-terminated for a prototype, so a local `T obj(args)` can match an

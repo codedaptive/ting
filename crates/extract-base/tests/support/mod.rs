@@ -8,7 +8,7 @@ use lookup::find_text;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 
-use extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 
 /// Each link's name, kind and position node kind for the child of `kind` written as `text`, under `parent` (the

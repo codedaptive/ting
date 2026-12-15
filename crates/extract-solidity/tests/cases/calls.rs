@@ -20,9 +20,9 @@ fn invocations_emit_revert_and_modifiers_are_calls() {
 #[test]
 fn interfaces_libraries_and_value_types_have_distinct_kinds() {
     let r = run("interface IVault { function f() external; } library Math {} type Price is uint256;");
-    named(&r, NodeKind::Interface, "IVault");
-    named(&r, NodeKind::Class, "Math");
-    named(&r, NodeKind::TypeAlias, "Price");
+    named(&r, NodeKind::Interface, "IVault").unwrap();
+    named(&r, NodeKind::Class, "Math").unwrap();
+    named(&r, NodeKind::TypeAlias, "Price").unwrap();
 }
 
 #[test]
@@ -31,11 +31,11 @@ fn callable_signatures_preserve_visibility_mutability_and_returns() {
     for (name, visibility) in
         [("f", Visibility::Public), ("g", Visibility::Private), ("h", Visibility::Internal), ("i", Visibility::Public)]
     {
-        assert_eq!(named(&r, NodeKind::Method, name).visibility, Some(visibility));
+        assert_eq!(named(&r, NodeKind::Method, name).unwrap().visibility, Some(visibility));
     }
     for (name, signature) in
         [("f", "(uint a) external view returns (bool)"), ("auth", "()"), ("constructor", "(address token)")]
     {
-        assert_eq!(named(&r, NodeKind::Method, name).signature.as_deref(), Some(signature));
+        assert_eq!(named(&r, NodeKind::Method, name).unwrap().signature.as_deref(), Some(signature));
     }
 }

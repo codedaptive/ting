@@ -4,7 +4,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::Duration;
 
-use ::extract_base::ExtractCancel;
+use extract_base_context::ExtractCancel;
 
 use crate::with_cancel_mirror_waiting::with_cancel_mirror_waiting;
 

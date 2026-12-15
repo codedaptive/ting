@@ -3,6 +3,7 @@
 use extract_base_context::Walker as _;
 use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
+use crate::syntax::named_children;
 use crate::context::NativeWalker;
 
 /// `require "sidekiq/fetch"` is load-path-relative and suffix-matched; `require_relative "../foo"` resolves against
@@ -43,11 +44,6 @@ pub(crate) fn emit_ruby_require_refs(ctx: &mut NativeWalker, node: Node) {
         path.push_str(".rb");
     }
     ctx.add_ref(path, EdgeKind::Imports, node);
-}
-
-fn named_children(node: Node) -> Vec<Node> {
-    let mut cursor = node.walk();
-    node.named_children(&mut cursor).collect()
 }
 
 /// Node's `path.posix.normalize`: `.` segments and repeated slashes dropped, `..` folded into its parent where one

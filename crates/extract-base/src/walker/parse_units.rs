@@ -6,7 +6,8 @@ use ::shared_model::ExtractionResult;
 use ::shared_model::Severity;
 use ::source_model::{parse_timeout_result, resolve_parse_budget_ms};
 use ::tree_sitter::{ParseOptions, ParseState, Tree};
-use crate::control::{ExtractCancel, KernelError};
+use extract_base_context::ExtractCancel;
+use crate::control::KernelError;
 use std::time::{Duration, Instant};
 
 /// Parses `units`, stopped by `cancel` and, given a base timeout, by the file's parse budget. `Err(Cancelled)` once

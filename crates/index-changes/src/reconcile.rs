@@ -14,6 +14,7 @@ use index_workers::run_extraction_pool;
 /// like extraction. Grammar-load failures are retried even with matching content; otherwise matching hashes under
 /// a new stat count as unchanged and are also listed for a stat-only refresh.
 pub fn reconcile(
+    sources: &(dyn source_api::SourceRead + Sync),
     root: &Path,
     candidates: &[SyncCandidate],
     threads: usize,
@@ -22,7 +23,7 @@ pub fn reconcile(
     let mut plan = SyncPlan::default();
     let classify = |i: usize| {
         let c = &candidates[i];
-        classify_path(root, &c.path, c.tracked_hash.as_deref(), c.tracked_stat, c.never_parsed, c.in_scope)
+        classify_path(sources, root, &c.path, c.tracked_hash.as_deref(), c.tracked_stat, c.never_parsed, c.in_scope)
     };
     run_extraction_pool(candidates.len(), threads, window, classify, |i, change| {
         let path = candidates[i].path.clone();

@@ -13,9 +13,9 @@ use ::extract_base::markup::now_ms;
 use super::{
     find_mapper_root, include_refids, include_target, quoted_attr, scan_statements, statement_node, strip_xml_comments,
 };
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// The extraction of the XML file `file_path` with text `source`. Every file gets its file node (`markup_file_node`).
 /// A MyBatis 3 `<mapper namespace>` or iBatis 2 `<sqlMap>` file also gets a method node per statement element with

@@ -1,5 +1,5 @@
 use extract_base_context::Walker as _;
-use crate::pascal::pascal_named_child;
+use crate::pascal::named_child_of_kind;
 use ::shared_model::{EdgeKind, NodeKind};
 use ::tree_sitter::Node;
 use crate::context::{NativeWalker, NodeExtra};
@@ -13,9 +13,9 @@ pub(crate) fn extract_pascal_decl_type(ctx: &mut NativeWalker, node: Node) {
         return;
     };
     let name = ctx.walk_source().node_text(name);
-    let class = pascal_named_child(node, "declClass");
-    let interface = pascal_named_child(node, "declIntf");
-    let type_child = pascal_named_child(node, "type");
+    let class = named_child_of_kind(node, "declClass");
+    let interface = named_child_of_kind(node, "declIntf");
+    let type_child = named_child_of_kind(node, "type");
     if let Some(class) = class {
         let Some(index) = ctx.create_node(NodeKind::Class, name, node, NodeExtra::default()) else {
             return;
@@ -27,7 +27,7 @@ pub(crate) fn extract_pascal_decl_type(ctx: &mut NativeWalker, node: Node) {
         if let Some(index) = ctx.create_node(NodeKind::Interface, name, node, NodeExtra::default()) {
             visit_pascal_members(ctx, ctx.result.nodes[index].id.clone(), interface);
         }
-    } else if let Some(declared) = type_child.and_then(|t| pascal_named_child(t, "declEnum")) {
+    } else if let Some(declared) = type_child.and_then(|t| named_child_of_kind(t, "declEnum")) {
         if let Some(index) = ctx.create_node(NodeKind::Enum, name, node, NodeExtra::default()) {
             extract_pascal_enum_values(ctx, ctx.result.nodes[index].id.clone(), declared);
         }

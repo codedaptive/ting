@@ -5,8 +5,8 @@ use std::sync::mpsc;
 
 use index_data::{IndexPhase, IndexProgress};
 use index_search::{sink_warning, stamp_batch, store_nodes_with};
-use ::search::SearchSink;
-use ::store::Store;
+use search_writer::SearchSink;
+use store_handle::Store;
 
 /// Reads every node from `store` on this thread (`store_nodes_with`, one pulse to `progress` per file read), then
 /// runs `during` on this thread, handing it `progress`, while a scoped thread rebuilds `search` from those nodes

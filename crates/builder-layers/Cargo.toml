@@ -4,12 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-api = { path = "../graph-api" }
+index-overlay = { path = "../index-overlay" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
+store-overlay = { path = "../store-overlay" }
 index-data = { path = "../index-data" }
 builder-folder = { path = "../builder-folder" }
 builder-registry = { path = "../builder-registry" }
-index = { path = "../index" }
-store = { path = "../store" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

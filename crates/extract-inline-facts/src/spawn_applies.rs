@@ -2,7 +2,7 @@
 
 use super::last_segment::last_segment;
 use super::own_nodes::own_nodes;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::Node;
 
 /// The last path segments of a Rust call or macro that starts concurrent work (SPEC rule 64).

@@ -2,9 +2,9 @@
 //! enum extraction requires, so the hook creates the node and walks every named child but the name
 //! (fork solidity.ts:199-220).
 
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::extract_base::tree_sitter::NodeExtra;
-use ::shared::NodeKind;
+use extract_base_context::ExtractorContext;
+use extract_base_context::NodeExtra;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_struct_or_enum(node: Node, ctx: &mut ExtractorContext) {

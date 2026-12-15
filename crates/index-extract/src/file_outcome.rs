@@ -1,6 +1,6 @@
 //! `FileOutcome`: what happened to one file in a cold build.
 
-/// How `extract_one_with` ended for a file, which decides the `IndexResult` count it adds to.
+/// How `extract_one` ended for a file, which decides the `IndexResult` count it adds to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileOutcome {
     /// Extracted with nodes, or tracked at file level without nodes; recorded and counted indexed.

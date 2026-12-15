@@ -1,6 +1,6 @@
 use ::shared_model::Language;
 use ::tree_sitter::Node;
-use extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 #[path = "support/parse.rs"]
 mod parse;

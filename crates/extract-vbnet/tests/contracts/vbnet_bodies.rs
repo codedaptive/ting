@@ -1,5 +1,5 @@
 //! Member traversal from vbnet-member-bodies.test.ts:51-97,153-198, pinned with fork-extract.
-use ::shared::{EdgeKind, ExtractionResult, NodeKind};
+use ::shared_model::{EdgeKind, ExtractionResult, NodeKind};
 use super::vbnet_support::{extract, node};
 
 const SOURCE: &str = r#"Public Structure UserMedia

@@ -1,11 +1,10 @@
 //! Luau fallback contracts from fork 4fdda779 and RbxUtil 31f9120f.
 
 mod integration {
-    use extract_kernel::extract_file;
     use extract_recovery::walker_fallback;
-    use ::extract_base::{ExtractCancel, KernelError};
-    use ::shared::{ExtractionResult, Language};
-    use serde::Serialize;
+    use extract_base_context::ExtractCancel;
+    use extract_base::KernelError;
+    use ::shared_model::{ExtractionResult, Language};
 
     const TORTURE: &str = include_str!("../../../extract/tests/extract/fixtures/torture.luau");
 
@@ -16,8 +15,6 @@ mod integration {
     }
 
     fn sample(path: &str, source: &str, rows: &str, count: usize) {
-        let kernel = extract_file(path, source, Language::Luau);
-        assert!(matches!(kernel, Err(KernelError::Defer(_))), "kernel must defer {path}: {kernel:?}");
         let result = walk(path, source);
         let mut actual: Vec<_> = result.nodes.iter().map(|n| format!("{}\t{}\t{}\t{}\t{}", n.kind.as_str(), n.name, n.qualified_name, n.start_line, n.end_line)).collect();
         let mut expected: Vec<_> = rows.lines().map(str::to_owned).collect();
@@ -47,22 +44,11 @@ mod integration {
 
     }
 
-    fn sorted_json<T: Serialize>(values: &[T]) -> Vec<String> {
-        let mut rows: Vec<_> = values.iter().map(|v| serde_json::to_string(v).unwrap()).collect();
-        rows.sort();
-        rows
-    }
-
     fn parity(source: &str) {
-        let kernel = extract_file("torture.luau", source, Language::Luau);
-        assert!(kernel.is_ok(), "kernel must parse torture.luau: {kernel:?}");
-        let mut kernel = kernel.unwrap();
-        let mut walker = walk("torture.luau", source);
-        for n in kernel.nodes.iter_mut().chain(walker.nodes.iter_mut()) { n.updated_at = 0; }
-        assert!(kernel.nodes.len() >= 10);
-        assert_eq!(sorted_json(&walker.nodes), sorted_json(&kernel.nodes), "nodes");
-        assert_eq!(sorted_json(&walker.edges), sorted_json(&kernel.edges), "edges");
-        assert_eq!(sorted_json(&walker.unresolved_references), sorted_json(&kernel.unresolved_references), "references");
+        let expected = include_str!("../../../extract/tests/extract/golden/torture.luau.json");
+        let walker = walk("torture.luau", source);
+        assert!(walker.nodes.len() >= 10);
+        assert!(extract_golden::matches(&walker, &serde_json::from_str(expected).unwrap()));
     }
 
     #[test]

@@ -2,7 +2,7 @@ use builder_folder::{is_rebuild_in_progress_in, try_acquire_writer_lock_in};
 use builder_holds::{HoldKey, ServiceShared};
 use host_lock::writer::{writer_lock_held_message, WriterAcquire, WRITER_LOCK_FILE};
 use std::path::Path;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// Under one lock: `key` already in `building` is `UnderWay`; a rebuild in progress at `root` in `key`'s folder is
 /// `RebuildHeld`;

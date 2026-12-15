@@ -2,7 +2,7 @@ use extract_base::tree_sitter::receiver_call_name;
 use super::{with_syntax, find_text};
 
 use ::shared_model::Language;
-use extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 
 /// The name of the call of `kind` written as `call`, whose callee's first named child is its receiver and whose

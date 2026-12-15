@@ -4,7 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+source-api = { path = "../source-api" }
+index-time = { path = "../index-time" }
+graph-api = { path = "../graph-api" }
+search-writer = { path = "../search-writer" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-overlay = { path = "../store-overlay" }
+store-schema = { path = "../store-schema" }
+watcher-bursts = { path = "../watcher-bursts" }
+watcher-scope = { path = "../watcher-scope" }
 graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
 index-data = { path = "../index-data" }
@@ -17,10 +30,7 @@ index-stamps = { path = "../index-stamps" }
 index-status = { path = "../index-status" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-search = { path = "../search" }
 serde_json.workspace = true
-store = { path = "../store" }
-watcher = { path = "../watcher" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 

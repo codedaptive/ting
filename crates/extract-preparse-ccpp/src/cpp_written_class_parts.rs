@@ -4,7 +4,7 @@
 
 use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(super) fn cpp_written_class_parts(node: Node, source: &WalkSource<'_>) -> Option<Vec<String>> {
     if !matches!(node.kind(), "class_specifier" | "struct_specifier" | "union_specifier") {

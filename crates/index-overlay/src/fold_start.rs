@@ -12,8 +12,10 @@ use index_changes::heal_zero_node_rows;
 use index_git::scope_digest;
 use index_git::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
 use ccvcslib::{ChangedPath, Revision, Vcs};
-use ::store::{IndexCompletion, Store};
-use ::watcher::{is_in_data_folder, is_scope_file, ChangeSet};
+use graph_data::IndexCompletion;
+use store_handle::Store;
+use watcher_scope::{is_in_data_folder, is_scope_file};
+use watcher_bursts::ChangeSet;
 
 /// The fold's plan, or `None` when no fold is under way and either HEAD is the commit the base records or
 /// `fold_is_idle` finds nothing to fold (the scope digest changed, or no path changed and none is dirty now or held
@@ -71,7 +73,7 @@ pub(super) fn fold_start(
         match mark {
             Some((_, paths)) => paths,
             None if from == head.0 => return Ok(None),
-            None => indexed_dirty_paths(store, &from).map_err(OverlayError::Store)?.ok_or(OverlayError::NoRevision)?,
+            None => indexed_dirty_paths(store, &from).map_err(|e| OverlayError::Store(e.into()))?.ok_or(OverlayError::NoRevision)?,
         },
         folder,
     );
@@ -87,8 +89,8 @@ pub(super) fn fold_start(
     }
     let mut paths: BTreeSet<String> =
         committed.into_iter().map(|change| change.path).chain(held).chain(dirty.iter().cloned()).collect();
-    let healed = heal_zero_node_rows(store, &mut || if unmarked { store.begin_index_job(updated_at) } else { Ok(()) })
-        .map_err(OverlayError::Store)?;
+    let healed = heal_zero_node_rows(store, &mut || if unmarked { store.begin_index_job(updated_at).map_err(Into::into) } else { Ok(()) })
+        .map_err(|e| OverlayError::Store(e.into()))?;
     let begun = !unmarked || !healed.is_empty();
     paths.extend(outside_data_folder(healed, folder));
     let paths: Vec<String> = paths.into_iter().collect();

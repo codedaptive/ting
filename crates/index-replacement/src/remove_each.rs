@@ -1,8 +1,8 @@
 //! `remove_each`: the per-file order of a sync's removals.
 
 use index_sync::check_synthesis;
-use index_sync::SynthesisMarks;
-use ::store::StoreError;
+use index_sync::SyncRun;
+use graph_api::GraphError;
 
 /// For each of `paths` in order, until `cancelled` answers true: `check_synthesis` marks synthesis pending (into
 /// `pending`) when the file opens it, then `remove` takes the file out. The check runs first because the delete
@@ -11,10 +11,10 @@ use ::store::StoreError;
 pub(super) fn remove_each(
     paths: Vec<String>,
     cancelled: impl Fn() -> bool,
-    marks: &dyn SynthesisMarks,
+    marks: &SyncRun<'_, impl graph_api::SyncReads + graph_api::MetadataWrites>,
     pending: &mut bool,
-    mut remove: impl FnMut(String) -> Result<(), StoreError>,
-) -> Result<(), StoreError> {
+    mut remove: impl FnMut(String) -> Result<(), GraphError>,
+) -> Result<(), GraphError> {
     for path in paths {
         if cancelled() {
             break;

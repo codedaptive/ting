@@ -1,7 +1,8 @@
 //! Tests for appending macro calls and assigning their containing nodes.
 
 use extract_rust_refs::append_rust_macro_calls;
-use ::shared::{Language, NodeKind};
+use shared_model::{ExtractionResult, NodeKind};
+use super::scope;
 
 const SOURCE: &str = "fn free() {\n    m!(free_call());\n}\n\
 struct S;\nimpl S {\n    fn method(&self) {\n        m!(method_call());\n    }\n}\n\
@@ -11,7 +12,16 @@ macro_rules! top { () => { top_call() }; }\n\
 mod tests { macro_rules! local { () => { local_call() }; } }\n";
 
 fn assert_owner(call_name: &str, kind: NodeKind, owner_name: &str) {
-    let mut result = extract_kernel::extract_file("owners.rs", SOURCE, Language::Rust).unwrap();
+    let mut result = ExtractionResult {
+        nodes: vec![
+            scope(NodeKind::File, "owners.rs", 1, 17),
+            scope(NodeKind::Function, "free", 1, 3),
+            scope(NodeKind::Method, "method", 6, 8),
+            scope(NodeKind::Function, "outer", 10, 14),
+            scope(NodeKind::Function, "inner", 11, 13),
+        ],
+        ..Default::default()
+    };
     append_rust_macro_calls(&mut result, SOURCE);
     let matching: Vec<_> = result
         .unresolved_references

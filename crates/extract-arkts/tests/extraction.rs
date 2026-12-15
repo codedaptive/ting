@@ -4,7 +4,7 @@
 //! compared in crates/extract/tests/extract (arkts_calls, arkts_golden).
 
 use ::extract_base::tree_sitter::extract_tree_sitter_with;
-use ::extract_base::ExtractCancel;
+use ::extract_base_context::ExtractCancel;
 use ::shared_model::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
 use extract_arkts::arkts::ArktsExtractor;
 

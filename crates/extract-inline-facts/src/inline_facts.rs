@@ -11,7 +11,7 @@ use super::spawn_applies::spawn_applies;
 use super::statement_text::statement_text;
 use super::{FunctionPosition, InlineBody, InlineFactsAnswer, InlineReason};
 use extract_xiu::xiu_tree;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The inline facts of the function in `content` that starts at `function` (SPEC rule 64): every reason of 1 to 4
 /// and 6 that applies, in the contract's order, and the body and parameters when reason 6 does not apply: when the

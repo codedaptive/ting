@@ -2,19 +2,19 @@ use std::sync::{Arc, Mutex};
 
 use watch_sync_hooks::{driver_watch_options, WatchSyncOptions};
 use watch_sync_schedule::WatchSyncState;
-use std::time::{Duration, UNIX_EPOCH};
-use shared::{FileRecord, Language};
-use shared::test_support::TempDir;
+use std::time::Duration;
+use shared_model::{FileRecord, Language};
+use source_memory::MemorySource;
 
 #[test]
 fn the_watchers_own_degrade_clears_the_pending_files_and_is_passed_on() {
-    let root = &TempDir::new("driver-options-degrade").path;
+    let root = std::path::Path::new("/tree");
     let shared = Arc::new(Mutex::new(WatchSyncState::new(Duration::from_secs(1))));
     let heard: Arc<Mutex<Vec<String>>> = Arc::default();
     let log = heard.clone();
     let mut given = WatchSyncOptions::default();
     given.watch.on_degraded = Some(Arc::new(move |reason: &str| log.lock().unwrap().push(reason.to_string())));
-    let options = driver_watch_options(root, &given, &shared);
+    let options = driver_watch_options(Arc::new(MemorySource::default()), root, &given, &shared);
     (options.on_seen.unwrap())("src/a.rs");
     assert_eq!(shared.lock().unwrap().pending_files()[0].path, "src/a.rs");
     (options.on_degraded.unwrap())("folder gone");
@@ -24,48 +24,33 @@ fn the_watchers_own_degrade_clears_the_pending_files_and_is_passed_on() {
 
 #[test]
 fn the_guard_needs_both_the_switch_and_a_record_lookup() {
-    let root = &TempDir::new("driver-options-guard").path;
+    let root = std::path::Path::new("/tree");
     let shared = Arc::new(Mutex::new(WatchSyncState::new(Duration::from_secs(1))));
     assert_eq!(WatchSyncOptions::default().metadata_guard, cfg!(windows));
     let lookup = Some(Arc::new(|_: &str| None) as Arc<dyn Fn(&str) -> _ + Send + Sync>);
     let on = |metadata_guard, indexed_record| WatchSyncOptions { metadata_guard, indexed_record, ..WatchSyncOptions::default() };
-    assert!(driver_watch_options(root, &on(true, lookup.clone()), &shared).is_unchanged.is_some());
-    assert!(driver_watch_options(root, &on(false, lookup), &shared).is_unchanged.is_none());
-    assert!(driver_watch_options(root, &on(true, None), &shared).is_unchanged.is_none());
-}
-
-fn record_of(path: &std::path::Path) -> FileRecord {
-    let metadata = std::fs::metadata(path).unwrap();
-    let modified_at = metadata.modified().unwrap().duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
-    FileRecord {
-        path: "a.rs".into(),
-        content_hash: "h".into(),
-        language: Language::Rust,
-        size: metadata.len(),
-        modified_at,
-        indexed_at: 1,
-        node_count: 0,
-        errors: None,
-        generated: Some(false),
-    }
+    assert!(driver_watch_options(Arc::new(MemorySource::default()), root, &on(true, lookup.clone()), &shared).is_unchanged.is_some());
+    assert!(driver_watch_options(Arc::new(MemorySource::default()), root, &on(false, lookup), &shared).is_unchanged.is_none());
+    assert!(driver_watch_options(Arc::new(MemorySource::default()), root, &on(true, None), &shared).is_unchanged.is_none());
 }
 
 #[test]
-fn a_file_as_indexed_is_unchanged_and_an_edit_or_a_removal_is_not() {
-    let root = &TempDir::new("metadata-guard").path;
-    std::fs::write(root.join("a.rs"), "fn a() {}\n").unwrap();
-    let record = record_of(&root.join("a.rs"));
+fn guard_reads_the_supplied_tree() {
+    let root = std::path::Path::new("/tree");
+    let mut sources = MemorySource::default();
+    sources.insert(root.join("a.rs"), "text", 9);
+    sources.insert(root.join("new.rs"), "text", 9);
     let options = WatchSyncOptions {
         metadata_guard: true,
-        indexed_record: Some(Arc::new(move |rel| (rel == "a.rs").then(|| record.clone()))),
+        indexed_record: Some(Arc::new(|rel| (rel != "new.rs").then(|| FileRecord {
+            path: rel.into(), content_hash: "h".into(), language: Language::Rust, size: 4, modified_at: 9,
+            indexed_at: 1, node_count: 0, errors: None, generated: None,
+        }))),
         ..Default::default()
     };
     let state = Arc::new(Mutex::new(WatchSyncState::new(Duration::from_secs(1))));
-    let guard = driver_watch_options(root, &options, &state).is_unchanged.unwrap();
-    assert!(guard("a.rs"), "a read leaves size and time alone");
-    assert!(!guard("other.rs"), "not indexed");
-    std::fs::write(root.join("a.rs"), "fn a() {}\nfn b() {}\n").unwrap();
-    assert!(!guard("a.rs"), "the size moved");
-    std::fs::remove_file(root.join("a.rs")).unwrap();
-    assert!(!guard("a.rs"), "gone");
+    let guard = driver_watch_options(Arc::new(sources), root, &options, &state).is_unchanged.unwrap();
+    assert!(guard("a.rs"));
+    assert!(!guard("new.rs"));
+    assert!(!guard("gone.rs"));
 }

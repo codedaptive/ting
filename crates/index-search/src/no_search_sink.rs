@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use ::search::search::SearchSink;
-use ::shared::Node;
+use search_writer::SearchSink;
+use shared_model::Node;
 
 /// Accepts every call and does nothing: the sink for a build with no search sidecar.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

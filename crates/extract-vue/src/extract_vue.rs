@@ -8,12 +8,13 @@ use regex::bytes::Regex;
 use ::source_model::js::js_regex;
 use ::source_model::js::js_view;
 use ::extract_base::markup::now_ms;
-use extract_sfc::{
-    extract_script_block, fold_script_result, script_blocks, sfc_script_language, sfc_skeleton, ScriptFold,
+use extract_base::components::sfc_script_language;
+use extract_base::sfc::{
+    extract_script_block, fold_script_result, script_blocks, sfc_skeleton, ScriptFold,
 };
 use super::{add_options_members, vue_tag_refs, vue_template_call_refs};
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 static SETUP: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\bsetup\b", ""));
 

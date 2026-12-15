@@ -1,18 +1,18 @@
-//! `check_synthesis`: whether one file a sync writes, removes or reopens makes its synthesis due.
+use crate::{open_synthesis, SyncRun};
+use graph_api::{GraphError, MetadataWrites, SyncReads};
+use resolve_synthesis::file_opens_synthesis;
+use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 
-use crate::open_synthesis::open_synthesis;
-use crate::synthesis_marks::SynthesisMarks;
-use ::store::StoreError;
-
-/// `open_synthesis` for `path` (fork `4fdda779`, `src/index.ts`:1240-1245): unless `pending` is already set, asks
-/// `marks.opens` with the file's new `content` (`None` for a removal or a reopen) and, on a yes, calls
-/// `marks.mark`, which sets `SYNTHESIS_PENDING_KEY` to `"1"`. Called before the file's rows are replaced or
-/// deleted: the store deletes the file's synthesis-input row with them.
+/// Check the old rows before replacing them. Write the pending flag at most once per sync.
 pub fn check_synthesis(
-    marks: &dyn SynthesisMarks,
+    run: &SyncRun<'_, impl SyncReads + MetadataWrites>,
     pending: &mut bool,
     path: &str,
     content: Option<&str>,
-) -> Result<(), StoreError> {
-    open_synthesis(pending, || marks.opens(path, content), || marks.mark())
+) -> Result<(), GraphError> {
+    open_synthesis(
+        pending,
+        || file_opens_synthesis(run.store, path, content),
+        || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at),
+    )
 }

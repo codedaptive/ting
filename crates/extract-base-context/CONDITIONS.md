@@ -18,9 +18,11 @@
 - `LanguageExtractor::call_types` returns distinct, nonempty syntax names or an empty list: ../extract-base/tests/language.rs::built_in_grammars
 - `LanguageExtractor::instantiation_types` returns distinct, nonempty syntax names or an empty list: ../extract-base/tests/language.rs::built_in_grammars
 - `LanguageExtractor::package_types` returns distinct, nonempty syntax names or an empty list: ../extract-base/tests/language.rs::built_in_grammars
-- `LanguageExtractor::name_field` names a nonempty grammar field: ../extract-base/tests/language.rs::built_in_grammars
-- `LanguageExtractor::body_field` names a nonempty grammar field: ../extract-base/tests/language.rs::built_in_grammars
-- `LanguageExtractor::params_field` names a nonempty grammar field: ../extract-base/tests/language.rs::built_in_grammars
+- `LanguageExtractor::name_field` names a nonempty field for mapped declarations: ../extract-base/tests/language.rs::built_in_grammars
+- `LanguageExtractor::body_field` names a nonempty field for mapped declarations: ../extract-base/tests/language.rs::built_in_grammars
+- `LanguageExtractor::params_field` names a nonempty field for mapped declarations: ../extract-base/tests/language.rs::built_in_grammars
+- Hook-only declarations omit name, body and parameter fields together: ../extract-nix/tests/language.rs::nix_grammar
+- Omitted declaration fields require empty syntax mappings: ../extract-terraform/tests/language.rs::terraform_grammar
 - `LanguageExtractor::return_field` names a nonempty grammar field: ../extract-base/tests/language.rs::built_in_grammars
 - `LanguageExtractor::options` declares no empty override names: ../extract-base/tests/language.rs::built_in_grammars
 - `LanguageExtractor::hooks` prepares the sample for the selected parser: ../extract-base/tests/language.rs::built_in_grammars

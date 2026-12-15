@@ -4,7 +4,7 @@ use crate::tracking::client_key;
 use builder_protocol::{BuilderRequest, InitAnswer};
 use index_data::IndexResult;
 use index_data::IndexProgress;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 impl BuilderClient {
     /// `index_in` in the default index folder, `quiet` passed on.

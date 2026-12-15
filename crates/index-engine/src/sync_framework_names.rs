@@ -1,7 +1,7 @@
 //! `sync_framework_names`: the frameworks one sync extracts its files with.
 
 use index_sync::SyncRun;
-use ::store::StoreError;
+use graph_api::{FileReads, GraphError};
 use index_frameworks::DetectionContext;
 
 /// The fork's sync detection (`4fdda779`, `src/extraction/index.ts`:2424,4054-4058): `None`, no detection, when the
@@ -9,11 +9,11 @@ use index_frameworks::DetectionContext;
 /// `scanned`, whole-tree discovery's paths, or for a sync of named paths over the paths the store holds after this
 /// sync's removals plus `added`, sorted and each once.
 pub(super) fn sync_framework_names(
-    run: &SyncRun,
+    run: &SyncRun<'_, impl FileReads>,
     scanned: Option<Vec<String>>,
     added: &[String],
     extracting: bool,
-) -> Result<Option<Vec<String>>, StoreError> {
+) -> Result<Option<Vec<String>>, GraphError> {
     if !extracting || run.cancelled() {
         return Ok(None);
     }

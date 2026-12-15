@@ -1,5 +1,5 @@
 //! Extraction preconditions for the fork's VB.NET resolution cases; values from fork-extract.
-use ::shared::{ExtractionResult, NodeKind};
+use ::shared_model::{ExtractionResult, NodeKind};
 use super::vbnet_support::{extract, node};
 
 const SOURCE: &str = r#"Namespace API.Instagram

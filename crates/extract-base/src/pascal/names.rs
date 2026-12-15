@@ -1,14 +1,7 @@
-use ::tree_sitter::Node;
-
 /// Whether `name` starts like a Delphi class (`TFoo`) or interface (`IFoo`).
 pub(crate) fn is_delphi_type_name(name: &str) -> bool {
     let bytes = name.as_bytes();
     bytes.len() >= 2 && matches!(bytes[0], b'T' | b'I') && bytes[1].is_ascii_uppercase()
-}
-
-/// Whether `text` is one or more of JavaScript's `\w` (an ASCII letter, digit or `_`).
-pub(crate) fn is_js_word(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 /// `/^(?:F[A-Z][a-z]|[TE][A-Z][a-z]|[A-Z][A-Z0-9_]*$)/`: a field (`FCount`), a type (`TList`, `EAbort`) or a
@@ -27,13 +20,6 @@ pub(crate) const PASCAL_NOT_ROUTINES: [&str; 8] = ["self", "result", "true", "fa
 /// Whether `lowered` (already lowercased, as the fork's `PASCAL_NOT_ROUTINES.has` takes it) is one of them.
 pub(crate) fn is_pascal_not_routine(lowered: &str) -> bool {
     PASCAL_NOT_ROUTINES.contains(&lowered)
-}
-
-/// The first named child of `node` whose kind is `kind`.
-pub(crate) fn pascal_named_child<'t>(node: Node<'t>, kind: &str) -> Option<Node<'t>> {
-    let mut cursor = node.walk();
-    let found = node.named_children(&mut cursor).find(|c| c.kind() == kind);
-    found
 }
 
 /// `text` with every `<` up to the next `>` removed (`TList<T>.Add` is `TList.Add`). A `<` with no `>` after it

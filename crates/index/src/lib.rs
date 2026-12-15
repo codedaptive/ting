@@ -40,7 +40,7 @@ pub use index_status::{
 };
 pub use index_sync::SyncResult;
 pub use index_types::{
-    new_index_result, now_ms, IndexOptions, IndexResult, ResolutionOutcome,
+    IndexOptions, IndexResult, ResolutionOutcome,
 };
 pub use index_workers::run_extraction_pool;
 

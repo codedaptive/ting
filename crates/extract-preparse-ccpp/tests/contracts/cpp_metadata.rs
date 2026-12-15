@@ -1,9 +1,9 @@
 //! Fork c-cpp.ts:535-562 and 2993-3045 at 4fdda779, C++ metadata hooks.
 
 use extract_preparse_ccpp::CppExtractor;
-use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_context::MetadataHooks;
+use ::shared_model::Visibility;
+use extract_base_positions::WalkSource;
 
 #[test]
 fn constructor_signatures_include_parameters_and_prototype_semicolon() {

@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use crate::remove_each::remove_each;
 use crate::remove_tracked::remove_tracked;
 use index_sync::SyncRun;
-use ::store::StoreBatch;
-use ::store::StoreError;
+use graph_api::StoreBatch;
+use graph_api::GraphError;
 use index_sync::SyncResult;
 
 /// Removes `paths` through `remove_each`, which keeps the per-file order: stop once the run is cancelled, mark
@@ -17,12 +17,12 @@ use index_sync::SyncResult;
 /// references missing. Counts the nodes deleted and the references written into `result` and adds the path to
 /// `result.removed`. A store error ends the loop with that error; the files removed before it stay removed.
 pub fn remove_files(
-    run: &SyncRun,
+    run: &SyncRun<'_, impl graph_api::IndexRead + graph_api::IndexWrite>,
     paths: Vec<String>,
     rewritten: &HashSet<String>,
     result: &mut SyncResult,
     pending: &mut bool,
-) -> Result<(), StoreError> {
+) -> Result<(), GraphError> {
     remove_each(paths, || run.cancelled(), run, pending, |path| {
         let references = remove_tracked(run.store, &path, rewritten)?;
         let batch = StoreBatch { references: &references, ..StoreBatch::default() };

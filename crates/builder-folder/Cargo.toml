@@ -4,9 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+store-location = { path = "../store-location" }
 host-lock = { path = "../host-lock" }
-store = { path = "../store" }
 
 [features]
 test-support = []

@@ -6,13 +6,16 @@ use std::sync::atomic::AtomicBool;
 use crate::overlay_error::OverlayError;
 use crate::sync_overlay::sync_overlay;
 use crate::overlay_build_key::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
-use index_types::{now_ms, IndexOptions};
+use index_time::epoch_ms;
+use index_types::{IndexOptions};
 use index_data::IndexProgress;
 use index_sync::SyncResult;
 use index_git::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{Revision, Vcs};
-use ::store::schema::BASE_CONTENT_REVISION_KEY;
-use ::store::{LayeredStore, Store, StoreBatch};
+use ::store_schema::BASE_CONTENT_REVISION_KEY;
+use store_overlay::LayeredStore;
+use store_handle::Store;
+use graph_data::StoreBatch;
 
 /// Begins the overlay's job (`LayeredStore::begin_index_job`: its incomplete mark, server spec rule 56; like every
 /// layered write it does not check the pin, so it can come first). On a new layer that is its first write; on a
@@ -39,7 +42,7 @@ pub fn build_overlay(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<(Store, SyncResult), OverlayError> {
-    let updated_at = options.indexed_at.unwrap_or_else(now_ms);
+    let updated_at = options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now()));
     layer.begin_index_job(updated_at).map_err(OverlayError::Store)?;
     layer
         .write_batch_with_metadata(

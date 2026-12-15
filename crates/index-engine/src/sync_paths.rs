@@ -5,12 +5,12 @@ use std::sync::atomic::AtomicBool;
 
 use crate::sync_paths_counted::sync_paths_counted;
 use ::source_model::ScopeIgnore;
-use ::store::Store;
-use ::store::StoreError;
-use ::watcher::ChangeSet;
+use store_handle::Store;
+use ::store_kit::StoreError;
+use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use ::search::SearchSink;
+use search_writer::SearchSink;
 use index_sync::SyncResult;
 
 /// The fork's `sync` with scoped paths (the watcher's fast path): the paths `changes` names, added, changed and

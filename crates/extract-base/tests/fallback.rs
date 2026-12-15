@@ -1,8 +1,8 @@
 //! Fork walker golden: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
 //! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use ::shared_model::{NodeKind, Visibility};
-use extract_base::tree_sitter::LanguageExtractor;
-use extract_base::tree_sitter::WalkSource;
+use extract_base_context::LanguageExtractor;
+use extract_base_positions::WalkSource;
 use extract_base::rust::RustExtractor;
 use extract_base::tree_sitter::extract_tree_sitter;
 use serde_json::{json, Value};

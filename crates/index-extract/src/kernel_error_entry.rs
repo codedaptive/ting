@@ -1,8 +1,8 @@
 //! `kernel_error_entry`: the error or warning a file gets when no extractor gave it a result.
 
-use ::extract_base::KernelError;
-use ::shared::ExtractionError;
-use ::shared::Severity;
+use extract_base::KernelError;
+use shared_model::ExtractionError;
+use shared_model::Severity;
 
 /// The `ExtractionError` recorded for `file_path` when extraction returned `err`, with the code the build's
 /// counts and a later sync go by:

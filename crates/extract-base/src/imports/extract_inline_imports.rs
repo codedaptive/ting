@@ -6,6 +6,7 @@ use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
+use crate::syntax::named_children;
 use crate::context::{NativeWalker, NodeExtra};
 
 /// Python `import os, sys`, Go single and grouped imports, and PHP grouped `use X\{A, B}`: one import node and one
@@ -95,9 +96,4 @@ fn create_import(ctx: &mut NativeWalker, name: &str, syntax: Node, signature: St
             ..NodeExtra::default()
         },
     );
-}
-
-fn named_children(node: Node) -> Vec<Node> {
-    let mut cursor = node.walk();
-    node.named_children(&mut cursor).collect()
 }

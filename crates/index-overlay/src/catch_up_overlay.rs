@@ -13,11 +13,14 @@ use crate::overlay_currency_of::overlay_currency_of;
 use crate::overlay_error::OverlayError;
 use crate::overlay_build_key::LAYER_SCOPE_DIGEST_KEY;
 use index_git::scope_digest;
-use index_types::{now_ms, IndexOptions};
+use index_time::epoch_ms;
+use index_types::{IndexOptions};
 use index_data::IndexProgress;
 use index_sync::SyncResult;
 use ccvcslib::{Revision, Vcs};
-use ::store::{LayeredStore, OverlayBase, Store};
+use store_overlay::LayeredStore;
+use graph_api::OverlayBase;
+use store_handle::Store;
 
 /// Brings the overlay at `overlay_path` over `base` up to date with the working copy at `folder`, and returns its
 /// write handle (`LayeredStore::into_store`) with the sync it ran, if any.
@@ -69,7 +72,7 @@ pub fn catch_up_overlay(
                 return Err(OverlayError::BaseMoving);
             }
             OverlayCurrency::Current | OverlayCurrency::Stale => {
-                layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
+                layer.begin_index_job(options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now()))).map_err(OverlayError::Store)?;
                 layer.clear_overlay_removing(LAYER_COUNT_KEYS).map_err(OverlayError::Store)?;
                 layer
             }

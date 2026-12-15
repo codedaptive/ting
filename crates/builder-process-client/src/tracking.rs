@@ -4,7 +4,7 @@ use builder_folder::folder_key;
 use builder_protocol::{BuilderRequest, EnsureOutcome};
 use shared_paths::canonical_path;
 use std::path::Path;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The fork's `canonicalProjectRoot` paired with the folder part of the builder's hold key (SPEC rule 39): the
 /// root's real path, as text, and `folder_key` of `folder` there (None for the default folder, however it is named).

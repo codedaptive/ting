@@ -3,10 +3,10 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::incoming_edge::IncomingEdge;
-use ::shared::Node;
-use ::store::EdgeReads;
-use ::store::NodeReads;
-use ::store::StoreError;
+use shared_model::Node;
+use graph_api::EdgeReads;
+use graph_api::NodeReads;
+use graph_api::GraphError;
 
 /// The nodes `store` holds for `path`, and every edge into them whose source is a node of another file, with that
 /// node's file and language. Read before the file's rows are deleted: the delete removes these edges with the
@@ -19,7 +19,7 @@ pub(super) fn incoming_edges<S: NodeReads + EdgeReads + ?Sized>(
     store: &S,
     path: &str,
     rewritten: &HashSet<String>,
-) -> Result<(Vec<Node>, Vec<IncomingEdge>), StoreError> {
+) -> Result<(Vec<Node>, Vec<IncomingEdge>), GraphError> {
     let prior = store.nodes_by_file(path)?;
     if prior.is_empty() {
         return Ok((prior, Vec::new()));

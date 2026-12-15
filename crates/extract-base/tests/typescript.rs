@@ -1,4 +1,5 @@
-use extract_base::tree_sitter::{named_children, WalkSource};
+use extract_base::tree_sitter::named_children;
+use extract_base_positions::WalkSource;
 use extract_base::typescript::*;
 use shared_model::{NodeKind, Visibility};
 #[path = "support/parse.rs"]

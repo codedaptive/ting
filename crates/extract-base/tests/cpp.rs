@@ -1,6 +1,6 @@
 //! The macro in HandleImpl makes tree-sitter close FixedTable too early.
-use extract_base::tree_sitter::LanguageExtractor;
-use extract_base::tree_sitter::{parse_source, ParseEncoding};
+use extract_base_context::LanguageExtractor;
+use extract_base_positions::{parse_source, ParseEncoding};
 use extract_base::tree_sitter::extract_tree_sitter;
 use shared_model::{EdgeKind, ExtractionResult, NodeKind};
 use extract_probes::Cpp;

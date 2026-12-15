@@ -2,10 +2,10 @@
 //! with the fork's own output on the same text.
 
 use extract_mybatis::extract_mybatis;
-use ::shared::ExtractionResult;
-use ::shared::NodeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::NodeKind;
 
-fn methods(xml: &str, file: &str) -> Vec<::shared::Node> {
+fn methods(xml: &str, file: &str) -> Vec<::shared_model::Node> {
     extract_mybatis(file, xml).nodes.into_iter().filter(|n| n.kind == NodeKind::Method).collect()
 }
 

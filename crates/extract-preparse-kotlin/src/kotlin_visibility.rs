@@ -1,8 +1,8 @@
 //! A declaration's visibility from its `modifiers` text (kotlin.ts:5-18 at 4fdda779, kotlinVisibility).
 
-use ::shared::Visibility;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// The first `modifiers` child whose text names a visibility decides, testing `public` before the others as the fork does; public by default.
 pub(super) fn kotlin_visibility(node: Node, source: &WalkSource<'_>) -> Visibility {

@@ -2,7 +2,7 @@
 
 use extract_inline_facts::{FunctionPosition, InlineBody, InlineFactsAnswer, InlineParam, InlineReason};
 use extract_inline_facts::inline_facts;
-use ::shared::Language::{Go, Python, Rust};
+use ::shared_model::Language::{Go, Python, Rust};
 use InlineFactsAnswer::{NoFunction, Unsupported};
 use InlineReason::{Captures, Defer, MultiReturn, NotSingleStatement, Spawn};
 

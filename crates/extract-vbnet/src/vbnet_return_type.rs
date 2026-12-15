@@ -4,7 +4,7 @@
 use ::extract_base::tree_sitter::strip_vb_type_args;
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// The type of the method's `as_clause` (`Function Foo() As Bar`): nullable `?` dropped, generics `List(Of Foo)`
 /// unwrapped to `List`, a dotted `Ns.Foo` reduced to `Foo`. Predefined types, arrays, a Sub (no `as_clause`) and

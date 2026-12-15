@@ -1,6 +1,6 @@
 use extract_base_context::Walker as _;
 use crate::pascal::{
-    extract_pascal_free_routine, pascal_method_index, pascal_named_child, strip_angle_groups, truncate_at_angle,
+    extract_pascal_free_routine, pascal_method_index, named_child_of_kind, strip_angle_groups, truncate_at_angle,
     visit_pascal_block, walk_pascal_routine,
 };
 use ::shared_model::{EdgeKind, NodeKind};
@@ -30,7 +30,7 @@ pub(crate) fn extract_pascal_uses(ctx: &mut NativeWalker, node: Node) {
 /// The module takes its `moduleName`, or the file's name without its extension when that is empty. Its sections
 /// are visited with the file, not the module, as their parent.
 pub(crate) fn extract_pascal_module(ctx: &mut NativeWalker, node: Node) {
-    let written = pascal_named_child(node, "moduleName").map_or("", |name| ctx.walk_source().node_text(name));
+    let written = named_child_of_kind(node, "moduleName").map_or("", |name| ctx.walk_source().node_text(name));
     let name = if written.is_empty() {
         file_stem(ctx.file_path)
     } else {
@@ -72,7 +72,7 @@ pub(crate) fn visit_pascal_outer_block(ctx: &mut NativeWalker, node: Node) {
 /// function node made from its header, else the current scope. A method's class (`TList<T>.Add` belongs to
 /// `TList`) rides along for the names its body reads.
 pub(crate) fn extract_pascal_def_proc(ctx: &mut NativeWalker, node: Node) {
-    let Some(header) = pascal_named_child(node, "declProc") else {
+    let Some(header) = named_child_of_kind(node, "declProc") else {
         return;
     };
     let Some(name) = header.child_by_field_name("name") else {

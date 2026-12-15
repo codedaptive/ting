@@ -10,9 +10,9 @@ use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_sync::SyncResult;
 use ccvcslib::Vcs;
-use ::search::search::corpus::SearchWriter;
-use ::store::Store;
-use ::watcher::ChangeSet;
+use search_writer::SearchWriter;
+use store_handle::Store;
+use watcher_bursts::ChangeSet;
 
 /// Syncs the index root `root` into `store`. It folds first (`fold_in`, which syncs the paths that changed, or the whole
 /// tree when one of them is a scope file or, on a resumed fold, the scope digest differs from the base's): a fold's

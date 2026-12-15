@@ -1,16 +1,17 @@
 //! C#'s pre-parse, record kinds, file-scoped namespaces and `using` imports (csharp.ts at 4fdda779).
 
 use super::CsharpExtractor;
-use extract_preparse_text::pre_parse;
+use extract_base::preprocess;
 use ::extract_base::is_js_whitespace;
-use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks, WalkSource};
-use ::shared::{Language, NodeKind};
+use extract_base_context::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
+use extract_base_positions::WalkSource;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 
 impl LanguageHooks for CsharpExtractor {
-    fn pre_parse<'a>(&self, source: &'a str, path: &str) -> Cow<'a, str> {
-        pre_parse(path, source, Language::Csharp)
+    fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
+        preprocess::csharp(source)
     }
     /// A `record_declaration` with a `struct` keyword child is a `record struct`.
     fn classify_class(&self, node: Node) -> NodeKind {

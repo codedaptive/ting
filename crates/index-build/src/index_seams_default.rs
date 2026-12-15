@@ -5,15 +5,23 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::index_seams::IndexSeams;
-use index_extract::extract_one_with;
+use index_extract::extract_one;
 use crate::parse_budget::parse_budget;
-use index_workers::SystemClock;
+use index_clock_system::SystemClock;
 
 impl Default for IndexSeams {
-    /// `extract_one_with`, `parse_budget` of the file's size on disk (of 0 bytes, 10 s, when the stat fails), and
+    /// `extract_one`, `parse_budget` of the file's size on disk (of 0 bytes, 10 s, when the stat fails), and
     /// `SystemClock`.
     fn default() -> Self {
-        Self { extract: Arc::new(extract_one_with), budget: Arc::new(size_budget), clock: Arc::new(SystemClock::new()) }
+        Self {
+            extract: Arc::new(|root, path, overrides, at, frameworks, token| {
+                extract_one(&source_files::DiskSource, root, path, overrides, at,
+                    |path, text, language| resolve_frameworks::extract_frameworks(path, text, language, frameworks),
+                    |path, text, language| extract_language::extract_language_source_with(path, text, language, token))
+            }),
+            budget: Arc::new(size_budget),
+            clock: Arc::new(SystemClock::new()),
+        }
     }
 }
 

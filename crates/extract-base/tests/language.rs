@@ -25,7 +25,8 @@ fn built_in_grammars() {
 fn native_walker_contract() {
     use extract_base_context::contracts::{walker, SOURCE};
     use extract_base::tree_sitter::extract_tree_sitter_with;
-    use extract_base::{ExtractCancel, KernelError};
+    use extract_base_context::ExtractCancel;
+    use extract_base::KernelError;
     use extract_probes::{OnFile, Ts};
     let token = ExtractCancel::new();
     let adapter = Ts(Box::new(OnFile(walker)));

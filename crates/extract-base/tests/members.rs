@@ -1,5 +1,6 @@
-use extract_base::tree_sitter::{parse_source, ParseEncoding};
-use extract_base::tree_sitter::{extract_tree_sitter, LanguageExtractor};
+use extract_base_positions::{parse_source, ParseEncoding};
+use extract_base::tree_sitter::extract_tree_sitter;
+use extract_base_context::LanguageExtractor;
 use shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 use extract_probes::Members;
 

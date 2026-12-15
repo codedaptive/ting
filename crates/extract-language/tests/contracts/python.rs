@@ -3,10 +3,10 @@
 //! 4201-4233, 4862-4904, 4935-4973, 5282-5310 and 5912-5917, 6617-6624.
 
 mod integration {
-    use extract_kernel::extract_file;
+    use extract_base::kernel_parse::extract_file;
     use extract_language::extract_language_source;
     use ::extract_base::KernelError;
-    use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+    use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
     const PATH: &str = "sample.py";
     const SOURCE: &str = "\

@@ -1,0 +1,27 @@
+# Conditions
+
+- pending path before debounce → waiting: tests/schedule.rs::indexing_only_for_files_the_running_sync_covers_and_began_after
+- named path at start → indexing: tests/schedule.rs::indexing_only_for_files_the_running_sync_covers_and_began_after
+- uncovered path or newer edit → still pending after commit: tests/schedule.rs::indexing_only_for_files_the_running_sync_covers_and_began_after
+- full rescan → cover every pending path: tests/schedule.rs::a_full_sync_covers_every_file
+- later event → remain pending: tests/schedule.rs::a_full_sync_covers_every_file
+- empty queue → no work: tests/schedule.rs::one_run_at_a_time_and_new_edits_widen_the_retry_without_waiting
+- busy → no second run: tests/schedule.rs::one_run_at_a_time_and_new_edits_widen_the_retry_without_waiting
+- new edit → cancel backoff and widen retry: tests/schedule.rs::one_run_at_a_time_and_new_edits_widen_the_retry_without_waiting
+- failed full run → retry whole tree: tests/schedule.rs::a_failed_rescan_still_covers_the_whole_queue
+- contention through fifth retry → wait and retain paths: tests/schedule.rs::each_lock_retry_holds_the_paths_until_its_deadline_then_degrades_once
+- sixth contention → degrade and clear pending: tests/schedule.rs::each_lock_retry_holds_the_paths_until_its_deadline_then_degrades_once
+- first rearm → start full recovery: tests/schedule.rs::each_lock_retry_holds_the_paths_until_its_deadline_then_degrades_once
+- earlier than thirty seconds → refuse rearm: tests/schedule.rs::each_lock_retry_holds_the_paths_until_its_deadline_then_degrades_once
+- at thirty seconds → permit rearm: tests/schedule.rs::each_lock_retry_holds_the_paths_until_its_deadline_then_degrades_once
+- committed catch-up → clear banner: tests/schedule.rs::each_lock_retry_holds_the_paths_until_its_deadline_then_degrades_once
+- ordinary failure → reset contention: tests/schedule.rs::failures_reset_contention_and_a_commit_resets_both_streaks
+- success → clear both streaks: tests/schedule.rs::failures_reset_contention_and_a_commit_resets_both_streaks
+- huge retry count → delay capped at thirty seconds: tests/schedule.rs::failures_reset_contention_and_a_commit_resets_both_streaks
+- clearing unseen work → pending list empties: tests/stop.rs::permanent_stop
+- permanent stop → keep warning and refuse rearm: tests/stop.rs::permanent_stop
+- overlapping batches with 500 distinct paths → name each once: tests/bursts.rs::split_bursts_count_distinct_paths_across_all_lists
+- overlapping batches with 501 distinct paths → rescan: tests/bursts.rs::split_bursts_count_distinct_paths_across_all_lists
+- committed burst → clear all covered paths: tests/bursts.rs::split_bursts_count_distinct_paths_across_all_lists
+- new paths at each contention retry → retain all earlier paths through the sixth attempt: tests/bursts.rs::held_writer_retains_a_growing_scope_until_recovery
+- successful recovery after a growing backlog → resume named syncs without stale paths: tests/bursts.rs::held_writer_retains_a_growing_scope_until_recovery

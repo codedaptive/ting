@@ -1,6 +1,6 @@
 //! Diagnostic for a file that could not be read.
 
-use ::shared::{ExtractionError, Severity};
+use shared_model::{ExtractionError, Severity};
 use std::io;
 
 /// The fork's `read_error` entry for a file it could not read.

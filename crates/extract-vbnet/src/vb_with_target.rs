@@ -1,6 +1,6 @@
 //! What a VB.NET `.Member` is read through (4fdda779 tree-sitter.ts:7051-7069, vbWithTarget).
 
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 
 /// The expression of the `With` block `node` is in (a nested block's own `With .Inner` is read through the block

@@ -1,5 +1,5 @@
 use super::constructors::dart_ctor_info;
-use super::navigation::dart_child;
+use crate::syntax::named_child_of_kind;
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
 
@@ -50,7 +50,7 @@ pub(super) fn dart_return_type(node: Node, source: &WalkSource<'_>) -> Option<St
         return Some(class_name.to_string());
     }
     let written = source
-        .node_text(dart_child(dart_inner_signature(node), "type_identifier")?)
+        .node_text(named_child_of_kind(dart_inner_signature(node), "type_identifier")?)
         .trim();
     let last = written.rsplit('.').next()?;
     let mut chars = last.chars();

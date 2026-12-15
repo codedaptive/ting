@@ -6,11 +6,11 @@ use regex::bytes::Regex;
 
 use ::source_model::js::js_regex;
 use ::source_model::js::line_ranges;
-use extract_sfc::markup_ref;
+use extract_base::sfc::markup_ref;
 use super::{last_segment, type_names};
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::UnresolvedReference;
 
 /// `@model Foo` / `@inherits Bar<Foo>`: the directive, then a type.
 static MODEL: LazyLock<Option<Regex>> =

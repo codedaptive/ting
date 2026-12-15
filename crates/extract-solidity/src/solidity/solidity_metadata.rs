@@ -1,10 +1,10 @@
 //! Solidity's signature, visibility and constness (fork solidity.ts:94-142).
 
 use super::{solidity_signature, SolidityExtractor};
-use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use extract_base_context::MetadataHooks;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 impl MetadataHooks for SolidityExtractor {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {

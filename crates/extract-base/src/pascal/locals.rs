@@ -1,5 +1,5 @@
 use extract_base_context::Walker as _;
-use crate::pascal::{pascal_named_child, pascal_type_name, PASCAL_ROUTINE_TYPE};
+use crate::pascal::{named_child_of_kind, pascal_type_name, PASCAL_ROUTINE_TYPE};
 use ::tree_sitter::Node;
 use crate::context::NativeWalker;
 use std::collections::HashMap;
@@ -31,13 +31,13 @@ pub(crate) fn declare_pascal_inline(ctx: &mut NativeWalker, node: Node) {
                 .named_children(&mut cursor)
                 .find(|c| matches!(c.kind(), "typeref" | "type"));
             let type_name = pascal_local_type_name(ctx, declared).or_else(|| pascal_created_class(ctx, node));
-            (pascal_named_child(node, "identifier"), type_name)
+            (named_child_of_kind(node, "identifier"), type_name)
         }
         "foreach" => (node.child_by_field_name("iterator"), None),
-        "for" => (pascal_named_child(node, "assignment").and_then(|a| a.named_child(0)), None),
+        "for" => (named_child_of_kind(node, "assignment").and_then(|a| a.named_child(0)), None),
         "exceptionHandler" => (
             node.child_by_field_name("variable"),
-            pascal_type_name(ctx, pascal_named_child(node, "typeref")),
+            pascal_type_name(ctx, named_child_of_kind(node, "typeref")),
         ),
         _ => return,
     };

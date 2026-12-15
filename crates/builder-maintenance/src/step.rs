@@ -4,8 +4,8 @@ use builder_protocol::StepOutcome;
 use builder_queue::{JobKind, QueuedJob};
 use std::path::Path;
 use std::sync::Arc;
-use store::TruncateOutcome;
-use watch_sync::WatchSyncError;
+use store_wal::TruncateOutcome;
+use watch_sync_errors::WatchSyncError;
 
 /// Runs a step without the service lock, except for queue cleanup, reading a truncate's hold, remove-gone's reads
 /// and releases of the holds, and recording its per-job outcome.

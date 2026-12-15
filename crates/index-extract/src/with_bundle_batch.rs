@@ -1,7 +1,7 @@
 //! `with_bundle_batch`: file bundles lent to a store write as one `StoreBatch`.
 
 use crate::file_bundle::FileBundle;
-use ::store::StoreBatch;
+use graph_api::StoreBatch;
 
 /// Calls `write` with every bundle's nodes, edges, references and record as one `StoreBatch`, in bundle order. One
 /// bundle is lent from its own rows; several are gathered (cloned) into one batch first. Bundles with no record

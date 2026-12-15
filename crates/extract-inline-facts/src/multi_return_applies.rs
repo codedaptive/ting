@@ -1,7 +1,7 @@
 //! `multi_return_applies`: SPEC rule 64's reason 4, `multi-return`.
 
 use super::own_nodes::own_nodes;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::Node;
 
 /// The node kinds of a tuple value: Rust `(a, b)`, Python `(a, b)` and Python `a, b`.

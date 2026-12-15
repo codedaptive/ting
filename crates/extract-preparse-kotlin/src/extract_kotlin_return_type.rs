@@ -4,7 +4,7 @@
 
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// Types no chained call can be made on.
 const NON_CLASS_RETURN: [&str; 2] = ["Unit", "Nothing"];

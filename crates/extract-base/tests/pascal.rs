@@ -1,7 +1,7 @@
 //! A hook-free Pascal configuration and assertions for walker tests.
 
 use ::shared_model::{EdgeKind, ExtractionResult, Node, NodeKind, ReferenceKind};
-use extract_base::tree_sitter::LanguageExtractor;
+use extract_base_context::LanguageExtractor;
 use extract_base::tree_sitter::extract_tree_sitter;
 
 #[path = "support/checked.rs"]

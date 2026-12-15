@@ -3,15 +3,16 @@
 use std::collections::HashSet;
 
 use crate::finish_sync::finish_sync;
-use crate::follow_sync_frameworks::follow_sync_frameworks;
+use index_status::follow_sync_frameworks;
 use crate::job_mark::JobMark;
 use crate::sync_framework_names::sync_framework_names;
 use crate::sync_scope::SyncScope;
 use ::resolve_synthesis::refresh_synthesis;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_store::StoreContext;
-use ::search::SearchSink;
-use ::store::StoreError;
+use search_writer::SearchSink;
+use ::store_kit::StoreError;
+use store_schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use index_changes::{reconcile, refresh_stats};
 use index_git::begin_git_index_state;
 use index_rebind::{
@@ -20,10 +21,12 @@ use index_rebind::{
 };
 use index_replacement::{reextract, remove_files};
 use index_resolution::resolve_scoped_step;
+use resolve_store_parallel::{resolve_store_references_parallel, store_writer};
 use index_search::{notify_search, rebuild_search};
 use index_sync::SyncResult;
 use index_sync::{open_synthesis, sync_synthesis_due, SyncRun};
-use index_types::{elapsed_ms, new_index_result, pool_shape, ResolutionOutcome};
+use index_time::elapsed_ms;
+use index_types::{pool_shape, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
 
 /// Why a sync that wrote, removed and reopened nothing did not resolve. References still pending from an earlier run
@@ -32,7 +35,7 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 
 /// Apply one reconciliation plan, publish the search changes and finish a successful job.
 pub(super) fn run_sync(
-    run: &SyncRun,
+    run: &SyncRun<'_, store_handle::Store>,
     scope: SyncScope,
     mut mark: JobMark<'_>,
     search: &mut dyn SearchSink,
@@ -42,8 +45,8 @@ pub(super) fn run_sync(
     let mut pending = false;
     open_synthesis(
         &mut pending,
-        || sync_synthesis_due(run.store),
-        || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at),
+        || sync_synthesis_due(run.store, run.store.metadata(LAYER_KIND_KEY)?.as_deref() == Some(LAYER_KIND_OVERLAY)),
+        || Ok(run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)?),
     )?;
     let git_state = match run.options.git {
         Some(git) => {
@@ -52,7 +55,7 @@ pub(super) fn run_sync(
         None => None,
     };
     let (threads, window) = pool_shape(run.options);
-    let plan = reconcile(run.root, &scope.candidates, threads, window);
+    let plan = reconcile(&source_files::DiskSource, run.root, &scope.candidates, threads, window);
     if !run.cancelled() {
         mark.mark(!plan.restat.is_empty())?;
         refresh_stats(run.store, &plan.restat)?;
@@ -70,7 +73,7 @@ pub(super) fn run_sync(
         nodes_removed: 0,
         edges_reattached: 0,
         references_resurrected: 0,
-        extraction: new_index_result(changed.len(), elapsed_ms(run.started.elapsed())),
+        extraction: index_data::IndexResult::new(changed.len(), elapsed_ms(run.started.elapsed())),
         warnings: plan.unreadable.iter().map(|(path, err)| format!("could not read {path}: {err}")).collect(),
     };
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
@@ -84,26 +87,43 @@ pub(super) fn run_sync(
     } else {
         mark.mark(!changed.is_empty())?;
         let names = frameworks.as_deref().unwrap_or_default();
-        reextract(run, &changed, &rewritten, &mut result, progress, names, &mut pending)?
+        let scan = run.options.scan.clone().unwrap_or_default();
+        let (root, at) = (run.root, run.indexed_at);
+        reextract(run, &changed, &rewritten, &mut result, progress, |path, token| {
+            let resolvers = index_frameworks::frameworks_named(names);
+            index_extract::extract_one(&source_files::DiskSource, root, path, &scan.overrides, at,
+                |path, text, language| resolve_frameworks::extract_frameworks(path, text, language, &resolvers),
+                |path, text, language| extract_language::extract_language_source_with(path, text, language, token))
+        }, &mut pending)?
     };
     follow_sync_frameworks(run.store, frameworks.as_deref(), run.indexed_at); // fork `src/index.ts`:1250
     let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
     open_synthesis(
         &mut pending,
         || delta_opens_synthesis(run.store, &changed, &delta),
-        || run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at),
+        || Ok(run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)?),
     )?;
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
-    let configs_still = !result.cancelled && !module_config_step(run, &mut pending, &mut || mark.mark(true))?;
+    let edges = index_rebind::RebindEdges {
+        by_language: &|language| Ok(run.store.resolution_edges_by_source_language(language)?),
+        by_name: &|names, limit, max| Ok(run.store.resolution_edges_by_target_name(names, limit, max)?),
+        replace: &|ids, refs| Ok(run.store.replace_edges_with_references(ids, refs)?),
+    };
+    let configs_still = !result.cancelled
+        && !module_config_step(run, &edges, &mut pending, &mut || Ok(mark.mark(true)?))?;
     result.extraction.resolution = if configs_still && written.is_empty() && result.removed.is_empty() {
         ResolutionOutcome::NotRun { reason: NOTHING_CHANGED.into() }
     } else {
-        resolve_scoped_step(run.store, run.root, run.options, &mut result.extraction, progress, Some(&changed))
+        resolve_scoped_step(run.store, store_writer, resolve_store_references_parallel,
+            run.root, run.options, &mut result.extraction, progress, Some(&changed))
     };
     let fresh: HashSet<String> = changed.into_iter().collect();
-    rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
-    sweep_step(run, &mut result.extraction, progress);
+    rebind_step(run, &edges, &delta, &fresh, &result.extraction, &mut pending)?;
+    sweep_step(run.store, &mut result.extraction, progress, |result, progress| {
+        resolve_scoped_step(run.store, store_writer, resolve_store_references_parallel,
+            run.root, run.options, result, progress, None)
+    });
     refresh_step(result.cancelled, &result.extraction.resolution, || {
         refresh_synthesis(run.store, &StoreContext::new(run.store, run.root), run.indexed_at).map_err(Into::into)
     })?;

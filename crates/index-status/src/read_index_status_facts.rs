@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use ::extract_base::EXTRACTION_VERSION;
-use ::store::{IndexRead, StoreError, SyncReads};
+use extract_base_records::EXTRACTION_VERSION;
+use graph_api::{GraphError, IndexRead};
 
 use crate::assemble_index_status_facts::assemble_index_status_facts;
 use crate::index_status_facts::IndexStatusFacts;
@@ -18,10 +18,10 @@ use index_frameworks::DetectionContext;
 /// resolver's frameworks at index as a list of names. Nothing is written; a reader error is returned as is. No test
 /// of this function pins an error return. A failed query fails `all_files`, and so does a file row that does not
 /// decode (as the sync `index_build_facts` test shows).
-pub fn read_index_status_facts<R: IndexRead + SyncReads + ?Sized>(
+pub fn read_index_status_facts<R: IndexRead + ?Sized>(
     reader: &R,
     root: &Path,
-) -> Result<IndexStatusFacts, StoreError> {
+) -> Result<IndexStatusFacts, GraphError> {
     let index_state = reader.metadata(INDEX_STATE_KEY)?;
     let indexed_with_version = reader.metadata(INDEXED_WITH_VERSION_KEY)?;
     let indexed_with_extraction_version = reader.metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY)?;

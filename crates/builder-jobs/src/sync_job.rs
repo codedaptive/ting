@@ -5,9 +5,9 @@ use builder_holds::{HoldKey, ServiceShared};
 use builder_queue::{JobKind, QueuedJob};
 use builder_registry::project_layer_of;
 use index_data::ProjectKind;
-use index::SyncResult;
+use index_sync::SyncResult;
 use std::path::Path;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// Syncs the held index of the job's root in the job's folder (its `HoldKey`; every lock file and index below is that
 /// folder's). Refused when the hold was released or is another process's, and `LockUnavailable` when

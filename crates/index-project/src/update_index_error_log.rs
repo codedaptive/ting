@@ -1,7 +1,7 @@
 //! The detailed error log accompanying an index summary.
 
-use ::shared::iso_utc;
-use ::shared::Severity;
+use ::shared_text::iso_utc;
+use shared_model::Severity;
 use index_types::IndexResult;
 use std::io;
 use std::path::Path;

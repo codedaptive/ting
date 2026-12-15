@@ -1,14 +1,13 @@
 //! `indexed_dirty_paths`: the uncommitted paths the index holds, when the stored set can be trusted.
 
 use crate::indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
-use ::store::Store;
-use ::store::StoreError;
+use graph_api::GraphError;
 
 /// The paths stored under `INDEXED_DIRTY_PATHS_KEY` when the set was written for `stamp` (the fork's
 /// `indexedDirtyPaths`); `None` when nothing is stored, when it is not the `{"commit", "paths"}` object, when its
 /// commit is another, or when a path is empty, absolute or climbs with `..`: a set that fails any check is not
 /// trusted, and the caller treats the index as having no known dirty paths.
-pub fn indexed_dirty_paths(store: &Store, stamp: &str) -> Result<Option<Vec<String>>, StoreError> {
+pub fn indexed_dirty_paths(store: &dyn graph_api::SyncReads, stamp: &str) -> Result<Option<Vec<String>>, GraphError> {
     let Some(text) = store.metadata(INDEXED_DIRTY_PATHS_KEY)? else {
         return Ok(None);
     };

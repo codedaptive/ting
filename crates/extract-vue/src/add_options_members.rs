@@ -6,11 +6,11 @@ use ::source_model::js::line_starts;
 use ::extract_base::markup::markup_node;
 use super::options::vue_options_members;
 use ::kernel::ids::node_id;
-use ::shared::EdgeKind;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// Adds to `result` (the extraction of a non-`setup` script block `content`, UTF-16, starting on 0-based line
 /// `block_start_line` of the component file `file_path`) a method node for each Options API member

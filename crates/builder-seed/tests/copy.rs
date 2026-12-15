@@ -3,10 +3,8 @@ use builder_seed::*;
 use host_lock::writer::WRITER_LOCK_FILE;
 use shared::test_repo::TempDir;
 use std::fs;
-use store::{
-    location::{database_path_in, index_dir_in},
-    Store,
-};
+use store_location::{database_path_in, index_dir_in};
+use store_handle::Store;
 
 #[test]
 fn stamping_a_staged_copy_replaces_the_nonce_and_records_the_need_for_catch_up() {
@@ -105,7 +103,7 @@ fn rit_a_target_lock_a_live_other_process_holds_is_target_locked_and_installs_no
     use builder_folder::live_holder::LiveHolder;
     use host_lock::writer::writer_pid_path;
 
-    use store::location::{database_path, index_dir, DATABASE_FILENAME};
+    use store_location::{database_path, index_dir, DATABASE_FILENAME};
 
     let target = TempDir::new("install-live-other");
     let dir = index_dir(&target);

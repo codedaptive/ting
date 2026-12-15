@@ -4,7 +4,7 @@ use super::event_filter::EventFilter;
 use super::is_always_ignored::is_always_ignored;
 use super::is_scope_file::{CONFIG_FILE, GITIGNORE, GIT_INFO_EXCLUDE, NESTED_GITIGNORE_SUFFIX};
 use super::path_verdict::PathVerdict;
-use ::source_files::is_source_file;
+use source_api::SourceLanguage;
 
 impl EventFilter {
     /// The fork's `handleChange` filters, in its order, for a root-relative file path. The scope files are the names
@@ -32,7 +32,7 @@ impl EventFilter {
         if rel.ends_with(NESTED_GITIGNORE_SUFFIX) {
             return PathVerdict::ScopeFile;
         }
-        if is_source_file(rel, Some(&self.config.overrides), Some(&self.root)) {
+        if source_files::DiskSource.is_source_file(&self.root, rel, Some(&self.config.overrides)) {
             PathVerdict::Source
         } else {
             PathVerdict::NonSource

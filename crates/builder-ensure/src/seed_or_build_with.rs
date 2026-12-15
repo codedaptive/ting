@@ -8,7 +8,7 @@ use index_data::ProjectKind;
 use std::path::{Path, PathBuf};
 use std::sync::MutexGuard;
 use std::time::Instant;
-use store::location::is_initialized_in;
+use store_location::is_initialized_in;
 
 /// `seed_or_build` with the worktree-and-source lookup (`find`) given: seed_or_build passes the git lookup, tests
 /// pass fakes. Every hold, seed and index below is of the index folder `folder` (None: the default folder). The

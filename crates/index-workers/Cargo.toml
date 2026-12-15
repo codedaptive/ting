@@ -4,8 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[features]
-test-support = []
+[package.metadata.ting]
+kind = "logic"
+
+[dependencies]
+index-pool-api = { path = "../index-pool-api" }
+index-clock-api = { path = "../index-clock-api" }
 
 [dev-dependencies]
-index-workers = { path = ".", features = ["test-support"] }
+index-pool-memory = { path = "../index-pool-memory" }
+index-clock-memory = { path = "../index-clock-memory" }

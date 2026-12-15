@@ -26,7 +26,8 @@ fn fixture() -> Arc<ServiceShared> {
 use builder_holds::{Hold, HoldPhase};
 use builder_maintenance::maintenance_job;
 use builder_protocol::StepOutcome;
-use store::{location::database_path_in, Store};
+use store_location::database_path_in;
+use store_handle::Store;
 
 #[test]
 fn a_vanished_index_releases_the_held_folder_but_keeps_an_opening_one_and_an_existing_index() {
@@ -67,6 +68,6 @@ fn a_hold_another_process_owns_is_a_failed_step_naming_its_root() {
     drop(state);
 
     let message = format!("{} is not held for writing by the index builder", key.root);
-    assert_eq!(maintenance_job(&shared, &job), Err(watch_sync::WatchSyncError::Failed(message.clone())));
+    assert_eq!(maintenance_job(&shared, &job), Err(watch_sync_errors::WatchSyncError::Failed(message.clone())));
     assert_eq!(shared.lock().maintenance[&job.id], StepOutcome::Failed(message));
 }

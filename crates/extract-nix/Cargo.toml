@@ -4,5 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-extract-nix-walker = { path = "../extract-nix-walker" }
+extract-base-positions = { path = "../extract-base-positions" }
+extract-base-context = { path = "../extract-base-context" }
+extract-base = { path = "../extract-base" }
+shared-model = { path = "../shared-model" }
+source-model = { path = "../source-model" }
+tree-sitter.workspace = true
+tree-sitter-nix.workspace = true
+
+[dev-dependencies]
+extract-golden = { path = "../extract-golden" }
+extract-base-context = { path = "../extract-base-context", features = ["contracts"] }
+extract-probes = { path = "../extract-probes" }

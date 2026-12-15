@@ -5,7 +5,7 @@ use index_data::IndexProgress;
 use std::io::Write;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The fork's `rpc`: waits for the builder to be up (at most `up_wait`), writes the request `make` builds with the
 /// next id as one JSON line on the builder's stdin, and waits for its answer: the reply's result, or the reply's

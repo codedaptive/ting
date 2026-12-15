@@ -5,13 +5,13 @@ use super::{
     fallback_receive_name, handle_container, handle_member_declaration, handle_struct_or_enum, solidity_import,
     SolidityExtractor,
 };
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::extract_base::tree_sitter::ImportHookOutcome;
-use ::extract_base::tree_sitter::LanguageHooks;
-use ::extract_base::tree_sitter::NodeExtra;
-use ::shared::NodeKind;
+use extract_base_context::ExtractorContext;
+use extract_base_context::ImportHookOutcome;
+use extract_base_context::LanguageHooks;
+use extract_base_context::NodeExtra;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 impl LanguageHooks for SolidityExtractor {
     /// Constructors, fallbacks and receives have no `name` field.

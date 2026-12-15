@@ -4,13 +4,14 @@ use std::time::Instant;
 
 use ::source_model::js::js_view;
 use ::extract_base::markup::now_ms;
-use extract_sfc::{
+use extract_base::components::sfc_script_language;
+use extract_base::sfc::{
     covered_lines, extract_script_block, fold_script_result, pascal_tag_refs, script_blocks,
-    sfc_script_language, sfc_skeleton, ScriptFold,
+    sfc_skeleton, ScriptFold,
 };
 use super::{is_module_script, svelte_template_calls, SVELTE_RUNES};
-use ::shared::ExtractionResult;
-use ::shared::Language;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
 
 /// The Svelte component `file_path` with text `source`: its file holds its component (named without `.svelte`);
 /// each `<script>` block through the kernel as TypeScript (`lang="ts"`) or JavaScript, folded into the component

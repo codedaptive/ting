@@ -2,10 +2,11 @@ use crate::open_layer_base::open_layer_base;
 use builder_folder::index_folder;
 use builder_registry::project_layer_of;
 use index_data::ProjectKind;
-use index::overlay::{base_claim, overlay_currency_of, OverlayCurrency, OverlayError};
+use index_overlay::{base_claim, overlay_currency_of, OverlayCurrency, OverlayError};
 use std::path::Path;
-use store::location::database_path_in;
-use store::{LayeredStore, StoreError};
+use store_location::database_path_in;
+use store_overlay::LayeredStore;
+use store_kit::StoreError;
 
 /// `read_layer_currency_in` of `root` in the default index folder.
 pub fn read_layer_currency(state_dir: &Path, root: &Path) -> Result<Option<OverlayCurrency>, StoreError> {

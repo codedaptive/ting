@@ -3,7 +3,7 @@
 use super::{is_vb_split_new, vb_with_target};
 use ::extract_base::is_js_whitespace;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// How deep a receiver path is followed before it is given up.
 const MAX_DEPTH: usize = 6;

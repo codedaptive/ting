@@ -13,3 +13,8 @@
 - `ArktsExtractor` — decorators reference their declarations except on structs: tests/cases/declarations.rs::typescripts_decorates_references_are_kept
 - `ArktsExtractor` — typescript types and inheritance survive the arkts walk: tests/cases/declarations.rs::typescript_types_and_inheritance_survive_the_arkts_walk
 - Language configurations parse their own sample and agree on hook answers across encodings: tests/language.rs::arkts_grammar
+
+## ArktsExtractor
+- ArkTS decorators match fork → tests/contracts/arkts_calls.rs::zit_arkts_decorators_match_fork
+- ArkTS component calls match fork → tests/contracts/arkts_calls.rs::zit_arkts_component_calls_match_fork
+- ArkTS account app matches fork goldens → tests/contracts/arkts_golden.rs::zit_arkts_account_app_matches_fork_goldens

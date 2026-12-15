@@ -1,7 +1,7 @@
 //! `LiquidOut`: what the Liquid passes read and the result they add to.
 
 use ::kernel::ids::NodeIdAllocator;
-use ::shared::ExtractionResult;
+use ::shared_model::ExtractionResult;
 
 /// The state of one Liquid extraction, the fork's `LiquidExtractor` fields: the file's path, its UTF-16 units and
 /// line starts, its file node's id, the `updatedAt` stamp, the id allocator every node of the file shares (so a

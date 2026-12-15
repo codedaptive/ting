@@ -3,7 +3,7 @@ use crate::pascal::{
     declare_pascal_inline, extract_pascal_call, extract_pascal_const, extract_pascal_decl_type, extract_pascal_def_proc,
     extract_pascal_member, extract_pascal_module, extract_pascal_parenless_call, extract_pascal_parenless_name,
     extract_pascal_receiver_call, extract_pascal_receiver_calls, extract_pascal_uses, extract_pascal_vars, is_pascal_header_name,
-    learn_pascal_variable, pascal_named_child, pascal_routine_locals, visit_pascal_outer_block,
+    learn_pascal_variable, named_child_of_kind, pascal_routine_locals, visit_pascal_outer_block,
 };
 use ::tree_sitter::Node;
 use crate::context::{NativeWalker, PascalScope};
@@ -27,7 +27,7 @@ pub(crate) fn visit_pascal_block(ctx: &mut NativeWalker, node: Node, declaration
         match kind {
             "exprCall" => {
                 extract_pascal_call(ctx, child, false);
-                if let Some(args) = pascal_named_child(child, "exprArgs") {
+                if let Some(args) = named_child_of_kind(child, "exprArgs") {
                     ctx.capture_fn_refs(args);
                 }
             }

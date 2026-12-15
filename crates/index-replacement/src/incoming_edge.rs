@@ -1,7 +1,7 @@
 //! `IncomingEdge`: an edge into a file from a node in another file, with where its source is.
 
-use ::shared::Edge;
-use ::shared::Language;
+use shared_model::Edge;
+use shared_model::Language;
 
 /// An edge whose target is in the file a sync is about to replace or remove and whose source is in another file
 /// (the fork's `getCrossFileIncomingEdgesWithTarget` rows): what `resurrect_ref_from_dropped_edge` needs to turn it

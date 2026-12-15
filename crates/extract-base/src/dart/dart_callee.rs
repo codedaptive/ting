@@ -1,7 +1,7 @@
 //! dartCallee, fork 4fdda779 languages/dart.ts:456-511.
 
 use super::dart_callee_of_arg_part::dart_callee_of_arg_part;
-use super::navigation::dart_child;
+use crate::syntax::named_child_of_kind;
 use super::navigation::dart_selector_member;
 use super::navigation::dart_type_arguments_receiver;
 use super::navigation::is_dart_call_selector;
@@ -17,7 +17,7 @@ pub(super) fn dart_callee(prev: Node, source: &WalkSource<'_>) -> Option<String>
         "identifier" => Some(source.node_text(prev).to_string()),
         "selector" => member_callee(prev, source),
         "unconditional_assignable_selector" | "conditional_assignable_selector" => {
-            dart_child(prev, "identifier").map(|m| source.node_text(m).to_string())
+            named_child_of_kind(prev, "identifier").map(|m| source.node_text(m).to_string())
         }
         _ => None,
     }

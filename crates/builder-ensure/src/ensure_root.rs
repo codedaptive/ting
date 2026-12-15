@@ -8,9 +8,9 @@ use builder_seed::is_abandoned_index;
 use vcs_worktree::working_copy_root;
 use shared_paths::canonical_path;
 use shared_git::default_vcs;
-use shared::sensitive_path::validate_project_path_with_home;
+use shared_paths::sensitive_path::validate_project_path_with_home;
 use std::path::{Path, PathBuf};
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// Makes the index in `folder` (None: the default folder) that answers `project_path` ready. Its root is the nearest
 /// folder at or above the path that has an index in that folder or a layer record (`project_layer_of`); with none, the

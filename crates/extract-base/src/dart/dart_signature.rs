@@ -2,7 +2,7 @@
 
 use super::constructors::is_dart_bodiless_ctor;
 use super::members::dart_inner_signature;
-use super::navigation::dart_child;
+use crate::syntax::named_child_of_kind;
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
 use crate::syntax::is_js_whitespace;
@@ -11,7 +11,7 @@ use crate::syntax::is_js_whitespace;
 /// neither. A bodiless constructor has no return type: the type a redirecting factory names is its target.
 pub(super) fn dart_signature(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let sig = dart_inner_signature(node);
-    let params = dart_child(sig, "formal_parameter_list");
+    let params = named_child_of_kind(sig, "formal_parameter_list");
     let returns = if is_dart_bodiless_ctor(sig.kind()) {
         None
     } else {

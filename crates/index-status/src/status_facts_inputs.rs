@@ -1,6 +1,6 @@
 //! `StatusFactsInputs`: the stored values the index status facts are read from.
 
-use ::shared::FileRecord;
+use shared_model::FileRecord;
 
 /// The raw metadata values, as stored, and the file records `assemble_index_status_facts` reads. `None` is a key
 /// never set.

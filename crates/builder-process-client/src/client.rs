@@ -5,7 +5,7 @@ use crate::state::ClientShared;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Instant;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The only thing the server uses to cause an index write. `start` runs the builder (`<PROGRAM_NAME> builder`, which
 /// calls `run_builder`) as a child and keeps it running: a builder that exits for any reason but `stop` is started

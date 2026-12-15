@@ -8,8 +8,8 @@ use shared_paths::canonical_path;
 use shared_git::default_vcs;
 use vcs_worktree::common_dir;
 use std::path::Path;
-use store::location::database_path_in;
-use watch_sync::WatchSyncError;
+use store_location::database_path_in;
+use watch_sync_errors::WatchSyncError;
 
 /// Registers `root` over `base` as a `kind` layer (`register_project_over_with`, the base checked) and returns the
 /// record written. The record is the root's whatever the folder (it serves every folder); the index it may drop,

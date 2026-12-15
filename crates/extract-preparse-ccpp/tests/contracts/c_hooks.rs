@@ -1,9 +1,10 @@
 //! Fork c-cpp.ts:565-628 at 4fdda779, C extractor hooks.
 
 use extract_preparse_ccpp::CExtractor;
-use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageHooks};
-use ::shared::NodeKind;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base::tree_sitter::extract_tree_sitter;
+use extract_base_context::LanguageHooks;
+use ::shared_model::NodeKind;
+use extract_base_positions::WalkSource;
 
 #[test]
 fn c_hooks_name_anonymous_definitions_and_classify_typedefs() {

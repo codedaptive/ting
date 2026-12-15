@@ -6,7 +6,7 @@
 use ::tree_sitter::Node;
 use regex::Regex;
 use std::sync::LazyLock;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 static MACRO_SHAPED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$").unwrap_or_else(|err| panic!("invalid macro name regex: {err}"))

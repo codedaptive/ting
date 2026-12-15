@@ -6,7 +6,7 @@ use host_lock::writer::{
 };
 use std::io;
 use std::path::Path;
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// For the default folder, host_lock's `try_acquire_writer_lock`. For a named folder, host_lock's
 /// `try_acquire_writer_lock_at_path_in` on that folder's lock file, its record stamped with, and a holder judged

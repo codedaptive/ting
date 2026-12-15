@@ -18,5 +18,5 @@ mod watch_sync_state_see;
 
 pub use pending_file::PendingFile;
 pub use retry_delay::retry_delay;
-pub use watch_sync_errors::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 pub use watch_sync_state::WatchSyncState;

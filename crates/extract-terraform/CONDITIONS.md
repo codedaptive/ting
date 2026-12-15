@@ -1,0 +1,43 @@
+# extract-terraform
+
+## TerraformExtractor
+- Declarations use terraform addresses and only inputs and outputs are exported → tests/cases/declarations.rs::declarations_use_terraform_addresses_and_only_inputs_and_outputs_are_exported
+- Incomplete or empty labels and unknown blocks declare nothing → tests/cases/declarations.rs::incomplete_or_empty_labels_and_unknown_blocks_declare_nothing
+- A declared block is contained by the file and spans the block → tests/cases/declarations.rs::a_declared_block_is_contained_by_the_file_and_spans_the_block
+- A provider alias that is empty or not a string keeps the plain name → tests/cases/declarations.rs::a_provider_alias_that_is_empty_or_not_a_string_keeps_the_plain_name
+- Every locals attribute is its own constant qualified local dot key → tests/cases/declarations.rs::every_locals_attribute_is_its_own_constant_qualified_local_dot_key
+- A local is named by its key with the qualified name as signature and its references come from it → tests/cases/declarations.rs::a_local_is_named_by_its_key_with_the_qualified_name_as_signature_and_its_references_come_from_it
+- A labelled locals block is not a locals block → tests/cases/declarations.rs::a_labelled_locals_block_is_not_a_locals_block
+- A terraform settings block declares nothing → tests/cases/declarations.rs::a_terraform_settings_block_declares_nothing
+- Blocks nested in a declaring block are not symbols → tests/cases/declarations.rs::blocks_nested_in_a_declaring_block_are_not_symbols
+- Moved import and removed blocks reference resource addresses from the file → tests/cases/references.rs::moved_import_and_removed_blocks_reference_resource_addresses_from_the_file
+- Check assert conditions are referenced and check scoped data blocks are indexed → tests/cases/references.rs::check_assert_conditions_are_referenced_and_check_scoped_data_blocks_are_indexed
+- A tfvars assignment references its variable from the file node at the attribute → tests/cases/references.rs::a_tfvars_assignment_references_its_variable_from_the_file_node_at_the_attribute
+- A tfvars value is not walked for references → tests/cases/references.rs::a_tfvars_value_is_not_walked_for_references
+- A nested tfvars attribute sets no variable → tests/cases/references.rs::a_nested_tfvars_attribute_sets_no_variable
+- A top level attribute outside tfvars references nothing → tests/cases/references.rs::a_top_level_attribute_outside_tfvars_references_nothing
+- Body references come in breadth first order across attributes and nested blocks → tests/cases/references.rs::body_references_come_in_breadth_first_order_across_attributes_and_nested_blocks
+- References in a declaring block come from its node on their variable expression → tests/cases/references.rs::references_in_a_declaring_block_come_from_its_node_on_their_variable_expression
+- A column counts UTF-16 units → tests/cases/references.rs::a_column_counts_utf16_units
+- Built in heads are not project references → tests/cases/references.rs::built_in_heads_are_not_project_references
+- Module inputs are wired meta arguments skipped and a local source imported → tests/cases/wiring.rs::module_inputs_are_wired_meta_arguments_skipped_and_a_local_source_imported
+- Registry and git sources import no file but inputs are still wired → tests/cases/wiring.rs::registry_and_git_sources_import_no_file_but_inputs_are_still_wired
+- The file import sits on the block and input wiring on its attribute both from the module → tests/cases/wiring.rs::the_file_import_sits_on_the_block_and_input_wiring_on_its_attribute_both_from_the_module
+- Wiring follows the body references in attribute order → tests/cases/wiring.rs::wiring_follows_the_body_references_in_attribute_order
+- Each value is positioned on its element and comes before the body references → tests/cases/wiring.rs::each_value_is_positioned_on_its_element_and_comes_before_the_body_references
+- A dynamic value is not referenced → tests/cases/wiring.rs::a_dynamic_value_is_not_referenced
+- Aliased providers are qualified and provider selections referenced → tests/cases/wiring.rs::aliased_providers_are_qualified_and_provider_selections_referenced
+- An aliased provider is named and signed with its alias → tests/cases/wiring.rs::an_aliased_provider_is_named_and_signed_with_its_alias
+- The selection is positioned on its attribute and comes first from the resource → tests/cases/wiring.rs::the_selection_is_positioned_on_its_attribute_and_comes_first_from_the_resource
+- A dynamic selection is neither selected nor walked → tests/cases/wiring.rs::a_dynamic_selection_is_neither_selected_nor_walked
+- A module provider attribute is walked as an expression → tests/cases/wiring.rs::a_module_provider_attribute_is_walked_as_an_expression
+- The vendored grammar parses the fixtures as the reference wasm does → tests/parse_comparison.rs::the_vendored_grammar_parses_the_fixtures_as_the_forks_wasm_does
+- References come in breadth first order → tests/references.rs::references_come_in_breadth_first_order
+- Function arguments conditionals templates and for expressions are scanned → tests/references.rs::function_arguments_conditionals_templates_and_for_expressions_are_scanned
+- Each reference is positioned on its variable expression → tests/references.rs::each_reference_is_positioned_on_its_variable_expression
+- Bare names and one alias select a provider, including hyphenated names → tests/references.rs::a_provider_name_or_a_name_and_alias_is_a_selection
+- Computed, indexed, quoted or multi-segment provider expressions emit no static selection → tests/references.rs::longer_chains_indexes_calls_conditionals_and_for_expressions_are_dynamic
+- Address chains ignore indexes splats and extra attributes → tests/references.rs::address_chains_ignore_indexes_splats_and_extra_attributes
+- Only an outputs member adds a remote output candidate → tests/references.rs::only_an_outputs_member_adds_a_remote_output_candidate
+
+- The Terraform adapter passes the shared language contract → tests/language.rs::terraform_grammar

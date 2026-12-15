@@ -33,7 +33,7 @@ fn swift_walk_matches_the_fork_for_wrapped_and_throwing_calls() {
     check("TortureWrappedCalls.swift");
 }
 
-use extract_base::tree_sitter::LanguageHooks;
+use extract_base_context::LanguageHooks;
 fn join(source: &str) -> std::borrow::Cow<'_, str> {
     SwiftExtractor::default().pre_parse(source, "file.swift")
 }

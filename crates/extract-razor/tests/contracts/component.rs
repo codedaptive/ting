@@ -2,8 +2,8 @@
 //! tests is resolution).
 
 use extract_razor::extract_razor;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 fn names(path: &str, src: &str) -> Vec<String> {
     extract_razor(path, src)
@@ -69,7 +69,7 @@ fn a_rejected_block_warns_at_its_line_and_later_blocks_still_contribute() {
     let result = extract_razor("Page.razor", source);
     assert_eq!(result.errors.len(), 1);
     let warning = &result.errors[0];
-    assert_eq!((warning.severity, warning.line), (shared::Severity::Warning, Some(2)));
+    assert_eq!((warning.severity, warning.line), (shared_model::Severity::Warning, Some(2)));
     assert!(warning.message.starts_with("the kernel gave no result for a csharp code block: defer:"));
     assert!(result.unresolved_references.iter().any(|r| r.reference_name == "Item" && r.line == 6));
 }

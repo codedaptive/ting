@@ -4,10 +4,10 @@ use super::extract_kotlin_return_type::extract_kotlin_return_type;
 use super::kotlin_signature::kotlin_signature;
 use super::kotlin_visibility::kotlin_visibility;
 use super::KotlinExtractor;
-use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Visibility;
+use extract_base_context::MetadataHooks;
+use ::shared_model::Visibility;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 impl MetadataHooks for KotlinExtractor {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {

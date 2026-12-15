@@ -4,7 +4,7 @@
 
 use super::{is_vb_non_type_receiver, vb_receiver_path, vb_with_target};
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// `Validate` for `Validate(x)`, `_lines.Add` for `_lines.Add(x)` (a simple-identifier receiver qualifies the
 /// member), `Refresh` for `Me.Refresh()`, and `x.Run` for `.Run()` in a `With x` block. None for a callee with no

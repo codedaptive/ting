@@ -4,40 +4,38 @@
 use std::path::Path;
 use std::time::Instant;
 
-use index_types::elapsed_ms;
-use crate::resolve_step::DEFAULT_RESOLVE_BATCH;
+use index_time::elapsed_ms;
 use crate::parallel_resolve_for::parallel_resolve_for;
 use index_types::{IndexOptions, IndexResult, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
 use index_pool::read_pool_machine;
 use ::resolve_store_driver::resolve_store_references_in_files_with_progress;
-use ::resolve_store_parallel::resolve_store_references_parallel;
+use resolve_store_driver::{ParallelResolve, ResolutionWriter};
+use resolve_store_results::StoreResolution;
 use ::resolve_store_driver::resolve_store_references_with_progress;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use ::store::Store;
+use graph_api::{GraphError, ProjectGraph};
 
-/// Resolves the pending references in `store` when the build was not cancelled and `options.resolve` is set: with
-/// `files`, only those whose file is one of them (`resolve_store_references_in_files_with_progress`, sequential;
-/// empty `files` tries nothing and `Ran`), otherwise every one. A whole-store run goes to
-/// `resolve_store_references_parallel` when `parallel_resolve_for` gives it a pool size (from
-/// `options.parallel_resolve` and `options.resolve_workers` and, when the count is automatic, the machine and the
-/// store file's size); that driver resolves sequentially until its pool starts, which it may never do. Otherwise it
-/// runs `resolve_store_references_with_progress`. Either runs over a fresh `StoreContext` on `store` and `root`,
-/// with a fresh `JsImportResolver` as the import strategy (the ES
-/// family's; it reads the project's aliases and workspace packages through the context on first use, and its
-/// caches hold for this one run). The edges written are added to `result.edges_created` and the time is
-/// `result.timings.resolve_ms`. Otherwise says why it did not run.
-///
-/// A store error, returned by the driver or kept by the sequential drivers' context after the run (`errors.take()`), is
-/// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
-/// one for each report the driver makes (at least every 100 references tried inside a batch, and after each batch
-/// it persists), with the references tried so far in the run, out of `result.references_stored`; a run stopped by
-/// a store error keeps the reports made before it. A sync
-/// passes its re-extraction's result, so a run over every pending reference can pass that total, and a sync's
-/// sweep (`sweep_step`) reports again from 0 against the same total.
-pub fn resolve_scoped_step(
-    store: &Store,
+/// Pending references per batch when `IndexOptions::resolve_batch` is 0: the fork's 5,000
+/// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`). The CLI command watchdog
+/// (`crates/cli-index/src/index_commands/with_command_supervision.rs:15-18`, pulsed from the indexer's progress
+/// callback at `crates/cli-index/src/index_commands/build_index.rs:36-37`) sees liveness through real progress and
+/// database/WAL changes, never a heartbeat thread. `resolve::store_driver`'s `resolve_store_references_with_progress`
+/// and `resolve_store_references_in_files_with_progress` report progress at least every 100 references tried inside
+/// a batch, as the fork's `maybeYield` does (`index.ts:2561-2564`), so the watchdog's sign of life does not depend
+/// on batch size. Batch boundaries do not change the graph
+/// (`rit_a_cold_build_of_swift_in_batches_of_100_resolves_the_same_graph_as_one_batch` in
+/// `crates/tessera/tests/sync/index_resolution.rs`).
+pub(super) const DEFAULT_RESOLVE_BATCH: usize = 5_000;
+
+/// Resolve named paths sequentially, including an empty scope. For a whole graph the pool policy
+/// chooses between the supplied parallel driver and the graph writer. Only successful runs add edges.
+/// A cancelled or disabled build skips both drivers and emits no progress.
+pub fn resolve_scoped_step<G: ProjectGraph>(
+    store: &G,
+    writer: impl FnOnce(&G) -> ResolutionWriter<'_>,
+    parallel_run: impl FnOnce(&G, &Path, ParallelResolve, usize, &mut dyn FnMut(usize)) -> Result<StoreResolution, GraphError>,
     root: &Path,
     options: &IndexOptions,
     result: &mut IndexResult,
@@ -68,40 +66,31 @@ pub fn resolve_scoped_step(
         })
     };
     report(0);
-    let outcome = match (
-        files,
-        parallel_resolve_for(files.is_some(), options.parallel_resolve, options.resolve_workers, || {
-            read_pool_machine(store.path())
-        }),
-    ) {
-        (None, Some(parallel)) => match resolve_store_references_parallel(store, root, parallel, batch, &mut report) {
-            Err(err) => ResolutionOutcome::Failed { error: err.to_string() },
-            Ok(run) => {
-                result.edges_created += run.edges;
-                ResolutionOutcome::Ran(run)
-            }
-        },
-        (files, _) => {
-            let ctx = StoreContext::new(store, root);
-            let imports = JsImportResolver::new();
-            let run = match files {
-                Some(files) => resolve_store_references_in_files_with_progress(
-                    &resolve_store_parallel::store_writer(store),
-                    &ctx,
-                    Some(&imports),
-                    files,
-                    batch,
-                    &mut report,
-                ),
-                None => resolve_store_references_with_progress(&resolve_store_parallel::store_writer(store), &ctx, Some(&imports), batch, &mut report),
-            };
-            match (run, ctx.errors.take()) {
-                (Err(err), _) | (Ok(_), Some(err)) => ResolutionOutcome::Failed { error: err.to_string() },
-                (Ok(run), None) => {
-                    result.edges_created += run.edges;
-                    ResolutionOutcome::Ran(run)
-                }
-            }
+    let pool = parallel_resolve_for(files.is_some(), options.parallel_resolve, options.resolve_workers, || {
+        read_pool_machine(store.layer_id().path())
+    });
+    let resolved = if let Some(parallel) = pool {
+        parallel_run(store, root, parallel, batch, &mut report)
+    } else {
+        let ctx = StoreContext::new(store, root);
+        let imports = JsImportResolver::new();
+        let writer = writer(store);
+        let run = match files {
+            Some(files) => resolve_store_references_in_files_with_progress(
+                &writer, &ctx, Some(&imports), files, batch, &mut report,
+            ),
+            None => resolve_store_references_with_progress(&writer, &ctx, Some(&imports), batch, &mut report),
+        };
+        match (run, ctx.errors.take()) {
+            (Ok(_), Some(error)) => Err(error),
+            (run, _) => run,
+        }
+    };
+    let outcome = match resolved {
+        Err(error) => ResolutionOutcome::Failed { error: error.to_string() },
+        Ok(run) => {
+            result.edges_created += run.edges;
+            ResolutionOutcome::Ran(run)
         }
     };
     result.timings.resolve_ms = elapsed_ms(began.elapsed());

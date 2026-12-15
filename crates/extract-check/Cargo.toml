@@ -8,9 +8,9 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+extract-base = { path = "../extract-base" }
 extract-base-positions = { path = "../extract-base-positions" }
 extract-base-records = { path = "../extract-base-records" }
-extract-preparse-text = { path = "../extract-preparse-text" }
 extract-walkers = { path = "../extract-walkers" }
 kernel = { path = "../kernel" }
 shared-model = { path = "../shared-model" }

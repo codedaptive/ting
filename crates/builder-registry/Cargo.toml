@@ -4,7 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
+store-location = { path = "../store-location" }
 index-data = { path = "../index-data" }
 builder-folder = { path = "../builder-folder" }
 builder-seed = { path = "../builder-seed" }
@@ -15,9 +20,7 @@ repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
-store = { path = "../store" }
 
 [dev-dependencies]
 builder-folder = { path = "../builder-folder", features = ["test-support"] }

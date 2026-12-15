@@ -1,4 +1,4 @@
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 
 /// The interface name of a `fun interface` misparse (kotlin.ts:377-406 at 4fdda779). In a misparsed

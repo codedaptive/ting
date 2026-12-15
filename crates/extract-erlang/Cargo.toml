@@ -20,3 +20,5 @@ tree-sitter-erlang.workspace = true
 [dev-dependencies]
 extract-probes = { path = "../extract-probes" }
 extract-base-context = { path = "../extract-base-context", features = ["contracts"] }
+serde_json.workspace = true
+extract-golden = { path = "../extract-golden" }

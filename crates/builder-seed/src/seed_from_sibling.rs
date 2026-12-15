@@ -10,8 +10,8 @@ use builder_folder::{index_folder, release_writer_lock_in};
 use host_lock::writer::WRITER_LOCK_FILE;
 use std::io::ErrorKind;
 use std::path::Path;
-use store::location::{database_path_in, index_dir_in, is_initialized_in};
-use store::Store;
+use store_location::{database_path_in, index_dir_in, is_initialized_in};
+use store_handle::Store;
 
 /// Copy `source`'s index in `folder` into `target`'s index in the same folder (both worktree roots; SPEC rule 39: a
 /// source with no index in that folder has none, never its index under another name) and say how, with the seed

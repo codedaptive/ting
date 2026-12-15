@@ -1,8 +1,8 @@
 //! C# grammar mappings from the fork's `csharpExtractor` (csharp.ts at 4fdda779). C# has no free functions.
 
 use super::CsharpExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
-use ::shared::Language;
+use extract_base_context::{LanguageExtractor, LanguageHooks, MetadataHooks};
+use ::shared_model::Language;
 
 impl LanguageExtractor for CsharpExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

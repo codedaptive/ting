@@ -6,3 +6,8 @@ use ::tree_sitter::Node;
 pub fn named_children(node: Node) -> Vec<Node> {
     node.named_children(&mut node.walk()).collect()
 }
+
+/// The first named child of `node` whose kind is `kind`.
+pub fn named_child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
+    node.named_children(&mut node.walk()).find(|c| c.kind() == kind)
+}

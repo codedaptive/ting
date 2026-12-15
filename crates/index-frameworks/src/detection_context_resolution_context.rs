@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use crate::detection_context::DetectionContext;
 use ::source_files_limits::read_bounded_source;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use shared_model::Node;
 
 impl ResolutionContext for DetectionContext<'_> {
     fn get_nodes_in_file(&self, _file_path: &str) -> Vec<Node> {

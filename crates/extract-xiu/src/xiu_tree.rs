@@ -1,6 +1,6 @@
 //! `xiu_tree`: the parse tree the Xiu reads walk, for Rust and Python content only.
 
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::{Parser, Tree};
 
 /// The tree of `content` parsed as UTF-8 with the kernel's Rust or Python grammar, for `Language::Rust` and

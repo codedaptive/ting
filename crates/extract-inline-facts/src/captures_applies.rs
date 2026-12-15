@@ -3,7 +3,7 @@
 use super::function_bindings::function_bindings;
 use super::node_text::node_text;
 use super::own_nodes::own_nodes;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tree_sitter::Node;
 
 /// Whether `function`'s own `body` holds a Python `nonlocal` or `global` (at any nesting, top level included), or

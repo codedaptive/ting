@@ -10,9 +10,8 @@ use crate::unrecorded_bundle::unrecorded_bundle;
 use crate::parse_timeout_entry::parse_timeout_entry;
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
-use ::shared::{ExtractionResult, Language};
-use ::source_files::detect_language;
-use ::source_files_limits::read_bounded_source;
+use shared_model::{ExtractionResult, Language};
+use source_api::SourceAccess;
 use ::source_model::indexed_text;
 
 /// The fork's `recordParseFailure` -> `storeResult` for a timed-out parse (`4fdda779`, `src/extraction/index.ts`:
@@ -21,20 +20,21 @@ use ::source_model::indexed_text;
 /// cannot be read now gives `extract_one`'s unrecorded `ReadError` bundle, and one that is not text to index its
 /// `Skipped` bundle.
 pub fn timed_out_bundle(
+    sources: &dyn SourceAccess,
     root: &Path,
     file_path: &str,
     overrides: &HashMap<String, Language>,
     indexed_at: i64,
     after: Duration,
 ) -> FileBundle {
-    let source = match read_bounded_source(&root.join(file_path)) {
+    let source = match sources.read_bounded_source(&root.join(file_path)) {
         Ok(source) => source,
         Err(err) => return unrecorded_bundle(file_path, FileOutcome::ReadError, vec![read_error_entry(file_path, &err)]),
     };
     let Some(text) = indexed_text(file_path, &source) else {
         return unrecorded_bundle(file_path, FileOutcome::Skipped, Vec::new());
     };
-    let language = detect_language(file_path, Some(&text), Some(overrides), Some(root));
+    let language = sources.detect_language(root, file_path, Some(&text), Some(overrides));
     let result = ExtractionResult {
         errors: vec![parse_timeout_entry(file_path, after)],
         ..ExtractionResult::default()

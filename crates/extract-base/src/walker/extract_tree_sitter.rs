@@ -3,7 +3,8 @@
 use crate::walker::extract_tree_sitter_timed;
 use ::shared_model::{ExtractionError, ExtractionResult, Severity};
 use crate::context::LanguageExtractor;
-use crate::control::{ExtractCancel, KernelError};
+use extract_base_context::ExtractCancel;
+use crate::control::KernelError;
 use std::time::Instant;
 
 /// `extract_tree_sitter_timed` under a token no caller holds, so only a language hook can set it (through

@@ -9,7 +9,7 @@ use std::{
     sync::{mpsc, Arc},
     time::Duration,
 };
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 #[test]
 fn restart_replays_held_roots_and_builds_with_their_original_folder_and_anchor() {

@@ -33,12 +33,13 @@ pub(crate) fn cold_build_root(
 ) -> EnsureOutcome {
     let folder = key.folder.clone();
     let folder = folder.as_deref();
-    let plain = working_copy_root(&default_vcs(), root).is_none();
+    let vcs = default_vcs();
+    let plain = working_copy_root(&vcs, root).is_none();
     let failed = || shared.lock().failed_builds.contains(&key);
     if !plain && failed() {
         return refused(key, None, replace_abandoned, plain);
     }
-    if let Err(refusal) = admit_cold_build(root, plain, shared.options.home.as_deref()) {
+    if let Err(refusal) = admit_cold_build(&vcs, root, plain, shared.options.home.as_deref()) {
         return refused(key, Some(refusal), replace_abandoned, plain);
     }
     if plain && failed() {

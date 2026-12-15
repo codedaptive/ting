@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use index_data::{IndexPhase, IndexProgress};
-use ::source_files::scan_directory_with_options;
+use source_api::SourceDiscovery;
 use ::source_data::ScanConfig;
 use ::source_data::ScanSkipStats;
 
@@ -30,5 +30,5 @@ pub(super) fn scan_index_paths(
             current_file: Some(path.to_string()),
         });
     };
-    scan_directory_with_options(root, config, Some(&mut on_progress), Some(stats))
+    source_files::DiskSource.scan_directory_with_options(root, config, Some(&mut on_progress), Some(stats))
 }

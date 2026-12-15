@@ -1,5 +1,5 @@
 use extract_base_context::Walker as _;
-use crate::pascal::{declare_pascal_local, pascal_local_type, pascal_named_child, pascal_scope_at, pascal_type_name};
+use crate::pascal::{declare_pascal_local, pascal_local_type, named_child_of_kind, pascal_scope_at, pascal_type_name};
 use ::tree_sitter::Node;
 use crate::context::NativeWalker;
 use crate::positions::WalkSource;
@@ -26,14 +26,14 @@ pub(crate) fn pascal_routine_locals(ctx: &NativeWalker, routine: Node, header_on
     let header = if routine.kind() == "lambda" {
         Some(routine)
     } else {
-        pascal_named_child(routine, "declProc")
+        named_child_of_kind(routine, "declProc")
     };
     let mut names = HashMap::new();
     names.insert(
         "result".to_string(),
-        pascal_type_name(ctx, header.and_then(|h| pascal_named_child(h, "typeref"))),
+        pascal_type_name(ctx, header.and_then(|h| named_child_of_kind(h, "typeref"))),
     );
-    if let Some(args) = header.and_then(|h| pascal_named_child(h, "declArgs")) {
+    if let Some(args) = header.and_then(|h| named_child_of_kind(h, "declArgs")) {
         let mut cursor = args.walk();
         for arg in args.named_children(&mut cursor).filter(|arg| arg.kind() == "declArg") {
             declare_pascal_local(ctx, &mut names, arg);
@@ -67,7 +67,7 @@ pub(crate) fn learn_pascal_variable(ctx: &mut NativeWalker, node: Node) {
         "exprCall" => node
             .named_child(0)
             .filter(|callee| callee.kind() == "identifier" && is_inc_or_dec(ctx.walk_source().node_text(*callee)))
-            .and_then(|_| pascal_named_child(node, "exprArgs"))
+            .and_then(|_| named_child_of_kind(node, "exprArgs"))
             .and_then(|args| args.named_child(0)),
         _ => None,
     };

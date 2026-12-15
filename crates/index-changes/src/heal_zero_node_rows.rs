@@ -1,7 +1,7 @@
 //! `heal_zero_node_rows`: drop wiped records so a sync can extract them again.
 
-use ::extract_base::FILE_LEVEL_LANGUAGES;
-use ::store::{Store, StoreError};
+use shared_model::FILE_LEVEL_LANGUAGES;
+use graph_api::{FileReads, FileWrites, GraphError};
 
 /// The fork's `healZeroNodeRows` (`4fdda779`, `src/extraction/index.ts`:3293-3316): even an empty file in a
 /// symbol-bearing language keeps a file node, so an error-free zero-node record is a wiped parse. Its matching
@@ -12,9 +12,9 @@ use ::store::{Store, StoreError};
 /// incomplete mark there; its error is returned before any row is deleted. Returns the deleted records' paths, in
 /// `Store::all_files` order (by path).
 pub fn heal_zero_node_rows(
-    store: &Store,
-    before_delete: &mut dyn FnMut() -> Result<(), StoreError>,
-) -> Result<Vec<String>, StoreError> {
+    store: &(impl FileReads + FileWrites),
+    before_delete: &mut dyn FnMut() -> Result<(), GraphError>,
+) -> Result<Vec<String>, GraphError> {
     let mut healed = Vec::new();
     for record in store.all_files()? {
         if record.node_count == 0

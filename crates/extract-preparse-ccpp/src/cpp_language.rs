@@ -1,8 +1,8 @@
 //! C++ grammar mappings from the fork's `cppExtractor` (c-cpp.ts:2972-3093 at 4fdda779).
 
 use super::CppExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks, WalkerOptions};
-use ::shared::Language;
+use extract_base_context::{LanguageExtractor, LanguageHooks, MetadataHooks, WalkerOptions};
+use ::shared_model::Language;
 
 impl LanguageExtractor for CppExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

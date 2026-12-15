@@ -7,17 +7,17 @@ use crate::compact_search::compact_search;
 use crate::open_hold_search::open_hold_search;
 use crate::settle_search::settle_search;
 use crate::project_index_error::ProjectIndexError;
-use ::store::Store;
+use store_handle::Store;
 use index_git::scope_digest;
 use index_search::is_sink_warning;
 use index_engine::sync_paths_counted;
-use ::watcher::ChangeSet;
+use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_search::NoSearchSink;
-use ::search::SearchSink;
+use search_writer::SearchSink;
 use index_sync::SyncResult;
-use ::search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 
 /// `sync_project_with_store`, which has the full contract, also handing back the not-indexed counts of a whole-tree
 /// walk (`sync_paths_counted`): `Some` when the sync walked the whole tree, `None` for named paths (server spec rule
@@ -48,7 +48,7 @@ pub fn sync_project_with_store_counted(
     let scope_digest = options.git.filter(|_| owned_whole_tree).map(|vcs| scope_digest(vcs, root));
     let options = IndexOptions {
         scope_digest,
-        scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
+        scan: Some(::watcher_scope::project_index::project_scan_config(root, options.scan.as_ref())),
         ..options.clone()
     };
     let synced = sync_paths_counted(root, store, changes, &options, None, sink, progress, cancel);

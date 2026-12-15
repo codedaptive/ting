@@ -7,7 +7,7 @@ use regex::bytes::Regex;
 use ::source_model::js::js_regex;
 use ::source_model::js::line_number;
 use super::{add_liquid_node, liquid_position, schema_name, silent_region_at, LiquidOut};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 /// `/\{%[-]?\s*schema\s*[-]?%\}([\s\S]*?)\{%[-]?\s*endschema\s*[-]?%\}/g`: a schema block, its body in group 1.
 static SCHEMA: LazyLock<Option<Regex>> =

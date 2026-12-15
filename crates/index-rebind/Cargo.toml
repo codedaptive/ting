@@ -4,7 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model" }
+store-types = { path = "../store-types" }
 index-data = { path = "../index-data" }
 resolve-base-resurrect = { path = "../resolve-base-resurrect" }
 resolve-base-snapshot = { path = "../resolve-base-snapshot" }
@@ -13,8 +19,8 @@ resolve-const-alias = { path = "../resolve-const-alias" }
 resolve-store-results = { path = "../resolve-store-results" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 resolve-base-store = { path = "../resolve-base-store" }
-index-resolution = { path = "../index-resolution" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-shared = { path = "../shared" }
-store = { path = "../store" }
+
+[dev-dependencies]
+graph-memory = { path = "../graph-memory" }

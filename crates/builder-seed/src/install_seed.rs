@@ -7,7 +7,7 @@ use crate::seed::{write_target_gitignore, SeedFiles};
 use crate::snapshot::side_file;
 use builder_folder::release_writer_lock_in;
 use host_lock::writer::WRITER_LOCK_FILE;
-use search::search::corpus::search_sidecar_path;
+use search_sidecar::search_sidecar_path;
 use std::io::ErrorKind;
 use std::path::Path;
 

@@ -4,14 +4,14 @@ use std::collections::HashMap;
 
 use ::source_model::js::js_view;
 use ::source_model::js::line_starts;
-use extract_sfc::markup_ref;
-use extract_vue_template::vue_template_calls;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::UnresolvedReference;
+use extract_base::sfc::markup_ref;
+use crate::template::vue_template_calls;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::UnresolvedReference;
 
 /// The calls the template of the Vue component `source` (UTF-16, at `file_path`) makes, as the component's (node
 /// `component`), each at the line and column (UTF-16) it is written at. A bare call to one of the component's own

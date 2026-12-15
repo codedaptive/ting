@@ -3,7 +3,7 @@
 //! mutability and return type, each when present, space-joined.
 
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(crate) fn solidity_signature(node: Node, source: &WalkSource<'_>) -> String {
     let mut params = Vec::new();

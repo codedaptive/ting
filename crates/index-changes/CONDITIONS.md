@@ -1,0 +1,25 @@
+# Conditions
+
+- new paths → additions in input order: tests/reconcile.rs::verdicts_are_gathered_in_candidate_order_on_several_threads
+- changed hash → modification: tests/reconcile.rs::verdicts_are_gathered_in_candidate_order_on_several_threads
+- same hash → unchanged: tests/reconcile.rs::verdicts_are_gathered_in_candidate_order_on_several_threads
+- directory → read failure: tests/reconcile.rs::verdicts_are_gathered_in_candidate_order_on_several_threads
+- missing tracked path → removal: tests/reconcile.rs::verdicts_are_gathered_in_candidate_order_on_several_threads
+- missing untracked path → omitted: tests/reconcile.rs::verdicts_are_gathered_in_candidate_order_on_several_threads
+- matching bytes with changed stat → refresh and count unchanged: tests/reconcile.rs::matching_bytes_refresh_changed_stats_but_retry_cancelled_parses
+- matching nonzero timestamp and size → trust stat: tests/reconcile.rs::matching_bytes_refresh_changed_stats_but_retry_cancelled_parses
+- unparsed row → retry even on stat match: tests/reconcile.rs::matching_bytes_refresh_changed_stats_but_retry_cancelled_parses
+- matching zero timestamp → compare bytes: tests/reconcile.rs::rit_a_recorded_mtime_of_zero_is_never_trusted
+- empty list → no changes: tests/reconcile.rs::scope_and_empty_inputs
+- excluded path → ignored before language detection: tests/reconcile.rs::scope_and_empty_inputs
+- unrecognized name → not indexable: tests/reconcile.rs::scope_and_empty_inputs
+- source or custom extension → in scope: tests/reconcile.rs::scope_and_empty_inputs
+- excluded tracked path → removal: tests/reconcile.rs::scope_and_empty_inputs
+- zero-node rows without errors → one mark before all deletes: tests/rows.rs::heal_marks_once_and_preserves_intentional_empty_rows
+- failed mark → propagate error without deleting: tests/rows.rs::heal_marks_once_and_preserves_intentional_empty_rows
+- nonempty, error or file-level rows → keep: tests/rows.rs::heal_marks_once_and_preserves_intentional_empty_rows
+- nothing to heal → skip marking: tests/rows.rs::heal_marks_once_and_preserves_intentional_empty_rows
+- missing paths or empty list → no write: tests/rows.rs::stat_refresh_preserves_every_other_field
+- tracked path → only size and time change: tests/rows.rs::stat_refresh_preserves_every_other_field
+- cancelled or missing grammar → retry: tests/rows.rs::only_transient_errors_force_a_parse
+- ordinary failure or no error → no retry: tests/rows.rs::only_transient_errors_force_a_parse

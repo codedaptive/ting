@@ -34,26 +34,29 @@ pub mod rust;
 pub mod swift;
 pub mod typescript;
 
-pub use control::{parser_error_result, ExtractCancel, KernelError};
-pub use extract_base_records::{build_file_record, parsed_by_language, EXTRACTION_VERSION, KERNEL_LANGUAGES, TS_SIDE_LANGUAGES};
-pub use shared_model::FILE_LEVEL_LANGUAGES;
+pub use control::{kernel_message_error, parser_error_result, KernelError};
+pub use extract_base_records::{parsed_by_language, EXTRACTION_VERSION};
 pub use syntax::is_js_whitespace;
 
-/// The walker, source positions and the interfaces implemented by language hooks.
+/// The grammar walker and the syntax helpers used by language hooks.
 pub mod tree_sitter {
-    pub use extract_base_context::{
-        ExtractorContext, ImportHookOutcome, ImportInfo, LanguageExtractor, LanguageHooks, MetadataHooks, NodeExtra,
-        WalkerOptions,
-    };
+    pub use extract_base_context::{LanguageExtractor, LanguageHooks};
     pub use crate::calls::{function_call_name, normalize_call_name};
     pub use crate::inheritance::inheritance_links;
     pub use crate::references::{binding_names, function_ref_spec, normalize_fn_value};
     pub use crate::receivers::{receiver_call_name, strip_rust_turbofish};
     pub use crate::syntax::initializer_signature;
     pub use crate::members::C_CLASS_LIKE_SPECIFIERS;
-    pub use extract_base_positions::{parse_source, OffsetMap, ParseEncoding, PositionLayer, WalkSource};
     pub use crate::receivers::{is_word_name, RUST_RECEIVER_CHAIN_MAX_LINKS};
     pub use crate::symbols::filtered_docstring;
-    pub use crate::syntax::{named_children, strip_quotes, strip_vb_type_args};
+    pub use crate::syntax::{named_child_of_kind, named_children, strip_quotes, strip_vb_type_args};
     pub use crate::walker::{extract_tree_sitter, extract_tree_sitter_timed, extract_tree_sitter_with, read_a_tree};
 }
+
+pub mod c_family;
+pub mod text;
+pub mod cpp_methods;
+pub mod components;
+pub mod preprocess;
+pub mod sfc;
+pub mod kernel_parse;

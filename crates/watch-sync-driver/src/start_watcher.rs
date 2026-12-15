@@ -2,8 +2,8 @@
 
 use super::driver_message::DriverMessage;
 use super::driver_shared::DriverShared;
-use ::watcher::FileWatcher;
-use ::watcher::WatchStartError;
+use watcher_runtime::FileWatcher;
+use watcher_events::WatchStartError;
 
 /// Starts the watcher on the driver's root with its options (hooks in place), each change set sent to the driver's
 /// inbox. Sending never blocks the watcher's thread; once the driver is gone the change set is dropped.

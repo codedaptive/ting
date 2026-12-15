@@ -1,6 +1,6 @@
 //! `never_parsed`: whether a tracked file needs extraction even when its bytes match.
 
-use ::shared::FileRecord;
+use shared_model::FileRecord;
 
 /// True when any of `record`'s errors is a `parser_error` or a `kernel_cancelled`. A `parser_error` marks a
 /// grammar-load failure, not a deterministic parse error (`4fdda779`, `src/extraction/grammars.ts`:911-913,

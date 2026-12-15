@@ -3,7 +3,7 @@
 use std::sync::{Arc, Condvar, Mutex};
 
 use crate::watched_state::WatchedState;
-use crate::pool_clock::PoolClock;
+use index_clock_api::PoolClock;
 
 pub(super) struct WatchedPool<T> {
     pub(super) state: Mutex<WatchedState<T>>,

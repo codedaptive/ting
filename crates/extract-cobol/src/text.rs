@@ -6,24 +6,6 @@ pub(crate) fn js_view_of(text: &str) -> Vec<u8> {
     js_view(&text.encode_utf16().collect::<Vec<u16>>())
 }
 
-/// `text` without the leading and trailing characters JavaScript's `trim` removes.
-pub(crate) fn js_trimmed(text: &str) -> &str {
-    text.trim_matches(is_js_space_char)
-}
-
-/// Whether JavaScript's `\s` (and `trim`) counts `c` as whitespace. A character outside the BMP never is.
-pub(crate) fn is_js_space_char(c: char) -> bool {
-    let mut units = [0u16; 2];
-    match c.encode_utf16(&mut units) {
-        [unit] => js_view(&[*unit]).first().is_some_and(|&byte| is_js_space(byte)),
-        _ => false,
-    }
-}
-
-/// cobol.ts's `.replace(/^['"]|['"]$/g, '')`: one quote off each end. The helper lives once in extract-base
-/// (`tree_sitter::strip_quotes`), shared with CFML; COBOL reaches it through this name.
-pub(crate) use ::extract_base::tree_sitter::strip_quotes;
-
 /// The fork's cap, in UTF-16 units as JavaScript counts a string's length.
 const CAP: usize = 120;
 const SPACE: u16 = b' ' as u16;

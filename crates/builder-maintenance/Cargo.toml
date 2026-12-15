@@ -4,16 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+store-location = { path = "../store-location" }
+store-wal = { path = "../store-wal" }
+watch-sync-errors = { path = "../watch-sync-errors" }
 builder-folder = { path = "../builder-folder" }
 builder-holds = { path = "../builder-holds" }
 builder-protocol = { path = "../builder-protocol" }
 builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
-shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
-store = { path = "../store" }
-watch-sync = { path = "../watch-sync" }
 
 [dev-dependencies]
+store-handle = { path = "../store-handle" }
 shared = { path = "../shared", features = ["test-support"] }

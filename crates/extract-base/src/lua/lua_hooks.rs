@@ -4,7 +4,8 @@ use super::lua_require_module::lua_require_module;
 use super::LuaExtractor;
 use extract_base_context::{ExtractorContext, LanguageHooks, NodeExtra};
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use crate::syntax::named_child_of_kind;
+use crate::text::js_trimmed;
 use shared_model::{EdgeKind, NodeKind};
 use source_model::utf16_prefix_lossy;
 use tree_sitter::Node;
@@ -23,7 +24,7 @@ impl LanguageHooks for LuaExtractor {
                 None => false,
             },
             "variable_declaration" => {
-                let Some(values) = named_child(node, "assignment_statement").and_then(|a| named_child(a, "expression_list")) else {
+                let Some(values) = named_child_of_kind(node, "assignment_statement").and_then(|a| named_child_of_kind(a, "expression_list")) else {
                     return false;
                 };
                 for call in values
@@ -54,7 +55,7 @@ impl LanguageHooks for LuaExtractor {
 /// An import named `module` at `call` (signature: its trimmed text, the first 100 UTF-16 units, as the fork's
 /// `.trim().slice(0, 100)`), and when it was created, an `imports` reference from the current scope at the call.
 fn emit_require(ctx: &mut ExtractorContext, module: &str, call: Node) {
-    let trimmed = ctx.walk_source().node_text(call).trim_matches(is_js_whitespace);
+    let trimmed = js_trimmed(ctx.walk_source().node_text(call));
     let signature = utf16_prefix_lossy(trimmed, 100);
     let extra = NodeExtra {
         signature: Some(signature),
@@ -63,8 +64,4 @@ fn emit_require(ctx: &mut ExtractorContext, module: &str, call: Node) {
     if ctx.create_node(NodeKind::Import, module, call, extra).is_some() {
         ctx.add_ref(module.to_string(), EdgeKind::Imports, call);
     }
-}
-
-fn named_child<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    node.named_children(&mut node.walk()).find(|c| c.kind() == kind)
 }

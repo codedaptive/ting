@@ -19,7 +19,7 @@ pub(crate) fn parse_input<'a>(
 ) -> Result<(::tree_sitter::Language, Cow<'a, str>, ParseEncoding), UnsupportedReason> {
     if KERNEL_LANGUAGES.contains(&language) {
         let grammar = ::kernel::langs::grammar_for(language.as_str()).ok_or(UnsupportedReason::NotParsed)?;
-        let text = extract_preparse_text::pre_parse(path, content, language);
+        let text = extract_base::preprocess::pre_parse(path, content, language);
         return Ok((grammar, text, ParseEncoding::Utf8));
     }
     if let Some(extractor) = non_kernel_walker_extractor(language, path, content) {

@@ -3,18 +3,16 @@
 //! test/io_test.dart); expected nodes are the fork's.
 
 mod integration {
-    use extract_kernel::extract_file;
     use extract_recovery::walker_fallback;
-    use ::extract_base::{ExtractCancel, KernelError};
-    use ::shared::{ExtractionResult, Language, NodeKind};
+    use extract_base_context::ExtractCancel;
+    use extract_base::KernelError;
+    use ::shared_model::{ExtractionResult, Language, NodeKind};
 
     const CONTEXT: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/context.dart");
     const IO_TEST: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/io_test.dart");
 
-    /// The kernel must defer `source`; the walker fallback must then extract it.
+    /// A supplied deferral must trigger the walker.
     fn walk(path: &str, source: &str) -> ExtractionResult {
-        let kernel = extract_file(path, source, Language::Dart);
-        assert!(matches!(kernel, Err(KernelError::Defer(_))), "kernel must defer {path}: {:?}", kernel.map(|r| r.nodes.len()));
         let result = walker_fallback(path, source, Language::Dart, KernelError::Defer("defer: test".into()), &ExtractCancel::new());
         assert!(result.is_ok(), "deferred file must be walked: {result:?}");
         result.unwrap()

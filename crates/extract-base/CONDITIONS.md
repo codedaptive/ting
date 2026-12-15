@@ -1,6 +1,6 @@
 # Conditions
 
-See also [extraction cases](CONDITIONS-extraction.md) and the [shared contracts](../extract-base-context/CONDITIONS.md).
+See also [extraction cases](CONDITIONS-extraction.md), [parsing and scripts](CONDITIONS-parsing.md), [shared helpers](CONDITIONS-helpers.md) and the [shared contracts](../extract-base-context/CONDITIONS.md).
 
 - `function_call_name` — callee names follow the native grammar: tests/calls_names.rs::callee_names_follow_the_native_grammar
 - `normalize_call_name` — conversion names and template calls preserve operators: tests/calls_names.rs::conversion_names_and_template_calls_preserve_operators

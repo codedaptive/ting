@@ -3,8 +3,8 @@
 //! through FFI (`LanguageFn::from_raw`), which Rust cannot check.
 
 use super::VbnetExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
-use ::shared::Language;
+use extract_base_context::{LanguageExtractor, LanguageHooks, MetadataHooks};
+use ::shared_model::Language;
 
 impl LanguageExtractor for VbnetExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

@@ -2,8 +2,8 @@
 
 use crate::sink_warning::sink_warning;
 use crate::store_nodes_with::store_nodes_with;
-use ::search::search::SearchSink;
-use ::store::Store;
+use search_writer::SearchSink;
+use graph_api::IndexRead;
 
 /// Reads every node from `store` (`store_nodes_with`: file by file in path order, each file's nodes in line order,
 /// calling `on_file` after each file's read) and calls `search.rebuild_with_progress` with them and `on_file`, so
@@ -11,7 +11,7 @@ use ::store::Store;
 /// stamps the revision it wants (`stamp_batch`).
 /// Returns the warning for the result when the read or the call failed, `None` when the sidecar took them.
 pub(crate) fn rebuild_search_nodes(
-    store: &Store,
+    store: &dyn IndexRead,
     search: &mut dyn SearchSink,
     on_file: &mut dyn FnMut(),
 ) -> Option<String> {

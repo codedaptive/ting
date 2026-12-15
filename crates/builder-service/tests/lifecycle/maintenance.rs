@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 const LONG: Duration = Duration::from_secs(30);
 

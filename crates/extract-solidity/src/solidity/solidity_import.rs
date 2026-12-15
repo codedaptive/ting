@@ -2,9 +2,9 @@
 //! the import resolver matches on disk; imported names are not read (fork solidity.ts:261-281).
 
 use super::js_trimmed;
-use ::extract_base::tree_sitter::ImportInfo;
+use extract_base_context::ImportInfo;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(crate) fn solidity_import(node: Node, source: &WalkSource<'_>) -> Option<ImportInfo> {
     let path = node.child_by_field_name("source")?;
@@ -16,8 +16,8 @@ pub(crate) fn solidity_import(node: Node, source: &WalkSource<'_>) -> Option<Imp
         return None;
     }
     Some(ImportInfo {
-        module_name,
-        signature: js_trimmed(source.node_text(node)),
+        module_name: module_name.to_owned(),
+        signature: js_trimmed(source.node_text(node)).to_owned(),
         handled_refs: false,
     })
 }

@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use ::shared::{EdgeKind, ExtractionResult, Node, NodeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{EdgeKind, ExtractionResult, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
-use extract_rust_calls::read_rust_macro_calls;
+use crate::calls::read_rust_macro_calls;
 
 /// Appends the calls read from `source`'s macro bodies to `result` as unresolved `calls` references, in the shape
 /// the kernel gives its own Rust refs (no file path, language or candidates; index fills the first two). Each comes

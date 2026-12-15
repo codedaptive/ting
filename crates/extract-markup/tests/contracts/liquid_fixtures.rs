@@ -11,33 +11,15 @@
 //! ours the string `"5"`, and `edge/templates/lone-surrogate.json`, where the fork keeps the lone surrogate in the
 //! reference name and ours has U+FFFD.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use crate::golden_case::{canon, golden_path};
 use extract_markup::extract_markup_file;
-use ::shared::ExtractionResult;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::ExtractionResult;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures/markup/liquid")
-}
-
-/// Every fixture under `liquid/`, as its path relative to it, sorted.
-fn fixtures() -> Vec<String> {
-    fn walk(dir: &Path, base: &Path, out: &mut Vec<String>) {
-        for entry in std::fs::read_dir(dir).expect("fixture dir").map(|e| e.expect("entry").path()) {
-            if entry.is_dir() {
-                walk(&entry, base, out);
-            } else {
-                out.push(entry.strip_prefix(base).expect("under base").to_string_lossy().replace('\\', "/"));
-            }
-        }
-    }
-    let mut out = Vec::new();
-    walk(&fixtures_dir(), &fixtures_dir(), &mut out);
-    out.sort();
-    out
 }
 
 fn extract(fixture: &str) -> ExtractionResult {
@@ -46,12 +28,12 @@ fn extract(fixture: &str) -> ExtractionResult {
 }
 
 fn golden(fixture: &str) -> PathBuf {
-    golden_path(&format!("markup/liquid/{fixture}"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract/tests/extract/golden/markup/liquid/{fixture}.json"))
 }
 
 #[test]
 fn every_liquid_fixture_matches_its_golden() {
-    let all = fixtures();
+    let all = super::fixtures(&fixtures_dir());
     assert!(all.len() >= 28, "{} fixtures", all.len());
     for fixture in all {
         let result = extract(&fixture);
@@ -59,6 +41,6 @@ fn every_liquid_fixture_matches_its_golden() {
         assert!(result.nodes.iter().all(|n| n.file_path == fixture && n.language == Language::Liquid), "{fixture}");
         let text = std::fs::read_to_string(golden(&fixture)).unwrap_or_else(|e| panic!("{fixture} golden: {e}"));
         let want: serde_json::Value = serde_json::from_str(&text).expect("golden JSON");
-        assert_eq!(canon(&result), want, "{fixture} differs from its golden");
+        assert!(extract_golden::matches(&result, &want), "{fixture} differs from its golden");
     }
 }

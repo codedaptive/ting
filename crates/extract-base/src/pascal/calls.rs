@@ -1,6 +1,6 @@
 use extract_base_context::Walker as _;
 use crate::pascal::{
-    extract_pascal_receiver_calls, is_delphi_type_name, is_js_word, pascal_named_child, push_pascal_chain_call,
+    extract_pascal_receiver_calls, is_delphi_type_name, is_js_word, named_child_of_kind, push_pascal_chain_call,
     visit_pascal_block,
 };
 use ::shared_model::EdgeKind;
@@ -34,7 +34,7 @@ pub(crate) fn extract_pascal_call(ctx: &mut NativeWalker, node: Node, receiver_l
         "identifier" => {}
         _ => extract_pascal_receiver_calls(ctx, Some(callee), true),
     }
-    if let Some(args) = pascal_named_child(node, "exprArgs") {
+    if let Some(args) = named_child_of_kind(node, "exprArgs") {
         visit_pascal_block(ctx, args, false);
     }
 }
@@ -48,7 +48,7 @@ pub(crate) fn pascal_dotted_callee(ctx: &mut NativeWalker, dot: Node, call: Node
     let mut cursor = dot.walk();
     let ids: Vec<Node> = dot.named_children(&mut cursor).filter(|c| c.kind() == "identifier").collect();
     let method = ids.last().map_or("", |id| source.node_text(*id));
-    let inner = pascal_named_child(dot, "exprCall");
+    let inner = named_child_of_kind(dot, "exprCall");
     if let Some(inner) = inner.filter(|_| !method.is_empty() && is_js_word(method)) {
         let inner_callee = match inner.named_child(0) {
             Some(first) if first.kind() == "exprDot" => pascal_identifier_names(ctx, first),

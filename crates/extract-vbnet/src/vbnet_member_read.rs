@@ -2,9 +2,9 @@
 //! extractVbMemberRead).
 
 use super::{is_vb_non_type_receiver, is_vb_split_new, vb_receiver_path, vb_with_target, VbnetExtractor};
-use ::extract_base::tree_sitter::LanguageExtractor;
+use extract_base_context::LanguageExtractor;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// `AppSession.SessionId`, `x.Normal = 3`, `Me._h.Title`, `.Value` in a `With x` block (`x.Value`), `.Switch` in
 /// `New BoolParam With {.Switch = 1}` (`{BoolParam}.Switch`): one `references` name carrying the member with its

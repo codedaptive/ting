@@ -1,6 +1,6 @@
 use extract_base_context::Walker as _;
 use crate::pascal::{
-    declare_pascal_local, extract_pascal_def_proc, pascal_method_index, pascal_named_child, pascal_routine_locals,
+    declare_pascal_local, extract_pascal_def_proc, pascal_method_index, named_child_of_kind, pascal_routine_locals,
     pascal_signature, visit_pascal_block,
 };
 use ::shared_model::NodeKind;
@@ -11,7 +11,7 @@ use crate::context::{NativeWalker, NodeExtra, PascalScope};
 /// (`TFoo::Bar::Inner`), whose own declarations and body are walked with it as their caller. A header whose name
 /// is not a plain identifier makes nothing.
 pub(crate) fn extract_pascal_nested_routine(ctx: &mut NativeWalker, node: Node, class_qn: Option<String>, outer: &str) {
-    let Some(header) = pascal_named_child(node, "declProc") else {
+    let Some(header) = named_child_of_kind(node, "declProc") else {
         return;
     };
     let Some(name) = header.child_by_field_name("name").filter(|name| name.kind() == "identifier") else {

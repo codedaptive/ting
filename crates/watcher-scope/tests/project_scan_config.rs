@@ -5,7 +5,7 @@ use std::time::Duration;
 use watcher_scope::project_index::project_scan_config;
 use ::source_data::ScanConfig;
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::shared::Language;
+use shared_model::Language;
 use shared::test_support::TempDir;
 
 #[test]

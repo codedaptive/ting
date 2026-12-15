@@ -8,7 +8,7 @@ use crate::abandon_multiplier::ABANDON_MULTIPLIER;
 use crate::lock_pool::lock_pool;
 use crate::wait_changed::wait_changed;
 use crate::watched_pool::WatchedPool;
-use crate::pool_events::PoolEvents;
+use index_pool_api::PoolEvents;
 
 /// Stops the pool (no thread takes another item; results not handed over are dropped), then waits for each item
 /// still running only until its start + `ABANDON_MULTIPLIER` x its budget on the pool's clock (asked now through

@@ -11,13 +11,15 @@ use crate::overlay_error::OverlayError;
 use crate::write_fold_mark::write_fold_mark;
 use crate::overlay_build_key::FOLD_IN_KEY;
 use index_project::{settle_search, sync_project_with_store_counted};
-use index_types::{now_ms, IndexOptions};
+use index_time::epoch_ms;
+use index_types::{IndexOptions};
 use index_data::IndexProgress;
 use index_sync::SyncResult;
 use ccvcslib::Vcs;
-use ::search::search::corpus::SearchWriter;
+use search_writer::SearchWriter;
 use ::source_files::env_index_folder;
-use ::store::{Store, StoreError};
+use store_handle::Store;
+use store_kit::StoreError;
 
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
 /// the revision checked out now, plus the uncommitted paths it held, those dirty now and the paths of the wiped
@@ -63,7 +65,7 @@ pub fn fold_in(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<Option<SyncResult>, OverlayError> {
-    let updated_at = options.indexed_at.unwrap_or_else(now_ms);
+    let updated_at = options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now()));
     let folder = options.scan.as_ref().map_or_else(env_index_folder, |scan| scan.index_folder.clone());
     let resumed = store.metadata(FOLD_IN_KEY).map_err(OverlayError::Store)?.is_some_and(|mark| !mark.is_empty());
     let Some(mut plan) = fold_start(store, vcs, root, &folder, updated_at)? else {

@@ -4,15 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+search-sidecar = { path = "../search-sidecar" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
 builder-folder = { path = "../builder-folder" }
 ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
 repo-state-git = { path = "../repo-state-git" }
-search = { path = "../search" }
-shared = { path = "../shared" }
 shared-git = { path = "../shared-git" }
-store = { path = "../store" }
 
 [features]
 test-support = []

@@ -28,7 +28,7 @@ fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
 #[cfg(unix)]
 #[test]
 fn try_acquire_writer_lock_in_keeps_a_named_folder_alias_holder_but_replaces_a_copy() {
-    use store::location::database_path_in;
+    use store_location::database_path_in;
 
     let root_dir = TempDir::new("acquire-named-root");
     let alias_dir = TempDir::new("acquire-named-alias");

@@ -1,4 +1,4 @@
-use builder::BuilderToServer;
+use builder_protocol::BuilderToServer;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;

@@ -3,7 +3,7 @@
 use super::dart_signature::dart_signature;
 use super::members::dart_inner_signature;
 use super::members::dart_return_type;
-use super::navigation::dart_child;
+use crate::syntax::named_child_of_kind;
 use super::DartExtractor;
 use ::shared_model::Visibility;
 use ::tree_sitter::Node;
@@ -20,7 +20,7 @@ impl MetadataHooks for DartExtractor {
         let name = if node.kind() == "method_signature" {
             Some(dart_inner_signature(node))
                 .filter(|sig| *sig != node)
-                .and_then(|sig| dart_child(sig, "identifier"))
+                .and_then(|sig| named_child_of_kind(sig, "identifier"))
         } else {
             node.child_by_field_name("name")
         };

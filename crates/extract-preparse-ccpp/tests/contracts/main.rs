@@ -4,6 +4,3 @@ mod c_metadata;
 mod cpp_extractor;
 mod cpp_hooks;
 mod cpp_metadata;
-mod defining_declaration;
-mod is_const_declaration;
-mod unnamed_type_variable_name;

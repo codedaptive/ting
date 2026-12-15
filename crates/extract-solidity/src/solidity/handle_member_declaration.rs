@@ -2,9 +2,9 @@
 //! (fork solidity.ts:229-254).
 
 use super::js_trimmed;
-use ::extract_base::tree_sitter::ExtractorContext;
-use ::extract_base::tree_sitter::NodeExtra;
-use ::shared::NodeKind;
+use extract_base_context::ExtractorContext;
+use extract_base_context::NodeExtra;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 /// The fork's `slice(0, 200)` counts UTF-16 units, so the cut does too; a pair it splits reads as U+FFFD.

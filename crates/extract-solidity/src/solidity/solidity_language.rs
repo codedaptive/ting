@@ -5,10 +5,10 @@
 //! `unsafe`; the kernel loads its vendored grammars the same way (kernel/src/langs.rs).
 
 use super::SolidityExtractor;
-use ::extract_base::tree_sitter::LanguageExtractor;
-use ::extract_base::tree_sitter::LanguageHooks;
-use ::extract_base::tree_sitter::MetadataHooks;
-use ::shared::Language;
+use extract_base_context::LanguageExtractor;
+use extract_base_context::LanguageHooks;
+use extract_base_context::MetadataHooks;
+use ::shared_model::Language;
 
 impl LanguageExtractor for SolidityExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

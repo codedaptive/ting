@@ -1,4 +1,5 @@
-use builder::{take_stop_graces, BuilderQueue, SystemClock};
+use builder_service::take_stop_graces;
+use builder_queue::{BuilderQueue, SystemClock};
 use builder_process_host::{run_builder, BuilderProcessOptions};
 use shared::test_repo::TempDir;
 use serde_json::Value;

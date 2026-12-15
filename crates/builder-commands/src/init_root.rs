@@ -5,12 +5,12 @@ use builder_folder::{index_folder, release_writer_lock_in};
 use builder_holds::{HoldKey, ServiceShared};
 use builder_protocol::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
 use host_lock::writer::WRITER_LOCK_FILE;
-use index::discard_project_index;
+use index_project::discard_project_index;
 use shared_paths::canonical_path;
 use std::io::ErrorKind;
 use std::path::Path;
-use store::location::{create_directory_in, database_path_in, has_schemaless_db_in};
-use watch_sync::WatchSyncError;
+use store_location::{create_directory_in, database_path_in, has_schemaless_db_in};
+use watch_sync_errors::WatchSyncError;
 
 /// Builds the index of `root` (canonical) in the index folder `folder` (None: the default folder; the key, the lock
 /// files, the data folder and the build below are all that folder's) and answers `Built` with the build's answer,

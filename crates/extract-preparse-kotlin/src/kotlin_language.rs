@@ -2,8 +2,8 @@
 //! Interfaces and enums share `class_declaration` and are told apart by `classify_class`.
 
 use super::KotlinExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks, WalkerOptions};
-use ::shared::Language;
+use extract_base_context::{LanguageExtractor, LanguageHooks, MetadataHooks, WalkerOptions};
+use ::shared_model::Language;
 
 impl LanguageExtractor for KotlinExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

@@ -7,7 +7,7 @@ use std::time::Duration;
 use crate::settle_search::settle_search;
 use crate::project_index_error::ProjectIndexError;
 use crate::cold_build_files_per_batch::COLD_BUILD_FILES_PER_BATCH;
-use ::store::Store;
+use store_handle::Store;
 use index_git::scope_digest;
 use index_build::index_repo;
 use index_search::is_sink_warning;
@@ -16,8 +16,8 @@ use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_types::IndexResult;
 use index_search::NoSearchSink;
-use ::search::SearchSink;
-use ::search::search::corpus::SearchWriter;
+use search_writer::SearchSink;
+use search_writer::SearchWriter;
 
 /// Builds into a fresh project index, returning the engine's result and sidecar warnings. The caller selects
 /// `db_path` once through `database_path` (or `database_path_in` for an index kept in a named folder, with
@@ -67,7 +67,7 @@ pub fn build_project_index(
     let scope_digest = options.git.map(|vcs| scope_digest(vcs, root));
     let options = IndexOptions {
         scope_digest,
-        scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
+        scan: Some(::watcher_scope::project_index::project_scan_config(root, options.scan.as_ref())),
         files_per_batch: match options.files_per_batch {
             0 => COLD_BUILD_FILES_PER_BATCH,
             explicit => explicit,

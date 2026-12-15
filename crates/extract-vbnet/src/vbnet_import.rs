@@ -1,10 +1,10 @@
 //! `Imports System.Collections.Generic`, `Imports Alias = Some.Namespace` and `Imports Global.Company.Product`
 //! (languages/vbnet.ts:102-116).
 
-use ::extract_base::tree_sitter::ImportInfo;
+use extract_base_context::ImportInfo;
 use ::source_model::js::js_trim_units;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// The module is the statement's last qualified, simple, global-qualified or bare name child, which skips an
 /// alias; the signature is the whole statement, trimmed. None when the statement names no module.

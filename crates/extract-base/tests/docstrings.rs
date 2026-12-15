@@ -1,5 +1,5 @@
-use extract_base::tree_sitter::WalkerOptions;
-use extract_base::tree_sitter::{parse_source, ParseEncoding, WalkSource};
+use extract_base_context::WalkerOptions;
+use extract_base_positions::{parse_source, ParseEncoding, WalkSource};
 use extract_base::tree_sitter::filtered_docstring;
 
 #[test]

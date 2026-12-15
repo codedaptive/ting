@@ -56,9 +56,8 @@ fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
     use builder_holds::HoldKey;
     use builder_jobs::job_with;
     use host_lock::writer::REBUILD_LOCK_FILE;
-    use index::new_index_result;
-    use std::cell::Cell;
-    use watch_sync::WatchSyncError;
+        use std::cell::Cell;
+    use watch_sync_errors::WatchSyncError;
 
     let root = TempDir::new("cold-build-busy-repo");
     std::fs::write(root.join("a.rs"), "pub fn a() {}").unwrap();
@@ -81,7 +80,7 @@ fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
         |_| waited.set(true),
         |_, _, _, _, _, _| {
             composed.set(true);
-            Ok(new_index_result(0, 0.0))
+            Ok(index_data::IndexResult::new(0, 0.0))
         },
     );
     assert_eq!(built, Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into())));

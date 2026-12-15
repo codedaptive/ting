@@ -9,7 +9,7 @@ use shared::test_repo::TempDir;
 use std::fs::{File, FileTimes};
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
-use store::Store;
+use store_handle::Store;
 
 fn set_mtime(root: &Path, rel: &str, ms: i64) {
     let file = File::options().write(true).open(root.join(rel)).unwrap();

@@ -1,7 +1,7 @@
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 use std::collections::VecDeque;
-use super::js_trimmed::js_trimmed;
+use extract_base::text::js_trimmed;
 
 /// A C++ definition's trimmed name, using a template function's name child when present to omit its arguments
 /// (c-cpp.ts `cppDefinedName` at 4fdda779).

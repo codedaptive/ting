@@ -1,8 +1,8 @@
 //! C grammar mappings from the fork's `cExtractor` (c-cpp.ts:565-629 at 4fdda779). C has no classes or methods.
 
 use super::CExtractor;
-use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
-use ::shared::Language;
+use extract_base_context::{LanguageExtractor, LanguageHooks, MetadataHooks};
+use ::shared_model::Language;
 
 impl LanguageExtractor for CExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

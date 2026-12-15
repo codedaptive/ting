@@ -1,4 +1,4 @@
-use extract_base::ExtractCancel;
+use extract_base_context::ExtractCancel;
 use extract_base::rust::RustExtractor;
 use extract_base::tree_sitter::{extract_tree_sitter_with, read_a_tree};
 use shared_model::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind, Severity};

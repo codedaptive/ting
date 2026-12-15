@@ -18,8 +18,8 @@ fn first_of_kind<'a>(node: Node<'a>, kind: &str) -> Node<'a> {
     find(node, kind).unwrap_or_else(|| panic!("no {kind} node in {}", node.to_sexp()))
 }
 
-use extract_base::tree_sitter::{LanguageHooks, MetadataHooks};
-use extract_base::tree_sitter::WalkSource;
+use extract_base_context::{LanguageHooks, MetadataHooks};
+use extract_base_positions::WalkSource;
 use extract_base::python::PythonExtractor;
 use extract_base::tree_sitter::extract_tree_sitter;
 use shared_model::{EdgeKind, ReferenceKind};

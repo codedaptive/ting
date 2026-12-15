@@ -4,7 +4,7 @@ use host_lock::writer::{
     read_writer_lock_at_path, WriterLockInfo, REBUILD_LOCK_FILE,
 };
 use std::path::Path;
-use store::location::database_path_in;
+use store_location::database_path_in;
 
 /// For the default folder, host_lock's `read_writer_lock`. For a named folder, host_lock's `read_writer_lock_at_path`
 /// on that folder's lock file, a record judged foreign (copied index, reused PID) against that folder's database

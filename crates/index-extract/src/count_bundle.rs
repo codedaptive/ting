@@ -3,13 +3,13 @@
 use crate::result_outcome::result_outcome;
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
-use index_types::IndexResult;
-use ::shared::ExtractionResult;
+use index_data::IndexResult;
+use shared_model::ExtractionResult;
 
 /// Counts `bundle` under its outcome and appends its errors and warnings to `result.errors`. An oversize file is
 /// classified by `result_outcome` on its nodeless result, so it counts indexed in a file-level language and skipped
 /// otherwise. Row counts are not touched: they come from what the store reports it wrote.
-pub fn count_bundle(result: &mut IndexResult, bundle: &FileBundle) {
+pub fn count_bundle(result: &mut IndexResult<impl Sized>, bundle: &FileBundle) {
     match counted_outcome(bundle) {
         FileOutcome::Indexed | FileOutcome::Oversize => result.files_indexed += 1, // `counted_outcome` never yields Oversize
         FileOutcome::Unsupported => result.files_unsupported += 1,

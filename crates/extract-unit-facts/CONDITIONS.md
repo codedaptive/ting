@@ -30,3 +30,4 @@
 - Discarded results, additional work, fixed keys and nested calls cannot forward → tests/identity.rs::only_returned_calls_forward
 - Recorded function facts carry the current version → tests/identity.rs::only_returned_calls_forward
 - Global names, shorthand fields and bare variants keep their spelling → tests/identity.rs::lexical_names
+- A result without a file is untouched and reads no node text → tests/source.rs::missing_file

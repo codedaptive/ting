@@ -2,11 +2,11 @@
 //! local `#define` uses its sole parameter as the function declarator (c-cpp.ts `recoverSingleArgMacroDefinedName`
 //! at 4fdda779). Enclosing scopes are walked, but never across conditional compilation or an `#undef`.
 
-use super::js_trimmed::js_trimmed;
+use extract_base::text::js_trimmed;
 use ::tree_sitter::Node;
 use regex::Regex;
 use std::sync::LazyLock;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 static DECLARATOR_REPLACEMENT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?:[A-Za-z_][A-Za-z0-9_:]*\s+)+[*&\s]*([A-Za-z_][A-Za-z0-9_]*)\s*\([^(){};#]*\)\s*$")

@@ -2,7 +2,7 @@ use crate::hold::{Hold, HoldKey};
 use crate::wait::JobOutcome;
 use builder_protocol::StepOutcome;
 use builder_queue::{BuilderQueue, JobKind};
-use index::IndexResult;
+use index_types::IndexResult;
 use std::collections::{HashMap, HashSet};
 
 /// The queue, the holds by root and folder (`HoldKey`: one root's indexes under two folder names are two holds), the

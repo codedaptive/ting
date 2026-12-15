@@ -2,11 +2,11 @@
 
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
-use ::extract_base::build_file_record;
+use extract_base_records::build_file_record;
 use ::source_data::SourceStat;
-use ::shared::{ExtractionResult, Language};
+use shared_model::{ExtractionResult, Language};
 
-/// Fill missing reference file paths and languages from the file. The bundle's `text` is left `None`: `extract_one_with`
+/// Fill missing reference file paths and languages from the file. The bundle's `text` is left `None`: `extract_one`
 /// fills it.
 pub(super) fn recorded_bundle(
     file_path: &str,
@@ -39,7 +39,7 @@ pub(super) fn recorded_bundle(
         references,
         record: Some(record),
         errors: result.errors,
-        // `extract_one_with` moves its text in after this borrow of it.
+        // `extract_one` moves its text in after this borrow of it.
         text: None,
     }
 }

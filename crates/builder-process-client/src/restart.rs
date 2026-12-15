@@ -3,7 +3,7 @@ use crate::spawn_builder::spawn_builder;
 use crate::state::{ClientShared, ClientState};
 use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, Instant};
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 /// The fork's `onExit` for the child of `generation`; false (nothing changed) when that is not the current child,
 /// whose exit was already handled. The builder is down; the freshness it pushed is stale (the next one pushes its

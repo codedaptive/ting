@@ -1,6 +1,6 @@
 //! visitNode's `static_final_declaration` branch, fork 4fdda779 languages/dart.ts:550-579.
 
-use super::navigation::dart_child;
+use crate::syntax::named_child_of_kind;
 use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use extract_base_context::{ExtractorContext, NodeExtra};
@@ -10,7 +10,7 @@ use crate::syntax::initializer_signature;
 /// first `identifier`, with `= <initializer>` (100 UTF-16 units at most) as its signature. Its initializer is code
 /// the constant runs and names types the constant depends on, so it is walked under the constant's scope.
 pub(super) fn extract_dart_constant(node: Node, ctx: &mut ExtractorContext) {
-    let Some(name) = dart_child(node, "identifier") else {
+    let Some(name) = named_child_of_kind(node, "identifier") else {
         return;
     };
     let signature = name

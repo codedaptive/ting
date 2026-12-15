@@ -4,11 +4,11 @@
 use super::qualified_names::cpp_defined_name;
 use super::qualified_names::cpp_qualified_id_name;
 use super::qualified_names::find_declarator_qualified_id;
-use super::js_trimmed::js_trimmed;
+use extract_base::text::js_trimmed;
 use super::recover_cpp_macro_defined_name::recover_cpp_macro_defined_name;
 use super::recover_single_arg_macro_defined_name::recover_single_arg_macro_defined_name;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(super) fn extract_cpp_qualified_method_name(node: Node, source: &WalkSource<'_>) -> Option<String> {
     if let Some(name) = recover_single_arg_macro_defined_name(node, source)

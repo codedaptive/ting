@@ -10,7 +10,7 @@ use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_sync::SyncResult;
 use ccvcslib::{Revision, Vcs};
-use ::store::Store;
+use store_handle::Store;
 
 /// Finishes the build of the overlay behind `handle` when its `OVERLAY_BUILD_KEY` reads "1": runs the build's sync
 /// again (`sync_overlay`, with the same `vcs`, `folder` and `base` as `build_overlay`) and returns its result. Files

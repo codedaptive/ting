@@ -11,7 +11,7 @@ use crate::spawn_watched_worker::spawn_watched_worker;
 use crate::wait_changed::wait_changed;
 use crate::watched_pool::WatchedPool;
 use crate::watched_state::WatchedState;
-use crate::pool_events::PoolEvents;
+use index_pool_api::PoolEvents;
 
 /// Waits for head item `h`'s result and returns it; `None` when the pool stopped (a panic in an item) first.
 /// While it waits, each result for a later item gives `events.arrived` once. Once a thread has taken `h`, its budget

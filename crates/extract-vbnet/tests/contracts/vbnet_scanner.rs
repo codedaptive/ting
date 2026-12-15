@@ -1,5 +1,5 @@
 //! Scanner-backed VB.NET fixtures from extraction.test.ts:12419-12487.
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use super::vbnet_support::{extract, node, reference};
 
 // extraction.test.ts:12420-12437
@@ -46,7 +46,7 @@ fn zit_vbnet_nullable_declarator() {
 
 #[test]
 fn pre_parse_adds_only_a_missing_final_newline() {
-    use extract_base::tree_sitter::LanguageHooks;
+    use extract_base_context::LanguageHooks;
     use extract_vbnet::VbnetExtractor;
     for source in ["Class A\nEnd Class", "Class A\nEnd Class\n"] {
         assert_eq!(VbnetExtractor.pre_parse(source, "a.vb"), "Class A\nEnd Class\n");

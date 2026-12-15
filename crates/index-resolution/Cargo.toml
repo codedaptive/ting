@@ -4,18 +4,22 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+index-time = { path = "../index-time" }
+graph-api = { path = "../graph-api" }
+resolve-store-results = { path = "../resolve-store-results" }
 index-data = { path = "../index-data" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 resolve-synthesis = { path = "../resolve-synthesis" }
-resolve-store-parallel = { path = "../resolve-store-parallel" }
 resolve-store-driver = { path = "../resolve-store-driver" }
 resolve-base-store = { path = "../resolve-base-store" }
 index-pool = { path = "../index-pool" }
 index-types = { path = "../index-types" }
-store = { path = "../store" }
 
 [dev-dependencies]
-index-extract = { path = "../index-extract" }
-shared = { path = "../shared", features = ["test-support"] }
+graph-memory = { path = "../graph-memory" }
+shared-model = { path = "../shared-model" }

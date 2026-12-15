@@ -2,7 +2,7 @@
 //! the `user_type` before the `.`; reaching the name or the parameters first means there is none.
 
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(super) fn kotlin_receiver_type(node: Node, source: &WalkSource<'_>) -> Option<String> {
     let mut user_type = None;

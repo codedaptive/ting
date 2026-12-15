@@ -2,7 +2,7 @@
 //! then the first type node after them before the body or `where` clause, found positionally.
 
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// None when the declaration has no `function_value_parameters`.
 pub(super) fn kotlin_signature(node: Node, source: &WalkSource<'_>) -> Option<String> {

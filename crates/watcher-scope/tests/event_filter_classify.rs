@@ -5,7 +5,7 @@ use watcher_scope::EventFilter;
 use watcher_scope::PathVerdict;
 use ::source_data::ScanConfig;
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::shared::Language;
+use shared_model::Language;
 use shared::test_support::TempDir;
 
 #[test]
@@ -48,4 +48,17 @@ fn a_nested_gitignore_counts_only_inside_the_scope() {
     let f = EventFilter::build(root, Arc::new(ScanConfig::default));
     assert_eq!(f.classify("packages/app/.gitignore"), PathVerdict::ScopeFile);
     assert_eq!(f.classify("node_modules/left-pad/.gitignore"), PathVerdict::Ignored);
+}
+
+#[test]
+fn rebuild_reads_the_latest_settings() {
+    let root = &TempDir::new("scope-reload").path;
+    let settings = Arc::new(std::sync::Mutex::new(ScanConfig::default()));
+    let source = settings.clone();
+    let mut filter = EventFilter::build(root, Arc::new(move || source.lock().unwrap().clone()));
+    assert_eq!(filter.classify("main.rs"), PathVerdict::Source);
+    settings.lock().unwrap().exclude.push("main.rs".into());
+    assert_eq!(filter.classify("main.rs"), PathVerdict::Source);
+    filter.rebuild();
+    assert_eq!(filter.classify("main.rs"), PathVerdict::Ignored);
 }

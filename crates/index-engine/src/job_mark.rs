@@ -1,6 +1,8 @@
 //! `JobMark`: a sync's incomplete mark, set once, whether it is set, and whether the sync finishes a job cut short.
 
-use ::store::{IndexCompletion, Store, StoreError};
+use graph_data::IndexCompletion;
+use store_handle::Store;
+use store_kit::StoreError;
 
 /// The incomplete mark of a sync that owns its job (server spec rule 56), and whether this sync set it: an owned
 /// sync finishes its job exactly when it is set (`finish_sync`). The sync's entry point opens it (`sync_repo` before
@@ -46,6 +48,12 @@ impl<'a> JobMark<'a> {
         let resumes = !job_step && store.own_completion()? != IndexCompletion::Complete;
         let mut mark = JobMark { store, at, job_step, step_begin, set: false, resumes };
         mark.mark(resumes)?;
+        // Vocabulary repair is advisory. A failure to begin the job must stop the sync.
+        let mut mark_failed = false;
+        let healed = store.heal_segment_vocab_if_empty_before(|| mark.mark(true).inspect_err(|_| mark_failed = true));
+        if mark_failed {
+            healed?;
+        }
         Ok(mark)
     }
 

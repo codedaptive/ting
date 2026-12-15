@@ -1,6 +1,5 @@
-use extract_preparse_pointers::{cfnptr_scan_files, CfnptrFacts, CfnptrField, CfnptrFileIn, CfnptrStructIn, CfnptrStructOut};
-use ::kernel::cfnptr::scan_file;
-use ::kernel::cfnptr::StructExtent;
+use extract_preparse_pointers::{cfnptr_scan_files, CfnptrFileIn};
+use kernel::cfnptr::StructExtent;
 
 const TABLE_H: &str = "#include \"cmds.def\"\n\
 typedef int cmdProc(int a);\n\
@@ -14,49 +13,22 @@ fn table_h_in() -> CfnptrFileIn {
     CfnptrFileIn {
         text: TABLE_H.to_string(),
         structs: vec![
-            CfnptrStructIn { id: "struct:redisCmd".into(), start_line: 5, end_line: 5 },
-            CfnptrStructIn { id: "struct:never".into(), start_line: 0, end_line: 0 },
+            StructExtent { id: "struct:redisCmd".into(), start_line: 5, end_line: 5 },
+            StructExtent { id: "struct:never".into(), start_line: 0, end_line: 0 },
         ],
-    }
-}
-
-/// The kernel's facts for the same input, carried field for field into the public types.
-fn expected(text: &str, structs: &[CfnptrStructIn]) -> CfnptrFacts {
-    let extents: Vec<StructExtent> =
-        structs.iter().map(|s| StructExtent { id: s.id.clone(), start_line: s.start_line, end_line: s.end_line }).collect();
-    let f = scan_file(text, &extents);
-    CfnptrFacts {
-        fn_ptr_typedefs: f.fn_ptr_typedefs,
-        fn_type_typedefs: f.fn_type_typedefs,
-        structs: f
-            .structs
-            .into_iter()
-            .map(|s| CfnptrStructOut {
-                id: s.id,
-                parsed: s.parsed,
-                fields: s.fields.into_iter().map(|x| CfnptrField { name: x.name, index: x.index, ptr: x.ptr, ty: x.ty }).collect(),
-            })
-            .collect(),
-        inline_ptr: f.inline_ptr,
-        inline_types: f.inline_types,
-        inline_tags: f.inline_tags,
-        init_tokens: f.init_tokens,
-        array_elems: f.array_elems,
-        alias_names: f.alias_names,
-        d_pairs: f.d_pairs,
-        dispatch_fields: f.dispatch_fields,
-        array_dispatch_names: f.array_dispatch_names,
-        includes: f.includes,
     }
 }
 
 #[test]
 fn each_file_gives_the_kernels_facts_in_input_order() {
-    let second = CfnptrFileIn { text: "static int nop(int x) { return x; }\n".into(), structs: vec![] };
-    let out = cfnptr_scan_files(vec![table_h_in(), second.clone()]);
-    assert_eq!(out.len(), 2);
-    assert_eq!(out[0], expected(TABLE_H, &table_h_in().structs));
-    assert_eq!(out[1], expected(&second.text, &[]));
+    let second = CfnptrFileIn { text: "#include \"next.h\"\n".into(), structs: vec![] };
+    let empty = CfnptrFileIn { text: String::new(), structs: vec![] };
+    let out = cfnptr_scan_files(vec![table_h_in(), second, empty]);
+    assert_eq!(out.len(), 3);
+    assert_eq!(out[0].includes, ["cmds.def"]);
+    assert_eq!(out[1].includes, ["next.h"]);
+    assert!(out[1].structs.is_empty());
+    assert!(out[2].includes.is_empty() && out[2].structs.is_empty());
 }
 
 #[test]

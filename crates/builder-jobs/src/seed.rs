@@ -6,8 +6,8 @@ use vcs_worktree::common_dir;
 use shared_git::default_vcs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use store::Store;
-use watch_sync::WatchSyncError;
+use store_handle::Store;
+use watch_sync_errors::WatchSyncError;
 
 /// Seeds the job's root (the target) from the first of its `also_roots` (the source) with `seed_from_sibling`, both
 /// in the job's index folder, then registers the target as seeded (a replaced index dropped in that folder), with its git common dir and the seed's nonce, in the project registry

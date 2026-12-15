@@ -4,7 +4,7 @@ use super::python_import::python_import;
 use super::rust_import::rust_import;
 use super::ImportsAnswer;
 use extract_xiu::xiu_tree;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Every import statement in `content`, at any depth, in document order (SPEC rule 63); `Unsupported` for a
 /// language other than Rust or Python. The tree is walked in pre-order and an import node's own children are not

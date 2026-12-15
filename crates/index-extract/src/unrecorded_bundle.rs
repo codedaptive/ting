@@ -2,7 +2,7 @@
 
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
-use ::shared::ExtractionError;
+use shared_model::ExtractionError;
 
 pub(super) fn unrecorded_bundle(
     file_path: &str,

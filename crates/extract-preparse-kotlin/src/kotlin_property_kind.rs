@@ -4,9 +4,9 @@
 
 use super::kotlin_binding_is_val::kotlin_binding_is_val;
 use super::kotlin_property_name::kotlin_property_name;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 /// None when the declaration mints no node: destructuring, an empty name, or a local inside a function body,
 /// `init` block, lambda, control-structure body or accessor.

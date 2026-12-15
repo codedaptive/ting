@@ -1,5 +1,5 @@
 use super::*;
-use watcher::WatchStartError;
+use watcher_events::WatchStartError;
 
 #[test]
 fn starts_watching_with_nothing_pending_and_no_sync() {

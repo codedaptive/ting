@@ -1,13 +1,15 @@
 use crate::job_log_file::job_log_file;
-use builder::queue::BUILDER_LEASE_TTL;
-use builder::{BuilderServiceOptions, BuilderTimings, SystemClock};
-use index::SyncResult;
-use shared::sensitive_path::real_home;
+use builder_queue::BUILDER_LEASE_TTL;
+use builder_holds::{BuilderServiceOptions, BuilderTimings};
+use builder_queue::SystemClock;
+use index_sync::SyncResult;
+use shared_paths::sensitive_path::real_home;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use watch_sync::{WatchSyncError, WatchSyncOptions};
-use watcher::WatchOptions;
+use watch_sync_errors::WatchSyncError;
+use watch_sync_hooks::WatchSyncOptions;
+use watcher_policy::WatchOptions;
 
 /// The builder service's options and the process's own waits. `BuilderProcessOptions::new` gives the real
 /// settings for a state folder; a test shortens the waits.

@@ -1,5 +1,5 @@
 //! Keyword-prefixed identifiers from vbnet-keyword-prefixed-names.test.ts.
-use ::shared::{NodeKind, Visibility};
+use ::shared_model::{NodeKind, Visibility};
 use super::vbnet_support::{extract, node};
 
 // vbnet-keyword-prefixed-names.test.ts:26-41,58-63

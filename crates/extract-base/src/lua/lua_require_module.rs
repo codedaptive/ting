@@ -2,7 +2,8 @@
 
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use crate::syntax::strip_quotes;
+use crate::text::js_trimmed;
 use std::collections::VecDeque;
 
 /// The module a `require(...)` call loads; None when `call` is not a call of the bare global `require`. A string
@@ -16,16 +17,16 @@ pub(crate) fn lua_require_module(call: Node, source: &WalkSource<'_>) -> Option<
     }
     let args = call.child_by_field_name("arguments")?;
     if let Some(content) = find_descendant(args, "string_content") {
-        return non_empty(js_trim(text(content)));
+        return non_empty(js_trimmed(text(content)));
     }
-    if let Some(module) = find_descendant(args, "string").and_then(|s| non_empty(unquoted(js_trim(text(s))))) {
+    if let Some(module) = find_descendant(args, "string").and_then(|s| non_empty(unquoted(js_trimmed(text(s))))) {
         return Some(module);
     }
     let index = find_descendant(args, "dot_index_expression").or_else(|| find_descendant(args, "method_index_expression"))?;
     let field = index
         .child_by_field_name("field")
         .or_else(|| index.child_by_field_name("method"))?;
-    non_empty(js_trim(text(field)))
+    non_empty(js_trimmed(text(field)))
 }
 
 /// The first named descendant of `kind`, breadth-first over named children.
@@ -44,13 +45,7 @@ fn find_descendant<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> 
 fn unquoted(text: &str) -> &str {
     let text = text.strip_prefix("[[").unwrap_or(text);
     let text = text.strip_suffix("]]").unwrap_or(text);
-    let text = text.strip_prefix(['"', '\'']).unwrap_or(text);
-    text.strip_suffix(['"', '\'']).unwrap_or(text)
-}
-
-/// JavaScript's `trim`.
-fn js_trim(text: &str) -> &str {
-    text.trim_matches(is_js_whitespace)
+    strip_quotes(text)
 }
 
 /// The fork's `text || null`.

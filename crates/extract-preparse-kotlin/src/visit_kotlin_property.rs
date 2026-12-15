@@ -7,7 +7,7 @@ use super::kotlin_property_initializers::kotlin_property_initializers;
 use super::kotlin_property_kind::kotlin_property_kind;
 use super::kotlin_property_name::kotlin_property_name;
 use super::kotlin_visibility::kotlin_visibility;
-use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
+use extract_base_context::{ExtractorContext, NodeExtra};
 use ::tree_sitter::Node;
 
 /// Consumes the property. A destructuring or local declaration mints no node, but its initializers are code,

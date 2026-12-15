@@ -4,7 +4,7 @@ use crate::overlay_error::OverlayError;
 use crate::overlay_build_key::FOLD_IN_KEY;
 use index_git::INDEXED_AT_COMMIT_KEY;
 use ::graph_data::status::INDEX_INCOMPLETE_KEY;
-use ::store::OverlayBase;
+use graph_api::OverlayBase;
 
 /// The base's settled revision (`ClaimedBase`): reads its content revision, then its `INDEXED_AT_COMMIT_KEY`,
 /// `FOLD_IN_KEY` and incomplete mark (`INDEX_INCOMPLETE_KEY`), then its content revision again. A commit that is not

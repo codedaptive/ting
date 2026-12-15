@@ -1,4 +1,4 @@
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 
 /// A constructor prototype in a class body (`Widget(int size);`), which carries its parameters as the signature even

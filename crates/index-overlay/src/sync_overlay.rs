@@ -13,7 +13,8 @@ use crate::overlay_error::OverlayError;
 use crate::scope_changes::scope_changes;
 use crate::overlay_build_key::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use index_git::scope_digest;
-use index_types::{now_ms, IndexOptions};
+use index_time::epoch_ms;
+use index_types::{IndexOptions};
 use index_data::IndexProgress;
 use index_engine::sync_paths;
 use index_search::NoSearchSink;
@@ -21,8 +22,9 @@ use index_sync::SyncResult;
 use index_git::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{Revision, Vcs};
 use ::source_data::ScanSkipStats;
-use ::store::{Store, StoreBatch};
-use ::watcher::ChangeSet;
+use store_handle::Store;
+use graph_data::StoreBatch;
+use watcher_bursts::ChangeSet;
 
 /// Syncs into `handle`, the overlay write handle, only the paths `overlay_changes` names for the working copy at
 /// `folder` relative to `base` (the base's commit), together with the paths whose scope differs from the merged view
@@ -65,7 +67,7 @@ pub(super) fn sync_overlay(
     let digest = scope_digest(vcs, folder);
     let head = vcs.revision(folder).map_err(OverlayError::Vcs)?;
     let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
-    let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
+    let scan = ::watcher_scope::project_index::project_scan_config(folder, options.scan.as_ref());
     let changes = overlay_changes(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
     let sparseness = folder_is_sparse(vcs, folder);
     let mut stats = ScanSkipStats::default();
@@ -96,7 +98,7 @@ pub(super) fn sync_overlay(
                 &StoreBatch::default(),
                 &metadata,
                 removed,
-                options.indexed_at.unwrap_or_else(now_ms),
+                options.indexed_at.unwrap_or_else(|| epoch_ms(std::time::SystemTime::now())),
             )
             .map_err(OverlayError::Store)?;
     }

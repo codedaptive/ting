@@ -6,8 +6,8 @@
 use super::interfaces::fun_interface_name;
 use super::interfaces::is_error_class_body;
 use super::interfaces::is_fun_interface_node;
-use ::extract_base::tree_sitter::{ExtractorContext, NodeExtra};
-use ::shared::NodeKind;
+use extract_base_context::{ExtractorContext, NodeExtra};
+use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 
 /// Declines a `{`-led `ERROR` class body (resolve_body hands its methods to the parent), anything that is not

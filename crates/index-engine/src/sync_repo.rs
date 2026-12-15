@@ -4,11 +4,11 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use crate::sync_repo_counted::sync_repo_counted;
-use ::store::Store;
-use ::store::StoreError;
+use store_handle::Store;
+use ::store_kit::StoreError;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use ::search::SearchSink;
+use search_writer::SearchSink;
 use index_sync::SyncResult;
 
 /// The fork's `sync` without named paths: a whole-tree reconcile against disk, never against git. Discovery lists

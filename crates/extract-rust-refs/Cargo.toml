@@ -4,10 +4,10 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
-[dependencies]
-extract-rust-calls = { path = "../extract-rust-calls" }
-kernel = { path = "../kernel" }
-shared = { path = "../shared" }
+[package.metadata.ting]
+kind = "pure"
 
-[dev-dependencies]
-extract-kernel = { path = "../extract-kernel" }
+[dependencies]
+extract-base = { path = "../extract-base" }
+kernel = { path = "../kernel" }
+shared-model = { path = "../shared-model" }

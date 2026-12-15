@@ -4,7 +4,7 @@
 use serde_json::Value;
 use extract_language::extract_language_source;
 use ::extract_base::KernelError;
-use ::shared::Language;
+use ::shared_model::Language;
 
 fn required_dir(name: &str) -> std::path::PathBuf {
     std::env::var_os(name).map(std::path::PathBuf::from).unwrap_or_else(|| {
@@ -36,7 +36,7 @@ pub fn compare_if_configured() {
             Ok(Ok(result)) => {
                 totals.1 += 1;
                 totals.2 += result.nodes.len(); totals.3 += result.edges.len(); totals.4 += result.unresolved_references.len();
-                let actual = crate::defer_fallback::full_result(&result);
+                let actual = extract_golden::ordered(&result);
                 if actual == golden { totals.5 += 1; println!("{path}: ok match"); continue; }
                 println!("{path}: ok mismatch");
                 for key in ["nodes", "edges", "unresolvedReferences", "errors"] {

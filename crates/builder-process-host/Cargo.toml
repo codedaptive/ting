@@ -4,14 +4,21 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-builder = { path = "../builder" }
+builder-holds = { path = "../builder-holds" }
+builder-protocol = { path = "../builder-protocol" }
+builder-queue = { path = "../builder-queue" }
+builder-service = { path = "../builder-service" }
+index-sync = { path = "../index-sync" }
+shared-paths = { path = "../shared-paths" }
+watch-sync-errors = { path = "../watch-sync-errors" }
+watch-sync-hooks = { path = "../watch-sync-hooks" }
+watcher-policy = { path = "../watcher-policy" }
 host-lock = { path = "../host-lock" }
-index = { path = "../index" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-watch-sync = { path = "../watch-sync" }
-watcher = { path = "../watcher" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
@@ -20,6 +27,6 @@ libc.workspace = true
 test-support = []
 
 [dev-dependencies]
+builder-service = { path = "../builder-service", features = ["test-support"] }
 builder-process-host = { path = ".", features = ["test-support"] }
-builder = { path = "../builder", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

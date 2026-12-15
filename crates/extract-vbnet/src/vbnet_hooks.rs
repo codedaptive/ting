@@ -2,11 +2,11 @@
 //! and member-read branches, 4fdda779 tree-sitter.ts:5433-5485 and 6897-6988).
 
 use super::{vbnet_call_name, vbnet_import, vbnet_member_read, visit_vbnet_member, VbnetExtractor};
-use ::extract_base::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
-use ::shared::EdgeKind;
+use extract_base_context::{ExtractorContext, ImportHookOutcome, LanguageHooks};
+use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 impl LanguageHooks for VbnetExtractor {
     /// The vendored grammar has no true end-of-file token, so a last line without a newline ends every parse with a

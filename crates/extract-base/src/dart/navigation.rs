@@ -1,13 +1,7 @@
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
 use crate::syntax::dart_prev_named;
-
-// The `node.namedChildren.find((c) => c.type === kind)` lookup languages/dart.ts uses throughout (fork 4fdda779).
-
-/// The first named child of `node` whose kind is `kind`.
-pub(super) fn dart_child<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    node.named_children(&mut node.walk()).find(|c| c.kind() == kind)
-}
+use crate::syntax::named_child_of_kind;
 
 // dartNextNamed, fork 4fdda779 languages/dart.ts:158-163.
 
@@ -34,7 +28,7 @@ pub(super) fn dart_selector_member(selector: Node) -> Option<Node> {
                 "unconditional_assignable_selector" | "conditional_assignable_selector"
             )
         })
-        .and_then(|accessor| dart_child(accessor, "identifier"))
+        .and_then(|accessor| named_child_of_kind(accessor, "identifier"))
 }
 
 // dartTypeArgumentsReceiver, fork 4fdda779 languages/dart.ts:417-428.

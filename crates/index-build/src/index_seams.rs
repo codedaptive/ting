@@ -6,16 +6,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use index_extract::FileBundle;
-use index_workers::PoolClock;
-use ::extract_base::ExtractCancel;
+use index_clock_api::PoolClock;
+use extract_base_context::ExtractCancel;
 use ::resolve_framework_api::FrameworkResolver;
-use ::shared::Language;
+use shared_model::Language;
 
 /// What `index_repo_with` extracts each file with, the budget it gives each file, and the clock its pool runs on.
 /// `IndexSeams::default()` is `index_repo`'s own.
 pub struct IndexSeams {
-    /// Extracts one file, with `extract_one_with`'s parameters (the last is the run's cancel token);
-    /// `extract_one_with` by default.
+    /// Extracts one file with the run’s overrides, timestamp, framework resolvers and cancellation token.
     pub extract: Arc<
         dyn Fn(&Path, &str, &HashMap<String, Language>, i64, &[Arc<dyn FrameworkResolver>], &ExtractCancel) -> FileBundle
             + Send

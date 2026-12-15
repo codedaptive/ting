@@ -6,4 +6,4 @@ mod driver_watch_options;
 
 pub use watch_sync_options::WatchSyncOptions;
 pub use driver_watch_options::driver_watch_options;
-use watch_sync_schedule::WatchSyncError;
+use watch_sync_errors::WatchSyncError;

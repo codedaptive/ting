@@ -2,7 +2,7 @@ use crate::client::BuilderClient;
 use crate::rpc::client_rpc;
 use crate::tracking::client_key;
 use builder_protocol::BuilderRequest;
-use watch_sync::WatchSyncError;
+use watch_sync_errors::WatchSyncError;
 
 impl BuilderClient {
     /// `release_in` in the default index folder.

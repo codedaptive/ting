@@ -2,7 +2,7 @@
 //! (fork solidity.ts:44-55).
 
 use ::tree_sitter::Node;
-use ::extract_base::tree_sitter::WalkSource;
+use extract_base_positions::WalkSource;
 
 pub(crate) fn fallback_receive_name(node: Node, source: &WalkSource<'_>) -> String {
     let mut cursor = node.walk();

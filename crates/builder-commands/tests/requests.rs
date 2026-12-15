@@ -29,8 +29,9 @@ use builder_protocol::CatchUpOutcome;
 use tool_protocol::RefusalReason;
 use builder_registry::{pin_project, registered_project_of};
 use std::{fs, path::Path};
-use store::{location::database_path_in, Store};
-use watch_sync::WatchSyncError;
+use store_location::database_path_in;
+use store_handle::Store;
+use watch_sync_errors::WatchSyncError;
 
 fn hold(shared: &ServiceShared, root: &Path) {
     let mut hold = Hold::opening(1);

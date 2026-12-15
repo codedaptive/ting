@@ -31,3 +31,8 @@
 ## FunctionFacts
 - The body and returned call site round trip with their version → tests/values.rs::structural_facts_version
 - An unversioned record cannot decode as current → tests/values.rs::structural_facts_version
+
+## IndexResult::new
+
+- IndexResult::new preserves zero, ordinary and maximum discovery counts and their scan times → tests/initial.rs::times_and_initial_counts
+- A new result has zero row and outcome counts, no errors, warnings or skip summary and no resolution → tests/initial.rs::times_and_initial_counts
