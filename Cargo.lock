@@ -138,7 +138,7 @@ dependencies = [
 
 [[package]]
 name = "builder"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder-process",
  "host-lock",
@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "builder-process"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "host-lock",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "ccting"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "builder-process",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "cli-botlink",
  "cli-host",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "cli-botlink"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "cli-support",
  "repo-state",
@@ -335,7 +335,7 @@ dependencies = [
 
 [[package]]
 name = "cli-host"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "builder-process",
@@ -361,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "cli-index"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "ccvcslib",
@@ -383,7 +383,7 @@ dependencies = [
 
 [[package]]
 name = "cli-nav"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "cli-support",
  "globset",
@@ -408,7 +408,7 @@ dependencies = [
 
 [[package]]
 name = "cli-support"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -718,7 +718,7 @@ dependencies = [
 
 [[package]]
 name = "extract"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-arkts",
  "extract-base",
@@ -744,7 +744,7 @@ dependencies = [
 
 [[package]]
 name = "extract-arkts"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "kernel-grammars",
@@ -755,7 +755,7 @@ dependencies = [
 
 [[package]]
 name = "extract-base"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "kernel",
  "kernel-grammars",
@@ -772,7 +772,7 @@ dependencies = [
 
 [[package]]
 name = "extract-cfml"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "kernel",
@@ -785,7 +785,7 @@ dependencies = [
 
 [[package]]
 name = "extract-erlang"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "kernel",
@@ -797,7 +797,7 @@ dependencies = [
 
 [[package]]
 name = "extract-nix"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "shared",
@@ -808,7 +808,7 @@ dependencies = [
 
 [[package]]
 name = "extract-objc"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "extract-preparse",
@@ -820,7 +820,7 @@ dependencies = [
 
 [[package]]
 name = "extract-pascal"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "kernel",
@@ -832,7 +832,7 @@ dependencies = [
 
 [[package]]
 name = "extract-preparse"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract",
  "extract-base",
@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "extract-solidity"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "kernel-grammars",
@@ -858,7 +858,7 @@ dependencies = [
 
 [[package]]
 name = "extract-terraform"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "kernel-grammars",
@@ -945,7 +945,7 @@ dependencies = [
 
 [[package]]
 name = "fts-tokens"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "futures-channel"
@@ -1046,7 +1046,7 @@ dependencies = [
 
 [[package]]
 name = "graph"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
  "search",
@@ -1091,7 +1091,7 @@ dependencies = [
 
 [[package]]
 name = "host-lock"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "libc",
  "serde",
@@ -1152,7 +1152,7 @@ dependencies = [
 
 [[package]]
 name = "index"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract",
  "extract-base",
@@ -1236,7 +1236,7 @@ checksum = "0ecded084f9b9a718d39668a42657c32253663d1f6afb3fbb9134f0305f73f48"
 
 [[package]]
 name = "kernel"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "kernel-grammars",
  "libc",
@@ -1392,7 +1392,7 @@ dependencies = [
 
 [[package]]
 name = "name-segments"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
 ]
@@ -1788,7 +1788,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "repo-state"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "index",
  "shared",
@@ -1799,7 +1799,7 @@ dependencies = [
 
 [[package]]
 name = "resolve"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract",
  "regex",
@@ -1813,7 +1813,7 @@ dependencies = [
 
 [[package]]
 name = "resolve-base"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
  "serde",
@@ -1892,7 +1892,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "search"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "corpus-kit",
  "fts-tokens",
@@ -1981,7 +1981,7 @@ dependencies = [
 
 [[package]]
 name = "server-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "repo-state",
@@ -1994,7 +1994,7 @@ dependencies = [
 
 [[package]]
 name = "server-host"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "builder-process",
@@ -2043,7 +2043,7 @@ dependencies = [
 
 [[package]]
 name = "shared"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ccvcslib",
  "ignore",
@@ -2098,7 +2098,7 @@ dependencies = [
 
 [[package]]
 name = "source-files"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ccvcslib",
  "ignore",
@@ -2132,7 +2132,7 @@ dependencies = [
 
 [[package]]
 name = "store"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fts-tokens",
  "libc",
@@ -2164,7 +2164,7 @@ dependencies = [
 
 [[package]]
 name = "strip-comments"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
 ]
@@ -2331,7 +2331,7 @@ dependencies = [
 
 [[package]]
 name = "tool-blast"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
  "repo-state",
@@ -2346,7 +2346,7 @@ dependencies = [
 
 [[package]]
 name = "tool-changed"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "builder",
  "repo-state",
@@ -2359,7 +2359,7 @@ dependencies = [
 
 [[package]]
 name = "tool-explore"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "graph",
  "kernel",
@@ -2380,7 +2380,7 @@ dependencies = [
 
 [[package]]
 name = "tool-grep"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "libc",
  "regex",
@@ -2395,7 +2395,7 @@ dependencies = [
 
 [[package]]
 name = "tool-nav"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "graph",
  "repo-state",
@@ -2410,7 +2410,7 @@ dependencies = [
 
 [[package]]
 name = "tool-node"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "graph",
  "repo-state",
@@ -2423,7 +2423,7 @@ dependencies = [
 
 [[package]]
 name = "tool-orphans"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract",
  "extract-base",
@@ -2445,7 +2445,7 @@ dependencies = [
 
 [[package]]
 name = "tool-parse-check"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract",
  "graph",
@@ -2464,7 +2464,7 @@ dependencies = [
 
 [[package]]
 name = "tool-status"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "extract-base",
  "index",
@@ -2480,7 +2480,7 @@ dependencies = [
 
 [[package]]
 name = "tool-support"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ccvcslib",
  "fts-tokens",
@@ -2500,7 +2500,7 @@ dependencies = [
 
 [[package]]
 name = "tool-suspects"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "repo-state",
  "resolve",
@@ -2514,7 +2514,7 @@ dependencies = [
 
 [[package]]
 name = "tool-symbol"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "graph",
  "index",
@@ -2768,7 +2768,7 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "vcs"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ccvcslib",
  "shared",
@@ -2869,7 +2869,7 @@ dependencies = [
 
 [[package]]
 name = "watch-sync"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "index",
  "persistence-kit",
@@ -2883,7 +2883,7 @@ dependencies = [
 
 [[package]]
 name = "watcher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "notify",
  "repo-state",
