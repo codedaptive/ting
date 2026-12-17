@@ -2,10 +2,12 @@
 //! The scenarios run from a sandbox against the fake adapter. On success each removes the repos, state and home it
 //! made, and its stop sees the repo still there. A stop that is not proven fails the scenario and keeps its repo. A
 //! partial clone is removed and fails the scenario.
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::test_dir::TestDir;
 
+use super::copy_harness::copy_harness;
 use super::{base_env, build_sandbox, fake_log, run_sh, set_var, ShRun};
 
 /// Runs scenario `name` in a folder under `root` for the fork side (the fake adapter answers for it). Returns the
@@ -118,4 +120,25 @@ fn cleanup_a_partial_clone_is_removed_and_fails_the_scenario() {
         !dir.join("repo").exists(),
         "the partial clone survived the failed scenario"
     );
+}
+
+#[test]
+fn zit_copy_harness_copies_the_upstream_lock_byte_equal() {
+    let root = TestDir::new("copy-harness-upstream");
+    copy_harness(&root.path, &[]);
+
+    for (name, source) in [
+        (
+            "package.json",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tests/parity/upstream/package.json"),
+        ),
+        (
+            "package-lock.json",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tests/parity/upstream/package-lock.json"),
+        ),
+    ] {
+        let copied = root.path.join("crates/tessera/tests/parity/upstream").join(name);
+        assert!(copied.is_file(), "missing copied file: {}", copied.display());
+        assert_eq!(fs::read(&copied).unwrap(), fs::read(source).unwrap(), "{name}");
+    }
 }
