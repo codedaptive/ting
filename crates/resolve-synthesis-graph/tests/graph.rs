@@ -1,6 +1,7 @@
-use graph_api::{FileWrites, ReferenceKey, ReferenceWrites, StoreBatch};
+use graph_api::{FileWrites, ReferenceWrites};
+use graph_data::{ReferenceKey, StoreBatch};
 use graph_memory::MemoryGraph;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use resolve_synthesis_graph::{contract, enclosing_fn, is_manual_mock_path, make_line_at, StagedSynthesisGraph,
                               StoreSynthesisGraph, SynthesisGraph};
 use shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind, UnresolvedReference};

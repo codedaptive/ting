@@ -10,4 +10,4 @@ resolve-framework-href = { path = "../resolve-framework-href" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
+shared-model = { path = "../shared-model", features = ["test-support"] }

@@ -3,10 +3,10 @@ use project_fake::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::server_host_daemon::daemon::Daemon;
-use ::server_host_proxy::daemon::ServerPaths;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
-use ::server_host_transport::http::{read_http_request, write_http_response, HttpResponse};
-use ::shared::test_repo::TempDir;
+use ::ccsrv_mcp::{read_http_request, write_http_response, HttpResponse};
+use ::shared::test_support::TempDir;
 use std::io::BufReader;
 use std::net::{TcpListener, TcpStream};
 

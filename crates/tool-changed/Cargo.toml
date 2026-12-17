@@ -18,7 +18,7 @@ tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 shared = { path = "../shared", features = ["test-support"] }
-graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

@@ -9,5 +9,5 @@ shared = { path = "../shared" }
 tool-grep-index = { path = "../tool-grep-index" }
 
 [dev-dependencies]
+tool-support-grep = { path = "../tool-support-grep" }
 serde_json.workspace = true
-tool-support = { path = "../tool-support" }

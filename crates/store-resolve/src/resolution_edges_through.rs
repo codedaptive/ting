@@ -5,7 +5,7 @@ use crate::through_names;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Provenance;
+use shared_model::Provenance;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use store_connection::Database;

@@ -4,10 +4,10 @@ use super::js_import_resolver::JsImportResolver;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
 use resolve_base_paths_import::is_esm_language;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ReferenceKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 impl JsImportResolver {
     /// The file a JS/TS module reference names, the way `resolve_via_import` reads it: a path (`../lib/a`, `@/lib/x`), a

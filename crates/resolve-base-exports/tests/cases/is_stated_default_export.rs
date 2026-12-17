@@ -2,7 +2,7 @@
 
 use resolve_base_exports::is_stated_default_export;
 use crate::fixtures::{decl, project};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 #[test]
 fn zut_a_node_is_stated_only_where_its_file_says_so() {

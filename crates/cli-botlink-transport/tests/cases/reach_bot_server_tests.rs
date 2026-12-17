@@ -1,7 +1,7 @@
 use crate::test_daemon::start;
 use cli_botlink_transport::{bot_client_hello, reach_bot_server};
 use ::cli_support_server::ServeEnv;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 

@@ -1,6 +1,6 @@
 //! `definition_heading`: the heading of one definition's section in a several-definitions answer.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::line_suffix::line_suffix;
 

@@ -1,4 +1,5 @@
-use graph_api::{CountReads, FileReads, FileWrites, IndexLayer, StoreBatch};
+use graph_api::{CountReads, FileReads, FileWrites, IndexLayer};
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use index_extract::{FileBundle, FileOutcome};
 use index_replacement::{reextract, remove_files};

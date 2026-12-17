@@ -10,7 +10,7 @@ use ::resolve_base_snapshot::{
     changed_module_configs, module_config_languages, module_config_snapshot, MODULE_CONFIG_METADATA_KEY,
 };
 use ::resolve_base_store::StoreContext;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The fork's module-config check on every sync (fork `4fdda779`, `src/index.ts`:1324-1345): the snapshot of the
 /// config files resolution reads (`module_config_snapshot`, keeping the stored snapshot's keys) is compared with the

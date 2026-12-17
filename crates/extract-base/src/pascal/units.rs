@@ -6,7 +6,7 @@ use crate::pascal::{
 use ::shared_model::{EdgeKind, NodeKind};
 use ::tree_sitter::Node;
 use crate::context::{NativeWalker, NodeExtra, PascalScope};
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// Each `moduleName` of the clause is an import node whose signature is the whole clause, trimmed as JavaScript
 /// trims, and an imports reference from the current scope at the unit's name.

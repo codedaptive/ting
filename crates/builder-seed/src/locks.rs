@@ -1,6 +1,6 @@
 use crate::error::SeedError;
 use builder_folder::{read_writer_lock_in, try_acquire_writer_lock_in};
-use host_lock::writer::{WriterAcquire, WRITER_LOCK_FILE};
+use host_lock_writer::{WriterAcquire, WRITER_LOCK_FILE};
 use std::path::Path;
 use std::time::Duration;
 

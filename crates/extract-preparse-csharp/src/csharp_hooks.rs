@@ -2,7 +2,7 @@
 
 use super::CsharpExtractor;
 use extract_base::preprocess;
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use extract_base_context::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
 use extract_base_positions::WalkSource;
 use ::shared_model::NodeKind;

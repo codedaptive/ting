@@ -6,8 +6,8 @@ use binary::*;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
-use ::shared::NodeKind;
-use ::tool_explore::explore::context::{find_relevant_context, FindRelevantContextOptions};
+use ::shared_model::NodeKind;
+use ::tool_explore_retrieval::{find_relevant_context, FindRelevantContextOptions};
 use serde_json::json;
 
 const TESTPROG: &str = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TESTPROG.\n       PROCEDURE DIVISION.\n       UP-INCLUDE-COPYBOOK SECTION.\n       UP-INCLUDE-COPYBOOK-10.\n           EXEC SQL INCLUDE MYCOPYBOOK END-EXEC.\n";

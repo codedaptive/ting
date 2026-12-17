@@ -5,9 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 resolve-base-cache = { path = "../resolve-base-cache" }
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-base-text = { path = "../resolve-base-text" }
 resolve-language-api = { path = "../resolve-language-api" }
 resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }

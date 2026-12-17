@@ -3,7 +3,7 @@
 use resolve_name_memo::ExactNameMemo;
 use resolve_name_memo::ref_line;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::is_python_word_char;
+use resolve_base_python_text::is_python_word_char;
 use resolve_base_model::types::UnresolvedRef;
 use shared_model::EdgeKind;
 use shared_model::Language;

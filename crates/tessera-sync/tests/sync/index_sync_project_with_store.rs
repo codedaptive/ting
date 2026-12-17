@@ -8,7 +8,7 @@ use ::store_location::DATABASE_FILENAME;
 use ::store_handle::Store;
 use ::store_kit::StoreError;
 use ::index_project::build_project_index;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 use ::index_types::IndexOptions;
 use ::search_sidecar::search_sidecar_path;
 

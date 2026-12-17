@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-text = { path = "../resolve-base-text" }
 resolve-call-syntax = { path = "../resolve-call-syntax" }
 resolve-dart-lexer = { path = "../resolve-dart-lexer" }
 resolve-dart-memo = { path = "../resolve-dart-memo" }
-resolve-syntax = { path = "../resolve-syntax" }
 
 [dev-dependencies]
 resolve-language-fake = { path = "../resolve-language-fake" }

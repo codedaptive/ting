@@ -1,8 +1,9 @@
 //! The handler sees the merged rows, including deletions made in the overlay.
 
 use serde_json::json;
-use shared::{Edge, EdgeKind, FileRecord, Language, Node};
-use graph_api::{FileWrites, NodeReads, EdgeReads, FileReads, StoreBatch};
+use shared_model::{Edge, EdgeKind, FileRecord, Language, Node};
+use graph_api::{FileWrites, NodeReads, EdgeReads, FileReads};
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use project_fake::FakeProject;
 

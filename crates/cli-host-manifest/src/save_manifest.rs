@@ -13,7 +13,7 @@ pub fn save_manifest(manifest: &InstallManifest) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("cannot write {}: {e}", manifest.path.display());
     if let Some(dir) = manifest.path.parent() {
         #[cfg(windows)]
-        server_host_proxy::daemon::ensure_state_dir(dir).map_err(fail)?;
+        ccsrv_daemon::ensure_state_dir(dir).map_err(fail)?;
         #[cfg(not(windows))]
         std::fs::create_dir_all(dir).map_err(fail)?;
     }

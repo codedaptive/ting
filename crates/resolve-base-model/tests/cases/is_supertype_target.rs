@@ -1,7 +1,7 @@
 //! Which node kinds an inheritance edge may target.
 
 use resolve_base_model::types::is_supertype_target;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;
 

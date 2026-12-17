@@ -1,7 +1,7 @@
 //! `edge_marks_text`: an edge's marks as a text line shows them (SPEC rule 49).
 
 use crate::EdgeMarks;
-use shared::js_number_string;
+use shared_text::js_number_string;
 
 /// `[name only]` and `[low confidence <n>]`, in that order and joined by one space, for the marks the edge carries;
 /// empty when it carries neither. No leading space: the caller adds it.

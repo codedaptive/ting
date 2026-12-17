@@ -3,11 +3,11 @@
 use std::path::PathBuf;
 
 use ::shared::test_support::TempDir;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 use super::{NodeCatalog, SearchOptions, SearchReader, SearchResult, SearchWriter, search_nodes};
 
 /// A node of `kind` named `name` in `file`, qualified `qualified`, with the fields search does not read filled in.
@@ -51,7 +51,7 @@ impl SearchIndex {
     /// them when `sidecar` (else the sidecar has no corpus and the search runs as the fork without FTS5).
     pub fn new(label: &str, nodes: &[Node], sidecar: bool) -> SearchIndex {
         let dir = TempDir::new(label);
-        let path = dir.join(::store::location::DATABASE_FILENAME);
+        let path = dir.join(::store_location::DATABASE_FILENAME);
         let writer = Store::open_writer(&path).expect("open the writer");
         for run in nodes.chunk_by(|a, b| a.file_path == b.file_path) {
             write(&writer, run);
@@ -72,7 +72,7 @@ impl SearchIndex {
 
     /// The index file.
     pub fn db(&self) -> PathBuf {
-        self.dir.join(::store::location::DATABASE_FILENAME)
+        self.dir.join(::store_location::DATABASE_FILENAME)
     }
 
     /// `search_nodes` with `options`.

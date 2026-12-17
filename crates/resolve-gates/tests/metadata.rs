@@ -1,7 +1,8 @@
 //! `create_edges`: kind promotions, fan-out and the metadata keys.
 
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::resolve_base_model::types::{AlsoTarget, ResolvedBy, ResolvedRef};
 use ::shared_model::{Edge, EdgeKind, Language, NodeKind, ReferenceKind};
 use resolve_gates::create_edges;

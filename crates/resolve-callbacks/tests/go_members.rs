@@ -1,4 +1,5 @@
-use resolve_base_model::{test_support::{node, uref}, types::ResolvedBy};
+use resolve_base_model::{test_support::uref, types::ResolvedBy};
+use shared_model::fixtures::node;
 use resolve_base_resolver::JsImportResolver;
 use resolve_callbacks::resolve_function_ref;
 use resolve_context_memory::{context_of, graph};

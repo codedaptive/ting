@@ -5,4 +5,4 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-resolve-syntax = { path = "../resolve-syntax" }
+shared-text = { path = "../shared-text" }

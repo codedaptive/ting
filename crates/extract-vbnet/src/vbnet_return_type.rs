@@ -2,7 +2,7 @@
 //! (languages/vbnet.ts:25-44, extractVbnetReturnType).
 
 use ::extract_base::tree_sitter::strip_vb_type_args;
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;
 

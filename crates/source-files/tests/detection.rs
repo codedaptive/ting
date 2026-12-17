@@ -1,4 +1,5 @@
-use shared::{test_support::TempDir, Language};
+use shared::test_support::TempDir;
+use shared_model::Language;
 use source_files::{detect_language, is_source_file};
 use std::collections::HashMap;
 

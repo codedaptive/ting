@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use ::tool_orphans::handlers::reachable::answer_reachable;
+use ::tool_orphans_reachable::answer_reachable;
 
 use crate::xiu_b_fixture::{answer, assert_files, repo};
 
@@ -20,7 +20,7 @@ fn check_reachable(id: &str, file: &str, reached: bool, outside: bool, callers: 
 
 fn zit_xiu_reachable_parse_failed_file() {
     let repo = repo();
-    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(repo.root())).unwrap();
     crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);
     let result = answer(&repo, answer_reachable, json!({"symbol":"src/reach.rs::unused", "format":"json"}));
     assert_eq!(result["completeness"], json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"1 file not in the index"}]}));

@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 search-text = { path = "../search-text" }
 shared-model = { path = "../shared-model" }
 tool-explore-budget = { path = "../tool-explore-budget" }
@@ -18,8 +19,8 @@ tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 explore-render-fixtures = { path = "../explore-render-fixtures" }
-graph-api = { path = "../graph-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 tool-explore-flow = { path = "../tool-explore-flow" }

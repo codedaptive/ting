@@ -1,4 +1,5 @@
-use shared::{test_support::TempDir, Language};
+use shared::test_support::TempDir;
+use shared_model::Language;
 use source_data::ParsedConfig;
 use source_files::parse_config;
 use std::fs;

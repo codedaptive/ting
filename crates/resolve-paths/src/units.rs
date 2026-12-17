@@ -1,5 +1,6 @@
 //! Read workspace membership once per answer and bind import statements to indexed files.
-use graph_api::{GraphError, IndexRead};
+use graph_data::GraphError;
+use graph_api::IndexRead;
 use index_data::units::Units;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_modules::build_python_module_index;

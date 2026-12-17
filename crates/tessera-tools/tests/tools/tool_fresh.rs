@@ -11,11 +11,11 @@ use ::cli_registry::tool_registry;
 use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 use crate::indexed_repo::IndexedRepo;
 

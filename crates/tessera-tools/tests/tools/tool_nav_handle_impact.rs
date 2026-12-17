@@ -1,14 +1,14 @@
 use serde_json::{json, Value};
 
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_nav::handlers::impact::handle_impact::handle_impact;
+use ::tool_nav_impact::impact::handle_impact::handle_impact;
 
 fn answer(project: &TestProject, args: Value) -> String {
     let Value::Object(map) = args else {

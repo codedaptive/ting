@@ -3,7 +3,7 @@
 use index_types::{IndexResult, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
 use ::resolve_synthesis::synth_passes;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// When `result.resolution` is `Ran`, calls `synthesize` once (the edges it wrote); when it succeeded, `settle` once
 /// (clearing the store's synthesis-pending flag); then `edge_count` once (the store's edge count after it) whatever

@@ -4,7 +4,7 @@ use super::extract_java_imports::extract_java_imports;
 use super::extract_js_imports::extract_js_imports;
 use super::extract_python_imports::extract_python_imports;
 use resolve_base_model::types::ImportMapping;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The import mappings of a file. The ES-module family reads ES imports and `require`s from the file; Svelte, Vue and
 /// Astro single-file components import through plain ES6 in their script block (the import scan is safe over the
@@ -17,7 +17,7 @@ pub fn extract_import_mappings(
     content: &str,
     language: Language,
 ) -> Vec<ImportMapping> {
-    use ::shared::language::Language::*;
+    use ::shared_model::language::Language::*;
     match language {
         Typescript | Javascript | Tsx | Jsx | Arkts | Svelte | Vue | Astro => {
             extract_js_imports(content)

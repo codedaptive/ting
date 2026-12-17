@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 use ::cli_registry::tool_registry;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall};
 

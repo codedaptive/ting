@@ -5,7 +5,8 @@
 use crate::synthesize_store::synthesize_store;
 use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_store::StoreContext;
-use graph_api::{GraphError, IndexRead, SyncReads, MetadataWrites, SynthesisWrites};
+use graph_data::GraphError;
+use graph_api::{IndexRead, SyncReads, MetadataWrites, SynthesisWrites};
 
 /// When `SYNTHESIS_PENDING_KEY` is `"1"`, rerun `synthesize_store`, set the key to `"0"` at `updated_at` and return
 /// the edge count; otherwise write nothing and return `None`. An error leaves the key at `"1"`, so a later call

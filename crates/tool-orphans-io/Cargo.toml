@@ -15,8 +15,8 @@ tool-protocol = { path = "../tool-protocol" }
 tool-support-grep = { path = "../tool-support-grep" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 source-data = { path = "../source-data" }
-graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 shared = { path = "../shared", features = ["test-support"] }
 shared-model = { path = "../shared-model" }

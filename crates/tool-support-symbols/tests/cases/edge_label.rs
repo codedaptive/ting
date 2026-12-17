@@ -1,6 +1,6 @@
 use serde_json::{json, Map};
 
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 use graph_reader::contracts::rows as row;
 
 use tool_support_symbols::edge_label;

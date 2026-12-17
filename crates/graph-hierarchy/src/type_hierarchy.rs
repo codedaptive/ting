@@ -1,6 +1,6 @@
 //! `TypeHierarchy`: what is above a type, what is below it, and what a call through it reaches.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::hierarchy_entry::HierarchyEntry;
 use super::override_match::OverrideMatch;

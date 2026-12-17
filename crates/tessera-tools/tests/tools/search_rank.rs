@@ -9,8 +9,8 @@ mod search_raw_kind;
 
 use std::sync::Arc;
 
-use ::shared::Node;
-use ::shared::NodeKind as K;
+use ::shared_model::Node;
+use ::shared_model::NodeKind as K;
 use ::search_catalog::exact_name_supplement;
 use ::search_catalog::Candidate;
 use ::search_catalog::CandidateFilters;

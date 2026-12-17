@@ -134,7 +134,7 @@ pub fn index_repo_with(
         let digest = options.scope_digest.as_deref();
         let not_indexed = &not_indexed_pairs(&stats);
         finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed,
-            |metadata, removed| store.finish_index_job_removing(&graph_api::StoreBatch::default(), metadata, removed, indexed_at).map(|_| ()))?;
+            |metadata, removed| store.finish_index_job_removing(&graph_data::StoreBatch::default(), metadata, removed, indexed_at).map(|_| ()))?;
     } else {
         // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
         stamp_index_state(&result, &mut |key, value| {

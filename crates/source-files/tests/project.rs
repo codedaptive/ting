@@ -34,7 +34,7 @@ fn an_opt_in_refreshes_a_cached_scan_even_at_the_same_mtime() {
     let scan = load_scan_config(&dir.path);
     assert_eq!(scan.include, ["src"]);
     assert_eq!(scan.exclude, ["gen"]);
-    assert_eq!(scan.overrides[".extra"], shared::Language::Rust);
+    assert_eq!(scan.overrides[".extra"], shared_model::Language::Rust);
     assert_eq!(scan.include_ignored, ["a/"]);
     add_include_ignored_patterns(&dir.path, &["b/".into()]).unwrap();
     fs::File::options().write(true).open(path).unwrap().set_modified(before).unwrap();
@@ -102,7 +102,7 @@ fn loaders_share_a_snapshot_and_clear_on_request() {
     assert_eq!(load_exclude_patterns(&dir.path), ["b"]);
     assert_eq!(load_include_ignored_patterns(&dir.path), ["c"]);
     assert_eq!(load_deprioritize_patterns(&dir.path), ["d"]);
-    assert_eq!(load_extension_overrides(&dir.path)[".x"], shared::Language::Rust);
+    assert_eq!(load_extension_overrides(&dir.path)[".x"], shared_model::Language::Rust);
     fs::remove_file(&file).unwrap();
     assert!(load_scan_config(&dir.path).overrides.is_empty());
     assert_eq!(

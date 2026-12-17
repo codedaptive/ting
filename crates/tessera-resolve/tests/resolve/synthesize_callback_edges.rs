@@ -3,9 +3,9 @@
 use ::resolve_synthesis::synthesize_callback_edges;
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthPass};
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind, Provenance};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 fn edge(source: &str, target: &str, tag: &str) -> Edge {
     Edge {

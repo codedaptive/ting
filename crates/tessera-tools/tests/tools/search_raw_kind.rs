@@ -2,7 +2,7 @@
 
 use search_api::SearchRead;
 use search_api::SearchResult;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use crate::indexed_repo::IndexedRepo;
 

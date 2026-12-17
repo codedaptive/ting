@@ -7,7 +7,7 @@
 
 use std::time::Instant;
 
-use ::store::Store;
+use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;

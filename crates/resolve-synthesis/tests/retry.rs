@@ -6,9 +6,10 @@ use graph_api::FileWrites;
 use resolve_synthesis::{refresh_synthesis, synthesis_due};
 use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
-use graph_api::{EdgeReads, GraphError, MetadataWrites, StoreBatch};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
+use graph_api::{EdgeReads, MetadataWrites};
+use graph_data::{GraphError, StoreBatch};
 
 fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
     Edge {
@@ -119,7 +120,7 @@ fn gates_and_replacement_follow_the_live_graph() {
     assert!(file_opens_synthesis(&t.store, "lib.rs", None).unwrap());
     assert!(!file_opens_synthesis(&t.store, "missing", None).unwrap());
     t.store.write_batch(&StoreBatch {
-        references: &[shared::UnresolvedReference { from_node_id: "bm".into(), ..Default::default() }],
+        references: &[shared_model::UnresolvedReference { from_node_id: "bm".into(), ..Default::default() }],
         ..Default::default()
     }).unwrap();
     assert!(synthesis_due(&t.store).unwrap());

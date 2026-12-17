@@ -4,7 +4,7 @@
 use super::{class, extends, ids, supertype_reference};
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 pub(crate) const CASES: &[crate::Case] = &[
     ("rit_store_context_generation_is_stable_across_reads", || {

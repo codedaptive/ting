@@ -1,7 +1,8 @@
 //! `refresh_stats`: update only the stored stats of files whose content hashes match.
 
 use ::source_data::SourceStat;
-use graph_api::{FileReads, FileWrites, GraphError, StoreBatch};
+use graph_api::{FileReads, FileWrites};
+use graph_data::{GraphError, StoreBatch};
 
 /// Record the stat used by the pre-filter without replacing any extraction rows or other file metadata
 /// (`4fdda779`, `src/extraction/index.ts`:4029-4032). Missing records are skipped. All remaining records are written

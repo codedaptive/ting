@@ -4,8 +4,8 @@
 use graph_api::FailedReferenceReads;
 use std::collections::HashSet;
 
-use shared::{Node, UnresolvedReference};
-use graph_api::GraphError;
+use shared_model::{Node, UnresolvedReference};
+use graph_data::GraphError;
 
 use crate::failed_reference_sites::failed_reference_sites;
 

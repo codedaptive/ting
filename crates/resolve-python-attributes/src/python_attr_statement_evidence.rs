@@ -1,6 +1,6 @@
 //! The evidence one Python attribute statement gives.
 
-use resolve_base_python::text::PYTHON_IDENTIFIER;
+use resolve_base_python_text::PYTHON_IDENTIFIER;
 
 use resolve_python_text::{python_bound_in_def, python_joined_value};
 use crate::python_annotation_evidence::python_annotation_evidence;

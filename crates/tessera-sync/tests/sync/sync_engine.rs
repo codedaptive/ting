@@ -6,19 +6,19 @@
 
 use std::path::Path;
 
-use ::shared::Node;
+use ::shared_model::Node;
 use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_engine::sync_paths;
 use ::index_engine::sync_repo;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 use ::index_types::IndexOptions;
 use index_data::IndexProgress;
 use ::index_search::NoSearchSink;
 use ::index_search::RecordingSearchSink;
 use ::search_writer::SearchSink;
 use ::index_search::SinkCall;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::index_git::INDEXED_DIRTY_PATHS_KEY;
 
 use ccvcslib::GitVcs;

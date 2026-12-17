@@ -29,3 +29,6 @@ The catalog record belongs to [graph-data](../graph-data/CONDITIONS.md). The row
 - KitRow::from_kit preserves the stored column values for decoding → ../store-handle/tests/index/round_trip.rs::what_is_written_reads_back_after_reopening
 - ColumnSource::column retrieves stored columns by name → ../store-handle/tests/index/round_trip.rs::what_is_written_reads_back_after_reopening
 - sql_row preserves projected file paths and generation flags → ../store-handle/tests/index/operations.rs::reads_specific_to_one_database
+- text preserves empty and Unicode strings → tests/values.rs::required_text_distinguishes_missing_and_null
+- text reports MissingColumn with the absent name → tests/values.rs::required_text_distinguishes_missing_and_null
+- text reports WrongType with the stored null, integer or real value → tests/values.rs::required_text_distinguishes_missing_and_null

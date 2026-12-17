@@ -10,7 +10,7 @@ fn named_folders_are_trimmed_and_blank_names_use_the_process_folder() {
     for name in [None, Some("  ")] {
         assert_eq!(
             writer_pid_path_in(root, name, "writer.pid"),
-            store::location::index_dir(root).join("writer.pid")
+            store_location::index_dir(root).join("writer.pid")
         );
     }
     let missing = tmp.join("absent");

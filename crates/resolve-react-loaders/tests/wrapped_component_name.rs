@@ -1,6 +1,6 @@
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Language, Node, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, Node, NodeKind};
 use resolve_react_loaders::wrapped_component_name;
 
 fn fixture(source: &str) -> (MemoryContext, Node) {

@@ -16,7 +16,7 @@ use handle_container::handle_container;
 use handle_member_declaration::handle_member_declaration;
 use handle_struct_or_enum::handle_struct_or_enum;
 use inheritance_ancestors::inheritance_ancestors;
-use extract_base::text::js_trimmed;
+use shared_text::trim_js_whitespace as js_trimmed;
 pub use solidity_extractor::SolidityExtractor;
 use solidity_import::solidity_import;
 use solidity_signature::solidity_signature;

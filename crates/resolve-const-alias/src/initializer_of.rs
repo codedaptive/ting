@@ -6,11 +6,11 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use resolve_framework_object_literal::match_bracket;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_react_bindings::{declaration_text, initializer_at};
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::shared_model::Node;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// What extraction keeps of an initializer in `signature`, before its `...`, in UTF-16 units (fork :59).
 const SIGNATURE_CHARS: usize = 100;

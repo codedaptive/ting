@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use tool_support::checkpoint::{format_checkpoint_text, read_checkpoint};
+use tool_support_checkpoint::{format_checkpoint_text, read_checkpoint};
 use ccvcslib::{GitEnvPolicy, GitVcs};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);

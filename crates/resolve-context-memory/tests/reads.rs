@@ -1,7 +1,7 @@
 #[test]
 fn memory_context_reads() {
     use resolve_context_memory::MemoryContext;
-    use resolve_base_model::test_support::node;
+    use shared_model::fixtures::node;
     use shared_model::{Language, NodeKind};
     let mut ctx = MemoryContext::default();
     ctx.add_node(node("m", NodeKind::Module, "Main", "app.Main", "src/main.cbl", Language::Cobol, 1));
@@ -12,7 +12,8 @@ fn memory_context_reads() {
 
 #[test]
 fn builders_preserve_order_and_last_disk_text() {
-    use resolve_base_model::{context::ResolutionContext, test_support::node};
+    use resolve_base_model::context::ResolutionContext;
+    use shared_model::fixtures::node;
     use resolve_context_memory::{context_of, disk_context};
     use shared_model::{Language, NodeKind};
     let make = |file| node(file, NodeKind::Function, "run", "run", file, Language::Rust, 1);
@@ -25,7 +26,8 @@ fn builders_preserve_order_and_last_disk_text() {
 
 #[test]
 fn indexed_graph_connects_supplied_declarations() {
-    use resolve_base_model::{context::ResolutionContext, test_support::node};
+    use resolve_base_model::context::ResolutionContext;
+    use shared_model::fixtures::node;
     use resolve_context_memory::graph;
     use shared_model::{Language, NodeKind};
     assert!(graph(vec![], &[], &[]).get_all_files().is_empty());
@@ -46,7 +48,8 @@ fn namespace_imports_select_indexed_exports() {
 
 #[test]
 fn named_imports_require_a_target_and_can_skip_admission() {
-    use resolve_base_model::{driver::ImportStrategy, test_support::{node, uref}};
+    use resolve_base_model::{driver::ImportStrategy, test_support::uref};
+    use shared_model::fixtures::node;
     use resolve_context_memory::{BoundImport, context_of};
     use shared_model::{EdgeKind, Language::Typescript, NodeKind::Function};
     let binding = BoundImport { file: "a", local: "alias", target: "export", confidence: 0.5, admit: false };

@@ -1,7 +1,7 @@
 use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_config::ProjectConfig;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Language, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, NodeKind};
 use resolve_react_components::exported_component;
 use std::collections::BTreeSet;
 

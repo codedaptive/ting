@@ -4,7 +4,7 @@ use graph_data::SearchTotals;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Node;
+use shared_model::Node;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use store_connection::Database;

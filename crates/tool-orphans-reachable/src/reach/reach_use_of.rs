@@ -10,7 +10,7 @@ use tool_orphans_rules::is_guess;
 use tool_orphans_model::{IncomingUse};
 use super::{use_kind, ReachUse};
 use shared_model::NodeKind;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_edges::TEST_PATH;
 
 /// `u` as an entry: its source node, or None when the source is a file node (a use at file level); its file and

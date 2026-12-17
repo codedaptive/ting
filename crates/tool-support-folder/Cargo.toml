@@ -8,12 +8,12 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 graph-data = { path = "../graph-data" }
 source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
-shared = { path = "../shared" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
@@ -23,4 +23,3 @@ graph-memory = { path = "../graph-memory" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 source-memory = { path = "../source-memory" }
 project-fake = { path = "../project-fake" }
-shared = { path = "../shared", features = ["test-support"] }

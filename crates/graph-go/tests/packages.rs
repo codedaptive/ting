@@ -35,3 +35,15 @@ fn a_symlink_out_of_the_root_declares_nothing() {
     std::os::unix::fs::symlink(outside.join("context.go"), dir.join("escape.go")).unwrap();
     assert_eq!(GoPackageReader::new(&dir.path).package_of("escape.go"), None);
 }
+
+#[test]
+fn bounded_header() {
+    let dir = temp_project("limit");
+    let reader = GoPackageReader::new(&dir.path);
+    let path = dir.join("large.go");
+    fs::write(&path, format!("{}package late\n", "\n".repeat(8192))).unwrap();
+    assert_eq!(reader.package_of("large.go"), None);
+    fs::write(&path, "package early\n").unwrap();
+    assert_eq!(reader.package_of("large.go"), None);
+    assert_eq!(GoPackageReader::new(&dir.path).package_of("large.go").as_deref(), Some("early"));
+}

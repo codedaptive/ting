@@ -8,7 +8,7 @@ use graph_data::{worktree_mismatch_notice, WorktreeIndexMismatch};
 use ::tool_protocol::ProjectHandle;
 use tool_protocol::ToolResult;
 use tool_support_folder::{is_partial_index, PARTIAL_INDEX_SIGN};
-use tool_support_text::trim_js_whitespace;
+use shared_text::trim_js_whitespace;
 use serde_json::{Map, Value};
 
 use cli_hook_api::HookAnswer;

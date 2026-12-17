@@ -6,9 +6,9 @@ use super::exported_nodes::is_js_family_file;
 use super::stated_default_export::StatedDefault;
 use super::stated_default_export::stated_default_export;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::is_declaration_file;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_files::is_declaration_file;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// Whether `node` is what its file says it default-exports: in a file outside the JavaScript family, a single-file
 /// component; in a declaration file, anything; else the node an `export default` statement declares or names, or, with

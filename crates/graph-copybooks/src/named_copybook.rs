@@ -1,6 +1,6 @@
 //! `NamedCopybook`: one copybook member a query names, with what the index knows about it.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// A copybook member and its source file(s) and include sites.
 #[derive(Debug, Clone, PartialEq)]

@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 use crate::go_type_parameter_names::go_type_parameter_names;
 use crate::go_types::GoTypes;

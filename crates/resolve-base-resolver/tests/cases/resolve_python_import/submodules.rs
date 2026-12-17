@@ -42,7 +42,7 @@ pub(super) fn assert_module_member(ctx: &resolve_context_memory::MemoryContext, 
         Some((id.to_string(), 0.85, resolve_base_model::types::ResolvedBy::Import)));
 }
 
-pub(super) fn scoped_function(name: &str, file: &str, start: u32, end: u32) -> ::shared::Node {
+pub(super) fn scoped_function(name: &str, file: &str, start: u32, end: u32) -> ::shared_model::Node {
     let mut n = python_decl(NodeKind::Function, name, file, start, name);
     n.end_line = end;
     n

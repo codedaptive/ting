@@ -4,8 +4,9 @@ use project_fake::open_fake_project;
 use server_core_tools::protocol::ToolRegistry;
 use server_tool_fake::echo;
 use server_host_session::engine::Engine;
-use server_host_transport::http::{HttpApp, TingHttp};
-use shared::test_repo::{init_repo, TempDir};
+use ccsrv_mcp::HttpApp;
+use server_host_transport::http::TingHttp;
+use shared::{test_repo::init_repo, test_support::TempDir};
 use std::sync::Arc;
 
 #[test]

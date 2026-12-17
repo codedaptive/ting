@@ -1,7 +1,7 @@
 //! `changed_file_json`: a changed file as the json report prints it.
 
 use serde_json::{json, Map, Value};
-use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};
+use tool_support_diff::{ChangedFile, Hunk, LineRange};
 
 /// `f` in the fork's object order (diff.ts:61-67): `path`, `status`, `oldPath` only for a rename, `ranges`,
 /// `hunks`. Whether its ranges were unread is not printed: the fork keeps that beside the file, not on it.

@@ -1,4 +1,5 @@
-use graph_api::{BatchReport, FileWrites, GraphError, ReplaceReport, SegmentVocabReads, StoreBatch};
+use graph_data::{BatchReport, GraphError, ReplaceReport, StoreBatch};
+use graph_api::{FileWrites, SegmentVocabReads};
 use name_segments::split_identifier_segments;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;

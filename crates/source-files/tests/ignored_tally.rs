@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use shared::test_repo::{git, TempDir};
+use shared::{test_repo::git, test_support::TempDir};
 use source_data::ScanSkipStats;
 use source_files::*;
 use source_data::ScanConfig;

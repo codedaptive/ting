@@ -165,7 +165,7 @@ pub(crate) const CASES: &[crate::Case] = &[
             let mut refs = Vec::new();
             for (file, text) in row.files {
                 ctx.add_file(file, text);
-                let extracted = ::extract::extract_language_source(file, text, Language::Pascal)
+                let extracted = ::extract_language::extract_language_source(file, text, Language::Pascal)
                     .expect("extract Pascal fixture");
                 for node in extracted.nodes {
                     ctx.add_node(node);

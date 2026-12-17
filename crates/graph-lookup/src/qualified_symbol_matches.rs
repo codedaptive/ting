@@ -1,6 +1,6 @@
 //! `qualified_symbol_matches`: the nodes a qualified query names, in search-rank order.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::last_qualifier_part::last_qualifier_part;
 use super::matches_symbol::matches_symbol;

@@ -1,7 +1,7 @@
 use super::*;
 
 fn sample(path: &str, language: Language, expected: &[(&str, &str, u32, u32)]) {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures/walker_tsjs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract/fixtures/walker_tsjs");
     let source = std::fs::read_to_string(root.join(path)).unwrap();
     let r = walk(path, &source, language);
     let mut actual: Vec<_> = r.nodes.iter().filter(|n| n.kind != NodeKind::File).map(|n| (n.kind.as_str(), n.name.as_str(), n.start_line, n.end_line)).collect();

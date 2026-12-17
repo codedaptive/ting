@@ -1,6 +1,7 @@
 mod support;
 use support::Stub;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use shared_model::{Node, ReferenceKind, EdgeKind};
 use resolve_framework_api::{FrameworkResolver, FrameworkExtractionResult};
 use resolve_frameworks::extract_frameworks;

@@ -1,7 +1,7 @@
 //! `dart_simple_type_name`: the simple name a Dart type is written as.
 
 use resolve_dart_lexer::is_word_char;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// The simple name a Dart type is written as: `Foo` for `p.Foo<Bar>?` (fork `dartSimpleTypeName`,
 /// `name-matcher.ts:5581-5584`). The text from its first `<` drops, every `?` drops, and the last `.`-separated part,

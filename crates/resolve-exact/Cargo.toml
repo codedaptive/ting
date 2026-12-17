@@ -17,6 +17,7 @@ resolve-written-receiver = { path = "../resolve-written-receiver" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-fake = { path = "../resolve-language-fake" }

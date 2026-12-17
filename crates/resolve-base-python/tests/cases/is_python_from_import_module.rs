@@ -1,7 +1,7 @@
 use resolve_context_memory::disk_context;
 use resolve_base_model::{test_support::uref, types::UnresolvedRef};
 use resolve_base_python::is_python_from_import_module;
-use shared::{EdgeKind, Language, ReferenceKind};
+use shared_model::{EdgeKind, Language, ReferenceKind};
 
 fn reference(file: &str, name: &str, line: u32, column: u32) -> UnresolvedRef {
     let mut r = uref("source", name, EdgeKind::Imports.into(), file, Language::Python, line);

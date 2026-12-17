@@ -4,7 +4,7 @@
 use super::pick_jvm_declaration::pick_jvm_declaration;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 /// JVM imports name a declaration by its fully qualified name (`import com.example.foo.Bar`), decoupled from the file
 /// name, so a path lookup misses a Kotlin `Utils.kt` declaring `Bar`. The extractor's package wrappers give each

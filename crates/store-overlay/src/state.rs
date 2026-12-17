@@ -8,7 +8,7 @@ use graph_api::OverlayBase;
 use graph_data::GraphError;
 use graph_data::LayerId;
 use graph_data::LayerState;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use graph_api::snapshot;
 use store_kit::StoreError;
 use store_schema::BASE_CONTENT_REVISION_KEY;

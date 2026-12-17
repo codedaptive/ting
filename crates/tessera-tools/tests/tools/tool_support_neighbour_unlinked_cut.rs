@@ -2,9 +2,9 @@
 //! unlinked-callers note, the completeness line (with its `cut-short` reason for the cap) and the `Index:` line all
 //! follow the cut whole, and the cut is where `truncate_output`'s rule puts it.
 
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
-use ::tool_support::handlers::symbols::{neighbour_answer, NeighbourSide};
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
+use ::tool_support_symbols::{neighbour_answer, NeighbourSide};
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
@@ -32,11 +32,11 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
         }
     }
     let fixture = graph_project("unlinked-long-answer", &nodes, &edges);
-    let db = ::store::location::database_path(fixture.root());
-    let references: Vec<_> = [24, 25, 26].into_iter().map(|line| ::shared::UnresolvedReference {
+    let db = ::store_location::database_path(fixture.root());
+    let references: Vec<_> = [24, 25, 26].into_iter().map(|line| ::shared_model::UnresolvedReference {
         from_node_id: "caller-0-0".into(),
         reference_name: "module.target".into(),
-        reference_kind: ::shared::ReferenceKind::Edge(EdgeKind::Calls),
+        reference_kind: ::shared_model::ReferenceKind::Edge(EdgeKind::Calls),
         line,
         column: 1,
         file_path: Some("src/lib.rs".into()),
@@ -44,8 +44,8 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
         candidates: None,
         row_id: None,
     }).collect();
-    let writer = ::store::Store::open_writer(&db).unwrap();
-    writer.write_batch(&::store::StoreBatch { references: &references, ..Default::default() }).unwrap();
+    let writer = ::store_handle::Store::open_writer(&db).unwrap();
+    writer.write_batch(&::graph_data::StoreBatch { references: &references, ..Default::default() }).unwrap();
     writer.close().unwrap();
     let connection = rusqlite::Connection::open(db).unwrap();
     assert_eq!(connection.execute("UPDATE unresolved_refs SET status = 'failed', name_tail = 'target'", []).unwrap(), 3);

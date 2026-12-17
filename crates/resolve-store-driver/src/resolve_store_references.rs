@@ -5,7 +5,7 @@ use resolve_store_results::StoreResolution;
 use ::resolve_base_model::driver::ImportStrategy;
 use ::resolve_base_store::StoreContext;
 use crate::ResolutionWriter;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Resolves the store's pending references over `ctx` (a `StoreContext` on the same `store`), with `imports` asked
 /// first when given, and persists each batch before reading on (the fork's `resolveAndPersistBatched`, the core).

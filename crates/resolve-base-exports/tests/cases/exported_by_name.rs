@@ -2,7 +2,7 @@
 
 use resolve_base_exports::exported_by_name;
 use crate::fixtures::{decl, member, project, python_decl};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 macro_rules! namesake_case {
     ($test:ident, $source:expr, $nodes:expr, $name:expr, $expected:expr) => {

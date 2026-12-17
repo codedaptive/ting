@@ -4,9 +4,9 @@
 
 use std::time::Instant;
 
-use ::shared::Edge;
-use ::shared::EdgeKind as E;
-use ::shared::NodeKind as K;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind as E;
+use ::shared_model::NodeKind as K;
 use ::graph_reader::GraphReader;
 use ::graph_traversal::GraphTraverser;
 

@@ -3,7 +3,7 @@
 use resolve_base_resolver::JsImportResolver;
 use crate::fixtures::project;
 use resolve_base_model::types::ReExport;
-use ::shared::Language;
+use ::shared_model::Language;
 
 #[test]
 fn zut_imports_are_read_from_the_file_and_an_unreadable_file_has_none() {

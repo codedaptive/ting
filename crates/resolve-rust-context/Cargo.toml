@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+strip-comments-rust = { path = "../strip-comments-rust" }
 regex.workspace = true
 resolve-base-cargo = { path = "../resolve-base-cargo" }
 resolve-base-model = { path = "../resolve-base-model" }
@@ -15,7 +16,6 @@ resolve-rust-members = { path = "../resolve-rust-members" }
 resolve-rust-uses = { path = "../resolve-rust-uses" }
 resolve-scope-data = { path = "../resolve-scope-data" }
 shared-model = { path = "../shared-model" }
-strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 resolve-context-memory = { path = "../resolve-context-memory" }

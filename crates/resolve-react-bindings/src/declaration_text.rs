@@ -1,7 +1,7 @@
 //! `declaration_text`: a declarator's own source text (4fdda779 frameworks/react.ts:832-840).
 
 use ::resolve_base_model::context::{file_lines, ResolutionContext};
-use ::shared::Node;
+use ::shared_model::Node;
 
 use ::resolve_base_text::rust_byte_column;
 

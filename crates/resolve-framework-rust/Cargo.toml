@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+strip-comments-languages = { path = "../strip-comments-languages" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-framework-api = { path = "../resolve-framework-api" }
@@ -14,7 +15,6 @@ resolve-rust-scope = { path = "../resolve-rust-scope" }
 resolve-scope-data = { path = "../resolve-scope-data" }
 resolve-visibility = { path = "../resolve-visibility" }
 shared-model = { path = "../shared-model" }
-strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 resolve-context-memory = { path = "../resolve-context-memory" }

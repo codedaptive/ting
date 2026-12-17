@@ -9,43 +9,43 @@ fn solidity_native_parse_matches_fork_wasm_without_errors() {
     let fixtures = [
         (
             "Vault",
-            include_str!("../../extract/tests/extract/fixtures/solidity/Vault.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/Vault.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/Vault.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/Vault.sexp"),
         ),
         (
             "consts",
-            include_str!("../../extract/tests/extract/fixtures/solidity/consts.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/consts.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/consts.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/consts.sexp"),
         ),
         (
             "MyToken",
-            include_str!("../../extract/tests/extract/fixtures/solidity/MyToken.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/MyToken.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/MyToken.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/MyToken.sexp"),
         ),
         (
             "AccessControl",
-            include_str!("../../extract/tests/extract/fixtures/solidity/AccessControl.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/AccessControl.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/AccessControl.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/AccessControl.sexp"),
         ),
         (
             "Context",
-            include_str!("../../extract/tests/extract/fixtures/solidity/Context.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/Context.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/Context.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/Context.sexp"),
         ),
         (
             "ContractConstant",
-            include_str!("../../extract/tests/extract/fixtures/solidity/ContractConstant.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/ContractConstant.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/ContractConstant.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/ContractConstant.sexp"),
         ),
         (
             "ERC2771Context",
-            include_str!("../../extract/tests/extract/fixtures/solidity/ERC2771Context.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/ERC2771Context.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/ERC2771Context.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/ERC2771Context.sexp"),
         ),
         (
             "Governor",
-            include_str!("../../extract/tests/extract/fixtures/solidity/Governor.sol"),
-            include_str!("../../extract/tests/extract/fixtures/solidity/Governor.sexp"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/Governor.sol"),
+            include_str!("../../extract-golden/tests/extract/fixtures/solidity/Governor.sexp"),
         ),
     ];
     let mut parser = ::tree_sitter::Parser::new();

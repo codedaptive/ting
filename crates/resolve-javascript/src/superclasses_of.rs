@@ -5,7 +5,7 @@ use resolve_written_receiver::is_js_super_call_language;
 use crate::js_words::js_words;
 use resolve_base_model::context::file_lines;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_resolver::ExportWant;
+use resolve_base_exports::ExportWant;
 use resolve_base_resolver::JsImportResolver;
 use resolve_base_text::rust_byte_column;
 use resolve_base_model::types::ImportMapping;

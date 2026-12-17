@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use ::shared::Edge;
+use ::shared_model::Edge;
 
 /// Stable-sort `edges` by the first position of each edge's near end in `near` (repeats allowed): the source when
 /// `outgoing`, else the target. An edge whose near end is not in `near` goes last. Within one near end the input

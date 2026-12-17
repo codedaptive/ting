@@ -11,11 +11,12 @@ use ::builder_seed::{read_seed_nonce, seed_from_sibling, SEED_NONCE_KEY};
 use ::builder_queue::{BuilderQueue, SystemClock};
 use ::builder_protocol::EnsureOutcome;
 use ::builder_process_client::BuilderClient;
-use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::host_lock_writer::{read_writer_lock, WRITER_LOCK_FILE};
+use ::host_lock_rebuild::REBUILD_LOCK_FILE;
 use ::store_location::database_path;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 
 use crate::builder_process_support::{builder_log, client_options, force_kill, job_ended_ok, queue_lease_free, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{git, snapshot, temp_tree, write, TempTree};

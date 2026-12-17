@@ -5,7 +5,7 @@ use crate::may_pipeline::may_pipeline;
 use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::BatchInFlight;
 use ::shared_model::UnresolvedReference;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// Resolves `batch` (whose last row id is `last`) on the pool when it takes it and writes the outcome

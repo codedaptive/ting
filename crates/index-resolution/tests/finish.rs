@@ -1,4 +1,5 @@
-use graph_api::{GraphError, SyncReads};
+use graph_data::GraphError;
+use graph_api::SyncReads;
 use graph_memory::MemoryGraph;
 use index_data::IndexPhase;
 use index_resolution::link_and_prune;

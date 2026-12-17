@@ -9,12 +9,12 @@ use std::sync::Once;
 use std::time::Duration;
 
 use ::shared::test_support::TempDir;
-use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{EdgeKind, ReferenceKind, UnresolvedReference};
 use ::store_handle::Store;
-use ::watcher::ChangeSet;
-use ::watcher::FileWatcher;
-use ::watcher::WatchOptions;
-use ::watcher::WatchProbe;
+use ::watcher_bursts::ChangeSet;
+use ::watcher_runtime::FileWatcher;
+use ::watcher_policy::WatchOptions;
+use ::watcher_policy::WatchProbe;
 static GIT_ENV: Once = Once::new();
 
 /// A temp folder removed on drop.

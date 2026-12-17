@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Edge, EdgeKind, Node, Provenance};
+use ::shared_model::{Edge, EdgeKind, Node, Provenance};
 
 use crate::go_method_names::GoMethodNames;
 use crate::go_types::{GoArities, GoTypes};

@@ -38,7 +38,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
                 assert_eq!(store.own_completion().unwrap(), IndexCompletion::Incomplete, "{name}");
                 store.close().unwrap();
                 if !finished {
-                    let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
+                    let lock = ::host_lock_index::writer_pid_path(&target, ::host_lock_rebuild::REBUILD_LOCK_FILE);
                     std::fs::write(lock, json!({ "pid": ::shared::test_pids::dead_pid(), "mode": "rebuild" }).to_string()).unwrap();
                 }
                 let (started_tx, started_rx) = mpsc::channel();

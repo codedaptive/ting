@@ -1,6 +1,6 @@
 //! `resolve_indexed_file`: the indexed file a path or basename names.
 
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 
 use super::file_lookup::FileLookup;
 

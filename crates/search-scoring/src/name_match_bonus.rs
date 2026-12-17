@@ -1,7 +1,7 @@
 //! `name_match_bonus`: the fork's `nameMatchBonus` (query-utils.ts:438-477).
 
 use super::split_camel_humps::split_camel_humps;
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use search_text::js_length;
 
 /// The bonus for how `node_name` matches `query`, the first arm that fires:

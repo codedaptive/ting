@@ -1,7 +1,7 @@
 //! `scope_binds`: whether a function's code binds a name by a line (4fdda779 callback-synthesizer.ts:2325-2333).
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_jsx_scopes::SpanTags;
 use resolve_js_code_binds_name::js_code_binds_name;

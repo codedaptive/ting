@@ -8,7 +8,7 @@ use regex::Regex;
 use super::is_id_continue::JS_SPACE;
 use super::python_from_imports::python_from_imports;
 use resolve_base_model::types::ImportMapping;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// The fork's `/^import[ \t]+((?:[^\n\\;]|\\\r?\n)+)/gm`: the list in group 1. A line starts after `\n`, `\r`, U+2028
 /// or U+2029, JavaScript's line terminators; the separator is consumed before `import`, which is harmless since only

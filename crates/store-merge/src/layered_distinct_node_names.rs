@@ -1,9 +1,9 @@
 use graph_api::OverlayBase;
 use graph_data::EdgeKey;
 use graph_data::ReferenceKey;
-use shared::Edge;
-use shared::FileRecord;
-use shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::FileRecord;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;

@@ -2,7 +2,9 @@ use host_lock_rebuild::*;
 use shared::test_pids::dead_pid;
 use shared::test_support::TempDir;
 use std::fs;
-use store::{location::database_path_in, Store, StoreBatch};
+use store_location::database_path_in;
+use store_handle::Store;
+use graph_data::StoreBatch;
 
 #[test]
 fn only_another_live_rebuild_in_the_requested_folder_counts() {

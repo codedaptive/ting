@@ -1,8 +1,8 @@
 //! Fork 4fdda779 callback-synthesizer.ts:3666-3688.
 
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, Language, NodeKind, Provenance};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, Language, NodeKind, Provenance};
 mod support;
 use support::Graph;
 use resolve_pascal_form::pascal_form_edges;

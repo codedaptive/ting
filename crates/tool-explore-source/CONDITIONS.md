@@ -1,0 +1,31 @@
+# tool-explore-source
+
+- centered_window_of grows below then above the focus while the room holds: tests/cases/centered_window_of.rs::it_grows_below_then_above_the_focus_while_the_room_holds
+- centered_window_of stays within the enclosing span: tests/cases/centered_window_of.rs::it_never_leaves_its_host_bounds
+- centered_window_of rejects a focus outside the span: tests/cases/centered_window_of.rs::a_focus_outside_its_bounds_has_no_window
+- head_window_of includes both complete lines when they fit: tests/cases/head_window_of.rs::a_room_that_holds_two_whole_lines_takes_two
+- head_window_of excludes a line exceeding the remaining budget: tests/cases/head_window_of.rs::a_line_that_overflows_the_room_is_left_out
+- head_window_of retains the minimum number of lines beyond the budget: tests/cases/head_window_of.rs::the_minimum_lines_are_kept_even_past_the_room
+- head_window_of rejects a start past the end: tests/cases/head_window_of.rs::a_start_past_the_end_has_no_window
+- prove_emitted_ranges a verbatim numbered part proves its exact disk span: tests/cases/prove_emitted_ranges.rs::a_verbatim_numbered_part_proves_its_exact_disk_span
+- prove_emitted_ranges an unnumbered verbatim part proves its disk span: tests/cases/prove_emitted_ranges.rs::an_unnumbered_verbatim_part_proves_its_disk_span
+- prove_emitted_ranges a trimmed signature proves nothing: tests/cases/prove_emitted_ranges.rs::a_trimmed_signature_proves_nothing
+- prove_emitted_ranges a continuation note after verbatim text still proves only the source lines: tests/cases/prove_emitted_ranges.rs::a_continuation_note_after_verbatim_text_still_proves_only_the_source_lines
+- prove_emitted_ranges a span past the end proves only the real lines: tests/cases/prove_emitted_ranges.rs::a_span_past_the_end_proves_only_the_real_lines
+- prove_emitted_ranges a span outside the file proves nothing: tests/cases/prove_emitted_ranges.rs::a_span_outside_the_file_proves_nothing
+- prove_emitted_ranges a mixed list proves only its verbatim parts in order: tests/cases/prove_emitted_ranges.rs::a_mixed_list_proves_only_its_verbatim_parts_in_order
+- SourceView line_count counts a final empty line: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- SourceView line returns the original UTF-8 text at one-based offsets: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- SourceView line returns None for zero and past-end offsets: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- SourceView source_line_cost counts UTF-16 units, optional numbering and one newline: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- SourceView source_line_cost is zero outside the file: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- SourceView rendered_span_cost counts only internal newlines: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- SourceView rendered_span_cost clips the end and rejects reversed spans: tests/cases/rendered_span_cost.rs::source_costs_count_utf16_units_and_only_the_newlines_inside_a_span
+- window_to_ceiling a part that fits the ceiling is emitted whole: tests/cases/window_to_ceiling.rs::a_part_that_fits_the_ceiling_is_emitted_whole
+- window_to_ceiling an empty fill falls back to the head of the first part: tests/cases/window_to_ceiling.rs::an_empty_fill_falls_back_to_the_head_of_the_first_part
+- window_to_ceiling a focus line outside every part is ignored: tests/cases/window_to_ceiling.rs::a_focus_line_outside_every_part_is_ignored
+- window_to_ceiling a far focus line keeps a window around it inside the ceiling: tests/cases/window_to_ceiling.rs::a_far_focus_line_keeps_a_window_around_it_inside_the_ceiling
+- SourceView new preserves the empty line of an empty file: tests/contracts.rs::inclusive_ranges_keep_original_bytes
+- SourceView render and render_source_range reject zero, reversed and past-end starts: tests/contracts.rs::inclusive_ranges_keep_original_bytes
+- SourceView render_source_range keeps CR and clips at the actual final line: tests/contracts.rs::inclusive_ranges_keep_original_bytes
+- SourceView render_source_range numbers a single line starting at its original offset: tests/contracts.rs::inclusive_ranges_keep_original_bytes

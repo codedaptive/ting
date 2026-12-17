@@ -8,7 +8,7 @@ use ::resolve_base_exports::is_stated_default_export;
 use resolve_base_resolver::JsImportResolver;
 use ::resolve_base_objects::resolve_object_literal_member;
 use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
-use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Node, NodeKind, ReferenceKind};
 
 /// What a file's own top-level name can be, for a value to name it or a member of it (fork :44).
 const BINDING_KINDS: [NodeKind; 5] =

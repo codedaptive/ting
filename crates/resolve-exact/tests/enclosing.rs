@@ -1,5 +1,6 @@
 use resolve_base_model::types::{ResolvedBy, UnresolvedRef};
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::resolve_context_memory::MemoryContext;
 use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_exact::match_by_exact_name;

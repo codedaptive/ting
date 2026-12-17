@@ -3,7 +3,7 @@
 use std::ffi::OsStr;
 
 use serde_json::json;
-use ::tool_explore::explore::dedup::with_explore_dedup;
+use ::tool_explore_dedup::with_explore_dedup;
 use ::shared::test_support::TempDir;
 
 use super::indexed_repo::IndexedRepo;

@@ -5,7 +5,7 @@ use graph_api::OverlayBase;
 use graph_data::EdgeKey;
 use graph_data::ReferenceKey;
 use persistence_kit::TypedValue;
-use shared::FileRecord;
+use shared_model::FileRecord;
 use std::collections::BTreeSet;
 use std::collections::HashSet;
 use std::sync::Arc;

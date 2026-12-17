@@ -25,7 +25,7 @@ fn zut_a_member_read_through_a_default_binding_is_what_the_module_exports_under_
         ]
     };
     // (label, files, nodes, source file, language, reference, expected target)
-    let rows: [(&str, &[(&str, &str)], Vec<::shared::Node>, &str, Language, &str, Option<&str>); 3] = [
+    let rows: [(&str, &[(&str, &str)], Vec<::shared_model::Node>, &str, Language, &str, Option<&str>); 3] = [
         ("a forwarded module's exports.Router", &express, express_nodes(), "examples/api.js", Language::Javascript, "express.Router", Some("Router@lib/express.js:1")),
         ("the guessed default's module exports the member", &guessed, guessed_nodes(), "use.ts", Language::Typescript, "lib.other", Some("other@lib.ts:2")),
         ("the guessed default's module exports no such member", &guessed, guessed_nodes(), "use.ts", Language::Typescript, "lib.missing", None),

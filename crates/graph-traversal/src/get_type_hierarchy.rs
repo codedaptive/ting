@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 
 use super::graph_traverser::GraphTraverser;
 use super::subgraph::Subgraph;
@@ -51,7 +51,7 @@ impl GraphTraverser<'_> {
         if edges.is_empty() {
             return;
         }
-        let far = |e: &::shared::Edge| match way {
+        let far = |e: &::shared_model::Edge| match way {
             Way::Up => e.target.clone(),
             Way::Down => e.source.clone(),
         };

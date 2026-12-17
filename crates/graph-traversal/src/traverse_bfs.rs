@@ -2,9 +2,9 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
 
 use super::adjacent_edges::{adjacent_edges, other_end};
 use super::graph_traverser::GraphTraverser;

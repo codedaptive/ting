@@ -9,8 +9,8 @@ use super::exported_nodes::module_bindings_first;
 use super::exported_nodes::nodes_in_file_named;
 use super::read_default_export::read_default_export;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn head_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

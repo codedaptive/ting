@@ -12,7 +12,7 @@ use graph_data::DEFAULT_INDEX_DIR;
 use ::store_location::{GITIGNORE_CONTENT};
 use ::store_location::database_path;
 use ::store_handle::Store;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 
 use crate::builder_process_support::{client_options, index, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{temp_tree, write};

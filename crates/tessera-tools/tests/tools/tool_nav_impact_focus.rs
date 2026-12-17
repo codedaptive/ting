@@ -1,6 +1,6 @@
-use ::tool_nav::handlers::impact::handle_impact;
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
+use ::tool_nav_impact::impact::handle_impact;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;

@@ -4,7 +4,8 @@ mod imports;
 use imports::{call, func, pick};
 use resolve_base_model::types::ResolvedBy;
 use resolve_context_memory::BoundImport;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use shared_model::{Language, NodeKind, ReferenceKind};
 
 #[test]

@@ -1,6 +1,7 @@
 //! Ting's side of MCP over HTTP.
 
-use super::{find_header, peers_from_headers, HttpApp};
+use ccsrv_mcp::{find_header, HttpApp};
+use super::peers_from_headers;
 use crate::daemon::session_for_peers;
 use crate::engine::Engine;
 use crate::maintenance::wall_clock_ms;

@@ -10,8 +10,8 @@
 use ::resolve_synthesis::{file_opens_synthesis, refresh_synthesis, synthesis_due};
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::shared_model::{EdgeKind, Language, UnresolvedReference};
-use graph_api::GraphError;
-use ::store::StoreBatch;
+use graph_data::GraphError;
+use ::graph_data::StoreBatch;
 
 use crate::support::synth_index::SynthIndex;
 

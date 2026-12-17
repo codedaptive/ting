@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+host-lock-writer = { path = "../host-lock-writer" }
 store-location = { path = "../store-location" }
 index-data = { path = "../index-data" }
 builder-admission = { path = "../builder-admission" }
@@ -17,7 +19,6 @@ builder-protocol = { path = "../builder-protocol" }
 builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
 builder-seed = { path = "../builder-seed" }
-host-lock = { path = "../host-lock" }
 repo-state-git = { path = "../repo-state-git" }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }

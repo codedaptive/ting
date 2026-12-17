@@ -8,16 +8,16 @@ use ::server_core_projects::projects::OpenProjects;
 use ::server_core_projects::projects::ProjectOpener;
 use tool_protocol::ToolCall;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 use ::tool_support_project::open_indexed_project;
 use ::tool_support_project::IndexedProject;
 use serde_json::Value;
 use tool_protocol::Tool;
 use std::path::Path;
 use std::sync::Arc;
-use tool_explore::handlers::explore::{explore_definition, handle_explore};
-use tool_explore::registry::explore_tool::ExploreTool;
+use tool_explore_controller::{explore_definition, handle_explore};
+use tool_explore_registry::explore_tool::ExploreTool;
 use tool_support_registry::ProjectTool;
 
 /// A repository root, indexed, and the server's table over it. Dropping it removes the folder.

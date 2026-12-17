@@ -4,7 +4,7 @@ mod integration {
     use cli_host_manifest::InstallManifest;
     use cli_host_json::NAME;
     use cli_host_wiring::wire_harnesses;
-    use ::server_host_proxy::daemon::default_state_dir;
+    use ::ccsrv_daemon::default_state_dir;
     use serde_json::{json, Value};
     use shared::test_support::TempDir;
 
@@ -42,7 +42,7 @@ mod integration {
             assert_eq!(errors, Vec::<String>::new(), "{os} {targets:?}");
             let cursor: Value = serde_json::from_str(&std::fs::read_to_string(home.join(".cursor/mcp.json")).unwrap()).unwrap();
             assert_eq!(cursor["mcpServers"][NAME], json!({"command": ours.to_str().unwrap(), "args": ["serve", "--mcp"]}), "{os} {targets:?}");
-            let state = default_state_dir(None, &home);
+            let state = default_state_dir(&::server_host_proxy::daemon::TING, None, &home);
             let calls: Vec<String> = if serves {
                 vec![
                     format!("pick {}", state.join("http-port").display()),

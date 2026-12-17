@@ -80,7 +80,7 @@ fn a_configured_extension_is_accepted_and_tallies_nothing() {
         assert_eq!(run.stats.unsupported_by_extension, tally(&[(".jsm", 1)]));
     }
 
-    let overrides = [(".jsm".into(), shared::Language::Javascript)].into();
+    let overrides = [(".jsm".into(), shared_model::Language::Javascript)].into();
     let config = ScanConfig { overrides, ..Default::default() };
     let (git, plain) = scan_both("ext-override-on", &files, &config);
     for run in [git, plain] {

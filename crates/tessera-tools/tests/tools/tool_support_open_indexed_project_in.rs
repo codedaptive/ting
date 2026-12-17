@@ -6,7 +6,7 @@ use ::graph_reader::GraphReader;
 use ::index_types::IndexOptions;
 use ::shared::test_support::TempDir;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{database_path_in};
+use ::store_location::database_path_in;
 use ::tool_support_project::{open_indexed_project_in, IndexedProject};
 
 pub(super) const NAME: &str = "alt-data";
@@ -26,7 +26,7 @@ fn zit_open_in_selects_index_and_its_search_sidecar() {
     build(&root.path, Some(NAME), "pub fn beta() {}\n");
     {
         let project = IndexedProject::open_in(&root.path, Some(NAME)).unwrap();
-        assert_eq!(project.graph().store().path(), root.path.join(NAME).join(::store::location::DATABASE_FILENAME));
+        assert_eq!(project.graph().store().path(), root.path.join(NAME).join(::store_location::DATABASE_FILENAME));
         let nodes = project.graph().nodes_by_name("beta");
         assert_eq!(nodes.len(), 1);
         let mut search = project.sidecar().unwrap();
@@ -39,7 +39,7 @@ fn zit_open_in_selects_index_and_its_search_sidecar() {
         (Some(NAME), "beta", "alpha", NAME),
     ] {
         let project = IndexedProject::open_in(&root.path, folder).unwrap();
-        assert_eq!(project.graph().store().path(), root.path.join(dir).join(::store::location::DATABASE_FILENAME));
+        assert_eq!(project.graph().store().path(), root.path.join(dir).join(::store_location::DATABASE_FILENAME));
         assert_eq!(project.graph().nodes_by_name(present).len(), 1, "{present}");
         assert!(project.graph().nodes_by_name(absent).is_empty(), "{absent}");
     }

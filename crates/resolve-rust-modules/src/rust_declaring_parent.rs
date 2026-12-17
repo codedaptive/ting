@@ -11,14 +11,7 @@ use resolve_rust_context::rust_uses_of;
 use resolve_scope_data::RustModBlock;
 use resolve_rust_context::RustCx;
 
-/// How many directories above a file's own the walk tries for an owner whose inline modules lead down to it;
-/// `rust_placed_by_name` counts the file's own among its four.
-const OWNER_LEVELS: usize = 4;
-
-/// The last segment of a `/`-separated path.
-fn base_name(p: &str) -> &str {
-    p.rsplit('/').next().unwrap_or(p)
-}
+use resolve_rust_layout::{base_name, OWNER_LEVELS};
 
 /// The files that may declare a module of directory `d`'s children, in `rust_super_module`'s order.
 fn owners_of(d: &str) -> Vec<String> {

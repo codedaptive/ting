@@ -7,10 +7,12 @@ use std::time::Duration;
 use serde_json::{json, Value};
 use ::index_types::IndexOptions;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
-use ::store::{location::database_path, IndexCompletion, Store};
+use ::store_location::database_path;
+use ::graph_data::IndexCompletion;
+use ::store_handle::Store;
 use ::tool_support_project::open_indexed_project;
 
 fn explore(root: &Path, projects: &Arc<OpenProjects>) -> Result<ToolResult, String> {

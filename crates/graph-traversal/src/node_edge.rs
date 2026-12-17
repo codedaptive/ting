@@ -1,7 +1,7 @@
 //! `NodeEdge`: a node reached and the edge that reached it.
 
-use ::shared::Edge;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 
 /// A caller, callee or usage: the node at the far end of `edge`.
 #[derive(Debug, Clone, PartialEq)]

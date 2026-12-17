@@ -11,4 +11,4 @@ shared-model = { path = "../shared-model" }
 kind = "interface"
 
 [features]
-contracts = []
+contracts = ["shared-model/test-support"]

@@ -10,3 +10,7 @@ serde_json.workspace = true
 
 [dev-dependencies]
 kernel = { path = "../kernel" }
+shared-model = { path = ".", features = ["test-support"] }
+
+[features]
+test-support = []

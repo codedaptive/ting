@@ -1,10 +1,10 @@
 //! `written`: rows written through the store's writer, read back through `StoreGraph`.
 
-use ::shared::Edge;
-use ::shared::FileRecord;
-use ::shared::Node;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::shared_model::Edge;
+use ::shared_model::FileRecord;
+use ::shared_model::Node;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 use ::graph_store::StoreGraph;
 
 use ::shared::test_support::TempDir;

@@ -3,7 +3,7 @@
 
 use super::python_from_imports::python_from_imports;
 use resolve_base_model::types::ReExport;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// A Python module's re-exports as the fork reads them: every `from X import` statement that starts a line, indented
 /// ones included (in a `def`, a `class`, or a `try` or `if` block), though only one at module scope makes the name a

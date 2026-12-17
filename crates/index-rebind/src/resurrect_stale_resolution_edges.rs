@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use crate::distinct_files::distinct_files;
 use crate::plan_rebind::plan_rebind;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Edges per target name past which the name is left out of the rebind whole: the fork's default ceiling for
 /// `getResolutionEdgesByTargetName` (fork `4fdda779`, `src/db/queries.ts`:5345). Reopening every edge into a very

@@ -2,7 +2,7 @@
 
 use serde_json::{json, Map, Value};
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::cli_node;
 

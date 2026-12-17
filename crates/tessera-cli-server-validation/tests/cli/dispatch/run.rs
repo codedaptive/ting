@@ -22,7 +22,7 @@ pub(super) fn exit_codes() {
     crate::cases::table(rows, |words, &code| {
         let args = if words == "no command" { Vec::new() } else { words.split_whitespace().map(String::from).collect() };
         assert_eq!(::cli_dispatch::run(args, &cli_dispatch::Host {
-            parent_pid: server_host_proxy::proxy::current_parent_pid,
+            parent_pid: ccsrv_relay::current_parent_pid,
             hook: cli_host_server::worktree_hook_command,
             builder: cli_host_server::builder_command,
             daemon: cli_host_server::daemon_command,

@@ -1,5 +1,5 @@
 use graph_api::IndexRead;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use crate::result::GrepGroup;
 use crate::result::GrepSaved;
 use std::collections::HashSet;

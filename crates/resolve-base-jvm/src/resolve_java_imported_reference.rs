@@ -4,7 +4,7 @@
 use super::pick_jvm_declaration::pick_jvm_declaration;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{ImportMapping, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 /// Declarations a JVM import's path can step into, `p.Outer.Inner` (fork `JVM_IMPORT_TYPE_KINDS`, :4009).
 const TYPE_KINDS: [NodeKind; 6] = [

@@ -1,6 +1,6 @@
 //! `parse_vue_path_object`: the href of a `{ path: '/', query }` destination (fork frameworks/vue-router.ts:321-328).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_framework_href::{HrefLiteral, read_string_at, to_href};
 use regex::Regex;
 use std::sync::LazyLock;

@@ -7,9 +7,9 @@ use super::path_change::PathChange;
 use super::whole_tree_candidates::whole_tree_candidates;
 use super::PendingChangeCounts;
 use ::source_data::ScanConfig;
-use ::store::IndexRead;
-use ::store::StoreError;
-use ::store::SyncReads;
+use ::graph_api::IndexRead;
+use ::store_kit::StoreError;
+use ::graph_api::SyncReads;
 
 pub(super) enum CountPhase<'a> {
     Hashes,

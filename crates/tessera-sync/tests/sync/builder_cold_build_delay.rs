@@ -6,7 +6,8 @@
 use std::time::Duration;
 
 use ::builder_protocol::EnsureOutcome;
-use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE};
+use ::host_lock_writer::read_writer_lock;
+use ::host_lock_rebuild::REBUILD_LOCK_FILE;
 
 use crate::builder_process_support::{builder_log, client_options, job_ended_ok, wait_until};
 use crate::support::{temp_tree, write};

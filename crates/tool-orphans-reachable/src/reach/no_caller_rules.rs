@@ -20,7 +20,7 @@ use super::named_use::named_use;
 use super::reach_use_of::reach_use_of;
 use super::ReachUse;
 use std::collections::HashMap;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Which of the symbols orphans never reports `s` is, by orphans' own exclusion chain (`exclusion`, first rule
 /// first), as `(applied, runtime_or_external)`, adding to `by` what rule 60 lists for it. An entry point is reached

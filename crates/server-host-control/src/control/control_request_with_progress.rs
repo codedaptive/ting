@@ -1,7 +1,8 @@
 //! One request on the ccting CLI's control connection to the machine server, handing over the progress reports
 //! the server streams before the reply.
 
-use super::{reach_or_start_server, ControlFailure};
+use server_host_launch::control::reach_or_start_server;
+use super::ControlFailure;
 use index_data::IndexProgress;
 use server_host_exchange::exchange;
 use serde_json::{json, Value};

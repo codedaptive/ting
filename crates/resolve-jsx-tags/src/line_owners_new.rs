@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 use regex::Regex;
 
 use resolve_jsx_candidates::is_jsx_family;

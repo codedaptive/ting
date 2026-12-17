@@ -53,7 +53,7 @@ pub(super) fn a_sync_is_seen_at_the_next_generation_check_and_tombstones_drop_ol
 
 pub(super) fn a_missing_sidecar_is_no_sidecar() {
     let dir = TempDir::new("sidecar-missing");
-    let db = dir.join(::store::location::DATABASE_FILENAME);
+    let db = dir.join(::store_location::DATABASE_FILENAME);
     assert!(SearchReader::open(&db).unwrap().is_none());
     assert!(!search_sidecar_path(&db).exists());
 }

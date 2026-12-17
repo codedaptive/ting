@@ -7,7 +7,7 @@ use crate::reattach_edges::reattach_edges;
 use shared_model::UnresolvedReference;
 use graph_api::EdgeReads;
 use graph_api::NodeReads;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The fork's `removeTracked`, its read half: the edges other files have into the file at `path` (except from files
 /// in `rewritten`, see `incoming_edges`) go back to the references that made them (their callers live in files this

@@ -1,4 +1,4 @@
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use graph_reader::contracts::rows::file;
 use project_fake::FakeProject;
 use shared_model::Language;

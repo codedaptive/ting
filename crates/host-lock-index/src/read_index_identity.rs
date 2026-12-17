@@ -1,7 +1,7 @@
 //! Reading a project's index identity in the process's own folder.
 
 use super::{process_index_folder, read_index_identity_at_database, IndexIdentity};
-use ::store::location::database_path_in;
+use ::store_location::database_path_in;
 use std::path::Path;
 
 /// The identity of the project's index database in the process's own folder (`CCTING_DIR`, as the store

@@ -1,5 +1,6 @@
 use crate::{MemoryGraph, Result};
-use graph_api::{StoreBatch, TopLevelSignatureReads};
+use graph_data::StoreBatch;
+use graph_api::TopLevelSignatureReads;
 use shared_model::{Edge, Language, NodeKind, UnresolvedReference};
 use reference_data::reference_name_tail;
 use graph_data::ResolveBatchReport;
@@ -22,7 +23,7 @@ impl MemoryGraph {
             rows.edges.truncate(start);
             rows.content = content;
             rows.revision -= 1;
-            return Err(graph_api::GraphError::Backend("resolution capacity exceeded".into()));
+            return Err(graph_data::GraphError::Backend("resolution capacity exceeded".into()));
         }
         let before = rows.references.len();
         rows.references.retain(|r| !r.value.row_id.is_some_and(|id| resolved.contains(&id)));

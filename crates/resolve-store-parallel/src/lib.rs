@@ -10,7 +10,7 @@ mod store_worker;
 pub use resolve_store_references_parallel::resolve_store_references_parallel;
 
 /// Bind the graph reads and the store's row-id transaction to the same writer.
-pub fn store_writer(store: &store::Store) -> resolve_store_driver::ResolutionWriter<'_> {
+pub fn store_writer(store: &store_handle::Store) -> resolve_store_driver::ResolutionWriter<'_> {
     resolve_store_driver::ResolutionWriter {
         graph: store,
         scope: store,

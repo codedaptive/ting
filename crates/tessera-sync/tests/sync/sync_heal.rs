@@ -6,7 +6,7 @@
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use ::shared::{EdgeKind, FileRecord, Node, ReferenceKind, UnresolvedReference};
+use ::shared_model::{EdgeKind, FileRecord, Node, ReferenceKind, UnresolvedReference};
 use ::graph_data::{IndexCompletion, StoreBatch};
 use ::store_handle::Store;
 use ::index_build::index_repo;
@@ -84,7 +84,7 @@ fn vocab_heal_cases(named: bool, cases: &[(&str, bool, bool, bool, bool, Option<
             if no_symbols {
                 let nodes = store.nodes_by_file("main.py").unwrap();
                 assert!(!nodes.is_empty(), "{name}: fixture must have nodes");
-                assert!(nodes.iter().all(|n| matches!(n.kind, ::shared::NodeKind::File | ::shared::NodeKind::Import)), "{name}: fixture must have no segmentable names: {nodes:?}");
+                assert!(nodes.iter().all(|n| matches!(n.kind, ::shared_model::NodeKind::File | ::shared_model::NodeKind::Import)), "{name}: fixture must have no segmentable names: {nodes:?}");
             } else {
                 assert!(!store.is_name_segment_vocab_empty().unwrap(), "{name}: initial vocab");
             }
@@ -96,7 +96,7 @@ fn vocab_heal_cases(named: bool, cases: &[(&str, bool, bool, bool, bool, Option<
             let opts = IndexOptions { job_step, ..options() };
             let cancel = AtomicBool::new(cancelled);
             let result = if named {
-                let changes = ::watcher::ChangeSet { changed: vec!["main.py".into()], ..Default::default() };
+                let changes = ::watcher_bursts::ChangeSet { changed: vec!["main.py".into()], ..Default::default() };
                 ::index_engine::sync_paths(&root, &store, &changes, &opts, None, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap()
             } else {
                 sync_repo(&root, &store, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap()

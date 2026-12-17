@@ -75,7 +75,7 @@ pub fn cli_command(command: &dyn CliCommand, request: &CliCommandRequest, picks:
 
 /// Check a plain project with a parseWidget definition and its source file.
 pub fn populated_project(handle: &dyn ProjectHandle, root: &Path) {
-    use graph_api::GraphError;
+    use graph_data::GraphError;
     project_handle(handle, root);
     assert_eq!(handle.count_changes(), Some(1));
     assert!(matches!(handle.vcs().own_repository(root), Ok(ccvcslib::OwnRepository::None)));
@@ -86,7 +86,7 @@ pub fn populated_project(handle: &dyn ProjectHandle, root: &Path) {
     assert_eq!(source.bytes.unwrap(), b"fn parseWidget() {}");
     assert_eq!(handle.search().search_nodes(&node.name, &[], 1).unwrap()[0].node.id, node.id);
     assert!(!handle.has_base());
-    assert_eq!(handle.graph().completion().unwrap(), graph_api::IndexCompletion::Complete);
+    assert_eq!(handle.graph().completion().unwrap(), graph_data::IndexCompletion::Complete);
     assert!(handle.graph().db_size_bytes() > 0);
     assert_eq!(handle.graph().wal_size_bytes(), 0);
     assert!(!handle.graph().copied_in().unwrap());

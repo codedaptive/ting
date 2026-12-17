@@ -10,7 +10,7 @@ use resolve_base_python::python_imports_in_scope;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::Language;
+use ::shared_model::Language;
 
 impl JsImportResolver {
     /// Resolves a Python reference in the fork's order, up to where the port stops:

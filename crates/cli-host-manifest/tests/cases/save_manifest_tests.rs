@@ -41,7 +41,7 @@ mod integration {
     #[cfg(windows)]
     #[test]
     fn zit_a_missing_state_folder_is_created_owner_only_for_its_contents() {
-        use host_lock::owner_only::{current_user_sid, path_owner_and_dacl};
+        use ccsrv_lock::owner_only::{current_user_sid, path_owner_and_dacl};
         let t = TempDir::new("save-manifest-acl");
         let manifest = InstallManifest { path: t.join("state/install.json"), items: vec![] };
         save_manifest(&manifest).unwrap();

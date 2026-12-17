@@ -1,7 +1,7 @@
 //! `named_child`: a tag's component among nodes of its name, once neither the file nor a project import settles
 //! it (4fdda779 callback-synthesizer.ts:2199-2219).
 
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 use resolve_jsx_files::ImportsOf;
 use resolve_jsx_files::JsxFile;

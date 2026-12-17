@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 extract-base-context = { path = "../extract-base-context" }
 extract-base-positions = { path = "../extract-base-positions" }
 extract-base-records = { path = "../extract-base-records" }

@@ -1,9 +1,9 @@
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
-use shared::Edge;
-use shared::Language;
-use shared::ReferenceKind;
-use shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::Language;
+use shared_model::ReferenceKind;
+use shared_model::UnresolvedReference;
 use std::collections::HashMap;
 use store_connection::Database;
 use store_kit::StoreError;

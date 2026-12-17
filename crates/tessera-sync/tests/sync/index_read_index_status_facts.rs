@@ -1,7 +1,7 @@
 use ::index_status::{read_index_status_facts, FrameworkChanges, IndexState, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
 use ::index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
-use shared::test_repo::TempDir;
-use ::shared::{ExtractionError, FileRecord, IndexHealth, Language, Severity};
+use shared::test_support::TempDir;
+use ::shared_model::{ExtractionError, FileRecord, IndexHealth, Language, Severity};
 use ::store_handle::Store;
 use ::graph_data::StoreBatch;
 
@@ -58,7 +58,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
     cases.check("rit_current_extraction_stamp_is_not_stale", move || {
         // fork 4fdda779 src/index.ts:2197-2215.
         let (dir, store) = store_in!("status-facts-current-stamp");
-        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base::EXTRACTION_VERSION.to_string(), 1).unwrap();
+        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base_records::EXTRACTION_VERSION.to_string(), 1).unwrap();
         store.write_batch(&StoreBatch { files: &[file("a.rs", 1, None)], ..StoreBatch::default() }).unwrap();
         let facts = read_index_status_facts(&store, &dir.join("root")).unwrap();
         assert!(!facts.stale);
@@ -94,7 +94,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         // fork 4fdda779 src/index.ts:1097-1117, 2211-2214; src/bin/codegraph.ts:1253, 1322: a changed framework set
         // recommends a re-index; on an index with rows, the extraction stamp alone decides stale.
         let (dir, store) = store_in!("status-facts-terraform-unstamped");
-        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base::EXTRACTION_VERSION.to_string(), 1).unwrap();
+        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base_records::EXTRACTION_VERSION.to_string(), 1).unwrap();
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
         store.write_batch(&StoreBatch {
             files: &[FileRecord { language: Language::Terraform, ..file("main.tf", 1, None) }],

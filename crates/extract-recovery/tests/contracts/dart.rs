@@ -8,8 +8,8 @@ mod integration {
     use extract_base::KernelError;
     use ::shared_model::{ExtractionResult, Language, NodeKind};
 
-    const CONTEXT: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/context.dart");
-    const IO_TEST: &str = include_str!("../../../extract/tests/extract/fixtures/walker_kotlin_dart/io_test.dart");
+    const CONTEXT: &str = include_str!("../../../extract-golden/tests/extract/fixtures/walker_kotlin_dart/context.dart");
+    const IO_TEST: &str = include_str!("../../../extract-golden/tests/extract/fixtures/walker_kotlin_dart/io_test.dart");
 
     /// A supplied deferral must trigger the walker.
     fn walk(path: &str, source: &str) -> ExtractionResult {

@@ -6,15 +6,15 @@
 
 use resolve_base_generics::{gate_type_parameter, TypeParameterMemo};
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use resolve_base_model::test_support::uref;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 /// A project of one file, with `declarations` as its nodes.
 fn project(path: &str, text: &str, declarations: Vec<Node>) -> MemoryContext {

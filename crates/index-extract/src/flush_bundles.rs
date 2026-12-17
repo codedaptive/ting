@@ -6,8 +6,8 @@ use index_time::elapsed_ms;
 use crate::file_bundle::FileBundle;
 use index_data::IndexResult;
 use index_data::{IndexPhase, IndexProgress};
-use graph_api::BatchReport;
-use graph_api::GraphError;
+use graph_data::BatchReport;
+use graph_data::GraphError;
 
 /// Writes what `buffer` holds with `write`, one call, so one transaction (nothing when it is empty), adds the
 /// store's row counts and the write time to `result`, adds the files to `written`, empties `buffer`, and reports

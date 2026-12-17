@@ -1,6 +1,6 @@
 use crate::fixtures::*;
 use crate::handle::base;
-use shared::{Edge, EdgeKind, Language};
+use shared_model::{Edge, EdgeKind, Language};
 use store_handle::Store;
 use store_overlay::LayeredStore;
 /// The eight row-id calls on the handle, each fed ids a handle read handed out: the base edge `a1 -> a2` and the

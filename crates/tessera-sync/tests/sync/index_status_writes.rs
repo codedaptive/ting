@@ -10,7 +10,7 @@ use ::index_types::IndexOptions;
 use index_data::IndexPhase;
 use ::index_search::NoSearchSink;
 use ::store_handle::Store;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 use crate::support::{temp_tree, write};
 

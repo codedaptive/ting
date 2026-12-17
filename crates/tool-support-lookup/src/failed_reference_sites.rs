@@ -1,6 +1,6 @@
 //! `failed_reference_sites`: the file path and line of each failed reference row, for the unlinked-callers note.
 
-use shared::{Node, UnresolvedReference};
+use shared_model::{Node, UnresolvedReference};
 
 /// Each row's site, sorted by path then line. The path is the reference's own file, or its from-node's when that is
 /// absent or empty.

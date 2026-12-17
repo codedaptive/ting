@@ -7,7 +7,7 @@ use regex::Regex;
 use crate::go_header_value_end::go_header_value_end;
 use crate::go_split_top_level::go_split_top_level;
 use resolve_go_scope::go_statement_end;
-use resolve_go_declarations::{GoDecl, GoDeclKind, go_window};
+use resolve_go_declarations::{GoDecl, GoDeclKind, go_window, matches_pattern};
 
 /// A `range` clause (fork line 26999).
 static RANGE: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^\s*range(?:[^A-Za-z0-9_]|$)").ok());
@@ -31,14 +31,10 @@ pub fn go_value_is_call(decl: &GoDecl, code: &str) -> bool {
         _ => go_statement_end(code, value.at),
     };
     let rhs = go_window(code, value.at, end);
-    if is_match(&RANGE, rhs) {
+    if matches_pattern(&RANGE, rhs) {
         return false;
     }
     let values = go_split_top_level(rhs, ",");
     let text = values.get(value.k).filter(|_| values.len() == value.n).copied().unwrap_or(rhs);
-    !is_match(&ASSERTION, text) && is_match(&CALL, text) && !is_match(&BUILTIN, text)
-}
-
-fn is_match(pattern: &Option<Regex>, text: &str) -> bool {
-    pattern.as_ref().is_some_and(|re| re.is_match(text))
+    !matches_pattern(&ASSERTION, text) && matches_pattern(&CALL, text) && !matches_pattern(&BUILTIN, text)
 }

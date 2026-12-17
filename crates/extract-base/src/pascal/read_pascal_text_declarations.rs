@@ -2,7 +2,7 @@
 //! tree-sitter.ts:10030-10050).
 
 use crate::pascal::{PASCAL_JS_SPACE, PASCAL_ROUTINE_TYPE, PASCAL_TEXT_HEADER};
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use regex::Regex;
 use std::collections::HashMap;
 use std::sync::LazyLock;

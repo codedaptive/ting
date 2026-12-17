@@ -1,6 +1,6 @@
 //! `build_type_hierarchy`: the whole hierarchy of one type.
 
-use ::shared::Node;
+use ::shared_model::Node;
 use graph_reader::GraphReader;
 
 use super::can_have_hierarchy::can_have_hierarchy;

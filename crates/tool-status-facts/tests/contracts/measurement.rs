@@ -1,4 +1,4 @@
-use graph_api::{GraphError, StoreBatch};
+use graph_data::{GraphError, StoreBatch};
 use project_fake::record;
 use project_fake::FakeProject;
 use std::cell::Cell;
@@ -7,7 +7,7 @@ use std::cell::Cell;
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
 use ::tool_protocol::ProjectHandle;
-use ::shared::Language;
+use ::shared_model::Language;
 
 use tool_status_facts::read_status_facts_with_measure;
 

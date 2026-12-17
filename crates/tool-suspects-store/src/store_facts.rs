@@ -3,7 +3,8 @@
 
 use resolve_base_model::context::ResolutionContext;
 use std::cell::RefCell;
-use graph_api::{NodeReads, GraphError};
+use graph_api::NodeReads;
+use graph_data::GraphError;
 
 /// Facts over one store and one project. The trait's answers cannot fail, so a failing read answers as if it found
 /// nothing and its error is kept here (the first one only) for the caller to take after the ranking.

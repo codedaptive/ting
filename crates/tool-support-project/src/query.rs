@@ -3,7 +3,7 @@ use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
 use crate::IndexedProject;
 use search_rank::{search_nodes_core, SearchLimit, SearchOptions};
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::sync::PoisonError;
 
 use search_api::{SearchRead, RankingPaths};

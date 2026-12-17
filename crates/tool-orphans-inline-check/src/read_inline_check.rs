@@ -2,14 +2,16 @@
 //! 64).
 
 use super::facts_answer::facts_answer;
-use ::extract::{inline_facts, FunctionPosition, InlineFactsAnswer};
-use ::graph::disk::path_within_root;
+use ::extract_inline_facts::{inline_facts, FunctionPosition, InlineFactsAnswer};
+use ::graph_disk::path_within_root;
 use tool_orphans_model::{OrphansIo, OrphansStore};
 use ::tool_protocol::ProjectHandle;
-use ::shared::{Language, Node, NodeKind};
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::xiu::{bytes_hash, file_stale, SymbolId};
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use ::shared_model::{Language, Node, NodeKind};
+use ::tool_support_state::used_records;
+use ::tool_support_revision::bytes_hash;
+use ::tool_support_xiu::{file_stale, SymbolId};
+use ::tool_support_arguments::tool_failure;
+use ::tool_support_answers::OneStateAnswer;
 use serde_json::{json, Value};
 
 /// Rule 64's answer for `target`. A symbol that is not a function or method answers `{"id", "unsupported"}` in

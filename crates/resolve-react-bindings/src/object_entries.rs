@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::is_identifier::is_identifier;
+use resolve_base_text::is_plain_identifier as is_identifier;
 use crate::js_regex::js_regex;
 use crate::object_entries_type::ObjectEntries;
 use crate::top_level_items::top_level_items;

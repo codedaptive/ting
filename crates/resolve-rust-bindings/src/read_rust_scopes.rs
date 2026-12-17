@@ -2,7 +2,7 @@
 
 use std::sync::OnceLock;
 
-use ::strip_comments::blank_rust_code;
+use ::strip_comments_rust::blank_rust_code;
 
 use crate::brace_events::brace_events;
 use resolve_rust_tokens::pair_brackets;

@@ -2,12 +2,12 @@ use cli_host_server::daemon_command;
 use ::cli_support_server::ServeEnv;
 use ::cli_support_terminal::ASCII_GLYPHS;
 use ::server_host_daemon::daemon::Daemon;
-use ::server_host_proxy::daemon::ServerPaths;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 
 fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
@@ -92,7 +92,7 @@ fn stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running() {
         (0, "[i] No Ting server running.\n")
     );
     let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &tmp.path).unwrap();
-    let lock = ::server_host_proxy::daemon::ServerLock {
+    let lock = ::ccsrv_daemon::ServerLock {
         pid: std::process::id(),
         version: "1.0.0".into(),
         socket_path: tmp.join("nothing.sock").display().to_string(),

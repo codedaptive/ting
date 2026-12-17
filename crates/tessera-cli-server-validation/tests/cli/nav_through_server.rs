@@ -5,7 +5,7 @@
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
-use ::shared::{Edge, EdgeKind, Language, NodeKind};
+use ::shared_model::{Edge, EdgeKind, Language, NodeKind};
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
 use std::path::Path;
@@ -48,7 +48,7 @@ pub(crate) fn zit_navigation_commands_print_the_servers_answer() {
     let repo = Repo::new("nav-through-server");
     let uninitialized = repo.repo();
     std::fs::create_dir_all(uninitialized.join(graph_data::DEFAULT_INDEX_DIR)).unwrap();
-    std::fs::write(uninitialized.join(graph_data::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME), "").unwrap();
+    std::fs::write(uninitialized.join(graph_data::DEFAULT_INDEX_DIR).join(::store_location::DATABASE_FILENAME), "").unwrap();
     let server = Server::new(repo.dir.join("state"));
 
     // The server's schema check finds no initialized index in the index file.

@@ -17,6 +17,5 @@ tool-support-revision = { path = "../tool-support-revision" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }
-graph-api = { path = "../graph-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 source-model = { path = "../source-model" }

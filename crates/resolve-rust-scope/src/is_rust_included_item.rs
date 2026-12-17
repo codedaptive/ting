@@ -12,7 +12,7 @@ use resolve_base_paths::normalize_path;
 use resolve_base_model::types::UnresolvedRef;
 use shared_model::Language;
 use shared_model::Node;
-use ::strip_comments::blank_rust_code;
+use ::strip_comments_rust::blank_rust_code;
 
 const INCLUDE: &str = "include!(";
 

@@ -7,7 +7,7 @@ use crate::normalize_csharp_type::normalize_csharp_type;
 use crate::split_parameters::split_parameters;
 use crate::top_level_index::top_level_index;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The modifiers written before a parameter's type; `this`, `params` and `scoped` are no part of the type.
 const MODIFIERS: [&str; 7] = ["this", "params", "scoped", "ref", "out", "in", "readonly"];

@@ -1,7 +1,7 @@
 //! `render_node_section`: one symbol's section of a `node` answer.
 
 use tool_protocol::ProjectHandle;
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::container_kinds::CONTAINER_KINDS;
 use super::container_outline::container_outline;

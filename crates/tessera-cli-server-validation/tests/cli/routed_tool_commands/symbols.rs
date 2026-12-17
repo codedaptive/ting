@@ -23,7 +23,7 @@ pub(super) fn node_file_symbols_only_case(case: &str) {
     assert_eq!(start.status.code(), Some(0), "{}", String::from_utf8_lossy(&start.stderr));
     assert_server_running(&server, project.root(), true);
     let args = serde_json::json!({"file": "inside/a.rs", "symbolsOnly": true});
-    let result = ::tool_node::handlers::node::handle_node(&project.open(), args.as_object().unwrap(), None);
+    let result = ::tool_node_handler::handle_node(&project.open(), args.as_object().unwrap(), None);
     assert!(!result.is_error, "{result:?}");
     let output = server.command(project.root()).args(cli_args).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));

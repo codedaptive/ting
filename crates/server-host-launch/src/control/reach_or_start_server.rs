@@ -2,7 +2,9 @@
 
 use super::may_start_server;
 use crate::local_ipc::LocalStream;
-use crate::proxy::{reach_server, spawn_detached_server, ReachFailure};
+use crate::proxy::reach_server;
+use ccsrv_relay::spawn_detached_server;
+use ccsrv_relay::ReachFailure;
 use std::path::Path;
 
 /// A connection to the server of `state_dir`, of exactly `version`, with `hello_line` sent, found or started
@@ -23,5 +25,7 @@ pub fn reach_or_start_server(
         }
     };
     let replace = |answered: bool| may_start_server(state_dir, version, answered, &notice);
-    reach_server(state_dir, version, hello_line, &replace, &spawn_detached_server)
+    reach_server(state_dir, version, hello_line, &replace, &|paths| {
+        spawn_detached_server(&crate::daemon::TING, paths, &["serve", "--mcp"])
+    })
 }

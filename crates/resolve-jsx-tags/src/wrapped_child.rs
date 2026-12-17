@@ -1,6 +1,6 @@
 //! `wrapped_child`: the component a wrapper component wraps (4fdda779 callback-synthesizer.ts:2222-2246).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::jsx_child::jsx_child;
 use resolve_jsx_files::ImportsOf;

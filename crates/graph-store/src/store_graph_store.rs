@@ -1,6 +1,6 @@
 //! `StoreGraph::store`.
 
-use ::store::Store;
+use ::store_handle::Store;
 
 use super::store_graph::StoreGraph;
 

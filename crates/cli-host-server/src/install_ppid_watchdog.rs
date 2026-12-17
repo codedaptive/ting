@@ -1,10 +1,10 @@
 //! The parent-pid watchdog of a `serve --mcp` process.
 
 use ::cli_support_server::ServeEnv;
-use ::server_host_proxy::proxy::current_parent_pid;
-use ::server_host_proxy::proxy::parse_host_ppid;
-use ::server_host_proxy::proxy::ppid_poll;
-use ::server_host_proxy::proxy::spawn_ppid_watchdog;
+use ::ccsrv_relay::current_parent_pid;
+use ::ccsrv_relay::parse_host_ppid;
+use ::ccsrv_relay::ppid_poll;
+use ::ccsrv_relay::spawn_ppid_watchdog;
 
 /// Starts the parent-pid watchdog for the proxy (never the detached server, which outlives
 /// every client on purpose): it exits this process once its parent or its host (`CCTING_HOST_PPID`) is

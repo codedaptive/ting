@@ -27,7 +27,6 @@ resolve-base-store = { path = "../resolve-base-store" }
 serde_json.workspace = true
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
 source-model = { path = "../source-model" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

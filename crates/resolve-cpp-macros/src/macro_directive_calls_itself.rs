@@ -1,6 +1,6 @@
 //! `macro_directive_calls_itself`: whether a function-like macro's body calls the macro's own name.
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// Whether the body of the `#define NAME(` at `lines[index]`, its `\` continuation lines joined with a space, calls
 /// `name` as `NAME (` or `(NAME) (` (fork `callsItself`, cpp-macro-visibility.ts:217-223). The fork's per-name regex

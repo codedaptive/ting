@@ -1,6 +1,6 @@
 //! `refresh_step`: after a sync's sweep, rerun synthesis when the sync resolved.
 
-use graph_api::GraphError;
+use graph_data::GraphError;
 use index_types::ResolutionOutcome;
 
 /// The fork's synthesis refresh at the end of a sync (fork `4fdda779`, `src/index.ts`:1824-1834): `refresh`

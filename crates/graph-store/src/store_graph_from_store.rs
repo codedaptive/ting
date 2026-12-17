@@ -2,7 +2,7 @@
 
 use std::sync::Mutex;
 
-use ::store::Store;
+use ::store_handle::Store;
 
 use super::store_graph::StoreGraph;
 

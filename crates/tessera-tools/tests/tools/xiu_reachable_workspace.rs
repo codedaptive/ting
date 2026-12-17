@@ -1,4 +1,4 @@
-use ::tool_orphans::handlers::reachable::answer_reachable;
+use ::tool_orphans_reachable::answer_reachable;
 use serde_json::json;
 
 use crate::indexed_repo::IndexedRepo;

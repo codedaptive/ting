@@ -1,6 +1,7 @@
 #[test]
 fn declarations_and_fields_select_methods_in_their_package() {
-    use resolve_base_model::test_support::{node, uref};
+    use resolve_base_model::test_support::uref;
+    use shared_model::fixtures::node;
     use resolve_base_model::types::ResolvedBy;
     use resolve_context_memory::graph;
     use resolve_go_values::{go_field_chain_call, infer_go_local_receiver};
@@ -35,7 +36,8 @@ fn declarations_and_fields_select_methods_in_their_package() {
 
 #[test]
 fn local_declarations_distinguish_asserted_literal_and_inferred_types() {
-    use resolve_base_model::test_support::{node, uref};
+    use resolve_base_model::test_support::uref;
+    use shared_model::fixtures::node;
     use resolve_context_memory::graph;
     use resolve_go_values::{go_asserted_local_type, infer_go_local_receiver};
     use shared_model::{Language::Go, NodeKind::*, ReferenceKind};

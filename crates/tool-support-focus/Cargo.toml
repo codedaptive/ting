@@ -8,13 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 ccvcslib.workspace = true
 session-focus = { path = "../session-focus" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
-shared = { path = "../shared" }
 vcs-worktree = { path = "../vcs-worktree" }
 
 [dev-dependencies]
-graph-reader = { path = "../graph-reader", features = ["contracts"] }
+shared-model = { path = "../shared-model", features = ["test-support"] }
 project-fake = { path = "../project-fake" }

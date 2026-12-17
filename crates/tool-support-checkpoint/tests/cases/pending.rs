@@ -1,5 +1,5 @@
 use tool_protocol::ProjectHandle;
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use project_fake::FakeProject;
 use std::path::Path;
 use tool_support_checkpoint::measure_pending;
@@ -21,6 +21,6 @@ fn measurement_counts_unexcluded_pending_files_and_propagates_failure() {
     assert_eq!(measure_pending(&graph, || panic!("must not count")), None);
     graph.set_metadata(WRITE_COUNT_KEY, "1", 2).unwrap();
     graph.set_metadata(INDEX_INCOMPLETE_KEY, "1", 2).unwrap();
-    assert_eq!(graph_api::IndexStatusReads::completion(&graph).unwrap(), graph_api::IndexCompletion::Incomplete);
+    assert_eq!(graph_api::IndexStatusReads::completion(&graph).unwrap(), graph_data::IndexCompletion::Incomplete);
     assert_eq!(measure_pending(&graph, || panic!("must not count")), None);
 }

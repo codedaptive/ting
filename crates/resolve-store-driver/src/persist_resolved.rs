@@ -8,7 +8,7 @@ use ::shared_model::EdgeKind;
 use ::shared_model::ReferenceKind;
 use ::shared_model::UnresolvedReference;
 use crate::ResolutionWriter;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Writes `resolved`, the outcome of resolving `batch` (the fork's `resolveAndPersistBatched`, per batch). Steps 1-3
 /// are one store transaction (`Store::persist_resolve_batch`), all or none:

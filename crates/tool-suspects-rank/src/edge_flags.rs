@@ -1,7 +1,7 @@
 //! `edge_flags`: the flags of one candidate row, in fork order.
 
 use super::{missing_import, CandidateRow, FactsCache, SuspectFlag};
-use tool_support::queries_shared::SUSPECT_CONFIDENCE_CUTOFF;
+use tool_support_edges::SUSPECT_CONFIDENCE_CUTOFF;
 
 /// std-collision, missing-import, several-definitions (`definitions` is the target's count, > 1) and
 /// low-confidence (strictly below the shared `SUSPECT_CONFIDENCE_CUTOFF`, the same cutoff the edge marks use), each

@@ -1,7 +1,7 @@
 use crate::layered_page;
 use graph_data::CatalogNode;
 use graph_data::EdgeKey;
-use shared::Edge;
+use shared_model::Edge;
 use std::collections::HashSet;
 use store_kit::StoreError;
 use store_shadow::ShadowedReads;

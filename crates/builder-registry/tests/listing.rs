@@ -1,5 +1,5 @@
 use builder_registry::{list_registered_projects, registry_dir};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::fs;
 
 #[test]

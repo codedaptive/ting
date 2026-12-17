@@ -8,7 +8,7 @@ use ::resolve_base_model::context::ResolutionContext;
 use crate::go_types_outside::GoOutside;
 use crate::go_types_own_methods::GoOwnMethods;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use crate::is_go_embedding::is_go_embedding;
 
 /// Each method by its `go_method_key` → the `params/results` arities of its declarations; `None` when one of their

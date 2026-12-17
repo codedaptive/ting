@@ -1,7 +1,7 @@
 //! `find_source_for_emitted`: the source file a specifier naming the emitted extension stands for.
 
 use super::is_esm_language::is_esm_language;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Emitted extension, then the source extensions it stands for.
 const EMITTED_TO_SOURCE: &[(&str, &[&str])] = &[

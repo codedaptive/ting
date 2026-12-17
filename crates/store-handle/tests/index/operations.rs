@@ -1,7 +1,7 @@
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;
 use graph_data::{IndexCompletion, StoreBatch};
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 use std::time::Duration;
 use store_handle::{database, from_database, Store};
 use store_kit::StoreError;

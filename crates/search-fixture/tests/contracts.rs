@@ -1,4 +1,5 @@
-use graph_api::{FileWrites, SegmentVocabReads, StoreBatch};
+use graph_api::{FileWrites, SegmentVocabReads};
+use graph_data::StoreBatch;
 use search_fixture::{Corpus, Vocabulary};
 use search_rows::node;
 

@@ -3,8 +3,8 @@
 use tool_protocol::Projects;
 use server_builder_api::ProjectBuilder;
 use crate::engine::Engine;
-use ::host_lock::writer::writer_pid_path_in;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock_index::writer_pid_path_in;
+use ::host_lock_rebuild::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// Whether `project_path` must be ensured, in the folder `folder` keys (None: the server's own). The selected root

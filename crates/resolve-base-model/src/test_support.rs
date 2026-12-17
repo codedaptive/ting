@@ -1,49 +1,12 @@
 //! Source positions, declarations and references for resolver fixtures.
 
 use ::shared_model::Language;
-use ::shared_model::Node;
-use ::shared_model::NodeKind;
 use ::shared_model::ReferenceKind;
 use super::types::UnresolvedRef;
 pub mod declared;
 pub mod source_ref;
 pub use declared::declared;
 pub use source_ref::source_ref;
-
-/// A node with default flags; `start_line` is the only position a test sets.
-pub fn node(
-    id: &str,
-    kind: NodeKind,
-    name: &str,
-    qualified_name: &str,
-    file_path: &str,
-    language: Language,
-    start_line: u32,
-) -> Node {
-    Node {
-        id: id.into(),
-        kind,
-        name: name.into(),
-        qualified_name: qualified_name.into(),
-        file_path: file_path.into(),
-        language,
-        start_line,
-        end_line: start_line + 10,
-        start_column: 0,
-        end_column: 0,
-        docstring: None,
-        signature: None,
-        visibility: None,
-        is_exported: None,
-        is_async: None,
-        is_static: None,
-        is_abstract: None,
-        decorators: None,
-        type_parameters: None,
-        return_type: None,
-        updated_at: 0,
-    }
-}
 
 /// A reference at line `line`, column 10.
 pub fn uref(

@@ -10,11 +10,11 @@ use graph_data::GraphError;
 use graph_data::NameSubstringMatch;
 use graph_data::NameSubstringOptions;
 use graph_data::SearchTotals;
-use shared::Edge;
-use shared::EdgeKind;
-use shared::Language;
-use shared::Node;
-use shared::NodeKind;
+use shared_model::Edge;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 use std::collections::BTreeMap;
 
 /// Calls the inherent method of the same name.

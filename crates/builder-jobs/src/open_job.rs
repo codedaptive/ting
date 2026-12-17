@@ -4,7 +4,7 @@ use builder_holds::{start_hold_watch, stop_watch, HoldKey, HoldPhase, ServiceSha
 use builder_queue::JobKind;
 use builder_registry::project_layer_of;
 use index_data::ProjectKind;
-use host_lock::writer::{WriterAcquire, WRITER_LOCK_FILE};
+use host_lock_writer::{WriterAcquire, WRITER_LOCK_FILE};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;

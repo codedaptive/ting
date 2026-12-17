@@ -15,8 +15,8 @@ use resolve_base_exports::stated_default_export;
 use resolve_base_exports::unstated_default_guess;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_paths_import::is_esm_language;
-use ::shared::Language;
-use ::shared::Node;
+use ::shared_model::Language;
+use ::shared_model::Node;
 
 impl JsImportResolver {
     /// Finds the export `want` names in `file`, following `export { x } from './other'` and `export * from './other'`

@@ -1,10 +1,10 @@
-use graph_api::{GraphError, StoreBatch};
+use graph_data::{GraphError, StoreBatch};
 use project_fake::record;
 use project_fake::FakeProject;
 
 use repo_state_freshness::PendingChangeCounts;
-use ::shared::FileRecord;
-use ::shared::Language;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
 
 use tool_status_facts::read_status_facts_with_measure;
 

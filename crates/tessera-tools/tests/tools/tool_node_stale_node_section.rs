@@ -1,8 +1,9 @@
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use crate::indexed_graph::source_project;
 use ::project_fake::test_graph::symbol;
 
-use ::tool_node::handlers::node::{handle_node, stale_node_section};
+use ::tool_node_handler::handle_node;
+use ::tool_node_details::stale_node_section;
 use serde_json::json;
 use super::indexed_repo::IndexedRepo;
 

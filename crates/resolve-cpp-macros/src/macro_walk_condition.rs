@@ -7,7 +7,7 @@ use regex::Regex;
 use resolve_cpp_syntax::JS_SPACE_CLASS;
 use crate::macro_truth::MacroTruth;
 use crate::macro_walk::MacroWalk;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// A decimal or `0x` hex literal with integer suffixes (fork cpp-macro-visibility.ts:311, ASCII `\d`).
 static NUMBER: LazyLock<Option<Regex>> =

@@ -1,8 +1,8 @@
 
-use ::shared::Language;
-use ::shared::NodeKind as K;
+use ::shared_model::Language;
+use ::shared_model::NodeKind as K;
 use graph_lookup::group_definitions;
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 
 #[test]
 fn same_file_overloads_group_together_and_a_file_hint_narrows() {

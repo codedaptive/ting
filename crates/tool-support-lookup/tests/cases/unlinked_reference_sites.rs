@@ -1,4 +1,4 @@
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_lookup::unlinked_reference_sites;
 
 #[test]

@@ -9,7 +9,7 @@ name = "ccting"
 path = "src/main.rs"
 
 [dependencies]
-server-host-proxy = { path = "../server-host-proxy" }
+ccsrv-relay = { workspace = true }
 cli-botlink-transport = { path = "../cli-botlink-transport" }
 cli-index-maintenance = { path = "../cli-index-maintenance" }
 server-host-control = { path = "../server-host-control" }
@@ -22,13 +22,15 @@ cli-dispatch = { path = "../cli-dispatch" }
 test-support = []
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
+store-handle = { path = "../store-handle" }
+store-location = { path = "../store-location" }
 tool-protocol = { path = "../tool-protocol" }
 cli-request-api = { path = "../cli-request-api", features = ["contracts"] }
 tool-support-edges = { path = "../tool-support-edges" }
 index-build = { path = "../index-build" }
 index-types = { path = "../index-types" }
 index-search = { path = "../index-search" }
-store = { path = "../store" }
 resolve-paths = { path = "../resolve-paths" }
 refactor-candidates = { path = "../refactor-candidates" }
 serde_json.workspace = true

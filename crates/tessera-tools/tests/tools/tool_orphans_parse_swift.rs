@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use ::tool_orphans::parse::parse_swift;
+use ::tool_orphans_parse::parse_swift;
 
 fn attribute(source: &str, line: u32, col: u32, symbol: &str, main: bool) {
     let parsed = parse_swift(source).unwrap();

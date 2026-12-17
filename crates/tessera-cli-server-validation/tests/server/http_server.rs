@@ -14,7 +14,8 @@ use ::server_core_projects::projects::OpenProjects;
 use project_fake::open_fake_project;
 use server_core_tools::protocol::ToolRegistry;
 use tool_protocol::{Tool, ToolCall, ToolResult};
-use ::server_host_daemon::daemon::{Daemon, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 
 // Below the default ephemeral ranges, so bind(0) and outgoing connections do not take these ports unless the
@@ -44,7 +45,7 @@ impl Server {
         registry.register(Box::new(StatusTool));
         tool_protocol::contracts::tool(registry.get("status").unwrap());
         let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
-        let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, state).unwrap();
+        let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, state).unwrap();
         Self(Daemon::start(&paths, engine, "test", None).unwrap())
     }
 

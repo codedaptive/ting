@@ -28,7 +28,7 @@ fn malformed_live_rows_are_errors_even_when_the_query_would_miss() {
         false,
     );
     let call = request(&dir, "zzmissing");
-    let connection = rusqlite::Connection::open(::store::location::database_path(dir.root())).unwrap();
+    let connection = rusqlite::Connection::open(::store_location::database_path(dir.root())).unwrap();
     connection.execute("UPDATE nodes SET kind = 'invalid_kind'", []).unwrap();
     failure(call);
 }
@@ -43,7 +43,7 @@ fn an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
         false,
     );
     let call = request(&dir, "AlphaService");
-    let sidecar = search_sidecar::search_sidecar_path(&::store::location::database_path(dir.root()));
+    let sidecar = search_sidecar::search_sidecar_path(&::store_location::database_path(dir.root()));
     std::fs::write(sidecar, b"not a SQLite database").unwrap();
     failure(call);
 }
@@ -58,7 +58,7 @@ fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
         true,
     );
     let call = request(&dir, "AlphaService");
-    let db = ::store::location::database_path(dir.root());
+    let db = ::store_location::database_path(dir.root());
     let mut writer = search_writer::SearchWriter::open(&db).unwrap();
     writer.discard(&db).unwrap();
     failure(call);
@@ -74,7 +74,7 @@ fn a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
         true,
     );
     let call = request(&dir, "AlphaService");
-    let sidecar = search_sidecar::search_sidecar_path(&::store::location::database_path(dir.root()));
+    let sidecar = search_sidecar::search_sidecar_path(&::store_location::database_path(dir.root()));
     let connection = rusqlite::Connection::open(sidecar).unwrap();
     // Every reader call reads search_meta first (its generation check), so this breaks the sidecar read.
     connection.execute("DROP TABLE search_meta", []).unwrap();
@@ -91,7 +91,7 @@ fn a_failed_dominant_file_read_does_not_return_unranked_matches() {
         false,
     );
     let call = request(&dir, "PaymentService");
-    let db = rusqlite::Connection::open(store::location::database_path(dir.root())).unwrap();
+    let db = rusqlite::Connection::open(store_location::database_path(dir.root())).unwrap();
     db.execute("DROP TABLE edges", []).unwrap();
     failure(call);
 }
@@ -100,7 +100,7 @@ fn a_failed_dominant_file_read_does_not_return_unranked_matches() {
 fn dominant_file_read_errors_reach_the_caller() {
     let fixture = TestProject::new("dominant-error", &[], false);
     let call = request(&fixture, "core");
-    let db = rusqlite::Connection::open(store::location::database_path(fixture.root())).unwrap();
+    let db = rusqlite::Connection::open(store_location::database_path(fixture.root())).unwrap();
     db.execute("DROP TABLE edges", []).unwrap();
     failure(call);
 }

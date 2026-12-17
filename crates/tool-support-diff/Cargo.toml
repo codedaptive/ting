@@ -5,9 +5,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 ccvcslib.workspace = true
 regex.workspace = true
-search = { path = "../search" }
 
 [dev-dependencies]
 vcs-fake = { path = "../vcs-fake" }

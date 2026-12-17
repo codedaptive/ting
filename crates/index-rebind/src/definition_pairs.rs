@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use graph_api::NodeReads;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The distinct (file path, node name) pairs of every node `store` holds for `paths`: the fork's
 /// `getNodeNamePairsByFiles` (fork `4fdda779`, `src/db/queries.ts`:5837). A sync samples them for the files it

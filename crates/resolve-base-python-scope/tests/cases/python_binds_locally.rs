@@ -1,7 +1,8 @@
 use resolve_base_python_scope::python_binds_locally;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 
 #[test]
 fn zut_regex_once_parameter_names_are_literal_and_independent() {

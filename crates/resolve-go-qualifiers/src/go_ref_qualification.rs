@@ -10,7 +10,7 @@ use shared_model::{EdgeKind, ReferenceKind};
 use crate::go_ref_line::go_ref_line;
 use crate::go_ref_local_decl::go_ref_local_decl;
 use crate::go_written_qualifier::go_written_qualifier;
-use resolve_base_text::is_ascii_identifier;
+use shared_text::is_ascii_identifier;
 use resolve_go_memo::{GoMemo, GoQualification};
 
 // A declared type written through a package (`*clocktesting.FakeClock`): the package; a compile error reads none.

@@ -1,5 +1,5 @@
 use serde_json::Value;
-use tool_support_text::trim_js_whitespace;
+use shared_text::trim_js_whitespace;
 
 /// The largest integer a JS number holds exactly (`Number.MAX_SAFE_INTEGER`).
 const MAX_SAFE_INTEGER: u64 = (1 << 53) - 1;

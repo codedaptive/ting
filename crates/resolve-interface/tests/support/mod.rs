@@ -2,10 +2,11 @@
 
 
 
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use graph_memory::MemoryGraph;
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 
 /// A Go node `id` in `file` at `line`.
 pub(super) fn go(id: &str, kind: NodeKind, name: &str, file: &str, line: u32) -> Node {

@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ReferenceKind;
 use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;

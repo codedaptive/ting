@@ -1,7 +1,7 @@
 use tool_protocol::ProjectHandle;
 use crate::is_seed_test_path;
 use shared_model::{Node, NodeKind};
-use graph_api::NameSubstringOptions;
+use graph_data::NameSubstringOptions;
 use tool_support_focus::in_focus;
 
 pub(crate) fn explore_seed_substrings(

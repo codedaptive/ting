@@ -3,7 +3,7 @@
 
 use super::{handle_node_in_session::handle_node_in_session, node_tool::NodeTool};
 use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use ::tool_support::checkpoint::with_answer_checkpoint_properties;
+use ::tool_support_checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 
 impl Tool for NodeTool {

@@ -24,7 +24,7 @@ pub(super) fn index_base(main: &Path, vcs: &::ccvcslib::GitVcs) {
     };
     let result = ::index_build::index_repo(main, &store, &opts, &mut ::index_search::NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
-    assert_eq!(store.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap(), Some(crate::support::git(main, &["rev-parse", "HEAD"])));
+    assert_eq!(store.metadata(::graph_data::status::INDEXED_AT_COMMIT_KEY).unwrap(), Some(crate::support::git(main, &["rev-parse", "HEAD"])));
     store.close().unwrap();
 }
 
@@ -35,7 +35,7 @@ pub(super) fn assert_overlay_builds(main: &Path, wt: &Path, vcs: &::ccvcslib::Gi
     let overlay_db = ::store_location::database_path(wt);
     let base = Store::open_reader(&base_db).unwrap();
     let revision = base.content_revision().unwrap();
-    let commit = ::ccvcslib::Revision(base.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap().unwrap());
+    let commit = ::ccvcslib::Revision(base.metadata(::graph_data::status::INDEXED_AT_COMMIT_KEY).unwrap().unwrap());
     let layer = LayeredStore::create(&overlay_db, Box::new(base)).unwrap();
     crate::support::write(wt, "a.rs", "pub fn worktree_marker() {}\n");
     let opts = ::index_types::IndexOptions {

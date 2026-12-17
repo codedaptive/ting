@@ -1,6 +1,7 @@
-use ::resolve_base_model::test_support::node;
-use ::shared::{Language, Node, NodeKind};
-use graph_api::{FileWrites, GraphError, StoreBatch, TopLevelSignatureReads};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, Node, NodeKind};
+use graph_api::{FileWrites, TopLevelSignatureReads};
+use graph_data::{GraphError, StoreBatch};
 use graph_memory::MemoryGraph;
 use resolve_const_alias::alias_may_name;
 use std::cell::RefCell;

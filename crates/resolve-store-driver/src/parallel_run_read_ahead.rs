@@ -5,7 +5,7 @@ use crate::owned_chunks::owned_chunks;
 use crate::parallel_run::ParallelRun;
 use resolve_resolver_pool::BatchInFlight;
 use ::shared_model::UnresolvedReference;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// The dependents phase's next batch, at most `limit` rows above row id `after`, and, when it is one `run_phase`

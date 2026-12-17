@@ -8,13 +8,13 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
 shared-text = { path = "../shared-text" }
 store-location = { path = "../store-location" }
 index-data = { path = "../index-data" }
 builder-folder = { path = "../builder-folder" }
 builder-seed = { path = "../builder-seed" }
 ccvcslib.workspace = true
-host-lock = { path = "../host-lock" }
 repo-state-git = { path = "../repo-state-git" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde.workspace = true

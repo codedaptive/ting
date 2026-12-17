@@ -8,14 +8,7 @@ use crate::rust_uses_of::rust_uses_of;
 use resolve_scope_data::RustModBlock;
 use crate::rust_cx::RustCx;
 
-/// How many directories the walk tries for an owner whose inline modules lead down to the file: the file's own (a
-/// `mod.rs`'s parent), then each one above.
-const OWNER_LEVELS: usize = 4;
-
-/// The last segment of a `/`-separated path.
-fn base_name(p: &str) -> &str {
-    p.rsplit('/').next().unwrap_or(p)
-}
+use resolve_rust_layout::{base_name, OWNER_LEVELS};
 
 /// Whether `blocks` hold the inline modules `names` (outermost first) nested in one another from the file's top
 /// level (fork 4fdda779 name-matcher.ts:10243-10253).

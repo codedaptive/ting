@@ -4,7 +4,7 @@ use std::path::Path;
 
 use ::tool_protocol::ProjectHandle;
 use graph_api::ProjectGraph;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
 

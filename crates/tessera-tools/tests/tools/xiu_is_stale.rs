@@ -1,9 +1,10 @@
-use ::shared::{test_support::TempDir, FileRecord, Language};
+use ::shared::test_support::TempDir;
+use ::shared_model::{FileRecord, Language};
 use ::source_model::hash_content;
 use ::source_model::indexed_hash_input;
 use ::source_files_limits::stat_of;
 use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
-use ::tool_support::handlers::xiu::is_stale;
+use ::tool_support_revision::is_stale;
 
 struct StaleCase {
     bytes: &'static [u8],

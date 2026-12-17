@@ -11,7 +11,7 @@ pub(super) fn zit_index_state_read_retries_after_a_write() {
         calls.set(calls.get() + 1);
         let seen = p.graph().node_by_id("new-node")?.map(|node| node.id);
         if calls.get() == 1 {
-            let nodes = [crate::project::node("new-node", ::shared::NodeKind::Function, "new_node", "new.rs", 1)];
+            let nodes = [crate::project::node("new-node", ::shared_model::NodeKind::Function, "new_node", "new.rs", 1)];
             let files = [crate::project::file("new.rs")];
             writer.begin_index_job(AT)?;
             writer.finish_index_job(&StoreBatch { nodes: &nodes, files: &files, ..StoreBatch::default() }, &[], AT)?;

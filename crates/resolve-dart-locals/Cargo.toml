@@ -12,7 +12,6 @@ resolve-dart-chain-text = { path = "../resolve-dart-chain-text" }
 resolve-dart-lexer = { path = "../resolve-dart-lexer" }
 resolve-dart-memo = { path = "../resolve-dart-memo" }
 resolve-name-memo = { path = "../resolve-name-memo" }
-resolve-syntax = { path = "../resolve-syntax" }
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }
 

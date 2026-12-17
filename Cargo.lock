@@ -146,20 +146,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "builder"
-version = "1.0.0"
-dependencies = [
- "builder-folder",
- "builder-holds",
- "builder-layers",
- "builder-protocol",
- "builder-queue",
- "builder-registry",
- "builder-seed",
- "builder-service",
-]
-
-[[package]]
 name = "builder-admission"
 version = "1.0.0"
 dependencies = [
@@ -181,7 +167,8 @@ dependencies = [
  "builder-queue",
  "builder-registry",
  "builder-seed",
- "host-lock",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "index-changes",
  "index-data",
  "index-project",
@@ -209,7 +196,8 @@ dependencies = [
  "builder-queue",
  "builder-registry",
  "builder-seed",
- "host-lock",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "index-data",
  "repo-state-git",
  "shared",
@@ -225,7 +213,9 @@ name = "builder-folder"
 version = "1.0.0"
 dependencies = [
  "graph-data",
- "host-lock",
+ "host-lock-index",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "serde_json",
  "shared",
  "store-location",
@@ -238,7 +228,8 @@ dependencies = [
  "builder-folder",
  "builder-protocol",
  "builder-queue",
- "host-lock",
+ "ccsrv-lock",
+ "host-lock-writer",
  "index-sync",
  "index-types",
  "search-writer",
@@ -270,17 +261,19 @@ dependencies = [
  "builder-queue",
  "builder-registry",
  "builder-seed",
- "host-lock",
+ "ccsrv-lock",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "index-data",
  "index-overlay",
  "index-project",
  "index-sync",
  "index-types",
- "search",
  "search-writer",
  "shared",
  "shared-git",
  "shared-paths",
+ "shared-text",
  "store-handle",
  "store-kit",
  "store-location",
@@ -325,14 +318,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "builder-process"
-version = "1.0.0"
-dependencies = [
- "builder-process-client",
- "builder-process-host",
-]
-
-[[package]]
 name = "builder-process-client"
 version = "1.0.0"
 dependencies = [
@@ -341,7 +326,8 @@ dependencies = [
  "builder-process-client",
  "builder-protocol",
  "builder-registry",
- "host-lock",
+ "ccsrv-lock",
+ "host-lock-writer",
  "index-data",
  "index-overlay",
  "serde_json",
@@ -360,7 +346,7 @@ dependencies = [
  "builder-protocol",
  "builder-queue",
  "builder-service",
- "host-lock",
+ "ccsrv-lock",
  "index-sync",
  "libc",
  "serde_json",
@@ -402,8 +388,8 @@ version = "1.0.0"
 dependencies = [
  "builder-folder",
  "builder-seed",
+ "ccsrv-lock",
  "ccvcslib",
- "host-lock",
  "index-data",
  "repo-state-git",
  "repo-state-worktrees",
@@ -424,8 +410,11 @@ version = "1.0.0"
 dependencies = [
  "builder-folder",
  "builder-seed",
+ "ccsrv-lock",
  "ccvcslib",
- "host-lock",
+ "host-lock-index",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "repo-state-git",
  "search-sidecar",
  "serde_json",
@@ -708,6 +697,7 @@ dependencies = [
 name = "ccting"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-relay",
  "cli-botlink-transport",
  "cli-dispatch",
  "cli-host-server",
@@ -715,6 +705,7 @@ dependencies = [
  "cli-registry",
  "cli-request-api",
  "cli-support-requests",
+ "graph-data",
  "index-build",
  "index-data",
  "index-search",
@@ -733,8 +724,8 @@ dependencies = [
  "resolve-synthesis-graph",
  "serde_json",
  "server-host-control",
- "server-host-proxy",
- "store",
+ "store-handle",
+ "store-location",
  "tempfile",
  "tool-protocol",
  "tool-support-edges",
@@ -807,7 +798,10 @@ dependencies = [
 name = "cli-botlink-transport"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-daemon",
  "ccsrv-ipc",
+ "ccsrv-mcp",
+ "ccsrv-relay",
  "cli-botlink-args",
  "cli-botlink-operations",
  "cli-support-server",
@@ -817,11 +811,10 @@ dependencies = [
  "server-core-projects",
  "server-core-tools",
  "server-core-wire",
- "server-host-control",
  "server-host-daemon",
+ "server-host-launch",
  "server-host-proxy",
  "server-host-session",
- "server-host-transport",
  "shared",
  "tool-protocol",
 ]
@@ -905,12 +898,13 @@ dependencies = [
  "builder-layers",
  "builder-protocol",
  "builder-registry",
+ "ccsrv-daemon",
  "cli-hook-api",
  "cli-hook-fake",
  "cli-host-layers",
  "cli-support-server",
  "graph-data",
- "host-lock",
+ "host-lock-rebuild",
  "index-data",
  "index-overlay",
  "project-fake",
@@ -925,8 +919,9 @@ dependencies = [
  "server-host-proxy",
  "server-host-session",
  "shared",
- "store",
+ "store-handle",
  "store-location",
+ "store-overlay",
  "tool-protocol",
  "tool-support-checkpoint",
  "tool-support-project",
@@ -959,6 +954,7 @@ dependencies = [
  "serde_json",
  "shared",
  "shared-model",
+ "shared-text",
  "tool-protocol",
 ]
 
@@ -1035,9 +1031,9 @@ dependencies = [
  "serde_json",
  "shared",
  "shared-model",
+ "shared-text",
  "tool-protocol",
  "tool-support-folder",
- "tool-support-text",
 ]
 
 [[package]]
@@ -1053,13 +1049,14 @@ dependencies = [
  "cli-support-terminal",
  "search-api",
  "shared",
- "tool-support-text",
+ "shared-text",
 ]
 
 [[package]]
 name = "cli-host-install"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-daemon",
  "cli-host-files",
  "cli-host-harness",
  "cli-host-json",
@@ -1092,11 +1089,11 @@ dependencies = [
 name = "cli-host-manifest"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-lock",
  "cli-host-harness",
  "cli-install-data",
- "host-lock",
  "serde_json",
- "server-host-proxy",
  "shared",
 ]
 
@@ -1120,6 +1117,7 @@ dependencies = [
 name = "cli-host-project"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-daemon",
  "cli-host-project-args",
  "cli-host-registry",
  "cli-support-server",
@@ -1160,9 +1158,10 @@ dependencies = [
 name = "cli-host-registry"
 version = "1.0.0"
 dependencies = [
- "builder-process",
+ "builder-process-client",
  "builder-protocol",
  "builder-registry",
+ "ccsrv-daemon",
  "cli-request-api",
  "cli-support-requests",
  "cli-support-server",
@@ -1200,27 +1199,28 @@ dependencies = [
 name = "cli-host-server"
 version = "1.0.0"
 dependencies = [
- "builder-process",
+ "builder-process-host",
  "ccsrv-daemon",
+ "ccsrv-lock",
+ "ccsrv-mcp",
+ "ccsrv-relay",
  "cli-host-engine",
  "cli-host-forms",
  "cli-install-api",
  "cli-support-help",
  "cli-support-server",
  "cli-support-terminal",
- "host-lock",
  "project-fake",
  "project-roots",
  "serde_json",
  "server-core-allowlist",
  "server-core-projects",
  "server-core-tools",
- "server-host-control",
  "server-host-daemon",
  "server-host-hook",
+ "server-host-launch",
  "server-host-proxy",
  "server-host-session",
- "server-host-transport",
  "session-focus",
  "shared",
  "shared-paths",
@@ -1244,7 +1244,7 @@ name = "cli-host-text"
 version = "1.0.0"
 dependencies = [
  "regex",
- "tool-support-text",
+ "shared-text",
 ]
 
 [[package]]
@@ -1267,6 +1267,8 @@ dependencies = [
 name = "cli-host-wiring"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-daemon",
+ "ccsrv-mcp",
  "cli-host-config",
  "cli-host-files",
  "cli-host-harness",
@@ -1277,7 +1279,6 @@ dependencies = [
  "cli-install-fake",
  "serde_json",
  "server-host-proxy",
- "server-host-transport",
  "shared",
 ]
 
@@ -1319,7 +1320,7 @@ dependencies = [
  "shared-paths",
  "source-files",
  "source-files-git",
- "store",
+ "store-handle",
  "store-location",
  "vcs-worktree",
  "watcher-policy",
@@ -1329,7 +1330,8 @@ dependencies = [
 name = "cli-index-holder"
 version = "1.0.0"
 dependencies = [
- "host-lock",
+ "ccsrv-lock",
+ "host-lock-writer",
  "serde_json",
  "shared",
 ]
@@ -1338,9 +1340,10 @@ dependencies = [
 name = "cli-index-locks"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-lock",
  "cli-index-holder",
  "graph-data",
- "host-lock",
+ "host-lock-writer",
  "shared",
  "store-location",
 ]
@@ -1356,7 +1359,7 @@ dependencies = [
  "graph-data",
  "shared",
  "shared-paths",
- "store",
+ "store-handle",
  "store-location",
 ]
 
@@ -1407,7 +1410,7 @@ version = "1.0.0"
 dependencies = [
  "cli-index-progress",
  "cli-support-terminal",
- "extract-base",
+ "extract-base-records",
  "graph-api",
  "graph-data",
  "index-status",
@@ -1434,7 +1437,7 @@ dependencies = [
  "cli-support-terminal",
  "graph-data",
  "shared",
- "store",
+ "store-handle",
  "store-location",
 ]
 
@@ -1520,7 +1523,6 @@ name = "cli-nav-answers"
 version = "1.0.0"
 dependencies = [
  "cli-support-terminal",
- "graph-api",
  "graph-data",
  "project-fake",
  "search-api",
@@ -1803,9 +1805,9 @@ dependencies = [
  "cli-support-terminal",
  "graph-data",
  "project-fake",
- "search-text",
  "shared",
  "shared-paths",
+ "shared-text",
  "tool-protocol",
  "tool-support-answers",
 ]
@@ -1843,9 +1845,10 @@ dependencies = [
  "cli-nav-checkpoint",
  "cli-nav-context",
  "cli-nav-server",
- "extract-base",
+ "extract-base-records",
  "graph-data",
- "host-lock",
+ "host-lock-index",
+ "host-lock-rebuild",
  "index-status",
  "persistence-kit",
  "project-fake",
@@ -1866,7 +1869,7 @@ dependencies = [
  "store-location",
  "store-schema",
  "store-wal",
- "tool-blast",
+ "tool-blast-handler",
  "tool-changed",
  "tool-explore-controller",
  "tool-explore-registry",
@@ -1885,10 +1888,11 @@ dependencies = [
  "tool-orphans-reachable",
  "tool-orphans-references",
  "tool-orphans-store",
- "tool-parse-check",
+ "tool-parse-check-paths",
+ "tool-parse-check-syntax",
  "tool-protocol",
  "tool-refactor",
- "tool-status",
+ "tool-status-report",
  "tool-support-arguments",
  "tool-support-checkpoint",
  "tool-support-edges",
@@ -1954,6 +1958,7 @@ dependencies = [
 name = "cli-support-requests"
 version = "1.0.0"
 dependencies = [
+ "ccsrv-daemon",
  "cli-request-api",
  "cli-request-fake",
  "serde_json",
@@ -2293,19 +2298,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "extract"
-version = "1.0.0"
-dependencies = [
- "extract-arg-side-effects",
- "extract-base",
- "extract-check",
- "extract-imports",
- "extract-inline-facts",
- "extract-language",
- "extract-markup",
-]
-
-[[package]]
 name = "extract-arg-side-effects"
 version = "1.0.0"
 dependencies = [
@@ -2355,6 +2347,7 @@ dependencies = [
  "serde_json",
  "shared-files",
  "shared-model",
+ "shared-text",
  "source-api",
  "source-files-limits",
  "source-memory",
@@ -2436,6 +2429,7 @@ dependencies = [
  "kernel-grammars",
  "regex",
  "shared-model",
+ "shared-text",
  "source-model",
  "tree-sitter",
  "tree-sitter-language",
@@ -2447,6 +2441,7 @@ version = "1.0.0"
 dependencies = [
  "serde_json",
  "shared",
+ "shared-model",
  "source-data",
  "source-files",
  "source-files-git",
@@ -2569,6 +2564,7 @@ dependencies = [
  "extract-golden",
  "extract-probes",
  "shared-model",
+ "shared-text",
  "source-model",
  "tree-sitter",
  "tree-sitter-nix",
@@ -2584,6 +2580,7 @@ dependencies = [
  "extract-probes",
  "kernel-grammars",
  "shared-model",
+ "shared-text",
  "tree-sitter",
  "tree-sitter-language",
 ]
@@ -2598,6 +2595,7 @@ dependencies = [
  "extract-probes",
  "kernel",
  "shared-model",
+ "shared-text",
  "source-model",
  "tree-sitter",
  "tree-sitter-pascal",
@@ -2616,6 +2614,7 @@ dependencies = [
  "regex",
  "serde_json",
  "shared-model",
+ "shared-text",
  "tree-sitter",
 ]
 
@@ -2629,6 +2628,7 @@ dependencies = [
  "extract-probes",
  "kernel",
  "shared-model",
+ "shared-text",
  "tree-sitter",
 ]
 
@@ -2642,6 +2642,7 @@ dependencies = [
  "extract-probes",
  "kernel",
  "shared-model",
+ "shared-text",
  "tree-sitter",
 ]
 
@@ -2711,6 +2712,7 @@ dependencies = [
  "kernel-grammars",
  "serde_json",
  "shared-model",
+ "shared-text",
  "source-model",
  "tree-sitter",
  "tree-sitter-language",
@@ -2764,6 +2766,7 @@ dependencies = [
  "extract-probes",
  "kernel-grammars",
  "shared-model",
+ "shared-text",
  "source-model",
  "tree-sitter",
  "tree-sitter-language",
@@ -2985,24 +2988,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "graph"
-version = "1.0.0"
-dependencies = [
- "graph-copybooks",
- "graph-disk",
- "graph-go",
- "graph-hierarchy",
- "graph-hops",
- "graph-lookup",
- "graph-queries",
- "graph-reader",
- "graph-sites",
- "graph-store",
- "graph-test-code",
- "graph-traversal",
-]
-
-[[package]]
 name = "graph-api"
 version = "1.0.0"
 dependencies = [
@@ -3017,7 +3002,7 @@ dependencies = [
  "graph-memory",
  "graph-reader",
  "regex",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -3042,6 +3027,7 @@ version = "1.0.0"
 dependencies = [
  "graph-disk",
  "shared",
+ "shared-files",
 ]
 
 [[package]]
@@ -3051,7 +3037,8 @@ dependencies = [
  "graph-memory",
  "graph-reader",
  "serde_json",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -3060,7 +3047,7 @@ version = "1.0.0"
 dependencies = [
  "graph-reader",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -3068,12 +3055,13 @@ name = "graph-lookup"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-lookup",
  "graph-reader",
  "project-fake",
  "regex",
- "shared",
  "shared-files",
+ "shared-model",
  "tool-protocol",
 ]
 
@@ -3097,7 +3085,8 @@ dependencies = [
  "graph-reader",
  "graph-traversal",
  "regex",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -3112,13 +3101,14 @@ name = "graph-sites"
 version = "1.0.0"
 dependencies = [
  "graph-reader",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "graph-store"
 version = "1.0.0"
 dependencies = [
+ "graph-data",
  "graph-lookup",
  "graph-reader",
  "search-catalog",
@@ -3126,7 +3116,11 @@ dependencies = [
  "search-reader",
  "search-writer",
  "shared",
- "store",
+ "shared-model",
+ "shared-text",
+ "store-handle",
+ "store-kit",
+ "store-location",
 ]
 
 [[package]]
@@ -3140,10 +3134,10 @@ dependencies = [
 name = "graph-test-code"
 version = "1.0.0"
 dependencies = [
- "graph-reader",
  "regex",
- "shared",
- "strip-comments",
+ "shared-files",
+ "shared-model",
+ "strip-comments-rust",
 ]
 
 [[package]]
@@ -3152,7 +3146,7 @@ version = "1.0.0"
 dependencies = [
  "graph-memory",
  "graph-reader",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -3189,22 +3183,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "host-lock"
-version = "1.0.0"
-dependencies = [
- "ccsrv-lock",
- "host-lock-index",
- "host-lock-rebuild",
- "host-lock-writer",
-]
-
-[[package]]
 name = "host-lock-index"
 version = "1.0.0"
 dependencies = [
  "graph-data",
  "shared",
- "store",
+ "store-location",
 ]
 
 [[package]]
@@ -3216,7 +3200,8 @@ dependencies = [
  "host-lock-index",
  "host-lock-writer",
  "shared",
- "store",
+ "store-handle",
+ "store-location",
 ]
 
 [[package]]
@@ -3229,7 +3214,7 @@ dependencies = [
  "serde",
  "serde_json",
  "shared",
- "store",
+ "store-location",
 ]
 
 [[package]]
@@ -3282,34 +3267,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "index"
-version = "1.0.0"
-dependencies = [
- "index-build",
- "index-changes",
- "index-engine",
- "index-extract",
- "index-frameworks",
- "index-git",
- "index-hooks",
- "index-overlay",
- "index-pool",
- "index-project",
- "index-search",
- "index-status",
- "index-sync",
- "index-types",
- "index-workers",
-]
-
-[[package]]
 name = "index-build"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "extract-base-context",
  "extract-language",
- "graph-api",
  "graph-data",
  "index-build",
  "index-clock-api",
@@ -3346,6 +3309,7 @@ name = "index-changes"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-workers",
  "repo-state-candidates",
@@ -3433,6 +3397,7 @@ dependencies = [
  "extract-base",
  "extract-base-records",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-data",
  "index-pool-api",
@@ -3568,6 +3533,7 @@ name = "index-rebind"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-data",
  "index-sync",
@@ -3589,6 +3555,7 @@ version = "1.0.0"
 dependencies = [
  "extract-base-context",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-data",
  "index-extract",
@@ -3605,6 +3572,7 @@ name = "index-resolution"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-data",
  "index-pool",
@@ -3624,6 +3592,7 @@ name = "index-search"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "search-writer",
  "shared-model",
@@ -3656,6 +3625,7 @@ version = "1.0.0"
 dependencies = [
  "extract-base-records",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-frameworks",
  "index-git",
@@ -3668,6 +3638,7 @@ name = "index-sync"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-data",
  "index-types",
@@ -4384,7 +4355,6 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "repo-state-candidates"
 version = "1.0.0"
 dependencies = [
- "shared",
  "source-api",
  "source-data",
  "source-memory",
@@ -4395,14 +4365,17 @@ name = "repo-state-freshness"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "repo-state-candidates",
  "shared",
+ "shared-model",
  "source-api",
  "source-data",
  "source-files",
  "source-files-limits",
  "source-model",
- "store",
+ "store-handle",
+ "store-kit",
 ]
 
 [[package]]
@@ -4470,7 +4443,7 @@ dependencies = [
  "resolve-base-paths",
  "resolve-context-memory",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4484,7 +4457,8 @@ dependencies = [
  "regex",
  "resolve-base-model",
  "resolve-context-memory",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -4494,7 +4468,7 @@ dependencies = [
  "regex",
  "resolve-base-model",
  "resolve-context-memory",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4515,8 +4489,8 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "shared",
- "strip-comments",
+ "shared-model",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -4537,7 +4511,7 @@ dependencies = [
  "resolve-base-imports",
  "resolve-base-model",
  "resolve-context-memory",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4569,8 +4543,9 @@ dependencies = [
  "resolve-base-model",
  "resolve-base-text",
  "resolve-context-memory",
- "shared",
- "strip-comments",
+ "shared-model",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -4598,12 +4573,11 @@ dependencies = [
  "resolve-base-aliases",
  "resolve-base-config",
  "resolve-base-model",
- "resolve-base-modules",
  "resolve-base-packages",
  "resolve-base-paths",
  "resolve-context-memory",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4616,7 +4590,7 @@ dependencies = [
  "resolve-base-python-scope",
  "resolve-base-python-text",
  "resolve-context-memory",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4628,8 +4602,8 @@ dependencies = [
  "resolve-base-model",
  "resolve-base-python-text",
  "resolve-context-memory",
- "shared",
- "strip-comments",
+ "shared-model",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -4639,7 +4613,7 @@ dependencies = [
  "regex",
  "resolve-base-model",
  "resolve-context-memory",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4651,13 +4625,14 @@ dependencies = [
  "resolve-base-imports",
  "resolve-base-jvm",
  "resolve-base-model",
+ "resolve-base-modules",
  "resolve-base-objects",
  "resolve-base-paths",
  "resolve-base-paths-import",
  "resolve-base-python",
  "resolve-context-memory",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4665,7 +4640,7 @@ name = "resolve-base-resurrect"
 version = "1.0.0"
 dependencies = [
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4684,7 +4659,7 @@ dependencies = [
  "resolve-module-walk",
  "serde_json",
  "sha2 0.10.9",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -4692,6 +4667,7 @@ name = "resolve-base-store"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "resolve-base-cache",
  "resolve-base-disk",
@@ -4747,7 +4723,6 @@ version = "1.0.0"
 dependencies = [
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-language-api",
  "resolve-lua",
@@ -4758,6 +4733,7 @@ dependencies = [
  "resolve-visibility",
  "shared-files",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -4787,6 +4763,7 @@ name = "resolve-const-alias"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "regex",
  "resolve-base-exports",
@@ -4799,11 +4776,12 @@ dependencies = [
  "resolve-jsx-candidates",
  "resolve-literal-holder",
  "resolve-react-bindings",
- "resolve-syntax",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
- "strip-comments",
+ "shared-files",
+ "shared-model",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -4851,7 +4829,6 @@ dependencies = [
  "resolve-base-model",
  "resolve-base-resolver",
  "resolve-cpp-syntax",
- "resolve-syntax",
  "shared-model",
  "shared-text",
  "source-model",
@@ -4870,7 +4847,7 @@ dependencies = [
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -4900,8 +4877,8 @@ dependencies = [
  "regex",
  "resolve-base-model",
  "resolve-context-memory",
- "resolve-syntax",
- "strip-comments",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -4928,8 +4905,8 @@ dependencies = [
  "resolve-cpp-macros",
  "resolve-cpp-syntax",
  "resolve-cpp-templates",
- "resolve-syntax",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -4942,7 +4919,6 @@ version = "1.0.0"
 dependencies = [
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-csharp-scope",
  "resolve-csharp-visibility",
@@ -4952,6 +4928,7 @@ dependencies = [
  "resolve-receiver-words",
  "resolve-type-memo",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -4965,7 +4942,7 @@ dependencies = [
  "resolve-csharp-memo",
  "resolve-name-memo",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -4975,11 +4952,11 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-csharp-scope",
  "resolve-local-types",
  "resolve-name-memo",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5010,8 +4987,8 @@ dependencies = [
  "resolve-dart-lexer",
  "resolve-dart-memo",
  "resolve-language-fake",
- "resolve-syntax",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5032,6 +5009,7 @@ dependencies = [
  "resolve-receiver-patterns",
  "resolve-syntax",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5042,7 +5020,7 @@ version = "1.0.0"
 name = "resolve-dart-lexer"
 version = "1.0.0"
 dependencies = [
- "resolve-syntax",
+ "shared-text",
 ]
 
 [[package]]
@@ -5068,7 +5046,6 @@ dependencies = [
  "resolve-dart-lexer",
  "resolve-dart-memo",
  "resolve-name-memo",
- "resolve-syntax",
  "shared-model",
  "shared-text",
 ]
@@ -5095,8 +5072,8 @@ dependencies = [
  "resolve-rank",
  "resolve-receiver",
  "resolve-receiver-words",
- "resolve-syntax",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5139,7 +5116,8 @@ dependencies = [
 name = "resolve-driver"
 version = "1.0.0"
 dependencies = [
- "extract",
+ "extract-base",
+ "extract-language",
  "resolve-base-generics",
  "resolve-base-model",
  "resolve-base-resolver",
@@ -5246,13 +5224,13 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-call-syntax",
  "resolve-context-memory",
  "resolve-name-memo",
  "resolve-syntax",
  "resolve-visibility",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5316,7 +5294,8 @@ dependencies = [
  "resolve-framework-syntax",
  "resolve-scope-data",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -5330,7 +5309,7 @@ dependencies = [
  "resolve-framework-syntax",
  "resolve-scope-data",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -5340,6 +5319,7 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
+ "resolve-base-text",
 ]
 
 [[package]]
@@ -5356,9 +5336,9 @@ dependencies = [
  "resolve-framework-syntax",
  "resolve-framework-vue-router",
  "resolve-scope-data",
- "resolve-syntax",
  "serde_json",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5366,7 +5346,7 @@ name = "resolve-framework-object-literal"
 version = "1.0.0"
 dependencies = [
  "resolve-framework-syntax",
- "resolve-syntax",
+ "shared-text",
 ]
 
 [[package]]
@@ -5382,7 +5362,6 @@ name = "resolve-framework-route-table"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base-model",
  "resolve-framework-href",
  "shared-model",
 ]
@@ -5401,7 +5380,7 @@ dependencies = [
  "resolve-scope-data",
  "resolve-visibility",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -5415,11 +5394,10 @@ dependencies = [
  "resolve-framework-object-literal",
  "resolve-framework-syntax",
  "resolve-scope-data",
- "resolve-syntax",
  "resolve-visibility",
  "shared-model",
  "shared-text",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -5463,7 +5441,7 @@ dependencies = [
  "resolve-scope-data",
  "resolve-visibility",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -5514,9 +5492,9 @@ dependencies = [
  "resolve-framework-object-literal",
  "resolve-framework-route-table",
  "resolve-import-scope",
- "resolve-syntax",
  "shared-model",
- "strip-comments",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -5570,7 +5548,6 @@ name = "resolve-go-calls"
 version = "1.0.0"
 dependencies = [
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-go-memo",
  "resolve-go-packages",
@@ -5586,6 +5563,7 @@ dependencies = [
  "resolve-standard-methods",
  "shared-files",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5593,7 +5571,7 @@ name = "resolve-go-declarations"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base-text",
+ "shared-text",
 ]
 
 [[package]]
@@ -5601,6 +5579,7 @@ name = "resolve-go-implements"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "regex",
  "resolve-base-model",
@@ -5610,7 +5589,7 @@ dependencies = [
  "resolve-go-standard",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5630,7 +5609,7 @@ dependencies = [
  "resolve-base-model",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5639,12 +5618,12 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-language-fake",
  "resolve-module-walk",
  "shared-model",
- "strip-comments",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -5661,6 +5640,7 @@ dependencies = [
  "resolve-go-scope",
  "resolve-rank",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5669,8 +5649,8 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-go-declarations",
+ "shared-text",
 ]
 
 [[package]]
@@ -5700,9 +5680,9 @@ name = "resolve-go-syntax"
 version = "1.0.0"
 dependencies = [
  "regex",
- "resolve-base-text",
  "resolve-go-declarations",
  "resolve-go-scope",
+ "shared-text",
 ]
 
 [[package]]
@@ -5725,7 +5705,6 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-go-declarations",
  "resolve-go-memo",
@@ -5740,6 +5719,7 @@ dependencies = [
  "resolve-receiver-patterns",
  "resolve-syntax",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -5763,6 +5743,7 @@ name = "resolve-interface"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "regex",
  "resolve-base-cache",
@@ -5773,7 +5754,7 @@ dependencies = [
  "resolve-go-standard",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5793,6 +5774,7 @@ name = "resolve-javascript"
 version = "1.0.0"
 dependencies = [
  "regex",
+ "resolve-base-exports",
  "resolve-base-model",
  "resolve-base-resolver",
  "resolve-base-text",
@@ -5801,7 +5783,8 @@ dependencies = [
  "resolve-javascript",
  "resolve-written-receiver",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -5817,10 +5800,11 @@ dependencies = [
  "resolve-js-code-binds-name",
  "resolve-language-fake",
  "resolve-name-memo",
- "resolve-syntax",
  "resolve-written-receiver",
  "shared-model",
- "strip-comments",
+ "shared-text",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -5833,16 +5817,17 @@ dependencies = [
  "resolve-base-text",
  "resolve-context-memory",
  "resolve-framework-object-literal",
- "resolve-syntax",
  "shared-model",
- "strip-comments",
+ "shared-text",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
 name = "resolve-jsx-candidates"
 version = "1.0.0"
 dependencies = [
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5862,7 +5847,7 @@ dependencies = [
  "resolve-import-scope",
  "resolve-jsx-scopes",
  "resolve-react-components",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5873,15 +5858,15 @@ dependencies = [
  "resolve-base-model",
  "resolve-jsx-candidates",
  "resolve-jsx-syntax",
- "resolve-syntax",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
 name = "resolve-jsx-syntax"
 version = "1.0.0"
 dependencies = [
- "resolve-syntax",
+ "shared-text",
 ]
 
 [[package]]
@@ -5901,7 +5886,7 @@ dependencies = [
  "resolve-react-loaders",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -5963,7 +5948,8 @@ dependencies = [
  "resolve-js-code-binds-name",
  "resolve-written-receiver",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -5990,11 +5976,11 @@ dependencies = [
  "regex",
  "resolve-base-model",
  "resolve-base-paths-import",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-receiver-words",
  "shared-files",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6032,10 +6018,10 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-receiver-patterns",
  "resolve-run-scope",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6108,7 +6094,7 @@ dependencies = [
  "resolve-context-memory",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6123,9 +6109,9 @@ dependencies = [
  "resolve-csharp-memo",
  "resolve-dart-memo",
  "resolve-language-fake",
- "resolve-syntax",
  "resolve-type-memo",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6153,8 +6139,8 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6183,7 +6169,7 @@ dependencies = [
  "resolve-context-memory",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6234,6 +6220,7 @@ dependencies = [
  "resolve-pascal-routines",
  "resolve-pascal-units",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6252,6 +6239,7 @@ name = "resolve-paths"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-data",
  "refactor-units",
@@ -6260,7 +6248,6 @@ dependencies = [
  "resolve-base-modules",
  "resolve-base-packages",
  "resolve-base-paths",
- "resolve-base-paths-import",
  "resolve-context-memory",
  "resolve-rust-cargo",
  "resolve-rust-context",
@@ -6313,7 +6300,8 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-python",
+ "resolve-base-python-scope",
+ "resolve-base-python-text",
  "resolve-context-memory",
  "resolve-language-api",
  "resolve-local-types",
@@ -6341,15 +6329,16 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-paths-import",
+ "resolve-base-modules",
  "resolve-base-python",
+ "resolve-base-python-text",
  "resolve-call-syntax",
  "resolve-context-memory",
  "resolve-import-scope",
  "resolve-python-classes",
  "resolve-python-module-scope",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -6363,7 +6352,7 @@ dependencies = [
  "resolve-python-module-scope",
  "resolve-python-text",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -6373,12 +6362,12 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-paths-import",
- "resolve-base-python",
+ "resolve-base-modules",
+ "resolve-base-python-text",
  "resolve-name-memo",
  "resolve-python-fixtures",
  "shared-model",
- "strip-comments",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -6399,7 +6388,8 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-python",
+ "resolve-base-python-scope",
+ "resolve-base-python-text",
  "resolve-call-syntax",
  "resolve-context-memory",
  "resolve-python-builtins",
@@ -6414,7 +6404,7 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-model",
- "resolve-base-python",
+ "resolve-base-python-text",
  "resolve-python-globals",
  "shared-model",
 ]
@@ -6427,6 +6417,8 @@ dependencies = [
  "resolve-base-cache",
  "resolve-base-model",
  "resolve-base-python",
+ "resolve-base-python-scope",
+ "resolve-base-python-text",
  "resolve-import-scope",
  "shared-model",
 ]
@@ -6437,7 +6429,7 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-cache",
- "resolve-base-python",
+ "resolve-base-python-text",
 ]
 
 [[package]]
@@ -6474,10 +6466,11 @@ dependencies = [
  "resolve-base-cache",
  "resolve-base-model",
  "resolve-base-text",
+ "resolve-context-memory",
  "resolve-framework-object-literal",
- "resolve-syntax",
- "shared",
- "strip-comments",
+ "shared-model",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -6495,8 +6488,8 @@ dependencies = [
  "resolve-react-bindings",
  "resolve-react-loaders",
  "resolve-react-scopes",
- "shared",
- "strip-comments",
+ "shared-model",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -6505,12 +6498,14 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "resolve-base-model",
+ "resolve-base-text",
  "resolve-context-memory",
  "resolve-framework-object-literal",
  "resolve-react-bindings",
  "resolve-react-scopes",
- "shared",
- "strip-comments",
+ "shared-model",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -6518,10 +6513,11 @@ name = "resolve-react-scopes"
 version = "1.0.0"
 dependencies = [
  "regex",
+ "resolve-base-text",
  "resolve-framework-object-literal",
  "resolve-react-bindings",
- "resolve-syntax",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6563,7 +6559,7 @@ dependencies = [
  "resolve-chunk-queue",
  "resolve-merge-chunks",
  "resolve-store-results",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
@@ -6572,13 +6568,13 @@ version = "1.0.0"
 dependencies = [
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-language-api",
  "resolve-receiver",
  "resolve-receiver-words",
  "resolve-type-memo",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -6595,7 +6591,7 @@ dependencies = [
  "resolve-rust-blocks",
  "resolve-rust-tokens",
  "resolve-scope-data",
- "strip-comments",
+ "strip-comments-rust",
 ]
 
 [[package]]
@@ -6667,7 +6663,7 @@ dependencies = [
  "resolve-rust-uses",
  "resolve-scope-data",
  "shared-model",
- "strip-comments",
+ "strip-comments-rust",
 ]
 
 [[package]]
@@ -6766,7 +6762,7 @@ dependencies = [
 name = "resolve-rust-receivers"
 version = "1.0.0"
 dependencies = [
- "extract",
+ "extract-base",
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
@@ -6836,14 +6832,14 @@ dependencies = [
  "resolve-scope-data",
  "resolve-syntax",
  "shared-model",
- "strip-comments",
+ "strip-comments-rust",
 ]
 
 [[package]]
 name = "resolve-rust-tokens"
 version = "1.0.0"
 dependencies = [
- "strip-comments",
+ "strip-comments-rust",
 ]
 
 [[package]]
@@ -6954,6 +6950,7 @@ name = "resolve-store-driver"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "resolve-base-model",
  "resolve-base-resolver",
@@ -6971,6 +6968,7 @@ name = "resolve-store-parallel"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "resolve-base-resolver",
  "resolve-base-store",
  "resolve-chunk-queue",
@@ -6981,7 +6979,8 @@ dependencies = [
  "resolve-test-project",
  "rusqlite",
  "shared-model",
- "store",
+ "store-handle",
+ "store-location",
 ]
 
 [[package]]
@@ -7005,7 +7004,8 @@ dependencies = [
  "resolve-framework-sveltekit-router",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -7019,7 +7019,6 @@ dependencies = [
  "regex",
  "resolve-base-cache",
  "resolve-base-model",
- "resolve-base-text",
  "resolve-context-memory",
  "resolve-member-types",
  "resolve-objc-members",
@@ -7027,13 +7026,14 @@ dependencies = [
  "resolve-run-scope",
  "resolve-swift-builtins",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
 name = "resolve-swift-calls"
 version = "1.0.0"
 dependencies = [
- "extract",
+ "extract-base",
  "regex",
  "resolve-base-model",
  "resolve-context-memory",
@@ -7065,10 +7065,10 @@ dependencies = [
  "resolve-swift-calls",
  "resolve-swift-module",
  "resolve-swift-paths",
- "resolve-syntax",
  "resolve-type-memo",
  "resolve-visibility",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -7100,6 +7100,7 @@ dependencies = [
  "resolve-swift-paths",
  "resolve-type-memo",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -7117,6 +7118,7 @@ name = "resolve-synthesis"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "regex",
  "resolve-base-config",
@@ -7137,7 +7139,8 @@ dependencies = [
  "resolve-synthesis-graph",
  "resolve-test-project",
  "resolve-test-request",
- "shared",
+ "shared-files",
+ "shared-model",
 ]
 
 [[package]]
@@ -7145,6 +7148,7 @@ name = "resolve-synthesis-graph"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "graph-synthesis",
  "resolve-base-model",
@@ -7158,7 +7162,6 @@ name = "resolve-test-project"
 version = "1.0.0"
 dependencies = [
  "graph-data",
- "resolve-base-model",
  "shared-model",
 ]
 
@@ -7170,11 +7173,12 @@ dependencies = [
  "resolve-base-model",
  "resolve-context-memory",
  "resolve-framework-object-literal",
- "resolve-syntax",
  "resolve-synthesis-graph",
  "serde_json",
- "shared",
- "strip-comments",
+ "shared-files",
+ "shared-model",
+ "shared-text",
+ "strip-comments-languages",
 ]
 
 [[package]]
@@ -7243,6 +7247,7 @@ dependencies = [
  "resolve-vbnet-source",
  "resolve-vbnet-types",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -7339,9 +7344,10 @@ dependencies = [
  "resolve-call-syntax",
  "resolve-context-memory",
  "resolve-language-fake",
- "resolve-syntax",
  "shared-model",
- "strip-comments",
+ "shared-text",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -7429,23 +7435,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
-name = "search"
-version = "1.0.0"
-dependencies = [
- "search-bm25",
- "search-catalog",
- "search-paths",
- "search-query",
- "search-rank",
- "search-reader",
- "search-scoring",
- "search-segments",
- "search-sidecar",
- "search-text",
- "search-writer",
-]
-
-[[package]]
 name = "search-api"
 version = "1.0.0"
 dependencies = [
@@ -7467,6 +7456,7 @@ name = "search-catalog"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-memory",
  "name-segments",
  "search-fixture",
@@ -7475,6 +7465,7 @@ dependencies = [
  "search-segments",
  "search-text",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -7507,6 +7498,7 @@ version = "1.0.0"
 dependencies = [
  "regex",
  "search-text",
+ "shared-text",
 ]
 
 [[package]]
@@ -7523,8 +7515,8 @@ dependencies = [
 name = "search-query"
 version = "1.0.0"
 dependencies = [
- "search-text",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -7533,6 +7525,7 @@ version = "1.0.0"
 dependencies = [
  "fts-tokens",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "search-api",
  "search-bm25",
@@ -7580,6 +7573,7 @@ dependencies = [
  "search-text",
  "shared-files",
  "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -7711,16 +7705,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "server-core"
-version = "1.0.0"
-dependencies = [
- "server-core-allowlist",
- "server-core-projects",
- "server-core-wire",
- "session-focus",
-]
-
-[[package]]
 name = "server-core-allowlist"
 version = "1.0.0"
 dependencies = [
@@ -7783,9 +7767,11 @@ version = "1.0.0"
 dependencies = [
  "builder-protocol",
  "builder-registry",
+ "ccsrv-daemon",
  "ccsrv-ipc",
+ "ccsrv-relay",
  "cli-request-api",
- "host-lock",
+ "host-lock-rebuild",
  "index-data",
  "serde_json",
  "server-host-exchange",
@@ -7801,11 +7787,13 @@ version = "1.0.0"
 dependencies = [
  "ccsrv-daemon",
  "ccsrv-ipc",
+ "ccsrv-mcp",
  "project-fake",
  "server-core-projects",
  "server-core-tools",
  "server-host-housekeeping",
  "server-host-maintenance",
+ "server-host-proxy",
  "server-host-session",
  "server-host-transport",
  "server-savings",
@@ -7859,7 +7847,8 @@ version = "1.0.0"
 dependencies = [
  "ccsrv-daemon",
  "ccsrv-ipc",
- "host-lock",
+ "ccsrv-lock",
+ "ccsrv-relay",
  "libc",
  "server-host-proxy",
  "shared",
@@ -7911,7 +7900,9 @@ dependencies = [
  "builder-folder",
  "builder-protocol",
  "ccsrv-mcp",
- "host-lock",
+ "host-lock-index",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "index-data",
  "project-fake",
  "project-roots",
@@ -8040,12 +8031,6 @@ dependencies = [
 [[package]]
 name = "shared"
 version = "1.0.0"
-dependencies = [
- "shared-files",
- "shared-model",
- "shared-paths",
- "shared-text",
-]
 
 [[package]]
 name = "shared-files"
@@ -8073,6 +8058,7 @@ dependencies = [
  "kernel",
  "serde",
  "serde_json",
+ "shared-model",
 ]
 
 [[package]]
@@ -8233,31 +8219,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "store"
-version = "1.0.0"
-dependencies = [
- "graph-api",
- "graph-data",
- "graph-reader",
- "reference-data",
- "shared",
- "store-handle",
- "store-kit",
- "store-location",
- "store-overlay",
- "store-row",
- "store-schema",
- "store-types",
- "store-wal",
-]
-
-[[package]]
 name = "store-bm25"
 version = "1.0.0"
 dependencies = [
  "graph-data",
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8301,7 +8268,6 @@ dependencies = [
  "graph-data",
  "persistence-kit",
  "regex",
- "shared",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8318,6 +8284,7 @@ dependencies = [
  "persistence-kit",
  "rusqlite",
  "shared",
+ "shared-model",
  "store-bm25",
  "store-connection",
  "store-counts",
@@ -8372,6 +8339,8 @@ dependencies = [
  "persistence-kit",
  "rusqlite",
  "shared",
+ "shared-paths",
+ "shared-text",
  "store-connection",
  "store-kit",
  "store-schema",
@@ -8384,7 +8353,7 @@ dependencies = [
  "graph-api",
  "graph-data",
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-handle",
  "store-kit",
  "store-query",
@@ -8398,11 +8367,13 @@ version = "1.0.0"
 dependencies = [
  "graph-api",
  "graph-data",
+ "graph-reader",
  "graph-synthesis",
  "persistence-kit",
  "reference-data",
  "serde_json",
  "shared",
+ "shared-model",
  "store-bm25",
  "store-connection",
  "store-counts",
@@ -8430,7 +8401,7 @@ dependencies = [
  "graph-api",
  "graph-data",
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-handle",
  "store-kit",
  "store-parking",
@@ -8447,7 +8418,7 @@ dependencies = [
  "graph-data",
  "persistence-kit",
  "reference-data",
- "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8460,7 +8431,7 @@ version = "1.0.0"
 dependencies = [
  "graph-data",
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-kit",
  "store-row",
 ]
@@ -8473,7 +8444,7 @@ dependencies = [
  "persistence-kit",
  "serde",
  "serde_json",
- "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8486,7 +8457,7 @@ name = "store-resolve"
 version = "1.0.0"
 dependencies = [
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8531,7 +8502,7 @@ dependencies = [
  "graph-api",
  "graph-data",
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-handle",
  "store-kit",
  "store-query",
@@ -8550,6 +8521,7 @@ dependencies = [
  "persistence-kit",
  "serde_json",
  "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8569,7 +8541,7 @@ version = "1.0.0"
 dependencies = [
  "name-segments",
  "persistence-kit",
- "shared",
+ "shared-model",
  "store-connection",
  "store-kit",
  "store-query",
@@ -8581,6 +8553,7 @@ name = "store-wal"
 version = "1.0.0"
 dependencies = [
  "persistence-kit",
+ "shared-text",
  "store-kit",
 ]
 
@@ -8591,7 +8564,7 @@ dependencies = [
  "graph-data",
  "persistence-kit",
  "reference-data",
- "shared",
+ "shared-model",
  "store-bm25",
  "store-connection",
  "store-kit",
@@ -8618,15 +8591,6 @@ dependencies = [
  "unicode-bidi",
  "unicode-normalization",
  "unicode-properties",
-]
-
-[[package]]
-name = "strip-comments"
-version = "1.0.0"
-dependencies = [
- "strip-comments-languages",
- "strip-comments-rust",
- "strip-comments-strings",
 ]
 
 [[package]]
@@ -8740,6 +8704,7 @@ version = "1.0.0"
 dependencies = [
  "builder-protocol",
  "builder-registry",
+ "ccsrv-daemon",
  "ccsrv-ipc",
  "ccsrv-relay",
  "ccvcslib",
@@ -8756,19 +8721,20 @@ dependencies = [
  "cli-support-requests",
  "cli-support-server",
  "cli-support-terminal",
- "extract",
- "extract-base",
+ "extract-base-records",
+ "extract-language",
  "fts-tokens",
  "graph-data",
  "graph-lookup",
  "graph-reader",
  "graph-store",
  "graph-traversal",
- "host-lock",
+ "host-lock-index",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "index-build",
  "index-data",
  "index-engine",
- "index-git",
  "index-overlay",
  "index-project",
  "index-search",
@@ -8810,22 +8776,31 @@ dependencies = [
  "server-host-session",
  "shared",
  "shared-git",
+ "shared-model",
  "shared-paths",
+ "shared-text",
  "source-data",
  "source-files",
  "source-files-limits",
  "source-model",
- "store",
- "tool-explore",
- "tool-nav",
- "tool-node",
+ "store-handle",
+ "store-location",
+ "store-overlay",
+ "tool-explore-controller",
+ "tool-explore-retrieval",
+ "tool-nav-calls",
+ "tool-nav-impact",
+ "tool-node-handler",
  "tool-protocol",
- "tool-support",
+ "tool-support-folder",
  "tool-support-project",
  "vcs-worktree",
- "watch-sync",
+ "watch-sync-driver",
  "watch-sync-errors",
- "watcher",
+ "watch-sync-hooks",
+ "watch-sync-store",
+ "watcher-bursts",
+ "watcher-policy",
 ]
 
 [[package]]
@@ -8840,7 +8815,7 @@ dependencies = [
  "serde_json",
  "shared",
  "shared-model",
- "store",
+ "store-location",
  "tool-protocol",
  "tool-support-project",
 ]
@@ -8856,15 +8831,16 @@ dependencies = [
  "serde_json",
  "shared-model",
  "store-location",
+ "tool-support-edges",
 ]
 
 [[package]]
 name = "tessera-resolve"
 version = "1.0.0"
 dependencies = [
- "extract",
  "extract-base",
- "graph-api",
+ "extract-language",
+ "graph-data",
  "index-build",
  "index-engine",
  "index-project",
@@ -8907,12 +8883,14 @@ dependencies = [
  "shared",
  "shared-model",
  "source-model",
- "store",
- "tool-explore",
+ "store-handle",
+ "store-location",
+ "tool-explore-controller",
+ "tool-explore-registry",
  "tool-protocol",
  "tool-support-project",
  "tool-support-registry",
- "watcher",
+ "watcher-bursts",
 ]
 
 [[package]]
@@ -8932,10 +8910,12 @@ dependencies = [
  "ccvcslib",
  "cli-host-server",
  "cli-support-server",
- "extract-base",
+ "extract-base-records",
  "graph-api",
  "graph-data",
- "host-lock",
+ "host-lock-index",
+ "host-lock-rebuild",
+ "host-lock-writer",
  "index-build",
  "index-changes",
  "index-data",
@@ -8970,6 +8950,7 @@ dependencies = [
  "search-writer",
  "serde_json",
  "shared",
+ "shared-model",
  "source-data",
  "source-files",
  "source-model",
@@ -8982,8 +8963,14 @@ dependencies = [
  "vcs-fake",
  "vcs-steps",
  "vcs-worktree",
- "watch-sync",
- "watcher",
+ "watch-sync-driver",
+ "watch-sync-errors",
+ "watch-sync-hooks",
+ "watch-sync-store",
+ "watcher-bursts",
+ "watcher-policy",
+ "watcher-runtime",
+ "watcher-scope",
 ]
 
 [[package]]
@@ -8994,6 +8981,7 @@ dependencies = [
  "builder-seed",
  "ccvcslib",
  "cli-registry",
+ "graph-api",
  "graph-data",
  "graph-hierarchy",
  "graph-lookup",
@@ -9026,28 +9014,60 @@ dependencies = [
  "search-text",
  "search-writer",
  "serde_json",
- "server-core",
+ "server-core-allowlist",
+ "server-core-projects",
  "server-core-tools",
  "server-host-session",
  "shared",
  "shared-git",
+ "shared-model",
+ "shared-text",
  "source-data",
  "source-files",
  "source-files-limits",
  "source-model",
- "store",
- "tool-blast",
- "tool-explore",
- "tool-grep",
+ "store-handle",
+ "store-kit",
+ "store-location",
+ "store-overlay",
+ "tool-blast-handler",
+ "tool-blast-radius",
+ "tool-explore-controller",
+ "tool-explore-dedup",
+ "tool-explore-registry",
+ "tool-explore-retrieval",
+ "tool-explore-session",
+ "tool-grep-index",
  "tool-grep-query",
- "tool-nav",
- "tool-node",
- "tool-orphans",
+ "tool-nav-calls",
+ "tool-nav-files",
+ "tool-nav-impact",
+ "tool-nav-search",
+ "tool-node-details",
+ "tool-node-file",
+ "tool-node-handler",
+ "tool-orphans-freshness",
+ "tool-orphans-inline-check",
+ "tool-orphans-model",
+ "tool-orphans-orphaned-by",
+ "tool-orphans-parse",
+ "tool-orphans-reachable",
+ "tool-orphans-references",
  "tool-orphans-store",
  "tool-protocol",
- "tool-status",
- "tool-support",
+ "tool-status-report",
+ "tool-support-answers",
+ "tool-support-checkpoint",
+ "tool-support-diff",
+ "tool-support-edges",
+ "tool-support-focus",
+ "tool-support-folder",
+ "tool-support-lookup",
  "tool-support-project",
+ "tool-support-registry",
+ "tool-support-revision",
+ "tool-support-savings",
+ "tool-support-symbols",
 ]
 
 [[package]]
@@ -9121,22 +9141,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "tool-blast"
-version = "1.0.0"
-dependencies = [
- "tool-blast-handler",
- "tool-blast-radius",
- "tool-blast-render",
-]
-
-[[package]]
 name = "tool-blast-handler"
 version = "1.0.0"
 dependencies = [
  "blast-store-api",
  "blast-store-fake",
  "ccvcslib",
- "graph-api",
  "graph-data",
  "project-fake",
  "root-api",
@@ -9162,9 +9172,8 @@ version = "1.0.0"
 dependencies = [
  "blast-store-api",
  "blast-store-fake",
- "graph-api",
+ "graph-data",
  "regex",
- "search-text",
  "shared-text",
  "tool-blast-seeds",
  "tool-support-diff",
@@ -9180,7 +9189,7 @@ dependencies = [
  "serde_json",
  "shared",
  "tool-blast-radius",
- "tool-support",
+ "tool-support-diff",
 ]
 
 [[package]]
@@ -9189,9 +9198,9 @@ version = "1.0.0"
 dependencies = [
  "blast-store-api",
  "blast-store-fake",
- "graph-api",
+ "graph-data",
  "regex",
- "search-text",
+ "shared-text",
  "tool-support-diff",
 ]
 
@@ -9199,11 +9208,11 @@ dependencies = [
 name = "tool-changed"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "project-fake",
  "serde_json",
  "shared",
+ "shared-model",
  "tool-protocol",
  "tool-support-answers",
  "tool-support-arguments",
@@ -9213,32 +9222,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "tool-explore"
-version = "1.0.0"
-dependencies = [
- "tool-explore-context",
- "tool-explore-controller",
- "tool-explore-dedup",
- "tool-explore-diagnostics",
- "tool-explore-dynamic",
- "tool-explore-notes",
- "tool-explore-registry",
- "tool-explore-report",
- "tool-explore-retrieval",
- "tool-explore-session",
- "tool-explore-source",
-]
-
-[[package]]
 name = "tool-explore-adaptive"
 version = "1.0.0"
 dependencies = [
  "explore-render-fixtures",
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
  "search-text",
  "shared-model",
+ "shared-text",
  "tool-explore-budget",
  "tool-explore-flow",
  "tool-explore-notes",
@@ -9253,7 +9246,7 @@ name = "tool-explore-boundaries"
 version = "1.0.0"
 dependencies = [
  "explore-fixtures",
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
  "search-scoring",
@@ -9325,7 +9318,6 @@ name = "tool-explore-controller"
 version = "1.0.0"
 dependencies = [
  "explore-fixtures",
- "graph-api",
  "graph-data",
  "graph-reader",
  "project-fake",
@@ -9360,9 +9352,8 @@ version = "1.0.0"
 name = "tool-explore-dedup"
 version = "1.0.0"
 dependencies = [
- "graph-reader",
- "search-text",
  "shared-model",
+ "shared-text",
  "source-model",
  "tool-explore-session",
 ]
@@ -9409,9 +9400,10 @@ name = "tool-explore-dynamic"
 version = "1.0.0"
 dependencies = [
  "regex",
- "search",
- "shared",
- "strip-comments",
+ "search-text",
+ "shared-text",
+ "strip-comments-languages",
+ "strip-comments-strings",
 ]
 
 [[package]]
@@ -9419,7 +9411,7 @@ name = "tool-explore-flow"
 version = "1.0.0"
 dependencies = [
  "explore-fixtures",
- "graph-api",
+ "graph-data",
  "graph-reader",
  "graph-traversal",
  "project-fake",
@@ -9439,8 +9431,8 @@ name = "tool-explore-gather"
 version = "1.0.0"
 dependencies = [
  "explore-fixtures",
- "graph-api",
  "graph-copybooks",
+ "graph-data",
  "graph-reader",
  "graph-traversal",
  "project-fake",
@@ -9451,6 +9443,7 @@ dependencies = [
  "search-text",
  "shared-files",
  "shared-model",
+ "shared-text",
  "tool-explore-retrieval",
  "tool-explore-session",
  "tool-protocol",
@@ -9465,7 +9458,8 @@ version = "1.0.0"
 dependencies = [
  "kernel",
  "regex",
- "search",
+ "search-text",
+ "shared-text",
  "tree-sitter",
 ]
 
@@ -9474,7 +9468,7 @@ name = "tool-explore-narrative"
 version = "1.0.0"
 dependencies = [
  "explore-fixtures",
- "graph-api",
+ "graph-data",
  "graph-hierarchy",
  "graph-hops",
  "graph-reader",
@@ -9492,8 +9486,9 @@ dependencies = [
 name = "tool-explore-notes"
 version = "1.0.0"
 dependencies = [
- "search",
- "shared",
+ "search-text",
+ "shared-model",
+ "shared-text",
  "tool-explore-dedup",
  "tool-explore-session",
  "tool-explore-source",
@@ -9505,7 +9500,7 @@ name = "tool-explore-parts"
 version = "1.0.0"
 dependencies = [
  "explore-render-fixtures",
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
  "shared-model",
@@ -9522,7 +9517,7 @@ dependencies = [
 name = "tool-explore-rank"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "graph-lookup",
  "graph-reader",
  "graph-traversal",
@@ -9558,7 +9553,7 @@ name = "tool-explore-render"
 version = "1.0.0"
 dependencies = [
  "explore-render-fixtures",
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
  "search-text",
@@ -9591,8 +9586,8 @@ dependencies = [
 name = "tool-explore-retrieval"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-copybooks",
+ "graph-data",
  "graph-memory",
  "graph-reader",
  "graph-traversal",
@@ -9617,7 +9612,7 @@ dependencies = [
 name = "tool-explore-snapshot"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
  "shared-model",
@@ -9631,7 +9626,7 @@ dependencies = [
 name = "tool-explore-source"
 version = "1.0.0"
 dependencies = [
- "search",
+ "search-text",
  "tool-explore-session",
  "tool-support-text",
 ]
@@ -9641,8 +9636,8 @@ name = "tool-explore-summary"
 version = "1.0.0"
 dependencies = [
  "explore-render-fixtures",
- "graph-api",
  "graph-copybooks",
+ "graph-data",
  "graph-reader",
  "graph-traversal",
  "project-fake",
@@ -9660,15 +9655,6 @@ dependencies = [
  "tool-protocol",
  "tool-support-focus",
  "tool-support-folder",
-]
-
-[[package]]
-name = "tool-grep"
-version = "1.0.0"
-dependencies = [
- "tool-grep-handler",
- "tool-grep-index",
- "tool-grep-render",
 ]
 
 [[package]]
@@ -9693,6 +9679,7 @@ name = "tool-grep-index"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "project-fake",
  "serde_json",
  "shared",
@@ -9738,25 +9725,13 @@ dependencies = [
  "serde_json",
  "shared",
  "tool-grep-index",
- "tool-support",
-]
-
-[[package]]
-name = "tool-nav"
-version = "1.0.0"
-dependencies = [
- "tool-nav-calls",
- "tool-nav-files",
- "tool-nav-impact",
- "tool-nav-json",
- "tool-nav-search",
+ "tool-support-grep",
 ]
 
 [[package]]
 name = "tool-nav-calls"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "graph-lookup",
  "graph-sites",
@@ -9786,8 +9761,12 @@ dependencies = [
  "project-fake",
  "serde_json",
  "shared",
+ "shared-model",
+ "shared-text",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-folder",
  "tool-support-project",
 ]
 
@@ -9795,7 +9774,6 @@ dependencies = [
 name = "tool-nav-impact"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "graph-lookup",
  "graph-traversal",
@@ -9821,60 +9799,66 @@ version = "1.0.0"
 dependencies = [
  "graph-reader",
  "serde_json",
- "shared",
- "tool-support",
+ "shared-model",
+ "tool-support-arguments",
 ]
 
 [[package]]
 name = "tool-nav-search"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "graph-lookup",
  "project-fake",
- "search",
  "search-api",
  "serde_json",
- "shared",
+ "shared-model",
  "tool-protocol",
- "tool-support",
-]
-
-[[package]]
-name = "tool-node"
-version = "1.0.0"
-dependencies = [
- "tool-node-details",
- "tool-node-file",
- "tool-node-handler",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-focus",
+ "tool-support-registry",
+ "tool-support-savings",
+ "tool-support-state",
+ "tool-support-symbols",
 ]
 
 [[package]]
 name = "tool-node-details"
 version = "1.0.0"
 dependencies = [
- "graph",
+ "graph-hops",
+ "graph-sites",
+ "graph-traversal",
  "project-fake",
- "search",
  "search-api",
- "shared",
+ "search-text",
+ "shared-model",
  "tool-node-file",
  "tool-protocol",
- "tool-support",
+ "tool-support-lookup",
+ "tool-support-symbols",
+ "tool-support-text",
 ]
 
 [[package]]
 name = "tool-node-file"
 version = "1.0.0"
 dependencies = [
- "graph",
  "graph-reader",
  "project-fake",
- "search",
+ "search-text",
  "shared",
+ "shared-files",
+ "shared-model",
+ "shared-text",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-folder",
+ "tool-support-lookup",
+ "tool-support-state",
 ]
 
 [[package]]
@@ -9884,31 +9868,17 @@ dependencies = [
  "graph-data",
  "project-fake",
  "serde_json",
- "shared",
+ "shared-model",
  "tool-node-details",
  "tool-node-file",
  "tool-protocol",
- "tool-support",
-]
-
-[[package]]
-name = "tool-orphans"
-version = "1.0.0"
-dependencies = [
- "tool-orphans-find",
- "tool-orphans-freshness",
- "tool-orphans-handler",
- "tool-orphans-inline-check",
- "tool-orphans-mentions",
- "tool-orphans-model",
- "tool-orphans-orphaned-by",
- "tool-orphans-parse",
- "tool-orphans-reachable",
- "tool-orphans-references",
- "tool-orphans-render",
- "tool-orphans-report",
- "tool-orphans-rules",
- "tool-orphans-run",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-checkpoint",
+ "tool-support-lookup",
+ "tool-support-registry",
+ "tool-support-savings",
+ "tool-support-state",
 ]
 
 [[package]]
@@ -9965,7 +9935,6 @@ name = "tool-orphans-handler"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "graph-api",
  "graph-data",
  "project-fake",
  "serde_json",
@@ -9989,17 +9958,23 @@ dependencies = [
 name = "tool-orphans-inline-check"
 version = "1.0.0"
 dependencies = [
- "extract",
- "graph",
+ "extract-arg-side-effects",
+ "extract-inline-facts",
+ "graph-disk",
  "project-fake",
  "serde_json",
- "shared",
+ "shared-model",
  "tool-orphans-fake",
  "tool-orphans-model",
  "tool-orphans-references",
  "tool-orphans-verdict",
  "tool-protocol",
- "tool-support",
+ "tool-support-answers",
+ "tool-support-arguments",
+ "tool-support-completeness",
+ "tool-support-revision",
+ "tool-support-state",
+ "tool-support-xiu",
 ]
 
 [[package]]
@@ -10007,7 +9982,7 @@ name = "tool-orphans-io"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "graph-api",
+ "graph-data",
  "project-fake",
  "shared",
  "shared-model",
@@ -10041,7 +10016,7 @@ dependencies = [
 name = "tool-orphans-orphaned-by"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
  "serde_json",
@@ -10066,6 +10041,7 @@ name = "tool-orphans-parse"
 version = "1.0.0"
 dependencies = [
  "extract-base",
+ "extract-base-context",
  "source-files-limits",
  "source-model",
  "tree-sitter",
@@ -10075,7 +10051,7 @@ dependencies = [
 name = "tool-orphans-reachable"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "project-fake",
  "resolve-base-store",
  "resolve-paths",
@@ -10099,12 +10075,14 @@ dependencies = [
 name = "tool-orphans-references"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "project-fake",
  "serde_json",
  "shared-model",
  "shared-text",
- "strip-comments",
+ "strip-comments-languages",
+ "strip-comments-rust",
+ "strip-comments-strings",
  "tool-orphans-fake",
  "tool-orphans-graph",
  "tool-orphans-mentions",
@@ -10156,6 +10134,7 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "serde_json",
  "shared-model",
@@ -10181,10 +10160,12 @@ version = "1.0.0"
 dependencies = [
  "blast-store-api",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "reference-data",
  "serde_json",
  "shared-model",
+ "shared-text",
  "tool-orphans-model",
  "tool-support-edges",
 ]
@@ -10193,15 +10174,8 @@ dependencies = [
 name = "tool-orphans-verdict"
 version = "1.0.0"
 dependencies = [
- "extract",
-]
-
-[[package]]
-name = "tool-parse-check"
-version = "1.0.0"
-dependencies = [
- "tool-parse-check-paths",
- "tool-parse-check-syntax",
+ "extract-arg-side-effects",
+ "extract-inline-facts",
 ]
 
 [[package]]
@@ -10209,7 +10183,6 @@ name = "tool-parse-check-paths"
 version = "1.0.0"
 dependencies = [
  "extract-imports",
- "graph-api",
  "graph-data",
  "project-fake",
  "resolve-base-paths",
@@ -10276,23 +10249,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "tool-status"
-version = "1.0.0"
-dependencies = [
- "tool-status-report",
-]
-
-[[package]]
 name = "tool-status-facts"
 version = "1.0.0"
 dependencies = [
  "extract-base-records",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "index-status",
  "project-fake",
  "repo-state-freshness",
- "shared",
+ "shared-model",
  "source-data",
  "tool-protocol",
 ]
@@ -10315,31 +10282,6 @@ dependencies = [
  "tool-support-answers",
  "tool-support-arguments",
  "tool-support-text",
-]
-
-[[package]]
-name = "tool-support"
-version = "1.0.0"
-dependencies = [
- "tool-support-answers",
- "tool-support-arguments",
- "tool-support-checkpoint",
- "tool-support-completeness",
- "tool-support-diff",
- "tool-support-edges",
- "tool-support-focus",
- "tool-support-folder",
- "tool-support-grep",
- "tool-support-hits",
- "tool-support-lookup",
- "tool-support-pattern",
- "tool-support-registry",
- "tool-support-revision",
- "tool-support-savings",
- "tool-support-state",
- "tool-support-symbols",
- "tool-support-text",
- "tool-support-xiu",
 ]
 
 [[package]]
@@ -10380,7 +10322,6 @@ dependencies = [
  "project-fake",
  "serde_json",
  "sha2 0.10.9",
- "shared",
  "source-api",
  "source-data",
  "tool-protocol",
@@ -10392,11 +10333,11 @@ dependencies = [
 name = "tool-support-completeness"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "project-fake",
  "reference-data",
  "serde_json",
- "shared",
+ "shared-model",
  "tool-protocol",
  "tool-support-edges",
  "tool-support-folder",
@@ -10409,7 +10350,7 @@ version = "1.0.0"
 dependencies = [
  "ccvcslib",
  "regex",
- "search",
+ "shared-text",
  "vcs-fake",
  "vcs-steps",
 ]
@@ -10420,10 +10361,12 @@ version = "1.0.0"
 dependencies = [
  "blast-store-api",
  "graph-api",
+ "graph-data",
  "graph-memory",
  "regex",
  "serde_json",
- "shared",
+ "shared-model",
+ "shared-text",
 ]
 
 [[package]]
@@ -10431,11 +10374,10 @@ name = "tool-support-focus"
 version = "1.0.0"
 dependencies = [
  "ccvcslib",
- "graph-reader",
  "project-fake",
  "serde_json",
  "session-focus",
- "shared",
+ "shared-model",
  "tool-protocol",
  "vcs-worktree",
 ]
@@ -10450,7 +10392,7 @@ dependencies = [
  "graph-memory",
  "graph-reader",
  "project-fake",
- "shared",
+ "shared-model",
  "source-api",
  "source-memory",
  "source-model",
@@ -10463,10 +10405,11 @@ dependencies = [
 name = "tool-support-grep"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "graph-reader",
  "project-fake",
- "shared",
+ "shared-model",
+ "shared-text",
  "tool-protocol",
  "tool-support-focus",
  "tool-support-hits",
@@ -10478,7 +10421,7 @@ name = "tool-support-hits"
 version = "1.0.0"
 dependencies = [
  "regex",
- "tool-support-text",
+ "shared-text",
 ]
 
 [[package]]
@@ -10486,13 +10429,14 @@ name = "tool-support-lookup"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "graph-go",
  "graph-lookup",
  "graph-memory",
  "graph-reader",
  "project-fake",
  "search-api",
- "shared",
+ "shared-model",
  "tool-protocol",
  "tool-support-folder",
 ]
@@ -10535,12 +10479,17 @@ dependencies = [
  "server-core-allowlist",
  "server-core-projects",
  "shared",
+ "shared-files",
  "shared-git",
+ "shared-model",
  "shared-paths",
  "source-api",
  "source-data",
  "source-files",
- "store",
+ "store-handle",
+ "store-kit",
+ "store-location",
+ "store-overlay",
  "tool-protocol",
  "tool-support-segments",
 ]
@@ -10549,7 +10498,6 @@ dependencies = [
 name = "tool-support-registry"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "project-fake",
  "project-roots",
@@ -10557,6 +10505,7 @@ dependencies = [
  "root-api",
  "serde_json",
  "shared",
+ "shared-paths",
  "source-api",
  "tool-protocol",
  "tool-support-arguments",
@@ -10595,7 +10544,7 @@ dependencies = [
  "project-fake",
  "savings-fake",
  "serde_json",
- "shared",
+ "shared-model",
  "source-api",
  "source-memory",
  "tool-protocol",
@@ -10610,14 +10559,13 @@ version = "1.0.0"
 dependencies = [
  "search-api",
  "serde_json",
- "shared",
+ "shared-model",
 ]
 
 [[package]]
 name = "tool-support-state"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "graph-reader",
  "project-fake",
@@ -10633,14 +10581,14 @@ dependencies = [
 name = "tool-support-symbols"
 version = "1.0.0"
 dependencies = [
- "graph-api",
+ "graph-data",
  "graph-lookup",
  "graph-reader",
  "graph-sites",
  "graph-traversal",
  "project-fake",
  "serde_json",
- "shared",
+ "shared-model",
  "source-model",
  "tool-protocol",
  "tool-support-answers",
@@ -10656,9 +10604,6 @@ dependencies = [
 [[package]]
 name = "tool-support-text"
 version = "1.0.0"
-dependencies = [
- "search",
-]
 
 [[package]]
 name = "tool-support-xiu"
@@ -10675,16 +10620,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tool-suspects"
-version = "1.0.0"
-dependencies = [
- "tool-suspects-handler",
- "tool-suspects-rank",
- "tool-suspects-report",
- "tool-suspects-store",
-]
-
-[[package]]
 name = "tool-suspects-handler"
 version = "1.0.0"
 dependencies = [
@@ -10697,13 +10632,14 @@ dependencies = [
  "resolve-context-memory",
  "serde_json",
  "shared",
+ "shared-model",
+ "shared-text",
  "tool-protocol",
  "tool-support-answers",
  "tool-support-arguments",
  "tool-support-checkpoint",
  "tool-support-registry",
  "tool-support-state",
- "tool-support-text",
  "tool-suspects-rank",
  "tool-suspects-report",
  "tool-suspects-store",
@@ -10714,7 +10650,7 @@ name = "tool-suspects-rank"
 version = "1.0.0"
 dependencies = [
  "resolve-swift-module",
- "tool-support",
+ "tool-support-edges",
 ]
 
 [[package]]
@@ -10722,8 +10658,8 @@ name = "tool-suspects-report"
 version = "1.0.0"
 dependencies = [
  "serde_json",
- "shared",
- "tool-support",
+ "shared-text",
+ "tool-support-edges",
  "tool-suspects-rank",
 ]
 
@@ -10732,13 +10668,13 @@ name = "tool-suspects-store"
 version = "1.0.0"
 dependencies = [
  "graph-api",
+ "graph-data",
  "project-fake",
  "resolve-base-model",
  "resolve-context-memory",
  "resolve-rust-roots",
  "resolve-standard-methods",
  "serde_json",
- "shared",
  "shared-model",
  "tool-protocol",
  "tool-support-edges",
@@ -10749,7 +10685,6 @@ dependencies = [
 name = "tool-symbol"
 version = "1.0.0"
 dependencies = [
- "graph-api",
  "graph-data",
  "project-fake",
  "serde_json",
@@ -11130,18 +11065,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "watch-sync"
-version = "1.0.0"
-dependencies = [
- "watch-sync-driver",
- "watch-sync-errors",
- "watch-sync-hooks",
- "watch-sync-metadata",
- "watch-sync-schedule",
- "watch-sync-store",
-]
-
-[[package]]
 name = "watch-sync-driver"
 version = "1.0.0"
 dependencies = [
@@ -11219,17 +11142,6 @@ dependencies = [
  "store-handle",
  "watch-sync-errors",
  "watcher-bursts",
-]
-
-[[package]]
-name = "watcher"
-version = "1.0.0"
-dependencies = [
- "watcher-bursts",
- "watcher-events",
- "watcher-policy",
- "watcher-runtime",
- "watcher-scope",
 ]
 
 [[package]]

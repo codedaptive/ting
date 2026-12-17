@@ -5,7 +5,7 @@ use resolve_driver::ReferenceResolver;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::UnresolvedReference;
 use crate::ResolutionWriter;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 pub(crate) fn persist_batch(
     store: &ResolutionWriter<'_>,

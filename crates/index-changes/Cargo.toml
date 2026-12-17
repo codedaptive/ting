@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }
 source-api = { path = "../source-api" }

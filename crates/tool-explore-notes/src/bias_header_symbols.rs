@@ -1,6 +1,6 @@
 //! Elided definitions precede frequent filler names in a bounded file header.
 use crate::{ElidedSymbolRef, HeaderSymbols};
-use shared::locale_compare;
+use shared_text::locale_compare;
 pub fn bias_header_symbols(symbols: &[String], elided: &[ElidedSymbolRef], cap: usize) -> HeaderSymbols {
     let mut counts: Vec<(String, usize)> = Vec::new();
     for s in symbols {

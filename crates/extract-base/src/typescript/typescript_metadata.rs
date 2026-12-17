@@ -10,7 +10,7 @@ use ::shared_model::Visibility;
 use ::tree_sitter::Node;
 use crate::context::MetadataHooks;
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 impl MetadataHooks for TypeScriptExtractor {
     fn signature(&self, node: Node, source: &WalkSource<'_>) -> Option<String> {

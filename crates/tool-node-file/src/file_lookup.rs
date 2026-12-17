@@ -1,6 +1,6 @@
 //! `FileLookup`: what a `node` file argument resolved to.
 
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 
 /// What `resolve_indexed_file` returns.
 #[derive(Debug, Clone, PartialEq)]

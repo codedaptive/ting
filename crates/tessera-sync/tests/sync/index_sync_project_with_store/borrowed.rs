@@ -94,7 +94,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let full = ChangeSet { full_rescan: true, ..ChangeSet::default() };
         let first = sync_project_with_store(&root.path, &store, &mut search, &full, &options, &mut |_| {}, None).unwrap();
         assert_eq!(first.added, ["page.tmpl"]);
-        assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, ::shared::Language::Typescript);
+        assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, ::shared_model::Language::Typescript);
         assert!(store.file_by_path("a.rs").unwrap().is_none());
         let previous = fs::metadata(&config).unwrap().modified().unwrap();
         fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();

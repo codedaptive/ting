@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use shared::{EdgeKind, Node, NodeKind};
+use shared_model::{EdgeKind, Node, NodeKind};
 use graph_reader::contracts::rows as row;
 use project_fake::FakeProject;
 use tool_protocol::ProjectHandle;
@@ -20,11 +20,11 @@ fn answer(project: &FakeProject, side: NeighbourSide, args: Value) -> String {
 /// `run` is called by `main` and `serve` (through an import) and calls `helper` and `Shape::new`.
 fn project(label: &str) -> FakeProject {
     let nodes = [
-        row::node("run", NodeKind::Function, "run", "run", "src/cli.rs", shared::Language::Rust, 10),
-        row::node("main", NodeKind::Function, "main", "main", "src/main.rs", shared::Language::Rust, 3),
-        row::node("serve", NodeKind::Function, "serve", "serve", "src/serve.rs", shared::Language::Rust, 7),
-        row::node("helper", NodeKind::Function, "helper", "helper", "src/cli.rs", shared::Language::Rust, 30),
-        row::node("new", NodeKind::Method, "new", "new", "src/shape.rs", shared::Language::Rust, 2),
+        shared_model::fixtures::node("run", NodeKind::Function, "run", "run", "src/cli.rs", shared_model::Language::Rust, 10),
+        shared_model::fixtures::node("main", NodeKind::Function, "main", "main", "src/main.rs", shared_model::Language::Rust, 3),
+        shared_model::fixtures::node("serve", NodeKind::Function, "serve", "serve", "src/serve.rs", shared_model::Language::Rust, 7),
+        shared_model::fixtures::node("helper", NodeKind::Function, "helper", "helper", "src/cli.rs", shared_model::Language::Rust, 30),
+        shared_model::fixtures::node("new", NodeKind::Method, "new", "new", "src/shape.rs", shared_model::Language::Rust, 2),
     ];
     let edges = [
         row::edge("main", "run", EdgeKind::Calls, None),
@@ -74,10 +74,10 @@ fn several_definitions_get_a_section_each_and_file_narrows() {
     let nodes = [
         Node {
             qualified_name: "Outbox::insert".into(),
-            ..row::node("o", NodeKind::Method, "insert", "insert", "src/outbox.rs", shared::Language::Rust, 44)
+            ..shared_model::fixtures::node("o", NodeKind::Method, "insert", "insert", "src/outbox.rs", shared_model::Language::Rust, 44)
         },
-        Node { qualified_name: "Fed::insert".into(), ..row::node("f", NodeKind::Method, "insert", "insert", "src/fed.rs", shared::Language::Rust, 31) },
-        row::node("append", NodeKind::Method, "append", "append", "src/outbox.rs", shared::Language::Rust, 76),
+        Node { qualified_name: "Fed::insert".into(), ..shared_model::fixtures::node("f", NodeKind::Method, "insert", "insert", "src/fed.rs", shared_model::Language::Rust, 31) },
+        shared_model::fixtures::node("append", NodeKind::Method, "append", "append", "src/outbox.rs", shared_model::Language::Rust, 76),
     ];
     let edges = [row::edge("append", "o", EdgeKind::Calls, None)];
     let project = graph_project("neighbours-groups", &nodes, &edges);

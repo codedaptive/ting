@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::server_host_daemon::daemon::Daemon;
-use ::server_host_daemon::daemon::ServerPaths;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;
@@ -25,7 +25,7 @@ fn start_server(state: &Path) -> Daemon {
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(crate::echo::Echo));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, state).unwrap();
     Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap()
 }
 

@@ -1,6 +1,6 @@
 use std::fs;
 
-use shared::test_repo::{git, init_repo, TempDir};
+use shared::{test_repo::{git, init_repo}, test_support::TempDir};
 use ccvcslib::{GitVcs, PathContent, UncommittedPath, Vcs, VcsError};
 
 #[cfg(unix)]

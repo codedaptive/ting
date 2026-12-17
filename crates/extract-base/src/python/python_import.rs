@@ -3,7 +3,7 @@
 use ::tree_sitter::Node;
 use crate::context::{ImportHookOutcome, ImportInfo};
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// A `from <module> import ...` statement is handled as an import of its `module_name`, signed by the trimmed
 /// statement text. Every other statement (`import a, b`) is `Absent`, the fork's `return null`: the walker's common

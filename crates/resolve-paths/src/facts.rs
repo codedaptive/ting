@@ -1,4 +1,5 @@
-use graph_api::{GraphError, IndexRead};
+use graph_data::GraphError;
+use graph_api::IndexRead;
 use index_data::units::{FileFacts, FunctionFacts, Units};
 use shared_model::EdgeKind;
 use std::collections::BTreeMap;

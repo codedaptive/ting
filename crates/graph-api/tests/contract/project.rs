@@ -1,6 +1,6 @@
 use super::fixtures::{node, reference};
-use crate::{snapshot, stale_layer_states, FileWrites, GraphError, IndexCompletion, MetadataWrites,
-    ProjectGraph, ReferenceKey, ReferenceWrites, StoreBatch};
+use crate::{snapshot, stale_layer_states, FileWrites, MetadataWrites, ProjectGraph, ReferenceWrites};
+use graph_data::{GraphError, IndexCompletion, ReferenceKey, StoreBatch};
 use graph_data::status::*;
 use graph_data::{StateRead, STATE_READ_TRIES};
 

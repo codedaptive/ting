@@ -2,7 +2,7 @@ use cli_host_server::run_server_process;
 use ::cli_support_server::ServeEnv;
 use ::cli_support_server::ServeMode;
 use ::server_host_daemon::daemon::Daemon;
-use ::server_host_proxy::daemon::ServerPaths;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;

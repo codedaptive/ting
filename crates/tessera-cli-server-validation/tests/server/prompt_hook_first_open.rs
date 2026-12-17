@@ -14,7 +14,8 @@ use ccvcslib::GitVcs;
 use ::server_core_projects::projects::OpenProjects;
 use server_host_builder::BuilderOnDemand;
 use ::server_builder_api::ProjectBuilder;
-use ::server_host_daemon::daemon::{Daemon, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use serde_json::{json, Value};
 
@@ -35,7 +36,7 @@ pub(crate) fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_a
     let vcs = GitVcs::default();
     let built = build_project_index(
         &repo,
-        &::store::location::database_path(&repo),
+        &::store_location::database_path(&repo),
         &IndexOptions { git: Some(&vcs), threads: 1, ..Default::default() },
         Duration::ZERO,
         &mut |_| {},
@@ -53,7 +54,7 @@ pub(crate) fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_a
     let projects = OpenProjects::new(Arc::new(::tool_support_project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli_registry::tool_registry(), projects).with_builder(builder.clone());
-    let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
+    let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
     let mut writer = UnixStream::connect(&daemon.0.socket_path).unwrap();
     writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let mut reader = BufReader::new(writer.try_clone().unwrap());

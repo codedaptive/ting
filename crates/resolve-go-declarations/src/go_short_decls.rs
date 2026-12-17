@@ -8,7 +8,7 @@ use regex::Regex;
 use crate::add_go_decl::add_go_decl;
 use crate::go_capture::go_capture;
 use crate::go_window::go_window;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::is_go_type_keyword::is_go_type_keyword;
 use crate::go_decl::GoDecl;
 use crate::go_decl_kind::GoDeclKind;
@@ -45,9 +45,9 @@ pub fn go_short_decls(code: &str, decls: &mut HashMap<String, Vec<GoDecl>>) {
         let names = names_before(code.as_bytes(), i);
         let Some(&(_, first)) = names.last() else { continue };
         let lead = &code[code[..first].rfind('\n').map_or(0, |n| n + 1)..first];
-        let kind = if is_match(&HEADER, lead) {
+        let kind = if crate::matches_pattern(&HEADER, lead) {
             GoDeclKind::Header
-        } else if is_match(&CASE, lead) {
+        } else if crate::matches_pattern(&CASE, lead) {
             GoDeclKind::Case
         } else {
             GoDeclKind::Local
@@ -90,9 +90,6 @@ fn is_go_predeclared_call(name: &str) -> bool {
         )
 }
 
-fn is_match(pattern: &Option<Regex>, text: &str) -> bool {
-    pattern.as_ref().is_some_and(|re| re.is_match(text))
-}
 
 /// The identifiers of the comma list ending at `at`, read backwards as `(end, start)` pairs; the last is the
 /// leftmost. A list stops at a name that starts with a numeral or follows a `.` (fork lines 3454-3464).

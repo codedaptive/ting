@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 graph-synthesis = { path = "../graph-synthesis" }
 persistence-kit.workspace = true
 serde_json.workspace = true
-shared = { path = "../shared" }
 store-bm25 = { path = "../store-bm25" }
 store-connection = { path = "../store-connection" }
 store-counts = { path = "../store-counts" }
@@ -32,4 +32,6 @@ store-vocab = { path = "../store-vocab" }
 store-writes = { path = "../store-writes" }
 
 [dev-dependencies]
+graph-api = { path = "../graph-api", features = ["contracts"] }
+graph-reader = { path = "../graph-reader", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }

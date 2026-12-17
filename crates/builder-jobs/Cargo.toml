@@ -8,6 +8,10 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
+ccsrv-lock = { workspace = true }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+host-lock-writer = { path = "../host-lock-writer" }
 index-overlay = { path = "../index-overlay" }
 index-project = { path = "../index-project" }
 index-sync = { path = "../index-sync" }
@@ -30,8 +34,6 @@ builder-protocol = { path = "../builder-protocol" }
 builder-queue = { path = "../builder-queue" }
 builder-registry = { path = "../builder-registry" }
 builder-seed = { path = "../builder-seed" }
-host-lock = { path = "../host-lock" }
-search = { path = "../search" }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
 vcs-worktree = { path = "../vcs-worktree" }

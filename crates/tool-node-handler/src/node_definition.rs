@@ -2,9 +2,9 @@
 
 use serde_json::{json, Value};
 
-use ::tool_support::handlers::project_path_property::project_path_property;
-use ::tool_support::handlers::read_only_annotations::read_only_annotations;
-use ::tool_support::tokens_saved::TOKENS_SAVED_HELP;
+use ::tool_support_arguments::project_path_property::project_path_property;
+use ::tool_support_arguments::read_only_annotations::read_only_annotations;
+use ::tool_support_savings::TOKENS_SAVED_HELP;
 
 /// The fork's entry in its `tools` list, word for word but for the description's closing `TOKENS_SAVED_HELP`
 /// (server spec rule 29): name, description, the input schema (`symbol`, `includeCode`, `file`, `offset`, `limit`,

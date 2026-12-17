@@ -2,7 +2,7 @@
 //! extractKotlinReturnType). The grammar has no fields, so the type is the first `user_type` or `nullable_type`
 //! after `function_value_parameters`; an extension receiver's type sits before the parameters.
 
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;
 

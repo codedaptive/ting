@@ -14,7 +14,7 @@ use shared_model::ReferenceKind;
 fn is_cfml_bare_call(r: &UnresolvedRef) -> bool {
     matches!(r.language, Language::Cfml | Language::Cfscript)
         && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
-        && resolve_base_text::is_ascii_identifier(&r.reference_name)
+        && shared_text::is_ascii_identifier(&r.reference_name)
 }
 
 /// The CFML branch of the fork's `matchByExactName` filter (`name-matcher.ts:14590`): `None` when `r` is not a bare

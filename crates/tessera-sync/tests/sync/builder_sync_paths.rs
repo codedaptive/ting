@@ -10,7 +10,7 @@ use ::builder_process_client::{BuilderClient, BuilderClientOptions};
 use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_location::database_path;
 use ::store_handle::Store;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 
 use crate::builder_process_support::{
     builder_log, client_options, force_kill, index, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT,

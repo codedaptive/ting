@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use crate::remove_each::remove_each;
 use crate::remove_tracked::remove_tracked;
 use index_sync::SyncRun;
-use graph_api::StoreBatch;
-use graph_api::GraphError;
+use graph_data::StoreBatch;
+use graph_data::GraphError;
 use index_sync::SyncResult;
 
 /// Removes `paths` through `remove_each`, which keeps the per-file order: stop once the run is cancelled, mark

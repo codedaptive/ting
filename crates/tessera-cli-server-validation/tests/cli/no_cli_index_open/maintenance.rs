@@ -62,17 +62,17 @@ pub(super) fn check(server: &Server, fixture: &Repo, root: &Path, profile: &str,
 
     let db = root2.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
     let lock = root2.join(DEFAULT_INDEX_DIR).join("writer.pid");
-    let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(root2, &lock, "builder", None, || {
-        ::host_lock::writer::read_index_identity_at_database(&db)
+    let acquired = ::host_lock_writer::try_acquire_writer_lock_at_path_in(root2, &lock, "builder", None, || {
+        ::host_lock_index::read_index_identity_at_database(&db)
     }).unwrap();
-    assert!(matches!(acquired, ::host_lock::writer::WriterAcquire::Acquired { .. }), "{acquired:?}");
+    assert!(matches!(acquired, ::host_lock_writer::WriterAcquire::Acquired { .. }), "{acquired:?}");
     let refused = sandboxed(server, root2, profile2, &["uninit", "--force"], &env, None);
     let stderr = String::from_utf8_lossy(&refused.stderr);
     assert_eq!(refused.status.code(), Some(1), "uninit with writer: {stderr}");
     assert!(stderr.contains("Failed to uninitialize:"), "{stderr}");
     assert!(stderr.contains(&format!("writer lock held by PID {}", std::process::id())), "{stderr}");
     assert!(db.is_file(), "uninit removed the database while the writer held its lock");
-    ::host_lock::writer::release_writer_lock_at_path(&lock);
+    ::host_lock_writer::release_writer_lock_at_path(&lock);
 
     let uninit = sandboxed(server, root2, profile2, &["uninit", "--force"], &env, None);
     let stdout = String::from_utf8_lossy(&uninit.stdout);

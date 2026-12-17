@@ -1,6 +1,6 @@
 use blast_store_fake::node;
 use tool_blast_radius::{BlastReport, Impacted, Module};
-use tool_support::queries_shared::{ChangeStatus, ChangedFile};
+use tool_support_diff::{ChangeStatus, ChangedFile};
 
 pub fn changed(path: &str) -> ChangedFile {
     ChangedFile {

@@ -18,7 +18,8 @@ tool-support-focus = { path = "../tool-support-focus" }
 tool-support-lookup = { path = "../tool-support-lookup" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 graph-traversal = { path = "../graph-traversal" }
 project-fake = { path = "../project-fake" }

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
-use shared::Language;
+use shared_model::Language;
 use source_api::SourceAccess;
 
 use crate::{is_counted_source, jj_sparse_prefixes, paths_outside_prefixes, NotIndexedCounts};

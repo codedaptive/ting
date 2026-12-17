@@ -3,9 +3,9 @@
 use resolve_base_jvm::resolve_jvm_import;
 use crate::fixtures::{declaration, reference};
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use resolve_base_model::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 fn kotlin_file(namespace: &str) -> Vec<Node> {
     vec![

@@ -1,11 +1,11 @@
 //! `SearchIndex`: a real index and its search sidecar in a temp folder, searched through `search_nodes`.
 
 use ::shared::test_support::TempDir;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 use ::search_reader::SearchReader;
 use ::search_writer::SearchWriter;
 use ::search_catalog::NodeCatalog;
@@ -51,7 +51,7 @@ impl SearchIndex {
     /// them when `sidecar` (else the sidecar has no corpus and the search runs as the fork without FTS5).
     pub fn new(label: &str, nodes: &[Node], sidecar: bool) -> SearchIndex {
         let dir = TempDir::new(label);
-        let path = dir.join(::store::location::DATABASE_FILENAME);
+        let path = dir.join(::store_location::DATABASE_FILENAME);
         let writer = Store::open_writer(&path).expect("open the writer");
         for run in nodes.chunk_by(|a, b| a.file_path == b.file_path) {
             write(&writer, run);

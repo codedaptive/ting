@@ -1,5 +1,5 @@
 use builder_folder::{index_folder, lock_path_in};
-use host_lock::writer::REBUILD_LOCK_FILE;
+use host_lock_rebuild::REBUILD_LOCK_FILE;
 use ccvcslib::SiblingWorkingCopy;
 use repo_state_git::SiblingIndex;
 use std::path::Path;

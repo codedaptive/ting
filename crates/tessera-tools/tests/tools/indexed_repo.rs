@@ -8,13 +8,13 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use serde_json::Value;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::OpenProjects;
-use ::server_core::projects::ProjectOpener;
+use ::server_core_projects::projects::OpenProjects;
+use ::server_core_projects::projects::ProjectOpener;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 use super::{index_repo, IndexOptions, SearchWriter, tool_registry};
 use ::tool_support_project::open_indexed_project;
 use ::tool_support_project::IndexedProject;

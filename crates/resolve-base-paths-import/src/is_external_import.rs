@@ -5,7 +5,7 @@ use super::is_esm_language::is_esm_language;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_config::ProjectConfig;
 use resolve_base_packages::resolve_workspace_import;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Node built-ins an ES module imports bare, that no project file can be.
 const BUILTINS: &[&str] = &[

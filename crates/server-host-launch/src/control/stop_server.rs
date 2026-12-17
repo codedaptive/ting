@@ -4,12 +4,12 @@
 //! itself.
 
 use super::{probe_server_identity, StopOutcome, StopReport};
-use crate::daemon::is_older_release;
-use crate::daemon::ServerLock;
-use crate::daemon::ServerPaths;
-use ::host_lock::lockfile::is_process_alive;
-use ::host_lock::lockfile::remove_lock_if_unchanged;
-use ::host_lock::lockfile::snapshot_lock;
+use ccsrv_daemon::is_older_release;
+use ccsrv_daemon::ServerLock;
+use ccsrv_daemon::ServerPaths;
+use ::ccsrv_lock::lockfile::is_process_alive;
+use ::ccsrv_lock::lockfile::remove_lock_if_unchanged;
+use ::ccsrv_lock::lockfile::snapshot_lock;
 use std::time::{Duration, Instant};
 // Off unix there is no graceful stop signal: the process is ended outright.
 #[cfg(not(unix))]

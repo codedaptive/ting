@@ -8,12 +8,12 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 search-api = { path = "../search-api" }
 cli-host-frontload = { path = "../cli-host-frontload" }
 cli-host-prompts = { path = "../cli-host-prompts" }
 cli-host-text = { path = "../cli-host-text" }
 cli-support-terminal = { path = "../cli-support-terminal" }
-tool-support-text = { path = "../tool-support-text" }
 cli-hook-api = { path = "../cli-hook-api" }
 cli-nav-support = { path = "../cli-nav-support" }
 

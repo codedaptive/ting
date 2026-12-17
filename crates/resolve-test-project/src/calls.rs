@@ -1,6 +1,6 @@
 //! Each file calls a local helper and a missing function on every line.
 
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use crate::TempProject;
 use shared_model::{EdgeKind, FileRecord, Language, NodeKind, UnresolvedReference};
 use graph_data::StoreBatch;

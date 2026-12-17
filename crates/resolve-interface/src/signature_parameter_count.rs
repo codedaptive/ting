@@ -5,7 +5,7 @@ use crate::closing_bracket::closing_bracket;
 use crate::closing_quote::closing_quote;
 use crate::split_parameters::split_parameters;
 use crate::top_level_index::top_level_index;
-use ::shared::{Language, Node};
+use ::shared_model::{Language, Node};
 
 /// How many parameters `method` declares, read from its stored signature: `Object (String key)` in Java, the list
 /// last; `(key: String): Any?` in Kotlin and `(id: Long): Any` in Scala, the list first, where a Scala `: Int` takes

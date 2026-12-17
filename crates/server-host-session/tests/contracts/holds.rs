@@ -1,9 +1,10 @@
 use super::fixture::{assert_text, call, ensures, fresh, HANDLER_TEXT};
 use super::harness::Harness;
-use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
+use host_lock_index::writer_pid_path;
+use host_lock_rebuild::REBUILD_LOCK_FILE;
 use serde_json::{json, Value};
 use builder_protocol::EnsureOutcome;
-use shared::test_repo::{init_repo, TempDir};
+use shared::{test_repo::init_repo, test_support::TempDir};
 
 #[test]
 fn sessions_share_the_hold_until_it_is_lost_or_the_project_is_released() {

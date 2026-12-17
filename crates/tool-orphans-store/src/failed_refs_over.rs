@@ -1,9 +1,10 @@
 //! `failed_refs_over`: fork store.ts `failedRefsNamed`, the failed references naming a candidate, with their
 //! from-node's span.
 
-use graph_api::{ReferenceReads, GraphError};
+use graph_api::ReferenceReads;
+use graph_data::GraphError;
 
-use super::as_strs::as_strs;
+use shared_text::as_strs;
 use tool_orphans_model::FailedRef;
 
 /// Every failed unresolved reference whose name tail is one of `names`. The tail is the one the store parks the

@@ -3,7 +3,7 @@ use vcs_fake::Repository;
 use vcs_steps::Step;
 use repo_state_worktrees::{locate_repository, LocatedRepository};
 use shared_paths::canonical_path;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 
 #[test]
 fn a_linked_checkout_identifies_its_repository_even_with_a_different_record() {

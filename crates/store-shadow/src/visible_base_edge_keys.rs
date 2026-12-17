@@ -3,7 +3,7 @@ use crate::Stack;
 use graph_api::OverlayBase;
 use graph_data::EdgeKey;
 use graph_data::ReferenceKey;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeSet;
 use std::collections::HashSet;
 use std::sync::Arc;

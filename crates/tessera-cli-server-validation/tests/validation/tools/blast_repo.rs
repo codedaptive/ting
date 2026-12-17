@@ -4,8 +4,8 @@ use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 /// A folder with a git repository at `root`. Dropping it removes the folder (`_dir`, held only for that).
 pub struct BlastRepo {

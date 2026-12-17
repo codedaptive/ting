@@ -1,8 +1,8 @@
 use project_fake::Observed as FakeReads;
 use project_fake::{edge, node};
 use serde_json::json;
-use shared::EdgeKind;
-use graph_api::GraphError;
+use shared_model::EdgeKind;
+use graph_data::GraphError;
 use tool_suspects_rank::CandidateRow;
 use tool_suspects_store::candidate_rows;
 

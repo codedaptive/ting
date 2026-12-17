@@ -23,9 +23,9 @@ use crate::repo::Repo;
 use crate::settle_index::settle_index;
 use crate::catch_up_ends::catch_up_ends;
 use crate::wait_for_catch_up::wait_for_catch_up;
-use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
+use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{DATABASE_FILENAME};
+use ::store_location::DATABASE_FILENAME;
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::node;
 use ::tool_support_project::test_project::{file_record, TestProject};
@@ -51,7 +51,7 @@ fn explore_answer(project: &TestProject, max_files: Option<u32>) -> String {
     if let Some(max) = max_files {
         args["maxFiles"] = max.into();
     }
-    let result = ::tool_explore::handlers::explore::handle_explore(&project.open(), args.as_object().unwrap(), None);
+    let result = ::tool_explore_controller::handle_explore(&project.open(), args.as_object().unwrap(), None);
     assert!(!result.is_error, "{result:?}");
     format!("{}\n", result.content[0].text)
 }

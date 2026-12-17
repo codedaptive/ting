@@ -8,7 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-graph-api = { path = "../graph-api" }
+shared-text = { path = "../shared-text" }
+graph-data = { path = "../graph-data" }
 graph-copybooks = { path = "../graph-copybooks" }
 graph-traversal = { path = "../graph-traversal" }
 regex.workspace = true
@@ -25,6 +26,7 @@ tool-support-folder = { path = "../tool-support-folder" }
 tool-support-lookup = { path = "../tool-support-lookup" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 explore-fixtures = { path = "../explore-fixtures" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }

@@ -7,7 +7,7 @@ fn returns_the_context_of_a_node() {
     let g = graph_fixture(graph_memory::InMemoryGraph::new);
     let ctx = GraphQueryManager::new(&g).get_context("class:DerivedClass").unwrap();
     assert_eq!(ctx.focal.id, "class:DerivedClass");
-    let ids = |v: &[::shared::Node]| v.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
+    let ids = |v: &[::shared_model::Node]| v.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
     assert_eq!(ids(&ctx.ancestors), ["file:derived"]);
     assert_eq!(ctx.children.len(), 4);
     let inc: Vec<String> = ctx.incoming_refs.iter().map(|r| format!("{}<{}", r.edge.kind, r.node.id)).collect();

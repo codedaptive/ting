@@ -10,7 +10,7 @@ fn pascal_project(files: &[(&str, &str)]) -> (MemoryContext, Vec<UnresolvedRefer
     let mut ctx = MemoryContext::default();
     let mut refs = Vec::new();
     for (path, content) in files {
-        let found = ::extract::extract_language_source(path, content, Language::Pascal)
+        let found = ::extract_language::extract_language_source(path, content, Language::Pascal)
             .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         ctx.add_file(path, content);
         for node in found.nodes {

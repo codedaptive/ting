@@ -1,10 +1,14 @@
 //! `Daemon::start`.
 
 use server_host_housekeeping::DaemonHousekeeping;
-use super::{Daemon, DaemonStartError, ServerPaths, TingConnections, TING};
+use super::Daemon;
+use ccsrv_daemon::{DaemonStartError, ServerPaths};
+use server_host_transport::daemon::TingConnections;
+use server_host_proxy::daemon::TING;
 use crate::engine::Engine;
 use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
-use crate::http::{start_http_listener, TingHttp};
+use ccsrv_mcp::start_http_listener;
+use crate::http::TingHttp;
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core_projects::projects::spawn_idle_closer;
 use ccsrv_daemon::HostDaemon;

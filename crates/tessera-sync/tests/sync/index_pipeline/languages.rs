@@ -57,7 +57,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         assert!(record("app/Index.ets").errors.is_none());
         assert_eq!(code("src/broken.rs").as_deref(), Some("parse_error"));
         // app/Index.ets gives 3 nodes: its file, the `Index` struct and its `build` method. Extract's golden
-        // crates/extract/tests/extract/golden/arkts/entry__src__ohosTest__ets__testability__pages__Index.ets.json
+        // crates/extract-golden/tests/extract/golden/arkts/entry__src__ohosTest__ets__testability__pages__Index.ets.json
         // shows the same shapes.
         assert_eq!(
             (

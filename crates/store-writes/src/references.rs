@@ -4,7 +4,7 @@ use graph_data::ReferenceKey;
 use persistence_kit::RowStore;
 use persistence_kit::StorageError;
 use persistence_kit::TypedValue;
-use shared::Edge;
+use shared_model::Edge;
 use store_connection::Database;
 use store_kit::StoreError;
 use store_parking::reference_ids_in;

@@ -8,7 +8,7 @@ fn missing_and_repeated_paths_produce_no_records() {
 
 #[test]
 fn records_and_stale_paths_preserve_first_use_order() {
-    use graph_api::StoreBatch;
+    use graph_data::StoreBatch;
     use graph_reader::contracts::rows::file;
     use shared_model::Language;
     use tool_support_state::{stale_files, used_records};

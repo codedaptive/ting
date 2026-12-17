@@ -7,7 +7,7 @@
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ::store_handle::Store;
 
 use crate::support::write;

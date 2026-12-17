@@ -1,7 +1,7 @@
 use super::parse_refused::ParseRefused;
 use super::safe_integer::safe_integer;
 use serde_json::Value;
-use tool_support_text::trim_js_whitespace;
+use shared_text::trim_js_whitespace;
 
 /// A target limit: a positive safe integer (JSON number or digit string), or "all" in any case after JS
 /// `String.prototype.trim` (U+FEFF goes, U+0085 stays), which means no limit and gives `None`.

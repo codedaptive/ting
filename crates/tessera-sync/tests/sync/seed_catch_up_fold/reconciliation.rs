@@ -31,7 +31,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let before = store.file_by_path("one.rs").unwrap().unwrap();
         assert!(!store.nodes_by_file("one.rs").unwrap().is_empty());
         store.delete_file_rows("one.rs").unwrap();
-        let wiped = ::shared::FileRecord { node_count: 0, errors: None, ..before };
+        let wiped = ::shared_model::FileRecord { node_count: 0, errors: None, ..before };
         store.write_batch(&StoreBatch { files: &[wiped], ..StoreBatch::default() }).unwrap();
         write(&target, "edit.rs", "pub fn edited() {}\n");
         // A commit moves HEAD off the seeded revision, so the catch-up folds rather than syncing the whole tree.

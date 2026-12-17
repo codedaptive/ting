@@ -2,7 +2,7 @@ use serde_json::{json, Value};
 use tool_nav_calls::callers::handle_callers;
 use project_fake::node;
 use project_fake::FakeProject;
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 
 #[test]
 fn definitions_share_callers_but_keep_their_own_edges_and_limits() {

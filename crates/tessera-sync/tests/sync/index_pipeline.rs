@@ -8,9 +8,9 @@ use std::time::Duration;
 
 use ::source_data::ScanConfig;
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use ::store_handle::Store;
 use ::index_project::build_project_index;
 use ::index_build::index_repo;

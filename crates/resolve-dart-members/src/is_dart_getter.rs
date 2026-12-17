@@ -7,7 +7,7 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_text::is_js_word_char;
 use resolve_base_text::rust_byte_column;
 use shared_model::{Language, Node, NodeKind};
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// Whether the Dart method `n` is a getter, declared `get <name>`: a method its readers run (fork `isDartGetter`,
 /// `name-matcher.ts:6263-6275`). Read from its declaration line from its column (UTF-16 units, as the fork's string

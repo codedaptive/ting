@@ -8,7 +8,7 @@ use regex::Regex;
 use crate::add_go_decl::add_go_decl;
 use crate::go_capture::go_capture;
 use crate::go_window::go_window;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::skip_go_blanks::skip_go_blanks;
 use crate::go_decl::GoDecl;
 use crate::go_decl_kind::GoDeclKind;

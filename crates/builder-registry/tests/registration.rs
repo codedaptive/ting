@@ -1,7 +1,7 @@
 use builder_registry::*;
 use index_data::ProjectKind;
 use ccvcslib::{Vcs, VcsError};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use vcs_fake::Repository;
 use vcs_steps::Step;
 use std::{fs, io::ErrorKind, time::Duration};

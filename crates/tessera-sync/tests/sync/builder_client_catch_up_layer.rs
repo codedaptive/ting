@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use ::builder_protocol::CatchUpOutcome;
 use ::builder_process_client::BuilderClient;
-use ::watch_sync::WatchSyncError;
+use ::watch_sync_errors::WatchSyncError;
 
 /// The child validates the first request before it returns the supplied answer.
 fn answering(answer: &str) -> BuilderClient {

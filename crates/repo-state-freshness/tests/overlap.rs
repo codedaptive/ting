@@ -3,7 +3,7 @@ use repo_state_freshness::PendingChangeCounts;
 use shared::test_support::TempDir;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
-use store::Store;
+use store_handle::Store;
 
 #[test]
 fn a_zero_budget_joiner_inherits_the_first_scan_and_never_samples_its_own_clock() {

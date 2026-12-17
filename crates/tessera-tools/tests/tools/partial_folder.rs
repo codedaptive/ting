@@ -5,27 +5,28 @@ use std::sync::Arc;
 
 use ::cli_registry::tool_registry;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
-use ::shared::{Language, NodeKind};
-use ::store::location::database_path;
-use ::store::{Store, StoreBatch};
-use ::tool_explore::handlers::explore::handle_explore;
+use ::shared_model::{Language, NodeKind};
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
+use ::tool_explore_controller::handle_explore;
 use ::tool_grep_query::handle_grep;
-use ::tool_nav::handlers::callers::handle_callers::handle_callers;
-use ::tool_nav::handlers::files::{files_definition, handle_files};
-use ::tool_nav::handlers::impact::handle_impact::handle_impact;
-use ::tool_node::handlers::node::handle_file_view;
-use ::tool_support::folder::{
+use ::tool_nav_calls::callers::handle_callers::handle_callers;
+use ::tool_nav_files::files::{files_definition, handle_files};
+use ::tool_nav_impact::impact::handle_impact::handle_impact;
+use ::tool_node_file::handle_file_view;
+use ::tool_support_folder::{
     is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
     PARTIAL_INDEX_SIGN,
 };
-use ::tool_support::completeness::NotIndexedCounts;
+use ::tool_support_folder::NotIndexedCounts;
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::open_indexed_project;
 use ::tool_support_project::test_project::{file_record, TestProject};
-use ::tool_support::registry::project_tool::ProjectTool;
+use ::tool_support_registry::project_tool::ProjectTool;
 use serde_json::json;
 
 mod fixture;

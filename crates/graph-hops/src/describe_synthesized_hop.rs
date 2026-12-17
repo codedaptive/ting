@@ -2,8 +2,8 @@
 
 use serde_json::Value;
 
-use ::shared::Edge;
-use ::shared::Provenance;
+use ::shared_model::Edge;
+use ::shared_model::Provenance;
 
 use super::js_value::{js_string, js_truthy};
 use super::synthesized_hop::SynthesizedHop;

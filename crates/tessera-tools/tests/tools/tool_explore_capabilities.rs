@@ -7,12 +7,12 @@ use std::any::Any;
 use std::sync::Mutex;
 
 use serde_json::{json, Value};
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
 use ::tool_protocol::SessionCall;
 use ::tool_protocol::ToolCall;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::tool_explore::explore::session::ExploreSessionState;
+use ::tool_explore_session::ExploreSessionState;
 use ::cli_registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;

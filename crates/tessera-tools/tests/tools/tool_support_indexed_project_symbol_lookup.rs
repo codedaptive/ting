@@ -1,7 +1,7 @@
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use ::graph_lookup::SymbolLookupHost;
 
 use ::tool_support_project::test_project::{file_record, node, TestProject};

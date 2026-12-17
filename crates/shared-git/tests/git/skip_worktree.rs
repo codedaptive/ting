@@ -5,7 +5,7 @@
 //! a nested repository whatever its tag. Each fixture starts from `init_repo` (README.md and src/deep/sub/leaf.ts
 //! committed); expected lists are written out by hand.
 
-use shared::test_repo::{git, init_repo, TempDir};
+use shared::{test_repo::{git, init_repo}, test_support::TempDir};
 use ccvcslib::{GitVcs, Vcs};
 
 use shared::test_repo::{commit_all, git_out};

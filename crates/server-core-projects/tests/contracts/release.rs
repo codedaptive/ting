@@ -1,6 +1,6 @@
 use tool_protocol::Projects;
 use super::opener::{counting_opener, Counts};
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use server_core_projects::projects::OpenProjects;
 use std::sync::Arc;
 use std::time::Duration;

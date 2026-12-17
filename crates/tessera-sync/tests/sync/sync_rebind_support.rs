@@ -89,7 +89,7 @@ fn call_targets(store: &Store, callee: &str) -> Vec<String> {
     let targets = store.nodes_by_name(callee).unwrap();
     let ids: Vec<&str> = targets.iter().map(|n| n.id.as_str()).collect();
     let mut files: Vec<String> = Vec::new();
-    for edge in store.edges_into(&ids, &[::shared::EdgeKind::Calls]).unwrap() {
+    for edge in store.edges_into(&ids, &[::shared_model::EdgeKind::Calls]).unwrap() {
         let target = targets.iter().find(|n| n.id == edge.target).unwrap();
         files.push(target.file_path.clone());
     }

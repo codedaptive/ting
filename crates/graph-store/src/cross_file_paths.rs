@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
 
 use super::in_near_order::in_near_order;
 use super::store_graph::StoreGraph;

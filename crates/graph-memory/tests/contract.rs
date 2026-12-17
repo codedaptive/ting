@@ -22,7 +22,8 @@ fn commit_resolution() {
 
 #[test]
 fn zero_capacity_keeps_prior_edges_and_accepts_duplicates() {
-    use graph_api::{EdgeReads, FileWrites, GraphError, StoreBatch};
+    use graph_api::{EdgeReads, FileWrites};
+    use graph_data::{GraphError, StoreBatch};
     use shared_model::{Edge, EdgeKind};
     let graph = MemoryGraph::with_resolution_capacity(0);
     let edge = Edge {

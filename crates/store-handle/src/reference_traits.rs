@@ -5,10 +5,10 @@ use graph_api::ReferenceWrites;
 use graph_data::EdgeKey;
 use graph_data::GraphError;
 use graph_data::ReferenceKey;
-use shared::Language;
-use shared::Node;
-use shared::ReferenceKind;
-use shared::UnresolvedReference;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::ReferenceKind;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeSet;
 
 /// Each method calls the inherent method of the same name.

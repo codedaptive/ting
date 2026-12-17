@@ -114,7 +114,7 @@ pub(super) fn rit_queries_and_the_type_hierarchy_match_the_in_memory_graph() {
         );
     }
     assert_eq!(on_store.find_by_qualified_name("*area").len(), 3);
-    let in_render = |n: &::shared::Node| n.file_path == "src/render.rs";
+    let in_render = |n: &::shared_model::Node| n.file_path == "src/render.rs";
     for include_edges in [false, true] {
         assert_eq!(
             on_store.get_filtered_subgraph(&in_render, include_edges),

@@ -1,6 +1,6 @@
 use builder_holds::{BuilderServiceOptions, HoldKey, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::sync::Arc;
 
 fn fixture() -> Arc<ServiceShared> {

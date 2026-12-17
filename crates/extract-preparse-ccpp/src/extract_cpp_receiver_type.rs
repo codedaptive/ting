@@ -3,9 +3,9 @@
 
 use super::qualified_names::cpp_qualified_id_name;
 use super::qualified_names::find_declarator_qualified_id;
-use extract_base::text::js_trimmed;
+use shared_text::trim_js_whitespace as js_trimmed;
 use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;
 

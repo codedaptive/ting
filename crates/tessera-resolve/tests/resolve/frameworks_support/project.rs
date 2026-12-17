@@ -12,7 +12,7 @@
 //! recorded by name. This supplies batch-level prerequisite ordering, not dependency ordering within that first batch.
 
 use ::source_model::detect_language;
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::resolve_context_memory::MemoryContext;
 use ::resolve_driver::ReferenceResolver;
 use ::resolve_frameworks::extract_frameworks;

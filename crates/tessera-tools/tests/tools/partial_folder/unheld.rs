@@ -61,7 +61,7 @@ pub(super) fn zit_reachable_sparse_shape_follows_index_state() {
 
     let args = json!({"symbol":"alpha", "format":"json"});
     let result = ::cli_registry::tool_registry::orphans::answer(
-        ::tool_orphans::handlers::reachable::answer_reachable,
+        ::tool_orphans_reachable::answer_reachable,
         &p, args.as_object().unwrap(), None,
     );
     assert!(!result.is_error, "{:?}", result.content);
@@ -72,10 +72,10 @@ pub(super) fn zit_reachable_sparse_shape_follows_index_state() {
 pub(super) fn zit_reachable_keeps_a_pending_store_error() {
     let fixture = project(false);
     let p = fixture.open();
-    p.graph().record_error(::store::StoreError::ReadOnly);
+    p.graph().record_error(::store_kit::StoreError::ReadOnly);
     let args = json!({"symbol":"alpha", "format":"json"});
     let result = ::cli_registry::tool_registry::orphans::answer(
-        ::tool_orphans::handlers::reachable::answer_reachable,
+        ::tool_orphans_reachable::answer_reachable,
         &p, args.as_object().unwrap(), None,
     );
     assert!(result.is_error, "{}", result.content[0].text);
@@ -89,7 +89,7 @@ pub(super) fn zit_reachable_unheld_sparse() {
     let fixture = project(true);
     let args = json!({"symbol":"alpha", "format":"json"});
     let result = ::cli_registry::tool_registry::orphans::answer(
-        ::tool_orphans::handlers::reachable::answer_reachable,
+        ::tool_orphans_reachable::answer_reachable,
         &fixture.open(), args.as_object().unwrap(), None,
     );
     assert!(!result.is_error, "{:?}", result.content);

@@ -5,7 +5,7 @@ use std::io::Read;
 
 use graph_disk::path_within_root;
 
-use shared::go_package_clause;
+use shared_files::go_package_clause;
 use super::go_package_reader::GoPackageReader;
 
 /// Enough of a file to get past any license header and build tags.

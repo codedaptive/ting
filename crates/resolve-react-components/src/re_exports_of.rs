@@ -4,7 +4,7 @@
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_imports::extract_re_exports;
 use ::resolve_base_model::types::ReExport;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The re-exports of `file_path`, parsed in the barrel's own language: TypeScript for a JS-family file (`.d.ts`,
 /// `[cm]?tsx?`, `[cm]?jsx?`, `.ets`, any case), Python for `.py`, else `language`. None when the file cannot be read

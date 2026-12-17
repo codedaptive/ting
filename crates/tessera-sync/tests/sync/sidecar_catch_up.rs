@@ -11,7 +11,7 @@ use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use index_data::{IndexPhase, IndexProgress};
 use ::index_search::NoSearchSink;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::GitVcs;
 use ::search_sidecar::search_sidecar_path;
 use ::search_reader::SearchReader;

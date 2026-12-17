@@ -12,7 +12,7 @@ use ::resolve_store_driver::{resolve_store_references_with_progress, ParallelRes
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 use ::store_handle::Store;
 
 use super::{references_left, snapshot, swift_hierarchy, targets};

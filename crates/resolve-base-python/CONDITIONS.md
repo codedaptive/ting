@@ -1,0 +1,31 @@
+# resolve-base-python
+
+- is_python_from_import_module recognizes an import on the from line: tests/cases/is_python_from_import_module.rs::zut_from_import_detection_and_continuation
+- is_python_from_import_module follows continued imports and rejects unrelated references: tests/cases/is_python_from_import_module.rs::zut_from_import_detection_and_continuation
+- is_python_from_import_module follows at most three continuation lines: tests/cases/is_python_from_import_module.rs::continuations_stop_after_three_more_lines
+- python_function_module_alias rejects a module alias shadowed by an enclosing parameter: tests/cases/python_function_module_alias.rs::zut_stage3_enclosing_parameter_vetoes_inner_module_alias
+- python_function_module_alias returns the module of an aliased dotted import: tests/cases/python_function_module_alias.rs::zut_gap3_dotted_function_import_alias_returns_module
+- python_function_module_alias rejects an undotted local import: tests/cases/python_function_module_alias.rs::zut_gap3_undotted_function_import_is_not_alias
+- python_function_module_alias rejects aliases reassigned in the function: tests/cases/python_function_module_alias.rs::zut_gap3_assignment_in_same_function_disqualifies_alias
+- python_function_module_alias rejects a name imported from multiple modules: tests/cases/python_function_module_alias.rs::zut_gap3_multiple_imported_modules_disqualify_alias
+- python_import_module_path adds no separator after relative dots: tests/cases/python_import_module_path.rs::zut_dots_only_source_joins_without_a_dot
+- python_import_module_path aliased from import names the exported module: tests/cases/python_import_module_path.rs::zut_aliased_from_import_names_the_exported_module
+- python_import_module_path star exported name stands for the local name: tests/cases/python_import_module_path.rs::zut_star_exported_name_stands_for_the_local_name
+- python_imports_in_scope module scope filters disagreeing mappings: tests/cases/python_imports_in_scope.rs::zut_stage3_module_scope_filters_disagreeing_mappings
+- python_imports_in_scope local parameter removes only receiver mappings: tests/cases/python_imports_in_scope.rs::zut_gap3_local_parameter_removes_only_receiver_mappings
+- python_imports_in_scope shadowed dotted namespace head loses mapping: tests/cases/python_imports_in_scope.rs::zut_gap3_shadowed_dotted_namespace_head_loses_mapping
+- python_imports_in_scope global preserves module mapping: tests/cases/python_imports_in_scope.rs::zut_gap3_global_preserves_module_mapping
+- python_imports_in_scope function import keeps only matching binding: tests/cases/python_imports_in_scope.rs::zut_gap3_function_import_keeps_only_matching_binding
+- python_module_path returns the source unchanged for a namespace: tests/cases/python_module_path.rs::zut_namespace_import_names_its_source
+- python_module_path separates the source and imported name with a dot: tests/cases/python_module_path.rs::zut_named_source_joins_with_a_dot
+- python_module_path prefixes the imported name with a dot for an empty source: tests/cases/python_module_path.rs::zut_empty_source_joins_with_a_dot
+- python_receiver_binding ignores inline header statements and recognizes body assignments: tests/cases/python_receiver_binding.rs::zut_stage3_inline_header_body_is_not_a_scope_statement
+- python_receiver_binding treats conflicting imports as local: tests/cases/python_receiver_binding.rs::zut_stage3_disagreeing_function_imports_are_local
+- python_receiver_binding keeps the binding for repeated identical imports: tests/cases/python_receiver_binding.rs::zut_stage3_disagreeing_function_imports_are_local
+- python_receiver_binding uses module scope for unbound receivers: tests/cases/python_receiver_binding.rs::zut_gap3_unbound_receiver_reads_module
+- python_receiver_binding uses module scope after a global declaration: tests/cases/python_receiver_binding.rs::zut_gap3_global_receiver_reads_module
+- python_receiver_binding records the source and original name of a local from-import: tests/cases/python_receiver_binding.rs::zut_gap3_local_from_import_records_source_and_export
+- python_receiver_binding records the module behind a local namespace alias: tests/cases/python_receiver_binding.rs::zut_gap3_local_namespace_import_records_module
+- python_receiver_binding treats loop targets as local: tests/cases/python_receiver_binding.rs::zut_gap3_for_with_except_and_nested_def_bind_locally
+- python_receiver_binding treats context manager and exception aliases as local: tests/cases/python_receiver_binding.rs::zut_gap3_for_with_except_and_nested_def_bind_locally
+- python_receiver_binding treats nested definitions as local: tests/cases/python_receiver_binding.rs::zut_gap3_for_with_except_and_nested_def_bind_locally

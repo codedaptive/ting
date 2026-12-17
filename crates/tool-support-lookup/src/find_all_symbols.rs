@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use graph_go::GoPackageReader;
 use graph_lookup::{is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost};
 use tool_protocol::ProjectHandle;
-use shared::{Language, Node};
+use shared_model::{Language, Node};
 
 use crate::symbol_matches::SymbolMatches;
 

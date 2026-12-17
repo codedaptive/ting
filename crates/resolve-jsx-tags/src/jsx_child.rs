@@ -1,7 +1,7 @@
 //! `jsx_child`: the component a JSX tag names, among every node that shares the name (4fdda779
 //! callback-synthesizer.ts:2136-2198).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_import_scope::is_out_of_repo_import;
 use resolve_synthesis_graph::is_manual_mock_hidden_from;

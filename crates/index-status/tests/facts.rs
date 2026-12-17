@@ -1,7 +1,8 @@
 use index_git::INDEXED_WITH_EXTRACTION_VERSION_KEY;
 use index_status::*;
 use shared_model::{FileRecord, Language};
-use graph_api::{FileWrites, MetadataWrites, StoreBatch};
+use graph_api::{FileWrites, MetadataWrites};
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 
 #[test]

@@ -1,5 +1,6 @@
 use crate::fixture::catalog;
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use search_catalog::NodeCatalog;
 use search_fixture::Vocabulary;

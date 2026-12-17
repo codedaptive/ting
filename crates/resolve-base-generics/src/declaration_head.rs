@@ -1,6 +1,6 @@
 //! `declaration_head`: the text a declaration's type parameters are read from.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// How far past a declaration's first line its head can run: a parameter list may take a line per parameter.
 const HEAD_LINES: usize = 40;

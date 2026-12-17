@@ -40,11 +40,11 @@ pub(super) fn guidance_note_case(case: &str) {
     let result = match case {
         "explore" => {
             let args = serde_json::json!({"query": "alpha"});
-            ::tool_explore::handlers::explore::handle_explore(&project, args.as_object().unwrap(), None)
+            ::tool_explore_controller::handle_explore(&project, args.as_object().unwrap(), None)
         }
         "node" => {
             let args = serde_json::json!({"symbol": "alpha", "includeCode": true});
-            ::tool_node::handlers::node::handle_node(&project, args.as_object().unwrap(), None)
+            ::tool_node_handler::handle_node(&project, args.as_object().unwrap(), None)
         }
         _ => suspects_answer.unwrap(),
     };

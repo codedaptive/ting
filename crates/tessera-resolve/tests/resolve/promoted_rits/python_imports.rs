@@ -6,7 +6,7 @@ use super::fixture::Indexed;
 use ::index_engine::sync_paths;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 fn queuekit() -> Indexed {
     Indexed::new(

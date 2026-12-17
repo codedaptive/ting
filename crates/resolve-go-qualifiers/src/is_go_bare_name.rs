@@ -9,7 +9,7 @@ use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use crate::go_ref_line::go_ref_line;
 use crate::go_spells_bare::go_spells_bare;
-use resolve_base_text::is_ascii_identifier;
+use shared_text::is_ascii_identifier;
 use resolve_go_memo::GoMemo;
 use resolve_call_syntax::is_receiver_less_at;
 

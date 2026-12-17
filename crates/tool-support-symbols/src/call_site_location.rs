@@ -2,7 +2,7 @@
 
 use crate::line_suffix;
 use graph_sites::{call_site_lines, format_call_site_lines};
-use shared::{Edge, Node};
+use shared_model::{Edge, Node};
 
 // The fork caps each list entry at ten sites so busy callers stay compact.
 const MCP_CALL_SITES_SHOWN: usize = 10;

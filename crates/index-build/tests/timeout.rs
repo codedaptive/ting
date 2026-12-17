@@ -3,7 +3,7 @@ use index_search::NoSearchSink;
 use index_types::IndexOptions;
 use index_data::{IndexPhase, IndexProgress};
 use index_clock_memory::VirtualClock;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use shared_model::{ExtractionError, Severity};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;

@@ -1,8 +1,8 @@
 use super::fixtures::*;
 use crate::{
-    EdgeReads, FileWrites, IndexLayer, MetadataWrites, SearchTotals, SegmentVocabReads, StatsReads, StoreBatch,
-    SyncReads, SynthesisReplaceReport, SynthesisWrites,
+    EdgeReads, FileWrites, IndexLayer, MetadataWrites, SegmentVocabReads, StatsReads, SyncReads, SynthesisWrites,
 };
+use graph_data::{SearchTotals, StoreBatch, SynthesisReplaceReport};
 
 /// Check missing metadata, distinct names, and paging within a path set.
 pub fn sync_reads<G: SyncReads + FileWrites>(make: impl Fn() -> G) {

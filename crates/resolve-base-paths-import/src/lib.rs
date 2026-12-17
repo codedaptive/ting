@@ -28,5 +28,3 @@ pub use is_esm_language::is_esm_language;
 pub use is_external_import::is_external_import;
 pub use lua_require_file::lua_require_file;
 pub use resolve_import_path::resolve_import_path;
-
-pub use resolve_base_modules::*;

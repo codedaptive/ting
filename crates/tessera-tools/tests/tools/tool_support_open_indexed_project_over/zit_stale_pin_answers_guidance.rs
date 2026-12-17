@@ -24,16 +24,16 @@ fn check(case: &str) {
     let handle = open_indexed_project_over(&overlay.path, &[base.root().to_path_buf()]).unwrap();
     let result = handle.answer(|project| {
         match case {
-            "callers-text" => tool_nav::handlers::callers::handle_callers::handle_callers(
+            "callers-text" => tool_nav_calls::callers::handle_callers::handle_callers(
                 project, json!({"symbol":"Target"}).as_object().unwrap(), None,
             ),
-            "callers-json" => tool_nav::handlers::callers::handle_callers::handle_callers(
+            "callers-json" => tool_nav_calls::callers::handle_callers::handle_callers(
                 project, json!({"symbol":"Target","format":"json"}).as_object().unwrap(), None,
             ),
-            "explore-text" => tool_explore::handlers::explore::handle_explore::handle_explore(
+            "explore-text" => tool_explore_controller::handle_explore::handle_explore(
                 project, json!({"query":"Target"}).as_object().unwrap(), None,
             ),
-            "impact-text" => tool_nav::handlers::impact::handle_impact::handle_impact(
+            "impact-text" => tool_nav_impact::impact::handle_impact::handle_impact(
                 project, json!({"symbol":"Target"}).as_object().unwrap(), None,
             ),
             "orphans-json" => cli_registry::tool_registry::orphans::handle_orphans(

@@ -2,7 +2,7 @@
 
 use serde_json::{json, Map, Value};
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// `name`, `kind`, `filePath`, `startLine`: the CLI's compact node, keys in that order.
 pub fn cli_node(node: &Node) -> Map<String, Value> {

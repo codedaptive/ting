@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use ::shared::Edge;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 
 use graph_data::StoreBatch;
 use store_handle::Store;

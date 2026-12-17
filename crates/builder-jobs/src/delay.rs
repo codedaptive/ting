@@ -9,7 +9,7 @@ const TIMEOUT_MAX_MS: f64 = 2_147_483_647.0;
 /// `TIMEOUT_MAX` or below 1 fires after 1 ms, as Node's `Timeout` makes it; any other is truncated to whole
 /// milliseconds, as Node's timer list files it (`insert`: `MathTrunc(msecs)`).
 pub(crate) fn cold_build_delay(raw: Option<&str>) -> Option<Duration> {
-    let ms = js_number(raw?.trim())?;
+    let ms = shared_text::parse_numeric_literal(raw?.trim())?;
     if !ms.is_finite() || ms <= 0.0 {
         return None;
     }
@@ -17,28 +17,6 @@ pub(crate) fn cold_build_delay(raw: Option<&str>) -> Option<Duration> {
         return Some(Duration::from_millis(1));
     }
     Some(Duration::from_millis(ms.trunc() as u64))
-}
-
-/// JS `Number` of a trimmed string, for the values that can wait: blank is none (Number reads it as 0, no wait
-/// either); the `0x`, `0o` and `0b` unsigned integer prefixes are read as JS reads them; anything else as a decimal
-/// float.
-fn js_number(text: &str) -> Option<f64> {
-    if text.is_empty() {
-        return None;
-    }
-    let radix = match text.get(..2) {
-        Some("0x" | "0X") => 16,
-        Some("0o" | "0O") => 8,
-        Some("0b" | "0B") => 2,
-        _ => return text.parse().ok(),
-    };
-    let digits = &text[2..];
-    if digits.is_empty() {
-        return None;
-    }
-    digits
-        .chars()
-        .try_fold(0.0, |value: f64, c| c.to_digit(radix).map(|digit| value * f64::from(radix) + f64::from(digit)))
 }
 
 /// Waits `delay` on the service's condition, returning at once if the service is stopping or as soon as it starts

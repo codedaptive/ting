@@ -7,7 +7,7 @@ use crate::reattach_edges::reattach_edges;
 use crate::replacement_report::ReplacementReport;
 use graph_api::EdgeReads;
 use graph_api::NodeReads;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use index_extract::FileBundle;
 
 /// The fork's `storeExtractionResult` for a file a sync extracted again, before the write: reads the edges other

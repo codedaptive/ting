@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 index-pool-api = { path = "../index-pool-api" }
 index-time = { path = "../index-time" }
 extract-base = { path = "../extract-base" }

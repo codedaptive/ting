@@ -20,7 +20,7 @@ fn torture_files_extract_with_crlf_line_endings() {
         r.nodes.iter().map(|n| format!("{:?} {} {}:{}-{}", n.kind, n.qualified_name, n.start_line, n.start_column, n.end_line)).collect()
     };
     for (language, fixture) in PREPARSE_CASES {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures").join(fixture);
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract/fixtures").join(fixture);
         let crlf = std::fs::read_to_string(path).expect("fixture").replace("\r\n", "\n").replace('\n', "\r\n");
         let lf = extract_case(language, fixture).1;
         let result = extract_file(fixture, &crlf, language).unwrap_or_else(|e| panic!("{fixture} (crlf): {e}"));

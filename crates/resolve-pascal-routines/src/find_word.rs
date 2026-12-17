@@ -16,6 +16,4 @@ pub fn find_word(text: &str, lower: &str, from: usize) -> Option<usize> {
     })
 }
 
-fn is_word_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_'
-}
+use shared_text::is_word_byte;

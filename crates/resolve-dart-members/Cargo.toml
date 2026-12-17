@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-text = { path = "../resolve-base-text" }
@@ -22,7 +23,6 @@ resolve-name-memo = { path = "../resolve-name-memo" }
 resolve-rank = { path = "../resolve-rank" }
 resolve-receiver = { path = "../resolve-receiver" }
 resolve-receiver-words = { path = "../resolve-receiver-words" }
-resolve-syntax = { path = "../resolve-syntax" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]

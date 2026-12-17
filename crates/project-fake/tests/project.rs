@@ -1,4 +1,4 @@
-use graph_api::{IndexCompletion, StoreBatch};
+use graph_data::{IndexCompletion, StoreBatch};
 use graph_data::status::INDEX_INCOMPLETE_KEY;
 use shared_model::Language;
 use std::path::Path;

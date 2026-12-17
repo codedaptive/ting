@@ -1,9 +1,9 @@
 //! The batched edge read of one hierarchy level, and the entry an edge makes.
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::Provenance;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::Provenance;
 use graph_reader::GraphReader;
 
 use super::hierarchy_edge_kinds::HIERARCHY_EDGE_KINDS;

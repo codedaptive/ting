@@ -9,7 +9,8 @@ use crate::is_esm_family::is_esm_family;
 use resolve_name_memo::ExactNameMemo;
 use resolve_base_model::context::ResolutionContext;
 use shared_model::Node;
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// Whether `n` is in an ESM-family file that is a module exporting nothing (fork `isSealedModule`,
 /// `name-matcher.ts:1961-2015`): no node of the file is exported, the source holds an `import` statement in code, and

@@ -6,7 +6,7 @@ use ::shared_model::NodeKind;
 use ::tree_sitter::Node;
 use extract_base_context::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use std::borrow::Cow;
 
 impl LanguageHooks for SwiftExtractor {

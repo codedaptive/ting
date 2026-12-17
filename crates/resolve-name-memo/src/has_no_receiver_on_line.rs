@@ -1,6 +1,6 @@
 //! `has_no_receiver_on_line`: whether a bare reference has no receiver where it is written.
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use crate::ExactNameMemo;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_text::is_js_word_char;

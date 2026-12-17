@@ -8,7 +8,7 @@ pub(super) fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     std::fs::create_dir_all(f.state()).unwrap();
     // The "older server": a process to stop, and a socket answering with a hello naming it and an old version.
     // The socket a server of this state dir binds first (a temp-dir path when the state dir's is too long).
-    let paths = ::server_host_daemon::daemon::ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &f.state()).unwrap();
+    let paths = ::ccsrv_daemon::ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &f.state()).unwrap();
     let socket = paths.sockets[0].clone();
     let _ = std::fs::remove_file(&socket);
     let listener = UnixListener::bind(&socket).unwrap();
@@ -17,7 +17,8 @@ pub(super) fn validation_a_launcher_replaces_a_server_of_an_older_release() {
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let Ok(mut stream) = stream else { return };
-            use server_host_daemon::daemon::{ServerHello, TING};
+            use ccsrv_daemon::ServerHello;
+            use server_host_proxy::daemon::TING;
             let hello = ServerHello {
                 version: "0.0.1".into(), pid: old_pid, socket_path: String::new(), protocol: 1,
             }.to_line(&TING);

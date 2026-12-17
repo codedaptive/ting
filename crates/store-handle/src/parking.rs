@@ -1,8 +1,8 @@
 use crate::Store;
 use graph_api::ReferenceWrites;
 use graph_data::ReferenceKey;
-use shared::Language;
-use shared::UnresolvedReference;
+use shared_model::Language;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeSet;
 use store_kit::StoreError;
 

@@ -1,6 +1,6 @@
 //! Python text split at its top-level commas.
 
-use crate::text::python_bracket_depth;
+use resolve_base_python_text::python_bracket_depth;
 
 /// `text` split at its commas outside any bracket (fork `pythonTopLevelParts`, name-matcher.ts:895-910); a closing
 /// bracket never takes the depth below zero. Always at least one part.

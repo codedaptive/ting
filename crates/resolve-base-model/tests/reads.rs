@@ -60,6 +60,7 @@ fn new_resolution_preserves_inputs_and_starts_without_overrides() {
 #[test]
 fn fixture_source_positions_and_declarations_are_file_specific() {
     use resolve_base_model::test_support::*;
+    use shared_model::fixtures::node;
     use resolve_context_memory::context_of;
     use shared_model::{EdgeKind, Language, NodeKind};
     let make = |file| node(file, NodeKind::Function, "run", "run", file, Language::Rust, 1);

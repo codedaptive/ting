@@ -1,5 +1,5 @@
 use project_fake::{edge, node, FakeProject};
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use tool_protocol::ToolResult;
 use serde_json::{json, Value};
 use tool_suspects_handler::handlers::suspects::handle_suspects;
@@ -91,5 +91,5 @@ fn checked_arguments_select_the_report_and_propagate_read_errors() {
     assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), json!({"version":1, "suspects":[]}));
     reads.fail_edges = true;
     assert!(matches!(run_suspects(&reads, &context, &args),
-        Err(graph_api::GraphError::Backend(message)) if message == "edge-error"));
+        Err(graph_data::GraphError::Backend(message)) if message == "edge-error"));
 }

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-text = { path = "../resolve-base-text" }

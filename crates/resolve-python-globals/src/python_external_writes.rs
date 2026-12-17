@@ -5,8 +5,8 @@ use std::sync::LazyLock;
 use ::regex::Regex;
 use resolve_base_cache::cached_regex::cached_regex;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::is_python_word_char;
-use resolve_base_python::module_scope::{
+use resolve_base_python_text::is_python_word_char;
+use resolve_base_python_scope::{
     python_assignment, python_main_block_lines, python_member_lines, python_statement_starts,
     PythonAssignmentParts,
 };

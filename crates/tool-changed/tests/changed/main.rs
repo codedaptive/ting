@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use ::tool_protocol::{PathsSync, RefusalReason, RefusedPath};
 use ::tool_protocol::{FreshSync, FreshSyncError};
-use ::shared::{FileRecord, Language};
+use ::shared_model::{FileRecord, Language};
 use serde_json::{json, Value};
 
 use crate::changed_repo::IndexedRepo;
@@ -50,7 +50,7 @@ impl FreshSync for WritingFreshSync<'_> {
             generated: Some(false),
         };
         assert_eq!(root, self.1.root);
-        assert!(self.1.finish(&graph_api::StoreBatch { files: &[record], ..Default::default() }));
+        assert!(self.1.finish(&graph_data::StoreBatch { files: &[record], ..Default::default() }));
         Ok(PathsSync { accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1 })
     }
 }

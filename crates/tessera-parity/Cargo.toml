@@ -10,8 +10,8 @@ parity-process-fake = { path = "../parity-process-fake" }
 libc.workspace = true
 regex.workspace = true
 serde_json.workspace = true
-# The production candidate predicate imports EdgeKind through the shared facade.
-shared = { package = "shared-model", path = "../shared-model" }
+shared-model = { path = "../shared-model" }
+tool-support-edges = { path = "../tool-support-edges" }
 store-location = { path = "../store-location" }
 
 [features]

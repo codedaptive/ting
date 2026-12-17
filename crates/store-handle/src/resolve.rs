@@ -1,9 +1,9 @@
 use crate::Store;
 use graph_api::ReferenceWrites;
 use graph_data::EdgeKey;
-use shared::Edge;
-use shared::Language;
-use shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::Language;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 use store_types::ResolutionEdge;
 use graph_data::ResolveBatchReport;

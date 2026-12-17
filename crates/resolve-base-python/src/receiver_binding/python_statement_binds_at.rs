@@ -7,8 +7,8 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
 
 use super::python_param_names;
-use crate::text::{python_blank_string_contents, python_target_binds};
-use crate::module_scope::{python_member_lines, python_statement_starts};
+use resolve_base_python_text::{python_blank_string_contents, python_target_binds};
+use resolve_base_python_scope::{python_member_lines, python_statement_starts};
 
 // The fork's patterns (name-matcher.ts:1000-1055), JavaScript's ASCII `\b` as `(?-u:\b)`.
 static LAMBDA_OR_FOR: LazyLock<Option<Regex>> =

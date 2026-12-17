@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::go_declaration_text::go_declaration_text;
 

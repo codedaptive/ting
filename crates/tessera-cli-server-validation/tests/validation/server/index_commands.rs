@@ -18,8 +18,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{database_path, DATABASE_FILENAME};
-use ::store::Store;
+use ::store_location::{database_path, DATABASE_FILENAME};
+use ::store_handle::Store;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 struct Project(PathBuf, std::time::SystemTime);

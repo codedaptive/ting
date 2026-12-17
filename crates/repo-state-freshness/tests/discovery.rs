@@ -7,7 +7,8 @@ use source_data::ScanConfig;
 use source_model::MPEG_TS_SNIFF_BYTES;
 use std::fs;
 use std::path::{Path, PathBuf};
-use store::{Store, StoreBatch};
+use store_handle::Store;
+use graph_data::StoreBatch;
 use support::tracked;
 
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());

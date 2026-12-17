@@ -34,7 +34,7 @@ pub fn syncing(repo: &IndexedRepo) -> RecordingSync<impl Fn(&std::path::Path) ->
         let (files, nodes) = crate::indexed_repo::rows(&repo.project);
         let old = repo.project.graph().all_files().unwrap();
         if files == old { return Ok(0); }
-        Ok(repo.project.finish(&graph_api::StoreBatch {
+        Ok(repo.project.finish(&graph_data::StoreBatch {
             nodes: &nodes, files: &files, ..Default::default()
         }) as usize)
     })

@@ -8,11 +8,12 @@ use ::index_build::index_repo;
 use ::index_engine::{sync_paths, sync_repo};
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::index_git::{INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
+use ::index_git::SCOPE_DIGEST_KEY;
 use ccvcslib::GitVcs;
 use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 use crate::support::{git, temp_tree, write};
 

@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 index-data = { path = "../index-data" }
 refactor-units = { path = "../refactor-units" }
@@ -13,7 +14,6 @@ resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-modules = { path = "../resolve-base-modules" }
 resolve-base-packages = { path = "../resolve-base-packages" }
 resolve-base-paths = { path = "../resolve-base-paths" }
-resolve-base-paths-import = { path = "../resolve-base-paths-import" }
 resolve-rust-cargo = { path = "../resolve-rust-cargo" }
 resolve-rust-context = { path = "../resolve-rust-context" }
 resolve-rust-layout = { path = "../resolve-rust-layout" }

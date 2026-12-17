@@ -5,15 +5,20 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
+shared-model = { path = "../shared-model" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
 graph-lookup = { path = "../graph-lookup" }
 graph-reader = { path = "../graph-reader" }
 search-catalog = { path = "../search-catalog" }
 search-rank = { path = "../search-rank" }
 search-reader = { path = "../search-reader" }
-shared = { path = "../shared" }
-store = { path = "../store" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
+store-location = { path = "../store-location" }
 search-writer = { path = "../search-writer" }
 graph-lookup = { path = "../graph-lookup", features = ["contracts"] }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }

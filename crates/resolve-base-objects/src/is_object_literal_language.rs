@@ -1,7 +1,7 @@
 //! `is_object_literal_language`: the languages whose object literals declare callable members (fork
 //! name-matcher.ts:15396).
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// TypeScript, TSX, JavaScript, JSX, ArkTS and the script blocks of Vue, Svelte and Astro components (fork
 /// `OBJECT_LITERAL_LANGUAGES`, name-matcher.ts:15391-15396): their object literals declare callable members used as a

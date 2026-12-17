@@ -4,7 +4,7 @@ use super::extensions_for::extensions_for;
 use super::find_source_for_emitted::find_source_for_emitted;
 use super::indexed_spelling::indexed_spelling;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The file `base` names on disk: with each suffix the language tries, as it is, or as an emitted `.js` standing for a
 /// source file; each spelled as the index keys it. Under `StoreContext` "the file" may be a directory, as in the fork.

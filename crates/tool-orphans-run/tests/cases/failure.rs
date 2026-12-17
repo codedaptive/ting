@@ -1,7 +1,7 @@
 use super::run_orphans::checkout::checkout;
 use vcs_steps::Step;
 use std::path::Path;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_orphans_fake::FakeStore;
 use tool_orphans_run::{run_orphans, OrphansArgs};
 use ccvcslib::Vcs;

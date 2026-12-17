@@ -1,6 +1,6 @@
 //! `directive_lines`: a C or C++ file's lines with comments removed as far as the preprocessor needs.
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use source_model::cpp::RawStrings;
 
 /// The fork's `directiveLines` (cpp-macro-visibility.ts:168-215): a line inside a block comment is blank, a directive

@@ -10,4 +10,3 @@ source-data = { path = "../source-data" }
 
 [dev-dependencies]
 source-memory = { path = "../source-memory" }
-shared = { path = "../shared" }

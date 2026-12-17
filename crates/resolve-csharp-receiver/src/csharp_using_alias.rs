@@ -23,7 +23,7 @@ pub(crate) fn csharp_using_alias(
     ctx: &dyn ResolutionContext,
     exact: &ExactNameMemo,
 ) -> Option<String> {
-    let identifier = resolve_base_text::is_ascii_identifier(name);
+    let identifier = shared_text::is_ascii_identifier(name);
     if !identifier {
         return None;
     }

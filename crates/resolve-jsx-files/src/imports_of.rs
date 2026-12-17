@@ -3,7 +3,7 @@
 use std::cell::OnceCell;
 use std::collections::HashMap;
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The local name → imported file map one `importsOf` fills on first use, read as `language`.
 #[derive(Clone, Copy)]

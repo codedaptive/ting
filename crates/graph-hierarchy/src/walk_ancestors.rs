@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use ::shared::Node;
+use ::shared_model::Node;
 use graph_reader::GraphReader;
 
 use super::hierarchy_edges::{hierarchy_edges, to_entry, Way};

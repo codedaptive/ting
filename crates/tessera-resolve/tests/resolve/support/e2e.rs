@@ -4,7 +4,7 @@
 //! Cargo and Dart manifests are on disk only. The Rust read-backs are in `rust_e2e`.
 
 use ::source_model::detect_language;
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::resolve_context_memory::MemoryContext;
 use ::resolve_driver::ReferenceResolver;
 use ::resolve_base_resolver::JsImportResolver;

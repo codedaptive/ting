@@ -1,7 +1,7 @@
 //! `FileTags::scoped_child`: a tag's child once the names its parent binds are read (4fdda779
 //! callback-synthesizer.ts:2749-2781).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_jsx_scopes::declared_inside;
 use crate::file_tags::FileTags;

@@ -5,10 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+resolve-base-python-scope = { path = "../resolve-base-python-scope" }
+resolve-base-python-text = { path = "../resolve-base-python-text" }
 regex.workspace = true
 resolve-base-cache = { path = "../resolve-base-cache" }
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-base-python = { path = "../resolve-base-python" }
 resolve-language-api = { path = "../resolve-language-api" }
 resolve-local-types = { path = "../resolve-local-types" }
 resolve-method-on-type = { path = "../resolve-method-on-type" }
@@ -28,6 +29,7 @@ serde_json.workspace = true
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

@@ -8,10 +8,11 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
+ccsrv-relay = { workspace = true }
 server-host-proxy = { path = "../server-host-proxy" }
 ccsrv-daemon.workspace = true
 ccsrv-ipc.workspace = true
-host-lock = { path = "../host-lock" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true

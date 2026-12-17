@@ -3,22 +3,19 @@
 
 use std::collections::HashMap;
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_reader::GraphReader;
 
 use super::batch_order::in_id_order;
 use super::cross_file_paths::cross_file_paths;
 use super::store_graph::StoreGraph;
 
-/// `ids` as the `&str` list the store's batch reads take.
-fn as_strs(ids: &[String]) -> Vec<&str> {
-    ids.iter().map(String::as_str).collect()
-}
+use shared_text::as_strs;
 
 impl GraphReader for StoreGraph {
     fn node_by_id(&self, id: &str) -> Option<Node> {

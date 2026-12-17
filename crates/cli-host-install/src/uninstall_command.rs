@@ -41,7 +41,7 @@ pub fn uninstall_command(
         );
         return 0;
     }
-    let path = ::server_host_proxy::daemon::default_state_dir(env.xdg_state_home.as_deref(), &env.home).join("install.json");
+    let path = ::ccsrv_daemon::default_state_dir(&::server_host_proxy::daemon::TING, env.xdg_state_home.as_deref(), &env.home).join("install.json");
     let manifest = match load_manifest(&path) {
         Ok(Some(manifest)) => manifest,
         Ok(None) => {

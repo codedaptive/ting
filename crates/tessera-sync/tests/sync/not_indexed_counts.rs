@@ -9,7 +9,7 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ccvcslib::GitVcs;
 use ::store_handle::Store;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 use crate::support::{git, temp_tree, write, TempTree};
 

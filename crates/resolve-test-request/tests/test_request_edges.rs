@@ -2,8 +2,8 @@
 //! the resolve integration test `synthesis_test_request`.
 
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, Language, NodeKind, Provenance};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, Language, NodeKind, Provenance};
 use resolve_test_request::test_request_edges;
 mod support;
 use support::{RouteGraph, route};

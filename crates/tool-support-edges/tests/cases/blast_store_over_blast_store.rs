@@ -1,7 +1,7 @@
 use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 use std::collections::{BTreeSet, HashMap};
 
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 
 use crate::rows::{edge, graph, ids, node};
 use tool_support_edges::store_over;
@@ -49,7 +49,8 @@ mod incoming;
 
 #[test]
 fn graph_satisfies_blast_contract() {
-    use graph_api::{FileWrites, StoreBatch};
+    use graph_api::FileWrites;
+    use graph_data::StoreBatch;
     let reads = graph_memory::MemoryGraph::default();
     blast_store_api::contracts::blast_store(|nodes, edges| {
         let rows: Vec<_> = nodes.iter().map(|n| {

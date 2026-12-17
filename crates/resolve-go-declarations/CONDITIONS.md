@@ -11,3 +11,5 @@
 - go_short_decls recognizes a package-qualified literal: tests/names.rs::short_declarations_track_value_positions_and_scopes
 - go_var_decls retains a single written type: tests/names.rs::grouped_specs_skip_bracketed_values
 - go_var_decls records grouped constants outside multiline values: tests/names.rs::grouped_specs_skip_bracketed_values
+- matches_pattern follows the compiled expression on hits and misses: tests/names.rs::missing_patterns_never_match
+- matches_pattern returns false when compilation failed: tests/names.rs::missing_patterns_never_match

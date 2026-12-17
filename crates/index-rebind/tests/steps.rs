@@ -1,4 +1,5 @@
-use graph_api::{FileWrites, GraphError, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::{GraphError, StoreBatch};
 use graph_memory::MemoryGraph;
 use index_rebind::*;
 use index_sync::SyncRun;

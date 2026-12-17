@@ -2,7 +2,7 @@ use crate::ownership::{still_own, OwnFile};
 use crate::seed::SeedFiles;
 use crate::snapshot::side_file;
 use crate::staging::is_dead_staging;
-use host_lock::lockfile::is_process_alive;
+use ccsrv_lock::lockfile::is_process_alive;
 use std::path::Path;
 
 /// What `cleanup_plan` decided. The staged copy and its side files always go; these two are decided.

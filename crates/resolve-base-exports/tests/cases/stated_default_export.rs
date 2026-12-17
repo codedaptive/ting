@@ -3,9 +3,9 @@
 use resolve_base_exports::StatedDefault;
 use resolve_base_exports::stated_default_export;
 use crate::fixtures::{decl, member, project};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
-fn stated(src: &str, nodes: Vec<::shared::Node>) -> StatedDefault {
+fn stated(src: &str, nodes: Vec<::shared_model::Node>) -> StatedDefault {
     let ctx = project(&[("a.ts", src)], nodes);
     stated_default_export("a.ts", &ctx)
 }

@@ -18,4 +18,5 @@ shared-text = { path = "../shared-text" }
 tool-explore-decimal = { path = "../tool-explore-decimal" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }

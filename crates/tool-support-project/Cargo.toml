@@ -8,6 +8,13 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
+store-overlay = { path = "../store-overlay" }
 search-project-names = { path = "../search-project-names" }
 search-corpus-api = { path = "../search-corpus-api" }
 root-api = { path = "../root-api" }
@@ -20,7 +27,6 @@ search-bm25 = { path = "../search-bm25" }
 search-catalog = { path = "../search-catalog" }
 search-rank = { path = "../search-rank" }
 search-reader = { path = "../search-reader" }
-search-scoring = { path = "../search-scoring" }
 search-segments = { path = "../search-segments" }
 search-text = { path = "../search-text" }
 server-core-projects = { path = "../server-core-projects", optional = true }
@@ -36,14 +42,13 @@ source-api = { path = "../source-api" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 source-files = { path = "../source-files" }
-store = { path = "../store" }
 tool-support-segments = { path = "../tool-support-segments" }
 
 [dev-dependencies]
+search-scoring = { path = "../search-scoring" }
 serde_json.workspace = true
 server-core-allowlist = { path = "../server-core-allowlist" }
 server-core-projects = { path = "../server-core-projects" }
-graph-data = { path = "../graph-data" }
 search-sidecar = { path = "../search-sidecar" }
 search-writer = { path = "../search-writer" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

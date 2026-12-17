@@ -1,8 +1,8 @@
 //! `http_port`: the server's MCP-over-HTTP port, recorded before any server runs.
 
 use cli_host_harness::InstallEnv;
-use ::server_host_proxy::daemon::{ensure_state_dir, ServerPaths};
-use ::server_host_transport::http::read_http_port;
+use ::ccsrv_daemon::{ensure_state_dir, ServerPaths};
+use ::ccsrv_mcp::read_http_port;
 use std::path::Path;
 
 /// The port recorded in `state_dir`'s `http-port`, else the one `env.system` picks and records there. The state dir

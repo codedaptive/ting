@@ -20,8 +20,8 @@ use ::store_location::remove_database_files;
 use ::store_schema::store_schema;
 use ::store_schema::STORE_KIT_ID;
 use ::store_schema::STORE_SCHEMA_VERSION;
-use ::tool_status::handlers::status::handle_status_with_measure;
-use ::tool_status::handlers::status::status_definition;
+use ::tool_status_report::handle_status_with_measure;
+use ::tool_status_report::status_definition;
 use ::tool_support_project::open_indexed_project;
 use ::tool_support_project::test_project::TestProject;
 

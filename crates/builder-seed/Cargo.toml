@@ -8,13 +8,15 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+host-lock-writer = { path = "../host-lock-writer" }
 search-sidecar = { path = "../search-sidecar" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
 store-location = { path = "../store-location" }
 builder-folder = { path = "../builder-folder" }
 ccvcslib.workspace = true
-host-lock = { path = "../host-lock" }
 repo-state-git = { path = "../repo-state-git" }
 shared-git = { path = "../shared-git" }
 
@@ -22,6 +24,7 @@ shared-git = { path = "../shared-git" }
 test-support = []
 
 [dev-dependencies]
+host-lock-index = { path = "../host-lock-index" }
 builder-seed = { path = ".", features = ["test-support"] }
 builder-folder = { path = "../builder-folder", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

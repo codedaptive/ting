@@ -63,13 +63,13 @@ pub(super) fn tool_completeness_parse_failure() {
     repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned_function() {}\n");
     repo.commit("add symbol");
     repo.index();
-    let store = ::store::Store::open_writer(&::store::location::database_path(&repo.root)).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(&repo.root)).unwrap();
     let mut file = store.file_by_path("src/broken.rs").unwrap().unwrap();
-    file.errors = Some(vec![::shared::ExtractionError {
+    file.errors = Some(vec![::shared_model::ExtractionError {
         message: "extraction failed".into(), file_path: Some("src/broken.rs".into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: Some("parse_error".into()),
+        line: None, column: None, severity: ::shared_model::Severity::Error, code: Some("parse_error".into()),
     }]);
-    store.write_batch(&::store::StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    store.write_batch(&::graph_data::StoreBatch { files: &[file], ..Default::default() }).unwrap();
     // The fixture starts a job it never finishes, so the answer also reads incomplete-index.
     store.begin_index_job(1_700_000_000_000).unwrap();
     let project = repo.project();

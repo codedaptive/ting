@@ -2,7 +2,7 @@ use tool_protocol::Projects;
 use ::server_core_projects::projects::OpenProjects;
 use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use server_builder_fake::RecordingBuilder;
 use server_builder_api::ProjectBuilder;
 use server_host_housekeeping::DaemonHousekeeping;

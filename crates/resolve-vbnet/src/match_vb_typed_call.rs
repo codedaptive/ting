@@ -38,12 +38,7 @@ pub fn match_vb_typed_call(
     }
 }
 
-/// The fork's `/^[A-Za-z_]\w*$/`, `\w` being ASCII.
-fn is_identifier(name: &str) -> bool {
-    let mut bytes = name.bytes();
-    bytes.next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
-        && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
-}
+use shared_text::is_ascii_identifier as is_identifier;
 
 /// A call on the project type or Module `receiver` names where the call is written (`M3U8.Download(…)`).
 fn shared_call(

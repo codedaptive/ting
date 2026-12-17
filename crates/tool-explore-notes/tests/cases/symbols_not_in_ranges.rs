@@ -1,4 +1,4 @@
-use shared::NodeKind;
+use shared_model::NodeKind;
 use tool_explore_notes::*;
 use tool_explore_session::ExploreLineRange;
 #[test]

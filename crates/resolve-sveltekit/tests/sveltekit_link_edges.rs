@@ -1,6 +1,6 @@
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 use resolve_sveltekit::sveltekit_link_edges;
 use resolve_synthesis_graph::SynthesisGraph;
 use std::collections::BTreeSet;

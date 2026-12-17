@@ -9,11 +9,11 @@ pub(super) fn needs_reindex(tool: &str) {
     repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned_function() {}\n");
     repo.commit("add symbol");
     repo.index();
-    let store = ::store::Store::open_writer(&::store::location::database_path(&repo.root)).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(&repo.root)).unwrap();
     let mut file = store.file_by_path("src/empty.rs").unwrap().unwrap();
     file.node_count = 0;
     file.errors = None;
-    store.write_batch(&::store::StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    store.write_batch(&::graph_data::StoreBatch { files: &[file], ..Default::default() }).unwrap();
     let project = repo.project();
     let result = match tool {
         "callers" => handle_callers(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
@@ -35,14 +35,14 @@ pub(super) fn no_extractor(tool: &str, parse_failed: bool, source_unparsed: bool
     repo.git(&["tag", "base"]);
     repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned_function() {}\n");
     repo.commit("add symbol");
-    let db = ::store::location::database_path(&repo.root);
-    let store = ::store::Store::open_writer(&db).unwrap();
+    let db = ::store_location::database_path(&repo.root);
+    let store = ::store_handle::Store::open_writer(&db).unwrap();
     let mut search = ::search_writer::SearchWriter::open(&db).unwrap();
     let options = ::index_types::IndexOptions {
         scan: Some(::source_data::ScanConfig {
             overrides: std::collections::HashMap::from([
-                (".txt".to_string(), ::shared::Language::Unknown),
-                (".abap".to_string(), ::shared::Language::Unknown),
+                (".txt".to_string(), ::shared_model::Language::Unknown),
+                (".abap".to_string(), ::shared_model::Language::Unknown),
             ]),
             ..Default::default()
         }),

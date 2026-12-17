@@ -2,7 +2,7 @@ use tool_grep_index::result::GrepGroup;
 use tool_grep_index::result::GrepHit;
 use tool_grep_index::result::GrepResult;
 use tool_grep_index::result::GrepSymbolRef;
-use ::tool_support::text_search::GrepTruncated;
+use ::tool_support_grep::GrepTruncated;
 
 pub(super) fn result(
     pattern: &str,

@@ -1,6 +1,6 @@
 //! An interrupted rebuild leaves the old routes intact until a successful retry.
 
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use resolve_framework_href::parse_href_expression;
 use resolve_framework_route_table::{add_route_to, cached_table, destinations_for_href, RouteTable};
 use shared_model::{Language, Node, NodeKind};

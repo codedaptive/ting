@@ -1,7 +1,7 @@
 //! Judging the holder of the server lock.
 
 use super::LockHolder;
-use crate::daemon::ServerLock;
+use ccsrv_daemon::ServerLock;
 
 /// How long after its start a holder that does not answer yet is given to bind, as the fork's 10 s.
 const STARTUP_GRACE_MS: u64 = 10_000;

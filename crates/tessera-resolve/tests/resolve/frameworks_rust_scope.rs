@@ -34,7 +34,7 @@
 use std::sync::Arc;
 
 use ::source_model::detect_language;
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_driver::ReferenceResolver;

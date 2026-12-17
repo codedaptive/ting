@@ -2,7 +2,7 @@
 
 use crate::go_closing::go_closing;
 use crate::go_window::go_window;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::is_go_type_keyword::is_go_type_keyword;
 use crate::skip_go_blanks::skip_go_blanks;
 

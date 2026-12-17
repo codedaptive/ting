@@ -1,7 +1,7 @@
 //! Named-folder acquisition keeps live alias holders and replaces independent copied records.
 
-use host_lock::writer::{WriterAcquire, WriterLockInfo};
-use shared::test_repo::TempDir;
+use host_lock_writer::{WriterAcquire, WriterLockInfo};
+use shared::test_support::TempDir;
 
 use builder_folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
 

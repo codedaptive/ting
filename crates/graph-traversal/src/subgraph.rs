@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::shared::Edge;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 
 /// What a traversal returns: nodes unique by id in the order first collected (the fork's `Map<string, Node>`),
 /// the edges in the order collected, and the start ids.

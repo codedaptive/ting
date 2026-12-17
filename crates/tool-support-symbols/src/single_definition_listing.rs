@@ -6,7 +6,7 @@ use tool_protocol::ProjectHandle;
 use crate::format_node_list::format_node_list;
 use crate::neighbour_side::NeighbourSide;
 use crate::{keep_shown, neighbour_nodes, outside_focus_lines, unlinked_suffix};
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 use tool_support_focus::split_by_focus;
 use tool_support_lookup::SymbolMatches;
 

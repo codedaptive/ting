@@ -3,7 +3,7 @@ use ::store_schema::{store_schema, BASE_CONTENT_REVISION_KEY, LAYER_KIND_KEY, LA
 use graph_api::ReferenceReads;
 use graph_data::GraphError;
 use persistence_kit::{Storage, TypedValue};
-use shared::{EdgeKind, ReferenceKind};
+use shared_model::{EdgeKind, ReferenceKind};
 use std::collections::BTreeMap;
 use store_kit::kit_storage;
 use store_overlay::LayeredStore;

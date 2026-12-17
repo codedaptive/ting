@@ -1,13 +1,13 @@
 use super::*;
 
 pub(super) fn zit_overlay_tools_answer_merged_rows() {
-    use tool_explore::handlers::explore::handle_explore::handle_explore;
+    use tool_explore_controller::handle_explore::handle_explore;
     use tool_grep_query::handle_grep;
-    use tool_nav::handlers::{
-        callees::handle_callees::handle_callees, callers::handle_callers::handle_callers,
-        files::handle_files::handle_files, impact::handle_impact::handle_impact,
-    };
-    use tool_node::handlers::node::handle_node::handle_node;
+    use tool_nav_calls::callees::handle_callees::handle_callees;
+    use tool_nav_calls::callers::handle_callers::handle_callers;
+    use tool_nav_files::files::handle_files::handle_files;
+    use tool_nav_impact::impact::handle_impact::handle_impact;
+    use tool_node_handler::handle_node::handle_node;
 
     let f = fixture("overlay-tools");
     let project = IndexedProject::open_overlay(&f.overlay, &[f.base.clone()]).unwrap();
@@ -84,8 +84,9 @@ pub(super) fn zit_overlay_tools_answer_merged_rows() {
         );
     }
 
-    use tool_orphans::orphans::OrphansStore;
-    use tool_support::queries_shared::{store_over, ChangeStatus, ChangedFile, LineRange};
+    use tool_orphans_model::OrphansStore;
+    use tool_support_edges::store_over;
+    use tool_support_diff::{ChangeStatus, ChangedFile, LineRange};
     let changed = ChangedFile {
         path: "base.rs".into(),
         status: ChangeStatus::Modified,
@@ -98,7 +99,7 @@ pub(super) fn zit_overlay_tools_answer_merged_rows() {
         hunks: vec![],
         ranges_unread: false,
     };
-    let blast = tool_blast::blast::blast_radius(
+    let blast = tool_blast_radius::blast_radius(
         &store_over(project.graph().store()),
         vec![changed],
         "fixture",

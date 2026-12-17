@@ -2,7 +2,7 @@
 
 use crate::is_js_family::is_js_family;
 use crate::is_jsx_child_kind::is_jsx_child_kind;
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 /// Whether a JSX tag can render `node`: a TypeScript, JavaScript, TSX or JSX component, function or class whose name
 /// opens with an ASCII capital (the fork's `/^[A-Z]/`), or any such component, which a default import names under a

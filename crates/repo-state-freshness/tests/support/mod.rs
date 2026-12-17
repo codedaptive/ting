@@ -1,4 +1,4 @@
-use shared::{FileRecord, Language};
+use shared_model::{FileRecord, Language};
 use source_model::hash_content;
 
 pub fn tracked(path: &str) -> FileRecord {

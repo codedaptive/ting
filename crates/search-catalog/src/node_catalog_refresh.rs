@@ -1,7 +1,7 @@
 //! `NodeCatalog::refresh`.
 
 use super::node_catalog::NodeCatalog;
-use ::graph_api::CatalogNode;
+use ::graph_data::CatalogNode;
 use graph_api::{CatalogReads, IndexLayer, SegmentVocabReads};
 use std::collections::BTreeMap;
 

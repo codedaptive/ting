@@ -12,7 +12,8 @@ use server_host_builder::BuilderOnDemand;
 use builder_protocol::EnsureOutcome;
 use ::server_host_session::builder::BuilderFreshSync;
 use server_builder_api::ProjectBuilder;
-use ::store::{location::database_path, Store};
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 use crate::fixture::{init_repo, TempDir};
 

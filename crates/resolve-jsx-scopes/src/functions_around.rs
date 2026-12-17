@@ -1,6 +1,6 @@
 //! `functions_around`: the functions whose lines hold another's (4fdda779 callback-synthesizer.ts:2335-2343).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The functions among `parents` whose lines hold `func`'s on a span of their own, innermost first: the later
 /// start first, then the earlier end.

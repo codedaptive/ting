@@ -8,7 +8,7 @@ use std::ffi::OsStr;
 
 use serde_json::{json, Value};
 use ::shared::test_support::TempDir;
-use ::tool_explore::explore::dedup::{file_fingerprint, with_explore_dedup};
+use ::tool_explore_dedup::{file_fingerprint, with_explore_dedup};
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_session_fixture::{ask, engine, explore, index_at, probe, session, snapshot, ALPHA};

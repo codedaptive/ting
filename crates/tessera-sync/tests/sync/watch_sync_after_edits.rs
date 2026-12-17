@@ -15,8 +15,11 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
 use ::store_handle::Store;
-use ::watch_sync::{sync_with_store, WatchSync, WatchSyncOptions};
-use ::watcher::{ChangeSet, WatchOptions, WatchProbe};
+use ::watch_sync_store::sync_with_store;
+use ::watch_sync_driver::WatchSync;
+use ::watch_sync_hooks::WatchSyncOptions;
+use ::watcher_bursts::ChangeSet;
+use ::watcher_policy::{WatchOptions, WatchProbe};
 use crate::support::{git, snapshot, temp_tree, write};
 
 #[test]

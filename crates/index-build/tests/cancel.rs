@@ -1,11 +1,11 @@
 #[path = "support/project.rs"]
 mod support;
 use index_build::index_repo;
-use index_git::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use index_search::NoSearchSink;
 use index_status::INDEX_STATE_KEY;
 use index_types::IndexOptions;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use vcs_fake::Repository;
 use ccvcslib::Vcs;
 use std::sync::atomic::AtomicBool;

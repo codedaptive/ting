@@ -2,7 +2,7 @@ use tool_protocol::Projects;
 use cli_host_engine::serve_engine;
 use server_builder_fake::RecordingBuilder;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -52,9 +52,10 @@ mod integration {
     use ::builder_registry::{layer_path, pin_project, register_project, ProjectLayer, RegisterOptions};
     use index_data::ProjectKind;
     use ::server_core_tools::protocol::ToolRegistry;
-    use ::shared::test_repo::TempDir;
+    use ::shared::test_support::TempDir;
     use ::store_location::{database_path, database_path_in};
-    use store::{LayeredStore, Store};
+    use store_overlay::LayeredStore;
+    use store_handle::Store;
     use graph_data::StoreBatch;
     use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};

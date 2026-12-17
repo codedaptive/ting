@@ -1,7 +1,8 @@
 //! `sync_framework_names`: the frameworks one sync extracts its files with.
 
 use index_sync::SyncRun;
-use graph_api::{FileReads, GraphError};
+use graph_api::FileReads;
+use graph_data::GraphError;
 use index_frameworks::DetectionContext;
 
 /// The fork's sync detection (`4fdda779`, `src/extraction/index.ts`:2424,4054-4058): `None`, no detection, when the

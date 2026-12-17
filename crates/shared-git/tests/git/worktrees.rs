@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use shared::test_repo::{add_worktree, git, init_repo, TempDir};
+use shared::{test_repo::{add_worktree, git, init_repo}, test_support::TempDir};
 use ccvcslib::{GitVcs, Revision, Vcs, VcsError};
 
 use shared::test_repo::git_out;

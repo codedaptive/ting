@@ -4,7 +4,7 @@ use blast_store_api::BlastStore;
 use super::{BlastArgs, CheckedBlast};
 use tool_blast_radius::{blast_radius, BlastReport};
 use crate::focus::split_report_by_focus;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The fork's `runBlast` after its checks (blast/index.ts): the walk of `checked`'s diff to its depth (`strict` as
 /// `args` asks), then the split into inside and outside the focus when the session has one. Only a failed store

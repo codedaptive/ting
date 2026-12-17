@@ -14,7 +14,7 @@ func main() {
 "#;
 
 fn index(label: &str) -> Indexed {
-    let extracted = extract::extract_file("main.go", MAIN, Language::Go).unwrap();
+    let extracted = extract_base::kernel_parse::extract_file("main.go", MAIN, Language::Go).unwrap();
     let main = extracted.nodes.iter().find(|node| node.name == "main").unwrap();
     for name in ["middleware.RequestID", "middleware.Logger", "middleware.helper"] {
         assert!(

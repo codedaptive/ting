@@ -1,11 +1,11 @@
 //! The reads the tools and resolve lanes asked for, through a reader on a reopened file: `nodes_by_kind`,
 //! `cobol_files_by_stem`, `references_from`, `references_from_nodes`; and `delete_references_by_row_id` on the writer.
 
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 use graph_data::StoreBatch;
 use store_handle::Store;
 

@@ -2,12 +2,13 @@ use cli_host_forms::{command_help, commander_options};
 use ::cli_support_help::format_duration;
 use ::cli_support_terminal::Glyphs;
 use ::cli_support_server::ServeEnv;
-use ::server_host_control::control::probe_server;
-use ::server_host_control::control::stop_server;
-use ::server_host_control::control::StopOutcome;
-use ::server_host_proxy::daemon::state_dir;
-use ::server_host_proxy::daemon::ServerPaths;
-use ::server_host_transport::http::{probe_http_server, read_http_port, HttpProbe};
+use ::server_host_launch::control::probe_server;
+use ::server_host_launch::control::stop_server;
+use ::server_host_launch::control::StopOutcome;
+use ::ccsrv_daemon::state_dir;
+use ::ccsrv_daemon::ServerPaths;
+use ::ccsrv_mcp::probe_http_server;
+use ::ccsrv_mcp::{read_http_port, HttpProbe};
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -38,7 +39,7 @@ pub fn daemon_command(
     }
     let stop = options.iter().any(|(term, _)| *term == STOP);
     let c = &glyphs.colors;
-    let dir = match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
+    let dir = match state_dir(&::server_host_proxy::daemon::TING, env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => dir,
         Err(why) => {
             let _ = writeln!(
@@ -114,7 +115,7 @@ fn http_status(paths: &ServerPaths, pid: u32) -> String {
         Ok(None) => return "no port recorded".to_string(),
         Err(e) => return format!("cannot read the port record: {e}"),
     };
-    match probe_http_server(port) {
+    match probe_http_server(&::server_host_proxy::daemon::TING, port) {
         HttpProbe::Serves { pid: answered } if answered == pid => format!("http://127.0.0.1:{port}/mcp"),
         HttpProbe::Serves { .. } | HttpProbe::Other => {
             format!("port {port} is held by another program; sessions use the socket")

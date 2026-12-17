@@ -3,7 +3,7 @@
 use std::sync::OnceLock;
 
 use regex::Regex;
-use tool_support_text::trim_js_whitespace;
+use shared_text::trim_js_whitespace;
 
 const SYSTEM_REMINDER_CLOSE: &str = "</system-reminder>";
 

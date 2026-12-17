@@ -1,0 +1,30 @@
+# React bindings
+
+- script_language selects TS, TSX or JSX by extension: tests/bindings.rs::script_names_and_patterns
+- script_language defaults to JavaScript: tests/bindings.rs::script_names_and_patterns
+- identifier_len stops before punctuation or a non-ASCII character: tests/bindings.rs::script_names_and_patterns
+- identifier_len returns zero for empty input and leading digits: tests/bindings.rs::script_names_and_patterns
+- is_pascal_case accepts an uppercase initial and alphanumeric tail: tests/bindings.rs::script_names_and_patterns
+- is_pascal_case rejects empty, lowercase, underscore and non-ASCII names: tests/bindings.rs::script_names_and_patterns
+- js_regex uses JavaScript spaces and ASCII word boundaries: tests/bindings.rs::script_names_and_patterns
+- js_regex returns a compilation error for invalid patterns: tests/bindings.rs::script_names_and_patterns
+- top_level_items respects nested expressions and strings: tests/bindings.rs::nested_items_and_properties
+- top_level_items preserves holes and omits a trailing empty item: tests/bindings.rs::nested_items_and_properties
+- top_level_items leaves an unfinished string intact: tests/bindings.rs::nested_items_and_properties
+- binding_property reads quoted keys, defaults and shorthand: tests/bindings.rs::nested_items_and_properties
+- binding_property permits an empty pattern after the colon: tests/bindings.rs::nested_items_and_properties
+- binding_property rejects missing keys, broken quotes, arrows and equality: tests/bindings.rs::nested_items_and_properties
+- object_entries keeps the last assignment and ordered spreads: tests/bindings.rs::nested_items_and_properties
+- object_entries recognizes shorthand and methods and ignores invalid entries: tests/bindings.rs::nested_items_and_properties
+- initializer_at skips a type and returns the offset after assignment: tests/bindings.rs::expression_boundaries
+- initializer_at rejects equality, arrows, unfinished groups and early terminators: tests/bindings.rs::expression_boundaries
+- statement_end honors nested commas and optional comma termination: tests/bindings.rs::expression_boundaries
+- statement_end continues after an operator and stops at the next complete line: tests/bindings.rs::expression_boundaries
+- statement_end returns the input length on an unfinished group: tests/bindings.rs::expression_boundaries
+- function_parts extracts a typed async arrow expression: tests/bindings.rs::expression_boundaries
+- function_parts returns the arguments and block of a named function: tests/bindings.rs::expression_boundaries
+- function_parts rejects nonfunctions, unfinished groups and extra tokens: tests/bindings.rs::expression_boundaries
+- declaration_text returns empty for missing source: tests/bindings.rs::declarations_use_utf16_columns
+- declaration_text slices at UTF-16 columns after a supplementary character: tests/bindings.rs::declarations_use_utf16_columns
+- held_binding recognizes a type assertion: tests/bindings.rs::declarations_use_utf16_columns
+- held_binding rejects self references and missing declarations: tests/bindings.rs::declarations_use_utf16_columns

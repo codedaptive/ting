@@ -1,7 +1,7 @@
 //! `go_written_qualifier`: the package qualifier written before a Go name on its line.
 
 use crate::go_spells_bare::go_spells_bare;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 
 /// The qualifier a Go name on `line` is written through (fork `src/resolution/name-matcher.ts:3117-3123`): when the
 /// name starts at byte `at`, the identifier ending in the `.` right before it; else, when the line spells the name

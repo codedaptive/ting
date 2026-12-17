@@ -6,7 +6,7 @@ use crate::dart_chain_link::DartChainLink;
 use crate::dart_opening::dart_opening;
 use resolve_dart_lexer::is_word_char;
 use resolve_call_syntax::split_top_level;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// How many links and the head the walk reads at most (the fork's 32 steps): a longer chain is not typed.
 const MAX_STEPS: usize = 32;

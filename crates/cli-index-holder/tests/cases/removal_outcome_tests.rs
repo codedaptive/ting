@@ -1,6 +1,6 @@
 use cli_index_holder::LockRepair;
 use cli_index_holder::removal_outcome;
-use ::host_lock::lockfile::LockRemoval;
+use ::ccsrv_lock::lockfile::LockRemoval;
 use shared::PROGRAM_NAME;
 use std::path::Path;
 

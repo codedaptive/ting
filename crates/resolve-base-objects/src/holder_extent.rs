@@ -4,8 +4,9 @@ use std::sync::Arc;
 
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_text::rust_byte_column;
-use ::shared::Node;
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::shared_model::Node;
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// A holder's own text (fork `holderExtent`, name-matcher.ts:15499-15508), as `(lines, extent, code)`: the file's
 /// lines (`read_lines`), the holder's text from its start column on its first line to its end column on its last

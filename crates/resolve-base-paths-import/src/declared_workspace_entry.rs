@@ -4,7 +4,7 @@ use super::built_source_of::built_source_of;
 use super::indexed_target::indexed_target;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_packages::WorkspaceImportTargets;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The first declared target, in order (`exports` by condition, then the root's `main`-style fields), that the index
 /// holds, or that is build output the index lacks (`dist/index.js`), read as the source it is built from

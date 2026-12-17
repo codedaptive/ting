@@ -1,7 +1,7 @@
 //! Partition whole-repository graph results without changing their order.
 
 use crate::in_focus;
-use shared::Node;
+use shared_model::Node;
 
 /// The fork's `splitByFocus`: in-focus and outside nodes, stable within each side. With no focus all nodes
 /// are inside. Traversal precedes this partition so an outside intermediate never hides an inside dependent.

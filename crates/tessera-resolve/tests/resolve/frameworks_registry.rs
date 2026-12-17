@@ -15,7 +15,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_model::driver::ImportStrategy;

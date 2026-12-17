@@ -1,7 +1,7 @@
 //! `DeclaredComponent`: what `declared_component` answers (4fdda779 frameworks/react.ts:685-689). Named
 //! `declared_component_type.rs` because `declared_component.rs` holds the function of the same name.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// A value a file declares under a component's name, and what it renders.
 #[derive(Clone, Debug, PartialEq)]

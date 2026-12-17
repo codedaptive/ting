@@ -1,7 +1,7 @@
 //! Build small test projects and compare the rows stored for them.
 
 use crate::index_repo;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use store_handle::Store;
 use index_search::NoSearchSink;
 use index_types::IndexOptions;

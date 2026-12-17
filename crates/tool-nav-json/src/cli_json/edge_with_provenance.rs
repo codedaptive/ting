@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use ::shared::Edge;
+use ::shared_model::Edge;
 
 /// The edge's own serialized fields, then `provenance`: its string, or null when unset.
 pub fn edge_with_provenance(edge: &Edge) -> Value {

@@ -6,7 +6,7 @@ fn remove_reader_path(t: &TempStore) {
     let parent = path.parent().unwrap();
     std::fs::rename(parent, parent.with_file_name("detached-index")).unwrap();
     assert!(!path.exists());
-    assert!(::store::Store::open_reader(path).is_err());
+    assert!(::store_handle::Store::open_reader(path).is_err());
     assert!(
         t.store.counts().unwrap().pending_references > 0,
         "writer remains usable"

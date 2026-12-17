@@ -3,7 +3,7 @@ use crate::test_daemon::start;
 use ::cli_support_server::ServeEnv;
 use ::project_roots::MISSING_PROJECT_PATH_TEXT;
 use ::shared::test_repo::init_repo;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::Path;

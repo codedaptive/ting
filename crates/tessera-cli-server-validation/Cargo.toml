@@ -24,17 +24,43 @@ name = "server_partial_index_listing"
 path = "tests/server/partial_index_one_listing.rs"
 
 [dependencies]
-server-host-proxy = { path = "../server-host-proxy" }
+server-host-control = { path = "../server-host-control" }
+ccsrv-relay.workspace = true
 cli-botlink-transport = { path = "../cli-botlink-transport" }
 cli-index-maintenance = { path = "../cli-index-maintenance" }
-host-lock = { path = "../host-lock" }
-server-host-control = { path = "../server-host-control" }
 cli-host-server = { path = "../cli-host-server" }
 cli-support-requests = { path = "../cli-support-requests" }
 cli-registry = { path = "../cli-registry" }
 cli-dispatch = { path = "../cli-dispatch" }
 
 [dev-dependencies]
+ccsrv-daemon = { workspace = true }
+extract-base-records = { path = "../extract-base-records" }
+extract-language = { path = "../extract-language" }
+host-lock-index = { path = "../host-lock-index" }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+host-lock-writer = { path = "../host-lock-writer" }
+search-bm25 = { path = "../search-bm25" }
+search-catalog = { path = "../search-catalog" }
+search-query = { path = "../search-query" }
+search-reader = { path = "../search-reader" }
+server-host-proxy = { path = "../server-host-proxy" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
+store-handle = { path = "../store-handle" }
+store-location = { path = "../store-location" }
+store-overlay = { path = "../store-overlay" }
+tool-explore-controller = { path = "../tool-explore-controller" }
+tool-explore-retrieval = { path = "../tool-explore-retrieval" }
+tool-nav-calls = { path = "../tool-nav-calls" }
+tool-nav-impact = { path = "../tool-nav-impact" }
+tool-node-handler = { path = "../tool-node-handler" }
+tool-support-folder = { path = "../tool-support-folder" }
+watch-sync-driver = { path = "../watch-sync-driver" }
+watch-sync-hooks = { path = "../watch-sync-hooks" }
+watch-sync-store = { path = "../watch-sync-store" }
+watcher-bursts = { path = "../watcher-bursts" }
+watcher-policy = { path = "../watcher-policy" }
 server-builder-fake = { path = "../server-builder-fake" }
 server-builder-api = { path = "../server-builder-api" }
 watch-sync-errors = { path = "../watch-sync-errors" }
@@ -55,7 +81,6 @@ source-files-limits = { path = "../source-files-limits" }
 project-fake = { path = "../project-fake" }
 index-data = { path = "../index-data" }
 ccsrv-ipc.workspace = true
-ccsrv-relay.workspace = true
 ccvcslib.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true
@@ -66,15 +91,12 @@ cli-host-project = { path = "../cli-host-project" }
 cli-nav-server = { path = "../cli-nav-server" }
 cli-support-server = { path = "../cli-support-server" }
 cli-support-terminal = { path = "../cli-support-terminal" }
-extract = { path = "../extract" }
-extract-base = { path = "../extract-base" }
 graph-lookup = { path = "../graph-lookup" }
 graph-reader = { path = "../graph-reader" }
 graph-store = { path = "../graph-store" }
 graph-traversal = { path = "../graph-traversal" }
 index-build = { path = "../index-build" }
 index-engine = { path = "../index-engine" }
-index-git = { path = "../index-git" }
 index-overlay = { path = "../index-overlay" }
 index-project = { path = "../index-project" }
 index-search = { path = "../index-search" }
@@ -97,14 +119,7 @@ server-host-session = { path = "../server-host-session" }
 shared = { path = "../shared", features = ["test-support"] }
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }
-store = { path = "../store" }
-tool-explore = { path = "../tool-explore" }
-tool-nav = { path = "../tool-nav" }
-tool-node = { path = "../tool-node" }
-tool-support = { path = "../tool-support" }
 vcs-worktree = { path = "../vcs-worktree" }
-watch-sync = { path = "../watch-sync" }
-watcher = { path = "../watcher" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }

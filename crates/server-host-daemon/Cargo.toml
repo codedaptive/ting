@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-mcp = { workspace = true }
+server-host-proxy = { path = "../server-host-proxy" }
 server-savings = { path = "../server-savings" }
 server-host-housekeeping = { path = "../server-host-housekeeping" }
 server-host-maintenance = { path = "../server-host-maintenance" }

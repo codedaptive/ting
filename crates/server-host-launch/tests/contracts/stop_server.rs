@@ -1,8 +1,8 @@
 use super::fixture::write_lock;
 use ::shared::test_pids::dead_pid;
-use ::shared::test_repo::TempDir;
-use server_host_proxy::daemon::ServerLock;
-use server_host_proxy::daemon::ServerPaths;
+use ::shared::test_support::TempDir;
+use ccsrv_daemon::ServerLock;
+use ccsrv_daemon::ServerPaths;
 use server_host_launch::control::{stop_server, StopOutcome, StopReport};
 use std::time::Duration;
 

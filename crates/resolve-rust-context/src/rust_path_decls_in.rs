@@ -3,7 +3,7 @@
 use std::sync::{Arc, OnceLock};
 
 use resolve_base_paths::{escapes_root, normalize_path};
-use ::strip_comments::blank_rust_code;
+use ::strip_comments_rust::blank_rust_code;
 use regex::Regex;
 
 use crate::is_rust_target_root::is_rust_target_root;

@@ -7,7 +7,7 @@ use regex::Regex;
 use super::exported_nodes::exported_nodes;
 use super::exported_nodes::is_js_family_file;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 fn statement_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

@@ -1,6 +1,6 @@
 //! `is_exported_component_kind`: the fork's EXPORTED_COMPONENT_KINDS (4fdda779 frameworks/react.ts:518-519).
 
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use crate::is_component_kind::is_component_kind;
 

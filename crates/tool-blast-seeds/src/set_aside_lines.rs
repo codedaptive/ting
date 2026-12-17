@@ -1,6 +1,6 @@
 //! `set_aside_lines`: the blank separator lines seeding does not count in one changed range.
 
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use std::collections::BTreeSet;
 use tool_support_diff::{Hunk, LineRange};
 

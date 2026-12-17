@@ -1,5 +1,5 @@
-use ::shared::FileRecord;
-use ::shared::Language;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
 use graph_reader::contracts::rows::file;
 
 use tool_node_file::resolve_indexed_file;

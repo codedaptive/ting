@@ -6,10 +6,10 @@
 
 use std::path::Path;
 
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
-use ::shared::UnresolvedReference;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
+use ::shared_model::UnresolvedReference;
 use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_engine::sync_repo;

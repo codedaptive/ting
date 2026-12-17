@@ -4,13 +4,13 @@ use std::collections::BTreeSet;
 
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::Language;
+use ::shared_model::Language;
 
-use crate::module_scope::{
+use resolve_base_python_scope::{
     python_binds_locally, python_line_bindings, python_member_lines, python_own_lines, python_statement_starts,
     PythonBinding,
 };
-use crate::{is_python_word_char, python_enclosing_functions};
+use resolve_base_python_text::{is_python_word_char, python_enclosing_functions};
 
 /// The module `name` is bound to by an `import a.b as name` written in the function around `r` (fork
 /// `pythonFunctionModuleAlias`, name-matcher.ts:715-738). The file's import mappings read only module-level `import`

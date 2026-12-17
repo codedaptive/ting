@@ -7,10 +7,10 @@
 
 use tool_orphans_verdict::call_site_side_effects;
 use tool_orphans_references::references::Place;
-use ::extract::{arg_side_effects, CallPosition};
-use ::graph::disk::path_within_root;
+use ::extract_arg_side_effects::{arg_side_effects, CallPosition};
+use ::graph_disk::path_within_root;
 use ::tool_protocol::ProjectHandle;
-use ::shared::Language;
+use ::shared_model::Language;
 use std::collections::HashMap;
 
 /// Each of `places` with its `side_effects`: `call_site_side_effects` of `arg_side_effects` over its file's disk

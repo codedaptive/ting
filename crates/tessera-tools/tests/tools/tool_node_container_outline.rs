@@ -1,11 +1,11 @@
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 
-use ::tool_node::handlers::node::container_outline;
+use ::tool_node_details::container_outline;
 
 fn rit_members_are_listed_by_line_without_imports() {
     // The shape of golden node/mcp-client.txt.

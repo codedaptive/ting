@@ -2,7 +2,7 @@
 
 use crate::close_paren::close_paren;
 use crate::template_end::template_end;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// The arguments of the call whose `(` is at `open`, split at depth-0 commas and trimmed; empty arguments are
 /// dropped except the first, so `f()` gives `[""]`. `None` when the `(` never closes (4fdda779 :121-153).

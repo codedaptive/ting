@@ -9,7 +9,7 @@ use resolve_dart_chain_text::{DartChainHead, dart_simple_type_name};
 use crate::dart_expression_value::dart_expression_value;
 use crate::dart_value::DartValue;
 use resolve_name_memo::ExactNameMemo;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
 

@@ -55,12 +55,7 @@ pub fn read_href_via_local<S: AsRef<str>>(
     None
 }
 
-/// expo-router.ts:491: `[A-Za-z_$][\w$]*` with ASCII `\w`.
-fn is_identifier(s: &str) -> bool {
-    let mut chars = s.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '$')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
-}
+use resolve_base_text::is_plain_identifier as is_identifier;
 
 /// expo-router.ts:468 (`CONTINUATION`): a line that continues the previous statement.
 fn is_continuation(s: &str) -> bool {

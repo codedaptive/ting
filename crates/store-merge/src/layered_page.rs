@@ -1,5 +1,5 @@
 use graph_data::CatalogNode;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 use store_shadow::belongs_to_base;
 use store_shadow::decode;

@@ -3,7 +3,7 @@
 use std::sync::OnceLock;
 use regex::Regex;
 use resolve_framework_object_literal::skip_js_space;
-use ::shared::Language;
+use ::shared_model::Language;
 use operand::{is_decimal_point, close_brace, operand_end};
 
 /// The string a request's path argument builds, starting at byte `i` of `s`: literals verbatim, each computed piece

@@ -1,6 +1,6 @@
 //! dedentDocstring, fork 4fdda779 languages/python.ts:89-115.
 
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// A docstring's text with PEP 257's indentation rule applied, so it reads as a comment-derived one does: line
 /// breaks become `\n`, tabs expand to 8-column stops, the common indent of the lines after the first is removed

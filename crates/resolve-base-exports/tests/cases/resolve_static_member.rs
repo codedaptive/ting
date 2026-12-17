@@ -3,11 +3,11 @@
 use resolve_base_exports::resolve_static_member;
 use crate::fixtures::{decl, project};
 use resolve_base_model::test_support::uref;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 fn member(kind: NodeKind, name: &str, file: &str, line: u32) -> Node {
     let mut n = decl(kind, name, file, line, false);

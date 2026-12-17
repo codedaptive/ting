@@ -1,7 +1,8 @@
-use host_lock::control::ReleaseOutcome;
+use host_lock_rebuild::control::ReleaseOutcome;
 use server_host_control::control::{request_project_release, request_project_seed};
-use server_host_proxy::daemon::{ServerPaths, TING};
-use shared::test_repo::TempDir;
+use ccsrv_daemon::ServerPaths;
+use server_host_proxy::daemon::TING;
+use shared::test_support::TempDir;
 use std::time::Duration;
 
 #[test]

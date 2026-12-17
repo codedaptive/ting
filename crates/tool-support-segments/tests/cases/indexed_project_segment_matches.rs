@@ -1,6 +1,6 @@
 use search_api::SegmentMatch;
 use serde_json::json;
-use shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 
 use tool_support_segments::{verify_segment_names};
 

@@ -26,7 +26,7 @@ tool-support-focus = { path = "../tool-support-focus" }
 tool-support-folder = { path = "../tool-support-folder" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 explore-render-fixtures = { path = "../explore-render-fixtures" }
-graph-api = { path = "../graph-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }

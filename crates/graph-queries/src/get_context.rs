@@ -1,7 +1,7 @@
 //! `GraphQueryManager::get_context`: a node with its ancestors, children, references, types and imports.
 
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
 use graph_traversal::NodeEdge;
 
 use super::graph_query_manager::GraphQueryManager;
@@ -19,8 +19,8 @@ impl GraphQueryManager<'_> {
         let ancestors = self.traverser.get_ancestors(node_id);
         let children = self.traverser.get_children(node_id);
 
-        let refs = |edges: Vec<::shared::Edge>,
-                    far: fn(&::shared::Edge) -> &str|
+        let refs = |edges: Vec<::shared_model::Edge>,
+                    far: fn(&::shared_model::Edge) -> &str|
          -> Vec<NodeEdge> {
             edges
                 .into_iter()
@@ -35,7 +35,7 @@ impl GraphQueryManager<'_> {
         let incoming_refs = refs(self.reader.incoming_edges(node_id, &[]), |e| &e.source);
         let outgoing_refs = refs(self.reader.outgoing_edges(node_id, &[]), |e| &e.target);
 
-        let mut types: Vec<::shared::Node> = Vec::new();
+        let mut types: Vec<::shared_model::Node> = Vec::new();
         for kind in [EdgeKind::TypeOf, EdgeKind::Returns] {
             for edge in self.reader.outgoing_edges(node_id, &[kind]) {
                 if let Some(t) = self.reader.node_by_id(&edge.target) {

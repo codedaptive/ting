@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-go-memo = { path = "../resolve-go-memo" }
@@ -12,10 +13,10 @@ resolve-go-qualifiers = { path = "../resolve-go-qualifiers" }
 resolve-go-standard = { path = "../resolve-go-standard" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 serde_json.workspace = true
-shared = { path = "../shared" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
 graph-memory = { path = "../graph-memory" }
 graph-api = { path = "../graph-api" }
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }

@@ -10,7 +10,7 @@ use tool_orphans_graph::RunState;
 use super::declared_name::declared_name;
 use super::word_in_name::word_in_name;
 use super::Place;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// For `place`, a verified place of a symbol named `name`: one `test-name` place, verified, per function or method
 /// whose lines hold the place, that `is_test` calls a test (rule 58) and whose own name holds `name` as a whole word

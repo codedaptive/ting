@@ -3,7 +3,7 @@
 use tool_protocol::ProjectHandle;
 use std::collections::{HashMap, HashSet};
 
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 
 use crate::{nodes_completeness, Completeness};
 use tool_support_edges::is_candidate_edge;

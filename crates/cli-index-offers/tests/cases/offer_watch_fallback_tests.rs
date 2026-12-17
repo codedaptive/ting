@@ -1,6 +1,6 @@
 use cli_index_offers::offer_watch_fallback;
 use ::cli_support_terminal::ASCII_GLYPHS;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use ::shared::test_repo::init_repo;
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;

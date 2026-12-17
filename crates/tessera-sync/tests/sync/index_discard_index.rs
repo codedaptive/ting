@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use ::index_search::{discard_index, RecordingSearchSink, SinkCall};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ::store_location::{database_path, DATABASE_FILENAME};
 use ::store_handle::Store;
 

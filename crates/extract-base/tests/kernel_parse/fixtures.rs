@@ -43,7 +43,7 @@ pub const PREPARSE_CASES: [(Language, &str); 3] =
     [(Language::C, "torture.c"), (Language::Cpp, "torture.cpp"), (Language::Cpp, "torture.hpp")];
 
 fn dir(sub: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract").join(sub)
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract").join(sub)
 }
 
 /// The fixture `fixture`, extracted as `language` with its file name as the path; panics on a kernel error.

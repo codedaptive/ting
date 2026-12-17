@@ -3,7 +3,7 @@
 use tool_protocol::ProjectHandle;
 use crate::{call_site_location, edge_label, NeighbourRows, NeighbourSide};
 use graph_traversal::{CallSiteDirection, GraphTraverser};
-use shared::{Edge, Node};
+use shared_model::{Edge, Node};
 use std::collections::HashMap;
 
 /// The fork's collectors (src/mcp/tools.ts, 4fdda779): merge callers' sites across overloads, keeping

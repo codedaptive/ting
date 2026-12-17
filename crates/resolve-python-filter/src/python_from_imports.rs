@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use resolve_base_python::is_python_word_char;
+use resolve_base_python_text::is_python_word_char;
 
 // Fork `name-matcher.ts:4900`, JavaScript's ASCII `\w` written out. A compile error finds nothing.
 static FROM_IMPORT: LazyLock<Result<Regex, regex::Error>> =

@@ -7,7 +7,7 @@ use crate::definition_heading::definition_heading;
 use crate::neighbour_side::NeighbourSide;
 use crate::node_list_line::node_list_line;
 use crate::{keep_shown, neighbour_nodes, outside_focus_lines};
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 use tool_support_focus::split_by_focus;
 
 /// The sectioned listing for `symbol`'s definition `groups`: the fork's heading naming how many definitions there

@@ -19,7 +19,7 @@ use index_data::IndexProgress;
 use index_engine::sync_paths;
 use index_search::NoSearchSink;
 use index_sync::SyncResult;
-use index_git::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{Revision, Vcs};
 use ::source_data::ScanSkipStats;
 use store_handle::Store;

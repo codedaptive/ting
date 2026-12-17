@@ -1,5 +1,6 @@
 use crate::{MemoryGraph, Result};
-use graph_api::{CountReads, GraphCounts};
+use graph_api::CountReads;
+use graph_data::GraphCounts;
 use shared_model::{EdgeKind, Language, NodeKind};
 
 fn groups<T: Copy + Eq>(values: &[T], rows: impl Iterator<Item = T> + Clone) -> Vec<(T, usize)> {

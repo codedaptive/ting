@@ -3,7 +3,7 @@
 use ::tree_sitter::Node;
 use crate::context::{ImportHookOutcome, ImportInfo};
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// An import statement's module is its `source` field with every quote removed, and its signature the
 /// statement's text with JavaScript whitespace trimmed. Declined when there is no source or the module name is empty.

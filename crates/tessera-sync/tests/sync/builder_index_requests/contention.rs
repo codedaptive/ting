@@ -31,8 +31,8 @@ pub(super) fn foreign_remove_cases(cases: &mut crate::Cases) {
             if lock == "rebuild.pid" {
                 assert_eq!(answer, Err(WatchSyncError::LockUnavailable(::builder_protocol::REBUILD_IN_PROGRESS_MESSAGE.into())));
             } else {
-                let holder: ::host_lock::writer::WriterLockInfo = serde_json::from_slice(&lock_before).unwrap();
-                let message = ::host_lock::writer::writer_lock_held_message(Some(&holder), &folder.join(lock));
+                let holder: ::host_lock_writer::WriterLockInfo = serde_json::from_slice(&lock_before).unwrap();
+                let message = ::host_lock_writer::writer_lock_held_message(Some(&holder), &folder.join(lock));
                 assert_eq!(answer, Err(WatchSyncError::LockUnavailable(message)));
             }
             assert_eq!(snapshot(), before);

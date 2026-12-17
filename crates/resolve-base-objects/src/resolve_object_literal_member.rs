@@ -6,17 +6,14 @@ use super::object_literal_property::object_literal_property;
 use super::range_within::range_within;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Node, NodeKind, ReferenceKind};
 
 /// Whether two nodes span the same source range (fork `sameRange`, name-matcher.ts:15408-15415).
 fn same_range(a: &Node, b: &Node) -> bool {
     (a.start_line, a.start_column, a.end_line, a.end_column) == (b.start_line, b.start_column, b.end_line, b.end_column)
 }
 
-/// A function or method.
-fn is_callable(n: &Node) -> bool {
-    matches!(n.kind, NodeKind::Function | NodeKind::Method)
-}
+use resolve_base_model::types::is_callable;
 
 /// `container.member` where `container` is a constant or variable holding an object literal (fork
 /// `resolveObjectLiteralMember`, name-matcher.ts:15431-15479): a node named `member` whose range lies inside the
@@ -44,7 +41,7 @@ pub fn resolve_object_literal_member(
     }
     let is_call = r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls);
     let accepts = |n: &Node| {
-        is_callable(n) || (!is_call && matches!(n.kind, NodeKind::Property | NodeKind::Variable | NodeKind::Constant))
+        is_callable(n.kind) || (!is_call && matches!(n.kind, NodeKind::Property | NodeKind::Variable | NodeKind::Constant))
     };
     let in_file = ctx.get_nodes_in_file(&container.file_path);
     let inside: Vec<&Node> = in_file.iter().filter(|n| n.id != container.id && range_within(n, container)).collect();
@@ -58,10 +55,10 @@ pub fn resolve_object_literal_member(
         .copied()
         .filter(|n| n.name == member && accepts(n) && contains.as_ref().is_none_or(|within| within(n)))
         .filter(|c| {
-            !inside.iter().any(|b| is_callable(b) && b.id != c.id && !same_range(b, c) && range_within(c, b))
+            !inside.iter().any(|b| is_callable(b.kind) && b.id != c.id && !same_range(b, c) && range_within(c, b))
         })
         .collect();
-    candidates.sort_by_key(|n| (!is_callable(n), n.start_line, n.start_column));
+    candidates.sort_by_key(|n| (!is_callable(n.kind), n.start_line, n.start_column));
     let target = candidates.first()?;
     Some(ResolvedRef::new(r, &target.id, confidence, resolved_by))
 }

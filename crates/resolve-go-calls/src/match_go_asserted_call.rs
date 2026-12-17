@@ -6,7 +6,7 @@ use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use resolve_go_syntax::{GoChainLinkKind, go_chain_links};
 use resolve_go_types::{go_method_on_type, go_written_type};
-use resolve_base_text::is_ascii_identifier;
+use shared_text::is_ascii_identifier;
 use resolve_go_memo::GoMemo;
 
 /// How many lines past a call's first its chain is read on (fork `GO_CHAIN_LINES`, name-matcher.ts:26615);

@@ -1,5 +1,5 @@
-use graph_api::{BatchReport, EdgeReads, FileWrites, GraphError, NameSubstringMatch, NameSubstringOptions,
-    NodeReads, ReplaceReport, StoreBatch};
+use graph_data::{BatchReport, GraphError, NameSubstringMatch, NameSubstringOptions, ReplaceReport, StoreBatch};
+use graph_api::{EdgeReads, FileWrites, NodeReads};
 use graph_memory::MemoryGraph;
 use shared_model::{Edge, EdgeKind, Node, NodeKind};
 use std::cell::{OnceCell, RefCell};

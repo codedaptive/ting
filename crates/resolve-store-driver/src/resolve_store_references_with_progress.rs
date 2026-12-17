@@ -7,7 +7,7 @@ use ::resolve_base_model::driver::ImportStrategy;
 use resolve_driver::ReferenceResolver;
 use ::resolve_base_store::StoreContext;
 use crate::ResolutionWriter;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// `resolve_store_references`, with `progress` called with the number of references tried so far in the run (both
 /// phases together), so a build can report its `Resolving` phase as it goes (the fork's `resolveAndPersistBatched`

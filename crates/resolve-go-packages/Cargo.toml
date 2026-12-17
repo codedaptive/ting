@@ -5,12 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-text = { path = "../shared-text" }
+strip-comments-languages = { path = "../strip-comments-languages" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-base-text = { path = "../resolve-base-text" }
 resolve-module-walk = { path = "../resolve-module-walk" }
 shared-model = { path = "../shared-model" }
-strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 resolve-context-memory = { path = "../resolve-context-memory" }

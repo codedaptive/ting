@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{ImportMapping, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, ReferenceKind};
 
-use crate::module_scope::{python_global_bindings, PythonBinding};
+use resolve_base_python_scope::{python_global_bindings, PythonBinding};
 use crate::receiver_binding::{python_receiver_binding, PythonReceiverBinding};
 
 /// The mappings of `imports` (the file's) that the dotted Python reference `r` can read (fork `pythonImportsInScope`,

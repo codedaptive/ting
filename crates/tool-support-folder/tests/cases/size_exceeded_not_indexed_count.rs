@@ -1,9 +1,10 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
-use shared::Language;
+use shared_model::Language;
 use source_memory::MemorySource;
 use tool_support_folder::size_exceeded_not_indexed_count;
 

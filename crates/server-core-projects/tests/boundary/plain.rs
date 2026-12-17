@@ -1,5 +1,5 @@
 #![cfg(unix)]
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use serde_json::{json, Map, Value};
 use server_core_projects::DiskRoots;
 use project_roots::{resolve_repo_anchor, session_call_guard};

@@ -1,7 +1,7 @@
 //! `format_files_flat`: `files` as a flat list.
 
-use ::shared::locale_compare;
-use ::shared::FileRecord;
+use ::shared_text::locale_compare;
+use ::shared_model::FileRecord;
 
 /// The fork's `formatFilesFlat`: a count heading, then one line per file by path using shared `locale_compare`,
 /// with its language and symbol count unless `include_metadata` is off.

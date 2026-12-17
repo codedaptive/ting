@@ -2,8 +2,8 @@ use search_api::SearchRead;
 use super::*;
 
 pub(super) fn zit_overlay_stack_answers_merged_rows_of_every_layer() {
-    use tool_nav::handlers::callers::handle_callers::handle_callers;
-    use tool_node::handlers::node::handle_node::handle_node;
+    use tool_nav_calls::callers::handle_callers::handle_callers;
+    use tool_node_handler::handle_node::handle_node;
 
     let f = fixture("overlay-stack");
     let top = f._dir.path.join("top");

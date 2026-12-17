@@ -3,7 +3,8 @@
 
 use resolve_framework_api::FrameworkResolver;
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef};
 use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_framework_cics::CicsFramework;

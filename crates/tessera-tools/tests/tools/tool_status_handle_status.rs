@@ -3,17 +3,17 @@ use std::cell::Cell;
 use rusqlite::Connection;
 use serde_json::Map;
 
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::store::location::database_path;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::store_location::database_path;
 use ::tool_support_project::test_project::file_record;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
+use ::tool_status_report::handle_status_with_measure::handle_status_with_measure;
 
 fn zit_status_index_state_after_languages() {
     let project = TestProject::new("status-index-state", &[("a.rs", Language::Rust, 2)], false);
-    let result = ::tool_status::handlers::status::handle_status::handle_status(&project.open(), &Map::new(), None);
+    let result = ::tool_status_report::handle_status::handle_status(&project.open(), &Map::new(), None);
     assert!(!result.is_error);
     let text = &result.content[0].text;
     assert!(text.ends_with("**Languages:**\n- rust: 1\n\nIndex: no revision write 1"), "{text}");

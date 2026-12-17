@@ -24,12 +24,13 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::ccvcslib::GitVcs;
 use ::search_writer::SearchWriter;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
 use graph_data::status::{INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY};
-use ::store::{location::database_path, Store};
+use ::store_location::database_path;
+use ::store_handle::Store;
 use ::tool_support_project::open_indexed_project;
 
 use crate::blast_repo::BlastRepo;

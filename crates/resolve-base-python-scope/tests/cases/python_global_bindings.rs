@@ -1,7 +1,7 @@
 use resolve_base_python_scope::{python_global_bindings, PythonBinding};
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::node;
-use ::shared::{Language, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, NodeKind};
 
 // Fork name-matcher.ts:1092-1108: module and declared-global writes count, locals and main guard do not.
 #[test]

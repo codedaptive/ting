@@ -9,7 +9,7 @@ use tool_orphans_graph::RunState;
 use tool_orphans_graph::Span;
 use tool_orphans_model::{IncomingUse, OrphanNode};
 use super::in_set::in_set;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The `candidates`, in order, that are neither in the set nor inside it, have at least one counted use
 /// (`counted_uses`) with every one inside the set, and that `exclusion` keeps: not a test, an entry point or an

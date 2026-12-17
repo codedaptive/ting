@@ -1,7 +1,8 @@
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use serde_json::json;
-use shared::{Edge, EdgeKind, Node};
+use shared_model::{Edge, EdgeKind, Node};
 
 pub(super) fn graph(nodes: &[Node], edges: &[Edge]) -> MemoryGraph {
     let graph = MemoryGraph::default();

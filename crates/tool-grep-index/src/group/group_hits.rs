@@ -1,7 +1,7 @@
 use super::in_degree::in_degree;
 use shared_model::Node;
 use graph_api::IndexRead;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use crate::fresh::PathChecks;
 use crate::lookup::enclosing_node;
 use crate::result::GrepGroup;

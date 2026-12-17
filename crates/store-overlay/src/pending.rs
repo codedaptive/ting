@@ -1,5 +1,5 @@
 use crate::LayeredStore;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 use store_merge::layered_page;
 use store_shadow::ShadowedReads;

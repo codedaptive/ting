@@ -1,6 +1,6 @@
 //! `top_level_items`: a list's comma-separated entries (4fdda779 frameworks/react.ts:1489-1511).
 
-use crate::js_trim::js_trim;
+use shared_text::trim_js_whitespace as js_trim;
 use resolve_framework_object_literal::skip_string;
 
 /// The comma-separated entries of a list's inside, trimmed, nested brackets and strings kept whole, an empty entry

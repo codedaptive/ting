@@ -8,13 +8,13 @@ use resolve_base_python::python_import_module_path;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 use std::collections::HashSet;
 use resolve_base_exports::ExportWant;
 use resolve_base_model::types::ImportMapping;
-use ::shared::Node;
+use ::shared_model::Node;
 
 impl JsImportResolver {
     /// Links the `imports` reference of a name a Python import binds to the file of the module it names, taking the

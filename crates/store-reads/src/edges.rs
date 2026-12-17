@@ -1,8 +1,7 @@
 use persistence_kit::StoragePredicate;
-use shared::Edge;
-use shared::EdgeKind;
-use shared::FileRecord;
-use std::collections::BTreeMap;
+use shared_model::Edge;
+use shared_model::EdgeKind;
+use shared_model::FileRecord;
 use store_connection::Database;
 use store_kit::StoreError;
 use store_query::ascending;
@@ -12,9 +11,7 @@ use store_query::text_eq;
 use store_query::text_in_chunks;
 use store_row::edge_from_row;
 use store_row::file_record_from_row;
-use store_row::sql_row;
-use store_row::RowError;
-use store_row::SqlValue;
+use store_row::{sql_row, text};
 
 /// `edges_of_kind`: the edges of some kinds across the whole graph.
 pub fn edges_of_kind(db: &Database, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
@@ -80,16 +77,7 @@ pub fn file_hashes(db: &Database) -> Result<Vec<(String, String)>, StoreError> {
     rows.into_iter()
         .map(|row| {
             let row = sql_row(row).map_err(StoreError::Row)?;
-            Ok((text(&row, "path")?, text(&row, "content_hash")?))
+            Ok((text(&row, "path").map_err(StoreError::Row)?, text(&row, "content_hash").map_err(StoreError::Row)?))
         })
         .collect()
-}
-
-/// The text in `column`; anything else is `RowError::WrongType` (`MissingColumn` when the query left it out).
-fn text(row: &BTreeMap<String, SqlValue>, column: &'static str) -> Result<String, StoreError> {
-    match row.get(column) {
-        Some(SqlValue::Text(value)) => Ok(value.clone()),
-        Some(other) => Err(StoreError::Row(RowError::WrongType { column, expected: "text", found: other.clone() })),
-        None => Err(StoreError::Row(RowError::MissingColumn { column })),
-    }
 }

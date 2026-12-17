@@ -3,7 +3,7 @@ use crate::locks::{take_writer_lock, wal_verdict};
 use crate::seed::SeedMethod;
 use crate::staging::stage_search_sidecar;
 use builder_folder::release_writer_lock_in;
-use host_lock::writer::WRITER_LOCK_FILE;
+use host_lock_writer::WRITER_LOCK_FILE;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use store_handle::Store;

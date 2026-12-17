@@ -17,7 +17,7 @@ pub(crate) fn zit_cli_orphans_gives_the_mcp_orphans_answer() {
     ::shared::test_repo::git(root, &["commit", "-q", "-am", "new symbol"]);
     let built = ::index_project::build_project_index(
         root,
-        &::store::location::database_path(root),
+        &::store_location::database_path(root),
         &::index_types::IndexOptions { threads: 1, ..Default::default() },
         std::time::Duration::ZERO,
         &mut |_| {},

@@ -1,4 +1,4 @@
-use shared::test_repo::{add_worktree, git, TempDir};
+use shared::{test_repo::{add_worktree, git}, test_support::TempDir};
 use std::{fs, path::Path};
 use vcs_contract::{contract, Scenario};
 use vcs_steps::Step;

@@ -12,11 +12,12 @@ use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::ccvcslib::GitVcs;
 use ::search_writer::SearchWriter;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::database_path, Store};
+use ::store_location::database_path;
+use ::store_handle::Store;
 use ::tool_support_project::open_indexed_project;
 use serde_json::{json, Value};
 
@@ -47,9 +48,9 @@ mod checkout;
 use checkout::*;
 
 pub(super) fn run_guidance(tool: &str) {
-    use ::shared::NodeKind;
-    use graph_data::status::INDEXED_AT_COMMIT_KEY;
-    use ::store::{LayeredStore, StoreBatch};
+    use ::shared_model::NodeKind;
+    use graph_data::{status::INDEXED_AT_COMMIT_KEY, StoreBatch};
+    use ::store_overlay::LayeredStore;
     use ::tool_support_project::open_indexed_project_over::open_indexed_project_over;
     use ::tool_support_project::test_project::TestProject;
     use crate::project::{file, node};

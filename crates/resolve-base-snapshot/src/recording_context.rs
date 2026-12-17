@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_base_model::context::ResolutionContext;
 

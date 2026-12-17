@@ -1,6 +1,6 @@
 //! `NodeTool`: the server's `node` tool.
 
-use ::tool_support::registry::ProjectTool;
+use ::tool_support_registry::ProjectTool;
 
 /// Serves `node` through project admission. A session call lends the session's fresh-sync handle so a
 /// stale file is caught up before the answer (`handle_node_in_session`; server spec rules 36 and 55), and the answer

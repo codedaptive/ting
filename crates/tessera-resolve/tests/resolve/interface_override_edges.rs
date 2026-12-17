@@ -5,7 +5,7 @@ use ::resolve_synthesis::{synth_passes, synthesize_callback_edges};
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::{EdgeKind, FileRecord, Language, NodeKind, Provenance};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 use std::collections::BTreeSet;
 
 pub(crate) const CASES: &[crate::Case] = &[

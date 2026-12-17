@@ -6,7 +6,8 @@ use crate::synthesize_callback_edges::synthesize_callback_edges;
 use crate::write_synthesized_edges::write_synthesized_edges;
 use resolve_synthesis_graph::StoreSynthesisGraph;
 use ::resolve_base_store::StoreContext;
-use graph_api::{GraphError, IndexRead, SynthesisWrites};
+use graph_data::GraphError;
+use graph_api::{IndexRead, SynthesisWrites};
 
 /// Synthesize over the whole graph and replace the stored synthesized edges and synthesis inputs with the result,
 /// so a rerun leaves the store as a cold build would (the passes read through the staged view, which hides stored

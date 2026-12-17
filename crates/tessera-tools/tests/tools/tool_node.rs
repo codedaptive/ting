@@ -5,7 +5,7 @@
 
 use serde_json::json;
 use ::graph_reader::GraphReader;
-use ::tool_node::handlers::node::dependents_summary;
+use ::tool_node_file::dependents_summary;
 
 use crate::indexed_repo::IndexedRepo;
 

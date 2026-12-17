@@ -9,7 +9,6 @@ regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-cpp-syntax = { path = "../resolve-cpp-syntax" }
-resolve-syntax = { path = "../resolve-syntax" }
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }
 source-model = { path = "../source-model" }

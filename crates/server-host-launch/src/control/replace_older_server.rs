@@ -1,7 +1,7 @@
 //! The launcher's replace-an-older-server step.
 
 use super::{stop_server, OlderServer, StopOutcome};
-use crate::daemon::ServerPaths;
+use ccsrv_daemon::ServerPaths;
 use std::time::Duration;
 
 /// How long the launcher waits for an older server to finish shutting down. Short, because the session's tool

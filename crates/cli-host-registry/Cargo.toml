@@ -8,9 +8,10 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+builder-process-client = { path = "../builder-process-client" }
+ccsrv-daemon = { workspace = true }
 cli-request-api = { path = "../cli-request-api" }
 index-data = { path = "../index-data" }
-builder-process = { path = "../builder-process" }
 serde_json.workspace = true
 shared-git = { path = "../shared-git" }
 shared-paths = { path = "../shared-paths" }

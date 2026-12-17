@@ -10,8 +10,8 @@ use crate::test_request_path::test_request_path;
 use crate::test_site::TestSite;
 use resolve_synthesis_graph::{enclosing_fn, make_line_at};
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Language, Node, NodeKind};
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::shared_model::{Language, Node, NodeKind};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// The requests in test file `file` whose path argument starts with a literal and keeps a literal segment, in the
 /// order the fork's passes find them, each from its enclosing method or function (the file node when there is

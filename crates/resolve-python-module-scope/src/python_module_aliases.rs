@@ -6,8 +6,9 @@ use ::regex::Regex;
 use resolve_base_cache::cached_regex::cached_regex;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::ImportMapping;
-use resolve_base_python::module_scope::python_member_lines;
-use resolve_base_python::{is_python_word_char, python_import_module_path};
+use resolve_base_python_scope::python_member_lines;
+use resolve_base_python_text::is_python_word_char;
+use resolve_base_python::python_import_module_path;
 use shared_model::Language;
 
 use crate::blank_python_strings::blank_python_strings;

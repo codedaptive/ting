@@ -2,7 +2,7 @@
 //! callback-synthesizer.ts:2286-2297).
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_jsx_candidates::is_jsx_child_kind;
 

@@ -5,7 +5,7 @@ use crate::syntax::named_child_of_kind;
 use ::tree_sitter::Node;
 use crate::context::{ImportHookOutcome, ImportInfo};
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// The URI of `part '…';`, `import '…';` or `export '…';`, with the directive's trimmed text as its signature.
 /// Declined when no URI is found (`part of` has a `part_of_directive`, not this node).

@@ -1,7 +1,7 @@
 //! `overlay_currency_of`: read whether a layer is current, marked or stale, without writing.
 
 use crate::overlay_build_key::{FOLD_IN_KEY, OVERLAY_BUILD_KEY};
-use index_git::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use graph_data::IndexCompletion;
 use store_overlay::LayeredStore;
 use store_kit::StoreError;

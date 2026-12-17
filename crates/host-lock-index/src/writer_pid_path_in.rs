@@ -1,7 +1,7 @@
 //! Where a project's writer lock lives for a request's folder.
 
 use super::writer_pid_path;
-use ::store::location::index_dir_in;
+use ::store_location::index_dir_in;
 use std::path::{Path, PathBuf};
 
 /// `lock_file` of `project_root` in the index folder `folder` names: for a named folder (trimmed, not blank), in that

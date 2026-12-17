@@ -1,0 +1,34 @@
+# Shared text rules
+
+- as_strs returns an empty vector for empty input: tests/operands.rs::borrowed_ids_preserve_order_and_repetitions
+- as_strs borrows without changing order, Unicode, duplicates or empty elements: tests/operands.rs::borrowed_ids_preserve_order_and_repetitions
+- negative_number accepts signed decimal integers and fractional values with optional whole digits: tests/operands.rs::decimal_operands_are_distinct_from_options
+- negative_number accepts lowercase e with an optional exponent sign: tests/operands.rs::decimal_operands_are_distinct_from_options
+- negative_number rejects missing digits, trailing dots and incomplete or repeated exponents: tests/operands.rs::decimal_operands_are_distinct_from_options
+- negative_number rejects nondecimal forms, whitespace, non-ASCII digits and missing minus signs: tests/operands.rs::decimal_operands_are_distinct_from_options
+- is_ascii_identifier accepts a leading letter or underscore and subsequent word bytes: tests/identifiers.rs::identifiers_use_ascii_word_bytes
+- is_ascii_identifier rejects empty, numeric-leading, dotted, dollar and non-ASCII names: tests/identifiers.rs::identifiers_use_ascii_word_bytes
+- is_word_byte admits only ASCII digits, letters and underscore across all 256 bytes: tests/identifiers.rs::identifiers_use_ascii_word_bytes
+- is_js_whitespace includes the BOM, line terminators and space separators: tests/compatibility.rs::js_whitespace_includes_line_terminators_and_excludes_similar_code_points
+- is_js_whitespace excludes NEXT LINE, zero-width spaces and nonspaces: tests/compatibility.rs::js_whitespace_includes_line_terminators_and_excludes_similar_code_points
+- posix_normalize collapses repeated separators and removes dot segments: tests/compatibility.rs::paths_keep_relative_parents_and_stop_at_an_absolute_root
+- posix_normalize preserves leading parents on relative paths: tests/compatibility.rs::paths_keep_relative_parents_and_stop_at_an_absolute_root
+- posix_normalize prevents traversal above root and retains trailing slashes: tests/compatibility.rs::paths_keep_relative_parents_and_stop_at_an_absolute_root
+- posix_normalize resolves empty input to the current directory: tests/operands.rs::empty_and_oversized_inputs
+- utf16_prefix stops before a partial pair and includes a complete one: tests/compatibility.rs::a_prefix_counts_utf16_units_without_splitting_a_pair
+- utf16_prefix handles empty input, zero and surplus capacity: tests/operands.rs::empty_and_oversized_inputs
+- locale_compare orders punctuation, digits, letters and non-ASCII text: tests/compatibility.rs::names_sort_by_punctuation_then_digits_then_letters_with_case_breaking_ties
+- locale_compare breaks case ties with lowercase first: tests/compatibility.rs::names_sort_by_punctuation_then_digits_then_letters_with_case_breaking_ties
+- js_number_string renders signed zero as zero and preserves finite signs: tests/compatibility.rs::javascript_numbers_switch_notation_at_the_decimal_boundaries
+- js_number_string uses plain notation from 1e-6 to below 1e21: tests/compatibility.rs::javascript_numbers_switch_notation_at_the_decimal_boundaries
+- js_number_string switches to exponents outside the boundaries: tests/compatibility.rs::javascript_numbers_switch_notation_at_the_decimal_boundaries
+- js_number_string names NaN and both infinities: tests/compatibility.rs::javascript_numbers_switch_notation_at_the_decimal_boundaries
+- iso_utc represents negative milliseconds before the epoch: tests/compatibility.rs::timestamps_count_back_before_the_epoch_and_include_leap_days
+- iso_utc includes leap days and millisecond precision: tests/compatibility.rs::timestamps_count_back_before_the_epoch_and_include_leap_days
+- trim_js_whitespace removes the BOM, spaces and line terminators from either end: tests/compatibility.rs::trims_bom_and_js_spaces_but_not_nel
+- trim_js_whitespace preserves U+0085: tests/compatibility.rs::trims_bom_and_js_spaces_but_not_nel
+- trim_js_whitespace returns empty for empty and all-space strings: tests/compatibility.rs::trims_bom_and_js_spaces_but_not_nel
+- parse_numeric_literal accepts decimal fractions, signs and exponents: tests/operands.rs::numeric_settings_keep_their_own_trimming_and_limits
+- parse_numeric_literal accepts unsigned binary, octal and hexadecimal with either prefix case: tests/operands.rs::numeric_settings_keep_their_own_trimming_and_limits
+- parse_numeric_literal rejects blanks, padding, signed prefixed numbers, missing and invalid digits: tests/operands.rs::numeric_settings_keep_their_own_trimming_and_limits
+- parse_numeric_literal returns overflow and NaN for callers to handle: tests/operands.rs::numeric_settings_keep_their_own_trimming_and_limits

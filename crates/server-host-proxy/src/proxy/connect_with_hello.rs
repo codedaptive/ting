@@ -1,6 +1,6 @@
 //! One attempt to reach the machine server at one socket.
 
-use super::{connect_with_hello_line, ServerConnect};
+use ccsrv_relay::{connect_with_hello_line, ServerConnect};
 use crate::daemon::ClientHello;
 use std::path::Path;
 use std::time::Duration;
@@ -19,5 +19,5 @@ pub fn connect_with_hello(
     hello: &ClientHello,
 ) -> ServerConnect {
     let line = serde_json::to_string(hello).unwrap_or_default();
-    connect_with_hello_line(socket, version, hello_timeout, &super::client_settings(&line))
+    connect_with_hello_line(&crate::daemon::TING, socket, version, hello_timeout, &super::client_settings(&line))
 }

@@ -1,7 +1,7 @@
 //! `go_chain_links`: the operand, selectors, assertions, calls and indexes of a Go expression.
 
 use crate::go_closing_bracket::go_closing_bracket;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::go_chain_link::GoChainLink;
 use crate::go_chain_link_kind::GoChainLinkKind;
 

@@ -2,7 +2,7 @@
 //! a hook file's text.
 
 use index_hooks::*;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use shared::PROGRAM_NAME;
 use std::path::{Path, PathBuf};
 

@@ -12,8 +12,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
-use ::host_lock::writer::read_writer_lock;
-use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::host_lock_writer::read_writer_lock;
+use ::host_lock_writer::WRITER_LOCK_FILE;
 use ::store_location::database_path;
 use ::store_handle::Store;
 use ::builder_protocol::BuilderRequest;

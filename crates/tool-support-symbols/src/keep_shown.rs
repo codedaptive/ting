@@ -1,7 +1,7 @@
 //! `keep_shown`: collects the neighbours and call-site edges one group of a callers or callees answer prints.
 
 use crate::NeighbourRows;
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 
 /// Adds the neighbours one group prints, the first `take` inside the focus and the first `take` outside it, to
 /// `shown.0`, and their call-site edges (`NeighbourRows::sites`, none for callees) to `shown.1`.

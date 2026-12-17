@@ -9,7 +9,7 @@ use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use ::index_search::{NoSearchSink, RecordingSearchSink, SinkCall};
 use ::search_writer::SearchSink;
-use ::shared::Node;
+use ::shared_model::Node;
 use ::graph_data::IndexCompletion;
 use ::store_handle::Store;
 

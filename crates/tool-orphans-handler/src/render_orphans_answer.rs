@@ -3,7 +3,7 @@
 use tool_orphans_run::OrphansAnswer;
 use tool_orphans_render::{json_report, text_report};
 use graph_data::StateRead;
-use graph_api::LayerState;
+use graph_data::LayerState;
 use tool_support_completeness::{completeness_json, completeness_line, reason_details, Completeness, ReasonKind};
 use tool_support_state::{index_state_json, index_state_line, stale_block, unsettled_json, unsettled_text};
 

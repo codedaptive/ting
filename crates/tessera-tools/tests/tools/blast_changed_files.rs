@@ -3,7 +3,7 @@
 //! `applyHunks` at 4fdda779): post-image ranges, a pure deletion as the line before the gap (0 at the top), paths
 //! relative to the project root and limited to it.
 
-use ::tool_support::queries_shared::{changed_files, ChangeStatus, ChangedFile, LineRange};
+use ::tool_support_diff::{changed_files, ChangeStatus, ChangedFile, LineRange};
 use ::ccvcslib::GitVcs;
 
 use crate::blast_repo::BlastRepo;

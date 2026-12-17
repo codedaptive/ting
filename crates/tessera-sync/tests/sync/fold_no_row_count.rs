@@ -4,7 +4,8 @@ use std::time::Duration;
 
 use ::index_overlay::{sync_base, FOLD_IN_KEY};
 use ::index_project::build_project_index;
-use ::index_git::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY};
+use ::index_git::indexed_dirty_paths;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::index_types::IndexOptions;
 use ccvcslib::GitVcs;
 use graph_data::DEFAULT_INDEX_DIR;

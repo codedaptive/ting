@@ -4,14 +4,14 @@
 
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::Node;
 use ::shared_model::NodeKind;
 use ::shared_model::UnresolvedReference;
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 fn class(id: &str) -> Node {
     node(id, NodeKind::Class, id, id, "a.swift", Language::Swift, 1)

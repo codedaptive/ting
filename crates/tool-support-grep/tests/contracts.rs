@@ -9,8 +9,8 @@ mod search_stage;
 
 fn indexed(label: &str, paths: &[&str]) -> project_fake::FakeProject {
     let files: Vec<_> = paths.iter().map(|path| {
-        graph_reader::contracts::rows::file(path, shared::Language::Typescript)
+        graph_reader::contracts::rows::file(path, shared_model::Language::Typescript)
     }).collect();
-    let rows = graph_api::StoreBatch { files: &files, ..Default::default() };
+    let rows = graph_data::StoreBatch { files: &files, ..Default::default() };
     project_fake::FakeProject::with_rows(format!("/{label}"), &rows).unwrap()
 }

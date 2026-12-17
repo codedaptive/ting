@@ -7,7 +7,7 @@ use shared_model::{EdgeKind, Language, ReferenceKind};
 use crate::match_go_asserted_call::GO_CHAIN_LINES;
 use resolve_go_syntax::{GoChainLink, GoChainLinkKind, go_chain_links};
 use resolve_go_values::{go_method_on_element, go_receiver_chain_type};
-use resolve_base_text::{is_ascii_identifier, is_word_byte};
+use shared_text::{is_ascii_identifier, is_word_byte};
 use resolve_go_memo::GoMemo;
 
 /// A Go call on an indexed element (`schemas[ix].ValidateBytes(data)`, deepcopy's `(*in)[i].DeepCopyInto(…)`),

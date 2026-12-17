@@ -1,7 +1,7 @@
 //! `drive_phases`: the two-phase keyset loop the store drivers share.
 
 use ::shared_model::UnresolvedReference;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Walks the pending references in two phases, prerequisites (imports, extends, implements) first and every other
 /// kind second, so the second phase resolves against the edges the first one wrote. Each phase starts its cursor

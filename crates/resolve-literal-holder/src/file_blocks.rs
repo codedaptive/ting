@@ -2,7 +2,8 @@
 //! name-matcher.ts:15923).
 
 use crate::js_block_index::JsBlockIndex;
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 use std::cell::RefCell;
 use std::rc::Rc;
 

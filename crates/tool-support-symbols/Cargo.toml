@@ -8,12 +8,12 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 graph-lookup = { path = "../graph-lookup" }
 graph-sites = { path = "../graph-sites" }
 graph-traversal = { path = "../graph-traversal" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
-shared = { path = "../shared" }
 tool-support-answers = { path = "../tool-support-answers" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-completeness = { path = "../tool-support-completeness" }
@@ -24,7 +24,8 @@ tool-support-savings = { path = "../tool-support-savings" }
 tool-support-state = { path = "../tool-support-state" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
+shared-model = { path = "../shared-model", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 source-model = { path = "../source-model" }
 project-fake = { path = "../project-fake" }

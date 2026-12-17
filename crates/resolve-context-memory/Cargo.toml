@@ -13,4 +13,5 @@ resolve-base-paths = { path = "../resolve-base-paths" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 resolve-base-model = { path = "../resolve-base-model", features = ["contracts", "test-support"] }

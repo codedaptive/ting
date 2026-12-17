@@ -1,7 +1,8 @@
 use crate::rehold_root::rehold_root;
 use builder_folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
 use builder_holds::{hold_root, release_hold, HoldKey, HoldPhase, HoldResult, ServiceShared, ServiceState};
-use host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use host_lock_writer::{WriterAcquire, WRITER_LOCK_FILE};
+use host_lock_rebuild::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// The writer-lock mode of the `rebuild.pid` this call takes.

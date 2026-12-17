@@ -8,11 +8,11 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-daemon = { workspace = true }
 cli-install-data = { path = "../cli-install-data" }
 cli-host-harness = { path = "../cli-host-harness" }
 serde_json.workspace = true
-server-host-proxy = { path = "../server-host-proxy" }
 
 [dev-dependencies]
-host-lock = { path = "../host-lock", features = ["test-support"] }
+ccsrv-lock = { workspace = true, features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

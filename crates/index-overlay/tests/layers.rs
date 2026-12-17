@@ -1,7 +1,7 @@
-use index_git::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use index_overlay::{base_claim, overlay_changes, OverlayError, FOLD_IN_KEY};
 use vcs_fake::Repository;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ccvcslib::Vcs;
 use vcs_steps::Step;
 use store_handle::Store;

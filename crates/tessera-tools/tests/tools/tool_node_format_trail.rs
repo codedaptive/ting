@@ -1,13 +1,13 @@
 use serde_json::{json, Map};
 
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
-use ::shared::Provenance;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
+use ::shared_model::Provenance;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 
-use ::tool_node::handlers::node::format_trail;
+use ::tool_node_details::format_trail;
 
 fn rit_callees_and_callers_are_named_with_their_places() {
     // The shape of golden node/dispatch-in-file.txt's trail.

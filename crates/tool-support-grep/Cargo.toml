@@ -8,14 +8,14 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 tool-protocol = { path = "../tool-protocol" }
-shared = { path = "../shared" }
 tool-support-focus = { path = "../tool-support-focus" }
 tool-support-hits = { path = "../tool-support-hits" }
 tool-support-pattern = { path = "../tool-support-pattern" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
+graph-data = { path = "../graph-data" }
+shared-model = { path = "../shared-model" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
-shared = { path = "../shared", features = ["test-support"] }

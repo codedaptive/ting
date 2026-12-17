@@ -8,16 +8,17 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
+shared-model = { path = "../shared-model" }
 graph-api = { path = "../graph-api" }
 graph-go = { path = "../graph-go" }
 graph-reader = { path = "../graph-reader" }
 graph-lookup = { path = "../graph-lookup" }
 tool-protocol = { path = "../tool-protocol" }
-shared = { path = "../shared" }
 tool-support-folder = { path = "../tool-support-folder" }
 
 [dev-dependencies]
-graph-reader = { path = "../graph-reader", features = ["contracts"] }
+shared-model = { path = "../shared-model", features = ["test-support"] }
 graph-memory = { path = "../graph-memory" }
 search-api = { path = "../search-api", features = ["contracts"] }
 project-fake = { path = "../project-fake" }

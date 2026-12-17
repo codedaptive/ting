@@ -7,7 +7,7 @@ fn target(nodes: Vec<Node>, r: &UnresolvedRef) -> String {
     resolve_base_jvm::resolve_jvm_import(r, &context_of(nodes)).unwrap().target_node_id
 }
 use crate::fixtures::{declaration, reference};
-use ::shared::{Language, Node};
+use ::shared_model::{Language, Node};
 
 fn declarations() -> Vec<Node> {
     vec![

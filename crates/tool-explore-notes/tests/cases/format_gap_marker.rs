@@ -1,4 +1,4 @@
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use tool_explore_notes::*;
 #[test]
 fn gaps_name_capped_followups_or_stay_bare() {

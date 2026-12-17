@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use reference_data::reference_name_tail;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 use crate::{reason_details, unheld_paths, Completeness, ReasonKind};
 use tool_support_folder::{size_exceeded_not_indexed_count, stored_not_indexed_counts};

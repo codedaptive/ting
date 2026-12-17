@@ -8,5 +8,6 @@ publish.workspace = true
 kind = "pure"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 regex.workspace = true
 search-text = { path = "../search-text" }

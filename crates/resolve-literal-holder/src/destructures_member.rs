@@ -6,7 +6,8 @@ use std::sync::LazyLock;
 use resolve_base_text::is_js_word_char;
 use resolve_base_text::is_plain_identifier;
 use resolve_base_model::context::ResolutionContext;
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// `{ … } = App` or `= window.App.utils`: a pattern destructured off a plain path (fork `DESTRUCTURED_OFF_PATH`,
 /// name-matcher.ts:15880), without its two lookaheads, which `off_whole_path` checks: the `regex` crate has none.

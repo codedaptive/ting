@@ -1,7 +1,7 @@
 //! `HierarchyEntry`: one type in a hierarchy, and the edge that puts it there.
 
-use ::shared::Edge;
-use ::shared::Node;
+use ::shared_model::Edge;
+use ::shared_model::Node;
 
 use super::hierarchy_relation::HierarchyRelation;
 

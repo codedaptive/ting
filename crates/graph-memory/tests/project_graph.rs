@@ -1,6 +1,7 @@
 use graph_api::contract;
 use graph_memory::MemoryGraph;
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use std::sync::Arc;
 
 #[test]
@@ -27,7 +28,8 @@ fn stale_stack() {
     contract::stale_stack(&layer, || {
         base.write_batch(&StoreBatch { nodes: &[row], ..Default::default() }).unwrap();
     });
-    use graph_api::{GraphError, IndexLayer};
+    use graph_data::GraphError;
+    use graph_api::IndexLayer;
     assert!(matches!(layer.last_indexed_at(), Err(GraphError::StaleLayer { .. })));
 }
 

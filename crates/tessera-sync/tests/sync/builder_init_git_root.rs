@@ -2,7 +2,7 @@
 
 use index_data::ProjectKind;
 use ::builder_protocol::{EnsureOutcome, InitAnswer};
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::store_location::database_path;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;

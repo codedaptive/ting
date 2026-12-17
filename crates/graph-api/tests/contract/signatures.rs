@@ -1,7 +1,6 @@
 use super::fixtures::*;
-use crate::{
-    FileWrites, IndexRead, IndexWrite, OverlayBase, StoreBatch, TopLevelSignatureNodes, TopLevelSignatureReads,
-};
+use crate::{FileWrites, IndexRead, IndexWrite, OverlayBase, TopLevelSignatureNodes, TopLevelSignatureReads};
+use graph_data::StoreBatch;
 use shared_model::{Language, Node, NodeKind};
 
 fn signatures(g: &impl FileWrites) -> Node {

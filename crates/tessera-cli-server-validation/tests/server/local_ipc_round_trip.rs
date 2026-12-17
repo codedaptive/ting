@@ -1,7 +1,8 @@
 //! The server's local listener and streams exchange lines over the platform transport.
 
 use super::fixture::TempDir;
-use ::server_host_daemon::daemon::{bind_first_usable_socket, listener_ready, ServerPaths};
+use ::ccsrv_daemon::{bind_first_usable_socket, ServerPaths};
+use ::ccsrv_ipc::listener_ready;
 use ::ccsrv_ipc::{local_endpoint, LocalStream};
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::net::Shutdown;
@@ -13,8 +14,8 @@ pub(crate) fn local_ipc_round_trip() {
     let tmp = TempDir::new("ipc");
     let state = tmp.path.join("state");
     std::fs::create_dir(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap();
-    let (listener, bound) = bind_first_usable_socket(&::server_host_daemon::daemon::TING, &paths.sockets).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).unwrap();
+    let (listener, bound) = bind_first_usable_socket(&::server_host_proxy::daemon::TING, &paths.sockets).unwrap();
 
     #[cfg(unix)]
     assert_eq!(bound, state.join("server.sock"));

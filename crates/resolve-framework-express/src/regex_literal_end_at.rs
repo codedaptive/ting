@@ -1,7 +1,7 @@
 //! The closing `/` of a regex literal, or nothing when the `/` divides (fork 4fdda779
 //! src/resolution/frameworks/express.ts:365-369, :431-456).
 
-use ::strip_comments::strip_comments::is_regex_start_before;
+use ::strip_comments_strings::is_regex_start_before;
 use regex::Regex;
 use std::sync::LazyLock;
 

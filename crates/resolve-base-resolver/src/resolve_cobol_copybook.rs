@@ -5,7 +5,7 @@ use super::js_module_file::file_node_of;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_paths::dir_of;
 use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, ReferenceKind};
 
 const CONFIDENCE: f64 = 0.9;
 

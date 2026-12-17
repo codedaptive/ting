@@ -8,10 +8,10 @@ use resolve_base_model::types::ImportMapping;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::Language;
-use ::shared::{Node, NodeKind};
+use ::shared_model::Language;
+use ::shared_model::{Node, NodeKind};
 use resolve_base_python::python_import_module_path;
-use ::shared::{EdgeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, ReferenceKind};
 
 impl JsImportResolver {
     /// Resolves `receiver.member…` when the receiver names a module (a file), not a symbol: `certs.where()` after

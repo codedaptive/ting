@@ -1,6 +1,6 @@
 //! `SymbolLookupResult`: the definitions a symbol query names.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// What `lookup_symbol_nodes` returns.
 #[derive(Debug, Clone, PartialEq)]

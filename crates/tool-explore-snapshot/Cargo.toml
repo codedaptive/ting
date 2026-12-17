@@ -13,7 +13,7 @@ tool-explore-dedup = { path = "../tool-explore-dedup" }
 tool-protocol = { path = "../tool-protocol" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
+graph-data = { path = "../graph-data" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 shared-model = { path = "../shared-model" }

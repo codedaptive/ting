@@ -46,20 +46,20 @@ fn install_zit_install_stops_answering_server_before_start() {
     let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("4242"), "{out}");
-    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
+    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
 }
 
 #[test]
 fn install_zit_install_stop_failure_leaves_http_entry_without_starting_service() {
     let mut f = Fixture::new(); f.dir(".claude");
-    let mut fake = FakeInstallSystem::new(); fake.fails.push(format!("stop {}", default_state_dir(None, &f.env.home).display()));
+    let mut fake = FakeInstallSystem::new(); fake.fails.push(format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display()));
     f.env.system = Box::new(fake.clone()); f.system = fake;
     let (code, _, err) = f.install(&["-y", "--mode", "mcp"], "");
     assert_eq!(code, 1, "{err}");
     assert!(err.lines().any(|line| line.starts_with("error: ")), "{err}");
     let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
     assert_eq!(config["mcpServers"][NAME]["url"], "http://127.0.0.1:47123/mcp");
-    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(None, &f.env.home).display())]);
+    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display())]);
 }
 
 #[test]
@@ -102,5 +102,5 @@ fn install_zit_install_uses_recorded_http_port() {
     assert_eq!(code, 0, "{err}");
     let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
     assert_eq!(config["mcpServers"][NAME]["url"], "http://127.0.0.1:5123/mcp");
-    assert_eq!(f.system.lines(), vec![format!("stop {}", default_state_dir(None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
+    assert_eq!(f.system.lines(), vec![format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
 }

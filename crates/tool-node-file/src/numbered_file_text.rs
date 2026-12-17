@@ -1,7 +1,7 @@
 //! `numbered_file_text`: a file's text read like the Read tool.
 
-use ::shared::js_number_string;
-use ::search::search::js_length;
+use ::shared_text::js_number_string;
+use ::search_text::js_length;
 
 use super::test_file_label::test_file_label;
 

@@ -1,7 +1,7 @@
 //! `find_named_copybooks`: the COBOL copybooks a query names.
 
-use ::shared::EdgeKind;
-use ::shared::Language;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
 use graph_reader::GraphReader;
 
 use super::copybook_member_tokens::copybook_member_tokens;

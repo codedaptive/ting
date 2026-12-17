@@ -1,7 +1,8 @@
 //! Dart member scope for calls without a written receiver.
 use resolve_base_model::context::ResolutionContext;
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_dart_scope::dart_exact_name_filter;
 use resolve_name_memo::ExactNameMemo;
 use shared_model::{EdgeKind, Language, Node, NodeKind};

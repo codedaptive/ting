@@ -35,7 +35,7 @@ resolve-type-memo = { path = "../resolve-type-memo" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
-extract = { path = "../extract" }
+extract-base = { path = "../extract-base" }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }
 resolve-language-api = { path = "../resolve-language-api", features = ["contracts"] }

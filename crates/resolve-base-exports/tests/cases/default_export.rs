@@ -4,9 +4,9 @@ use resolve_base_exports::esm_default_export;
 use resolve_base_exports::has_esm_default_export;
 use crate::fixtures::{decl, member, project};
 use resolve_base_exports::unstated_default_guess;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
-fn name(n: Option<::shared::Node>) -> Option<String> {
+fn name(n: Option<::shared_model::Node>) -> Option<String> {
     n.map(|n| n.name)
 }
 

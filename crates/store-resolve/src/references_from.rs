@@ -1,6 +1,6 @@
 use persistence_kit::StoragePredicate;
-use shared::ReferenceKind;
-use shared::UnresolvedReference;
+use shared_model::ReferenceKind;
+use shared_model::UnresolvedReference;
 use store_connection::Database;
 use store_kit::StoreError;
 use store_query::ascending;

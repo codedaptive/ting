@@ -3,11 +3,12 @@
 use std::cell::{Cell, RefCell};
 
 use ::tool_protocol::ToolResult;
-use ::store::location::database_path;
+use ::store_location::database_path;
 use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
-use ::store::{Store, StoreBatch};
-use ::tool_support::handlers::{answer_in_one_state, OneStateAnswer};
-use ::tool_support::tokens_saved::answer_noting_in_one_state;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
+use ::tool_support_answers::{answer_in_one_state, OneStateAnswer};
+use ::tool_support_savings::answer_noting_in_one_state;
 
 use crate::indexed_repo::IndexedRepo;
 

@@ -29,7 +29,7 @@ impl Fixture {
     pub fn home(&self, path: &str) -> PathBuf { self.env.home.join(path) }
     /// `rel` under the state dir the server of this fixture's environment uses by default.
     pub fn state(&self, rel: &str) -> PathBuf {
-        ::server_host_proxy::daemon::default_state_dir(self.env.xdg_state_home.as_deref(), &self.env.home).join(rel)
+        ::ccsrv_daemon::default_state_dir(&::server_host_proxy::daemon::TING, self.env.xdg_state_home.as_deref(), &self.env.home).join(rel)
     }
     pub fn dir(&self, path: &str) { std::fs::create_dir_all(self.home(path)).unwrap(); }
     pub fn write(&self, path: &str, text: &str) {

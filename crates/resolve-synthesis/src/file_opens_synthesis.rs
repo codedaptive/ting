@@ -2,7 +2,8 @@
 //! 1723-1724).
 
 use crate::has_synthesis_pattern::has_synthesis_pattern;
-use graph_api::{GraphError, SyncReads};
+use graph_data::GraphError;
+use graph_api::SyncReads;
 
 /// True when a synthesized edge touches `path`, synthesis read `path` on its last run, or the new `content` passes
 /// `has_synthesis_pattern`, checked in that order and stopping at the first true. Call it before the file's rows

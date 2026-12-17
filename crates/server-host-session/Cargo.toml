@@ -8,6 +8,9 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+host-lock-index = { path = "../host-lock-index" }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+host-lock-writer = { path = "../host-lock-writer" }
 server-builder-api = { path = "../server-builder-api" }
 builder-folder = { path = "../builder-folder" }
 builder-protocol = { path = "../builder-protocol" }
@@ -24,7 +27,6 @@ server-core-tools = { path = "../server-core-tools" }
 server-core-wire = { path = "../server-core-wire" }
 server-host-maintenance = { path = "../server-host-maintenance" }
 ccsrv-mcp.workspace = true
-host-lock = { path = "../host-lock" }
 serde.workspace = true
 serde_json.workspace = true
 shared-paths = { path = "../shared-paths" }
@@ -38,5 +40,4 @@ server-tool-fake = { path = "../server-tool-fake" }
 root-memory = { path = "../root-memory" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
-host-lock = { path = "../host-lock", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

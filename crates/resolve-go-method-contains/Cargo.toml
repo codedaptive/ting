@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 serde_json.workspace = true
-shared = { path = "../shared" }

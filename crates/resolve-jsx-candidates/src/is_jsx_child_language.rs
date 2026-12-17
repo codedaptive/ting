@@ -1,6 +1,6 @@
 //! `is_jsx_child_language`: the fork's `JSX_CHILD_LANGUAGES` (4fdda779 callback-synthesizer.ts:2036-2042).
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 use crate::is_js_family::is_js_family;
 

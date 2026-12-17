@@ -3,7 +3,8 @@
 use std::path::Path;
 
 use extract_base_records::EXTRACTION_VERSION;
-use graph_api::{GraphError, IndexRead};
+use graph_data::GraphError;
+use graph_api::IndexRead;
 
 use crate::assemble_index_status_facts::assemble_index_status_facts;
 use crate::index_status_facts::IndexStatusFacts;

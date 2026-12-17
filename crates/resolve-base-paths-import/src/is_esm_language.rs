@@ -1,6 +1,6 @@
 //! `is_esm_language`: the languages whose imports are ES module specifiers.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// TypeScript, TSX, JavaScript, JSX, ArkTS and the single-file components that script in them (fork
 /// `ESM_IMPORT_LANGUAGES`).

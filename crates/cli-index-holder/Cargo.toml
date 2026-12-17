@@ -8,10 +8,10 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-host-lock = { path = "../host-lock" }
+ccsrv-lock = { workspace = true }
+host-lock-writer = { path = "../host-lock-writer" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 
 [dev-dependencies]
-host-lock = { path = "../host-lock", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

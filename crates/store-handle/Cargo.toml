@@ -5,10 +5,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 persistence-kit.workspace = true
-shared = { path = "../shared" }
 store-bm25 = { path = "../store-bm25" }
 store-connection = { path = "../store-connection" }
 store-counts = { path = "../store-counts" }

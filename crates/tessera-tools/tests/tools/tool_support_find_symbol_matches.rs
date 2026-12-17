@@ -1,9 +1,9 @@
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 
-use ::tool_support::handlers::symbols::find_symbol_matches::find_symbol_matches;
+use ::tool_support_lookup::find_symbol_matches::find_symbol_matches;
 
 fn matches(label: &str, nodes: &[Node], query: &str, expected: &[&str]) {
     let project = graph_project(label, nodes, &[]);

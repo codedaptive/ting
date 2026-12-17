@@ -3,7 +3,7 @@
 use crate::support::{node, synth_index::SynthIndex};
 use ::resolve_interface::interface_override_edges;
 use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 fn n(id: &str, kind: NodeKind, name: &str, line: u32) -> Node {
     Node {

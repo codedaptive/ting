@@ -44,7 +44,7 @@ pub(super) fn required<'r, R: ColumnSource + ?Sized>(
 }
 
 /// The text in `column`. Any other storage class, NULL included, is `RowError::WrongType`.
-pub(crate) fn text<R: ColumnSource + ?Sized>(row: &R, column: &'static str) -> Result<String, RowError> {
+pub fn text<R: ColumnSource + ?Sized>(row: &R, column: &'static str) -> Result<String, RowError> {
     match required(row, column)? {
         SqlValue::Text(value) => Ok(value.clone()),
         other => Err(RowError::WrongType { column, expected: "text", found: other.clone() }),

@@ -10,7 +10,7 @@ use index_time::epoch_ms;
 use index_types::{IndexOptions};
 use index_data::IndexProgress;
 use index_sync::SyncResult;
-use index_git::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{Revision, Vcs};
 use ::store_schema::BASE_CONTENT_REVISION_KEY;
 use store_overlay::LayeredStore;

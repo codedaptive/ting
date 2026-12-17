@@ -8,8 +8,8 @@ use cli_botlink_operations::BotTransport;
 use ::cli_support_server::ServeEnv;
 use ::ccsrv_ipc::local_endpoint;
 use ::server_host_proxy::proxy::connect_with_hello;
-use ::server_host_proxy::proxy::ServerConnect;
-use ::server_host_proxy::proxy::SERVER_HELLO_TIMEOUT;
+use ::ccsrv_relay::ServerConnect;
+use ::ccsrv_relay::SERVER_HELLO_TIMEOUT;
 use std::path::Path;
 
 /// A transport on a session of the machine server, or the failure to report (exit 1). The server is the one

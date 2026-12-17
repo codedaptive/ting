@@ -79,7 +79,7 @@ fn a_rename_needs_no_symbol_read_but_a_changed_range_propagates_failure() {
     let reads = FakeStore { fail_file: true, ..Default::default() };
     let mut diff = file(r(1, 1, false), None);
     assert!(matches!(seeds_for_file(&reads, &diff),
-        Err(graph_api::GraphError::Backend(message)) if message == "file-error"));
+        Err(graph_data::GraphError::Backend(message)) if message == "file-error"));
     diff.ranges.clear();
     let seeds = seeds_for_file(&reads, &diff).unwrap();
     assert!(seeds.file && seeds.symbols.is_empty());

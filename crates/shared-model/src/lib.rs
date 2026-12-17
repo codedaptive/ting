@@ -36,3 +36,6 @@ pub use reference_kind::ReferenceKind;
 pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use visibility::Visibility;
+#[cfg(feature = "test-support")]
+#[path = "../tests/fixtures/mod.rs"]
+pub mod fixtures;

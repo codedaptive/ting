@@ -38,13 +38,13 @@ const FILE_LEVEL_CASES: [(Language, &str); 3] =
     [(Language::Yaml, "app.yaml"), (Language::Twig, "view.twig"), (Language::Properties, "application.properties")];
 
 fn extract(language: Language, fixture: &str) -> ExtractionResult {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures/markup").join(fixture);
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract/fixtures/markup").join(fixture);
     let content = std::fs::read_to_string(path).expect("fixture");
     extract_markup_file(fixture, &content, language).unwrap_or_else(|e| panic!("{fixture}: {e}"))
 }
 
 fn golden(fixture: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract/tests/extract/golden/markup/{fixture}.json"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract-golden/tests/extract/golden/markup/{fixture}.json"))
 }
 
 #[test]

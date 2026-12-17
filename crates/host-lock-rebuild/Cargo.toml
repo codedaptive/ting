@@ -5,11 +5,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+store-handle = { path = "../store-handle" }
+store-location = { path = "../store-location" }
 ccsrv-lock.workspace = true
 host-lock-index = { path = "../host-lock-index" }
 host-lock-writer = { path = "../host-lock-writer" }
 shared = { path = "../shared" }
-store = { path = "../store" }
 
 [dev-dependencies]
 graph-data = { path = "../graph-data" }

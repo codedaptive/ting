@@ -5,7 +5,7 @@ use search_api::SearchResult;
 use crate::IndexedProject;
 use search_rank::{search_nodes, SearchOptions};
 use search_segments::extract_segment_search_words;
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::sync::PoisonError;
 use tool_support_segments::verify_segment_names;
 

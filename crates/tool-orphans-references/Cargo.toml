@@ -8,11 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-graph-api = { path = "../graph-api" }
+graph-data = { path = "../graph-data" }
+strip-comments-languages = { path = "../strip-comments-languages" }
+strip-comments-rust = { path = "../strip-comments-rust" }
+strip-comments-strings = { path = "../strip-comments-strings" }
 serde_json.workspace = true
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }
-strip-comments = { path = "../strip-comments" }
 tool-orphans-graph = { path = "../tool-orphans-graph" }
 tool-orphans-mentions = { path = "../tool-orphans-mentions" }
 tool-orphans-model = { path = "../tool-orphans-model" }

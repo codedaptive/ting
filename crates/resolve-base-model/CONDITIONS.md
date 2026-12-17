@@ -45,7 +45,6 @@ The shared ResolutionContext checks in tests/checks/mod.rs run against the store
 - ResolvedRef::new retains source row, target and strategy → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - Zero, intermediate and unit confidence are preserved → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - A new resolution has no overrides, metadata, name-only flag or other targets → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
-- node starts without a signature and spans ten lines past the start → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - declared selects the requested file among repeated names → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - A missing declaration identifies the broken fixture → tests/reads.rs::absent_fixture_declaration
 - source_ref uses one-based lines and zero-based byte columns at the first occurrence → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
@@ -57,3 +56,5 @@ The shared ResolutionContext checks in tests/checks/mod.rs run against the store
 - resolve_via_import selects the exported declaration over a namesake at 0.9 → contract::import_strategy
 - An import preserves the reference and identifies its strategy → contract::import_strategy
 - Missing exports return no import resolution → contract::import_strategy
+- is_callable accepts functions and methods: tests/callable.rs::call_targets
+- is_callable excludes classes and data members: tests/callable.rs::call_targets

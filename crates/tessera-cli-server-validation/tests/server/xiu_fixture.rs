@@ -22,7 +22,7 @@ pub(super) fn fixture(manifest: bool) -> ::shared::test_support::TempDir {
     std::fs::write(root.join("src/a.rs"), "pub fn double(x: i32) -> i32 { x * 2 }\n").unwrap();
     ::shared::test_repo::git(root, &["add", "-A"]);
     ::shared::test_repo::git(root, &["commit", "-q", "-m", "base"]);
-    let built = ::index_project::build_project_index(root, &::store::location::database_path(root),
+    let built = ::index_project::build_project_index(root, &::store_location::database_path(root),
         &::index_types::IndexOptions { threads: 1, ..Default::default() }, std::time::Duration::ZERO,
         &mut |_| {}, None).unwrap();
     assert!(built.success, "{built:?}");

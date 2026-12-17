@@ -3,7 +3,7 @@ use graph_data::EdgeKey;
 use graph_data::ReferenceKey;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::collections::HashSet;

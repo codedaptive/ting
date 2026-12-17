@@ -1,13 +1,13 @@
-use ::shared::Language;
-use ::shared::NodeKind as K;
+use ::shared_model::Language;
+use ::shared_model::NodeKind as K;
 use graph_lookup::lookup_symbol_nodes;
 use graph_lookup::SymbolLookupResult;
 use project_fake::FakeProject;
 use graph_lookup::ProjectLookup;
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 
-fn project(nodes: Vec<shared::Node>) -> FakeProject {
-    FakeProject::with_rows("/fixture", &graph_api::StoreBatch { nodes: &nodes, ..Default::default() }).unwrap()
+fn project(nodes: Vec<shared_model::Node>) -> FakeProject {
+    FakeProject::with_rows("/fixture", &graph_data::StoreBatch { nodes: &nodes, ..Default::default() }).unwrap()
 }
 
 fn rust_workspace() -> FakeProject {
@@ -85,7 +85,7 @@ fn lookup_host() {
     let mut flagged = file("src/send.go", Language::Go);
     flagged.generated = Some(true);
     let nodes = [node("send", K::Function, "Send", "Send", &flagged.path, Language::Go, 1)];
-    let rows = graph_api::StoreBatch { nodes: &nodes, files: &[flagged], ..Default::default() };
+    let rows = graph_data::StoreBatch { nodes: &nodes, files: &[flagged], ..Default::default() };
     let project = FakeProject::with_rows("/fixture", &rows).unwrap();
     graph_lookup::contracts::host(&ProjectLookup(&project));
 }

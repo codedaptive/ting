@@ -5,7 +5,7 @@ use crate::IndexedProject;
 use fts_tokens::fts_tokens;
 use search_text::js_length;
 use search_bm25::{node_fts_columns, phrase_column_instances};
-use shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 use std::sync::PoisonError;
 
 impl IndexedProject {

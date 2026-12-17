@@ -1,7 +1,7 @@
 //! `LayeredStore::layered_parsed_file_counts`: `(language, files, parsed)` over a stack.
 
-use shared::Language;
-use shared::NodeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
 use std::collections::BTreeSet;
 use store_kit::StoreError;
 use store_shadow::ShadowedReads;

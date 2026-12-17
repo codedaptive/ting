@@ -6,7 +6,7 @@ use ::builder_registry::{
     unregister_project, RegisterOptions,
 };
 use index_data::ProjectKind;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::path::Path;
 
 fn seeded_options() -> RegisterOptions {

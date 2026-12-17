@@ -33,9 +33,9 @@ fn no_progress_driver_clamps_zero_and_commit_failure_reports_nothing() {
     let t = call_project(1, |_| MemoryGraph::default(), graph_api::FileWrites::write_batch);
     let ctx = StoreContext::new(&t.store, t.root());
     let mut target = writer(&t.store);
-    target.commit = Box::new(|_, _, _| Err(graph_api::GraphError::ReadOnly));
+    target.commit = Box::new(|_, _, _| Err(graph_data::GraphError::ReadOnly));
     let err = resolve_store_references_with_progress(&target, &ctx, None, 0, &mut |_| panic!("uncommitted")).unwrap_err();
-    assert_eq!(err, graph_api::GraphError::ReadOnly);
+    assert_eq!(err, graph_data::GraphError::ReadOnly);
     assert_eq!(t.store.counts().unwrap().pending_references, 4);
     let run = resolve_store_references(&writer(&t.store), &ctx, None, 0).unwrap();
     assert_eq!((run.deleted, run.parked, run.counts.pending_references), (2, 2, 0));

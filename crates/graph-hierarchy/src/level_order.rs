@@ -2,7 +2,7 @@
 
 use super::hierarchy_entry::HierarchyEntry;
 use super::hierarchy_relation::HierarchyRelation;
-use ::shared::locale_compare;
+use ::shared_text::locale_compare;
 
 /// Sort one level: `extends` before `implements`, then by name, file path (both as `locale_compare`) and start
 /// line. These keys stabilize the displayed tree; entries with equal keys retain their input order.

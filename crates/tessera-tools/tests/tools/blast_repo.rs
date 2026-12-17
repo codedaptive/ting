@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use serde_json::Value;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{Tool, ToolCall, ToolResult};
-use ::tool_blast::handlers::blast::{blast_definition, handle_blast, BlastTool};
+use ::tool_blast_handler::handlers::blast::{blast_definition, handle_blast, BlastTool};
 use ::tool_support_project::{open_indexed_project, IndexedProject};
-use ::tool_support::registry::ProjectTool;
+use ::tool_support_registry::ProjectTool;
 
 impl BlastRepo {
     /// The project opened on its own, for reading the index directly.
@@ -64,7 +64,7 @@ impl BlastRepo {
 
         #[cfg(target_os = "macos")]
         {
-            use ::store::location::{database_path, index_dir};
+            use ::store_location::{database_path, index_dir};
             use std::fs;
             let source = database_path(&self.root);
             let dir = index_dir(target);

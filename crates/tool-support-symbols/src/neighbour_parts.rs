@@ -4,7 +4,7 @@ use crate::neighbour_sections::neighbour_sections;
 use crate::neighbour_side::NeighbourSide;
 use crate::single_definition_listing::single_definition_listing;
 use crate::unlinked_suffix;
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 use graph_lookup::group_definitions;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;

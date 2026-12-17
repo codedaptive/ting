@@ -8,9 +8,9 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+extract-base-records = { path = "../extract-base-records" }
 graph-data = { path = "../graph-data" }
 cli-index-progress = { path = "../cli-index-progress" }
-extract-base = { path = "../extract-base" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 serde_json.workspace = true

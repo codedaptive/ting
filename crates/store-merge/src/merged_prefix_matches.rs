@@ -1,7 +1,7 @@
 use graph_api::OverlayBase;
 use graph_data::NameSubstringMatch;
 use graph_data::NameSubstringOptions;
-use shared::Node;
+use shared_model::Node;
 use store_handle::Store;
 use store_kit::StoreError;
 use store_shadow::ShadowedReads;

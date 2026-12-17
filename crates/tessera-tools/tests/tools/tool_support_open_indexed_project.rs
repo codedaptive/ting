@@ -1,10 +1,10 @@
 use tool_protocol::Projects;
 use std::sync::Arc;
 
-use ::server_core::projects::OpenProjects;
-use ::server_core::projects::ProjectOpener;
+use ::server_core_projects::projects::OpenProjects;
+use ::server_core_projects::projects::ProjectOpener;
 use ::shared::test_support::TempDir;
-use ::shared::Language;
+use ::shared_model::Language;
 
 use ::tool_support_project::open_indexed_project::open_indexed_project;
 use ::tool_support_project::test_project::TestProject;
@@ -28,7 +28,7 @@ fn zit_the_seam_empties_the_graph_error_slot_after_each_answer() {
     let handle = table.open(project.root()).unwrap();
 
     handle.answer(|p| {
-        p.record_error(::store::StoreError::ReadOnly.into());
+        p.record_error(::store_kit::StoreError::ReadOnly.into());
     });
     let second = handle.answer(|p| p.take_error());
     assert!(second.is_none());

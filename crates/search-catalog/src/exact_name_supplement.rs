@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::candidate::Candidate;
 use super::candidate::CandidateFilters;
 use super::node_catalog::NodeCatalog;
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use search_text::js_length;
 
 /// Nodes looked up per term, as the fork's `LIMIT 20`.

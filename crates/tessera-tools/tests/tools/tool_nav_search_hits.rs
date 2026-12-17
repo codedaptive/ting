@@ -1,10 +1,10 @@
 use search_api::SearchRead;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_nav::handlers::search::search_hits;
+use ::tool_nav_search::search::search_hits;
 
 fn project(label: &str) -> TestProject {
     let nodes = [

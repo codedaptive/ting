@@ -3,7 +3,7 @@
 use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 use super::BLAST_WALK_KINDS;
 use std::collections::{HashMap, HashSet};
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// One walk's state: whether it skips questionable call edges, what it has seen, found, and will expand next.
 struct Walk {

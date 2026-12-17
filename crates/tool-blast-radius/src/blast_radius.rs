@@ -8,7 +8,7 @@ use tool_blast_seeds::seeds_for_file;
 use super::impact_of_many::WalkHit;
 use super::{BlastReport, Impacted, Seed};
 use std::collections::{HashMap, HashSet};
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_diff::{ChangeStatus, ChangedFile};
 
 /// A dependent at the shallowest depth any changed file reached it, and the files whose walk reached it.

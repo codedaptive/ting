@@ -1,7 +1,7 @@
 use builder_service::take_stop_graces;
 use builder_queue::{BuilderQueue, SystemClock};
 use builder_process_host::{run_builder, BuilderProcessOptions};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use serde_json::Value;
 use std::{
     fs,

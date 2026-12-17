@@ -5,7 +5,7 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_aliases::alias_and_base_url_candidates;
 use resolve_base_aliases::apply_aliases;
 use resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// `scheme:` at the start of a specifier (`node:fs`, `https://x`).
 fn has_scheme(import_path: &str) -> bool {

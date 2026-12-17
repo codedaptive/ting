@@ -1,5 +1,5 @@
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use ::project_fake::test_graph::symbol;
 
 use tool_node_details::narrow_matches;

@@ -1,9 +1,9 @@
 //! `resurrect_ref_from_dropped_edge`: the reference behind an edge whose target is going away.
 
-use ::shared::Edge;
-use ::shared::Language;
-use ::shared::ReferenceKind;
-use ::shared::UnresolvedReference;
+use ::shared_model::Edge;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
+use ::shared_model::UnresolvedReference;
 
 /// Resurrect a resolution edge about to be dropped (its target symbol was removed or renamed, or its whole file
 /// deleted) as the ORIGINAL unresolved reference that created it, read from the `refName` and `refKind` stamp

@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::store::location::database_path;
+use ::store_location::database_path;
 use ::cli_registry::tool_registry;
 
 use super::tool_status_changes::status_calls::status_calls;

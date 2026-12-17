@@ -1,7 +1,7 @@
 use ccvcslib::{Vcs, VcsError};
 use vcs_fake::Repository;
 use vcs_steps::Step;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use vcs_worktree::root_by_stat;
 
 #[test]

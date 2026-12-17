@@ -4,9 +4,9 @@
 use ::resolve_interface::interface_override_edges;
 use ::resolve_synthesis_graph::StoreSynthesisGraph;
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 pub(crate) fn n(id: &str, kind: NodeKind, name: &str, line: u32) -> Node {
     node(

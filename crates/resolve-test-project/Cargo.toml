@@ -8,6 +8,5 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 graph-data = { path = "../graph-data" }
-shared-model = { path = "../shared-model" }
+shared-model = { path = "../shared-model", features = ["test-support"] }

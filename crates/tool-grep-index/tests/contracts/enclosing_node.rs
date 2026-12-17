@@ -1,7 +1,7 @@
 use tool_grep_index::lookup::enclosing_node;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn node(id: &str, kind: NodeKind, start: u32, end: u32, sc: u32, ec: u32) -> Node {
     Node {

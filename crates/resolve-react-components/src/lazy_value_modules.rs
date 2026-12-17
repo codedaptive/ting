@@ -3,7 +3,7 @@
 
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_config::ProjectConfig;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use resolve_react_bindings::is_pascal_case;
 use crate::lazy_route_component::lazy_route_component;

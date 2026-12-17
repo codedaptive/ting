@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
 
 use super::call_site_row::CallSiteDirection;
 use super::call_site_row::CallSiteRow;

@@ -2,7 +2,7 @@
 
 use graph_api::{IndexWrite, OverlayBase};
 use graph_data::{BatchReport, IndexCompletion, StoreBatch};
-use shared::{Edge, Language, Node, UnresolvedReference};
+use shared_model::{Edge, Language, Node, UnresolvedReference};
 use store_connection::Database;
 use store_kit::StoreError;
 use store_types::ResolutionEdge;

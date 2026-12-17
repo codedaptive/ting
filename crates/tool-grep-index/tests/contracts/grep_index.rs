@@ -1,9 +1,9 @@
 use tool_grep_index::group::grep_index;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Language;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
 use project_fake::FakeProject;
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use tool_support_hits::GrepError;
 use tool_support_grep::GrepOptions;
 

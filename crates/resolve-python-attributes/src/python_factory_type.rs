@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::text::python_line_at;
+use resolve_base_python_text::python_line_at;
 use shared_model::Node;
 
 use crate::python_annotation_evidence::python_annotation_evidence;

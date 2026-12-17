@@ -5,4 +5,3 @@ mod go_package_reader;
 mod go_package_reader_new;
 mod go_package_reader_package_of;
 pub use go_package_reader::GoPackageReader;
-pub use shared::go_package_clause;

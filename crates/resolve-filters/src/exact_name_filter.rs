@@ -48,7 +48,7 @@ impl KindRule {
         match r.language {
             Language::C | Language::Cpp if same_name.iter().any(is_define_constant) => Self::FunctionOrMethod,
             Language::Php if is_bare_php_call(r, ctx, memo) => Self::Function,
-            Language::Lua | Language::Luau if resolve_base_text::is_ascii_identifier(&r.reference_name) => Self::NoMethod,
+            Language::Lua | Language::Luau if shared_text::is_ascii_identifier(&r.reference_name) => Self::NoMethod,
             Language::R if is_bare_r_call(r, ctx, memo) => Self::NoTypeMember,
             Language::Go if is_receiver_less_call(r, ctx, memo) => Self::NoTypeMember,
             _ if bare_js => Self::NoTypeMember,

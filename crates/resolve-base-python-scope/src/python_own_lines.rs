@@ -1,7 +1,7 @@
 //! The lines of a Python file that belong to one scope itself.
 
 use resolve_base_model::context::ResolutionContext;
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 use super::python_member_lines;
 

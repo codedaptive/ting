@@ -36,3 +36,34 @@ fn an_unspecified_modifier_stays_distinct_from_false_on_the_wire() {
     assert_eq!(node.is_static, None);
     assert_eq!(serde_json::to_value(node).unwrap(), json);
 }
+
+#[test]
+fn names_round_trip_and_unknown_names_fail() {
+    use shared_model::{Provenance, Severity, Visibility};
+    fn check<T>(values: &[T], name: impl Fn(T) -> &'static str)
+    where
+        T: Copy + Eq + std::fmt::Debug + std::fmt::Display + std::str::FromStr<Err = String>
+            + serde::Serialize + serde::de::DeserializeOwned,
+    {
+        for &item in values {
+            let text = name(item);
+            assert_eq!(item.to_string(), text);
+            assert_eq!(text.parse::<T>(), Ok(item));
+            assert_eq!(serde_json::to_value(item).unwrap(), text);
+            assert_eq!(serde_json::from_value::<T>(text.into()).unwrap(), item);
+        }
+        for invalid in ["", "no-such-kind"] {
+            assert!(invalid.parse::<T>().is_err());
+            assert!(serde_json::from_value::<T>(invalid.into()).is_err());
+        }
+    }
+    check(EdgeKind::ALL, EdgeKind::as_str);
+    check(NodeKind::ALL, NodeKind::as_str);
+    check(Language::ALL, Language::as_str);
+    check(Visibility::ALL, Visibility::as_str);
+    check(Severity::ALL, Severity::as_str);
+    check(Provenance::ALL, Provenance::as_str);
+    let mut references = vec![ReferenceKind::FunctionRef];
+    references.extend(EdgeKind::ALL.iter().copied().map(ReferenceKind::from));
+    check(&references, ReferenceKind::as_str);
+}

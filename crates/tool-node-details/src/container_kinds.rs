@@ -1,6 +1,6 @@
 //! `CONTAINER_KINDS`: the kinds `node` outlines.
 
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 /// The fork's `CONTAINER_NODE_KINDS`: the kinds whose body is the sum of their members' bodies, for which
 /// `node` with `includeCode` gives the outline rather than a wall of source.

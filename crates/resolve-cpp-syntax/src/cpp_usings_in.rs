@@ -5,9 +5,9 @@ use std::sync::LazyLock;
 use crate::cpp_using::CppUsing;
 use crate::cpp_using_kind::CppUsingKind;
 use crate::js_space_class::JS_SPACE_CLASS;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_base_model::context::ResolutionContext;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 use regex::{Captures, Regex};
 
 /// The fork's `USING` (cpp-supertypes.ts:475-481): a `using namespace` directive (group 1), a `using a::b;`

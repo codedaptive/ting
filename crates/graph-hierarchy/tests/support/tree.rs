@@ -4,14 +4,15 @@
 
 use serde_json::json;
 
-use ::shared::EdgeKind as E;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind as K;
+use ::shared_model::EdgeKind as E;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind as K;
 use graph_memory::InMemoryGraph;
 
-use graph_reader::contracts::rows::{edge, node};
-use shared::{Edge, EdgeKind, Provenance};
+use graph_reader::contracts::rows::edge;
+use shared_model::fixtures::node;
+use shared_model::{Edge, EdgeKind, Provenance};
 
 /// A heuristic (synthesized) edge carrying `metadata`.
 fn synthesized_edge(source: &str, target: &str, kind: EdgeKind, metadata: serde_json::Value) -> Edge {

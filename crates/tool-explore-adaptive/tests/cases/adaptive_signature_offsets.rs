@@ -17,7 +17,7 @@ fn name_lines_at_offsets_two_and_three_are_selected_trimmed_and_not_proven() {
     let stop = symbol("stop", NodeKind::Method, "a.ts", 6, 10);
     let project = project_fake::FakeProject::with_rows(
         "offsets",
-        &graph_api::StoreBatch {
+        &graph_data::StoreBatch {
             nodes: &[child.clone(), base, a.clone(), b, run.clone(), stop.clone()],
             edges: &[
                 edge("Child", "Base", EdgeKind::Extends, Some(2)),

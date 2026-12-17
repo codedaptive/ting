@@ -2,7 +2,7 @@
 //! (4fdda779 tree-sitter.ts:8249 and languages/vbnet.ts:40, the replace `/\(\s*Of\b[^)]*\)/gi`; `\s` is
 //! JavaScript's whitespace set and `\b` its ASCII word boundary).
 
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 /// `text` with every `(Of …)` group removed, up to the first `)` after it; a `(` that opens no such group stays.
 pub fn strip_vb_type_args(text: &str) -> String {
     let mut out = String::with_capacity(text.len());

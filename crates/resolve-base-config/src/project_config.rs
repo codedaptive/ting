@@ -7,7 +7,7 @@ use std::rc::Rc;
 use super::manifest_scope::ManifestScope;
 use resolve_base_aliases::AliasMap;
 use resolve_base_packages::WorkspacePackages;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Reads the root aliases, the workspace packages, the nearest aliases of a directory, the manifest scope of a
 /// directory and the C/C++ include directories on first use and keeps them, with each C/C++ include search's answer.

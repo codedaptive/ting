@@ -4,7 +4,8 @@
 
 use ::resolve_base_resolver::JsImportResolver;
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_go_memo::GoMemo;

@@ -8,10 +8,10 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-search-text = { path = "../search-text" }
+shared-text = { path = "../shared-text" }
 shared-model = { path = "../shared-model" }
 source-model = { path = "../source-model" }
 tool-explore-session = { path = "../tool-explore-session" }
 
 [dev-dependencies]
-graph-reader = { path = "../graph-reader", features = ["contracts"] }
+shared-model = { path = "../shared-model", features = ["test-support"] }

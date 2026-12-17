@@ -10,7 +10,7 @@ use crate::is_static_word::is_static_word;
 use crate::remember::remember;
 use resolve_name_memo::ExactNameMemo;
 use resolve_base_model::context::ResolutionContext;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 
 // Fork `name-matcher.ts:8058`, and `8065` without its `(?!static\b)` (`is_static_word`); JavaScript's ASCII `\w`

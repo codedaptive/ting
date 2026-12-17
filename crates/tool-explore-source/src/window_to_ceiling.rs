@@ -3,7 +3,7 @@ use crate::{
     centered_window_of, fill_source_parts, head_window_of, SourcePart, SourceView, BARE_GAP_MARKER,
     MIN_WINDOW_LINES, SPINE_WINDOW,
 };
-use search::search::js_length;
+use search_text::js_length;
 use tool_explore_session::ExploreLineRange;
 pub fn window_to_ceiling(
     view: &SourceView<'_>,

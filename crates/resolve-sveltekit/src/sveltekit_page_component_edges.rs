@@ -7,7 +7,7 @@
 use resolve_framework_sveltekit_router::sveltekit_table;
 use resolve_synthesis_graph::SynthesisGraph;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Edge, EdgeKind, Node, NodeKind, Provenance};
+use ::shared_model::{Edge, EdgeKind, Node, NodeKind, Provenance};
 
 /// One `calls` edge per distinct page of every app's exact routes (first-seen order), to the first `component` node
 /// in the page's file; a page whose file has none gets no edge (sveltekit-synthesizer.ts:142-163).

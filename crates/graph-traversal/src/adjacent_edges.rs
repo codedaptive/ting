@@ -1,7 +1,7 @@
 //! The edges a BFS or DFS step follows from one node.
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
 use graph_reader::GraphReader;
 
 use super::traversal_options::TraversalDirection;

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use ::strip_comments::is_ident_char;
+use ::strip_comments_rust::is_ident_char;
 
 use crate::is_binding_name::is_binding_name;
 use resolve_rust_blocks::read_path;

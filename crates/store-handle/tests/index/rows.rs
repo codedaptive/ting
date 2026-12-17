@@ -1,13 +1,13 @@
 //! Rows with stable values for file and graph comparisons.
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
-use ::shared::UnresolvedReference;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
+use ::shared_model::UnresolvedReference;
 
 /// A method node `id` named `name` in `file` at `line`.
 pub fn node(id: &str, name: &str, file: &str, line: u32) -> Node {

@@ -1,4 +1,4 @@
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use builder_registry::{pin_project, register_project, registry_dir, unpin_project, RegisterOptions};
 use std::path::PathBuf;
 

@@ -4,12 +4,12 @@ use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ccvcslib::GitVcs;
-use ::shared::Severity;
+use ::shared_model::Severity;
 use ::store_handle::Store;
 
 use crate::support::{git, temp_tree, write};
 
-// From crates/extract/tests/extract/fixtures/defer_fallback/composition.swift.
+// From crates/extract-golden/tests/extract/fixtures/defer_fallback/composition.swift.
 const COMPOSITION: &str = "extension StatusEditor {\n    final class EditorStore {\n        typealias EditorClient = AutocompleteService.Client\n          & PostingService.Client\n        var client: (any EditorClient)?\n        func post() -> Bool { validate() }\n        func validate() -> Bool { true }\n    }\n}\nfunc run<T>(body: () throws -> sending T) -> T { fatalError() }\n";
 
 pub(crate) fn cases(cases: &mut crate::Cases) {

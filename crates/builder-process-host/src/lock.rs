@@ -1,4 +1,4 @@
-use host_lock::lockfile::{
+use ccsrv_lock::lockfile::{
     create_lock_file, is_process_alive, process_start_time, remove_lock_if_unchanged, snapshot_lock, LockSnapshot,
 };
 use std::path::{Path, PathBuf};

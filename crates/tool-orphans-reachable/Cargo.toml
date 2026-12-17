@@ -8,7 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-graph-api = { path = "../graph-api" }
+graph-data = { path = "../graph-data" }
 resolve-base-store = { path = "../resolve-base-store" }
 resolve-paths = { path = "../resolve-paths" }
 serde_json.workspace = true

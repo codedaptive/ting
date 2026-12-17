@@ -1,5 +1,5 @@
 use crate::test_project::{file_record, TestProject};
-use shared::Language;
+use shared_model::Language;
 use std::sync::Arc;
 use tool_support_project::open_indexed_project;
 
@@ -30,7 +30,11 @@ fn populated_project() {
 #[test]
 fn overlay_project() {
     use shared::test_support::TempDir;
-    use store::{location::database_path, FileWrites, LayeredStore, Store, StoreBatch};
+    use store_location::database_path;
+    use graph_api::FileWrites;
+    use store_overlay::LayeredStore;
+    use store_handle::Store;
+    use graph_data::StoreBatch;
     use tool_support_project::open_indexed_project_over;
 
     let base = TestProject::new("layer-base", &[("base.rs", Language::Rust, 1)], false);
@@ -53,7 +57,8 @@ fn overlay_project() {
 
 #[test]
 fn named_index_does_not_fall_back_to_the_default() {
-    use store::{location::database_path_in, Store};
+    use store_location::database_path_in;
+    use store_handle::Store;
     use tool_support_project::{open_indexed_project_in, open_indexed_project_over_in, IndexedProject};
 
     let fixture = TestProject::new("explicit-folder", &[("base.rs", Language::Rust, 1)], true);
@@ -85,7 +90,10 @@ fn indexed_search() {
 #[test]
 fn reads_named_layers_in_order_and_detects_a_moved_base() {
     use shared::test_support::TempDir;
-    use store::{location::database_path_in, LayeredStore, Store, StoreBatch};
+    use store_location::database_path_in;
+    use store_overlay::LayeredStore;
+    use store_handle::Store;
+    use graph_data::StoreBatch;
     use tool_support_project::IndexedProject;
     use tool_protocol::ProjectHandle;
     let root = TempDir::new("named-stack");

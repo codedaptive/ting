@@ -1,6 +1,6 @@
 //! The state dir a command, or `serve --mcp`, reaches the machine server through.
 
-use ::server_host_proxy::daemon::state_dir;
+use ::ccsrv_daemon::state_dir;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ pub fn command_state_dir(env: &dyn Fn(&str) -> Option<String>, err: &mut dyn Wri
         let _ = writeln!(err, "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.");
     }
     let home = env("HOME").filter(|home| !home.is_empty());
-    state_dir(
+    state_dir(&::server_host_proxy::daemon::TING,
         env("CCTING_STATE_DIR").as_deref(),
         env("XDG_STATE_HOME").as_deref(),
         home.as_deref().map(Path::new),

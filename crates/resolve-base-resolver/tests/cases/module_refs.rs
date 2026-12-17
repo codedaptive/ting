@@ -6,9 +6,9 @@ use resolve_base_resolver::JsImportResolver;
 use crate::fixtures::{decl, project};
 use resolve_base_model::test_support::uref;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 fn imports(name: &str, file: &str) -> UnresolvedRef {
     uref(
@@ -122,4 +122,25 @@ fn the_re_export_source_is_the_one_module_that_passes_the_name_on() {
         Some("./b")
     );
     assert_eq!(resolver.re_export_source("c", &r("c"), &ctx), None); // `c` is what the barrel calls it, not the module
+}
+
+#[test]
+fn import_kinds_and_cache_scope() {
+    use resolve_base_resolver::{is_cobol_copybook_ref, is_js_path_import_ref};
+    let mut reference = imports("./config", "src/use.ts");
+    assert!(is_js_path_import_ref(&reference));
+    assert!(!is_cobol_copybook_ref(&reference));
+    reference.reference_name = "pkg".into();
+    assert!(!is_js_path_import_ref(&reference));
+    reference.language = Language::Cobol;
+    assert!(is_cobol_copybook_ref(&reference));
+    reference.reference_kind = EdgeKind::Calls.into();
+    assert!(!is_cobol_copybook_ref(&reference));
+    let resolver = JsImportResolver::new();
+    let empty = resolve_context_memory::MemoryContext::default();
+    let path = |run: &JsImportResolver, ctx: &resolve_context_memory::MemoryContext| run.resolve_path(ctx, "./config", "src/use.ts", Language::Typescript);
+    assert!(std::ptr::eq(resolver.config(), resolver.config()));
+    assert_eq!(path(&resolver, &app()).as_deref(), Some("src/config.ts"));
+    assert_eq!(path(&resolver, &empty).as_deref(), Some("src/config.ts"));
+    assert_eq!(path(&JsImportResolver::new(), &empty), None);
 }

@@ -37,7 +37,7 @@ pub(crate) fn rit_edit_to_store_latency_on_src() {
             }
         };
         let wall = written.elapsed();
-        assert!(has_node(&::store::Store::open_reader(&live.db).unwrap(), EDITED, &name));
+        assert!(has_node(&::store_handle::Store::open_reader(&live.db).unwrap(), EDITED, &name));
         let t = result.extraction.timings;
         println!(
             "edit {n}: write to commit {:.1} ms; sync total {:.1} ms (scan {:.1}, extract {:.1}, write {:.1}), checked {}",

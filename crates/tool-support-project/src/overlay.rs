@@ -10,8 +10,10 @@ use search_project_names::derive_project_name_tokens;
 use shared_paths::canonical_path;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use store::location::{database_path, database_path_in};
-use store::{LayeredStore, OverlayBase, Store};
+use store_location::{database_path, database_path_in};
+use store_overlay::LayeredStore;
+use graph_api::OverlayBase;
+use store_handle::Store;
 
 impl IndexedProject {
     /// Open, for reading, the overlay at `overlay_root` over its base stack `bases`, top first: `bases[0]` is the

@@ -3,13 +3,13 @@ mod support_index;
 
 use search_writer::SearchWriter;
 use search_rank::SearchOptions;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_lookup::SymbolLookupHost;
 use graph_reader::contracts::rows::file;
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 
 use graph_store::StoreLookupHost;
 use support_index::TestIndex;
@@ -27,7 +27,7 @@ fn nodes() -> Vec<Node> {
 }
 
 fn host(index: &TestIndex) -> StoreLookupHost {
-    StoreLookupHost::open(&index.folder().join(::store::location::DATABASE_FILENAME), SearchOptions::default()).unwrap()
+    StoreLookupHost::open(&index.folder().join(::store_location::DATABASE_FILENAME), SearchOptions::default()).unwrap()
 }
 
 fn ids(nodes: &[Node]) -> Vec<&str> {
@@ -48,7 +48,7 @@ fn the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
     assert_eq!(ids(&host.search_nodes("signIn", 10)), ["b", "a"]);
     // Only FTS reads docstrings.
     assert!(host.search_nodes("widget", 10).is_empty());
-    let mut writer = SearchWriter::open(&index.folder().join(::store::location::DATABASE_FILENAME)).unwrap();
+    let mut writer = SearchWriter::open(&index.folder().join(::store_location::DATABASE_FILENAME)).unwrap();
     writer.rebuild(&nodes()).unwrap();
     assert_eq!(ids(&host.search_nodes("widget", 10)), ["c"]);
     assert!(host.take_search_error().is_none());
@@ -69,7 +69,7 @@ fn a_file_flagged_generated_or_named_like_one_is_generated() {
 }
 
 use graph_store::StoreGraph;
-use store::StoreError;
+use store_kit::StoreError;
 
 #[test]
 fn a_missing_index_is_no_index_and_stays_missing() {
@@ -83,7 +83,7 @@ fn a_missing_index_is_no_index_and_stays_missing() {
 #[test]
 fn stored_edges_respect_line_order_and_kind_filters() {
     use graph_reader::GraphReader;
-    use shared::EdgeKind::{Calls, References};
+    use shared_model::EdgeKind::{Calls, References};
     let rows = nodes();
     let edges = [
         graph_reader::contracts::rows::edge("a", "b", Calls, Some(6)),

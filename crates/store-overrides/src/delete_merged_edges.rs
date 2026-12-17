@@ -4,7 +4,7 @@ use graph_api::LayeredRowIds;
 use graph_api::OverlayBase;
 use graph_data::EdgeKey;
 use persistence_kit::RowStore;
-use shared::Edge;
+use shared_model::Edge;
 use store_kit::StoreError;
 use store_query::text_in_chunks;
 use store_shadow::belongs_to_base;

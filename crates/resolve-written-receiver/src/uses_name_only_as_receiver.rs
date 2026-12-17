@@ -1,10 +1,11 @@
 //! `uses_name_only_as_receiver`: whether a JS/TS file writes a name only as a receiver (fork
 //! `name-matcher.ts:4387-4406`).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_text::is_js_word_char;
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// The fork's `/\btypeof\s+$/` on the 16 UTF-16 units before an occurrence (`:4402`). Its `\b` is against ASCII
 /// `\w`, which has no `$`, so `$typeof self` counts.

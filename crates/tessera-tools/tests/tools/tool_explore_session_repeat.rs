@@ -4,7 +4,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 
 use serde_json::{json, Value};
-use ::tool_explore::explore::dedup::{file_fingerprint, with_explore_dedup};
+use ::tool_explore_dedup::{file_fingerprint, with_explore_dedup};
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_session_fixture::{ask, engine, explore, probe, session, snapshot, ALPHA, BETA, BOTH};

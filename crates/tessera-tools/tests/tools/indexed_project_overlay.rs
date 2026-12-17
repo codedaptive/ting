@@ -5,9 +5,12 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 use shared::test_support::TempDir;
-use shared::{Edge, EdgeKind, FileRecord, Node, NodeKind};
-use store::location::database_path;
-use store::{FileWrites, LayeredStore, Store, StoreBatch};
+use shared_model::{Edge, EdgeKind, FileRecord, Node, NodeKind};
+use store_location::database_path;
+use graph_api::FileWrites;
+use store_overlay::LayeredStore;
+use store_handle::Store;
+use graph_data::StoreBatch;
 use tool_support_project::IndexedProject;
 
 use crate::project::{edge, file, node};

@@ -2,7 +2,7 @@
 
 use index_sync::check_synthesis;
 use index_sync::SyncRun;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// For each of `paths` in order, until `cancelled` answers true: `check_synthesis` marks synthesis pending (into
 /// `pending`) when the file opens it, then `remove` takes the file out. The check runs first because the delete

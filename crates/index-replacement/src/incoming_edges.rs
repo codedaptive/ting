@@ -6,7 +6,7 @@ use crate::incoming_edge::IncomingEdge;
 use shared_model::Node;
 use graph_api::EdgeReads;
 use graph_api::NodeReads;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The nodes `store` holds for `path`, and every edge into them whose source is a node of another file, with that
 /// node's file and language. Read before the file's rows are deleted: the delete removes these edges with the

@@ -1,6 +1,6 @@
 //! `can_have_hierarchy`: whether a node's kind can sit in a type hierarchy.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::hierarchy_kinds::HIERARCHY_KINDS;
 

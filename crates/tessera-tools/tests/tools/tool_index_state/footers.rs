@@ -55,7 +55,7 @@ pub(super) fn zit_index_state_orphans_json_layers_top_first() {
     assert!(head.status.success());
     let revision = String::from_utf8(head.stdout).unwrap().trim().to_owned();
     let base_writes = writer(base.root()).write_count().unwrap();
-    let layer = ::store::LayeredStore::create(
+    let layer = ::store_overlay::LayeredStore::create(
         &database_path(&repo.root),
         Box::new(Store::open_reader(&database_path(base.root())).unwrap()),
     ).unwrap();

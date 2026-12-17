@@ -1,7 +1,7 @@
 //! Explore marks uncertainty on each relationship and each flow hop line, and impact on each entry, from a real index.
 use serde_json::json;
-use ::shared::EdgeKind;
-use ::tool_nav::handlers::impact::handle_impact::handle_impact;
+use ::shared_model::EdgeKind;
+use ::tool_nav_impact::impact::handle_impact::handle_impact;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;

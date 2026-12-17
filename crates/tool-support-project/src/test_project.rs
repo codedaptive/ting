@@ -6,9 +6,10 @@ use std::path::Path;
 
 use search_writer::SearchWriter;
 use shared::test_support::TempDir;
-use shared::{Edge, FileRecord, Language, Node, NodeKind};
-use store::location::database_path;
-use store::{Store, StoreBatch};
+use shared_model::{Edge, FileRecord, Language, Node, NodeKind};
+use store_location::database_path;
+use store_handle::Store;
+use graph_data::StoreBatch;
 
 use crate::IndexedProject;
 

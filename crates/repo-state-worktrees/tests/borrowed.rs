@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use vcs_fake::Repository;
 use vcs_steps::Step;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ccvcslib::{Vcs, VcsError};
 use graph_data::WorktreeIndexMismatch;
 use repo_state_worktrees::detect_worktree_index_mismatch;

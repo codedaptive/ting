@@ -11,6 +11,7 @@ kind = "logic"
 test-support = ["shared/test-support"]
 
 [dependencies]
+shared-paths = { path = "../shared-paths" }
 source-api = { path = "../source-api" }
 graph-data = { path = "../graph-data" }
 root-api = { path = "../root-api" }
@@ -26,7 +27,6 @@ tool-support-folder = { path = "../tool-support-folder" }
 tool-support-savings = { path = "../tool-support-savings" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 shared = { path = "../shared", features = ["test-support"] }

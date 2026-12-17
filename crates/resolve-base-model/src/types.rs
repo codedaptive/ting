@@ -26,3 +26,8 @@ pub use resolved_ref::ResolvedRef;
 pub use same_language_family::same_language_family;
 pub use same_language_family::same_ranking_language;
 pub use unresolved_ref::UnresolvedRef;
+
+/// A function or method can be the target of a direct call.
+pub fn is_callable(kind: shared_model::NodeKind) -> bool {
+    matches!(kind, shared_model::NodeKind::Function | shared_model::NodeKind::Method)
+}

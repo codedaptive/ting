@@ -2,7 +2,7 @@
 //! and listed as stale instead of failing the call.
 use rusqlite::Connection;
 use serde_json::json;
-use ::store::location::database_path;
+use ::store_location::database_path;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::focused_call;

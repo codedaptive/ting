@@ -1,6 +1,6 @@
 //! Fit completeness detail without costing the pointer entries a trimmed note must yield to.
 use crate::{room_for_lines, EpilogueOptions, FittedEpilogue};
-use search::search::js_length;
+use search_text::js_length;
 const HEADER: &str = "**Not shown above — explore these names for their source**";
 fn fit_pointers(space: i64, entries: &[String], omitted: usize) -> (Vec<String>, usize) {
     if entries.is_empty() {

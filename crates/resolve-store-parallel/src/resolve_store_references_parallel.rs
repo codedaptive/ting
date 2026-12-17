@@ -7,8 +7,8 @@ use resolve_store_driver::{drive_parallel, ParallelResolve};
 use resolve_resolver_pool::ResolverPool;
 use crate::store_worker::store_worker;
 use resolve_store_results::StoreResolution;
-use ::store::Store;
-use graph_api::GraphError;
+use ::store_handle::Store;
+use graph_data::GraphError;
 use resolve_base_store::StoreContext;
 
 /// The fewest references a batch holds for the pool to take it (resolver-pool.ts:47 `MIN_PARALLEL_BATCH`,

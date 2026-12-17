@@ -1,4 +1,5 @@
-use graph_api::{EdgeReads, FileReads, FileWrites, GraphError, MetadataWrites, NodeReads, StoreBatch};
+use graph_api::{EdgeReads, FileReads, FileWrites, MetadataWrites, NodeReads};
+use graph_data::{GraphError, StoreBatch};
 use graph_data::status::WRITE_COUNT_KEY;
 use graph_memory::{InMemoryGraph, MemoryGraph};
 use search_memory::MemorySearch;

@@ -14,7 +14,7 @@ fn nav_rework_populated_node_projection_matches_pinned_json_text() {
     use ::shared_model::Language;
     use ::shared_model::NodeKind;
     use ::shared_model::Visibility;
-    use graph_reader::contracts::rows::node;
+    use shared_model::fixtures::node;
     let mut n = node("alpha", NodeKind::Function, "alpha", "alpha", "src/a.rs", Language::Rust, 1);
     n.end_line = 2;
     n.signature = Some("fn alpha()".into());

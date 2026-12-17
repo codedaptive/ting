@@ -2,11 +2,11 @@
 //! (name-matcher.ts:26030-26048).
 
 use resolve_base_model::context::ResolutionContext;
-use crate::is_python_word_char;
+use resolve_base_python_text::is_python_word_char;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 
 /// How many lines a `\` continuation may pull in after the reference's own line.
 const MAX_CONTINUED_LINES: u32 = 3;

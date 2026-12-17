@@ -6,7 +6,7 @@ use ::index_overlay::catch_up_overlay;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::GitVcs;
 use ::source_data::PROJECT_CONFIG_FILENAME;
 use ::store_overlay::LayeredStore;
@@ -49,7 +49,7 @@ impl Fixture {
     }
 }
 
-fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
+fn files(store: &Store) -> Vec<(String, String, ::shared_model::Language, u64, u32)> {
     let mut rows: Vec<_> = store.all_files().unwrap().into_iter().map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));
     rows
@@ -68,7 +68,7 @@ fn scope_file_edit_rebuilds_the_merged_view(name: &str, path: &str, contents: &s
     assert!(layer.file_by_path("out.rs").unwrap().is_none(), "{path}");
     let cold = Store::open_writer(&f.tree.root.join("cold.db")).unwrap();
     let cold_options = IndexOptions {
-        scan: Some(::watcher::project_index::project_scan_config(&f.folder, None)), ..options(&vcs)
+        scan: Some(::watcher_scope::project_index::project_scan_config(&f.folder, None)), ..options(&vcs)
     };
     assert!(index_repo(&f.folder, &cold, &cold_options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
     assert_eq!(files(&layer), files(&cold), "{path}");

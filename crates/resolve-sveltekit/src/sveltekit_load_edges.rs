@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 use resolve_synthesis_graph::SynthesisGraph;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Edge, EdgeKind, Node, NodeKind, Provenance};
+use ::shared_model::{Edge, EdgeKind, Node, NodeKind, Provenance};
 
 /// Loader file suffixes in the fork's order (callback-synthesizer.ts:3719).
 const LOADER_EXTENSIONS: [&str; 4] = [".server.ts", ".server.js", ".ts", ".js"];

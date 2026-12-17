@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 shared-model = { path = "../shared-model" }
 tool-support-edges = { path = "../tool-support-edges" }
 graph-api = { path = "../graph-api" }
@@ -18,7 +19,6 @@ serde_json.workspace = true
 tool-suspects-rank = { path = "../tool-suspects-rank" }
 
 [dev-dependencies]
-shared = { path = "../shared" }
 tool-protocol = { path = "../tool-protocol" }
 project-fake = { path = "../project-fake" }
 resolve-context-memory = { path = "../resolve-context-memory" }

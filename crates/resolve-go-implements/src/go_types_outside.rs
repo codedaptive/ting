@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_model::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, ReferenceKind};
 
 use resolve_go_standard::go_stdlib_method_key;
 use resolve_go_standard::go_stdlib_methods;

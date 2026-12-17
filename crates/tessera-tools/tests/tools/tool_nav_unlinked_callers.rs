@@ -5,7 +5,7 @@
 
 use serde_json::json;
 
-use ::store::location::database_path;
+use ::store_location::database_path;
 
 use crate::indexed_repo::IndexedRepo;
 

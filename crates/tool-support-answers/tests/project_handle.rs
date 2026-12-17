@@ -15,7 +15,7 @@ fn pending_read_failure_keeps_the_index_diagnostic() {
 
     let project = FakeProject::new("/fixture");
     for with_folder in [false, true] {
-        project.record_error(graph_api::GraphError::ReadOnly);
+        project.record_error(graph_data::GraphError::ReadOnly);
         let read = |_: &dyn ProjectHandle| OneStateAnswer::Answer {
             body: "{}".into(), tail: String::new(), completeness: None, used: Vec::new(),
         };

@@ -6,14 +6,15 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 use graph_data::StateRead;
-use ::store::{IndexCompletion, Store, StoreBatch};
-use ::store::location::database_path;
+use ::graph_data::{IndexCompletion, StoreBatch};
+use ::store_handle::Store;
+use ::store_location::database_path;
 use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
-use ::tool_nav::handlers::callers::handle_callers::handle_callers;
-use ::tool_nav::handlers::callees::handle_callees::handle_callees;
-use ::tool_nav::handlers::impact::handle_impact::handle_impact;
+use ::tool_nav_calls::callers::handle_callers::handle_callers;
+use ::tool_nav_calls::callees::handle_callees::handle_callees;
+use ::tool_nav_impact::impact::handle_impact::handle_impact;
 use ::cli_registry::tool_registry::orphans::handle_orphans;
-use ::tool_support::handlers::{answer_in_one_state, OneStateAnswer};
+use ::tool_support_answers::{answer_in_one_state, OneStateAnswer};
 
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
@@ -50,9 +51,9 @@ use missing::*;
 /// with `metadata`, and return the store's write count after it.
 pub(super) fn mark_parse_failure(store: &Store, path: &str, at: i64, metadata: &[(&str, &str)]) -> u64 {
     let mut file = store.file_by_path(path).unwrap().unwrap();
-    file.errors = Some(vec![::shared::ExtractionError {
+    file.errors = Some(vec![::shared_model::ExtractionError {
         message: "extraction failed".into(), file_path: Some(path.into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: Some("parse_error".into()),
+        line: None, column: None, severity: ::shared_model::Severity::Error, code: Some("parse_error".into()),
     }]);
     store.begin_index_job(at).unwrap();
     store.finish_index_job(&StoreBatch { files: &[file], ..StoreBatch::default() }, metadata, at).unwrap().1

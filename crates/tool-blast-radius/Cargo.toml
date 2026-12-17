@@ -8,9 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 blast-store-api = { path = "../blast-store-api" }
-graph-api = { path = "../graph-api" }
-search-text = { path = "../search-text" }
 shared-text = { path = "../shared-text" }
 tool-support-diff = { path = "../tool-support-diff" }
 tool-support-edges = { path = "../tool-support-edges" }

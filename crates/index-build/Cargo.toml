@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 resolve-frameworks = { path = "../resolve-frameworks" }
 index-clock-api = { path = "../index-clock-api" }
 index-clock-system = { path = "../index-clock-system" }
@@ -19,7 +20,6 @@ shared-model = { path = "../shared-model" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
 extract-language = { path = "../extract-language" }
-graph-api = { path = "../graph-api" }
 source-api = { path = "../source-api" }
 index-data = { path = "../index-data" }
 index-extract = { path = "../index-extract" }
@@ -43,7 +43,6 @@ test-support = ["shared/test-support"]
 
 [dev-dependencies]
 index-clock-memory = { path = "../index-clock-memory" }
-graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
 index-build = { path = ".", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

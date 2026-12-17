@@ -1,7 +1,6 @@
 use super::fixtures::*;
-use crate::{
-    CountReads, EdgeKey, FailedReferencesBase, FileWrites, ReferenceKey, ReferenceReads, ReferenceWrites, StoreBatch,
-};
+use crate::{CountReads, FailedReferencesBase, FileWrites, ReferenceReads, ReferenceWrites};
+use graph_data::{EdgeKey, ReferenceKey, StoreBatch};
 use shared_model::{EdgeKind, Language, UnresolvedReference};
 use std::collections::BTreeSet;
 

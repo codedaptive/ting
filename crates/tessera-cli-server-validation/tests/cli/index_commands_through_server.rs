@@ -5,7 +5,7 @@ use crate::cli_server::Server;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{DATABASE_FILENAME};
+use ::store_location::DATABASE_FILENAME;
 
 pub(crate) fn zit_unlock_then_index_through_server() {
     let _slot = process_slot(false);

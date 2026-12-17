@@ -1,6 +1,6 @@
 //! `field_string`: the string literal an object field's value is (fork frameworks/vue-router.ts:148,168,177).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_framework_href::read_string_at;
 
 /// The literal starting the value text after its leading whitespace, unescaped; `None` when the value does not

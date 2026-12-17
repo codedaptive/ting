@@ -10,7 +10,7 @@ fn call_sites_into_other_named_symbols_are_body_focus_not_self_calls() {
     let b = Node { file_path: "a.ts".into(), start_line: 30, end_line: 40, ..t_node("beta", NodeKind::Function) };
     let project = project_fake::FakeProject::with_rows(
         "body-focus",
-        &graph_api::StoreBatch {
+        &graph_data::StoreBatch {
             nodes: &[a.clone(), b.clone()],
             edges: &[edge("alpha", "beta", EdgeKind::Calls, Some(2)), edge("alpha", "alpha", EdgeKind::Calls, Some(2))],
             ..Default::default()

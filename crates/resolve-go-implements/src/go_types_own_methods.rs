@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use ::shared::{EdgeKind, NodeKind};
+use ::shared_model::{EdgeKind, NodeKind};
 
 use resolve_go_standard::go_method_key;
 use crate::go_types::GoTypes;

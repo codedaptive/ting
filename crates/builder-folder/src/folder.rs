@@ -1,4 +1,4 @@
-use host_lock::writer::writer_pid_path;
+use host_lock_index::writer_pid_path;
 use std::path::{Path, PathBuf};
 use store_location::index_dir_in;
 

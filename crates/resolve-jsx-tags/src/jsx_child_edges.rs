@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_config::ProjectConfig;
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 
 use resolve_jsx_code::jsx_code;
 use resolve_synthesis_graph::SynthesisGraph;

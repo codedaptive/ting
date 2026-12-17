@@ -6,7 +6,7 @@ use resolve_call_syntax::cpp_paren_list_after;
 use resolve_call_syntax::split_top_level;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
-use shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use shared_model::{EdgeKind, Language, Node, ReferenceKind};
 use regex::Regex;
 
 /// The languages that take the rule. The fork's `OVERLOADING_LANGUAGES` (name-matcher.ts:32378) also holds csharp,
@@ -42,9 +42,7 @@ struct OverloadSet {
     siblings: Vec<(String, Option<Arity>)>,
 }
 
-fn is_callable(kind: NodeKind) -> bool {
-    matches!(kind, NodeKind::Method | NodeKind::Function)
-}
+use resolve_base_model::types::is_callable;
 
 /// The qualified name up to its last `::`, or empty when it has none.
 fn owner_of(qualified_name: &str) -> &str {

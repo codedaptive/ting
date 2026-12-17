@@ -257,7 +257,8 @@ pub(crate) const CASES: &[crate::Case] = &[
     use ::resolve_driver::ReferenceResolver;
                 use resolve_context_memory::MemoryContext;
                 use resolve_base_model::context::ResolutionContext;
-                use ::resolve_base_model::test_support::{node, uref};
+                use ::resolve_base_model::test_support::uref;
+                use shared_model::fixtures::node;
                 use ::shared_model::{EdgeKind, Language, NodeKind};
 
                 let mut ctx = MemoryContext::default();

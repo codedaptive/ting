@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 regex.workspace = true
 resolve-base-aliases = { path = "../resolve-base-aliases" }
 resolve-base-cargo = { path = "../resolve-base-cargo" }
@@ -16,7 +17,6 @@ resolve-base-paths-import = { path = "../resolve-base-paths-import" }
 resolve-module-walk = { path = "../resolve-module-walk" }
 serde_json.workspace = true
 sha2.workspace = true
-shared = { path = "../shared" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

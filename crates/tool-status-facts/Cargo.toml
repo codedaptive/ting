@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 extract-base-records = { path = "../extract-base-records" }
 index-status = { path = "../index-status" }
 graph-api = { path = "../graph-api" }
@@ -15,7 +16,7 @@ tool-protocol = { path = "../tool-protocol" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 graph-memory = { path = "../graph-memory" }
-shared = { path = "../shared" }
 project-fake = { path = "../project-fake" }
 source-data = { path = "../source-data" }

@@ -1,7 +1,7 @@
 //! `unlinked_names_note`: the unlinked-callers note for the names of a set of definitions.
 
-use shared::{Node, UnresolvedReference};
-use graph_api::GraphError;
+use shared_model::{Node, UnresolvedReference};
+use graph_data::GraphError;
 
 use crate::unlinked_callers_note::unlinked_callers_note;
 use crate::unlinked_reference_sites::unlinked_reference_sites;

@@ -1,0 +1,37 @@
+# resolve-base-paths-import
+
+- resolve_import_path relative headers and include directories use the language search order: tests/cases/cpp_contract.rs::relative_headers_and_include_directories_use_the_language_search_order
+- resolve_import_path direct header extensions make a top-level directory eligible: tests/cases/cpp_contract.rs::direct_header_extensions_make_a_top_level_directory_eligible
+- resolve_import_path standard headers do not resolve to project headers: tests/cases/cpp_contract.rs::standard_headers_do_not_resolve_to_project_headers
+- is_external_import a relative specifier is local and a bare one is a package: tests/cases/is_external_import.rs::a_relative_specifier_is_local_and_a_bare_one_is_a_package
+- is_external_import the conventional prefixes are local: tests/cases/is_external_import.rs::the_conventional_prefixes_are_local
+- is_external_import a project alias prefix is local and a catch-all proves nothing: tests/cases/is_external_import.rs::a_project_alias_prefix_is_local_and_a_catch_all_proves_nothing
+- is_external_import a workspace member is local: tests/cases/is_external_import.rs::a_workspace_member_is_local
+- is_external_import recognizes external C and C++ headers with or without .h: tests/cases/is_external_import.rs::a_c_or_cpp_header_is_external_by_its_name_or_its_name_without_a_trailing_h
+- lua_require_file rejects empty names and non-boundary suffixes: tests/cases/lua_require_file.rs::zut_lua_require_file_rows
+- lua_require_file matches case-sensitive .lua and .luau modules: tests/cases/lua_require_file.rs::zut_lua_require_file_rows
+- lua_require_file resolves dotted names and init files: tests/cases/lua_require_file.rs::zut_lua_require_file_rows
+- lua_require_file prefers nearby modules and keeps input order on ties: tests/cases/lua_require_file.rs::zut_lua_require_file_rows
+- lua_require_file skips self and files lacking file nodes: tests/cases/lua_require_file.rs::zut_lua_require_file_rows
+- lua_require_file returns no match if no candidate has a file node: tests/cases/lua_require_file.rs::zut_lua_require_file_rows
+- resolve_import_path resolves wildcard paths relative to the configuration directory: tests/cases/resolve_import_path/project_scope.rs::reads_a_catch_all_star_from_the_configs_directory_mantis
+- resolve_import_path uses the baseUrl of the importing application: tests/cases/resolve_import_path/project_scope.rs::uses_the_importing_apps_base_url_not_another_apps
+- resolve_import_path never binds a declared package to a same-named project folder: tests/cases/resolve_import_path/project_scope.rs::never_binds_a_declared_package_to_a_same_named_project_folder
+- resolve_import_path lets a declared package reach a declaration file the project keeps for it: tests/cases/resolve_import_path/project_scope.rs::lets_a_declared_package_reach_a_declaration_file_the_project_keeps_for_it
+- resolve_import_path requires an indexed file and ignores directories and unindexed node_modules: tests/cases/resolve_import_path/project_scope.rs::binds_only_a_file_the_index_holds_not_a_folder_or_node_modules_on_disk
+- resolve_import_path does not read bare specifiers from a config with paths but no baseUrl: tests/cases/resolve_import_path/roots.rs::does_not_read_bare_specifiers_from_a_config_with_paths_but_no_base_url
+- resolve_import_path maps a rooted specifier through paths as tsc does: tests/cases/resolve_import_path/roots.rs::maps_a_rooted_specifier_through_paths_as_tsc_does
+- resolve_import_path never reads a rooted specifier from baseUrl and leaves a protocol-relative one alone: tests/cases/resolve_import_path/roots.rs::never_reads_a_rooted_specifier_from_base_url_and_leaves_a_protocol_relative_one_alone
+- resolve_import_path conventional aliases and direct paths resolve without a config: tests/cases/resolve_import_path/roots.rs::conventional_aliases_and_direct_paths_resolve_without_a_config
+- resolve_import_path a workspace member resolves to its entry then its directory: tests/cases/resolve_import_path/roots.rs::a_workspace_member_resolves_to_its_entry_then_its_directory
+- resolve_import_path prefers a root C header to one in an include directory: tests/cases/resolve_import_path/roots.rs::a_c_include_from_the_root_wins_over_an_include_directory
+- resolve_import_path prefers an exact file to an index: tests/cases/resolve_import_path.rs::relative_paths_choose_real_files_before_index_files_and_emitted_names
+- resolve_import_path uses a directory index when no file matches: tests/cases/resolve_import_path.rs::relative_paths_choose_real_files_before_index_files_and_emitted_names
+- resolve_import_path prefers a real emitted file to the corresponding source: tests/cases/resolve_import_path.rs::relative_paths_choose_real_files_before_index_files_and_emitted_names
+- resolve_import_path maps missing JS, JSX, MJS and CJS outputs back to source: tests/cases/resolve_import_path.rs::relative_paths_choose_real_files_before_index_files_and_emitted_names
+- resolve_import_path rejects missing files and paths outside the root: tests/cases/resolve_import_path.rs::relative_paths_choose_real_files_before_index_files_and_emitted_names
+- resolve_import_path require of the project root uses only its index: tests/cases/resolve_import_path.rs::require_of_the_project_root_uses_only_its_index
+- resolve_import_path maps an aliased JS specifier through tsconfig paths: tests/cases/resolve_import_path.rs::maps_an_aliased_js_specifier_through_tsconfig_paths
+- resolve_import_path returns no match for languages outside the supported script and C families: tests/cases/resolve_import_path.rs::a_language_outside_the_es_family_and_c_resolves_nothing
+- is_esm_language accepts JS, TS, JSX, TSX, ArkTS, Svelte, Vue and Astro: tests/contract.rs::script_and_component_languages
+- is_esm_language rejects native code, Python and unknown languages: tests/contract.rs::script_and_component_languages

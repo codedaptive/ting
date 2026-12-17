@@ -8,8 +8,9 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
+host-lock-writer = { path = "../host-lock-writer" }
 cli-index-holder = { path = "../cli-index-holder" }
-host-lock = { path = "../host-lock" }
 store-location = { path = "../store-location" }
 
 [dev-dependencies]

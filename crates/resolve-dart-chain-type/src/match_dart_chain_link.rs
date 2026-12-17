@@ -6,7 +6,7 @@ use resolve_dart_members::{dart_member_of, dart_static_member, is_dart_setter};
 use crate::dart_owner_of::dart_owner_of;
 use crate::type_dart_chain::type_dart_chain;
 use resolve_name_memo::ExactNameMemo;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use shared_model::{Language, Node, NodeKind};

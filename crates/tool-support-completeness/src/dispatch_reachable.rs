@@ -1,6 +1,6 @@
 //! `dispatch_reachable`: whether dynamic dispatch can reach a symbol, so an answer over it may be missing edges.
 
-use ::shared::{Language, NodeKind, Visibility};
+use ::shared_model::{Language, NodeKind, Visibility};
 
 /// Whether dynamic dispatch can reach this symbol, which gives an answer the `dynamic` reason (SPEC-codegraph-server
 /// rule 46). Only a method counts; a free function never does. A method counts when:

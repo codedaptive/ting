@@ -8,5 +8,5 @@ use ::shared::test_support::TempDir;
 /// project's index lives.
 pub fn index_path(dir: &TempDir) -> PathBuf {
     dir.join(graph_data::DEFAULT_INDEX_DIR)
-        .join(::store::location::DATABASE_FILENAME)
+        .join(::store_location::DATABASE_FILENAME)
 }

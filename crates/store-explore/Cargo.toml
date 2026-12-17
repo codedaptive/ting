@@ -8,7 +8,6 @@ publish.workspace = true
 graph-data = { path = "../graph-data" }
 persistence-kit.workspace = true
 regex.workspace = true
-shared = { path = "../shared" }
 store-connection = { path = "../store-connection" }
 store-kit = { path = "../store-kit" }
 store-query = { path = "../store-query" }

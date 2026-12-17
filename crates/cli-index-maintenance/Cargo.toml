@@ -16,7 +16,7 @@ cli-support-server = { path = "../cli-support-server" }
 cli-support-terminal = { path = "../cli-support-terminal" }
 
 [dev-dependencies]
+store-handle = { path = "../store-handle" }
 graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }
 store-location = { path = "../store-location" }

@@ -1,4 +1,5 @@
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_context_memory::graph;
 use resolve_go_syntax::go_chain_links;
 use resolve_go_types::GoTypeText;

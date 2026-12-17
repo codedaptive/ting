@@ -8,7 +8,7 @@ use search_reader::SearchReader;
 use search_catalog::NodeCatalog;
 use search_rank::SearchOptions;
 use source_files::DiskSource;
-use store::Store;
+use store_handle::Store;
 
 use crate::IndexStat;
 

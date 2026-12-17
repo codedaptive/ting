@@ -2,10 +2,10 @@
 
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 const CONTAINERS: [NodeKind; 7] = [
     NodeKind::Class,

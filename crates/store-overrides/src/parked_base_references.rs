@@ -2,7 +2,7 @@ use graph_api::LayeredRowIds;
 use graph_api::OverlayBase;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeMap;
 use std::collections::HashSet;
 use store_kit::StoreError;

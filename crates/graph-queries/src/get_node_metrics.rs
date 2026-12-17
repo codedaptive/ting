@@ -1,6 +1,6 @@
 //! `GraphQueryManager::get_node_metrics`: a node's edge counts and depth.
 
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 
 use super::graph_query_manager::GraphQueryManager;
 use super::node_metrics::NodeMetrics;
@@ -11,7 +11,7 @@ impl GraphQueryManager<'_> {
         let incoming = self.reader.incoming_edges(node_id, &[]);
         let outgoing = self.reader.outgoing_edges(node_id, &[]);
         let count =
-            |edges: &[::shared::Edge], kind| edges.iter().filter(|e| e.kind == kind).count();
+            |edges: &[::shared_model::Edge], kind| edges.iter().filter(|e| e.kind == kind).count();
         NodeMetrics {
             incoming_edge_count: incoming.len(),
             outgoing_edge_count: outgoing.len(),

@@ -10,7 +10,7 @@ use ::resolve_store_driver::resolve_store_references_in_files_with_progress;
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 use crate::support::pending_index::PendingIndex;
 

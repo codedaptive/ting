@@ -10,7 +10,8 @@ use shared_model::Language;
 use shared_model::Node;
 use shared_model::NodeKind as K;
 
-use super::rows::{edge, file, node};
+use super::rows::{edge, file};
+use shared_model::fixtures::node;
 
 /// Build the four-file traversal fixture using the supplied reader.
 pub fn graph_fixture<R>(make: impl FnOnce(Vec<Node>, Vec<Edge>, Vec<FileRecord>) -> R) -> R {

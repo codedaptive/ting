@@ -24,7 +24,7 @@ pub fn graph_files(nodes: &[Node]) -> Vec<FileRecord> {
 /// Seed a graph with empty, current files for every node path.
 pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> FakeProject {
     let files = graph_files(nodes);
-    let rows = graph_api::StoreBatch { nodes, edges, files: &files, ..Default::default() };
+    let rows = graph_data::StoreBatch { nodes, edges, files: &files, ..Default::default() };
     let mut project = FakeProject::with_rows(format!("/{label}"), &rows).unwrap();
     for file in files {
         project.sources.insert(project.root.join(file.path), "", file.modified_at);
@@ -35,7 +35,7 @@ pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> FakeProject
 /// Seed exactly the supplied files, including files with no graph nodes.
 pub fn source_project(label: &str, sources: &[(&str, &str)], nodes: &[Node], edges: &[Edge]) -> FakeProject {
     let files: Vec<_> = sources.iter().map(|(path, text)| crate::record(path, Language::Rust, text, 1)).collect();
-    let rows = graph_api::StoreBatch { nodes, edges, files: &files, ..Default::default() };
+    let rows = graph_data::StoreBatch { nodes, edges, files: &files, ..Default::default() };
     let mut project = FakeProject::with_rows(std::path::Path::new("/").join(label), &rows).unwrap();
     for (path, text) in sources {
         project.sources.insert(project.root.join(path), *text, 1000);

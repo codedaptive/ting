@@ -5,14 +5,13 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 regex.workspace = true
 resolve-base-aliases = { path = "../resolve-base-aliases" }
 resolve-base-config = { path = "../resolve-base-config" }
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-base-modules = { path = "../resolve-base-modules" }
 resolve-base-packages = { path = "../resolve-base-packages" }
 resolve-base-paths = { path = "../resolve-base-paths" }
-shared = { path = "../shared" }
 
 [dev-dependencies]
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

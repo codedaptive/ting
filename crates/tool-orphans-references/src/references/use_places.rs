@@ -14,7 +14,7 @@ use super::code_name_spans::code_name_spans;
 use super::name_span::name_span;
 use super::utf16_len::utf16_len;
 use super::Place;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The places `u`, an edge into a symbol named `name`, gives: kind `import` for an `imports` edge, else `use`.
 /// - On its recorded line: the name's span from the recorded column (0 when none), `verified` unless the edge is a

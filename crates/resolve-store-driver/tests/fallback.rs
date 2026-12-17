@@ -68,7 +68,8 @@ fn the_writer_replays_failed_batches_and_keeps_prior_commits() {
 
 #[test]
 fn idle_failure_follows_the_commit_and_precedes_the_final_report() {
-    use graph_api::{CountReads, GraphError};
+    use graph_api::CountReads;
+    use graph_data::GraphError;
     let t = call_project(1, |_| MemoryGraph::default(), graph_api::FileWrites::write_batch);
     let defaults = ParallelResolve::default();
     assert_eq!((defaults.workers, defaults.chunk, defaults.min_refs), (4, 500, 150_000));

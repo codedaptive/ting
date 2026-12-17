@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// Extensions cap at 8 characters, which keeps `Class.method` spans (`app.isPackaged`) out.
 const MAX_EXTENSION_CHARS: usize = 8;

@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use resolve_react_bindings::js_regex;
-use resolve_react_bindings::js_trim;
+use shared_text::trim_js_whitespace as js_trim;
 use crate::loaded::Loaded;
 use resolve_react_bindings::ScopeId;
 use crate::scopes::Scopes;

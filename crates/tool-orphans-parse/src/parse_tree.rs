@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use extract_base::tree_sitter::LanguageExtractor;
+use extract_base_context::LanguageExtractor;
 use source_files_limits::parse_within_budget;
 use source_model::REQUEST_PARSE_BUDGET_MS;
 use tree_sitter::{Parser, Tree};

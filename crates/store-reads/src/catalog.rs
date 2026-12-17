@@ -4,7 +4,7 @@ use persistence_kit::OrderClause;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Node;
+use shared_model::Node;
 use store_connection::Database;
 use store_kit::StoreError;
 use store_query::ascending;

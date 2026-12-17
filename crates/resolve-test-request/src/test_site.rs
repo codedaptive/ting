@@ -1,6 +1,6 @@
 //! `TestSite`: a test's request with a readable path (fork 4fdda779, tier-synthesizer.ts:946-954).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// A request a test makes, with the node it is made from (4fdda779 :946-954).
 #[derive(Debug, Clone, PartialEq)]

@@ -1,5 +1,5 @@
 //! Verify segment proposals against the current definitions.
-use shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 use std::collections::HashSet;
 use search_api::SegmentMatch;
 

@@ -8,13 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 graph-data = { path = "../graph-data" }
 search-api = { path = "../search-api" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 tool-support-folder = { path = "../tool-support-folder" }
-tool-support-text = { path = "../tool-support-text" }
 cli-hook-api = { path = "../cli-hook-api" }
 
 [dev-dependencies]

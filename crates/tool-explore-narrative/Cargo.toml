@@ -19,7 +19,7 @@ tool-support-focus = { path = "../tool-support-focus" }
 tool-support-text = { path = "../tool-support-text" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 explore-fixtures = { path = "../explore-fixtures" }
-graph-api = { path = "../graph-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }

@@ -3,9 +3,10 @@
 use resolve_base_resolver::JsImportResolver;
 use resolve_context_memory::MemoryContext;
 use resolve_base_model::driver::ImportStrategy;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_base_model::types::{ResolvedBy, UnresolvedRef};
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 fn reference(name: &str, kind: EdgeKind) -> UnresolvedRef {
     uref("caller", name, ReferenceKind::Edge(kind), "app/main.c", Language::C, 1)

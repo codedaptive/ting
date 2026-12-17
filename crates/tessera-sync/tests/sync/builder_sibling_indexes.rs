@@ -1,7 +1,8 @@
 //! Tests of `sibling_indexes`: unit cases.
 
-use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use shared::test_repo::TempDir;
+use host_lock_index::writer_pid_path;
+use host_lock_rebuild::REBUILD_LOCK_FILE;
+use shared::test_support::TempDir;
 use ccvcslib::SiblingWorkingCopy;
 use repo_state_git::SiblingIndex;
 use ::store_location::database_path;

@@ -31,7 +31,7 @@ pub fn objc_member_receiver_type(
         Some(name) => (true, name),
         None => (false, receiver),
     };
-    if !resolve_base_text::is_ascii_identifier(name) || matches!(name, "self" | "super") {
+    if !shared_text::is_ascii_identifier(name) || matches!(name, "self" | "super") {
         return None;
     }
     let shut = if via_self {

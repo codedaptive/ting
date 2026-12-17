@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-daemon.workspace = true
 cli-host-project-args = { path = "../cli-host-project-args" }
 cli-host-registry = { path = "../cli-host-registry" }
 cli-support-server = { path = "../cli-support-server" }

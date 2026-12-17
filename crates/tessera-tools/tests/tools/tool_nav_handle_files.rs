@@ -1,10 +1,11 @@
 use serde_json::{json, Map, Value};
 
 use ::tool_protocol::ToolResult;
-use ::shared::{Language, PROGRAM_NAME};
+use ::shared_model::Language;
+use ::shared::PROGRAM_NAME;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_nav::handlers::files::handle_files::handle_files;
+use ::tool_nav_files::files::handle_files::handle_files;
 
 fn call(project: &TestProject, args: Value) -> ToolResult {
     let Value::Object(map) = args else {

@@ -1,6 +1,6 @@
 //! Build a prefix-price table that includes Read-style numbering and each newline.
 use crate::SourceView;
-use search::search::js_length;
+use search_text::js_length;
 impl<'a> SourceView<'a> {
     pub fn new(content: &'a str, numbered: bool) -> Self {
         let lines = content.split('\n').collect::<Vec<_>>();

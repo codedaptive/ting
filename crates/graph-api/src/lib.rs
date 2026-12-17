@@ -14,7 +14,7 @@ pub use bounds::*;
 pub use files::*;
 pub use graph::*;
 use graph_data::health::{is_fallback_only, is_no_extractor, is_size_exceeded, tally_by_extension};
-pub use graph_data::{
+use graph_data::{
     BatchReport, CatalogNode, DominantFileResult, EdgeKey, GraphCounts, GraphError, IndexCompletion, LayerId,
     LayerState, NameSubstringMatch, NameSubstringOptions, ReferenceKey, ReplaceReport, SearchTotals, StoreBatch,
     SynthesisReplaceReport,

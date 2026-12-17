@@ -22,8 +22,8 @@ tool-explore-snapshot = { path = "../tool-explore-snapshot" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 explore-render-fixtures = { path = "../explore-render-fixtures" }
-graph-api = { path = "../graph-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 shared = { path = "../shared" }

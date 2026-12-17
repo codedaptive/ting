@@ -3,8 +3,8 @@
 
 use std::time::Instant;
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use ::search_reader::SearchReader;
 use ::search_catalog::NodeCatalog;
 use ::search_rank::SearchOptions;

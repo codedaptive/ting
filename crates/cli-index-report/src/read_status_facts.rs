@@ -25,7 +25,7 @@ pub fn read_status_facts<R: CountReads + IndexLayer + ?Sized>(
         .map(|(language, n)| (language.as_str().to_string(), n))
         .collect();
     files_by_language.sort();
-    let parsed_by_language = ::extract_base::parsed_by_language(reader.parsed_file_counts()?);
+    let parsed_by_language = ::extract_base_records::parsed_by_language(reader.parsed_file_counts()?);
     Ok(StatusFacts {
         files: counts.files,
         nodes: counts.nodes,

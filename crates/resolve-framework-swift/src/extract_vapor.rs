@@ -7,8 +7,8 @@ use crate::vapor_on_routes::vapor_on_routes;
 use crate::vapor_receiver_types::vapor_receiver_types;
 use crate::vapor_use_routes::vapor_use_routes;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::strip_comments::strip_comments::strip_comments_for_regex;
-use ::strip_comments::strip_comments::CommentLang;
+use ::strip_comments_languages::strip_comments_for_regex;
+use ::strip_comments_languages::CommentLang;
 use std::collections::HashMap;
 
 pub(crate) fn extract_vapor(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {

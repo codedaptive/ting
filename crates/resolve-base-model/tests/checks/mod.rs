@@ -38,7 +38,8 @@ pub fn import_strategy<C: ResolutionContext>(
     strategy: &dyn crate::driver::ImportStrategy,
     build: fn(Vec<shared_model::Node>, &[(&str, &str)], &[(&str, &str)]) -> C,
 ) {
-    use crate::test_support::{node, uref};
+    use crate::test_support::uref;
+    use shared_model::fixtures::node;
     use crate::types::ResolvedBy;
     use shared_model::{EdgeKind, Language::Typescript, NodeKind::Function};
     let mut export = node("export", Function, "run", "run", "lib.ts", Typescript, 1);

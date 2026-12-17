@@ -4,13 +4,13 @@ use std::path::PathBuf;
 use serde_json::{json, Map};
 
 use ::tool_protocol::ToolResult;
-use ::shared::Language;
-use ::store::StoreError;
+use ::shared_model::Language;
+use ::store_kit::StoreError;
 use repo_state_freshness::PendingChangeCounts;
 use ::graph_data::WorktreeIndexMismatch;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
+use ::tool_status_report::handle_status_with_measure::handle_status_with_measure;
 
 const UNKNOWN_LINE: &str = "**Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)";
 

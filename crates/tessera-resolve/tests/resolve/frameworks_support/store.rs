@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::resolve_frameworks::extract_frameworks;
 use ::resolve_frameworks::FrameworkRegistry;
 use ::resolve_base_store::StoreContext;
@@ -23,9 +23,9 @@ use ::shared_model::FileRecord;
 use ::shared_model::Language;
 use ::shared_model::Node;
 use ::shared_model::UnresolvedReference;
-use ::store::location::DATABASE_FILENAME;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::store_location::DATABASE_FILENAME;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 use super::built::Built;
 

@@ -1,6 +1,7 @@
 use builder_folder::{index_folder, lock_path_in, read_writer_lock_in};
-use host_lock::lockfile::is_process_alive;
-use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ccsrv_lock::lockfile::is_process_alive;
+use host_lock_rebuild::REBUILD_LOCK_FILE;
+use host_lock_writer::WRITER_LOCK_FILE;
 use ccvcslib::{OwnRepository, Vcs};
 use shared_git::default_vcs;
 use std::path::Path;

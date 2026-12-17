@@ -2,8 +2,8 @@ use serde_json::{json, Value};
 
 use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
-use ::tool_nav::handlers::callers::handle_callers::handle_callers;
-use ::tool_nav::handlers::impact::handle_impact::handle_impact;
+use ::tool_nav_calls::callers::handle_callers::handle_callers;
+use ::tool_nav_impact::impact::handle_impact::handle_impact;
 use ::cli_registry::tool_registry::orphans::handle_orphans;
 
 const SOURCE: &str = r#"
@@ -51,11 +51,11 @@ use extraction::*;
 pub(super) const FALLBACK_PATH: &str = "Sources/App/Editor.swift";
 pub(super) const FALLBACK_SOURCE: &str = "extension StatusEditor {\n    final class EditorStore {\n        typealias EditorClient = AutocompleteService.Client\n          & PostingService.Client\n        var client: (any EditorClient)?\n        func post() -> Bool { validate() }\n        func validate() -> Bool { true }\n    }\n}\nfunc run<T>(body: () throws -> sending T) -> T { fatalError() }\n";
 
-pub(super) fn assert_fallback_record(store: &::store::Store) {
+pub(super) fn assert_fallback_record(store: &::store_handle::Store) {
     let file = store.file_by_path(FALLBACK_PATH).unwrap().unwrap();
     let errors = file.errors.as_deref().unwrap_or_default();
     assert!(errors.iter().any(|error| error.code.as_deref() == Some("fallback_only")), "{file:?}");
-    assert!(errors.iter().all(|error| error.severity != ::shared::Severity::Error
+    assert!(errors.iter().all(|error| error.severity != ::shared_model::Severity::Error
         && !matches!(error.code.as_deref(), Some("parse_error" | "parser_error"))), "{file:?}");
 }
 

@@ -23,7 +23,7 @@ fn indexed_call_and_session_forms() {
     let table = open_table();
     let handle = table.open(&root).unwrap();
     assert_eq!(handle.graph().all_files().unwrap().len(), 2);
-    assert_eq!(handle.graph().completion().unwrap(), graph_api::IndexCompletion::Complete);
+    assert_eq!(handle.graph().completion().unwrap(), graph_data::IndexCompletion::Complete);
     let child = root.join("sub");
     let call = wire_call(&child, &root, json!({"hasBuilder": true, "path": "a.rs"}), &table);
     assert_eq!(call.project_path, child);

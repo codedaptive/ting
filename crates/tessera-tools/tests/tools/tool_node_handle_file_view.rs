@@ -1,10 +1,11 @@
-use ::shared::{EdgeKind, FileRecord, Language, Node, NodeKind, PROGRAM_NAME};
+use ::shared_model::{EdgeKind, FileRecord, Language, Node, NodeKind};
+use ::shared::PROGRAM_NAME;
 use graph_reader::contracts::rows::edge;
 use project_fake::test_graph::symbol;
 use crate::indexed_graph::source_project;
 use ::tool_support_project::test_project::{file_record, TestProject};
 
-use ::tool_node::handlers::node::handle_file_view;
+use ::tool_node_file::handle_file_view;
 
 // Every test reads a TestProject written to disk: integration.
 mod integration {

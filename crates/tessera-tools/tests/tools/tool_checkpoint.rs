@@ -9,7 +9,7 @@ use ::graph_data::WorktreeIndexMismatch;
 use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::tool_support::registry::project_tool::ProjectTool;
+use ::tool_support_registry::project_tool::ProjectTool;
 use ::cli_registry::tool_registry;
 
 use crate::indexed_repo::IndexedRepo;

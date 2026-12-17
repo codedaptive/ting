@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The component each (module, export) renders, for the whole pass.
 pub(crate) type ExportMemo = RefCell<HashMap<(String, String), Option<Node>>>;

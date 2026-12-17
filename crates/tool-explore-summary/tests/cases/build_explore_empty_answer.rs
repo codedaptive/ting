@@ -30,7 +30,7 @@ fn a_result_dropped_by_focus_answers_with_the_focus_text_and_no_source() {
 #[test]
 fn a_miss_without_focus_explains_the_lexical_miss() {
     let node = graph_reader::contracts::rows::t_node("alphaFlow", shared_model::NodeKind::Function);
-    let project = project_fake::FakeProject::with_rows("/fixture", &graph_api::StoreBatch {
+    let project = project_fake::FakeProject::with_rows("/fixture", &graph_data::StoreBatch {
         nodes: &[node], ..Default::default()
     }).unwrap();
     let answer = build_explore_empty_answer(&project, &gather(), &Map::new(), None, &mut None).unwrap();

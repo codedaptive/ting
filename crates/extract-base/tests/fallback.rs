@@ -1,5 +1,5 @@
 //! Fork walker golden: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
-//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
+//! Recipe: crates/extract-golden/tests/extract/defer_recipe/README.md.
 use ::shared_model::{NodeKind, Visibility};
 use extract_base_context::LanguageExtractor;
 use extract_base_positions::WalkSource;
@@ -9,9 +9,9 @@ use serde_json::{json, Value};
 
 #[test]
 fn defer_fallback_rust_walker_torture_matches_fork() {
-    let source = include_str!("../../extract/tests/extract/fixtures/defer_fallback/torture.rs");
+    let source = include_str!("../../extract-golden/tests/extract/fixtures/defer_fallback/torture.rs");
     let expected: Value = serde_json::from_str(include_str!(
-        "../../extract/tests/extract/golden/defer_fallback/torture.rs.json"
+        "../../extract-golden/tests/extract/golden/defer_fallback/torture.rs.json"
     ))
     .unwrap();
     let result = extract_tree_sitter("torture.rs", source, &RustExtractor::default());
@@ -30,7 +30,7 @@ fn defer_fallback_rust_walker_torture_matches_fork() {
 
 #[test]
 fn defer_fallback_rust_import_names_are_root_modules() {
-    let source = include_str!("../../extract/tests/extract/fixtures/defer_fallback/rust_imports.rs");
+    let source = include_str!("../../extract-golden/tests/extract/fixtures/defer_fallback/rust_imports.rs");
     let result = extract_tree_sitter("rust_imports.rs", source, &RustExtractor::default());
     let imports: Vec<_> = result
         .nodes

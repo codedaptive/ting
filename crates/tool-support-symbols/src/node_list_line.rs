@@ -1,6 +1,6 @@
 //! `node_list_line`: one node in a callers or callees list.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::line_suffix::line_suffix;
 

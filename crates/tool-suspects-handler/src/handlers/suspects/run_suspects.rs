@@ -5,7 +5,7 @@ use tool_suspects_rank::{Suspect, SuspectOptions};
 use tool_suspects_report::{format_suspects, suspects_json_text};
 use tool_suspects_store::find_suspects;
 use resolve_base_model::context::ResolutionContext;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The body of the fork's `suspectsTool.handle` for checked `args`: the ranked suspects (`find_suspects`, at most
 /// `limit` targets with at most `max_edges_per_target` edges each) and their report in `args.format`

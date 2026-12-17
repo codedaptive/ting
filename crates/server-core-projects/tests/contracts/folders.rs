@@ -1,6 +1,6 @@
 use tool_protocol::Projects;
 use super::opener::{counting_opener, counting_opener_in, Counts};
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use graph_data::DEFAULT_INDEX_DIR;
 use server_core_projects::projects::OpenProjects;
 use std::sync::{Arc, Mutex};

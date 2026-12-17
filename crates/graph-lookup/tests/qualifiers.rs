@@ -1,9 +1,9 @@
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_lookup::matches_symbol;
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 
 fn fake(kind: NodeKind, name: &str, qn: &str, path: &str, language: Language) -> Node {
     node("n1", kind, name, qn, path, language, 1)

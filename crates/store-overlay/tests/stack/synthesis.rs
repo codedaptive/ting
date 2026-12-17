@@ -2,7 +2,7 @@ use crate::compare::compare_reads;
 use crate::fixtures::*;
 use graph_api::{FileWrites, SynthesisWrites};
 use graph_data::StoreBatch;
-use shared::{Edge, EdgeKind};
+use shared_model::{Edge, EdgeKind};
 use store_handle::Store;
 use store_overlay::LayeredStore;
 fn synthesized(source: &str, target: &str, line: u32) -> Edge {

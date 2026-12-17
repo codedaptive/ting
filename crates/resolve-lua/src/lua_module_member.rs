@@ -52,7 +52,7 @@ fn lua_member_in(file: &str, path: &[String], ctx: &dyn ResolutionContext, memo:
     let member = path.last()?;
     let nodes = ctx.shared_nodes_in_file(file);
     let in_file: Vec<&Node> = nodes.iter().filter(|n| &n.name == member).collect();
-    let fns: Vec<&Node> = in_file.iter().copied().filter(|n| is_callable(n)).collect();
+    let fns: Vec<&Node> = in_file.iter().copied().filter(|n| is_callable(n.kind)).collect();
     if let Some(first) = fns.first() {
         let owned = path
             .len()
@@ -101,13 +101,11 @@ fn exported_member(
     // The fork counts the lines before the match's first character, plus one.
     let line = u32::try_from(source[..caps.get(0)?.start()].split('\n').count() + 1).unwrap_or(u32::MAX);
     if !rhs.contains('.') {
-        if let Some(found) = nodes.iter().find(|n| n.name == rhs && is_callable(n)) {
+        if let Some(found) = nodes.iter().find(|n| n.name == rhs && is_callable(n.kind)) {
             return Some(Some(found.clone()));
         }
     }
     lua_alias_expr(rhs, file, line, member, ctx, memo, depth + 1)
 }
 
-fn is_callable(n: &Node) -> bool {
-    matches!(n.kind, NodeKind::Function | NodeKind::Method)
-}
+use resolve_base_model::types::is_callable;

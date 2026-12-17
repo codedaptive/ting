@@ -2,8 +2,8 @@
 
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
-use ::shared::NodeKind;
-use ::tool_support::handlers::focus::in_focus;
+use ::shared_model::NodeKind;
+use ::tool_support_focus::in_focus;
 use std::str::FromStr;
 
 /// The fork's `handleSearch` candidate pipeline. Return hits plus whether the whole-repo candidate set was

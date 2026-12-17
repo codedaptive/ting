@@ -1,4 +1,5 @@
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use resolve_context_memory::MemoryContext;
 use shared_model::{FileRecord, Language};

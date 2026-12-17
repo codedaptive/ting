@@ -372,7 +372,7 @@ pub(crate) const CASES: &[crate::Case] = &[
                     sources.push((path, content));
                     continue;
                 }
-                let found = ::extract::extract_language_source(path, content, language)
+                let found = ::extract_language::extract_language_source(path, content, language)
                     .expect("extract non-kernel source");
                 for node in &found.nodes {
                     ctx.add_node(node.clone());

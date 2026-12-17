@@ -78,7 +78,7 @@ pub(crate) const CASES: &[crate::Case] = &[
         let t = inheritance("driver-reader-forget", 1, false);
         let tool = symbol(&t, "Tool");
         let base = symbol(&t, "Base");
-        let reader = ::store::Store::open_reader(t.store.path()).unwrap();
+        let reader = ::store_handle::Store::open_reader(t.store.path()).unwrap();
         let cached = StoreContext::new(&reader, t.root());
         assert!(cached.get_supertype_nodes(&tool).is_empty());
         let (out, _) = parallel(&t, 2, 1, 0, 1);

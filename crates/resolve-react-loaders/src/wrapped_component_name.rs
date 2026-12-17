@@ -4,15 +4,15 @@
 use std::sync::LazyLock;
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::shared_model::Node;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 
 use resolve_react_bindings::declaration_text;
 use resolve_react_bindings::initializer_at;
 use resolve_react_bindings::is_pascal_case;
 use resolve_react_bindings::js_regex;
-use resolve_react_bindings::js_trim;
+use shared_text::trim_js_whitespace as js_trim;
 use resolve_react_bindings::statement_end;
 use crate::wrapped_name::wrapped_name;
 

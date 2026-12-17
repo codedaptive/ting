@@ -1,5 +1,6 @@
 use crate::{MemoryGraph, Result};
-use graph_api::{CatalogNode, CatalogReads, NameSubstringMatch, NameSubstringOptions, NodeReads};
+use graph_data::{CatalogNode, NameSubstringMatch, NameSubstringOptions};
+use graph_api::{CatalogReads, NodeReads};
 use shared_model::{Node, NodeKind};
 
 impl CatalogReads for MemoryGraph {

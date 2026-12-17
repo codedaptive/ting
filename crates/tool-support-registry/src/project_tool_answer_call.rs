@@ -9,7 +9,7 @@ use graph_data::{worktree_mismatch_notice, WorktreeIndexMismatch};
 use serde_json::{json, Map, Value};
 use tool_protocol::ProjectHandle;
 use tool_protocol::{FreshSync, ToolCall, ToolResult};
-use shared::sensitive_path::validate_project_path;
+use shared_paths::sensitive_path::validate_project_path;
 use std::path::Path;
 use tool_support_arguments::{error_result, OPEN_FAILURE_GUIDANCE};
 use tool_support_checkpoint::{

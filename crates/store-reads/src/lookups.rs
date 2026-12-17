@@ -1,6 +1,6 @@
 use persistence_kit::TypedValue;
-use shared::Node;
-use shared::NodeKind;
+use shared_model::Node;
+use shared_model::NodeKind;
 use store_connection::Database;
 use store_kit::StoreError;
 use store_query::ascending;

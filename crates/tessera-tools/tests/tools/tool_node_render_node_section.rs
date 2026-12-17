@@ -1,11 +1,11 @@
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::source_project;
 use ::project_fake::test_graph::symbol;
 
-use ::tool_node::handlers::node::render_node_section;
+use ::tool_node_details::render_node_section;
 
 const LIB: &str = "pub struct Circle {}\nimpl Circle {\n    pub fn area(&self) -> f64 {\n        helper()\n    }\n}\nfn helper() -> f64 { 1.0 }\n";
 

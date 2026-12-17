@@ -11,3 +11,6 @@
 - rust_attributes_before returns nested outer attributes nearest first even past the last byte: tests/boundaries.rs::contiguous_attributes
 - rust_attributes_before stops at an inner attribute, unmatched bracket or unrelated text: tests/boundaries.rs::contiguous_attributes
 - rust_attributes_before at the beginning returns no attributes: tests/boundaries.rs::contiguous_attributes
+- base_name returns the last segment or the whole bare name: tests/boundaries.rs::final_segment_preserves_empty_names
+- base_name keeps the empty segment of a trailing slash and empty input: tests/boundaries.rs::final_segment_preserves_empty_names
+- OWNER_LEVELS keeps the four-directory bound: tests/boundaries.rs::final_segment_preserves_empty_names

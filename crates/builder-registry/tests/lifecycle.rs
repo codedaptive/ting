@@ -1,6 +1,6 @@
 use builder_registry::*;
 use index_data::ProjectKind;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::{fs, io, time::Duration};
 
 #[test]

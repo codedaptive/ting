@@ -8,7 +8,7 @@ use crate::support::TempStore;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::UnresolvedReference;
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 fn reference(name: &str, kind: EdgeKind) -> UnresolvedReference {
     UnresolvedReference {

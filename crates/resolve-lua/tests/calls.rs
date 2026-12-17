@@ -1,7 +1,8 @@
 //! Whether a Lua call is a library's. Expected values from fork name-matcher.ts:31766-31790.
 
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_lua::{is_lua_library_call, match_lua_bare_call, LuaMemo};
 use shared_model::{EdgeKind, Language, NodeKind};
 

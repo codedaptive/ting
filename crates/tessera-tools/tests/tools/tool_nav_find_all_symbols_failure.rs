@@ -1,8 +1,8 @@
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::store::location::database_path;
-use ::tool_nav::handlers::impact::handle_impact;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::store_location::database_path;
+use ::tool_nav_impact::impact::handle_impact;
 use ::tool_support_project::test_project::node;
 use ::tool_support_project::test_project::TestProject;
 use serde_json::json;

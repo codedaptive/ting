@@ -13,12 +13,14 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
-use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::host_lock_index::read_index_identity_at_database;
+use ::host_lock_writer::{release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
+use ::host_lock_writer::{WriterAcquire, WRITER_LOCK_FILE};
+use ::host_lock_rebuild::REBUILD_LOCK_FILE;
 use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{database_path};
+use ::store_location::database_path;
 use serde_json::{json, Value};
 
 use crate::cli_server::Server;

@@ -1,6 +1,6 @@
 //! `SymbolLookupHost`: the reads a symbol lookup needs.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The slice of the index a symbol lookup reads. Full-text search is not this module's: the host supplies it.
 pub trait SymbolLookupHost {

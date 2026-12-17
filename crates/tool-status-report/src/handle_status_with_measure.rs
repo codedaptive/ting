@@ -10,7 +10,7 @@ use repo_state_freshness::PendingChangeCounts;
 use graph_data::WorktreeIndexMismatch;
 use ::tool_protocol::ToolResult;
 use graph_api::ProjectGraph;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_answers::answer_in_one_state;
 
 use super::handle_status_result::handle_status_result;

@@ -9,7 +9,7 @@ use super::line_at::line_at;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_text::is_plain_identifier;
 use resolve_base_text::rust_byte_column;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The holder's own declarator up to its literal's `{`, through `Object.freeze(` or `Object.seal(` and any `(` (fork
 /// name-matcher.ts:15520).

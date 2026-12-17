@@ -1,7 +1,7 @@
 use serde_json::json;
 use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
-use tool_nav::handlers::callers::handle_callers::handle_callers;
-use tool_nav::handlers::impact::handle_impact::handle_impact;
+use tool_nav_calls::callers::handle_callers::handle_callers;
+use tool_nav_impact::impact::handle_impact::handle_impact;
 use cli_registry::tool_registry::orphans::handle_orphans;
 
 use crate::blast_repo::BlastRepo;
@@ -38,8 +38,8 @@ fn extension_case(tool: &str) {
 }
 
 fn configured_index(repo: &BlastRepo) {
-    let db = store::location::database_path(&repo.root);
-    let store = store::Store::open_writer(&db).unwrap();
+    let db = store_location::database_path(&repo.root);
+    let store = store_handle::Store::open_writer(&db).unwrap();
     let mut search = search_writer::SearchWriter::open(&db).unwrap();
     let options = index_types::IndexOptions {
         scan: Some(source_files::load_scan_config(&repo.root)), threads: 1, ..Default::default()

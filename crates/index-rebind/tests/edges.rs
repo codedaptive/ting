@@ -1,4 +1,4 @@
-use graph_api::GraphError;
+use graph_data::GraphError;
 use graph_memory::MemoryGraph;
 use index_rebind::{rebind_step, RebindEdges};
 use index_sync::SyncRun;

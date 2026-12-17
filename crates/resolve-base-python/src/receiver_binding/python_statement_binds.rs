@@ -6,8 +6,8 @@ use ::regex::Regex;
 
 use super::python_top_level_parts;
 use resolve_base_cache::cached_regex::cached_regex;
-use crate::is_python_word_char;
-use crate::text::{python_assign_targets, python_bracket_depth, python_target_binds};
+use resolve_base_python_text::is_python_word_char;
+use resolve_base_python_text::{python_assign_targets, python_bracket_depth, python_target_binds};
 
 // The fork's patterns (name-matcher.ts:952-992), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
 /// Fork `^(?:async\s+)?for\s+([\s\S]+?)\s+in\b`.
