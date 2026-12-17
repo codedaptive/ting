@@ -55,7 +55,7 @@ fn zit_exit_when_idle_every_records_each_reason() {
         ("standing", 86_401, true, true, false, None),
         ("busy", 86_401, false, false, false, None),
         ("gone", 0, true, false, true, Some("state dir gone")),
-        ("http session", 86_401, false, true, false, None),
+        ("http session", 86_400, false, true, false, None),
         ("command between samples", 86_400, false, true, false, None),
     ] {
         let outcome = std::panic::catch_unwind(|| {
