@@ -11,12 +11,8 @@ use std::path::Path;
 /// Places the binary at `~/.local/bin/{PROGRAM_NAME}`, the skill files and the MCP entries, recording each in the
 /// install manifest (`install.json` in `default_state_dir`, which `CCTING_STATE_DIR` does not move) as it goes, and
 /// says each step on `out`; a step that finds the target taken, or is told to skip, says so and places nothing. The
-/// MCP entries reach the one server over HTTP at `127.0.0.1` on its recorded port, in the server's state dir
-/// (`CCTING_STATE_DIR`, else `default_state_dir`); an install that writes one
-/// also registers the login service that runs that server (a launchd LaunchAgent on macOS, a systemd user unit on
-/// Linux), stopping a detached server first. On an OS without a login service (Windows) the entries run the binary's
-/// `serve --mcp`, and install says so. Cursor's entry runs `serve --mcp` on every OS, as its config cannot fill
-/// `${PWD}`. Last, it removes as uninstall would (`retire_unplaced_items`) the recorded
+/// MCP entries run `serve --mcp`, so the first session can start the server without a login service.
+/// Last, it removes as uninstall would (`retire_unplaced_items`) the recorded
 /// links, and a recorded binary at another path when this install placed the binary and no recorded MCP entry or
 /// login service runs it: last, so the binary being copied from is still there to copy and entries rewired in this
 /// run no longer hold the old one. Never replaces or removes what install did not place, nor what changed since it
@@ -81,9 +77,7 @@ fn usage() -> String {
     format!(
         "Usage: {program} install [options]\n\n\
          Places the binary in ~/.local/bin, and wires it into the agent harnesses found.\n\
-         An HTTP entry reaches the one server on 127.0.0.1; when install writes one on macOS or Linux it registers\n\
-         a login service that keeps the server running (check it: {program} daemon). Cursor's entry, and every\n\
-         entry on Windows, runs `{program} serve --mcp`.\n\n\
+         Each MCP entry runs `{program} serve --mcp` to reach or start the one server on demand.\n\n\
          Options:\n\
          \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, cursor (default: pick)\n\
          \x20 --mode <mode>        skill, mcp or both (default: ask; both with -y or no terminal)\n\

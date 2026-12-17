@@ -98,7 +98,7 @@ removal commands are under [Remove it](#remove-it).
 ## What it needs and what it touches
 
 - **Platforms:** macOS | Linux | Windows. Release builds: macOS (arm64 and x86_64), Linux (x86_64 and arm64)
-  and Windows (x64 and arm64). Windows has no login service in 1.0.0, so MCP clients there use the stdio relay.
+  and Windows (x64 and arm64).
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
   `minisign`. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
@@ -112,14 +112,12 @@ removal commands are under [Remove it](#remove-it).
     Windows drive): `ccting init` then offers to add a sync block to `post-commit`, `post-merge` and
     `post-checkout`, and `init -y` adds it without asking.
   - `ccting install`, only when you run it: `~/.local/bin/ccting` (not for a binary under `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew`), a skill file and an
-    MCP entry for each agent harness you pick (listed under [Wire it into your agents](#wire-it-into-your-agents)),
-    and on macOS or Linux a login service: `~/Library/LaunchAgents/com.codedaptive.ccting.plist` or
-    `~/.config/systemd/user/ccting.service`.
+    MCP entry for each agent harness you pick (listed under [Wire it into your agents](#wire-it-into-your-agents)).
   - The installers: Homebrew's own prefix; the curl installer `~/.ccting/bin/ccting` and a link in `~/.local/bin`;
     the Windows installer `%LOCALAPPDATA%\ccting\bin` and your user `PATH`.
 - **Network use.** The server listens on this machine only: a Unix socket in its state folder, readable by its owner
   only, and MCP over HTTP on `127.0.0.1` at the port in `<state>/http-port`. It refuses a request whose `Host` or
-  `Origin` names another host. Ting makes no network call: it has no HTTP client and no telemetry, and the git
+  `Origin` names another host. Ting's HTTP client connects only to loopback. Ting has no telemetry, and the git
   commands it runs read the local repository. The installers download from GitHub.
 - **Local records it keeps,** all in the state folder: the server's `server.pid`, `server.log` and `http-port`; the
   index builder's `builder.pid`, `builder.log` and build queue (`ccting-builder-queue.db`); the projects the server
@@ -227,7 +225,7 @@ The key is also in [`distribution/minisign.pub`](distribution/minisign.pub).
 ### Remove it
 
 In each project, `ccting uninit -f .` deletes its `.ccting/` folder. Then `ccting uninstall`, which removes exactly
-what `ccting install` placed, the login service included, if you ran it; then `ccting daemon --stop`. Then:
+what `ccting install` placed, including any login service recorded by an earlier install; then `ccting daemon --stop`. Then:
 
 | Installed with | Remove with |
 |---|---|
@@ -366,11 +364,11 @@ What install writes for each harness (the entries are under [MCP](#mcp)):
 
 | Harness | Skill file | MCP entry | Entry form |
 |---|---|---|---|
-| Claude Code | `~/.claude/skills/ccting/SKILL.md` (`--location local`: the project's `.claude/skills/ccting/SKILL.md`) | `~/.claude.json` (`--location local`: the project's `.mcp.json`) | HTTP |
-| Codex | `~/.agents/skills/ccting/SKILL.md` | `~/.codex/config.toml` | HTTP |
+| Claude Code | `~/.claude/skills/ccting/SKILL.md` (`--location local`: the project's `.claude/skills/ccting/SKILL.md`) | `~/.claude.json` (`--location local`: the project's `.mcp.json`) | stdio relay |
+| Codex | `~/.agents/skills/ccting/SKILL.md` | `~/.codex/config.toml` | stdio relay |
 | Cursor | `~/.cursor/skills/ccting/SKILL.md` | `~/.cursor/mcp.json` | stdio relay |
 
-On Windows every entry is the stdio relay, and no login service is registered.
+Install registers no login service. The first command or stdio session starts Ting on demand.
 
 Install never overwrites what it did not write. Ting's MCP entry is named `ccting`; a `codegraph` entry belongs to
 CodeGraph, and install leaves it alone. It records each thing it placed
@@ -471,46 +469,22 @@ The global options `--color` and `--no-color` force or disable ANSI colours; `NO
 
 ### MCP
 
-**One HTTP server per machine.** One Ting server serves every client, project and worktree on the machine. A
-client reaches it with MCP over HTTP on `127.0.0.1`, at the port recorded in `~/.local/state/ccting/http-port`;
-`ccting daemon` shows the server and its URL. On macOS and Linux, `ccting install` registers a login service that
-keeps the server running: the launchd LaunchAgent `com.codedaptive.ccting`, or the systemd user unit
-`ccting.service`.
+**One server per machine.** The first command or `ccting serve --mcp` session starts the server.
+It exits after 24 hours without activity when no clients are connected. The server binds the port in
+`<state>/http-port` before opening its socket. If another process holds that port, a second server exits.
+A client that cannot reach the socket uses HTTP when supported or tells you why it started nothing.
 
-**The stdio relay only where a client needs it.** `ccting serve --mcp` is one process per session that relays to the
-same server, or starts it when none is running. Install uses it for Cursor, whose config cannot send the session's
-launch folder, and for every client on Windows in 1.0.0. Use it by hand for a client that cannot take a URL, such as
-Claude Desktop.
+`ccting install --target <client> --mode mcp` writes a stdio relay entry for each client:
 
-`ccting install --target <client> --mode mcp` writes the entry for each client, under the name `ccting`:
-
-**Claude Code** (`~/.claude.json`, or the project's `.mcp.json` with `--location local`):
-
-```json
-{
-  "mcpServers": {
-    "ccting": {
-      "type": "http",
-      "url": "http://127.0.0.1:<port>/mcp",
-      "headers": {
-        "Ccting-Launch-Dir": "${PWD}",
-        "Ccting-Tools": "${CCTING_MCP_TOOLS:-}",
-        "Ccting-Session": "${CODETEAM_SESSION:-}"
-      }
-    }
-  }
-}
-```
-
-**Codex** (`~/.codex/config.toml`), each header sent with the value of the environment variable it names:
+**Codex** (`~/.codex/config.toml`):
 
 ```toml
 [mcp_servers.ccting]
-url = "http://127.0.0.1:<port>/mcp"
-env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" = "CODETEAM_SESSION" }
+command = "<path to ccting>"
+args = ["serve", "--mcp"]
 ```
 
-**Cursor** (`~/.cursor/mcp.json`), and by hand any client that cannot take a URL, and every client on Windows:
+**Claude Code** (`~/.claude.json`, or the project's `.mcp.json` with `--location local`) and **Cursor** (`~/.cursor/mcp.json`):
 
 ```json
 {
@@ -523,6 +497,7 @@ env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_T
 }
 ```
 
+**Direct HTTP** requires a running server. `ccting daemon` shows its URL on `127.0.0.1`.
 The server reads `Ccting-Launch-Dir` (the folder the session was launched in), `Ccting-Tools` (the tools to list)
 and an optional `Ccting-Focus: <dir>,<dir>`. The 1.0.0 server does not read `Ccting-Session`.
 

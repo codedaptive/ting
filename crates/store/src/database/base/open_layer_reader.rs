@@ -61,7 +61,7 @@ impl Store {
         let found = storage
             .current_schema_version_for(STORE_KIT_ID)
             .map_err(StoreError::Kit)?;
-        if found > 0 {
+        if found > 0 && found != 10 {
             require_recorded_kind(&storage, path, overlay, found)?;
         }
         if found != STORE_SCHEMA_VERSION {

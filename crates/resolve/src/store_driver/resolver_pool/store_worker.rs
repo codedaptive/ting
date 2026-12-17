@@ -34,6 +34,13 @@ pub(crate) fn store_worker(
             return;
         }
     };
+    let _tests = match store.test_scope() {
+        Ok(scope) => scope,
+        Err(err) => {
+            let _ = outbox.send(FromWorker::OpenFailed { worker, reason: err.to_string() });
+            return;
+        }
+    };
     let ctx = StoreContext::new(&store, root);
     let imports = JsImportResolver::new();
     let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);

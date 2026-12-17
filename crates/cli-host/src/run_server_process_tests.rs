@@ -29,7 +29,7 @@ fn a_state_dir_it_cannot_name_exits_one() {
 }
 
 #[test]
-fn a_lock_another_server_holds_exits_zero() {
+fn a_second_server_exits_one_naming_the_port() {
     let _measurements = ::repo_state::measurement_test_lock();
     let state = std::env::temp_dir().join(format!("ccting-rsp-{}", std::process::id()));
     std::fs::create_dir_all(&state).unwrap();
@@ -48,16 +48,11 @@ fn a_lock_another_server_holds_exits_zero() {
     let mut errors = Vec::new();
     assert_eq!(
         run_server_process(ToolRegistry::new(), &env, &mut errors),
-        0
+        1
     );
     let errors = String::from_utf8(errors).unwrap();
-    assert!(
-        errors.contains(&format!(
-            "Another server (pid {}) already holds the lock; exiting.",
-            std::process::id()
-        )),
-        "{errors}"
-    );
+    assert!(errors.contains(&format!("port {}", holder.http_port.unwrap())), "{errors}");
+    assert_eq!(std::fs::read_to_string(&paths.pid_file).unwrap(), holder.lock.encode());
     holder.stop();
     let _ = std::fs::remove_dir_all(&state);
 }

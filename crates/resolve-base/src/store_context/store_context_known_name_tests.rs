@@ -29,6 +29,7 @@ mod integration {
                     indexed_at: 0,
                     node_count: 3,
                     errors: None,
+                    test_level: None,
                     generated: None,
                 }],
             })

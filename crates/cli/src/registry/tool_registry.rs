@@ -209,7 +209,7 @@ pub fn tool_registry() -> ToolRegistry {
         },
     }));
     registry.set_cli_index_gate(Box::new(::cli_host::tool_forms::ToolFormIndexGate));
-    for name in ["node", "files", "query", "callers", "callees", "impact", "implementations", "cycles"] {
+    for name in ["node", "files", "tests", "query", "callers", "callees", "impact", "implementations", "cycles"] {
         registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));
     }
     registry.register_cli_command("checkpoint", Box::new(::cli_nav::checkpoint_command::CheckpointCliCommand));

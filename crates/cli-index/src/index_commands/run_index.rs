@@ -16,17 +16,6 @@ use ::index::IndexProgress;
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 
-/// Applies the explicit-path refusal and the not-initialized check, then asks the machine server's builder to
-/// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
-/// writes `errors.log`. Under `--verbose` (and not quiet) only phase changes, five-point percentage steps, final items
-/// and bounded scan counts print, timestamped in seconds from "Indexing project". A failed progress write stops those
-/// lines and fails the command once the build returns. The builder's warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
-/// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is
-/// the returned failure, which the dispatcher prints. The state dir's `CCTING_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
-/// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
-/// A build that created no nodes gets the gitignored-repositories offer (fork `codegraph.ts:972`), interactive
-/// when `terminal` and answered from `input`; an accepted offer's re-index, run as this build was, is the build
-/// whose success decides the exit code.
 pub(crate) fn run_index(
     cwd: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
@@ -40,10 +29,11 @@ pub(crate) fn run_index(
         writeln!(err, "{} Refusing to index {} — it looks like {reason}. Pass --force to override.", c.paint(c.red, g.err), root.display())?;
         return Ok(1);
     }
-    if !is_initialized(&root) {
+    let state = env.state_dir_for_serve(err);
+    if !is_initialized(&root) && !state.as_ref().is_ok_and(|dir| ::builder::registry::project_layer_of(dir, &root).is_some()) {
         return not_initialized(&root, cwd, options, g, out, err);
     }
-    let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
+    let state = state.map_err(io::Error::other)?;
     if !options.quiet { writeln!(out, "Indexing project")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let verbose = options.verbose && !options.quiet;

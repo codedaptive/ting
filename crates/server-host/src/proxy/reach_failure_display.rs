@@ -37,6 +37,11 @@ impl fmt::Display for ReachFailure {
                 "no server answered in {}, and starting one was not allowed.",
                 state_dir.display()
             ),
+            ReachFailure::PortHeld { port } => write!(
+                f,
+                "a Ting server holds port {port} but this process cannot reach its socket; nothing started."
+            ),
+            ReachFailure::CannotCheck { reason } => write!(f, "{reason}; nothing started."),
             ReachFailure::StartFailed { error } => write!(f, "starting it failed ({error})."),
             ReachFailure::NoAnswer { log_file, waited } => write!(
                 f,

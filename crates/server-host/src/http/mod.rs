@@ -1,5 +1,5 @@
 //! The machine server's MCP streamable HTTP transport on 127.0.0.1 (spec items 20 and 21): the listener on the
-//! port recorded in the state dir (picked by install or the server, whichever needs it first), started and
+//! port recorded in the state dir, started and
 //! stopped with the server, HTTP/1.1 read and written with std alone, `POST /mcp` answered by the same
 //! `Session` a socket line is, the session an `initialize` POST's `Ccting-*` headers give, scoped as a
 //! socket client's hello would scope it, and the client side botlink and `<program> daemon` use.
@@ -8,6 +8,7 @@ mod accept_http_connections;
 mod answer_http_request;
 mod answer_mcp_delete;
 mod answer_mcp_post;
+mod bind_http_port;
 mod find_header;
 mod http_exchange;
 mod http_listener;
@@ -46,6 +47,7 @@ pub use accept_http_connections::accept_http_connections;
 pub use answer_http_request::answer_http_request;
 pub use answer_mcp_delete::answer_mcp_delete;
 pub use answer_mcp_post::answer_mcp_post;
+pub use bind_http_port::{bind_http_port, BoundHttpPort};
 pub use find_header::find_header;
 pub use http_exchange::http_exchange;
 pub use http_listener::HttpListener;
@@ -53,6 +55,7 @@ pub use http_probe::HttpProbe;
 pub use http_read_error::HttpReadError;
 pub use http_request::HttpRequest;
 pub use http_response::HttpResponse;
+pub(crate) use http_session_idle::HTTP_SESSION_IDLE;
 pub use http_sessions::HttpSessions;
 pub use http_shared::HttpShared;
 pub use is_local_host::is_local_host;

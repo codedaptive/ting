@@ -1,22 +1,13 @@
-//! `wire_harnesses`: install's skill and MCP steps for the chosen harnesses, and the login service the HTTP entries
-//! need.
+//! Wire installed MCP clients through the relay so the first call can start the server.
 
 use super::{
-    choose_harnesses::choose_harnesses, http_server::http_server, install_env::InstallEnv, install_harness::install_harness,
+    choose_harnesses::choose_harnesses, install_env::InstallEnv, install_harness::install_harness,
     install_manifest::InstallManifest, install_mode::InstallMode, install_options::InstallOptions, pick_mode::pick_mode,
-    service::{register_service, service_path},
 };
 use std::io::{BufRead, Write};
 use std::path::Path;
 
-/// Wires each chosen harness, in the mode given or picked; no harness chosen wires nothing. The harnesses and the
-/// mode are settled first, so the server (`http_server`: its state dir and its port, picked and recorded when none
-/// is, or the note that this OS has no login service) is looked up only when an MCP entry with HTTP headers will be
-/// written: a Skill mode, or harnesses none of which has headers (Cursor alone), pick no port and print no note. The
-/// MCP entries reach that server over HTTP; for a harness without HTTP headers, without a login service on this OS,
-/// or when its state dir or port cannot be had (an error), they run `ours serve --mcp`. When any HTTP entry was
-/// written, the login service is registered to run `ours`. Returns every step's errors; a failed step does not stop
-/// the others.
+/// Collect errors from each harness without stopping the others.
 pub(super) fn wire_harnesses(
     opts: &InstallOptions,
     env: &InstallEnv,
@@ -35,23 +26,9 @@ pub(super) fn wire_harnesses(
         None => pick_mode(input, out),
     };
     let mut errors = Vec::new();
-    let server = if mode != InstallMode::Skill && harnesses.iter().any(|harness| harness.http_headers().is_some()) {
-        http_server(env, ours, out).unwrap_or_else(|message| {
-            errors.push(message);
-            None
-        })
-    } else {
-        None
-    };
-    let mut wrote_http = false;
     for harness in harnesses {
-        let (failed, wrote) = install_harness(env, harness, (mode, opts.location), ours, server.as_ref().map(|s| s.2), manifest, out);
+        let (failed, _) = install_harness(env, harness, (mode, opts.location), ours, None, manifest, out);
         errors.extend(failed);
-        wrote_http |= wrote;
-    }
-    if let (true, Some((manager, state, _))) = (wrote_http, server) {
-        let path = service_path(manager, &env.home, env.xdg_config_home.as_deref());
-        errors.extend(register_service(manager, &path, ours, &state, env.system.as_ref(), manifest, out).err());
     }
     errors
 }

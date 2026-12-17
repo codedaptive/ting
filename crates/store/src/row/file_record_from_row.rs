@@ -1,7 +1,7 @@
 //! `file_record_from_row`: a `files` row as a `FileRecord` (the fork's `rowToFileRecord`).
 
 use super::column_source::ColumnSource;
-use super::read::{flag, integer, json, parsed, text};
+use super::read::{flag, integer, json, optional_text, parsed, text};
 use super::row_error::RowError;
 use ::shared::FileRecord;
 
@@ -19,5 +19,6 @@ pub fn file_record_from_row<R: ColumnSource + ?Sized>(row: &R) -> Result<FileRec
         node_count: integer(row, "node_count")?,
         errors: json(row, "errors"),
         generated: Some(flag(row, "generated")),
+        test_level: optional_text(row, "test_level")?,
     })
 }

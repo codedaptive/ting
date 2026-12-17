@@ -25,7 +25,7 @@ fn read(
     reason: Option<(ReasonKind, usize, &str)>,
     stale: &[&str],
 ) -> StateRead<(AffectedWalk, Completeness, Vec<String>)> {
-    let walk = AffectedWalk { tests: strings(tests), traversed: 3, uncertain: strings(uncertain), cut_short: false };
+    let walk = AffectedWalk { levels: Default::default(), tests: strings(tests), traversed: 3, uncertain: strings(uncertain), cut_short: false };
     let mut completeness = Completeness::default();
     completeness.add(reason.and_then(|(kind, count, name)| reason_details(kind, count, &[name])));
     StateRead::Read { value: (walk, completeness, strings(stale)), states: states() }

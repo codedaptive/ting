@@ -22,6 +22,7 @@ fn record(path: &str) -> FileRecord {
             severity: Severity::Warning,
             code: None,
         }]),
+        test_level: None,
         generated: Some(true),
     }
 }

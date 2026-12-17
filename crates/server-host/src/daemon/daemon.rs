@@ -14,8 +14,8 @@ use std::thread::JoinHandle;
 /// The machine server of one state dir (spec item 1), started with `Daemon::start`: it holds the lock, listens
 /// on its socket and, for MCP over HTTP, on its recorded 127.0.0.1 port, and serves every connection with a
 /// session of its own over one shared `engine`, so every client on the machine is served by one process and
-/// one open-project table. It never stops for being idle;
-/// `stop` ends it (the detached server process calls it on SIGTERM, SIGINT or an install change).
+/// one open-project table. The detached process calls `stop` after long idle,
+/// SIGTERM, SIGINT or an install change.
 pub struct Daemon {
     /// The socket it listens on (the first usable candidate).
     pub socket_path: PathBuf,
@@ -25,9 +25,7 @@ pub struct Daemon {
     pub lock: ServerLock,
     /// What its sessions share: the tools and the open projects.
     pub engine: Arc<Engine>,
-    /// The port it serves MCP over HTTP on (127.0.0.1, the one recorded in the state dir); None when the port
-    /// could not be read, recorded or bound (another program holds the recorded one, say), as
-    /// `start_http_listener` logs.
+    /// The recorded loopback port. Every successful start holds it.
     pub http_port: Option<u16>,
     pub(super) stopping: Arc<AtomicBool>,
     /// The first install change, read by the process's main thread to request a clean shutdown.

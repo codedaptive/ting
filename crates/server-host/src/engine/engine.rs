@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 /// every connection's session serves from it; the proxy's handshake session has one of its own that opens
 /// nothing. A session keeps only what is its client's: its anchor, focus, allowlist and opaque tool state.
 pub struct Engine {
+    pub(crate) state_dir: Option<std::path::PathBuf>,
     pub registry: Arc<ToolRegistry>,
     pub projects: Arc<OpenProjects>,
     /// Shared client activity for the machine server's maintenance quiet deadline.

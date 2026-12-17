@@ -13,4 +13,6 @@ pub(super) struct CollectedDefinition {
     pub recursive: HashSet<String>,
     /// Impact entry IDs reached only through uncertain edges (SPEC-ting-server rule 49).
     pub uncertain: HashSet<String>,
+    /// Impact entries in test files (rule 68).
+    pub tests: HashSet<String>,
 }

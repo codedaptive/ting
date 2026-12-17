@@ -113,6 +113,7 @@ mod read_layer_currency;
 mod read_layer_currency_in;
 mod rearm_watch;
 mod rebuild_in_progress_message;
+mod rebuild_old_index;
 mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;

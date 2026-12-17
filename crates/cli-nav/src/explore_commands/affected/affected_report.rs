@@ -93,7 +93,19 @@ fn report(
         Err(error) => return answer_stale_layer(project, true, json, &error, out),
     };
     let read = match read {
-        StateRead::Read { value: (walk, mut completeness, used), states } => {
+        StateRead::Read { value: (mut walk, mut completeness, used), states } => {
+            // Filter the result, leaving every test a stopping point for the graph walk.
+            let level = options.options.get("--level");
+            for file in &used {
+                if let Some(word) = &file.test_level {
+                    if walk.tests.binary_search(&file.path).is_ok() && level.is_none_or(|l| l == word) {
+                        walk.levels.insert(file.path.clone(), word.clone());
+                    }
+                }
+            }
+            if level.is_some() {
+                walk.tests.retain(|path| walk.levels.contains_key(path));
+            }
             let stale = stale_files(project.root(), &used);
             completeness.add_state(&states, &stale);
             StateRead::Read { value: (walk, completeness, stale), states }

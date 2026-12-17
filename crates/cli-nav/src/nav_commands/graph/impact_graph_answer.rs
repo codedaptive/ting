@@ -20,6 +20,10 @@ pub(super) fn impact_graph_answer<'a>(value: &Value, symbol: &'a str, file: Opti
             Some(CollectedDefinition {
                 group: vec![node(&definition["definition"])?],
                 nodes: affected.clone().filter_map(node).collect(),
+                tests: affected.clone()
+                    .filter(|entry| entry["isTest"] == true)
+                    .filter_map(|entry| entry["id"].as_str().map(String::from))
+                    .collect(),
                 uncertain: affected
                     .filter(|entry| entry["uncertainPath"] == true)
                     .filter_map(|entry| entry["id"].as_str().map(String::from))

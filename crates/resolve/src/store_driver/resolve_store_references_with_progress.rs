@@ -23,6 +23,7 @@ pub fn resolve_store_references_with_progress(
     batch_size: usize,
     progress: &mut dyn FnMut(usize),
 ) -> Result<StoreResolution, StoreError> {
+    let _tests = store.test_scope()?;
     let resolver = match imports {
         Some(imports) => ReferenceResolver::new(ctx).with_imports(imports),
         None => ReferenceResolver::new(ctx),

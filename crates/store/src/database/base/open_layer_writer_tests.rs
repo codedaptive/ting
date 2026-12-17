@@ -15,6 +15,25 @@ mod integration {
     const WAIT: Duration = Duration::from_millis(10);
 
     #[test]
+    fn zit_reader_refuses_schema_ten_and_writer_replaces_it() {
+        use persistence_kit::Storage;
+        let dir = TestDir::new("schema-ten");
+        let path = dir.join("index.db");
+        let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+        let mut schema = crate::schema::store_schema();
+        schema.version = 10;
+        schema.migrations.clear();
+        kit.open(&schema).unwrap();
+        drop(kit);
+        assert!(matches!(Store::open_reader(&path), Err(StoreError::SchemaVersion { found: 10, expected: 11 })));
+        let old = dir.join("original.db");
+        std::fs::hard_link(&path, &old).unwrap();
+        drop(Store::open_writer(&path).unwrap());
+        assert_eq!(Store::open_reader(&path).unwrap().write_count().unwrap(), 0);
+        assert!(matches!(Store::open_reader(&old), Err(StoreError::SchemaVersion { found: 10, .. })));
+    }
+
+    #[test]
     fn zit_an_overlay_open_accepts_a_file_marked_overlay() {
         let (_dir, store) = seeded("layer-writer-overlay");
         let path = store.path().to_path_buf();

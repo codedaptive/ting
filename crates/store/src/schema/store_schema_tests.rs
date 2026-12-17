@@ -51,13 +51,13 @@ fn zut_migrations_form_a_contiguous_ladder_to_the_current_version() {
         assert_eq!(pair[0].to_version, pair[1].from_version);
     }
     assert_eq!(migrations.last().unwrap().to_version, STORE_SCHEMA_VERSION);
-    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(migrations.iter().map(|step| step.to_version).collect::<Vec<_>>(), [2, 3, 4, 5, 6, 7, 8, 9, 11]);
 }
 
 #[test]
-fn zut_schema_version_is_nine() {
-    assert_eq!(STORE_SCHEMA_VERSION, 9);
-    assert_eq!(store_schema().version, 9);
+fn zut_schema_version_is_eleven() {
+    assert_eq!(STORE_SCHEMA_VERSION, 11);
+    assert_eq!(store_schema().version, 11);
 }
 
 #[test]
@@ -123,4 +123,32 @@ mod integration {
             assert_eq!(rows, 0, "nonempty {name}");
         }
     }
+}
+
+#[test]
+fn old_files_migrate_without_inventing_declarations() {
+    use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
+    let dir = crate::test_dir::TestDir::new("test-level-v9");
+    let path = dir.join("index.db");
+    let kit = SqliteStorage::new(EstateConfiguration::new(
+        RowKey::nil(),
+        BackendConfiguration::Sqlite { path: path.to_str().unwrap().into(), busy_timeout_secs: 1.0 },
+    )).unwrap();
+    let mut schema = store_schema();
+    schema.version = 9;
+    schema.migrations.retain(|step| step.to_version <= 9);
+    schema.indices.retain(|index| index.name != "idx_files_declared_tests");
+    let files = schema.tables.iter_mut().find(|table| table.name == "files").unwrap();
+    files.columns.retain(|col| col.name != "test_level");
+    kit.open(&schema).unwrap();
+    drop(kit);
+    rusqlite::Connection::open(&path).unwrap().execute(
+        "INSERT INTO files (path,content_hash,language,size,modified_at,indexed_at) VALUES ('tests/a.rs','h','rust',1,1,1)",
+        [],
+    ).unwrap();
+    let store = crate::database::Store::open_writer(&path).unwrap();
+    assert!(store.declared_test_paths().unwrap().is_empty());
+    let file = store.file_by_path("tests/a.rs").unwrap().unwrap();
+    assert!(file.is_test());
+    assert_eq!(file.test_level, None);
 }

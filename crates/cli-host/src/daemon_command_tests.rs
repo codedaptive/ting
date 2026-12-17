@@ -153,7 +153,7 @@ mod integration {
         let (impostor, answered) = answered_port(|s| answer_with_pid(s, std::process::id() + 1));
         let silent_listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let silent = silent_listener.local_addr().unwrap().port();
-        let held = |port: u16| format!("http: port {port} is held by another program; sessions use the socket");
+        let held = |port: u16| format!("http: port {port} does not answer as this server");
         let rows = [
             ("no record", None, None, "http: no port recorded".to_string()),
             ("nothing listens", Some(free), None, format!("http: not listening on port {free}")),

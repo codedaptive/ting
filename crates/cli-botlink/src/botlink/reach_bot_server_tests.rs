@@ -1,6 +1,6 @@
 // codechi:test rit
 use super::test_daemon::start;
-use super::{bot_client_hello, reach_bot_server};
+use super::{bot_client_hello, connect_bot_transport, reach_bot_server, BotServer};
 use ::cli_support::ServeEnv;
 use ::shared::test_repo::TempDir;
 
@@ -23,7 +23,9 @@ mod integration {
         let ours = tmp.path.join("ours");
         let daemon = start(&ours, VERSION);
         let env = in_state(&ours);
-        let stream = reach_bot_server(&env, &bot_client_hello(&env, &tmp.path)).unwrap();
+        let BotServer::Socket(stream) = reach_bot_server(&env, &bot_client_hello(&env, &tmp.path)).unwrap() else {
+            panic!("the socket is reachable");
+        };
         // A named pipe has no peer address to compare, so the socket it reached is checked on unix only.
         #[cfg(unix)]
         {
@@ -56,5 +58,22 @@ mod integration {
             err.starts_with(r#"CCTING_STATE_DIR must be an absolute path (it is "relative/state")"#),
             "{err}"
         );
+    }
+
+    #[test]
+    fn held_port_reaches_botlink_over_http() {
+        let _measurements = ::repo_state::measurement_test_lock();
+        let tmp = TempDir::new("bot-fallback");
+        let daemon = start(&tmp.join("server"), VERSION);
+        // The client sees the same port but has no usable path to the server's socket.
+        let client = tmp.join("client");
+        std::fs::create_dir(&client).unwrap();
+        std::fs::write(client.join("http-port"), daemon.http_port.unwrap().to_string()).unwrap();
+        let env = ServeEnv { state_dir: Some(client.display().to_string()), ..ServeEnv::default() };
+        let transport = connect_bot_transport(None, &env, &tmp.path).unwrap();
+        assert_eq!(transport.kind, "http");
+        assert!(!client.join("server.log").exists());
+        drop(transport);
+        daemon.stop();
     }
 }

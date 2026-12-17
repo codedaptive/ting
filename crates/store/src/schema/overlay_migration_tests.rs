@@ -57,9 +57,8 @@ mod integration {
             INSERT INTO files (path,content_hash,language,size,modified_at,indexed_at) VALUES ('a.ts','hash','typescript',10,1,2);
             INSERT INTO project_metadata (key,value,updated_at) VALUES ('custom','kept',1);").unwrap();
         drop(raw);
-        // The Kit creates declared tables before replaying migrations, so this proves the stamp and preserved rows, not that the step's creates ran.
         let store = Store::open_writer(&path).unwrap();
-        assert_eq!(store.schema_version().unwrap(), 9);
+        assert_eq!(store.schema_version().unwrap(), 11);
         let raw = Connection::open(&path).unwrap();
         for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
             let exists: i64 = raw.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0)).unwrap();

@@ -61,7 +61,7 @@ pub use mark_edge::mark_edge;
 pub use ref_exists::ref_exists;
 pub use store_over::store_over;
 pub use suspect_confidence_cutoff::SUSPECT_CONFIDENCE_CUTOFF;
-pub use test_path::TEST_PATH;
+pub use test_path::{is_test_path, TEST_PATH};
 #[cfg(test)]
 mod blast_store_over_blast_store_tests;
 #[cfg(test)]

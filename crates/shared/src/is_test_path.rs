@@ -16,6 +16,9 @@ use super::posix_basename;
 /// modules and doubles (`*-test(s|ing)`, `testdata`, `testutil(s)`, `test-util(s)`, `fake(s)`, `mock(s)`,
 /// `__mocks__`, `stubs`) and unit-test trees (`unittests`, `*_unittest(s)`), but not a bare `unittest/`.
 pub fn is_test_path(file_path: &str) -> bool {
+    if crate::is_declared_test(file_path) {
+        return true;
+    }
     let lower = file_path.to_lowercase();
     let file_name = posix_basename(file_path);
     let lower_name = file_name.to_lowercase();

@@ -20,6 +20,10 @@ pub enum ReachFailure {
     /// The replace step refused a start: with `older_answered`, an older server answered and could not be
     /// stopped; without, none answered and a start was not allowed.
     StartRefused { state_dir: PathBuf, older_answered: bool },
+    /// The recorded port is occupied. An HTTP client can still try the holder.
+    PortHeld { port: u16 },
+    /// Neither a missing server nor a usable socket could be established.
+    CannotCheck { reason: String },
     /// Starting the detached server failed.
     StartFailed { error: std::io::Error },
     /// The server was started, but none answered within `waited`; its output is in `log_file`.

@@ -102,7 +102,7 @@ mod integration {
         let path = dir.join("index.db");
         version_eight(&path, &[REFERENCE.to_string(), OVERRIDE.to_string()]);
         let writer = Store::open_writer(&path).unwrap();
-        assert_eq!(writer.schema_version().unwrap(), 9);
+        assert_eq!(writer.schema_version().unwrap(), 11);
         assert_eq!(count(&path, "SELECT count(*) FROM unresolved_refs WHERE copy_ordinal IS NULL"), 1);
         assert_eq!(count(&path, "SELECT count(*) FROM reference_overrides"), 1);
     }

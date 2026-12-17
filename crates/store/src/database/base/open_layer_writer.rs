@@ -22,15 +22,6 @@ use crate::schema::STORE_KIT_ID;
 use crate::schema::STORE_SCHEMA_VERSION;
 
 impl Store {
-    /// `Store::open_writer_with_busy_timeout`'s open, which documents it, with the file's layer kind checked by
-    /// `require_layer_kind`: `overlay: false` (that open) refuses an overlay, `overlay: true` (`LayeredStore::open`)
-    /// refuses anything that is not one. The check runs after the too-new version check and before the Kit's
-    /// `open`, so a refused file is never written: no table, migration or version is recorded in it. A file with no
-    /// store version recorded has no kind yet. Without `overlay`, such a file is a new index: after the version
-    /// checks its BM25 counts are flagged pending (`mark_search_counts_pending`) with a direct metadata write, which
-    /// moves no revision; an existing file's flag is left as it is. No `Store` is returned until that write succeeds,
-    /// so an open that stops before it leaves a version, no flag, no nodes and no count rows: a correct built index,
-    /// whose later batches write their nodes' counts.
     pub(in crate::database) fn open_layer_writer(
         path: &Path,
         busy_timeout: Duration,
@@ -44,7 +35,15 @@ impl Store {
                 .map_err(StoreError::Kit)
         };
         let recorded = version()?;
-        if recorded > STORE_SCHEMA_VERSION {
+        if recorded == 10 && !overlay {
+            drop(storage);
+            crate::location::remove_database_files(path).map_err(|error| StoreError::Unreadable {
+                path: path.to_path_buf(),
+                reason: error.to_string(),
+            })?;
+            return Self::open_layer_writer(path, busy_timeout, overlay);
+        }
+        if recorded == 10 || recorded > STORE_SCHEMA_VERSION {
             return Err(StoreError::SchemaVersion {
                 found: recorded,
                 expected: STORE_SCHEMA_VERSION,

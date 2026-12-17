@@ -79,6 +79,7 @@ fn record(path: &str, content: &str, language: Language, node_count: usize) -> F
         indexed_at: 0,
         node_count: node_count as u32,
         errors: None,
+        test_level: None,
         generated: None,
     }
 }

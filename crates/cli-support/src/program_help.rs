@@ -19,7 +19,7 @@ const OPTIONS: [(&str, &str); 4] = [
 /// `help [command]` comes last. The suspects row carries the spec's sentence that edge confidence is a ranking, not
 /// a probability, in place of the fork's ranking phrase.
 /// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
-pub(crate) const COMMANDS: [(&str, &str); 38] = [
+pub(crate) const COMMANDS: [(&str, &str); 39] = [
     (
         "init [options] [path]",
         "Initialize Ting in a project directory and build the initial index",
@@ -44,6 +44,7 @@ pub(crate) const COMMANDS: [(&str, &str); 38] = [
          (same output as the node MCP tool)",
     ),
     ("files [options]", "Show project file structure from the index"),
+    ("tests [options]", "List indexed test files and levels"),
     (
         "daemon|daemons [options]",
         "Show the running Ting MCP server (one per machine) and optionally stop it",

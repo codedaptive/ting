@@ -11,6 +11,8 @@ mod print_file_list;
 mod print_file_tree;
 mod print_files_json;
 mod render_files;
+mod tests_command;
+pub(in crate::nav_commands) use tests_command::tests_command;
 pub(in crate::nav_commands) use files_command::files_command;
 pub use nav_command::nav_command;
 pub(in crate::nav_commands) use node_args::node_args;

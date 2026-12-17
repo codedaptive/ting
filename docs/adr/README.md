@@ -105,3 +105,9 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0110](0110-reaching-the-server-has-a-bound.md) (2026-12-12): A command has a working server within 30 seconds or fails with the reason; a server of another version is named, with how to stop it.
 - [0111](0111-a-cut-short-index-resumes-by-itself.md) (2026-12-12): An index a cut-short job left incomplete gets a sync queued by itself; `incomplete-index` gives the count of references waiting.
 - [0112](0112-callees-says-how-to-show-all.md) (2026-12-12): A cut `callees` list gives the same how-to-show-all line as `callers`. Amends 0089.
+- [0113](0113-a-test-file-declares-itself.md) (2026-12-15): A file whose leading comments say `codechi:test <level>` is a test file at that level; `ccting tests` lists test files; `affected` gives and filters by level (Bob).
+- [0114](0114-one-ting-server-per-machine.md) (2026-12-16): One server per machine, the port is the lock; the server starts on first use with no login service and exits after a day idle; install writes `serve --mcp` for every harness. Amends 0025 and 0103.
+- 0115: on the restructure branch; listed here when it lands.
+- [0116](0116-several-cold-builds-at-once.md) (2026-12-17): Several cold builds at once, one per root, bounded by cores and measured memory; copy or build decided when the job starts; `status` names another index format; `daemon --stop` clears a stale pid file.
+- [0117](0117-name-only-on-every-edge-kind.md) (2026-12-17): The name-only test judges every edge kind, imports and function references included; `suspects` still lists calls only.
+- [0120](0120-an-old-format-index-is-rebuilt.md) (2026-12-17): An index in an older store format is deleted on first access and rebuilt, a registered overlay's layer only (Bob). Amends 0116.

@@ -36,6 +36,7 @@ fn rit_only_passes_enabled_by_the_indexed_file_languages_run() {
                 indexed_at: 0,
                 node_count: 0,
                 errors: None,
+                test_level: None,
                 generated: None,
             }],
             ..StoreBatch::default()

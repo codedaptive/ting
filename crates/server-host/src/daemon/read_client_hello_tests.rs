@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zut
+#![cfg(unix)]
 
 use super::read_client_hello;
 use std::io::{BufReader, Read, Write};

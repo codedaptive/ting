@@ -44,6 +44,7 @@ fn stale_case(name: &str, case: StaleCase) {
         indexed_at: 0,
         node_count: 0,
         errors: None,
+        test_level: None,
         generated: Some(false),
     };
     let path = match case.path_kind {

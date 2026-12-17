@@ -3,6 +3,7 @@
 use super::builder_write_answer::builder_write_answer;
 use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
+use super::cli_root::CliRoot;
 use super::Session;
 use crate::builder::ProjectBuilder;
 use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
@@ -20,25 +21,6 @@ const FORK_OPS: [&str; 7] = ["init", "index", "reindex", "sync", "seed", "releas
 type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 
 impl Session {
-    /// The `result` of `ccting/indexWrite {op, root, folder?, quiet?}`, or the error to reply with (code,
-    /// message, and the `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session
-    /// that is not the ccting CLI's control connection is refused first, invalid request ("ccting/indexWrite
-    /// is only for the ccting CLI"), before any param is read. Params are then checked in the fork's order, each
-    /// failure invalid params with no name: an `op` missing, not a string or not one of `FORK_OPS` ("Unknown op:
-    /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
-    /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
-    /// `CCTING_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"), both read by
-    /// `folder_and_quiet`. `quiet` (a bool, false when absent) is passed on only by `index`. `reindex` and
-    /// `release` are not routed, and an engine with no builder routes nothing. A `sync` and a `seed` work in the
-    /// request's folder, keyed by `folder_key` at the root (None: the server's own folder). A `sync` goes to the
-    /// engine's builder as `held_sync` says, which queues it and answers when done (the request waits with it, with
-    /// no timer), and `sync_answer` gives the reply. A root another writer process owns is the error naming that
-    /// writer, worded by `writer_lock_held_message` from the root's writer lock in that folder (the builder's answer
-    /// carries no message for it). The other routed ops go to the builder as `builder_write` says and the request
-    /// waits for the builder's answer; for `index` and `uninit` the server opens none of that root and folder until
-    /// the builder answers. An `init` or `index` hands `events` each of the build's progress reports as an
-    /// `index_write_event_line`, in order, before the reply. It is answered only on the ccting CLI's control
-    /// connection, and its `root` is still not checked against an anchor.
     pub(super) fn index_write(&self, params: Option<&Value>, events: &mut dyn FnMut(&str)) -> WriteReply {
         if !self.control_client {
             let message = "ccting/indexWrite is only for the ccting CLI".to_string();
@@ -71,6 +53,9 @@ impl Session {
         let root = Path::new(root);
         if op != "sync" {
             return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet, events);
+        }
+        if let CliRoot::Building(_) = CliRoot::pick(&self.engine, root, true, folder) {
+            return Ok(json!({"routed": true, "result": {"building": true}}));
         }
         let key = folder_key(root, folder);
         let held_by = || {

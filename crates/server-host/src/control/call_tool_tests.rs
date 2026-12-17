@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 use super::call_tool;
 use super::ControlFailure;

@@ -46,7 +46,8 @@ fn list_by_file(nodes: &[Node], uncertain: &HashSet<String>, lines: &mut Vec<Str
             .iter()
             .map(|n| {
                 let mark = if uncertain.contains(&n.id) { " [reached only through uncertain edges]" } else { "" };
-                format!("{}:{}{mark}", n.name, n.start_line)
+                let test = if ::shared::mark_test_entry(&n.file_path) { " [test]" } else { "" };
+                format!("{}:{}{test}{mark}", n.name, n.start_line)
             })
             .collect();
         lines.push(names.join(", "));

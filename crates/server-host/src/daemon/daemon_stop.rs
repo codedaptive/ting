@@ -14,8 +14,8 @@ impl Daemon {
     /// opener stops (no new pass, no new open) and the housekeeping timer is joined, before the clients and the
     /// engine; an opener pass already waiting on the builder's `ensure` is not waited for, and the open it then
     /// tries finds the table closed and lets the builder go of the root (`Engine::open_pinned`). The HTTP
-    /// listener stops after the socket clients are closed and before the engine: its accept loop is joined, so
-    /// its port is closed, and its connections are shut (`HttpListener::stop`). The first call returns once the
+    /// listener stops after the socket clients are closed and before the engine: its accept loop is joined and
+    /// its connections are shut. The detached process holds the port until its builder stops. The first call returns once the
     /// accept loops and the idle closer have ended. Idempotent; a concurrent second call returns at once
     /// without waiting for the first.
     /// The stop transition locks the install-change slot so no change is recorded after stop begins.

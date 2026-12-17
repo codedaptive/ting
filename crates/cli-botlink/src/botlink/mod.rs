@@ -60,7 +60,7 @@ pub use local_socket_address::local_socket_address;
 pub use other_version_refusal::other_version_refusal;
 pub use parse_bot_args::parse_bot_args;
 pub use parse_call_arguments::parse_call_arguments;
-pub use reach_bot_server::reach_bot_server;
+pub use reach_bot_server::{reach_bot_server, BotServer};
 pub use read_rpc_frame::read_rpc_frame;
 pub use recorded_http_url::recorded_http_url;
 pub use socket_exchange::socket_exchange;

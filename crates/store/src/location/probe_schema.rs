@@ -30,3 +30,10 @@ pub(super) fn probe_schema(path: &Path) -> SchemaProbeResult {
         },
     }
 }
+
+impl crate::Store {
+    pub fn needs_rebuild(path: &Path) -> bool {
+        path.is_file() && kit_storage(path, READER_BUSY_TIMEOUT_SECS)
+            .is_ok_and(|storage| storage.current_schema_version_for(STORE_KIT_ID).ok() == Some(10))
+    }
+}

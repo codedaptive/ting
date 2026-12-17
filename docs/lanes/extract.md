@@ -36,8 +36,11 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its `extract_file` dispatch and its
   `cfnptr_scan_files`. A parser fix goes to team-codegraph, and Ting moves its pin
   (`docs/KERNEL.md`).
-- **`crates/shared/src` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
+- **`crates/shared/src` (store's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
   `ExtractionResult`, `ExtractionError`, `FileRecord`, `Language`).
+  - `UnresolvedReference` implements `Default`: `from_node_id` and `reference_name` empty, `line` and `column` 0,
+    `file_path`, `language`, `candidates` and `row_id` `None`, `reference_kind` `Edge(Calls)`. A literal ends with
+    `..Default::default()`, so it still compiles when store adds a field.
 - **Store:** extract writes nothing to the database and opens no store.
 - **`ccting.json`:** extract reads the project's config file (`load_*`, mtime-cached per root) and writes it in one
   place only, `add_include_ignored_patterns`, which a caller runs when the user accepts the fork's ignored-repository

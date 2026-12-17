@@ -11,6 +11,7 @@ impl Engine {
     /// (`with_builder` gives it one).
     pub fn new(registry: impl Into<Arc<ToolRegistry>>, projects: OpenProjects) -> Engine {
         Engine {
+            state_dir: None,
             registry: registry.into(),
             projects: Arc::new(projects),
             last_call: Arc::new(LastCall::new(wall_clock_ms())),

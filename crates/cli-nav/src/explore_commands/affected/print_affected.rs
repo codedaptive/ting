@@ -27,6 +27,8 @@ const UNCERTAIN_LINE: &str = "Reached only through uncertain edges: ";
 struct AffectedReport<'a> {
     changed_files: &'a [String],
     affected_tests: &'a [String],
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    test_levels: &'a std::collections::BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     uncertain_tests: Vec<&'a String>,
     total_dependents_traversed: usize,
@@ -74,6 +76,7 @@ pub(super) fn print_affected(
         let report = AffectedReport {
             changed_files: changed,
             affected_tests: &walk.tests,
+            test_levels: &walk.levels,
             uncertain_tests: marked(walk).collect(),
             total_dependents_traversed: walk.traversed,
             basis: BASIS,
@@ -127,7 +130,8 @@ fn print_tests(walk: &AffectedWalk, glyphs: &Glyphs, out: &mut dyn Write) -> io:
     writeln!(out, "{}", c.paint(c.bold, &heading))?;
     for test in &walk.tests {
         let mark = if walk.uncertain.contains(test) { c.paint(c.dim, UNCERTAIN_MARK) } else { String::new() };
-        writeln!(out, "  {}{mark}", c.paint(c.cyan, test))?;
+        let level = walk.levels.get(test).map(|word| format!(" [{word}]")).unwrap_or_default();
+        writeln!(out, "  {}{level}{mark}", c.paint(c.cyan, test))?;
     }
     Ok(())
 }

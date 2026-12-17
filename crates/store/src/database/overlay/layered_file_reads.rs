@@ -33,6 +33,14 @@ impl FileReads for LayeredStore {
         }
     }
 
+    fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let mut paths = self.base.declared_test_paths()?;
+        paths.retain(|path| !shadow.hides_path(path));
+        paths.extend(self.overlay.declared_test_paths()?);
+        Ok(paths)
+    }
+
     fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
         let shadow = self.shadowed_reads()?;
         let mut hashes: Vec<_> =

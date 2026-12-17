@@ -18,9 +18,19 @@ pub fn connect_with_hello_line(
     hello_timeout: Duration,
     hello_line: &str,
 ) -> ServerConnect {
-    let Ok(mut stream) = LocalStream::connect(socket) else {
+    let Ok(stream) = LocalStream::connect(socket) else {
         return ServerConnect::Unreachable;
     };
+    exchange_hello(stream, version, hello_timeout, hello_line)
+}
+
+/// The launcher checks the connect error separately. Only a missing or refused socket permits a start.
+pub(super) fn exchange_hello(
+    mut stream: LocalStream,
+    version: &str,
+    hello_timeout: Duration,
+    hello_line: &str,
+) -> ServerConnect {
     let Some(server) = read_server_hello(&mut stream, hello_timeout) else {
         return ServerConnect::Unreachable;
     };

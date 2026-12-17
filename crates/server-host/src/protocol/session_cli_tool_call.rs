@@ -1,10 +1,10 @@
 //! `Session::cli_tool_call`: the `ccting/cliToolCall` request.
 
 use super::absolute_param::absolute_param;
-use super::first_build_root::first_build_root;
+use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::Session;
-use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
+use ::server_core::anchor::{is_inside_anchor, resolve_repo_anchor, RepoAnchor};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{ErrorCode, ToolResult};
@@ -13,25 +13,6 @@ use serde_json::{json, Value};
 use std::path::Path;
 
 impl Session {
-    /// The `result` of `ccting/cliToolCall {name, arguments, start, folder?}`, or the error to reply with (code,
-    /// message, and the `errorName` for `data` when the error has one): a CLI command's tool call, answered from
-    /// the index the server picks from the command's `start` (server spec rule 39, fourth bullet). A session that
-    /// is not the ccting CLI's control connection is refused first, invalid request ("ccting/cliToolCall is
-    /// only for the ccting CLI"), before any param is read. Then `start` must be an absolute path
-    /// (`absolute_param`). Every root is read in the data folder the optional string `folder` names (the CLI's raw
-    /// `CCTING_DIR`; absent resolves per root as the CLI's would, never from the server's own environment). First,
-    /// a first build in progress at or above `start`, so that no finished index exists there yet
-    /// (`first_build_root`), answers with the tool result the MCP tools give for that root, its building note, plus
-    /// `indexRoot`, that root (spec rule 39). Otherwise the root is the nearest index initialized at or above
-    /// `start` (`nearest_index_root_in`); none is the error named `NOT_INITIALIZED`, naming `start`. With a root, a start the registry's CLI index gate finds uncovered (start:
-    /// the call's absolute `arguments.projectPath`, else the root; the gate is given the folder) is that error too. The root stands as the command's launch directory:
-    /// an absent `arguments.projectPath` is the root, the call is guarded by `cli_call_anchor`'s anchor (a control
-    /// session has none), and the root goes to the seed gate and into the tool's `SessionCall` (`cli_index_root`),
-    /// in place of the server's own selection, with the folder (`cli_folder`) alongside. The rest is `tools_call`'s,
-    /// whose tools that open an index (`answer_call`, grep) open the root in the call's folder (`cli_folder`;
-    /// `call_data_folder` in tool-support); its tool result comes back with one more key, `indexRoot`, the root
-    /// picked. Every builder call works in the call's folder, keyed by `folder_key` at the root: the seed gate holds
-    /// the root there and the tool's fresh-sync handle holds and syncs there (spec rule 39), as `cli_command` does.
     pub(super) fn cli_tool_call(
         &self,
         params: Option<&Value>,
@@ -43,11 +24,10 @@ impl Session {
         let unnamed = |(code, message)| (code, message, None);
         let start = absolute_param(params, "start").map_err(unnamed)?;
         let folder = params.and_then(|params| params.get("folder")).and_then(Value::as_str);
-        if let Some(root) = first_build_root(start, false, folder) {
-            return first_build_result(&root);
-        }
-        let Some(index_root) = nearest_index_root_in(start, folder) else {
-            return Err(not_initialized_error(start));
+        let index_root = match CliRoot::pick(&self.engine, start, false, folder) {
+            CliRoot::Ready(root) => root,
+            CliRoot::Building(root) => return first_build_result(&root),
+            CliRoot::Missing => return Err(not_initialized_error(start)),
         };
         let mut params = params.cloned().unwrap_or_default();
         if let Some(arguments) = params.get_mut("arguments").and_then(Value::as_object_mut) {

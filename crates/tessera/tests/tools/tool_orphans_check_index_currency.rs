@@ -16,7 +16,7 @@ mod integration {
     const FN_A_HASH: &str = "509a0a5b5ce4e59f5039e30a39324342d7a161296bb8eba761983faaeebf6efd";
 
     fn record(path: &str, content_hash: &str) -> FileRecord {
-        FileRecord { path: path.into(), content_hash: content_hash.into(), language: Language::Rust, size: 10, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, generated: Some(false) }
+        FileRecord { path: path.into(), content_hash: content_hash.into(), language: Language::Rust, size: 10, modified_at: 1_000, indexed_at: 1_000, node_count: 0, errors: None, test_level: None, generated: Some(false) }
     }
 
     fn changed(path: &str, status: ChangeStatus) -> ChangedFile {

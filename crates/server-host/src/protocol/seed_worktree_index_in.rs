@@ -54,7 +54,7 @@ pub(super) fn seed_worktree_index_in(
     if !selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some())
         && needs_builder_ensure(engine, builder, project_path, selected.as_deref(), folder)
     {
-        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder) {
+        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected.as_deref()) {
             return Some(note);
         }
     }
@@ -68,20 +68,23 @@ pub(super) fn seed_worktree_index_in(
     guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree))
 }
 
-/// Ensures `project_path` in `folder` and records the outcome's guidance; Some is the building note to answer with.
-/// A Building outcome records nothing: it answers the note unless the server's own selection for `project_path`
-/// finds an index at the Building root (the handler answers from it) or a rebuild there has mode `rebuild`.
 fn ensure_and_remember(
     engine: &Engine,
     builder: &dyn ProjectBuilder,
     project_path: &Path,
     anchor_root: &Path,
     folder: Option<&str>,
+    selected: Option<&Path>,
 ) -> Option<String> {
+    let replacing = selected.is_some_and(|root| ::store::Store::needs_rebuild(&::store::location::database_path(root)));
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {
+        let lock = ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+        if replacing || lock.as_ref().is_some_and(|lock| lock.mode == "cold-build") {
+            return Some(building_note(root));
+        }
         if select_index_root_for_call(project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
-            || ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild")
+            || lock.is_some_and(|lock| lock.mode == "rebuild")
         {
             return None;
         }

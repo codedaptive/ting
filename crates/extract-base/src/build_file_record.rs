@@ -35,6 +35,7 @@ pub fn build_file_record(
         } else {
             (!result.errors.is_empty()).then(|| result.errors.clone())
         },
+        test_level: super::test_level::test_level(content, language),
         generated: Some(detect_generated_file(file_path, content)),
     }
 }

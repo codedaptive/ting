@@ -26,6 +26,7 @@ fn record(path: &str) -> FileRecord {
         indexed_at: 0,
         node_count: 1,
         errors: None,
+        test_level: None,
         generated: None,
     }
 }

@@ -1,9 +1,3 @@
-//! `index_root`: the `index` request, rebuilding an initialized root's index from nothing and answering when done.
-//! It needs the zone's real builder and index, so it has no sibling test: proved in
-//! crates/tessera/tests/sync/builder_index_requests.rs by zit_index_rebuilds_a_held_root_and_answers_when_done,
-//! zit_index_releases_named_folder_locks, zit_index_holds_named_writer_during_build,
-//! zit_index_refuses_foreign_rebuild_as_before, zit_index_writes_errors_log, zit_index_removes_clean_errors_log and
-//! the zit_quiet_* rows.
 
 use std::path::Path;
 
@@ -19,19 +13,6 @@ use ::shared::git::canonical_path;
 use ::store::location::{database_path_in, is_initialized_in};
 use ::watch_sync::WatchSyncError;
 
-/// Rebuilds the index of `root` (canonical) in the index folder `folder` (None: the default folder; its hold, lock
-/// files, index and build are all that folder's) and answers the build's `IndexResult`, whether or not the build
-/// succeeded. A root with no index is `Failed` ("<root> is not initialized"). The root is held and its index closed
-/// in this builder (`close_held_root`, which leaves its key in `building` and `writer.pid` and `rebuild.pid` this
-/// process's); a root that cannot be closed is `LockUnavailable` with why. The index is discarded under both pid
-/// files (a warning is logged); a failed discard frees both, takes the key out of `building`, announces it and is
-/// `Failed`. Then the build is an explicit one (`await_explicit_build`, its key already in `building`): `writer.pid`
-/// stays this process's through the build and its `errors.log` step (skipped when `quiet`), and `rebuild.pid` is
-/// handed over to the job, which takes it again on this process's own record, and the build's kept progress reports
-/// are pushed to request `request` while it runs. No cold-build admission runs: the
-/// builder takes any root it is asked for (spec rule 40), the server having refused an unsafe root before asking
-/// unless `--force` overrode it (cli-index run_index.rs:35, as the fork does). The root is not held afterwards; the
-/// next `ensure` holds it.
 pub(super) fn index_root(
     shared: &ServiceShared,
     root: &str,
@@ -45,6 +26,12 @@ pub(super) fn index_root(
     let data_folder = index_folder(folder);
     if !is_initialized_in(&root, data_folder.as_deref()) {
         return Err(WatchSyncError::Failed(format!("{} is not initialized", root.display())));
+    }
+    if ::store::Store::needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
+        return match super::claim_init_root::claim_init_root(shared, &root, &key) {
+            super::init_claim::InitClaim::Claimed => await_explicit_build(shared, &root, key, false, quiet, request),
+            _ => Err(WatchSyncError::LockUnavailable(super::REBUILD_IN_PROGRESS_MESSAGE.into())),
+        };
     }
     close_held_root(shared, &root, folder).map_err(WatchSyncError::LockUnavailable)?;
     match discard_project_index(&database_path_in(&root, data_folder.as_deref())) {

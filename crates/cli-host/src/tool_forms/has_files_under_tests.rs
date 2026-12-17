@@ -5,7 +5,7 @@ use shared::{FileRecord, Language};
 fn record(path: &str) -> FileRecord {
     FileRecord {
         path: path.into(), content_hash: String::new(), language: Language::Typescript,
-        size: 0, modified_at: 0, indexed_at: 0, node_count: 0, errors: None, generated: None,
+        size: 0, modified_at: 0, indexed_at: 0, node_count: 0, errors: None, test_level: None, generated: None,
     }
 }
 

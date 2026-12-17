@@ -25,6 +25,7 @@ fn zut_help_flags_render_commander_help() {
         \x20                       the whole name: \"*_test.go\" matches the file name at\n\
         \x20                       any depth, \"e2e/*.spec.ts\" that folder at any depth,\n\
         \x20                       \"/tests/**/*.py\" from the project root only\n\
+        \x20 --level <word>        Keep only this declared level\n\
         \x20 -j, --json            Output as JSON\n\
         \x20 -q, --quiet           Only output file paths, no decoration\n\
         \x20 -h, --help            display help for command\n");

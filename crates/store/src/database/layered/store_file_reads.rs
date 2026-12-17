@@ -19,6 +19,10 @@ impl FileReads for Store {
         Store::file_by_path(self, path)
     }
 
+    fn declared_test_paths(&self) -> Result<std::collections::HashSet<String>, StoreError> {
+        Store::declared_test_paths(self)
+    }
+
     fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
         Store::file_hashes(self)
     }

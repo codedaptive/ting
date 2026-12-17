@@ -64,7 +64,7 @@ fn u1_v5_migration_backfills_gapped_rowids_and_adds_unique_index() {
     assert_eq!(before, [("a".into(), 1), ("c".into(), 3)]);
     drop(raw);
     let writer = Store::open_writer(&path).unwrap();
-    assert_eq!(writer.schema_version().unwrap(), 9);
+    assert_eq!(writer.schema_version().unwrap(), 11);
     let raw = Connection::open(&path).unwrap();
     let after = assert_ids_match(&raw);
     assert_eq!(after.iter().map(|(id, sqlite, _)| (id.clone(), *sqlite)).collect::<Vec<_>>(), before);
@@ -108,7 +108,7 @@ fn row_id_migration_v6_backfills_gapped_sqlite_rowids_and_creates_unique_index()
     let path = dir.index();
     let before = older_file_with_nodes(&path, 6, false);
     let writer = Store::open_writer(&path).unwrap();
-    assert_eq!(writer.schema_version().unwrap(), 9);
+    assert_eq!(writer.schema_version().unwrap(), 11);
     let raw = Connection::open(&path).unwrap();
     let after = assert_ids_match(&raw);
     assert_eq!(after.iter().map(|(id, sqlite, _)| (id.clone(), *sqlite)).collect::<Vec<_>>(), before);
@@ -121,7 +121,7 @@ fn row_id_migration_v5_replays_index_removal_and_row_id_backfill() {
     let before = older_file_with_nodes(&path, 5, true);
     assert_eq!(search_terms_file_index_count(&Connection::open(&path).unwrap()), 1);
     let writer = Store::open_writer(&path).unwrap();
-    assert_eq!(writer.schema_version().unwrap(), 9);
+    assert_eq!(writer.schema_version().unwrap(), 11);
     let raw = Connection::open(&path).unwrap();
     assert_eq!(search_terms_file_index_count(&raw), 0);
     let after = assert_ids_match(&raw);
@@ -132,7 +132,7 @@ fn row_id_migration_v5_replays_index_removal_and_row_id_backfill() {
 fn u1_fresh_writer_has_current_version_column_and_unique_index() {
     let dir = TempDir::new("row-id-fresh");
     let writer = Store::open_writer(&dir.index()).unwrap();
-    assert_eq!(writer.schema_version().unwrap(), 9);
+    assert_eq!(writer.schema_version().unwrap(), 11);
     assert_column_and_index(&Connection::open(dir.index()).unwrap());
 }
 

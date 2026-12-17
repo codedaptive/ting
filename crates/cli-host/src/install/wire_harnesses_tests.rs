@@ -10,14 +10,13 @@ mod integration {
     use shared::test_support::TempDir;
 
     #[test]
-    fn zit_only_a_harness_with_headers_picks_a_port_and_registers_the_service() {
-        // (os, harnesses, picks a port and registers the service)
+    fn zit_wiring_never_registers_a_service() {
         let rows = [
-            ("linux", vec![Harness::Cursor], false),
-            ("windows", vec![Harness::Cursor], false),
-            ("linux", vec![Harness::Claude, Harness::Cursor], true),
+            ("linux", vec![Harness::Cursor]),
+            ("windows", vec![Harness::Cursor]),
+            ("linux", vec![Harness::Claude, Harness::Cursor]),
         ];
-        for (os, targets, serves) in rows {
+        for (os, targets) in rows {
             let t = TempDir::new("wire-harnesses");
             let home = t.join("home");
             for dir in [".claude", ".cursor"] {
@@ -44,20 +43,9 @@ mod integration {
             let cursor: Value = serde_json::from_str(&std::fs::read_to_string(home.join(".cursor/mcp.json")).unwrap()).unwrap();
             assert_eq!(cursor["mcpServers"][NAME], json!({"command": ours.to_str().unwrap(), "args": ["serve", "--mcp"]}), "{os} {targets:?}");
             let state = default_state_dir(None, &home);
-            let calls: Vec<String> = if serves {
-                vec![
-                    format!("pick {}", state.join("http-port").display()),
-                    format!("stop {}", state.display()),
-                    "systemctl --user daemon-reload".to_owned(),
-                    "systemctl --user enable ccting.service".to_owned(),
-                    "systemctl --user restart ccting.service".to_owned(),
-                ]
-            } else {
-                Vec::new()
-            };
-            assert_eq!(fake.lines(), calls, "{os} {targets:?}: calls");
-            assert_eq!(state.exists(), serves, "{os} {targets:?}: state dir");
-            assert_eq!(home.join(".config/systemd/user/ccting.service").exists(), serves, "{os} {targets:?}: service file");
+            assert!(fake.lines().is_empty(), "{os} {targets:?}: calls");
+            assert!(!state.exists(), "{os} {targets:?}: state dir");
+            assert!(!home.join(".config/systemd/user/ccting.service").exists(), "{os} {targets:?}: service file");
             assert!(!out.lines().any(|line| line.starts_with("note:")), "{os} {targets:?}: {out}");
         }
     }

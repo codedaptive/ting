@@ -98,21 +98,15 @@ fn overdue_builder_runs_one_window_and_appends_a_record() {
 }
 
 #[test]
-fn a_second_server_for_the_state_dir_is_refused_naming_the_holder() {
+fn a_second_server_is_refused_before_pid_takeover() {
     let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-taken");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let first = Daemon::start(&paths, engine(), "1", None).unwrap();
     let refused = Daemon::start(&paths, engine(), "1", None).err().unwrap();
-    let DaemonStartError::LockHeld {
-        existing: Some(holder),
-        contents: Some(text),
-    } = refused
-    else {
-        panic!("{refused:?}");
-    };
-    assert_eq!(holder, first.lock);
-    assert_eq!(text, first.lock.encode());
+    assert!(matches!(refused, DaemonStartError::Failed(_)));
+    assert!(refused.to_string().contains(&format!("port {}", first.http_port.unwrap())));
+    assert_eq!(std::fs::read_to_string(&paths.pid_file).unwrap(), first.lock.encode());
     first.stop();
 }
 
@@ -128,4 +122,16 @@ fn a_failed_bind_leaves_no_lock_behind() {
         "{err}"
     );
     assert!(!paths.pid_file.exists());
+}
+
+#[test]
+fn unreadable_port_leaves_socket_and_pid_untouched() {
+    let tmp = TempDir::new("daemon-bad-port");
+    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    std::fs::write(&paths.http_port_file, "invalid").unwrap();
+    std::fs::write(&paths.pid_file, "holder").unwrap();
+    let err = Daemon::start(&paths, engine(), "1", None).err().unwrap();
+    assert!(err.to_string().contains("http-port"), "{err}");
+    assert_eq!(std::fs::read_to_string(&paths.pid_file).unwrap(), "holder");
+    assert!(!paths.sockets[0].exists());
 }

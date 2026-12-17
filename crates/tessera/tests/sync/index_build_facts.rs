@@ -17,11 +17,11 @@ fn rit_build_facts_are_read_when_a_file_record_is_undecodable() {
     let files = [
         FileRecord {
             path: "src/a.rs".into(), content_hash: "hash-a".into(), language: Language::Rust,
-            size: 1, modified_at: 0, indexed_at: 5_000, node_count: 0, errors: None, generated: None,
+            size: 1, modified_at: 0, indexed_at: 5_000, node_count: 0, errors: None, test_level: None, generated: None,
         },
         FileRecord {
             path: "src/b.rs".into(), content_hash: "hash-b".into(), language: Language::Rust,
-            size: 1, modified_at: 0, indexed_at: 9_000, node_count: 0, errors: None, generated: None,
+            size: 1, modified_at: 0, indexed_at: 9_000, node_count: 0, errors: None, test_level: None, generated: None,
         },
     ];
     store.write_batch(&StoreBatch { files: &files, ..StoreBatch::default() }).unwrap();

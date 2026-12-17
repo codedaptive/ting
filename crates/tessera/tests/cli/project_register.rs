@@ -48,3 +48,100 @@ fn zit_register_records_the_layer_refuses_another_base_and_does_not_pin() {
     assert_eq!(project_layer_of(&state, &folder), expected);
     assert_eq!(registered_project_of(&state, &folder).unwrap().flags & PROJECT_FLAG_PINNED, 0);
 }
+
+#[test]
+fn rit_registered_overlay_builds_on_first_cli_request() {
+    let _slot = process_slot(false);
+    let fixture = crate::repo::Repo::new("cli-overlay");
+    let server = Server::new(fixture.dir.join("state"));
+    let cli = |args: &[&str]| {
+        let output = server.command(&fixture.dir).args(args).env("CCTING_DIR", ".cli-overlay").output().unwrap();
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+        String::from_utf8(output.stdout).unwrap()
+    };
+    cli(&["init", "-y", "repo"]);
+    assert!(Command::new("git")
+        .args(["worktree", "add", "-q", "--detach", "../wt"])
+        .current_dir(fixture.repo())
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .status().unwrap().success());
+    let root = fixture.dir.join("wt");
+    std::fs::write(root.join("src/app/a.ts"), "export const overlayOnly = 2;\n").unwrap();
+    cli(&["project", "register", "wt", "--base", "repo"]);
+    let note = format!("Ting is building the index for {}", root.display());
+    let first = cli(&["checkpoint", "--json", "wt"]);
+    assert!(first.contains(&note), "{first}");
+    cli(&["sync", "wt"]);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    loop {
+        let answer = cli(&["grep", "--json", "-p", "wt", "overlayOnly"]);
+        if !answer.contains(&note) {
+            let hits: serde_json::Value = serde_json::from_str(&answer).unwrap();
+            assert!(hits.to_string().contains("src/app/a.ts"), "{hits}");
+            break;
+        }
+        assert!(std::time::Instant::now() < deadline, "{answer}");
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
+    let _slot = process_slot(false);
+    let fixture = crate::repo::Repo::new("schema-ten");
+    let state = fixture.dir.join("state");
+    let cli = |server: &Server, args: &[&str]| {
+        let output = server.command(&fixture.dir).args(args).env("CCTING_DIR", ".upgrade").output().unwrap();
+        assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let server = Server::new(state.clone());
+    cli(&server, &["init", "-y", "repo"]);
+    assert!(Command::new("git").args(["worktree", "add", "-q", "--detach", "../wt"])
+        .current_dir(fixture.repo()).env_remove("GIT_DIR").env_remove("GIT_WORK_TREE").status().unwrap().success());
+    cli(&server, &["project", "register", "wt", "--base", "repo"]);
+    std::fs::write(fixture.dir.join("wt/src/app/a.ts"), "export const overlayOnly = 2;\n").unwrap();
+    let ready = |server: &Server, root: &str| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            let answer = cli(server, &["checkpoint", "--json", root]);
+            if !answer.contains("Ting is building") {
+                assert!(serde_json::from_str::<serde_json::Value>(&answer).unwrap().is_object());
+                break;
+            }
+            assert!(std::time::Instant::now() < deadline, "{answer}");
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    };
+    ready(&server, "wt");
+    drop(server);
+    let base = fixture.repo().join(".upgrade/ccting.db");
+    for root in ["wt", "repo"] {
+        let path = fixture.dir.join(root).join(".upgrade/ccting.db");
+        for op in ["sync", "index"] {
+            let db = rusqlite::Connection::open(&path).unwrap();
+            assert_eq!(db.execute("UPDATE _storagekit_migrations SET version=10 WHERE kit_id='tessera.store'", []).unwrap(), 1);
+            db.execute("CREATE TABLE old_only(id INTEGER)", []).unwrap();
+            drop(db);
+            let before = std::fs::read(&base).unwrap();
+            let server = Server::new(state.clone());
+            let answer = cli(&server, &[op, root]);
+            if op == "sync" {
+                assert!(answer.contains("Ting is building"), "{answer}");
+            }
+            ready(&server, root);
+            if root == "wt" {
+                assert!(cli(&server, &["grep", "--json", "-p", root, "overlayOnly"]).contains("src/app/a.ts"));
+                assert_eq!(std::fs::read(&base).unwrap(), before);
+                assert!(matches!(store::Store::open_reader(&path), Err(store::StoreError::OverlayNeedsBase { .. })));
+            } else {
+                assert!(store::Store::open_reader(&path).unwrap().write_count().unwrap() > 0);
+            }
+            drop(server);
+            let db = rusqlite::Connection::open(&path).unwrap();
+            assert_eq!(db.query_row("SELECT version FROM _storagekit_migrations WHERE kit_id='tessera.store'", [], |r| r.get::<_, i32>(0)).unwrap(), 11);
+            assert_eq!(db.query_row("SELECT count(*) FROM sqlite_master WHERE name='old_only'", [], |r| r.get::<_, i32>(0)).unwrap(), 0);
+        }
+    }
+}

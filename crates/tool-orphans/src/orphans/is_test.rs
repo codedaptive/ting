@@ -9,18 +9,18 @@ use super::OrphanNode;
 use regex::Regex;
 use std::sync::LazyLock;
 use store::StoreError;
-use tool_support::queries_shared::TEST_PATH;
+use tool_support::queries_shared::is_test_path;
 
 /// Test-function naming conventions: `testFoo` / `test_foo` / `test1` (XCTest, Rust, Python), `TestFoo` (Go).
 static TEST_NAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^test[A-Z_0-9]|^Test[A-Z_]").unwrap_or_else(|err| panic!("invalid test name: {err}")));
 
-/// Whether `s` is a test: its file is a test file (`TEST_PATH`); its name or attribute marks it; it lies inside
+/// Whether `s` is a test: its file is a test file (`is_test_path`); its name or attribute marks it; it lies inside
 /// another symbol of its file that its name or attribute marks (read in `s`'s language); or, in Rust, it lies inside
 /// a `#[cfg(test)]` module.
 pub(super) fn is_test(st: &mut RunState<'_>, s: &OrphanNode) -> Result<bool, StoreError> {
     let site = MarkSite { name: &s.name, path: &s.path, start_line: s.start_line, start_column: Some(s.start_column) };
-    if TEST_PATH.is_match(&s.path) || is_test_by_mark(st, &site, &s.language) {
+    if is_test_path(&s.path) || is_test_by_mark(st, &site, &s.language) {
         return Ok(true);
     }
     for n in st.store.symbols_overlapping(&s.path, s.start_line, s.end_line)? {
