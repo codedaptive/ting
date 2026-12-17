@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::await_registered_job::await_registered_job;
     use super::super::await_init_under_way::await_init_under_way;

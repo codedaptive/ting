@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::builder_test_support::idle_shared;
 use super::queue_places_due::queue_places_due;
 use crate::JobKind;
