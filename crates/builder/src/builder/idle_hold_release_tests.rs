@@ -36,7 +36,7 @@ mod integration {
         {
             let mut state = shared.lock();
             state.queue.enqueue(JobKind::Sync, "/r", None, &[]).unwrap();
-            let job = state.queue.lease().unwrap();
+            let job = state.queue.lease(crate::Runner::Second).unwrap();
             finish_job(&mut state, &job, Ok(None));
         }
         idle_hold_release(&shared, clock.now_ms());
@@ -61,7 +61,7 @@ mod integration {
                     state.queue.enqueue(JobKind::Sync, "/r", None, &[]).unwrap();
                 }
                 if running {
-                    state.queue.lease().unwrap();
+                    state.queue.lease(crate::Runner::Second).unwrap();
                 }
             }
             clock.set(1200);

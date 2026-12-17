@@ -21,7 +21,7 @@ fn finishing_clears_idle_stamps_for_all_job_roots_only_in_its_folder() {
         }
     }
     state.queue.enqueue_with_also_roots(JobKind::Seed, "/a", None, &[], &["/b".into()]).unwrap();
-    let job = state.queue.lease().unwrap();
+    let job = state.queue.lease(crate::Runner::Second).unwrap();
     finish_job(&mut state, &job, Ok(None));
     for (key, hold) in &state.holds {
         assert_eq!(hold.idle_since_ms, key.folder.as_ref().map(|_| 10), "{key:?}");
