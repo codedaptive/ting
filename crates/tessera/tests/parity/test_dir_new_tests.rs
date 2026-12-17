@@ -5,6 +5,12 @@ use std::path::PathBuf;
 
 use crate::test_dir::TestDir;
 
+#[test]
+fn new_returns_a_canonical_path() {
+    let dir = TestDir::new("canonical");
+    assert_eq!(dir.path, dir.path.canonicalize().unwrap());
+}
+
 /// Hands out `candidates` in order. Running out fails the test instead of letting the allocator loop.
 fn candidate_script(candidates: Vec<PathBuf>) -> impl FnMut() -> PathBuf {
     let mut candidates = candidates.into_iter();
