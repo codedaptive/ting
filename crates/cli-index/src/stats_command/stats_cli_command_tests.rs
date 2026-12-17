@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::StatsCliCommand;
 use serde_json::{json, Value};
 use server_core::projects::OpenProjects;

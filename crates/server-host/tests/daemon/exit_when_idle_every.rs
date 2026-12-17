@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
 use ::server_host::daemon::{Daemon, ServerPaths};

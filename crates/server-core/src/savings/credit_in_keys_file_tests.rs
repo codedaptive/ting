@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::credit_in_keys_file;
 use shared::test_support::TempDir;
 use std::fs;

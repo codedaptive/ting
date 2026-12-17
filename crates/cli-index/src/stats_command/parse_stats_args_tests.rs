@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::parse_stats_args;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{append_savings_line, append_savings_line::append_bounded};
 use shared::test_support::TempDir;
 use std::fs;

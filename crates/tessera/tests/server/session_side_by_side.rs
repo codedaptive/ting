@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::barrier_tool::BarrierTool;
 use super::fixture::{init_repo, TempDir};
 use serde_json::{json, Value};
