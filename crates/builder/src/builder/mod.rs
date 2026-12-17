@@ -77,7 +77,9 @@ mod cold_build_knob_delay;
 mod cold_build_knob_wait;
 mod discard_abandoned_root;
 mod ensure_outcome;
+mod ensure_open_root;
 mod ensure_root;
+mod idle_hold_release;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
@@ -91,6 +93,9 @@ mod hold_phase;
 mod hold_result;
 mod hold_search;
 mod hold_root;
+mod opening_hold;
+#[cfg(test)]
+mod opening_hold_tests;
 mod housekeeping_hook;
 mod index_root;
 mod init_answer;
@@ -291,7 +296,11 @@ mod discard_abandoned_root_tests;
 #[cfg(test)]
 mod ensure_outcome_tests;
 #[cfg(test)]
+mod ensure_open_root_tests;
+#[cfg(test)]
 mod ensure_root_tests;
+#[cfg(test)]
+mod idle_hold_release_tests;
 #[cfg(test)]
 mod finish_job_tests;
 #[cfg(test)]

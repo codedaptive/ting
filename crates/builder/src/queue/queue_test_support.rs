@@ -5,14 +5,14 @@ use super::{BuilderQueue, JobKind, QueueClock, QueuedJob};
 use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 
-pub(super) struct TestClock(AtomicU64);
+pub(crate) struct TestClock(AtomicU64);
 
 impl TestClock {
-    pub(super) fn at(ms: u64) -> Arc<TestClock> {
+    pub(crate) fn at(ms: u64) -> Arc<TestClock> {
         Arc::new(TestClock(AtomicU64::new(ms)))
     }
 
-    pub(super) fn set(&self, ms: u64) {
+    pub(crate) fn set(&self, ms: u64) {
         self.0.store(ms, Ordering::SeqCst);
     }
 }

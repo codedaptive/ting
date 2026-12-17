@@ -63,7 +63,7 @@ pub use queue_state::QueueState;
 pub use queued_job::QueuedJob;
 pub use system_clock::SystemClock;
 #[cfg(test)]
-mod queue_test_support;
+pub(crate) mod queue_test_support;
 #[cfg(test)]
 mod build_size_tests;
 #[cfg(test)]
