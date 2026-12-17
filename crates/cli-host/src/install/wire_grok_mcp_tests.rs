@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 mod integration {
     use super::super::{
         harness::Harness, install_manifest::InstallManifest, item_kind::ItemKind, manifest_item::ManifestItem,

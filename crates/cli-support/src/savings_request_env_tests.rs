@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::savings_request_env;
 use shared::test_support::TempDir;
 use std::collections::BTreeMap;

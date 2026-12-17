@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::{HostSavings, SavingsSession};
 use shared::test_support::TempDir;
 use std::fs;
