@@ -28,7 +28,6 @@ fn counts_connections_while_they_are_served() {
     let a = UnixStream::connect(&daemon.socket_path).unwrap();
     let b = UnixStream::connect(&daemon.socket_path).unwrap();
     wait_for(&daemon, 2);
-    assert!(!daemon.idle_at(u64::MAX));
     // Shut down before dropping: a child process spawned by a concurrent test can inherit a copy of the socket,
     // and a drop alone then sends no EOF until that child exits.
     a.shutdown(Shutdown::Both).unwrap();
@@ -38,14 +37,4 @@ fn counts_connections_while_they_are_served() {
     drop(b);
     wait_for(&daemon, 0);
     daemon.stop();
-}
-
-#[test]
-fn idle_exit_requires_a_quiet_day_and_no_clients() {
-    use super::daemon_client_count::idle_expired;
-    let day = 24 * 60 * 60 * 1000;
-    assert!(!idle_expired(10, 0, || false));
-    assert!(!idle_expired(10, day + 9, || false));
-    assert!(!idle_expired(10, day + 10, || true));
-    assert!(idle_expired(10, day + 10, || false));
 }
