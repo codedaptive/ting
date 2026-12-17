@@ -1,5 +1,5 @@
 use tool_orphans_verdict::call_site_side_effects;
-use ::extract::ArgSideEffectsAnswer;
+use ::extract_arg_side_effects::ArgSideEffectsAnswer;
 
 #[test]
 fn zut_call_site_side_effects() {

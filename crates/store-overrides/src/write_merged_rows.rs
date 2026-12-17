@@ -7,7 +7,7 @@ use graph_data::BatchReport;
 use graph_data::EdgeKey;
 use graph_data::StoreBatch;
 use persistence_kit::RowStore;
-use shared::Edge;
+use shared_model::Edge;
 use store_kit::StoreError;
 use store_shadow::visible_base_edge_keys;
 use store_shadow::ShadowedReads;

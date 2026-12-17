@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
+graph-data = { path = "../graph-data" }
 blast-store-api = { path = "../blast-store-api" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }

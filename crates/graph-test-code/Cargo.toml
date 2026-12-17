@@ -4,10 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+strip-comments-rust = { path = "../strip-comments-rust" }
 regex.workspace = true
-shared = { path = "../shared" }
-strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
-graph-reader = { path = "../graph-reader", features = ["contracts"] }
+shared-model = { path = "../shared-model", features = ["test-support"] }

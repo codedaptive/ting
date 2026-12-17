@@ -20,3 +20,9 @@
 - recorded_item rejects a different kind at the same path: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
 - recorded_item rejects the same kind at another path: tests/items.rs::recorded_wiring_prefers_the_url_and_defaults_to_an_empty_command
 - ItemKind::name spells each of the six kinds as its lowercase manifest key: tests/items.rs::item_kind_names_are_stable_on_disk
+- ManifestItem::is_grok_mcp identifies Grok MCP records: tests/items.rs::grok_ownership_requires_the_user_entry_and_no_path
+- ManifestItem::is_grok_mcp excludes skills and other harnesses: tests/items.rs::grok_ownership_requires_the_user_entry_and_no_path
+- record_item replaces a repeated Grok entry: tests/items.rs::grok_ownership_requires_the_user_entry_and_no_path
+- save_manifest writes the user scope and name without a path: tests/items.rs::grok_ownership_requires_the_user_entry_and_no_path
+- load_manifest restores the pathless Grok entry: tests/items.rs::grok_ownership_requires_the_user_entry_and_no_path
+- load_manifest rejects a different scope or name and missing identifiers: tests/items.rs::grok_ownership_requires_the_user_entry_and_no_path

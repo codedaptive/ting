@@ -4,9 +4,9 @@
 //! (`cobol_files_by_stem`) are compared in `crates/graph/src/graph/store_reader`'s unit tests: this project has no COBOL.
 
 use ::shared::test_support::TempDir;
-use ::shared::EdgeKind as E;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind as E;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use ::graph_queries::GraphQueryManager;
 use ::graph_reader::GraphReader;
 use graph_memory::InMemoryGraph;

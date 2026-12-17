@@ -3,9 +3,11 @@
 use std::path::Path;
 
 use ::builder_seed::is_abandoned_index;
-use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::host_lock_index::writer_pid_path;
+use ::host_lock_rebuild::REBUILD_LOCK_FILE;
+use ::host_lock_writer::WRITER_LOCK_FILE;
 use ::index_status::INDEX_STATE_KEY;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ::shared::test_pids::dead_pid;
 use ::store_location::database_path;
 use ::store_handle::Store;

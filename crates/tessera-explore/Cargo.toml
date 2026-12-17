@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "program"
 
 [dev-dependencies]
+store-location = { path = "../store-location" }
 project-fake = { path = "../project-fake" }
 cli-registry = { path = "../cli-registry" }
 rusqlite.workspace = true
@@ -16,6 +17,5 @@ search-writer = { path = "../search-writer" }
 serde_json.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 shared-model = { path = "../shared-model" }
-store = { path = "../store" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }

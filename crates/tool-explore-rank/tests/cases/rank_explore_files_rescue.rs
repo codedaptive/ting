@@ -25,7 +25,7 @@ fn tied_rescue() -> (FakeProject, ExploreGather, Vec<&'static str>) {
         .flat_map(|&(_, seed_path, _, ty_path)| [seed_path, ty_path])
         .map(|path| file(path, Language::Typescript))
         .collect();
-    let project = FakeProject::with_rows("/fixture", &graph_api::StoreBatch {
+    let project = FakeProject::with_rows("/fixture", &graph_data::StoreBatch {
         nodes: &nodes, edges: &edges, files: &files, ..Default::default()
     }).unwrap();
 

@@ -114,7 +114,7 @@ fn zit_catch_up_layer_outlasts_a_held_writer_lock_with_timed_out_and_a_later_cal
     let previous_ends = jobs.all().iter().filter(|line| line.ends_with(&end)).count();
     let held = HeldRebuild {
         child: std::process::Command::new("sleep").arg("600").spawn().unwrap(),
-        path: ::host_lock::writer::writer_pid_path(&f.layer, ::host_lock::writer::REBUILD_LOCK_FILE),
+        path: ::host_lock_index::writer_pid_path(&f.layer, ::host_lock_rebuild::REBUILD_LOCK_FILE),
     };
     std::fs::write(&held.path, json!({"pid": held.child.id(), "mode": "rebuild"}).to_string()).unwrap();
     let timed_out = wire.request("catchUpLayer", json!({"root": root, "timeoutMs": 500}));

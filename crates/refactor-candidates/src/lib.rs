@@ -26,6 +26,8 @@ struct Candidate {
 struct Site {
     file: String,
     line: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    column: Option<u32>,
     unit: String,
     item: String,
     test: bool,
@@ -53,9 +55,10 @@ pub fn candidates(index: &UnitIndex, selection: &[String], all: bool) -> Value {
     let units = &index.units;
     let selected = |u: &str| {
         selection.is_empty()
-            || selection
-                .iter()
-                .any(|s| s.trim_end_matches('/') == u || units.names.get(u).is_some_and(|names| names.contains(s)))
+            || selection.iter().any(|s| {
+                let name = s.trim_end_matches('/');
+                name == u || units.names.get(u).is_some_and(|names| names.contains(name))
+            })
     };
     if !units.names.keys().any(|u| selected(u)) {
         if let Some((_, lang)) = units.unsupported.iter().find(|(u, _)| selected(u)) {

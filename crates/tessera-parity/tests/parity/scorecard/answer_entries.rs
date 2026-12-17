@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use serde_json::{Map, Value};
-use shared::EdgeKind;
-use crate::is_candidate_edge::is_candidate_edge;
+use shared_model::EdgeKind;
+use tool_support_edges::is_candidate_edge;
 
 use crate::answer_json::answer_json;
 use crate::scorecard::json_returned_entries;

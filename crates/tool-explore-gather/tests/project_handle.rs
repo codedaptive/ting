@@ -18,7 +18,7 @@ fn only_interface_containment_marks_a_method_as_a_signature() {
         (NodeKind::Interface, EdgeKind::References, false),
         (NodeKind::Class, EdgeKind::Contains, false),
     ] {
-        let project = FakeProject::with_rows("/fixture", &graph_api::StoreBatch {
+        let project = FakeProject::with_rows("/fixture", &graph_data::StoreBatch {
             nodes: &[t_node("Owner", kind), member.clone()],
             edges: &[edge("Owner", "run", relation, None)],
             ..Default::default()

@@ -7,7 +7,7 @@
 //! past ASCII is stepped over a byte at a time, which every class here treats alike.
 
 use crate::group_end::group_end;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 fn js_space_at(t: &str, p: usize) -> bool {
     t.get(p..)

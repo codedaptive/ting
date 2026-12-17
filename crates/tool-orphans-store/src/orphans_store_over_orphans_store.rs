@@ -5,10 +5,11 @@ use blast_store_api::BlastStore;
 use std::collections::{BTreeSet, HashMap};
 
 use shared_model::{EdgeKind, Node, ReferenceKind};
-use graph_api::{EdgeReads, FileReads, NodeReads, ReferenceReads, GraphError};
+use graph_api::{EdgeReads, FileReads, NodeReads, ReferenceReads};
+use graph_data::GraphError;
 use tool_support_edges::store_over;
 
-use super::as_strs::as_strs;
+use shared_text::as_strs;
 use super::failed_refs_over::failed_refs_over;
 use super::incoming_uses_over::incoming_uses_over;
 use super::orphan_node::orphan_node;

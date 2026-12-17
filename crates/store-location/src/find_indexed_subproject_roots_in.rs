@@ -56,7 +56,7 @@ pub fn find_indexed_subproject_roots_in(
     folder: Option<&str>,
 ) -> Vec<PathBuf> {
     let mut out = Vec::new();
-    if shared::sensitive_path::unsafe_index_root_reason(root, home).is_none() {
+    if shared_paths::sensitive_path::unsafe_index_root_reason(root, home).is_none() {
         let skip = configured_index_dir_name(folder);
         walk(root, 1, options, folder, &skip, &mut out);
     }

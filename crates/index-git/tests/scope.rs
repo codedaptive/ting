@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use vcs_fake::Repository;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use index_git::scope_digest;
 
 const CONFIG: &str = ::source_data::PROJECT_CONFIG_FILENAME;

@@ -8,7 +8,7 @@ use super::kept_candidates::kept_candidates;
 use super::unmentioned::unmentioned;
 use super::unnamed_by_failed_refs::unnamed_by_failed_refs;
 use super::OrphanedByStep;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The `candidate_ids` the set `set_ids` would orphan, read through `store` and searched through `io`. The set, and
 /// every symbol inside a member's lines, counts as deleted. A candidate is orphaned when it is not in the set nor

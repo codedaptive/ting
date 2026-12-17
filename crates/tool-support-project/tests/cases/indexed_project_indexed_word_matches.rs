@@ -1,8 +1,8 @@
 use search_api::NameRead;
 use crate::test_project::{file_record, node, TestProject};
-use shared::{Language, Node, NodeKind};
-use store::location::database_path;
-use store::Store;
+use shared_model::{Language, Node, NodeKind};
+use store_location::database_path;
+use store_handle::Store;
 
 fn with_text(id: &str, name: &str, docstring: &str, kind: NodeKind) -> Node {
     Node {

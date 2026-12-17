@@ -2,7 +2,7 @@ use project_fake::Observed as FakeReads;
 use project_fake::{edge, node};
 use resolve_context_memory::MemoryContext;
 use serde_json::json;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_suspects_rank::{SuspectFlag, SuspectOptions};
 use tool_suspects_store::find_suspects;
 

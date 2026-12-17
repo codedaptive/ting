@@ -3,7 +3,7 @@ use index_search::NoSearchSink;
 use index_types::IndexOptions;
 use resolve_base_store::StoreContext;
 use std::fs;
-use store::Store;
+use store_handle::Store;
 
 #[test]
 fn indexed_workspaces() {

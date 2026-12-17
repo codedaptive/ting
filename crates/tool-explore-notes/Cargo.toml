@@ -4,10 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-search = { path = "../search" }
-shared = { path = "../shared" }
+search-text = { path = "../search-text" }
+shared-text = { path = "../shared-text" }
 tool-explore-dedup = { path = "../tool-explore-dedup" }
 tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-source = { path = "../tool-explore-source" }
 tool-support-text = { path = "../tool-support-text" }
+
+[dev-dependencies]
+shared-model = { path = "../shared-model" }

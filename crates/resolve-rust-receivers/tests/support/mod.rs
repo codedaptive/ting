@@ -6,7 +6,7 @@ pub(super) fn rust_project(files: &[(&str, &str)]) -> resolve_context_memory::Me
             continue;
         }
         ctx.add_file(path, text);
-        for node in extract::extract_file(path, text, shared_model::Language::Rust).unwrap().nodes {
+        for node in extract_base::kernel_parse::extract_file(path, text, shared_model::Language::Rust).unwrap().nodes {
             ctx.add_node(node);
         }
     }

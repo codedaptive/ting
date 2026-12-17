@@ -8,7 +8,7 @@ use ccvcslib::Vcs;
 use source_model::defaults_only_ignore;
 use source_model::normalize_path;
 use source_model::optional_rules;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 use source_data::UNINDEXED_IGNORED_REPO_HINT_CAP;
 

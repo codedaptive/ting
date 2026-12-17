@@ -3,8 +3,6 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub use super::test_support::TempDir;
-
 /// Runs git in `cwd` with a fixed identity and no signing, so a commit never depends on the developer's config.
 /// Git runs cut off from the global and system config and the XDG config home, and the repository-redirecting
 /// variables are removed so an inherited GIT_DIR cannot point it elsewhere. A repository it inits gets a repo-local

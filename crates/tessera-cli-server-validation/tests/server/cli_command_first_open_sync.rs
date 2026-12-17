@@ -9,14 +9,18 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use ::host_lock::writer::{writer_pid_path, WriterLockInfo, WRITER_LOCK_FILE};
+use ::host_lock_index::writer_pid_path;
+use ::host_lock_writer::{WriterLockInfo, WRITER_LOCK_FILE};
 
 use ::server_core_projects::projects::OpenProjects;
 use server_host_builder::BuilderOnDemand;
 use ::server_builder_api::ProjectBuilder;
-use ::server_host_daemon::daemon::{Daemon, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
-use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
+use ::store_location::database_path;
+use ::graph_data::{IndexCompletion, StoreBatch};
+use ::store_handle::Store;
 use serde_json::{json, Value};
 
 use super::fixture::{init_repo, TempDir};
@@ -48,10 +52,10 @@ pub(crate) fn zit_cli_command_first_open_queues_one_catch_up() {
     let state = temp.path.join("state");
     std::fs::create_dir_all(&state).unwrap();
     let store = Store::open_writer(&database_path(&repo)).unwrap();
-    let files = [::shared::FileRecord {
+    let files = [::shared_model::FileRecord {
         path: "src/app/main.ts".into(),
         content_hash: "old-hash".into(),
-        language: ::shared::Language::Typescript,
+        language: ::shared_model::Language::Typescript,
         size: 20,
         modified_at: 1,
         indexed_at: 1,
@@ -85,7 +89,7 @@ pub(crate) fn zit_cli_command_first_open_queues_one_catch_up() {
     let projects = OpenProjects::new(Arc::new(::tool_support_project::open_indexed_project), None)
         .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli_registry::tool_registry(), projects).with_builder(builder.clone());
-    let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
+    let daemon = crate::process::RunningDaemon(Daemon::start(&ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).unwrap(), engine, "test", None).unwrap());
     let mut writer = UnixStream::connect(&daemon.0.socket_path).unwrap();
     writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let mut reader = BufReader::new(writer.try_clone().unwrap());
@@ -102,7 +106,7 @@ pub(crate) fn zit_cli_command_first_open_queues_one_catch_up() {
     assert!(incomplete(&first), "first answer: {first}");
     assert_eq!(count(), 0, "catch-up must wait for the foreign writer");
     // The record goes before its process, so the builder never sees a dead holder whose file it would replace.
-    let released = ::shared::iso_utc(now_ms() as i64);
+    let released = ::shared_text::iso_utc(now_ms() as i64);
     std::fs::remove_file(&lock_path).unwrap();
     drop(holder);
     let deadline = Instant::now() + Duration::from_secs(60);

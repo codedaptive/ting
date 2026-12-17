@@ -20,8 +20,8 @@ use ::store_location::remove_database_files;
 use ::store_schema::store_schema;
 use ::store_schema::STORE_KIT_ID;
 use ::store_schema::STORE_SCHEMA_VERSION;
-use ::tool_status::handlers::status::handle_status_with_measure;
-use ::tool_status::handlers::status::status_definition;
+use ::tool_status_report::handle_status_with_measure;
+use ::tool_status_report::status_definition;
 use ::tool_support_project::open_indexed_project;
 use ::tool_support_project::test_project::TestProject;
 
@@ -44,7 +44,7 @@ fn call(
     path: &Path,
     anchor: &Path,
     args: Value,
-    projects: Arc<OpenProjects>,
+    projects: Arc<dyn tool_protocol::Projects>,
 ) -> Result<ToolResult, String> {
     let Value::Object(args) = args else {
         panic!("not an object")
@@ -56,7 +56,7 @@ fn call(
 }
 
 /// The wire call `call` sends: `path` as the project path, `anchor` as the session's anchor, no focus.
-fn tool_call(path: &Path, anchor: &Path, args: Map<String, Value>, projects: Arc<OpenProjects>) -> ToolCall {
+fn tool_call(path: &Path, anchor: &Path, args: Map<String, Value>, projects: Arc<dyn tool_protocol::Projects>) -> ToolCall {
     ToolCall {
         project_path: path.to_path_buf(),
         focus: Vec::new(),

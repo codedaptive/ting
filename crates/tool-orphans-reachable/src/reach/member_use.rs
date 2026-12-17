@@ -7,7 +7,7 @@ use tool_orphans_graph::RunState;
 use tool_orphans_model::OrphanNode;
 use super::named_use::named_use;
 use super::ReachUse;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The entry naming the node called `s.name` inside `holder`'s lines (the type `indexed_holder` found), the first by
 /// line. When `holder` has no such node in its own lines, `holder` itself is named: a pick where the spec is silent,

@@ -11,7 +11,7 @@ use source_data::IndexAnswer;
 use crate::is_source_file;
 use crate::root_relative_path;
 use source_model::optional_rules;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 /// One answer per path, in order. `Indexed` when `scan_directory_with_options(root, config, ..)` lists the path, or,
 /// on a case-insensitive volume, when the path is an existing file the scan lists under another spelling (`SRC/A.rs`

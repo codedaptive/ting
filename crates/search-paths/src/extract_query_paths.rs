@@ -9,7 +9,7 @@ use super::path_pass::path_pass;
 use super::pin_state::PinState;
 use crate::QueryPathExtraction;
 use crate::QueryPathOptions;
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// Find the file paths an explore query names, resolved against `indexed_paths`, and the query without them.
 ///

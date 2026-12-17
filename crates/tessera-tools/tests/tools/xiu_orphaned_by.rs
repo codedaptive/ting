@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use ::tool_orphans::handlers::orphaned_by::answer_orphaned_by;
+use ::tool_orphans_orphaned_by::answer_orphaned_by;
 
 use crate::indexed_repo::IndexedRepo;
 use crate::xiu_b_fixture::{answer, assert_files};
@@ -20,7 +20,7 @@ fn check_orphaned(file: &str, source: &str, ids: &[&str], expected: Value) {
 
 fn zit_xiu_orphaned_parse_failed_file() {
     let repo = crate::xiu_b_fixture::repo();
-    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(repo.root())).unwrap();
     crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);
     let result = answer(&repo, answer_orphaned_by, json!({
         "symbols":["src/reach.rs::unused"], "format":"json"

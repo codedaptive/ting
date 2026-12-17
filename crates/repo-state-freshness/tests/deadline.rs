@@ -2,7 +2,7 @@ use repo_state_freshness::*;
 use shared::test_support::TempDir;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
-use store::Store;
+use store_handle::Store;
 
 #[test]
 fn changing_the_default_affects_only_future_probes_and_saturates() {

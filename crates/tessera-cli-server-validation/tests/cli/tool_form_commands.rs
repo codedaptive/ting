@@ -7,7 +7,7 @@ use crate::repo::Repo;
 use crate::cli_server::Server;
 use ::shared::PROGRAM_NAME;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{DATABASE_FILENAME};
+use ::store_location::DATABASE_FILENAME;
 use std::path::Path;
 use std::process::Command;
 

@@ -3,7 +3,7 @@
 
 use ::resolve_context_memory::MemoryContext;
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::{EdgeKind, Language, NodeKind, UnresolvedReference};
 use resolve_driver::ReferenceResolver;
 

@@ -1,4 +1,4 @@
-use index_data::units::{FileFacts, FunctionFacts};
+use shared_model::facts::{FileFacts, FunctionFacts};
 use serde_json::json;
 use shared_model::ExtractionResult;
 

@@ -1,6 +1,6 @@
 //! `accessor_tails`: where a Dart accessor declaration's name ends.
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// The text after each `<keyword> <name>` in `head` that the fork's `^[^={;]*?\b<keyword>\s+<name>` matches (its
 /// getter and setter tests, `name-matcher.ts:6272` and `:6287`): the keyword starts a word, whitespace follows it,

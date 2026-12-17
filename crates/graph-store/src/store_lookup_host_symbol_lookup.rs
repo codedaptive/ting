@@ -1,6 +1,6 @@
 //! `SymbolLookupHost` for `StoreLookupHost`.
 
-use ::shared::Node;
+use ::shared_model::Node;
 use graph_reader::GraphReader;
 use graph_lookup::SymbolLookupHost;
 use search_reader::SearchReader;

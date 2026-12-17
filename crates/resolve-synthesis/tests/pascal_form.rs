@@ -1,12 +1,13 @@
 //! The registered Pascal synthesis pass links a unit to its form and leaves an orphan alone.
 
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use resolve_synthesis::synth_passes;
 use resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
-use shared::{EdgeKind, FileRecord, Language, NodeKind};
+use shared_model::{EdgeKind, FileRecord, Language, NodeKind};
 
 // Fork callback-synthesizer.ts:3666-3688, 5371.
 #[test]

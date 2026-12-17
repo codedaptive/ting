@@ -4,12 +4,13 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
-use ::extract::extract_language_source;
+use ::extract_language::extract_language_source;
 use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
-use ::shared::{Edge, FileRecord, NodeKind};
-use ::store::location::DATABASE_FILENAME;
-use ::store::{Store, StoreBatch};
+use ::shared_model::{Edge, FileRecord, NodeKind};
+use ::store_location::DATABASE_FILENAME;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 use resolve_synthesis::synthesize_store;
 /// A temp folder holding `root/` and `index/` with the store's database file (`DATABASE_FILENAME`), removed on drop.
@@ -30,7 +31,7 @@ fn temp_dir() -> TempDir {
     TempDir(dir)
 }
 
-fn record(path: &str, content: &str, extraction: &::shared::ExtractionResult) -> FileRecord {
+fn record(path: &str, content: &str, extraction: &::shared_model::ExtractionResult) -> FileRecord {
     FileRecord {
         path: path.into(),
         content_hash: format!("{:x}", content.len()),

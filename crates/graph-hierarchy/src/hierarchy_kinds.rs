@@ -1,6 +1,6 @@
 //! `HIERARCHY_KINDS`: the node kinds that can sit in a type hierarchy.
 
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 /// Kinds that can have supertypes or subtypes. `type_alias` is in on purpose: TypeScript's `interface A extends B`
 /// and Rust's associated types both land there, and an alias with subtypes is a real hierarchy. `enum` is in for

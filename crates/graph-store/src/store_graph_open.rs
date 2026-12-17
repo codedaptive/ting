@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use ::store::Store;
-use ::store::StoreError;
+use ::store_handle::Store;
+use ::store_kit::StoreError;
 
 use super::store_graph::StoreGraph;
 

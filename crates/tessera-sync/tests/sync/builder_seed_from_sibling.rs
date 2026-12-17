@@ -1,7 +1,7 @@
 //! Sync integration tests for seeding from a sibling worktree.
 
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use serde_json::json;
 use ::store_location::{database_path, index_dir, is_initialized};
 use ::store_schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
@@ -43,7 +43,7 @@ fn abandoned(root: &Path) {
     store.set_metadata(::index_status::INDEX_STATE_KEY, "indexing", 1).unwrap();
     store.set_metadata("fixture", "abandoned", 1).unwrap();
     store.close().unwrap();
-    let lock = ::host_lock::writer::writer_pid_path(root, ::host_lock::writer::REBUILD_LOCK_FILE);
+    let lock = ::host_lock_index::writer_pid_path(root, ::host_lock_rebuild::REBUILD_LOCK_FILE);
     std::fs::write(lock, json!({ "pid": ::shared::test_pids::dead_pid(), "mode": "rebuild" }).to_string()).unwrap();
 }
 

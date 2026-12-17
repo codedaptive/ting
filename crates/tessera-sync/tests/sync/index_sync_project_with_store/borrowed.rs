@@ -94,7 +94,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let full = ChangeSet { full_rescan: true, ..ChangeSet::default() };
         let first = sync_project_with_store(&root.path, &store, &mut search, &full, &options, &mut |_| {}, None).unwrap();
         assert_eq!(first.added, ["page.tmpl"]);
-        assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, ::shared::Language::Typescript);
+        assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, ::shared_model::Language::Typescript);
         assert!(store.file_by_path("a.rs").unwrap().is_none());
         let previous = fs::metadata(&config).unwrap().modified().unwrap();
         fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();
@@ -109,11 +109,11 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         assert!(!store.nodes_by_name("edited").unwrap().is_empty());
         assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 77);
         assert!(matches!(next.extraction.resolution, ::index_types::ResolutionOutcome::NotRun { .. }));
-        let empty = IndexOptions { scan: Some(::source_data::ScanConfig::default()), ..options.clone() };
+        let empty = IndexOptions { scan: Some(::shared_model::ScanConfig::default()), ..options.clone() };
         let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &empty, &mut |_| {}, None).unwrap();
         assert_eq!(explicit.removed, ["page.tmpl"], "an empty override discards the root's extension map");
         let excluding = IndexOptions {
-            scan: Some(::source_data::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
+            scan: Some(::shared_model::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
             ..options.clone()
         };
         let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &excluding, &mut |_| {}, None).unwrap();

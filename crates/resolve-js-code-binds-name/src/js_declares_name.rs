@@ -5,9 +5,7 @@
 
 use resolve_framework_object_literal::skip_js_space;
 
-fn is_word_byte(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_'
-}
+use shared_text::is_word_byte;
 
 /// Whether `text` declares `name` with a plain `const`, `let` or `var`: never a destructuring (`const { name } =`),
 /// and never the first of several names (`let name, other`), whose `,` the fork's second look-ahead refuses.

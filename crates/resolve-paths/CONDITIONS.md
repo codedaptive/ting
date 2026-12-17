@@ -22,3 +22,6 @@
 - A local from import binds its indexed module → tests/python_units.rs::python_imports_and_folders
 - Absolute standard library imports give no missing sites → tests/python_units.rs::python_imports_and_folders
 - An unresolved project import keeps its site → tests/python_units.rs::python_imports_and_folders
+- units uses the root crate for a nested Python file → tests/workspace_unit.rs::projection_matches_workspace_owners
+- units honors a deeper workspace package and its declared name → tests/workspace_unit.rs::projection_matches_workspace_owners
+- Unsupported packages can be selected by folder or name → tests/workspace_unit.rs::projection_matches_workspace_owners

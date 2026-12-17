@@ -2,7 +2,7 @@
 //! revisions, and how many revisions lie on either side of two. Expected answers come from plain git on the same
 //! fixture (`init_repo`: README.md and src/deep/sub/leaf.ts) or are written out by hand.
 
-use shared::test_repo::{git, init_repo, TempDir};
+use shared::{test_repo::{git, init_repo}, test_support::TempDir};
 use ccvcslib::{ChangeKind, ChangedPath, GitVcs, Revision, Vcs, VcsError};
 
 use shared::test_repo::{commit_all, git_out};

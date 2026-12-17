@@ -8,5 +8,5 @@ publish.workspace = true
 kind = "pure"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 shared-model = { path = "../shared-model" }
-search-text = { path = "../search-text" }

@@ -8,6 +8,3 @@ mod rust_byte_column;
 pub use is_js_word_char::is_js_word_char;
 pub use is_plain_identifier::is_plain_identifier;
 pub use rust_byte_column::rust_byte_column;
-mod is_ascii_identifier;
-pub use is_ascii_identifier::is_ascii_identifier;
-pub use is_ascii_identifier::is_word_byte;

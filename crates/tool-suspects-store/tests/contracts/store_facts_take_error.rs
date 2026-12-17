@@ -1,6 +1,6 @@
 use project_fake::Observed as FakeReads;
 use resolve_context_memory::MemoryContext;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_suspects_rank::SuspectFacts;
 use tool_suspects_store::StoreFacts;
 

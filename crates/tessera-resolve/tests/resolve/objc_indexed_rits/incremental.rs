@@ -4,9 +4,9 @@ use super::indexed_repo::IndexedRepo;
 use ::index_project::sync_project_with_store;
 use ::index_types::IndexOptions;
 use ::shared_model::{EdgeKind, NodeKind, ReferenceKind};
-use ::store::location::database_path;
-use ::store::Store;
-use ::watcher::ChangeSet;
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::watcher_bursts::ChangeSet;
 
 #[test]
 fn rit_objc_indexed_incremental_sync_resolves_member_type_when_its_header_is_added() {

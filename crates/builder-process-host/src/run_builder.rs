@@ -44,7 +44,7 @@ where
     // what the files and folders created later under it rely on, the registry folders among them.
     // A folder that already exists keeps its mode or ACL.
     #[cfg(windows)]
-    let made = host_lock::owner_only::create_owner_only_dir_all(&state_dir);
+    let made = ccsrv_lock::owner_only::create_owner_only_dir_all(&state_dir);
     #[cfg(not(windows))]
     let made = {
         let mut dir_builder = std::fs::DirBuilder::new();

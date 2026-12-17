@@ -2,8 +2,8 @@
 
 use super::exported_nodes::exported_nodes;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// The guess for a module whose statement names no node: its component, else its first exported function or class;
 /// in a JS-family file never a member of an object, which `exported_nodes` leaves out.

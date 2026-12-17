@@ -2,11 +2,11 @@
 //! taken over verified live names only, in order.
 
 use ::shared::test_support::TempDir;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::store::location::database_path;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 use ::tool_support_project::open_indexed_project;
 
 use crate::search_index::sym;

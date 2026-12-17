@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use ::index::{index_repo, IndexOptions, IndexResult, NoSearchSink};
 use ::shared::{test_support::TempDir, Edge, EdgeKind, Node, NodeKind};
-use ::store::Store;
+use ::store_handle::Store;
 
 pub(super) struct Indexed {
     pub store: Store,

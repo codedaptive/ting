@@ -23,9 +23,12 @@ pub fn parse_check(
     path: &str,
     content: &str,
     overrides: Option<&HashMap<String, Language>>,
-    root_dir: Option<&Path>,
+    root_dir: Option<(&Path, &dyn source_api::SourceLanguage)>,
 ) -> ParseCheckAnswer {
-    let language = ::source_files::detect_language(path, Some(content), overrides, root_dir);
+    let language = match root_dir {
+        Some((root, source)) => source.detect_language(root, path, Some(content), overrides),
+        None => source_model::detect_language(path, Some(content), overrides),
+    };
     match parse_input(path, content, language) {
         Ok((grammar, text, encoding)) => check_parse(grammar, &text, encoding),
         Err(reason) => ParseCheckAnswer::Unsupported(reason),

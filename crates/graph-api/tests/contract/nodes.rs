@@ -1,5 +1,6 @@
 use super::fixtures::*;
-use crate::{CatalogNode, CatalogReads, FileWrites, NameSubstringMatch, NameSubstringOptions, NodeReads, StoreBatch};
+use graph_data::{CatalogNode, NameSubstringMatch, NameSubstringOptions, StoreBatch};
+use crate::{CatalogReads, FileWrites, NodeReads};
 use shared_model::{Language, Node, NodeKind};
 
 /// Check exact lookups, set membership, ordering, case and name patterns.

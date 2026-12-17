@@ -7,7 +7,7 @@ use regex::Regex;
 use crate::conditional_loader::conditional_loader;
 use resolve_react_bindings::function_parts;
 use resolve_react_bindings::js_regex;
-use resolve_react_bindings::js_trim;
+use shared_text::trim_js_whitespace as js_trim;
 use resolve_framework_object_literal::match_bracket;
 use resolve_react_bindings::object_entries;
 use resolve_react_bindings::top_level_items;

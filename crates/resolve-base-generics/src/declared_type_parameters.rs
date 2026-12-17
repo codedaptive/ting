@@ -10,9 +10,9 @@ use super::declared_parameters::DeclaredParameters;
 use super::type_parameter_memo::TypeParameterMemo;
 use resolve_base_model::context::file_lines;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn read(node: &Node, ctx: &dyn ResolutionContext) -> DeclaredParameters {
     let mut names = DeclaredParameters::new();

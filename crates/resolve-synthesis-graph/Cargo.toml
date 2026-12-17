@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+resolve-read-errors = { path = "../resolve-read-errors" }
 graph-synthesis = { path = "../graph-synthesis" }
 resolve-base-model = { path = "../resolve-base-model" }
 graph-api = { path = "../graph-api" }
@@ -12,8 +16,9 @@ shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
+graph-data = { path = "../graph-data" }
 resolve-synthesis-graph = { path = ".", features = ["contracts"] }
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 graph-memory = { path = "../graph-memory" }
 
 [features]

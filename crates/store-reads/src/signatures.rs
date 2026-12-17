@@ -1,5 +1,5 @@
 use persistence_kit::{Column, StoragePredicate, TypedValue};
-use shared::{Language, Node, NodeKind};
+use shared_model::{Language, Node, NodeKind};
 use store_connection::Database;
 use store_kit::StoreError;
 use store_query::{ascending, query_mapped};

@@ -13,7 +13,7 @@ use crate::ResolutionWriter;
 /// resolver (sequential batches, and every write), the pool while it lives, and what adaptive engagement measures.
 pub(crate) struct ParallelRun<'r, 'scope> {
     pub(crate) store: &'r ResolutionWriter<'r>,
-    pub(crate) idle: &'r dyn Fn() -> Result<(), graph_api::GraphError>,
+    pub(crate) idle: &'r dyn Fn() -> Result<(), graph_data::GraphError>,
     pub(crate) ctx: &'r StoreContext<'r>,
     pub(crate) resolver: &'r ReferenceResolver<'r>,
     pub(crate) options: ParallelResolve,

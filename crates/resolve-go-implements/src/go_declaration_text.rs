@@ -2,7 +2,7 @@
 //! callback-synthesizer.ts:1024-1028, `goDeclarationText`).
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The node's first line and the two after it, for a list that wraps, joined by `\n` (fewer at the end of the
 /// file); empty when the file cannot be read. Lines are 1-indexed.

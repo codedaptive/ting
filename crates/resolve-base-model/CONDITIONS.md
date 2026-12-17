@@ -24,10 +24,6 @@ The shared ResolutionContext checks in tests/checks/mod.rs run against the store
 - same_ranking_language accepts identical languages → tests/cases/same_ranking_language.rs::zut_cpp_ranking_language_truth_table
 - C, C++ and Objective-C rank together symmetrically → tests/cases/same_ranking_language.rs::zut_cpp_ranking_language_truth_table
 - Other cross-language pairs stay separate → tests/cases/same_ranking_language.rs::zut_cpp_ranking_language_truth_table
-- ReadErrors::keep returns a successful value → tests/reads.rs::reads_keep_the_first_failure_until_taken
-- A failed read yields its type default → tests/reads.rs::reads_keep_the_first_failure_until_taken
-- Later errors and successes leave the first failure intact → tests/reads.rs::reads_keep_the_first_failure_until_taken
-- take clears the failure and permits another → tests/reads.rs::reads_keep_the_first_failure_until_taken
 - ResolvedBy::as_str keeps the eight metadata spellings → tests/reads.rs::names_keep_their_metadata_spelling
 - split_lines preserves empty lines and strips one trailing carriage return → tests/reads.rs::lines_and_stems_preserve_empty_and_non_ascii_parts
 - stem_index groups Unicode case variants across path separators in input order → tests/reads.rs::lines_and_stems_preserve_empty_and_non_ascii_parts
@@ -45,7 +41,6 @@ The shared ResolutionContext checks in tests/checks/mod.rs run against the store
 - ResolvedRef::new retains source row, target and strategy → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - Zero, intermediate and unit confidence are preserved → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
 - A new resolution has no overrides, metadata, name-only flag or other targets → tests/reads.rs::new_resolution_preserves_inputs_and_starts_without_overrides
-- node starts without a signature and spans ten lines past the start → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - declared selects the requested file among repeated names → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
 - A missing declaration identifies the broken fixture → tests/reads.rs::absent_fixture_declaration
 - source_ref uses one-based lines and zero-based byte columns at the first occurrence → tests/reads.rs::fixture_source_positions_and_declarations_are_file_specific
@@ -57,3 +52,5 @@ The shared ResolutionContext checks in tests/checks/mod.rs run against the store
 - resolve_via_import selects the exported declaration over a namesake at 0.9 → contract::import_strategy
 - An import preserves the reference and identifies its strategy → contract::import_strategy
 - Missing exports return no import resolution → contract::import_strategy
+- is_callable accepts functions and methods: tests/callable.rs::call_targets
+- is_callable excludes classes and data members: tests/callable.rs::call_targets

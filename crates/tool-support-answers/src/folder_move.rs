@@ -17,7 +17,7 @@ pub fn folder_move(
     copied_in: Option<bool>,
 ) -> Option<RevisionMove> {
     let marked = copied_in.unwrap_or_else(|| {
-        !matches!(project.graph().copied_in(), Ok(false) | Err(graph_api::GraphError::StaleLayer { .. }))
+        !matches!(project.graph().copied_in(), Ok(false) | Err(graph_data::GraphError::StaleLayer { .. }))
     });
     if marked || !project.sources().exists(project.root()) {
         return None;

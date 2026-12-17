@@ -3,10 +3,10 @@
 
 use search_api::SearchRead;
 use ::search_sidecar::search_sidecar_path;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::store::location::DATABASE_FILENAME;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::store_location::DATABASE_FILENAME;
 use graph_data::DEFAULT_INDEX_DIR;
 
 use ::tool_support_project::test_project::{file_record, node, TestProject};

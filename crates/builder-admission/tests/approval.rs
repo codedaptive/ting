@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use builder_admission::{admit_cold_build, ColdBuildRefusal};
 
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ccvcslib::Vcs;
 use vcs_fake::Repository;
 

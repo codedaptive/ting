@@ -7,7 +7,7 @@ use resolve_base_paths_import::resolve_import_path;
 use crate::fixtures::project;
 use resolve_context_memory::MemoryContext;
 use resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 fn resolve(import: &str, from: &str, language: Language, ctx: &MemoryContext) -> Option<String> {
     resolve_import_path(import, from, language, ctx, &ProjectConfig::default())

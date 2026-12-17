@@ -1,10 +1,10 @@
 //! Asking the running server to let go of one project.
 
-use ::host_lock::control::ReleaseOutcome;
-use crate::daemon::ServerPaths;
+use ::host_lock_rebuild::control::ReleaseOutcome;
+use ccsrv_daemon::ServerPaths;
 use crate::local_ipc::LocalStream;
-use crate::proxy::read_server_hello;
-use crate::proxy::server_candidates;
+use ccsrv_relay::read_server_hello;
+use ccsrv_relay::server_candidates;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
@@ -33,7 +33,7 @@ fn release_over(socket: &Path, root: &Path, timeout: Duration) -> ReleaseOutcome
     let Ok(mut stream) = LocalStream::connect(socket) else {
         return ReleaseOutcome::NoServer;
     };
-    match read_server_hello(&mut stream, timeout) {
+    match read_server_hello(&server_host_proxy::daemon::TING, &mut stream, timeout) {
         Some(hello) if hello.protocol == 1 => {}
         _ => return ReleaseOutcome::Failed,
     }

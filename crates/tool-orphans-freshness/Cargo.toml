@@ -8,10 +8,10 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+source-hash = { path = "../source-hash" }
 graph-data = { path = "../graph-data" }
 shared = { path = "../shared" }
 source-api = { path = "../source-api" }
-source-model = { path = "../source-model" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-support-diff = { path = "../tool-support-diff" }
 

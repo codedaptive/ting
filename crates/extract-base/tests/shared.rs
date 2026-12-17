@@ -1,7 +1,6 @@
 use extract_base::c_family::{c_include_import, c_type_alias_kind};
 use extract_base::components::{component_name, component_node};
 use extract_base::cpp_methods::normalize_cpp_return_type;
-use extract_base::text::js_trimmed;
 use extract_base_context::ImportHookOutcome;
 use extract_base_positions::WalkSource;
 use shared_model::{Language, NodeKind};
@@ -61,13 +60,6 @@ fn component_spans_cover_the_last_line_even_when_empty() {
         assert_eq!(node.qualified_name, "x/App.vue::App");
         assert_eq!((node.is_exported, node.updated_at), (Some(true), 17));
     }
-}
-
-#[test]
-fn trimming_includes_bom_and_preserves_next_line() {
-    assert_eq!(js_trimmed("\u{feff} x\u{2003}"), "x");
-    assert_eq!(js_trimmed("\u{85}x\u{85}"), "\u{85}x\u{85}");
-    assert_eq!(js_trimmed(" \r\n"), "");
 }
 
 #[test]

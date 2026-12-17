@@ -10,16 +10,17 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
-use ::extract::{extract_file, extract_language_source};
+use ::extract_base::kernel_parse::extract_file;
+use ::extract_language::extract_language_source;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
 use ::resolve_store_driver::resolve_store_references;
 use ::resolve_store_results::StoreResolution;
 use ::shared_model::Edge;
 use ::shared_model::FileRecord;
-use ::store::location::DATABASE_FILENAME;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::store_location::DATABASE_FILENAME;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 /// What a store run left: every stored edge, the nodes extraction made, and the run's counts.
 pub struct StoreIndex {

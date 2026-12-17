@@ -8,7 +8,7 @@ use std::path::Path;
 
 use ::source_files::scan_directory;
 use ::source_files::scan_directory_with_options;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 use ::source_data::ScanSkipStats;
 
 use crate::scan_stats_support::{

@@ -1,6 +1,6 @@
 use tool_protocol::Projects;
 use super::opener::{counting_opener, counting_opener_in, Counts};
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use server_core_projects::projects::OpenProjects;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{mpsc, Arc, Mutex};

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::git_changed_paths::git_changed_paths;
 use crate::git_index_snapshot::GitIndexSnapshot;
-use crate::indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use crate::indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
 use ccvcslib::Vcs;
 

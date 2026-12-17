@@ -56,8 +56,8 @@ fn rit_the_answer_lists_the_callers_of_its_entry_symbols_as_locations_only() {
         GraphTraverser::new(project.reader()).get_callers(&target.id, 1).into_iter().map(|hit| hit.node.kind).collect::<Vec<_>>()
     });
     assert_eq!(caller_kinds.len(), 2);
-    assert!(caller_kinds.contains(&::shared::NodeKind::File));
-    assert!(caller_kinds.contains(&::shared::NodeKind::Function));
+    assert!(caller_kinds.contains(&::shared_model::NodeKind::File));
+    assert!(caller_kinds.contains(&::shared_model::NodeKind::Function));
     let t = explore(&repo, json!({"query": "alphaFlow"}));
     assert!(
         t.contains("**Blast radius — what depends on these (update/verify before editing)**"),

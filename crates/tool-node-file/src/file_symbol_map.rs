@@ -1,6 +1,6 @@
 //! `file_symbol_map`: a file's symbols as a list.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// How many symbols the map lists before `+N more`.
 const LISTED: usize = 200;

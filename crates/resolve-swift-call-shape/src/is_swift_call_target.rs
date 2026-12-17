@@ -24,7 +24,7 @@ fn typed_property(
     ctx: &dyn ResolutionContext,
 ) -> Option<String> {
     let name = receiver.strip_prefix("self.").unwrap_or(receiver);
-    let plain = resolve_base_text::is_ascii_identifier(name);
+    let plain = shared_text::is_ascii_identifier(name);
     if !plain {
         return None;
     }

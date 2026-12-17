@@ -1,7 +1,7 @@
 //! A VB.NET receiver as the resolver reads it (4fdda779 tree-sitter.ts:6990-7038, vbReceiverPath).
 
 use super::{is_vb_split_new, vb_with_target};
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;
 

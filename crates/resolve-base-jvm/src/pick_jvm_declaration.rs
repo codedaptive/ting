@@ -5,7 +5,7 @@ use super::kmp_build_target::kmp_build_target;
 use super::kmp_source_set::kmp_source_set;
 use super::pick_closest_jvm_candidate::pick_closest_jvm_candidate;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::{Language, Node};
+use ::shared_model::{Language, Node};
 
 /// Kotlin Multiplatform targets that build for the JVM (fork `KMP_JVM_TARGET`, `import-resolver.ts:2761`).
 const KMP_JVM_TARGETS: [&str; 3] = ["android", "jvm", "desktop"];

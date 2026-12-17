@@ -1,8 +1,9 @@
 use super::fixtures::*;
 use crate::{
-    CatalogReads, FailedParseCountAt, FileWrites, IndexLayer, LayerDepth, LayerStamps, LayeredRowIds, ReferenceReads,
-    StoreBatch,
+    CatalogReads, FailedParseCountAt, FileWrites, IndexLayer, LayerDepth, LayerStamps, LayeredRowIds,
+    ReferenceReads,
 };
+use graph_data::StoreBatch;
 use std::collections::BTreeMap;
 
 /// Check that commits, content changes and file times are distinct.

@@ -4,6 +4,7 @@ The public error conversions are checked in [store-graph-adapter](../store-graph
 and the SQLite reader and pin cases in [store](../store/CONDITIONS.md).
 
 - kit_storage opens a new UTF-8 path → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
+- kit_storage sets a 256 MiB SQLite page cache → tests/connection.rs::key_refusal_needs_a_readable_nonempty_file
 - kit_storage rejects non-UTF-8 paths on Unix before opening → tests/connection.rs::invalid_paths_fail_before_opening
 - kit_storage preserves a corrupt database error → ../store-connection/tests/access.rs::zit_a_store_with_a_corrupt_first_page_is_unreadable
 - kit_error keeps ordinary driver errors → tests/connection.rs::driver_categories

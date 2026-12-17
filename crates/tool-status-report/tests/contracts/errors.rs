@@ -6,7 +6,7 @@ use tool_protocol::ProjectHandle;
 #[test]
 fn a_store_error_is_a_tool_failure_without_an_index_footer() {
     let repo = FakeProject::new("/project");
-    repo.record_error(graph_api::GraphError::InvalidRow("column indexed_at".into()));
+    repo.record_error(graph_data::GraphError::InvalidRow("column indexed_at".into()));
     let result = handle_status(&repo, &Default::default(), None);
     let text = &result.content[0].text;
     assert!(result.is_error && text.contains("column indexed_at"), "{text}");
@@ -15,7 +15,7 @@ fn a_store_error_is_a_tool_failure_without_an_index_footer() {
 
 #[test]
 fn successful_status_ends_with_the_read_index_state() {
-    let repo = FakeProject::with_rows("/project", &graph_api::StoreBatch {
+    let repo = FakeProject::with_rows("/project", &graph_data::StoreBatch {
         files: &[project_fake::record("a.rs", Language::Rust, "", 1)], ..Default::default()
     }).unwrap();
     let result = handle_status(&repo, &Default::default(), None);

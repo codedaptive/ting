@@ -1,6 +1,6 @@
 //! `group_definitions`: one group per definition, optionally narrowed to a file.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::definition_groups::DefinitionGroups;
 

@@ -1,6 +1,7 @@
 //! `is_test_code`: whether a node is test code; the fork's test-code.ts `isTestCode` (4fdda779).
 
-use ::shared::{is_test_file, Language, Node};
+use ::shared_files::is_test_file;
+use ::shared_model::{Language, Node};
 
 use super::in_cfg_test_module::in_cfg_test_module;
 use super::is_test_scope::is_test_scope;

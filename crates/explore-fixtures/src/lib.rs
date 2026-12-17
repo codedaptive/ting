@@ -41,7 +41,7 @@ pub fn indexed_source<'a>(node: &'a Node, source: &'a str) -> IndexedSource<'a> 
     std::fs::write(&path, source).unwrap();
     let record = FileRecord {
         path: node.file_path.clone(),
-        content_hash: source_model::hash_content(source),
+        content_hash: source_hash::hash_content(source),
         language: node.language,
         size: source.len() as u64,
         modified_at: 1000,

@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use super::{
     python_line_bindings, python_main_block_lines, python_member_lines, python_own_lines,

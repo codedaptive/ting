@@ -2,7 +2,7 @@
 //! `objcExtractor` has no hook for it.
 
 use super::ObjcExtractor;
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use extract_base_context::MetadataHooks;
 use extract_base_positions::WalkSource;
 use extract_base::c_family::is_const_declaration;

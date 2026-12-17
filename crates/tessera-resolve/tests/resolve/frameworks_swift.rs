@@ -6,7 +6,7 @@
 //! Not ported: the viewer's entry-point and ui-server assertions, which are not resolution. SwiftUI and UIKit use the
 //! trait's empty extraction result; their kernel nodes need no framework duplicates.
 
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::resolve_context_memory::MemoryContext;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_frameworks::FrameworkRegistry;

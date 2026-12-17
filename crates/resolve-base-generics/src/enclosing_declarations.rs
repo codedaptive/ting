@@ -1,8 +1,8 @@
 //! `enclosing_declarations`: the declarations around a line.
 
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// The declarations that can carry type parameters.
 const DECLARATION_KINDS: [NodeKind; 11] = [

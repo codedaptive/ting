@@ -4,10 +4,13 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-base-text = { path = "../resolve-base-text" }
 resolve-go-declarations = { path = "../resolve-go-declarations" }
 resolve-go-memo = { path = "../resolve-go-memo" }
 resolve-go-packages = { path = "../resolve-go-packages" }
@@ -23,5 +26,6 @@ resolve-syntax = { path = "../resolve-syntax" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }

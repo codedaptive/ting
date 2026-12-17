@@ -4,7 +4,7 @@ use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_paths_import::resolve_import_path;
 use ::resolve_base_config::ProjectConfig;
 use ::resolve_base_model::types::ImportMapping;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use crate::language_for_jsx_file::language_for_jsx_file;
 

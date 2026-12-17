@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use resolve_base_cache::cached_regex::cached_regex;
 use resolve_base_model::context::ResolutionContext;
 use shared_model::Node;
-use ::strip_comments::strip_comments::strip_comments_for_regex;
-use ::strip_comments::strip_comments::CommentLang;
+use ::strip_comments_languages::strip_comments_for_regex;
+use ::strip_comments_languages::CommentLang;
 
 use crate::python_bases::python_bases;
 

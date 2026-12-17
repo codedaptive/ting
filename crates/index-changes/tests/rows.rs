@@ -1,4 +1,5 @@
-use graph_api::{FileReads, FileWrites, GraphError, IndexLayer, StoreBatch};
+use graph_api::{FileReads, FileWrites, IndexLayer};
+use graph_data::{GraphError, StoreBatch};
 use graph_memory::MemoryGraph;
 use index_changes::{heal_zero_node_rows, never_parsed, refresh_stats};
 use shared_model::{ExtractionError, FileRecord, Language, Severity};

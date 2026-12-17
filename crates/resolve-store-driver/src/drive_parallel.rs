@@ -11,7 +11,7 @@ use resolve_driver::ReferenceResolver;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
 use crate::ResolutionWriter;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Resolve batches of at least `fan_out_from` references on the pool supplied by `start(scope, workers)`.
 ///

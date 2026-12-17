@@ -1,4 +1,4 @@
-use server_host_proxy::daemon::ServerLock;
+use ccsrv_daemon::ServerLock;
 use server_host_launch::control::{judge_lock_holder, LockHolder};
 
 const NOW: u64 = 1_000_000;

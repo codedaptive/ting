@@ -3,7 +3,7 @@
 use super::{StoreFacts, SuspectFacts};
 use shared_model::{Language, NodeKind};
 use std::cell::RefCell;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 impl SuspectFacts for StoreFacts<'_> {
     /// Resolve's standard-method names for the language; a language name that does not parse has none.

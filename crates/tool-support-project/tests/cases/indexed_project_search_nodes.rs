@@ -4,7 +4,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use search_sidecar::search_sidecar_path;
-use shared::{Language, Node, NodeKind};
+use shared_model::{Language, Node, NodeKind};
 
 use crate::indexed_project_deprioritized_paths::deprioritized_loss;
 use crate::test_project::{file_record, node, TestProject};
@@ -42,7 +42,7 @@ fn without_a_readable_sidecar_the_search_still_answers_by_name() {
     let project = TestProject::with_rows("search-nodes-bad", &rows(), &[], &files, false);
     std::fs::write(
         search_sidecar_path(
-            &project.root().join(graph_data::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME),
+            &project.root().join(graph_data::DEFAULT_INDEX_DIR).join(::store_location::DATABASE_FILENAME),
         ),
         b"not sqlite",
     )

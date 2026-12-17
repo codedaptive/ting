@@ -6,11 +6,11 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 use resolve_base_paths::{dir_of, join_path};
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 impl JsImportResolver {
     /// `import * as ns from './x'` (namespace) and `import x from './x'` (default): the dependency is on the MODULE FILE.

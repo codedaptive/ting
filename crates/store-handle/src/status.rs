@@ -1,7 +1,7 @@
 use crate::Store;
 use graph_api::{FailedReferenceReads, IndexStatusReads};
 use graph_data::{GraphError, IndexCompletion};
-use shared::{Node, UnresolvedReference};
+use shared_model::{Node, UnresolvedReference};
 
 impl IndexStatusReads for Store {
     fn db_size_bytes(&self) -> u64 {

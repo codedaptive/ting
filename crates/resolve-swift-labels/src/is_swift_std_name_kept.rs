@@ -1,7 +1,7 @@
 //! `is_swift_std_name_kept`: is a standard-library method name on an untyped Swift receiver the project's own?
 
 use resolve_receiver_words::owner_name;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_swift_call_shape::swift_decl_of;
 use crate::call_site_text;
 use crate::swift_call_fits_labels;

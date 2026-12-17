@@ -8,8 +8,8 @@ use cli_botlink_operations::BotTransport;
 use super::http_session::HttpSession;
 use ::cli_support_server::ServeEnv;
 use ::server_core_wire::protocol::PROTOCOL_VERSION;
-use ::server_host_transport::http::find_header;
-use ::server_host_transport::http::HttpResponse;
+use ::ccsrv_mcp::find_header;
+use ::ccsrv_mcp::HttpResponse;
 use serde_json::{json, Value};
 use std::path::Path;
 

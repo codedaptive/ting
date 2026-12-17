@@ -5,7 +5,7 @@ use crate::parallel_run::ParallelRun;
 use crate::persist_resolved::persist_resolved;
 use resolve_resolver_pool::BatchInFlight;
 use ::shared_model::UnresolvedReference;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// Writes `resolved`, the pool's output for `batch`, with `persist_resolved` and gives the node ids whose

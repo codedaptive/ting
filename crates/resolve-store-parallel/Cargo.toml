@@ -4,8 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
-graph-api = { path = "../graph-api" }
+graph-data = { path = "../graph-data" }
+store-handle = { path = "../store-handle" }
 resolve-base-store = { path = "../resolve-base-store" }
 resolve-base-resolver = { path = "../resolve-base-resolver" }
 resolve-chunk-queue = { path = "../resolve-chunk-queue" }
@@ -14,9 +18,9 @@ resolve-resolver-pool = { path = "../resolve-resolver-pool" }
 resolve-store-driver = { path = "../resolve-store-driver" }
 resolve-store-results = { path = "../resolve-store-results" }
 shared-model = { path = "../shared-model" }
-store = { path = "../store" }
 
 [dev-dependencies]
+store-location = { path = "../store-location" }
 graph-api = { path = "../graph-api", features = ["contracts"] }
 resolve-test-project = { path = "../resolve-test-project" }
 rusqlite.workspace = true

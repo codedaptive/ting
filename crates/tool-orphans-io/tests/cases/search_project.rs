@@ -5,7 +5,7 @@ mod integration {
     use tool_orphans_model::TextHit;
     use shared::test_support::TempDir;
     use shared_model::{FileRecord, Language};
-    use graph_api::StoreBatch;
+    use graph_data::StoreBatch;
     use project_fake::FakeProject;
 
     fn record(path: &str) -> FileRecord {

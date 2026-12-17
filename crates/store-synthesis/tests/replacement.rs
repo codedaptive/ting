@@ -1,5 +1,6 @@
 use graph_data::StoreBatch;
-use shared::{test_support::TempDir, Edge, EdgeKind, FileRecord, Language};
+use shared::test_support::TempDir;
+use shared_model::{Edge, EdgeKind, FileRecord, Language};
 use store_connection::Database;
 use store_kit::StoreError;
 use store_synthesis::{has_synthesized_edges_touching_file, replace_synthesized_edges, was_synthesis_input};

@@ -2,7 +2,7 @@
 
 use crate::overlay_error::OverlayError;
 use crate::overlay_build_key::FOLD_IN_KEY;
-use index_git::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::graph_data::status::INDEX_INCOMPLETE_KEY;
 use graph_api::OverlayBase;
 

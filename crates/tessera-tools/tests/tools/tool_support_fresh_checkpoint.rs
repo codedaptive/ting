@@ -1,4 +1,4 @@
-use ::tool_support::checkpoint::fresh_checkpoint;
+use ::tool_support_checkpoint::fresh_checkpoint;
 use ::tool_support_project::test_project::TestProject;
 use ::tool_protocol::FreshSyncError;
 
@@ -36,11 +36,11 @@ mod integration {
         for (name, finish_then_begin) in [("incomplete", true), ("unrecorded", false)] {
             let repo = ::shared::test_support::TempDir::new(&format!("fresh-checkpoint-{name}"));
             std::fs::write(repo.join("indexed.rs"), "fn alpha() {}\n").unwrap();
-            let store = ::store::Store::open_writer(&::store::location::database_path(&repo.path)).unwrap();
-            let files = [::shared::FileRecord {
+            let store = ::store_handle::Store::open_writer(&::store_location::database_path(&repo.path)).unwrap();
+            let files = [::shared_model::FileRecord {
                 path: "indexed.rs".into(),
                 content_hash: "960b7ddc8ead20ef925e0e6ceedba3fcc8a872cf3e7c6b354620455014dd487a".into(),
-                language: ::shared::Language::Rust,
+                language: ::shared_model::Language::Rust,
                 size: 14,
                 modified_at: 1,
                 indexed_at: 1,
@@ -48,7 +48,7 @@ mod integration {
                 errors: None,
                 generated: Some(false),
             }];
-            let batch = ::store::StoreBatch { files: &files, ..::store::StoreBatch::default() };
+            let batch = ::graph_data::StoreBatch { files: &files, ..::graph_data::StoreBatch::default() };
             if finish_then_begin {
                 store.finish_index_job(&batch, &[], 1).unwrap();
                 store.begin_index_job(2).unwrap();

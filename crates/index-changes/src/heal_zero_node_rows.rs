@@ -1,7 +1,8 @@
 //! `heal_zero_node_rows`: drop wiped records so a sync can extract them again.
 
 use shared_model::FILE_LEVEL_LANGUAGES;
-use graph_api::{FileReads, FileWrites, GraphError};
+use graph_api::{FileReads, FileWrites};
+use graph_data::GraphError;
 
 /// The fork's `healZeroNodeRows` (`4fdda779`, `src/extraction/index.ts`:3293-3316): even an empty file in a
 /// symbol-bearing language keeps a file node, so an error-free zero-node record is a wiped parse. Its matching

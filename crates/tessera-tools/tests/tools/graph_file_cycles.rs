@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 
 use ::graph_queries::GraphQueryManager;
 use ::graph_reader::GraphReader;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 use crate::indexed_repo::IndexedRepo;
 

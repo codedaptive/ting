@@ -39,7 +39,7 @@ fn site_node<'a>(
     };
     let col = match column {
         Some(c) => usize::try_from(c).map_err(|e| e.to_string())?,
-        None => text.char_indices().find(|(_, c)| !::search::search::is_js_whitespace(*c)).map_or(0, |(i, _)| i),
+        None => text.char_indices().find(|(_, c)| !::shared_text::is_js_whitespace(*c)).map_or(0, |(i, _)| i),
     };
     let point = Point { row, column: col };
     let Some(mut node) = root.descendant_for_point_range(point, point) else {

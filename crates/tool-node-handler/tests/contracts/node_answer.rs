@@ -1,6 +1,6 @@
 use ::tool_protocol::FreshSync;
 use project_fake::session::{restore_source, RecordingSync};
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 use ::project_fake::test_graph::{source_project, symbol};
 use serde_json::{json, Map, Value};
 use std::cell::RefCell;

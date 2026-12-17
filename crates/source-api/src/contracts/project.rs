@@ -1,5 +1,6 @@
 use crate::{SourceIgnore, SourceRead, SourceRepositories, SourceSettings, SourceSettingsWrite};
-use source_data::{ScanConfig, PROJECT_CONFIG_FILENAME};
+use source_data::PROJECT_CONFIG_FILENAME;
+use shared_model::ScanConfig;
 use std::{io::ErrorKind, path::Path};
 
 /// Check root defaults, project rules, explicit includes and embedded repository boundaries.

@@ -13,20 +13,20 @@ use ::index_types::{IndexOptions, ResolutionOutcome};
 use index_data::IndexPhase;
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use ::store_handle::Store;
 use ::graph_data::StoreBatch;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 const CONFIG_A: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]}}}"#;
 const CONFIG_B: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/b/*"]}}}"#;
 const CONFIG_STRICT: &str = r#"{"compilerOptions":{"baseUrl":".","paths":{"@project/*":["packages/a/*"]},"strict":true}}"#;
 const LOGGER: &str = "export class Logger { info() {} }\n";
 
-fn project(name: &str) -> (::shared::test_repo::TempDir, Store) {
+fn project(name: &str) -> (::shared::test_support::TempDir, Store) {
     built(name, &[
         ("package.json", "{}"),
         ("packages/a/package.json", r#"{"name":"a"}"#),

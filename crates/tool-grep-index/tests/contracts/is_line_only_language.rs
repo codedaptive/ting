@@ -1,5 +1,5 @@
 use tool_grep_index::lookup::is_line_only_language;
-use ::shared::Language;
+use ::shared_model::Language;
 
 #[test]
 fn line_only_languages_are_exactly_the_fork_set() {

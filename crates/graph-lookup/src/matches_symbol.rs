@@ -1,8 +1,8 @@
 //! `matches_symbol`: whether a node is what a symbol query names.
 
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 use super::rust_path_prefixes::RUST_PATH_PREFIXES;
 use super::scope_text::{

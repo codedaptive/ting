@@ -1,7 +1,7 @@
 //! A Python file's lines with comments and docstrings blanked, or none for an unreadable file.
 
 use resolve_base_model::context::ResolutionContext;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// The lines of `file_path` with comments and docstrings blanked in place, or `None` when the file cannot be read
 /// (fork `pythonLines`, name-matcher.ts:27879-27887, without its memo). Unlike `resolve_base`'s `python_member_lines`,

@@ -2,8 +2,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 use super::{index_repo, IndexOptions, SearchWriter};
 

@@ -1,6 +1,6 @@
 use super::*;
 use std::fs::{self, FileTimes};
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use source_data::PROJECT_CONFIG_FILENAME;
 
 /// Replaces the root's `ccting.json` and moves its modification time an hour on, so the mtime-cached loader

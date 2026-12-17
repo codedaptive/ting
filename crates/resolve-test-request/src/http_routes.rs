@@ -1,9 +1,9 @@
 //! `http_routes`: the graph's HTTP routes as method and segments (fork 4fdda779, tier-synthesizer.ts:377-409).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::shared::NodeKind;
-use ::shared::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::Node;
 
 /// The verbs a route's name may start with; `ALL` and `ANY` take every method (4fdda779 :60).
 const HTTP_VERBS: [&str; 9] = [

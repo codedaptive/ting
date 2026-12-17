@@ -29,7 +29,7 @@ fn a_program_and_a_state_dir_give_a_builder_that_has_not_started() {
 mod integration {
     #[test]
     fn zit_the_engine_releases_each_row_in_its_own_folder() {
-        let tmp = ::shared::test_repo::TempDir::new("serve-engine-release-in");
+        let tmp = ::shared::test_support::TempDir::new("serve-engine-release-in");
         let root = std::fs::canonicalize(&tmp.path).unwrap();
         for folder in [None, Some(".ccting-x")] {
             let recorder = std::sync::Arc::new(server_builder_fake::RecordingBuilder::default());

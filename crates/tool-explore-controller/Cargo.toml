@@ -9,7 +9,6 @@ kind = "logic"
 
 [dependencies]
 graph-data = { path = "../graph-data" }
-graph-api = { path = "../graph-api" }
 search-text = { path = "../search-text" }
 serde_json.workspace = true
 shared-model = { path = "../shared-model" }

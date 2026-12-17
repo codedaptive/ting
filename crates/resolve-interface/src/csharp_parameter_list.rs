@@ -3,7 +3,7 @@
 
 use crate::closing_bracket::closing_bracket;
 use ::resolve_base_model::context::{file_lines, ResolutionContext};
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// How far a declaration is read for its parameter list: attributes, then a parameter a line.
 const CSHARP_HEAD_LINES: usize = 40;

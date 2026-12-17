@@ -1,6 +1,6 @@
 //! A lock record for a socket with no listener.
 
-use server_host_proxy::daemon::{ServerLock, ServerPaths};
+use ccsrv_daemon::{ServerLock, ServerPaths};
 
 /// Writes a lock record for `paths` naming `pid` and `version`, started long ago, on a socket nothing serves.
 pub fn write_lock(paths: &ServerPaths, pid: u32, version: &str) -> ServerLock {

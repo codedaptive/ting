@@ -15,7 +15,7 @@ use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
 use index_search::NoSearchSink;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use index_sync::SyncResult;
 use search_writer::SearchWriter;
 

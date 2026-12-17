@@ -7,7 +7,7 @@ use tool_support_registry::admit_call_root;
 use serde_json::Value;
 use std::path::Path;
 
-impl<S: source_api::SourceSettings + Send + Sync> Tool for ParseCheckTool<S> {
+impl<S: source_api::SourceAccess> Tool for ParseCheckTool<S> {
     fn name(&self) -> &str {
         "parse_check"
     }
@@ -28,7 +28,7 @@ impl<S: source_api::SourceSettings + Send + Sync> Tool for ParseCheckTool<S> {
 /// The check from the admitted root (`projectPath` itself when no index is found: the check reads the project's
 /// ccting.json and, for a JSON file in a Shopify theme folder, the theme markers under it, no index), or the
 /// root's refusal.
-fn answer(settings: &dyn source_api::SourceSettings, call: &ToolCall, has_builder: bool, cli_index_root: Option<&Path>) -> ToolResult {
+fn answer(settings: &dyn source_api::SourceAccess, call: &ToolCall, has_builder: bool, cli_index_root: Option<&Path>) -> ToolResult {
     match admit_call_root(
         call,
         has_builder,

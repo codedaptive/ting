@@ -8,7 +8,7 @@ use shared::test_support::TempDir;
 use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
-use store::location::database_path;
+use store_location::database_path;
 
 /// `orphans <args>` run from `/` with a machine server of its own.
 fn run(args: &[&str]) -> (i32, String, String) {

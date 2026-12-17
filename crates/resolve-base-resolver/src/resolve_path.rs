@@ -3,17 +3,17 @@
 use super::js_import_resolver::cache_key;
 use super::js_import_resolver::JsImportResolver;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_paths_import::build_python_module_index;
+use resolve_base_modules::build_python_module_index;
 use resolve_base_paths_import::resolve_import_path;
-use resolve_base_paths_import::resolve_python_module;
-use ::shared::Language;
+use resolve_base_modules::resolve_python_module;
+use ::shared_model::Language;
 use super::js_module_file::file_node_of;
 use resolve_base_python::is_python_from_import_module;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::ReferenceKind;
 
 impl JsImportResolver {
     /// The project file `source`, written in `from_file`, names (see `resolve_import_path`). Python names modules, not

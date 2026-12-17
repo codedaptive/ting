@@ -19,7 +19,6 @@ tool-support-state = { path = "../tool-support-state" }
 shared-text = { path = "../shared-text" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
 search-api = { path = "../search-api", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 tool-nav-impact = { path = "../tool-nav-impact" }

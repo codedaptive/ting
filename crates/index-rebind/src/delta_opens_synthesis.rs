@@ -4,7 +4,7 @@ use ::resolve_const_alias::alias_may_name;
 use ::resolve_jsx_candidates::is_jsx_child_candidate;
 use shared_model::Node;
 use graph_api::{NodeReads, TopLevelSignatureReads};
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Whether a definition the sync changed may be named from a file it did not touch (fork `4fdda779`,
 /// `src/index.ts`:1259-1266): the nodes of the `changed` (added and modified) files whose names are in `delta`, true

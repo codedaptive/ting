@@ -12,7 +12,8 @@ use resolve_base_objects::range_within;
 use resolve_base_text::rust_byte_column;
 use resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use shared_model::{EdgeKind, Node, NodeKind, ReferenceKind};
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// The confidence and strategy of a member reached through its binding (fork name-matcher.ts:15618, :15624).
 const CONFIDENCE: f64 = 0.85;

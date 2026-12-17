@@ -1,7 +1,7 @@
 //! `is_object_literal_language`: the fork's OBJECT_LITERAL_LANGUAGES (name-matcher.ts:15396).
 
 use resolve_base_objects::is_object_literal_language;
-use ::shared::Language;
+use ::shared_model::Language;
 
 #[test]
 fn zut_object_literal_languages_are_the_script_family_and_arkts() {

@@ -2,17 +2,19 @@
 //! 57 and 64).
 
 use super::call_sites::call_sites;
-use super::inline_verdict;
+use tool_orphans_verdict::inline_verdict;
 use tool_orphans_verdict::reason_word;
 use tool_orphans_references::references::{find_references, Place};
-use ::extract::{InlineBody, InlineReason};
-use ::graph::disk::path_within_root;
+use ::extract_inline_facts::{InlineBody, InlineReason};
+use ::graph_disk::path_within_root;
 use tool_orphans_model::{OrphansIo, OrphansStore};
 use ::tool_protocol::ProjectHandle;
-use ::shared::Node;
-use ::tool_support::completeness::{nodes_completeness, used_records};
-use ::tool_support::handlers::xiu::{file_stale, files_json};
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use ::shared_model::Node;
+use ::tool_support_completeness::nodes_completeness;
+use ::tool_support_state::used_records;
+use ::tool_support_xiu::{file_stale, files_json};
+use ::tool_support_arguments::tool_failure;
+use ::tool_support_answers::OneStateAnswer;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 

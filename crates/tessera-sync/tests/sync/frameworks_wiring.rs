@@ -1,11 +1,11 @@
 use std::path::Path;
-use ::shared::{EdgeKind, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, NodeKind, ReferenceKind};
 use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_engine::{sync_paths, sync_repo};
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 use crate::support::{temp_tree, write};
 
 const FILE: &str = "Sources/App/routes.swift";

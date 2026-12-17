@@ -4,9 +4,10 @@ use crate::cli_server::{started, Server};
 use crate::process_slot::process_slot;
 use crate::settle_index::settle_index;
 use ::server_core_projects::projects::OpenProjects;
-use ::server_host_daemon::daemon::{Daemon, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
-use ::shared::{Language, NodeKind};
+use ::shared_model::{Language, NodeKind};
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
 use std::path::Path;
@@ -22,7 +23,7 @@ fn hook(mut command: Command, root: &Path) -> Output {
 fn indexed_fixture() -> (TestProject, Server) {
     let source = "pub fn alpha() {}\n";
     let mut file = file_record("inside/a.rs", Language::Rust, 1);
-    file.content_hash = ::source_model::hash_content(source);
+    file.content_hash = ::source_hash::hash_content(source);
     file.size = source.len() as u64;
     let project = TestProject::with_rows(
         "prompt-hook-quiet",
@@ -86,7 +87,7 @@ fn zit_prompt_hook_unverified_older_server_is_quiet() {
     let output = hook(own.command(project.root()), project.root());
     assert!(String::from_utf8_lossy(&output.stdout).starts_with("<ccting_context"), "{output:?}");
     let state = ::shared::test_support::TempDir::new("quiet-older-state");
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state.path).unwrap();
     let opener = std::sync::Arc::new(::tool_support_project::open_indexed_project);
     let engine = Engine::new(::cli_registry::tool_registry(), OpenProjects::new(opener, None));
     let daemon = crate::RunningDaemon(Daemon::start(&paths, engine, "0.0.1", None).unwrap());

@@ -3,7 +3,7 @@
 use crate::file_scopes::file_scopes;
 use crate::name_column::name_column;
 use resolve_dart_memo::Scope;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_base_text::is_plain_identifier;
 use resolve_name_memo::ExactNameMemo;
 use resolve_base_model::context::ResolutionContext;

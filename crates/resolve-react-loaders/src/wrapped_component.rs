@@ -1,7 +1,7 @@
 //! `wrapped_component`: the component a value wraps, which is what it renders (4fdda779 frameworks/react.ts:842-858).
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_react_scopes::is_component_kind;
 use crate::handed_component::handed_component;

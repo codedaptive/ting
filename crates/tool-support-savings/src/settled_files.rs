@@ -4,7 +4,7 @@
 //! tool_tokens_saved_record.rs prove node's settled credit, which node's answer takes from it directly.
 
 use tool_protocol::ProjectHandle;
-use shared::FileRecord;
+use shared_model::FileRecord;
 use graph_data::StateRead;
 
 use tool_support_answers::OneStateAnswer;

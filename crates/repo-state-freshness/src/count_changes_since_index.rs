@@ -4,10 +4,10 @@ use std::path::Path;
 
 use super::count_change_core::count_change_core;
 use super::PendingChangeCounts;
-use ::source_data::ScanConfig;
-use ::store::IndexRead;
-use ::store::StoreError;
-use ::store::SyncReads;
+use ::shared_model::ScanConfig;
+use ::graph_api::IndexRead;
+use ::store_kit::StoreError;
+use ::graph_api::SyncReads;
 
 /// Count added, modified and removed files using discovery settings and full content hashes. A discovered file lost
 /// before its read is removed when indexed; one whose read fails otherwise is skipped; indexed files absent from

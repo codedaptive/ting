@@ -1,5 +1,5 @@
 use crate::paths::{record_path, registry_dir};
-use host_lock::lockfile::write_exclusive_temp;
+use ccsrv_lock::lockfile::write_exclusive_temp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use shared_paths::canonical_path;

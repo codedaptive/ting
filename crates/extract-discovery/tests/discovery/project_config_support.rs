@@ -9,7 +9,7 @@ use std::time::SystemTime;
 
 use serde_json::Value;
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::shared::Language;
+use ::shared_model::Language;
 
 static CACHE_LOCK: Mutex<()> = Mutex::new(());
 

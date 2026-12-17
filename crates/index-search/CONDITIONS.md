@@ -12,3 +12,4 @@
 - removes database before discarding sidecar: tests/sidecar.rs::discard
 - failed sidecar discard → warning: tests/sidecar.rs::discard
 - failed database removal → skip sidecar: tests/sidecar.rs::discard
+- NoSearchSink accepts all writes without retaining stamps → tests/sidecar.rs::a_sink_on_the_defaults_keeps_no_stamp

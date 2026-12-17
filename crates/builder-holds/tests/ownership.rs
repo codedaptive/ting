@@ -1,6 +1,6 @@
 use builder_holds::{BuilderServiceOptions, HoldKey, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::{sync::Arc, time::Duration};
 
 fn fixture() -> Arc<ServiceShared> {
@@ -75,7 +75,7 @@ fn a_finished_retry_wins_over_the_deadline_and_the_last_waiter_releases_both_ids
 #[test]
 fn rit_a_release_waits_out_the_job_running_on_the_root_and_then_frees_writer_pid_and_hold() {
     use builder_holds::release_root;
-    use host_lock::writer::{read_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
+    use host_lock_writer::{read_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
     use store_location::database_path;
     use store_handle::Store;
 

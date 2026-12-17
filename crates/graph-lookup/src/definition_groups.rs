@@ -1,6 +1,6 @@
 //! `DefinitionGroups`: definitions grouped by file and qualified name.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// What `group_definitions` returns.
 #[derive(Debug, Clone, PartialEq)]

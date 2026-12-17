@@ -8,14 +8,17 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+builder-process-host = { path = "../builder-process-host" }
+ccsrv-lock = { workspace = true }
+ccsrv-mcp = { workspace = true }
+ccsrv-relay = { workspace = true }
+server-host-launch = { path = "../server-host-launch" }
 server-core-projects = { path = "../server-core-projects" }
 project-roots = { path = "../project-roots" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
-builder-process = { path = "../builder-process" }
 cli-host-engine = { path = "../cli-host-engine" }
 cli-host-forms = { path = "../cli-host-forms" }
-host-lock = { path = "../host-lock" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
@@ -23,12 +26,10 @@ ccsrv-daemon.workspace = true
 cli-support-server = { path = "../cli-support-server" }
 cli-support-terminal = { path = "../cli-support-terminal" }
 server-core-allowlist = { path = "../server-core-allowlist" }
-server-host-control = { path = "../server-host-control" }
 server-host-daemon = { path = "../server-host-daemon" }
 server-host-hook = { path = "../server-host-hook" }
 server-host-proxy = { path = "../server-host-proxy" }
 server-host-session = { path = "../server-host-session" }
-server-host-transport = { path = "../server-host-transport" }
 session-focus = { path = "../session-focus" }
 cli-support-help = { path = "../cli-support-help" }
 cli-install-api = { path = "../cli-install-api" }

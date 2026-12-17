@@ -2,7 +2,7 @@
 
 use resolve_base_model::types::UnresolvedRef;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;

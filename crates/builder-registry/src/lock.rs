@@ -1,6 +1,6 @@
 use crate::merge::now_iso;
 use crate::paths::{create_private_dir, record_path, registry_dir};
-use host_lock::lockfile::{create_lock_file, is_process_alive, remove_lock_if_unchanged, snapshot_lock};
+use ccsrv_lock::lockfile::{create_lock_file, is_process_alive, remove_lock_if_unchanged, snapshot_lock};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};

@@ -1,6 +1,6 @@
 use tool_orphans_fake::FakeStore;
 use source_memory::MemorySource;
-use source_model::hash_content;
+use source_hash::hash_content;
 use std::path::Path;
 use tool_orphans_freshness::check_index_currency;
 use tool_support_diff::{ChangeStatus, ChangedFile};

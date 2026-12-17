@@ -10,7 +10,7 @@ use resolve_resolver_pool::WorkerInbox;
 use resolve_driver::ReferenceResolver;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use ::store::Store;
+use ::store_handle::Store;
 
 /// Opens its own reader on `db` and builds, on this thread, its own `StoreContext` over `root`, `JsImportResolver`
 /// and `ReferenceResolver`, so none of their `Rc`/`RefCell` memos is shared with another thread; it only reads, and

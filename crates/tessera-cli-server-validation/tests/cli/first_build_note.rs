@@ -17,8 +17,8 @@ pub(crate) fn zit_a_command_during_a_first_build_answers_the_building_note() {
         .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap());
     let deadline = Instant::now() + Duration::from_secs(60);
     let lock = loop {
-        if let Some(lock) = ::host_lock::writer::read_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE) {
-            if lock.mode == "cold-build" && !::store::location::is_initialized_in(&root, None) {
+        if let Some(lock) = ::host_lock_writer::read_writer_lock(&root, ::host_lock_rebuild::REBUILD_LOCK_FILE) {
+            if lock.mode == "cold-build" && !::store_location::is_initialized_in(&root, None) {
                 break Some(lock);
             }
         }
@@ -59,13 +59,13 @@ pub(crate) fn zit_a_command_during_the_body_of_a_first_build_answers_the_buildin
     let fixture = Repo::new("first-build-body-note");
     let root = fixture.repo();
     std::fs::write(root.join("src/auth.ts"), "export function util() {}\n").unwrap();
-    let store = ::store::Store::open_writer(&::store::location::database_path(&root)).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(&root)).unwrap();
     store.begin_index_job(1000).unwrap();
     assert_eq!(store.write_count().unwrap(), 0);
     store.close().unwrap();
     assert!(matches!(
-        ::host_lock::writer::try_acquire_writer_lock(&root, "cold-build", ::host_lock::writer::REBUILD_LOCK_FILE).unwrap(),
-        ::host_lock::writer::WriterAcquire::Acquired { .. }
+        ::host_lock_writer::try_acquire_writer_lock(&root, "cold-build", ::host_lock_rebuild::REBUILD_LOCK_FILE).unwrap(),
+        ::host_lock_writer::WriterAcquire::Acquired { .. }
     ));
     let server = Server::outside_root();
     let rows: &[&[&str]] = &[
@@ -87,6 +87,6 @@ pub(crate) fn zit_a_command_during_the_body_of_a_first_build_answers_the_buildin
             Some(format!("{args:?}: expected exit 0, {note:?} on stdout and no rebuild warning; got {:?}, stdout {stdout:?}, stderr {stderr:?}", output.status.code()))
         }
     }).collect();
-    ::host_lock::writer::release_writer_lock(&root, ::host_lock::writer::REBUILD_LOCK_FILE);
+    ::host_lock_writer::release_writer_lock(&root, ::host_lock_rebuild::REBUILD_LOCK_FILE);
     assert!(failures.is_empty(), "building-note assertions:\n{}", failures.join("\n"));
 }

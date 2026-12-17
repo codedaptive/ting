@@ -1,0 +1,116 @@
+data graph-data normal data shared-model | src/catalog.rs uses Language as part of a shared record.
+implementation explore-render-fixtures normal interface tool-protocol | src/lib.rs uses ProjectHandle from a separate contract.
+implementation explore-render-fixtures normal logic tool-explore-budget | src/lib.rs uses FileBudget from a separate logic crate.
+implementation explore-render-fixtures normal logic tool-explore-diagnostics | src/lib.rs uses get_explore_output_budget from a separate logic crate.
+implementation explore-render-fixtures normal logic tool-explore-flow | src/lib.rs uses ExploreFlow from a separate logic crate.
+implementation explore-render-fixtures normal logic tool-explore-gather | src/lib.rs uses ExploreGather from a separate logic crate.
+implementation explore-render-fixtures normal logic tool-explore-rank | src/lib.rs uses ExploreFileGroup from a separate logic crate.
+implementation graph-store normal implementation search-reader | src/store_lookup_host.rs uses SearchReader directly. The adapter is still wired here.
+implementation graph-store normal implementation store-handle | src/store_graph.rs uses store_handle::Store directly.
+implementation graph-store normal implementation store-kit | src/store_graph.rs uses store_kit::StoreError directly.
+implementation graph-store normal logic graph-lookup | src/store_graph_generated_file_predicate.rs uses generated_files from a separate logic crate.
+implementation graph-store normal logic search-catalog | src/store_lookup_host.rs uses NodeCatalog from a separate logic crate.
+implementation graph-store normal logic search-rank | src/store_lookup_host.rs uses SearchOptions from a separate logic crate.
+implementation host-lock-index normal implementation store-location | src/read_index_identity.rs uses store_location::database_path_in directly.
+implementation host-lock-rebuild normal implementation host-lock-index | src/lib.rs uses * directly. The adapter is still wired here.
+implementation host-lock-rebuild normal implementation host-lock-writer | src/lib.rs uses * directly. The adapter is still wired here.
+implementation host-lock-rebuild normal implementation store-handle | src/rebuild_in_progress_in.rs uses store_handle::Store directly.
+implementation host-lock-rebuild normal implementation store-location | src/is_rebuild_in_progress_in.rs uses store_location::database_path_in directly.
+implementation host-lock-writer normal implementation host-lock-index | src/lib.rs uses * directly. The adapter is still wired here.
+implementation host-lock-writer normal implementation store-location | src/is_foreign_lock_record_with_identity.rs uses store_location::database_path_in directly.
+implementation project-fake normal implementation graph-memory | src/lib.rs uses MemoryGraph directly. The adapter is still wired here.
+implementation project-fake normal implementation root-memory | src/table.rs uses MemoryRoots directly. The adapter is still wired here.
+implementation project-fake normal implementation search-memory | src/lib.rs uses MemorySearch directly. The adapter is still wired here.
+implementation project-fake normal implementation source-memory | src/lib.rs uses MemorySource directly. The adapter is still wired here.
+implementation project-fake normal implementation vcs-fake | src/lib.rs uses Repository directly. The adapter is still wired here.
+implementation project-fake normal interface graph-reader | src/lib.rs uses GraphReader from a separate contract.
+implementation project-fake normal interface root-api | src/session.rs uses RepoAnchor from a separate contract.
+implementation project-fake normal interface search-api | src/lib.rs uses SearchRead from a separate contract.
+implementation project-fake normal interface source-api | src/lib.rs uses SourceAccess from a separate contract.
+implementation repo-state-freshness normal implementation source-files | src/changes_since_index_options.rs uses env_index_folder directly. The adapter is still wired here.
+implementation repo-state-freshness normal implementation store-handle | src/measurement_worker.rs uses store_handle::Store directly.
+implementation repo-state-freshness normal implementation store-kit | src/changes_since_index.rs uses store_kit::StoreError directly.
+implementation repo-state-freshness normal interface graph-api | src/count_change_core.rs uses graph_api::IndexRead directly.
+implementation repo-state-freshness normal interface source-api | src/classify_discovered_path.rs uses SourceRead from a separate contract.
+implementation repo-state-freshness normal logic repo-state-candidates | src/lib.rs uses path_change from a separate logic crate.
+implementation search-reader normal implementation search-sidecar | src/admit_error_text.rs uses sidecar_not_utf8_text directly. The adapter is still wired here.
+implementation search-reader normal implementation store-location | src/admit_error_text.rs uses AdmitError directly. The adapter is still wired here.
+implementation search-writer normal implementation search-sidecar | src/admit_writer_sidecar.rs uses sidecar_not_utf8_text directly. The adapter is still wired here.
+implementation search-writer normal implementation store-location | src/admit_writer_sidecar.rs uses admit_existing directly. The adapter is still wired here.
+implementation search-writer normal implementation store-wal | src/wal.rs uses checkpoint_wal_only directly. The adapter is still wired here.
+implementation server-core-projects normal implementation shared-git | src/disk_roots.rs uses default_vcs directly. The adapter is still wired here.
+implementation server-core-projects normal implementation store-location | src/disk_roots.rs uses is_initialized_in directly. The adapter is still wired here.
+implementation server-core-projects normal logic project-roots | src/projects/open_projects_folder_key.rs uses server_data_folder from a separate logic crate.
+implementation server-core-projects normal logic repo-state-worktrees | src/disk_roots.rs uses classify_nested_repository_vcs from a separate logic crate.
+implementation server-core-projects normal logic vcs-worktree | src/disk_roots.rs uses canonical_with_missing_tail from a separate logic crate.
+implementation server-host-builder normal implementation builder-process-client | src/builder_on_demand.rs uses BuilderClientOptions directly. The adapter is still wired here.
+implementation server-host-builder normal interface tool-protocol | src/builder_on_demand_project_builder.rs uses PathsSync from a separate contract.
+implementation server-host-control normal implementation builder-registry | src/control/request_project_register.rs uses RegisteredProject directly. The adapter is still wired here.
+implementation server-host-control normal implementation server-host-launch | src/control/mod.rs uses control directly. The adapter is still wired here.
+implementation server-host-control normal implementation server-host-proxy | src/lib.rs uses daemon directly. The adapter is still wired here.
+implementation server-host-control normal interface tool-protocol | src/control/ask_cli_command.rs uses CliCommandAnswer from a separate contract.
+implementation server-host-control normal logic server-host-exchange | src/control/control_request_with_progress.rs uses exchange from a separate logic crate.
+implementation server-host-daemon normal implementation server-core-projects | src/daemon/daemon_start.rs uses projects directly. The adapter is still wired here.
+implementation server-host-daemon normal implementation server-host-transport | src/daemon/mod.rs uses daemon directly. The adapter is still wired here.
+implementation server-host-daemon normal implementation server-savings | src/daemon/daemon_start.rs uses Account directly. The adapter is still wired here.
+implementation server-host-daemon normal logic server-host-housekeeping | src/daemon/daemon.rs uses DaemonHousekeeping from a separate logic crate.
+implementation server-host-daemon normal logic server-host-maintenance | src/lib.rs uses maintenance from a separate logic crate.
+implementation server-host-daemon normal logic server-host-session | src/lib.rs uses engine from a separate logic crate.
+implementation server-host-hook normal implementation shared-git | src/hook/decide_hook_output.rs uses default_vcs directly. The adapter is still wired here.
+implementation server-host-hook normal logic vcs-worktree | src/hook/decide_hook_output.rs uses working_copy_root from a separate logic crate.
+implementation server-host-launch normal implementation server-host-proxy | src/lib.rs uses daemon directly. The adapter is still wired here.
+implementation server-host-pinned normal implementation builder-registry | src/pinned_open/pinned_roots_from_registry.rs uses list_registered_projects directly. The adapter is still wired here.
+implementation server-host-pinned normal implementation store-location | src/pinned_open/unopenable_reason.rs uses database_path directly. The adapter is still wired here.
+implementation server-host-pinned normal logic server-host-session | src/pinned_open/pinned_engine.rs uses engine from a separate logic crate.
+implementation server-host-transport normal implementation server-host-proxy | src/daemon/mod.rs uses daemon directly. The adapter is still wired here.
+implementation server-host-transport normal interface tool-protocol | src/daemon/session_for_peers.rs uses Projects from a separate contract.
+implementation server-host-transport normal logic project-roots | src/daemon/session_for_peers.rs uses resolve_repo_anchor from a separate logic crate.
+implementation server-host-transport normal logic server-core-allowlist | src/daemon/session_for_peers.rs uses allowlist from a separate logic crate.
+implementation server-host-transport normal logic server-host-maintenance | src/lib.rs uses maintenance from a separate logic crate.
+implementation server-host-transport normal logic server-host-session | src/lib.rs uses engine from a separate logic crate.
+implementation source-files normal implementation graph-disk | src/disk.rs uses path_within_root directly. The adapter is still wired here.
+implementation source-files normal implementation shared-git | src/build_scope_ignore.rs uses default_vcs directly. The adapter is still wired here.
+implementation source-files normal implementation source-files-git | src/build_scope_ignore_with.rs uses discover_embedded_repo_roots_with directly. The adapter is still wired here.
+implementation source-files normal implementation source-files-ignore | src/build_scope_ignore_with.rs uses build_default_ignore_with directly. The adapter is still wired here.
+implementation source-files normal implementation source-files-limits | src/disk.rs uses stat directly. The adapter is still wired here.
+implementation source-files-git normal implementation shared-git | src/discover_embedded_repo_roots.rs uses default_vcs directly. The adapter is still wired here.
+implementation source-files-git normal implementation source-files-ignore | src/collect_git_files.rs uses build_default_ignore_with directly. The adapter is still wired here.
+implementation source-files-ignore normal implementation shared-git | src/build_default_ignore.rs uses default_vcs directly. The adapter is still wired here.
+implementation watch-sync-store normal implementation store-handle | src/sync_with_store.rs uses Store directly. The adapter is still wired here.
+implementation watch-sync-store normal interface search-sink-api | src/sync_with_store.rs uses SearchSink from a separate contract.
+implementation watch-sync-store normal logic index-engine | src/sync_with_store.rs uses sync_paths from a separate logic crate.
+implementation watch-sync-store normal logic index-sync | src/sync_with_store.rs uses SyncResult from a separate logic crate.
+implementation watch-sync-store normal logic index-types | src/sync_with_store.rs uses IndexOptions from a separate logic crate.
+implementation watcher-events normal implementation shared-git | src/watch_state_tick.rs uses default_vcs directly. The adapter is still wired here.
+implementation watcher-events normal logic watcher-scope | src/watch_state.rs uses EventFilter from a separate logic crate.
+implementation watcher-runtime normal implementation watcher-events | src/lib.rs uses SharedStatus directly. The adapter is still wired here.
+implementation watcher-runtime normal implementation watcher-worker | src/file_watcher.rs uses WorkerMessage directly. The adapter is still wired here.
+implementation watcher-worker normal implementation watcher-events | src/lib.rs uses WatchState directly. The adapter is still wired here.
+logic graph-queries normal logic graph-traversal | src/get_context.rs uses NodeEdge from a separate logic crate.
+logic repo-state-git normal logic vcs-worktree | src/list_git_worktrees.rs uses nearest_existing_directory from a separate logic crate.
+logic repo-state-worktrees normal logic vcs-worktree | src/classify_nested_repository_vcs.rs uses working_copy_root from a separate logic crate.
+logic search-rank normal logic search-catalog | src/candidate_page.rs uses filter_only_candidates from a separate logic crate.
+logic server-host-exchange normal logic server-core-wire | src/lib.rs uses protocol from a separate logic crate.
+logic server-host-housekeeping normal logic server-host-session | src/lib.rs uses engine from a separate logic crate.
+logic server-host-housekeeping normal logic server-pin-opener | src/daemon_housekeeping.rs uses PinnedOpener from a separate logic crate.
+logic server-host-session normal logic project-roots | src/protocol/seed_worktree_index_in.rs uses index_root_admission from a separate logic crate.
+logic server-host-session normal logic server-core-allowlist | src/protocol/session.rs uses allowlist from a separate logic crate.
+logic server-host-session normal logic server-core-tools | src/engine/engine.rs uses protocol from a separate logic crate.
+logic server-host-session normal logic server-core-wire | src/engine/engine.rs uses protocol from a separate logic crate.
+logic server-host-session normal logic server-host-maintenance | src/lib.rs uses maintenance from a separate logic crate.
+logic watch-sync-driver normal logic watch-sync-hooks | src/lib.rs uses WatchSyncOptions from a separate logic crate.
+logic watch-sync-driver normal logic watch-sync-schedule | src/driver_shared.rs uses WatchSyncState from a separate logic crate.
+logic watch-sync-hooks normal logic watch-sync-metadata | src/driver_watch_options.rs uses metadata_guard from a separate logic crate.
+logic watch-sync-hooks normal logic watch-sync-schedule | src/driver_watch_options.rs uses WatchSyncState from a separate logic crate.
+pure search-bm25 normal interface search-corpus-api | src/fts5_bm25.rs uses Fts5CorpusStats from a separate contract.
+pure search-bm25 normal pure fts-tokens | src/node_fts_columns.rs uses fts_tokens from a separate pure crate.
+pure search-paths normal pure search-text | src/extract_query_paths.rs uses is_js_whitespace from a separate pure crate.
+pure search-paths normal pure shared-text | src/extract_query_paths.rs uses shared_text::is_js_whitespace directly.
+pure search-query normal pure shared-text | src/fts_phrases.rs uses shared_text::is_js_whitespace directly.
+pure search-scoring normal pure search-text | src/name_match_bonus.rs uses is_js_whitespace from a separate pure crate.
+pure search-scoring normal pure shared-files | src/path_relevance_query.rs uses is_test_file from a separate pure crate.
+pure search-scoring normal pure shared-text | src/name_match_bonus.rs uses shared_text::is_js_whitespace directly.
+pure search-segments normal pure name-segments | src/extract_segment_search_words.rs uses split_identifier_segments from a separate pure crate.
+pure search-segments normal pure search-text | src/extract_prose_candidates.rs uses js_length from a separate pure crate.
+pure source-model normal pure shared-files | src/gitlink_embedded_repo_skipped.rs uses GitignoreRules from a separate pure crate.
+pure source-model normal pure shared-text | src/language/has_flow_pragma.rs uses utf16_prefix from a separate pure crate.

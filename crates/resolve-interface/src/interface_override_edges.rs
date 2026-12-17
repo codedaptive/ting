@@ -8,7 +8,7 @@ use crate::interface_method_edges::interface_method_edges;
 use crate::method_key::method_key;
 use resolve_synthesis_graph::{MAX_CALLBACKS_PER_CHANNEL, SynthesisGraph};
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 /// Bridge base declarations to their concrete overrides (4fdda779:1798-1921): classes, structs and unions, then Go
 /// defined types (`type HandlerFunc func(…)`, a Go `type_alias`). A Go type's supertype edge pairs only into an

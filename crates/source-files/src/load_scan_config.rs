@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 use crate::load_parsed_config::load_parsed_config;
 

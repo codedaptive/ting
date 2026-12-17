@@ -1,7 +1,7 @@
 //! Whether the receiver of a dotted Python reference is a project module the file imports.
 
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_paths_import::{
+use resolve_base_modules::{
     build_python_module_index, is_python_external_head, resolve_python_module, PythonModuleIndex,
 };
 use resolve_base_python::{python_function_module_alias, python_import_module_path, python_imports_in_scope};

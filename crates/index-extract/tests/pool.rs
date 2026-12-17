@@ -31,7 +31,7 @@ fn pool_contract() {
         failure: None,
         write: &mut |batch| {
             assert_eq!(batch.iter().map(|b| b.path.as_str()).collect::<Vec<_>>(), ["first.rs", "second.rs"]);
-            Err(graph_api::GraphError::ReadOnly)
+            Err(graph_data::GraphError::ReadOnly)
         },
         progress: &mut |p| {
             assert_eq!((p.phase, p.total), (IndexPhase::Parsing, 3));
@@ -51,7 +51,7 @@ fn pool_contract() {
         },
         |_| reports.borrow().clone(),
     );
-    assert_eq!(events.failure, Some(graph_api::GraphError::ReadOnly));
+    assert_eq!(events.failure, Some(graph_data::GraphError::ReadOnly));
     assert_eq!(events.buffer.len(), 2);
     assert_eq!(events.result.files_errored, 2);
     assert_eq!(events.result.timings.extract_ms, 60.0);

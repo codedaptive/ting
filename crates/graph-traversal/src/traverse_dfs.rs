@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::adjacent_edges::{adjacent_edges, other_end};
 use super::graph_traverser::GraphTraverser;

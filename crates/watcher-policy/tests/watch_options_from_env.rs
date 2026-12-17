@@ -15,7 +15,7 @@ fn applies_an_accepted_override_and_ignores_a_bad_one() {
 
 #[test]
 fn scan_callback_returns_the_shared_settings() {
-    use source_data::ScanConfig;
+    use shared_model::ScanConfig;
     use std::sync::Arc;
     let mut options = WatchOptions::default();
     assert!(options.scan_config.is_none());

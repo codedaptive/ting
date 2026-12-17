@@ -1,7 +1,7 @@
 //! Call-site navigation through the registered tools over an indexed Rust repository.
 
 use serde_json::json;
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 use ::graph_reader::GraphReader;
 
 use crate::indexed_repo::IndexedRepo;

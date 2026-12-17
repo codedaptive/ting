@@ -10,7 +10,7 @@ use shared_model::NodeKind as K;
 use fixture::graph_fixture;
 use rows::edge;
 use rows::file;
-use rows::node;
+use shared_model::fixtures::node;
 use rows::t_node;
 
 fn ids<T>(items: &[T], f: impl Fn(&T) -> String) -> Vec<String> {

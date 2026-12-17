@@ -20,13 +20,7 @@ fn clause() -> &'static Regex {
     })
 }
 
-fn is_identifier(name: &str) -> bool {
-    let mut chars = name.chars();
-    chars
-        .next()
-        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
-}
+use shared_text::is_ascii_identifier as is_identifier;
 
 impl SwiftTypes<'_> {
     /// The supertypes a Swift type node's own declaration names: `View`, `Sendable` for

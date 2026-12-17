@@ -3,10 +3,12 @@
 use std::path::Path;
 
 use ::graph_reader::GraphReader;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path_in;
-use ::store::{LayeredStore, Store, StoreBatch};
+use ::store_location::database_path_in;
+use ::store_overlay::LayeredStore;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 use ::tool_support_project::{open_indexed_project_over_in, IndexedProject};
 
 use crate::project::{file, node};
@@ -53,7 +55,7 @@ fn zit_open_overlay_in_selects_every_layer_and_plain_index() {
         panic!("opened a missing named base");
     };
     assert!(error.starts_with("Could not open the Ting database"), "{error}");
-    assert!(error.contains(&bottom.join(NAME).join(::store::location::DATABASE_FILENAME).display().to_string()), "{error}");
+    assert!(error.contains(&bottom.join(NAME).join(::store_location::DATABASE_FILENAME).display().to_string()), "{error}");
 }
 
 fn zit_open_indexed_project_over_in_returns_handle_and_refuses_missing_named_base() {
@@ -77,7 +79,7 @@ fn zit_open_indexed_project_over_in_returns_handle_and_refuses_missing_named_bas
         panic!("opened a missing named base");
     };
     assert!(error.starts_with("Could not open the Ting database"), "{error}");
-    assert!(error.contains(&bottom.join(NAME).join(::store::location::DATABASE_FILENAME).display().to_string()), "{error}");
+    assert!(error.contains(&bottom.join(NAME).join(::store_location::DATABASE_FILENAME).display().to_string()), "{error}");
 }
 
 pub(crate) fn cases(cases: &mut crate::Cases) {

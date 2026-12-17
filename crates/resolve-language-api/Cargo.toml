@@ -12,4 +12,4 @@ resolve-base-model = { path = "../resolve-base-model" }
 shared-model = { path = "../shared-model" }
 
 [features]
-contracts = ["resolve-base-model/test-support"]
+contracts = ["resolve-base-model/test-support", "shared-model/test-support"]

@@ -1,8 +1,8 @@
 //! A Python file's lines with comments and docstrings blanked.
 
 use resolve_base_model::context::ResolutionContext;
-use ::strip_comments::strip_comments::strip_comments_for_regex;
-use ::strip_comments::strip_comments::CommentLang;
+use ::strip_comments_languages::strip_comments_for_regex;
+use ::strip_comments_languages::CommentLang;
 
 /// The lines of `file_path`, comments and docstrings blanked in place so every line keeps its index (fork
 /// `pythonMemberLines`, name-matcher.ts:523-532). An unreadable file reads as one empty line.

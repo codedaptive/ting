@@ -1,4 +1,5 @@
-use graph_api::{FileWrites, ReferenceKey, ReferenceWrites, StoreBatch};
+use graph_api::{FileWrites, ReferenceWrites};
+use graph_data::{ReferenceKey, StoreBatch};
 use graph_memory::MemoryGraph;
 use shared_model::{Edge, EdgeKind, Node, ReferenceKind, UnresolvedReference};
 use serde_json::json;

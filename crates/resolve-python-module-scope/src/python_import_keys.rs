@@ -5,9 +5,7 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::module_scope::{
-    python_line_bindings, python_member_lines, python_statement_starts, PythonBinding,
-};
+use resolve_base_python_scope::{python_line_bindings, python_member_lines, python_statement_starts, PythonBinding};
 
 /// Fork `\bimport\b` (name-matcher.ts:1085), `\b` ASCII as in JavaScript.
 static IMPORT: LazyLock<Option<Regex>> =

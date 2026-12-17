@@ -1,4 +1,5 @@
-use resolve_base_model::{test_support::{node, uref}, types::{ResolvedBy, UnresolvedRef}};
+use resolve_base_model::{test_support::uref, types::{ResolvedBy, UnresolvedRef}};
+use shared_model::fixtures::node;
 use resolve_context_memory::{BoundImport, context_of};
 use resolve_driver::ReferenceResolver;
 use shared_model::{EdgeKind, Language, Node, NodeKind};

@@ -7,7 +7,7 @@ use ::server_tool_fake::echo;
 use ::server_tool_fake::FailingTool;
 use ::server_core_tools::protocol::ToolRegistry;
 use ::shared::test_repo::init_repo;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use serde_json::{json, Value};
 use server_host_session::protocol::Session;
 use std::sync::Arc;

@@ -1,6 +1,7 @@
 use crate::SymbolLookupHost;
-use graph_api::{FileReads, GraphError};
-use shared::Node;
+use graph_api::FileReads;
+use graph_data::GraphError;
+use shared_model::Node;
 use std::collections::HashSet;
 use tool_protocol::ProjectHandle;
 

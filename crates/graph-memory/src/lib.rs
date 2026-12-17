@@ -56,7 +56,7 @@ impl MemoryGraph {
     }
 }
 
-type Result<T> = std::result::Result<T, graph_api::GraphError>;
+type Result<T> = std::result::Result<T, graph_data::GraphError>;
 
 mod in_memory_graph;
 mod in_memory_graph_new;

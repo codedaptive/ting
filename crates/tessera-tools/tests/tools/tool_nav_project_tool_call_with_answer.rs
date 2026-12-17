@@ -1,16 +1,16 @@
 use std::sync::Arc;
 use serde_json::json;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::OpenProjects;
-use ::server_core::projects::ProjectOpener;
+use ::server_core_projects::projects::OpenProjects;
+use ::server_core_projects::projects::ProjectOpener;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::shared::Language;
+use ::shared_model::Language;
 use ::tool_support_project::open_indexed_project;
 use ::tool_support_project::test_project::TestProject;
-use ::tool_nav::handlers::files::files_definition;
-use ::tool_nav::handlers::files::handle_files;
-use ::tool_support::registry::project_tool::ProjectTool;
+use ::tool_nav_files::files::files_definition;
+use ::tool_nav_files::files::handle_files;
+use ::tool_support_registry::project_tool::ProjectTool;
 
 fn rit_the_shared_path_preserves_typed_capture_and_overwrites_wire_focus() {
     let fixture = TestProject::new("captured-project-answer", &[("src/a.rs", Language::Rust, 1)], false);

@@ -17,7 +17,7 @@ pub(crate) fn validation_status_json_reports_the_real_index_facts() {
     assert_eq!(value["unparsedLanguages"], serde_json::json!([]));
     assert_eq!(index["state"], "complete");
     assert_eq!(index["builtWithVersion"], env!("CARGO_PKG_VERSION"));
-    assert_eq!(index["builtWithExtractionVersion"], extract_base::EXTRACTION_VERSION);
+    assert_eq!(index["builtWithExtractionVersion"], extract_base_records::EXTRACTION_VERSION);
     assert_eq!(index["reindexRecommended"], false);
     assert_eq!(index["frameworksChangedSinceIndex"], serde_json::Value::Null);
     assert_eq!(index["filesNeedingReindex"], 0);

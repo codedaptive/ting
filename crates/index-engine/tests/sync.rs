@@ -3,9 +3,10 @@ use index_build::{
     index_repo,
 };
 use index_engine::sync_repo;
-use index_search::{NoSearchSink, RecordingSearchSink, SinkCall};
+use index_search::NoSearchSink;
+use search_sink_fake::{RecordingSearchSink, SinkCall};
 use index_types::{IndexOptions, ResolutionOutcome};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::fs::{File, FileTimes};
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
@@ -34,7 +35,7 @@ const FILES: [(&str, &str); 4] =
     [("a.rs", A), ("b.rs", "pub fn helper() {}\n"), ("c.rs", "pub fn other() {}\n"), ("lib.rs", LIB)];
 
 /// A cold build of `root` as it is now, resolved, every row stamped `indexed_at` 1.
-fn cold(root: &std::path::Path) -> (::shared::test_repo::TempDir, Store) {
+fn cold(root: &std::path::Path) -> (::shared::test_support::TempDir, Store) {
     let dir = TempDir::new("sync-repo-cold");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let options = IndexOptions { indexed_at: Some(1), resolve_workers: Some(2), ..Default::default() };

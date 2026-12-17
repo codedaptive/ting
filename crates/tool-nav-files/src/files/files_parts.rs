@@ -1,10 +1,11 @@
 //! `files_parts`: the parts of a `files` answer, read in one state of the index.
 
 use ::tool_protocol::ProjectHandle;
-use ::shared::FileRecord;
+use ::shared_model::FileRecord;
 use ::shared::PROGRAM_NAME;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use ::tool_support_folder::{is_outside_folder, outside_folder_text};
+use ::tool_support_arguments::tool_failure;
+use ::tool_support_answers::OneStateAnswer;
 
 use super::files_args::FilesArgs;
 use super::files_format::FilesFormat;

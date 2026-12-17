@@ -2,7 +2,7 @@
 
 use crate::sink_warning::sink_warning;
 use crate::stamp_search::stamp_search;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use graph_api::IndexRead;
 
 /// One sync batch for `search`, run before the job's finish: `begin`, `replace_file` for each of `replaced` with the

@@ -8,11 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
 blast-store-api = { path = "../blast-store-api" }
 graph-api = { path = "../graph-api" }
 regex.workspace = true
 serde_json.workspace = true
-shared = { path = "../shared" }
 
 [dev-dependencies]
 graph-memory = { path = "../graph-memory" }

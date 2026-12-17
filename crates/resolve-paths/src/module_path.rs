@@ -5,7 +5,7 @@ use resolve_scope_data::RustMemo;
 use resolve_rust_context::RustCx;
 use resolve_rust_layout::ModulePath;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_paths_import::{build_python_module_index, python_dotted_name};
+use resolve_base_modules::{build_python_module_index, python_dotted_name};
 
 /// `file`'s module path in `language` (Tessera's language name): a `.rs` file's for `rust`, walked as the Rust
 /// resolver walks its crate's `mod` declarations; a `.py` file's dotted name for `python`, below the longest root of

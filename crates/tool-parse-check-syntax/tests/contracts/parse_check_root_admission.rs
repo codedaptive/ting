@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use ::root_api::RepoAnchor;
 use ::tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use ::shared::sensitive_path::validate_project_path;
+use ::shared_paths::sensitive_path::validate_project_path;
 use ::tool_parse_check_syntax::xiu_parse_check::ParseCheckTool;
 use tool_support_arguments::error_result;
 use serde_json::{json, Value};

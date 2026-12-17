@@ -2,7 +2,7 @@
 //! field (csharp.ts at 4fdda779).
 
 use super::CsharpExtractor;
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use extract_base_context::MetadataHooks;
 use extract_base_positions::WalkSource;
 use ::shared_model::Visibility;
@@ -82,9 +82,4 @@ fn strip_angle_groups(text: &str) -> String {
     out
 }
 
-/// `^[A-Za-z_]\w*$` with JavaScript's ASCII `\w`.
-fn is_identifier(name: &str) -> bool {
-    let mut chars = name.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
-}
+use shared_text::is_ascii_identifier as is_identifier;

@@ -21,7 +21,7 @@ pub(super) fn scan_python_getattr(
         let Some(close) = match_balanced_paren(stripped, open) else {
             continue;
         };
-        let after = ::shared::utf16_prefix(&stripped[close + 1..], 7);
+        let after = ::shared_text::utf16_prefix(&stripped[close + 1..], 7);
         let (form, label) = if immediate.is_match(after) {
             ("getattr-call", "getattr dispatch")
         } else {

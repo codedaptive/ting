@@ -23,7 +23,7 @@ use index_time::epoch_ms;
 use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use index_sync::SyncResult;
 
 /// `sync_paths`, which has the full contract, also handing back the not-indexed counts of a whole-tree walk: the

@@ -1,0 +1,69 @@
+data builder-protocol normal data index-data | src/build.rs uses IndexResult as part of a shared record.
+implementation builder-folder normal implementation host-lock-index | src/folder.rs uses host_lock_index::writer_pid_path directly.
+implementation builder-folder normal implementation host-lock-rebuild | src/reader.rs uses host_lock_rebuild::is_rebuild_in_progress directly.
+implementation builder-folder normal implementation host-lock-writer | src/reader.rs uses host_lock_writer::read_writer_lock directly.
+implementation builder-folder normal implementation store-location | src/folder.rs uses index_dir_in directly. The adapter is still wired here.
+implementation builder-process-client normal implementation builder-folder | src/layers.rs uses read_writer_lock_in directly. The adapter is still wired here.
+implementation builder-process-client normal implementation builder-registry | src/management.rs uses RegisteredProject directly. The adapter is still wired here.
+implementation builder-process-client normal implementation host-lock-writer | src/layers.rs uses host_lock_writer::WRITER_LOCK_FILE directly.
+implementation builder-process-client normal implementation index-overlay | src/layers.rs uses OverlayCurrency directly. The adapter is still wired here.
+implementation builder-process-client normal interface tool-protocol | src/sync.rs uses PathsSync from a separate contract.
+implementation builder-process-client normal logic builder-layers | src/layers.rs uses read_layer_currency_in from a separate logic crate.
+implementation builder-process-host normal implementation builder-queue | src/options.rs uses BUILDER_LEASE_TTL directly. The adapter is still wired here.
+implementation builder-process-host normal logic builder-holds | src/options.rs uses BuilderServiceOptions from a separate logic crate.
+implementation builder-process-host normal logic builder-service | src/run_builder.rs uses BuilderService from a separate logic crate.
+implementation builder-process-host normal logic index-sync | src/options.rs uses SyncResult from a separate logic crate.
+implementation builder-process-host normal logic watch-sync-hooks | src/options.rs uses WatchSyncOptions from a separate logic crate.
+implementation builder-queue normal logic watch-sync-schedule | src/finish.rs uses retry_delay from a separate logic crate.
+implementation builder-registry normal implementation builder-folder | src/sweep.rs uses index_folder directly. The adapter is still wired here.
+implementation builder-registry normal implementation builder-seed | src/base.rs uses discard_replaced_index directly. The adapter is still wired here.
+implementation builder-registry normal implementation store-location | src/sweep.rs uses remove_directory_in directly. The adapter is still wired here.
+implementation builder-registry normal logic repo-state-git | src/judge.rs uses list_worktrees_of_common_dir from a separate logic crate.
+implementation builder-registry normal logic repo-state-worktrees | src/judge.rs uses locate_repository from a separate logic crate.
+implementation builder-seed normal implementation builder-folder | src/abandoned.rs uses index_folder directly. The adapter is still wired here.
+implementation builder-seed normal implementation host-lock-rebuild | src/abandoned.rs uses host_lock_rebuild::REBUILD_LOCK_FILE directly.
+implementation builder-seed normal implementation host-lock-writer | src/abandoned.rs uses host_lock_writer::WRITER_LOCK_FILE directly.
+implementation builder-seed normal implementation search-sidecar | src/install_seed.rs uses search_sidecar_path directly. The adapter is still wired here.
+implementation builder-seed normal implementation shared-git | src/abandoned.rs uses default_vcs directly. The adapter is still wired here.
+implementation builder-seed normal implementation store-handle | src/nonce.rs uses Store directly. The adapter is still wired here.
+implementation builder-seed normal implementation store-kit | src/error.rs uses StoreError directly. The adapter is still wired here.
+implementation builder-seed normal implementation store-location | src/abandoned.rs uses classify_db_file directly. The adapter is still wired here.
+implementation builder-seed normal logic repo-state-git | src/source.rs uses SiblingIndex from a separate logic crate.
+logic builder-admission normal logic vcs-worktree | src/admit.rs uses root_by_stat from a separate logic crate.
+logic builder-commands normal implementation host-lock-rebuild | src/await_explicit_build.rs uses host_lock_rebuild::REBUILD_LOCK_FILE directly.
+logic builder-commands normal implementation host-lock-writer | src/await_explicit_build.rs uses host_lock_writer::WRITER_LOCK_FILE directly.
+logic builder-commands normal logic builder-ensure | src/index_root.rs uses close_held_root from a separate logic crate.
+logic builder-commands normal logic builder-holds | src/await_explicit_build.rs uses await_job_until from a separate logic crate.
+logic builder-commands normal logic index-changes | src/guard_paths.rs uses ScopeVerdict from a separate logic crate.
+logic builder-commands normal logic index-sync | src/sync.rs uses SyncResult from a separate logic crate.
+logic builder-commands normal logic index-types | src/await_explicit_build.rs uses IndexResult from a separate logic crate.
+logic builder-commands normal logic vcs-worktree | src/register_root.rs uses common_dir from a separate logic crate.
+logic builder-ensure normal implementation host-lock-rebuild | src/close_held_root.rs uses host_lock_rebuild::REBUILD_LOCK_FILE directly.
+logic builder-ensure normal implementation host-lock-writer | src/close_held_root.rs uses host_lock_writer::WriterAcquire directly.
+logic builder-ensure normal logic builder-admission | src/cold_build_root.rs uses admit_cold_build from a separate logic crate.
+logic builder-ensure normal logic builder-holds | src/close_held_root.rs uses hold_root from a separate logic crate.
+logic builder-ensure normal logic repo-state-git | src/source.rs uses list_git_worktrees from a separate logic crate.
+logic builder-ensure normal logic vcs-worktree | src/cold_build_root.rs uses working_copy_root from a separate logic crate.
+logic builder-holds normal implementation host-lock-writer | src/poll.rs uses host_lock_writer::WRITER_LOCK_FILE directly.
+logic builder-holds normal logic index-sync | src/wait.rs uses SyncResult from a separate logic crate.
+logic builder-holds normal logic index-types | src/service_state.rs uses IndexResult from a separate logic crate.
+logic builder-holds normal logic watch-sync-driver | src/hold.rs uses WatchSync from a separate logic crate.
+logic builder-holds normal logic watch-sync-hooks | src/options.rs uses WatchSyncOptions from a separate logic crate.
+logic builder-holds normal logic watcher-scope | src/watch.rs uses project_index from a separate logic crate.
+logic builder-jobs normal implementation host-lock-rebuild | src/cold_build_job.rs uses host_lock_rebuild::REBUILD_LOCK_FILE directly.
+logic builder-jobs normal implementation host-lock-writer | src/layer.rs uses host_lock_writer::writer_lock_held_message directly.
+logic builder-jobs normal logic builder-admission | src/cold_build_job.rs uses admit_cold_build from a separate logic crate.
+logic builder-jobs normal logic builder-holds | src/cold_build_job.rs uses HoldKey from a separate logic crate.
+logic builder-jobs normal logic builder-layers | src/layer.rs uses open_layer_base from a separate logic crate.
+logic builder-jobs normal logic builder-maintenance | src/runner.rs uses maintenance_job from a separate logic crate.
+logic builder-jobs normal logic index-sync | src/index_sync.rs uses SyncResult from a separate logic crate.
+logic builder-jobs normal logic index-types | src/cold_build_job.rs uses IndexOptions from a separate logic crate.
+logic builder-jobs normal logic vcs-worktree | src/seed.rs uses common_dir from a separate logic crate.
+logic builder-jobs normal logic watcher-scope | src/index_sync.rs uses project_index from a separate logic crate.
+logic builder-maintenance normal logic builder-holds | src/gone.rs uses release_every_hold from a separate logic crate.
+logic builder-service normal logic builder-commands | src/handle_request.rs uses catch_up_layer from a separate logic crate.
+logic builder-service normal logic builder-ensure | src/handle_request.rs uses ensure_root from a separate logic crate.
+logic builder-service normal logic builder-holds | src/builder_service_stop.rs uses release_hold from a separate logic crate.
+logic builder-service normal logic builder-jobs | src/service.rs uses run_jobs from a separate logic crate.
+logic builder-service normal logic builder-maintenance | src/handle_request.rs uses run_maintenance from a separate logic crate.
+logic builder-service normal logic index-sync | src/handle_request.rs uses SyncResult from a separate logic crate.

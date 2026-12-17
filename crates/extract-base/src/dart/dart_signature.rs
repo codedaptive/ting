@@ -5,7 +5,7 @@ use super::members::dart_inner_signature;
 use crate::syntax::named_child_of_kind;
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// The return type as written, a space, then the parameter list as written; None when the signature has
 /// neither. A bodiless constructor has no return type: the type a redirecting factory names is its target.

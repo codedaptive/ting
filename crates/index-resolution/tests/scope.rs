@@ -1,4 +1,5 @@
-use graph_api::{CountReads, FileWrites, GraphError, StoreBatch, SyncReads};
+use graph_api::{CountReads, FileWrites, SyncReads};
+use graph_data::{GraphError, StoreBatch};
 use graph_memory::MemoryGraph;
 use index_resolution::resolve_scoped_step;
 use index_types::{IndexOptions, ResolutionOutcome};

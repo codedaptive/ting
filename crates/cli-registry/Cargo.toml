@@ -8,6 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+extract-base-records = { path = "../extract-base-records" }
+host-lock-index = { path = "../host-lock-index" }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+tool-blast-handler = { path = "../tool-blast-handler" }
+tool-parse-check-paths = { path = "../tool-parse-check-paths" }
+tool-parse-check-syntax = { path = "../tool-parse-check-syntax" }
+tool-status-report = { path = "../tool-status-report" }
 cli-host-hook-index = { path = "../cli-host-hook-index" }
 tool-grep-query = { path = "../tool-grep-query" }
 ccvcslib.workspace = true
@@ -33,10 +40,7 @@ tool-refactor = { path = "../tool-refactor" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 server-core-tools = { path = "../server-core-tools" }
 serde_json.workspace = true
-tool-blast = { path = "../tool-blast" }
 tool-changed = { path = "../tool-changed" }
-tool-parse-check = { path = "../tool-parse-check" }
-tool-status = { path = "../tool-status" }
 tool-symbol = { path = "../tool-symbol" }
 cli-host-forms = { path = "../cli-host-forms" }
 cli-host-grep = { path = "../cli-host-grep" }
@@ -56,12 +60,10 @@ tool-nav-search = { path = "../tool-nav-search" }
 tool-node-handler = { path = "../tool-node-handler" }
 tool-support-registry = { path = "../tool-support-registry" }
 tool-suspects-handler = { path = "../tool-suspects-handler" }
-host-lock = { path = "../host-lock" }
 repo-state-worktrees = { path = "../repo-state-worktrees" }
 shared-git = { path = "../shared-git" }
 cli-host-engine = { path = "../cli-host-engine" }
 cli-index-report = { path = "../cli-index-report" }
-extract-base = { path = "../extract-base" }
 repo-state-freshness = { path = "../repo-state-freshness" }
 store-kit = { path = "../store-kit" }
 store-location = { path = "../store-location" }
@@ -69,12 +71,12 @@ store-wal = { path = "../store-wal" }
 watcher-scope = { path = "../watcher-scope" }
 
 [dev-dependencies]
+tool-status-report = { path = "../tool-status-report", features = ["test-support"] }
 root-api = { path = "../root-api" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }
 persistence-kit.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
-tool-status = { path = "../tool-status", features = ["test-support"] }
 tool-support-project = { path = "../tool-support-project", features = ["test-support"] }
 server-core-projects = { path = "../server-core-projects" }
 shared-model = { path = "../shared-model" }

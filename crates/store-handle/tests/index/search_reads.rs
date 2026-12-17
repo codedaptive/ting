@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use graph_data::CatalogNode;
 use graph_data::StoreBatch;
 use store_handle::Store;

@@ -1,5 +1,6 @@
 //! Normalize synthesized condition labels; verbatim source spans keep disk bytes, while adaptive signatures are trimmed.
-use search::search::{is_js_whitespace, js_length};
+use shared_text::is_js_whitespace;
+use search_text::js_length;
 pub(crate) fn branch_written_condition(source: &str) -> String {
     let text = source.split(is_js_whitespace).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
     if matches!(text.as_str(), "let" | "var" | "case" | "try" | "await" | "guard" | "if" | "else" | "some" | "any")

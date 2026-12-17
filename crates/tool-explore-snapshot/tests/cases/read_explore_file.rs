@@ -1,8 +1,9 @@
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use graph_reader::contracts::rows::file;
 use project_fake::FakeProject;
 use shared_model::Language;
-use source_model::{hash_content, oversize_stamp};
+use source_hash::hash_content;
+use source_hash::oversize_stamp;
 use tool_explore_snapshot::read_explore_file;
 
 fn indexed(path: &str, hash: String) -> FakeProject {

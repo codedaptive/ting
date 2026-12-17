@@ -1,6 +1,6 @@
 //! `word_at`: does a keyword start at an offset, a whole word?
 
-use ::strip_comments::is_ident_char;
+use ::strip_comments_rust::is_ident_char;
 
 /// Whether `word` starts at `i` of `code` with no identifier character on either side (the fork's `wordAt`).
 pub fn word_at(code: &[u8], i: usize, word: &str) -> bool {

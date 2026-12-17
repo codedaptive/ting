@@ -1,6 +1,6 @@
 //! `fts_phrases`: the phrase list the fork's `searchNodesFTS` builds from the query text (queries.ts:2150-2158).
 
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// The terms of the FTS query for `text`, in order: every `::` read as whitespace (a Rust/C++/Ruby qualifier, #173),
 /// the FTS5 specials `' " * ( ) : ^` removed, split on whitespace, empty terms and the boolean operators

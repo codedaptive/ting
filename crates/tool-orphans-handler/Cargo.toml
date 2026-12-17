@@ -10,7 +10,6 @@ kind = "logic"
 [dependencies]
 graph-data = { path = "../graph-data" }
 ccvcslib.workspace = true
-graph-api = { path = "../graph-api" }
 serde_json.workspace = true
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-orphans-render = { path = "../tool-orphans-render" }

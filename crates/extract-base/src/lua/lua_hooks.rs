@@ -5,7 +5,7 @@ use super::LuaExtractor;
 use extract_base_context::{ExtractorContext, LanguageHooks, NodeExtra};
 use crate::positions::WalkSource;
 use crate::syntax::named_child_of_kind;
-use crate::text::js_trimmed;
+use shared_text::trim_js_whitespace as js_trimmed;
 use shared_model::{EdgeKind, NodeKind};
 use source_model::utf16_prefix_lossy;
 use tree_sitter::Node;

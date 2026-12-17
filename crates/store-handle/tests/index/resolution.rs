@@ -1,4 +1,4 @@
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 use graph_data::StoreBatch;
 use store_handle::Store;
 

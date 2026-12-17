@@ -9,7 +9,7 @@ const INDEXED: &str = "fn a() {}\n";
 
 fn project(label: &str, current: &str) -> (FakeProject, FileRecord) {
     let row = record("src/a.rs", Language::Rust, INDEXED, 1);
-    let rows = graph_api::StoreBatch { files: std::slice::from_ref(&row), ..Default::default() };
+    let rows = graph_data::StoreBatch { files: std::slice::from_ref(&row), ..Default::default() };
     let mut project = FakeProject::with_rows(Path::new("/repo").join(label), &rows).unwrap();
     project.put("src/a.rs", current);
     (project, row)

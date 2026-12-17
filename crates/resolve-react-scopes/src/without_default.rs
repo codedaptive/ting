@@ -1,7 +1,7 @@
 //! `without_default`: a pattern item without its default (4fdda779 frameworks/react.ts:1907). The fork's pattern
 //! uses a look-ahead, so it is read by hand.
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// `item` without its default: the fork's `item.replace(/\s*=(?![=>])[\s\S]*$/, '')`, cut at the blanks before the
 /// first `=` that starts no `==` or `=>`.

@@ -1,6 +1,6 @@
 use shared_model::{Node, NodeKind};
 use graph_reader::contracts::rows::t_node;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_protocol::ProjectHandle;
 use tool_explore_flow::ExploreFlow;
 use tool_explore_narrative::*;

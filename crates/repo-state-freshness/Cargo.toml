@@ -8,15 +8,17 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
-source-api = { path = "../source-api" }
 graph-api = { path = "../graph-api" }
-source-data = { path = "../source-data" }
+shared-model = { path = "../shared-model" }
+source-hash = { path = "../source-hash" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+source-api = { path = "../source-api" }
 repo-state-candidates = { path = "../repo-state-candidates" }
-store = { path = "../store" }
 source-files = { path = "../source-files" }
-source-model = { path = "../source-model" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 source-files-limits = { path = "../source-files-limits" }
 shared = { path = "../shared", features = ["test-support"] }
 

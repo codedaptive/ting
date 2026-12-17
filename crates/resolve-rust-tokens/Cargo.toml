@@ -4,5 +4,8 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "pure"
+
 [dependencies]
-strip-comments = { path = "../strip-comments" }
+strip-comments-rust = { path = "../strip-comments-rust" }

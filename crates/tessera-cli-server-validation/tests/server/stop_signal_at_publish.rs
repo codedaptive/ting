@@ -16,7 +16,7 @@ fn zit_a_sigterm_right_after_the_lock_appears_removes_the_lock_and_socket() {
     let _slot = process_slot(false);
     for round in 0..10 {
         let state = TempDir::new("stop-publish");
-        let paths = ::server_host_daemon::daemon::ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state.path).unwrap();
+        let paths = ::ccsrv_daemon::ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state.path).unwrap();
         let mut server = ManagedChild(
             Command::new(env!("CARGO_BIN_EXE_ccting-accept"))
                 .args(["serve", "--mcp"])

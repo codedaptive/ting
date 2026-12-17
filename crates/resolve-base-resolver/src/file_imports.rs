@@ -6,7 +6,7 @@ use super::js_import_resolver::JsImportResolver;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_imports::extract_import_mappings;
 use resolve_base_model::types::ImportMapping;
-use ::shared::Language;
+use ::shared_model::Language;
 use resolve_base_exports::is_js_family_file;
 use resolve_base_imports::extract_re_exports;
 use resolve_base_model::types::ReExport;

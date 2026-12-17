@@ -1,6 +1,6 @@
 //! `extensions_for`: the suffixes tried after an import path, in order (fork `EXTENSION_RESOLUTION`).
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The suffixes a specifier written in `language` may be missing, in the order they are tried: file extensions, then
 /// `/index.*` files; for C and C++, header then source extensions; for Python, a module then a package. Empty for a

@@ -5,7 +5,7 @@ use vcs_steps::Step;
 
 #[test]
 fn both_project_adapters_meet_the_file_contract() {
-    use graph_api::StoreBatch;
+    use graph_data::StoreBatch;
     use project_fake::FakeProject;
     use shared_model::{FileRecord, Language};
     use tool_orphans_io::{search_project, ProjectIo};

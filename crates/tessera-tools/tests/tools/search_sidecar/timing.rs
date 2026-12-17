@@ -21,7 +21,7 @@ fn measure_rebuild_and_replace_at_twenty_thousand_nodes() {
         })
         .collect();
     let dir = TempDir::new("sidecar-measure");
-    let db = dir.join(::store::location::DATABASE_FILENAME);
+    let db = dir.join(::store_location::DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     let time = |what: &str, started: Instant| {
         println!("{what}: {:.1} ms", started.elapsed().as_secs_f64() * 1e3)

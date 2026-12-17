@@ -1,6 +1,6 @@
 //! `module_config_languages`: the languages whose imports the changed config files govern.
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 use resolve_base_paths_import::is_esm_language;
 

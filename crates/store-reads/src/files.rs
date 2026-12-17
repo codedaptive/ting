@@ -1,13 +1,12 @@
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Edge;
-use shared::EdgeKind;
-use shared::FileRecord;
-use shared::Language;
-use shared::Node;
-use shared::NodeKind;
-use std::collections::BTreeMap;
+use shared_model::Edge;
+use shared_model::EdgeKind;
+use shared_model::FileRecord;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 use store_connection::Database;
 use store_kit::StoreError;
 use store_query::ascending;
@@ -18,9 +17,7 @@ use store_query::text_in_chunks;
 use store_row::edge_from_row;
 use store_row::file_record_from_row;
 use store_row::node_from_row;
-use store_row::sql_row;
-use store_row::RowError;
-use store_row::SqlValue;
+use store_row::{sql_row, text};
 
 /// `all_files`: every file record.
 pub fn all_files(db: &Database) -> Result<Vec<FileRecord>, StoreError> {
@@ -50,19 +47,10 @@ pub fn distinct_node_names(db: &Database) -> Result<Vec<String>, StoreError> {
         .map_err(StoreError::Kit)?;
     let mut names = rows
         .into_iter()
-        .map(|row| text(&sql_row(row).map_err(StoreError::Row)?, "name"))
+        .map(|row| text(&sql_row(row).map_err(StoreError::Row)?, "name").map_err(StoreError::Row))
         .collect::<Result<Vec<String>, StoreError>>()?;
     names.dedup();
     Ok(names)
-}
-
-/// The text in `column`; anything else is `RowError::WrongType` (`MissingColumn` when the query left it out).
-fn text(row: &BTreeMap<String, SqlValue>, column: &'static str) -> Result<String, StoreError> {
-    match row.get(column) {
-        Some(SqlValue::Text(value)) => Ok(value.clone()),
-        Some(other) => Err(StoreError::Row(RowError::WrongType { column, expected: "text", found: other.clone() })),
-        None => Err(StoreError::Row(RowError::MissingColumn { column })),
-    }
 }
 
 /// `edges_in`: the edges into one node.

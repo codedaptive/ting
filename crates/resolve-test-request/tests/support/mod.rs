@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use resolve_synthesis_graph::SynthesisGraph;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 
 /// Answers `nodes_of_kind` and `nodes_by_name` from its nodes, in their order; no edges.
 pub(super) struct RouteGraph(pub(super) Vec<Node>);

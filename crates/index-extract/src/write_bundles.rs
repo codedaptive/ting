@@ -2,9 +2,9 @@
 
 use crate::with_bundle_batch::with_bundle_batch;
 use crate::file_bundle::FileBundle;
-use graph_api::BatchReport;
+use graph_data::BatchReport;
 use graph_api::FileWrites;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// Writes every bundle's nodes, edges, references and record through `Store::write_batch`, all in one transaction
 /// (the fork's `storeFileBundle`, several files at a time when given several). One bundle is written from its own

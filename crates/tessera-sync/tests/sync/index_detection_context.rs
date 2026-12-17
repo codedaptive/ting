@@ -2,7 +2,7 @@
 //! integration test because it reaches source-files' `read_bounded_source`.
 
 use ::index_frameworks::DetectionContext;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ::resolve_base_model::context::ResolutionContext;
 use ::source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 

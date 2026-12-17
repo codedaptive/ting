@@ -2,8 +2,8 @@
 
 use std::sync::Mutex;
 
-use ::store::Store;
-use ::store::StoreError;
+use ::store_handle::Store;
+use ::store_kit::StoreError;
 
 /// The graph as the index database holds it, read through a `Store` that never writes: a reader
 /// (`Store::open_reader`, so a server reading it never takes the builder's lock), or an overlay's handle

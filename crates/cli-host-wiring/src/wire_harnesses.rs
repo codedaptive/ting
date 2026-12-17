@@ -12,7 +12,7 @@ use std::path::Path;
 /// Wires each chosen harness, in the mode given or picked; no harness chosen wires nothing. The harnesses and the
 /// mode are settled first, so the server (`http_server`: its state dir and its port, picked and recorded when none
 /// is, or the note that this OS has no login service) is looked up only when an MCP entry with HTTP headers will be
-/// written: a Skill mode, or harnesses none of which has headers (Cursor alone), pick no port and print no note. The
+/// written: a Skill mode, or harnesses none of which has headers (Grok alone), pick no port and print no note. The
 /// MCP entries reach that server over HTTP; for a harness without HTTP headers, without a login service on this OS,
 /// or when its state dir or port cannot be had (an error), they run `ours serve --mcp`. When any HTTP entry was
 /// written, the login service is registered to run `ours`. Returns every step's errors; a failed step does not stop

@@ -1,8 +1,8 @@
 use crate::LayeredStore;
 use graph_api::ReferenceWrites;
 use graph_data::StoreBatch;
-use shared::Edge;
-use shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 use store_overrides::layered_edge_keys;
 use store_overrides::overlay_reference_ids;

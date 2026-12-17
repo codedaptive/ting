@@ -1,7 +1,7 @@
 use shared_model::{Language, NodeKind};
 use tool_explore_dedup::*;
 use tool_explore_session::ExploreLineRange;
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 
 #[test]
 fn names_only_overlapping_definitions_once_in_input_order() {

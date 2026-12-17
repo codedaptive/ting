@@ -3,7 +3,7 @@ use super::conditionals::{conditional_groups, ConditionalGroup};
 use super::scan_source::scan_source;
 use super::units::{CR, DOLLAR, LBRACE, LBRACKET, LF, SPACE};
 use super::wrap_alternative_statements::wrap_alternative_statements;
-use extract_base::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use std::collections::HashMap;
 
 /// The source the Pascal grammar parses: `source` with what the grammar can't parse blanked, every offset and length

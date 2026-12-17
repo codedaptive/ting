@@ -45,3 +45,11 @@ fn grouped_specs_skip_bracketed_values() {
     assert!(names.contains_key("c"));
     assert_eq!(names.len(), 3);
 }
+
+#[test]
+fn missing_patterns_never_match() {
+    let word = regex::Regex::new("^go$").ok();
+    assert!(matches_pattern(&word, "go"));
+    assert!(!matches_pattern(&word, "gopher"));
+    assert!(!matches_pattern(&None, "go"));
+}

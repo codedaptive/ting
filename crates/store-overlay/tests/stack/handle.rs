@@ -1,7 +1,7 @@
 use crate::fixtures::*;
 use graph_data::{IndexCompletion, StoreBatch};
 use shared::test_support::TempDir as TestDir;
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 use store_handle::Store;
 use store_overlay::LayeredStore;
 pub(super) fn base(label: &str) -> (TestDir, Store) {

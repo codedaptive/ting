@@ -5,7 +5,7 @@ use crate::ranked_resolution_edges;
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Provenance;
+use shared_model::Provenance;
 use std::collections::HashMap;
 use store_connection::Database;
 use store_kit::StoreError;

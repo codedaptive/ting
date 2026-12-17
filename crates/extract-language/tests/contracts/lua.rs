@@ -7,8 +7,8 @@ mod integration {
     use ::shared_model::Language;
 
     /// luvit deps/core.lua, with only line 227 changed from `count = count + 1` to `count += 1`.
-    const CORE: &str = include_str!("../../../extract/tests/extract/fixtures/walker_lua_luau/luvit/deps/core.lua");
-    const CORE_ROWS: &str = include_str!("../../../extract/tests/extract/fixtures/walker_lua_luau/expected/luvit__core.lua.tsv");
+    const CORE: &str = include_str!("../../../extract-golden/tests/extract/fixtures/walker_lua_luau/luvit/deps/core.lua");
+    const CORE_ROWS: &str = include_str!("../../../extract-golden/tests/extract/fixtures/walker_lua_luau/expected/luvit__core.lua.tsv");
     #[test]
     fn zit_walker_fallback_lua_luvit_core_rows() {
         let kernel = extract_file("deps/core.lua", CORE, Language::Lua);

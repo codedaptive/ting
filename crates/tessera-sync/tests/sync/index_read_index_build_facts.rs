@@ -1,7 +1,7 @@
 use ::index_status::{read_index_build_facts, IndexBuildFacts, IndexState, INDEX_STATE_KEY};
 use ::index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
-use shared::test_repo::TempDir;
-use ::shared::{FileRecord, Language};
+use shared::test_support::TempDir;
+use ::shared_model::{FileRecord, Language};
 use ::store_handle::Store;
 use ::graph_data::StoreBatch;
 
@@ -56,7 +56,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
 
     cases.check("rit_current_extraction_stamp_and_indexed_file_are_not_stale", move || {
         let (_dir, store) = store_in!("build-facts-current-stamp");
-        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base::EXTRACTION_VERSION.to_string(), 1).unwrap();
+        store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base_records::EXTRACTION_VERSION.to_string(), 1).unwrap();
         store.write_batch(&StoreBatch { files: &[file()], ..StoreBatch::default() }).unwrap();
         assert!(!read_index_build_facts(&store).unwrap().stale);
     });

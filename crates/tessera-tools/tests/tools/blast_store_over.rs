@@ -2,7 +2,7 @@
 //! `index_repo` wrote for a small Rust repository, whose spans and calls are known from its source.
 
 use blast_store_api::BlastStore;
-use ::tool_support::queries_shared::store_over;
+use ::tool_support_edges::store_over;
 
 use crate::blast_repo::BlastRepo;
 

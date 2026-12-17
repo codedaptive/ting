@@ -8,11 +8,11 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 source-api = { path = "../source-api" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
-shared-model = { path = "../shared-model" }
 shared = { path = "../shared", features = ["test-support"] }

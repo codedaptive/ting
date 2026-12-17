@@ -1,9 +1,9 @@
 //! `node_code`: a node's source lines as they are on disk now.
 
 use ::tool_protocol::ProjectHandle;
-use ::shared::Node;
+use ::shared_model::Node;
 
-use ::tool_support::handlers::node::is_config_leaf_node::is_config_leaf_node;
+use ::tool_support_lookup::is_config_leaf_node::is_config_leaf_node;
 
 /// The fork's `getCode` (`ContextBuilder.extractNodeCode`): for a configuration key, its signature, qualified name
 /// or name and never the value on disk (fork #383); otherwise lines `start_line..=end_line` of the file read now

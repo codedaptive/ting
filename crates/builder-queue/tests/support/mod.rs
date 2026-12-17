@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use builder_queue::{BuilderQueue, QueueClock};
 
 /// A clock the test sets.

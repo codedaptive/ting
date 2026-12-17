@@ -1,6 +1,6 @@
 //! The client peers of an HTTP session, from its `initialize` POST's headers.
 
-use crate::daemon::ClientPeers;
+use server_host_proxy::daemon::ClientPeers;
 use ::session_focus::focus::MAX_FOCUS_ENTRIES;
 use std::path::PathBuf;
 

@@ -8,7 +8,7 @@ use ::index_types::{IndexOptions, ResolutionOutcome};
 use ::index_sync::SyncResult;
 use ::resolve_base_snapshot::MODULE_CONFIG_METADATA_KEY;
 use ::shared_model::{Edge, EdgeKind};
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 const ROOT: &str = r#"{"extends":"./tsconfig.base.json"}"#;
 const BASE_A: &str =

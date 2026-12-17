@@ -1,7 +1,8 @@
 //! C++ overload selection skips deleted declarations and reads a macro's expanded method signature.
 
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_cpp_overloads::cpp_overload_for;
 use shared_model::{EdgeKind, Language, NodeKind};
 

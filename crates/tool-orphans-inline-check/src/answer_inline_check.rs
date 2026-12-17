@@ -5,10 +5,9 @@ use tool_orphans_model::{OrphansIo, OrphansStore};
 use tool_protocol::ProjectHandle;
 use super::read_inline_check::read_inline_check;
 use ::tool_protocol::{FreshSync, ToolResult};
-use ::tool_support::handlers::xiu::lookup_target;
-use ::tool_support::handlers::{
-    answer_json_in_one_state, answer_json_in_one_state_caught_up, required_string, OneStateAnswer,
-};
+use ::tool_support_xiu::lookup_target;
+use ::tool_support_answers::{answer_json_in_one_state, answer_json_in_one_state_caught_up, OneStateAnswer};
+use ::tool_support_arguments::required_string;
 use serde_json::{Map, Value};
 
 /// Answers the `symbol` argument, an id or a name, looked up as `symbol` looks it up (`lookup_target`, rule 57), as

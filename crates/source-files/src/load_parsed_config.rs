@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::cache_entry::CacheEntry;
 use crate::lock_config_cache::lock_config_cache;
-use source_data::ParsedConfig;
+use shared_model::ParsedConfig;
 use source_data::PROJECT_CONFIG_FILENAME;
 use crate::parse_config;
 

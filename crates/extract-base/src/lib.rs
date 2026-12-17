@@ -12,6 +12,10 @@ mod inheritance;
 mod members;
 mod objects;
 mod pascal;
+pub use parse_within_budget::parse_within_budget;
+mod parse_within_budget;
+pub use parse_timeout_ms::parse_timeout_ms;
+mod parse_timeout_ms;
 use extract_base_positions as positions;
 mod receivers;
 mod references;
@@ -35,12 +39,9 @@ pub mod swift;
 pub mod typescript;
 
 pub use control::{kernel_message_error, parser_error_result, KernelError};
-pub use extract_base_records::{parsed_by_language, EXTRACTION_VERSION};
-pub use syntax::is_js_whitespace;
 
 /// The grammar walker and the syntax helpers used by language hooks.
 pub mod tree_sitter {
-    pub use extract_base_context::{LanguageExtractor, LanguageHooks};
     pub use crate::calls::{function_call_name, normalize_call_name};
     pub use crate::inheritance::inheritance_links;
     pub use crate::references::{binding_names, function_ref_spec, normalize_fn_value};

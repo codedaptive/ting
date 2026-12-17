@@ -15,7 +15,7 @@ use crate::http_routes::HttpRoute;
 use crate::test_site::TestSite;
 use resolve_synthesis_graph::SynthesisGraph;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Edge, EdgeKind, Provenance};
+use ::shared_model::{Edge, EdgeKind, Provenance};
 
 /// One `calls` edge per (test, route) pair, the first request found winning: from the test method (the file, for a
 /// top-level Pest call) to the one route its request's method and path match. Reads every Java, Kotlin and PHP test

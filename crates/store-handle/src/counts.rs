@@ -2,9 +2,9 @@ use crate::Store;
 use graph_api::CountReads;
 use graph_api::FileReads;
 use graph_data::GraphCounts;
-use shared::EdgeKind;
-use shared::Language;
-use shared::NodeKind;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::NodeKind;
 use std::collections::BTreeMap;
 use store_kit::StoreError;
 

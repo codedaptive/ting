@@ -14,9 +14,9 @@ use ::root_api::RepoAnchor;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
+use ::store_location::database_path;
 use ::cli_registry::tool_registry;
-use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
+use ::tool_status_report::handle_status_with_measure::handle_status_with_measure;
 
 use super::indexed_repo::IndexedRepo;
 

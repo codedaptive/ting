@@ -5,7 +5,8 @@ use super::CandidateRow;
 use serde_json::Value;
 use shared_model::{Edge, EdgeKind, Node};
 use std::collections::{BTreeSet, HashMap};
-use graph_api::{EdgeReads, NodeReads, GraphError};
+use graph_api::{EdgeReads, NodeReads};
+use graph_data::GraphError;
 use tool_support_edges::{edge_confidence, is_candidate_edge};
 
 /// The candidate rows in the store's `edges.id` order (the fork's query sets no order). An edge whose caller or

@@ -43,7 +43,7 @@ fn a_copy_requires_a_different_root_two_changed_stamps_and_a_single_link() {
 fn a_named_folder_or_database_alias_keeps_a_live_holder_with_old_stamps() {
     use host_lock_index::read_index_identity_at_database;
     use std::os::unix::{fs::symlink, process::parent_id};
-    use store::location::database_path_in;
+    use store_location::database_path_in;
     let tmp = TempDir::new("selected");
     let folder = Some("sel");
     let db = database_path_in(&tmp.path, folder);

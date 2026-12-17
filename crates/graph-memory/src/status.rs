@@ -1,5 +1,6 @@
 use crate::{MemoryGraph, Result, Rows};
-use graph_api::{GraphError, IndexCompletion, IndexLayer, IndexStatusReads, LayerStamps, LayerState};
+use graph_data::{GraphError, IndexCompletion, LayerState};
+use graph_api::{IndexLayer, IndexStatusReads, LayerStamps};
 use graph_data::status::*;
 use std::sync::Arc;
 

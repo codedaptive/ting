@@ -4,15 +4,24 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+extract-arg-side-effects = { path = "../extract-arg-side-effects" }
+extract-inline-facts = { path = "../extract-inline-facts" }
+graph-disk = { path = "../graph-disk" }
+shared-model = { path = "../shared-model" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-completeness = { path = "../tool-support-completeness" }
+tool-support-revision = { path = "../tool-support-revision" }
+tool-support-state = { path = "../tool-support-state" }
+tool-support-xiu = { path = "../tool-support-xiu" }
 tool-orphans-model = { path = "../tool-orphans-model" }
 tool-protocol = { path = "../tool-protocol" }
-extract = { path = "../extract" }
-graph = { path = "../graph" }
 serde_json.workspace = true
-shared = { path = "../shared" }
 tool-orphans-references = { path = "../tool-orphans-references" }
-tool-support = { path = "../tool-support" }
 tool-orphans-verdict = { path = "../tool-orphans-verdict" }
 
 [dev-dependencies]

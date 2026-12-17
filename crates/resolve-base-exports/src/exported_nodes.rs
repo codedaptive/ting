@@ -1,8 +1,8 @@
 //! `exported_nodes`: the nodes a file exports.
 
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 /// The file's nodes the extractor flagged `is_exported`, in index order. Python has no export keyword: every
 /// module-level def is importable and the extractor flags none, so a file ending `.py` also gives its module-level

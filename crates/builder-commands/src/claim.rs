@@ -1,6 +1,6 @@
 use builder_folder::{is_rebuild_in_progress_in, try_acquire_writer_lock_in};
 use builder_holds::{HoldKey, ServiceShared};
-use host_lock::writer::{writer_lock_held_message, WriterAcquire, WRITER_LOCK_FILE};
+use host_lock_writer::{writer_lock_held_message, WriterAcquire, WRITER_LOCK_FILE};
 use std::path::Path;
 use watch_sync_errors::WatchSyncError;
 

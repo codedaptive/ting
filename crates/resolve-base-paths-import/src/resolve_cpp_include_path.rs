@@ -4,7 +4,7 @@
 use super::extensions_for::extensions_for;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The first file on disk `import_path` names under an include directory (`ProjectConfig::cpp_include_dirs`, in
 /// order): in each directory, the path with each of the language's extensions, then the path as written.

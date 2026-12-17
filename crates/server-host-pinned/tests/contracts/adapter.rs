@@ -4,7 +4,7 @@ use server_core_tools::protocol::ToolRegistry;
 use server_host_session::engine::Engine;
 use server_builder_fake::RecordingBuilder;
 use server_pin_api::PinnedOpenerDeps;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::sync::Arc;
 
 #[test]

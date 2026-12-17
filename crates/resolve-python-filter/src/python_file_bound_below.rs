@@ -9,7 +9,7 @@ use crate::python_statement_starts::python_statement_starts;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
 use shared_model::Node;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// `python_bound_below` for `r`'s name in `func` (`None`: the module), over `r`'s file: its lines with comments and
 /// docstrings blanked (`strip_comments_for_regex`, Python; fork `name-matcher.ts:4844-4848`), so a docstring's

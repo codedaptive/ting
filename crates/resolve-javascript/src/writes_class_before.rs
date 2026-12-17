@@ -6,7 +6,8 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_text::rust_byte_column;
 use resolve_base_model::types::UnresolvedRef;
 use shared_model::Node;
-use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
+use ::strip_comments_strings::blank_string_contents;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// Whether `text` writes the word `class` not after a `.` (the fork's `(?<![\w$.])class(?![\w$])`).
 fn writes_class(text: &str) -> bool {

@@ -1,7 +1,8 @@
 use graph_memory::InMemoryGraph;
 use shared_model::{EdgeKind, Language, Node, NodeKind};
 use tool_explore_retrieval::*;
-use graph_reader::contracts::rows::{edge, node};
+use graph_reader::contracts::rows::edge;
+use shared_model::fixtures::node;
 
 fn n(id: &str, kind: NodeKind) -> Node {
     node(id, kind, id, id, &format!("src/{id}.rs"), Language::Rust, 1)

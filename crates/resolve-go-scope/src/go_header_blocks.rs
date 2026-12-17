@@ -1,7 +1,7 @@
 //! `go_header_blocks`: the blocks an `if` / `for` / `switch` header's names live in.
 
 use resolve_go_declarations::go_window;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::go_scope_index::GoScopeIndex;
 
 /// The blocks of the statement whose header declares at `at`, as `(open, close)` (fork `goHeaderBlocks`,

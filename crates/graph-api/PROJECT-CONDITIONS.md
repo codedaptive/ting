@@ -44,3 +44,11 @@
 - A moved base identifies the pinned layer → contract::stale_stack
 - Raw states are returned top first even after a pin mismatch → contract::stale_stack
 - A settled project has no outstanding WAL → ../tool-protocol/src/contracts/mod.rs::populated_project
+## Read-only writers
+- write_batch rejects an empty batch on a reader → contract::reject_writes
+- delete_file_rows rejects a missing path on a reader → contract::reject_writes
+- replace_file_rows rejects an empty replacement on a reader → contract::reject_writes
+- delete_edges_by_key rejects empty keys on a reader → contract::reject_writes
+- set_metadata rejects writes on a reader → contract::reject_writes
+- delete_references_by_key rejects empty keys on a reader → contract::reject_writes
+- replace_synthesized_edges rejects empty inputs on a reader → contract::reject_writes

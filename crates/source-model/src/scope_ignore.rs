@@ -33,7 +33,7 @@ pub struct ScopeIgnore {
 impl ScopeIgnore {
     /// Combine the project and embedded matchers. The deepest matching repository wins.
     pub fn new(
-        config: &source_data::ScanConfig,
+        config: &shared_model::ScanConfig,
         root_matcher: DefaultIgnore,
         mut embedded: Vec<(String, DefaultIgnore)>,
         git_ignored_dirs: impl IntoIterator<Item = String>,

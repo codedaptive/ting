@@ -4,7 +4,7 @@ use persistence_kit::RowStore;
 use persistence_kit::StorageError;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 use std::collections::BTreeMap;
 use store_kit::StoreError;
 use store_row::sql_row;

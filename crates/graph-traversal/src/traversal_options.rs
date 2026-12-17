@@ -1,7 +1,7 @@
 //! `TraversalOptions`: the bounds and filters of a BFS or DFS traversal.
 
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
 
 /// The fork's `TraversalOptions`, every field given (its `Required<TraversalOptions>`).
 #[derive(Debug, Clone, PartialEq)]

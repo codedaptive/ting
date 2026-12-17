@@ -1,7 +1,7 @@
 //! `LineOwners`: which top-level value or file owns each line a tag sits on (#2587; 4fdda779
 //! callback-synthesizer.ts:2650-2695).
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// Ownership is by line: a value owns the lines of its span no function or class holds and no other value or
 /// statement shares; the file, the lines no node but itself, an import, an export or a route holds. So no tag

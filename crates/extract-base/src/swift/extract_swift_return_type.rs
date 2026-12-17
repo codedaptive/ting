@@ -2,7 +2,7 @@
 
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use regex::Regex;
 use std::sync::LazyLock;
 

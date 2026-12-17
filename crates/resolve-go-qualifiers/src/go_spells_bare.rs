@@ -1,6 +1,6 @@
 //! `go_spells_bare`: whether a line spells a Go name with no qualifier before it.
 
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 
 /// Whether `line` holds `name` as a whole word that no word character or `.` precedes (fork
 /// `` new RegExp(`(?<![\\w.])${name}\\b`) ``, `src/resolution/name-matcher.ts:3123` and `4492`, whose `\w` is ASCII).

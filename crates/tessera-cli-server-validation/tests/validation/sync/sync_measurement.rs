@@ -9,11 +9,11 @@
 use std::path::Path;
 use std::time::Instant;
 
-use ::store::Store;
+use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_engine::sync_paths;
 use ::index_engine::sync_repo;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_types::ResolutionOutcome;

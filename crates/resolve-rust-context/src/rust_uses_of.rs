@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
 
-use ::strip_comments::blank_rust_code;
+use ::strip_comments_rust::blank_rust_code;
 
 use resolve_rust_uses::is_pub_use;
 use resolve_rust_uses::path_mods;

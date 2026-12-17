@@ -13,8 +13,8 @@ use cli_nav_server::NavCliCommand;
 use cli_support_terminal::{GlyphChoice, ASCII_GLYPHS};
 use server_core_projects::projects::OpenProjects;
 use tool_protocol::{CliCommand, CliCommandCall, CliCommandRequest};
-use shared::{Language, NodeKind};
-use tool_support::folder::PARTIAL_INDEX_SIGN;
+use shared_model::{Language, NodeKind};
+use tool_support_folder::PARTIAL_INDEX_SIGN;
 use project_fake::test_graph::symbol;
 use tool_support_project::open_indexed_project;
 use tool_support_project::test_project::{file_record, TestProject};
@@ -34,7 +34,7 @@ fn git(root: &Path, args: &[&str]) {
 fn zit_partial_index_two_answers_share_one_read() {
     let source = "pub fn alpha() {}\n";
     let mut file = file_record("inside/a.rs", Language::Rust, 1);
-    file.content_hash = source_model::hash_content(source);
+    file.content_hash = source_hash::hash_content(source);
     file.size = source.len() as u64;
     let fixture = TestProject::with_rows(
         "partial-listing",
@@ -86,7 +86,7 @@ fn zit_partial_index_two_answers_share_one_read() {
         if command == "files" {
             git(root, &["sparse-checkout", "disable"]);
             assert!(
-                !tool_support::folder::is_partial_folder(&shared_git::default_vcs(), &source_files::DiskSource, root),
+                !tool_support_folder::is_partial_folder(&shared_git::default_vcs(), &source_files::DiskSource, root),
                 "a fresh read of the folder now says it is not partial"
             );
         }

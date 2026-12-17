@@ -50,7 +50,7 @@ fn zit_uninstall_retains_an_item_it_cannot_look_at() {
 #[cfg(unix)]
 #[test]
 fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
-    let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
+    let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".grok");
     f.write(".claude/skills/other/keep", "keep");
     f.write(".local/state/ccting/other", "state");
     let claude = "{\"keep\":1,\"mcpServers\":{\"other\":{\"command\":\"other\"}}}";
@@ -59,7 +59,7 @@ fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
     assert_eq!(f.install(&["-y"], "").0, 0);
     record_link(&f, "recorded-link");
     assert_eq!(f.uninstall(&["-y"]).0, 0);
-    for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".cursor/skills/ccting/SKILL.md", ".cursor/mcp.json", ".local/state/ccting/install.json"] {
+    for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".grok/skills/ccting/SKILL.md", ".local/state/ccting/install.json"] {
         assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
     }
     assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap(), serde_json::from_str::<Value>(claude).unwrap());

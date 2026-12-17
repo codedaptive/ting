@@ -3,9 +3,10 @@ use std::path::Path;
 use std::process::Command;
 
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::{Store, StoreBatch};
-use ::tool_support::handlers::focus::{focus_prefixes_of_call, SESSION_FOCUS_ARG};
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
+use ::tool_support_focus::{focus_prefixes_of_call, SESSION_FOCUS_ARG};
 use ::tool_support_project::IndexedProject;
 use serde_json::json;
 

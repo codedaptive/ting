@@ -10,10 +10,11 @@ use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
 use server_host_builder::BuilderOnDemand;
 use ::server_builder_api::ProjectBuilder;
-use ::server_host_daemon::daemon::{Daemon, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
-use ::store::location::{database_path, is_initialized};
-use ::store::Store;
+use ::store_location::{database_path, is_initialized};
+use ::store_handle::Store;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
@@ -109,7 +110,7 @@ pub(crate) fn zit_seeds_through_a_running_server() {
     let running = crate::running_builder::RunningBuilder(builder.clone());
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
         .with_builder(builder.clone());
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).unwrap();
     let daemon = crate::process::RunningDaemon(Daemon::start(&paths, engine, "test", None).unwrap());
     let maintenance = builder.run_maintenance();
     let deadline = Instant::now() + Duration::from_secs(60);

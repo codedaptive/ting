@@ -38,7 +38,6 @@ See also [extraction cases](CONDITIONS-extraction.md), [parsing and scripts](CON
 - `extract_tree_sitter_with` — untimed walk stamps the file and children and reports utf16 columns: tests/walk.rs::untimed_walk_stamps_the_file_and_children_and_reports_utf16_columns
 - `filtered_docstring` — independent filters climb export wrappers before selecting comments: tests/docstrings.rs::independent_filters_climb_export_wrappers_before_selecting_comments
 - `initializer_signature` — utf16 preview keeps the inclusive hundred unit boundary: tests/syntax_names.rs::utf16_preview_keeps_the_inclusive_hundred_unit_boundary
-- `is_js_whitespace` — js whitespace includes line terminators and excludes similar code points: tests/syntax_names.rs::js_whitespace_includes_line_terminators_and_excludes_similar_code_points
 - `strip_vb_type_args` — vb groups stop at the first close and leave unfinished groups alone: tests/syntax_names.rs::vb_groups_stop_at_the_first_close_and_leave_unfinished_groups_alone
 - `strip_quotes` — strip quotes removes one quote per end even when they differ: tests/syntax_names.rs::strip_quotes_removes_one_quote_per_end_even_when_they_differ
 - `extract_tree_sitter_with and extract_tree_sitter_timed` — cancellation stops visits before or during the walk: tests/cancellation.rs::cancellation_stops_visits_before_or_during_the_walk
@@ -81,3 +80,7 @@ See also [extraction cases](CONDITIONS-extraction.md), [parsing and scripts](CON
 - `ExtractorContext::create_node` — a missing property name leaves its sibling intact: tests/members.rs::missing_php_property_name_does_not_swallow_its_sibling
 - `ExtractorContext::visit_from_hook` — only selected children reach declaration dispatch and own their calls: tests/imports/hooks.rs::a_hook_can_select_one_declaration_for_default_dispatch
 - A native walk runs the shared walker contract and stops on cancellation: tests/language.rs::native_walker_contract
+
+- parse_within_budget cancels an expired parse → tests/budgets.rs::leaves_the_parser_usable_after_giving_up
+- parse_within_budget resets the parser for a successful retry → tests/budgets.rs::leaves_the_parser_usable_after_giving_up
+- parse_timeout_ms passes the environment value to the timeout policy → tests/budgets.rs::environment_selects_the_timeout

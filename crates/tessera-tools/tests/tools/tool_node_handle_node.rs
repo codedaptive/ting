@@ -1,13 +1,13 @@
 use serde_json::{json, Map, Value};
 
 use ::tool_protocol::ToolResult;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use crate::indexed_graph::source_project;
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_node::handlers::node::handle_node::handle_node;
+use ::tool_node_handler::handle_node::handle_node;
 
 const A: &str = "fn poll() {\n    1\n}\n";
 const B: &str = "// b\nfn poll() {\n    2\n}\n";

@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use resolve_synthesis_graph::SynthesisGraph;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 
 /// The owner kinds a Go method may hang under (4fdda779:1510).
 const TYPE_KINDS: [NodeKind; 5] = [

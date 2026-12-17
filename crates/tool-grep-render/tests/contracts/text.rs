@@ -1,7 +1,7 @@
 use crate::fixtures::{group, result};
 use tool_grep_render::format_grep_result;
 use tool_grep_index::result::{GrepGroup, GrepHit};
-use tool_support::text_search::GrepTruncated;
+use tool_support_grep::GrepTruncated;
 use shared::PROGRAM_NAME;
 #[test]
 fn cut_surrogate_is_replaced_on_the_text_line() {

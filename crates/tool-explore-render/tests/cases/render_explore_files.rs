@@ -1,7 +1,7 @@
 use shared_model::{Node, NodeKind};
 use graph_reader::contracts::rows::t_node;
 use explore_render_fixtures::*;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_protocol::ProjectHandle;
 use tool_explore_budget::ExploreAllocation;
 use tool_explore_flow::ExploreFlow;

@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use shared::test_repo::{git, init_repo, TempDir};
+use shared::{test_repo::{git, init_repo}, test_support::TempDir};
 use ccvcslib::{GitVcs, Vcs, VcsError, WorkingCopyFiles};
 
 use shared::test_repo::commit_all;

@@ -15,7 +15,7 @@ use crate::collect_included_files::collect_included_files;
 use crate::count_unheld_ignored::count_unheld_ignored;
 use source_model::collapse_ignored_listing;
 use source_model::optional_rules;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use source_model::ScopeIgnore;
 
 /// The fork's `getGitVisibleFiles`: tracked files (git lists them whatever `.gitignore` says) and untracked-not-ignored

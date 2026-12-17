@@ -1,0 +1,56 @@
+# resolve-base-resolver
+
+- resolve_via_import prefers sibling headers at 0.92 over include directories at 0.9: tests/cases/cpp_contract.rs::sibling_headers_take_priority_and_have_higher_confidence
+- resolve_via_import requires a file node for a header: tests/cases/cpp_contract.rs::resolved_header_without_file_node_is_not_an_edge
+- file_imports caches the parsed imports and returns an empty list for an unreadable file: tests/cases/file_imports.rs::zut_imports_are_read_from_the_file_and_an_unreadable_file_has_none
+- file_re_exports uses the file extension for script and Python modules: tests/cases/file_imports.rs::barrels_are_read_in_their_own_language
+- file_re_exports retains the first interpretation of a Vue or Svelte file within a run: tests/cases/file_imports.rs::zut_fork_bug_a_non_script_barrel_keeps_the_first_importers_reading
+- find_exported_symbol follows a CommonJS default forwarded to another module: tests/cases/find_exported_symbol/forwarding.rs::a_commonjs_default_that_forwards_a_module_follows_it
+- find_exported_symbol falls back to the local candidate if the forwarded module exports nothing: tests/cases/find_exported_symbol/forwarding.rs::zut_parity_unresolved_commonjs_forward_falls_back_to_guess
+- find_exported_symbol uses the ES default for require when there is no named default: tests/cases/find_exported_symbol/forwarding.rs::require_default_reads_an_es_default_export_when_no_named_default_exists
+- find_exported_symbol excludes default exports from wildcards: tests/cases/find_exported_symbol/forwarding.rs::a_wildcard_re_export_never_forwards_a_default
+- find_exported_symbol follows namespace members through export * as: tests/cases/find_exported_symbol/forwarding.rs::a_namespace_member_continues_through_export_star_as
+- find_exported_symbol follows an export chain at the depth limit: tests/cases/find_exported_symbol/forwarding.rs::a_chain_is_followed_up_to_the_depth_limit_and_no_further
+- find_exported_symbol stops one link beyond the limit: tests/cases/find_exported_symbol/forwarding.rs::a_chain_is_followed_up_to_the_depth_limit_and_no_further
+- find_exported_symbol searches sibling branches after a cycle: tests/cases/find_exported_symbol/forwarding.rs::a_cycle_does_not_hide_a_declaration_reachable_on_another_branch
+- find_exported_symbol member exports follow the module binding: tests/cases/find_exported_symbol.rs::member_exports_follow_the_module_binding
+- find_exported_symbol finds the requested member for each supported export pattern: tests/cases/find_exported_symbol.rs::member_pattern
+- find_exported_symbol caches a direct export for the rest of the run: tests/cases/find_exported_symbol.rs::a_direct_export_is_found_and_the_answer_is_remembered
+- find_exported_symbol uses the original name across a re-export and skips missing modules: tests/cases/follow_re_exports.rs::a_named_reexport_uses_the_upstream_name_and_skips_missing_modules
+- ImportStrategy resolves nested Java members only on the imported type: tests/cases/import_strategy_impl.rs::nested_java_members_resolve_only_on_the_imported_type
+- ImportStrategy resolves a qualified Java name at confidence 0.95: tests/cases/import_strategy_impl.rs::jvm_strategy_dispatch_resolves_java_fqn
+- ImportStrategy resolves namespace members with the shared import contract: tests/cases/import_strategy_impl.rs::namespace_import_contract
+- is_js_bare_module_ref a bare module is a module only when no binding has its name: tests/cases/module_refs.rs::a_bare_module_is_a_module_only_when_no_binding_has_its_name
+- JsImportResolver js_module_file finds relative and bare project imports: tests/cases/module_refs.rs::js_module_file_names_a_path_or_a_bare_module_that_finds_a_project_file
+- JsImportResolver js_module_file rejects self and missing packages: tests/cases/module_refs.rs::js_module_file_names_a_path_or_a_bare_module_that_finds_a_project_file
+- JsImportResolver js_module_file rejects calls: tests/cases/module_refs.rs::js_module_file_names_a_path_or_a_bare_module_that_finds_a_project_file
+- resolve_module_import_to_file a namespace or default binding links the module file and a named one does not: tests/cases/module_refs.rs::a_namespace_or_default_binding_links_the_module_file_and_a_named_one_does_not
+- re_export_source the re-export source is the one module that passes the name on: tests/cases/module_refs.rs::the_re_export_source_is_the_one_module_that_passes_the_name_on
+- is_js_path_import_ref accepts relative script paths and rejects bare names: tests/cases/module_refs.rs::import_kinds_and_cache_scope
+- is_cobol_copybook_ref accepts COBOL import edges only: tests/cases/module_refs.rs::import_kinds_and_cache_scope
+- JsImportResolver config returns the same configuration throughout the run: tests/cases/module_refs.rs::import_kinds_and_cache_scope
+- JsImportResolver resolve_path remembers a successful path in this run: tests/cases/module_refs.rs::import_kinds_and_cache_scope
+- JsImportResolver new starts with an empty path cache: tests/cases/module_refs.rs::import_kinds_and_cache_scope
+- resolve_via_import matches COBOL members without regard to case: tests/cases/resolve_cobol_copybook.rs::zut_a_copybook_member_resolves_to_the_best_ranked_file
+- resolve_via_import ranks copybook extension ahead of directory, then uses path order: tests/cases/resolve_cobol_copybook.rs::zut_a_copybook_member_resolves_to_the_best_ranked_file
+- resolve_via_import skips missing file nodes and returns no unresolved member: tests/cases/resolve_cobol_copybook.rs::zut_a_copybook_member_resolves_to_the_best_ranked_file
+- resolve_via_import excludes imported values from module lookup: tests/cases/resolve_python_import/module_calls.rs::zut_u3b_imported_value_is_not_module
+- resolve_via_import follows a re-exported module member: tests/cases/resolve_python_import/module_calls.rs::zut_u3b_module_member_can_be_reexported
+- resolve_via_import module calls use the exported path and ignore unrelated namesakes: tests/cases/resolve_python_import/module_calls.rs::module_calls_use_the_exported_path_and_ignore_unrelated_namesakes
+- resolve_via_import preserves a Python package alias through a re-export: tests/cases/resolve_python_import/reexports.rs::zut_python_chase_package_reexport_preserves_alias
+- resolve_via_import limits star exports to literal __all__ or public names: tests/cases/resolve_python_import/reexports.rs::star_reexports_use_literal_all_and_otherwise_only_public_names
+- resolve_via_import distinguishes Python submodules from names bound by a package: tests/cases/resolve_python_import/submodules.rs::zut_python_chase_submodules_and_package_bound_names_resolve_distinctly
+- resolve_via_import follows a qualified Python call into a submodule: tests/cases/resolve_python_import/submodules.rs::zut_u3b_call_descends_to_submodule
+- resolve_via_import leaves a missing method unresolved even if another class defines it: tests/cases/resolve_python_import/submodules.rs::zut_u3b_missing_method_is_not_class_or_other_method
+- resolve_via_import gives a package binding priority over its namesake submodule: tests/cases/resolve_python_import/submodules.rs::zut_u3b_package_binding_blocks_submodule_mapping
+- resolve_via_import returns the first class member reached through a local module alias: tests/cases/resolve_python_import/submodules.rs::zut_stage3_local_alias_dotted_call_returns_class
+- resolve_via_import selects the first declaration for a renamed Python default: tests/cases/resolve_python_import.rs::zut_python_chase_default_renamed_takes_the_default_guess_as_the_fork_does
+- resolve_via_import selects the same-named submodule when a package renames a module: tests/cases/resolve_python_import.rs::zut_python_chase_submodule_renamed_by_the_package_takes_the_namesake_as_the_fork_does
+- resolve_via_import follows package re-exports for Python calls and imports: tests/cases/resolve_python_import.rs::zut_python_chase_calls_and_imports_follow_package_reexport
+- resolve_python_module_import requires an eligible import and a distinct file node: tests/cases/resolve_python_module_import.rs::zut_python_module_import_requires_eligible_ref_and_distinct_file_node
+- resolve_python_module_import targets the module file for all twelve supported import forms: tests/cases/resolve_python_module_import.rs::zut_c8_twelve_module_imports_target_file_nodes
+- resolve_python_module_import selects packages for bare imports and rejects calls and standard library references: tests/cases/resolve_python_module_import.rs::zut_bare_import_targets_package_but_calls_and_stdlib_do_not_resolve
+- resolve_via_import a member read through a default binding is what the module exports under that name: tests/cases/resolve_via_import/default_members.rs::zut_a_member_read_through_a_default_binding_is_what_the_module_exports_under_that_name
+- resolve_via_import class namespace and named bindings resolve to project declarations: tests/cases/resolve_via_import.rs::class_namespace_and_named_bindings_resolve_to_project_declarations
+- resolve_via_import leaves missing CommonJS forwards unresolved: tests/cases/resolve_via_import.rs::zut_missing_commonjs_forward_resolves_no_target
+- ImportStrategy::admits accepts paths, imported names and their members and rejects similar prefixes: tests/cases/resolve_via_import.rs::zut_admits_a_path_import_a_name_the_file_imports_and_a_member_of_one

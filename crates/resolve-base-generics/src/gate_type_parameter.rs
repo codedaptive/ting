@@ -6,9 +6,9 @@ use super::type_parameter_memo::TypeParameterMemo;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 
 /// Languages whose declarations carry type parameters.
 const GENERIC_LANGUAGES: [Language; 13] = [

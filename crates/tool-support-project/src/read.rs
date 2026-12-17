@@ -1,6 +1,7 @@
 //! Read the current index state and check its base layers.
 use std::collections::HashMap;
-use store::{Store, StoreError};
+use store_handle::Store;
+use store_kit::StoreError;
 
 /// The ids of `merged`'s nodes in the paths whose hash differs from `base`'s or that `base` lacks.
 pub(super) fn read_layer_ids(merged: &Store, base: &Store) -> Result<Vec<String>, StoreError> {

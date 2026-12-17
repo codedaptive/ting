@@ -20,10 +20,11 @@ pub(crate) fn rit_affected_dispatches_through_its_stdin_route() {
     // Before the arm, `affected` was an unknown command (1); its help needs no index and reads no stdin, and answers 0.
     // A missing or misordered stdin_route line in run.rs falls to the unknown-command arm and fails here.
     assert_eq!(::cli_dispatch::run(vec!["affected".to_string(), "--help".to_string()], &cli_dispatch::Host {
-            parent_pid: server_host_proxy::proxy::current_parent_pid,
+            parent_pid: ccsrv_relay::current_parent_pid,
             hook: cli_host_server::worktree_hook_command,
             builder: cli_host_server::builder_command,
             daemon: cli_host_server::daemon_command,
+            savings: server_savings::read_estimates,
             botlink: cli_botlink_transport::botlink_command,
             maintenance: cli_index_maintenance::index_maintenance_command,
             serve: |args, cwd, env, interactive, input, output, errors| {

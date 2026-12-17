@@ -5,7 +5,7 @@ use std::sync::{Condvar, Mutex, PoisonError};
 
 use super::measurement_stop::MeasurementStop;
 use super::PendingChangeCounts;
-use ::store::StoreError;
+use ::store_kit::StoreError;
 
 pub(super) type Answer = Result<Option<PendingChangeCounts>, StoreError>;
 

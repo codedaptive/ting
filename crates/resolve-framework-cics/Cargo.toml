@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
@@ -12,5 +15,6 @@ resolve-scope-data = { path = "../resolve-scope-data" }
 shared-model = { path = "../shared-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }

@@ -1,4 +1,5 @@
-use index_search::{check_search, notify_search, RecordingSearchSink, SinkCall};
+use index_search::{check_search, notify_search};
+use search_sink_fake::{RecordingSearchSink, SinkCall};
 use graph_api::IndexLayer;
 use graph_memory::MemoryGraph;
 
@@ -62,12 +63,18 @@ fn discard() {
     let db = root.join("graph.db");
     let mut search = RecordingSearchSink { failing: true, ..Default::default() };
     std::fs::write(&db, b"data").unwrap();
-    assert!(discard_index(&db, &mut search).unwrap().is_some());
+    assert!(discard_index(&db, &mut search, |path| std::fs::remove_file(path)).unwrap().is_some());
     assert!(!db.exists());
     assert_eq!(search.calls, [SinkCall::Discard { db_path: db.clone() }]);
     std::fs::create_dir(&db).unwrap();
-    assert!(discard_index(&db, &mut search).is_err());
+    assert!(discard_index(&db, &mut search, |path| std::fs::remove_file(path)).is_err());
     assert_eq!(search.calls.len(), 1);
     std::fs::remove_dir(&db).unwrap();
     std::fs::remove_dir(&root).unwrap();
+}
+
+#[test]
+fn a_sink_on_the_defaults_keeps_no_stamp() {
+    let mut sink = index_search::NoSearchSink;
+    search_sink_api::contracts::check(&mut sink, std::path::Path::new("index.db"), false, false, &mut || {});
 }

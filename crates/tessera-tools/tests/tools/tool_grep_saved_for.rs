@@ -1,6 +1,6 @@
-use ::tool_grep::grep::group::saved_for;
-use ::shared::Language;
-use ::tool_grep::grep::result::GrepGroup;
+use ::tool_grep_index::group::saved_for;
+use ::shared_model::Language;
+use ::tool_grep_index::result::GrepGroup;
 use ::tool_support_project::test_project::file_record;
 use ::tool_support_project::test_project::TestProject;
 

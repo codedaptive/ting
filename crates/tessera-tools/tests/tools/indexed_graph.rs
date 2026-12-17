@@ -1,6 +1,6 @@
 //! Real database and source setup for the program acceptance tests.
 use project_fake::test_graph::graph_files;
-use shared::{Edge, Node};
+use shared_model::{Edge, Node};
 use tool_support_project::test_project::TestProject;
 
 pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> TestProject {
@@ -13,7 +13,7 @@ pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> TestProject
 }
 
 pub fn source_project(label: &str, sources: &[(&str, &str)], nodes: &[Node], edges: &[Edge]) -> TestProject {
-    let files: Vec<_> = sources.iter().map(|(path, text)| project_fake::record(path, shared::Language::Rust, text, 1)).collect();
+    let files: Vec<_> = sources.iter().map(|(path, text)| project_fake::record(path, shared_model::Language::Rust, text, 1)).collect();
     let project = TestProject::with_rows(label, nodes, edges, &files, true);
     for (path, text) in sources {
         write_at_one_second(&project.root().join(path), text);

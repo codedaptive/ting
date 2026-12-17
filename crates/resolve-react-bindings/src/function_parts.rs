@@ -8,10 +8,10 @@ use regex::Regex;
 use crate::function_parts_type::FunctionParts;
 use crate::identifier_len::identifier_len;
 use crate::js_regex::js_regex;
-use crate::js_trim::js_trim;
+use shared_text::trim_js_whitespace as js_trim;
 use resolve_framework_object_literal::match_bracket;
 use resolve_framework_object_literal::skip_string;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 static ASYNC: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| js_regex(r"^async\b\s*"));
 static FUNCTION: LazyLock<Result<Regex, regex::Error>> =

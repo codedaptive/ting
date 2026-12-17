@@ -1,5 +1,5 @@
-use ::shared::FileRecord;
-use ::shared::Language;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
 use ::tool_support_project::test_project::file_record;
 
 use tool_nav_files::files::format_files_tree;

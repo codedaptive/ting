@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashSet};
 
 use ::shared_model::Edge;
 use graph_api::NodeReads;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The edges of `edges` whose source and target are both stored nodes, in their order; `dropped` counts the rest
 /// (the fork's `insertEdges`, which skips an edge with a missing end instead of failing its foreign key).

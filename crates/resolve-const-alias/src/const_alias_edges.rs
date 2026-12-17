@@ -12,7 +12,8 @@ use resolve_jsx_candidates::is_js_family;
 use resolve_synthesis_graph::SynthesisGraph;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_resolver::JsImportResolver;
-use ::shared::{is_generated_file, Edge, EdgeKind, Node, NodeKind, Provenance};
+use ::shared_files::is_generated_file;
+use ::shared_model::{Edge, EdgeKind, Node, NodeKind, Provenance};
 
 /// Every TypeScript, JavaScript, TSX and JSX constant and variable, both kinds together in file path, start line and
 /// id order: the fork's `iterateNodesByKindIn(['constant', 'variable'], …)` (queries.ts:1738-1748, one query `ORDER

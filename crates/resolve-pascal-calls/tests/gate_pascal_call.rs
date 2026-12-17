@@ -1,7 +1,8 @@
 use ::resolve_base_model::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_pascal_calls::gate_pascal_call;
 use resolve_pascal_outline::PascalMemo;
 

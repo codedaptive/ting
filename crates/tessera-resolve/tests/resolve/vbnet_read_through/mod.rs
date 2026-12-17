@@ -4,7 +4,7 @@
 
 use crate::promoted_rits::fixture as indexed_fixture;
 
-use ::extract::extract_language_source;
+use ::extract_language::extract_language_source;
 use ::shared_model::{Edge, EdgeKind, Language, Node};
 use indexed_fixture::Indexed;
 

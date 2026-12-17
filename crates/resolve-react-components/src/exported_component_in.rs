@@ -7,7 +7,7 @@ use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_paths_import::resolve_import_path;
 use ::resolve_base_config::ProjectConfig;
 use ::resolve_base_model::types::ReExport;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 use crate::exported_local::exported_local;
 use crate::max_reexport_hops::MAX_REEXPORT_HOPS;

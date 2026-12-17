@@ -1,69 +1,47 @@
-# Charter: small code files
+# Small code files
 
-Bob, 2026-10-30. For Ting and all new code written alongside it.
+This charter applies to Ting and new code written alongside it. Keep a source file small enough that a reviewer or
+coding agent can read its purpose, implementation and private helpers together.
+Keep the [upstream parsing kernel](KERNEL.md) unchanged. Use the Moot libraries as supplied.
 
-## Why
+## One public symbol per file
 
-We aim for Small Code Files (Recommended):
+Give each file one job. A file holds one public function, type or trait and the private helpers
+only it uses. Give each method its own file and its own Rust `impl` block.
 
-1. Better Context Focus: Smaller files fit cleanly into an agent's context window without hitting truncation or token budget caps
-2. Fewer Hallucinations & Mistakes: Agents are less likely to modify the wrong function, forget existing code, or break hidden dependencies when the entire file scope is visible in a single read pass.
-3. Easier Recovery: If an agent makes a mistake, reading a small file top-to-bottom lets it re-evaluate and fix the code on a retry attempt rather than losing track of details midway.
-4. Clearer Architecture: Focused files with single responsibilities allow tools to pinpoint bugs and test rules much more accurately
+Name Rust files after the symbol in snake case. For example, the function `parse_install_args`
+lives in [parse_install_args.rs](../crates/cli-host-harness/src/parse_install_args.rs).
+Follow the module hierarchy when naming folders. Use `mod.rs` for a module and `lib.rs` for a
+library root to declare files and re-export public symbols.
 
-We avoid Large Code Files (Problematic):
+## Size guideline
 
-1. Skimming Instead of Reading: Most agent tools cap single-pass file reads (e.g., Claude Code caps out around 2,000 lines by default). For a 5,000-line file, the agent has to skim, grep, or read chunks—missing context buried in the middle.
-2. Attention Degradation: Even when an LLM pulls a massive file into its context window, model attention drops significantly for details sitting right in the middle of long inputs (the "lost-in-the-middle" problem).
-3. High Token Cost & Bloat: Agentic loops replay the entire growing conversation transcript and tool outputs on every single turn. Large files multiply token consumption and run up bills fast.
-4. Over engineering Tendency: When handed a simple task inside a sprawling, messy context, agents often overcomplicate things—spawning unnecessary abstractions, extra helper files, or bloated dependencies
+Aim for about 150 lines of code or fewer after running rustfmt with its defaults. Count a statement
+that wraps across several lines once. Exclude blank lines, comments, tests and test fixtures.
+Run `make lines DIR=crates/cli-host-harness` to list files over the guideline in the installer example.
 
-## How
+Reviewers judge whether the file has one purpose. The count is a guideline. Builds and pushes
+do not enforce it. Keep statements readable. When a file has several purposes or runs well past
+the guideline, the lead for that area (the zone lead) decides how to split it. Split older oversized
+files when you next change them. If the lead approves an exception, explain it in the file header.
 
-### Scope
-- Applies to all new code.
-- Moot code is used as it is at first.
-- The vendored upstream CodeGraph parsing kernel stays as upstream wrote it.
+## Where a function belongs
 
-### One public symbol per file
-- A file holds exactly one public function, type or trait, plus private helpers that nothing else uses.
-- A type's methods each get their own file: one `impl` block per file in Rust, one extension per file in Swift.
-- The file is named after its symbol.
+Keep a function in the lowest library that serves all its callers. In this project, a library
+that groups related operations is also called a *kit*.
 
-### Size limit
-- **One objective per file:** a source file does one discrete thing, small enough that updating or maintaining it fits in one context read.
-- About **150 lines of code** is the rough ceiling, not a gate: comments and blank lines don't count, the count is taken after default rustfmt, and one statement wrapped over several lines counts as one. Test files and test-support fixtures don't count.
-- Packing code onto long lines does not meet it; the reviewer judges the objective, not the count.
-- No build or push gate counts lines.
-- When a file holds more than one objective or runs well past the ceiling, the zone lead decides how to split it.
-- An older file past the ceiling is split when it is next changed.
-- **Exceptions:** the zone lead may approve a file past the ceiling. The file's header comment says why.
+- Keep a function private to a kit when all callers belong to it.
+- Share one implementation within a product when several of its kits call the function.
+- Share one implementation across products when they use the same behavior.
 
-### Where a function lives
-- A function lives at the lowest level that covers all its callers:
-  - **kit-internal:** used only inside one kit;
-  - **product-shared:** used by several kits in one product;
-  - **platform-shared:** used across products.
-- When a second kit needs a function, it moves up a level instead of being copied.
-- The orchestrator approves every promotion into shared code.
+When another kit needs a function, move it to the shared library that covers both callers.
+The project coordinator (the orchestrator) approves each move into shared code. Keep similar functions
+separate while their behavior differs.
 
-### Centralizing
-- Identical behaviour is centralized.
-- Similar functions stay separate until they converge.
+## Tests
 
-### Naming (Rust)
-- The file is named after its symbol in snake_case (`open_database.rs`). Folders follow the module path.
-- Each folder's `mod.rs` is its bridge: it declares the folder's files and `pub use`s the public symbols. Each crate's `lib.rs` is its bridge.
-- The Swift convention is set when the Swift port starts.
-
-### Tests
-- Each source file has a sibling test file (`open_database_tests.rs`), declared test-only in `mod.rs`.
-- Tests of how pieces work together go in the crate's `tests/` folder, against the public surface.
-
-### Signs it's working
-- Compare small-file code with moot code used as it is, on:
-  - tests passing on the first try;
-  - tokens per task;
-  - merge conflicts between lanes;
-  - how much review sends back.
-- Judged after Ting's first version.
+Give each source file a sibling test file named after the symbol and ending in `_tests.rs`.
+Declare it as a test-only module in `mod.rs`. Exercise interactions through the crate's
+public interface in its `tests` directory. For example, the installer's
+[contract test](../crates/cli-host-harness/tests/contract.rs) includes
+[the argument parser cases](../crates/cli-host-harness/tests/cases/parse_install_args_tests.rs).

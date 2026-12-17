@@ -13,7 +13,7 @@ use resolve_pascal_form::pascal_form_edges;
 use resolve_sveltekit::{sveltekit_link_edges, sveltekit_load_edges, sveltekit_page_component_edges};
 use resolve_test_request::test_request_edges;
 use resolve_synthesis_graph::SynthPass;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The ported registry rows and their fork language gates (4fdda779 callback-synthesizer.ts:5365, 5368, 5370, 5371,
 /// 5377-5381, 5396-5399, 5403, 5438-5439). The merge keeps the first edge of a pair, so testRequestEdges' edge wins over

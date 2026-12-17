@@ -11,5 +11,4 @@
 - A delta past the floor and two percent needs one until compacted → tests/compaction.rs::a_delta_past_the_floor_and_two_percent_needs_one_until_compacted
 - Retired rows count toward the bound → tests/compaction.rs::retired_rows_count_toward_the_bound
 - A large rebuild reports progress before publishing the base → tests/compaction.rs::a_large_rebuild_reports_progress_before_publishing_the_base
-- Rebuild with progress defaults to one rebuild and never calls progress → tests/sink.rs::rebuild_with_progress_defaults_to_one_rebuild_and_never_calls_progress
-- A sink on the defaults keeps no stamp → tests/sink.rs::a_sink_on_the_defaults_keeps_no_stamp
+- SearchWriter satisfies the durable SearchSink contract → tests/sink.rs::durable_search_sink

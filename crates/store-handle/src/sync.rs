@@ -4,8 +4,8 @@ use graph_api::SyncReads;
 use graph_api::SynthesisWrites;
 use graph_data::GraphError;
 use graph_data::SynthesisReplaceReport;
-use shared::Edge;
-use shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 
 impl Store {

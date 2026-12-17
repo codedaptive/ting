@@ -6,16 +6,17 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{ToolCall, ToolResult};
-use ::store::{location::database_path, Store};
-use ::tool_explore::handlers::explore::handle_explore::handle_explore;
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::tool_explore_controller::handle_explore::handle_explore;
 use ::tool_grep_query::handle_grep;
-use ::tool_nav::handlers::callees::handle_callees::handle_callees;
-use ::tool_nav::handlers::files::handle_files::handle_files;
-use ::tool_nav::handlers::search::handle_search::handle_search;
-use ::tool_node::handlers::node::handle_node::handle_node;
-use ::tool_status::handlers::status::handle_status::handle_status;
+use ::tool_nav_calls::callees::handle_callees::handle_callees;
+use ::tool_nav_files::files::handle_files::handle_files;
+use ::tool_nav_search::search::handle_search::handle_search;
+use ::tool_node_handler::handle_node::handle_node;
+use ::tool_status_report::handle_status::handle_status;
 use ::tool_support_project::{open_indexed_project, IndexedProject};
 
 use crate::blast_repo::BlastRepo;

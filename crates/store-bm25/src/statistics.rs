@@ -1,10 +1,10 @@
 use crate::count_net_of_shadowed;
-use graph_data::node_search_tokens;
+use fts_tokens::node_search_tokens;
 use graph_data::SearchTotals;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Node;
+use shared_model::Node;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use store_connection::Database;

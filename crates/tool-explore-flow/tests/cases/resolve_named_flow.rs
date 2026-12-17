@@ -1,7 +1,8 @@
 use shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 use tool_explore_flow::resolve_named_flow;
 
-use graph_reader::contracts::rows::{edge, node};
+use graph_reader::contracts::rows::edge;
+use shared_model::fixtures::node;
 
 fn call_from_parse_to_emit(line: u32) -> Edge {
     edge("a:parse", "b:emit", EdgeKind::Calls, Some(line))
@@ -11,7 +12,7 @@ fn two_functions(label: &str, edges: &[Edge]) -> project_fake::FakeProject {
     let nodes = [("a:parse", "parse", "src/a.ts"), ("b:emit", "emit", "src/b.ts")].map(|(id, name, path)| {
         Node { end_line: 3, ..node(id, NodeKind::Function, name, name, path, Language::Typescript, 1) }
     });
-    project_fake::FakeProject::with_rows(label, &graph_api::StoreBatch {
+    project_fake::FakeProject::with_rows(label, &graph_data::StoreBatch {
         nodes: &nodes, edges, ..Default::default()
     }).unwrap()
 }
@@ -56,6 +57,6 @@ fn without_a_call_edge_the_names_do_not_chain() {
 fn single_token_propagates_pending_errors() {
     use tool_protocol::ProjectHandle;
     let project = project_fake::FakeProject::new("/fixture");
-    project.record_error(graph_api::GraphError::ReadOnly);
+    project.record_error(graph_data::GraphError::ReadOnly);
     assert!(resolve_named_flow(&project, "alpha", None).is_err());
 }

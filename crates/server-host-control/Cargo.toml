@@ -8,6 +8,9 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-daemon = { workspace = true }
+ccsrv-relay = { workspace = true }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
 cli-request-api = { path = "../cli-request-api" }
 builder-protocol = { path = "../builder-protocol" }
 builder-registry = { path = "../builder-registry" }
@@ -17,7 +20,6 @@ server-host-exchange = { path = "../server-host-exchange" }
 server-host-launch = { path = "../server-host-launch" }
 server-host-proxy = { path = "../server-host-proxy" }
 ccsrv-ipc.workspace = true
-host-lock = { path = "../host-lock" }
 serde_json.workspace = true
 
 [dev-dependencies]

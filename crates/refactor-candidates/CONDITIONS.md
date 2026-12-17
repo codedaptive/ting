@@ -45,3 +45,11 @@
 - Cycle weight multiplies dependents by closing path length → tests/answers.rs::collapsed_cycle
 - Two distinct use sites double the move weight → tests/imports.rs::name_only_is_counted_and_disclosed
 - A same-unit import alone has no weight, but a local callback reference vetoes a move → tests/rule73.rs::local_callback_blocks_move
+- Distinct columns on one line count separately in stable order → tests/rule73.rs::same_line_uses_keep_their_columns
+- Repeated edges for one position count once → tests/rule73.rs::same_line_uses_keep_their_columns
+- A manifest cycle with an indexed import shows its actual closing line → tests/rule73.rs::manifest_cycle_names_the_use
+- A folder or package alias accepts a trailing slash → tests/rule73.rs::selection_by_folder_or_package
+- An unknown unit matches nothing → tests/rule73.rs::selection_by_folder_or_package
+- Prefer a known closing use to a manifest-only link regardless of unit order → tests/rule73.rs::an_import_can_close_either_end_of_a_manifest_cycle
+- A single external test caller can own the public function → tests/rule73.rs::only_the_test_owner_compiles_a_test_call
+- A test-only use does not add the caller’s dependents to the weight → tests/rule73.rs::only_the_test_owner_compiles_a_test_call

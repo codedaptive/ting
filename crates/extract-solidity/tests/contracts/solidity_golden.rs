@@ -14,8 +14,8 @@ fn compare(path: &str, source: &str, expected: &str) {
 // extraction.test.ts:10749-10802,10815-10885,10898-10931
 #[test]
 fn contracts_and_constants_match_ordered_fork_results() {
-    compare("Vault.sol", include_str!("../../../extract/tests/extract/fixtures/solidity/Vault.sol"), include_str!("../../../extract/tests/extract/fixtures/solidity/Vault.json"));
-    compare("MyToken.sol", include_str!("../../../extract/tests/extract/fixtures/solidity/MyToken.sol"), include_str!("../../../extract/tests/extract/fixtures/solidity/MyToken.json"));
-    compare("consts.sol", include_str!("../../../extract/tests/extract/fixtures/solidity/consts.sol"), include_str!("../../../extract/tests/extract/fixtures/solidity/consts.json"));
-    compare("ContractConstant.sol", include_str!("../../../extract/tests/extract/fixtures/solidity/ContractConstant.sol"), include_str!("../../../extract/tests/extract/fixtures/solidity/ContractConstant.json"));
+    compare("Vault.sol", include_str!("../../../extract-golden/tests/extract/fixtures/solidity/Vault.sol"), include_str!("../../../extract-golden/tests/extract/fixtures/solidity/Vault.json"));
+    compare("MyToken.sol", include_str!("../../../extract-golden/tests/extract/fixtures/solidity/MyToken.sol"), include_str!("../../../extract-golden/tests/extract/fixtures/solidity/MyToken.json"));
+    compare("consts.sol", include_str!("../../../extract-golden/tests/extract/fixtures/solidity/consts.sol"), include_str!("../../../extract-golden/tests/extract/fixtures/solidity/consts.json"));
+    compare("ContractConstant.sol", include_str!("../../../extract-golden/tests/extract/fixtures/solidity/ContractConstant.sol"), include_str!("../../../extract-golden/tests/extract/fixtures/solidity/ContractConstant.json"));
 }

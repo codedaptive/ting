@@ -1,6 +1,6 @@
 //! `go_keywords`: where a Go keyword stands on its own.
 
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 
 /// The offsets of `keyword` in `code` where no identifier byte or `.` comes before it and no identifier byte after:
 /// the fork's `/(?<![\w.])keyword\b/g` (`src/resolution/name-matcher.ts:3502, 3518`). `x.func` and `myvar` are not it.

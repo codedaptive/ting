@@ -5,7 +5,7 @@ use serde_json::{Map, Value};
 
 use graph_lookup::group_definitions;
 use graph_traversal::{GraphTraverser, Subgraph};
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_completeness::not_found_completeness;
 use tool_support_state::used_records;
 use tool_support_arguments::clamped_number;

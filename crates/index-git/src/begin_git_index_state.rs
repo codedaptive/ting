@@ -6,9 +6,9 @@ use std::path::Path;
 use crate::git_changed_paths::git_changed_paths;
 use crate::indexed_dirty_paths::indexed_dirty_paths;
 use crate::git_index_snapshot::GitIndexSnapshot;
-use crate::indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use crate::indexed_dirty_paths_key::INDEXED_DIRTY_PATHS_KEY;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use ccvcslib::Vcs;
 
 /// The fork's `beginGitIndexState`, run before a build (`full`, every file) or a sync (`full` for a whole-tree

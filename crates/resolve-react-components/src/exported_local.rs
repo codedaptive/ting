@@ -3,7 +3,7 @@
 
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_exports::default_export_binding;
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 use resolve_react_scopes::is_exported_component_kind;
 use crate::max_reexport_hops::MAX_REEXPORT_HOPS;

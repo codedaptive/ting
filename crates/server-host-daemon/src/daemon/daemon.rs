@@ -1,9 +1,10 @@
 //! A running Ting server.
 
 use server_host_housekeeping::DaemonHousekeeping;
-use super::{ServerLock, TingConnections};
+use ccsrv_daemon::ServerLock;
+use server_host_transport::daemon::TingConnections;
 use crate::engine::Engine;
-use crate::http::HttpListener;
+use ccsrv_mcp::HttpListener;
 use crate::maintenance::MaintenanceTimer;
 use ccsrv_daemon::HostDaemon;
 use std::path::PathBuf;

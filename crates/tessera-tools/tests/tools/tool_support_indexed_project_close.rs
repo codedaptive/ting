@@ -1,4 +1,4 @@
-use ::shared::Language;
+use ::shared_model::Language;
 
 use ::tool_support_project::test_project::TestProject;
 

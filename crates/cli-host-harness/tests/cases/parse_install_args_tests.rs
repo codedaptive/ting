@@ -8,9 +8,9 @@ fn install_accepts_short_long_and_attached_switches_for_its_modes() {
     assert!(opts.targets.is_none() && opts.mode.is_none());
     assert!(matches!(opts.location, InstallLocation::Global));
     assert!(!opts.yes && !opts.no_place && !opts.help);
-    let opts = parse_install_args(&args(&["--target=claude,codex,cursor", "--mode", "skill", "--location", "local", "-y", "--no-place", "-h"])).ok().unwrap();
+    let opts = parse_install_args(&args(&["--target=claude,codex,grok", "--mode", "skill", "--location", "local", "-y", "--no-place", "-h"])).ok().unwrap();
     let targets = opts.targets.unwrap();
-    assert!(matches!(targets.as_slice(), [Harness::Claude, Harness::Codex, Harness::Cursor]));
+    assert!(matches!(targets.as_slice(), [Harness::Claude, Harness::Codex, Harness::Grok]));
     assert!(matches!(opts.mode, Some(InstallMode::Skill)));
     assert!(matches!(opts.location, InstallLocation::Local));
     assert!(opts.yes && opts.no_place && opts.help);
@@ -26,7 +26,7 @@ fn install_accepts_short_long_and_attached_switches_for_its_modes() {
 #[test]
 fn zut_rejects_invalid_options_with_exact_errors() {
     for (input, expected) in [
-        (vec!["--target", "bogus"], "unknown harness 'bogus' (known: claude, codex, cursor)"),
+        (vec!["--target", "bogus"], "unknown harness 'bogus' (known: claude, codex, grok)"),
         (vec!["--mode", "bogus"], "--mode must be skill, mcp or both"),
         (vec!["--location", "bogus"], "--location must be global or local"),
         (vec!["--bogus"], "unknown option '--bogus'"),
@@ -42,7 +42,7 @@ fn mandatory_values_and_exact_harness_ids() {
     for harness in Harness::ALL {
         assert_eq!(Harness::from_id(harness.id()), Some(harness));
     }
-    for id in ["", "CLAUDE", " cursor", "unknown"] {
+    for id in ["", "CLAUDE", " grok", "cursor", "unknown"] {
         assert_eq!(Harness::from_id(id), None);
     }
 }

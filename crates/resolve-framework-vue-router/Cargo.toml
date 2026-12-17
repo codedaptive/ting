@@ -4,7 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
+strip-comments-languages = { path = "../strip-comments-languages" }
 regex.workspace = true
 resolve-base-config = { path = "../resolve-base-config" }
 resolve-base-model = { path = "../resolve-base-model" }
@@ -14,6 +19,4 @@ resolve-framework-href = { path = "../resolve-framework-href" }
 resolve-framework-object-literal = { path = "../resolve-framework-object-literal" }
 resolve-framework-route-table = { path = "../resolve-framework-route-table" }
 resolve-import-scope = { path = "../resolve-import-scope" }
-resolve-syntax = { path = "../resolve-syntax" }
 shared-model = { path = "../shared-model" }
-strip-comments = { path = "../strip-comments" }

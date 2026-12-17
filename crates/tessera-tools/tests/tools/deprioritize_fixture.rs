@@ -5,10 +5,10 @@
 use std::time::{Duration, SystemTime};
 
 use serde_json::json;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::source_data::PROJECT_CONFIG_FILENAME;
-use ::tool_explore::explore::context::find_relevant_context;
-use ::tool_explore::explore::context::FindRelevantContextOptions;
+use ::tool_explore_retrieval::find_relevant_context;
+use ::tool_explore_retrieval::FindRelevantContextOptions;
 use ::tool_support_project::IndexedProject;
 
 use super::indexed_repo::IndexedRepo;

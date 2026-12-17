@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 
 use ::tool_protocol::ToolResult;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::project_fake::test_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 use ::project_fake::FakeProject;
@@ -41,7 +41,7 @@ fn a_missing_query_is_refused() {
     assert_eq!(refused.content[0].text, "Error: query must be a non-empty string");
 }
 
-use tool_support::handlers::focus::SESSION_FOCUS_ARG;
+use tool_support_focus::SESSION_FOCUS_ARG;
 
 #[test]
 fn focus_filters_before_the_cut_and_generated_files_move_only_after_it() {

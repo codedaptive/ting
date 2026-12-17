@@ -6,7 +6,8 @@ use tool_explore_flow::ExploreFlow;
 use tool_explore_gather::ExploreGather;
 
 use std::collections::{HashMap, HashSet};
-use graph_reader::contracts::rows::{node, file};
+use graph_reader::contracts::rows::file;
+use shared_model::fixtures::node;
 use project_fake::FakeProject;
 
 fn func(id: &str, name: &str, path: &str) -> Node {

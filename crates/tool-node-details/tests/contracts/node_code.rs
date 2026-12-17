@@ -1,6 +1,6 @@
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use ::project_fake::test_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 

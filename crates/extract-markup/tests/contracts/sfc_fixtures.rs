@@ -15,7 +15,7 @@ use ::shared_model::ExtractionResult;
 use ::shared_model::Language;
 
 fn fixtures_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures/markup/sfc")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract/fixtures/markup/sfc")
 }
 
 fn language_of(fixture: &str) -> Language {
@@ -34,7 +34,7 @@ fn extract(fixture: &str) -> ExtractionResult {
 }
 
 fn golden(fixture: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract/tests/extract/golden/markup/sfc/{fixture}.json"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract-golden/tests/extract/golden/markup/sfc/{fixture}.json"))
 }
 
 #[test]

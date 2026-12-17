@@ -8,8 +8,8 @@ use crate::indexed_project_deprioritized_paths::deprioritized_loss;
 use crate::test_project::{node, TestProject};
 use search_sidecar::search_sidecar_path;
 use search_writer::SearchWriter;
-use shared::{Language, Node, NodeKind};
-use store::location::database_path;
+use shared_model::{Language, Node, NodeKind};
+use store_location::database_path;
 
 fn fixture(label: &str, sidecar: bool) -> TestProject {
     TestProject::with_rows(

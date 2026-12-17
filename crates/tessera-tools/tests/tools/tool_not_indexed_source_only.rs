@@ -1,7 +1,7 @@
 //! Source-only completeness over indexed repositories and whole-walk fixture metadata.
 use serde_json::{json, Value};
-use store::location::database_path;
-use store::Store;
+use store_location::database_path;
+use store_handle::Store;
 use crate::indexed_repo::IndexedRepo;
 
 fn data_repo(label: &str) -> IndexedRepo {

@@ -15,7 +15,7 @@ fn source_and_index_agree_for_the_lifetime_of_the_handle() {
         assert_eq!(tree.record.path, node.file_path);
         assert_eq!(tree.record.size, text.len() as u64);
         assert_eq!(tree.record.modified_at, tree.record.indexed_at);
-        assert_eq!(tree.record.content_hash, source_model::hash_content(text));
+        assert_eq!(tree.record.content_hash, source_hash::hash_content(text));
         assert_eq!(std::fs::read(&path).unwrap(), text.as_bytes());
         drop(tree);
         assert!(!path.exists());

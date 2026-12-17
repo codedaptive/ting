@@ -5,7 +5,7 @@ mod integration {
     use resolve_test_project::TempProject;
     use graph_api::FileWrites;
     use resolve_base_model::context::ResolutionContext;
-    use resolve_base_model::test_support::node;
+    use shared_model::fixtures::node;
     use ::shared_model::{FileRecord, Language, NodeKind};
 
     use resolve_base_store::{MemoBounds, StoreContext};
@@ -18,7 +18,7 @@ mod integration {
             node("other", NodeKind::Function, "Other", "other", "src/a.ts", Language::Typescript, 5),
         ];
         t.store
-            .write_batch(&graph_api::StoreBatch {
+            .write_batch(&graph_data::StoreBatch {
                 nodes: &nodes,
                 edges: &[],
                 references: &[],

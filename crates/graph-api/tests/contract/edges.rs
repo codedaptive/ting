@@ -1,5 +1,6 @@
 use super::fixtures::*;
-use crate::{EdgeKey, EdgeReads, EdgeWrites, FileWrites, StoreBatch};
+use graph_data::{EdgeKey, StoreBatch};
+use crate::{EdgeReads, EdgeWrites, FileWrites};
 use shared_model::Edge;
 use shared_model::EdgeKind::*;
 

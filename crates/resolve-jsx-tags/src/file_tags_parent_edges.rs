@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use ::resolve_base_model::types::crosses_code_boundary;
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 
 use crate::file_tags::FileTags;
 use crate::jsx_child::jsx_child;

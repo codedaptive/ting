@@ -1,6 +1,6 @@
 //! `inline_check_definition`: the MCP definition of `inline_check` (Xiu's C3).
 
-use ::tool_support::handlers::{project_path_property, read_only_annotations};
+use ::tool_support_arguments::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
 
 /// The definition of Xiu's C3 (server spec rule 64): whether one function or method can be inlined, by id or name,

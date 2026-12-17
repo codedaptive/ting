@@ -3,9 +3,10 @@
 use resolve_base_objects::resolve_object_literal_member;
 use resolve_context_memory::MemoryContext;
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_base_model::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 const SOURCE: &str = "const api = {\n  call() { const helper = () => 1; },\n  get: () => 2,\n  value: 3,\n  alias,\n};\nfunction alias() {}\n";
 

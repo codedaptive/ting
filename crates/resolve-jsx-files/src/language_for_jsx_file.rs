@@ -1,7 +1,7 @@
 //! `language_for_jsx_file`: the language a JSX file's imports are read as (4fdda779
 //! callback-synthesizer.ts:2059-2066).
 
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// `.tsx`, then `.ts`, `.cts` or `.mts`, then `.jsx`, `.vue` and `.svelte`; anything else is JavaScript.
 pub fn language_for_jsx_file(file: &str) -> Language {

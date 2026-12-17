@@ -3,7 +3,7 @@
 use resolve_framework_object_literal::match_bracket;
 use resolve_framework_object_literal::skip_string;
 use resolve_framework_object_literal::skip_js_space;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// What a line can end with and still go on to the next: an operator, an opener or a `.`.
 const CONTINUES_AFTER: &[u8] = b"=(,[{?:&|+-*/%<>!.";

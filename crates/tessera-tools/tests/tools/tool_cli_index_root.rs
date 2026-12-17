@@ -9,12 +9,13 @@ use ::cli_registry::tool_registry;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::search_writer::SearchWriter;
-use ::server_core::allowlist::ToolAllowlist;
+use ::server_core_allowlist::allowlist::ToolAllowlist;
 use ::root_api::RepoAnchor;
-use ::server_core::projects::{OpenProjects, ProjectOpener};
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener};
 use ::tool_protocol::{SessionCall, ToolCall};
 use ::shared::test_support::TempDir;
-use ::store::{location::database_path, Store};
+use ::store_location::database_path;
+use ::store_handle::Store;
 use ::tool_support_project::open_indexed_project;
 use serde_json::{json, Value};
 

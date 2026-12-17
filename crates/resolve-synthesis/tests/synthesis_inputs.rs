@@ -1,6 +1,6 @@
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Language, FileRecord, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, FileRecord, NodeKind};
 use resolve_synthesis::synthesis_inputs;
 
 #[test]
@@ -57,7 +57,8 @@ fn synthesis_wiring_inputs_include_matching_indexed_files_in_context_order() {
 
 #[test]
 fn synthesis_wiring_inputs_exclude_unreadable_files_even_when_go() {
-    use graph_api::{FileWrites, StoreBatch};
+    use graph_api::FileWrites;
+    use graph_data::StoreBatch;
     let t = resolve_test_project::TempProject::new("missing-input", |_| graph_memory::MemoryGraph::default());
     t.write("b-present.rs", "trait T {}");
     let files = ["a-missing.go", "b-present.rs"].map(|path| FileRecord {

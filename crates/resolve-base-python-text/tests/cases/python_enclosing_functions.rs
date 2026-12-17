@@ -1,7 +1,8 @@
 use resolve_base_python_text::python_enclosing_functions;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 
 fn add(ctx: &mut MemoryContext, id: &str, kind: NodeKind, file: &str, start: u32, end: u32) {
     let mut n = node(id, kind, id, id, file, Language::Python, start);

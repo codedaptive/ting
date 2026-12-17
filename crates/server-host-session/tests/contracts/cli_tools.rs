@@ -3,7 +3,7 @@ use project_fake::open_fake_project;
 use server_core_projects::projects::OpenProjects;
 use server_tool_fake::{SessionProbe, UncoveredAt};
 use ::server_core_tools::protocol::ToolRegistry;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use serde_json::{json, Value};
 use server_host_session::engine::Engine;
 use server_host_session::protocol::Session;

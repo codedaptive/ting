@@ -4,9 +4,9 @@
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::{ContextProfile, MemoBounds, StoreContext};
 use ::shared_model::{FileRecord, Language};
-use ::store::location::DATABASE_FILENAME;
-use graph_api::GraphError;
-use ::store::StoreBatch;
+use ::store_location::DATABASE_FILENAME;
+use graph_data::GraphError;
+use ::graph_data::StoreBatch;
 
 #[test]
 fn rit_store_context_keeps_failed_store_reads_without_memoizing_them() {

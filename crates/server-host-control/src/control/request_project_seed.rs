@@ -2,7 +2,7 @@
 
 use super::first_server_connection::first_server_connection;
 use server_host_exchange::index_write_reply;
-use crate::daemon::ServerPaths;
+use ccsrv_daemon::ServerPaths;
 use ::builder_protocol::SeedOutcome;
 use serde_json::{json, Value};
 use std::io::BufReader;

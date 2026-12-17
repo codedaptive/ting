@@ -8,12 +8,9 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-model = { path = "../shared-model" }
 extract-base-context = { path = "../extract-base-context" }
 store-kit = { path = "../store-kit" }
 resolve-store-results = { path = "../resolve-store-results" }
 ccvcslib.workspace = true
 index-data = { path = "../index-data" }
-source-data = { path = "../source-data" }
-
-[dev-dependencies]
-shared-model = { path = "../shared-model" }

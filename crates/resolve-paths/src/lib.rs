@@ -8,6 +8,7 @@ pub use workspace_unit::workspace_unit;
 
 mod facts;
 mod health;
+mod membership;
 mod read;
 mod surface;
 mod units;

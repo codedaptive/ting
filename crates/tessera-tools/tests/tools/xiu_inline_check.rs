@@ -1,4 +1,4 @@
-use ::tool_orphans::handlers::inline_check::answer_inline_check;
+use ::tool_orphans_inline_check::answer_inline_check;
 use serde_json::{json, Value};
 
 use crate::indexed_repo::IndexedRepo;

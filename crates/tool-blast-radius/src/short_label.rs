@@ -1,6 +1,6 @@
 //! `short_label`: a name trimmed to fit a report label.
 
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use regex::Regex;
 use std::sync::LazyLock;
 

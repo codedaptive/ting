@@ -14,7 +14,7 @@ use super::crosses_unit::crosses_unit;
 use super::no_caller_rules::no_caller_rules;
 use super::reach_use_of::reach_use_of;
 use super::{from_outside, FolderShape, Reach};
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The reach of the node `target_id`, its uses loaded as an orphans run loads an added symbol's (`prepare_run`).
 /// `by` holds one entry per use orphans counts (`counted_uses`: not `contains` or `exports`, not from inside its own

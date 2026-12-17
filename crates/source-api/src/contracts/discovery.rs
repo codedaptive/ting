@@ -1,6 +1,7 @@
 use shared_model::Language;
 use crate::SourceDiscovery;
-use source_data::{ScanConfig, ScanSkipStats};
+use source_data::ScanSkipStats;
+use shared_model::ScanConfig;
 use std::path::Path;
 
 /// Check exclusions, includes, overrides, nested names, progress and cumulative counts.

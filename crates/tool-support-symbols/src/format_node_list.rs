@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::node_list_line::node_list_line;
 

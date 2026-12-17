@@ -1,7 +1,8 @@
 use shared_model::{EdgeKind, FileRecord, Language, Node, NodeKind};
 use tool_explore_retrieval::*;
-use graph_api::StoreBatch;
-use graph_reader::contracts::rows::{file, node};
+use graph_data::StoreBatch;
+use graph_reader::contracts::rows::file;
+use shared_model::fixtures::node;
 use project_fake::FakeProject;
 
 // The special channel (exact Han filenames, named COBOL copybooks) through the public entry point. The fork reads an

@@ -4,8 +4,9 @@
 use super::comment_lang::comment_lang;
 use super::find_ident::find_ident;
 use super::utf16_len::utf16_len;
-use strip_comments::blank_rust_code;
-use strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex};
+use strip_comments_rust::blank_rust_code;
+use strip_comments_strings::blank_string_contents;
+use strip_comments_languages::strip_comments_for_regex;
 
 /// Each whole-identifier occurrence of `name` in `source`, a file of `language`, on lines `lines.0..=lines.1`
 /// (1-based), as `(line, col, end_col)` with UTF-16 columns, in order. Occurrences inside a comment or a string are

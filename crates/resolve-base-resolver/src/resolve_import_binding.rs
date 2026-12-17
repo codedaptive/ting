@@ -14,7 +14,7 @@ use resolve_base_model::types::ImportMapping;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::Node;
+use ::shared_model::Node;
 
 impl JsImportResolver {
     /// What `imp` gives `r` when it binds `r`'s name or the receiver of `Name.member`: the export the import names,

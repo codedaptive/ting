@@ -1,6 +1,6 @@
 //! `is_go_type_literal`: whether a Go type's text is a type literal.
 
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 
 /// Whether `text` starts a type literal, which declares no method of its own: `[`, `<-`, or the word `map`, `chan`,
 /// `func`, `struct` or `interface` (fork `GO_TYPE_LITERAL`, `src/resolution/name-matcher.ts:26849-26850`).

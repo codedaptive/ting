@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 
 use graph_reader::GraphReader;
-use ::shared::{EdgeKind, NodeKind};
+use ::shared_model::{EdgeKind, NodeKind};
 
 /// The distinct (source file, target file) pairs of `imports` edges whose source and target are both stored nodes in
 /// different files: the set the fork's `SELECT DISTINCT` over edges joined to both end nodes gives. No order is

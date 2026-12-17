@@ -11,7 +11,6 @@ kind = "implementation"
 server-core-allowlist = { path = "../server-core-allowlist" }
 session-focus = { path = "../session-focus" }
 tool-protocol = { path = "../tool-protocol" }
-server-core-projects = { path = "../server-core-projects" }
 project-roots = { path = "../project-roots" }
 server-host-maintenance = { path = "../server-host-maintenance" }
 server-host-proxy = { path = "../server-host-proxy" }
@@ -21,6 +20,7 @@ ccsrv-ipc.workspace = true
 ccsrv-mcp.workspace = true
 
 [dev-dependencies]
+server-core-projects = { path = "../server-core-projects" }
 tool-node-handler = { path = "../tool-node-handler" }
 server-core-tools = { path = "../server-core-tools" }
 root-memory = { path = "../root-memory" }

@@ -1,8 +1,6 @@
 use super::fixtures::*;
-use crate::{
-    BatchReport, CountReads, DominantFileResult, EdgeReads, FileReads, FileWrites, GraphCounts, NodeReads,
-    ReplaceReport, StoreBatch,
-};
+use graph_data::{BatchReport, DominantFileResult, GraphCounts, ReplaceReport, StoreBatch};
+use crate::{CountReads, EdgeReads, FileReads, FileWrites, NodeReads};
 use shared_model::{EdgeKind, FileRecord, Language, Node, NodeKind};
 use std::collections::BTreeMap;
 

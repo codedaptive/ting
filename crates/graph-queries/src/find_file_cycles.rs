@@ -41,7 +41,7 @@ pub fn find_file_cycles(pairs: &[(String, String)]) -> Vec<Vec<String>> {
     groups.sort_by(|a, b| {
         a.len()
             .cmp(&b.len())
-            .then_with(|| ::shared::locale_compare(&a[0], &b[0]))
+            .then_with(|| ::shared_text::locale_compare(&a[0], &b[0]))
     });
     groups
 }

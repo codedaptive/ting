@@ -1,5 +1,5 @@
 use resolve_base_snapshot::module_config_languages;
-use shared::Language;
+use shared_model::Language;
 
 #[test]
 fn zut_languages_match_whole_path_segments_and_deduplicate_in_insertion_order() {

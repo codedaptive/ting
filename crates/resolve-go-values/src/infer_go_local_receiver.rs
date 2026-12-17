@@ -50,7 +50,7 @@ fn read(
             return Some(found);
         }
     }
-    let local = resolve_base_text::is_ascii_identifier(receiver).then(|| go_ref_local_decl(receiver, r, ctx, go)).flatten();
+    let local = shared_text::is_ascii_identifier(receiver).then(|| go_ref_local_decl(receiver, r, ctx, go)).flatten();
     if let Some(written) = local.as_ref().and_then(|l| l.type_.as_deref()) {
         let named = go_named_type(written);
         decl.declared = Some(named.clone());

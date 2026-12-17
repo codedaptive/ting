@@ -1,8 +1,8 @@
 //! `stale_node_section`: a symbol's section when its file differs on disk from its index record.
 
 use tool_protocol::ProjectHandle;
-use ::shared::Node;
-use ::tool_support::handlers::symbols::line_suffix;
+use ::shared_model::Node;
+use ::tool_support_symbols::line_suffix;
 
 use super::format_trail::format_trail;
 

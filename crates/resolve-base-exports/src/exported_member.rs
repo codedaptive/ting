@@ -3,7 +3,7 @@
 use super::export_want::ExportWant;
 use super::exported_nodes::is_js_family_file;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The first node of `file` (index order) flagged exported whose qualified name differs from its name, named the
 /// member a namespace want reads or else the exported name: `export const { f } = d` exports `d::f` (#2945). Only a

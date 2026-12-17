@@ -3,8 +3,8 @@
 //! FTS query (`ORDER BY bm25 LIMIT max(limit * 5, 100) OFFSET`) and its LIKE query must give the same ids in the same
 //! order as `fts_candidates` and `like_candidates`, and the same scores (FTS within 1e-9).
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use ::search_query::fts_phrases;
 use ::search_rank::fts_candidates;
 use ::search_catalog::like_candidates;

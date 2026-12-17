@@ -1,6 +1,6 @@
 //! `Completeness::add_state`.
 
-use ::graph_api::{IndexCompletion, LayerState};
+use ::graph_data::{IndexCompletion, LayerState};
 
 use crate::{reason_details, Completeness, ReasonKind};
 

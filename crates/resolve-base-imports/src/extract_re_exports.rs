@@ -5,7 +5,7 @@ use super::find_named_reexports::find_named_reexports;
 use super::find_named_reexports::find_wildcard_reexports;
 use super::strip_js_comments::strip_js_comments;
 use resolve_base_model::types::ReExport;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The re-exports of a file's text, used to chase a symbol through barrel files. Python's are its `from X import`
 /// lines (fork import-resolver.ts:2635). JS/TS's are wildcards (`export * from`, `export * as ns from`) first, then
@@ -13,7 +13,7 @@ use ::shared::Language;
 /// comments are stripped first so a commented-out `// export { x } from '...'` makes no phantom edge. Empty for every
 /// other language.
 pub fn extract_re_exports(content: &str, language: Language) -> Vec<ReExport> {
-    use ::shared::language::Language::*;
+    use ::shared_model::language::Language::*;
     if language == Python {
         return extract_python_re_exports(content);
     }

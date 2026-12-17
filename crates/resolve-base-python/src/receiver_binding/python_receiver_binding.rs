@@ -2,11 +2,11 @@
 
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::Language;
+use ::shared_model::Language;
 
 use super::{python_scope_binding, python_statement_binds_at, PythonReceiverBinding};
-use crate::python_enclosing_functions;
-use crate::text::PYTHON_IDENTIFIER;
+use resolve_base_python_text::python_enclosing_functions;
+use resolve_base_python_text::PYTHON_IDENTIFIER;
 
 /// How the code around the Python reference `r` binds `name`, the receiver of a dotted reference (fork
 /// `pythonReceiverBinding`, name-matcher.ts:766-777). `Module` for another language or a name that is no

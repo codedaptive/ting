@@ -25,14 +25,24 @@ pub fn load_manifest(path: &Path) -> Result<Option<InstallManifest>, String> {
 fn read_item(item: &Value) -> Option<ManifestItem> {
     let text = |key: &str| item.get(key).and_then(Value::as_str);
     let kind = ItemKind::ALL.into_iter().find(|kind| Some(kind.name()) == text("kind"))?;
+    let harness = match text("harness") {
+        Some("cursor") => Some(Harness::Cursor),
+        Some(id) => Some(Harness::from_id(id)?),
+        None => None,
+    };
+    let path = if kind == ItemKind::Mcp && harness == Some(Harness::Grok) {
+        if text("name")? != cli_host_json::NAME || text("scope")? != "user" || item.get("path").is_some() {
+            return None;
+        }
+        PathBuf::new()
+    } else {
+        PathBuf::from(text("path").filter(|path| !path.is_empty())?)
+    };
     Some(ManifestItem {
         kind,
-        path: PathBuf::from(text("path")?),
+        path,
         target: text("target").map(PathBuf::from),
-        harness: match text("harness") {
-            Some(id) => Some(Harness::from_id(id)?),
-            None => None,
-        },
+        harness,
         command: text("command").map(str::to_owned),
         url: text("url").map(str::to_owned),
         created_file: item.get("created_file").and_then(Value::as_bool).unwrap_or(false),

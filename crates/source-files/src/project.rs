@@ -1,6 +1,6 @@
 use crate::DiskSource;
 use source_api::{IgnoreMatcher, SourceIgnore, SourceRepositories, SourceSettingsWrite};
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use std::{io, path::Path};
 
 impl SourceIgnore for DiskSource {

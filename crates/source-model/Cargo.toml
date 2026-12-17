@@ -9,7 +9,6 @@ kind = "pure"
 
 [dependencies]
 regex.workspace = true
-sha2.workspace = true
 shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }
 shared-text = { path = "../shared-text" }

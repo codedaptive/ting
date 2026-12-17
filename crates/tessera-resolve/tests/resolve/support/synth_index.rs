@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_model::detect_language;
-use ::extract::extract_language_source;
+use ::extract_language::extract_language_source;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
@@ -22,8 +22,9 @@ use ::resolve_framework_api::FrameworkResolver;
 use ::resolve_context_memory::MemoryContext;
 use std::sync::Arc;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Node, NodeKind, UnresolvedReference};
-use ::store::location::DATABASE_FILENAME;
-use ::store::{Store, StoreBatch};
+use ::store_location::DATABASE_FILENAME;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 /// One synthesis pass, as `::resolve_synthesis_graph::SynthPass::run` holds it.
 pub type PassFn = fn(&dyn SynthesisGraph, &dyn ResolutionContext) -> Vec<Edge>;

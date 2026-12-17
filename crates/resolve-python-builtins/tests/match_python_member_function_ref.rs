@@ -1,7 +1,8 @@
 //! Python member function references.
 
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::resolve_base_model::types::{ResolvedBy, UnresolvedRef};
 use ::shared_model::{Language, Node, NodeKind, ReferenceKind};
 use resolve_python_builtins::match_python_member_function_ref;

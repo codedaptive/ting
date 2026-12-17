@@ -5,7 +5,7 @@ use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
 use serde_json::Value;
-use shared::Edge;
+use shared_model::Edge;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use store_connection::Database;

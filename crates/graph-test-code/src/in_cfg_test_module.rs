@@ -46,7 +46,7 @@ fn block_end(lines: &[&str], start: usize) -> Option<usize> {
 /// the contents of strings and characters blanked, which is as far as a module-level reading needs to go.
 pub fn in_cfg_test_module(source: &str, line: u32) -> bool {
     let line = usize::try_from(line).unwrap_or(usize::MAX);
-    let blanked = ::strip_comments::blank_rust_code(source);
+    let blanked = ::strip_comments_rust::blank_rust_code(source);
     let lines: Vec<&str> = blanked.split('\n').collect();
     let mut armed = false;
     let mut i = 0;

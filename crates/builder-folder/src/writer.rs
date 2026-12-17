@@ -1,9 +1,9 @@
 use crate::folder::{lock_path_in, named_folder};
-use host_lock::writer::{
-    mark_writer_ready, mark_writer_ready_at_path, read_index_identity_at_database, release_writer_lock,
-    release_writer_lock_at_path, try_acquire_writer_lock, try_acquire_writer_lock_at_path_in, WriterAcquire,
-    WRITER_LOCK_FILE,
+use host_lock_writer::{
+    mark_writer_ready, mark_writer_ready_at_path, release_writer_lock, release_writer_lock_at_path,
+    try_acquire_writer_lock, try_acquire_writer_lock_at_path_in, WriterAcquire, WRITER_LOCK_FILE,
 };
+use host_lock_index::read_index_identity_at_database;
 use std::io;
 use std::path::Path;
 use store_location::database_path_in;

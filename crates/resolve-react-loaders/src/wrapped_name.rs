@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use resolve_react_bindings::is_identifier;
+use resolve_base_text::is_plain_identifier as is_identifier;
 use resolve_react_bindings::js_regex;
-use resolve_react_bindings::js_trim;
+use shared_text::trim_js_whitespace as js_trim;
 use resolve_framework_object_literal::match_bracket;
 use resolve_react_bindings::top_level_items;
 use resolve_framework_object_literal::skip_js_space;

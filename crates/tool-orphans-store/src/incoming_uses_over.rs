@@ -3,9 +3,10 @@
 use std::collections::{BTreeSet, HashMap};
 
 use shared_model::Node;
-use graph_api::{EdgeReads, NodeReads, GraphError};
+use graph_api::{EdgeReads, NodeReads};
+use graph_data::GraphError;
 
-use super::as_strs::as_strs;
+use shared_text::as_strs;
 use tool_orphans_model::{IncomingUse, NOT_A_USE};
 
 /// Every edge into `target_ids` except `contains` and `exports`, with its source node's span, its target's file, and

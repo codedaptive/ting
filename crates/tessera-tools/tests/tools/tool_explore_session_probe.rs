@@ -11,8 +11,8 @@ use ::tool_protocol::SessionCall;
 use ::tool_protocol::Tool;
 use ::tool_protocol::ToolCall;
 use ::tool_protocol::ToolResult;
-use ::tool_explore::explore::session::ExploreEmission;
-use ::tool_explore::explore::session::ExploreSessionState;
+use ::tool_explore_session::ExploreEmission;
+use ::tool_explore_session::ExploreSessionState;
 
 /// The probe's MCP name.
 pub const PROBE: &str = "explore_session_probe";

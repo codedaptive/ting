@@ -4,7 +4,7 @@ use crate::fixtures::project;
 use crate::fixtures::python_ref as reference;
 use resolve_base_resolver::JsImportResolver;
 use resolve_base_model::types::ResolvedBy;
-use ::shared::{EdgeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, ReferenceKind};
 
 #[test]
 fn zut_python_module_import_requires_eligible_ref_and_distinct_file_node() {

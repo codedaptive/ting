@@ -6,10 +6,7 @@ use super::gitignore_content::GITIGNORE_CONTENT;
 
 const GITIGNORE_MARKER: &str = "# Ting data files";
 
-fn js_whitespace(character: char) -> bool {
-    // ECMAScript trim includes the BOM and excludes NEXT LINE, unlike Rust's Unicode trim.
-    character == '\u{feff}' || (character.is_whitespace() && character != '\u{0085}')
-}
+use shared_text::is_js_whitespace as js_whitespace;
 
 /// Best-effort: write an absent/unreadable file or a generated default without a bare wildcard.
 /// Leave other readable contents unchanged; false means a needed write failed.

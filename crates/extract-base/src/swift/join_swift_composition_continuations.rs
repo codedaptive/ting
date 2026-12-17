@@ -1,7 +1,7 @@
 //! Move composition-leading `&` onto an indented declaration's preceding type line.
 //! The move preserves bytes and lines; CR stays before LF, and comments never swallow the moved token.
 
-use crate::syntax::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use regex::Regex;
 use std::borrow::Cow;
 use std::sync::LazyLock;

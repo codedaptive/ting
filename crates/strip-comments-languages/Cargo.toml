@@ -3,3 +3,6 @@ name = "strip-comments-languages"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"

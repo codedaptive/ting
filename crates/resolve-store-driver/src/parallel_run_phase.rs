@@ -1,7 +1,7 @@
 //! `ParallelRun::run_phase`: one phase's keyset walk.
 
 use crate::parallel_run::ParallelRun;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 impl ParallelRun<'_, '_> {
     /// Walks one phase's pending references, prerequisites (imports, extends, implements) when `dependents` is false

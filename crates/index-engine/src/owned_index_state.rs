@@ -3,7 +3,8 @@
 use index_status::close_index_state;
 use index_sync::SyncRun;
 use index_git::SCOPE_DIGEST_KEY;
-use graph_api::{GraphError, SyncReads};
+use graph_data::GraphError;
+use graph_api::SyncReads;
 
 /// The pairs a whole-tree sync that owns its job (`full`, `IndexOptions::job_step` off) adds to its finish, in this
 /// order: the repair of a killed full index's `indexing` state (`close_index_state`), then the scope digest it read at

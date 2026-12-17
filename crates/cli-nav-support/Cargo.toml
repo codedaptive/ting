@@ -8,12 +8,12 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 graph-data = { path = "../graph-data" }
 tool-protocol = { path = "../tool-protocol" }
 shared = { path = "../shared" }
 shared-paths = { path = "../shared-paths" }
 cli-support-terminal = { path = "../cli-support-terminal" }
-search-text = { path = "../search-text" }
 tool-support-answers = { path = "../tool-support-answers" }
 
 [dev-dependencies]

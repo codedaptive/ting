@@ -2,7 +2,7 @@
 
 use tool_protocol::ProjectHandle;
 use crate::explore_parts::{ExploreRead, Settled};
-use graph_api::GraphError;
+use graph_data::GraphError;
 use graph_data::StateRead;
 use tool_protocol::ToolResult;
 use tool_explore_session::ExploreEmission;

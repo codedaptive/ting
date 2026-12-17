@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use repo_state_worktrees::{worktree_in_listing, ListingVerdict};
 
 #[test]

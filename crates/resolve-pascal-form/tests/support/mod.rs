@@ -1,7 +1,7 @@
 //! Fork 4fdda779 db/synthesis-stage.ts:6,20-41 and callback-synthesizer.ts:5545-5563,5692-5719.
 use std::collections::BTreeSet;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 
 #[derive(Default)]
 pub(super) struct Graph {

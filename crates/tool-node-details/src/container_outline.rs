@@ -1,10 +1,10 @@
 //! `container_outline`: a container symbol's members instead of its body.
 
 use tool_protocol::ProjectHandle;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::graph::graph::traversal::GraphTraverser;
-use ::tool_support::handlers::symbols::line_suffix;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::graph_traversal::GraphTraverser;
+use ::tool_support_symbols::line_suffix;
 
 /// The fork's `buildContainerOutline`: the node's direct children but imports and exports, by start line,
 /// `**Members (<n>):**`, a blank line, then `- <name> (<kind>):<line>`, followed by an em dash and the signature in backticks when it has one.

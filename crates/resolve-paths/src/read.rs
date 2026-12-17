@@ -1,4 +1,5 @@
-use graph_api::{GraphError, IndexRead};
+use graph_data::GraphError;
+use graph_api::IndexRead;
 use index_data::units::{UnitIndex, Units};
 use serde_json::{Map, Value};
 use shared_model::EdgeKind;

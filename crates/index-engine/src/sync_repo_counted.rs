@@ -20,7 +20,7 @@ use index_stamps::not_indexed_pairs;
 use index_time::epoch_ms;
 use index_types::IndexOptions;
 use index_data::IndexProgress;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use index_sync::SyncResult;
 
 /// `sync_repo`, which has the full contract, also handing back the not-indexed counts its discovery tallied

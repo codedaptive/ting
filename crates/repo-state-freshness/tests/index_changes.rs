@@ -3,7 +3,8 @@ mod support;
 use repo_state_freshness::{changes_since_index, count_changes_since_index, ChangesSinceIndexOptions, PendingChangeCounts};
 use shared::test_support::TempDir;
 use std::time::Duration;
-use store::{Store, StoreBatch};
+use store_handle::Store;
+use graph_data::StoreBatch;
 
 #[test]
 fn index_changes() {

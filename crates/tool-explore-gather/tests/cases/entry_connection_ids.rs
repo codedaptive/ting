@@ -1,6 +1,7 @@
 use shared_model::{EdgeKind, NodeKind};
 use tool_explore_gather::*;
-use graph_reader::contracts::rows::{edge, node};
+use graph_reader::contracts::rows::edge;
+use shared_model::fixtures::node;
 use shared_model::Language;
 #[test]
 fn type_only_references_are_not_execution_neighbors() {

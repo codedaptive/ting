@@ -1,5 +1,6 @@
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::shared_model::{EdgeKind, Language, NodeKind};
 use resolve_python_fixtures::python_fixture_return_type;
 

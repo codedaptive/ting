@@ -1,7 +1,7 @@
 //! Go's rules in interface dispatch (fork 4fdda779, callback-synthesizer.ts:1798-1886).
 
 use ::resolve_context_memory::MemoryContext;
-use ::shared::{EdgeKind, NodeKind, Provenance};
+use ::shared_model::{EdgeKind, NodeKind, Provenance};
 use resolve_interface::interface_override_edges;
 use resolve_synthesis_graph::StoreSynthesisGraph;
 mod support;

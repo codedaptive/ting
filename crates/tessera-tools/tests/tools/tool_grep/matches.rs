@@ -66,7 +66,7 @@ pub(super) fn rit_cross_file_exact_match_is_questionable_and_strict_drops_it() {
         .next()
         .unwrap();
     let edges = store
-        .edges_in(&target.id, &[::shared::EdgeKind::Calls])
+        .edges_in(&target.id, &[::shared_model::EdgeKind::Calls])
         .unwrap();
     assert_eq!(edges.len(), 1);
     assert_eq!(

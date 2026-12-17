@@ -3,11 +3,12 @@ mod support;
 use repo_state_freshness::*;
 use shared::test_support::TempDir;
 use source_files::scan_directory;
-use source_data::ScanConfig;
-use source_model::MPEG_TS_SNIFF_BYTES;
+use shared_model::ScanConfig;
+use source_hash::MPEG_TS_SNIFF_BYTES;
 use std::fs;
 use std::path::{Path, PathBuf};
-use store::{Store, StoreBatch};
+use store_handle::Store;
+use graph_data::StoreBatch;
 use support::tracked;
 
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());

@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::Arc;
 
 use crate::IndexedProject;
-use shared::GitignoreRules;
+use shared_files::GitignoreRules;
 use source_api::SourceSettings;
 
 impl search_api::RankingPaths for IndexedProject {

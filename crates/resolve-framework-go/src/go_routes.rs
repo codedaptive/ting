@@ -7,7 +7,7 @@ use resolve_framework_syntax::route_node;
 use resolve_framework_syntax::source_site;
 use resolve_framework_api::FrameworkExtractionResult;
 use ::shared_model::{EdgeKind, Language};
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 use std::sync::LazyLock;
 

@@ -5,11 +5,12 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ::extract::extract_file;
+use ::extract_base::kernel_parse::extract_file;
 use ::shared_model::{FileRecord, UnresolvedReference};
 use ::source_model::detect_language;
-use ::store::location::DATABASE_FILENAME;
-use ::store::{Store, StoreBatch};
+use ::store_location::DATABASE_FILENAME;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 /// A temp folder holding `root/` and `index/` with the store's database file (`DATABASE_FILENAME`), removed on drop.
 struct TempDir(PathBuf);

@@ -1,7 +1,7 @@
 //! `is_go_embedding`: whether a supertype edge out of a Go type is one of its embeddings (fork 4fdda779,
 //! callback-synthesizer.ts:869-879, `isGoEmbedding`).
 
-use ::shared::{Edge, NodeKind, Provenance};
+use ::shared_model::{Edge, NodeKind, Provenance};
 
 /// Whether the edge is an embedding: declared, never synthesized (a `Heuristic` edge is go-implements' own), into a
 /// node `kind_of` knows, and out of an interface only into an interface. `kind_of` answers the kind of a Go struct,

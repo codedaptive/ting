@@ -2,7 +2,7 @@
 use tool_protocol::ProjectHandle;
 use search_api::SearchResult;
 use shared_model::NodeKind;
-use graph_api::NameSubstringOptions;
+use graph_data::NameSubstringOptions;
 pub(super) fn context_substring_matches(
     project: &dyn ProjectHandle,
     word: &str,

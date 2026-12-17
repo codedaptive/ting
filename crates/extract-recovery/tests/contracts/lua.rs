@@ -3,7 +3,7 @@ use extract_base_context::ExtractCancel;
 use extract_base::KernelError;
 use shared_model::{ExtractionResult, Language, NodeKind};
 
-const TORTURE: &str = include_str!("../../../extract/tests/extract/fixtures/torture.lua");
+const TORTURE: &str = include_str!("../../../extract-golden/tests/extract/fixtures/torture.lua");
 
 fn walk(path: &str, source: &str) -> ExtractionResult {
     let result = walker_fallback(path, source, Language::Lua, KernelError::Defer("defer: test".into()), &ExtractCancel::new());
@@ -13,7 +13,7 @@ fn walk(path: &str, source: &str) -> ExtractionResult {
 
 #[test]
 fn parity_with_both_line_endings() {
-    let fixture = include_str!("../../../extract/tests/extract/golden/torture.lua.json");
+    let fixture = include_str!("../../../extract-golden/tests/extract/golden/torture.lua.json");
     let lf = TORTURE.replace("\r\n", "\n");
     for eol in ["\n", "\r\n"] {
         let mut expected: serde_json::Value = serde_json::from_str(fixture).unwrap();

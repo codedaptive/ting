@@ -2,7 +2,7 @@ use crate::test_daemon::start;
 use cli_botlink_transport::{botlink_command, connect_http_transport};
 use cli_botlink_args::{BotHttp, LocalHttpUrl};
 use ::cli_support_server::ServeEnv;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};

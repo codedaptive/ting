@@ -3,7 +3,7 @@
 use crate::ParsedQuery;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// Split `raw` into field filters and free text. Never fails.
 ///

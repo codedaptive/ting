@@ -41,7 +41,7 @@ pub fn uninstall_command(
         );
         return 0;
     }
-    let path = ::server_host_proxy::daemon::default_state_dir(env.xdg_state_home.as_deref(), &env.home).join("install.json");
+    let path = ::ccsrv_daemon::default_state_dir(&::server_host_proxy::daemon::TING, env.xdg_state_home.as_deref(), &env.home).join("install.json");
     let manifest = match load_manifest(&path) {
         Ok(Some(manifest)) => manifest,
         Ok(None) => {
@@ -56,6 +56,12 @@ pub fn uninstall_command(
     let mut failed = Vec::new();
     for item in removal_order(&manifest.items) {
         let removed = match (item.kind, ServiceManager::for_os(env.os)) {
+            (ItemKind::Mcp, _) if item.is_grok_mcp() => {
+                env.system.run("grok", &["mcp", "remove", cli_host_json::NAME]).map(|_| {
+                    let _ = writeln!(out, "removed the ccting entry from Grok Build");
+                    true
+                })
+            }
             (ItemKind::Service, Some(manager)) => remove_service(manager, item, env.system.as_ref(), out),
             (ItemKind::Service, None) => Err(format!("cannot remove the login service {}: this OS has no service manager", item.path.display())),
             _ => remove_item(item, out),

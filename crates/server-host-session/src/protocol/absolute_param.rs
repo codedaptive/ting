@@ -3,7 +3,7 @@
 use ::server_core_wire::protocol::{ErrorCode, NOT_INITIALIZED};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use ::host_lock::writer::{RebuildInProgress, rebuild_in_progress_in};
+use ::host_lock_rebuild::{RebuildInProgress, rebuild_in_progress_in};
 
 /// The absolute path in `params[key]`, or the invalid-params error naming `key`: missing, not a string or blank
 /// ("Missing <key>"), or not absolute ("The <key> must be an absolute path: <value>").

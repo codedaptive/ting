@@ -6,7 +6,7 @@ use super::coarsen::{coarsen, MAX_AREAS};
 use super::{dir_label, Area, Module};
 use shared_text::locale_compare;
 use std::collections::{BTreeSet, HashMap, HashSet};
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_edges::TEST_PATH;
 use tool_support_diff::ChangedFile;
 

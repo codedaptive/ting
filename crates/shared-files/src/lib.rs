@@ -20,3 +20,5 @@ pub use is_generated_file::is_generated_file;
 pub use is_minified_content::is_minified_content;
 pub use is_test_file::is_test_file;
 pub use is_test_path::is_test_path;
+mod useful_file;
+pub use useful_file::useful_file;

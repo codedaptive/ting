@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 shared-model = { path = "../shared-model" }
 store-types = { path = "../store-types" }
@@ -18,9 +19,10 @@ resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
 resolve-const-alias = { path = "../resolve-const-alias" }
 resolve-store-results = { path = "../resolve-store-results" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
-resolve-base-store = { path = "../resolve-base-store" }
+resolve-base-model = { path = "../resolve-base-model" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 
 [dev-dependencies]
+resolve-context-memory = { path = "../resolve-context-memory" }
 graph-memory = { path = "../graph-memory" }

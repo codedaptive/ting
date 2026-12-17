@@ -4,9 +4,9 @@ use super::bot_client_hello::bot_client_hello;
 use super::reach_bot_server::reach_bot_server;
 use cli_botlink_args::LocalHttpUrl;
 use ::cli_support_server::ServeEnv;
-use ::server_host_proxy::daemon::state_dir;
-use ::server_host_proxy::daemon::ServerPaths;
-use ::server_host_transport::http::read_http_port;
+use ::ccsrv_daemon::state_dir;
+use ::ccsrv_daemon::ServerPaths;
+use ::ccsrv_mcp::read_http_port;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -22,7 +22,7 @@ const POLL: Duration = Duration::from_millis(25);
 /// that cannot be read, or no record after the wait (MCP over HTTP may be off; the server's log says why).
 pub fn recorded_http_url(env: &ServeEnv, launch_dir: &Path) -> Result<LocalHttpUrl, String> {
     drop(reach_bot_server(env, &bot_client_hello(env, launch_dir))?);
-    let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
+    let state = state_dir(&::server_host_proxy::daemon::TING, env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
     let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state)
         .ok_or_else(|| format!("the state directory {} names no HTTP port record", state.display()))?;
     let file = &paths.http_port_file;

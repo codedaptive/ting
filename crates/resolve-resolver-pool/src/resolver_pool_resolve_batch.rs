@@ -3,7 +3,7 @@
 use resolve_store_results::ChunkOut;
 use crate::pool_failed::PoolFailed;
 use crate::resolver_pool::ResolverPool;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 impl ResolverPool<'_> {
     /// Resolves `chunks` (chunk i has index i) and returns their outputs concatenated in index order, never arrival

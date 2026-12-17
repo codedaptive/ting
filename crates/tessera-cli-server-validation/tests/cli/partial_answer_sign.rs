@@ -26,8 +26,8 @@ use std::process::Command;
 use crate::index_state_masked::{masked, masked_json};
 use crate::settle_index::settle_index;
 use ::cli_support_terminal::UNICODE_GLYPHS;
-use ::shared::{Edge, Language, Node, NodeKind};
-use ::tool_support::folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
+use ::shared_model::{Edge, Language, Node, NodeKind};
+use ::tool_support_folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
@@ -67,7 +67,7 @@ fn shape_project() -> TestProject {
 fn project_with_source(source: &str, indexed_source: bool, routed: bool, nodes: &[Node], edges: &[Edge]) -> TestProject {
     let mut file = file_record("inside/a.rs", Language::Rust, nodes.len() as u32);
     if indexed_source {
-        file.content_hash = ::source_model::hash_content(source);
+        file.content_hash = ::source_hash::hash_content(source);
         file.size = source.len() as u64;
     }
     let mut files = vec![file];
@@ -75,7 +75,7 @@ fn project_with_source(source: &str, indexed_source: bool, routed: bool, nodes: 
         // The server catches up held roots, so both file records must match disk.
         let source = "pub fn beta() {}\n";
         let mut file = file_record("outside/b.rs", Language::Rust, 0);
-        file.content_hash = ::source_model::hash_content(source);
+        file.content_hash = ::source_hash::hash_content(source);
         file.size = source.len() as u64;
         files.push(file);
     }

@@ -7,7 +7,7 @@ use resolve_base_model::context::ResolutionContext;
 use resolve_base_aliases::apply_aliases;
 use resolve_base_config::ProjectConfig;
 use resolve_base_packages::workspace_targets_of;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Conventional aliases tried when the project declares none that fits: the specifier's prefix and what replaces it.
 const CONVENTIONAL_ALIASES: &[(&str, &str)] = &[

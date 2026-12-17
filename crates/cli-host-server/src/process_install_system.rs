@@ -1,9 +1,9 @@
 //! Choose a port, stop the local server and run service commands.
 
 use cli_install_api::InstallSystem;
-use ::server_host_control::control::{stop_server, StopOutcome};
-use ::server_host_proxy::daemon::ServerPaths;
-use ::server_host_transport::http::pick_free_port;
+use ::server_host_launch::control::{stop_server, StopOutcome};
+use ::ccsrv_daemon::ServerPaths;
+use ::ccsrv_mcp::pick_free_port;
 use std::path::Path;
 use std::process::Command;
 use crate::SERVER_STOP_WAIT;

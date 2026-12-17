@@ -6,7 +6,7 @@ use std::path::Path;
 use repo_state_freshness::ChangesSinceIndexOptions;
 use repo_state_freshness::PendingChangeCounts;
 use graph_api::ProjectGraph;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;

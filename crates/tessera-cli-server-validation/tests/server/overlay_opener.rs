@@ -5,16 +5,18 @@ pub(crate) use merged::*;
 
 use ::builder_registry::{register_project_over, RegisterOptions};
 use index_data::ProjectKind;
-use ::host_lock::writer::{release_writer_lock_at_path, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
+use ::host_lock_writer::{release_writer_lock_at_path, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
 use ::index_overlay::{build_overlay, overlay_currency_of, OverlayCurrency};
 use std::path::PathBuf;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{GitVcs, Revision};
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::{location::{database_path}, LayeredStore, Store};
+use ::store_location::database_path;
+use ::store_overlay::LayeredStore;
+use ::store_handle::Store;
 use serde_json::Value;
 
 use crate::cli_server::Server;

@@ -1,8 +1,9 @@
 //! JSON callers answers over a real index with certain and name-only callers.
-use ::store::location::database_path;
+use ::store_location::database_path;
 use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
-use ::store::{Store, StoreBatch};
-use ::tool_nav::handlers::callers::handle_callers::handle_callers;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
+use ::tool_nav_calls::callers::handle_callers::handle_callers;
 use ::tool_support_project::IndexedProject;
 use serde_json::{json, Value};
 
@@ -73,9 +74,9 @@ fn zit_missing_callers_json_has_empty_results() {
     let repo = IndexedRepo::new("callers-json-missing", &[("target.ts", "export function target() {}\n")]);
     let store = Store::open_writer(&database_path(repo.root())).unwrap();
     let mut file = store.file_by_path("target.ts").unwrap().unwrap();
-    file.errors = Some(vec![::shared::ExtractionError {
+    file.errors = Some(vec![::shared_model::ExtractionError {
         message: "extraction failed".into(), file_path: Some("target.ts".into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: Some("parse_error".into()),
+        line: None, column: None, severity: ::shared_model::Severity::Error, code: Some("parse_error".into()),
     }]);
     store.begin_index_job(1000).unwrap();
     store.finish_index_job(&StoreBatch { files: &[file], ..StoreBatch::default() }, &[(INDEXED_AT_COMMIT_KEY, "fixture-revision")], 1000).unwrap();

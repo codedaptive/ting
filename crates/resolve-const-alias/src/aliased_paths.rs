@@ -10,8 +10,8 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use resolve_framework_object_literal::{match_bracket, skip_js_space, skip_string};
-use resolve_syntax::is_js_space;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use shared_text::is_js_whitespace as is_js_space;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// Words shaped like a name that bind nothing a value could hand on (fork :47).
 const NOT_A_BINDING: [&str; 8] = ["true", "false", "null", "undefined", "this", "super", "NaN", "Infinity"];

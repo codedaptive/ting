@@ -1,7 +1,7 @@
 # cli-host-install
 
 - Install zit detected harnesses default to both and preserve JSON: tests/cases/harness_selection.rs::install_zit_detected_harnesses_default_to_both_and_preserve_json
-- Cursor and target modes: tests/cases/harness_selection.rs::zit_cursor_and_target_modes
+- Grok and target modes: tests/cases/harness_selection.rs::zit_grok_and_target_modes
 - Install zit local claude config uses project not home: tests/cases/harness_selection.rs::install_zit_local_claude_config_uses_project_not_home
 - Foreign entries and skills are never replaced: tests/cases/harness_selection.rs::zit_foreign_entries_and_skills_are_never_replaced
 - Reinstall is idempotent and replaces owned binary: tests/cases/harness_selection.rs::zit_reinstall_is_idempotent_and_replaces_owned_binary
@@ -30,3 +30,10 @@
 - Uninstall yes flags have the same result as no flag: tests/cases/uninstall_modes.rs::zit_uninstall_yes_flags_have_the_same_result_as_no_flag
 - Install zit uninstall removes service before entries: tests/cases/uninstall_modes.rs::install_zit_uninstall_removes_service_before_entries
 - Install zit uninstall preserves changed service without calls: tests/cases/uninstall_modes.rs::install_zit_uninstall_preserves_changed_service_without_calls
+- install_command wires Grok from PATH with the placed binary and bundled skill: tests/cases/grok.rs::uninstall_retries_only_the_recorded_user_entry
+- install_command leaves Grok configuration and Cursor files alone: tests/cases/grok.rs::uninstall_retries_only_the_recorded_user_entry
+- uninstall_command keeps a failed Grok removal and still removes the skill: tests/cases/grok.rs::uninstall_retries_only_the_recorded_user_entry
+- uninstall_command retries the recorded user MCP entry and clears the record: tests/cases/grok.rs::uninstall_retries_only_the_recorded_user_entry
+- install_command preserves a legacy Cursor record: tests/cases/grok.rs::retired_cursor_records_still_uninstall
+- uninstall_command removes the recorded Cursor skill and MCP entry and keeps unrelated servers: tests/cases/grok.rs::retired_cursor_records_still_uninstall
+- install_command rejects an explicit Cursor target: tests/cases/harness_selection.rs::zit_grok_and_target_modes

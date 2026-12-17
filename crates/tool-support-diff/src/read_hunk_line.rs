@@ -2,7 +2,7 @@
 
 use crate::hunk_cursor::HunkCursor;
 use crate::{Hunk, HunkLine};
-use search::search::is_js_whitespace;
+use shared_text::is_js_whitespace;
 
 /// Text kept per hunk, and per file, in `Hunk.lines`. A regenerated lockfile can be one hunk of 40,000 lines: its
 /// ranges still seed the graph, while the caps bound how much of its text is held in memory. The caps do not decide

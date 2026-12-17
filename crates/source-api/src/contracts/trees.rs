@@ -1,5 +1,6 @@
 use crate::{SourceDiscovery, SourceIgnore, SourceRead, SourceScope};
-use source_data::{IndexAnswer, ScanConfig};
+use source_data::IndexAnswer;
+use shared_model::ScanConfig;
 use std::path::Path;
 
 /// A directory walk with a scoped rule and a rule file that cannot be decoded.

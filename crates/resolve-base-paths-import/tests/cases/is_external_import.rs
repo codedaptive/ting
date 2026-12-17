@@ -5,7 +5,7 @@ use serde_json::json;
 use resolve_base_paths_import::is_external_import;
 use crate::fixtures::project;
 use resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 fn external(
     import: &str,

@@ -1,6 +1,6 @@
 use builder_holds::{BuilderServiceOptions, ServiceShared, ServiceState};
 use builder_queue::{BuilderQueue, JobKind, SystemClock};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::{sync::Arc, time::Duration};
 
 fn fixture() -> Arc<ServiceShared> {
@@ -55,7 +55,7 @@ fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
     use builder_folder::live_holder::LiveHolder;
     use builder_holds::HoldKey;
     use builder_jobs::job_with;
-    use host_lock::writer::REBUILD_LOCK_FILE;
+    use host_lock_rebuild::REBUILD_LOCK_FILE;
         use std::cell::Cell;
     use watch_sync_errors::WatchSyncError;
 

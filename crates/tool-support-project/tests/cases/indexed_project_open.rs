@@ -1,8 +1,8 @@
 use graph_reader::GraphReader;
 use tool_protocol::ProjectHandle;
 use shared::test_support::TempDir;
-use shared::Language;
-use store::location::database_path;
+use shared_model::Language;
+use store_location::database_path;
 
 use crate::test_project::TestProject;
 use tool_support_project::IndexedProject;

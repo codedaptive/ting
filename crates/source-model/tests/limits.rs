@@ -1,17 +1,4 @@
-use source_data::MAX_SOURCE_FILE_SIZE_BYTES;
 use source_model::*;
-
-#[test]
-fn stamps_and_hash_input() {
-    let limit = MAX_SOURCE_FILE_SIZE_BYTES;
-    assert_eq!(limit, 1_048_576);
-    assert_eq!(oversize_stamp(0), "ccting:oversize:0");
-    assert_eq!(oversize_stamp(u64::MAX), "ccting:oversize:18446744073709551615");
-    for size in [0, limit] {
-        assert_eq!(indexed_hash_input(size, || "contents".into()), "contents");
-    }
-    assert_eq!(indexed_hash_input(limit + 1, || panic!()), "ccting:oversize:1048577");
-}
 
 #[test]
 fn diagnostics() {
@@ -43,10 +30,6 @@ fn text_boundaries() {
     assert_eq!(utf16_prefix_lossy("😀", 0), "");
     assert_eq!(utf16_prefix_lossy("😀", 1), "�");
     assert_eq!(utf16_prefix_lossy("😀", 100), "😀");
-    assert_eq!(
-        hash_content("é"),
-        "4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c"
-    );
 }
 
 #[test]

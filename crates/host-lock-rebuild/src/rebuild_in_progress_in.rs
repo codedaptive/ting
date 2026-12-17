@@ -1,8 +1,8 @@
 //! Whether, and which kind of, index build owns a project's index in a request's data folder.
 
 use super::{is_rebuild_in_progress_in, RebuildInProgress};
-use ::store::location::{database_path_in, is_initialized_in};
-use ::store::Store;
+use ::store_location::{database_path_in, is_initialized_in};
+use ::store_handle::Store;
 use std::path::Path;
 
 /// The build another live process runs on `project_root`'s index in the data folder `folder` names (a raw

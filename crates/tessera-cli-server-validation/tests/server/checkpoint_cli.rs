@@ -12,14 +12,12 @@ use freshness::*;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use ::host_lock::writer::{
-    read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path, WriterAcquire,
-    WRITER_LOCK_FILE,
-};
+use ::host_lock_index::read_index_identity_at_database;
+use ::host_lock_writer::{release_writer_lock_at_path, try_acquire_writer_lock_at_path, WriterAcquire, WRITER_LOCK_FILE};
 use ::index_project::build_project_index;
 use ::index_types::IndexOptions;
 use vcs_worktree::canonical_with_missing_tail;
-use ::store::location::database_path;
+use ::store_location::database_path;
 use serde_json::Value;
 
 use crate::fixture::{init_repo, TempDir};
@@ -38,7 +36,7 @@ fn indexed_with(tag: &str, git: Option<&dyn ::ccvcslib::Vcs>) -> TempDir {
     // As `init` does: the data directory with its own `.gitignore`. The repository's `.git/info/exclude` also names
     // the folder, so git shows nothing under it whatever that `.gitignore` says: the index is built at the commit of
     // a clean tree and leaves the builder nothing to fold.
-    ::store::location::create_directory(&root).unwrap();
+    ::store_location::create_directory(&root).unwrap();
     std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", graph_data::DEFAULT_INDEX_DIR)).unwrap();
     let options = IndexOptions { threads: 1, git, ..IndexOptions::default() };
     let built = build_project_index(&root, &database_path(&root), &options, std::time::Duration::from_secs(30), &mut |_| {}, None)

@@ -1,7 +1,7 @@
 use resolve_base_python_scope::python_own_lines;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::node;
-use ::shared::{Language, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, NodeKind};
 
 // Fork name-matcher.ts:592-604: nested scopes do not belong to the enclosing scope.
 #[test]

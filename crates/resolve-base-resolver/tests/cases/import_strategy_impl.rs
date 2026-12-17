@@ -4,9 +4,10 @@ use resolve_base_resolver::JsImportResolver;
 
 use resolve_base_model::driver::ImportStrategy;
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_base_model::types::ResolvedBy;
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 
 mod integration {
     use super::*;

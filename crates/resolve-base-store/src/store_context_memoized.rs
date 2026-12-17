@@ -3,7 +3,7 @@
 use super::context_memo::ContextMemo;
 use resolve_base_cache::lru_memo::LruMemo;
 use super::StoreContext;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 impl StoreContext<'_> {
     /// The `ResolutionContext` method `method`'s answer for `key`: the remembered one when `memo` (picked out of the

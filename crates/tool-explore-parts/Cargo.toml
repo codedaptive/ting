@@ -17,8 +17,8 @@ tool-explore-session = { path = "../tool-explore-session" }
 tool-explore-source = { path = "../tool-explore-source" }
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 explore-render-fixtures = { path = "../explore-render-fixtures" }
-graph-api = { path = "../graph-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 project-fake = { path = "../project-fake" }
 tool-explore-flow = { path = "../tool-explore-flow" }

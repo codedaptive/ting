@@ -2,7 +2,7 @@
 
 use repo_state_freshness::measurement_test_support::{changes_since_index_with_phases, MeasurementPhase};
 use repo_state_freshness::{changes_since_index, end_freshness_measurements, ChangesSinceIndexOptions};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 use server_core_projects::projects::OpenProjects;

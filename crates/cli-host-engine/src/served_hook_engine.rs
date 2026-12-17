@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ::host_lock::writer::is_rebuild_in_progress_in;
+use ::host_lock_rebuild::is_rebuild_in_progress_in;
 use ::tool_protocol::Projects;
 
 use cli_hook_api::HookEngine;

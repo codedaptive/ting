@@ -2,7 +2,7 @@
 
 use ::index_status::{read_index_build_facts, IndexBuildFacts, IndexState, INDEX_STATE_KEY};
 use ::index_git::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};
-use ::shared::{FileRecord, Language};
+use ::shared_model::{FileRecord, Language};
 use ::store_location::database_path;
 use ::store_handle::Store;
 use ::graph_data::StoreBatch;

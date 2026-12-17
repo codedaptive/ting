@@ -1,6 +1,6 @@
 //! The paths a mapping annotation's arguments declare (fork 4fdda779 src/resolution/frameworks/java.ts:541-559).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use regex::Regex;
 use std::collections::HashMap;
 use std::sync::LazyLock;

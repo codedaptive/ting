@@ -1,5 +1,5 @@
 //! Rust test attributes mark a declaration. Only an inline cfg(test) module also has a range.
-use ::tool_orphans::parse::{parse_rust, LineSpan};
+use ::tool_orphans_parse::{parse_rust, LineSpan};
 
 fn marked(source: &str, line: u32, symbol: &str) {
     assert!(parse_rust(source).unwrap().decls_at(line, Some(0), symbol)[0].test);

@@ -1,5 +1,5 @@
 use shared_model::Language;
-use source_data::ParsedConfig;
+use shared_model::ParsedConfig;
 use source_model::liquid::json::{js_truthy, js_value_string, parse_json};
 use source_model::*;
 

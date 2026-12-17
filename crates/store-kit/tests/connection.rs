@@ -40,7 +40,9 @@ fn key_refusal_needs_a_readable_nonempty_file() {
     assert!(kit_refused_foreign_file(&key, &path));
     assert!(kit_refused_foreign_file(&backend("install key"), &path));
     assert!(!kit_refused_foreign_file(&backend("locked"), &path));
-    drop(kit_storage(&dir.join("index.db"), 1.0).unwrap());
+    let storage = kit_storage(&dir.join("index.db"), 1.0).unwrap();
+    assert_eq!(storage.pragma_i64("cache_size").unwrap(), -262_144);
+    drop(storage);
     std::fs::remove_dir_all(dir).unwrap();
 }
 

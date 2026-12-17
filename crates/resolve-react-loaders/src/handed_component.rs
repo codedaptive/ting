@@ -2,8 +2,8 @@
 //! frameworks/react.ts:873-886).
 
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::shared_model::Node;
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 use resolve_react_scopes::is_component_kind;
 use resolve_react_bindings::declaration_text;

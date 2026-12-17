@@ -1,4 +1,4 @@
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use tool_protocol::ProjectHandle;
 use shared_model::{FileRecord, Language, Node};
 use std::path::Path;

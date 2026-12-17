@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 index-data = { path = "../index-data" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }

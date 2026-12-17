@@ -10,7 +10,8 @@ fn disk_paths_distinguish_existence_from_readability() {
 
 #[test]
 fn disk_fixture_reads_the_index_and_loose_files() {
-    use resolve_base_model::{context::ResolutionContext, test_support::node};
+    use resolve_base_model::context::ResolutionContext;
+    use shared_model::fixtures::node;
     use shared_model::{Language, NodeKind};
     let mut ctx = resolve_context_memory::MemoryContext::rooted_disk("/project", &[("config", "x".into())], &[]);
     ctx.add_file("src/main.cbl", "module\r\n");

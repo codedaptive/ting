@@ -25,3 +25,8 @@ pub use go_short_decls::go_short_decls;
 pub use go_var_decls::go_var_decls;
 pub use go_window::go_window;
 pub use is_go_type_keyword::is_go_type_keyword;
+
+/// An unavailable expression never matches.
+pub fn matches_pattern(pattern: &Option<regex::Regex>, text: &str) -> bool {
+    pattern.as_ref().is_some_and(|re| re.is_match(text))
+}

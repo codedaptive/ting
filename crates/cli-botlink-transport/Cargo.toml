@@ -8,16 +8,18 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-daemon = { workspace = true }
+ccsrv-mcp = { workspace = true }
+ccsrv-relay = { workspace = true }
+server-host-launch = { path = "../server-host-launch" }
 server-core-wire = { path = "../server-core-wire" }
 cli-botlink-args = { path = "../cli-botlink-args" }
 cli-botlink-operations = { path = "../cli-botlink-operations" }
 serde_json.workspace = true
 ccsrv-ipc.workspace = true
 cli-support-server = { path = "../cli-support-server" }
-server-host-control = { path = "../server-host-control" }
 server-host-proxy = { path = "../server-host-proxy" }
 server-host-session = { path = "../server-host-session" }
-server-host-transport = { path = "../server-host-transport" }
 
 [dev-dependencies]
 project-roots = { path = "../project-roots" }

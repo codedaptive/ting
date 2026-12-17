@@ -4,7 +4,7 @@ use crate::batch_in_flight::BatchInFlight;
 use crate::pool_batch::PoolBatch;
 use crate::pool_failed::PoolFailed;
 use crate::resolver_pool::ResolverPool;
-use ::shared::UnresolvedReference;
+use ::shared_model::UnresolvedReference;
 
 impl ResolverPool<'_> {
     /// Starts `chunks` (chunk i has index i) under the next batch number: pushes them all onto the shared queue, from

@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 extract-base-context = { path = "../extract-base-context" }
 extract-base-positions = { path = "../extract-base-positions" }
 extract-base-records = { path = "../extract-base-records" }
@@ -17,7 +18,6 @@ regex.workspace = true
 serde_json.workspace = true
 shared-files = { path = "../shared-files" }
 shared-model = { path = "../shared-model" }
-source-files-limits = { path = "../source-files-limits" }
 source-model = { path = "../source-model" }
 tree-sitter.workspace = true
 

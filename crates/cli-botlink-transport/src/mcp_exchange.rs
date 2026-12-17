@@ -1,9 +1,9 @@
 //! One request of the `--http` transport to the machine server.
 
 use cli_botlink_args::LocalHttpUrl;
-use ::server_host_transport::http::http_exchange;
-use ::server_host_transport::http::HttpRequest;
-use ::server_host_transport::http::HttpResponse;
+use ::ccsrv_mcp::http_exchange;
+use ::ccsrv_mcp::HttpRequest;
+use ::ccsrv_mcp::HttpResponse;
 
 /// One request to `url` with `headers`, then `Content-Type: application/json` and the `Accept` streamable HTTP
 /// asks for, and no timeout: a long tool call is legitimate.

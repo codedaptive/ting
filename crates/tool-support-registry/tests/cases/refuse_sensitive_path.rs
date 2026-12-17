@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use shared::sensitive_path::validate_project_path_with_home;
+use shared_paths::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
 
 use tool_support_registry::refuse_sensitive_path;

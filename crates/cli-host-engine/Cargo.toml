@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-daemon.workspace = true
+host-lock-rebuild = { path = "../host-lock-rebuild" }
 search-api = { path = "../search-api" }
 server-builder-api = { path = "../server-builder-api" }
 watch-sync-errors = { path = "../watch-sync-errors" }
@@ -15,7 +17,6 @@ tool-support-project = { path = "../tool-support-project" }
 tool-protocol = { path = "../tool-protocol" }
 server-core-tools = { path = "../server-core-tools" }
 cli-host-layers = { path = "../cli-host-layers" }
-host-lock = { path = "../host-lock" }
 builder-layers = { path = "../builder-layers" }
 builder-protocol = { path = "../builder-protocol" }
 builder-registry = { path = "../builder-registry" }
@@ -31,6 +32,8 @@ cli-hook-api = { path = "../cli-hook-api" }
 store-location = { path = "../store-location" }
 
 [dev-dependencies]
+store-handle = { path = "../store-handle" }
+store-overlay = { path = "../store-overlay" }
 server-builder-fake = { path = "../server-builder-fake" }
 cli-hook-fake = { path = "../cli-hook-fake" }
 cli-hook-api = { path = "../cli-hook-api", features = ["contracts"] }
@@ -39,4 +42,3 @@ project-fake = { path = "../project-fake" }
 index-data = { path = "../index-data" }
 serde_json.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }

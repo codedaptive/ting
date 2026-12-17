@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::find_unindexed_ignored_repos_with::find_unindexed_ignored_repos_with;
 use shared_git::default_vcs;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 /// The fork's `findUnindexedIgnoredRepos`, the inverse of the ignored side of `discover_embedded_repo_roots`: the
 /// repos below a gitignored folder of `root` that `include_ignored` does not opt in, root-relative with a trailing

@@ -8,7 +8,7 @@ pub(super) fn register(registry: &mut ToolRegistry) {
         answer: |project, args, _| {
             let graph = project.graph();
             let units = || {
-                let ctx = resolve_base_store::StoreContext::new(graph, project.root());
+                let ctx = resolve_base_store::StoreContext::with_sources(graph, project.root(), project.sources());
                 let result = resolve_paths::units(graph, &ctx);
                 if let Some(error) = ctx.errors.take() {
                     return Err(error.to_string());
@@ -31,10 +31,11 @@ pub(super) fn register(registry: &mut ToolRegistry) {
                 if pending > 0 || metadata(graph_data::status::INDEX_INCOMPLETE_KEY)?.is_some()
                     || index_status::parse_index_state(state.as_deref()) == Some(index_status::IndexState::Indexing)
                 {
-                    projection.reasons.push((
-                        "incomplete-index".into(),
-                        format!("the last build or sync did not finish; {pending} references wait for resolution"),
-                    ));
+                    let mut detail = "the last build or sync did not finish. A sync is finishing it".to_owned();
+                    if pending > 0 {
+                        detail.push_str(&format!(". {pending} references wait for resolution"));
+                    }
+                    projection.reasons.push(("incomplete-index".into(), detail));
                 }
                 Ok(projection)
             };

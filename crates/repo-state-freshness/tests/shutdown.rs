@@ -1,7 +1,7 @@
 use repo_state_freshness::*;
 use shared::test_support::TempDir;
 use std::time::Instant;
-use store::Store;
+use store_handle::Store;
 
 #[test]
 fn shutdown_settles_an_admitted_probe_as_unknown_and_allows_a_clean_restart() {

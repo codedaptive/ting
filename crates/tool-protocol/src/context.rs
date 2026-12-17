@@ -1,6 +1,6 @@
 //! Repository boundary and session services available to tools.
 
-use graph_api::GraphError;
+use graph_data::GraphError;
 use graph_data::StateRead;
 use std::path::Path;
 use std::sync::Arc;

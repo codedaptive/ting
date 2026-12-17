@@ -6,7 +6,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
-use store::{Store, StoreError};
+use store_handle::Store;
+use store_kit::StoreError;
 
 pub const LIMIT: Duration = Duration::from_secs(10);
 pub const LONG: Duration = Duration::from_secs(60);

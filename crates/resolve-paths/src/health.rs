@@ -1,4 +1,5 @@
-use graph_api::{GraphError, IndexRead};
+use graph_data::GraphError;
+use graph_api::IndexRead;
 use index_data::units::Units;
 
 pub(super) fn reasons(

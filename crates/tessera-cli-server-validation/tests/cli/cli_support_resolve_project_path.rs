@@ -1,7 +1,7 @@
 use ::cli_support_server::resolve_project_path;
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 pub(crate) fn rit_finds_the_schema_bearing_parent_or_returns_the_original_absolute_path() {
     let tmp = TempDir::new("cli-project-path");

@@ -1,4 +1,4 @@
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use tool_explore_notes::*;
 #[test]
 fn invalid_ranges_are_never_a_completeness_claim() {

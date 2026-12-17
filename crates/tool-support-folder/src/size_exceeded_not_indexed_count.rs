@@ -3,8 +3,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use ::shared::Language;
-use ::graph_api::{FileReads, GraphError};
+use ::shared_model::Language;
+use ::graph_api::FileReads;
+use ::graph_data::GraphError;
 
 use crate::is_counted_source;
 

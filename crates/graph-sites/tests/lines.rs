@@ -1,4 +1,4 @@
-use ::shared::EdgeKind;
+use ::shared_model::EdgeKind;
 use graph_sites::call_site_lines;
 use graph_reader::contracts::rows::edge;
 

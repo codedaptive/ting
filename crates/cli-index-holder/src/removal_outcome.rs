@@ -2,7 +2,7 @@
 //! lock-repair.ts at `4fdda779`).
 
 use super::lock_repair::LockRepair;
-use ::host_lock::lockfile::LockRemoval;
+use ::ccsrv_lock::lockfile::LockRemoval;
 use ::shared::PROGRAM_NAME;
 use std::path::Path;
 

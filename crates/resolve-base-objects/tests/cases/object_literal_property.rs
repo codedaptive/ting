@@ -2,8 +2,8 @@
 
 use resolve_base_objects::object_literal_property;
 use resolve_context_memory::context_of;
-use resolve_base_model::test_support::node;
-use ::shared::{Language, Node, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, Node, NodeKind};
 
 fn at(kind: NodeKind, name: &str, (sl, sc): (u32, u32), (el, ec): (u32, u32)) -> Node {
     let mut n = node(name, kind, name, name, "app.js", Language::Javascript, sl);

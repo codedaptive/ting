@@ -8,7 +8,7 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-source-api = { path = "../source-api" }
+graph-data = { path = "../graph-data" }
 graph-api = { path = "../graph-api" }
 tool-protocol = { path = "../tool-protocol" }
 ccvcslib.workspace = true
@@ -18,8 +18,6 @@ sha2.workspace = true
 [dev-dependencies]
 source-data = { path = "../source-data" }
 graph-memory = { path = "../graph-memory" }
-graph-data = { path = "../graph-data" }
-shared = { path = "../shared", features = ["test-support"] }
 project-fake = { path = "../project-fake" }
 vcs-fake = { path = "../vcs-fake" }
 vcs-steps = { path = "../vcs-steps" }

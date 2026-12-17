@@ -20,6 +20,6 @@ ccvcslib.workspace = true
 cli-index-stamp = { path = "../cli-index-stamp" }
 
 [dev-dependencies]
+store-handle = { path = "../store-handle" }
 graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }

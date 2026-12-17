@@ -10,7 +10,7 @@ use cli_host_registry::run_project_seed;
 use cli_host_registry::run_project_unpin;
 use cli_support_terminal::Glyphs;
 use cli_support_server::ServeEnv;
-use ::server_host_proxy::daemon::state_dir;
+use ::ccsrv_daemon::state_dir;
 use std::io::Write;
 use std::path::Path;
 
@@ -56,7 +56,7 @@ fn emit(to: &mut dyn Write, text: &str, code: i32) -> i32 {
 
 /// `run` on the state dir `env` names, or `error: <why>` on `err` and 1 when it names none.
 fn in_state_dir(env: &ServeEnv, err: &mut dyn Write, run: impl FnOnce(&Path, &mut dyn Write) -> i32) -> i32 {
-    match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
+    match state_dir(&::server_host_proxy::daemon::TING, env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => run(&dir, err),
         Err(why) => emit(err, &format!("error: {why}\n"), 1),
     }

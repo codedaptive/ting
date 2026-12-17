@@ -1,4 +1,4 @@
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_explore_gather::*;
 use tool_protocol::ProjectHandle;
 #[test]

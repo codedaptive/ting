@@ -28,3 +28,17 @@ fn environments_share_only_injected_state() {
     assert!(fake.run("command", &["arg"]).is_err());
     assert_eq!(fake.lines(), first.lines());
 }
+
+#[test]
+fn grok_updates_only_the_named_server() {
+    let system = FakeInstallSystem::new();
+    for name in ["other", "ccting"] {
+        system.run("grok", &["mcp", "add", name, "--", "/bin/old"]).unwrap();
+    }
+    let clone = system.clone();
+    clone.run("grok", &["mcp", "add", "ccting", "--", "/new", "serve", "--mcp"]).unwrap();
+    assert_eq!(system.run("grok", &["mcp", "list"]).unwrap(), "ccting: /new serve --mcp\nother: /bin/old\n");
+    system.run("grok", &["mcp", "remove", "ccting"]).unwrap();
+    assert_eq!(clone.run("grok", &["mcp", "list"]).unwrap(), "other: /bin/old\n");
+    assert!(clone.run("grok", &["mcp", "add"]).is_err());
+}

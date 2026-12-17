@@ -3,7 +3,8 @@ mod support;
 use repo_state_freshness::*;
 use shared::test_support::TempDir;
 use std::fs;
-use store::{Store, StoreBatch};
+use store_handle::Store;
+use graph_data::StoreBatch;
 use support::tracked;
 
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -72,13 +73,13 @@ fn inline_reads_the_open_connection_while_the_worker_reports_a_missing_index() {
     drop(writer);
     fs::remove_file(&path).unwrap();
     assert_eq!(
-        count_changes_since_index(&source_files::DiskSource, &root, &reader, &source_data::ScanConfig::default())
+        count_changes_since_index(&source_files::DiskSource, &root, &reader, &shared_model::ScanConfig::default())
             .unwrap()
             .added,
         1
     );
     let options = ChangesSinceIndexOptions::default();
     let error = changes_since_index(&root, reader.path(), &options).unwrap_err();
-    assert!(matches!(error, store::StoreError::NoIndex {path: p} if p == path));
+    assert!(matches!(error, store_kit::StoreError::NoIndex {path: p} if p == path));
     assert!(!path.exists());
 }

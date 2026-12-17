@@ -34,7 +34,7 @@ fn fixture(root: &Path, vcs: &GitVcs, excludes: Option<&Path>) -> Store {
     store
 }
 
-fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
+fn files(store: &Store) -> Vec<(String, String, ::shared_model::Language, u64, u32)> {
     let mut rows: Vec<_> = store.all_files().unwrap().into_iter().map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));
     rows

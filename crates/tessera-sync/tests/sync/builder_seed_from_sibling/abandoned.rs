@@ -34,7 +34,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         index(&source);
         abandoned(&target);
         let other = TestChild(Command::new("sleep").arg("600").spawn().unwrap());
-        let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
+        let lock = ::host_lock_index::writer_pid_path(&target, ::host_lock_rebuild::REBUILD_LOCK_FILE);
         std::fs::write(lock, json!({ "pid": other.0.id(), "mode": "rebuild" }).to_string()).unwrap();
         let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
         let root = target.to_str().unwrap();

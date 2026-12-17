@@ -2,7 +2,7 @@ use super::in_degree_counts::InDegreeCounts;
 use shared_model::EdgeKind;
 use shared_model::Node;
 use graph_api::IndexRead;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_support_edges::is_candidate_edge;
 use std::collections::HashMap;
 

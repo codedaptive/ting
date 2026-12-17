@@ -10,3 +10,9 @@
 - With code up to sixteen bodies come whole and the rest are listed → tests/contracts/render_definitions.rs::rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed
 - With code a definition folded past the list is not shown → tests/contracts/render_definitions.rs::with_code_a_definition_folded_past_the_list_is_not_shown
 - container_outline omits the heading when no members exist → tests/project_handle.rs::childless_node_has_no_outline
+- format_trail returns an empty string for an isolated node → tests/project_handle.rs::changed_sources_keep_the_indexed_trail_but_hide_text
+- format_trail points to the caller's recorded call site → tests/project_handle.rs::changed_sources_keep_the_indexed_trail_but_hide_text
+- render_node_section includes current leaf code only when requested → tests/project_handle.rs::changed_sources_keep_the_indexed_trail_but_hide_text
+- render_node_section suppresses changed source under either code setting even at the same timestamp → tests/project_handle.rs::changed_sources_keep_the_indexed_trail_but_hide_text
+- stale_node_section keeps the indexed trail and warns that the location may have shifted → tests/project_handle.rs::changed_sources_keep_the_indexed_trail_but_hide_text
+- stale_node_section shows a signature only when present → tests/project_handle.rs::changed_sources_keep_the_indexed_trail_but_hide_text

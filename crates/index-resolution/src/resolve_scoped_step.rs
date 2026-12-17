@@ -15,7 +15,8 @@ use resolve_store_results::StoreResolution;
 use ::resolve_store_driver::resolve_store_references_with_progress;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use graph_api::{GraphError, ProjectGraph};
+use graph_data::GraphError;
+use graph_api::ProjectGraph;
 
 /// Pending references per batch when `IndexOptions::resolve_batch` is 0: the fork's 5,000
 /// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`). The CLI command watchdog

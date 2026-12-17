@@ -3,7 +3,7 @@
 
 use crate::extract_search_terms;
 use crate::normalize_name_token;
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 use std::collections::{HashMap, HashSet};
 
 use super::posix_dirname::posix_dirname;

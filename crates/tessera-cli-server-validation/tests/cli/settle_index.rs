@@ -2,9 +2,10 @@
 
 use std::path::Path;
 
-use ::shared::FileRecord;
-use ::store::location::database_path;
-use ::store::{Store, StoreBatch};
+use ::shared_model::FileRecord;
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 /// Settle the index under `root` against disk, then finish one empty index job. A record whose file `root.join(path)`
 /// is not a regular file is removed with its rows, as a sync removal deletes them (`Store::replace_file_rows`); every
@@ -47,7 +48,7 @@ fn on_disk(root: &Path, record: FileRecord) -> Result<FileRecord, String> {
     };
     let text = std::fs::read_to_string(&file).unwrap();
     Ok(FileRecord {
-        content_hash: ::source_model::hash_content(&text),
+        content_hash: ::source_hash::hash_content(&text),
         size: metadata.len(),
         modified_at: ::source_files_limits::stat_of(&metadata, metadata.len()).modified_at,
         ..record

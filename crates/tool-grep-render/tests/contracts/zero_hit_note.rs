@@ -1,6 +1,6 @@
 use crate::fixtures::result;
 use tool_grep_render::zero_hit_note;
-use ::tool_support::text_search::GrepTruncated;
+use ::tool_support_grep::GrepTruncated;
 use shared::PROGRAM_NAME;
 
 #[test]

@@ -1,6 +1,7 @@
 //! Read project settings and report validation warnings.
 
-use source_data::{ParsedConfig, PROJECT_CONFIG_FILENAME};
+use source_data::PROJECT_CONFIG_FILENAME;
+use shared_model::ParsedConfig;
 use source_model::config_warning;
 use source_model::decode_settings;
 use std::path::Path;

@@ -1,5 +1,5 @@
 use index_frameworks::{detect_framework_names_stamped, DetectionContext};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 
 fn write(root: &std::path::Path, rel: &str, body: &str) {
     let path = root.join(rel);

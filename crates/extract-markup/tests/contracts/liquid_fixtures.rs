@@ -19,7 +19,7 @@ use ::shared_model::Language;
 use ::shared_model::NodeKind;
 
 fn fixtures_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract/fixtures/markup/liquid")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract/fixtures/markup/liquid")
 }
 
 fn extract(fixture: &str) -> ExtractionResult {
@@ -28,7 +28,7 @@ fn extract(fixture: &str) -> ExtractionResult {
 }
 
 fn golden(fixture: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract/tests/extract/golden/markup/liquid/{fixture}.json"))
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../extract-golden/tests/extract/golden/markup/liquid/{fixture}.json"))
 }
 
 #[test]

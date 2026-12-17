@@ -13,7 +13,7 @@ use index_data::IndexResult;
 use index_data::{IndexPhase, IndexProgress};
 use index_pool_api::PoolEvents;
 use shared_model::Language;
-use graph_api::{BatchReport, GraphError};
+use graph_data::{BatchReport, GraphError};
 
 /// `index_repo`'s side of its extraction pool, one item per path of `paths`: the per-file budget, the `Parsing`
 /// reports, a timed-out file's bundle, and the sink that counts each bundle and writes them `per_batch` at a time.

@@ -23,7 +23,7 @@ fn reads() {
 
 #[test]
 fn settings() {
-    contracts::settings(&project(), Path::new(ROOT), source_data::DEFAULT_INDEX_FOLDER);
+    contracts::settings(&project(), Path::new(ROOT), shared_model::DEFAULT_INDEX_FOLDER);
 }
 
 #[test]

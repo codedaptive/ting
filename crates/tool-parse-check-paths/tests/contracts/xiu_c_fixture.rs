@@ -1,6 +1,6 @@
 use project_fake::{record, FakeProject};
 use tool_protocol::ProjectHandle;
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use std::path::Path;
 use project_fake::session::RecordingSync;
 

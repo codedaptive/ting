@@ -7,7 +7,7 @@ use crate::seed::{write_target_gitignore, SeedFiles, SeedResult};
 use crate::snapshot::fenced_snapshot;
 use crate::staging::staging_name;
 use builder_folder::{index_folder, release_writer_lock_in};
-use host_lock::writer::WRITER_LOCK_FILE;
+use host_lock_writer::WRITER_LOCK_FILE;
 use std::io::ErrorKind;
 use std::path::Path;
 use store_location::{database_path_in, index_dir_in, is_initialized_in};

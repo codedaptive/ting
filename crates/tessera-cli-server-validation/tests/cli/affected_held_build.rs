@@ -22,7 +22,7 @@ pub(crate) fn zit_affected_during_a_held_job_carries_the_incomplete_index_line()
     let prime = started(&server, &root, &root, &["explore", "parseToken"]);
     assert_eq!(prime.status.code(), Some(0), "prime: {}", String::from_utf8_lossy(&prime.stderr));
 
-    let store = ::store::Store::open_writer(&::store::location::database_path(&root)).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(&root)).unwrap();
     store.begin_index_job(1000).unwrap();
     store.close().unwrap();
 

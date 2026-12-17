@@ -1,9 +1,9 @@
 use crate::LayeredStore;
 use graph_api::LayeredRowIds;
 use graph_api::{CatalogReads, NodeReads};
-use shared::EdgeKind;
-use shared::Language;
-use shared::Provenance;
+use shared_model::EdgeKind;
+use shared_model::Language;
+use shared_model::Provenance;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use store_kit::StoreError;

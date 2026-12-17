@@ -13,7 +13,7 @@ graph-api = { path = "../graph-api" }
 index-time = { path = "../index-time" }
 resolve-store-parallel = { path = "../resolve-store-parallel" }
 graph-data = { path = "../graph-data" }
-search-writer = { path = "../search-writer" }
+search-sink-api = { path = "../search-sink-api" }
 store-handle = { path = "../store-handle" }
 store-kit = { path = "../store-kit" }
 store-schema = { path = "../store-schema" }
@@ -44,6 +44,7 @@ source-files = { path = "../source-files" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+search-sink-fake = { path = "../search-sink-fake" }
 shared-model = { path = "../shared-model" }
 index-build = { path = "../index-build", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }

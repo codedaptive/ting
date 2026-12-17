@@ -1,7 +1,8 @@
 #[path = "support/project.rs"]
 mod support;
 use index_build::index_repo;
-use index_search::{NoSearchSink, RecordingSearchSink, SinkCall};
+use index_search::NoSearchSink;
+use search_sink_fake::{RecordingSearchSink, SinkCall};
 use index_types::{IndexOptions, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
 use shared_model::EdgeKind;

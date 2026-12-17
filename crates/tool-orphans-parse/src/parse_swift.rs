@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use extract_base::swift::SwiftExtractor;
-use extract_base::tree_sitter::LanguageHooks;
+use extract_base_context::LanguageHooks;
 use tree_sitter::Node;
 
 use super::add_decl::add_decl;

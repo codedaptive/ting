@@ -4,10 +4,10 @@ use resolve_base_resolver::JsImportResolver;
 use crate::fixtures::{decl, project};
 use resolve_base_model::driver::ImportStrategy;
 use resolve_base_model::test_support::uref;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
 
 fn calls(name: &str) -> resolve_base_model::types::UnresolvedRef {
     uref(

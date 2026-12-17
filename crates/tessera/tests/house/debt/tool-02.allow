@@ -1,0 +1,140 @@
+logic tool-explore-registry normal logic tool-support-registry | src/explore_tool.rs uses project_tool from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-adaptive | src/prepare_file_section.rs uses build_adaptive_section from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-budget | src/build_whole_source.rs uses FileBudget from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-clusters | src/prepare_file_section.rs uses build_cluster_section from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-dedup | src/finish_file_section.rs uses format_back_reference from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-diagnostics | src/render_explore_files.rs uses ExploreDiagnostics from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-notes | src/build_whole_source.rs uses file_section_header from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-parts | src/build_whole_source.rs uses bare_section_text from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-rank | src/build_whole_source.rs uses ExploreFileGroup from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-snapshot | src/build_whole_source.rs uses FileSnapshot from a separate logic crate.
+logic tool-explore-render normal logic tool-explore-source | src/build_whole_source.rs uses prove_emitted_ranges from a separate logic crate.
+logic tool-explore-retrieval normal logic graph-copybooks | src/context_special_matches.rs uses find_named_copybooks from a separate logic crate.
+logic tool-explore-retrieval normal logic graph-traversal | src/cap_context_subgraph.rs uses Subgraph from a separate logic crate.
+logic tool-explore-snapshot normal logic tool-explore-dedup | src/read_explore_file.rs uses file_fingerprint from a separate logic crate.
+logic tool-explore-source normal logic tool-support-text | src/number_source_lines.rs uses number_source_lines from a separate logic crate.
+logic tool-explore-summary normal logic graph-copybooks | src/build_explore_copybooks.rs uses find_named_copybooks from a separate logic crate.
+logic tool-explore-summary normal logic graph-traversal | src/build_explore_blast.rs uses GraphTraverser from a separate logic crate.
+logic tool-explore-summary normal logic tool-explore-budget | src/build_explore_empty_answer.rs uses ExploreAnswer from a separate logic crate.
+logic tool-explore-summary normal logic tool-explore-diagnostics | src/build_explore_empty_answer.rs uses ExploreDiagnostics from a separate logic crate.
+logic tool-explore-summary normal logic tool-explore-flow | src/build_explore_relationships.rs uses flow_edge_marks from a separate logic crate.
+logic tool-explore-summary normal logic tool-explore-gather | src/build_explore_blast.rs uses ExploreGather from a separate logic crate.
+logic tool-explore-summary normal logic tool-support-focus | src/build_explore_blast.rs uses in_focus from a separate logic crate.
+logic tool-explore-summary normal logic tool-support-folder | src/build_explore_miss.rs uses outside_folder_text from a separate logic crate.
+logic tool-grep-handler normal logic tool-grep-query | src/grep_tool_call.rs uses answer_from_nearest from a separate logic crate.
+logic tool-grep-handler normal logic tool-support-arguments | src/grep_definition.rs uses read_only_annotations from a separate logic crate.
+logic tool-grep-handler normal logic tool-support-checkpoint | src/grep_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-grep-handler normal logic tool-support-focus | src/grep_definition.rs uses scope_property from a separate logic crate.
+logic tool-grep-handler normal logic tool-support-registry | src/grep_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-grep-index normal logic tool-support-edges | src/group/in_degree.rs uses is_candidate_edge from a separate logic crate.
+logic tool-grep-index normal logic tool-support-grep | src/group/grep_index.rs uses search_stage from a separate logic crate.
+logic tool-grep-query normal logic project-roots | src/nearest.rs uses index_root_admission from a separate logic crate.
+logic tool-grep-query normal logic tool-grep-index | src/grep_parts.rs uses grep_index from a separate logic crate.
+logic tool-grep-query normal logic tool-grep-render | src/grep_parts.rs uses format_grep_result from a separate logic crate.
+logic tool-grep-query normal logic tool-support-answers | src/grep_parts.rs uses OneStateAnswer from a separate logic crate.
+logic tool-grep-query normal logic tool-support-arguments | src/grep_parts.rs uses error_result from a separate logic crate.
+logic tool-grep-query normal logic tool-support-focus | src/grep_parts.rs uses focus_prefixes_of_call from a separate logic crate.
+logic tool-grep-query normal logic tool-support-folder | src/grep_parts.rs uses is_outside_folder from a separate logic crate.
+logic tool-grep-query normal logic tool-support-grep | src/grep_parts.rs uses GrepOptions from a separate logic crate.
+logic tool-grep-query normal logic tool-support-registry | src/nearest.rs uses refuse_sensitive_path from a separate logic crate.
+logic tool-grep-query normal logic tool-support-state | src/grep_parts.rs uses used_records from a separate logic crate.
+logic tool-grep-render normal logic tool-grep-index | src/format_grep_header.rs uses result from a separate logic crate.
+logic tool-nav-calls normal logic graph-lookup | src/callers/callers_json_answer.rs uses group_definitions from a separate logic crate.
+logic tool-nav-calls normal logic graph-sites | src/callers/callers_json.rs uses call_site_lines from a separate logic crate.
+logic tool-nav-calls normal logic graph-traversal | src/callers/callers_json_answer.rs uses CallSiteDirection from a separate logic crate.
+logic tool-nav-calls normal logic tool-nav-json | src/callers/callers_json.rs uses cli_json from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-answers | src/callers/callers_json_answer.rs uses OneStateAnswer from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-arguments | src/callees/callees_definition.rs uses project_path_property from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-checkpoint | src/callers/callers_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-completeness | src/callers/callers_json_answer.rs uses callers_completeness from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-folder | src/callers/callers_json_answer.rs uses is_outside_folder from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-lookup | src/callers/callers_json_answer.rs uses file_miss_note_text from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-registry | src/callers/callers_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-savings | src/callers/callers_definition.rs uses TOKENS_SAVED_HELP from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-state | src/callers/callers_json_answer.rs uses used_records from a separate logic crate.
+logic tool-nav-calls normal logic tool-support-symbols | src/callees/handle_callees.rs uses neighbour_answer from a separate logic crate.
+logic tool-nav-files normal logic tool-support-answers | src/files/files_parts.rs uses tool_support_answers::OneStateAnswer directly.
+logic tool-nav-files normal logic tool-support-arguments | src/files/files_definition.rs uses tool_support_arguments::project_path_property directly.
+logic tool-nav-files normal logic tool-support-folder | src/files/files_parts.rs uses tool_support_folder::is_outside_folder directly.
+logic tool-nav-impact normal logic graph-lookup | src/impact/impact_lookup.rs uses DefinitionGroups from a separate logic crate.
+logic tool-nav-impact normal logic graph-traversal | src/impact/impact_completeness.rs uses GraphTraverser from a separate logic crate.
+logic tool-nav-impact normal logic tool-nav-json | src/impact/handle_impact.rs uses read_impact_args from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-answers | src/impact/handle_impact.rs uses answer_json_judged_in_one_state from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-arguments | src/impact/handle_impact.rs uses required_string from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-completeness | src/impact/impact_completeness.rs uses nodes_completeness from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-edges | src/impact/impact_completeness.rs uses is_candidate_edge from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-focus | src/impact/format_focused_impact.rs uses split_by_focus from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-folder | src/impact/impact_json_answer.rs uses is_outside_folder from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-lookup | src/impact/impact_json_answer.rs uses file_miss_note_text from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-state | src/impact/look_up_impact.rs uses used_records from a separate logic crate.
+logic tool-nav-impact normal logic tool-support-symbols | src/impact/impact_parts.rs uses line_suffix from a separate logic crate.
+logic tool-nav-json normal logic tool-support-arguments | src/read_impact_args.rs uses tool_support_arguments::format_refusal directly.
+logic tool-nav-search normal logic graph-lookup | src/search/scoped_search_hits.rs uses generated_files from a separate logic crate.
+logic tool-nav-search normal logic tool-support-answers | src/search/handle_search_noting.rs uses tool_support_answers::OneStateAnswer directly.
+logic tool-nav-search normal logic tool-support-arguments | src/search/handle_search_noting.rs uses tool_support_arguments::required_string directly.
+logic tool-nav-search normal logic tool-support-checkpoint | src/search/search_tool_call.rs uses tool_support_checkpoint::with_answer_checkpoint_properties directly.
+logic tool-nav-search normal logic tool-support-focus | src/search/scoped_search_hits.rs uses tool_support_focus::in_focus directly.
+logic tool-nav-search normal logic tool-support-registry | src/search/search_tool.rs uses tool_support_registry::ProjectTool directly.
+logic tool-nav-search normal logic tool-support-savings | src/search/handle_search_noting.rs uses tool_support_savings::answer_noting_in_one_state directly.
+logic tool-nav-search normal logic tool-support-state | src/search/search_parts.rs uses tool_support_state::used_records directly.
+logic tool-nav-search normal logic tool-support-symbols | src/search/format_search_results.rs uses tool_support_symbols::line_suffix directly.
+logic tool-node-details normal logic graph-sites | src/format_trail.rs uses graph_sites::call_site_lines directly.
+logic tool-node-details normal logic graph-traversal | src/container_outline.rs uses graph_traversal::GraphTraverser directly.
+logic tool-node-details normal logic tool-node-file | src/render_node_section.rs uses is_file_stale_on_disk from a separate logic crate.
+logic tool-node-details normal logic tool-support-lookup | src/node_code.rs uses tool_support_lookup::is_config_leaf_node directly.
+logic tool-node-details normal logic tool-support-symbols | src/container_outline.rs uses tool_support_symbols::line_suffix directly.
+logic tool-node-details normal logic tool-support-text | src/format_node_details.rs uses tool_support_text::number_source_lines directly.
+logic tool-node-file normal logic tool-support-answers | src/file_view_parts.rs uses tool_support_answers::OneStateAnswer directly.
+logic tool-node-file normal logic tool-support-arguments | src/file_view_parts.rs uses tool_support_arguments::tool_failure directly.
+logic tool-node-file normal logic tool-support-folder | src/file_view_parts.rs uses tool_support_folder::is_outside_folder directly.
+logic tool-node-file normal logic tool-support-lookup | src/file_view_parts.rs uses tool_support_lookup::file_symbol_nodes directly.
+logic tool-node-file normal logic tool-support-state | src/file_view_parts.rs uses tool_support_state::used_records directly.
+logic tool-node-handler normal logic tool-node-details | src/node_parts.rs uses narrow_matches from a separate logic crate.
+logic tool-node-handler normal logic tool-node-file | src/node_answer.rs uses file_view_parts from a separate logic crate.
+logic tool-node-handler normal logic tool-support-answers | src/node_answer.rs uses tool_support_answers::one_state_text directly.
+logic tool-node-handler normal logic tool-support-arguments | src/node_answer.rs uses tool_support_arguments::required_string directly.
+logic tool-node-handler normal logic tool-support-checkpoint | src/node_tool_call.rs uses tool_support_checkpoint::with_answer_checkpoint_properties directly.
+logic tool-node-handler normal logic tool-support-lookup | src/node_parts.rs uses tool_support_lookup::find_symbol_matches directly.
+logic tool-node-handler normal logic tool-support-registry | src/node_tool.rs uses tool_support_registry::ProjectTool directly.
+logic tool-node-handler normal logic tool-support-savings | src/node_answer.rs uses tool_support_savings::settled_files directly.
+logic tool-node-handler normal logic tool-support-state | src/node_parts.rs uses tool_support_state::used_records directly.
+logic tool-orphans-find normal logic tool-orphans-graph | src/classify.rs uses counted_uses from a separate logic crate.
+logic tool-orphans-find normal logic tool-orphans-rules | src/classify.rs uses exclusion from a separate logic crate.
+logic tool-orphans-find normal logic tool-support-diff | src/added_symbols.rs uses ChangeStatus from a separate logic crate.
+logic tool-orphans-freshness normal logic tool-support-diff | src/check_index_currency.rs uses ChangeStatus from a separate logic crate.
+logic tool-orphans-graph normal logic tool-orphans-parse | src/file_text.rs uses parse_rust from a separate logic crate.
+logic tool-orphans-handler normal logic tool-orphans-run | src/lib.rs uses OrphansArgs from a separate logic crate.
+logic tool-orphans-handler normal logic tool-support-answers | src/orphans_text.rs uses one_state_json from a separate logic crate.
+logic tool-orphans-handler normal logic tool-support-arguments | src/handle_orphans.rs uses tool_failure from a separate logic crate.
+logic tool-orphans-handler normal logic tool-support-checkpoint | src/orphans_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-orphans-handler normal logic tool-support-completeness | src/orphans_text.rs uses unheld_paths from a separate logic crate.
+logic tool-orphans-handler normal logic tool-support-registry | src/orphans_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-orphans-handler normal logic tool-support-state | src/orphans_text.rs uses stale_files from a separate logic crate.
+logic tool-orphans-inline-check normal implementation graph-disk | src/call_sites.rs uses graph_disk::path_within_root directly.
+logic tool-orphans-inline-check normal logic extract-arg-side-effects | src/call_sites.rs uses extract_arg_side_effects::arg_side_effects directly.
+logic tool-orphans-inline-check normal logic tool-orphans-references | src/call_sites.rs uses references from a separate logic crate.
+logic tool-orphans-inline-check normal logic tool-orphans-verdict | src/call_sites.rs uses call_site_side_effects from a separate logic crate.
+logic tool-orphans-inline-check normal logic tool-support-answers | src/answer_inline_check.rs uses tool_support_answers::answer_json_in_one_state directly.
+logic tool-orphans-inline-check normal logic tool-support-arguments | src/answer_inline_check.rs uses tool_support_arguments::required_string directly.
+logic tool-orphans-inline-check normal logic tool-support-completeness | src/facts_answer.rs uses tool_support_completeness::nodes_completeness directly.
+logic tool-orphans-inline-check normal logic tool-support-revision | src/read_inline_check.rs uses tool_support_revision::bytes_hash directly.
+logic tool-orphans-inline-check normal logic tool-support-state | src/facts_answer.rs uses tool_support_state::used_records directly.
+logic tool-orphans-inline-check normal logic tool-support-xiu | src/answer_inline_check.rs uses tool_support_xiu::lookup_target directly.
+logic tool-orphans-orphaned-by normal logic tool-orphans-find | src/orphaned_by/unmentioned.rs uses HitLines from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-orphans-graph | src/orphaned_by/find_orphaned_by.rs uses load_ancestors from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-orphans-rules | src/orphaned_by/kept_candidates.rs uses exclusion from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-support-answers | src/answer_orphaned_by.rs uses answer_json_in_one_state_caught_up from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-support-arguments | src/orphaned_by_definition.rs uses project_path_property from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-support-completeness | src/orphaned_by_read.rs uses nodes_completeness from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-support-state | src/orphaned_by_read.rs uses used_records from a separate logic crate.
+logic tool-orphans-orphaned-by normal logic tool-support-xiu | src/answer_orphaned_by.rs uses lookup_target from a separate logic crate.
+logic tool-orphans-parse normal logic extract-base | src/parse_rust.rs uses rust from a separate logic crate.
+logic tool-orphans-reachable normal logic resolve-paths | src/read_reachable.rs uses workspace_unit from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-orphans-graph | src/reach/find_reach.rs uses counted_uses from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-orphans-rules | src/reach/no_caller_rules.rs uses exclusion from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-support-answers | src/answer_reachable.rs uses answer_json_in_one_state_caught_up from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-support-arguments | src/answer_reachable.rs uses error_result from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-support-completeness | src/read_reachable.rs uses nodes_completeness from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-support-edges | src/reach/reach_use_of.rs uses TEST_PATH from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-support-folder | src/answer_reachable.rs uses is_partial_index from a separate logic crate.
+logic tool-orphans-reachable normal logic tool-support-state | src/read_reachable.rs uses used_records from a separate logic crate.

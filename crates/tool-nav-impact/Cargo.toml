@@ -9,7 +9,6 @@ kind = "logic"
 
 [dependencies]
 graph-data = { path = "../graph-data" }
-graph-api = { path = "../graph-api" }
 graph-lookup = { path = "../graph-lookup" }
 graph-traversal = { path = "../graph-traversal" }
 shared-model = { path = "../shared-model" }

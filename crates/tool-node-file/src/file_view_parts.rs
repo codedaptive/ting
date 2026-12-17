@@ -1,13 +1,14 @@
 //! `file_view_parts`: the parts of a `node` file answer, read in one state.
 
 use ::tool_protocol::ProjectHandle;
-use ::shared::{Node, PROGRAM_NAME};
-use ::tool_support::completeness::used_records;
-use ::tool_support::file_symbol_nodes;
-use ::tool_support::folder::{is_outside_folder, outside_folder_text};
-use ::tool_support::handlers::node::is_config_language::is_config_language;
-use ::tool_support::handlers::tool_failure;
-use ::tool_support::handlers::OneStateAnswer;
+use ::shared_model::Node;
+use ::shared::PROGRAM_NAME;
+use ::tool_support_state::used_records;
+use ::tool_support_lookup::file_symbol_nodes;
+use ::tool_support_folder::{is_outside_folder, outside_folder_text};
+use ::tool_support_lookup::is_config_language::is_config_language;
+use ::tool_support_arguments::tool_failure;
+use ::tool_support_answers::OneStateAnswer;
 
 use super::dependents_summary::dependents_summary;
 use super::file_lookup::FileLookup;

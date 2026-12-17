@@ -1,5 +1,5 @@
 use tool_nav_json::cli_json::edge_with_provenance;
-use ::shared::{Edge, EdgeKind, Provenance};
+use ::shared_model::{Edge, EdgeKind, Provenance};
 use graph_reader::contracts::rows::edge;
 use serde_json::json;
 

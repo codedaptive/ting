@@ -12,8 +12,8 @@ pub(crate) mod typed_receivers;
 use crate::support::indexed_repo;
 
 use ::shared_model::{Edge, EdgeKind, Node, NodeKind, ReferenceKind};
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 use indexed_repo::IndexedRepo;
 
 fn indexed(label: &str, files: &[(&str, &str)]) -> (IndexedRepo, Store) {

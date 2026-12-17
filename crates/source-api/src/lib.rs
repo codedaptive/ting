@@ -1,7 +1,8 @@
 //! Operations on a project tree. Paths passed to reads include the project root.
 
 use shared_model::Language;
-use source_data::{BoundedSource, ScanConfig, ScanSkipStats, SourceStat};
+use source_data::{BoundedSource, ScanSkipStats, SourceStat};
+use shared_model::ScanConfig;
 use std::collections::HashMap;
 use std::io;
 use std::path::Path;

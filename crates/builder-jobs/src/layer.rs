@@ -2,8 +2,9 @@ use builder_folder::{index_folder, is_rebuild_in_progress_in, lock_path_in, read
 use builder_holds::ServiceShared;
 use builder_layers::open_layer_base;
 use builder_registry::ProjectLayer;
-use host_lock::lockfile::is_process_alive;
-use host_lock::writer::{writer_lock_held_message, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ccsrv_lock::lockfile::is_process_alive;
+use host_lock_writer::{writer_lock_held_message, WRITER_LOCK_FILE};
+use host_lock_rebuild::REBUILD_LOCK_FILE;
 use index_overlay::{catch_up_overlay, OverlayError};
 use index_types::IndexOptions;
 use index_sync::SyncResult;

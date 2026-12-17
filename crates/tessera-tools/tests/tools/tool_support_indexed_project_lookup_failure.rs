@@ -1,7 +1,7 @@
 use ::tool_support_project::test_project::{node, TestProject};
-use ::shared::Language;
-use ::shared::NodeKind;
-use ::store::location::database_path;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
+use ::store_location::database_path;
 use ::graph_lookup::SymbolLookupHost;
 
 #[test]

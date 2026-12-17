@@ -5,14 +5,14 @@ use ::resolve_store_driver::resolve_store_references;
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use crate::support::TempStore;
 use ::shared_model::Edge;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;
 use ::shared_model::NodeKind;
 use ::shared_model::UnresolvedReference;
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 fn reference(from: &str, name: &str, kind: EdgeKind, file: &str, line: u32) -> UnresolvedReference {
     UnresolvedReference {

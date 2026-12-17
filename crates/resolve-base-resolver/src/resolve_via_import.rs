@@ -13,9 +13,9 @@ use resolve_base_paths_import::is_esm_language;
 use resolve_base_model::types::ResolvedBy;
 use resolve_base_model::types::ResolvedRef;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 
 /// The confidence of every link an import explains.
 pub(super) const CONFIDENCE: f64 = 0.9;

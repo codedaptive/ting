@@ -7,8 +7,9 @@ use crate::aliased_paths::aliased_paths;
 use crate::is_fn_kind::is_fn_kind;
 use crate::is_value::is_value;
 use resolve_jsx_candidates::is_js_family;
-use ::shared::{Language, Node, NodeKind};
-use graph_api::{GraphError, TopLevelSignatureReads};
+use ::shared_model::{Language, Node, NodeKind};
+use graph_data::GraphError;
+use graph_api::TopLevelSignatureReads;
 
 /// Changed definitions a sync looks each alias up by. Past this it has changed enough to redraw them all (fork :61).
 const MAX_NAMES_LOOKED_UP: usize = 64;

@@ -5,17 +5,17 @@ use std::sync::{Arc, Mutex};
 use serde_json::{json, Map, Value};
 
 use ::graph_data::WorktreeIndexMismatch;
-use ::server_core::allowlist::ToolAllowlist;
-use ::server_core::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
+use ::server_core_allowlist::allowlist::ToolAllowlist;
+use ::server_core_projects::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
 use ::tool_protocol::{SessionCall, ToolResult};
 use ::shared::test_support::TempDir;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{database_path_in};
-use ::store::Store;
+use ::store_location::database_path_in;
+use ::store_handle::Store;
 
 use ::tool_support_project::{open_indexed_project, open_indexed_project_in};
 use ::tool_support_project::index_root_fixture_tests::{index_at, wire_call};
-use ::tool_support::registry::ProjectTool;
+use ::tool_support_registry::ProjectTool;
 
 fn unused(_: &dyn tool_protocol::ProjectHandle, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
     ToolResult::text("unused")

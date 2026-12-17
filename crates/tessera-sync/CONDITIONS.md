@@ -47,3 +47,8 @@
 - A resumed whole-tree sync leaves the updated rows searchable → tests/sync/features/builder.rs::builder_search
 - A resumed cold build makes its rows searchable → tests/sync/features/builder.rs::builder_search
 - A one-file fold leaves a valid stamp and reopening skips the rebuild → tests/sync/features/builder.rs::builder_search
+
+## Search sink probes
+- The blocking probe signals before accepting a stamp → tests/sync/finish_after_search.rs::blocking_sink_contract
+- The notifying probe releases a rebuild and the progress probe records each pulse → tests/sync/search_rebuild_beside_resolve/contracts.rs::notifying_sinks
+- The committed-view probe reads the existing graph when a batch opens → tests/sync/sync_engine.rs::committed_view_contract

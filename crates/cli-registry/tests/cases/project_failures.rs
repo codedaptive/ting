@@ -63,12 +63,33 @@ fn status_reads_the_table_handle_even_when_the_disk_index_differs() {
 
 #[test]
 fn refactor_reads_the_supplied_graph_and_resolver() {
-    let fixture = TestProject::new("rule-73", &[("other.go", Language::Go, 1)], false);
-    let root = fixture.root();
-    let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
+    let dir = TempDir::new("rule-73");
+    let root = dir.as_path();
+    let fake = Arc::new(project_fake::Table::at(root));
     let result = call("refactor_candidates", root, root, json!({}), fake).unwrap();
     assert!(!result.is_error, "{}", text(&result));
     let answer: Value = serde_json::from_str(text(&result)).unwrap();
     assert_eq!(answer["candidates"], json!([]));
     assert_eq!(answer["total"], 0);
+}
+
+#[test]
+fn refactor_checks_the_projects_sources_and_job_state() {
+    let dir = TempDir::new("rule-73");
+    let root = dir.as_path();
+    let files = [project_fake::record("only.py", Language::Python, "pass", 0)];
+    let batch = graph_data::StoreBatch { files: &files, ..Default::default() };
+    let mut project = project_fake::FakeProject::with_rows(root, &batch).unwrap();
+    project.put("only.py", "pass");
+    project.stamp(graph_data::status::INDEX_INCOMPLETE_KEY, "1");
+    let mut projects = project_fake::Table::default();
+    projects.register(None, Arc::new(project));
+    let result = call("refactor_candidates", root, root, json!({}), Arc::new(projects)).unwrap();
+    assert!(!result.is_error, "{}", text(&result));
+    let answer: Value = serde_json::from_str(text(&result)).unwrap();
+    let reasons = answer["completeness"]["reasons"].as_array().unwrap();
+    assert!(!reasons.iter().any(|r| r["kind"] == "stale"));
+    let job = reasons.iter().find(|r| r["kind"] == "incomplete-index").unwrap();
+    let detail = job["detail"].as_str().unwrap();
+    assert!(detail.contains("sync is finishing") && !detail.contains("0 references"));
 }

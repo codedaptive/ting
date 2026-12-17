@@ -32,6 +32,7 @@ pub(super) fn collect(index: &UnitIndex) -> Model {
         }
         let mut site = place(src, a, u);
         site.line = line;
+        site.column = edge.column;
         let method = edge
             .metadata
             .as_ref()
@@ -40,6 +41,9 @@ pub(super) fn collect(index: &UnitIndex) -> Model {
         let import = edge.kind == EdgeKind::Imports
             || u.imports_at.get(&src.file_path).is_some_and(|s| s.contains(&line));
         let target = place(dst, c, u);
+        if matches!(edge.kind, EdgeKind::Contains | EdgeKind::Exports) {
+            continue;
+        }
         if m.functions.contains_key(&src.id) && !import {
             m.requires.entry(src.id.clone()).or_default().insert(c.clone());
         }
@@ -91,14 +95,15 @@ pub(super) fn collect(index: &UnitIndex) -> Model {
                         .or_default()
                         .insert(site.clone());
                 }
-                if !u.imports_at.contains_key(&src.file_path) && !matches!(method, Some("framework" | "exact-match"))
+                if u.dependencies.get(a).is_some_and(|deps| deps.contains(c))
+                    || !u.imports_at.contains_key(&src.file_path) && !matches!(method, Some("framework" | "exact-match"))
                 {
                     m.link(site, c, u);
                 }
             }
             continue;
         }
-        if !m.functions.contains_key(&src.id) || matches!(edge.kind, EdgeKind::Contains | EdgeKind::Exports) {
+        if !m.functions.contains_key(&src.id) {
             continue;
         }
         let uncertain = *guess || a != c && method == Some("exact-match");

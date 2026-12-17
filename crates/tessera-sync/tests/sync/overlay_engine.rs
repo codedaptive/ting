@@ -6,7 +6,8 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use ::index_overlay::{build_overlay, finish_overlay, fold_in, FOLD_IN_KEY, OVERLAY_BUILD_KEY};
 use ::index_build::index_repo;
-use ::index_git::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY};
+use ::index_git::indexed_dirty_paths;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::index_engine::sync_paths;
 use ::index_types::IndexOptions;
 use index_data::{IndexPhase, IndexProgress};
@@ -16,7 +17,7 @@ use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 use ::store_overlay::LayeredStore;
 use ::store_handle::Store;
 use ::store_kit::StoreError;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 use crate::support::{git, snapshot, temp_tree, write};
 

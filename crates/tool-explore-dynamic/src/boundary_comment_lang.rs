@@ -1,5 +1,5 @@
 //! Use the shared resolver blanker, with the pinned dynamic scanner's language mapping.
-use ::strip_comments::strip_comments::CommentLang;
+use ::strip_comments_languages::CommentLang;
 pub(super) fn boundary_comment_lang(language: &str) -> Option<CommentLang> {
     Some(match language {
         "python" => CommentLang::Python,

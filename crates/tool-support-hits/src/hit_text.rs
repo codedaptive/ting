@@ -1,4 +1,4 @@
-use tool_support_text::trim_js_whitespace;
+use shared_text::trim_js_whitespace;
 
 /// Port of grep-core.ts `hitText` on a line's bytes, decoded lossily: drop one newline, JS-trim,
 /// then retain at most 160 UTF-16 units. A split astral character leaves its high surrogate in

@@ -1,6 +1,6 @@
 //! Fork 4fdda779 callback-synthesizer.ts:1060-1131 (the documented cases) and :1132-1482 (`goImplementsEdges`).
 
-use ::shared::{EdgeKind, NodeKind, Provenance};
+use ::shared_model::{EdgeKind, NodeKind, Provenance};
 mod support;
 use support::Go;
 

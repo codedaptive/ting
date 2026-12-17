@@ -1,11 +1,11 @@
 //! Swift walker goldens: the fork's wasm walker, without the native kernel, at e338c283 (tree-sitter-swift 0.7.4).
-//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
+//! Recipe: crates/extract-golden/tests/extract/defer_recipe/README.md.
 use extract_base::swift::SwiftExtractor;
 use extract_base::tree_sitter::extract_tree_sitter;
 use serde_json::{json, Value};
 
 fn check(name: &str) {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract");
     let source = std::fs::read_to_string(root.join("fixtures/defer_fallback").join(name)).unwrap();
     let expected: Value =
         serde_json::from_str(&std::fs::read_to_string(root.join("golden/defer_fallback").join(format!("{name}.json"))).unwrap())

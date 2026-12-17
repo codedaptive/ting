@@ -1,8 +1,9 @@
 //! JSON impact answers over a real index with certain and name-only callers.
-use ::store::location::database_path;
+use ::store_location::database_path;
 use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
-use ::store::{Store, StoreBatch};
-use ::tool_nav::handlers::impact::handle_impact::handle_impact;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
+use ::tool_nav_impact::impact::handle_impact::handle_impact;
 use ::tool_support_project::IndexedProject;
 use serde_json::{json, Value};
 

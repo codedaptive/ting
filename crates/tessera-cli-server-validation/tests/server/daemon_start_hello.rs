@@ -4,14 +4,15 @@ use super::fixture::TempDir;
 use ::server_core_projects::projects::OpenProjects;
 use project_fake::open_fake_project;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host_daemon::daemon::{Daemon, ServerHello, ServerLock, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::{ServerHello, ServerLock, ServerPaths};
 use ::server_host_session::engine::Engine;
 use ::ccsrv_ipc::LocalStream;
 use std::io::{BufRead, BufReader};
 
 pub(crate) fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
     let tmp = TempDir::new("daemon-start");
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &tmp.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &tmp.path).unwrap();
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     let running = crate::process::RunningDaemon(Daemon::start(&paths, engine, "9.9.9", None).unwrap());
     let daemon = &running.0;
@@ -28,7 +29,7 @@ pub(crate) fn takes_the_lock_listens_and_greets_every_connection_with_its_hello(
     BufReader::new(LocalStream::connect(&daemon.socket_path).unwrap())
         .read_line(&mut line)
         .unwrap();
-    let hello = ServerHello::parse(&line, &::server_host_daemon::daemon::TING).unwrap();
+    let hello = ServerHello::parse(&line, &::server_host_proxy::daemon::TING).unwrap();
     assert_eq!(
         hello,
         ServerHello {

@@ -1,5 +1,5 @@
 use ::resolve_context_memory::MemoryContext;
-    use resolve_base_model::test_support::node;
+    use shared_model::fixtures::node;
 use ::shared_model::{Language, NodeKind};
 
 pub(super) fn add_page(ctx: &mut MemoryContext, file: &str, path: &str) {

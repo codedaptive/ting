@@ -6,7 +6,7 @@ use super::search_writer::SearchWriter;
 use super::write_base_tables::write_base_tables;
 use ::shared_model::Node;
 use ::store_location::remove_database_files;
-use ::graph_data::node_search_tokens;
+use ::fts_tokens::node_search_tokens;
 use search_sidecar::base_path;
 use search_sidecar::delta_path;
 use search_sidecar::read_search_meta;

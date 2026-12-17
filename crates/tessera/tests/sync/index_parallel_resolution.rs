@@ -6,7 +6,7 @@ use std::path::Path;
 
 use ::index::{index_repo, IndexOptions, NoSearchSink, ResolutionOutcome};
 use index_data::{IndexPhase, IndexProgress};
-use ::store::Store;
+use ::store_handle::Store;
 
 use crate::support::write;
 

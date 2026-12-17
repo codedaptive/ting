@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value};
 
-use ::tool_support::handlers::js_number;
+use ::tool_support_arguments::js_number;
 
 use super::files_args::FilesArgs;
 use super::files_format::FilesFormat;

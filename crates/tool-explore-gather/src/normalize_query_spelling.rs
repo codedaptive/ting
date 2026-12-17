@@ -1,6 +1,6 @@
 //! Erlang/Lua symbol spelling is normalized once; path pinning still reads the raw query.
 use regex::Regex;
-use search_text::is_js_whitespace;
+use shared_text::is_js_whitespace;
 fn delimiter(c: char) -> bool {
     is_js_whitespace(c) || matches!(c, ',' | '(' | ')' | '[' | ']')
 }

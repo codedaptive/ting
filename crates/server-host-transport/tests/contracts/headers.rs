@@ -1,4 +1,4 @@
-use server_host_transport::daemon::ClientPeers;
+use server_host_proxy::daemon::ClientPeers;
 use server_host_transport::http::peers_from_headers;
 
 #[test]

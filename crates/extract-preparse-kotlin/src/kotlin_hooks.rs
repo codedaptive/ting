@@ -10,7 +10,7 @@ use super::visit_kotlin_fun_interface::visit_kotlin_fun_interface;
 use super::visit_kotlin_property::visit_kotlin_property;
 use super::KotlinExtractor;
 use extract_base::preprocess;
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use extract_base_context::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
 use ::shared_model::NodeKind;
 use ::tree_sitter::Node;

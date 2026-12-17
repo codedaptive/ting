@@ -1,8 +1,8 @@
 use search_api::NameRead;
 use ::tool_support_project::test_project::{node, TestProject};
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn with_text(id: &str, name: &str, docstring: &str) -> Node {
     Node {

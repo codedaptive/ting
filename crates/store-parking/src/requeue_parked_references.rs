@@ -4,7 +4,7 @@ use persistence_kit::Column;
 use persistence_kit::RowStore;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Language;
+use shared_model::Language;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::collections::HashSet;

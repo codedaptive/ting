@@ -1,9 +1,9 @@
 //! `<program> builder`: the index builder process as a command of the one binary (SPEC item 9).
 
 use ::cli_support_server::ServeEnv;
-use ::server_host_proxy::daemon::state_dir;
-use ::builder_process::run_builder;
-use ::builder_process::BuilderProcessOptions;
+use ::ccsrv_daemon::state_dir;
+use ::builder_process_host::run_builder;
+use ::builder_process_host::BuilderProcessOptions;
 use std::io::{Read, Write};
 
 /// Runs the index builder of the state dir in `env` (`CCTING_STATE_DIR`, else `default_state_dir`, as `daemon`
@@ -18,7 +18,7 @@ where
     R: Read + Send + 'static,
     W: Write + Send + 'static,
 {
-    match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
+    match state_dir(&::server_host_proxy::daemon::TING, env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => run_builder(stdin, stdout, BuilderProcessOptions::new(dir)),
         Err(why) => {
             let _ = writeln!(err, "error: {why}");

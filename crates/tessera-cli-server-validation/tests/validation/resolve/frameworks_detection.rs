@@ -17,7 +17,7 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_frameworks::FrameworkRegistry;
-use ::shared::Node;
+use ::shared_model::Node;
 
 const PIN: &str = "4e076e80da2779acfb84086b17f6173b0df5568e";
 

@@ -5,6 +5,7 @@ use graph_memory::MemoryGraph;
 use ccvcslib::{Vcs, VcsError};
 use vcs_steps::Step;
 use graph_api::{MetadataWrites, SyncReads};
+use graph_data::status::INDEXED_AT_COMMIT_KEY;
 use index_git::*;
 use std::path::Path;
 

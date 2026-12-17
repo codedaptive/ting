@@ -5,7 +5,7 @@ use super::own_config_candidates::own_config_candidates;
 use super::try_with_extensions::try_with_extensions;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// A specifier `is_external_import` takes for a package, resolved through the importing app's tsconfig or jsconfig as
 /// tsc and a paths-aware bundler resolve it: the most specific `paths` pattern (a catch-all `"*": ["./src/*"]`, an alias

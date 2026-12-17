@@ -1,8 +1,8 @@
 //! Reaching, or starting, the machine server of botlink's state dir.
 
 use ::cli_support_server::ServeEnv;
-use ::server_host_control::control::reach_or_start_server;
-use ::server_host_proxy::daemon::state_dir;
+use ::server_host_launch::control::reach_or_start_server;
+use ::ccsrv_daemon::state_dir;
 use ::server_host_proxy::daemon::ClientHello;
 use ::ccsrv_ipc::LocalStream;
 
@@ -12,7 +12,7 @@ use ::ccsrv_ipc::LocalStream;
 /// error, or why the server could not be reached or started (`ReachFailure`'s text).
 pub fn reach_bot_server(env: &ServeEnv, hello: &ClientHello) -> Result<LocalStream, String> {
     let version = env!("CARGO_PKG_VERSION");
-    let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
+    let state = state_dir(&::server_host_proxy::daemon::TING, env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
     let line = serde_json::to_string(hello).map_err(|e| e.to_string())?;
     reach_or_start_server(&state, version, &line, false).map_err(|failure| failure.to_string())
 }

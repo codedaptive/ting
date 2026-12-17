@@ -1,5 +1,6 @@
 use graph_data::StoreBatch;
-use shared::{test_support::TempDir, ExtractionError, FileRecord, Language, Severity};
+use shared::test_support::TempDir;
+use shared_model::{ExtractionError, FileRecord, Language, Severity};
 use store_connection::Database;
 use store_counts::*;
 fn marked(path: &str, nodes: u32, codes: &[&str]) -> FileRecord {

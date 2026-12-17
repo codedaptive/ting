@@ -1,7 +1,7 @@
 //! `#include <stdio.h>` imports `stdio.h`, `#include "myheader.h"` imports `myheader.h`; anything else is declined
 //! (the C and C++ extractors' identical `extractImport`, c-cpp.ts at 4fdda779).
 
-use crate::text::js_trimmed;
+use shared_text::trim_js_whitespace as js_trimmed;
 use extract_base_context::{ImportHookOutcome, ImportInfo};
 use ::tree_sitter::Node;
 use extract_base_positions::WalkSource;

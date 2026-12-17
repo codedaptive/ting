@@ -2,7 +2,7 @@ mod support;
 
 use builder_queue::{test_support::row, BuilderQueue, BuilderQueueError, JobKind, QueuedJob};
 use queuekit::{wall_now_secs, DrainLease, QueueBackend, HLC};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use support::{open_queue, TestClock};
 use watch_sync_errors::WatchSyncError;
 

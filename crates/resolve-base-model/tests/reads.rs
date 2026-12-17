@@ -1,20 +1,5 @@
-use graph_data::GraphError;
-use resolve_base_model::{ReadErrors, types::ResolvedBy::*};
+use resolve_base_model::types::ResolvedBy::*;
 use resolve_base_model::context::file_lines::{split_lines, stem_index};
-
-#[test]
-fn reads_keep_the_first_failure_until_taken() {
-    let errors = ReadErrors::default();
-    assert_eq!(errors.keep(Ok(7)), 7);
-    assert_eq!(errors.take(), None);
-    assert_eq!(errors.keep::<Option<String>>(Err(GraphError::ReadOnly)), None);
-    assert!(errors.keep::<Vec<u8>>(Err(GraphError::ReservedPin)).is_empty());
-    assert_eq!(errors.keep(Ok(8)), 8);
-    assert_eq!(errors.take(), Some(GraphError::ReadOnly));
-    assert_eq!(errors.take(), None);
-    errors.keep::<()>(Err(GraphError::ReservedPin));
-    assert_eq!(errors.take(), Some(GraphError::ReservedPin));
-}
 
 #[test]
 fn names_keep_their_metadata_spelling() {
@@ -60,6 +45,7 @@ fn new_resolution_preserves_inputs_and_starts_without_overrides() {
 #[test]
 fn fixture_source_positions_and_declarations_are_file_specific() {
     use resolve_base_model::test_support::*;
+    use shared_model::fixtures::node;
     use resolve_context_memory::context_of;
     use shared_model::{EdgeKind, Language, NodeKind};
     let make = |file| node(file, NodeKind::Function, "run", "run", file, Language::Rust, 1);

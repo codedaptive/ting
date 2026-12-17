@@ -2,11 +2,11 @@
 
 use serde_json::{json, Value};
 use tool_protocol::ToolResult;
-use tool_explore::handlers::explore::handle_explore::handle_explore;
+use tool_explore_controller::handle_explore::handle_explore;
 use tool_grep_query::handle_grep;
-use tool_nav::handlers::files::handle_files::handle_files;
-use tool_nav::handlers::search::handle_search::handle_search;
-use tool_node::handlers::node::handle_node::handle_node;
+use tool_nav_files::files::handle_files::handle_files;
+use tool_nav_search::search::handle_search::handle_search;
+use tool_node_handler::handle_node::handle_node;
 use tool_support_project::IndexedProject;
 
 use crate::blast_repo::BlastRepo;

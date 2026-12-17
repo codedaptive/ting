@@ -1,6 +1,6 @@
 use shared::test_support::TempDir;
 use source_files_git::{discover_embedded_repo_roots, find_unindexed_ignored_repos};
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use std::fs;
 
 #[test]

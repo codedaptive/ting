@@ -1,7 +1,7 @@
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::ReferenceKind;
+use shared_model::ReferenceKind;
 use std::collections::BTreeMap;
 use store_kit::StoreError;
 use store_row::RowError;

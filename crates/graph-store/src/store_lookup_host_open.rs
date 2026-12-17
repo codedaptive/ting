@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use ::store::StoreError;
+use ::store_kit::StoreError;
 use search_catalog::NodeCatalog;
 use search_rank::SearchOptions;
 

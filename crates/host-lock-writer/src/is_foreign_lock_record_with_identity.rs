@@ -1,7 +1,7 @@
 //! Classifying a writer record against a caller-selected index identity.
 
 use super::{read_index_identity_at_database, IndexIdentity, WriterLockInfo};
-use ::store::location::{database_path_in, index_dir_in};
+use ::store_location::{database_path_in, index_dir_in};
 use crate::lockfile::is_process_alive;
 use crate::lockfile::process_start_time;
 #[cfg(unix)]

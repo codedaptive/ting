@@ -12,7 +12,7 @@ use crate::python_file_bound_below::python_file_bound_below;
 use crate::python_memo_from_imports::python_memo_from_imports;
 use resolve_python_fixtures::is_fixture_in_reach_with;
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_paths_import::build_python_module_index;
+use resolve_base_modules::build_python_module_index;
 use resolve_base_model::types::UnresolvedRef;
 use shared_model::Node;
 

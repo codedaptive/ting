@@ -1,5 +1,5 @@
 //! C++ walker golden: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
-//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
+//! Recipe: crates/extract-golden/tests/extract/defer_recipe/README.md.
 use extract_preparse_ccpp::CppExtractor;
 use ::extract_base::tree_sitter::extract_tree_sitter;
 use ::shared_model::{EdgeKind, ReferenceKind};
@@ -7,7 +7,7 @@ use serde_json::Value;
 
 #[test]
 fn u3_ccpp_cpp_extractor_torture_matches_fork() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract");
     let source = std::fs::read_to_string(root.join("fixtures/defer_fallback/torture.cpp")).unwrap();
     let expected: Value = serde_json::from_str(&std::fs::read_to_string(root.join("golden/defer_fallback/torture.cpp.json")).unwrap()).unwrap();
     let result = extract_tree_sitter("torture.cpp", &source, &CppExtractor::default());

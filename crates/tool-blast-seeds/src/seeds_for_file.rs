@@ -7,8 +7,8 @@ use super::segment_owners::segment_owners;
 use super::set_aside_lines::set_aside_lines;
 use super::span::Span;
 use super::span_bounds::span_bounds;
-use search_text::is_js_whitespace;
-use graph_api::GraphError;
+use shared_text::is_js_whitespace;
+use graph_data::GraphError;
 use tool_support_diff::{ChangedFile, Hunk, LineRange};
 
 /// The fork's `seedsForFile` (blast.ts:194-260): the symbols that own the code lines of `file`'s changed ranges,

@@ -2,13 +2,13 @@
 //! override, calls across files (one call site repeated on two lines, one without a position), an instantiation, a
 //! recursive helper, a type reference, an import, and an edge to a node that is not stored.
 
-use ::shared::Edge;
-use ::shared::EdgeKind as E;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind as K;
-use ::shared::Visibility;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind as E;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind as K;
+use ::shared_model::Visibility;
 
 /// A node with its flags as the store reads them back (a flag is stored 1 or 0, so never `None`).
 pub fn node(id: &str, kind: K, name: &str, file: &str, line: u32) -> Node {

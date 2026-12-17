@@ -5,7 +5,7 @@ use super::local_export_aliases::local_export_aliases;
 use super::exported_nodes::module_bindings_first;
 use super::exported_nodes::nodes_in_file_named;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// What `file` exports as `name`: the first exported declaration of that name (in a JS-family file, the first own
 /// binding), else the declaration a local export clause or CommonJS assignment binds to it (`export { impl as alias }`:

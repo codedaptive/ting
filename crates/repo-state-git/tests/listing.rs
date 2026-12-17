@@ -1,7 +1,7 @@
 use repo_state_git::*;
 use ccvcslib::{Vcs, VcsError};
 use shared_paths::canonical_path;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use vcs_fake::Repository;
 use vcs_steps::Step;
 

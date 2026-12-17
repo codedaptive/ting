@@ -1,8 +1,8 @@
 //! `replace_bundles`: replace the rows of a batch of re-extracted files in one transaction.
 
-use graph_api::ReplaceReport;
+use graph_data::ReplaceReport;
 use graph_api::FileWrites;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use index_extract::with_bundle_batch;
 use index_extract::FileBundle;
 

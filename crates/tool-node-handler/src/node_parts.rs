@@ -1,10 +1,10 @@
 //! `node_parts`: the parts of a `node` symbol answer, read in one state.
 
 use tool_protocol::ProjectHandle;
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::symbols::find_symbol_matches;
-use ::tool_support::handlers::tool_failure;
-use ::tool_support::handlers::OneStateAnswer;
+use ::tool_support_state::used_records;
+use ::tool_support_lookup::find_symbol_matches;
+use ::tool_support_arguments::tool_failure;
+use ::tool_support_answers::OneStateAnswer;
 
 use tool_node_details::narrow_matches;
 use super::node_args::NodeArgs;

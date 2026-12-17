@@ -1,6 +1,6 @@
 //! `go_param_names`: the names a Go parameter list declares.
 
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::is_go_type_keyword::is_go_type_keyword;
 
 /// The names the parameter list between `from` and `to` declares, each with its offset and the type it is declared

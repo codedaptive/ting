@@ -1,5 +1,5 @@
 use ::shared::test_repo::init_repo;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use ::store_location::database_path_in;
 use server_core_projects::DiskRoots;
 use project_roots::select_index_root_for_call_in;

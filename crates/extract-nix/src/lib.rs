@@ -35,6 +35,6 @@ pub use nix_extractor::NixExtractor;
 use unwrap_variable_expression::unwrap_variable_expression;
 
 use imports::{emit_file_import, emit_module_list_imports, static_import_path};
-use extract_base::text::js_trimmed;
+use shared_text::trim_js_whitespace as js_trimmed;
 
 mod imports;

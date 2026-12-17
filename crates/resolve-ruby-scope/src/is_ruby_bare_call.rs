@@ -9,5 +9,5 @@ pub fn is_ruby_bare_call(r: &UnresolvedRef) -> bool {
     let name = r.reference_name.strip_suffix(['?', '!']).unwrap_or(&r.reference_name);
     r.language == Language::Ruby
         && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
-        && resolve_base_text::is_ascii_identifier(name)
+        && shared_text::is_ascii_identifier(name)
 }

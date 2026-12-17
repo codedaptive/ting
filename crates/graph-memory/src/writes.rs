@@ -1,5 +1,6 @@
 use crate::{MemoryGraph, Result, Rows};
-use graph_api::{BatchReport, EdgeKey, EdgeWrites, FileWrites, ReplaceReport, StoreBatch};
+use graph_data::{BatchReport, EdgeKey, ReplaceReport, StoreBatch};
+use graph_api::{EdgeWrites, FileWrites};
 use std::collections::HashSet;
 
 impl Rows {

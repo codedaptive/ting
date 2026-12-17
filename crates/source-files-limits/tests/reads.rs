@@ -31,8 +31,8 @@ fn a_nonregular_path_and_an_absent_path_have_distinct_io_errors() {
 }
 
 #[test]
-fn metadata_and_timeout() {
-    use source_files_limits::{parse_timeout_ms, stat, stat_of};
+fn regular_file_metadata() {
+    use source_files_limits::{stat, stat_of};
     let temp = TempDir::new("stat");
     let path = temp.join("file");
     assert_eq!(stat(&path).unwrap_err().kind(), std::io::ErrorKind::NotFound);
@@ -43,9 +43,4 @@ fn metadata_and_timeout() {
     assert_eq!(current.size, 5);
     assert_eq!(current.modified_at, stat_of(&meta, 1).modified_at);
     assert_eq!(stat_of(&meta, 1).size, 1);
-    let raw = std::env::var("CCTING_PARSE_TIMEOUT_MS").ok();
-    assert_eq!(
-        parse_timeout_ms(),
-        source_model::resolve_parse_timeout_ms(raw.as_deref())
-    );
 }

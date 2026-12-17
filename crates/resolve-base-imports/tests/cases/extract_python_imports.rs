@@ -1,7 +1,7 @@
 //! `extract_python_imports`, through `extract_import_mappings`: the names a Python file imports.
 
 use resolve_base_imports::extract_import_mappings;
-use ::shared::Language;
+use ::shared_model::Language;
 
 fn python_mappings(source: &str) -> Vec<(String, String, String, bool, bool, Option<String>)> {
     extract_import_mappings("main.py", source, Language::Python)

@@ -1,5 +1,6 @@
 //! Bind recorded imports, including those inside a function, in search-path order.
-use index_data::units::{FileFacts, Units};
+use index_data::units::Units;
+use shared_model::facts::FileFacts;
 use resolve_base_model::types::ImportMapping;
 use index_data::units::ImportSite;
 use std::collections::BTreeMap;
@@ -50,12 +51,14 @@ pub fn bind(
         let mappings = parse(statement);
         let mut resolve = |module: &str, name: &str, local: &str| {
             if let Some(site) = lookup(*line, module, name, &search) {
+                let owner = out.folders.get(&site.target).cloned()
+                    .unwrap_or_else(|| super::folder(resolve_base_paths::dir_of(&site.target)));
                 out.bindings
                     .entry(path.into())
                     .or_default()
                     .entry(local.into())
                     .or_default()
-                    .insert(super::folder(resolve_base_paths::dir_of(&site.target)));
+                    .insert(owner);
                 if *public
                     && !out.tests.contains(path)
                     && !name.is_empty()

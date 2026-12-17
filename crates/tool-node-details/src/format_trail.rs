@@ -1,14 +1,14 @@
 //! `format_trail`: where to go next from one symbol.
 
 use tool_protocol::ProjectHandle;
-use ::shared::Edge;
-use ::shared::Node;
-use ::graph::graph::call_sites::call_site_lines;
-use ::graph::graph::call_sites::format_call_site_lines;
-use ::graph::graph::synthesized_hop::describe_synthesized_hop;
-use ::graph::graph::traversal::CallSiteDirection;
-use ::graph::graph::traversal::CallSiteRow;
-use ::graph::graph::traversal::GraphTraverser;
+use ::shared_model::Edge;
+use ::shared_model::Node;
+use ::graph_sites::call_site_lines;
+use ::graph_sites::format_call_site_lines;
+use ::graph_hops::describe_synthesized_hop;
+use ::graph_traversal::CallSiteDirection;
+use ::graph_traversal::CallSiteRow;
+use ::graph_traversal::GraphTraverser;
 
 /// How many callees and callers the trail names before `+N more`.
 const TRAIL_CAP: usize = 12;

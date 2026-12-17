@@ -117,10 +117,6 @@ lto = true
 codegen-units = 1
 strip = "symbols"
 
-# The FTS5 oracle tests are CPU-bound in
-# unoptimized SQLite C and in `search`. These two packages build optimized in dev and test; the rest stays opt-level 0.
+# The FTS5 oracle tests are CPU-bound in unoptimized SQLite C.
 [profile.dev.package.libsqlite3-sys]
 opt-level = 3
-
-[profile.dev.package.search]
-opt-level = 2

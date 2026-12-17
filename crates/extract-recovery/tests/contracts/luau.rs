@@ -6,7 +6,7 @@ mod integration {
     use extract_base::KernelError;
     use ::shared_model::{ExtractionResult, Language};
 
-    const TORTURE: &str = include_str!("../../../extract/tests/extract/fixtures/torture.luau");
+    const TORTURE: &str = include_str!("../../../extract-golden/tests/extract/fixtures/torture.luau");
 
     fn walk(path: &str, source: &str) -> ExtractionResult {
         let result = walker_fallback(path, source, Language::Luau, KernelError::Defer("defer: test".into()), &ExtractCancel::new());
@@ -27,8 +27,8 @@ mod integration {
         ($module:literal, $file:literal, $rows:literal, $count:expr) => {
             {
                 sample(concat!("modules/", $module, "/", $file),
-                    include_str!(concat!("../../../extract/tests/extract/fixtures/walker_lua_luau/rbxutil/modules/", $module, "/", $file)),
-                    include_str!(concat!("../../../extract/tests/extract/fixtures/walker_lua_luau/expected/", $rows)), $count);
+                    include_str!(concat!("../../../extract-golden/tests/extract/fixtures/walker_lua_luau/rbxutil/modules/", $module, "/", $file)),
+                    include_str!(concat!("../../../extract-golden/tests/extract/fixtures/walker_lua_luau/expected/", $rows)), $count);
             }
         };
     }
@@ -45,7 +45,7 @@ mod integration {
     }
 
     fn parity(source: &str) {
-        let expected = include_str!("../../../extract/tests/extract/golden/torture.luau.json");
+        let expected = include_str!("../../../extract-golden/tests/extract/golden/torture.luau.json");
         let walker = walk("torture.luau", source);
         assert!(walker.nodes.len() >= 10);
         assert!(extract_golden::matches(&walker, &serde_json::from_str(expected).unwrap()));

@@ -2,7 +2,7 @@
 
 use crate::rebuild_search_nodes::rebuild_search_nodes;
 use crate::stamp_batch::stamp_batch;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use graph_api::IndexRead;
 
 /// Rebuilds `search` from every node `store` holds (`rebuild_search_nodes`) and, only when the sidecar took them,

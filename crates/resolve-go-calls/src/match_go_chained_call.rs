@@ -6,7 +6,7 @@ use shared_model::{EdgeKind, Language, ReferenceKind};
 
 use resolve_go_syntax::{GoChainLinkKind, go_chain_links};
 use resolve_go_values::{go_method_on_element, go_receiver_chain_type};
-use resolve_base_text::{is_ascii_identifier, is_word_byte};
+use shared_text::{is_ascii_identifier, is_word_byte};
 use resolve_go_memo::GoMemo;
 
 /// How many characters after the name are read for the `(` that makes it a call written at its own name (the fork's

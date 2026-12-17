@@ -1,5 +1,6 @@
 use crate::{open_synthesis, SyncRun};
-use graph_api::{GraphError, MetadataWrites, SyncReads};
+use graph_data::GraphError;
+use graph_api::{MetadataWrites, SyncReads};
 use resolve_synthesis::file_opens_synthesis;
 use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
 

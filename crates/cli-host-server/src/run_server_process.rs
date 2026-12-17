@@ -5,16 +5,16 @@ use cli_host_engine::{serve_builder, serve_engine};
 use super::stop_within::stop_within;
 use super::server_stop_backstop::SERVER_STOP_BACKSTOP;
 use ::cli_support_server::ServeEnv;
-use ::host_lock::lockfile::is_process_alive;
+use ::ccsrv_lock::lockfile::is_process_alive;
 use ::server_core_projects::projects::project_idle_timeout;
 use ::server_core_tools::protocol::ToolRegistry;
-use ::server_host_control::control::{judge_lock_holder, probe_server_identity, LockHolder};
+use ::server_host_launch::control::{judge_lock_holder, probe_server_identity, LockHolder};
 use server_host_daemon::daemon::Daemon;
-use ::server_host_proxy::daemon::{
-    arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir,
-    install_changed_line, install_changed_reason, install_check_interval, state_dir,
-    wait_for_stop_signal, DaemonStartError, InstallStamp, ServerPaths,
+use ::ccsrv_daemon::{
+    arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir, install_changed_reason,
+    install_check_interval, wait_for_stop_signal, DaemonStartError, InstallStamp, ServerPaths,
 };
+use ::ccsrv_daemon::{install_changed_line, state_dir};
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -45,7 +45,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let install = std::env::current_exe()
         .ok()
         .and_then(|exe| InstallStamp::read(&exe).ok().map(|stamp| (exe, stamp)));
-    let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref());
+    let state = state_dir(&::server_host_proxy::daemon::TING, env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref());
     let paths = state.and_then(|dir| {
         ensure_state_dir(&dir)
             .map_err(|e| format!("Cannot create the state dir {}: {e}", dir.display()))?;
@@ -117,7 +117,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let signal = wait_for_stop_signal(&|| daemon.install_change().map(|_| "install changed"));
     // Only when the install change ended the wait: one recorded just after a signal does not explain it.
     if let Some(reason) = daemon.install_change().filter(|_| signal == "install changed") {
-        let _ = writeln!(errors, "{}", install_changed_line(&reason));
+        let _ = writeln!(errors, "{}", install_changed_line(&::server_host_proxy::daemon::TING, &reason));
     }
     let clients = daemon.client_count();
     let _ = writeln!(errors, "[Ting daemon] Shutting down ({signal}; clients={clients}).");

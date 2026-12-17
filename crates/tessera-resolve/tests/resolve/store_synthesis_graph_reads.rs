@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 
 use ::resolve_synthesis_graph::{StoreSynthesisGraph, SynthesisGraph};
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::shared_model::{Edge, EdgeKind, FileRecord, Language, NodeKind};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 fn file(path: &str, language: Language) -> FileRecord {
     FileRecord {

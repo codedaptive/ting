@@ -1,8 +1,8 @@
 //! `render_definitions`: the answer for a name with several definitions.
 
 use tool_protocol::ProjectHandle;
-use ::shared::Node;
-use ::search::search::js_length;
+use ::shared_model::Node;
+use ::search_text::js_length;
 
 use super::render_node_section::render_node_section;
 

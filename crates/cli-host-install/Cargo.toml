@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-daemon.workspace = true
+cli-host-json = { path = "../cli-host-json" }
 cli-host-files = { path = "../cli-host-files" }
 cli-host-harness = { path = "../cli-host-harness" }
 cli-host-manifest = { path = "../cli-host-manifest" }
@@ -17,7 +19,6 @@ shared = { path = "../shared" }
 server-host-proxy = { path = "../server-host-proxy" }
 
 [dev-dependencies]
-cli-host-json = { path = "../cli-host-json" }
 cli-host-toml = { path = "../cli-host-toml" }
 serde_json.workspace = true
 shared = { path = "../shared", features = ["test-support"] }

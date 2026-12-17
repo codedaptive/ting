@@ -5,7 +5,7 @@ use graph_data::EdgeKey;
 use graph_data::LayerId;
 use graph_data::ReferenceKey;
 use persistence_kit::TypedValue;
-use shared::Node;
+use shared_model::Node;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;

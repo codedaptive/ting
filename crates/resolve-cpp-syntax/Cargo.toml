@@ -4,11 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
+strip-comments-languages = { path = "../strip-comments-languages" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-syntax = { path = "../resolve-syntax" }
-strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 resolve-context-memory = { path = "../resolve-context-memory" }

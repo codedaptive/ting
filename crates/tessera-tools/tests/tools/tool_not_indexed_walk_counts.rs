@@ -1,9 +1,11 @@
 use serde_json::{json, Value};
 use shared::test_support::TempDir;
-use store::location::database_path;
-use store::{LayeredStore, MetadataWrites, Store};
-use tool_nav::handlers::callers::handle_callers::handle_callers;
-use tool_nav::handlers::impact::handle_impact::handle_impact;
+use store_location::database_path;
+use store_overlay::LayeredStore;
+use graph_api::MetadataWrites;
+use store_handle::Store;
+use tool_nav_calls::callers::handle_callers::handle_callers;
+use tool_nav_impact::impact::handle_impact::handle_impact;
 use cli_registry::tool_registry::orphans::handle_orphans;
 use tool_support_project::IndexedProject;
 

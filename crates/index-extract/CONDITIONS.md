@@ -25,3 +25,7 @@
 - framework references → preserve order, paths and language: tests/frameworks.rs::framework_failures_preserve_other_contributions
 - abandoned file → keep the build timestamp and charge its timeout: tests/pool.rs::pool_contract
 - full batch rejected by the writer → keep the error and unwritten bundles: tests/pool.rs::pool_contract
+- `extract_one` records the path hash language stat and node count: tests/file.rs::records_the_path_hash_language_stat_and_node_count
+- `extract_one` keeps existing errors when not fallback only: tests/file.rs::keeps_existing_errors_when_not_fallback_only
+- `extract_one` fallback warning follows any existing errors: tests/file.rs::fallback_warning_follows_any_existing_errors
+- `extract_one` decides generated from the path or the content: tests/file.rs::decides_generated_from_the_path_or_the_content

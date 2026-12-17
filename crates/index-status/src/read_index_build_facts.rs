@@ -1,7 +1,8 @@
 //! `read_index_build_facts`: the index build facts read from a reader.
 
 use extract_base_records::EXTRACTION_VERSION;
-use graph_api::{GraphError, IndexRead};
+use graph_data::GraphError;
+use graph_api::IndexRead;
 
 use crate::assemble_index_build_facts::assemble_index_build_facts;
 use crate::index_build_facts::IndexBuildFacts;

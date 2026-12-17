@@ -8,7 +8,7 @@ use ::shared_model::Language;
 
 fn required_dir(name: &str) -> std::path::PathBuf {
     std::env::var_os(name).map(std::path::PathBuf::from).unwrap_or_else(|| {
-        panic!("{name} is unset; see crates/extract/tests/extract/defer_recipe/README.md")
+        panic!("{name} is unset; see crates/extract-golden/tests/extract/defer_recipe/README.md")
     })
 }
 
@@ -21,7 +21,7 @@ pub fn compare_if_configured() {
     let corpus = required_dir("DEFER_CORPUS_CLONE");
     let answers = required_dir("DEFER_CORPUS_ANSWERS");
     let list = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../extract/tests/extract/defer_recipe/defer-list.txt")).unwrap();
+        .join("../extract-golden/tests/extract/defer_recipe/defer-list.txt")).unwrap();
     let mut totals = (0, 0, 0, 0, 0, 0);
     let mut failures = Vec::new();
     for path in list.lines().filter(|line| !line.is_empty()) {

@@ -32,7 +32,7 @@ pub fn csharp_exact_name_filter<'a>(
     if !matches!(r.language, Language::Csharp | Language::Razor) {
         return None;
     }
-    let csharp_plain = r.language == Language::Csharp && resolve_base_text::is_ascii_identifier(&r.reference_name);
+    let csharp_plain = r.language == Language::Csharp && shared_text::is_ascii_identifier(&r.reference_name);
     let bare = csharp_plain
         && matches!(r.reference_kind, ReferenceKind::Edge(EdgeKind::Calls | EdgeKind::References));
     Some(Box::new(move |n: &Node| {

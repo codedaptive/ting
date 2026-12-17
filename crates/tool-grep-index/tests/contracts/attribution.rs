@@ -2,7 +2,7 @@ use serde_json::json;
 use tool_grep_index::grep_index;
 use project_fake::node;
 use project_fake::FakeProject;
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use tool_support_grep::GrepOptions;
 
 #[test]

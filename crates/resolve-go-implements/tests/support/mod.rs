@@ -2,10 +2,11 @@
 //! methods, embedding edges and failed `extends` rows in a real store, files in a `MemoryContext`.
 
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
+use shared_model::fixtures::node;
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use graph_memory::MemoryGraph;
-use graph_api::{FileWrites, ReferenceReads, ReferenceWrites, ReferenceKey, StoreBatch};
+use graph_api::{FileWrites, ReferenceReads, ReferenceWrites};
+use graph_data::{ReferenceKey, StoreBatch};
 
 use resolve_go_implements::go_implements_edges;
 

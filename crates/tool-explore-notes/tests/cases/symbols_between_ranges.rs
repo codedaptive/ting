@@ -1,4 +1,4 @@
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use tool_explore_notes::*;
 #[test]
 fn only_definition_starts_strictly_in_the_hole_count() {

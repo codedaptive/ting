@@ -1,7 +1,7 @@
 //! `GraphQueryManager::get_filtered_subgraph`: the nodes a filter keeps, with the edges among them.
 
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_traversal::Subgraph;
 
 use super::graph_query_manager::GraphQueryManager;

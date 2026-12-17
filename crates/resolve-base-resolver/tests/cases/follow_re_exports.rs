@@ -2,15 +2,15 @@
 
 use std::collections::HashSet;
 
-use resolve_base_resolver::ExportWant;
+use resolve_base_exports::ExportWant;
 use resolve_base_resolver::JsImportResolver;
 use crate::fixtures::{decl, project};
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 
 fn follow(
     files: &[(&str, &str)],
-    nodes: Vec<::shared::Node>,
+    nodes: Vec<::shared_model::Node>,
     want: ExportWant,
 ) -> Option<String> {
     let ctx = project(files, nodes);

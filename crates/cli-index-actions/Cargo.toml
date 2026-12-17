@@ -29,6 +29,6 @@ watcher-policy = { path = "../watcher-policy" }
 cli-support-requests = { path = "../cli-support-requests" }
 
 [dev-dependencies]
+store-handle = { path = "../store-handle" }
 graph-data = { path = "../graph-data" }
 shared = { path = "../shared", features = ["test-support"] }
-store = { path = "../store" }

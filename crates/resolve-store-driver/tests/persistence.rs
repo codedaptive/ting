@@ -6,15 +6,16 @@ use graph_api::FileWrites;
 use resolve_store_driver::resolve_store_references_with_progress;
 mod support;
 use support::writer;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use shared_model::{EdgeKind, NodeKind};
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::FileRecord;
 use ::shared_model::Language;
 use ::shared_model::UnresolvedReference;
-use graph_api::StoreBatch;
-use graph_api::{GraphError, ReferenceReads};
+use graph_data::StoreBatch;
+use graph_data::GraphError;
+use graph_api::ReferenceReads;
 
 const FILES: [(&str, &str); 2] = [
     (

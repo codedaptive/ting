@@ -2,7 +2,7 @@ use crate::hold::{root_key, HoldKey};
 use crate::service_shared::ServiceShared;
 use crate::watch::stop_watch;
 use builder_folder::release_writer_lock_in;
-use host_lock::writer::WRITER_LOCK_FILE;
+use host_lock_writer::WRITER_LOCK_FILE;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;

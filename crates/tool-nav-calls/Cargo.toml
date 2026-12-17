@@ -28,5 +28,4 @@ serde_json.workspace = true
 tool-nav-json = { path = "../tool-nav-json" }
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }

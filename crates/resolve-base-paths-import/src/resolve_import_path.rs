@@ -8,7 +8,7 @@ use super::resolve_from_own_config::resolve_from_own_config;
 use super::resolve_relative_import::resolve_relative_import;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The project-relative file `import_path`, written in `from_file`, names; `None` for a package from outside the
 /// project and for a specifier no file answers. A specifier that looks like a package may still name a file through

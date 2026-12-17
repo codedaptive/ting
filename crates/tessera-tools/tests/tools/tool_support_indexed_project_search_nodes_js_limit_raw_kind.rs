@@ -2,9 +2,9 @@
 
 use search_api::SearchRead;
 use search_api::SearchResult;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 use ::tool_support_project::test_project::{file_record, node, TestProject};
 

@@ -69,7 +69,7 @@ pub fn restore_source<'a>(
 /// Seed an indexed file and edit its source, so a sync can restore the original bytes.
 pub fn pending_project(root: &Path) -> std::sync::Arc<crate::FakeProject> {
     let file = crate::record("pending.rs", shared_model::Language::Rust, "", 0);
-    let rows = graph_api::StoreBatch { files: &[file], ..Default::default() };
+    let rows = graph_data::StoreBatch { files: &[file], ..Default::default() };
     let mut project = crate::FakeProject::with_rows(root, &rows).unwrap();
     project.sources.insert(root.join("pending.rs"), "fn pending() {}", 1);
     std::sync::Arc::new(project)

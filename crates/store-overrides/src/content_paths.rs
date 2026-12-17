@@ -5,7 +5,7 @@ use graph_data::ReferenceKey;
 use graph_data::StoreBatch;
 use persistence_kit::RowStore;
 use persistence_kit::TypedValue;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use store_kit::StoreError;

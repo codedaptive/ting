@@ -1,4 +1,5 @@
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
 use resolve_context_memory::MemoryContext;
 use shared_model::{FileRecord, Language};
@@ -28,7 +29,7 @@ fn revision_and_names() {
     let u = resolve_paths::units(&g, &ctx).unwrap();
     assert_eq!(u.folders["p/f.py"], "p");
     assert!(u.reasons.iter().any(|(kind, _)| kind == "stale"));
-    f.content_hash = source_model::hash_content(text);
+    f.content_hash = source_hash::hash_content(text);
     g.write_batch(&StoreBatch {
         files: &[f],
         ..Default::default()
@@ -60,7 +61,7 @@ fn exported_through_root() {
         ctx.add_file(path, src);
         files.push(FileRecord {
             path: path.into(),
-            content_hash: source_model::hash_content(src),
+            content_hash: source_hash::hash_content(src),
             size: 1,
             modified_at: 0,
             indexed_at: 0,
@@ -76,7 +77,7 @@ fn exported_through_root() {
             edges.push(
                 serde_json::from_value(serde_json::json!({
                     "source":format!("file:{path}"),"target":name,"kind":"contains",
-                    "metadata":{"functionFacts":{"version":index_data::units::FUNCTION_FACTS_VERSION,"public":true,"test":false,"identifiers":[]}}
+                    "metadata":{"functionFacts":{"version":shared_model::facts::FUNCTION_FACTS_VERSION,"public":true,"test":false,"identifiers":[]}}
                 }))
                 .unwrap(),
             );
@@ -92,7 +93,7 @@ fn exported_through_root() {
     edges.push(
         serde_json::from_value(serde_json::json!({
             "source":"file:src/lib.rs","target":"mod","kind":"contains",
-            "metadata":{"fileFacts":index_data::units::FileFacts{modules:vec!["visible".into()],..Default::default()}}
+            "metadata":{"fileFacts":shared_model::facts::FileFacts{modules:vec!["visible".into()],..Default::default()}}
         }))
         .unwrap(),
     );

@@ -8,7 +8,7 @@ use ::index_types::{IndexOptions, IndexResult};
 use ::index_search::NoSearchSink;
 use ::shared::test_support::TempDir;
 use ::shared_model::{Edge, EdgeKind, Node, NodeKind};
-use ::store::Store;
+use ::store_handle::Store;
 
 pub(crate) struct Indexed {
     pub store: Store,

@@ -5,8 +5,8 @@ use graph_api::IndexLayer;
 use graph_data::BatchReport;
 use graph_data::ReplaceReport;
 use graph_data::StoreBatch;
-use shared::FileRecord;
-use shared::Node;
+use shared_model::FileRecord;
+use shared_model::Node;
 use store_kit::StoreError;
 
 impl Store {

@@ -6,19 +6,19 @@
 
 use std::path::Path;
 
-use ::shared::Node;
+use ::shared_model::Node;
 use ::store_handle::Store;
 use ::index_build::index_repo;
 use ::index_engine::sync_paths;
 use ::index_engine::sync_repo;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 use ::index_types::IndexOptions;
 use index_data::IndexProgress;
 use ::index_search::NoSearchSink;
-use ::index_search::RecordingSearchSink;
-use ::search_writer::SearchSink;
-use ::index_search::SinkCall;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::search_sink_fake::RecordingSearchSink;
+use ::search_sink_api::SearchSink;
+use ::search_sink_fake::SinkCall;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::index_git::INDEXED_DIRTY_PATHS_KEY;
 
 use ccvcslib::GitVcs;
@@ -122,4 +122,17 @@ mod edits;
 
 pub(crate) fn cases(cases: &mut crate::Cases) {
     edits::cases(cases);
+}
+
+#[test]
+fn committed_view_contract() {
+    let tree = temp_tree("committed-view-contract");
+    let db = tree.root.join("index.db");
+    let mut sink = CommittedView {
+        calls: RecordingSearchSink::default(),
+        reader: Store::open_writer(&db).unwrap(),
+        seen_at_begin: None,
+    };
+    search_sink_api::contracts::check(&mut sink, &db, false, false, &mut || {});
+    assert_eq!(sink.seen_at_begin, Some(vec![]));
 }

@@ -7,7 +7,7 @@ use tool_orphans_graph::RunState;
 use tool_orphans_graph::Span;
 use tool_orphans_model::{language_key, FailedRef, OrphanNode};
 use super::in_set::in_set;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// `kept`, in order, less each candidate a failed unresolved reference names (`failed_refs_named`) in its language
 /// family (`language_key`), made from outside the set and outside the candidate itself (the own-span test).

@@ -1,7 +1,8 @@
 use crate::abandoned::is_unfinished_index;
 use crate::locks::take_root_lock;
 use builder_folder::{index_folder, read_writer_lock_in, release_writer_lock_in};
-use host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use host_lock_rebuild::REBUILD_LOCK_FILE;
+use host_lock_writer::WRITER_LOCK_FILE;
 use std::io::{Error, ErrorKind};
 use std::path::Path;
 use store_location::database_path_in;

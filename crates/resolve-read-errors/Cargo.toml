@@ -1,0 +1,11 @@
+[package]
+name = "resolve-read-errors"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[package.metadata.ting]
+kind = "pure"
+
+[dependencies]
+graph-data = { path = "../graph-data" }

@@ -1,6 +1,6 @@
 
-use ::shared::EdgeKind as E;
-use ::shared::NodeKind as K;
+use ::shared_model::EdgeKind as E;
+use ::shared_model::NodeKind as K;
 use graph_memory::InMemoryGraph;
 use graph_traversal::CallSiteDirection as D;
 use graph_traversal::GraphTraverser;

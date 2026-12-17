@@ -22,12 +22,14 @@ fn install_zit_detected_harnesses_default_to_both_and_preserve_json() {
 }
 
 #[test]
-fn zit_cursor_and_target_modes() {
+fn zit_grok_and_target_modes() {
     for mode in ["skill", "mcp"] {
-        let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
-        assert_eq!(f.install(&["-y", "--target", "cursor", "--mode", mode], "").0, 0);
-        assert_eq!(f.home(".cursor/skills/ccting/SKILL.md").exists(), mode == "skill");
-        assert_eq!(f.home(".cursor/mcp.json").exists(), mode == "mcp");
+        let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".grok"); f.dir(".cursor");
+        assert_eq!(f.install(&["-y", "--target", "grok", "--mode", mode], "").0, 0);
+        assert_eq!(f.home(".grok/skills/ccting/SKILL.md").exists(), mode == "skill");
+        assert!(!f.home(".cursor/mcp.json").exists());
+        assert!(!f.home(".grok/config.toml").exists());
+        assert!(f.system.lines().is_empty());
         assert!(!f.home(".claude.json").exists());
         assert!(!f.home(".agents/skills/ccting/SKILL.md").exists());
     }
@@ -36,10 +38,11 @@ fn zit_cursor_and_target_modes() {
     assert!(f.home(".agents/skills/ccting/SKILL.md").exists());
     assert!(!f.home(".claude/skills/ccting/SKILL.md").exists());
     let f = Fixture::new();
-    let (code, out, _) = f.install(&["-y", "--target", "cursor"], "");
+    let (code, out, _) = f.install(&["-y", "--target", "grok"], "");
     assert_eq!(code, 0); assert!(out.to_lowercase().contains("skip"));
+    assert_eq!(f.install(&["--target", "cursor"], "").0, 1);
     let (code, _, err) = f.install(&["-y", "--target", "bogus"], "");
-    assert_eq!(code, 1); assert!(err.contains("error: unknown harness 'bogus' (known: claude, codex, cursor)"));
+    assert_eq!(code, 1); assert!(err.contains("error: unknown harness 'bogus' (known: claude, codex, grok)"));
 }
 
 #[test]

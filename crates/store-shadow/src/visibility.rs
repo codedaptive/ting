@@ -1,9 +1,9 @@
 use crate::ShadowedReads;
 use graph_data::EdgeKey;
 use graph_data::ReferenceKey;
-use shared::Edge;
-use shared::Node;
-use shared::UnresolvedReference;
+use shared_model::Edge;
+use shared_model::Node;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;

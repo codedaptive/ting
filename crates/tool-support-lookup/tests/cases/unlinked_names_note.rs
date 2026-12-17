@@ -1,15 +1,15 @@
-use ::shared::{EdgeKind, NodeKind, ReferenceKind, UnresolvedReference};
-use graph_reader::contracts::rows as row;
+use ::shared_model::{EdgeKind, NodeKind, ReferenceKind, UnresolvedReference};
 use tool_support_lookup::{failed_references, unlinked_names_note};
-use graph_api::{FileWrites, GraphError, ReferenceKey, ReferenceWrites, StoreBatch};
+use graph_api::{FileWrites, ReferenceWrites};
+use graph_data::{GraphError, ReferenceKey, StoreBatch};
 use graph_memory::MemoryGraph;
 
 #[test]
 fn failed_references_use_the_callers_path_and_sort_each_site_once() {
     let nodes = [
-        row::node("first", NodeKind::Function, "target", "target", "src/a.rs", shared::Language::Rust, 1),
-        row::node("other", NodeKind::Function, "other", "other", "src/b.rs", shared::Language::Rust, 1),
-        row::node("second", NodeKind::Function, "target", "target", "src/c.rs", shared::Language::Rust, 1),
+        shared_model::fixtures::node("first", NodeKind::Function, "target", "target", "src/a.rs", shared_model::Language::Rust, 1),
+        shared_model::fixtures::node("other", NodeKind::Function, "other", "other", "src/b.rs", shared_model::Language::Rust, 1),
+        shared_model::fixtures::node("second", NodeKind::Function, "target", "target", "src/c.rs", shared_model::Language::Rust, 1),
     ];
     let graph = MemoryGraph::default();
     assert!(unlinked_names_note(failed_references(&graph), &nodes).unwrap().is_empty());
@@ -36,7 +36,7 @@ fn failed_references_use_the_callers_path_and_sort_each_site_once() {
 
 #[test]
 fn unlinked_names_note_returns_store_read_error() {
-    let nodes = [row::node("target", NodeKind::Function, "target", "target", "src/target.rs", shared::Language::Rust, 1)];
+    let nodes = [shared_model::fixtures::node("target", NodeKind::Function, "target", "target", "src/target.rs", shared_model::Language::Rust, 1)];
     let result = unlinked_names_note(|names| {
         assert_eq!(names, ["target"]);
         Err(GraphError::ReadOnly)

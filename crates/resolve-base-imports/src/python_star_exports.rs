@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use super::is_id_continue::JS_SPACE;
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 
 /// The fork's `/^[ \t]*__all__\b[ \t]*(\.|\+=|=|:[^=\n]*=)?[ \t]*(.?)/gm`: the operator in group 1 (`.` for a method
 /// call, `=`, `+=`, or an annotated `: T =`), the character after it in group 2. A line starts after `\n`, `\r`,

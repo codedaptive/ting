@@ -1,4 +1,4 @@
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 use project_fake::FakeProject;
 
 #[test]

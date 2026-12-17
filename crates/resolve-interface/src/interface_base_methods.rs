@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use resolve_synthesis_graph::SynthesisGraph;
-use ::shared::{EdgeKind, Language, Node, NodeKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 
 pub(crate) fn interface_base_methods(
     graph: &dyn SynthesisGraph,

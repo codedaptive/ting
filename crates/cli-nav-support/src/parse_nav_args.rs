@@ -105,31 +105,7 @@ fn parse_option(
     Ok(None)
 }
 
-/// Commander's negative-number grammar excludes trailing dots, nondecimal forms and non-finite words.
-fn negative_number(arg: &str) -> bool {
-    let Some(number) = arg.strip_prefix('-') else {
-        return false;
-    };
-    let mantissa = match number.split_once('e') {
-        Some((mantissa, exponent)) => {
-            if !digits(exponent.strip_prefix(['+', '-']).unwrap_or(exponent)) {
-                return false;
-            }
-            mantissa
-        }
-        None => number,
-    };
-    match mantissa.split_once('.') {
-        Some((whole, fraction)) => {
-            whole.bytes().all(|byte| byte.is_ascii_digit()) && digits(fraction)
-        }
-        None => digits(mantissa),
-    }
-}
-
-fn digits(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
-}
+use shared_text::negative_number;
 
 fn is_help_flag(arg: &str) -> bool {
     matches!(arg, "-h" | "--help")

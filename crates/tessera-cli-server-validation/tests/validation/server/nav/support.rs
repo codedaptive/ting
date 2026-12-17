@@ -11,10 +11,10 @@ use std::rc::Rc;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use ::shared::test_support::TempDir;
-use ::shared::FileRecord;
-use ::store::location::database_path;
-use ::store::Store;
-use ::tool_node::handlers::node::handle_node;
+use ::shared_model::FileRecord;
+use ::store_location::database_path;
+use ::store_handle::Store;
+use ::tool_node_handler::handle_node;
 use ::tool_support_project::IndexedProject;
 
 /// The shared fixture's sources: two directories holding a same-named function, a nested directory, a Python file

@@ -4,8 +4,11 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
-resolve-base-text = { path = "../resolve-base-text" }
 resolve-go-declarations = { path = "../resolve-go-declarations" }

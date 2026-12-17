@@ -1,6 +1,7 @@
 //! Read failures are tool failures. A deleted indexed file is the one missing-source exception.
 use crate::FileSnapshot;
-use source_model::{hash_content, indexed_hash_input};
+use source_hash::hash_content;
+use source_hash::indexed_hash_input;
 use std::path::{Component, Path};
 use tool_explore_dedup::file_fingerprint;
 use tool_protocol::ProjectHandle;

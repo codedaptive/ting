@@ -4,10 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
+shared-paths = { path = "../shared-paths" }
 graph-data = { path = "../graph-data" }
 persistence-kit.workspace = true
-shared = { path = "../shared" }
 store-kit = { path = "../store-kit" }
 store-schema = { path = "../store-schema" }
 

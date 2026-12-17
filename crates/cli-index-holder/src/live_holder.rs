@@ -1,6 +1,6 @@
 //! `live_holder`: the pid that holds a lock, from its bytes (the fork's `liveHolder`, lock-repair.ts at `4fdda779`).
 
-use ::host_lock::writer::WriterLockInfo;
+use ::host_lock_writer::WriterLockInfo;
 
 /// The pid of the live process holding the lock whose bytes are `raw`, or None when the lock is stale. Parsed as the
 /// fork's `FileLock.acquire` parses it: the pid is JavaScript's `parseInt(raw.trim(), 10)`, and a lock whose pid is

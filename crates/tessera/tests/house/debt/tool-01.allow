@@ -1,0 +1,140 @@
+data tool-orphans-report normal data graph-data | src/orphans_output.rs uses LayerState as part of a shared record.
+implementation tool-orphans-io normal interface source-api | src/orphans_io_over.rs uses SourceRead from a separate contract.
+implementation tool-orphans-io normal interface tool-protocol | src/search_project.rs uses ProjectHandle from a separate contract.
+implementation tool-orphans-io normal logic tool-support-grep | src/mention_search_options.rs uses GrepOptions from a separate logic crate.
+implementation tool-orphans-store normal interface blast-store-api | src/orphans_store_over_orphans_store.rs uses BlastStore from a separate contract.
+implementation tool-orphans-store normal interface graph-api | src/failed_refs_over.rs uses ReferenceReads from a separate contract.
+implementation tool-orphans-store normal logic tool-support-edges | src/orphans_store_over_orphans_store.rs uses store_over from a separate logic crate.
+implementation tool-support-project normal implementation graph-store | src/handle.rs uses StoreGraph directly. The adapter is still wired here.
+implementation tool-support-project normal implementation repo-state-freshness | src/handle.rs uses count_changes_since_index directly. The adapter is still wired here.
+implementation tool-support-project normal implementation search-project-names | src/open.rs uses derive_project_name_tokens directly. The adapter is still wired here.
+implementation tool-support-project normal implementation search-reader | src/catalog.rs uses SearchReader directly. The adapter is still wired here.
+implementation tool-support-project normal implementation search-writer | src/test_project.rs uses SearchWriter directly. The adapter is still wired here.
+implementation tool-support-project normal implementation server-core-projects | src/index_root_fixture_tests.rs uses projects directly. The adapter is still wired here.
+implementation tool-support-project normal implementation shared-git | src/handle.rs uses default_vcs directly. The adapter is still wired here.
+implementation tool-support-project normal implementation source-files | src/indexed_project.rs uses DiskSource directly. The adapter is still wired here.
+implementation tool-support-project normal implementation store-handle | src/index_root_fixture_tests.rs uses store_handle::Store directly.
+implementation tool-support-project normal implementation store-kit | src/database_open_error.rs uses store_kit::StoreError directly.
+implementation tool-support-project normal implementation store-location | src/index_root_fixture_tests.rs uses store_location::database_path directly.
+implementation tool-support-project normal implementation store-overlay | src/overlay.rs uses store_overlay::LayeredStore directly.
+implementation tool-support-project normal interface graph-api | src/handle.rs uses GraphError from a separate contract.
+implementation tool-support-project normal interface graph-reader | src/handle.rs uses GraphReader from a separate contract.
+implementation tool-support-project normal interface root-api | src/index_root_fixture_tests.rs uses RepoAnchor from a separate contract.
+implementation tool-support-project normal interface search-corpus-api | src/words.rs uses CorpusRead from a separate contract.
+implementation tool-support-project normal interface source-api | src/handle.rs uses SourceAccess from a separate contract.
+implementation tool-support-project normal logic search-catalog | src/indexed_project.rs uses NodeCatalog from a separate logic crate.
+implementation tool-support-project normal logic search-rank | src/context.rs uses search_nodes from a separate logic crate.
+implementation tool-support-project normal logic server-core-allowlist | src/index_root_fixture_tests.rs uses allowlist from a separate logic crate.
+implementation tool-support-project normal logic tool-support-segments | src/context.rs uses verify_segment_names from a separate logic crate.
+interface tool-protocol normal interface graph-api | src/context.rs uses GraphError in the public contract.
+interface tool-protocol normal interface graph-reader | src/context.rs uses GraphReader in the public contract.
+interface tool-protocol normal interface root-api | src/context.rs uses RootProbe in the public contract.
+interface tool-protocol normal interface search-api | src/context.rs uses SearchRead in the public contract.
+interface tool-protocol normal interface source-api | src/context.rs uses SourceAccess in the public contract.
+logic tool-blast-handler normal logic tool-blast-radius | src/focus/split_report_by_focus.rs uses BlastReport from a separate logic crate.
+logic tool-blast-handler normal logic tool-blast-render | src/handlers/blast/blast_parts.rs uses json_report from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-answers | src/handlers/blast/blast_parts.rs uses OneStateAnswer from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-arguments | src/handlers/blast/blast_definition.rs uses read_only_annotations from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-checkpoint | src/handlers/blast/blast_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-diff | src/handlers/blast/blast_args.rs uses ChangedSet from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-edges | src/handlers/blast/blast_parts.rs uses store_over from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-focus | src/focus/split_report_by_focus.rs uses in_focus from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-registry | src/handlers/blast/blast_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-blast-handler normal logic tool-support-state | src/handlers/blast/blast_parts.rs uses used_records from a separate logic crate.
+logic tool-blast-radius normal logic tool-blast-seeds | src/blast_radius.rs uses seeds_for_file from a separate logic crate.
+logic tool-blast-radius normal logic tool-support-diff | src/blast_radius.rs uses ChangeStatus from a separate logic crate.
+logic tool-blast-radius normal logic tool-support-edges | src/changed_areas.rs uses TEST_PATH from a separate logic crate.
+logic tool-blast-render normal logic tool-blast-radius | src/area_json.rs uses Area from a separate logic crate.
+logic tool-blast-render normal logic tool-support-diff | src/changed_file_json.rs uses tool_support_diff::ChangedFile directly.
+logic tool-blast-seeds normal logic tool-support-diff | src/seeds_for_file.rs uses ChangedFile from a separate logic crate.
+logic tool-changed normal logic tool-support-answers | src/handlers/xiu_changed/answer_changed.rs uses answer_json_in_one_state from a separate logic crate.
+logic tool-changed normal logic tool-support-arguments | src/handlers/xiu_changed/answer_changed.rs uses error_result from a separate logic crate.
+logic tool-changed normal logic tool-support-checkpoint | src/handlers/xiu_changed/changed_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.
+logic tool-changed normal logic tool-support-registry | src/handlers/xiu_changed/changed_tool.rs uses ProjectTool from a separate logic crate.
+logic tool-changed normal logic tool-support-state | src/handlers/xiu_changed/answer_changed.rs uses used_records from a separate logic crate.
+logic tool-explore-adaptive normal logic tool-explore-budget | src/adaptive_body_priority.rs uses RenderContext from a separate logic crate.
+logic tool-explore-adaptive normal logic tool-explore-notes | src/build_adaptive_section.rs uses file_section_header from a separate logic crate.
+logic tool-explore-adaptive normal logic tool-explore-parts | src/adaptive_decision.rs uses BuiltSource from a separate logic crate.
+logic tool-explore-adaptive normal logic tool-explore-rank | src/adaptive_eligible.rs uses ExploreFileGroup from a separate logic crate.
+logic tool-explore-adaptive normal logic tool-explore-source | src/adaptive_eligible.rs uses SourceView from a separate logic crate.
+logic tool-explore-boundaries normal logic tool-explore-dynamic | src/build_dynamic_boundaries.rs uses scan_dynamic_dispatch from a separate logic crate.
+logic tool-explore-boundaries normal logic tool-explore-snapshot | src/build_dynamic_boundaries.rs uses read_explore_file from a separate logic crate.
+logic tool-explore-boundaries normal logic tool-explore-source | src/build_dynamic_boundaries.rs uses render_source_range from a separate logic crate.
+logic tool-explore-boundaries normal logic tool-support-focus | src/build_dynamic_boundaries.rs uses in_focus from a separate logic crate.
+logic tool-explore-budget normal logic tool-explore-diagnostics | src/allocate_explore_budget.rs uses ExploreOutputBudget from a separate logic crate.
+logic tool-explore-budget normal logic tool-explore-flow | src/render_context.rs uses ExploreFlow from a separate logic crate.
+logic tool-explore-budget normal logic tool-explore-gather | src/render_context.rs uses ExploreGather from a separate logic crate.
+logic tool-explore-budget normal logic tool-explore-notes | src/file_section.rs uses ExploreWantedSpan from a separate logic crate.
+logic tool-explore-budget normal logic tool-explore-rank | src/file_render_budget.rs uses ExploreFileGroup from a separate logic crate.
+logic tool-explore-clusters normal logic graph-traversal | src/plan_explore_edge_ranges.rs uses Subgraph from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-budget | src/assemble_cluster_parts.rs uses RenderContext from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-dedup | src/assemble_cluster_parts.rs uses merge_ranges from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-gather | src/plan_explore_edge_ranges.rs uses is_c_member_type_edge from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-notes | src/assemble_cluster_parts.rs uses cluster_header from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-parts | src/assemble_cluster_parts.rs uses bare_section_text from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-rank | src/build_cluster_plan.rs uses ExploreFileGroup from a separate logic crate.
+logic tool-explore-clusters normal logic tool-explore-source | src/assemble_cluster_parts.rs uses SourcePart from a separate logic crate.
+logic tool-explore-context normal logic graph-traversal | src/build_call_paths_section.rs uses Subgraph from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-budget | src/build_explore.rs uses ExploreAnswer from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-dedup | src/build_explore_with_capabilities.rs uses explore_dedup_requested from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-delivery | src/build_explore_with_capabilities.rs uses explore_epilogue_reserve from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-diagnostics | src/build_explore_with_capabilities.rs uses get_explore_output_budget from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-flow | src/build_explore_with_capabilities.rs uses resolve_named_flow from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-gather | src/build_explore_with_capabilities.rs uses gather_explore from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-narrative | src/build_explore_with_capabilities.rs uses build_flow_narrative from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-rank | src/build_explore_with_capabilities.rs uses rank_explore_files from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-render | src/build_explore_with_capabilities.rs uses render_explore_files from a separate logic crate.
+logic tool-explore-controller normal logic tool-explore-summary | src/build_explore_with_capabilities.rs uses build_explore_empty_answer from a separate logic crate.
+logic tool-explore-controller normal logic tool-support-answers | src/explore_parts.rs uses OneStateAnswer from a separate logic crate.
+logic tool-explore-controller normal logic tool-support-arguments | src/explore_definition.rs uses project_path_property from a separate logic crate.
+logic tool-explore-controller normal logic tool-support-focus | src/build_explore_with_capabilities.rs uses focus_prefixes_of_call from a separate logic crate.
+logic tool-explore-controller normal logic tool-support-revision | src/explore_parts.rs uses catch_up from a separate logic crate.
+logic tool-explore-controller normal logic tool-support-savings | src/explore_definition.rs uses TOKENS_SAVED_HELP from a separate logic crate.
+logic tool-explore-controller normal logic tool-support-state | src/explore_parts_read.rs uses stale_files from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-budget | src/assemble_explore_text.rs uses FileSection from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-dedup | src/collect_explore_emission.rs uses merge_ranges from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-diagnostics | src/build_explore_epilogue.rs uses get_explore_budget from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-gather | src/explore_epilogue_reserve.rs uses ExploreGather from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-notes | src/build_explore_epilogue.rs uses explore_completeness_notes from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-rank | src/build_explore_epilogue.rs uses RankedExplore from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-snapshot | src/collect_explore_emission.rs uses read_explore_file from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-source | src/collect_explore_emission.rs uses SourceView from a separate logic crate.
+logic tool-explore-delivery normal logic tool-explore-summary | src/finish_explore.rs uses ExplorePrefix from a separate logic crate.
+logic tool-explore-delivery normal logic tool-support-folder | src/explore_summary.rs uses outside_folder_text from a separate logic crate.
+logic tool-explore-diagnostics normal logic tool-explore-report | src/explore_diagnostics_emit.rs uses render_diagnostic_table from a separate logic crate.
+logic tool-explore-flow normal logic graph-traversal | src/longest_named_chain.rs uses GraphTraverser from a separate logic crate.
+logic tool-explore-flow normal logic tool-explore-gather | src/resolve_named_flow.rs uses explore_query_tokens from a separate logic crate.
+logic tool-explore-flow normal logic tool-explore-guards | src/flow_branch_label.rs uses branch_guard_label from a separate logic crate.
+logic tool-explore-flow normal logic tool-explore-snapshot | src/flow_branch_label.rs uses read_explore_file from a separate logic crate.
+logic tool-explore-flow normal logic tool-support-edges | src/flow_edge_marks.rs uses edge_marks_text from a separate logic crate.
+logic tool-explore-flow normal logic tool-support-focus | src/focus_named_flow.rs uses in_focus from a separate logic crate.
+logic tool-explore-flow normal logic tool-support-lookup | src/resolve_named_flow.rs uses find_all_symbols from a separate logic crate.
+logic tool-explore-gather normal logic graph-copybooks | src/gather_explore.rs uses find_named_copybooks from a separate logic crate.
+logic tool-explore-gather normal logic graph-traversal | src/add_explore_glue.rs uses GraphTraverser from a separate logic crate.
+logic tool-explore-gather normal logic tool-explore-retrieval | src/gather_explore.rs uses find_relevant_context from a separate logic crate.
+logic tool-explore-gather normal logic tool-support-focus | src/explore_seed_substrings.rs uses in_focus from a separate logic crate.
+logic tool-explore-gather normal logic tool-support-folder | src/gather_explore.rs uses is_outside_folder from a separate logic crate.
+logic tool-explore-gather normal logic tool-support-lookup | src/gather_explore.rs uses find_all_symbols from a separate logic crate.
+logic tool-explore-narrative normal logic graph-hierarchy | src/build_polymorphic_boundaries.rs uses count_implementers from a separate logic crate.
+logic tool-explore-narrative normal logic tool-explore-boundaries | src/build_flow_narrative.rs uses build_dynamic_boundaries from a separate logic crate.
+logic tool-explore-narrative normal logic tool-explore-flow | src/build_flow_narrative.rs uses flow_edge_marks from a separate logic crate.
+logic tool-explore-narrative normal logic tool-explore-gather | src/collect_synth_links.rs uses is_low_value_file from a separate logic crate.
+logic tool-explore-narrative normal logic tool-support-focus | src/collect_synth_links.rs uses in_focus from a separate logic crate.
+logic tool-explore-narrative normal logic tool-support-text | src/collect_synth_links.rs uses follow_up_name from a separate logic crate.
+logic tool-explore-notes normal logic tool-explore-dedup | src/elided_wanted_spans.rs uses merge_ranges from a separate logic crate.
+logic tool-explore-notes normal logic tool-explore-source | src/join_parts_with_named_gaps.rs uses SourcePart from a separate logic crate.
+logic tool-explore-notes normal logic tool-support-text | src/explore_completeness_notes.rs uses follow_up_name from a separate logic crate.
+logic tool-explore-parts normal logic tool-explore-budget | src/body_focus_lines.rs uses RenderContext from a separate logic crate.
+logic tool-explore-parts normal logic tool-explore-dedup | src/dedupe_source_parts.rs uses dedupe_range from a separate logic crate.
+logic tool-explore-parts normal logic tool-explore-notes | src/bare_section_text.rs uses join_parts_with_named_gaps from a separate logic crate.
+logic tool-explore-parts normal logic tool-explore-rank | src/wanted_from_nodes.rs uses ExploreFileGroup from a separate logic crate.
+logic tool-explore-parts normal logic tool-explore-source | src/bare_section_text.rs uses SourcePart from a separate logic crate.
+logic tool-explore-rank normal logic graph-lookup | src/group_explore_files.rs uses generated_files from a separate logic crate.
+logic tool-explore-rank normal logic tool-explore-diagnostics | src/explore_file_group.rs uses ExploreCandidateMeta from a separate logic crate.
+logic tool-explore-rank normal logic tool-explore-flow | src/rank_explore_files.rs uses ExploreFlow from a separate logic crate.
+logic tool-explore-rank normal logic tool-explore-gather | src/ambient_declaration_files.rs uses is_interface_owned_member from a separate logic crate.
+logic tool-explore-rank normal logic tool-support-focus | src/rescue_explore_signature_types.rs uses in_focus from a separate logic crate.
+logic tool-explore-rank normal logic tool-support-lookup | src/group_explore_files.rs uses is_config_leaf_node from a separate logic crate.
+logic tool-explore-registry normal logic tool-explore-controller | src/handle_explore_in_session.rs uses explore_parts from a separate logic crate.
+logic tool-explore-registry normal logic tool-support-arguments | src/handle_explore_in_session.rs uses required_string from a separate logic crate.
+logic tool-explore-registry normal logic tool-support-checkpoint | src/explore_tool_call.rs uses with_answer_checkpoint_properties from a separate logic crate.

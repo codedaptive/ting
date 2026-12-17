@@ -1,5 +1,6 @@
 use crate::synthesis_step::synthesis_step;
-use graph_api::{GraphError, MetadataWrites, ProjectGraph, SynthesisWrites};
+use graph_data::GraphError;
+use graph_api::{MetadataWrites, ProjectGraph, SynthesisWrites};
 use index_data::IndexProgress;
 use index_types::{IndexResult, ResolutionOutcome};
 use resolve_base_store::StoreContext;

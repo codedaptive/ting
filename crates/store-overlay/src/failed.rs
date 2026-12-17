@@ -1,7 +1,7 @@
 use crate::LayeredStore;
 use graph_api::FailedReferencesBase;
-use shared::ReferenceKind;
-use shared::UnresolvedReference;
+use shared_model::ReferenceKind;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 use store_shadow::encode;
 

@@ -4,11 +4,11 @@ use std::sync::LazyLock;
 
 use ::regex::Regex;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::{python_import_binds, python_param_names, python_statement_binds, PythonReceiverBinding};
-use crate::text::python_statement_lines;
-use crate::module_scope::python_member_lines;
+use resolve_base_python_text::python_statement_lines;
+use resolve_base_python_scope::python_member_lines;
 
 // The fork's patterns (name-matcher.ts:874, 921), JavaScript's ASCII `\w` and `\b` as `[A-Za-z0-9_]`, `(?-u:\b)`.
 /// Fork `\bdef\s+\w+\s*(?:\[[^\]]*\]\s*)?\(`: the open of a `def`'s parameter list, type parameters skipped.

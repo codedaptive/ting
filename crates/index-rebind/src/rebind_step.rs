@@ -6,7 +6,7 @@ use crate::rebind_reopen::rebind_reopen;
 use crate::rebind_wanted::rebind_wanted;
 use crate::resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
 use index_sync::SyncRun;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use index_types::IndexResult;
 
 /// Failed references reopened per name, and per module, past which the name or module is left out: the fork's

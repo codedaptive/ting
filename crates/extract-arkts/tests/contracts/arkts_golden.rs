@@ -9,7 +9,7 @@ use serde_json::Value;
 use ::shared_model::{ExtractionResult};
 
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract")
 }
 
 fn paths() -> Vec<String> {

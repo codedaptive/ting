@@ -44,6 +44,11 @@ The [graph contracts](../graph-api/CONDITIONS.md) cover the graph methods.
 - Dropping the writer waits for WAL maintenance → tests/index/wal_heal.rs::zit_dropping_a_writer_store_waits_for_its_heal
 - Stat-only writes move only revision → tests/index/revisions.rs::file_stats_move_only_the_write_revision_and_content_moves_once_per_batch
 - Content changes move content_revision once per batch → tests/index/revisions.rs::file_stats_move_only_the_write_revision_and_content_moves_once_per_batch
+- with_cold_build refuses a reader before running the closure → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build relaxes durability only on the building writer → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build restores normal durability after a closure error → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build restores normal durability after a panic → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
+- with_cold_build restores normal durability after success → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
 - with_cold_build recovers after closure failure and panic → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
 - wal_size_bytes reports zero after a successful recovery → tests/index/revisions.rs::interrupted_cold_builds_preserve_commits_and_allow_the_next_job
 - Opening a second reader preserves existing POSIX locks → tests/index/reader_lock.rs::opening_another_reader_preserves_the_live_readers_posix_lock
@@ -98,3 +103,31 @@ The [graph contracts](../graph-api/CONDITIONS.md) cover the graph methods.
 - The writer satisfies the graph status contract → tests/index/project_graph.rs::index_status
 - The writer satisfies the paired reference contract → tests/index/project_graph.rs::paired_reads
 - The writer satisfies the graph retry contract → tests/index/project_graph.rs::snapshots
+
+## Graph contracts
+- The SQLite handle satisfies NodeReads through graph-api → tests/contract.rs::node_reads
+- The SQLite handle satisfies EdgeReads through graph-api → tests/contract.rs::edge_reads
+- The SQLite handle satisfies EdgeWrites through graph-api → tests/contract.rs::edge_writes
+- The SQLite handle satisfies FileReads through graph-api → tests/contract.rs::file_reads
+- The SQLite handle satisfies FileWrites through graph-api → tests/contract.rs::file_writes
+- The SQLite handle satisfies CatalogReads through graph-api → tests/contract.rs::catalog_reads
+- The SQLite handle satisfies CountReads through graph-api → tests/contract.rs::count_reads
+- The SQLite handle satisfies ReferenceReads through graph-api → tests/contract.rs::reference_reads
+- The SQLite handle satisfies ReferenceWrites through graph-api → tests/contract.rs::reference_writes
+- The SQLite handle satisfies FailedReferencesBase through graph-api → tests/contract.rs::failed_references_base
+- The SQLite handle satisfies IndexLayer through graph-api → tests/contract.rs::index_layer
+- The SQLite handle satisfies LayerDepth through graph-api → tests/contract.rs::layer_depth
+- The SQLite handle satisfies LayerStamps through graph-api → tests/contract.rs::layer_stamps
+- The SQLite handle satisfies LayeredRowIds through graph-api → tests/contract.rs::layered_row_ids
+- The SQLite handle satisfies FailedParseCountAt through graph-api → tests/contract.rs::failed_parse_count_at
+- The SQLite handle satisfies SyncReads through graph-api → tests/contract.rs::sync_reads
+- The SQLite handle satisfies MetadataWrites through graph-api → tests/contract.rs::metadata_writes
+- The SQLite handle satisfies SynthesisWrites through graph-api → tests/contract.rs::synthesis_writes
+- The SQLite handle satisfies SegmentVocabReads through graph-api → tests/contract.rs::segment_vocab_reads
+- The SQLite handle satisfies StatsReads through graph-api → tests/contract.rs::stats_reads
+- The SQLite handle satisfies TopLevelSignatureNodes through graph-api → tests/contract.rs::top_level_signature_nodes
+- The SQLite handle satisfies TopLevelSignatureReads through graph-api → tests/contract.rs::top_level_signature_reads
+- The SQLite handle satisfies OverlayBase, IndexRead and IndexWrite through graph-api → tests/contract.rs::overlay_base
+- The SQLite handle supports a shared IndexRead object → tests/contract.rs::index_read
+- A single-store reader satisfies the read-only graph contract → tests/errors.rs::read_only_and_unbuilt_counts
+- Unbuilt statistics return Unreadable → tests/errors.rs::read_only_and_unbuilt_counts

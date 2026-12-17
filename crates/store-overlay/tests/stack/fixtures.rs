@@ -1,13 +1,13 @@
 //! Test-only: a writer store in a fresh folder, and small rows to put in it.
 
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::FileRecord;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
-use ::shared::ReferenceKind;
-use ::shared::UnresolvedReference;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
+use ::shared_model::ReferenceKind;
+use ::shared_model::UnresolvedReference;
 use store_handle::Store;
 
 use shared::test_support::TempDir as TestDir;

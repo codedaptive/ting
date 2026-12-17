@@ -43,7 +43,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         drop(handle);
         write(&f.worktree, "edit.rs", "pub fn edit_again() {}\n");
         write(&f.worktree, "dirty.rs", "pub fn dirty_again() {}\n");
-        let changes = ::watcher::ChangeSet { changed: vec!["edit.rs".into(), "dirty.rs".into()], ..Default::default() };
+        let changes = ::watcher_bursts::ChangeSet { changed: vec!["edit.rs".into(), "dirty.rs".into()], ..Default::default() };
         let handle = LayeredStore::open(&path, f.base_reader()).unwrap().into_store();
         let cancel = AtomicBool::new(false);
         let mut progress = |p: &IndexProgress| {

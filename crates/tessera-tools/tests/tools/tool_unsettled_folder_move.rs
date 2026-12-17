@@ -5,12 +5,13 @@ use ::index_types::IndexOptions;
 use ::ccvcslib::GitVcs;
 use ::search_writer::SearchWriter;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{database_path};
+use ::store_location::database_path;
 use graph_data::StateRead;
-use ::store::{Store, StoreBatch};
-use ::tool_support::handlers::one_state_answer::OneStateAnswer;
-use ::tool_support::handlers::one_state_text_with_folder::one_state_text_with_folder;
-use ::tool_support::handlers::read_moved_caught_up::read_moved_caught_up;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
+use ::tool_support_answers::one_state_answer::OneStateAnswer;
+use ::tool_support_answers::one_state_text_with_folder::one_state_text_with_folder;
+use ::tool_support_answers::read_moved_caught_up::read_moved_caught_up;
 use ::tool_support_project::IndexedProject;
 
 use super::blast_repo::BlastRepo;

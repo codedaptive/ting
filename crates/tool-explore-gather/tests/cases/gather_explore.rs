@@ -1,4 +1,4 @@
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 use shared_model::{Language, Node, NodeKind};
 use tool_explore_gather::gather_explore;
 

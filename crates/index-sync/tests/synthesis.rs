@@ -1,5 +1,6 @@
 use index_sync::open_synthesis;
-use graph_api::{FileWrites, GraphError, MetadataWrites, StoreBatch, SyncReads, SynthesisWrites};
+use graph_api::{FileWrites, MetadataWrites, SyncReads, SynthesisWrites};
+use graph_data::{GraphError, StoreBatch};
 use graph_memory::MemoryGraph;
 use index_sync::{check_synthesis, sync_synthesis_due, SyncRun};
 use index_types::IndexOptions;

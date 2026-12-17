@@ -1,7 +1,7 @@
 //! `js_parameter_parts`: the run of a JS/TS parameter's type or default.
 
 use crate::js_balanced_group::js_balanced_group;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// The end of the longest run of the fork's `PARAM_PART`s from `at` (`name-matcher.ts:14036`), when it holds at
 /// least `min` of them. Each `PART` has one parse, picked by its first character (`14028-14035`), so the run is read

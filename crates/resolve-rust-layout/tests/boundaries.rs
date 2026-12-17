@@ -38,3 +38,11 @@ fn contiguous_attributes() {
         assert!(rust_attributes_before(text, text.len()).is_empty());
     }
 }
+
+#[test]
+fn final_segment_preserves_empty_names() {
+    for (path, name) in [("", ""), ("lib.rs", "lib.rs"), ("src/a.rs", "a.rs"), ("src/", "")] {
+        assert_eq!(base_name(path), name);
+    }
+    assert_eq!(OWNER_LEVELS, 4);
+}

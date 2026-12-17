@@ -1,6 +1,6 @@
 //! `NodeCatalog`: the store's node catalog held in memory for the searches that are not full-text.
 
-use ::graph_api::CatalogNode;
+use ::graph_data::CatalogNode;
 use std::collections::{BTreeMap, HashMap};
 
 /// Every node's catalog columns (`Store::node_catalog_after`) in row order, and the lookups the fork's SQL answers

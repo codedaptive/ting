@@ -1,7 +1,7 @@
 //! `file_symbol_nodes`: the symbol nodes of one indexed file, in line order.
 
 use graph_reader::GraphReader;
-use shared::{Node, NodeKind};
+use shared_model::{Node, NodeKind};
 
 /// The nodes `nodes_by_file` gives for `path`, less file, import and export nodes, ordered by start line. The sort
 /// is stable, so nodes on one line keep `nodes_by_file`'s order.

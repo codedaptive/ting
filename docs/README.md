@@ -1,84 +1,58 @@
-# Ting Documentation
+# Ting documentation
 
-> These documents describe Ting at version `0.2.0`. Where a document and the code disagree,
-> the code is right.
+- [Install Ting](../README.md#install) and [ask your first question](../README.md#first-run).
+- [Look up a command](../README.md#commands) or [interpret refactoring candidates](../README.md#find-refactoring-candidates).
+- [Connect a coding agent](../README.md#connect-a-coding-agent) and [make MCP calls](../AI_START_HERE.md).
+- [Review local data and security](../SECURITY.md), [read the changelog](../CHANGELOG.md) or
+  [build from source](../CONTRIBUTING.md#build-from-source).
 
-This folder holds the documents behind the product. The top-level files answer the first questions a reader
-arrives with; the files here go one level deeper.
+## Source map
 
-## How to find what you want
+Ting is a Rust workspace. A crate is a Rust library or executable. The
+[workspace manifest](../Cargo.toml) defines the shared version and dependencies.
+The [executable package](../crates/tessera/Cargo.toml) and its binary are both named `ccting`.
 
-**You are new and want to know what this is.**
-Start with the [`README`](../README.md): what Ting is, who it is for, what it is not, how to build it, a first
-run, and every command.
+### How a question reaches the graph
 
-**You are an AI deciding whether Ting helps, or setting it up for someone.**
-Read [`AI_START_HERE.md`](../AI_START_HERE.md), then [`llms.txt`](../llms.txt).
+1. [The entry point](../crates/tessera/src/main.rs) connects the command dispatcher to the server,
+   the installer and the index builder. [The dispatcher](../crates/cli-dispatch/src/run.rs) selects a
+   command. [Working-directory routes](../crates/cli-routes/src/cwd_route.rs) include `explore`
+   and `refactor-candidates`.
+2. [The command client](../crates/cli-support-requests/src/ask_server_tool.rs) sends tool requests
+   to the local server. Agent clients use the Model Context Protocol (MCP) over
+   [HTTP](../crates/server-host-transport/src/http/) or the [standard input and output relay](../crates/server-host-proxy/).
+   The shared server library, `ccsrvlib`, supplies process management, locking and local communication.
+3. [Session handling](../crates/server-host-session/) keeps each request in its repository.
+   [Tool selection](../crates/server-core-allowlist/) controls what clients can list and call.
+   The [registry](../crates/cli-registry/src/tool_registry.rs) connects tool names to their handlers.
+4. Handlers use [symbol search](../crates/search/), [graph reads](../crates/graph-reader/) and
+   [graph traversal](../crates/graph-traversal/) to find definitions and follow links.
 
-**You want to know what Ting does on your machine.**
-[`SECURITY.md`](../SECURITY.md) lists what it reads, writes and runs, and how to report a problem.
+### Two requests to trace
 
-**You want to install it.**
-The README's [Get it](../README.md#get-it) section: Homebrew, the curl and Windows installers, or a release zip,
-and its [First run](../README.md#first-run), which shows one real answer and how to remove Ting. To build from a fresh
-clone, see its [Contribute](../README.md#contribute) section.
-[`SPEC-install-2026-11-18.md`](SPEC-install-2026-11-18.md) is the specification of `ccting install` and
-`ccting uninstall`, both built; the README's [Wire it into your agents](../README.md#wire-it-into-your-agents)
-section shows how to use them.
-
-**You want to know how the server behaves.**
-[`SPEC-ting-server.md`](SPEC-ting-server.md) is the specification the MCP server
-is written to: one server per machine, the required `projectPath`, the repository a session answers for, focus,
-the builder and its queue, worktree indexes, daily maintenance, and which files count as missing from an answer
-(rule 46).
-
-**You want to know where the parser comes from and what license it carries.**
-[`KERNEL.md`](KERNEL.md) records the provenance of `kernel/`, the upstream commit it was taken at, how it is
-compiled here, and its MIT license. [`LICENSE`](../LICENSE) lists every third-party notice.
-
-**You want to change the code.**
-[`CONTRIBUTING.md`](../CONTRIBUTING.md) says how to build and test and where a fix belongs.
-[`CHARTER-small-code-files-2026-10-30.md`](CHARTER-small-code-files-2026-10-30.md) is the rule every file under
-`crates/` is written to: one public symbol per file, one objective per file.
-
-**You want to know what changed.**
-[`CHANGELOG.md`](../CHANGELOG.md).
-
-**You want to know why a specification says what it says.**
-[`adr/`](adr/README.md) holds one record for each change to the specifications: the date, what changed and why.
-The records are history. The specifications say what Ting must do.
-
-## The source at a glance
-
-Ting is one Cargo workspace. Each folder under `crates/` is a crate with its own `src/` and, where it has
-them, `tests/`. A crate depends only on crates below it.
-
-| Area | Crates | What they do |
+| Request | Where to start | Where the answer comes from |
 |---|---|---|
-| The binary | `ccting` (folder `crates/tessera/`), `cli` | `ccting` is `main`; `cli` turns a command line into an exit code and holds the MCP tool registry |
-| Commands | `cli-index`, `cli-nav`, `cli-host`, `cli-botlink`, `cli-support` | Index maintenance, `status`, `unlock` and `version`; navigation, `explore`, `context`, `affected` and `checkpoint`; server startup, hooks, `project` and the `grep`, `blast`, `orphans` and `suspects` commands; `botlink`; help text and terminal output |
-| Server | `server-core`, `server-host`, `host-lock` | The MCP protocol, sessions, the repository anchor, focus and the tool allowlist; the machine server and its proxy; lock files |
-| Tools | `tool-explore`, `tool-nav`, `tool-node`, `tool-grep`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, `tool-support` | One crate per MCP tool or tool group, and what they share |
-| Graph and search | `graph`, `search`, `fts-tokens`, `name-segments` | Graph queries; symbol search; the tokenising both rely on |
-| Storage | `store` | The index database, on PersistenceKit: its format, reads and writes, and where the index file is |
-| Building the index | `index`, `builder`, `builder-process`, `watcher`, `watch-sync`, `repo-state`, `vcs` | Cold builds and incremental sync; the builder service, its queue and its process; file watching; what changed in a working copy; `vcs`, over ccvcslib, runs git while Ting runs |
-| Resolution | `resolve`, `resolve-base`, `strip-comments` | Linking calls, imports and inheritance to their definitions, with per-language strategies |
-| Extraction | `extract`, `extract-base`, `extract-preparse`, `extract-cfml`, `extract-erlang`, `extract-nix`, `extract-objc`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `source-files` | Turning a source file into symbols and references; file discovery and language detection |
-| Parsing | `kernel` | Mounts the upstream kernel in `kernel/` (one fix ahead, `docs/KERNEL.md`) |
-| Shared | `shared` | The data model and path helpers every crate uses |
+| `ccting explore` → `explore` | [CLI options](../crates/cli-nav-context/src/explore_command.rs) and [MCP arguments](../crates/tool-explore-controller/src/explore_definition.rs) | The [controller](../crates/tool-explore-controller/) gathers matches. [Call paths](../crates/tool-explore-flow/) and [source excerpts](../crates/tool-explore-source/) feed the [renderer](../crates/tool-explore-render/). |
+| `ccting refactor-candidates` → `refactor_candidates` | [CLI options](../crates/cli-host/src/lib.rs) and [MCP registration](../crates/cli-registry/src/tool_registry/refactor.rs) | [Unit discovery](../crates/resolve-paths/src/units.rs) groups Rust and Python code. The [ranking logic](../crates/refactor-candidates/) analyzes dependencies and function bodies. The [tool](../crates/tool-refactor/) handles selection and display. |
 
-Outside `crates/`:
+### How code enters the index
 
-| Path | What |
-|---|---|
-| `kernel/` | CodeGraph's parsing kernel, unchanged but for one fix carried ahead of upstream, with the five grammars it vendors |
-| `kernel-grammars/` | A crate that compiles the vendored grammars as C: the kernel's five and those of the languages the kernel lacks |
-| `Makefile`, `scripts/` | The build and test entry points ([`CONTRIBUTING.md`](../CONTRIBUTING.md)) |
+1. The [builder service](../crates/builder-service/) accepts indexing requests. The
+   [job runner](../crates/builder-jobs/src/runner.rs) takes work from the [queue](../crates/builder-queue/).
+   [Full builds](../crates/index-build/) and [incremental syncs](../crates/index-engine/src/sync_repo.rs) update a working copy.
+2. [File discovery](../crates/source-files/) selects source files. [Language detection](../crates/source-model/src/language/detect_language.rs)
+   and the [extractors](../crates/extract/) turn source into definitions and references using the
+   [parsing kernel](KERNEL.md).
+3. [Reference resolution](../crates/resolve-store-driver/) links uses to definitions.
+   The [store](../crates/store/) keeps the graph in SQLite. The [search writer](../crates/search-writer/)
+   updates the data used to look up symbols by name.
+4. The [watcher](../crates/watcher/) observes edits. The [sync driver](../crates/watch-sync-driver/)
+   schedules updates. [Worktree discovery](../crates/repo-state-worktrees/) and
+   [index seeding](../crates/builder-seed/) let a new working copy start from a sibling's index.
 
-Integration tests that cross crates live in `crates/tessera/tests/`.
+## Design references
 
-## Conventions
-
-Specifications and charters carry the date they were written in their file name (`-YYYY-MM-DD`). A specification
-says what Ting must do; it is not a statement that the code already does it. The README and the changelog say
-what is built.
+The [server specification](SPEC-ting-server.md) defines session scope, index freshness, worktree behavior
+and the ranking of refactoring candidates in rule 73. The [decision records](adr/README.md) explain the
+design choices. See the [small-files charter](CHARTER-small-code-files-2026-10-30.md) for code organization
+and [NOTICE](../NOTICE) for third-party attribution.

@@ -7,7 +7,7 @@ use project_fake::{Table, FakeProject};
 use std::sync::Arc;
 use project_roots::index_root_admission;
 use tool_protocol::ToolResult;
-use shared::sensitive_path::validate_project_path_with_home;
+use shared_paths::sensitive_path::validate_project_path_with_home;
 use shared::test_support::TempDir;
 
 use crate::admission::wire_call;

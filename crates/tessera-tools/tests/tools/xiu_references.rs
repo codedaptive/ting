@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use ::tool_orphans::handlers::references::answer_references;
+use ::tool_orphans_references::answer_references;
 
 use crate::xiu_b_fixture::{answer, assert_files, repo};
 
@@ -28,7 +28,7 @@ fn check_references(id: &str, files: &[&str], expected: &[Value], no_place: (&st
 
 fn zit_xiu_references_parse_failed_file() {
     let repo = repo();
-    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(repo.root())).unwrap();
     crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);
     let result = answer(&repo, answer_references, json!({"symbol":"src/reach.rs::unused", "format":"json"}));
     assert_eq!(result["completeness"], json!({"complete":false,"reasons":[

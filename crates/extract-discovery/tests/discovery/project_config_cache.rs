@@ -13,8 +13,8 @@ use ::source_files::load_exclude_patterns;
 use ::source_files::load_include_ignored_patterns;
 use ::source_files::load_include_patterns;
 use ::source_files::load_scan_config;
-use ::source_data::ScanConfig;
-use ::shared::Language;
+use ::shared_model::ScanConfig;
+use ::shared_model::Language;
 
 use crate::discovery_support::temp_tree;
 use crate::project_config_support::{

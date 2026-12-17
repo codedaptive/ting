@@ -7,7 +7,7 @@ use crate::interface_base_methods::methods_of;
 use resolve_go_standard::go_method_key;
 use resolve_go_implements::is_go_embedding;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::shared_model::{Edge, EdgeKind, Language, Node, NodeKind};
 
 /// Which embedded type's methods a Go struct runs for the method keyed `key` (a `go_method_key`) it does not declare,
 /// with the line of the struct's own embedding they come through (0 when that edge has none). Picked as Go's selector

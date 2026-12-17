@@ -1,7 +1,7 @@
 //! Java and Kotlin import statements read into mappings (fork `extractJavaImports`, import-resolver.ts:2418-2445).
 
 use resolve_base_imports::extract_import_mappings;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// Each mapping as `local<exported@source`, plus ` default` or ` ns` when flagged.
 fn mappings(source: &str, language: Language) -> Vec<String> {

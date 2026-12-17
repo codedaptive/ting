@@ -3,7 +3,8 @@
 use super::*;
 use resolve_base_model::types::ResolvedBy;
 use shared_model::{EdgeKind, NodeKind};
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 
 mod calls;
 mod members;

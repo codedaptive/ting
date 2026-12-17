@@ -11,14 +11,14 @@ kind = "implementation"
 index-engine = { path = "../index-engine" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
-search-writer = { path = "../search-writer" }
+search-sink-api = { path = "../search-sink-api" }
 store-handle = { path = "../store-handle" }
 watch-sync-errors = { path = "../watch-sync-errors" }
 watcher-bursts = { path = "../watcher-bursts" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 index-search = { path = "../index-search" }
-source-data = { path = "../source-data" }
 shared = { path = "../shared", features = ["test-support"] }
 source-files = { path = "../source-files" }

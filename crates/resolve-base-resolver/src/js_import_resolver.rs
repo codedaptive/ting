@@ -4,12 +4,12 @@ use std::cell::OnceCell;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use resolve_base_paths_import::PythonModuleIndex;
+use resolve_base_modules::PythonModuleIndex;
 use resolve_base_config::ProjectConfig;
 use resolve_base_model::types::ImportMapping;
 use resolve_base_model::types::ReExport;
-use ::shared::Node;
-use ::shared::Language;
+use ::shared_model::Node;
+use ::shared_model::Language;
 
 /// Resolves a reference through its file's imports and re-exports (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte,
 /// Vue, Astro), a C or C++ `#include` to the file it includes, and a Python import to the module's file or, through

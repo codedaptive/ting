@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::{is_python_word_char, python_enclosing_functions};
+use resolve_base_python_text::{is_python_word_char, python_enclosing_functions};
 use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
 
 use resolve_python_text::python_bound_in_def;

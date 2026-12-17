@@ -3,7 +3,7 @@
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::UnresolvedReference;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 use store_query::prerequisite_kinds_term;
 use store_query::query_mapped;

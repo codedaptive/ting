@@ -7,7 +7,8 @@ use repo_state_freshness::*;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
-use store::{Store, StoreError};
+use store_handle::Store;
+use store_kit::StoreError;
 use workers::{wait_until, Project, LIMIT, LONG};
 
 // A join drops its unused worker closure before waiting on the existing answer.

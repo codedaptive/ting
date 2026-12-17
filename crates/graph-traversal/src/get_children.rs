@@ -1,7 +1,7 @@
 //! `GraphTraverser::get_children`: the nodes a node directly contains.
 
-use ::shared::EdgeKind;
-use ::shared::Node;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
 use std::collections::HashSet;
 
 use super::graph_traverser::GraphTraverser;

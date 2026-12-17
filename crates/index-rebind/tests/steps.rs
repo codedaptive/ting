@@ -1,4 +1,5 @@
-use graph_api::{FileWrites, GraphError, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::{GraphError, StoreBatch};
 use graph_memory::MemoryGraph;
 use index_rebind::*;
 use index_sync::SyncRun;
@@ -26,7 +27,7 @@ fn empty_and_changed() {
         },
         by_language: &|_| panic!(), replace: &|_, _| panic!(),
     };
-    assert!(!module_config_step(&run, &edges, &mut false, &mut || panic!()).unwrap());
+    assert!(!module_config_step(|| -> resolve_context_memory::MemoryContext { panic!() }, &run, &edges, &mut false, &mut || panic!()).unwrap());
     let mut result = index_data::IndexResult::new(0, 0.0);
     let changed = paths.into_iter().collect();
     rebind_step(&run, &edges, &names, &changed, &result, &mut false).unwrap();

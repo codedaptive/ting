@@ -3,7 +3,7 @@
 use graph_go::GoPackageReader;
 use graph_lookup::{is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost};
 use tool_protocol::ProjectHandle;
-use shared::Node;
+use shared_model::Node;
 
 /// The fork's `findSymbolMatches` (tools.ts): a bare name gives every exact-name definition (the complete index, so
 /// a definition below any search cut can still be rendered or pinned by `file`/`line`), and with none the search's

@@ -10,8 +10,8 @@ use crate::test_child::TestChild;
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use ::host_lock::writer::read_writer_lock;
-use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::host_lock_writer::read_writer_lock;
+use ::host_lock_writer::WRITER_LOCK_FILE;
 use ::store_location::database_path;
 use ::store_handle::Store;
 use ::builder_process_client::BuilderClientOptions;

@@ -1,7 +1,7 @@
 //! The Python class a name refers to from a given file.
 
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::is_python_word_char;
+use resolve_base_python_text::is_python_word_char;
 use resolve_base_model::types::ImportMapping;
 use shared_model::{Language, Node, NodeKind};
 

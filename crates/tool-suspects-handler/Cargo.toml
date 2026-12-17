@@ -8,13 +8,13 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+shared-text = { path = "../shared-text" }
 graph-data = { path = "../graph-data" }
 tool-support-answers = { path = "../tool-support-answers" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }
 tool-support-registry = { path = "../tool-support-registry" }
 tool-support-state = { path = "../tool-support-state" }
-tool-support-text = { path = "../tool-support-text" }
 graph-api = { path = "../graph-api" }
 resolve-base-model = { path = "../resolve-base-model" }
 resolve-base-store = { path = "../resolve-base-store" }
@@ -25,6 +25,7 @@ tool-suspects-report = { path = "../tool-suspects-report" }
 tool-suspects-store = { path = "../tool-suspects-store" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 resolve-context-memory = { path = "../resolve-context-memory" }
 shared = { path = "../shared", features = ["test-support"] }
 graph-memory = { path = "../graph-memory" }

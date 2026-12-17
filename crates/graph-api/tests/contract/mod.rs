@@ -51,3 +51,40 @@ pub fn commit_resolution(graph: &(impl crate::IndexRead + crate::FileWrites), co
     assert_eq!(report, Default::default());
     assert_eq!(pending(), rows[2..]);
 }
+
+/// Read-only graphs must refuse mutations even when the inputs are empty.
+pub fn reject_writes(reader: &dyn crate::IndexWrite) {
+    use crate::*;
+    assert_eq!(FileWrites::write_batch(reader, &StoreBatch::default()), Err(GraphError::ReadOnly));
+    assert_eq!(FileWrites::delete_file_rows(reader, "missing"), Err(GraphError::ReadOnly));
+    assert_eq!(FileWrites::replace_file_rows(reader, &[], &StoreBatch::default()), Err(GraphError::ReadOnly));
+    assert_eq!(EdgeWrites::delete_edges_by_key(reader, &[]), Err(GraphError::ReadOnly));
+    assert_eq!(MetadataWrites::set_metadata(reader, "key", "value", 1), Err(GraphError::ReadOnly));
+    assert_eq!(ReferenceWrites::delete_references_by_key(reader, &[]), Err(GraphError::ReadOnly));
+    assert_eq!(SynthesisWrites::replace_synthesized_edges(reader, &[], &[]), Err(GraphError::ReadOnly));
+}
+
+/// Register each full graph contract separately. The factory opens independent graphs by ordinal.
+#[macro_export]
+macro_rules! full_graph_contracts {
+    ($factory:expr) => {
+        $crate::full_graph_contracts!(@cases $factory;
+            node_reads, edge_reads, file_reads, count_reads, catalog_reads, file_writes, edge_writes,
+            index_layer, layer_depth, layer_stamps, layered_row_ids, failed_parse_count_at,
+            reference_reads, reference_writes, failed_references_base, sync_reads, metadata_writes,
+            synthesis_writes, segment_vocab_reads, stats_reads, top_level_signature_nodes,
+            top_level_signature_reads, overlay_base, index_read
+        );
+    };
+    (@cases $factory:expr; $($name:ident),*) => {$(
+        #[test]
+        fn $name() {
+            let open = ($factory)(stringify!($name));
+            let next = std::cell::Cell::new(0usize);
+            $crate::contract::$name(|| {
+                next.set(next.get() + 1);
+                open(next.get())
+            });
+        }
+    )*};
+}

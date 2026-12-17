@@ -1,7 +1,7 @@
 //! `StoreGraph::record_error`: retain a read failure from a lookup outside `GraphReader`.
 
 use super::store_graph::StoreGraph;
-use ::store::StoreError;
+use ::store_kit::StoreError;
 
 impl StoreGraph {
     /// Keep `error` until `take_error` reports it, without replacing an earlier failure. Symbol lookup also

@@ -1,6 +1,6 @@
 //! `NodeContext`: a node with what surrounds it in the graph.
 
-use ::shared::Node;
+use ::shared_model::Node;
 use graph_traversal::NodeEdge;
 
 /// What `get_context` returns (the fork's `Context`).

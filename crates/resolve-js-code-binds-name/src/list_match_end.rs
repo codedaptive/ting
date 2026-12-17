@@ -17,7 +17,7 @@ use crate::list_rest_ends::list_rest_ends;
 use crate::list_scan::ListScan;
 use crate::param_part::param_part;
 use resolve_framework_object_literal::skip_js_space as ws;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// PARAM_MODIFIERS: a TypeScript parameter property's modifiers (name-matcher.ts:14038).
 const MODIFIERS: [&str; 5] = ["public", "private", "protected", "readonly", "override"];

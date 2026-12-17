@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use vcs_fake::Repository;
 use ::repo_state_worktrees::{locate_repository, LocatedRepository};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use ccvcslib::GitVcs;
 
 use crate::support::git;

@@ -105,7 +105,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         assert!(::index_project::build_project_index(&source, &database_path(&source), &options, Duration::ZERO, &mut |_| {}, None).unwrap().success);
         let source_store = Store::open_reader(&database_path(&source)).unwrap();
         let source_count = source_store.write_count().unwrap();
-        assert_eq!(source_store.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()));
+        assert_eq!(source_store.metadata(::graph_data::status::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()));
         assert_eq!(source_count, 1);
         source_store.close().unwrap();
 
@@ -117,14 +117,14 @@ pub(super) fn cases(cases: &mut crate::Cases) {
 
         seed_from_sibling(&target, &source, None, None).unwrap();
         let seeded = Store::open_reader(&database_path(&target)).unwrap();
-        assert_eq!(seeded.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head));
+        assert_eq!(seeded.metadata(::graph_data::status::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head));
         assert_eq!(seeded.write_count().unwrap(), source_count);
         seeded.close().unwrap();
 
         let result = ::index_project::sync_project_index(&target, &database_path(&target), &options, Duration::ZERO, &mut |_| {}, None).unwrap();
         assert!(result.success, "{result:?}");
         let caught_up = Store::open_reader(&database_path(&target)).unwrap();
-        assert_eq!(caught_up.metadata(::index_git::INDEXED_AT_COMMIT_KEY).unwrap(), Some(target_head));
+        assert_eq!(caught_up.metadata(::graph_data::status::INDEXED_AT_COMMIT_KEY).unwrap(), Some(target_head));
         assert_eq!(caught_up.write_count().unwrap(), source_count + 1);
         assert!(!caught_up.nodes_by_name("target_revision").unwrap().is_empty());
     });

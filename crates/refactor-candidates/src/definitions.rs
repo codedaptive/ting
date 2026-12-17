@@ -50,6 +50,7 @@ pub(super) fn definitions(index: &UnitIndex, m: &mut Model) {
             Site {
                 file: imp.file.clone(),
                 line: imp.line,
+                column: None,
                 unit: a.clone(),
                 item: format!("{}::{}", imp.target, imp.name),
                 test: u.tests.contains(&imp.file),
@@ -64,6 +65,7 @@ pub(super) fn place(n: &Node, unit: &str, units: &Units) -> Site {
     Site {
         file: n.file_path.clone(),
         line: n.start_line,
+        column: Some(n.start_column),
         unit: unit.to_owned(),
         item: format!("{}::{}", n.file_path, n.qualified_name),
         test: units.tests.contains(&n.file_path) || units.tests.contains(&n.id),

@@ -2,7 +2,7 @@
 
 use crate::build_explore_with_capabilities::build_explore_with_capabilities;
 use crate::explore_parts::ExploreRead;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use graph_data::StateRead;
 use serde_json::{Map, Value};
 use tool_protocol::ProjectHandle;

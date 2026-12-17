@@ -2,11 +2,11 @@
 
 use super::print_seed_outcome::print_seed_outcome;
 use ::builder_protocol::SeedOutcome;
-use ::builder_process::{BuilderClient, BuilderClientOptions};
+use ::builder_process_client::{BuilderClient, BuilderClientOptions};
 use cli_support_requests::cli_data_folder;
 use cli_support_terminal::Glyphs;
 use ::server_host_control::control::request_project_seed;
-use ::server_host_proxy::daemon::ServerPaths;
+use ::ccsrv_daemon::ServerPaths;
 use ::shared_paths::resolve_path;
 use std::io::Write;
 use std::path::Path;

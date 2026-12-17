@@ -8,6 +8,7 @@ impl Harness {
     /// `Ccting-Session` carries the codeteam session the entry's session runs in (`CODETEAM_SESSION`, empty when unset).
     /// - Claude expands `${PWD}` and `${VAR:-default}` in its config (server spec item 21).
     /// - Codex's `env_http_headers` reads each named variable from the session's environment.
+    /// - Grok Build takes only fixed header values.
     /// - Cursor's `mcp.json` has no `${PWD}` (its `${workspaceFolder}` is the workspace, not the session's launch dir),
     ///   so it cannot fill `Ccting-Launch-Dir` (server spec item 21). Install spec item 9: "A harness whose config cannot
     ///   fill the headers from the session's environment (`${PWD}`) gets `serve --mcp`".
@@ -23,7 +24,7 @@ impl Harness {
                 ("Ccting-Tools", "CCTING_MCP_TOOLS"),
                 ("Ccting-Session", "CODETEAM_SESSION"),
             ]),
-            Harness::Cursor => None,
+            Harness::Grok | Harness::Cursor => None,
         }
     }
 }

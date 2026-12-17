@@ -8,11 +8,13 @@ use ::index_types::IndexOptions;
 use ccvcslib::GitVcs;
 use ::search_writer::SearchWriter;
 use ::server_core_projects::projects::OpenProjects;
-use ::server_host_daemon::daemon::{Daemon, ServerPaths};
+use ::server_host_daemon::daemon::Daemon;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use ::shared::test_repo::git;
 use ::shared::test_support::TempDir;
-use ::store::{location::database_path, Store};
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 pub(crate) fn zit_symbol_folder_line() {
     let _slot = crate::process_slot::process_slot(false);
@@ -45,7 +47,7 @@ pub(crate) fn zit_symbol_folder_line() {
     git(root, &["checkout", "-q", "--detach", &old]);
 
     let state = TempDir::new("symbol-folder-server");
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state.path).unwrap();
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state.path).unwrap();
     let opener = Arc::new(::tool_support_project::open_indexed_project);
     let engine = Engine::new(::cli_registry::tool_registry(), OpenProjects::new(opener, None));
     let _daemon = crate::RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap());

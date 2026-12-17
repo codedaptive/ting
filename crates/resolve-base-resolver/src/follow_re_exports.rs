@@ -5,8 +5,8 @@ use resolve_base_exports::ExportWant;
 use super::js_import_resolver::JsImportResolver;
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::ReExport;
-use ::shared::Language;
-use ::shared::Node;
+use ::shared_model::Language;
+use ::shared_model::Node;
 use resolve_base_imports::python_star_exports;
 
 impl JsImportResolver {

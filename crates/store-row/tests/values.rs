@@ -57,3 +57,15 @@ fn file_size_and_legacy_columns() {
     columns.iter_mut().find(|(k, _)| *k == "size").unwrap().1 = SqlValue::Integer(-1);
     assert!(matches!(file_record_from_row(&columns[..]), Err(RowError::OutOfRange { column: "size", .. })));
 }
+
+#[test]
+fn required_text_distinguishes_missing_and_null() {
+    let row = [("name", SqlValue::Text("α".into())), ("empty", SqlValue::Text(String::new()))];
+    assert_eq!(text(&row[..], "name").unwrap(), "α");
+    assert_eq!(text(&row[..], "empty").unwrap(), "");
+    assert_eq!(text(&row[..], "absent"), Err(RowError::MissingColumn { column: "absent" }));
+    for value in [SqlValue::Null, SqlValue::Integer(1), SqlValue::Real(0.5)] {
+        let map = std::collections::BTreeMap::from([("name".to_owned(), value.clone())]);
+        assert_eq!(text(&map, "name"), Err(RowError::WrongType { column: "name", expected: "text", found: value }));
+    }
+}

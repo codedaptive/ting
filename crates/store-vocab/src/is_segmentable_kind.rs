@@ -4,7 +4,7 @@ use persistence_kit::RowStore;
 use persistence_kit::StorageError;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::NodeKind;
+use shared_model::NodeKind;
 use std::collections::HashSet;
 use store_connection::Database;
 use store_kit::StoreError;

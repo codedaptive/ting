@@ -1,7 +1,8 @@
 //! Builder lifecycle and the content counter in server rule 56 and ADR 0105.
 use persistence_kit::{SchemaDeclaration, Storage};
 use search_sidecar::{base_path, delta_path, search_sidecar_path, sidecar_storage, SEARCH_KIT_ID};
-use search_writer::{SearchSink, SearchWriter};
+use search_sink_api::SearchSink;
+use search_writer::SearchWriter;
 use shared::test_support::TempDir;
 use store_location::DATABASE_FILENAME;
 

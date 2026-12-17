@@ -14,8 +14,8 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         foreign.lock(folder, "writer.pid");
         let lock_path = folder.join("writer.pid");
         let lock_before = std::fs::read(&lock_path).unwrap();
-        let holder: ::host_lock::writer::WriterLockInfo = serde_json::from_slice(&lock_before).unwrap();
-        let message = ::host_lock::writer::writer_lock_held_message(Some(&holder), &lock_path);
+        let holder: ::host_lock_writer::WriterLockInfo = serde_json::from_slice(&lock_before).unwrap();
+        let message = ::host_lock_writer::writer_lock_held_message(Some(&holder), &lock_path);
         let guard = client(&tree.root.join("state"));
 
         let answer = guard.client.as_ref().unwrap().init(&repo.to_string_lossy());

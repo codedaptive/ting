@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 use crate::indexed_graph::source_project;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_node::handlers::node::{handle_node, handle_node_js_offset};
+use ::tool_node_handler::{handle_node, handle_node_js_offset};
 
 fn project(label: &str) -> TestProject {
     source_project(label, &[("src/a.rs", "one\ntwo\nthree\n")], &[], &[])

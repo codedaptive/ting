@@ -1,0 +1,24 @@
+# shared-files
+
+- useful_file keeps ordinary source → tests/search.rs::useful_paths
+- useful_file excludes indexed generated content even with ordinary names → tests/search.rs::useful_paths
+- useful_file excludes generated names even without an indexed flag → tests/search.rs::useful_paths
+- useful_file excludes tests and examples → tests/search.rs::useful_paths
+- useful_file excludes singular __test__ directories regardless of case but keeps that basename → tests/search.rs::useful_paths
+- posix_basename returns empty for empty and slash-only paths → tests/discovery.rs::last_segment
+- posix_basename ignores trailing slashes and keeps backslashes → tests/discovery.rs::last_segment
+- is_test_path and is_test_file recognize test suffixes and support trees → tests/discovery.rs::test_names_and_support_trees_count_for_both_ranking_and_resolution
+- is_test_path and is_test_file reject ordinary names and near misses → tests/discovery.rs::test_names_and_support_trees_count_for_both_ranking_and_resolution
+- is_test_file also accepts examples, benchmarks and fixtures that is_test_path excludes → tests/discovery.rs::ranking_also_deprioritizes_examples_and_fixtures_above_src
+- is_generated_file accepts language-specific suffixes → tests/discovery.rs::generated_names_include_language_specific_suffixes_and_root_level_go_mocks
+- is_generated_file rejects nested mock prefixes, ordinary names and backup extensions → tests/discovery.rs::generated_names_include_language_specific_suffixes_and_root_level_go_mocks
+- is_minified_content requires a script of at least 4000 units → tests/discovery.rs::minification_requires_a_large_script_and_detects_code_density_or_a_loader
+- is_minified_content accepts dense code or a loader, excluding long literals and readable code → tests/discovery.rs::minification_requires_a_large_script_and_detects_code_density_or_a_loader
+- is_declaration_file accepts case-insensitive declaration suffixes → tests/discovery.rs::declaration_suffixes_are_case_insensitive_and_must_end_the_path
+- is_declaration_file rejects bare names, maps and other extensions → tests/discovery.rs::declaration_suffixes_are_case_insensitive_and_must_end_the_path
+- go_package_clause skips comments, build constraints and a byte order mark → tests/discovery.rs::reads_the_clause_past_comments_and_build_constraints
+- go_package_clause returns None without a clause → tests/discovery.rs::reads_the_clause_past_comments_and_build_constraints
+- GitignoreRules::from_lines keeps literal braces and skips bad patterns independently → tests/ignore.rs::braces_are_literal_and_a_bad_pattern_does_not_discard_other_rules
+- GitignoreRules::ignores respects directory markers, anchored paths and case folding → tests/ignore.rs::matches_directory_rules_only_with_a_trailing_slash_and_at_any_depth
+- GitignoreRules::unignores rejects negations below an ignored parent → tests/ignore.rs::an_ignored_folder_wins_over_a_negated_path_below_it
+- GitignoreRules::unignores reopens a directly negated folder → tests/ignore.rs::an_ignored_folder_wins_over_a_negated_path_below_it

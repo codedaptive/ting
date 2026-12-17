@@ -3,7 +3,7 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 use crate::file_tags::FileTags;
 use resolve_jsx_candidates::is_jsx_family;

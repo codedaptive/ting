@@ -1,8 +1,9 @@
 //! In-memory JVM declarations and import references.
 
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::shared_model::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 pub(crate) fn reference(name: &str, path: &str, language: Language) -> UnresolvedRef {
     uref("caller", name, ReferenceKind::Edge(EdgeKind::Imports), path, language, 1)

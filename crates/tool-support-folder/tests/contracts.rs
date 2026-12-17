@@ -7,17 +7,17 @@ mod sparse;
 #[path = "cases/stored_not_indexed_counts.rs"]
 mod stored_not_indexed_counts;
 
-fn issue(path: &str, code: &str) -> shared::FileRecord {
-    let error = shared::ExtractionError {
-        severity: shared::Severity::Warning,
+fn issue(path: &str, code: &str) -> shared_model::FileRecord {
+    let error = shared_model::ExtractionError {
+        severity: shared_model::Severity::Warning,
         code: Some(code.into()),
         message: code.into(),
         line: None,
         column: None,
         file_path: None,
     };
-    shared::FileRecord {
+    shared_model::FileRecord {
         errors: Some(vec![error]),
-        ..graph_reader::contracts::rows::file(path, shared::Language::Unknown)
+        ..graph_reader::contracts::rows::file(path, shared_model::Language::Unknown)
     }
 }

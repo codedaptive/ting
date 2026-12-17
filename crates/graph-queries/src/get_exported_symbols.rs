@@ -1,6 +1,6 @@
 //! `GraphQueryManager::get_exported_symbols`: what a file exports.
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use super::graph_query_manager::GraphQueryManager;
 

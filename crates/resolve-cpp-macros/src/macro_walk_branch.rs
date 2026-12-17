@@ -2,7 +2,7 @@
 
 use crate::macro_truth::MacroTruth;
 use crate::macro_walk::MacroWalk;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 impl MacroWalk<'_> {
     /// The truth after the conditional `op` with `expression` (fork cpp-macro-visibility.ts:342-359). `frames` holds,

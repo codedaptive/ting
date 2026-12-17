@@ -3,7 +3,7 @@ use serde_json::json;
 /// The first shared dependency strictly below the owner. Incomparable choices have no unique answer.
 pub(super) fn destination<'a>(
     owner: &str,
-    callers: &'a Set<&'a str>,
+    callers: &Set<&'a str>,
     reach: &'a Links,
     deps: &Links,
 ) -> Option<&'a str> {
@@ -47,7 +47,7 @@ impl Model {
     pub fn misplaced(&self, id: &str, reach: &Links) -> Option<Candidate> {
         let f = self.functions.get(id)?;
         let sites = self.callers.get(id)?;
-        if f.test || self.blocked.contains(id) || sites.iter().all(|s| s.test) {
+        if f.test || self.blocked.contains(id) {
             return None;
         }
         let callers: Set<_> = sites.iter().map(|s| s.unit.as_str()).collect();
@@ -66,10 +66,11 @@ impl Model {
         {
             return None;
         }
-        let affected: Set<_> = callers
-            .iter()
-            .flat_map(|&c| std::iter::once(c).chain(self.affected.get(c).into_iter().flatten().map(String::as_str)))
-            .collect();
+        // Downstream tests compile the caller's library, never its tests.
+        let mut affected = callers;
+        for site in sites.iter().filter(|site| !site.test) {
+            affected.extend(self.affected.get(&site.unit).into_iter().flatten().map(String::as_str));
+        }
         Some(Candidate {
             kind: "misplaced",
             unit: f.unit.clone(),

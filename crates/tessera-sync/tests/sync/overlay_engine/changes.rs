@@ -91,7 +91,7 @@ pub(super) fn cases(cases: &mut crate::Cases) {
         let result = sync_paths(&root, &handle, &changes, &opts, None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(result.success, "{result:?}");
         assert!(result.added.is_empty() && result.modified.is_empty() && result.removed.is_empty(), "{result:?}");
-        assert_eq!(handle.file_by_path("keep.rs").unwrap().unwrap(), ::shared::FileRecord { modified_at, ..before });
+        assert_eq!(handle.file_by_path("keep.rs").unwrap().unwrap(), ::shared_model::FileRecord { modified_at, ..before });
         assert_eq!(handle.nodes_by_file("keep.rs").unwrap(), nodes);
         assert_eq!(snapshot(&base), snapshot_before);
         assert_eq!(base.content_revision().unwrap(), revision);

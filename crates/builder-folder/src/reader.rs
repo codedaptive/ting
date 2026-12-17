@@ -1,8 +1,7 @@
 use crate::folder::{lock_path_in, named_folder};
-use host_lock::writer::{
-    is_rebuild_in_progress, is_rebuild_in_progress_at_path, read_index_identity_at_database, read_writer_lock,
-    read_writer_lock_at_path, WriterLockInfo, REBUILD_LOCK_FILE,
-};
+use host_lock_rebuild::{is_rebuild_in_progress, is_rebuild_in_progress_at_path, REBUILD_LOCK_FILE};
+use host_lock_index::read_index_identity_at_database;
+use host_lock_writer::{read_writer_lock, read_writer_lock_at_path, WriterLockInfo};
 use std::path::Path;
 use store_location::database_path_in;
 

@@ -11,9 +11,10 @@ use server_core_allowlist::allowlist::ToolAllowlist;
 use root_api::RepoAnchor;
 use server_core_projects::projects::{OpenProjects, ProjectOpener};
 use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use shared::{FileRecord, Language, Node, NodeKind};
-use store::location::database_path;
-use store::{Store, StoreBatch};
+use shared_model::{FileRecord, Language, Node, NodeKind};
+use store_location::database_path;
+use store_handle::Store;
+use graph_data::StoreBatch;
 use crate::open_indexed_project;
 use crate::test_project::{file_record, node};
 

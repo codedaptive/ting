@@ -4,7 +4,10 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-search = { path = "../search" }
+search-text = { path = "../search-text" }
 tool-explore-session = { path = "../tool-explore-session" }
 tool-support-text = { path = "../tool-support-text" }

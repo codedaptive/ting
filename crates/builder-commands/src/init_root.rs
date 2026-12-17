@@ -4,7 +4,7 @@ use crate::init_wait::{await_init, init_initialized};
 use builder_folder::{index_folder, release_writer_lock_in};
 use builder_holds::{HoldKey, ServiceShared};
 use builder_protocol::{InitAnswer, REBUILD_IN_PROGRESS_MESSAGE};
-use host_lock::writer::WRITER_LOCK_FILE;
+use host_lock_writer::WRITER_LOCK_FILE;
 use index_project::discard_project_index;
 use shared_paths::canonical_path;
 use std::io::ErrorKind;

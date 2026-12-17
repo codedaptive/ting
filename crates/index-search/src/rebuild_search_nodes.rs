@@ -2,7 +2,7 @@
 
 use crate::sink_warning::sink_warning;
 use crate::store_nodes_with::store_nodes_with;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use graph_api::IndexRead;
 
 /// Reads every node from `store` (`store_nodes_with`: file by file in path order, each file's nodes in line order,

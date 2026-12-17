@@ -1,5 +1,5 @@
 use resolve_vbnet::match_vb_path_call;
-use resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use shared_model::Node;
 fn vb(id: &str, kind: NodeKind, name: &str, qn: &str, file: &str, start: u32, end: u32) -> Node {
     let mut n = node(id, kind, name, qn, file, Language::Vbnet, start);

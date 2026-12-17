@@ -8,8 +8,10 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+host-lock-index = { path = "../host-lock-index" }
+host-lock-rebuild = { path = "../host-lock-rebuild" }
+host-lock-writer = { path = "../host-lock-writer" }
 store-location = { path = "../store-location" }
-host-lock = { path = "../host-lock" }
 
 [features]
 test-support = []

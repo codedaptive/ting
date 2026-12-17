@@ -1,6 +1,6 @@
 //! Where a project's writer lock lives.
 
-use ::store::location::index_dir;
+use ::store_location::index_dir;
 use std::path::{Path, PathBuf};
 
 /// The lock in the owner's selected data directory, as the fork's `getWriterPidPath`. Resolvable project

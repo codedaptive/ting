@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use crate::go_promotions::go_promotions;
 use resolve_go_standard::go_method_key;
 use resolve_synthesis_graph::SynthesisGraph;
-use ::shared::{Edge, EdgeKind, Node, Provenance};
+use ::shared_model::{Edge, EdgeKind, Node, Provenance};
 
 /// For each `(struct, unmatched interface methods, budget left)` in `promoted`, a call from each unmatched method to
 /// the method an embedding promotes for it, while the budget lasts. The wiring site is the struct's embedding the

@@ -1,11 +1,11 @@
 
 use serde_json::{json, Value};
 
-use ::shared::EdgeKind;
-use ::shared::Provenance;
+use ::shared_model::EdgeKind;
+use ::shared_model::Provenance;
 use graph_hops::describe_synthesized_hop;
 use graph_hops::SynthesizedHop;
-use shared::Edge;
+use shared_model::Edge;
 use graph_reader::contracts::rows::edge;
 
 const AT: &str = "src/wire.ts:7";

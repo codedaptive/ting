@@ -4,12 +4,21 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+search-text = { path = "../search-text" }
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+shared-text = { path = "../shared-text" }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-arguments = { path = "../tool-support-arguments" }
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-lookup = { path = "../tool-support-lookup" }
+tool-support-state = { path = "../tool-support-state" }
 tool-protocol = { path = "../tool-protocol" }
-graph = { path = "../graph" }
-search = { path = "../search" }
 shared = { path = "../shared" }
-tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 graph-reader = { path = "../graph-reader", features = ["contracts"] }

@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
+host-lock-writer = { path = "../host-lock-writer" }
 index-overlay = { path = "../index-overlay" }
 watch-sync-errors = { path = "../watch-sync-errors" }
 index-data = { path = "../index-data" }
@@ -16,7 +18,6 @@ builder-folder = { path = "../builder-folder" }
 builder-layers = { path = "../builder-layers" }
 builder-protocol = { path = "../builder-protocol" }
 builder-registry = { path = "../builder-registry" }
-host-lock = { path = "../host-lock" }
 serde_json.workspace = true
 shared-paths = { path = "../shared-paths" }
 

@@ -22,8 +22,9 @@ use resolve_framework_api::FrameworkResolver;
 use ::resolve_context_memory::MemoryContext;
 use std::sync::Arc;
 use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, UnresolvedReference};
-use ::store::location::DATABASE_FILENAME;
-use ::store::{Store, StoreBatch};
+use ::store_location::DATABASE_FILENAME;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 /// One synthesis pass, as `::resolve_synthesis_graph::SynthPass::run` holds it.
 pub type PassFn = fn(&dyn SynthesisGraph, &dyn ResolutionContext) -> Vec<Edge>;

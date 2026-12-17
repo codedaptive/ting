@@ -4,7 +4,7 @@ use super::stated_default_export::StatedDefault;
 use super::stated_default_export::stated_default_export;
 use super::unstated_default_guess::unstated_default_guess;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// What `file`'s own `export default` statement declares or names, and nothing for an anonymous default. Only a default
 /// the statement leaves unnamed (`export default memo(Card)`, `new Service()`), or a module with no statement, falls

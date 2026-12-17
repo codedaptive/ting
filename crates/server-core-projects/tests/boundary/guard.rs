@@ -1,6 +1,6 @@
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;
-use ::shared::test_repo::TempDir;
+use ::shared::test_support::TempDir;
 use serde_json::{json, Map, Value};
 use server_core_projects::DiskRoots;
 use project_roots::{resolve_repo_anchor, session_call_guard, MISSING_PROJECT_PATH_TEXT};

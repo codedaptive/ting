@@ -3,7 +3,7 @@
 use cli_install_api::InstallSystem;
 use std::path::PathBuf;
 
-/// The process facts install and uninstall act on. `path` is `$PATH` (for the PATH note), `xdg_state_home` places
+/// The process facts install and uninstall act on. `path` is `$PATH` (for Grok detection and the PATH note), `xdg_state_home` places
 /// the manifest, `current_exe` is the binary being installed, `cwd` is the project for `--location local`, and
 /// `interactive` is whether stdin is a terminal: install shows its picker only then; uninstall never asks and does
 /// not read it. `state_dir_var` is the raw `CCTING_STATE_DIR`, resolved with `xdg_state_home` and `home` as the

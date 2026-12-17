@@ -4,8 +4,8 @@ use crate::rust_actix_routes::rust_actix_routes;
 use crate::rust_attribute_routes::rust_attribute_routes;
 use crate::rust_axum_routes::rust_axum_routes;
 use resolve_framework_api::FrameworkExtractionResult;
-use ::strip_comments::strip_comments::strip_comments_for_regex;
-use ::strip_comments::strip_comments::CommentLang;
+use ::strip_comments_languages::strip_comments_for_regex;
+use ::strip_comments_languages::CommentLang;
 
 pub(crate) fn extract_rust(file: &str, content: &str, updated_at: i64) -> FrameworkExtractionResult {
     if !file.ends_with(".rs") {

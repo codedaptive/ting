@@ -1,5 +1,5 @@
 //! Fork goldens: the fork at e338c283 (its wasm walker, native kernel off; tree-sitter-swift 0.7.4), made as
-//! crates/extract/tests/extract/defer_recipe/README.md describes for the Swift fixtures.
+//! crates/extract-golden/tests/extract/defer_recipe/README.md describes for the Swift fixtures.
 //! `fallback_only_identifies_walker_results` checks the `fallback_only` mark instead, which no golden pins.
 
 use serde_json::Value;
@@ -26,7 +26,7 @@ fn fallback_only_identifies_walker_results() {
 /// Swift comes from e338c283 and the other walkers from 4fdda779.
 #[test]
 fn deferred_files_match_the_forks_walkers_in_emission_order() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract");
     for (name, language) in [
         ("declarations.swift", Language::Swift),
         ("composition.swift", Language::Swift),

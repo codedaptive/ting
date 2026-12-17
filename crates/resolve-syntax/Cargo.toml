@@ -4,8 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
 regex.workspace = true
 resolve-base-model = { path = "../resolve-base-model" }
 serde_json.workspace = true
 shared-model = { path = "../shared-model" }
+
+[dev-dependencies]
+resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }

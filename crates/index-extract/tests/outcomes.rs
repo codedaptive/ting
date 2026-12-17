@@ -15,7 +15,7 @@ fn source_rows() {
     });
     let row = file.record.as_ref().unwrap();
     assert_eq!((row.path.as_str(), row.size, row.modified_at, row.indexed_at), ("a.rs", 4, 9, 15));
-    assert_eq!(row.content_hash, source_model::hash_content("text"));
+    assert_eq!(row.content_hash, source_hash::hash_content("text"));
     assert_eq!(file.references[0].file_path.as_deref(), Some("a.rs"));
     assert_eq!(file.references[0].language, Some(Language::Rust));
     let mut result = index_data::IndexResult::<()>::new(1, 0.0);

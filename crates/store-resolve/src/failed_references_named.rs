@@ -1,8 +1,8 @@
 use persistence_kit::Column;
 use persistence_kit::StoragePredicate;
 use persistence_kit::TypedValue;
-use shared::Node;
-use shared::UnresolvedReference;
+use shared_model::Node;
+use shared_model::UnresolvedReference;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::collections::HashSet;

@@ -20,12 +20,12 @@ pub(super) fn graph_rows(store: &Store) -> (Vec<String>, Vec<String>, Vec<String
     (nodes, edges, references)
 }
 
-pub(super) fn reference_sites(rows: &[(UnresolvedReference, ::shared::Node)]) -> Vec<(String, String, u32, u32)> {
+pub(super) fn reference_sites(rows: &[(UnresolvedReference, ::shared_model::Node)]) -> Vec<(String, String, u32, u32)> {
     rows.iter().map(|(reference, node)|
         (node.file_path.clone(), reference.reference_name.clone(), reference.line, reference.column)).collect()
 }
 
-pub(super) fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
+pub(super) fn files(store: &Store) -> Vec<(String, String, ::shared_model::Language, u64, u32)> {
     let mut rows: Vec<_> = store.all_files().unwrap().into_iter().map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));
     rows

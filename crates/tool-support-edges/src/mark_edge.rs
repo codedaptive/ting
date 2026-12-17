@@ -2,7 +2,7 @@
 
 use crate::{edge_confidence, is_candidate_edge, EdgeMarks, SUSPECT_CONFIDENCE_CUTOFF};
 use serde_json::{Map, Value};
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 
 /// The edge's marks, from the two tests suspects uses (rule 50):
 /// name-only is `is_candidate_edge`; low-confidence is a confidence strictly below `SUSPECT_CONFIDENCE_CUTOFF`, on

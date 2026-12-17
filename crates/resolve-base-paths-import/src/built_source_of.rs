@@ -3,7 +3,7 @@
 use super::built_sources_of::built_sources_of;
 use super::indexed_target::indexed_target;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Language;
+use ::shared_model::Language;
 
 /// The first source `built_sources_of` names that the index holds; `None` when there is none.
 pub fn built_source_of(

@@ -9,7 +9,8 @@ use crate::context::NativeWalker;
 use crate::inheritance::{inheritance_links, vbnet_supertype_links};
 use crate::markup::bare_ref;
 use crate::positions::WalkSource;
-use crate::syntax::{is_dart_type_name, is_js_whitespace, named_children, strip_quotes};
+use shared_text::is_js_whitespace;
+use crate::syntax::{is_dart_type_name, named_children, strip_quotes};
 
 /// Every supertype `node` writes, as references from `owner_id` in source order, positioned on each supertype.
 /// The owner is the caller's choice; this pushes no scope. A Dart extension's `on` type is a dependency, not a

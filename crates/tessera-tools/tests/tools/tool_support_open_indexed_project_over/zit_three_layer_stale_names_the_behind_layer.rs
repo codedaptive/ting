@@ -42,7 +42,7 @@ fn check(middle_behind: bool, json_format: bool) {
     let detail = format!("query not run: the index layer for {folder} is being brought up to date over its base's new revision {revision}");
     let handle = open_indexed_project_over(&top.path, &[middle.path.clone(), base.root().to_path_buf()]).unwrap();
     let call = |args: serde_json::Value| handle.answer(|project| {
-        tool_nav::handlers::callers::handle_callers::handle_callers(project, args.as_object().unwrap(), None)
+        tool_nav_calls::callers::handle_callers::handle_callers(project, args.as_object().unwrap(), None)
     });
     let json_result = call(json!({"symbol":"Target", "format":"json"}));
     assert!(!json_result.is_error, "{}", json_result.content[0].text);

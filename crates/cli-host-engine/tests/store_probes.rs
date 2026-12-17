@@ -5,7 +5,7 @@ mod integration {
     use shared::test_support::TempDir;
     use std::path::Path;
     use store_location::{database_path, database_path_in};
-    use store::Store;
+    use store_handle::Store;
 
     fn index(dir: &Path) {
         std::fs::create_dir_all(dir).unwrap();
@@ -54,7 +54,7 @@ fn workspace_and_index() {
     std::fs::write(temp.join("package.json"), "{}").unwrap();
     let db = store_location::database_path(&temp.join("api"));
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
-    drop(store::Store::open_writer(&db).unwrap());
+    drop(store_handle::Store::open_writer(&db).unwrap());
     let probes = cli_host_engine::StoreProbes { folder: None, home: None };
     cli_hook_api::contracts::probes(&probes, &temp.path);
 }

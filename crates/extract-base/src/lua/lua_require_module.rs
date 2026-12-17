@@ -3,7 +3,7 @@
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
 use crate::syntax::strip_quotes;
-use crate::text::js_trimmed;
+use shared_text::trim_js_whitespace as js_trimmed;
 use std::collections::VecDeque;
 
 /// The module a `require(...)` call loads; None when `call` is not a call of the bare global `require`. A string

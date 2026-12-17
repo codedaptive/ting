@@ -1,7 +1,7 @@
 //! `read_impact_args`: the `format` argument of a `impact` or `callers` call.
 
 use serde_json::{Map, Value};
-use tool_support::handlers::format_refusal;
+use tool_support_arguments::format_refusal;
 
 /// Whether the call asks for JSON: `format` absent, JSON null or `"text"` is text (`false`), `"json"` is JSON
 /// (`true`). Any other string or value is refused with `format_refusal`.

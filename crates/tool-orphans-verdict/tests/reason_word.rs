@@ -1,5 +1,5 @@
 use tool_orphans_verdict::reason_word;
-use ::extract::InlineReason;
+use ::extract_inline_facts::InlineReason;
 
 #[test]
 fn zut_reason_word() {

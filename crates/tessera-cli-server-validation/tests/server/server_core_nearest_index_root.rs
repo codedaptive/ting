@@ -2,8 +2,8 @@ use server_core_projects::DiskRoots;
 use ::project_roots::{nearest_index_root, nearest_index_root_in};
 use ::shared::test_support::TempDir;
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::{database_path, database_path_in};
-use ::store::Store;
+use ::store_location::{database_path, database_path_in};
+use ::store_handle::Store;
 use std::path::{Path, PathBuf};
 
 fn index(root: &Path) {

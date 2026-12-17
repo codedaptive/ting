@@ -16,7 +16,7 @@ use crate::erlang_support::extract_erlang;
 
 /// The fixture `fixtures/erlang/<fixture>`, extracted as the module `path`, compared in full with its golden.
 fn assert_matches_golden(fixture: &str, path: &str) {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../extract-golden/tests/extract");
     let source = std::fs::read_to_string(root.join("fixtures/erlang").join(fixture)).expect("fixture");
     let result = extract_erlang(path, &source);
     let golden_text = std::fs::read_to_string(root.join("golden/erlang").join(format!("{fixture}.json"))).expect("golden");

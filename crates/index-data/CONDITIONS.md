@@ -28,10 +28,6 @@
 - A cancelled sync preserves flags, ordered paths, counts and warnings → tests/values.rs::sync
 - A sync embeds the same build wire format for extraction → tests/values.rs::sync
 
-## FunctionFacts
-- The body and returned call site round trip with their version → tests/values.rs::structural_facts_version
-- An unversioned record cannot decode as current → tests/values.rs::structural_facts_version
-
 ## IndexResult::new
 
 - IndexResult::new preserves zero, ordinary and maximum discovery counts and their scan times → tests/initial.rs::times_and_initial_counts

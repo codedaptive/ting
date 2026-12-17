@@ -3,8 +3,8 @@
 
 use super::{assert_call, assert_unresolved, calls_at, indexed, node};
 use ::shared_model::NodeKind;
-use ::store::location::database_path;
-use ::store::Store;
+use ::store_location::database_path;
+use ::store_handle::Store;
 
 const SUFFIX_FILES: [(&str, &str); 2] = [
     (

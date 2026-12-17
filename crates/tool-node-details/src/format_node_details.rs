@@ -1,10 +1,10 @@
 //! `format_node_details`: the head of one symbol's `node` section.
 
-use ::shared::Node;
-use ::tool_support::handlers::symbols::line_suffix;
-use ::search::search::js_length;
+use ::shared_model::Node;
+use ::tool_support_symbols::line_suffix;
+use ::search_text::js_length;
 
-use ::tool_support::text::number_source_lines;
+use ::tool_support_text::number_source_lines;
 
 /// The fork's `formatNodeDetails`: `**<name>** (<kind>)`, a blank line, `**Location:** <path>:<line>`, the
 /// signature when there is one, the docstring when it is under 200 UTF-16 units; then the container's `outline`

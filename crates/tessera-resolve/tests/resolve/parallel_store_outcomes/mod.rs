@@ -13,10 +13,10 @@ use ::resolve_store_driver::{resolve_store_references_with_progress, ParallelRes
 use ::resolve_store_results::StoreResolution;
 use ::resolve_base_resolver::JsImportResolver;
 use ::resolve_base_store::StoreContext;
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use crate::support::TempStore;
 use ::shared_model::{EdgeKind, Language, NodeKind, UnresolvedReference};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 use rusqlite::{types::Value, Connection};
 
 fn reference(from: &str, name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
@@ -179,7 +179,7 @@ fn inheritance(label: &str, copies: usize, probe: bool) -> TempStore {
     let path = "chain.rs";
     let text = "struct Base;\nimpl Base { fn inherited(&self) {} }\nstruct Tool;\nimpl Tool { fn new() -> Tool { Tool } }\nfn caller() {}\n";
     t.write(path, text);
-    let found = ::extract::extract_file(path, text, Language::Rust).unwrap();
+    let found = ::extract_base::kernel_parse::extract_file(path, text, Language::Rust).unwrap();
     let id = |name: &str| {
         found
             .nodes

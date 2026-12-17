@@ -3,8 +3,9 @@
 
 use resolve_base_resolver::JsImportResolver;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
+use ::shared_model::{EdgeKind, Language, NodeKind, ReferenceKind};
 
 /// A context of the given indexed files; each gets a file node whose id is its path, except a `!`-prefixed one.
 fn project(files: &[&str]) -> MemoryContext {

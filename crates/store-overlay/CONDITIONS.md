@@ -37,3 +37,36 @@ The [graph contracts](../graph-api/CONDITIONS.md) cover the graph methods.
 - finish_index_job_removing removes local keys on success → tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
 - read_one_state returns top-first identities and local write counts → tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
 - clear_overlay_removing rejects reserved keys without losing the pin → tests/stack/state.rs::overlay_job_and_snapshot_belong_to_the_top_layer
+
+## Graph contracts
+- The layered handle satisfies NodeReads through graph-api → tests/contract.rs::node_reads
+- The layered handle satisfies EdgeReads through graph-api → tests/contract.rs::edge_reads
+- The layered handle satisfies EdgeWrites through graph-api → tests/contract.rs::edge_writes
+- The layered handle satisfies FileReads through graph-api → tests/contract.rs::file_reads
+- The layered handle satisfies FileWrites through graph-api → tests/contract.rs::file_writes
+- The layered handle satisfies CatalogReads through graph-api → tests/contract.rs::catalog_reads
+- The layered handle satisfies CountReads through graph-api → tests/contract.rs::count_reads
+- The layered handle satisfies ReferenceReads through graph-api → tests/contract.rs::reference_reads
+- The layered handle satisfies ReferenceWrites through graph-api → tests/contract.rs::reference_writes
+- The layered handle satisfies FailedReferencesBase through graph-api → tests/contract.rs::failed_references_base
+- The layered handle satisfies IndexLayer through graph-api → tests/contract.rs::index_layer
+- The layered handle satisfies LayerDepth through graph-api → tests/contract.rs::layer_depth
+- The layered handle satisfies LayerStamps through graph-api → tests/contract.rs::layer_stamps
+- The layered handle satisfies LayeredRowIds through graph-api → tests/contract.rs::layered_row_ids
+- The layered handle satisfies FailedParseCountAt through graph-api → tests/contract.rs::failed_parse_count_at
+- The layered handle satisfies SyncReads through graph-api → tests/contract.rs::sync_reads
+- The layered handle satisfies MetadataWrites through graph-api → tests/contract.rs::metadata_writes
+- The layered handle satisfies SynthesisWrites through graph-api → tests/contract.rs::synthesis_writes
+- The layered handle satisfies SegmentVocabReads through graph-api → tests/contract.rs::segment_vocab_reads
+- The layered handle satisfies StatsReads through graph-api → tests/contract.rs::stats_reads
+- The layered handle satisfies TopLevelSignatureNodes through graph-api → tests/contract.rs::top_level_signature_nodes
+- The layered handle satisfies TopLevelSignatureReads through graph-api → tests/contract.rs::top_level_signature_reads
+- The layered handle satisfies OverlayBase, IndexRead and IndexWrite through graph-api → tests/contract.rs::overlay_base
+- The layered handle supports a shared IndexRead object → tests/contract.rs::index_read
+
+## SQLite errors
+- An overlay reader satisfies the read-only graph contract → tests/errors.rs::read_only_overlay
+- Direct writes to an overlay pin return ReservedPin → tests/errors.rs::reserved_and_stale_pin
+- An unpinned layer reports StaleLayer with its identity → tests/errors.rs::reserved_and_stale_pin
+
+- The merged handle exposes the stale overlay and raw base states → tests/contract.rs::stale_stack

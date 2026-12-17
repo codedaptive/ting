@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::{Child, Command};
 
-use host_lock::writer::writer_pid_path;
+use host_lock_index::writer_pid_path;
 
 /// A live child, killed when dropped: a pid that `is_process_alive` answers true for and that is not this process.
 pub struct LiveHolder(Child);

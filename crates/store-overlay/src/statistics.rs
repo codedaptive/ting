@@ -2,7 +2,7 @@
 
 use crate::LayeredStore;
 use graph_api::StatsReads;
-use graph_data::node_search_tokens;
+use fts_tokens::node_search_tokens;
 use graph_data::GraphError;
 use graph_data::SearchTotals;
 use std::collections::BTreeMap;

@@ -3,7 +3,7 @@
 use resolve_chunk_queue::ToWorker;
 use resolve_resolver_pool::{FromWorker, ResolverPool};
 use resolve_store_results::ChunkOut;
-use shared::{Edge, EdgeKind};
+use shared_model::{Edge, EdgeKind};
 use std::sync::{mpsc, Mutex};
 use std::time::Duration;
 

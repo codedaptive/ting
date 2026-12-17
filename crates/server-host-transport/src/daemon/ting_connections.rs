@@ -1,7 +1,8 @@
 //! Ting's side of every local connection to its server.
 
 use super::forward_client_lines::forward_client_lines;
-use super::{parse_client_hello_line, session_for_peers, ClientPeers};
+use server_host_proxy::daemon::{parse_client_hello_line, ClientPeers};
+use super::session_for_peers;
 use crate::engine::Engine;
 use crate::local_ipc::LocalStream;
 use crate::maintenance::wall_clock_ms;

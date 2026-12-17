@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 use server_host_hook::hook::run_worktree_hook;
-use shared::test_repo::{add_worktree, init_repo, TempDir};
+use shared::{test_repo::{add_worktree, init_repo}, test_support::TempDir};
 use std::io::Cursor;
 
 #[test]

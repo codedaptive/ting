@@ -6,7 +6,8 @@ use std::path::PathBuf;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::shared::{test_support::TempDir, Edge, EdgeKind, Node, NodeKind};
+use ::shared::test_support::TempDir;
+use ::shared_model::{Edge, EdgeKind, Node, NodeKind};
 use ::store_handle::Store;
 
 pub(super) struct Indexed {

@@ -2,7 +2,7 @@
 
 use crate::sink_warning::sink_warning;
 use crate::stamp_search::stamp_search;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use graph_api::IndexRead;
 
 /// After a rebuild of `search` (which clears its stamp), or after a fold's sync (`fold_in`): `begin`, `stamp_search` with `store`'s content revision,

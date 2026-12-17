@@ -1,4 +1,4 @@
-use ::shared::{Language, NodeKind, Visibility};
+use ::shared_model::{Language, NodeKind, Visibility};
 
 use tool_support_completeness::*;
 

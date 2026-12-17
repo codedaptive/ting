@@ -7,20 +7,21 @@ use std::rc::Rc;
 
 /// Each call is one line in `calls`: `pick <port_file>`, `stop <state_dir>`, or `<program> <args joined by spaces>`.
 /// A `stop` or `run` call whose line is in `fails` returns Err("failed"); otherwise `pick_http_port` returns `port`,
-/// `stop_server` returns `running`, and `run` returns "501\n" for `id -u` and empty stdout for anything else. Clones share `calls`, so a test keeps one to read them.
+/// `stop_server` returns `running`, and `run` returns "501\n" for `id -u` and models Grok MCP entries by name. Clones share `calls`, so a test keeps one to read them.
 #[derive(Clone)]
 pub struct FakeInstallSystem {
     pub calls: Rc<RefCell<Vec<String>>>,
     pub port: u16,
     ports: Rc<RefCell<std::collections::HashMap<PathBuf, u16>>>,
     pub running: Option<u32>,
+    grok: Rc<RefCell<std::collections::BTreeMap<String, String>>>,
     pub fails: Vec<String>,
 }
 
 impl FakeInstallSystem {
     /// Start with no running server and an empty operation log.
     pub fn new() -> FakeInstallSystem {
-        FakeInstallSystem { calls: Rc::default(), port: 47123, ports: Rc::default(), running: None, fails: Vec::new() }
+        FakeInstallSystem { grok: Rc::default(), calls: Rc::default(), port: 47123, ports: Rc::default(), running: None, fails: Vec::new() }
     }
 
     /// The calls made so far, in order.
@@ -51,6 +52,19 @@ impl InstallSystem for FakeInstallSystem {
             return Err("failed".to_owned());
         }
         match program {
+            "grok" => match args {
+                ["mcp", "list"] => Ok(self.grok.borrow().iter()
+                    .map(|(name, command)| format!("{name}: {command}\n")).collect()),
+                ["mcp", "add", name, "--", command @ ..] if !command.is_empty() => {
+                    self.grok.borrow_mut().insert(name.to_string(), command.join(" "));
+                    Ok(String::new())
+                }
+                ["mcp", "remove", name] => {
+                    self.grok.borrow_mut().remove(*name);
+                    Ok(String::new())
+                }
+                _ => Err(format!("invalid grok command: {line}")),
+            },
             "echo" => Ok(format!("{}\n", args.join(" "))),
             "false" => Err(format!("{line}: exit status 1")),
             "id" if args == ["-u"] => Ok("501\n".into()),

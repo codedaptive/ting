@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use shared::EdgeKind;
+use shared_model::EdgeKind;
 use tool_support_edges::mark_edge;
 
 #[test]

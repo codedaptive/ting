@@ -1,7 +1,7 @@
 use super::MemorySource;
 use source_api::{SourceDiscovery, SourceIgnore, SourceLanguage, SourceRepositories};
 use source_data::ScanSkipStats;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 use source_model::{
     defaults_only_ignore, has_git_or_index_part, ignore_lines, optional_rules, relative_path, tally_skip,
 };

@@ -1,7 +1,7 @@
 //! `route_name_in_expression`: the route a `{ name: 'login' }` destination names (fork
 //! frameworks/vue-router.ts:312-319).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 use resolve_framework_href::read_string_at;
 use regex::Regex;
 use std::sync::LazyLock;

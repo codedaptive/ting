@@ -5,7 +5,7 @@ use ::index_overlay::sync_base;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ::index_status::INDEX_STATE_KEY;
 use ccvcslib::{GitVcs, Vcs};
 use graph_data::DEFAULT_INDEX_DIR;
@@ -69,7 +69,7 @@ fn assert_cold(root: &Path, store: &Store, vcs: &GitVcs) {
 
 /// Each file record without `modified_at`: the seed copies the sibling's rows, and a fold does not read the files it
 /// leaves, so their stored times stay the sibling checkout's.
-fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
+fn files(store: &Store) -> Vec<(String, String, ::shared_model::Language, u64, u32)> {
     let mut rows: Vec<_> = store.all_files().unwrap().into_iter().map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));
     rows

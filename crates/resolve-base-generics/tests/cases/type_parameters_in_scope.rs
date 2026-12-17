@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use resolve_base_generics::TypeParameterMemo;
 use resolve_base_generics::type_parameters_in_scope;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::node;
-use ::shared::{Language, Node, NodeKind};
+use shared_model::fixtures::node;
+use ::shared_model::{Language, Node, NodeKind};
 
 const CSHARP: &str = "namespace N
 {

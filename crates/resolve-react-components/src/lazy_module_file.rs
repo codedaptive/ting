@@ -3,7 +3,7 @@
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_paths_import::resolve_import_path;
 use ::resolve_base_config::ProjectConfig;
-use ::shared::Language;
+use ::shared_model::Language;
 
 use resolve_react_bindings::script_language;
 

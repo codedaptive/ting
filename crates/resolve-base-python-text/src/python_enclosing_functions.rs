@@ -2,7 +2,7 @@
 
 use resolve_base_model::context::ResolutionContext;
 use resolve_base_model::types::UnresolvedRef;
-use ::shared::{Node, NodeKind};
+use ::shared_model::{Node, NodeKind};
 
 /// The function and method nodes of `r`'s file whose lines hold `r.line` (`start_line <= r.line <= end_line`),
 /// sorted by start line, the latest first, so the innermost comes first (fork name-matcher.ts:699-701 in

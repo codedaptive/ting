@@ -4,13 +4,20 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+graph-hops = { path = "../graph-hops" }
+graph-sites = { path = "../graph-sites" }
+graph-traversal = { path = "../graph-traversal" }
+search-text = { path = "../search-text" }
+shared-model = { path = "../shared-model" }
+tool-support-lookup = { path = "../tool-support-lookup" }
+tool-support-symbols = { path = "../tool-support-symbols" }
+tool-support-text = { path = "../tool-support-text" }
 tool-protocol = { path = "../tool-protocol" }
-graph = { path = "../graph" }
-search = { path = "../search" }
-shared = { path = "../shared" }
 tool-node-file = { path = "../tool-node-file" }
-tool-support = { path = "../tool-support" }
 
 [dev-dependencies]
 project-fake = { path = "../project-fake" }

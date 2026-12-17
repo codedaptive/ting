@@ -1,9 +1,9 @@
 use crate::Store;
 use graph_api::ReferenceReads;
 use graph_api::SyncReads;
-use shared::Node;
-use shared::ReferenceKind;
-use shared::UnresolvedReference;
+use shared_model::Node;
+use shared_model::ReferenceKind;
+use shared_model::UnresolvedReference;
 use store_kit::StoreError;
 
 impl Store {

@@ -1,4 +1,4 @@
-use ::tool_orphans::parse::{parse_rust, Decl};
+use ::tool_orphans_parse::{parse_rust, Decl};
 
 fn rit_rust_decl_uses_zero_based_row_and_utf8_byte_column() {
     let parsed = parse_rust("\n/* é */ #[test] fn located() {}\n").unwrap();

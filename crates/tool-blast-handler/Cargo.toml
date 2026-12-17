@@ -10,7 +10,6 @@ kind = "logic"
 [dependencies]
 graph-data = { path = "../graph-data" }
 blast-store-api = { path = "../blast-store-api" }
-graph-api = { path = "../graph-api" }
 tool-support-answers = { path = "../tool-support-answers" }
 tool-support-arguments = { path = "../tool-support-arguments" }
 tool-support-checkpoint = { path = "../tool-support-checkpoint" }

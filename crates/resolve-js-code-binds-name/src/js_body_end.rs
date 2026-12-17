@@ -1,7 +1,7 @@
 //! `js_body_end`: where an arrow's or a `for` statement's body ends (4fdda779 name-matcher.ts:13856-13901).
 
 use crate::js_block_end::js_block_end;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// JS_OPERAND_END (`:13856`): a byte that ends an operand.
 fn ends_operand(b: Option<&u8>) -> bool {

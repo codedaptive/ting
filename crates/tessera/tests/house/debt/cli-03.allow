@@ -1,0 +1,11 @@
+logic cli-routes normal logic cli-support-server | src/run_project.rs uses ServeEnv from a separate logic crate.
+logic cli-support-requests normal logic tool-support-arguments | src/open_failure_reason.rs uses OPEN_FAILURE_GUIDANCE from a separate logic crate.
+logic cli-support-requests normal logic tool-support-folder | src/write_partial_index_sign.rs uses PARTIAL_INDEX_SIGN from a separate logic crate.
+logic cli-support-server normal logic cli-support-requests | src/serve_env_state_dir.rs uses command_state_dir from a separate logic crate.
+logic cli-support-server normal logic project-roots | src/resolve_project_path.rs uses nearest_index_root from a separate logic crate.
+logic cli-support-server normal logic server-core-allowlist | src/serve_env_from_process.rs uses allowlist from a separate logic crate.
+logic cli-support-server normal logic server-core-wire | src/serve_env_from_process.rs uses serve_env from a separate logic crate.
+pure cli-botlink-args normal pure shared | src/botlink_argv.rs uses PROGRAM_NAME through the shared facade.
+pure cli-host-project-args normal pure shared | src/project_help.rs uses PROGRAM_NAME through the shared facade.
+pure cli-host-text normal pure shared-text | src/strip_system_reminders.rs uses shared_text::trim_js_whitespace directly.
+pure cli-support-help normal pure shared | src/command_help_row.rs uses PROGRAM_NAME through the shared facade.

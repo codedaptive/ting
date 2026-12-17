@@ -4,11 +4,59 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "program"
+
 [features]
 # The two 20,000-node release measurements are opt-in.
 measurements = []
 
 [dev-dependencies]
+search-sink-api = { path = "../search-sink-api" }
+shared-model = { path = "../shared-model" }
+source-hash = { path = "../source-hash" }
+graph-api = { path = "../graph-api" }
+server-core-allowlist = { path = "../server-core-allowlist" }
+server-core-projects = { path = "../server-core-projects" }
+shared-text = { path = "../shared-text" }
+store-handle = { path = "../store-handle" }
+store-kit = { path = "../store-kit" }
+store-location = { path = "../store-location" }
+store-overlay = { path = "../store-overlay" }
+tool-blast-handler = { path = "../tool-blast-handler" }
+tool-blast-radius = { path = "../tool-blast-radius" }
+tool-explore-controller = { path = "../tool-explore-controller" }
+tool-explore-dedup = { path = "../tool-explore-dedup" }
+tool-explore-registry = { path = "../tool-explore-registry" }
+tool-explore-retrieval = { path = "../tool-explore-retrieval" }
+tool-explore-session = { path = "../tool-explore-session" }
+tool-grep-index = { path = "../tool-grep-index" }
+tool-nav-calls = { path = "../tool-nav-calls" }
+tool-nav-files = { path = "../tool-nav-files" }
+tool-nav-impact = { path = "../tool-nav-impact" }
+tool-nav-search = { path = "../tool-nav-search" }
+tool-node-details = { path = "../tool-node-details" }
+tool-node-file = { path = "../tool-node-file" }
+tool-node-handler = { path = "../tool-node-handler" }
+tool-orphans-freshness = { path = "../tool-orphans-freshness" }
+tool-orphans-inline-check = { path = "../tool-orphans-inline-check" }
+tool-orphans-model = { path = "../tool-orphans-model" }
+tool-orphans-orphaned-by = { path = "../tool-orphans-orphaned-by" }
+tool-orphans-parse = { path = "../tool-orphans-parse" }
+tool-orphans-reachable = { path = "../tool-orphans-reachable" }
+tool-orphans-references = { path = "../tool-orphans-references" }
+tool-status-report = { path = "../tool-status-report", features = ["test-support"] }
+tool-support-answers = { path = "../tool-support-answers" }
+tool-support-checkpoint = { path = "../tool-support-checkpoint" }
+tool-support-diff = { path = "../tool-support-diff" }
+tool-support-edges = { path = "../tool-support-edges" }
+tool-support-focus = { path = "../tool-support-focus" }
+tool-support-folder = { path = "../tool-support-folder" }
+tool-support-lookup = { path = "../tool-support-lookup" }
+tool-support-registry = { path = "../tool-support-registry" }
+tool-support-revision = { path = "../tool-support-revision" }
+tool-support-savings = { path = "../tool-support-savings" }
+tool-support-symbols = { path = "../tool-support-symbols" }
 search-corpus-api = { path = "../search-corpus-api" }
 graph-reader = { path = "../graph-reader", features = ["contracts"] }
 blast-store-api = { path = "../blast-store-api" }
@@ -51,19 +99,8 @@ search-reader = { path = "../search-reader" }
 search-sidecar = { path = "../search-sidecar" }
 search-text = { path = "../search-text" }
 search-writer = { path = "../search-writer" }
-server-core = { path = "../server-core" }
 server-host-session = { path = "../server-host-session" }
 shared = { path = "../shared" }
-store = { path = "../store" }
-tool-blast = { path = "../tool-blast" }
-tool-explore = { path = "../tool-explore" }
-tool-grep = { path = "../tool-grep" }
-tool-nav = { path = "../tool-nav" }
-tool-node = { path = "../tool-node" }
-tool-orphans = { path = "../tool-orphans" }
-tool-status = { path = "../tool-status", features = ["test-support"] }
-tool-support = { path = "../tool-support" }
 source-data = { path = "../source-data" }
 source-files = { path = "../source-files" }
 source-files-limits = { path = "../source-files-limits" }
-source-model = { path = "../source-model" }

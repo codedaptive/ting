@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use source_api::SourceSettings;
-use ::source_data::ScanConfig;
+use ::shared_model::ScanConfig;
 
 /// Takes one owned snapshot for this operation. Explicit settings replace the project's settings, even when
 /// empty; only an absent override loads `root`'s configuration. Watcher sources call this again on scope rebuilds.

@@ -1,6 +1,6 @@
 //! The session of one connection.
 
-use super::ClientPeers;
+use server_host_proxy::daemon::ClientPeers;
 use ::server_core_allowlist::allowlist::ToolAllowlist;
 use tool_protocol::Projects;
 use ::project_roots::resolve_repo_anchor;

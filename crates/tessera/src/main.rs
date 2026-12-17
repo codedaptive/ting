@@ -4,10 +4,11 @@ fn main() {
     std::process::exit(cli_dispatch::run(
         std::env::args().skip(1).collect(),
         &cli_dispatch::Host {
-            parent_pid: server_host_proxy::proxy::current_parent_pid,
+            parent_pid: ccsrv_relay::current_parent_pid,
             hook: cli_host_server::worktree_hook_command,
             builder: cli_host_server::builder_command,
             daemon: cli_host_server::daemon_command,
+            savings: server_savings::read_estimates,
             botlink: cli_botlink_transport::botlink_command,
             maintenance: cli_index_maintenance::index_maintenance_command,
             serve: |args, cwd, env, interactive, input, output, errors| {

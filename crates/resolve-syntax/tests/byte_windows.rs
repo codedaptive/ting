@@ -16,3 +16,20 @@ fn byte_classes_accept_a_window_cut_inside_a_character() {
     assert_eq!(inner.as_bytes(), b"K\xC3,V");
     assert!(!regex.is_match(b"Map<K=V>"));
 }
+
+#[test]
+fn qualified_calls_refer_to_the_type_at_the_call_site() {
+    use resolve_base_model::test_support::uref;
+    use shared_model::{EdgeKind, Language, Provenance, ReferenceKind};
+    for (line, target) in [(0, ""), (42, "owner"), (u32::MAX, "α")] {
+        let call = uref("caller", "f", ReferenceKind::Edge(EdgeKind::Calls), "a.ts", Language::Typescript, line);
+        let edge = resolve_syntax::type_reference_edge(&call, target);
+        assert_eq!((edge.source.as_str(), edge.target.as_str()), ("caller", target));
+        assert_eq!((edge.line, edge.column), (Some(line), Some(call.column)));
+        assert_eq!(edge.kind, EdgeKind::References);
+        assert_eq!(edge.provenance, Some(Provenance::Heuristic));
+        let metadata = edge.metadata.unwrap();
+        assert_eq!(metadata["resolvedBy"], "type-qualified-call");
+        assert_eq!(metadata["confidence"], 0.8);
+    }
+}

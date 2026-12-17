@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
 watcher-worker = { path = "../watcher-worker" }
 notify.workspace = true
@@ -13,5 +16,6 @@ watcher-policy = { path = "../watcher-policy" }
 source-model = { path = "../source-model" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model" }
 shared = { path = "../shared", features = ["test-support"] }
 source-data = { path = "../source-data" }

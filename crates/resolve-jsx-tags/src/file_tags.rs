@@ -4,7 +4,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use ::shared::{Language, Node};
+use ::shared_model::{Language, Node};
 
 use resolve_jsx_files::JsxFile;
 use crate::line_owners::LineOwners;

@@ -1,6 +1,7 @@
 //! Symbol-shaped explore tokens in query order, capped independently of context's lexical terms.
 use regex::Regex;
-use search_text::{is_js_whitespace, js_length};
+use shared_text::is_js_whitespace;
+use search_text::js_length;
 pub fn explore_query_tokens(query: &str) -> Result<Vec<String>, String> {
     let ext=Regex::new(r"(?i)\.(?:java|kt|kts|ts|tsx|js|jsx|mjs|cjs|cs|py|go|rb|php|swift|rs|cpp|cc|cxx|c|h|hpp|scala|lua|dart|vue|svelte|astro|erl|hrl)$").map_err(|e|e.to_string())?;
     let symbol =

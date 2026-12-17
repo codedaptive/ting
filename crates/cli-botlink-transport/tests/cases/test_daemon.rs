@@ -1,7 +1,7 @@
 //! Test-only: a machine server of this release in the test process, serving two fake tools.
 
 use ::server_host_daemon::daemon::Daemon;
-use ::server_host_proxy::daemon::ServerPaths;
+use ::ccsrv_daemon::ServerPaths;
 use ::server_host_session::engine::Engine;
 use project_fake::open_fake_project;
 use ::server_core_projects::projects::OpenProjects;

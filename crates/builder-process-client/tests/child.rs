@@ -4,7 +4,7 @@ use peer::options;
 
 use builder_process_client::BuilderClient;
 use builder_protocol::{EnsureOutcome, InitAnswer, SeedOutcome};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::{
     sync::{mpsc, Arc},
     time::Duration,

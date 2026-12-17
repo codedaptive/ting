@@ -8,6 +8,8 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
+host-lock-writer = { path = "../host-lock-writer" }
 index-sync = { path = "../index-sync" }
 index-types = { path = "../index-types" }
 search-writer = { path = "../search-writer" }
@@ -22,7 +24,6 @@ watcher-scope = { path = "../watcher-scope" }
 builder-folder = { path = "../builder-folder" }
 builder-protocol = { path = "../builder-protocol" }
 builder-queue = { path = "../builder-queue" }
-host-lock = { path = "../host-lock" }
 serde_json.workspace = true
 shared-paths = { path = "../shared-paths" }
 

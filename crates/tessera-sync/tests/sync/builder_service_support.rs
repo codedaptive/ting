@@ -19,9 +19,9 @@ use ::builder_holds::BuilderServiceOptions;
 use ::builder_holds::BuilderTimings;
 use ::builder_protocol::BuilderToServer;
 use ::builder_queue::SystemClock;
-use ::watcher::WatchOptions;
-use ::watcher::WatchProbe;
-use ::watch_sync::WatchSyncOptions;
+use ::watcher_policy::WatchOptions;
+use ::watcher_policy::WatchProbe;
+use ::watch_sync_hooks::WatchSyncOptions;
 
 /// Hang guard for real job events, file events and replies under machine load, not a bound under test.
 pub const EVENT_HANG_GUARD: Duration = Duration::from_secs(600);

@@ -8,7 +8,7 @@ use resolve_base_model::context::ResolutionContext;
 
 use crate::go_package_dir::go_package_dir;
 use crate::go_package_types::go_package_types;
-use resolve_base_text::is_word_byte;
+use shared_text::is_word_byte;
 use crate::go_packages::GoPackages;
 
 // `type Name` anywhere on a line, not as a member (`x.type`); a compile error yields no names.

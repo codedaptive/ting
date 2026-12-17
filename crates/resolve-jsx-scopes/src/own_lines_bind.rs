@@ -1,7 +1,7 @@
 //! `own_lines_bind`: whether the lines a file or a top-level value owns declare a name (4fdda779
 //! callback-synthesizer.ts:2276-2284).
 
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 use resolve_jsx_syntax::occurrences;
 

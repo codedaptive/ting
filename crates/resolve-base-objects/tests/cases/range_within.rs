@@ -1,10 +1,10 @@
 //! `range_within`: lines first, then columns on a shared first or last line.
 
 use resolve_base_objects::range_within;
-use resolve_base_model::test_support::node;
-use ::shared::Language;
-use ::shared::Node;
-use ::shared::NodeKind;
+use shared_model::fixtures::node;
+use ::shared_model::Language;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 
 fn span((start_line, start_column): (u32, u32), (end_line, end_column): (u32, u32)) -> Node {
     let mut n = node("n", NodeKind::Function, "n", "n", "a.js", Language::Javascript, start_line);

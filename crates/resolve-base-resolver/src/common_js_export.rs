@@ -10,8 +10,8 @@ use super::js_import_resolver::JsImportResolver;
 use resolve_base_exports::module_bindings_first;
 use resolve_base_exports::nodes_in_file_named;
 use resolve_base_model::context::ResolutionContext;
-use ::shared::Language;
-use ::shared::Node;
+use ::shared_model::Language;
+use ::shared_model::Node;
 
 impl JsImportResolver {
     /// What `module.exports = ...` in `file` gives `want`. `= require('./lib/express')` hands the module over: the

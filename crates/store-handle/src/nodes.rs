@@ -3,9 +3,9 @@ use graph_api::NodeReads;
 use graph_api::SyncReads;
 use graph_api::{TopLevelSignatureNodes, TopLevelSignatureReads};
 use graph_data::GraphError;
-use shared::Language;
-use shared::Node;
-use shared::NodeKind;
+use shared_model::Language;
+use shared_model::Node;
+use shared_model::NodeKind;
 use store_kit::StoreError;
 
 impl Store {

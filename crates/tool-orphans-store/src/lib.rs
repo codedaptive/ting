@@ -1,6 +1,5 @@
 //! The `OrphansStore` over the index's read traits (fork store.ts `storeOn`).
 
-mod as_strs;
 mod failed_refs_over;
 mod incoming_uses_over;
 mod orphan_node;

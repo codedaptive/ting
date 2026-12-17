@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use resolve_cpp_syntax::JS_SPACE_CLASS;
-use resolve_syntax::is_js_space;
+use shared_text::is_js_whitespace as is_js_space;
 
 /// `!defined(X)` or `!defined X` (fork cpp-macro-visibility.ts:238, JavaScript's `\s` and ASCII `\w`).
 static NOT_DEFINED: LazyLock<Option<Regex>> = LazyLock::new(|| {

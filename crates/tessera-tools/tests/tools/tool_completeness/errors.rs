@@ -20,14 +20,14 @@ pub(super) fn fallback_read(tool: &str, parse_failed: bool, line: &str) {
 
 pub(super) fn zit_node_bearing_uncoded_error_is_not_missing() {
     let repo = IndexedRepo::new("completeness-uncoded", &[("src/lib.rs", "pub fn target() {}\n")]);
-    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    let store = ::store_handle::Store::open_writer(&::store_location::database_path(repo.root())).unwrap();
     let mut file = store.file_by_path("src/lib.rs").unwrap().unwrap();
     assert!(file.node_count > 0);
-    file.errors = Some(vec![::shared::ExtractionError {
+    file.errors = Some(vec![::shared_model::ExtractionError {
         message: "other error".into(), file_path: Some("src/lib.rs".into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: None,
+        line: None, column: None, severity: ::shared_model::Severity::Error, code: None,
     }]);
-    store.write_batch(&::store::StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    store.write_batch(&::graph_data::StoreBatch { files: &[file], ..Default::default() }).unwrap();
     let result = handle_callers(&repo.project(), json!({"symbol":"target"}).as_object().unwrap(), None);
     assert!(!result.is_error, "{:?}", result.content);
     assert!(result.content[0].text.ends_with("\n\nComplete.\nIndex: no revision write 1"), "{}", result.content[0].text);
@@ -43,11 +43,11 @@ pub(super) fn tool_completeness_zero_node_parse_error_warning_is_not_indexed() {
     repo.commit("add symbol");
     repo.index();
     // The fixture starts a job it never finishes, so the answer reads incomplete-index.
-    ::store::Store::open_writer(&::store::location::database_path(&repo.root)).unwrap().begin_index_job(1_700_000_000_000).unwrap();
+    ::store_handle::Store::open_writer(&::store_location::database_path(&repo.root)).unwrap().begin_index_job(1_700_000_000_000).unwrap();
     let project = repo.project();
     let broken = project.graph().store().file_by_path("src/broken.rs").unwrap().unwrap();
     let errors = broken.errors.unwrap();
-    assert!(!errors.is_empty() && errors.iter().all(|e| e.severity == ::shared::Severity::Warning), "{errors:?}");
+    assert!(!errors.is_empty() && errors.iter().all(|e| e.severity == ::shared_model::Severity::Warning), "{errors:?}");
     assert!(errors.iter().any(|e| e.code.as_deref() == Some("parse_error")), "{errors:?}");
     let mut failures = Vec::new();
     for (label, result) in [

@@ -1,7 +1,7 @@
 //! `format_suspects`: the text report (fork `formatSuspects`).
 
 use super::Suspect;
-use shared::js_number_string;
+use shared_text::js_number_string;
 
 /// A header line, one rank line per target and its listed edges indented, joined by `\n` with no trailing newline.
 /// An empty flag list prints as an empty field; a missing line prints `?`, a missing reference name `-`, and the

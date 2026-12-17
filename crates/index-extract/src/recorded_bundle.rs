@@ -2,7 +2,7 @@
 
 use crate::file_bundle::FileBundle;
 use crate::file_outcome::FileOutcome;
-use extract_base_records::build_file_record;
+use crate::build_file_record::build_file_record;
 use ::source_data::SourceStat;
 use shared_model::{ExtractionResult, Language};
 

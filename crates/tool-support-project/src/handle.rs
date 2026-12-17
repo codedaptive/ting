@@ -3,7 +3,7 @@ use crate::IndexStat;
 use crate::IndexedProject;
 use graph_store::StoreGraph;
 use search_api::SearchRead;
-use graph_api::GraphError;
+use graph_data::GraphError;
 use tool_protocol::ProjectHandle;
 use std::path::Path;
 use std::sync::PoisonError;

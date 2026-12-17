@@ -1,9 +1,11 @@
 use server_core_projects::projects::OpenProjects;
 use project_fake::open_fake_project;
 use server_core_tools::protocol::ToolRegistry;
-use server_host_daemon::daemon::{Daemon, DaemonStartError, ServerLock, ServerPaths, TING};
+use server_host_daemon::daemon::Daemon;
+use ccsrv_daemon::{DaemonStartError, ServerLock, ServerPaths};
+use server_host_proxy::daemon::TING;
 use server_host_session::engine::Engine;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 
 fn engine() -> Engine {
     Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))

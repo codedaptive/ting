@@ -2,9 +2,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::Provenance;
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::Provenance;
 use graph_reader::GraphReader;
 
 use super::hierarchy_edges::{hierarchy_edges, to_entry, Way};

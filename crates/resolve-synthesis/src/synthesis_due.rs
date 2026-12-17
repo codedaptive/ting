@@ -1,7 +1,8 @@
 //! `synthesis_due`: whether a sync owes synthesis before it changes anything (fork 4fdda779, src/index.ts:1226-1227).
 
 use resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
-use graph_api::{GraphError, ReferenceReads, SyncReads};
+use graph_data::GraphError;
+use graph_api::{ReferenceReads, SyncReads};
 
 /// True when `SYNTHESIS_PENDING_KEY` is `"1"` or any reference is still pending (the fork counts
 /// `status = 'pending'`, queries.ts:4607-4622): an interrupted index may have stored files whose synthesis never

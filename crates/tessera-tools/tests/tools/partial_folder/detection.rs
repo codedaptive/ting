@@ -62,9 +62,9 @@ pub(super) fn partial_folder_index_answer_follows_state() {
 pub(super) fn partial_folder_is_partial_index_leaves_a_pending_error() {
     let fixture = project(false);
     let p = fixture.open();
-    p.graph().record_error(::store::StoreError::ReadOnly);
+    p.graph().record_error(::store_kit::StoreError::ReadOnly);
     is_partial_index(&p);
-    assert!(matches!(p.graph().take_error(), Some(::store::StoreError::ReadOnly)));
+    assert!(matches!(p.graph().take_error(), Some(::store_kit::StoreError::ReadOnly)));
 }
 
 pub(super) fn partial_folder_answer_leaves_no_pending_error() {
@@ -84,7 +84,7 @@ pub(super) fn partial_folder_answer_leaves_no_pending_error() {
         projects,
     };
     handle.answer(|p| {
-        p.record_error(::store::StoreError::ReadOnly.into());
+        p.record_error(::store_kit::StoreError::ReadOnly.into());
         let registry = tool_registry();
         let result = registry.get("reachable").unwrap().call(&call).unwrap();
         assert!(result.is_error, "{:?}", result.content);

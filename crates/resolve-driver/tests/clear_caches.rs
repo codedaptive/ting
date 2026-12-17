@@ -2,7 +2,7 @@
 
 use resolve_driver::ReferenceResolver;
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::node;
+use shared_model::fixtures::node;
 use ::resolve_base_model::test_support::uref;
 use ::shared_model::EdgeKind;
 use ::shared_model::Language;

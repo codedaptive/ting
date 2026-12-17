@@ -1,12 +1,12 @@
 use std::time::{Duration, UNIX_EPOCH};
 
-use ::source_model::hash_content;
-use ::shared::FileRecord;
-use ::shared::Language;
+use ::source_hash::hash_content;
+use ::shared_model::FileRecord;
+use ::shared_model::Language;
 use ::tool_support_project::test_project::file_record;
 use ::tool_support_project::test_project::TestProject;
 
-use ::tool_node::handlers::node::is_file_stale_on_disk;
+use ::tool_node_file::is_file_stale_on_disk;
 
 const INDEXED: &str = "fn a() {}\n";
 

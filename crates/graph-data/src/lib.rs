@@ -20,7 +20,7 @@ pub use results::*;
 mod layer_id;
 pub use layer_id::LayerId;
 mod search;
-pub use search::{dominant_file, node_search_tokens, useful_file};
+pub use search::dominant_file;
 
 /// The reference kinds resolution settles before the others (the fork's `getUnresolvedReferencesBatchAfter`, #1577).
 pub const PREREQUISITE_KINDS: [&str; 3] = ["imports", "extends", "implements"];

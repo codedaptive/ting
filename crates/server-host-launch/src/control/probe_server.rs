@@ -1,9 +1,9 @@
 //! Finding the running server.
 
 use super::{probe_server_identity, read_server_lock};
-use crate::daemon::ServerLock;
-use crate::daemon::ServerPaths;
-use ::host_lock::lockfile::is_process_alive;
+use ccsrv_daemon::ServerLock;
+use ccsrv_daemon::ServerPaths;
+use ::ccsrv_lock::lockfile::is_process_alive;
 use std::time::Duration;
 
 /// How long the probe waits for the server's hello, as the fork's.

@@ -25,7 +25,7 @@ fn fake_handle() {
 fn populated_project() {
     let root = Path::new("/fixture");
     let node = search_api::contracts::definition();
-    let rows = graph_api::StoreBatch { nodes: &[node], ..Default::default() };
+    let rows = graph_data::StoreBatch { nodes: &[node], ..Default::default() };
     let mut project = project_fake::FakeProject::with_rows(root, &rows).unwrap();
     project.sources.insert(root.join("widget.rs"), b"fn parseWidget() {}", 1000);
     contracts::populated_project(&project, root);
@@ -48,7 +48,7 @@ fn close_waits_for_last_reference() {
 
 #[test]
 fn overlay_project() {
-    let rows = graph_api::StoreBatch { nodes: &[search_api::contracts::definition()], ..Default::default() };
+    let rows = graph_data::StoreBatch { nodes: &[search_api::contracts::definition()], ..Default::default() };
     let project = project_fake::FakeProject::with_rows("/fixture", &rows).unwrap()
         .over_base(Default::default(), vec![rows.nodes[0].id.clone()]);
     contracts::overlay_project(&project);
@@ -78,7 +78,7 @@ fn failed_search() {
 fn graph_rows_and_sources_agree() {
     use graph_reader::contracts::rows::edge;
     use project_fake::test_graph::{graph_project, source_project, symbol};
-    use shared::{NodeKind, EdgeKind};
+    use shared_model::{NodeKind, EdgeKind};
     use tool_protocol::ProjectHandle;
     let a = symbol("a", NodeKind::Function, "alpha", "a.rs", 10);
     assert_eq!((&*a.name, &*a.qualified_name, a.start_line, a.end_line), ("alpha", "alpha", 10, 13));

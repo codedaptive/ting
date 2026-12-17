@@ -18,3 +18,6 @@
 - failed replacement → return error before marking synthesis: tests/edges.rs::reopen
 - newly pending rows → failures from the sweep replace the first outcome: tests/steps.rs::sweep_failure
 - skipped or cancelled first pass → leave pending rows for another run: tests/steps.rs::sweep_failure
+- No previous module snapshot → do not reopen references: tests/module_config.rs::changed_go_module
+- A new Go module → mark synthesis pending and begin the write before reading Go edges: tests/module_config.rs::changed_go_module
+- Failed language edge read → propagate the failure without replacing edges: tests/module_config.rs::changed_go_module

@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use crate::file_tags::FileTags;
 use resolve_jsx_scopes::SpanTags;

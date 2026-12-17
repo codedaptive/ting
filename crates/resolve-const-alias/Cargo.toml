@@ -4,7 +4,15 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
+shared-text = { path = "../shared-text" }
+graph-data = { path = "../graph-data" }
+shared-files = { path = "../shared-files" }
+shared-model = { path = "../shared-model" }
+strip-comments-languages = { path = "../strip-comments-languages" }
 graph-api = { path = "../graph-api" }
 regex.workspace = true
 resolve-base-exports = { path = "../resolve-base-exports" }
@@ -16,13 +24,10 @@ resolve-import-scope = { path = "../resolve-import-scope" }
 resolve-jsx-candidates = { path = "../resolve-jsx-candidates" }
 resolve-literal-holder = { path = "../resolve-literal-holder" }
 resolve-react-bindings = { path = "../resolve-react-bindings" }
-resolve-syntax = { path = "../resolve-syntax" }
 resolve-synthesis-graph = { path = "../resolve-synthesis-graph" }
 serde_json.workspace = true
-shared = { path = "../shared" }
-strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
+shared-model = { path = "../shared-model", features = ["test-support"] }
 graph-memory = { path = "../graph-memory" }
-resolve-base-model = { path = "../resolve-base-model", features = ["test-support"] }
 resolve-context-memory = { path = "../resolve-context-memory" }

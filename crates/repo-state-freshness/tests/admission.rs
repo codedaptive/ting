@@ -2,7 +2,7 @@ use repo_state_freshness::*;
 use shared::test_support::TempDir;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
-use store::Store;
+use store_handle::Store;
 
 #[test]
 fn a_third_root_is_rejected_while_two_owners_can_still_count_inline() {

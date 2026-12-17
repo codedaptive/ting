@@ -1,6 +1,6 @@
 //! Collected callers/callees and their list annotations (src/mcp/tools.ts, fork 4fdda779).
 
-use ::shared::{Edge, Node};
+use ::shared_model::{Edge, Node};
 use std::collections::{HashMap, HashSet};
 
 /// One definition group's neighbours in first-appearance order, with first-row labels and recursion, and for

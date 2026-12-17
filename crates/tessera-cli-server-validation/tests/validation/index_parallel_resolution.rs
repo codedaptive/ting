@@ -3,8 +3,8 @@
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
-use ::store::Store;
+use ::shared_model::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::store_handle::Store;
 
 use crate::parallel_resolution_support::{build, fixture, options, CALLS_PER_FILE};
 use crate::support::temp_tree;

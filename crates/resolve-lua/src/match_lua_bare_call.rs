@@ -23,7 +23,7 @@ pub fn match_lua_bare_call(
 ) -> Option<Option<ResolvedRef>> {
     if !matches!(r.language, Language::Lua | Language::Luau)
         || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls)
-        || !resolve_base_text::is_ascii_identifier(&r.reference_name)
+        || !shared_text::is_ascii_identifier(&r.reference_name)
     {
         return None;
     }

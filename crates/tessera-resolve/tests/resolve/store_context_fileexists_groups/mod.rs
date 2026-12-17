@@ -7,7 +7,7 @@ pub(crate) mod known_files;
 use ::resolve_base_store::StoreContext;
 use crate::support::TempStore;
 use ::shared_model::{FileRecord, Language};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 // Only file catalogue rows are needed: these cases do not fabricate any nodes, references or edges.
 fn indexed(paths: &[&str]) -> TempStore {

@@ -8,6 +8,7 @@ publish.workspace = true
 kind = "implementation"
 
 [dependencies]
+ccsrv-lock = { workspace = true }
 builder-holds = { path = "../builder-holds" }
 builder-protocol = { path = "../builder-protocol" }
 builder-queue = { path = "../builder-queue" }
@@ -17,7 +18,6 @@ shared-paths = { path = "../shared-paths" }
 watch-sync-errors = { path = "../watch-sync-errors" }
 watch-sync-hooks = { path = "../watch-sync-hooks" }
 watcher-policy = { path = "../watcher-policy" }
-host-lock = { path = "../host-lock" }
 serde_json.workspace = true
 
 [target.'cfg(unix)'.dependencies]

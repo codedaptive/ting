@@ -1,7 +1,7 @@
 //! `check_index_currency`: the changed files whose content on disk the index has not caught up with.
 
 use super::{is_inside_root, unsynced_files};
-use source_model::indexed_hash;
+use source_hash::indexed_hash;
 use source_api::SourceRead;
 use graph_data::GraphError;
 use tool_orphans_model::OrphansStore;

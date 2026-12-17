@@ -4,5 +4,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "logic"
+
 [dependencies]
-extract = { path = "../extract" }
+extract-arg-side-effects = { path = "../extract-arg-side-effects" }
+extract-inline-facts = { path = "../extract-inline-facts" }

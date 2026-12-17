@@ -22,7 +22,7 @@ pub fn infer_member_receiver_type(
         .strip_prefix("this.")
         .or_else(|| receiver.strip_prefix("self."))
         .unwrap_or(receiver);
-    let identifier = resolve_base_text::is_ascii_identifier(name);
+    let identifier = shared_text::is_ascii_identifier(name);
     if !identifier {
         return None;
     }

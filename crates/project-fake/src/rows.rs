@@ -27,7 +27,7 @@ use shared_model::{FileRecord, Language};
 pub fn record(path: &str, language: Language, text: &str, node_count: u32) -> FileRecord {
     FileRecord {
         path: path.into(), language, node_count, size: text.len() as u64,
-        content_hash: source_model::hash_content(text),
+        content_hash: source_hash::hash_content(text),
         modified_at: 1000, indexed_at: 1000, generated: Some(false), errors: None,
     }
 }

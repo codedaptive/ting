@@ -36,3 +36,4 @@ pub use sql_value::SqlValue;
 pub use storage_values::storage_values;
 pub use unresolved_reference_from_row::unresolved_reference_from_row;
 pub use unresolved_reference_to_columns::unresolved_reference_to_columns;
+pub use optional::text;

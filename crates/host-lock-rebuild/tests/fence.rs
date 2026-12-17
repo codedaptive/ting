@@ -51,7 +51,7 @@ fn named_folder_keeps_a_live_alias_fence_holder() {
     let tmp = TempDir::new("selected-rebuild-named");
     let root = tmp.join("repo");
     let alias = tmp.join("alias");
-    let db = store::location::database_path_in(&root, Some("sel"));
+    let db = store_location::database_path_in(&root, Some("sel"));
     fs::create_dir_all(root.join("sel")).unwrap();
     fs::write(&db, "selected db").unwrap();
     fs::create_dir(&alias).unwrap();

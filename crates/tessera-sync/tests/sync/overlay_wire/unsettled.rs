@@ -50,7 +50,7 @@ pub(super) fn unsettled_base_cases(cases: &mut crate::Cases) {
             let handle = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
             let count = handle.write_count().unwrap();
             write(&f.worktree, "edit.rs", "pub fn newly_edited() {}\n");
-            let changes = ::watcher::ChangeSet { changed: vec!["edit.rs".into()], ..Default::default() };
+            let changes = ::watcher_bursts::ChangeSet { changed: vec!["edit.rs".into()], ..Default::default() };
             let vcs = GitVcs::default();
             let result = ::index_engine::sync_paths(&f.worktree, &handle, &changes, &options(&vcs),
                 None, &mut NoSearchSink, &mut |_| {}, None).unwrap();

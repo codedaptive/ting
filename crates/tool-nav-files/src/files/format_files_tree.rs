@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use ::shared::locale_compare;
-use ::shared::FileRecord;
+use ::shared_text::locale_compare;
+use ::shared_model::FileRecord;
 
 /// One entry of the tree: a directory, a file, or (when a path is both) both.
 #[derive(Default)]

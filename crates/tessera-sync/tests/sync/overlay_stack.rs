@@ -5,7 +5,7 @@ use index_data::ProjectKind;
 use ::index_build::index_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
-use ::index_git::INDEXED_AT_COMMIT_KEY;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
 use ccvcslib::{GitVcs, Revision};
 use graph_data::DEFAULT_INDEX_DIR;
 use ::store_location::{database_path};
@@ -17,7 +17,7 @@ use serde_json::json;
 use crate::builder_service_support::in_process;
 use crate::support::{git, temp_tree, write};
 
-fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
+fn files(store: &Store) -> Vec<(String, String, ::shared_model::Language, u64, u32)> {
     let mut rows: Vec<_> = store.all_files().unwrap().into_iter()
         .map(|f| (f.path, f.content_hash, f.language, f.size, f.node_count)).collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));
@@ -95,7 +95,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let zone_head_2 = git(&zone, &["rev-parse", "HEAD"]);
         let reply = wire.request("sync", json!({"root": zone.to_str().unwrap()}));
         assert!(reply["result"]["filesChanged"].is_number(), "{reply}");
-        assert!(matches!(request_reader().metadata(INDEXED_AT_COMMIT_KEY), Err(::graph_api::GraphError::StaleLayer { .. })));
+        assert!(matches!(request_reader().metadata(INDEXED_AT_COMMIT_KEY), Err(::graph_data::GraphError::StaleLayer { .. })));
         let reply = wire.request("ensure", json!({"projectPath": request.to_str().unwrap()}));
         assert_eq!(reply["result"]["kind"], "ready", "{reply}");
         let reply = wire.request("sync", json!({"root": request.to_str().unwrap()}));

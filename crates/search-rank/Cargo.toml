@@ -22,6 +22,7 @@ search-api = { path = "../search-api" }
 serde_json.workspace = true
 
 [dev-dependencies]
+graph-data = { path = "../graph-data" }
 search-rows = { path = "../search-rows" }
 search-fixture = { path = "../search-fixture" }
 graph-memory = { path = "../graph-memory" }

@@ -34,7 +34,7 @@ fn graph_adapter_meets_the_orphan_contract() {
         path: "a.rs".into(), content_hash: "abc".into(), language: shared_model::Language::Rust,
         size: 10, modified_at: 1, indexed_at: 1, node_count: 10, errors: None, generated: Some(false),
     };
-    graph_api::FileWrites::write_batch(&graph, &graph_api::StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    graph_api::FileWrites::write_batch(&graph, &graph_data::StoreBatch { files: &[file], ..Default::default() }).unwrap();
     tool_orphans_model::contracts::store(&orphans_store_over(&graph, reference_name_tail));
 }
 

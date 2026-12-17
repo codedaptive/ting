@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 
-use ::index_search::{discard_index, RecordingSearchSink, SinkCall};
-use shared::test_repo::TempDir;
+use index_search::discard_index;
+use search_sink_fake::{RecordingSearchSink, SinkCall};
+use shared::test_support::TempDir;
 use ::store_location::{database_path, DATABASE_FILENAME};
 use ::store_handle::Store;
 
@@ -16,7 +17,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         store.close().unwrap();
         assert!(db.exists());
         let mut sink = RecordingSearchSink::default();
-        assert_eq!(discard_index(&db, &mut sink).unwrap(), None);
+        assert_eq!(discard_index(&db, &mut sink, store_location::remove_database_files).unwrap(), None);
         assert!(!db.exists() && !wal.exists() && !shm.exists());
         assert_eq!(sink.calls, vec![SinkCall::Discard { db_path: db }]);
     });
@@ -26,7 +27,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let db = dir.join(DATABASE_FILENAME);
         std::fs::write(&db, "x").unwrap();
         let mut sink = RecordingSearchSink { failing: true, ..RecordingSearchSink::default() };
-        let warning = discard_index(&db, &mut sink).unwrap().unwrap();
+        let warning = discard_index(&db, &mut sink, store_location::remove_database_files).unwrap().unwrap();
         assert!(warning.starts_with("search sidecar: discard failed"), "{warning}");
         assert!(!db.exists());
     });
@@ -36,7 +37,7 @@ pub(crate) fn cases(cases: &mut crate::Cases) {
         let db = dir.join(DATABASE_FILENAME);
         std::fs::create_dir_all(db.join("inside")).unwrap();
         let mut sink = RecordingSearchSink::default();
-        assert!(discard_index(&db, &mut sink).is_err());
+        assert!(discard_index(&db, &mut sink, store_location::remove_database_files).is_err());
         assert!(sink.calls.is_empty());
     });
 }

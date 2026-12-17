@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::Path;
 
 use ::cli_support_terminal::Glyphs;
-use ::tool_support_text::trim_js_whitespace;
+use ::shared_text::trim_js_whitespace;
 
 use cli_host_frontload::FrontloadPlan;
 use cli_host_prompts::Gate;

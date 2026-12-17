@@ -1,5 +1,6 @@
 use crate::{MemoryGraph, Result};
-use graph_api::{MetadataWrites, StoreBatch, SyncReads, SynthesisReplaceReport, SynthesisWrites};
+use graph_api::{MetadataWrites, SyncReads, SynthesisWrites};
+use graph_data::{StoreBatch, SynthesisReplaceReport};
 use shared_model::{Edge, UnresolvedReference};
 use std::collections::BTreeSet;
 

@@ -10,7 +10,6 @@ kind = "pure"
 [dependencies]
 tree-sitter.workspace = true
 resolve-base-paths = { path = "../resolve-base-paths" }
-index-data = { path = "../index-data" }
 shared-model = { path = "../shared-model" }
 serde_json.workspace = true
 sha2.workspace = true

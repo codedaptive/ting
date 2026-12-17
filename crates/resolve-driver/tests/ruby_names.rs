@@ -2,7 +2,8 @@
 //! kind among a class's instance and class method of one name (`rubyMethodsOfCallerKind`, fork `:14692`).
 
 use ::resolve_context_memory::MemoryContext;
-use ::resolve_base_model::test_support::{node, uref};
+use ::resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use ::shared_model::{EdgeKind, Language, Node, NodeKind};
 use resolve_driver::match_reference;
 use resolve_go_memo::GoMemo;

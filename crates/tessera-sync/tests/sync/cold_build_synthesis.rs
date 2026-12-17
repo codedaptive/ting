@@ -8,7 +8,7 @@
 use ::index_build::index_repo;
 use ::index_types::{IndexOptions, IndexResult, ResolutionOutcome};
 use ::index_search::NoSearchSink;
-use ::shared::{EdgeKind, Node, Provenance};
+use ::shared_model::{EdgeKind, Node, Provenance};
 use ::store_handle::Store;
 
 use crate::support::{temp_tree, write};

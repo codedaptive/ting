@@ -8,7 +8,8 @@ use regex::Regex;
 
 use crate::test_request_path::TEST_VERBS;
 use ::resolve_base_model::context::ResolutionContext;
-use ::shared::{is_test_path, Language, NodeKind};
+use ::shared_files::is_test_path;
+use ::shared_model::{Language, NodeKind};
 
 /// Whether `name` is a PHP method defined in a test file whose body makes a Laravel request, directly or through
 /// one more `$this->helper(…)` (koel's `getAs` → `jsonAs` → `$this->json($method, $uri)`); the name alone never

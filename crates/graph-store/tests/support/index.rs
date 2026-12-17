@@ -3,12 +3,12 @@
 
 use std::path::Path;
 
-use ::shared::test_repo::TempDir;
-use ::shared::Edge;
-use ::shared::FileRecord;
-use ::shared::Node;
-use ::store::Store;
-use ::store::StoreBatch;
+use ::shared::test_support::TempDir;
+use ::shared_model::Edge;
+use ::shared_model::FileRecord;
+use ::shared_model::Node;
+use ::store_handle::Store;
+use ::graph_data::StoreBatch;
 
 use graph_store::StoreGraph;
 
@@ -24,7 +24,7 @@ impl TestIndex {
     /// `label` names the test in the folder name.
     pub(super) fn new(label: &str, nodes: &[Node], edges: &[Edge], files: &[FileRecord]) -> TestIndex {
         let dir = TempDir::new(&format!("store-graph-{label}"));
-        let path = dir.join(::store::location::DATABASE_FILENAME);
+        let path = dir.join(::store_location::DATABASE_FILENAME);
         let writer = Store::open_writer(&path).expect("open the writer");
         let batch = StoreBatch { nodes, edges, references: &[], files };
         writer.write_batch(&batch).expect("write the rows");

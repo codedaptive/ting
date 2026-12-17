@@ -1,6 +1,6 @@
 use crate::dominant_file_candidates;
 use crate::NAME_SUBSTRING_KINDS;
-use graph_data::useful_file;
+use shared_files::useful_file;
 use graph_data::DominantFileResult;
 use persistence_kit::Column;
 use persistence_kit::OrderClause;

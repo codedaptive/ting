@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use resolve_base_model::context::ResolutionContext;
-use resolve_base_python::module_scope::python_binds_locally;
+use resolve_base_python_scope::python_binds_locally;
 use resolve_base_model::types::{ResolvedRef, UnresolvedRef};
 use shared_model::{Node, NodeKind};
 

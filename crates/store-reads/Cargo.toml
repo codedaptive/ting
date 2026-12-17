@@ -4,12 +4,15 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[package.metadata.ting]
+kind = "implementation"
+
 [dependencies]
+shared-model = { path = "../shared-model" }
 graph-data = { path = "../graph-data" }
 persistence-kit.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-shared = { path = "../shared" }
 store-connection = { path = "../store-connection" }
 store-kit = { path = "../store-kit" }
 store-query = { path = "../store-query" }

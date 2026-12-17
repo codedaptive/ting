@@ -3,7 +3,8 @@
 use ::shared_model::EdgeKind;
 use ::tree_sitter::Node;
 use crate::positions::WalkSource;
-use crate::syntax::{is_js_whitespace, strip_vb_type_args};
+use shared_text::is_js_whitespace;
+use crate::syntax::strip_vb_type_args;
 
 /// `(name, kind, position)` for each type an `Inherits` (extends) or `Implements` (implements) statement names:
 /// generic arguments dropped and a dotted path reduced to its last segment (`API.Base.UserDataBase` is

@@ -2,7 +2,7 @@
 
 use resolve_base_imports::extract_re_exports;
 use resolve_base_model::types::ReExport;
-use ::shared::Language;
+use ::shared_model::Language;
 
 fn named(exported: &str, original: &str, source: &str) -> ReExport {
     ReExport::Named {

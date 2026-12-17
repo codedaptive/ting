@@ -13,12 +13,12 @@ use crate::index_state_masked::{masked, masked_json};
 use crate::process_slot::process_slot;
 use crate::cli_server::{started, Server};
 use crate::settle_index::settle_index;
-use ::shared::{Edge, EdgeKind, Language, NodeKind};
-use ::tool_nav::handlers::callees::handle_callees;
-use ::tool_nav::handlers::callers::handle_callers;
+use ::shared_model::{Edge, EdgeKind, Language, NodeKind};
+use ::tool_nav_calls::callees::handle_callees;
+use ::tool_nav_calls::callers::handle_callers;
 use ::cli_registry::tool_registry::orphans::handle_orphans;
 use ::tool_support_project::IndexedProject;
-use ::tool_nav::handlers::impact::handle_impact;
+use ::tool_nav_impact::impact::handle_impact;
 use ::project_fake::test_graph::symbol;
 use ::tool_support_project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
@@ -32,7 +32,7 @@ fn fixture() -> TestProject {
     ];
     let files = sources.map(|(path, source)| {
         let mut file = file_record(path, Language::Typescript, 1);
-        file.content_hash = ::source_model::hash_content(source);
+        file.content_hash = ::source_hash::hash_content(source);
         file.size = source.len() as u64;
         file
     });

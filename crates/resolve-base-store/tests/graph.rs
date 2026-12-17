@@ -1,6 +1,8 @@
-use graph_api::{FileWrites, StoreBatch};
+use graph_api::FileWrites;
+use graph_data::StoreBatch;
 use graph_memory::MemoryGraph;
-use resolve_base_model::{context::ResolutionContext, test_support::node};
+use resolve_base_model::context::ResolutionContext;
+use shared_model::fixtures::node;
 use resolve_base_store::{MemoBounds, StoreContext};
 use resolve_test_project::TempProject;
 use shared_model::{FileRecord, Language, NodeKind};

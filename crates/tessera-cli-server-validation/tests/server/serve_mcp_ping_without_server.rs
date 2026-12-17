@@ -14,7 +14,7 @@ use std::sync::mpsc;
 #[cfg(unix)]
 #[test]
 fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
-    use ::server_host_daemon::daemon::ServerPaths;
+    use ::ccsrv_daemon::ServerPaths;
     use ::ccsrv_relay::SERVER_HELLO_TIMEOUT;
     // How long the test waits for `serve --mcp` to start and connect before calling it hung.
     const STARTUP_HANG_GUARD: std::time::Duration = std::time::Duration::from_secs(120);
@@ -22,7 +22,7 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
     let repo = init_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
     std::fs::create_dir_all(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).expect("state dir paths");
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).expect("state dir paths");
     let listener = std::os::unix::net::UnixListener::bind(&paths.sockets[0]).expect("bind silent server");
     let (accepted_tx, accepted) = mpsc::channel();
     std::thread::spawn(move || {

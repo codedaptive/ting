@@ -13,7 +13,7 @@ impl NodeCatalog {
         if names.is_empty() {
             return Vec::new();
         }
-        let admitted = |row: &&::graph_api::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
+        let admitted = |row: &&::graph_data::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
         let matching = |name: &str| {
             self.by_lower_name
                 .get(&name.to_ascii_lowercase())

@@ -128,10 +128,6 @@
 - Empty components start and end on line one at column zero → tests/shared.rs::component_spans_cover_the_last_line_even_when_empty
 - The final line sets the end column, including a trailing newline → tests/shared.rs::component_spans_cover_the_last_line_even_when_empty
 - The component is exported with the supplied timestamp and qualified name → tests/shared.rs::component_spans_cover_the_last_line_even_when_empty
-## js_trimmed
-- Trim BOM and Unicode spaces at both ends → tests/shared.rs::trimming_includes_bom_and_preserves_next_line
-- Keep U+0085 at both ends → tests/shared.rs::trimming_includes_bom_and_preserves_next_line
-- Whitespace alone gives empty text → tests/shared.rs::trimming_includes_bom_and_preserves_next_line
 ## is_js_word
 - ASCII letters, digits and underscores are accepted even with an initial digit → tests/shared.rs::words_allow_digits_at_the_start_but_require_ascii_word_characters
 - Empty text, non-ASCII letters, whitespace and punctuation fail → tests/shared.rs::words_allow_digits_at_the_start_but_require_ascii_word_characters

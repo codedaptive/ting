@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use ::shared::Language;
+use ::shared_model::Language;
 use ::source_model::is_code_file;
 use source_api::SourceLanguage;
 

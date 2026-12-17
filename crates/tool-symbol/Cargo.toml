@@ -22,6 +22,5 @@ tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
 
 [dev-dependencies]
-graph-api = { path = "../graph-api" }
 project-fake = { path = "../project-fake" }
 tool-protocol = { path = "../tool-protocol", features = ["contracts"] }

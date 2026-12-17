@@ -1,6 +1,6 @@
 use vcs_contract::{contract, Scenario};
 use ccvcslib::{CallControl, CancelHandle, GitVcs, Stop, VcsError};
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use std::path::Path;
 use std::time::Duration;
 

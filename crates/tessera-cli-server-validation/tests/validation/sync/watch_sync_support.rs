@@ -8,17 +8,17 @@ use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use ::store::Store;
+use ::store_handle::Store;
 use ::index_build::index_repo;
-use ::watch_sync::sync_with_store;
-use ::watcher::ChangeSet;
+use ::watch_sync_store::sync_with_store;
+use ::watcher_bursts::ChangeSet;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::index_sync::SyncResult;
-use ::watcher::WatchOptions;
-use ::watcher::WatchProbe;
-use ::watch_sync::WatchSync;
-use ::watch_sync::WatchSyncOptions;
+use ::watcher_policy::WatchOptions;
+use ::watcher_policy::WatchProbe;
+use ::watch_sync_driver::WatchSync;
+use ::watch_sync_hooks::WatchSyncOptions;
 
 pub struct Live {
     /// Held so the watcher keeps running until the `Live` is dropped.

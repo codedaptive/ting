@@ -7,7 +7,7 @@
 
 use crate::{cli_server::Server, index_state_masked::masked, process_slot::process_slot, repo::Repo};
 use graph_data::DEFAULT_INDEX_DIR;
-use ::store::location::DATABASE_FILENAME;
+use ::store_location::DATABASE_FILENAME;
 use std::{path::Path, process::Output};
 
 /// The fork's `cli-affected-paths` fixture (src/util.ts <- src/helper.ts <- src/helper.test.ts) with a `parseToken`

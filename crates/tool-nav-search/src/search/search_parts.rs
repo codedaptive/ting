@@ -3,11 +3,12 @@
 use tool_protocol::ProjectHandle;
 use serde_json::{Map, Value};
 
-use ::tool_support::completeness::used_records;
-use ::tool_support::handlers::clamped_number;
-use ::tool_support::handlers::focus::focus_prefixes_of_call;
-use ::tool_support::handlers::focus::nothing_in_focus_text;
-use ::tool_support::handlers::{tool_failure, OneStateAnswer};
+use ::tool_support_state::used_records;
+use ::tool_support_arguments::clamped_number;
+use ::tool_support_focus::focus_prefixes_of_call;
+use ::tool_support_focus::nothing_in_focus_text;
+use ::tool_support_arguments::tool_failure;
+use ::tool_support_answers::OneStateAnswer;
 
 use super::format_search_results::format_search_results;
 use super::scoped_search_hits;

@@ -5,9 +5,9 @@
 
 use search_corpus_api::CorpusRead;
 use ::shared::test_support::TempDir;
-use ::shared::Node;
-use ::shared::NodeKind as K;
-use ::search_writer::SearchSink;
+use ::search_sink_api::SearchSink;
+use ::shared_model::Node;
+use ::shared_model::NodeKind as K;
 use ::search_sidecar::search_sidecar_path;
 use ::search_corpus_api::PhraseMatches;
 use ::search_reader::SearchReader;
@@ -27,7 +27,7 @@ fn ids(reader: &mut SearchReader, phrase: &str) -> Vec<String> {
 
 fn sidecar_with(tag: &str, nodes: &[Node]) -> (TempDir, SearchWriter, SearchReader) {
     let dir = TempDir::new(tag);
-    let db = dir.join(::store::location::DATABASE_FILENAME);
+    let db = dir.join(::store_location::DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(nodes).unwrap();
     let reader = SearchReader::open(&db).unwrap().expect("a rebuilt sidecar");
@@ -56,7 +56,7 @@ fn rit_a_rebuild_replaces_the_base_a_reader_has_open() {
     let (dir, mut writer, mut reader) = sidecar_with("sidecar-replace", &dir_nodes);
     assert_eq!(ids(&mut reader, "first"), ["n1"]);
     writer.rebuild(&[func("n2", "second", "b.rs")]).unwrap();
-    let sidecar = search_sidecar_path(&dir.join(::store::location::DATABASE_FILENAME));
+    let sidecar = search_sidecar_path(&dir.join(::store_location::DATABASE_FILENAME));
     let stem = sidecar.file_stem().unwrap().to_str().unwrap();
     assert!(!sidecar.with_file_name(format!("{stem}-base-1.db")).exists());
     assert!(ids(&mut reader, "first").is_empty());
@@ -84,7 +84,7 @@ fn a_term_in_every_node_is_found_in_both_tiers() {
 
 fn rit_the_sink_calls_reach_the_sidecar() {
     let dir = TempDir::new("sidecar-sink");
-    let db = dir.join(::store::location::DATABASE_FILENAME);
+    let db = dir.join(::store_location::DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     let sink: &mut dyn SearchSink = &mut writer;
     sink.rebuild(&[func("n1", "x", "a.rs")]).unwrap();

@@ -1,0 +1,65 @@
+logic resolve-swift-calls normal logic resolve-syntax | src/swift_type_qualified_call_edges.rs uses type_reference_edge from a separate resolver stage.
+logic resolve-swift-labels normal logic resolve-go-memo | src/retarget_swift_overload.rs uses GoMemo from a separate resolver stage.
+logic resolve-swift-labels normal logic resolve-receiver | src/language.rs uses on_member from a separate resolver stage.
+logic resolve-swift-labels normal logic resolve-swift-call-shape | src/is_swift_std_name_kept.rs uses swift_decl_of from a separate resolver stage.
+logic resolve-swift-labels normal logic resolve-swift-calls | src/language.rs uses swift_extended_conformances from a separate resolver stage.
+logic resolve-swift-labels normal logic resolve-swift-paths | src/language.rs uses is_swift_type_path_call from a separate resolver stage.
+logic resolve-swift-labels normal logic resolve-visibility | src/retarget_swift_overload.rs uses is_visible_across_files from a separate resolver stage.
+logic resolve-swift-paths normal logic resolve-rank | src/pick_declaration.rs uses shared_dir_depth from a separate resolver stage.
+logic resolve-swift-types normal logic resolve-rank | src/of_declaration.rs uses shared_dir_depth from a separate resolver stage.
+logic resolve-swift-types normal logic resolve-swift-paths | src/bare_scope_depth.rs uses parent_path from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-base-config | src/synthesis_inputs.rs uses ProjectConfig from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-const-alias | src/has_synthesis_pattern.rs uses has_const_alias_shape from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-go-implements | src/synthesize_callback_edges.rs uses go_implements_edges from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-go-method-contains | src/synthesize_callback_edges.rs uses go_method_contains_edges from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-interface | src/synth_passes.rs uses interface_override_edges from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-jsx-candidates | src/has_synthesis_pattern.rs uses has_markup from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-jsx-files | src/synthesis_inputs.rs uses imported_tag_modules from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-jsx-tags | src/has_synthesis_pattern.rs uses wraps_component from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-mybatis | src/synth_passes.rs uses mybatis_java_xml_edges from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-pascal-form | src/synth_passes.rs uses pascal_form_edges from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-react-components | src/synthesis_inputs.rs uses lazy_value_modules from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-sveltekit | src/synth_passes.rs uses sveltekit_link_edges from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-synthesis-graph | src/refresh_synthesis.rs uses SYNTHESIS_PENDING_KEY from a separate resolver stage.
+logic resolve-synthesis normal logic resolve-test-request | src/has_synthesis_pattern.rs uses has_test_request_pattern from a separate resolver stage.
+logic resolve-test-request normal logic resolve-framework-object-literal | src/read_request_path.rs uses skip_js_space from a separate resolver stage.
+logic resolve-test-request normal logic resolve-synthesis-graph | src/collect_test_requests.rs uses enclosing_fn from a separate resolver stage.
+logic resolve-ts-declarations normal logic resolve-base-resolver | src/ts_class_methods.rs uses JsImportResolver from a separate resolver stage.
+logic resolve-ts-declarations normal logic resolve-method-owners | src/ts_class_methods.rs uses declared_supertypes from a separate resolver stage.
+logic resolve-ts-declarations normal logic resolve-rank | src/ts_head_supertypes.rs uses ts_class_head from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-base-resolver | src/is_imported_module_receiver.rs uses JsImportResolver from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-import-scope | src/is_imported_module_receiver.rs uses is_out_of_repo_import from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-javascript | src/js_pin.rs uses JS_BUILT_INS from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-js-bindings | src/language.rs uses is_js_locally_bound from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-literal-holder | src/language.rs uses match_object_path_member from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-local-types | src/js_pin.rs uses js_written_receiver_type from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-method-on-type | src/match_new_receiver_call.rs uses TypeSearch from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-name-memo | src/language.rs uses ExactNameMemo from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-ts-declarations | src/match_ts_this_field_call.rs uses TsFieldRead from a separate resolver stage.
+logic resolve-ts-fields normal logic resolve-written-receiver | src/language.rs uses is_browser_host_global from a separate resolver stage.
+logic resolve-vbnet normal logic resolve-vbnet-binding | src/match_vb_member_read.rs uses is_vb_shared_member from a separate resolver stage.
+logic resolve-vbnet normal logic resolve-vbnet-lookup | src/match_vb_member_read.rs uses vb_module_member_in from a separate resolver stage.
+logic resolve-vbnet normal logic resolve-vbnet-receiver | src/is_vb_path_call.rs uses is_vb_me from a separate resolver stage.
+logic resolve-vbnet normal logic resolve-vbnet-source | src/language.rs uses prefer_vb_project from a separate resolver stage.
+logic resolve-vbnet-binding normal logic resolve-vbnet-source | src/vb_code_window.rs uses vb_code_lines from a separate resolver stage.
+logic resolve-vbnet-lookup normal logic resolve-vbnet-source | src/vb_ancestry.rs uses VB_TYPE_KINDS from a separate resolver stage.
+logic resolve-vbnet-receiver normal logic resolve-vbnet-binding | src/vb_head_member_of.rs uses vb_local_binding from a separate resolver stage.
+logic resolve-vbnet-receiver normal logic resolve-vbnet-lookup | src/is_vb_outside_namesake.rs uses VB_READ_TYPE_KINDS from a separate resolver stage.
+logic resolve-vbnet-receiver normal logic resolve-vbnet-source | src/vb_call_result_type.rs uses vb_module_members_named from a separate resolver stage.
+logic resolve-visibility normal logic resolve-go-memo | src/is_go_name_visible.rs uses GoMemo from a separate resolver stage.
+logic resolve-visibility normal logic resolve-go-packages | src/is_go_name_visible.rs uses go_package_dir from a separate resolver stage.
+logic resolve-visibility normal logic resolve-literal-holder | src/is_lexically_reachable.rs uses HOST_GLOBAL_PREFIXES from a separate resolver stage.
+logic resolve-visibility normal logic resolve-lua | src/is_visible_target_with_rust.rs uses is_lua_local from a separate resolver stage.
+logic resolve-visibility normal logic resolve-rust-context | src/is_visible_target_with_rust.rs uses rust_file_under from a separate resolver stage.
+logic resolve-visibility normal logic resolve-rust-members | src/is_visible_target_with_rust.rs uses rust_scoped_key from a separate resolver stage.
+logic resolve-visibility normal logic resolve-syntax | src/is_go_name_visible.rs uses TYPE_MEMBER_KINDS from a separate resolver stage.
+pure resolve-call-syntax normal pure resolve-base-text | src/is_receiver_less_at.rs uses is_js_word_char from a separate resolver stage.
+pure resolve-dart-lexer normal pure shared-text | src/is_space.rs uses shared_text::is_js_whitespace directly.
+pure resolve-framework-href normal interface resolve-base-model | src/local_search_start.rs uses context from a separate contract.
+pure resolve-framework-href normal pure resolve-base-cache | src/read_href_via_local.rs uses cached_regex from a separate resolver stage.
+pure resolve-framework-href normal pure resolve-base-text | src/read_href_via_local.rs uses resolve_base_text::is_plain_identifier directly.
+pure resolve-module-walk normal pure resolve-base-paths | src/walk_to_go_module.rs uses dir_of from a separate resolver stage.
+pure resolve-rust-tokens normal pure strip-comments-rust | src/word_at.rs uses strip_comments_rust::is_ident_char directly.
+pure resolve-standard-methods normal pure resolve-swift-builtins | src/is_std_method_name.rs uses is_swift_std_method_name from a separate resolver stage.
+pure resolve-store-results normal interface resolve-base-model | src/add_stats.rs uses types from a separate contract.
+pure resolve-vbnet-kinds normal interface resolve-base-model | src/is_vb_module.rs uses context from a separate contract.

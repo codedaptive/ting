@@ -4,7 +4,7 @@ use tool_protocol::ProjectHandle;
 #[test]
 fn partial_check_preserves_pending_error() {
     let project = FakeProject::new("/fixture");
-    project.record_error(graph_api::GraphError::ReadOnly);
+    project.record_error(graph_data::GraphError::ReadOnly);
     let _ = tool_support_folder::is_partial_index(&project);
     assert!(project.take_error().is_some());
 }

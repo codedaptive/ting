@@ -1,7 +1,7 @@
 //! The launcher's answer to "may I start a server now?".
 
 use super::{replace_older_server, OlderServer};
-use crate::daemon::ServerPaths;
+use ccsrv_daemon::ServerPaths;
 use std::path::Path;
 
 /// Whether a launcher may start a server for the state dir `state` now: the `replace_older` step

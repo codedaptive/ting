@@ -9,7 +9,7 @@ use store_handle::Store;
 use index_engine::sync_paths;
 use watcher_bursts::ChangeSet;
 use index_types::IndexOptions;
-use search_writer::SearchSink;
+use search_sink_api::SearchSink;
 use index_sync::SyncResult;
 
 /// `sync_paths` for one change set (a whole-tree `sync_repo` when it asks for a rescan) with the watcher's scope,

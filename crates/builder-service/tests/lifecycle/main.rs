@@ -2,7 +2,7 @@ use builder_holds::BuilderServiceOptions;
 use builder_protocol::{BuilderPush, BuilderReply, BuilderRequest, BuilderToServer};
 use builder_queue::SystemClock;
 use builder_service::BuilderService;
-use shared::test_repo::TempDir;
+use shared::test_support::TempDir;
 use serde_json::{json, Value};
 use std::{
     fs,

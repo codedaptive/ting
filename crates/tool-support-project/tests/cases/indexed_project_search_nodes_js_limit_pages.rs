@@ -23,7 +23,7 @@ fn wide(label: &str, sidecar: bool) -> TestProject {
     let project = TestProject::with_rows(label, &rows, &[], &files, sidecar);
     if !sidecar {
         let db =
-            project.root().join(graph_data::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME);
+            project.root().join(graph_data::DEFAULT_INDEX_DIR).join(::store_location::DATABASE_FILENAME);
         std::fs::write(search_sidecar_path(&db), b"not sqlite").unwrap();
     }
     project

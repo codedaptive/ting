@@ -3,7 +3,7 @@ use tool_nav_impact::impact::handle_impact;
 use tool_support_focus::SESSION_FOCUS_ARG;
 use project_fake::node;
 use project_fake::FakeProject;
-use graph_api::StoreBatch;
+use graph_data::StoreBatch;
 
 #[test]
 fn marks_follow_uncertain_paths_until_a_certain_path_reaches_the_same_node() {

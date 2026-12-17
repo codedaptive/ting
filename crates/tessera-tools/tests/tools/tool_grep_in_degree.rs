@@ -1,8 +1,8 @@
-use ::tool_grep::grep::group::in_degree;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::tool_grep_index::group::in_degree;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::NodeKind;
 use ::tool_support_project::test_project::node;
 use ::tool_support_project::test_project::TestProject;
 use serde_json::{json, Value};

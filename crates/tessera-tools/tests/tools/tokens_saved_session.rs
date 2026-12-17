@@ -3,16 +3,16 @@ use std::any::Any;
 use std::sync::Mutex;
 
 use serde_json::{json, Value};
-use server_core::allowlist::ToolAllowlist;
+use server_core_allowlist::allowlist::ToolAllowlist;
 use root_api::RepoAnchor;
 use tool_protocol::{SessionCall, Tool, ToolCall, ToolResult};
 use savings_fake::{Credit, TestSavings};
-use tool_explore::handlers::explore::{explore_definition, handle_explore};
-use tool_explore::registry::explore_tool::ExploreTool;
-use tool_nav::handlers::callers::{callers_definition, handle_callers, CallersTool};
-use tool_nav::handlers::search::{handle_search, search_definition, SearchTool};
-use tool_node::handlers::node::{handle_node, node_definition, NodeTool};
-use tool_support::registry::project_tool::ProjectTool;
+use tool_explore_controller::{explore_definition, handle_explore};
+use tool_explore_registry::explore_tool::ExploreTool;
+use tool_nav_calls::callers::{callers_definition, handle_callers, CallersTool};
+use tool_nav_search::search::{handle_search, search_definition, SearchTool};
+use tool_node_handler::{handle_node, node_definition, NodeTool};
+use tool_support_registry::project_tool::ProjectTool;
 
 use super::indexed_repo::IndexedRepo;
 

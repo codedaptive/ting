@@ -3,7 +3,7 @@
 use crate::route_walk::RouteWalk;
 use crate::vue_route_entry::VueRouteEntry;
 use resolve_framework_object_literal::{match_bracket, top_level_objects};
-use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
+use ::strip_comments_languages::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 use std::collections::HashSet;
 use std::sync::LazyLock;

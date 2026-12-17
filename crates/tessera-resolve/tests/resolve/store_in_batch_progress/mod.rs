@@ -6,7 +6,7 @@ use ::resolve_store_driver::{resolve_store_references_in_files_with_progress, re
 use ::resolve_base_store::StoreContext;
 use crate::support::TempStore;
 use ::shared_model::{EdgeKind, Language, UnresolvedReference};
-use ::store::StoreBatch;
+use ::graph_data::StoreBatch;
 
 /// Calls only: no prerequisite phase, no declared target; all 250 rows must be tried and then parked.
 fn project() -> TempStore {

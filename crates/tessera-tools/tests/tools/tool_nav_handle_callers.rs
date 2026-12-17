@@ -1,12 +1,12 @@
 use serde_json::json;
 
-use ::shared::EdgeKind;
-use ::shared::NodeKind;
+use ::shared_model::EdgeKind;
+use ::shared_model::NodeKind;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 
-use ::tool_nav::handlers::callers::handle_callers::handle_callers;
+use ::tool_nav_calls::callers::handle_callers::handle_callers;
 use super::indexed_repo::IndexedRepo;
 
 fn rit_answers_the_callers_of_the_symbol() {

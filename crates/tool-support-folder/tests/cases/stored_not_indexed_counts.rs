@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
-use graph_api::{GraphError, FileWrites, MetadataWrites, StoreBatch, SyncReads};
+use graph_data::{GraphError, StoreBatch};
+use graph_api::{FileWrites, MetadataWrites, SyncReads};
 use graph_memory::MemoryGraph;
 use tool_support_folder::{stored_not_indexed_counts, NotIndexedCounts};
 

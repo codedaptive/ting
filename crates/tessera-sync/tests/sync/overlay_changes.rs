@@ -5,7 +5,7 @@ use index_overlay::overlay_changes;
 use vcs_fake::Repository;
 use vcs_steps::Step;
 use ccvcslib::{ChangeKind, Revision, Vcs, VcsError};
-use watcher::ChangeSet;
+use watcher_bursts::ChangeSet;
 
 fn root() -> &'static Path { Path::new("/repo/sub") }
 

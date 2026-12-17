@@ -33,7 +33,7 @@ pub(super) fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daem
     let _daemon = if offline { None } else {
         std::fs::create_dir_all(&state).unwrap();
         let engine = Engine::new(registry(), OpenProjects::new(open_fake_project(), None));
-        let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).unwrap();
+        let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).unwrap();
         Some(RunningDaemon(Daemon::start(&paths, engine, env!("CARGO_PKG_VERSION"), None).unwrap()))
     };
     let env = ServeEnv {

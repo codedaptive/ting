@@ -14,7 +14,7 @@ use super::test_name_places::test_name_places;
 use super::use_places::use_places;
 use super::Place;
 use std::collections::{BTreeMap, HashSet};
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// The places of the node `target_id`, ordered by file, line and column (a pick: the spec gives no order); none when
 /// the index does not hold it.

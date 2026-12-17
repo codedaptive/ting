@@ -70,7 +70,8 @@ fn multi_word_and_rare_word_seeds_have_different_caps() {
 #[test]
 fn a_refresh_keeps_stale_seeds_but_only_live_names_consume_the_diagnostic_limit() {
     use search_catalog::NodeCatalog;
-    use graph_api::{FileWrites, StoreBatch};
+    use graph_api::FileWrites;
+    use graph_data::StoreBatch;
     let store = graph_memory::MemoryGraph::default();
     let vocabulary = search_fixture::Vocabulary::default();
     let nodes = [

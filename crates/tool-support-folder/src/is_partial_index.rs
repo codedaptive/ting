@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use ::tool_protocol::ProjectHandle;
-use graph_api::LayerState;
+use graph_data::LayerState;
 use graph_data::StateRead;
 
 use crate::is_partial_folder;
@@ -26,7 +26,7 @@ static ANSWERS: OnceLock<Answers> = OnceLock::new();
 /// is computed and not stored. The lock is not held while the folder is read.
 pub fn is_partial_index(project: &dyn ProjectHandle) -> bool {
     let root = project.root();
-    let states = match graph_api::snapshot(project.graph(), || Ok::<_, graph_api::GraphError>(())) {
+    let states = match graph_api::snapshot(project.graph(), || Ok::<_, graph_data::GraphError>(())) {
         Ok(StateRead::Read { states, .. } | StateRead::Unsettled { states }) => states,
         Err(_) => return is_partial_folder(project.vcs().as_ref(), project.sources(), root),
     };

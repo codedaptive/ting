@@ -2,9 +2,11 @@
 
 use serde_json::json;
 use shared::test_support::TempDir;
-use shared::{Language, NodeKind};
-use store::location::database_path;
-use store::{LayeredStore, Store, StoreBatch};
+use shared_model::{Language, NodeKind};
+use store_location::database_path;
+use store_overlay::LayeredStore;
+use store_handle::Store;
+use graph_data::StoreBatch;
 use tool_support_project::open_indexed_project::open_indexed_project;
 use tool_support_project::open_indexed_project_over::open_indexed_project_over;
 use tool_support_project::test_project::TestProject;

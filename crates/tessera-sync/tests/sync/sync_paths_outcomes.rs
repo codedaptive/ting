@@ -8,10 +8,11 @@ use std::sync::atomic::AtomicBool;
 use ::index_build::engine_test_support::{built, put, snapshot};
 use ::index_engine::sync_paths;
 use ::index_types::IndexOptions;
-use ::index_search::RecordingSearchSink;
-use ::index_git::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
+use ::search_sink_fake::RecordingSearchSink;
+use ::graph_data::status::INDEXED_AT_COMMIT_KEY;
+use ::index_git::INDEXED_DIRTY_PATHS_KEY;
 use vcs_fake::Repository;
-use ::watcher::ChangeSet;
+use ::watcher_bursts::ChangeSet;
 
 const A: &str = "pub fn a() {}\n";
 

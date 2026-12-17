@@ -2,7 +2,7 @@ use super::fixture::{call, ensures};
 use super::harness::Harness;
 use serde_json::Value;
 use builder_protocol::{EnsureOutcome, UnbuiltDirectory};
-use shared::test_repo::{add_worktree, init_repo, TempDir};
+use shared::{test_repo::{add_worktree, init_repo}, test_support::TempDir};
 
 fn guidance(reply: Value) -> String {
     assert!(reply.get("error").is_none(), "{reply}");

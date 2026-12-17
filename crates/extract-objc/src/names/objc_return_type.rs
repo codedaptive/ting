@@ -1,7 +1,7 @@
 //! A method's declared return type as a bare class name, for the chained static-factory call mechanism (objc.ts
 //! `extractObjcReturnType` at 4fdda779).
 
-use ::extract_base::is_js_whitespace;
+use ::shared_text::is_js_whitespace;
 use extract_base_positions::WalkSource;
 use ::tree_sitter::Node;
 
@@ -55,8 +55,4 @@ fn collect_type_identifiers(node: Node, source: &WalkSource<'_>, out: &mut Vec<S
     }
 }
 
-/// `/^[A-Za-z_]\w*$/`.
-fn is_identifier(name: &str) -> bool {
-    name.bytes().next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-}
+use shared_text::is_ascii_identifier as is_identifier;

@@ -1,6 +1,6 @@
 use search_sidecar::search_sidecar_path;
 use search_writer::SearchWriter;
-use shared::Language;
+use shared_model::Language;
 
 use crate::test_project::TestProject;
 

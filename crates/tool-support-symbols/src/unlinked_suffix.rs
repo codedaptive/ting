@@ -3,7 +3,7 @@
 
 use tool_protocol::ProjectHandle;
 use crate::neighbour_side::NeighbourSide;
-use shared::Node;
+use shared_model::Node;
 use tool_support_lookup::{failed_references, unlinked_names_note};
 
 /// The unlinked-callers note for the distinct names of `nodes` (`unlinked_names_note`), after a blank line, when the

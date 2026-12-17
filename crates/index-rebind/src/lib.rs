@@ -22,7 +22,7 @@ pub use rebind_step::rebind_step;
 pub use refresh_step::refresh_step;
 pub use sweep_step::sweep_step;
 
-use graph_api::GraphError;
+use graph_data::GraphError;
 use shared_model::{Language, UnresolvedReference};
 use store_types::ResolutionEdge;
 

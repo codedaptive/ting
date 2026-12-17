@@ -38,7 +38,8 @@ fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (O
 fn fake_server(socket: &Path, version: &str, pid: u32) {
     use std::io::Write;
     let listener = std::os::unix::net::UnixListener::bind(socket).expect("bind fake server");
-    use server_host_daemon::daemon::{ServerHello, TING};
+    use ccsrv_daemon::ServerHello;
+    use server_host_proxy::daemon::TING;
     let hello = ServerHello {
         version: version.into(), pid, socket_path: socket.to_string_lossy().into_owned(), protocol: 1,
     }.to_line(&TING);
@@ -51,12 +52,12 @@ fn fake_server(socket: &Path, version: &str, pid: u32) {
 
 #[cfg(unix)]
 pub(crate) fn zit_botlink_no_stderr_when_an_older_server_cannot_be_proven() {
-    use ::server_host_daemon::daemon::{ServerLock, ServerPaths};
+    use ::ccsrv_daemon::{ServerLock, ServerPaths};
     let tmp = TempDir::new("older");
     let repo = init_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
     std::fs::create_dir_all(&state).unwrap();
-    let paths = ServerPaths::for_state_dir(&::server_host_daemon::daemon::TING, &state).expect("state dir paths");
+    let paths = ServerPaths::for_state_dir(&::server_host_proxy::daemon::TING, &state).expect("state dir paths");
     let socket = &paths.sockets[0];
     // The hello names pid 1, the lock this live test process: the proof fails, so nothing is ever signalled.
     fake_server(socket, "0.0.1", 1);

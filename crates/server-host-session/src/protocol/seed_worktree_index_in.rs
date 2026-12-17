@@ -11,7 +11,7 @@ use ::server_core_wire::protocol::unseeded_worktree_note::unseeded_worktree_note
 use builder_protocol::EnsureOutcome;
 use server_builder_api::ProjectBuilder;
 use crate::engine::Engine;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock_rebuild::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// None lets the handler run. Every builder call is asked in the folder `folder` keys (None: the server's own; a

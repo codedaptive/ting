@@ -13,7 +13,7 @@ use source_model::optional_rules;
 use source_model::relative_path;
 use source_model::skip_folder;
 use source_model::DefaultIgnore;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 /// The fork's `collectIncludedFilesForRoot` and `collectIncludedFiles`. `git ls-files` never lists gitignored files,
 /// so the folders the `include` patterns name (`include_static_roots`) are walked directly. A file is collected when

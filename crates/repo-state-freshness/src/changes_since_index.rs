@@ -7,7 +7,7 @@ use super::measurement_registry::MeasurementRegistry;
 use super::measurement_root::measurement_root;
 use super::measurement_worker::{measurement_worker, MeasurementHook};
 use super::{ChangesSinceIndexOptions, PendingChangeCounts};
-use ::store::StoreError;
+use ::store_kit::StoreError;
 
 pub(super) static ACTIVE_MEASUREMENTS: MeasurementRegistry = MeasurementRegistry::new();
 

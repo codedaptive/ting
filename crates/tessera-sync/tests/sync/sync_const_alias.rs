@@ -5,7 +5,7 @@ use ::index_engine::sync_repo;
 use ::index_types::IndexOptions;
 use ::index_search::NoSearchSink;
 use ::resolve_synthesis_graph::SYNTHESIS_PENDING_KEY;
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 use ::store_handle::Store;
 
 use crate::sync_rebind_support::indexed;

@@ -8,7 +8,7 @@ use ::resolve_base_model::driver::ImportStrategy;
 use resolve_driver::ReferenceResolver;
 use ::resolve_base_store::StoreContext;
 use crate::ResolutionWriter;
-use graph_api::GraphError;
+use graph_data::GraphError;
 
 /// `resolve_store_references_with_progress`, trying only the pending references whose `file_path` is in `files`:
 /// both phases, prerequisites (imports, extends, implements) first, in batches of `batch_size` (at least 1).

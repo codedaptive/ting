@@ -3,7 +3,7 @@
 
 use std::borrow::Borrow;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 /// The candidate whose directory shares the longest leading run of directories with `from_path`'s, an `expect`
 /// declaration winning a tie, else the first. Keeps a Kotlin Multiplatform `expect`/`actual` import inside the

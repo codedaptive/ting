@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use ::shared::Node;
+use ::shared_model::Node;
 
 use resolve_react_components::exported_component;
 

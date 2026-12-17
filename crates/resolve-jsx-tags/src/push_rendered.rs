@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use ::shared::{Edge, EdgeKind, Node, Provenance};
+use ::shared_model::{Edge, EdgeKind, Node, Provenance};
 
 /// Adds `parent` → `child`, a heuristic call at the parent's first line naming the tag (`via`) and, for a wrapper,
 /// `wrapped: true`; false, adding nothing, when the pass already holds an edge between the two.

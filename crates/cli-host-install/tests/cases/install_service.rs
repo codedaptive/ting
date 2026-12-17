@@ -9,16 +9,13 @@ fn install_zit_install_http_entries_and_login_service() {
         let mut f = Fixture::new();
         f.env.os = os;
         f.env.state_dir_var = Some(f.home("server-state").display().to_string());
-        for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
+        for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
         let (code, out, err) = f.install(&["-y", "--mode", mode], "");
         assert_eq!(code, 0, "{os}: {err}");
-        for (path, entry) in [
-            (".claude.json", json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}})),
-            (".cursor/mcp.json", json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]})),
-        ] {
-            let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-            assert_eq!(config["mcpServers"][NAME], entry, "{os} {path}");
-        }
+        assert!(out.contains("grok is not on PATH"));
+        let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
+        let entry = json!({"type":"http", "url":"http://127.0.0.1:47123/mcp", "headers":{"Ccting-Launch-Dir":"${PWD}", "Ccting-Tools":"${CCTING_MCP_TOOLS:-}", "Ccting-Session":"${CODETEAM_SESSION:-}"}});
+        assert_eq!(config["mcpServers"][NAME], entry, "{os}");
         let codex = read(f.home(".codex/config.toml"));
         assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
         assert!(codex.lines().any(|line| line == "url = \"http://127.0.0.1:47123/mcp\""));
@@ -46,32 +43,30 @@ fn install_zit_install_stops_answering_server_before_start() {
     let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("4242"), "{out}");
-    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
+    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
 }
 
 #[test]
 fn install_zit_install_stop_failure_leaves_http_entry_without_starting_service() {
     let mut f = Fixture::new(); f.dir(".claude");
-    let mut fake = FakeInstallSystem::new(); fake.fails.push(format!("stop {}", default_state_dir(None, &f.env.home).display()));
+    let mut fake = FakeInstallSystem::new(); fake.fails.push(format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display()));
     f.env.system = Box::new(fake.clone()); f.system = fake;
     let (code, _, err) = f.install(&["-y", "--mode", "mcp"], "");
     assert_eq!(code, 1, "{err}");
     assert!(err.lines().any(|line| line.starts_with("error: ")), "{err}");
     let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
     assert_eq!(config["mcpServers"][NAME]["url"], "http://127.0.0.1:47123/mcp");
-    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(None, &f.env.home).display())]);
+    assert_eq!(f.system.lines(), vec![format!("pick {}", f.state("http-port").display()), format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display())]);
 }
 
 #[test]
 fn install_zit_install_windows_uses_stdio_without_service() {
     let mut f = Fixture::new(); f.env.os = "windows";
-    for dir in [".claude", ".cursor", ".codex"] { f.dir(dir); }
+    for dir in [".claude", ".grok", ".codex"] { f.dir(dir); }
     let (code, out, err) = f.install(&["-y", "--mode", "mcp"], "");
     assert_eq!(code, 0, "{err}");
-    for path in [".claude.json", ".cursor/mcp.json"] {
-        let config: Value = serde_json::from_str(&read(f.home(path))).unwrap();
-        assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}), "{path}");
-    }
+    let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
+    assert_eq!(config["mcpServers"][NAME], json!({"command": f.home(".local/bin/ccting").to_str().unwrap(), "args":["serve", "--mcp"]}));
     let codex = read(f.home(".codex/config.toml"));
     assert!(codex.contains(&format!("[{}.{}]", ENTRY_PATH[0], ENTRY_PATH[1])));
     assert!(codex.lines().any(|line| line == format!("command = \"{}\"", f.home(".local/bin/ccting").display())));
@@ -102,5 +97,5 @@ fn install_zit_install_uses_recorded_http_port() {
     assert_eq!(code, 0, "{err}");
     let config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
     assert_eq!(config["mcpServers"][NAME]["url"], "http://127.0.0.1:5123/mcp");
-    assert_eq!(f.system.lines(), vec![format!("stop {}", default_state_dir(None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
+    assert_eq!(f.system.lines(), vec![format!("stop {}", default_state_dir(&::server_host_proxy::daemon::TING, None, &f.env.home).display()), "systemctl --user daemon-reload".into(), "systemctl --user enable ccting.service".into(), "systemctl --user restart ccting.service".into()]);
 }

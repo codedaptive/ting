@@ -31,18 +31,31 @@ fn file_stats_move_only_the_write_revision_and_content_moves_once_per_batch() {
 fn interrupted_cold_builds_preserve_commits_and_allow_the_next_job() {
     let dir = TempDir::new("interrupted");
     let writer = Store::open_writer(&dir.index()).unwrap();
+    let reader = Store::open_reader(&dir.index()).unwrap();
+    assert!(matches!(reader.with_cold_build::<()>(|_| panic!("reader ran")), Err(StoreError::ReadOnly)));
+    let level = |store: &Store| store_handle::database(store).storage().synchronous_level().unwrap();
+    let normal = level(&writer);
+    assert_ne!(normal, 0);
     let failure = writer.with_cold_build::<()>(|db| {
+        assert_eq!(level(db), 0);
+        assert_eq!(level(&reader), normal);
         db.write_batch(&StoreBatch { files: &[file("a.rs", "h")], ..Default::default() })?;
         Err(StoreError::ReadOnly)
     });
     assert!(matches!(failure, Err(StoreError::ReadOnly)));
+    assert_eq!(level(&writer), normal);
     assert_eq!(writer.completion().unwrap(), IndexCompletion::Incomplete);
     assert!(writer.file_by_path("a.rs").unwrap().is_some());
     writer.finish_index_job(&StoreBatch::default(), &[], 1).unwrap();
     let unwind = catch_unwind(AssertUnwindSafe(|| writer.with_cold_build::<()>(|_| panic!("interrupted"))));
     assert!(unwind.is_err());
+    assert_eq!(level(&writer), normal);
     assert_eq!(writer.completion().unwrap(), IndexCompletion::Incomplete);
-    writer.with_cold_build(|db| db.finish_index_job(&StoreBatch::default(), &[], 2)).unwrap();
+    writer.with_cold_build(|db| {
+        assert_eq!(level(db), 0);
+        db.finish_index_job(&StoreBatch::default(), &[], 2)
+    }).unwrap();
+    assert_eq!(level(&writer), normal);
     assert_eq!(writer.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(writer.wal_size_bytes(), 0);
 }

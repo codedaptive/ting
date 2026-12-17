@@ -1,9 +1,9 @@
 use std::fs;
 use std::path::Path;
 
-use shared::test_repo::{git, TempDir};
+use shared::{test_repo::git, test_support::TempDir};
 use source_files::*;
-use source_data::ScanConfig;
+use shared_model::ScanConfig;
 
 fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);

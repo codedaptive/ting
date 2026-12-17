@@ -1,5 +1,5 @@
 use ::shared_model::{EdgeKind, Language, NodeKind};
-use graph_reader::contracts::rows::node;
+use shared_model::fixtures::node;
 use tool_explore_gather::is_c_member_type_edge;
 
 #[test]

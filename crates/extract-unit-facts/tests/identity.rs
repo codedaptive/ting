@@ -84,6 +84,6 @@ fn only_returned_calls_forward() {
     ] {
         let row = facts(src, py, &[(1, "a")]).1.pop().unwrap();
         assert_eq!(row.forwarded, expected, "{src}");
-        assert_eq!(row.version, index_data::units::FUNCTION_FACTS_VERSION);
+        assert_eq!(row.version, shared_model::facts::FUNCTION_FACTS_VERSION);
     }
 }

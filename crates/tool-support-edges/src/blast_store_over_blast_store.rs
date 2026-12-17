@@ -4,8 +4,9 @@
 use blast_store_api::{BlastNode, BlastStore, IncomingEdge};
 use std::collections::{BTreeSet, HashMap};
 
-use ::shared::{Edge, EdgeKind, Node, NodeKind};
-use graph_api::{EdgeReads, NodeReads, GraphError};
+use ::shared_model::{Edge, EdgeKind, Node, NodeKind};
+use graph_api::{EdgeReads, NodeReads};
+use graph_data::GraphError;
 
 use crate::{is_candidate_edge, BlastStoreOver};
 
@@ -108,9 +109,7 @@ fn file_paths<R: NodeReads + ?Sized>(reads: &R, ids: &[&str]) -> Result<HashMap<
     Ok(reads.nodes_by_ids(ids)?.into_iter().map(|n| (n.id, n.file_path)).collect())
 }
 
-fn as_strs(ids: &[String]) -> Vec<&str> {
-    ids.iter().map(String::as_str).collect()
-}
+use shared_text::as_strs;
 
 /// The span notation, `L<start>-L<end>`, is what the report fields and renderers show.
 fn blast_node(node: Node) -> BlastNode {

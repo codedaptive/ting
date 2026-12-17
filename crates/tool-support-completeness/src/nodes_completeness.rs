@@ -1,7 +1,7 @@
 //! `nodes_completeness`: whether an answer over a set of nodes may be missing edges.
 
-use ::shared::{EdgeKind, Node, NodeKind};
-use ::graph_api::GraphError;
+use ::shared_model::{EdgeKind, Node, NodeKind};
+use ::graph_data::GraphError;
 use tool_protocol::ProjectHandle;
 
 use crate::{dispatch_reachable, reason_details, unheld_paths, Completeness, ReasonKind};

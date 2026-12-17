@@ -1,8 +1,9 @@
 use resolve_base_python::python_imports_in_scope;
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::{node, uref};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
 use resolve_base_model::types::ImportMapping;
-use ::shared::{EdgeKind, Language, NodeKind};
+use ::shared_model::{EdgeKind, Language, NodeKind};
 
 fn mapping(local: &str, source: &str, exported: &str, namespace: bool) -> ImportMapping {
     ImportMapping {

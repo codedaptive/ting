@@ -1,9 +1,9 @@
 use crate::merged_by_edge_key;
 use graph_api::LayeredRowIds;
-use graph_data::useful_file;
+use shared_files::useful_file;
 use graph_data::DominantFileResult;
-use shared::Edge;
-use shared::FileRecord;
+use shared_model::Edge;
+use shared_model::FileRecord;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
 use store_kit::StoreError;

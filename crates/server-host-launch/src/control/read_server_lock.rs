@@ -1,7 +1,7 @@
 //! Reading the server lock from outside.
 
-use crate::daemon::ServerLock;
-use crate::daemon::ServerPaths;
+use ccsrv_daemon::ServerLock;
+use ccsrv_daemon::ServerPaths;
 
 /// The record in `paths`' lock, or None when there is none, it cannot be read or decoded, or it names another
 /// state dir (a record copied here with its source's state dir: the server it names is never this one's), as

@@ -1,6 +1,6 @@
 //! `call_site_lines`: the fork's `callSiteLines` (src/graph/call-sites.ts, 4fdda779).
 
-use ::shared::Edge;
+use ::shared_model::Edge;
 
 /// The lines `edges` sit on, ascending, once each. Missing and zero lines add none (fork #2909).
 pub fn call_site_lines(edges: &[Edge]) -> Vec<u32> {

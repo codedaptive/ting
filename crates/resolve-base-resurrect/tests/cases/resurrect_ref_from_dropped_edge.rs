@@ -1,10 +1,10 @@
 //! A dropped edge comes back as the reference that made it, or not at all.
 
 use resolve_base_resurrect::resurrect_ref_from_dropped_edge;
-use ::shared::Edge;
-use ::shared::EdgeKind;
-use ::shared::Language;
-use ::shared::ReferenceKind;
+use ::shared_model::Edge;
+use ::shared_model::EdgeKind;
+use ::shared_model::Language;
+use ::shared_model::ReferenceKind;
 use serde_json::{json, Value};
 
 fn edge(metadata: Option<Value>) -> Edge {

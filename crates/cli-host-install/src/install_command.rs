@@ -14,7 +14,7 @@ use std::path::Path;
 /// (`CCTING_STATE_DIR`, else `default_state_dir`); an install that writes one
 /// also registers the login service that runs that server (a launchd LaunchAgent on macOS, a systemd user unit on
 /// Linux), stopping a detached server first. On an OS without a login service (Windows) the entries run the binary's
-/// `serve --mcp`, and install says so. Cursor's entry runs `serve --mcp` on every OS, as its config cannot fill
+/// `serve --mcp`, and install says so. Grok Build's entry runs `serve --mcp` on every OS, as its config cannot fill
 /// `${PWD}`. Last, it removes as uninstall would (`retire_unplaced_items`) the recorded
 /// links, and a recorded binary at another path when this install placed the binary and no recorded MCP entry or
 /// login service runs it: last, so the binary being copied from is still there to copy and entries rewired in this
@@ -39,7 +39,7 @@ pub fn install_command(
         let _ = write!(out, "{}", usage());
         return 0;
     }
-    let path = ::server_host_proxy::daemon::default_state_dir(env.xdg_state_home.as_deref(), &env.home).join("install.json");
+    let path = ::ccsrv_daemon::default_state_dir(&::server_host_proxy::daemon::TING, env.xdg_state_home.as_deref(), &env.home).join("install.json");
     let mut manifest = match load_manifest(&path) {
         Ok(manifest) => manifest.unwrap_or(InstallManifest { path, items: Vec::new() }),
         Err(message) => {
@@ -77,14 +77,15 @@ fn path_note(env: &InstallEnv, out: &mut dyn Write) {
 
 fn usage() -> String {
     let program = shared::PROGRAM_NAME;
+    let targets = cli_host_harness::Harness::ALL.map(cli_host_harness::Harness::id).join(", ");
     format!(
         "Usage: {program} install [options]\n\n\
          Places the binary in ~/.local/bin, and wires it into the agent harnesses found.\n\
          An HTTP entry reaches the one server on 127.0.0.1; when install writes one on macOS or Linux it registers\n\
-         a login service that keeps the server running (check it: {program} daemon). Cursor's entry, and every\n\
+         a login service that keeps the server running (check it: {program} daemon). Grok Build's entry, and every\n\
          entry on Windows, runs `{program} serve --mcp`.\n\n\
          Options:\n\
-         \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, cursor (default: pick)\n\
+         \x20 --target <list>      harnesses to wire, comma-separated: {targets} (default: pick)\n\
          \x20 --mode <mode>        skill, mcp or both (default: ask; both with -y or no terminal)\n\
          \x20 --location <where>   global (home) or local (this project, for Claude); default global\n\
          \x20 --no-place           use the running binary where it is; do not copy it to ~/.local/bin\n\

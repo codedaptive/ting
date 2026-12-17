@@ -13,8 +13,8 @@ use ::resolve_driver::ReferenceResolver;
 use ::resolve_base_model::context::ResolutionContext;
 use ::resolve_base_store::StoreContext;
 use ::shared_model::{EdgeKind, Node, ReferenceKind};
-use ::store::StoreBatch;
-use ::watcher::ChangeSet;
+use ::graph_data::StoreBatch;
+use ::watcher_bursts::ChangeSet;
 use fixture::Indexed;
 
 /// A transparent observer, not a replacement reader: every answer comes from the real StoreContext.

@@ -1,4 +1,5 @@
-use graph_api::{FileReads, GraphError, IndexLayer};
+use graph_api::{FileReads, IndexLayer};
+use graph_data::GraphError;
 use graph_memory::MemoryGraph;
 use index_extract::{extract_one, flush_bundles, with_bundle_batch, write_bundles};
 use source_memory::MemorySource;

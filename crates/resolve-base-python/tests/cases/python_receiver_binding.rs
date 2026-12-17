@@ -1,7 +1,8 @@
 use resolve_base_python::receiver_binding::{python_receiver_binding, PythonReceiverBinding};
 use resolve_context_memory::MemoryContext;
-use resolve_base_model::test_support::{node, uref};
-use ::shared::{EdgeKind, Language, NodeKind};
+use resolve_base_model::test_support::uref;
+use shared_model::fixtures::node;
+use ::shared_model::{EdgeKind, Language, NodeKind};
 
 fn binding(content: &str, receiver: &str, line: u32) -> PythonReceiverBinding {
     let mut ctx = MemoryContext::default();

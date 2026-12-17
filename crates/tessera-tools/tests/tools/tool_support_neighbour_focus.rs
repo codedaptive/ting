@@ -1,13 +1,13 @@
-use ::tool_support::handlers::symbols::{neighbour_answer, NeighbourSide};
-use ::shared::EdgeKind;
-use ::shared::Node;
-use ::shared::NodeKind;
+use ::tool_support_symbols::{neighbour_answer, NeighbourSide};
+use ::shared_model::EdgeKind;
+use ::shared_model::Node;
+use ::shared_model::NodeKind;
 use graph_reader::contracts::rows::edge;
 use crate::indexed_graph::graph_project;
 use ::project_fake::test_graph::symbol;
 use serde_json::{json, Value};
 
-fn answer(nodes: &[Node], edges: &[::shared::Edge], args: Value) -> String {
+fn answer(nodes: &[Node], edges: &[::shared_model::Edge], args: Value) -> String {
     let project = graph_project("neighbour-focus", nodes, edges);
     let result = neighbour_answer(
         &project.open(),

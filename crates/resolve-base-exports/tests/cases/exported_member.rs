@@ -3,7 +3,7 @@
 use resolve_base_exports::ExportWant;
 use resolve_base_exports::exported_member;
 use crate::fixtures::{decl, member, project};
-use ::shared::NodeKind;
+use ::shared_model::NodeKind;
 
 fn want(
     is_default: bool,

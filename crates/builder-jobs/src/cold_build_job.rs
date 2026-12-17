@@ -3,7 +3,7 @@ use crate::run_cold_build::run_cold_build;
 use builder_admission::admit_cold_build;
 use builder_folder::release_writer_lock_in;
 use builder_holds::{HoldKey, ServiceShared};
-use host_lock::writer::REBUILD_LOCK_FILE;
+use host_lock_rebuild::REBUILD_LOCK_FILE;
 use index_project::{build_project_index, ProjectIndexError};
 use index_types::{IndexOptions, IndexResult};
 use index_data::IndexProgress;

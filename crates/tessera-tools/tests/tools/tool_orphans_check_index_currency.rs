@@ -1,13 +1,14 @@
 // Real files and a real store: integration.
 mod integration {
-    use ::tool_orphans::freshness::check_index_currency;
+    use ::tool_orphans_freshness::check_index_currency;
     use ::tool_protocol::ProjectHandle;
     use ::shared::test_support::TempDir;
-    use ::shared::{FileRecord, Language};
-    use ::store::location::database_path;
-    use ::store::{Store, StoreBatch};
+    use ::shared_model::{FileRecord, Language};
+    use ::store_location::database_path;
+    use ::store_handle::Store;
+    use ::graph_data::StoreBatch;
     use ::tool_support_project::IndexedProject;
-    use ::tool_support::queries_shared::{ChangeStatus, ChangedFile};
+    use ::tool_support_diff::{ChangeStatus, ChangedFile};
     #[cfg(unix)]
     use std::os::unix::fs::symlink;
 

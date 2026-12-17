@@ -8,11 +8,11 @@ publish.workspace = true
 kind = "logic"
 
 [dependencies]
-graph-api = { path = "../graph-api" }
+graph-data = { path = "../graph-data" }
+shared-model = { path = "../shared-model" }
 reference-data = { path = "../reference-data" }
 tool-protocol = { path = "../tool-protocol" }
 serde_json.workspace = true
-shared = { path = "../shared" }
 tool-support-edges = { path = "../tool-support-edges" }
 tool-support-folder = { path = "../tool-support-folder" }
 tool-support-lookup = { path = "../tool-support-lookup" }
