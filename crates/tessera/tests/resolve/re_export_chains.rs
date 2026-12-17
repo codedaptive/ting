@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Re-export chains: a barrel passes a symbol on and the importer reaches its declaration.
 
 use serde_json::json;

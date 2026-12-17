@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `drive_phases`: prerequisites drain before other references, each phase restarts its cursor at 0, the batch size
 //! is the limit (at least 1), each non-empty batch is delivered once, a batch with no last row id ends its phase, and
 //! the first error stops the walk.

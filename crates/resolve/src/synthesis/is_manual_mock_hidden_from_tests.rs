@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Production-only mock hiding (fork 4fdda779, name-matcher.ts:2255-2257).
 
 use super::is_manual_mock_hidden_from;

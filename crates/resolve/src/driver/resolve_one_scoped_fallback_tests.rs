@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ReferenceResolver::resolve_one` for a Rust `Cls::factory().method()` reference that no ordinary candidate answers.
 //! Ordinary import and visible-name answers take precedence; only when neither answers may a validated scoped-chain
 //! result answer. The retry runs only the scoped strategy and language gate, not ordinary name strategies.

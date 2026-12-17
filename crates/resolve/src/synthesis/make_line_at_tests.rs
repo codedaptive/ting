@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Byte-indexed line attribution (fork 4fdda779, synth-utils.ts:makeLineAt).
 
 use super::make_line_at;

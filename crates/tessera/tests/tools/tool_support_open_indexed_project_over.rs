@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Opening indexed projects over an explicit base stack.
 
 use serde_json::json;

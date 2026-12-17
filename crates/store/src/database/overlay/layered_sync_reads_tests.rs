@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use serde_json::json;
     use shared::{Edge, EdgeKind};

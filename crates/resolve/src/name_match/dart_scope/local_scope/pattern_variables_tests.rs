@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `pattern_variables` finds the `final` / `var` variables of patterns.
 
 use super::pattern_variables::pattern_variables;

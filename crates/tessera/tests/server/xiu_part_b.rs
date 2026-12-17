@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Xiu's reference and reach commands agree with the registered MCP tools.
 use crate::cli_server::{started, Server};
 use crate::index_state_masked::masked_json;

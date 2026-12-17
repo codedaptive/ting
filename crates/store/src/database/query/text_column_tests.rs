@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Required projected text is borrowed; missing, null and other values are errors.
 
 use std::collections::BTreeMap;

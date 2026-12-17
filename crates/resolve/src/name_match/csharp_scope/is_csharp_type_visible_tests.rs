@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `isCsharpTypeVisible` (`name-matcher.ts:8148-8159`).
 
 use super::is_csharp_type_visible::is_csharp_type_visible;

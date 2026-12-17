@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Literal strings name files and components; strings built at runtime name nothing.
 
 use super::literal_string;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use persistence_kit::{StorageRow, TypedValue};
 
 use super::row_text::row_text;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{swift_type_qualified_call_edges, SwiftMemo};
 use crate::test_support::{node_at, swift_project};
 use ::resolve_base::test_support::uref;

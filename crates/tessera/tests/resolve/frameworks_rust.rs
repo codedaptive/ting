@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Rust framework resolver (fork `src/resolution/frameworks/rust.ts`): Axum and Actix route extraction, the handler
 //! line and column, comment handling, the handler, service, struct and module name branches, and the name scope.
 //! Ported from `frameworks.test.ts` (1503–1551 and 2249–2284), `rust-route-handler-line.test.ts` (1–130 fixture, 135–208

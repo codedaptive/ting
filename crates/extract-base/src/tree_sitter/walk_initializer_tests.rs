@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::test_support::*;
 
 // Oracle corrected to the pin (f2b04c92 src/extraction/tree-sitter.ts:2240-2242): walkInitializer always calls

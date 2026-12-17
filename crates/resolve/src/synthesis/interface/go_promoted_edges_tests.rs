@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Promoted-method emission (fork 4fdda779, callback-synthesizer.ts:1889-1919).
 
 use std::collections::HashSet;

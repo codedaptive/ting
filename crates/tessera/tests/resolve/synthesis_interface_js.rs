@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JS-family interface-impl dispatch on real indexed fixtures (`support::synth_index`).
 //! Ports override-dispatch cases from fork 4fdda779's js-static-override-dispatch.test.ts and
 //! jsx-override-dispatch.test.ts; also checks stored edge tags.

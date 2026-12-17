@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::daemon_start_tests::engine;
     use super::super::{Daemon, ServerPaths};

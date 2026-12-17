@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Compare normalized paths as text with `\` turned to `/`, so a row fails unless `lexical_normalize` itself
 //! rewrote the path (`Path` equality would collapse `.` and doubled separators on its own).
 

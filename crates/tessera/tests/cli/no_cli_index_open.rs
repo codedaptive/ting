@@ -1,3 +1,4 @@
+// codechi:test rit
 //! No CLI command opens the index in its own process: the machine server answers (server spec rules 39 and 40).
 //!
 //! Each command runs under macOS `sandbox-exec` with a profile that denies reading the data of, and writing, any

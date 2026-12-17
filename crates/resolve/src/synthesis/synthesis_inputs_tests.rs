@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::synthesis_inputs;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::shared::{Language, Node, NodeKind};

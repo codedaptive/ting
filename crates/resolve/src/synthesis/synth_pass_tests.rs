@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Synthesis registry row API (fork 4fdda779, callback-synthesizer.ts:5352).
 
 use std::collections::BTreeSet;

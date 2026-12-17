@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork f2b04c92: `codegraph.ts:1413`, `queries.ts:197-221, 1870, 1888-1902`.
 //! Expected JSON comes from Node's `JSON.stringify(value, null, 2)`.
 

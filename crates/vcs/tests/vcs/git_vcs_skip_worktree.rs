@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GitVcs::files` against skip-worktree entries in real git, and `dirty_paths` for a rename across folders. `files`
 //! lists with `ls-files -s -t` and leaves out a skip-worktree entry whose file is missing under the folder asked
 //! about, as the fork's `collectGitFiles` does (4fdda779 src/extraction/index.ts:1338-1344, :1414): a sparse checkout

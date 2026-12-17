@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Receivers written as type names.
 
 use super::names_external_type::names_external_type;

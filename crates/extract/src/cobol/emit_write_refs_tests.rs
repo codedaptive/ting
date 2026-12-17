@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::test_support::{refs, run, PROGRAM, WRITES};
 use ::shared::EdgeKind;
 

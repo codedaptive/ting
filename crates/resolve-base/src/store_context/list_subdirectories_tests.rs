@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `list_subdirectories`: directories only; nothing for a missing folder or a file. The order of the names is
 //! proved by the zut_ tests in `sorted_utf8_names_tests.rs`, which feed names out of order; a filesystem may list
 //! names in order already, so the order seen here proves nothing about the sort.

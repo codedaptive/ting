@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::without_line_comment;
 
 fn cut(text: &str) -> String {

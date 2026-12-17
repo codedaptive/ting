@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Scanner-backed VB.NET fixtures from extraction.test.ts:12419-12487.
 use ::shared::NodeKind;
 use super::vbnet_support::{extract, node, reference};

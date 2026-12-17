@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tag-walk references carry the file's path and language and the tag's start.
 
 use super::test_support::with_first;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_wsl_windows_drive`: real detection (the fork's "never fires off Linux" cases).
 
 use std::path::Path;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The driver's strict-greater, first-on-tie candidate comparison.
 
 use super::higher_confidence::higher_confidence;

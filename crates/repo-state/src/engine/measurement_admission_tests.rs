@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Admission waits for the registry lock to decide owner, join or rejection, then samples the clock outside it.
 //! Tests cover a slow clock and another-root re-entry without holding up another root's admission.
 

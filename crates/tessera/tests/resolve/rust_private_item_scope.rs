@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-private-item-scope.test.ts: private aliases/functions, descendant modules, workspace dependencies,
 //! workspace-inherited dev dependencies, and a facade's renamed nonmember path dependency.
 

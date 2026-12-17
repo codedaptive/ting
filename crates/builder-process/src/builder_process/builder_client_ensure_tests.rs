@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
 use ::builder::EnsureOutcome;

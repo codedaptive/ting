@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `emit_re_export_refs` run on a native TypeScript re-export from inside a real extraction (f2b04c92
 //! tree-sitter.ts:5011-5039). The hook runs at the file root and returns true, so the walker adds nothing.
 

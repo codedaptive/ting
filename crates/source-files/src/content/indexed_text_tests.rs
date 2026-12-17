@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::indexed_text;
 use crate::BoundedSource;
 use crate::SourceStat;

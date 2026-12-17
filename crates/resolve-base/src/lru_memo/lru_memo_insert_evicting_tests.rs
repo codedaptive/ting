@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LruMemo::insert_evicting`: hands back the entry a full memo evicts, and nothing when no entry goes.
 
 use super::lru_memo::LruMemo;

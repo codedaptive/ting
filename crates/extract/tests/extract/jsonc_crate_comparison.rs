@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The `jsonc-parser` crate (0.34, every loose option off but comments and trailing commas) beside our reading of
 //! Shopify JSON templates (`extract_markup_file`, which reads them as the fork's npm `jsonc-parser` 3.3.1 does), on
 //! the fork's cases (`__tests__/extraction.test.ts` at f2b04c92) and on the four inputs where the two readers differ.

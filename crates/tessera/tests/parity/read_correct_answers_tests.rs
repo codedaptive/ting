@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Reading a correct-answer list, and the checked-in lists all reading cleanly.
 use crate::answer_key::AnswerKey;
 use crate::correct_answer::CorrectAnswer;

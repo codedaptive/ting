@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The per-tool tally over a hand-made comparison outcome: every key either set answers counts once for its tool, as
 //! skipped (not compared) or compared, and a compared one as equal, known, better, reported or different (judged); an
 //! unresolved tag counts as unresolved and still as different (a tag labels, it excuses nothing). One row per tool,

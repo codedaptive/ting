@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `blast` and `orphans` through the built binary and a machine server over a real index (server spec rule 39):
 //! the server answers their tool calls and runs their nested-repo check. With no index, or an index data folder the
 //! server finds not initialized, `blast`, `orphans`, `explore` and `suspects` print their own no-index text.

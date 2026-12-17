@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::module_identity_of::module_identity_of;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

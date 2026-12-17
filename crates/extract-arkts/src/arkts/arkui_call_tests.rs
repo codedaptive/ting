@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::test_support::{call, calls};
 
 // a call that is none of the three DSL shapes takes the generic path, at file scope and in a method alike.

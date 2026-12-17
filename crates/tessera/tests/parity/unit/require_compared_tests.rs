@@ -1,3 +1,4 @@
+// codechi:test zut
 //! require_compared: a harness step fails only when it compared nothing.
 use crate::require_compared::require_compared;
 

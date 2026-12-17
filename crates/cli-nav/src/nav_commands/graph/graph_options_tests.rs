@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The fork's declarations (`codegraph.ts:2431-2434`, `2567-2570`), without `--fresh`/`--checkpoint`, which the
 //! work order leaves out.
 

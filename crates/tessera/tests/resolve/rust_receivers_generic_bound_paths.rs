@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork rust-generic-bound-paths.test.ts (f2b04c92): a Rust call through a generic type parameter, `Key::get(..)` in
 //! `fn map_get<Key: MapKey>`, is to the method the traits its bounds name declare, or the traits they extend
 //! (`trait MapKey: Clone + FfiMapKey` makes it `FfiMapKey::get`). A bound from outside the project (`T: Default`) links

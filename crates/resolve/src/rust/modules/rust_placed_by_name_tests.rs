@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_placed_by_name::rust_placed_by_name;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::{RustCx, RustMemo};

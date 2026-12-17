@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use ::repo_state::git::temp_dir;
     use ::resolve_base::context::ResolutionContext;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::*;
 use crate::explore::diagnostics::get_explore_output_budget;
 fn candidate(path: &str, score: f64) -> ExploreAllocationCandidate {

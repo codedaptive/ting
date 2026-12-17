@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A workspace member imported by name lands on the entry its manifest declares (#2502), and a package an npm `file:`
 //! dependency points at is imported by its name (#2456).
 

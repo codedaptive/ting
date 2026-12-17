@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Botlink starts the detached machine server when a ping has no server to reach.
 
 use crate::fixture::{init_repo, TempDir};

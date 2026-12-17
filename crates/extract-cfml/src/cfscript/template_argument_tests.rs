@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `template=` arguments, by any case, with literal values only.
 
 use super::template_argument;

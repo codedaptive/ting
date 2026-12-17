@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Resolution in a cold build and in a sync, over the store: a small Swift and TypeScript repository is cold-built,
 //! its calls and type references read back as edges by name, only the failures left as (parked) references; one
 //! file is edited and synced, and the store equals a cold build of the final tree, edges included; a cold build

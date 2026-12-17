@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Ruby: `#` comments and `=begin`/`=end` blocks.
 
 use super::strip_ruby::strip_ruby;

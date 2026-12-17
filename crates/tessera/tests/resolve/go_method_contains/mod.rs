@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Go extraction, synthesis and resolution working together.
 //! Covers method ownership, package members and calls through local receivers.
 //! Method values through local receivers are covered alongside calls.

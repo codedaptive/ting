@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A stacked overlay records each worktree's revision and follows a moving middle layer.
 
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};

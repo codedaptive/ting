@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::detect_harnesses::detect_harnesses;
     use shared::test_support::TempDir;

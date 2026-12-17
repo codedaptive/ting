@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The JVM type declarations of a name.
 
 use super::jvm_type_decls::jvm_type_decls;

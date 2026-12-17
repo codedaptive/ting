@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::{render_verdicts, RuleOutcome, RuleVerdict};
 
 fn verdict(rule: u8, answer: &str, line: Option<usize>, outcome: RuleOutcome, owner: &str) -> RuleVerdict {

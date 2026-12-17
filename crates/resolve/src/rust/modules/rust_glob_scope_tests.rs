@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_glob_scope::rust_glob_scope;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::uses::rust_uses_of;

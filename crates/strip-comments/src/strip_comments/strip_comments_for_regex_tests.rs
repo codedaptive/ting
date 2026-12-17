@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The fork's `strip-comments.test.ts`, and the length and newline guarantees.
 
 use super::{strip_comments_for_regex, CommentLang};

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::last_dot_extension::last_dot_extension;
 
 #[test]

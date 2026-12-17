@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `token_before` reads the word or character before an offset.
 
 use super::token::Token;

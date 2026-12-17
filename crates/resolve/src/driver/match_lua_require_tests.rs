@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Lua `require` through `match_lua_require`. Expected values from fork import-resolver.ts:1945-1947, :3370-3377
 //! and index.ts:2070-2077.
 

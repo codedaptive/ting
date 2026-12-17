@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_head_of::swift_head_of;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

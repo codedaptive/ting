@@ -1,3 +1,4 @@
+// codechi:test zut
 //! CommonJS `require` bindings: default, destructured, aliased, a member, and each declarator of a list.
 
 use super::extract_require_mappings::extract_require_mappings;

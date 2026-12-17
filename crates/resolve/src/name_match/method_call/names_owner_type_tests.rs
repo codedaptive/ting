@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A receiver named after a method's owner.
 
 use super::names_owner_type::names_owner_type;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `unpin_project`: real record files in a temp dir.
 
 use super::root_string::root_string;

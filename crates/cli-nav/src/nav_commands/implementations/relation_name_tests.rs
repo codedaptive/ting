@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Relation names (fork 4fdda779 src/bin/codegraph.ts:2959, `relation: e.relation`: the edge kind's name).
 
 use super::relation_name;

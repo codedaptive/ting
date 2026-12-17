@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Swift ↔ Objective-C bridge resolver (fork `src/resolution/frameworks/swift-objc.ts` and the reverse and exposure
 //! rules of `src/resolution/swift-objc-bridge.ts`). Ported from `swift-objc-bridge-resolver.test.ts` (63–204),
 //! `swift-objc-bridge.test.ts` (100–156 and 174–190: the reverse map and the exposure rules only; the forward

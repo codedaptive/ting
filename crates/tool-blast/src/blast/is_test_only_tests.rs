@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::is_test_only::is_test_only;
 use crate::test_support::{hit, module};
 

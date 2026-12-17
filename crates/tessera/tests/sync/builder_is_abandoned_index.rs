@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `builder::seed::is_abandoned_index` over real lock files and a real store: when a killed build's index is abandoned.
 
 use std::path::Path;

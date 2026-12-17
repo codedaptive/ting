@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{grep_cli_args::GrepCliArgs, parse_grep_args::parse_grep_args};
 
 fn parse(args: &[&str]) -> Result<Option<GrepCliArgs>, String> {

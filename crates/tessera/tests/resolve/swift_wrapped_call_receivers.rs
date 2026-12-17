@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A Swift call through a prefix operator, `try` or `await` keeps its name and receiver (fork
 //! `swift-wrapped-call-receivers.test.ts`).
 

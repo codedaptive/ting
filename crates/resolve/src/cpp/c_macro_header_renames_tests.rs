@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `c_macro_header_renames`: the fork's header pass (c-macro-renames.ts:58-73) reads headers only.
 
 use std::collections::BTreeSet;

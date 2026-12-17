@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Kotlin Multiplatform build targets.
 
 use super::kmp_build_target::kmp_build_target;

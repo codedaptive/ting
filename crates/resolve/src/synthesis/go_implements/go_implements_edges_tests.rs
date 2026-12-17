@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 callback-synthesizer.ts:1060-1131 (the documented cases) and :1132-1482 (`goImplementsEdges`).
 
 use super::go_implements_fixture_tests::Go;

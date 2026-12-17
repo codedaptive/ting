@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `release_vanished_roots`: real folders and database files in a temp folder, a recording release.
 
 use std::cell::RefCell;

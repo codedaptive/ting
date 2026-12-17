@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 explore-cobol-copybook.test.ts:101-161, joining real extract/index/store,
 //! tools' context retrieval and registered explore handler; the CLI case runs the shipped `ccting` binary.
 

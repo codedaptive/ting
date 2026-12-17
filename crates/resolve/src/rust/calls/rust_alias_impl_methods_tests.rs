@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_alias_impl_methods;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

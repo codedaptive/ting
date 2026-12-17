@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_store_references_with_progress`: reports come from inside a batch, at every 100th reference tried below
 //! the batch's end, and after each persisted batch; each is the references tried so far, both phases counted
 //! together, so the counts are cumulative and strictly rise; the run's result is `resolve_store_references`'s.

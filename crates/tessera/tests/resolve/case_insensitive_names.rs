@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Case-insensitive name resolution, with expected edges from fork 4fdda779.
 
 #[path = "promoted_rits/fixture.rs"]

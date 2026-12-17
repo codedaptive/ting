@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: each language's read on the overlay handle is compared with a plain store's, and a three-deep
 //! stack is written layer by layer, beside a plain store, to check ids at each depth.
 

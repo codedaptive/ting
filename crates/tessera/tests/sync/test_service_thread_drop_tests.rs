@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::{mpsc, Arc, Mutex};
 
 use crate::support::temp_tree;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A member's type through the class and its supertypes.
 
 use super::member_type_through_hierarchy::member_type_through_hierarchy;

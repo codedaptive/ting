@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `SearchBudgets::fuzzy_cap`: how many near names the fuzzy fallback looks up without field filters,
 //! `candidates.slice(0, Math.max(L * 2, 50))` (queries.ts:2020-2021). usize::MAX means every name.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's JS built-in and external-reference gate through `resolve_one`.
 
 use super::ReferenceResolver;

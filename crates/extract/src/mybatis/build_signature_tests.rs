@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::build_signature;
 
 fn sig(verb: &str, attrs: &str) -> String {

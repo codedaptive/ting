@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
 use ::store::location::DATABASE_FILENAME;

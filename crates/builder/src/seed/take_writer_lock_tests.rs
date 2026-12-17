@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `take_writer_lock`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
 
 use host_lock::writer::{read_writer_lock, release_writer_lock, writer_pid_path, WRITER_LOCK_FILE};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The const-alias synthesis pass on a real store (`support::synth_index`): a module-level const (or `let`, `var`)
 //! whose initializer only names a function (`a.f`, `cond ? a.f : b.g`, `a.f ?? b.g`, `a.f as T`, a bare name) gets
 //! a heuristic `calls` edge to each function it can hold, tagged `synthesizedBy: "const-alias"`; one that names data,

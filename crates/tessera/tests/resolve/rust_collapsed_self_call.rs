@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Collapsed Rust calls must not turn another receiver's method into recursion.
 
 use crate::support::e2e::Graph;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only instantiation controls for native grammars (recovery U3): the constructor-field fallbacks of
 //! extractInstantiation, the C++ `new` type, the Go composite literal gate and the Scala instance base type. Pins are
 //! f2b04c92 src/extraction/tree-sitter.ts: extractInstantiation (6556-6643), INSTANTIATION_KINDS (423-430) and

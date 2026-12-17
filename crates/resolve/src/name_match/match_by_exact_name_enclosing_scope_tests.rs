@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{match_by_exact_name, ExactNameMemo};
 use crate::{driver::go::GoMemo, rust::RustMemo};
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}, types::{ResolvedBy, UnresolvedRef}};

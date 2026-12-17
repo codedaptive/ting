@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork rust-self-associated-type.test.ts (f2b04c92): in Rust, `Self::Error` in a signature is the enclosing impl's (or
 //! trait's) own associated type, and `V::Value` an associated type of a generic's bound, never a struct of that name.
 //! Fixture as in the fork's `beforeAll` (no `lib.rs`, as the fork has none).

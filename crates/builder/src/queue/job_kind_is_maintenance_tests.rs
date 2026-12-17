@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::JobKind;
 
 const MAINTENANCE: [JobKind; 4] = [

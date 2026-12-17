@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Served query rows map to one botlink MCP call (a `--fresh` row with `fresh: true`) or one raw CLI call for
 //! the `-j` rows, checkpoint rows, and the five CLI-only rows: cli-explore, context, affected, implementations, cycles.
 //! Both routes run in the clone with the sandbox home and state.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Receiver.method` through the class named `Receiver`.
 
 use super::match_class_method;

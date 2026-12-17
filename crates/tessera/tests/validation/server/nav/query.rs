@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Query through the binary, against the shared indexed fixture.
 
 use super::support::{fixture, masked, ccting, Outcome};

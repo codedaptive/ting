@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A member scan's starting state (fork name-matcher.ts:8506-8522).
 
 use super::objc_member_scan::ObjcMemberScan;

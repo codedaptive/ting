@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::git_root_by_stat::git_root_by_stat;
 use crate::test_repo::TempDir;
 

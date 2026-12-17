@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::explore_parts::explore_parts;
 use super::explore_test_fixture::{project, SOURCE};
 use ::server_core::protocol::{FreshSync, FreshSyncError};

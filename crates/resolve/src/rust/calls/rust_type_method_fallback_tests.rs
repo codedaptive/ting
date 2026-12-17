@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_type_method_fallback;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

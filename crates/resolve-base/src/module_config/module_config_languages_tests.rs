@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::module_config_languages;
 use shared::Language;
 

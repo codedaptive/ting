@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Index-root selection through registered tools over indexes written by sync's `index_repo`: repository and
 //! subproject indexes are exercised through bare `Tool::call` and session `Tool::call_in_session` entries.
 //! The selection matrix over hand-written indexes is in the registry's unit tests.

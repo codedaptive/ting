@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Python external writes to module globals, indexed against fork 4fdda779.
 
 use ::shared::{EdgeKind, NodeKind};

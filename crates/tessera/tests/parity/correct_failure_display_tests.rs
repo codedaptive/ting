@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A correct-answer failure's report line.
 use crate::answer_key::AnswerKey;
 use crate::correct_failure::CorrectFailure;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::SEED_NONCE_KEY;
 
 #[test]

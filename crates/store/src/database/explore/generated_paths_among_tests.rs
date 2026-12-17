@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Bounded generated-flag probes deduplicate candidates, chunk at 500, and do not read unrelated paths.
 
 mod integration {

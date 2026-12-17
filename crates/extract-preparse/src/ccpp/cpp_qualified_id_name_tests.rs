@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:379-389 at 4fdda779, cppQualifiedIdName.
 
 use super::cpp_qualified_id_name::cpp_qualified_id_name;

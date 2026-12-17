@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Per-file progress for files accepted by the git filtering loop or filesystem walk: one synchronous call per
 //! acceptance, in result order, counting from one for each invocation. Files rejected or filtered out get no event.
 //! The callback runs during acceptance, not in a later pass over results; git has already collected its listing.

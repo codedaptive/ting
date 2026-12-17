@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `member_call_name` (f2b04c92 tree-sitter.ts:6067-6132) on each language's native parse.
 
 use super::member_call_name;

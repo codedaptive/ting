@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 go-stdlib-methods.ts:24-254 (`GO_STDLIB_METHODS`, `GO_ERROR_METHODS`, `goStdlibMethods`).
 
 use super::go_stdlib_methods;

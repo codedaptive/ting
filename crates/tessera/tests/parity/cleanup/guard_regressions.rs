@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real setup failures and controlled backend failures exercise the same owning boundary as Reaper and TestDir.
 //! Evidence is captured before each regression releases only its own retained resources through creation handles.
 use std::io::Read;

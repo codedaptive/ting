@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::vue_component_named::vue_component_named;
 use ::resolve_base::{context::MemoryContext, test_support::node};
 use ::shared::{Language, NodeKind};

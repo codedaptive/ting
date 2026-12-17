@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests for `record_cpp_fn_ptr_bindings` (f2b04c92 tree-sitter.ts:7278-7311, recordCppFnPtrBinding 7285, the
 //! binding pass 7573-7594), observed on native C++ parses through the calls a bound local fans out to (6502-6514).
 

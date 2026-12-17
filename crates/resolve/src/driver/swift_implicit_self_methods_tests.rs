@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Swift implicit self (fork `name-matcher.ts:1623-1650`): methods of the enclosing type only, free functions kept.
 
 use super::swift_implicit_self_methods::swift_implicit_self_methods;

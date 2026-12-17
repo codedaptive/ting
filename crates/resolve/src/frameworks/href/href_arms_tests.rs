@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{href_arms, HrefLiteral};
 
 fn literal(path: &str, alternates: Vec<HrefLiteral>) -> HrefLiteral {

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{open_fake_project, ProjectOpener};
 use std::path::Path;
 

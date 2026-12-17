@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::tool_registry::tool_registry;
 
 #[test]

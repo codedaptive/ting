@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A builder cold build of a git root supports a registered worktree overlay.
 
 use ::builder::registry::ProjectKind;

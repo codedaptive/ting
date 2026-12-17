@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_js_locally_bound::is_js_locally_bound;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;

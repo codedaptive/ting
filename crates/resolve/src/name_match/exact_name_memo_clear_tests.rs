@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ExactNameMemo::clear` forgets the files read, the package-object scan, the JS local bindings and the per-file
 //! Kotlin scopes and C# aliases.
 

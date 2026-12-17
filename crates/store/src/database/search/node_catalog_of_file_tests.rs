@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::node_catalog_of_file`: one file's nodes in row order, not line order.
 
 mod integration {

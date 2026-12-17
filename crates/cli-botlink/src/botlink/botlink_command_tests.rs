@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::botlink_command;
 use super::test_daemon::start;
 use ::cli_support::ServeEnv;

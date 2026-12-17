@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Source-only completeness over indexed repositories and whole-walk fixture metadata.
 use serde_json::{json, Value};
 use store::location::database_path;

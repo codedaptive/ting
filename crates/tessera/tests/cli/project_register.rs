@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `project register` through the built binary and the machine server it reaches, against a state dir in a temporary
 //! folder; the `Server` fixture stops that server at the end.
 

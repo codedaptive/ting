@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Every hook here hands its node to another file or crate (preparse, names, wrappers, typedef kinds), so these run
 //! them for real (zone integration tests).
 

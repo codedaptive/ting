@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::time::Duration;
 
 use super::builder_test_support::{caught_up_or_hang, indexed_repo, service, service_with};

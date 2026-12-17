@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::collections::HashMap;
 
 use super::shadowed_reads_fixture_tests::shadow;

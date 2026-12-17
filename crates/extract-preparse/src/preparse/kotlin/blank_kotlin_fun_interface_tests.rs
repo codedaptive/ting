@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_kotlin_fun_interface;
 
 fn run(source: &str) -> Vec<u16> {

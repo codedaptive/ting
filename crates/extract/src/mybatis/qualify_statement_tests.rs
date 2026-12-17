@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::qualify_statement;
 
 fn q(namespace: &str, id: &str) -> (String, String) {

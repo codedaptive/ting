@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_swift_qualified_supertype::resolve_swift_qualified_supertype;
 use super::swift_memo::SwiftMemo;
 use crate::test_support::node_at;

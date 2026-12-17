@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Two CLI answers, files and grep, at one index state share one read of the folder.
 //! After the first answer the folder stops being sparse without a Ting index write, yet the second
 //! still carries the partial-index sign. `partial_folder_index_answer_follows_state` in

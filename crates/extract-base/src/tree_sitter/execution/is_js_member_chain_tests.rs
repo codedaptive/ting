@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling tests for `is_js_member_chain`: the pinned `/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*){n,}$/`
 //! (f2b04c92 tree-sitter.ts:704, 6341, 6383).
 

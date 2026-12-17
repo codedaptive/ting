@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `serve --mcp` answers `ping` while no server serves the session (server spec rule 41), including while it is
 //! still waiting for a server's hello.
 

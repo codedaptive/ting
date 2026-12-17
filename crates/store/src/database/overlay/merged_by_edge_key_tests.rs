@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: each of the rule's four cases spells out both layers' rows and the merged answer.
 
 use shared::{Edge, EdgeKind};

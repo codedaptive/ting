@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only Kotlin and Swift callee and receiver controls for the generic call port (recovery U3). Each expectation
 //! is the pinned name from f2b04c92 src/extraction/tree-sitter.ts: the callee fallback (5998-6012), the receiver
 //! branches (6072-6130), the call-result chains (6171-6238) and extractKotlinInfixCall (5290-5306).

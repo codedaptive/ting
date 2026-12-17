@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Gating, merge order and mock filtering (fork 4fdda779, callback-synthesizer.ts:5471-5707).
 
 use ::resolve::synthesis::{synthesize_callback_edges, StoreSynthesisGraph, SynthPass};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_owned_methods`: the methods a looked-up type owns, a trait's own declaration never among them,
 //! and a namesake type in another file never lending its methods to this one.
 

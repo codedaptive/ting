@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyMethodsOf` (name-matcher.ts:8998-9020).
 
 use super::ruby_fixture::ruby_project;

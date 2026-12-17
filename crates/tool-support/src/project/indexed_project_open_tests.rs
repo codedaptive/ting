@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::test_support::TempDir;
 use ::shared::Language;
 use ::store::location::database_path;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A SwiftPM module's identity.
 
 use super::swift_module_identity;

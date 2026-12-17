@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A command started below an initialized index, in a folder whose own index file (`DATABASE_FILENAME` in its index
 //! folder) holds no index (a 0-byte file), answers from the initialized index above it (server spec rule 39: the
 //! nearest index at or above its path), through the built binary and a machine server. `grep -p` names its index

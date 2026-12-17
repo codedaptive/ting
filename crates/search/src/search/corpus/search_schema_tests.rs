@@ -1,3 +1,4 @@
+// codechi:test rit
 use persistence_kit::{ColumnType, SchemaOperation, Storage};
 
 use super::search_kit_id::SEARCH_KIT_ID;

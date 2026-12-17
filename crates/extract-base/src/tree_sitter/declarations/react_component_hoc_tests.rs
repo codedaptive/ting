@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `react_component_hoc`: whether a declarator's value declares a React component, and its inline render function
 //! (f2b04c92 tree-sitter.ts:2475-2502, isTypedStyledTemplate 2517-2538), read on the TSX grammar's own parse.
 

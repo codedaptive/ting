@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `end_of_constructor` finds where an initializer list and body end.
 
 use super::end_of_constructor::end_of_constructor;

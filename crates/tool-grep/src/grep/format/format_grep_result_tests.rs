@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::format_grep_result::format_grep_result;
 use crate::grep::result::GrepGroup;
 use crate::grep::result::GrepHit;

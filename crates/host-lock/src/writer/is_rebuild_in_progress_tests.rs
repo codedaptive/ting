@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::{is_rebuild_in_progress, try_acquire_writer_lock, REBUILD_LOCK_FILE};

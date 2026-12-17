@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `.inc` files through a cold build and a sync: the fork's "index and sync" cases of
 //! `__tests__/pascal-inc-detection.test.ts` (4fdda779, from line 134), with its fixtures and expected values. `.inc`
 //! is PHP's include extension and Pascal's; the language is read from the content, and a `ccting.json` mapping for

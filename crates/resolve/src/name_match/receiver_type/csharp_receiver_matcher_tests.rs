@@ -1,3 +1,4 @@
+// codechi:test zut
 //! C# receiver declarations, before type normalization. Expected values from fork name-matcher.ts:22812-22818.
 
 use super::csharp_receiver_matcher::csharp_receiver_matcher;

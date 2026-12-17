@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The resolve run's index-drop window over real store files: the layout inside and after it, the same reads, an
 //! error, a panic and a crash inside it, a reader, nesting with the cold-build bracket, and a Kit failure.
 

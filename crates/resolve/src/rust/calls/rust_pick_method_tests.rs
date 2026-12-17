@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_pick_method`: among candidate methods the one in the call-site file wins, then one in a
 //! listed file, then the one sharing the longest path prefix with the call site. Equally placed candidates keep the
 //! order they were found in, and the pick is an instance-method resolution at the confidence given.

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn precise_identity_uses_code_shape_not_a_plain_lowercase_word() {

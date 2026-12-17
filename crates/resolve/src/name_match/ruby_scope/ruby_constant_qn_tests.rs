@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Ruby constant lookup, fork `rubyConstantQn` (name-matcher.ts:9101-9107).
 
 use super::ruby_constant_qn::ruby_constant_qn;

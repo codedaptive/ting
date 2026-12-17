@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_swift_member_kind::is_swift_member_kind;
 use ::shared::NodeKind;
 

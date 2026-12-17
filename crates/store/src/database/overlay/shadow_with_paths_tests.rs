@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::overlay_fixture_tests::fixture;
     use super::super::shadow_with_paths::shadow_with_paths;

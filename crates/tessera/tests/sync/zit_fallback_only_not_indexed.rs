@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A fallback-walked file is counted once, as fallback-only or as failed parse when its record also holds a parse error.
 
 use ::index::{index_repo, IndexOptions, NoSearchSink};

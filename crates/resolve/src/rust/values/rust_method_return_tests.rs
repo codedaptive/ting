@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_method_return`: a method call's value is the return type of the method the receiver's type
 //! selects, unwrapped as the call writes. Awaiting the sync `get` returning `Inner` gives no type; a bare async call
 //! also gives no type here. Awaiting the async method gives its output.

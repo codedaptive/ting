@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The type of the variable a PHP property is assigned from. Expected values from fork
 //! `inferPhpAssignedPropertyType`, name-matcher.ts:24290-24349.
 

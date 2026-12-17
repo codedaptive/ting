@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rewrite_c_prefixed_decl_macro_initializers;
 
 fn run(s: &str) -> String {

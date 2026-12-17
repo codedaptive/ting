@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `list_registered_projects`: real record files in a temp dir.
 
 use super::{list_registered_projects, registry_dir};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A sync gives the same synthesized edges as a cold build of the same tree (fork 4fdda779 src/index.ts:1240-1242,
 //! 1723-1726 set `synthesis_pending` for a file that opens synthesis, and :1824-1836 rerun it after the sync). The
 //! project: a Swift protocol whose extension's `draw` Circle overrides, which a cold build's synthesis turns into one

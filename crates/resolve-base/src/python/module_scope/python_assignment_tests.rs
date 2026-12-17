@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::python_assignment;
 
 // Fork name-matcher.ts:608-630: chained assignments retain each target.

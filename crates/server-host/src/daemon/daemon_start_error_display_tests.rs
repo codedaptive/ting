@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::server_lock_tests::sample;
 use super::DaemonStartError;
 

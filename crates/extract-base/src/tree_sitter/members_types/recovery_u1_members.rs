@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U1, members: property, field and constant contracts from the pinned extractor, asserted through the entry
 //! point with each language's own grammar. A failure here is a behaviour gap against the pin.
 

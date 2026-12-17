@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::next_stamp::next_stamp;
 
 #[test]

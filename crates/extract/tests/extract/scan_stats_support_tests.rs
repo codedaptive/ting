@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lifecycle of the scan fixtures from `tree`, `git_tree` and `plain_tree`: canonical, unique roots are removed on drop
 //! and on unwind, overlapping git fixtures stay usable, git reads an empty global config, and no process-named config
 //! file outlives the fixtures. The exact path git reads through its global config is not asserted.

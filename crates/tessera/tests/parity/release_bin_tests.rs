@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Counted runs refuse a TESSERA_BIN that is not a release build (parity-counted-run-hygiene U2, 6dfdbd46;
 //! require_release_bin in bin/lib.sh): with PARITY_BURNDOWN set, `run-harness.sh tessera` and `compare.sh` exit 3
 //! before anything is made, for a shell-script fake, an unstripped binary (this test binary, built with its local

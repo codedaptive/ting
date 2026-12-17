@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_daemon::start;
 use super::{botlink_command, connect_http_transport, BotHttp, LocalHttpUrl};
 use ::cli_support::ServeEnv;

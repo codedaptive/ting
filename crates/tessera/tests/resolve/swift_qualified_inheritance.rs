@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Qualified Swift inheritance entries, `class QC: Kit.Runner` (fork `swift-qualified-inheritance.test.ts`).
 //!
 //! The kernel extracts a qualified entry as its dotted path (`Kit.Runner`), as the fork does, so a qualified entry lands

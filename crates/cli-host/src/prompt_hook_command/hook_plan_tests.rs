@@ -1,3 +1,4 @@
+// codechi:test rit
 // `hook_plan` probes for real through `StoreProbes`, over an index the index lane builds (rit_).
 mod integration {
     use super::super::frontload::StoreProbes;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Contract tests for the scenario step helpers sourced through bin/lib.sh.
 use std::io::{ErrorKind, Write};
 use std::path::Path;

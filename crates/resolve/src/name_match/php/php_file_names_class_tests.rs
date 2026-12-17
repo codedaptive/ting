@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Whether a PHP file names a class by its short name (fork `name-matcher.ts:9370-9382`).
 
 use super::php_file_names_class::php_file_names_class;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{has_json_ccting_entry::has_json_ccting_entry, name::NAME, remove_json_mcp_entry::remove_json_mcp_entry};
 use crate::install::mcp_wiring::McpWiring;
 use serde_json::{json, Value};

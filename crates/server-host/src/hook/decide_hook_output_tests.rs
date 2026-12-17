@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test rit
 
 use super::decide_hook_output;
 use ::shared::test_repo::add_worktree;

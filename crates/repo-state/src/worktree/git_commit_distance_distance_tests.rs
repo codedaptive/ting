@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{CommitDistance, GitCommitDistance};
 use crate::git::temp_dir;
 use crate::git::fake_vcs::FakeVcs;

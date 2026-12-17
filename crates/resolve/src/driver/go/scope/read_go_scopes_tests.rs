@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{read_go_scopes, GoDeclKind};
 use std::collections::HashMap;
 

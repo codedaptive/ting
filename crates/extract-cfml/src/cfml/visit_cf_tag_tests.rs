@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Generic tags: a top-level interface is extracted whole; a loop's condition is an expression.
 
 mod integration {

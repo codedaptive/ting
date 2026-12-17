@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `name_match_bonus`: the fork's `nameMatchBonus` arms (query-utils.ts:438-477), and the bound
 //! `__tests__/deprioritize-config.test.ts` pins on them.
 

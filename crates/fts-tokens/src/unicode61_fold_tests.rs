@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `unicode61_fold`.
 
 use super::unicode61_fold::unicode61_fold;

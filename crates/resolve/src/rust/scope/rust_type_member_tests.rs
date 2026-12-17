@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_type_member::rust_type_member;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

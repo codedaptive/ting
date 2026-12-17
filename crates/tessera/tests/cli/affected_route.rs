@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `affected` reaches its own command through `cli::run`'s stdin route, across the cli and cli-nav crates, and,
 //! run as the built binary over an index `init` built, reads stdin only under `--stdin`.
 //! The other public CLI dispatch cases live in the sibling `dispatch` module.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `reachable`'s missing-operand refusal and its help through its command function, both answered before any server
 //! contact; the other refusal wordings are `parse_xiu_cli_args_tests.rs`'s. Its answers through the server are the
 //! integration tests in crates/tessera/tests/server/xiu_part_b.rs.

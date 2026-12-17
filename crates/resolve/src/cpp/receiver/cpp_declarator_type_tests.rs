@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `cpp_declarator_type`: declarations and uses of a name on one line of C++ (fork name-matcher.ts:16586-16782).
 
 use super::cpp_declarator_type::cpp_declarator_type;

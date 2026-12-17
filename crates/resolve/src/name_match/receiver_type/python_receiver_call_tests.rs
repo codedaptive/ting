@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Receiver-call decisions through the Python resolver's collaborating files.
 //!
 //! Fixture vs outside-module order cannot be distinguished by a valid fixture parameter: the parameter binds locally

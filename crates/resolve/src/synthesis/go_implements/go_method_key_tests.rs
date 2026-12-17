@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:880-894 (`GO_EXPORTED_NAME`, `goMethodKey`).
 
 use super::go_method_key;

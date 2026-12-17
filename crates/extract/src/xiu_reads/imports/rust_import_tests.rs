@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `rust_import`.
 
 use super::rust_import::rust_import;

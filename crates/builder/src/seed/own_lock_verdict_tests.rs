@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::own_lock_verdict::own_lock_verdict;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zut
 // Fork fences.ts:37-37.
 #[test]
 fn rebuild_refusal_has_the_shared_message() {

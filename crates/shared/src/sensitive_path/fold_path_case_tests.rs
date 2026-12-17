@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Platform-dependent string folding.
 
 use super::fold_path_case::fold_path_case;

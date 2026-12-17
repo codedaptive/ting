@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pool_message::FromWorker;
 use super::pool_test_support::db;
 use super::ResolverPool;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_static_member_ref` run on every node of a native parse, with its parent, from inside a real extraction
 //! (f2b04c92 tree-sitter.ts:6737-6845, constants 369-411). The hook runs at the file root and returns true, so the
 //! walker adds nothing.

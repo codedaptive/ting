@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real calls check eight retained calls, counters that outlive the call window, a four-call read view and four projects.
 //! Response lengths use UTF-16 units; source totals sum the file counters. For each file recorded by a trimmed skeleton
 //! answer, every recorded line, including blanks, must match its own fenced section byte for byte. A later call must show

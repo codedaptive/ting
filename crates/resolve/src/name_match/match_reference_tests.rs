@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Port of resolution.test.ts "Name Matcher" and "Ubiquitous-name ceiling" cases, over `MemoryContext`.
 
 use crate::name_match::ExactNameMemo;

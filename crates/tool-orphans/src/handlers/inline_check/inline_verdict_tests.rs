@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::inline_verdict;
 
 #[test]

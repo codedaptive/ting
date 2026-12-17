@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Imported Go package members resolve across package directories.
 
 use super::Indexed;

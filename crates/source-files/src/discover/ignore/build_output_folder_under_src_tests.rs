@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::build_output_folder_under_src;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! COBOL copybook and CICS resolution through real extraction, indexing and storage.
 
 use super::fixture::Indexed;

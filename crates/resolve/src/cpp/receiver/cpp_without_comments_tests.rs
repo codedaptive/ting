@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `cpp_without_comments`: comments become one space; literals stay.
 
 use super::cpp_without_comments::cpp_without_comments;

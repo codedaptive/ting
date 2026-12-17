@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::local_search_start::local_search_start;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

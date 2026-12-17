@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The `checkpoint` footer of `ProjectTool::call_with_answer` over a real index: `IndexedRepo` indexes a temp folder
 //! outside any git work tree, so the revision and dirty-path reads fail (`head=none dirty=none`), and the pending
 //! count is the real inline measurement on disk (no deadline, so load cannot make it unknown). The footer's count takes

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `stage_search_sidecar`: unit cases.
 
 use std::path::Path;

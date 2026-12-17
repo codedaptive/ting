@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Inherited methods reached through a class receiver.
 
 use crate::name_match::ExactNameMemo;

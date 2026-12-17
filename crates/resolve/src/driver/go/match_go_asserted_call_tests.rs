@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call through a type assertion (fork `matchGoAssertedCall`, name-matcher.ts:26050-26068).
 
 use super::match_go_asserted_call::match_go_asserted_call;

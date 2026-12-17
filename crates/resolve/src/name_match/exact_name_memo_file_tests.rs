@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ExactNameMemo::file` reads a file once and keeps its lines as `file_lines` splits them.
 
 use super::exact_name_memo::ExactNameMemo;

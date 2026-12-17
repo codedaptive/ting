@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::tool_registry_set_cli_index_gate_tests::gate_says;
 use super::ToolRegistry;
 

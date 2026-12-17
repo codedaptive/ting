@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A Ruby member call's receiver and method. Expected values from fork name-matcher.ts:24400-24406.
 
 use super::split_ruby_method_ref::split_ruby_method_ref;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:92-126 at 4fdda779, kotlinPropertyKind.
 
 use super::kotlin_property_kind::kotlin_property_kind;

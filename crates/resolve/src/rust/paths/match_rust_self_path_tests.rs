@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_self_path`: a `Self::name` path selects the implementing type's own function of that name.
 //! A name the implementing type does not declare is an authoritative absence, never a guess at another owner.
 

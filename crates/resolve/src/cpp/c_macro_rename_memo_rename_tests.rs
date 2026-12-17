@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CMacroRenameMemo::rename`.
 
 use super::c_macro_rename_memo::CMacroRenameMemo;

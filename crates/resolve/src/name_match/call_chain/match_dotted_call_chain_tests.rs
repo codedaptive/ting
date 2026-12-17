@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Swift or Pascal call on a constructed value or a factory's result.
 
 use super::match_dotted_call_chain::match_dotted_call_chain;

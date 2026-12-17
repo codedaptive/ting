@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The JS method names a receiver-name guess never takes.
 
 use super::js_builtin_methods::JS_BUILTIN_METHODS;

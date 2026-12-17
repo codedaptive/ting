@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::{indexed_repo, service};
 use super::caught_up::caught_up;
 use super::close_held_root::close_held_root;

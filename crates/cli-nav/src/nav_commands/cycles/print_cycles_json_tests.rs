@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JSON formatting of empty and populated cycle reports, ending with their completeness and index state
 //! (SPEC-ting-server rules 53 and 56).
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_annotation_macro_calls;
 
 fn run(s: &str, keep_c_return_types: bool) -> String {

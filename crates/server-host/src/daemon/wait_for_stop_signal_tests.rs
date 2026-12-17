@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Uses unsafe libc calls to inspect signal dispositions and signal isolated children.
 #![cfg(unix)]
 

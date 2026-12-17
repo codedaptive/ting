@@ -1,3 +1,4 @@
+// codechi:test rit
 //! guard_registry_ready's 20 s hang guard must fail closed and visibly: a void caller against a root held busy panics
 //! naming that root, and leaves its entry untouched.
 use std::panic::{catch_unwind, AssertUnwindSafe};

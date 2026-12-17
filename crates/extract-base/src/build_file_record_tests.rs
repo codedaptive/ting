@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::build_file_record;
 use ::source_files::hash_content;
 use ::source_files::size_exceeded_error;

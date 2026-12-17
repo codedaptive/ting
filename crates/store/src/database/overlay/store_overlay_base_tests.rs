@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `OverlayBase for Store`: a full index is depth 0, and an overlay over it is depth 1.
 
 mod integration {

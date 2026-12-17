@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `end_freshness_measurements`: a cooperative stop of every live measurement worker, joined until each exits.
 //! Pre-operation holds prove cancellation before native work; a post-classification hook proves partial progress.
 //! A held thread-local destructor separately proves shutdown waits for worker exit. No hook runs inside native calls.

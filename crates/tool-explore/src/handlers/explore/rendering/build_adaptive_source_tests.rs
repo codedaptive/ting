@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::build_adaptive_source::build_adaptive_source;
 use super::{AdaptiveSource, FileBudget, RenderContext};
 use ::shared::Edge;

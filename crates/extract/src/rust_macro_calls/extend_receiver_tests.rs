@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `extend_receiver`.
 
 use super::{extend_receiver, CallReceiver};

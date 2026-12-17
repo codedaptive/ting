@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::test_project::{TestProject,node};use ::shared::NodeKind;
 use ::shared::Language;
 #[test] fn rit_context_exact_names_fold_ascii_and_keep_their_scored_nodes() {

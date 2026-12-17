@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Proves both `FailedReferencesBase` impls on their layered arms: the overlay write handle answers as its stack, and
 //! a depth-two stack answers the base's unpaired orphan by its base id, or not at all once the middle overlay hides
 //! it, and the top overlay's row by its layered id.

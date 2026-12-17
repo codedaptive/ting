@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::object_has_inline_functions::object_has_inline_functions;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;

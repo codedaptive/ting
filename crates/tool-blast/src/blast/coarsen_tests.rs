@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::coarsen::{coarsen, MAX_AREAS};
 
 fn groups(keys: &[&str]) -> Vec<(String, Vec<String>)> {

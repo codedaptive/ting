@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Rust inherent narrowing is only a mixed-pool ordering rule, not a new owner or discovery-order policy.
 
 use super::rust_inherent_methods::rust_inherent_methods;

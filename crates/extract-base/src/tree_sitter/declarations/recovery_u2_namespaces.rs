@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, namespaces: the pinned C++ namespace_definition mints no node and prefixes the qualified names of its
 //! body (`N::S`); the pinned C# block namespace mints a namespace node named by `extractPackage` and scopes only its
 //! body. Both restore the enclosing scope afterwards; each restore is asserted beside the scope it restores, since a

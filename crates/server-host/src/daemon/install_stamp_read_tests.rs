@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::InstallStamp;
 use ::shared::test_repo::TempDir;
 

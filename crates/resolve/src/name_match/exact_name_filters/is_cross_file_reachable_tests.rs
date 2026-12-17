@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_cross_file_reachable`: whether a reference's file can name the chosen candidate.
 
 use super::is_cross_file_reachable::is_cross_file_reachable;

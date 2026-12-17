@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_base_tables::write_base_tables;
 use crate::search::corpus::doc_row::doc_row;
 use crate::search::corpus::doc_tier::DocTier;

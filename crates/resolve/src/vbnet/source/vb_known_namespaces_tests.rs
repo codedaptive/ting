@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashSet;
 
 use super::super::vb_test_support::vb;

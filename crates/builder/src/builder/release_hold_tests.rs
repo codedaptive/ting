@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::{default_key, indexed_repo, service};
 use super::caught_up::caught_up;
 use super::hold_result::HoldResult;

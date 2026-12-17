@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::Language;
 use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;

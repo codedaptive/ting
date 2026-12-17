@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `describe_synthesized_hop`: synthesized-hop.test.ts `describeSynthesizedHop`, plus the JavaScript value rules.
 
 use serde_json::{json, Value};

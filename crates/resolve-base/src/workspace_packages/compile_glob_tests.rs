@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::compile_glob::compile_glob;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! bin/judged-tree.sh: the judged commit is read from TESSERA_BIN's version, else TESSERA_BUILD_COMMIT, and its paths
 //! are copied out of git; a missing, unknown or absent commit, or a path absent at it, is a usage error.
 use std::fs;

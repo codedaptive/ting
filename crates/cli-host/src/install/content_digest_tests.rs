@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::content_digest::content_digest;
 use std::io::{self, Read};
 

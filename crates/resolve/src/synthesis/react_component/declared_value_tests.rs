@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::declared_value::declared_value;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

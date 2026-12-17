@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whole-folder and sparse layer skip counts over a real base index.
 
 use std::path::PathBuf;

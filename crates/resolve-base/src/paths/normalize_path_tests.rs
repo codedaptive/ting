@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `normalize_path` resolves dots and keeps the ways out of the root.
 
 use super::normalize_path::normalize_path;

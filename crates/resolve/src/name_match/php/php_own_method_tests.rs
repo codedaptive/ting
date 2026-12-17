@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A PHP type's own method of a name (fork `findOwnMethod`, `name-matcher.ts:31087-31095`).
 
 use super::php_fixture::{php, project};

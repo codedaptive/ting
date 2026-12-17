@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_ruby_call` run on native Ruby calls from inside a real extraction (f2b04c92 tree-sitter.ts:5582-5639,
 //! isRubyConstantPath 332-337). The hook runs at the file root and returns true, so the walker adds nothing.
 

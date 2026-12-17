@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Which node kinds declare a PHP type (fork `name-matcher.ts:9174`).
 
 use super::is_php_type_kind::is_php_type_kind;

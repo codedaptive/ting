@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, bodiless declarations: the pinned extractStruct keeps a bodiless `record_declaration` (a record has no
 //! body when it is positional) and drops any other bodiless struct unless the mapping allows it; the pinned extractClass
 //! drops a bodiless class only when the mapping says a bodiless class is a forward declaration. The struct and class

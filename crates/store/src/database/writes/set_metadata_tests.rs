@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::set_metadata`: set and replace.
 
 mod integration {

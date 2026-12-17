@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The shared-measurement registry at the bounded seam. A caller on a resolved root already in flight joins that
 //! measurement: one work invocation, one slot, the first caller's deadline, every caller's error. The join is found
 //! before the two-worker cap is checked. Joins are observed through `MeasurementRegistry::waiters`, never by a sleep.

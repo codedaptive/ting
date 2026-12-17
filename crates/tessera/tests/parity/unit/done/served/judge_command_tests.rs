@@ -1,3 +1,4 @@
+// codechi:test zit
 use ::store::location::DATABASE_FILENAME as DB;
 
 use crate::done::served::{judge_command, CommandClass, CommandRow, SideRun};

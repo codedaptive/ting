@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `project register` through `project_command` over git working copies and a real registry, each row with a machine
 //! server (and its on-demand builder, which writes the registry) already up on the row's state dir: with none up,
 //! the command would start one by spawning the current executable, here the test binary.

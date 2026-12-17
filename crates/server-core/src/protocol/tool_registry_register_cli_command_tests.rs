@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use crate::projects::{open_fake_project, OpenProjects};
 use std::path::PathBuf;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::last_indexed_at`: the numeric maximum timestamp through writer and reader handles.
 
 mod integration {

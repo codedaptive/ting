@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_go_code;
 
 #[test]

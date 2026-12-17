@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for external_by_type.
 use super::external_by_type::external_by_type;
 use super::fake_orphans_io_tests::FakeIo;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::raced_fresh_wait::raced_fresh_wait;
 use server_core::protocol::{FreshSyncError, FreshSyncRace};
 use std::{cell::Cell, collections::VecDeque, sync::mpsc, time::Duration};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Private-cache and no-scan proof for every eligible shape in the public two-plan oracle matrix.
 
 mod integration {

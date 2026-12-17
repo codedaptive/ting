@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `fts_candidate_page`: the FTS candidates in bm25 then row order, `offset` skipped, then at most the page size
 //! `take` gives (read lazily, after the sidecar reads; None is the fork's caught FTS error: no candidates).
 

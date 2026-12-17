@@ -1,2 +1,0 @@
-registry::explore_tool_call_tests::integration::rit_tool_fresh_route_bare_call_reports_read_only
-registry::explore_tool_call_tests::integration::rit_tool_fresh_route_session_syncs_index_root

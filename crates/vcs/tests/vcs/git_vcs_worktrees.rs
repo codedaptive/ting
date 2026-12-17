@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GitVcs` against real git, questions 7 and 8 and `hooks_dir`: a working copy's root, the store it shares with
 //! a linked worktree, the siblings sharing it, and where its hooks live.
 

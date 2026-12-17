@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::NodeKind;
 
 use super::is_segmentable_kind::is_segmentable_kind;

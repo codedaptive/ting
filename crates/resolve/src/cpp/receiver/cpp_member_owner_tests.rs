@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_member_owner`: a class's own name, a member's class, a written `Cls::fn(` head; None outside a class.
 
 use super::cpp_member_owner::cpp_member_owner;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The machine server opens a registered overlay over its base for callers.
 
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_python_project_module;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::import_path::PythonModuleIndex;

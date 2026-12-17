@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A bare-script file through the real cfscript extraction (a zone integration test: it runs the walker).
 
 mod integration {

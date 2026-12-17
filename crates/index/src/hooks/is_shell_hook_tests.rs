@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_shell_hook::is_shell_hook;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search_nodes`: the sources in turn, the supplement, the rescoring and the cut, over a real index.
 
 use std::sync::Arc;

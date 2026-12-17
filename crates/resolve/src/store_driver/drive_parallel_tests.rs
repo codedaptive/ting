@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::drive_parallel::drive_parallel;
     use super::super::parallel_resolve::ParallelResolve;

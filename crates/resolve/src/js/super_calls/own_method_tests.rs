@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::own_method::own_method;
 use ::resolve_base::{context::MemoryContext, test_support::node};
 use ::shared::{Language, Node, NodeKind};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::class_member_around::class_member_around;
 use ::resolve_base::{context::MemoryContext, test_support::node};
 use ::shared::{Language, Node, NodeKind};

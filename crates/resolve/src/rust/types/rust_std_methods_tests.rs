@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling unit tests of `rust_std_methods`: what std itself answers on an owner. `wrapper = true` asks only what precedes
 //! deref, so a bare `NonNull` is no deref wrapper at all (it is not `Deref`), while `NonNull`'s own `as_ref`/`as_mut` are
 //! std's methods. `Box` lends `as_mut`; `Rc` does not. Lending is the receiver rules' concern, not this list's.

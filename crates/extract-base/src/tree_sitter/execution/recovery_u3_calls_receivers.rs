@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only native receiver controls for the generic call port (recovery U3): C, C++, PHP, Ruby, Python and C#.
 //! Each expectation is the pinned name from f2b04c92 src/extraction/tree-sitter.ts: extractCall (5308-6527).
 //! Calls are read in emission order: the outer call of a chain precedes the calls inside its receiver.

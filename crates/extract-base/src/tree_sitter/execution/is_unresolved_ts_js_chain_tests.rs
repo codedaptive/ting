@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `is_unresolved_ts_js_chain` (f2b04c92 tree-sitter.ts:617-629, isUnresolvedTsJsChain 623) on
 //! native TypeScript parses.
 

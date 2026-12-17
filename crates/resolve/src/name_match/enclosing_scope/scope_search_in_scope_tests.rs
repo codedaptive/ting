@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::ops::ControlFlow;
 
 use super::receiver_kind::ReceiverKind;

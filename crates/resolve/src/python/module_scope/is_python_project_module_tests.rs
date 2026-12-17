@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_python_project_module;
 use ::resolve_base::context::MemoryContext;
 

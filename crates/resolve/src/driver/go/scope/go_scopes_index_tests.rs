@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{go_local_decl, GoScopes};
 use ::resolve_base::context::MemoryContext;
 use std::rc::Rc;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Harness routing and MCP golden capture using sandbox stand-ins.
 use super::install_mcp_fakes;
 use std::fs;

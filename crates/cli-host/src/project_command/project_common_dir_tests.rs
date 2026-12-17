@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::project_common_dir::project_common_dir;
     use ::builder::registry::{register_project, RegisterOptions};

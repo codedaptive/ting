@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Indexing end to end: a multi-language cold build resolved into a store and read back, plus root-aware scan
 //! configuration and explicit overrides across project builds, syncs and watcher scope.
 

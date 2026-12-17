@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fixtures from banggx/account_app_harmonyos, Apache-2.0 (license alongside the fixtures).
 //! Goldens are fork 4fdda779's extractFromSource output (walker path, language arkts, each fixture's relative path
 //! as file path; updatedAt dropped), not Tessera's, made with a harness kept outside the tree.

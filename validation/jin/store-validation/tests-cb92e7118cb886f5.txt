@@ -1,7 +1,0 @@
-measurement::measure_the_one_file_replace
-measurement::measure_the_revision_bump
-measurement::measure_the_store_at_mootx01_scale
-measurement::measure_writes_10_files_per_batch
-measurement::measure_writes_200_files_per_batch
-measurement::measure_writes_50_files_per_batch
-search_terms_measurement::measure_the_search_terms_write

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{live_macro, CppMacro};
 
 fn at(name: &str, at: usize) -> CppMacro {

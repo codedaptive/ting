@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_name_part::is_name_part;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_js_word_char::is_js_word_char;
 
 #[test]

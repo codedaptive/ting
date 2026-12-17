@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Zone integration test: the walker, `extract_tree_sitter_with`, with a zero parse budget on upstream's looping TSX
 //! input.
 

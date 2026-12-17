@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::cli_support::test_out::SharedOut;
 use ::cli_support::glyphs_for_terminal;
 use super::serve_command;

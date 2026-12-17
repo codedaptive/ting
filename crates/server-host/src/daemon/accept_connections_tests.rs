@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test rit
 
 use super::daemon_start_tests::engine;
 use super::{accept_connections, Accepting};

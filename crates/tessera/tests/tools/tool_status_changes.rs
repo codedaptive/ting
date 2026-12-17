@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The "Changes since index" line of `status` over real repositories: `index_repo` indexes populated or empty
 //! roots (`IndexedRepo`), and tests leave them unchanged or edit them. The count tests answer through
 //! `handle_status_with_measure` with repo-state's inline count (`count_changes_since_index`), measured on disk on the

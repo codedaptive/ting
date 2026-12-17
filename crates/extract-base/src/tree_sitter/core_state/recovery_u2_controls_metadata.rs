@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, controls: each MetadataHooks flag reaches the node field it names, and an unset hook leaves the field
 //! absent. is_const has no Node field, so it is observed as the Constant kind the walker gives a const declaration.
 //! modifiers has no field on the shared Node and is not drafted here; see the coverage reconciliation.

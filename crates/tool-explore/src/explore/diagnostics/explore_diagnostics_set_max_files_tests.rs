@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::explore_diagnostics_tests::diag;
 use serde_json::json;
 

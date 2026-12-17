@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore's output limits. `maxFiles` bounds the source sections; zero falls back to the project default and a large
 //! value is clamped. An answer over the budget is cut under the host's 25K inline limit and says that it was cut.
 use serde_json::json;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only Tauri command metadata (recovery U3): a Rust `function_item` whose outer attributes include
 //! `#[tauri::command]` records that command as its decorator list. Pin: f2b04c92 src/extraction/tree-sitter.ts
 //! extractDecoratorsFor 7059-7073.

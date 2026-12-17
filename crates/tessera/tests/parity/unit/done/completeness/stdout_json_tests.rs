@@ -1,3 +1,4 @@
+// codechi:test zit
 use serde_json::json;
 
 use crate::done::completeness::{read_done_answer, stdout_json};

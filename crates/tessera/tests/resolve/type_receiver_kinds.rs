@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Resolve's outside-type receiver gate over the whole extractor and resolver (`Graph`): a call written on a
 //! receiver the project does not declare as a type stays closed in Rust, unless a project node of a type kind carries
 //! the receiver's name (fork `matchMethodCall` `typesOnly`, name-matcher.ts:25211-25220); Swift keeps it open on any

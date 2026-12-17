@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-enum-variant-reference.test.ts (#2328): expression/pattern paths reference their enum, variant
 //! constructions link the variant, and nonvariant/std paths must not invent enum dependencies. Method-path call
 //! selection in its associated-function controls belongs to `rust_receivers_enum_assoc_fn.rs`; their

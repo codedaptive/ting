@@ -1,3 +1,4 @@
+// codechi:test zut
 use std::collections::HashMap;
 
 use ::shared::Language;

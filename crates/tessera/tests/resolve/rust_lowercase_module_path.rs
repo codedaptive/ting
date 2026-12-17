@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Rust module-path calls must not guess a same-named method on another type.
 
 use crate::support::e2e::Graph;

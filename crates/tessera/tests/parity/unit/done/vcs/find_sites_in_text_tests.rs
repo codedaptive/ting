@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::vcs::{find_sites_in_text, Site, SiteKind};
 
 fn site(path: &str, line: usize, text: &str, kind: SiteKind) -> Site {

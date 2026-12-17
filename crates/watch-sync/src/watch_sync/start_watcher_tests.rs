@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::watch_sync_test_support::{scripted, started};
 use super::start_watcher::start_watcher;
 use ::repo_state::git::temp_dir;

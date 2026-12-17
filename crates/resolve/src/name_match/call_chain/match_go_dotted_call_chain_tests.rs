@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call on a package-level factory's result, or on a function value's.
 
 use super::match_go_dotted_call_chain::match_go_dotted_call_chain;

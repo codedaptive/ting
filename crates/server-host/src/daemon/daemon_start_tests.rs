@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{Daemon, DaemonStartError, ServerPaths};
 use crate::engine::Engine;
 use ::server_core::projects::open_fake_project;

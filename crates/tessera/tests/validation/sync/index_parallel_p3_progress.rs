@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A pooled cold build's resolution progress: it starts at 0, rises strictly in steps of at most 100 and ends at the
 //! total tried, with nothing left pending. It is validation, not a sync integration test, because it runs about 289 s in
 //! debug; the pool only runs past `index_repo`'s default gate of 150,000 references, so the fixture holds 152,000.

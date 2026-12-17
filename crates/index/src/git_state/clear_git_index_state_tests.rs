@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::store::Store;
 
 use super::git_state_test_support::store;

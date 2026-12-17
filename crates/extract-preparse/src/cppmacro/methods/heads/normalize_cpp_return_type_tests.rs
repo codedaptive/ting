@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::normalize_cpp_return_type;
 
 fn norm(s: &str) -> Option<String> {

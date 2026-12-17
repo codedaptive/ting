@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::{indexed_repo, repo, service, OtherProcess};
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;

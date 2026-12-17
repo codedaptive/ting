@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::BuildProgress;
 use ::index::{IndexPhase, IndexProgress};
 

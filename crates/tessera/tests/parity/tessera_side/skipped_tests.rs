@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unserved queries skip without a Tessera call; orphans reaches botlink, and empty jobs and open-dbs use state only.
 use super::{fake_calls, last_line, query_row, run_adapter, side_dir, side_env, side_path};
 

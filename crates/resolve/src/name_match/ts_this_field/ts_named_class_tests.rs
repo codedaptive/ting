@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ts_field_memo::TsFieldMemo;
 use super::ts_named_class::ts_named_class;
 use ::resolve_base::context::MemoryContext;

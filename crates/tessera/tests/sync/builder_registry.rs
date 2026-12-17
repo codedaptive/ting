@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Project registry operations against real record files and canonical project roots.
 
 use std::fs;

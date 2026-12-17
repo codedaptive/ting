@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::needs_builder_ensure::needs_builder_ensure;
 use ::server_core::anchor::select_index_root_for_call;
 use super::session_builder_support_tests::{fresh, marker, Harness};

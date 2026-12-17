@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A block's "no symbols" warning names the block; other errors pass through with moved lines.
 
 use super::test_support::with_first;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::object_owner_path::object_owner_path;
 use crate::tree_sitter::members_types::sibling_test_support::find;
 use crate::tree_sitter::members_types::sibling_test_support::with_syntax;

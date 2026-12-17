@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_return_class`: argparse's methods return the classes C++ lookup finds from their own scope; a return type
 //! lookup misses falls to the one class of that name the project declares, and to none when two share it.
 

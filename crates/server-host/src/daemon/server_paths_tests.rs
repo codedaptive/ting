@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::ServerPaths;
 
 #[test]

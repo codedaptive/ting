@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::done::overlay::strip_index_state;
 
 #[test]

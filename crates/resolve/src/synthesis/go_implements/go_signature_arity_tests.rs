@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 callback-synthesizer.ts:976-984 (`goSignatureArity`); the worked examples are its doc comments'.
 
 use super::go_signature_arity;

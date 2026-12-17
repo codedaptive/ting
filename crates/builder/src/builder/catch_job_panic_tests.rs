@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::catch_job_panic::catch_job_panic;
 use super::job_outcome::JobOutcome;
 use crate::JobKind;

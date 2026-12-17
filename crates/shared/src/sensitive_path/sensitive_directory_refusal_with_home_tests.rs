@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sensitive-directory refusal with an isolated home (fork security.test.ts:419-570).
 
 use std::fs;

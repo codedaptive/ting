@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::status_cli_command::StatusCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};

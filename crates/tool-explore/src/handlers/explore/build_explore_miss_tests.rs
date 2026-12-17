@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     build_explore_miss::build_explore_miss,
     explore_test_fixture::{gather, project},

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `SearchBudgets::of`: the constructor computes nothing; each source's budget is computed only when asked, so a
 //! count whose arithmetic would overflow is fine for the sources that do not multiply it.
 

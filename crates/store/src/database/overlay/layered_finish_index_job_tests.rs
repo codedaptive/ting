@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayeredStore::finish_index_job`: the overlay's rows, count and mark move together; the base's count never does.
 
 mod integration {

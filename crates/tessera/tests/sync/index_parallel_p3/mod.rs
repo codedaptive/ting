@@ -1,3 +1,4 @@
+// codechi:test rit
 //! P3 contracts across index's cold writes, resolve's pooled/sequential drivers and the real Store.
 //! Fork 4fdda779 resolver-pool.ts:47–66 and resolution/index.ts:2824–3079. Holds the three Swift contracts (determinism,
 //! batch boundaries, one worker equals sequential); the pooled-progress case is in `validation/sync`.

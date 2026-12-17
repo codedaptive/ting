@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `xiu_help` for a command with no program-help row, and a failed write; each Xiu command's own help is its
 //! `zut_<command>_command_prints_help`.
 

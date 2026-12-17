@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `InMemoryGraph::new`: unique edges as the fork's index keeps them, a later node replacing an earlier one.
 
 use ::shared::EdgeKind as E;

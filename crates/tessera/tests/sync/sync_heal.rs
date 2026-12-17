@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The full reconcile's heal end to end: a small Python project cold-built into a store, one file's row wiped (its
 //! nodes gone, its record left with no nodes, no errors and the content hash still matching disk), another file
 //! edited, then a whole-tree sync. The synced store is compared row by row with a cold build of the final tree.

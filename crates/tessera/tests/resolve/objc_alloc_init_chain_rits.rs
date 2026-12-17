@@ -1,3 +1,4 @@
+// codechi:test rit
 //! ObjC source extraction -> index/resolve -> Store: class-message factory chains, declared return types and bases.
 
 #[rustfmt::skip]

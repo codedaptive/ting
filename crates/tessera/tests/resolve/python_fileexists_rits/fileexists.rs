@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fileexists cases: StoreContext's indexed-first/directory probes and out-of-root extends.
 //! store_context_resolution::rit_a_second_call_is_a_memo_hit_and_reads_nothing pins
 //! the disk:is_file profile key and its zero count.

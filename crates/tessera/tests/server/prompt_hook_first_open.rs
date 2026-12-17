@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Prompt-hook answers through the server before and after it holds a project.
 
 #![cfg(unix)]

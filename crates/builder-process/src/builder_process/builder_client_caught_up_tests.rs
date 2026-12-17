@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::time::{Duration, Instant};
 
 use super::builder_client_test_support::{script, ANSWERING};

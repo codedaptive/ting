@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether a `$this`/`self`/`parent` PHP call can mean a method (fork `name-matcher.ts:9192-9224`).
 
 use super::is_php_method_in_scope::is_php_method_in_scope;

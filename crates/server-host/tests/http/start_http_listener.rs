@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::support::test_shared;
 use ::server_host::http::{find_header, read_http_response, start_http_listener};
 use ::shared::test_repo::TempDir;

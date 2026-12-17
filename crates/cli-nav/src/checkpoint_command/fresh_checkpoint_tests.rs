@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::fresh_checkpoint::fresh_checkpoint;
 use repo_state::{fake_vcs::FakeVcs, Revision};
 use server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};

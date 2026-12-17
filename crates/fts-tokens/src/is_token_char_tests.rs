@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_token_char`.
 
 use super::is_token_char::is_token_char;

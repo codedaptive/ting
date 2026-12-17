@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Symbol text identifies the checked-out folder revision before its index catches up.
 
 use std::process::Command;

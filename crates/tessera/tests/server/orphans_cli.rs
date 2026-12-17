@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `<program> orphans --base <ref>` through the built binary and a machine server over a real git
 //! repository and index: reports name the one added symbol nothing calls, and an unknown ref fails.
 

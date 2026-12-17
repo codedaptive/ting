@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Home lookup is read-only and uses a nonempty HOME on unix. Windows' USERPROFILE order is
 //! std's home_dir; no test covers it yet.
 #![cfg(unix)]

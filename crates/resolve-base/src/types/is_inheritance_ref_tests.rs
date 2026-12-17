@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Only `extends` and `implements` references are inheritance references.
 
 use super::is_inheritance_ref;

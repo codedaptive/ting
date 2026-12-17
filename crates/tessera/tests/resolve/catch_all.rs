@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A catch-all `"*"` path alias or a `baseUrl` makes a bare specifier the project's only when it names an indexed file
 //! and no package the app declares goes by it. Asserted on the import strategy alone: keeping name matching off a
 //! package's namesake in the project is the next feature's gate.

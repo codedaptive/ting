@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `stamp_seed_nonce`: a missing file is refused, not created.
 
 use repo_state::git::temp_dir;

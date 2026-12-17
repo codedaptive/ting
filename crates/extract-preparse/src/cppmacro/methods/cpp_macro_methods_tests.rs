@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::cpp_macro_methods;
 use ::source_files::js::js_view;
 use crate::preparse::pre_parse;

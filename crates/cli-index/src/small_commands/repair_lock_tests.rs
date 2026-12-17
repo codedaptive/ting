@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::lock_repair::LockRepair;
     use super::super::repair_lock::repair_lock;

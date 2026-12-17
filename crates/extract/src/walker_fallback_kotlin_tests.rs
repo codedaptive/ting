@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Kotlin walker fallback on files the kernel defers, from fork 4fdda779. Fixtures are distilled from
 //! michaelbull/kotlin-result (TryTest.kt, example Application.kt); expected nodes are the fork's.
 

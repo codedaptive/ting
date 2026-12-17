@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, dispatch sweep: the gates of the pinned namespace rungs (f2b04c92 tree-sitter.ts:1617-1656) that
 //! recovery_u2_namespaces.rs does not reach. An anonymous C++ namespace, a PHP `namespace_definition` (the C++ rung is
 //! gated on the language) and a C# block namespace the package hook does not name all fall through to the generic

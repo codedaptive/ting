@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     build_explore_prefix::build_explore_prefix,
     explore_test_fixture::{context, gather, project},

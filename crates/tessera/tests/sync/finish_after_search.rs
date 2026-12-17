@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A build or whole-tree sync remains incomplete until search has received its rows and stamp.
 
 use std::path::Path;

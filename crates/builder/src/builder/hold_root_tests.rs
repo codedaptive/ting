@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Duration;
 
 use super::builder_test_support::{caught_up_or_hang, idle_shared_with, indexed_repo, recorded, repo, LONG};

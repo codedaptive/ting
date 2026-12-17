@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A path-like reference through the resolver reaches the file-path strategy.
 
 use super::ReferenceResolver;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Callback-edge synthesis, the interface-impl pass on real indexed Rust and Swift fixtures
 //! (`support::synth_index`). Every expected value is read off the fork at 4fdda779:
 //! src/resolution/callback-synthesizer.ts `interfaceOverrideEdges` (1740-1921) and override-parameters.ts.

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `kit_error`: a Kit error stays a Kit error off a WSL Windows drive.
 
 use std::path::Path;

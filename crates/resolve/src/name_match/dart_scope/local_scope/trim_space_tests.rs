@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `trim_space` is the fork's `trim()` on the blanked code.
 
 use super::trim_space::trim_space;

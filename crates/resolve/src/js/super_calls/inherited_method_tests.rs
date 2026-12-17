@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::inherited_method::inherited_method;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::{context::MemoryContext, test_support::node};

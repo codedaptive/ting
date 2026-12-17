@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-path-same-file.test.ts: a path reaches the written module/type, not merely a namesake in the source
 //! file. Inline module nesting follows braces, not indentation; dependency crates and std retain their identities.
 

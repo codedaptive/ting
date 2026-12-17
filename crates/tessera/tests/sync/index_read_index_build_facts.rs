@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use ::index::{read_index_build_facts, IndexBuildFacts, IndexState, INDEX_STATE_KEY};
     use ::index::{INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY};

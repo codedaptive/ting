@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::declares_rust_variant::declares_rust_variant;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::RustCx;

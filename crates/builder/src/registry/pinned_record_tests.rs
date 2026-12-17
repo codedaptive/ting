@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of `pinned_record`: the record it pins and whether it must be written, without the disk.
 
 use super::pinned_record::pinned_record;

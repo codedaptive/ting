@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The file node a Lua `require` loads. Expected values from fork import-resolver.ts:3319-3322, :3847-3886.
 
 use super::LuaMemo;

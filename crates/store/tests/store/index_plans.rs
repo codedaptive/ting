@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Index choices for hand-written copies of the SQL the store's edge, unresolved-reference and node-name reads send,
 //! on a fresh and a migrated file: a dropped or missing index shows up as a plan change.
 

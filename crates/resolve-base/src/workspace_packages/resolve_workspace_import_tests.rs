@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Workspace import rewrites: a member directory with the subpath, an ohpm entry, scoped path dependencies.
 
 use super::resolve_workspace_import::resolve_workspace_import;

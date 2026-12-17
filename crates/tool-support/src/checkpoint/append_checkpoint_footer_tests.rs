@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{append_checkpoint_footer, AnswerCheckpoint, Dirty};
 use ::server_core::protocol::{ToolContent, ToolResult};
 use serde_json::{json, Map, Value};

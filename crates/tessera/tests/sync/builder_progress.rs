@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Cold-build progress through a client and a real builder child.
 
 use std::path::Path;

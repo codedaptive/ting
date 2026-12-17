@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The checked-in fork goldens, with tools' new output text injected as Tessera prints it (SPEC-ting-server rules
 //! 45, 47, 49 and 53), still normalise on Tessera's side to what the golden itself does: the strips undo exactly the
 //! injection and change nothing else on any line.

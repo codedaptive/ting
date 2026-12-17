@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::settle_fresh_sync::settle_fresh_sync;
 use server_core::protocol::FreshSyncError;
 use std::sync::mpsc;

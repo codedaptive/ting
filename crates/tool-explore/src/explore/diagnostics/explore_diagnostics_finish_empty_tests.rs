@@ -1,3 +1,4 @@
+// codechi:test zut
 #[allow(unused_imports)]
 use super::explore_diagnostics_tests::diag;
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C# interface overloads paired with their overrides by parameter types (fork overrideFilter, override-parameters.ts) over a real index.
 //!
 //! Each test is a `rit_`: the C# files are extracted by extract's kernel into a real store, resolved by

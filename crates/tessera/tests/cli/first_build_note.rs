@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Commands during a first build answer with the building note.
 
 use crate::cli_server::Server;

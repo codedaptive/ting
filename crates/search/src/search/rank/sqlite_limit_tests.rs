@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `sqlite_limit`: how SQLite reads a JS number bound to `LIMIT ?` (the fork's `node:sqlite` binds it with
 //! `sqlite3_bind_double`), checked against SQLite itself through rusqlite.
 

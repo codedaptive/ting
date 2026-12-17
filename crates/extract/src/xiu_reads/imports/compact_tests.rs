@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `compact`.
 
 use super::compact::compact;

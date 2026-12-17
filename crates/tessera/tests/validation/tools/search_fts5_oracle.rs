@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The FTS5 port (`fts_tokens::fts_tokens`, `rank::fts5_bm25`) against a real FTS5 table built as the fork builds
 //! `nodes_fts`: the same token streams (text and position, every column of every row; one sweep puts every code
 //! point of the planes SQLite's tables describe through the tokenizer, and samples the rest), the same matched rows

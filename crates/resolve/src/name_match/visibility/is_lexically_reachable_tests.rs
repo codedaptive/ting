@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether a reference can reach a declaration by its scope.
 
 use super::is_lexically_reachable::is_lexically_reachable;

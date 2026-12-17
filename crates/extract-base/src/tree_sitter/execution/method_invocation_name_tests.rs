@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `method_invocation_name` (f2b04c92 tree-sitter.ts:5836-5910) on native Java and PHP parses.
 
 use super::method_invocation_name;

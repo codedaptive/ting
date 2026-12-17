@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_object_literal_language`: the fork's OBJECT_LITERAL_LANGUAGES (name-matcher.ts:15396).
 
 use super::is_object_literal_language::is_object_literal_language;

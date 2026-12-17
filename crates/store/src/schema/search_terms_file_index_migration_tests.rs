@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Longer than its code: it checks the step on its own and again as the schema's version 6 step.
 
 use persistence_kit::SchemaOperation;

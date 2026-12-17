@@ -1,3 +1,4 @@
+// codechi:test zit
 // clack 1.3.0 output, piped
 use super::{clack_log, ClackLevel, Glyphs, ANSI_COLORS, ASCII_GLYPHS, UNICODE_GLYPHS};
 

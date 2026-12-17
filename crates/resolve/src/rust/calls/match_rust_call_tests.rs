@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_call`: the dispatcher that gives a Rust call its exclusive answer. A reference that is no
 //! Rust call has none, and a self call answers the caller's own method. An external type alias namesake (`J::from`), a
 //! `Pin` receiver whose blanket `&self` method answers before the held trait, an unread shadowing binding and derived

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `NodeCatalog::from_rows`: the lookups the fork's indexes answer.
 
 use super::rank_fixture::{catalog, node};

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::top_level_objects;
 
 // Fork object-literal.ts:58-75; offsets are bytes in the Rust port.

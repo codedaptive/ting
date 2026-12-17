@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `SearchBudgets::fuzzy_stop`: the result count at which the fuzzy fallback stops, `results.length >= L` before
 //! each name and after each push (queries.ts:2026, :2048). usize::MAX means never; the filters do not change it.
 

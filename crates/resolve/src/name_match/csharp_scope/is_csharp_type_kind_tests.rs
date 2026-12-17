@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork `CSHARP_TYPE_KINDS` (`name-matcher.ts:7926`).
 
 use super::is_csharp_type_kind::is_csharp_type_kind;

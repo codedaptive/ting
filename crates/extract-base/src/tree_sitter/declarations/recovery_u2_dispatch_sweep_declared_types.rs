@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: a type defined in a file-scope declaration's type (f2b04c92 tree-sitter.ts:1832-1834).
 //! The pinned walker sets walkDeclaredTypes for C, and for C++ whose tree has no error (tree-sitter.ts:1019-1022), so
 //! `struct Foo { … } foo = …;` defines `Foo` as if it were written on its own, and the variable keeps its node beside

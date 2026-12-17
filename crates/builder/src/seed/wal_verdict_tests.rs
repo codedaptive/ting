@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{wal_verdict, SeedError};
 
 #[test]

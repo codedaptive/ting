@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_word` is JavaScript's ASCII `^\w+$`.
 
 use super::is_word::is_word;

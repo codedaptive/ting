@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_import_binding`: what one import of the file gives a reference.
 
 use super::js_import_resolver::JsImportResolver;

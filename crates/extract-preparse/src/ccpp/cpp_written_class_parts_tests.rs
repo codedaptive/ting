@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:354-377 at 4fdda779, cppWrittenClassParts.
 
 use super::cpp_written_class_parts::cpp_written_class_parts;

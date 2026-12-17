@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::join_kotlin_split_constructors;
 
 fn run(source: &str) -> Vec<u16> {

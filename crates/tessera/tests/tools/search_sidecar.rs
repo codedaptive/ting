@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The search sidecar over real files in a temp folder, through the public surface: a rebuild then queries, a sync
 //! seen after the reader's generation check, tombstones, a missing sidecar, a reader beside an open write batch, a
 //! rebuild replacing a base a reader has open, a term in every node, and the `SearchSink` calls. The 20,000-node

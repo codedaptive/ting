@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{validate_glob, CargoGlob, GlobNode};
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Completion and recovery of real index jobs.
 
 use std::path::Path;

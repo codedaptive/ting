@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pool_test_support::db;
 use super::ResolverPool;
 use ::resolve_base::test_support::TempStore;

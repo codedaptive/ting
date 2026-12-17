@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Port of tsconfig-extends-aliases.test.ts: `paths` and `baseUrl` through `extends` chains, and a baseUrl alone.
 
 use serde_json::json;

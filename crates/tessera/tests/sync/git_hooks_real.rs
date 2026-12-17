@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The git sync hooks in real repositories: git's own answer for the hooks folder, `core.hooksPath`, and a
 //! linked worktree sharing the main checkout's hooks. ccvcslib's GitVcs bounds each git read: 10 s
 //! without progress, 60 s in all.

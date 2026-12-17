@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::engine_test_support::{built, put, wipe, with_hash};
 use super::sync_repo_tests::mark_extraction_error;
 use crate::sync_paths;

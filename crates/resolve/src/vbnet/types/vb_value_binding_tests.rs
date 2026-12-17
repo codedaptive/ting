@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{vb_value_binding, VbBinding, VbType};
 
 fn typed(name: &str) -> VbBinding {

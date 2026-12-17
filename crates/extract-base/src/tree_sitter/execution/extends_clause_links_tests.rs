@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `extends_clause_links` on each language's native clause (f2b04c92 tree-sitter.ts:7816-7898).
 
 use super::extends_clause_links::extends_clause_links;

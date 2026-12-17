@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::sha256_prefix::sha256_prefix;
 
 // Expected values: the first 16 hex digits of `printf '%s' <text> | shasum -a 256`.

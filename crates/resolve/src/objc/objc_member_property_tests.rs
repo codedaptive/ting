@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The property a whole `@property` declaration declares (fork name-matcher.ts:8489-8491).
 
 use super::objc_member_property::objc_member_property;

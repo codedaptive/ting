@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A written name must start a scope of the candidate's qualified name.
 
 use super::ends_at_scope_boundary::ends_at_scope_boundary;

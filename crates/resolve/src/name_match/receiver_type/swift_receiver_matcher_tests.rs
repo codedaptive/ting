@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Swift receiver's type read off its declaring line.
 
 use super::swift_receiver_matcher::swift_receiver_matcher;

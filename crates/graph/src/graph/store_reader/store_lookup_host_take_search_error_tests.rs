@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreLookupHost::take_search_error`: the kept error, handed out once.
 
 use ::search::search::rank::SearchOptions;

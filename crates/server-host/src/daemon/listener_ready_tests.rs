@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test rit
 
 // A real Unix listener and the bounded poll: an integration test (rule 11).
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `fresh: true` over the real fresh-sync path: `ccting serve --mcp` (the binary under test) as a host runs
 //! it, with the test's own state dir (`CCTING_STATE_DIR`), so the launcher starts that state dir's machine server, whose
 //! builder is the ccting binary under test (`ccting builder`), on a committed git repository indexed by

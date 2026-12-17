@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::strip_quotes;
 
 #[test]

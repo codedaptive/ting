@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::cold_index::{judge_cold_index, CpuPeak, RunRecord, Side};
 use crate::done::RuleOutcome;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_binding_type`: a binding's type comes from its annotation, else its initializer, else its
 //! pattern (a `for` pattern takes the iterated element). A binding whose initializer has no type evidence has none.
 

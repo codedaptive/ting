@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::paths_outside_prefixes::paths_outside_prefixes;
 
 #[test]

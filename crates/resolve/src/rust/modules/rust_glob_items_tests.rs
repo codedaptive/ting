@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_glob_items::rust_glob_items;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

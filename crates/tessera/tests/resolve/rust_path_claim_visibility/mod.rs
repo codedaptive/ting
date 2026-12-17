@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real extract -> Store -> StoreContext -> resolve checks the two path-claim visibility cases.
 //! The loaded test reaches its declaring module's private item (fork :4259); an unclaimed sibling does not.
 

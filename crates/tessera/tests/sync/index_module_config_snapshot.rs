@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A cold build stamps the module config snapshot: after `index_repo` over a project with a `tsconfig.json`, the
 //! store's `MODULE_CONFIG_METADATA_KEY` metadata holds a JSON object giving `tsconfig.json` a digest and an absent
 //! `jsconfig.json` the value `"absent"`, the snapshot a later sync compares against. A second build after removing

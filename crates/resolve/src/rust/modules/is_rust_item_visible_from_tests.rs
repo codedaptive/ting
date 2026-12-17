@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_rust_item_visible_from::is_rust_item_visible_from;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;

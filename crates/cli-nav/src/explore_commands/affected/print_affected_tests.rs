@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::affected_walk::AffectedWalk;
 use super::print_affected::print_affected;
 use ::cli_support::ASCII_GLYPHS;

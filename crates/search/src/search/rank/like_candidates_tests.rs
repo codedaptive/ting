@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `like_candidates`: the fork's LIKE fallback over the catalog.
 
 use super::candidate::Candidate;

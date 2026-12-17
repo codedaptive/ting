@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GitVcs` against real git, questions 3 to 6: the dirty paths, the files listing, what is ignored and the
 //! ignore-rule files, the nested repositories and the untracked folders. Each fixture starts from `init_repo`
 //! (README.md and src/deep/sub/leaf.ts committed); expected lists are written out by hand.

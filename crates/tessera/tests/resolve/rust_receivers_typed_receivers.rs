@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-typed-receivers.test.ts (f2b04c92): a Rust method call on a declared local or parameter is a method of the
 //! type that name is declared with where the call is. Fixture copied from the fork's `beforeAll` (one project, same
 //! file names and line numbers). Case map (fork `it` number, line):

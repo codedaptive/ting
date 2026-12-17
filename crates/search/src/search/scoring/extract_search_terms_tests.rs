@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `extract_search_terms`: the fork's `extractSearchTerms` (query-utils.ts:156-215).
 
 use crate::search::scoring::extract_search_terms;

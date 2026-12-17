@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::daemon_housekeeping::DaemonHousekeeping;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;

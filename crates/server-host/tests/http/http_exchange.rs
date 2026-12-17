@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Real loopback TCP, one connection: the exchange's contract is what goes over the socket.
 
 use crate::support::request;

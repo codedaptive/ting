@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `storage_wal_bytes`: the WAL length a Kit connection's stats give, checked against the `-wal` file's length.
 
 mod integration {

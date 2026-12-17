@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `discard_abandoned_root`. They write real lock files and a real SQLite database, so
 //! they are integration tests.
 

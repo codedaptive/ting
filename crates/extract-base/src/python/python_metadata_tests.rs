@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/python.ts:63-75: isAsync and isStatic read the definition's preceding sibling.
 use super::parse_python_tests::{first_of_kind, parse};
 use super::PythonExtractor;

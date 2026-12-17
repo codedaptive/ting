@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Named-folder acquisition keeps live alias holders and replaces independent copied records.
 
 use host_lock::writer::WriterAcquire;

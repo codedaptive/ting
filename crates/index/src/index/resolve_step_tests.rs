@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 
 use ::repo_state::git::test_dir::TestDir;

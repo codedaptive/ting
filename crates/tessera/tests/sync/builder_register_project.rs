@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `register_project` and `register_project_over`, layer records, replaced index removal,
 //! `unregister_project`, and `copy_in_applies` on real registry files (zone integration tests).
 

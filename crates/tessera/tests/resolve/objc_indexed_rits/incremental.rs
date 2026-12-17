@@ -1,3 +1,4 @@
+// codechi:test rit
 //! objc-member-type-refs.test.ts:176-184 (fork 4fdda779): adding a header rebinds an existing member type.
 
 use super::indexed_repo::IndexedRepo;

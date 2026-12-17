@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::tri_flag::tri_flag;
 use ::kernel::buffers::BoolFlags;
 use ::kernel::buffers::FLAG_IS_ABSTRACT;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The late fallback's only provenance is a validated Rust scoped factory chain.
 
 use super::match_rust_scoped_fallback::match_rust_scoped_fallback;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The PHP untyped-receiver gate on the one method of a name. Expected values from fork name-matcher.ts:25432-25435,
 //! :31764 and `phpReceiverReaches`, :9226-9246.
 

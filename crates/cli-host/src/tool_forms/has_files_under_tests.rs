@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::has_files_under::has_files_under;
 use shared::{FileRecord, Language};
 

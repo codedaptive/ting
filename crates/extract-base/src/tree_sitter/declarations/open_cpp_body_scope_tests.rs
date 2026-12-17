@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `open_cpp_body_scope`: a class-like node of a file walked in brace scopes ends at the `}` closing its body
 //! (f2b04c92 tree-sitter.ts:1537-1556).
 

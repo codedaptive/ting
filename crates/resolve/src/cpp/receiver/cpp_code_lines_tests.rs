@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_code_lines`: comments are blanked, code is kept, and every line keeps its number.
 
 use super::cpp_code_lines::cpp_code_lines;

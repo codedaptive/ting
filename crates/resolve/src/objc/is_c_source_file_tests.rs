@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_c_source_file::is_c_source_file;
 
 #[test]

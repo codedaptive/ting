@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_field_value`: `receiver.field` is read from the receiver's declared struct, with the field's
 //! written text and the struct's generics. A generic field keeps its parameter name (never the argument written at the
 //! use), a wrapper such as `Pin<P>` is not unwrapped, and a type no project node declares yields nothing.

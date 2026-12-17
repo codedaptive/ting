@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_opener::{counting_opener, counting_opener_in, Counts};
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::OpenProjects;

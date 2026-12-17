@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The server's local listener and streams exchange lines over the platform transport.
 
 use super::fixture::TempDir;

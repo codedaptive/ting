@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The store-backed run against the in-memory one: the same small Swift and TypeScript projects, extracted by the
 //! kernel, give the same edges through `resolve_store_references` over a real temp-folder store
 //! (`support::store_index`) as through a `ReferenceResolver` over a `MemoryContext` (`support::e2e::Graph`), at

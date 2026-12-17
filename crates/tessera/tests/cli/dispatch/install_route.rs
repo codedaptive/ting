@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The `install` and `uninstall` commands through cli's public `run_install` into cli-host's commands: they stop
 //! at argument handling, so nothing is placed or removed on the machine running them.
 

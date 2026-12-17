@@ -1,3 +1,4 @@
+// codechi:test rit
 //! tool/rss_sample.mjs driven through `node` with a fake ps (PARITY_PS): call 1 prints rows A (sessions running),
 //! later calls print rows B (sessions gone, daemons settled). With `--run-ms 0` the run phase holds only the first
 //! sample, so the peak is A and the settled reading is B. Expected figures are summed by hand from the rows below.

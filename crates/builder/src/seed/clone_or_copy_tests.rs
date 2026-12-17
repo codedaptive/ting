@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `clone_or_copy`: the plain-copy case (non-macOS) at the top level; the macOS cases that run `/bin/cp` as a child process on APFS (clone, and the copy after a refused clone) in `mod integration`.
 
 #[cfg(not(target_os = "macos"))]

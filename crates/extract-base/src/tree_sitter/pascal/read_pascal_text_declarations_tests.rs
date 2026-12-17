@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::read_pascal_text_declarations;
 use std::collections::HashMap;
 

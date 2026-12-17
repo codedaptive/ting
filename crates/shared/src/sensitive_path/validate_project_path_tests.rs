@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Real-home project validation without relying on home contents.
 
 use super::validate_project_path;

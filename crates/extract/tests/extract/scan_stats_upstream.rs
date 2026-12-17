@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's scan-statistics tests at pin f2b04c92, ported to `scan_directory_with_options`: the #1502 block of
 //! `__tests__/extraction.test.ts` (the git path, the walk, and the silent case) and the #1910 case of
 //! `__tests__/mpeg-ts-not-typescript.test.ts`. The fork's `git commit` is `git add -A` here: the listing reads the

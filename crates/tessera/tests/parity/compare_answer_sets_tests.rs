@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The comparer on hand-made answer sets: identical, one differing, missing on either side, extra.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;

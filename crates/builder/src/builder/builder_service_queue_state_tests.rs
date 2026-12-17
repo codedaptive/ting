@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::idle_shared;
 use super::BuilderService;
 use crate::JobKind;

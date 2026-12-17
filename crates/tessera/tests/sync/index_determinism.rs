@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Two cold builds of the same tree give the same store: this repository's own `crates/shared/src`, built and resolved twice
 //! on several threads with one fixed clock, read back row by row.
 

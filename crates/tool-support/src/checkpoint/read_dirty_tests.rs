@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::read_dirty::read_dirty;
 use super::Dirty;
 use ::repo_state::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};

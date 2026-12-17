@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Text formatting of cycle groups, including the twelve-file display limit, ending with their completeness, stale
 //! and index lines (SPEC-ting-server rules 53 and 56).
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `mark_copied_in` writes only the target's stamped mark without moving revisions.
 
 mod integration {

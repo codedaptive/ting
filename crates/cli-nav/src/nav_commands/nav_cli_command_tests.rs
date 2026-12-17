@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `NavCliCommand` as the server runs it: a `ccting/cliCommand` request answered from an open-project table that
 //! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
 //! another data folder). `serve` is the harness the commands' own tests use for answers over a real index;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_designated_macro_args;
 
 fn run(s: &str) -> String {

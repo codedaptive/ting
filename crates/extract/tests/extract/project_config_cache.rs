@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The process-wide, per-root, mtime-keyed config cache, through the public loaders: changed mtimes and an observed
 //! removal trigger fresh reads, roots stay apart, one cached view serves every field, and an explicit clear rereads
 //! at the same mtime. Returned values stay detached; readers see whole snapshots during atomic file replacements.

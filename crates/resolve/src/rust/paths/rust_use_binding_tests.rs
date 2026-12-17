@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `RustUseBinding`, read through `rust_use_bindings`: the path ends with
 //! the item's own name, and `block` is `None` at file level and the innermost block's braces
 //! inside one.

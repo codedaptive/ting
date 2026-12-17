@@ -1,3 +1,4 @@
+// codechi:test zut
 //! JS comment stripping: comments go, strings and templates stay.
 
 use super::strip_js_comments::strip_js_comments;

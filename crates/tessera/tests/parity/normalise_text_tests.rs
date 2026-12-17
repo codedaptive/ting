@@ -1,3 +1,4 @@
+// codechi:test zut
 //! One test per rule the README lists under "What is normalised".
 use crate::normalise_text::normalise_text;
 

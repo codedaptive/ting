@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::decode_tables::decode_tables;
 use super::test_tables::TestTables;
 use ::kernel::buffers::EmitOut;

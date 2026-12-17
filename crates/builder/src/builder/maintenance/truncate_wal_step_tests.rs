@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::super::builder_test_support::default_key;
     use super::super::super::builder_test_support::{idle_shared, indexed_repo, service_with};

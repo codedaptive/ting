@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `kinds_in`: no kinds is every kind.
 
 use persistence_kit::StoragePredicate;

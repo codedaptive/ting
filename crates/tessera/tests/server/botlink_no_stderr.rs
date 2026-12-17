@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Botlink writes nothing on stderr, ever (server spec rule 23): every failure is one JSON line on stdout,
 //! `{"ok":false,"error":"<why>"}` (or, for an `rpc` reply carrying a JSON-RPC `error`, that reply whole), and a
 //! given socket or URL is never started. Each failure here exits 1: an older server that cannot be proven, a

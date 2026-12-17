@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A daemon publishes its lock and greets a local connection.
 
 use super::fixture::TempDir;

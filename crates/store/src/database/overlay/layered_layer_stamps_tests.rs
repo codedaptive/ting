@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayerStamps for LayeredStore`: every layer of the stack, top first; a base that moved is a moved stamp.
 
 mod integration {

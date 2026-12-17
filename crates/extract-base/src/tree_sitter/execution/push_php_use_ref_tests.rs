@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests for `push_php_use_ref` (f2b04c92 tree-sitter.ts:5161-5173), reached on native PHP parses through
 //! its two callers: the single `use` binding pass and the grouped `use X\{A, B}` import.
 

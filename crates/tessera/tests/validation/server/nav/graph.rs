@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `callers`, `callees` and `impact` end to end through the binary (fork `codegraph.ts` at 4fdda779:2578-2865;
 //! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the

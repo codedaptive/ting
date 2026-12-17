@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `CicsFramework` through the framework trait (fork cics.ts:56-92): detection, claims and resolution
 //! of `cics-transid:` calls, and `clear_caches` emptying the index.
 

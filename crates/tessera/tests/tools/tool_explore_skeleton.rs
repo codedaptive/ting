@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore's adaptive skeleton. An off-spine polymorphic sibling collapses to its signatures, each trimmed as the fork
 //! trims it, while the spans that stay in the answer keep the bytes on disk, indentation included. The named sibling
 //! (a qualified method, `AlphaStep.run`) keeps its full body. The spine is a four-callable chain, so the flow must

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `match_cfml_component`: which references it decides.
 
 use super::match_cfml_component::match_cfml_component;

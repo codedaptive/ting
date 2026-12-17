@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, RunRecord, Side};
 
 const RUN_1: &str = "run\t1\tfork\t0\t41.67\t60.12\t5.03\t734003200\t30.12 28.40 25.01\t29.50 28.33 25.10\t1200\t5400\t9100\t-";

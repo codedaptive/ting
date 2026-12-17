@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Named-path sync through a real builder process, including scope refusals and a foreign writer.
 
 use std::path::Path;

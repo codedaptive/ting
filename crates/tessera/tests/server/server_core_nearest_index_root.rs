@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_core::anchor::{nearest_index_root, nearest_index_root_in};
 use ::shared::test_support::TempDir;
 use ::store::location::{database_path, database_path_in, DEFAULT_INDEX_DIR};

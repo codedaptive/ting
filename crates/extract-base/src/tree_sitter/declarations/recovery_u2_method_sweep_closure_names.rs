@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, method sweep: the name of a closure or lambda mapped as a function type. The pinned extractNameRaw
 //! (f2b04c92 tree-sitter.ts:121-214) returns `<anonymous>` early only for `arrow_function`, `function_expression` and
 //! `generator_function` (192-197); every other nameless node falls back to its first identifier-like named child

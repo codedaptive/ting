@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `IndexHealth` starts empty and uses camelCase keys.
 
 use super::IndexHealth;

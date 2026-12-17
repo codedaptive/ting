@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C walker golden: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
 //! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use super::CExtractor;

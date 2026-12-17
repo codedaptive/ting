@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{expand_cpp_macro, CppMacro};
 
 fn units(s: &str) -> Vec<u16> {

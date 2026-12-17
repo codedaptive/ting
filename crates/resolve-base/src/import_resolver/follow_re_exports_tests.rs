@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `follow_re_exports`: what a barrel forwards.
 
 use std::collections::HashSet;

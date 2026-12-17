@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::write_batch`: everything lands in one transaction, with the fork's replace and ignore rules.
 
 mod integration {

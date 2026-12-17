@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Synthesized-source references go back to their expression's scope and the file's columns.
 
 use super::{CfmlExtractor, TagExpression};

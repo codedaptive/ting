@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{BuildProgress, BuilderFreshness, BuilderPush, BuilderReply, BuilderToServer, EnsureOutcome};
 use ::index::IndexPhase;
 

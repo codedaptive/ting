@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Named-path sync through the server's real on-demand builder.
 
 #![cfg(unix)]

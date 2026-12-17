@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Solidity extraction cases from fork 4fdda779 `__tests__/extraction.test.ts`.
 use ::shared::{Language, NodeKind, Visibility};
 use crate::solidity_support::{extract_solidity, named, CALLS, EXTENDS, VAULT};

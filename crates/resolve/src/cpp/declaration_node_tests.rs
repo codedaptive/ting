@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `declaration_node`: which of one qualified name's declarations code at a line means (fork `declarationNode`,
 //! cpp-supertypes.ts:398-415). No file includes another here; what an includer decides is the integration tests'.
 

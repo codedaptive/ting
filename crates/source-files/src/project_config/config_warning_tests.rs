@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `config_warning` formats the fork's default `logWarn` output with its single context argument.
 //! A supported message placeholder consumes the context; otherwise it is appended using Node-style inspect.
 

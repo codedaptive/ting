@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashSet;
 
 use super::engine_test_support::{call, hand_store, node};

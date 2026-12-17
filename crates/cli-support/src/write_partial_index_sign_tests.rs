@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_partial_index_sign::write_partial_index_sign;
 use tool_support::folder::PARTIAL_INDEX_SIGN;
 

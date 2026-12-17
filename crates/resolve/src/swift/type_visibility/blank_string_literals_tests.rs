@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_string_literals::blank_string_literals;
 
 #[test]

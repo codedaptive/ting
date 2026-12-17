@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::mpsc::RecvTimeoutError;
 
 use super::watch_sync_test_support::{scripted, started, WAIT};

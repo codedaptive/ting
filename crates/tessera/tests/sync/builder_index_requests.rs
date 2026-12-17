@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Index requests through a client talking to a real builder child.
 
 use std::path::Path;

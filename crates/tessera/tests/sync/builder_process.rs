@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The builder as a process, through `BuilderClient`, on temp repositories: the client spawns the builder (this test
 //! binary run on `rit_builder_child`, which calls `run_builder`) and an `ensure` of a fresh repository goes `building`, then
 //! `ready`, the locks naming the builder's pid; a builder killed with SIGKILL is restarted after the backoff, a request

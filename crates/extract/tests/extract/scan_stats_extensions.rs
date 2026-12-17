@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The unsupported-extension tally on both enumeration paths: how an extension is read (as Node's `path.extname`
 //! reads a file name), what is and is not counted, and the caller's map, which is added to and never reset.
 

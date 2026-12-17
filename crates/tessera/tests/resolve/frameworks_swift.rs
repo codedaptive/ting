@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The SwiftUI and UIKit framework resolvers (fork `src/resolution/frameworks/swift.ts`, the `swiftui` and `uikit`
 //! resolvers' detection, suffix, kind and folder branches; and `swiftui-viewer-noise.test.ts`, the part that is
 //! resolution: a view is indexed once). Convention answers are read directly from each resolver, using hand-made or

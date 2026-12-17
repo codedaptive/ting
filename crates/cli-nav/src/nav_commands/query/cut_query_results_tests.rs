@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::cut_query_results;
 use ::search::search::rank::SearchResult;
 use serde_json::json;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_opener::{counting_opener, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;

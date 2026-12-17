@@ -1,3 +1,4 @@
+// codechi:test zut
 //! One quote off each end, as `/^["']|["']$/g` removes.
 
 use super::strip_quotes;

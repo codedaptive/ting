@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `node` and `files` end to end through the binary (fork `codegraph.ts` 1872-2090 at `4fdda779`; `cli-node-command.test.ts`,
 //! `cli-no-color.test.ts`): what each prints for the shared fixture, against the owners' answers for the same index.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_overload_fit`: the argument count against the parameters, then each string literal against its parameter.
 
 use super::cpp_overload_fit::cpp_overload_fit;

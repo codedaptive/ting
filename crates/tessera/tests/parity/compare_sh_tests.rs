@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Compare's default reference is the fork MCP golden set; an explicit reference still wins.
 use std::fs;
 

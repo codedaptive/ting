@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::index_maintenance_command;
 use crate::initialized;
 use ::cli_support::ASCII_GLYPHS;

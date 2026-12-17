@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Confidence table rows for Pascal, VB.NET and Swift resolution.
 
 use super::{check, store_found, Row};

@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::vcs::{read_site_classes, SiteClass};
 
 fn class(path: &str, needle: &str, class: &str, why: &str) -> SiteClass {

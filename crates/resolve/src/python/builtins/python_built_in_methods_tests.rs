@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::PYTHON_BUILT_IN_METHODS;
 
 // Fork index.ts:154-162: write and get are built-in methods, but send is not.

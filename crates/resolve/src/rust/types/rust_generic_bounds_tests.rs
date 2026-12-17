@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{rust_generic_bounds, RustWrittenType};
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

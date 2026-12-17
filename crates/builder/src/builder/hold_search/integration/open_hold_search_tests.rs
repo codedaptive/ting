@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::super::builder_test_support::{indexed_repo, node_id, repo, search_ids};
 use ::index::project_index::open_hold_search;
 use ::store::location::database_path;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Regression tests of `match_reference`'s self-inheritance branch: a selected caller that names a supertype of its own
 //! name gets the other type of that name the fork's `otherSupertypeNamed` picks (name-matcher.ts 29354). Driven through
 //! the public `match_reference` only.

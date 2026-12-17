@@ -1,3 +1,4 @@
+// codechi:test zut
 //! One class-body line with its literals and comments cleaned out.
 
 use super::member_line_text::member_line_text;

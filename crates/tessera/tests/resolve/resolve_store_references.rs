@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_store_references`: the store's pending references resolved batch by batch, the edges written (first
 //! edge wins, an edge whose end the store does not hold dropped), the failures parked and the counts.
 

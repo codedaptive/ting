@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-type-scope.test.ts: external bare/imported paths never bind a project namesake; crate-local types and
 //! inline test modules still resolve. Receiver inference is not needed to assert these reference targets.
 

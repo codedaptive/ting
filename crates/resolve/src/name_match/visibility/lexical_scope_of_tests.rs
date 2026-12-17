@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The body that scopes a declaration.
 
 use super::lexical_scope_of::lexical_scope_of;

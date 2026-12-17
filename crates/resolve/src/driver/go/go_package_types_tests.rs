@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::go_package_types;
 use ::resolve_base::test_support::{context_of, node};
 use ::shared::{Language, NodeKind};

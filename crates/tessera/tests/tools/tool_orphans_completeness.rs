@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real-index orphans completeness: unresolved references counted once across guessed entries, with distinct
 //! first-seen names, and dynamic dispatch reachability from Java and Rust method metadata.
 use crate::blast_repo::BlastRepo;

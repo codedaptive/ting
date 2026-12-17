@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_data_member`: a class's own member, not a method's local or a nested class's member, a base's member to four
 //! bases deep, comments ignored.
 

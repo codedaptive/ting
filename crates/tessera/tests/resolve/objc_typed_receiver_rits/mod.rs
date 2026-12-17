@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779's typed-receiver outcomes through real ObjC extraction, resolution and Store.
 //! SynthIndex uses extract_language_source and public resolve_store_references, not handmade nodes.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `remove_gone_step` on an idle service: its state folder is a temp folder with an empty registry, and
 //! holds are put in its state by hand.
 

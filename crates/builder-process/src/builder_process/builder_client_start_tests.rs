@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Duration;
 
 use super::builder_client_test_support::{script, ANSWERING};

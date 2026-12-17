@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Scala member calls no declared type decides, through the fork's `matchMethodCall` strategies (name-matcher.ts
 //! :25106-25546), over source files and hand-made extractor-shaped nodes from scopt/scopt.
 

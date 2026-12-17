@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `install_seed`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
 
 use std::collections::BTreeMap;

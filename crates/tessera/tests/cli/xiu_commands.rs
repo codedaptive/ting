@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Xiu tool-form commands answered by the machine server against a real index.
 use crate::index_state_masked::masked_json;
 use crate::process_slot::process_slot;

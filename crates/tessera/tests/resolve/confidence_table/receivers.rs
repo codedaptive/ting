@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Receiver confidence cases through the persisted resolve graph.
 
 use super::{check, store_found, Row};

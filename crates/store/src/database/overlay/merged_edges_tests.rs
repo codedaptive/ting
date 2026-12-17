@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its one-call code: the case spells out both layers' rows and the merged answer.
 
 use shared::EdgeKind;

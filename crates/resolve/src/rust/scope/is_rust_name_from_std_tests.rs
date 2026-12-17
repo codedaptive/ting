@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_rust_name_from_std::is_rust_name_from_std;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

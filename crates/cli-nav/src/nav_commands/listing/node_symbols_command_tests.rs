@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `node --file <path> --symbols-only --json` and its `-j` form on a real index, as the server answers it (`serve`):
 //! the JSON symbols of an indexed file and of a missing file. The text answer asks the server for `node`:
 //! routed_tool_commands.rs `zit_node_file_symbols_only` proves it.

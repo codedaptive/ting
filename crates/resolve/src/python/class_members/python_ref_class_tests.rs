@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python class lookup from a reference file.
 
 use super::python_ref_class;

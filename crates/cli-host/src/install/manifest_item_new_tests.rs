@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{item_kind::ItemKind, manifest_item::ManifestItem};
 use std::path::{Path, PathBuf};
 

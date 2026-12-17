@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7735-7751`: the `new T { … }` blocks still open at a Scala site.
 
 use super::scala_anonymous_bases::scala_anonymous_bases;

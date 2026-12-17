@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::PascalExtractor;
 use ::extract_base::tree_sitter::LanguageExtractor;
 use ::extract_base::tree_sitter::WalkSource;

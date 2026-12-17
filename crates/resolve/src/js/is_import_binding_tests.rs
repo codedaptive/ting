@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Receivers whose root the calling file imports.
 
 use super::is_import_binding::is_import_binding;

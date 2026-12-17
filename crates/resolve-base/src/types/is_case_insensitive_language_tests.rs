@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The case-insensitive languages: the fork's `CASE_INSENSITIVE_LANGUAGES` and no others.
 
 use super::is_case_insensitive_language;

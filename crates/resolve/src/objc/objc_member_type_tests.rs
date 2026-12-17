@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The class a member declaration writes (fork `OBJC_MEMBER_TYPE`, name-matcher.ts:8482-8486).
 
 use super::objc_member_type::OBJC_MEMBER_TYPE;

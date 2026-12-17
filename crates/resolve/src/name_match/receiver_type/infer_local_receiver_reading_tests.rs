@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The declaration reading keeps the capture as written beside the normalized type and its line (fork
 //! name-matcher.ts:23614-23621), for Go as for the other pattern languages.
 

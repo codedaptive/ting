@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork 4fdda779 callback-synthesizer.ts:958-974 (`goSignatureParts`).
 
 use super::go_signature_parts::go_signature_parts;

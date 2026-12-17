@@ -1,3 +1,4 @@
+// codechi:test zit
 //! bin/lang-harness.sh from a sandbox, against the fake adapter, with one fixture language whose sample is a tiny local
 //! repository at its pinned commit. After proven stop, each language's repo, state and home go and its raw answers stay.
 //! A failed index fails the run and removes the repo if stop succeeds. An unproven stop fails the run and keeps the repo,

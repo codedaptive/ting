@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Swift or Rust receiver's type from its declaration in the function around the call.
 
 use super::infer_local_receiver_type::infer_local_receiver_type;

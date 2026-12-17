@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Kotlin bitwise infixes on number types.
 
 use super::is_kotlin_number_bitwise::is_kotlin_number_bitwise;

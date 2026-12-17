@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The `cycles` option declarations as the parser reads them: `-j, --json` only, and no `-p/--path` (the path is
 //! the `[path]` positional; fork 4fdda779 src/bin/codegraph.ts:3160-3162).
 

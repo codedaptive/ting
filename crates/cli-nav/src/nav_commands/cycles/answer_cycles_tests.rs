@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The cycles answer over an opened index: report, its index state and status, read through the real store
 //! (SPEC-ting-server rules 53, 54 and 56).
 

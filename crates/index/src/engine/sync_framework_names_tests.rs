@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;

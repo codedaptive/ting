@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `printFileTree` (`codegraph.ts:2132-2180` at `4fdda779`): directories before files, each in `localeCompare` order;
 //! the root unprinted at depth 0; an entry deeper than `maxDepth` skipped with what is under it (a NaN maximum
 //! skips nothing, `depth > NaN` being false); the last child's children indented four spaces.

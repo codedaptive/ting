@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::vb_test_support::{reference, vb};
 use super::break_vb_tie;
 use ::resolve_base::context::MemoryContext;

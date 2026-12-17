@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::vcs::{judge_sites, Site, SiteClass, SiteJudgement, SiteKind};
 use crate::done::Assertion;
 

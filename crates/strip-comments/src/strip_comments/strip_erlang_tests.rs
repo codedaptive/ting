@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Erlang: `%` comments, kept quoted atoms and strings, `$` character literals.
 
 use super::strip_erlang::strip_erlang;

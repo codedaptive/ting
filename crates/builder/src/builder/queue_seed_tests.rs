@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::builder_test_support::default_key;
     #[test]

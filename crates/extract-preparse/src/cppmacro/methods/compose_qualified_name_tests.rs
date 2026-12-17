@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::compose_qualified_name;
 
 fn prefix(p: &[&str]) -> Vec<String> {

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::rendering::explore_render_fixture_tests::{edge, gather, sym};
 use super::*;
 use ::shared::EdgeKind;

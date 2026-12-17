@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore names the seeded index's state until its real catch-up completes.
 
 use std::path::{Path, PathBuf};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Named-folder lock records are judged against their PID and the selected database identity.
 
 use host_lock::writer::read_index_identity_at_database;

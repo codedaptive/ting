@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:575-594 at 4fdda779, C const and return-type hooks.
 
 use super::CExtractor;

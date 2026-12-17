@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_vapor::resolve_vapor;
 use ::resolve_base::context::MemoryContext;
 use crate::frameworks::test_support::reference;

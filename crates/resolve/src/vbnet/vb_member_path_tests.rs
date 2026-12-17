@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::{vb_member_path, VbMemberPath};
 
 // Fork vbnet-receivers.ts:1438-1445 (`VB_MEMBER_PATH`) and :1731 (links without the leading dot).

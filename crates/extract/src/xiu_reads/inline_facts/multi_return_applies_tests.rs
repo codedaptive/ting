@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `multi_return_applies`: more than one return place, or a tuple, beyond the interface rows.
 
 use super::body_statements::body_statements;

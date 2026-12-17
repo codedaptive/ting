@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `admit_cold_build`. They make real directories, and on unix a symlink, so they are integration tests.
 
 mod integration {

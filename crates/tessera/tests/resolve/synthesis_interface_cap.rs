@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Interface caps, deduplication and exclusions (4fdda779, callback-synthesizer.ts:1816-1880).
 
 use crate::support::{node, synth_index::SynthIndex};

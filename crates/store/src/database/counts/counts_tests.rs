@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::counts`: rows per table, pending references only.
 
 mod integration {

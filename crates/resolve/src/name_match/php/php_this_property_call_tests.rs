@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A PHP call through a property of `$this`. Expected values from fork name-matcher.ts:24428-24446.
 
 use super::php_fixture::{php, project};

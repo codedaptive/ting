@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Regression tests for the proof helpers in `tool_explore_session_read`, over literal answers and disk text. They fix the
 //! renderer's line model: lines split on `\n`, so a file ending in a newline has an empty terminal line, which a recorded
 //! range may name and an answer must show. Every recorded line, blank or terminal, must be exact in its own fence.

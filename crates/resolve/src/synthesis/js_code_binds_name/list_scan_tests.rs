@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::list_scan::ListScan;
 
 // list_scan.rs: a fresh scan has no failed heads and no `{}` or `[]` tables yet; the first walk that needs a table

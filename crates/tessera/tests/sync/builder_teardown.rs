@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Worktree maintenance against real repositories, registry files and builder service.
 
 use std::cell::RefCell;

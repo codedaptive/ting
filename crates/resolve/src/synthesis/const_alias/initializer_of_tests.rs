@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::initializer_of::initializer_of;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

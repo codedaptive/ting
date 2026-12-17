@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::open_layer_writer`: an overlay open needs an overlay, a refused file is left unwritten, and a new index's
 //! BM25 counts are flagged pending while an existing file's flag is left as it is.
 

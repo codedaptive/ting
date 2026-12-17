@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Candidate scoring: same file, proximity, language and kind, as the fork's `findBestMatch`.
 
 use super::find_best_match::find_best_match;

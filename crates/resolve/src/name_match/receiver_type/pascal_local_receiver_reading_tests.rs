@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Pascal receiver's declaration in the routine around the call. Expected values from fork name-matcher.ts:
 //! 22914-22918, :23375-23451 and :23596-23631.
 

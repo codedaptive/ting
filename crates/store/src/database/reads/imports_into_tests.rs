@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Importers join only their source, preserve duplicate file rows, and do not filter provenance.
 
 mod integration {

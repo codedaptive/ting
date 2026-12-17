@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `build_type_hierarchy`: type-hierarchy.test.ts "upward", "the fan", "Go implicit satisfaction",
 //! "overrides" and "the descendant bound".
 

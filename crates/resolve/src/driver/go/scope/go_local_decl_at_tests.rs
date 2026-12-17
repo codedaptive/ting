@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{blank_go_code, go_local_decl_at, read_go_scopes};
 
 #[test]

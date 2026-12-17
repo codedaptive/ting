@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_self_wrapper`: a method whose explicit `self` type is `Pin`, `Box`, `Rc` or `Arc` (bare, by
 //! reference, or path-qualified) names that wrapper. A lookalike such as `Pinned` is no wrapper, and so is a plain or
 //! borrowed `self`, or a method with no signature to read.

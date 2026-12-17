@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `add_include_ignored_patterns`: the explicit opt-in writer (the fork's `addIncludeIgnoredPatterns`). It merges
 //! into `includeIgnored`, keeps everything else, refuses malformed JSON, writes pretty JSON, and invalidates the cache.
 //! Every test here takes the cache lock, because each write clears the process-wide cache.

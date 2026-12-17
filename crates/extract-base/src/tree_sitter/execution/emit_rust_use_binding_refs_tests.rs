@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `emit_rust_use_binding_refs` run on a native Rust `use` from inside a real extraction (f2b04c92
 //! tree-sitter.ts:5041-5105). The hook runs at the file root and returns true, so the walker adds nothing.
 

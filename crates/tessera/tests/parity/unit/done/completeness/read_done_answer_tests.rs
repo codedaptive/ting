@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::completeness::{read_done_answer, DoneAnswer};
 
 fn done(id: &str, tool: &str, cli: bool, quiet: bool, stdout: &[&str], stderr: &[&str]) -> DoneAnswer {

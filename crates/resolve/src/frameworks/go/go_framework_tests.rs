@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::go_framework::GoFramework;
 use crate::frameworks::FrameworkResolver;
 use crate::rust::RustMemo;

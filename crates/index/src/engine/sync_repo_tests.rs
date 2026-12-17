@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::atomic::AtomicBool;
 
 use super::engine_test_support::{built, later, put, set_mtime, snapshot, wipe, with_hash};

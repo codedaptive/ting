@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::pending_references_after`: keyset batches, prerequisite split.
 
 mod integration {

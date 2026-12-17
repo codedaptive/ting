@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C++ discovery/extraction -> index/resolve -> Store: lexical, base, qualified and using type lookup.
 
 #[rustfmt::skip]

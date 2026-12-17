@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::serve_engine::serve_engine;
 use ::server_host::builder::test_builder::RecordingBuilder;
 use ::server_core::protocol::ToolRegistry;

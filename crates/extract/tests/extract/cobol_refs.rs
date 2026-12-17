@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Data writes and CICS references.
 use super::cobol_support::{extract, reference};
 use ::shared::{EdgeKind, ReferenceKind};

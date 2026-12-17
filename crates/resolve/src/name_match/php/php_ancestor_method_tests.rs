@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The method a PHP type reaches past its own (fork `name-matcher.ts:9349-9368`).
 
 use super::php_ancestor_method::php_ancestor_method;

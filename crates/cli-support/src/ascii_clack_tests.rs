@@ -1,3 +1,4 @@
+// codechi:test zit
 // clack 1.3.0 output, piped
 use super::{ClackSymbols, ASCII_CLACK, ASCII_GLYPHS};
 

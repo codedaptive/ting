@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The body a variable is local to.
 
 use super::local_declaration_scope::local_declaration_scope;

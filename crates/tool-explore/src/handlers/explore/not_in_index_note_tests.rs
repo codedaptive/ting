@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::not_in_index_note::not_in_index_note;
 use shared::PROGRAM_NAME;
 #[test]

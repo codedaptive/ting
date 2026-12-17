@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::is_link_to::is_link_to;
     use shared::test_support::TempDir;

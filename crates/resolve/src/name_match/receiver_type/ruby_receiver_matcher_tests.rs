@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Ruby receiver declarations, before type normalization. Expected values from fork name-matcher.ts:22868-22871.
 
 use super::ruby_receiver_matcher::ruby_receiver_matcher;

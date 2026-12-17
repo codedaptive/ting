@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::super::{test_context::with_context, test_support::Config, NodeExtra};
 use ::shared::NodeKind;
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:35-44 at 4fdda779, isConstDeclaration.
 
 use super::is_const_declaration::is_const_declaration;

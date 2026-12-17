@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::overlay_fixture_tests::fixture;
     use crate::database::test_store::file;

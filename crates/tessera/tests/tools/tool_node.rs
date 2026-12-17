@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `node` end to end: a small Rust repository indexed by sync's `index_repo`, called through the tools'
 //! `Tool` as the server calls it. The answers follow the fork's MCP form (`handleNode`, `handleFileView` in tools.ts
 //! at f2b04c92, with `formatTrail` at 4fdda779). Some tests name a parity golden whose query shape they use

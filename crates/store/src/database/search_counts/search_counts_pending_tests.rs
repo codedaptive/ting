@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use crate::database::test_store::writer;
     use super::super::search_counts_pending::search_counts_pending;

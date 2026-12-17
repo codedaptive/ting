@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Lua and Luau receiver step. Expected values from fork name-matcher.ts:24409-24415, :24504, :25415-25421.
 
 use crate::name_match::ExactNameMemo;

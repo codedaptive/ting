@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Xiu's file and inline commands agree with the registered MCP tools.
 use crate::process_slot::process_slot;
 use crate::xiu_fixture::fixture;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `visible_name_match`, driven through `resolve_one`: it drops a name match whose target the reference's file
 //! cannot name (fork index.ts:1940, `isVisibleAcrossFiles` on the name-matching pipeline's answer), including a Go
 //! name written through a package that does not hold the target (fork name-matcher.ts:4194-4200); the import strategy's answer is not checked.

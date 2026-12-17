@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Java type written in a file, as the project type it names.
 
 use super::java_type_ref::java_type_ref;

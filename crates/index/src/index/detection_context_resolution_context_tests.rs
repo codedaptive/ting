@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `DetectionContext` as a `ResolutionContext`: the graph queries, which are pure, at the top level; the disk
 //! queries (existence, directories, symlinks) under a temp root in `mod integration`. The bounded read is a cross-crate
 //! integration test in `crates/tessera/tests/sync/index_detection_context.rs`.

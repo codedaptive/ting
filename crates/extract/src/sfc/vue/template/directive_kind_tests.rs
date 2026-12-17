@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{directive_kind, Directive};
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{GlyphChoice, Glyphs, ANSI_COLORS, ASCII_CLACK, ASCII_GLYPHS, UNICODE_CLACK, UNICODE_GLYPHS};
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A function body's own bindings of a name.
 
 use super::binds_name_itself::binds_name_itself;

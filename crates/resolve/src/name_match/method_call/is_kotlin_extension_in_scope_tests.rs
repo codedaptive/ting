@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether the calling file can see a Kotlin method found by name.
 
 use crate::name_match::ExactNameMemo;

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/lua.ts:86-89: the signature is the parameter list; Lua sets no export flag.
 use super::parse_lua_tests::{first_of_kind, parse};
 use super::LuaExtractor;

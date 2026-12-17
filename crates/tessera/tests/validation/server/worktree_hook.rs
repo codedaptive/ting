@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `<program> worktree-hook` as Claude Code runs it: the binary in a child process, the payload on stdin.
 
 use crate::process_slot::process_slot;

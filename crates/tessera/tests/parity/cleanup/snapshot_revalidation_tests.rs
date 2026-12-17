@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Revalidation through the real exported process_snapshot entry with mocked OS calls, budget and clock, not physical
 //! process-exit proof. A nonempty row rejected by ROW gets the shared single retry; live identity needs two fresh,
 //! coherent observations. Gone requires a zombie or liveness proof, including the extra native-shaped ESRCH probe allowed only

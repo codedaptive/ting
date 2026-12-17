@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::go_is_slice_index;
 
 #[test]

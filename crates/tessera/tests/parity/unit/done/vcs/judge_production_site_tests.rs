@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::vcs::{judge_production_site, ProductionVerdict, Site, SiteClass, SiteKind};
 
 fn site(text: &str, kind: SiteKind) -> Site {

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{read_checkpoint, AnswerCheckpoint, Dirty};
 use ::repo_state::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use ::ccvcslib::{PathContent, UncommittedPath};

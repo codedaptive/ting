@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `walk_enum_body`: an enum body under the enum's scope, members split by name and everything else visited
 //! (f2b04c92 tree-sitter.ts:3011-3037). Java fixtures parse cleanly as Java.
 

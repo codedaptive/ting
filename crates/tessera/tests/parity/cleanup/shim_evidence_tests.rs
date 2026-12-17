@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Evidence for the `ps` stand-in's invocations, behind the cleanup inspection's transient timeout. A test-only Node
 //! startup proxy (fixtures/node_startup_proxy.sh) holds the first lookup before Node starts. The test kills that lookup
 //! there, before the held script logs Node entry, and then runs a later lookup. The evidence is `shim/trace.log`, one

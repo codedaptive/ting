@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The init and index offer for nested git repositories excluded by the super-repository's .gitignore.
 
 use crate::cli_server::Server;

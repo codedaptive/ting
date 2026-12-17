@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::write_transaction`: after a failed `COMMIT` the store is out of the transaction and the next write
 //! commits (the Kit lowers its transaction depth before `COMMIT` runs).
 

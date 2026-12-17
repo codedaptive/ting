@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_via_import` and the strategy's `admits`: what the driver asks of the import resolver.
 
 use super::js_import_resolver::JsImportResolver;

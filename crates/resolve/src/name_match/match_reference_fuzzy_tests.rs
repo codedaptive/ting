@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `match_reference` enables the fuzzy last resort (fork `matchReferenceInner` step 4, name-matcher.ts:32939-32941)
 //! for Swift, Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL; Rust scope and call-shape guards
 //! reject ineligible namesakes.

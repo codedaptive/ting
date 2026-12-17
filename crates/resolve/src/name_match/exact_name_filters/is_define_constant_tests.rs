@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_define_constant::is_define_constant;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, Node, NodeKind};

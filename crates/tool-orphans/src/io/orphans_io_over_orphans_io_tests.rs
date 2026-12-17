@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{fake_vcs_tests::FakeVcs, OrphansIoOver};
 use crate::orphans::{OrphansIo, SearchHits, TextHit};
 use std::cell::RefCell;

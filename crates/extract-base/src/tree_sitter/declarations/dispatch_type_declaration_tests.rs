@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `dispatch_type_declaration`: the callable, class-like and alias rungs of the declaration ladder in source priority
 //! (f2b04c92 tree-sitter.ts:1666-1775). Fixtures parse cleanly as their own grammar.
 

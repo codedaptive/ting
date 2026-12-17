@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `path_within_root`: the fork's lexical and symlink containment, on the read path.
 
 use std::fs;

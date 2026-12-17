@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Synthesis shares project configuration across files in one pass.
 
 mod integration {

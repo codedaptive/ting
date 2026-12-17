@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only Erlang call-branch guards on the Erlang extractor's own grammar (recovery U3). Each expectation is the
 //! pinned name from f2b04c92 src/extraction/tree-sitter.ts: the Erlang block of extractCall (5407-5580) and
 //! resolveErlangGenServerTarget (5241-5281). These pin rows the earlier Erlang tests leave open; each is expected to

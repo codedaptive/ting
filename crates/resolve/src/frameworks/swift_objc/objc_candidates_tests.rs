@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `objc_candidates` (fork `buildObjcMap`, swift-objc.ts 50–53 and 76–142): the indexed Objective-C
 //! methods under each Swift base name their selector bridges to, without the selector's own bare name or a generic
 //! Cocoa name. Candidates are ordered by file path then start line, stably on ties. Each lookup enumerates methods;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::serve_lines;
 use super::session_index_write_tests::{builder_session, ProgressBuilder, PROGRESS_LINES};
 use super::Session;

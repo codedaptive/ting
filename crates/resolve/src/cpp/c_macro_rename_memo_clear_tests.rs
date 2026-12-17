@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CMacroRenameMemo::clear`: the index is kept from the first read until `clear`.
 
 use super::c_macro_rename_memo::CMacroRenameMemo;

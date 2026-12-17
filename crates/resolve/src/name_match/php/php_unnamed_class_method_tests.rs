@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The method a word-named PHP receiver reaches on a class the file cannot name (fork `name-matcher.ts:9384-9395`).
 
 use super::php_fixture::{decl, eloquent};

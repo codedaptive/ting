@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{fork_case_tests_support::{compare, compare_path}, PascalExtractor};
 use extract_base::tree_sitter::extract_tree_sitter;
 use shared::Visibility;

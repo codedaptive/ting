@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Resolve/store integration tests for in-batch progress: both public store drivers report
 //! cumulative attempts inside batches and after persistence. Real Store rows and StoreContext join resolve to
 //! store; pending-row snapshots distinguish in-batch pulses from reports after the batch's writes. No clock.

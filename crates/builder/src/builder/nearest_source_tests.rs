@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     #[test]
     fn zit_a_path_outside_any_git_worktree_has_no_source() {

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::run_worktree_hook;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;

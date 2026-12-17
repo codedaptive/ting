@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::strip_color_flags;
 
 fn args(list: &[&str]) -> Vec<String> {

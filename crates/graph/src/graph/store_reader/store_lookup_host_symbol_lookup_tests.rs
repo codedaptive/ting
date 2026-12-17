@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `SymbolLookupHost` for `StoreLookupHost`: names from the store, the search on the sidecar (or without one), and
 //! the generated-file test from the store's flags and the naming convention.
 

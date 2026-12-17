@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CppTemplateMemo`: a resolver's memo starts with no declaration read.
 
 use super::cpp_template_memo::CppTemplateMemo;

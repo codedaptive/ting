@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A new data folder and its contents stay out of git's untracked files.
 
 use std::process::Command;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `read_settled`: settled, moved and failed reads, over scripted stamps and reads.
 
 use std::cell::Cell;

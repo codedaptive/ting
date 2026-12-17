@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Each side's substitutions: the run's paths for both; the known-differences mappings and then the output text strips for
 //! Tessera's alone, after the paths.
 

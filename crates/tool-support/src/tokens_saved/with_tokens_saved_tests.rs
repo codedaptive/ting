@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::{Path, PathBuf};
 
 use ::server_core::protocol::{ToolContent, ToolResult};

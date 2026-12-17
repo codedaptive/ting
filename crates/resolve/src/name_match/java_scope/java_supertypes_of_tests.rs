@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Supertype names read from Java declarations (fork `name-matcher.ts:5021-5043`).
 
 use super::java_supertypes_of::java_supertypes_of;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python/JS source discovery and extraction -> index/resolve -> Store: factory-chain interface outcomes.
 
 #[rustfmt::skip]

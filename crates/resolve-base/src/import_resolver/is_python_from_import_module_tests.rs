@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_python_from_import_module`: the module of a `from X import`, at the reference's line and UTF-16 column.
 
 use super::is_python_from_import_module::is_python_from_import_module;

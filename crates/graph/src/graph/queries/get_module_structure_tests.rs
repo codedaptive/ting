@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `get_module_structure`: files grouped by directory.
 
 use ::shared::Language;

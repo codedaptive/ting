@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::watch_sync_test_support::state;
 
 #[test]

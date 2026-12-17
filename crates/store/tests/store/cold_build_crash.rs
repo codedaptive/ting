@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A cold build exiting without closing leaves committed WAL frames readable after a writer reopens, and leaves the
 //! incomplete mark set with the write count unchanged, since it exits before its finish (server spec rule 56).
 

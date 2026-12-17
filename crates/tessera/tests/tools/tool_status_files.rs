@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `status` and `files` end to end: a small repository indexed by sync's `index_repo` (with a
 //! search sidecar), opened by the server's open-project table through `open_indexed_project`, and called through
 //! the registered tools' bare `Tool::call` entry; status calls share a lock through measurement cleanup.

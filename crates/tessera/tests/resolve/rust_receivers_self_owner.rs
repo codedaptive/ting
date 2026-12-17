@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-self-owner.test.ts (#1861, f2b04c92): `self.reset()` in a method of `Target` links to `Target`'s `reset` only
 //! when the owner is proven: a same-named type in another module never lends a method the owner lacks, a local owner
 //! keeps its own `reset` despite a same-named type elsewhere, a unique owner whose impl is split across files

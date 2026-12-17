@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::partial_index_sign::PARTIAL_INDEX_SIGN;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:260-265, 344-363, 462-576 at 4fdda779, Kotlin extractor hooks.
 
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::index::project_index::compact_search;
 use ::shared::test_support::TempDir;
 use ::store::Store;

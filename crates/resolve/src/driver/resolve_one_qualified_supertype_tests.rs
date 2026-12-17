@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_one` on a qualified Swift inheritance entry (`class QC: Kit.Runner`), as the fork's extractor gives it: the
 //! dotted path (fork swift-qualified-inheritance.test.ts a-d, g, h, whose end-to-end form waits on the kernel).
 

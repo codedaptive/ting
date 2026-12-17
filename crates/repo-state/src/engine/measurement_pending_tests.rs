@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::measurement_pending::MeasurementPending;
 use ::store::StoreError;
 use std::path::Path;

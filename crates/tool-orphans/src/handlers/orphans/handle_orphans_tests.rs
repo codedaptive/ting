@@ -1,3 +1,4 @@
+// codechi:test rit
 // Real git repositories and a real store: integration.
 mod integration {
     use super::super::handle_orphans;

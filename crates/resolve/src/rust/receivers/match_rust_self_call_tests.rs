@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_self_call`: `self.method()` answers the caller's own type's method of that name. A method
 //! the type does not declare answers nothing.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Index-state text and JSON answers and stale-source behavior through the tools' public handlers.
 
 use serde_json::{json, Value};

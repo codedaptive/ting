@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-loop-tuple-field-types.test.ts (f2b04c92): a Rust `for` loop's variable is an item of what the loop iterates
 //! (a field's `Vec<Item>`, a map's `(K, V)`, `.enumerate()`'s `(usize, T)`, a method's `impl Iterator<Item = T>`), and a
 //! name a tuple pattern binds is the tuple's field at its place, so a call on either reaches that type's method, not a

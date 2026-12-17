@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::lazy_module_file::lazy_module_file;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::project_config::ProjectConfig;

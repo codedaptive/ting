@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: the override case reads the overlay's `edge_overrides` row back column by column, and the
 //! watermark case writes a base and then the overlay.
 

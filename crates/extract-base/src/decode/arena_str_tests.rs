@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::arena_str::arena_str;
 use super::test_tables::str_ref;
 use ::kernel::buffers::NONE;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JSON impact answers over a real index with certain and name-only callers.
 use ::store::location::database_path;
 use ::store::schema::INDEXED_AT_COMMIT_KEY;

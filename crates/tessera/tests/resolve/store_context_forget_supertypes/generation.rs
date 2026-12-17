@@ -1,3 +1,4 @@
+// codechi:test rit
 //! StoreContext generation and name-memo invalidation outcomes across resolve and the real store.
 //! Shared fixtures and selective-invalidation coverage stay in the parent.
 

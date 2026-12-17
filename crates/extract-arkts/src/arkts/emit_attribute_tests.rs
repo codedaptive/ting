@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::test_support::{call, calls};
 
 // only `on` followed by a capital is an event attribute: `onclick` and `on` alone bind no handler.

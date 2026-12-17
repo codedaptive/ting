@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_cpp_deleted_function`: `= delete` between the name and the declaration's `;` or body.
 
 use super::is_cpp_deleted_function::is_cpp_deleted_function;

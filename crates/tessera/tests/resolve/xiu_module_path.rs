@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Public module-path and workspace-unit reads over small in-memory projects.
 
 use ::resolve::{module_path, workspace_unit};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_use_path`: the written path a name is bound to by a `use`. A renamed use binds its new name
 //! only, a grouped use binds each leaf, a glob binds no name, and a function-local `use` shadows the module's inside its
 //! block only.

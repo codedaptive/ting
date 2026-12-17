@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `serve --mcp` end to end through the CLI's `serve_command` and an in-process machine server, with a fake tool (`echo`) in a git repository
 //! fixture (`repo`): launch settings (the anchor from `-p` or the working directory, `--focus`) reach the session
 //! and the tool. `process_slot` coordinates the tests that start processes; `affected_route` runs `affected --help`

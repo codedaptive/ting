@@ -1,3 +1,4 @@
+// codechi:test zit
 //! An index's `repo/<index folder>/errors.log` (the files it could not parse; `.ccting` for Tessera, `.codegraph`
 //! for the fork) is archived as `<run>/tool-logs/repo-errors.log` before the repo goes (parity-counted-run-hygiene U3,
 //! 11239d9a; bin/archive_tool_logs.mjs): with the state's logs beside it and without them, and after a failed index.

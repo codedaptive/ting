@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A cold build and the same resolution performed without a bulk index window.
 
 mod integration {

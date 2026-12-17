@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `arg_side_effects`.
 
 use crate::xiu_reads::{arg_side_effects, ArgSideEffectsAnswer::*, CallPosition};

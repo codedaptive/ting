@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_impl_self_items`: the items an impl header names as its self type, for a method inside it. A
 //! reference impl (`impl Trait for &Thing`) names no owned type, so its methods have no self items.
 

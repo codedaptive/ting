@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Liquid cases on `extract_liquid` directly: the fork's `__tests__/extraction.test.ts` at f2b04c92
 //! (`describe('Liquid imports')` and the same-line declarations case), and name cases from 4fdda779.
 

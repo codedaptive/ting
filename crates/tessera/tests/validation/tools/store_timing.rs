@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A 3-level callers traversal through `StoreGraph` over a few-thousand-node index, timed. The store lane measured
 //! its own batched 3-level traversal at 0.57 ms (release, 200,000 nodes); this one runs the ported
 //! `GraphTraverser::get_callers`, which reads one node's incoming edges per step as the fork's does.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sync rebind, continued (`sync_rebind.rs` has the single-step cases): the per-name ceiling on a hub name, a
 //! definition added across a sequence of syncs, and a removed duplicate re-opening a parked reference. Fork
 //! 4fdda779, `__tests__/sync-rebuild-convergence.test.ts` and extraction/index.ts.

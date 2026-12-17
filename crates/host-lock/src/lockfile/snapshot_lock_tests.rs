@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::snapshot_lock;
 use ::shared::test_repo::TempDir;
 

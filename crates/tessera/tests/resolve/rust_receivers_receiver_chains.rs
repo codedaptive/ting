@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork rust-receiver-chains.test.ts (f2b04c92, #2836): a Rust call keeps the receiver chain it is written on, and the
 //! resolver reads the receiver's type through the whole chain. Ported: the `issue` workspace (lines 44-77 of the fork),
 //! the `chains` crate (79-124), and the cold half of the parked-until-sync case (253-271).

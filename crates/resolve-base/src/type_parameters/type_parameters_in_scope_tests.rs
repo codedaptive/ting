@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The type parameters in scope at a declaration.
 
 use std::collections::HashSet;

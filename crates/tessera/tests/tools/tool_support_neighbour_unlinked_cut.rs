@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A sectioned callers answer cut at the fork's 15,000-unit cap over a real index with failed references: the
 //! unlinked-callers note, the completeness line (with its `cut-short` reason for the cap) and the `Index:` line all
 //! follow the cut whole, and the cut is where `truncate_output`'s rule puts it.

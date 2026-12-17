@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The export readers that work on a file's text alone, with no resolution context, reached through the crate's
 //! public surface: `local_export_aliases` (fork `extractLocalExportAliases`) and `default_export_binding`
 //! (fork `defaultExportBinding`).

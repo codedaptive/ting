@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::admit_writer_sidecar::admit_writer_sidecar;
 use super::super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;

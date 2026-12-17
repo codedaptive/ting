@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Dart walker fallback on files the kernel defers (an unnamed `library;` is a parse error to the grammar), from
 //! fork 4fdda779. Fixtures are distilled from dart-lang/path (lib/path.dart, lib/src/context.dart,
 //! test/io_test.dart); expected nodes are the fork's.

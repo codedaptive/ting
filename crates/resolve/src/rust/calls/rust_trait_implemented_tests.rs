@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_trait_implemented`: a trait is implemented for a name by a direct impl, or by a blanket impl
 //! whose every bound the name meets. A blanket impl's bound the name does not hold leaves the trait unimplemented for it.
 

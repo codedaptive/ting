@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Port of workspace-nested-globs.test.ts (the loader cases) and the manifest-entry reading of
 //! workspace-package-entries.test.ts: members by glob, negation, nesting, path dependencies, declared entries.
 

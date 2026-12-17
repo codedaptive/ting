@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `statement_text`: the one statement as written, without `return` or a trailing `;`, or `None` when it
 //! is not an expression.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Function-as-value references: functions only (methods too outside the bare-function languages), the same file
 //! first, unique-or-drop across files.
 

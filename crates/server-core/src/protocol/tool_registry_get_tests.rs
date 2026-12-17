@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::fake_tool::{echo, FailingTool};
 use super::ToolRegistry;
 

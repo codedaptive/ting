@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The scenarios run from a sandbox against the fake adapter. On success each removes the repos, state and home it
 //! made, and its stop sees the repo still there. A stop that is not proven fails the scenario and keeps its repo. A
 //! partial clone is removed and fails the scenario.

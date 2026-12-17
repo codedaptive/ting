@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Chunked writes and duplicate counts (fork 4fdda779, callback-synthesizer.ts:5712-5719).
 
 use ::resolve::synthesis::write_synthesized_edges;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_path_return`: a path call's value is the return type its function signature writes: a free
 //! function in the file, or an associated function of a type (a constructor returns its type). A `?` on a constructor
 //! that returns no `Option` or `Result` has no value, and a path the project does not declare has none. An outside type's

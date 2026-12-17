@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_lacks_method`: a class with no bases, a standard-library base or known project bases surely lacks a method
 //! it does not have; a class template, an unknown base, at any depth, or a base that is no type name leave it open.
 

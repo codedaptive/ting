@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Schema presence, conservative failures and the file-keyed memo define initialization.
 
 mod integration {

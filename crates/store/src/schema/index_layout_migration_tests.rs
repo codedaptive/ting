@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `index_layout_migration`: its versions and the indexes it drops.
 
 use persistence_kit::SchemaOperation;

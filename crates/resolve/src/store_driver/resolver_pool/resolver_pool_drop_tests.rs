@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::failing_pool_test_support::{start_hooked, Hooks};
 use super::pool_message::FromWorker;
 use super::pool_test_support::{db, reference};

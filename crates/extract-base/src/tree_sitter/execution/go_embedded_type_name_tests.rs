@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `go_embedded_type_name` on native Go embeddings (f2b04c92 languages/go.ts:41-67).
 
 use super::go_embedded_type_name::go_embedded_type_name;

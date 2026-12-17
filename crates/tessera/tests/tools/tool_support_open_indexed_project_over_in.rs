@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Opening indexed projects over an explicit base stack from a request's index folder.
 
 use std::path::Path;

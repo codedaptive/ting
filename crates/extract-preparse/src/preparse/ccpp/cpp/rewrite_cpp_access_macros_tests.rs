@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rewrite_cpp_access_macros;
 
 fn run(s: &str) -> String {

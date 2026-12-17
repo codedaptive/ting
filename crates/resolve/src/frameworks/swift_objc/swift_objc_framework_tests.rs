@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `SwiftObjcFramework` through the framework trait (fork `swiftObjcBridgeResolver`, swift-objc.ts
 //! 248–299; swift-objc-bridge-resolver.test.ts 62–96): its name and languages, selector-only claims, detection over
 //! the indexed files, resolution in both directions, and `clear_caches` emptying the reverse map.

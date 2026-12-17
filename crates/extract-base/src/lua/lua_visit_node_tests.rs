@@ -1,3 +1,4 @@
+// codechi:test rit
 // Fork 4fdda779 languages/lua.ts:108-154: `require` calls become an import node and a scoped `imports` reference.
 // They run the whole walker, so they are integration tests.
 use super::LuaExtractor;

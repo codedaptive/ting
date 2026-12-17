@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_python_submodule_import`: Python import bindings to their module files.
 
 use super::test_fixture::{project, python_ref};

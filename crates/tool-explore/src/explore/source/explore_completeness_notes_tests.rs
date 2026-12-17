@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 #[test]
 fn complete_note_never_offers_read_as_a_fallback() {

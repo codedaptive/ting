@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     explore_summary::explore_summary,
     explore_test_fixture::{gather, ranked, section},

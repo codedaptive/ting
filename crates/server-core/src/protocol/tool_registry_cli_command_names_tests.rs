@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::tool_registry_register_cli_command_tests::Labelled;
 use super::ToolRegistry;
 

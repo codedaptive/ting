@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::test_support::{read, Fixture};
     use serde_json::{json, Value};

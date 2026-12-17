@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::{test_support::TempDir, FileRecord, Language};
 use ::source_files::{hash_content, indexed_hash_input, stat_of, MAX_SOURCE_FILE_SIZE_BYTES};
 use ::tool_support::handlers::xiu::is_stale;

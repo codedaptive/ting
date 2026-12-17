@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Uses `unsafe` 9 times: pre_exec, libc::signal and libc::raise; std has no signal-disposition or signal-raising API.
 use std::io::{Cursor, Write};
 #[cfg(unix)]

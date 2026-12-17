@@ -1,3 +1,4 @@
+// codechi:test rit
 use shared::EdgeKind;
 
 use super::merged_edges_with_ids::merged_edges_with_ids;

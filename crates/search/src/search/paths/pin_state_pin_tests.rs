@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `PinState::pin`: consuming a token and pinning its files.
 
 use super::pin_state_fixture::{paths, pin_state};

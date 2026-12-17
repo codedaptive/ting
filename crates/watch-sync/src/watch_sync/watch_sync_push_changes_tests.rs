@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::mpsc;
 
 use super::watch_sync_test_support::{changed, locked, rescan, scripted, started, WAIT};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The ownership regressions for the harness's cleanup: a run removes only what it made. A folder the run did not make is
 //! left as it is, at the run's place or behind a linked parent; a dangling link is neither followed nor removed; a clone
 //! that fails after it was made is removed and fails its run; a child's failed stop keeps the child's repo while the

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `lookup_symbol_nodes`: symbol-lookup.test.ts's module-qualified lookups (#173), `Session.request`, and
 //! "lookupSymbolNodes — the shared path", over fake hosts holding what those fixtures index to.
 

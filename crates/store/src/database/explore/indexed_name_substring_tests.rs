@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Memo ownership: reader reuse/visibility, writers always native, and empty new/reconnected stores.
 
 mod integration {

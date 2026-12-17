@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Receiver examples cut from go-chi at commit 9f8adb1.
 //! Calls: mux.go:179-181,526; _examples/fileserver/main.go:28-35,48-55;
 //! mux_test.go:16,99-100; context_test.go:27-38,92-95;

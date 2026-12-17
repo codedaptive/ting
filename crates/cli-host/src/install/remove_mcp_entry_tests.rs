@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{
         harness::Harness, item_kind::ItemKind, json_mcp_entry::NAME, manifest_item::ManifestItem,

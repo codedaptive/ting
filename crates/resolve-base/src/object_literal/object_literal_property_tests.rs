@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `object_literal_property`: the fork's undefined / null / property answers (name-matcher.ts:15511-15560).
 
 use super::object_literal_property::object_literal_property;

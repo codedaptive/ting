@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::search_test_support::store_with;
 use super::store_nodes::store_nodes;
 

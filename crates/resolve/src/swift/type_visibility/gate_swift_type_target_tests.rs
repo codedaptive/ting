@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::gate_swift_type_target::gate_swift_type_target;
 use super::swift_memo::SwiftMemo;
 use crate::test_support::node_at;

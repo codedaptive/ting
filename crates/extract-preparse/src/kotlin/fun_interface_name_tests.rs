@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:377-406 at 4fdda779, the `fun interface` name lookup.
 
 use super::fun_interface_name::fun_interface_name;

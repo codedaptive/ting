@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The supertypes a class declaration names.
 
 use super::declared_supertypes::declared_supertypes;

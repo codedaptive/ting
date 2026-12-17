@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::side_file::side_file;
 use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use std::path::Path;

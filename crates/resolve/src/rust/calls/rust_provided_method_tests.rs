@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_provided_method`: a trait's provided method answers for a type that implements the trait. A
 //! type with no impl of the trait gets none, and two traits that both provide the method for the type are ambiguous.
 

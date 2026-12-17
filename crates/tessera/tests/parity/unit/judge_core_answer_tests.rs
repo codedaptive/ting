@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::core_entry::CoreEntry;
 use crate::core_verdict::CoreVerdict;
 use crate::judge_core_answer::judge_core_answer;

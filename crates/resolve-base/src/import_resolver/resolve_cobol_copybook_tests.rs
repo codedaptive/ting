@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_cobol_copybook`: the member's file by stem, ranked by extension, then directory, then path order
 //! (import-resolver.ts:521-560, :3246-3262).
 

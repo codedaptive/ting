@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Partial-folder answers over a real sparse working copy and a real index.
 use std::path::Path;
 use std::process::Command;

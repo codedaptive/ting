@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Each expected value is what `/^\s*(object|inherited|inline)\s+(\w+)\s*:\s*(\w+)/` gives in JavaScript.
 
 use super::dfm_object;

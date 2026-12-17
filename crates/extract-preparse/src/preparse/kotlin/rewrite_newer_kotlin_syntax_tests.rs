@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rewrite_newer_kotlin_syntax;
 
 fn run(source: &str) -> Vec<u16> {

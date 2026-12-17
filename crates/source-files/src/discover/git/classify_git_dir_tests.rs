@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::{Path, PathBuf};
 
 use super::classify_git_dir::git_dir_kind_of;

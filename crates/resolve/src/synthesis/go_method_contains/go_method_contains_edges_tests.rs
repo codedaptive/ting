@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:1484-1553; prerequisite persisted at :5545-5563.
 use super::go_method_contains_edges;
 use crate::synthesis::staged_synthesis_graph_tests::{edge, go_edge, go_graph, Graph};

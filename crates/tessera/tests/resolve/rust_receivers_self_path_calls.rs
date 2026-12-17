@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-self-path-calls.test.ts (f2b04c92): a Rust `Self::x(...)` call is `x` of the type `Self` is where it is
 //! written: `Self::new(..)` in `impl Error` is `Error::new`, `Self::Text(..)` in `impl Message` its variant, and in a
 //! trait's own body the trait's method. `Self` as `Box<T>` names no project type, and a trait impl's `local_addr`

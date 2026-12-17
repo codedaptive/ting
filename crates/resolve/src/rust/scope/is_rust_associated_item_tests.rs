@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_rust_associated_item::is_rust_associated_item;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

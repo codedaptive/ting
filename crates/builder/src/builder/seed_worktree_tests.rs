@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::builder_test_support::default_key;
     use super::super::builder_test_support::{idle_shared, idle_shared_with, OtherProcess, LONG};

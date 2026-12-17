@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_swift_member_property`: a Swift property inside a type (f2b04c92 tree-sitter.ts:1857-1928). Fixtures parse
 //! cleanly as Swift.
 

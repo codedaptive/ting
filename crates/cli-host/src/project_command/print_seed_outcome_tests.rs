@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::print_seed_outcome::print_seed_outcome;
 use ::builder::SeedOutcome;
 use ::cli_support::ASCII_GLYPHS;

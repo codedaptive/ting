@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Browser global names, fork name-matcher.ts:4369-4372 and js-builtins.ts:17-20.
 
 use super::is_browser_host_global::is_browser_host_global;

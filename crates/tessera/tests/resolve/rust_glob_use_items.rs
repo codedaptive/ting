@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-glob-use-items.test.ts: transitive public globs, crate aliases, private imports, parent globs and
 //! same-named modules in different crates. The fixture keeps the fork's public/private reexport boundaries.
 

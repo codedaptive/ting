@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::js_code_binds_name;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

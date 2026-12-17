@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_dart_locally_bound;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::test_support::context_of;

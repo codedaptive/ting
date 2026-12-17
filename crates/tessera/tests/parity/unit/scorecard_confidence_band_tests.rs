@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::scorecard::{confidence_band, BANDS};
 
 #[test]

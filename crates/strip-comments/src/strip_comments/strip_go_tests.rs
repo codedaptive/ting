@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Go: comments, raw strings, interpreted strings and rune literals.
 
 use super::strip_go::strip_go;

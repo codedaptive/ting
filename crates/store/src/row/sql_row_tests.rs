@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `sql_row`: Kit values back to storage classes; values no store column holds are errors.
 
 use persistence_kit::{StorageRow, TypedValue};

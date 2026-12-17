@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::bounded_ms::bounded_ms;
 
 #[test]

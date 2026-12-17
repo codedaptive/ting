@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::handle_explore_in_session::handle_explore_in_session;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::protocol::SessionCall;

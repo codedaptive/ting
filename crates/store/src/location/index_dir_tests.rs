@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The public index directory path uses the same live naming policy as the database path.
 
 use super::{database_path, index_dir};

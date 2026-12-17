@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Public cli::run reaches the real commands; no spawned binary or process-wide capture.
 
 use ::cli::run;

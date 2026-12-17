@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ccting.json` `deprioritize`, the parsing half (the fork's `deprioritize-config.test.ts`): gitignore-style patterns
 //! kept verbatim and trimmed, invalid entries dropped, other keys left alone. The ranking half (search and explore
 //! scores) is not in this lane and is not here.

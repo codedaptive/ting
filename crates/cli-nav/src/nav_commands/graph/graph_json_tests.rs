@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's JSON answers at 4fdda779: callers/callees `codegraph.ts:2652-2691`. Key order is the fork's
 //! object literal order; `file` and `note` are absent when undefined; `slice(0, limit)` and `total > limit` as
 //! JavaScript does them; a NaN number is `null`.

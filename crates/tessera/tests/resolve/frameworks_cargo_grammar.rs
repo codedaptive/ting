@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The Rust framework's Cargo member globs, family by family, for the forms `frameworks_cargo_patterns` does not hold:
 //! nested and adjacent extglobs, groups and alternation, a star in a group, regex `+`, capture, backreference,
 //! lookaround and word boundary, quotes and escapes, brace ranges, empty braces, a trailing slash, malformed input,

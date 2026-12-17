@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::SeedError;
 use std::io::{Error, ErrorKind};
 

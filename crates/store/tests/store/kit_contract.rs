@@ -1,3 +1,4 @@
+// codechi:test zit
 //! What the store relies on in PersistenceKit (design note, section 6). Each test pins one Kit behaviour, so a
 //! Kit update that changes it fails here, not silently in the server:
 //! - the Kit's `open` writes to the file: it waits for a writer's lock, which is why a reader skips it;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A name-built pattern is built only for a text that holds the name, and gets the name escaped.
 
 use super::rust_name_captures::rust_name_captures;

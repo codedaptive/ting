@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `write_target_gitignore`: unit cases.
 
 use repo_state::git::temp_dir;

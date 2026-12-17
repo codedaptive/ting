@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_metal_attributes;
 
 fn run(s: &str) -> String {

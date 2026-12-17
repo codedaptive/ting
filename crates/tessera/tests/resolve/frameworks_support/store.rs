@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The store path, as a composition of the parts resolve exposes. Each source file goes through the parsing kernel
 //! (`extract_file`) and is written as one `StoreBatch`; the framework registry then detects over the store, the
 //! framework extraction runs over each source file (`extract_frameworks`), and its nodes and references are written as

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Overlay catch-up and builder wiring over real repositories and stores.
 
 use std::path::{Path, PathBuf};

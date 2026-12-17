@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::cargo_manifest_fields::cargo_manifest_fields;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{install_mode::InstallMode, pick_mode::pick_mode};
 
 #[test]

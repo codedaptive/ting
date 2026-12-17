@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `discard_index_files`: a real data folder in a temp root.
 
 use super::discard_index_files;

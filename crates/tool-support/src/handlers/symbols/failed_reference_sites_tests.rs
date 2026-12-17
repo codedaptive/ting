@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::EdgeKind;
 use ::shared::Node;
 use ::shared::NodeKind;

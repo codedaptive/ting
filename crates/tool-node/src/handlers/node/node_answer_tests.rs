@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::shared::{Node, NodeKind};
 use ::tool_support::handlers::test_graph::{source_project, symbol};

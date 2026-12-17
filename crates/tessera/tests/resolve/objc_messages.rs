@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Objective-C names resolved by their site (fork objc-super-send, objc-message-scope, objc-lone-macro-lines,
 //! objc-file-scope-variables and objc-declaration-types tests, their indexed-project halves).
 //!

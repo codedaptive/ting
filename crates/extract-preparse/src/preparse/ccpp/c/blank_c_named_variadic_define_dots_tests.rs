@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_named_variadic_define_dots;
 
 fn run(s: &str) -> String {

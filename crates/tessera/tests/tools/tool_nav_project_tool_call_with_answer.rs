@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Arc;
 use serde_json::json;
 use ::server_core::anchor::RepoAnchor;

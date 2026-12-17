@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork rust-impl-in-fn-body.test.ts (f2b04c92): an `impl Trait for Type` written inside a function body implements the trait
 //! as a top-level impl does (the type gets its `implements` edge, and the trait's methods reach the impl's). The type an
 //! impl implements is found lexically: the enclosing fn is searched first, then the module, and a type local to one fn

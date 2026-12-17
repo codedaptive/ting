@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `files` body (`codegraph.ts:1975-2090` at `4fdda779`): nothing indexed and nothing matching are info answers (under `--json` nothing matching is the empty `files` list); a
 //! set `--filter` is a path prefix and a set `--pattern` the fork's unanchored glob; `--json` wins over the
 //! format; an unknown format is the tree; a set `--max-depth` is `parseInt`'s; every text answer ends with one blank

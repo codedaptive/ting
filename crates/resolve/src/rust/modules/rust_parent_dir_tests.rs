@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_parent_dir::rust_parent_dir;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `fenced_snapshot`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
 
 mod integration {

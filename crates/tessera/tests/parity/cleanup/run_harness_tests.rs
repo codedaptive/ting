@@ -1,3 +1,4 @@
+// codechi:test zit
 //! bin/run-harness.sh from a sandbox, against the fake adapter. After proven stop and log archival, a run's repo, index,
 //! state and home go; raw answers including the index answer, substitutions, archived logs and caches stay. Index, stop,
 //! archive or scenario failure fails the run; unproved stop or archive failure retains resources. Unowned marked folders

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `is_path_segment`.
 
 use super::{is_path_segment, lex_rust_tokens};

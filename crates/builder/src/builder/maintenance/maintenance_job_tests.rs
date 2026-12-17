@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Arc;
 
 use super::super::builder_test_support::idle_shared;

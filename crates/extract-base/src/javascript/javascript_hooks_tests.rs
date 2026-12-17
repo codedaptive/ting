@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/javascript.ts:12, 21-60, 93-102 (#808): field names, kinds and bodies; imports.
 use super::JavaScriptExtractor;
 use crate::tree_sitter::LanguageHooks;

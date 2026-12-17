@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::test_repo::TempDir;
 use builder::registry::{pin_project, register_project, registry_dir, unpin_project, RegisterOptions};
 use std::path::PathBuf;

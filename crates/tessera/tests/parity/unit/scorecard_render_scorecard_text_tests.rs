@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::scorecard::{render_scorecard_text, SideTotals};
 
 // The scorecard at abc123 for sides with no tallies: empty tables, the prose, and no miss list.

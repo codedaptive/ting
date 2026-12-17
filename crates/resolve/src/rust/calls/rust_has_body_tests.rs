@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_has_body`: a trait method with a default body has one; a bare signature has none.
 
 use super::rust_has_body::rust_has_body;

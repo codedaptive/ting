@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The MCP server driven over a pipe with a fake tool: `serve_lines` runs on its own thread, reading requests
 //! from one OS pipe and writing answers to another, as a client's stdio would. `machine_server` drives the
 //! machine server over its Unix socket. `serve_real_tools` serves the tools lane's tools over a real index.

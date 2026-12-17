@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::hooks_test_support::repo_vcs;
 use super::{install_sync_hook_in, sync_hook_installed_in, GitHookName, DEFAULT_SYNC_HOOKS};
 use ::repo_state::git::temp_dir;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_objc_file_local_elsewhere::is_objc_file_local_elsewhere;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;

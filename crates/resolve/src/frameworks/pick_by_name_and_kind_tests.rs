@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     pick_by_name_and_kind::pick_by_name_and_kind,
     test_support::{reference, target},

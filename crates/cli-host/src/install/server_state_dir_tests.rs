@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{server_state_dir::server_state_dir, test_support::test_env};
     use ::server_host::daemon::default_state_dir;

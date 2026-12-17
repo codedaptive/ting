@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::open_writer`: creates the file and folder, records the version, reopens, and builds no BM25 counts.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The context composition over a real index: the tools lane's retrieval, builder and formatters run for real.
 
 mod integration {

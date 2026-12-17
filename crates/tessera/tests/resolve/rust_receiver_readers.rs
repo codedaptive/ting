@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Resolve's Rust receiver readers over the whole extractor and resolver (`Graph`): five calls the fork reads from
 //! what is written before the dot. Each is an integration test: extract's Rust extractor makes the nodes and
 //! references, and resolve's name matcher binds them.

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::impact_definition::impact_definition;
 
 #[test]

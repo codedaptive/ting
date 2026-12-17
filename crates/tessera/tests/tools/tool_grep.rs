@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Registered grep over indexes built by sync.
 use super::indexed_repo::IndexedRepo;
 use serde_json::{json, Value};

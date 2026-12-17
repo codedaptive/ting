@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Razor type references through the file's `@using` namespaces and the ASP.NET framework resolver over a real index.
 //! The files on disk under a root, extracted into a temp-folder store and resolved by `resolve_store_references` over
 //! a `StoreContext` (`support::store_index`), which detects the default frameworks from the indexed files.

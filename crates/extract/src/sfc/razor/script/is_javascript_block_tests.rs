@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork `isJavaScriptBlock` cases.
 
 use super::is_javascript_block::is_javascript_block;

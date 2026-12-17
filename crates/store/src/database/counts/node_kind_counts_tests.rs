@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::node_kind_counts`: only kinds with nodes.
 
 mod integration {

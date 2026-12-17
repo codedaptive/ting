@@ -1,3 +1,4 @@
+// codechi:test zit
 //! SQLite LIKE folds U+FFFE/U+FFFF to U+FFFD; the accelerator must leave affected names and patterns to SQL.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_c_return_type_macro;
 
 /// Whether the column-0 call that starts the line at `line_start` of `text` is a return type, the offsets taken as

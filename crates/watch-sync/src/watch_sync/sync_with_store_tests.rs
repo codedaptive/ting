@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::watch_sync_test_support::{changed, rescan};
 use super::{sync_with_store, WatchSyncError};
 use ::source_files::build_scope_ignore;

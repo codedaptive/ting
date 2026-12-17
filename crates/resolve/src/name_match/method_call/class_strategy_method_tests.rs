@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The method a call through a class reaches on it.
 
 use crate::name_match::ruby_scope::RubyMemo;

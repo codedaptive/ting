@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::vb_test_support::vb;
 use super::vb_members_named;
 use ::resolve_base::context::MemoryContext;

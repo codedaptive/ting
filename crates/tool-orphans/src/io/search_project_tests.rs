@@ -1,3 +1,4 @@
+// codechi:test rit
 // A real indexed project and its files on disk: integration.
 mod integration {
     use super::super::search_project;

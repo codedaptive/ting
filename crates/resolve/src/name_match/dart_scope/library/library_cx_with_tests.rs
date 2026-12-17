@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `LibraryCx::with`: the model's memos live in the resolver's `ExactNameMemo` until it is cleared.
 
 use super::directives_of::directives_of;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_c_header_file`: the fork's `HEADER_FILE` (c-macro-renames.ts:37), case-insensitive.
 
 use super::is_c_header_file::is_c_header_file;

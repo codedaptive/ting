@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_through_wrapper`: a method declared on a self-wrapper (`self: Pin<&mut Self>`) is the answer
 //! through that wrapper; a std wrapper's own method (`Box::as_mut`, `Rc::clone`) has no project candidate, even one with
 //! the same name; and a wrapper with no method of its own keeps the candidates it was given.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A member's owner name.
 
 use super::owner_name::owner_name;

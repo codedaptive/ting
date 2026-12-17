@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `remove_dead_staging`: unit cases.
 
 use repo_state::git::temp_dir;

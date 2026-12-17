@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-method-value-types.test.ts (f2b04c92): a Rust local bound to a method call's value has the type the method it
 //! reaches returns, read from that method's signature, so a call on the local reaches that type's method. `?` takes
 //! the `Ok` type out of a returned `Result`; `.await` hands out an `async fn`'s return type or an `impl Future`'s

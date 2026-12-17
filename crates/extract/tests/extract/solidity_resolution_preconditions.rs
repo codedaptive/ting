@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Extraction inputs to resolve's fork tests: resolve must choose the line-8 `_checkRole` overload for the line-5
 //! call (`solidity-overload-calls.test.ts:44-48`) and Context's `_msgSender`, not the sibling override, for Governor
 //! (`solidity-erlang-call-scope.test.ts:91-93`). These tests do not assert resolved edges.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CsharpMemo::clear` forgets every C# answer, so they are worked out again from the files as they are now.
 
 use super::csharp_static_usings::csharp_static_usings;

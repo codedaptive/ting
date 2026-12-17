@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `IndexedProject::search_nodes` with `limit: usize::MAX` and an unreadable sidecar: LIKE answers with the limit
 //! as it is, uncut (the usize path never multiplies a limit for a source that does not run).
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `is_rust_foreign_impl_callable`: a project's own methods and non-methods are always callable. A
 //! method of a std type is callable only when no std inherent method of that name shadows it, and a std type's trait impl
 //! is callable where its trait is in scope, or, when the impl names a project type as its trait argument, where that

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::apply_message::apply_message;
 use super::builder_client_test_support::script;
 use super::BuilderClient;

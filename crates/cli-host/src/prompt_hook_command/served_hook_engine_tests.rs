@@ -1,3 +1,4 @@
+// codechi:test rit
 // `ServedHookEngine` is the host lock's and the server table's index calls, so its tests run them for real on indexes
 // in temp folders (rit_).
 mod integration {

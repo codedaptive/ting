@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{pnode, pref, project};
 use super::{nested_routine_in_scope, PascalMemo};
 use ::resolve_base::types::ResolvedBy;

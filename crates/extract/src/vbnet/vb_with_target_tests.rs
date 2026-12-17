@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_support::{all_of_kind, first_of_kind, with_tree};
 use super::vb_with_target;
 use ::extract_base::tree_sitter::WalkSource;

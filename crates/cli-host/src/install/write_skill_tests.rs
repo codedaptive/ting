@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{harness::Harness, install_manifest::InstallManifest, item_kind::ItemKind, write_skill::write_skill};
     use shared::test_support::TempDir;

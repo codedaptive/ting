@@ -1,3 +1,4 @@
+// codechi:test zut
 // Real processes (this one, init, a spawned child): integration tests (rule 11).
 mod integration {
     use super::super::is_process_alive;

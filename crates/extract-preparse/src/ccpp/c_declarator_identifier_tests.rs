@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:5-33 at 4fdda779, cDeclaratorIdentifier.
 
 use super::c_declarator_identifier::c_declarator_identifier;

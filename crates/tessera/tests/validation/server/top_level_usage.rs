@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The built binary run with no command: it prints the top-level usage, naming itself by `PROGRAM_NAME`.
 
 use crate::process_slot::process_slot;

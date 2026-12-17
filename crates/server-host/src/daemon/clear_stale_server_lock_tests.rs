@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::server_lock_tests::sample;
 use super::{clear_stale_server_lock, ServerLock};
 use ::shared::test_pids::dead_pid;

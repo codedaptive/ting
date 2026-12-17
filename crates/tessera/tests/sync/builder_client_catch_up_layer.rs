@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `BuilderClient::catch_up_layer` against a stand-in builder child: each answer the builder can give and what the
 //! client makes of it.
 

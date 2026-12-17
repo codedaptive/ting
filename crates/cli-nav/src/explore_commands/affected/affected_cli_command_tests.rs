@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The affected command's answer in the server, over a real index opened through a server table.
 
 mod integration {

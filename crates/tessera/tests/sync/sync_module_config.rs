@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A sync whose only change is `tsconfig.json` reopens the callers its path aliases bind: a TypeScript project whose
 //! `@project/*` alias points at `packages/a`, cold-built, then synced with the alias moved to `packages/b`, rebinds
 //! the unchanged caller's `info` call to `packages/b/logger.ts`. A change seen with resolution off waits for the next

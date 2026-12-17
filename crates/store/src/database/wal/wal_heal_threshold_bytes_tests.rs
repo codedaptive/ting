@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `WAL_HEAL_THRESHOLD_BYTES`: the resolved `CCTING_WAL_HEAL_MB`, read once per process.
 
 use std::process::Command;

@@ -1,3 +1,4 @@
+// codechi:test rit
 // Real files and a real store: integration.
 mod integration {
     use ::tool_orphans::freshness::check_index_currency;

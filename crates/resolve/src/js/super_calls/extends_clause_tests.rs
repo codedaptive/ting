@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::extends_clause::extends_clause;
 
 fn clause(decl: &str) -> Option<String> {

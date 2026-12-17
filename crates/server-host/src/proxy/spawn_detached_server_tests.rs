@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::spawn_detached_server;
 use crate::daemon::ServerPaths;
 use ::shared::test_repo::TempDir;

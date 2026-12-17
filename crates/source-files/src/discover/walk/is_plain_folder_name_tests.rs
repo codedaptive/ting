@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::walk::is_plain_folder_name;
 
 #[test]

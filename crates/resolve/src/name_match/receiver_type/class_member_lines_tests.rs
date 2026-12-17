@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A class's member-declaration lines.
 
 use super::class_member_lines::class_member_lines;

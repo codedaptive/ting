@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::version_command::version_command;
 use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS};
 use shared::PROGRAM_NAME;

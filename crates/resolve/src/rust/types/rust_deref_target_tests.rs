@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_deref_target`: a project type's own `impl Deref` gives its `Target` text. A bare std pointer
 //! (`NonNull`) with no project `Deref` impl has no Target: only a lending `as_ref`/`as_mut` gives it a pointee, never a
 //! `Deref` target.

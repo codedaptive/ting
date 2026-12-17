@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::ProjectEnsureOutcome;
 use ::builder::EnsureOutcome;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A workspace crate whose manifest sets `[lib] name` is reached by that name alone: a member that depends on package
 //! `axum-core` (`[lib] name = "other"`) calls its function through `use other::…`, and `use axum_core::…` reaches
 //! nothing of it.

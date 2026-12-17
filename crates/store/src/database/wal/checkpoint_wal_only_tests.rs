@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `checkpoint_wal_only`: an idle SQLite store returns cancellation at the Vacuum boundary; with a transaction
 //! open, the result is not cancellation at that boundary.
 

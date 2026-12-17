@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::base_path::base_path;
 use super::remove_base_files::remove_base_files;
 use ::shared::test_support::TempDir;

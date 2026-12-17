@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::merge_candidates::merge_candidates;
 use super::sync_candidate::SyncCandidate;
 use ::source_files::SourceStat;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `has_esm_export`.
 
 use super::has_esm_export::has_esm_export;

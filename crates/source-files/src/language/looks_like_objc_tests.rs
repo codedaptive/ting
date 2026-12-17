@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::looks_like_objc::looks_like_objc;
 
 #[test]

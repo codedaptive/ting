@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A call on a receiver its declaration types.
 
 use super::typed_receiver_call::typed_receiver_call;

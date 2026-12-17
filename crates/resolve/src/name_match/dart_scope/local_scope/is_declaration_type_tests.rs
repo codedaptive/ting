@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `is_declaration_type` tells a declaration's type from other tokens.
 
 use super::is_declaration_type::is_declaration_type;

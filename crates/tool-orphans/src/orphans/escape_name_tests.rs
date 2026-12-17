@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests for escape_name.
 use super::escape_name::escape_name;
 

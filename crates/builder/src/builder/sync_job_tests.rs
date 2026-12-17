@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Arc;
 
 use super::builder_test_support::{has_node, idle_shared, indexed_repo, node_id, search_ids, write, OtherProcess};

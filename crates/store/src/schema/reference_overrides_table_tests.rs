@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use crate::database::Store;
     use crate::test_dir::TestDir;

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779: src/extraction/languages/rust.ts:5-35.
 use super::extract_rust_return_type::extract_rust_return_type;
 use crate::tree_sitter::WalkSource;

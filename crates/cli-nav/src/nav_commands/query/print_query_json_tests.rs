@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search --json` (SPEC-ting-server rule 53): one object whose `results` member is the tools' array, entries
 //! unchanged, then the members given, in order; a cut is reported on stderr.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::aliased_paths::aliased_paths;
 
 #[test]

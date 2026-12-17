@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pool_test_support::db;
 use super::store_worker::store_worker;
 use super::ResolverPool;

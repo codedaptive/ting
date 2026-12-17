@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, structure: the pinned ordinary type alias (`type_item` in Rust) creates its node and its value's
 //! references, then does not skip its children, so a call in the value stays with the enclosing owner; the alias scope
 //! is restored for the next declaration. An interface method signature is a method, a class-like owner.

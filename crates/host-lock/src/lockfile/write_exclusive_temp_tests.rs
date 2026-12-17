@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_exclusive_temp;
 use ::shared::test_repo::TempDir;
 #[cfg(unix)]

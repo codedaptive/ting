@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_declared_name_refused`: a name that is no plain type name and one starting with a template parameter are
 //! refused; any other name, qualified, `::`-global or one a macro renames, goes on to lookup.
 

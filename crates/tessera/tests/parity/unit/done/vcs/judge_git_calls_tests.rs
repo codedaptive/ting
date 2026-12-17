@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::done::vcs::{judge_git_calls, GitCall, Site, SiteKind};
 use crate::done::Assertion;
 

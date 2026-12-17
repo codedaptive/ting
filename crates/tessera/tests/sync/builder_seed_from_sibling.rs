@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sync integration tests for seeding from a sibling worktree.
 
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};

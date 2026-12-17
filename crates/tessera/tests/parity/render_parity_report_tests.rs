@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The PARITY_REPORT markdown for a small comparison outcome, exactly: the header with the date, the Tessera commit
 //! and the corpus commit when there is one; the per-tool table; each judged difference with its kind, unresolved tag,
 //! first differing line, both differing lines and the first 3 lines of each answer; the better and the reported

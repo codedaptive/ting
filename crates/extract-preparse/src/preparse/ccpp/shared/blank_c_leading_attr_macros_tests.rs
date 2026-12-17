@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_leading_attr_macros;
 
 fn run(s: &str) -> String {

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `tool/fork.sh stop` when `ps` times out. Each `ps` child has a 2 s cap. A timed-out identity lookup is retried once,
 //! fresh, within the shared 20 s stop budget. Failures during the first server or builder inspection signal neither
 //! target; the adapter deletes no resources. A stand-in `ps` reserves each invocation before logging its hold or free mode.

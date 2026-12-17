@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Post-signal polling in tool/stop_owned.mjs. Inside a post-signal window, and only after a TERM or KILL attempt,
 //! a lookup whose final failure is process_snapshot's branded unmatched row is "not yet observed": the stop sleeps up to
 //! 40 ms between polls, starting none after the 750 ms window, under one 20 s budget. An owned observation clears the kept error; the end

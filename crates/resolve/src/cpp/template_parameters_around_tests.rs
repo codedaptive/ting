@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `template_parameters_around`: a declaration's own header and its enclosing class templates' (fork
 //! `templateParametersAround`, cpp-type-aliases.ts:494-513).
 

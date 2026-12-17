@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A cold build with parallel resolution enabled stores the same graph as the sequential driver.
 
 use ::index::{index_repo, IndexOptions, NoSearchSink};

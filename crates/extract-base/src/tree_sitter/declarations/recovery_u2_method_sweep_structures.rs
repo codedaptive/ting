@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, method sweep: decisions of the pinned extractAggregate (f2b04c92 tree-sitter.ts:2921-2982),
 //! extractEnum (2984-3041) and extractTsTypeAliasMembers (4623-4668) that no earlier test asserts: a struct's and
 //! an enum's inheritance, an alias value that contributes no members, a member's docstring and its containment.

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `is_stated_default_export`: the fork's `isStatedDefaultExport` (import-resolver.ts:369-374 at 4fdda779).
 
 use super::is_stated_default_export::is_stated_default_export;

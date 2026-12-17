@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::commonjs_require_refs;
 use ::shared::EdgeKind;
 use ::shared::Language;

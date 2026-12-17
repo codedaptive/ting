@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::build_outcome::build_outcome;
 use ::index::{new_index_result, ResolutionOutcome};
 use ::store::StoreError;

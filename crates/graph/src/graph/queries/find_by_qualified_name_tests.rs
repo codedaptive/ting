@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `find_by_qualified_name`: wildcards, literal dots, kind order.
 
 use crate::graph::queries::GraphQueryManager;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The default index folder name is available through the location bridge.
 
 #[test]

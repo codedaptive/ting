@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A Dart call through an import prefix, from real extraction through the public resolver: `path.normalize(…)` and
 //! `path.Context(…)` reach the declarations the imported library exports, at 0.9 by import.
 

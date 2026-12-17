@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_vb_module;
 use super::vb_test_support::vb;
 use ::resolve_base::context::MemoryContext;

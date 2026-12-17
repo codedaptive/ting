@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The same-named method whose owner the receiver is named after.
 
 use super::receiver_word_guess::receiver_word_guess;

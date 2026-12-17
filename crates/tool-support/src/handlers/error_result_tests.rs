@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::error_result::error_result;
 
 #[test]

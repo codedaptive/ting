@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Check CLI goldens: one answer per query row, no duplicate rows, index/build.txt and one answer per scenario,
 //! with nothing unmatched. `bin/run-harness.sh` writes them; see the parity README's "The golden set".
 

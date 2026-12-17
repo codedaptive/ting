@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `node_wire_offset`: NaN sends nothing; an infinity goes out as the nearest finite number; only +Infinity has the
 //! reply text put back, and only its past-the-end sentence.
 

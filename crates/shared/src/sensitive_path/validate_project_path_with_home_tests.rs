@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Project validation with an isolated home (fork security.test.ts:419-570).
 
 use std::fs;

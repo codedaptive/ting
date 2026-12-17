@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The imports target gate rejects local import statements and non-importable node kinds.
 
 use super::ReferenceResolver;

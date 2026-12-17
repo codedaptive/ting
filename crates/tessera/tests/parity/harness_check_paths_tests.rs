@@ -1,3 +1,4 @@
+// codechi:test rit
 //! jin.toml names thirteen harness checks (`kind = "command"`) and the validation check, each running one
 //! `--ignored --exact` test path. A `cargo test` whose `--exact` filter matches no test runs nothing and exits 0, and a
 //! command check reads proven on that exit. So each such path must be an #[ignore] test of this very binary, which its

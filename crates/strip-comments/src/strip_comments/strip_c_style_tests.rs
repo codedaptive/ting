@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The fork's `strip-cstyle-differential.test.ts`: the scanner against a character-level oracle (the fork's original
 //! split-based loop), on fixed fixtures and a seeded random corpus. The oracle blanks a character to as many spaces
 //! as it has bytes: this port keeps byte offsets where the fork kept UTF-16 offsets.

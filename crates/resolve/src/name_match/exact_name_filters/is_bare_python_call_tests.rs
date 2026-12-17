@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_bare_python_call;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;

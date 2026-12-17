@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::print_index_result;
 use ::cli_support::ASCII_GLYPHS;
 use ::shared::ExtractionError;

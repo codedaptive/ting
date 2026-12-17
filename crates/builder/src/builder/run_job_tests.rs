@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::idle_shared;
 use super::run_job::run_job;
 use super::StepOutcome;

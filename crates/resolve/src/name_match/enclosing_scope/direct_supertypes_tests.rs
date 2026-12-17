@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::direct_supertypes::direct_supertypes;
 
 fn names(all: &[&str]) -> Vec<String> {

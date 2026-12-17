@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `project seed` through the CLI, with real worktrees, builders and machine server.
 
 use crate::process_slot::process_slot;

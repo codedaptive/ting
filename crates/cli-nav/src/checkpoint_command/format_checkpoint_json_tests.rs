@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::format_checkpoint_json::format_checkpoint_json;
 use store::{IndexCompletion, LayerId, LayerState};
 use tool_support::checkpoint::{AnswerCheckpoint, Dirty, format_checkpoint_text};

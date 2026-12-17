@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_self_field_call`: `self.field.method()` is typed from the struct's declared field, never
 //! from a guess by method name. The generic-self contracts put a generic field's bound through the impl header, however the
 //! header is written: a renamed impl parameter with a where clause, and a trailing space inside the self type's brackets.

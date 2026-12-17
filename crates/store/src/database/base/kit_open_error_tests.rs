@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `kit_open_error`: the EE Kit's key refusal on a foreign file reads as NOTADB; every other error passes through.
 
 use persistence_kit::StorageError;

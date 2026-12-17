@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::writes_class_before::writes_class_before;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}};
 use ::shared::{EdgeKind, Language, NodeKind};

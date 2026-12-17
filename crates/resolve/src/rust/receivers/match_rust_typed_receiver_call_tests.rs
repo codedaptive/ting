@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_typed_receiver_call`: a call on a named binding answers from the binding's type. A binding
 //! whose type is unread gives `Unread` (distinct from no answer), a name no binding holds is not applicable, and a method
 //! its type does not declare is no project answer.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests that an opted-in child can be reaped before teardown, a stale creation token selects nothing, and
 //! non-opted leaders remain reserved for signalling until teardown.
 //! Hang guards bound each wait; none of them is a timing assertion. Uses unsafe only for libc::kill (SIGTERM to one

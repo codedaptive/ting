@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A navigation command's answer to a read that never settled (SPEC-ting-server rules 54 and
 //! 56): the `cut-short` completeness, `incomplete-index` added when the last states seen show a
 //! layer not complete, and those states.

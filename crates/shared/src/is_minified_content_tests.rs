@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::is_minified_content;
 
 fn bundle() -> String {

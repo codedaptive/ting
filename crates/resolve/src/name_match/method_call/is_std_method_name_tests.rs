@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Standard-library method names.
 
 use super::is_std_method_name::is_std_method_name;

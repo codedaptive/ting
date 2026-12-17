@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Longer than its one-line code: the case table names a hit for each in-place pair and a miss for an overlay id and an
 //! unknown id.
 

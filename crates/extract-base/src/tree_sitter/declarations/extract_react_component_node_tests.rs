@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_react_component_node`: the component node of a wrapper-declared React component and the code it owns
 //! (f2b04c92 tree-sitter.ts:2549-2680). Each fixture binds the TSX grammar, maps `lexical_declaration` as the variable
 //! type whose declarators reach the component rung, and parses cleanly.

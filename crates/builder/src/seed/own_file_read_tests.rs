@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `own_file_read`: real temp files, so all in the integration group.
 
 #[cfg(unix)]

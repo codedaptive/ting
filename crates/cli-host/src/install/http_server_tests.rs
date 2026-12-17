@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{
         fake_install_system::FakeInstallSystem, http_server::http_server, service::ServiceManager, test_support::test_env,

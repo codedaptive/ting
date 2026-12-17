@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The machine server's HTTP transport alongside its Unix-socket transport.
 
 use super::fake_tool::EchoTool;

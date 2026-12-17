@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Assembly of a parity outcome from answer sets, known differences and both sides' skips.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;

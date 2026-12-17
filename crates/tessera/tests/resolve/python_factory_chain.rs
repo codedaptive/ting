@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Python `X().method` call through the resolver over hand-made nodes (the fork's `matchPythonFactoryChain`):
 //! an imported class's method binds at 0.85, and a JavaScript reference of the same spelling does not bind.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_astro::resolve_astro;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node, uref};

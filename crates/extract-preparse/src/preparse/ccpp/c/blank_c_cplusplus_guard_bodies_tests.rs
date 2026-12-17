@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_cplusplus_guard_bodies;
 
 fn run(s: &str) -> String {

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Model facts for the pending-kernel transition: no process, no root and no syscall. Each test calls the helper the way
 //! the capture path does, after the step is popped, and reads the queue and the clock. A synthetic fact names the
 //! answer; none of these tests proves an exit or releases a fixture, and the far deadline lets only the script's clock

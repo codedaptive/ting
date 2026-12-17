@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `declaration_source_window` (fork `declarationSourceWindow`, swift-objc.ts 150 and 157–164): the
 //! declaration's line and the three lines above it, joined by '\n'; nothing when the file cannot be read.
 

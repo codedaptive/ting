@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Path dependencies: `file:`, `link:` and `portal:` in every dependency field, not registry versions.
 
 use super::read_npm_path_deps::read_npm_path_deps;

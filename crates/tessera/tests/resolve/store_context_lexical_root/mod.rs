@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Integration tests joining resolve-base's import/config readers and `StoreContext` with a real store and disk
 //! files, for two lexical-root cases. The relative-import reader is reached through public `resolve_import_path`;
 //! outside-root config reads intentionally differ from import existence probes.

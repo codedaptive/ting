@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JavaScript/TypeScript typed receivers through real extraction and resolve's public graph driver: local receivers,
 //! receivers pinned by their imports, and constructor receivers (`new T().m()`, a namespace constructor included).
 //! Declared external packages have no target unless project ambient types supply it; undeclared ones may bind namesakes.

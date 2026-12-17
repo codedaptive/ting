@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The return type a called function or method declares.
 
 use super::lookup_callee_return_type::lookup_callee_return_type;

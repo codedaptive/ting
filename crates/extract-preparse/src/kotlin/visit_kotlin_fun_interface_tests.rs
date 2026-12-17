@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:353-435 at 4fdda779, the `fun interface` recovery. A comment before `fun` on the declaration's
 //! line keeps the pre-parse from blanking it (it touches only a line-start declaration), so the misparse reaches
 //! the hook. They run the whole walker, so they are integration tests.

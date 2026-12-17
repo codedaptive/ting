@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_alias_target`: a type alias yields the text it names as written, with its generic parameters
 //! apart. An alias of an external type keeps the external text, so a project type of the same name is never what it
 //! names (the external-type-alias namesake negative).

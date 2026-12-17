@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Case 7: real extraction -> index/resolver driver -> Store for JS/TS super calls.
 //! Literal targets/lines/confidence: fork 4fdda779 on this fixture.
 //! Four owner fixtures are unchanged. Same-class-line calls are excluded; resolve owns that fix and its test.

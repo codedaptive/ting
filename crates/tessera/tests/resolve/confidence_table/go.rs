@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Go import and receiver confidence cases through a real index.
 
 use super::{check, store_found, Row};

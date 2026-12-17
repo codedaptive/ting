@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `create_edges`: kind promotions, fan-out and the metadata keys.
 
 use serde_json::{json, Map, Value};

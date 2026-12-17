@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `clear_project_config_cache`: forgetting the cached view. Each test takes the cache lock, because it depends on what
 //! the cache holds and other tests clear it.
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Go's rules in interface dispatch (fork 4fdda779, callback-synthesizer.ts:1798-1886).
 
 use super::go_promotions_tests::{edge, go, seed};

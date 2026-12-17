@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ExactNameMemo::package_objects` runs its scan once.
 
 use std::cell::Cell;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sync rebind: an incremental sync must reach the edges a cold build of the same tree reaches, though resolution
 //! binds a name project-wide and the sync re-reads only the files that changed. The cases are the fork's convergence
 //! suite (fork 4fdda779, `__tests__/sync-rebuild-convergence.test.ts`). Each caller file is left unchanged by the

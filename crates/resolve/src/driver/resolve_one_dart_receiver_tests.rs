@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Dart receiver decisions through the resolution driver.
 
 use super::ReferenceResolver;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! VB.NET project-scoped member reads through a real store and project root.
 
 use ::shared::{Edge, EdgeKind};

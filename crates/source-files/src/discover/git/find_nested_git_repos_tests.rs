@@ -1,3 +1,4 @@
+// codechi:test zut
 use std::fs;
 
 use crate::discover::find_nested_git_repos;

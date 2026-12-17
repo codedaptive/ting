@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::close`: closing a store reports the Kit's success.
 
 mod integration {

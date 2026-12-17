@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Swift static call `Type.member()` lands on the member that type declares (fork `swift-static-calls.test.ts`).
 //!
 //! Not ported: the two `it.todo` cases, which have no assertion.

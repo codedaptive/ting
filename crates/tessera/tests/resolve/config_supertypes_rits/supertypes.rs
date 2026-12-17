@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Real cold-index outcomes joining extraction, prerequisite resolution, call resolution and Store.
 //! Exact fixture text, call sites and answers were captured independently from fork 4fdda779 before these tests.
 

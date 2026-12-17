@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `StoreError::is_busy`: SQLite's busy message, wherever the Kit puts it, and nothing else.
 
 use std::path::PathBuf;

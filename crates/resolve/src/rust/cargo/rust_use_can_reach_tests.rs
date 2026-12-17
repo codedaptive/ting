@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::BTreeSet;
 
 use super::rust_crate_graph_of_tests::workspace;

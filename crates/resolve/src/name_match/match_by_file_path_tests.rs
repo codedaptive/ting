@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Path-like references resolve to file nodes, with exact and suffix matches ranked first.
 
 use super::match_by_file_path::match_by_file_path;

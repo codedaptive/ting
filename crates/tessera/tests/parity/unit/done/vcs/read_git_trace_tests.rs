@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::vcs::{read_git_trace, GitCall};
 
 fn call(chain: &[&str], args: &[&str]) -> GitCall {

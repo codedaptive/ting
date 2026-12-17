@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_named_type_call;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::types::rust_read_type;

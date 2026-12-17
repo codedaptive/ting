@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::patterns_bind::patterns_bind;
 
 #[test]

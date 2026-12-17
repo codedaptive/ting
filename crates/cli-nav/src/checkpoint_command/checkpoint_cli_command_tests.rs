@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::checkpoint_cli_command::CheckpointCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};

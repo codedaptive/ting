@@ -1,3 +1,4 @@
+// codechi:test zut
 mod integration {
     use super::super::test_fixture::{answer, fixture, report};
     use ::shared::{EdgeKind, NodeKind};

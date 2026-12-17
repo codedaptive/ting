@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:278-284: an `async` keyword child.
 use super::has_async_child::has_async_child;
 use super::parse_tsjs::{first_of_kind, parse};

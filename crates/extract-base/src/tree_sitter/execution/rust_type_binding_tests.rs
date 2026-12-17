@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779: src/extraction/tree-sitter.ts:8523-8552.
 use super::rust_scope_binding::rust_scope_binding;
 use super::rust_type_binding::RustTypeBinding;

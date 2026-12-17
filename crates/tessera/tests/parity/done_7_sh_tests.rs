@@ -1,4 +1,5 @@
 #![cfg(target_os = "macos")]
+// codechi:test zit
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;

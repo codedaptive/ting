@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::done::completeness::reason_kind_of;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::request_project_seed;
 use crate::daemon::ServerPaths;
 use ::shared::test_repo::TempDir;

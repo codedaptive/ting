@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether a C# receiver is a local of a built-in type. Expected values from fork name-matcher.ts:24833.
 
 use super::csharp_fixture::{cs, project};

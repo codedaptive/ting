@@ -1,5 +1,0 @@
-git::canonical_path_tests::integration::zit_parent_after_a_symlink_is_the_targets_parent
-git::default_vcs_tests::integration::zit_default_vcs_answers_from_the_fixture_repository
-git::working_copy_root_tests::integration::zit_working_copy_root_resolves_fixture_paths
-test_repo_tests::integration::zit_a_global_excludes_file_does_not_hide_files_in_a_test_repo
-test_repo_tests::integration::zit_vcs_reads_the_repo_local_excludes_file

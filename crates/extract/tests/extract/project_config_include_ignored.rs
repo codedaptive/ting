@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ccting.json` `includeIgnored` (the fork's `include-ignored-config.test.ts`): validated patterns for opting
 //! gitignored folders into embedded-repo discovery, and the explicit opt-in writer. Every writer test takes the cache
 //! lock, because a write clears the process-wide cache.

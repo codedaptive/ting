@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::format_project_list::format_project_list;
 use ::builder::registry::RegisteredProject;
 use ::cli_support::ASCII_GLYPHS;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use rusqlite::Connection;
 
 use ::shared::FileRecord;

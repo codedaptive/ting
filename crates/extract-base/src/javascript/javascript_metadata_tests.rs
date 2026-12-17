@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/javascript.ts:62-92: parameters-only signature, export by statement only, flags.
 use super::JavaScriptExtractor;
 use crate::tree_sitter::MetadataHooks;

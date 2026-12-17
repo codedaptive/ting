@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `random_bytes`: unit cases.
 
 use super::random_bytes::random_bytes;

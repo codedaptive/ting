@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: the pinned C/C++ function-like macro rung (f2b04c92 tree-sitter.ts:1596-1604). A
 //! `preproc_function_def` is a constant named by its `name` field and signed by the directive's trimmed text; an
 //! object-like `#define` is not this rung and mints nothing on its own.

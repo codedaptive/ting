@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Four Rust `#[path]` claim cases, as integration tests.
 //! Real source-files detection and extract output feed resolve's public ReferenceResolver through the shared
 //! e2e::Graph fixture; no nodes, calls or claims are fabricated. Case 3 leaves bare private_scale unasserted.

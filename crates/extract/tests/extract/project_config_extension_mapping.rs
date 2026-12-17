@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Custom extension to language mapping (the fork's `extension-mapping.test.ts`): `ccting.json` `extensions` as the
 //! detection choke points see it (`detect_language`, `is_source_file`), its loader's validation, and the extract-side
 //! path from a mapped file to its extracted nodes. Zero config keeps the built-in behaviour.

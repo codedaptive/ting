@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::head_text::head_text;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

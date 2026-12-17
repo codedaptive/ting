@@ -1,3 +1,4 @@
+// codechi:test rit
 //! CLI answers over a real index and a full or sparse git working copy. Every fixture's index is settled against disk
 //! (`settle_index`) once its sources are written and committed, and after every `sparse-checkout set inside`,
 //! because the partial sign follows the index state. The routed fixtures record `outside/b.rs`; the others commit it

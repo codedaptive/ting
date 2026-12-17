@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C++ receiver and constructor calls, using the shapes stored for argparse and doctest; an overloaded method by the
 //! call's arguments.
 

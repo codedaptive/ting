@@ -1,3 +1,4 @@
+// codechi:test rit
 // `IndexedHookIndex` is the tools lane's symbol lookup, segment matching and explore over the store, so its tests run them for real
 // on an index in a temp folder (the rit_ and zit_ tests).
 mod integration {

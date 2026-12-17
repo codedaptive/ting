@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of `unpinned_record`: the record it unpins and whether it must be written, without the disk.
 
 use super::unpinned_record::unpinned_record;

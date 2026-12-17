@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::commander_scan::commander_scan;
 
 const DECLARATIONS: [&str; 2] = ["-v, --value <v>", "--flag"];

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_broken_pascal, with_pascal};
 
 // tree-sitter.ts:9916: the root's `hasError`, asked from any node of the tree.

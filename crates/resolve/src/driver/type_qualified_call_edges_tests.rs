@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ReferenceResolver;
 use crate::test_support::{node_at, rust_project, swift_project};
 use ::shared::{EdgeKind, UnresolvedReference};

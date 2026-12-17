@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:5190-5194`: `isDartLibraryDecl`.
 
 use super::is_dart_library_decl::is_dart_library_decl;

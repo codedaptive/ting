@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Catch-up of an overlay whose folder's scope changed without a watcher.
 
 use std::path::PathBuf;

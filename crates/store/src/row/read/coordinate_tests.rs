@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `coordinate`: -1, NULL and a missing column are no coordinate; anything else reads as an integer.
 
 use super::coordinate::coordinate;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-use-path-module.test.ts: the use path's module chooses its item, including macro reexports and inline
 //! modules. The edited-use/sync case belongs to sync; its cold `super::Mutex` binding is asserted here.
 

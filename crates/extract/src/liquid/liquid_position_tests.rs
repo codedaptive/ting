@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::source_files::js::line_starts;
 use super::liquid_position;
 

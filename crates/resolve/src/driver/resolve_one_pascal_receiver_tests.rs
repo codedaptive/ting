@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pascal receiver resolution through extracted project references.
 
 mod integration {

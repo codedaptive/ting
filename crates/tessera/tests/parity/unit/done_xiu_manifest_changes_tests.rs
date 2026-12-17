@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::done::xiu::manifest_changes;
 
 #[test]

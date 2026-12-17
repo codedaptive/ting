@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `curried_wrapper_bound_name` on native JavaScript and Python parses (f2b04c92 tree-sitter.ts:7396-7459, #1747).
 
 use super::curried_wrapper_bound_name::curried_wrapper_bound_name;

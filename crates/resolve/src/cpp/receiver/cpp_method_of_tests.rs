@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_method_of`: a class's own method by call file, definition and position and the call's arguments, else the
 //! nearest base's.
 

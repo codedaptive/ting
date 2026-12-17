@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The natural-exit/group-observation hang guard is a fixture-only 60 s, not the production stop budget or `ps` cap.
 //! The collection cases use a real, short-lived, creation-owned child with piped output, and scripted probes and
 //! clocks for the unknown and late answers, without elapsed-time assertions. The collector still polls real children

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{go_chain_links, GoChainLinkKind};
 use GoChainLinkKind::{Assert, Call, Composite, Index, Operand, Select};
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::module_json::module_json;
 use crate::test_support::{hit, module};
 

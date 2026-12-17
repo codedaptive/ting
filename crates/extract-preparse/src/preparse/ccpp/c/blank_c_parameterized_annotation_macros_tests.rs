@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_parameterized_annotation_macros;
 
 fn run(s: &str) -> String {

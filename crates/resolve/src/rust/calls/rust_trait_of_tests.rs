@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_trait_of`: a method names the trait that declares it when the trait is in the method's file
 //! and its body holds the method's line. A method of a type that merely shares a trait's name, written outside that
 //! trait's body, is not the trait's declaration.

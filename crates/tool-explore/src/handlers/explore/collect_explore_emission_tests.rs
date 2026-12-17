@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     collect_explore_emission::collect_explore_emission,
     explore_test_fixture::{project, section},

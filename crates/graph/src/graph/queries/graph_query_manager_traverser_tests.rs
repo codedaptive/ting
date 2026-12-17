@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `GraphQueryManager::traverser` is a traverser over the same reader.
 
 use crate::graph::queries::GraphQueryManager;

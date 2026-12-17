@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::module_path_json;
 use ::resolve::ModulePath;
 use serde_json::{json, Value};

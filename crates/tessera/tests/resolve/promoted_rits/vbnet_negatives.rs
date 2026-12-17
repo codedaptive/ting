@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pinned fork 4fdda779 VB.NET no-edge assertions over real extract/index/resolve/store.
 //! These protect against false project bindings; they do not claim the unported typed-receiver positive behavior.
 

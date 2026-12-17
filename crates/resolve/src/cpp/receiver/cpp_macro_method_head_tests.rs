@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_macro_method_head`: a method's signature when it writes `Class::name(`.
 
 use super::cpp_macro_method_head::cpp_macro_method_head;

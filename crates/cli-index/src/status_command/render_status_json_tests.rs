@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::render_status_json::render_status_json;
 use super::render_status_text_tests::{facts, layer};
 use repo_state::{PendingChangeCounts, WorktreeIndexMismatch};

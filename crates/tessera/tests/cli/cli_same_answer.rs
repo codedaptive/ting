@@ -1,3 +1,4 @@
+// codechi:test rit
 //! CLI completeness, state and uncertainty answers through the machine server: `callers`, `callees`, `impact` and
 //! `orphans` compared with the MCP tools, `implementations` and `affected` checked on their own. A test whose
 //! answers could race a catch-up primes its server with `suspects`, a tool-form call that has the builder hold the

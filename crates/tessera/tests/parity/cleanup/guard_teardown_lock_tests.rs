@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A teardown parked at its observation seam must not hold the registry lock. Other roots spawn, tear down and take
 //! ps evidence meanwhile; the parked root refuses a spawn and a second teardown; a panic during observation leaves
 //! every handle with the fixture. Each wait is a channel bounded by a hang guard, never an elapsed-time assertion.

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::fork_case_tests_support::compare;
 
 macro_rules! case {

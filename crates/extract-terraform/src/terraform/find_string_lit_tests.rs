@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::find_string_lit;
 use super::string_lit_value;
 use super::test_support::*;

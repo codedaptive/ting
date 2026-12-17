@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `compute_path_proximity` splits the first path and scores the second.
 
 use super::compute_path_proximity::compute_path_proximity;

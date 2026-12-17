@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Rust clause of `is_visible_across_files` (fork `isVisibleAcrossFiles`, its Rust branch without the typed
 //! receivers' line): a private item is its module's, a trait impl's method anyone's.
 

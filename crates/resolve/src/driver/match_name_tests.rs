@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `match_name`: Swift type-path and type calls first, then the name matcher, then the label retarget.
 
 use super::ReferenceResolver;

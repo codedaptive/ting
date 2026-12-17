@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit 1 behaviour 7: `stop` reads server.pid / builder.pid in PARITY_STATE (Tessera's JSON lock records). For
 //! valid, present pids it runs `daemon --stop` and polls under one bound, PARITY_STOP_TIMEOUT_S. The live
 //! processes are detached sleeps (not this test's children), killed by `Leftovers` whatever the outcome.

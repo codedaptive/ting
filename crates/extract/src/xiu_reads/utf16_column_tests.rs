@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests for `utf16_column`: byte offsets to 0-based UTF-16 columns, on the first line and a later one.
 
 use super::utf16_column::utf16_column;

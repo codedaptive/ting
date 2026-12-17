@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Issue #2577: an import spelled with a trailing slash, a `.` or `..` segment or a doubled slash names the same file
 //! as the plain spelling. A trailing slash still names the folder.
 

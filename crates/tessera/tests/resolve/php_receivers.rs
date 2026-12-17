@@ -1,3 +1,4 @@
+// codechi:test rit
 //! PHP call resolution over source files and hand-made extractor-shaped nodes and references.
 
 use ::resolve::driver::ReferenceResolver;

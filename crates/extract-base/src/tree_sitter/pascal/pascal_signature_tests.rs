@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_pascal_at};
 
 // The probe's pre-parse turns `Old` into `New`; its signature hook returns the header's text in the source it is

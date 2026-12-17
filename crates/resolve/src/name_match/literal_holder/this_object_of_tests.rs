@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `this_object_of`: an object's own method has the object; an arrow member has none of its own, and one in a literal
 //! written inside a method takes that method's.
 

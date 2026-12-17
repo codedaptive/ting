@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `tool/fork.sh stop` against a fake fork whose server and builder are real local processes. The stop must end the
 //! run-owned server and builder itself: a `daemon --stop` that answers success stops nothing, so a stop is proven only
 //! when both are seen gone. A process a pid file names but the run does not own is left running.

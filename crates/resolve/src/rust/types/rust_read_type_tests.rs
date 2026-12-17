@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_read_type`: a written receiver type read to its kind, through references and the std deref
 //! wrappers (`Box`, `Rc`, ...), which it records. A trait object reads as its traits (auto traits dropped), an unwritten type
 //! or a declared generic with no bound evidence is unread, and a tuple is outside the project.

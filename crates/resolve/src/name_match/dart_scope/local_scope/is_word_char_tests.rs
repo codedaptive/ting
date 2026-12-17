@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_word_char` is the fork's ASCII `[\w$]`.
 
 use super::is_word_char::is_word_char;

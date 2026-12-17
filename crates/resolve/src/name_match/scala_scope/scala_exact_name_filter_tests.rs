@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:14566, 14578`: the Scala filter applies to bare Scala calls only.
 
 use crate::name_match::ExactNameMemo;

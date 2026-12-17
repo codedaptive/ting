@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Index-state footers and one-state reads over real indexes.
 
 use std::cell::Cell;

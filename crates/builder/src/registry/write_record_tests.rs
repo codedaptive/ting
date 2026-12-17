@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `write_record`: real files in a temp dir.
 
 use super::write_record::write_record;

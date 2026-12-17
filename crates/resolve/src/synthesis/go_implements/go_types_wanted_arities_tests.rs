@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork 4fdda779 callback-synthesizer.ts:1310-1332 (`wantedArities`).
 
 use super::go_implements_fixture_tests::Go;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::REBUILD_LOCK_FILE;
 
 #[test]

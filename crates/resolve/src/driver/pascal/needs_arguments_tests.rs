@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::needs_arguments;
 use super::pascal_fixture::pnode;
 use ::shared::{Node, NodeKind};

@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::chunk_queue::ChunkQueue;
     use super::super::pool_message::FromWorker;

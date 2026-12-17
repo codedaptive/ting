@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{extract_tree_sitter, test_support::*, LanguageExtractor};
 use ::shared::EdgeKind;
 use ::shared::Language;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_use_tree_bindings::rust_use_tree_bindings;
 
 fn bindings(tree: &str) -> Vec<(String, Option<String>)> {

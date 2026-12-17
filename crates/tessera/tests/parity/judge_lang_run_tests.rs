@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Judging one language's run: a missing location or sample is skipped, never passed; an empty graph fails.
 use crate::judge_lang_run::judge_lang_run;
 use crate::lang_outcome::LangOutcome;

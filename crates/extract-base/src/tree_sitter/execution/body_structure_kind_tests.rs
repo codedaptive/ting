@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `body_structure_kind` asked of native nodes from inside a real extraction (f2b04c92 tree-sitter.ts:7710-7736,
 //! isClassTypeNode 2689-2692). The hook runs at the file root and returns true, so the walker adds nothing.
 

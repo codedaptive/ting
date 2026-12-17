@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::index_command_help;
 use ::shared::PROGRAM_NAME;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Stop diagnostics for `tool/fork.sh stop` when an identity lookup fails (tool/process_snapshot.mjs and
 //! tool/stop_owned.mjs). The failure is one line of at most 2 KiB. It names the failing stage's role and phase, the
 //! failure kind and status, current/last exec-API invocations, their caps and synchronous intervals, the whole lookup's

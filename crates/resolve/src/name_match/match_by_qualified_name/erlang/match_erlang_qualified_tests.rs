@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::match_erlang_qualified::match_erlang_qualified;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::ResolvedBy;

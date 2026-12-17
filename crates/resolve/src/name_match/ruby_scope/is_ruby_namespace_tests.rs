@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `isRubyNamespace` (name-matcher.ts:9022-9024).
 
 use super::is_ruby_namespace::is_ruby_namespace;

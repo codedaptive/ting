@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::schema_name;
 
 fn name(content: &str) -> String {

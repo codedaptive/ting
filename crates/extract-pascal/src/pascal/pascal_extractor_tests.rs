@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{pascal_grammar, PascalExtractor};
 use ::extract_base::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
 use ::shared::{Language, Visibility};

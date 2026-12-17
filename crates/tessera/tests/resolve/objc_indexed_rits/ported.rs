@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The six ported ObjC cases, adapted from d1648519.
 //! Existing SynthIndex runs actual extraction, writes StoreBatch, then resolve_store_references.
 

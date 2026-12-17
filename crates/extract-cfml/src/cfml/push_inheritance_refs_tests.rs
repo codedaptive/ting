@@ -1,3 +1,4 @@
+// codechi:test rit
 //! One reference per listed supertype name.
 
 use super::test_support::with_first;

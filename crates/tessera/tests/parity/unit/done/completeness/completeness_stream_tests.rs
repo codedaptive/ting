@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::completeness::{completeness_stream, read_done_answer};
 
 #[test]

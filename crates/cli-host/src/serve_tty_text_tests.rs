@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::serve_tty_text::SERVE_TTY_TEXT;
 use ::shared::PROGRAM_NAME;
 

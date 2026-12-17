@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Port of import-type-modifier.test.ts's specifier cases: aliases, string names and the `type` modifier.
 
 use super::parse_specifier::parse_specifier;

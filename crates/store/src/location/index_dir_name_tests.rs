@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `index_dir_name`: the `CCTING_DIR` override and what it refuses.
 
 use std::ffi::OsStr;

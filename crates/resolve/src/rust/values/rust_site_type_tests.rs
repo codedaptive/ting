@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_site_type`: a pattern name takes the type its pattern site declares. `Some` and `Ok` read the
 //! first argument of an `Option` or `Result`, `Err` the second of a `Result`, a tuple position its element, a struct field
 //! the declared field. An enum variant needs an enum owner, and a field the struct does not declare has no type. `Self::Variant` reads

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! tool/many_sessions.mjs driven through `node` with fakes. A fake ps (PARITY_PS) prints one row, the driver's own
 //! (the driver execFiles ps, so `$PPID` is the driver); the init deadline test uses the real ps instead. Ting's side
 //! runs FAKE_TING below; the fork's and upstream's run fork_mcp/fake_fork.js behind a small wrapper that also logs

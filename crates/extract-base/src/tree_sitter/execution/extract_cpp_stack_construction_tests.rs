@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_cpp_stack_construction` run on a native C++ declaration from inside a real extraction (f2b04c92
 //! tree-sitter.ts:7531-7565, #1035, #1839). The hook runs at the file root and returns true, so the walker adds nothing.
 

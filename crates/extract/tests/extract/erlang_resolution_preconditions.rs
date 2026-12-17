@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The extraction side of the fork's resolution-level Erlang tests. Arity resolution (`__tests__/erlang-arity-resolution.test.ts`,
 //! five fixtures), the behaviour-callback bridge (`__tests__/erlang-behaviour-synthesizer.test.ts`, four fixtures) and the
 //! receiver-less `-import` call (`__tests__/solidity-erlang-call-scope.test.ts`, its Erlang half) assert edges, which

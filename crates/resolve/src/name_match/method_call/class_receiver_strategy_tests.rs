@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A call through a class named like its receiver.
 
 use crate::name_match::ExactNameMemo;

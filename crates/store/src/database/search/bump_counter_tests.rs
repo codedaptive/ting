@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `bump_counter`: the counter under the key it is given starts from the clock, then counts by one; other keys
 //! are left alone; an unreadable counter fails and is left as it is.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::changed_areas::changed_areas;
 use super::AreaTests;
 use crate::test_support::{changed, hit, module, node, FakeStore};

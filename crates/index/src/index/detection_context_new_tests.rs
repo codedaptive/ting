@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::detection_context::DetectionContext;
 use ::resolve_base::context::ResolutionContext;
 use ::repo_state::git::temp_dir;

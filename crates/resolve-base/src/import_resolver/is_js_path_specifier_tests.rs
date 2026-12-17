@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_js_path_specifier` and `is_js_path_import_ref`.
 
 use super::is_js_path_import_ref::is_js_path_import_ref;

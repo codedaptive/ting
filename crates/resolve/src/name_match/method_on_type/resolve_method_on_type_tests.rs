@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A method looked up on a type, then on what the type conforms to.
 
 use super::resolve_method_on_type::resolve_method_on_type;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `context`, `affected` and `grep` run as the built binary over an index `init` built, so the machine server
 //! answers them (server spec rule 39): the CLI sends its start, the server picks the index root (the nearest
 //! initialized index at or above that start, or grep's `-p` folder itself) and reads it, and what the command needs from its process (`affected --stdin`'s

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_test_extractor_tests_support::{extract, node, reference};
 use ::shared::{EdgeKind, ExtractionResult, NodeKind};
 

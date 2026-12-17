@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The builder service and the search sidecar, over JSON lines on a temp repository: a cold build leaves the sidecar
 //! beside the index and a search read finds a node by name; a sync of an edit and a delete reaches it; a sidecar
 //! that cannot be opened leaves the build and the sync done, with the warning logged; a sync whose delta passes the

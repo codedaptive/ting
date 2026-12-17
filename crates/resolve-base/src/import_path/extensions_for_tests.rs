@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `extensions_for`: the suffixes each language tries.
 
 use super::extensions_for::extensions_for;

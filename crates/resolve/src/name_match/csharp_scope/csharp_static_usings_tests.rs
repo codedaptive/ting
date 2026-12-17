@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `csharpStaticUsings` / `csharpProjectStaticUsings` (`name-matcher.ts:7995-8041`). The project files'
 //! `<Using … Static="true"/>` are read from a disk listing, which a unit test does not make: with no project root there
 //! are none.

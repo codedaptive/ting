@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:1030-1036 (`goTypeParameterNames`).
 
 use super::go_type_parameter_names;

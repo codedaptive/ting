@@ -1,3 +1,4 @@
+// codechi:test zit
 use ::shared::EdgeKind as E;
 use ::shared::NodeKind as K;
 use crate::graph::reader::InMemoryGraph;

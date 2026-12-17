@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{builder_service_stop, builder_test_support, ensure_root, take_stop_graces};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};

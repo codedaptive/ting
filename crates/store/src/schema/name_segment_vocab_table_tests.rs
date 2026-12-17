@@ -1,3 +1,4 @@
+// codechi:test zut
 use persistence_kit::ColumnType;
 
 #[test]

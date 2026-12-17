@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_field_declaration;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-as-mut-chains.test.ts (f2b04c92): a Rust call on what `.as_mut()` or `.as_ref()` hands back is a call on the
 //! receiver's declared type as `as_mut` passes it on: `Pin<Box<T>>` re-pins `T`, `Box<T>` lends `T`, `Option<T>` stays
 //! an `Option` (no project method), and pin-project's `#[pin]` fields project to `Pin<&mut T>`. The fork's `callsAt`

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Generic tag names, lowercased and without `cf`.
 
 use super::test_support::with_first;

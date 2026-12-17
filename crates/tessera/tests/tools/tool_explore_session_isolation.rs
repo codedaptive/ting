@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Who shares explore history: a second session on the same engine starts clean, aliases and subfolders of one project
 //! share its history under its resolved root, and two projects under one anchor keep separate histories.
 use std::ffi::OsStr;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The supertypes a type name has, by name.
 
 use super::supertype_names::supertype_names;

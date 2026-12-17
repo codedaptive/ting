@@ -1,3 +1,4 @@
+// codechi:test rit
 //! How the Rust framework walks a Cargo workspace for its crate map (fork `cargo-workspace.ts`), read through the
 //! directories it asks the context to list: a literal member (no character of `GLOB_CHARS = /[*?[\]{}!]/`, line 13) is
 //! used as written and never walked (`expandMembers`, lines 223–237); a glob member walks from its static prefix, the

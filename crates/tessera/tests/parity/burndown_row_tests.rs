@@ -1,3 +1,4 @@
+// codechi:test zit
 //! One PARITY_BURNDOWN row: date, commit, matched over total, judged and reported, each excluding scenarios, then
 //! `<tool> d/q` (judged over compared) for the seven C2 tools in order, with 0/0 for a missing tool, and the unresolved
 //! count over every tool, including scenarios.

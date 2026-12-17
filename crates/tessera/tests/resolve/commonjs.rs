@@ -1,3 +1,4 @@
+// codechi:test zit
 //! CommonJS `require` and module paths: a file import links the module file, a package stays outside.
 
 use serde_json::json;

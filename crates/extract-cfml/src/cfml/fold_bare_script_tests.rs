@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A bare-script result renamed after its file and stamped with the file's language.
 
 use super::CfmlExtractor;

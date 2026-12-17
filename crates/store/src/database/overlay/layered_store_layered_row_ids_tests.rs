@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: the three-deep case writes a base, a middle overlay and a top overlay hiding a middle edge, to
 //! check ids at each depth.
 

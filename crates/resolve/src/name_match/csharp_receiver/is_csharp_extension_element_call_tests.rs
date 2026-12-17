@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A C# extension method calling itself on a lambda's element. Expected values from fork name-matcher.ts:25813-25818.
 
 use crate::name_match::ExactNameMemo;

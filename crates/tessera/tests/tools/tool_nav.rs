@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search`, `callers`, `callees` and `impact` end to end: a small Rust
 //! repository indexed by sync's `index_repo`, called through the tools' `Tool`s as the server calls them.
 //!

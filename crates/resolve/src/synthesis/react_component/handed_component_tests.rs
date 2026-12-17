@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::handed_component::handed_component;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::test_support::node;

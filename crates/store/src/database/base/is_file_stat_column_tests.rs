@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_file_stat_column`: only `size` and `modified_at` are stat columns.
 
 use crate::database::base::is_file_stat_column::is_file_stat_column;

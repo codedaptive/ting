@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{
         install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest,

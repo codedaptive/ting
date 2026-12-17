@@ -1,3 +1,4 @@
+// codechi:test zit
 //! What the probe answers for each kind of path, and that probing preserves a live writer's locks.
 
 use super::probe_schema::probe_schema;

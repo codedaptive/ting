@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `dispatch_variable`: the variable-declaration rung (f2b04c92 tree-sitter.ts:1808-1848): file-level variables, a
 //! Ruby class-scope constant, and a C/C++ type defined in the declaration's type. Fixtures parse cleanly as their own
 //! grammar.

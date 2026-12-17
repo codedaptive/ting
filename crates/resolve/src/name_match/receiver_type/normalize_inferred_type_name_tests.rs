@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A captured type expression as a simple name.
 
 use super::normalize_inferred_type_name::normalize_inferred_type_name;

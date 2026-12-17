@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Confidence table rows for name resolution.
 
 use super::{check, store_found, Row};

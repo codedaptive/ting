@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::sync::{mpsc, Arc, Mutex, Weak};
 
 use super::super::builder_test_support::{indexed_repo, recorded, LIMIT, LONG};

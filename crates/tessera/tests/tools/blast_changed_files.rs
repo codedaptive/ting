@@ -1,3 +1,4 @@
+// codechi:test rit
 //! tool-support's `changed_files` over real git through `GitVcs`: renames, deletion hunks, a C-quoted path and a
 //! project root below the repository's. The expected values are the fork's (blast/diff.ts `changedFiles`, `diffFiles`,
 //! `applyHunks` at 4fdda779): post-image ranges, a pure deletion as the line before the gap (0 at the top), paths

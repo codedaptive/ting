@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::fs;
 
 use super::parse_config::parse_config;

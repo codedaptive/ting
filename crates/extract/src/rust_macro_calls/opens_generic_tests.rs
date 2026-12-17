@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `opens_generic`.
 
 use super::{group_rust_tokens, lex_rust_tokens, opens_generic};

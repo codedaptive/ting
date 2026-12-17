@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go method value through a variable or a type's name (fork name-matcher.ts:330-347), and the unique-name fallback
 //! an untyped receiver no type is named like reaches (:384-392).
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A stop signal at lock publication still shuts the machine server down cleanly.
 #![cfg(unix)]
 

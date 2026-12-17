@@ -1,3 +1,4 @@
+// codechi:test zut
 //! mcp_text_entries' core-answer shapes: impact, blast, callers target headings and node members.
 use serde_json::json;
 

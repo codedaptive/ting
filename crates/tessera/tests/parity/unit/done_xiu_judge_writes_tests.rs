@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::done_xiu_support::answers;
 use crate::done::xiu::judge_writes;
 use crate::done::xiu::XiuOutcome::{self, Fail, Pass};

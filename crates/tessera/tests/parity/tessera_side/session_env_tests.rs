@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Ting runs with its config under the sandbox HOME and without CODETEAM_SESSION or CCTING_TOKENS_SAVED (server spec
 //! rules 27, 28 and 30): the adapter's children see XDG_CONFIG_HOME=PARITY_HOME/.config and neither variable whatever
 //! the caller set, side_launch's Ting env is built the same way, and make_side_dirs and the scenario gate write Ting's

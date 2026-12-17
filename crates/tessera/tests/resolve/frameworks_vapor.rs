@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Vapor framework resolver (fork `src/resolution/frameworks/swift.ts`, `vaporResolver`), against `vapor-route-handlers.test.ts`,
 //! `vapor-closure-routes.test.ts`, `vapor-closure-route-body.test.ts`, the Vapor part of `frameworks.test.ts` (the
 //! extraction cases at 1918–2000 and the commented-route case at 2268–2284), and the Vapor-specific source branches

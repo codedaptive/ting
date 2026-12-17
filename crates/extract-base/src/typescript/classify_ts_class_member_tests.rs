@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:18-52 (#808): callable fields are methods, other fields properties.
 use super::classify_ts_class_member::classify_ts_class_member;
 use super::parse_tsjs::{first_of_kind, parse};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Rule 11, Scope files: catch-up sees ignore-rule edits made while nothing watched.
 
 use std::io::Write;

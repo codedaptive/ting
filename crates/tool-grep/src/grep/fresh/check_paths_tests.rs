@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::check_paths::check_paths;
 use ::shared::Language;
 use ::tool_support::text_search::RawHit;

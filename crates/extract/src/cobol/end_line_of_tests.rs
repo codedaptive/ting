@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::end_line_of;
 use super::test_support::{with_first, PROGRAM};
 use ::extract_base::tree_sitter::WalkSource;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:631-666 at 4fdda779, isMacroMisparsedTypeDecl.
 
 use super::is_macro_misparsed_type_decl::is_macro_misparsed_type_decl;

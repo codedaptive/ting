@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::offer_for_repos;
     use crate::index_support::LogStyle;

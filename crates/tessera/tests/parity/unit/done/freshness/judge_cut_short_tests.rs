@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::RuleOutcome;
 use crate::done::freshness::{judge_cut_short, CaseFiles};
 

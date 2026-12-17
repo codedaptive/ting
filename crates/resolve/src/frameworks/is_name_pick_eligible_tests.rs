@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_name_pick_eligible::is_name_pick_eligible;
 use super::test_support::reference;
 use super::test_support::target;

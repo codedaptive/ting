@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The error text for a sidecar file that failed to open.
 
 use std::path::Path;

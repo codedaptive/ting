@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     assert_framework_edge, fixture::Indexed, CONFIG, CONFIG_FILE, CONTROLLER, CONTROLLER_FILE,
     GRADLE, VALUE_FILE, VALUE_SOURCE,

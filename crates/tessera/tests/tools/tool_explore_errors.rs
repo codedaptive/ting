@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore reports graph read failures as errors, including on a miss. A source file gone after indexing is omitted
 //! and listed as stale instead of failing the call.
 use rusqlite::Connection;

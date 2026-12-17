@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_store_references_in_files_with_progress` over a real store (`support::pending_index`): small TypeScript
 //! and Swift projects extracted into a temp-folder store with every reference pending, then resolved for a set of
 //! files. Checked against the entry point's contract (its doc): only the named files' references are tried; the

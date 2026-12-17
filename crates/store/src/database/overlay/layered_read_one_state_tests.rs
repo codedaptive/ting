@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayeredStore::read_one_state`: a quiet stack answers its read with two states, the overlay's then the base's; a write transaction on a layer, or a `set_metadata` of `indexed_at_commit`, `write_count` or `index_incomplete`, during the read sends it round again; `set_metadata` of the pin is refused and the read is not repeated.
 
 mod integration {

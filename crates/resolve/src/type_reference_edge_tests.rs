@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::type_reference_edge::type_reference_edge;
 use ::resolve_base::test_support::uref;
 use ::shared::EdgeKind;

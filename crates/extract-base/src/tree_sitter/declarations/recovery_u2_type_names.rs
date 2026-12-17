@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, type names: the pinned supertype and class-type naming helpers (generic supertypes, Scala base names,
 //! the C# class a target-typed `new()` constructs), the Swift property name and let/computed facts at file and type
 //! scope, Ruby class-scope constant assignments, a file-scope C declaration, and the class-type check for named and

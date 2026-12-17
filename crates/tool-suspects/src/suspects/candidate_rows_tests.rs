@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{candidate_rows, CandidateRow};
 use super::test_reads::{edge, node, FakeReads};
 use serde_json::json;

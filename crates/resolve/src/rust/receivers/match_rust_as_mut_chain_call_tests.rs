@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_as_mut_chain_call`: a lending pointer's `.as_mut()` or `.as_ref()` lends its pointee's
 //! method. A `Box` lends (the working control). A `NonNull` declared `NonNull<T>` lends `T` as well (the fork's
 //! `self.entry.as_ref().deadline()`), while a bare `p.deadline()` on a `NonNull` is no lending at all, since `NonNull` is

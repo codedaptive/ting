@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_call_value_type;
 use crate::rust::scope::rust_scopes_of;
 use crate::rust::RustCx;

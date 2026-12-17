@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extraction.test.ts` "Language detection": `.erl` and `.hrl` paths are detected as Erlang source files
 //! by `crates/source-files/src/language/extension_map.rs`, guarding the detection surface Erlang extraction depends on.
 

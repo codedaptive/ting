@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::log_message::log_message;
 use cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS};
 

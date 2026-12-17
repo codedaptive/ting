@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-assoc-qualified-self.test.ts (f2b04c92): a trait's associated type is named through a qualified self,
 //! `<T as Trait>::X`, and as a binding in a trait's arguments, `Iterator<Item = T>`. Neither names a module item; the
 //! first names an impl's own only when its self is `Self` in that impl or the impl's type. Fixture as in the fork's

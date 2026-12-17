@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Confidence of Rust path and scope resolutions through a real store.
 
 use super::{check, edges_to, store_found, Row};

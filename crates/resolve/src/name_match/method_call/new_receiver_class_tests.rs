@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::new_receiver_class::new_receiver_class;
     use ::resolve_base::context::MemoryContext;

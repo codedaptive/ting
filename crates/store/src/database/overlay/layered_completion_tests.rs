@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayeredStore::completion` folds the stack's states, refused on a stale pin.
 
 mod integration {

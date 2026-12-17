@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::strip_line_comment;
 
 #[test]

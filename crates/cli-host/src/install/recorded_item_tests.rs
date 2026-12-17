@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{install_manifest::InstallManifest, item_kind::ItemKind, manifest_item::ManifestItem, recorded_item::recorded_item};
 use std::path::{Path, PathBuf};
 

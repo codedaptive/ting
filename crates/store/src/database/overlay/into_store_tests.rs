@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than `into_store`'s code: the handle is the whole `Store` surface over a stack, so each test drives a group
 //! of `Store` calls through it and checks the base file.
 

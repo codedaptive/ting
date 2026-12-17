@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real extract -> index/resolve -> Store outcomes for promoted untyped-receiver guesses.
 
 #[rustfmt::skip]

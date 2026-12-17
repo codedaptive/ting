@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_methods_named`: the Rust methods indexed under an owner name, matched by the owner's qualified
 //! name. A method of another owner of the same name, a free function, and an owner that is only a name prefix are not among
 //! them. A trait's own declaration is a method under its trait's name.

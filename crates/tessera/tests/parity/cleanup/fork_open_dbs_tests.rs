@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `tool/fork.sh open-dbs [server|builder]`, the same contract as the Tessera side's: with no argument or `server` it
 //! lists the codegraph.db files the process in `<state>/server.pid` holds open, with `builder` those of the process in
 //! `<state>/builder.pid`, and any other argument is a usage error (exit 2). The holders are detached sleeps.

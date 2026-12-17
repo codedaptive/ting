@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 use ::shared::{EdgeKind, NodeKind, ReferenceKind};
 use ::store::Store;

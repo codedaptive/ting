@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{blast_cli_args::BlastCliArgs, parse_blast_argv::parse_blast_argv};
 
 fn parse(args: &[&str]) -> BlastCliArgs {

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_qualified_self::rust_qualified_self;
 
 fn qself(before: &str) -> Option<(String, Option<String>)> {

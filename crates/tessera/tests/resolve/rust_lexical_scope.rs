@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork name-matcher.ts f2b04c92:13006-13007: lexical eligibility precedes exact-name ranking. These fixtures have
 //! no methods, isolating the nested-function prerequisite from the shared Rust routing's bare-call/method filtering.
 

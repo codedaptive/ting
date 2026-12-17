@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Catch-up folds on the data directory left by init.
 
 use std::time::Duration;

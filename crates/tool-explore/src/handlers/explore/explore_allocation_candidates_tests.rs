@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::explore_allocation_candidates::explore_allocation_candidates;
 use super::explore_test_fixture::gather;
 use super::rank::{ExploreFileGroup, RankedExplore};

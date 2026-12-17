@@ -1,3 +1,4 @@
+// codechi:test rit
 //! CLI requests select their own index folder; MCP sessions keep the machine server's folder (rule 39).
 #![cfg(unix)]
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `remove_staged`: unit cases.
 
 use ::search::search::corpus::search_sidecar_path;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::park_references`: failed by row id, under the tail; no longer pending.
 
 mod integration {

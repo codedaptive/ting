@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::{Path, PathBuf};
 
 use crate::discover::build_scope_ignore_with;

@@ -1,3 +1,4 @@
+// codechi:test rit
 // These tests run the store's index-location functions for real on indexes in temp folders (the rit_ tests).
 mod integration {
     use super::super::frontload_plan::FrontloadPlan;

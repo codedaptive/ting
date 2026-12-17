@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Object-safe synthesis graph reads (fork 4fdda779, callback-synthesizer.ts's QueryBuilder reads).
 
 use ::resolve::synthesis::{StoreSynthesisGraph, SynthesisGraph};

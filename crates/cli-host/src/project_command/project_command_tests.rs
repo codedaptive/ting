@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::project_command::project_command;
     use ::cli_support::{ServeEnv, ASCII_GLYPHS};

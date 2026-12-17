@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `last_segment`: the last path segment of each callee form.
 
 use super::body_statements::body_statements;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `discard_replaced_index`, in the integration group: a real index file and this process's own lock records
 //! in a temp root.
 

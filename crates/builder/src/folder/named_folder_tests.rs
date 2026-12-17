@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `named_folder`: pure.
 
 use super::named_folder;

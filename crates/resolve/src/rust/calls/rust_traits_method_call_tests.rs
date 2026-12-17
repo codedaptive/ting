@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_traits_method_call`: a method on a trait object or bound names the trait's declaration. A trait
 //! the project does not declare is outside (no answer at all), and a method no listed trait declares is an authoritative
 //! absence. A method two listed traits both declare is ambiguous.

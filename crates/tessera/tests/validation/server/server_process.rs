@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `serve --mcp` as hosts run it: real processes over a real socket. Each test has its own state dir
 //! (`CCTING_STATE_DIR`), so the machine's own server is never touched. A deliberately unregistered tool
 //! probe proves request routing by its "Unknown tool" answer without triggering indexing.

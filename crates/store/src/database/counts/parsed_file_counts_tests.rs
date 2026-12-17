@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::parsed_file_counts`: files and parsed files per language.
 
 mod integration {

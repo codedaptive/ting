@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::{render_assertions, Assertion};
 
 fn assertion(id: &str, pass: bool, evidence: &str, owner: &str, site: &str) -> Assertion {

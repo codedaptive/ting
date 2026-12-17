@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork `name-matcher.ts:7753-7780`: the receiver's dotted identifiers, call and type arguments dropped.
 
 use super::scala_receiver_name::scala_receiver_name;

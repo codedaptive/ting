@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_specialized`: among methods of one name on different impls, the impl whose arguments are the
 //! wanted ones wins over a blanket instantiation. With no exact impl, the blanket one is kept; with nothing wanted, all are.
 

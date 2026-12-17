@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::fs;
 
 use crate::discover::find_ignored_embedded_repos;

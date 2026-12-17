@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::edge_kind_counts`: only kinds with edges.
 
 mod integration {

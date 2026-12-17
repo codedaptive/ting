@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreContext` joined to a real `Store` and project disk: separate read/method profiles, failed reads,
 //! first-error retention, an empty initial profile, rooted disk reads and uncached file-catalogue lookups.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashSet;
 
 use super::cpp_macro_invocations;

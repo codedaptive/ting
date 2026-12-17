@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `load_project_aliases` joins `StoreContext`, a real Store and disk configs for root-target extends.
 //! Absolute-root and ./ specs inherit ../root.json, not the in-root .json decoy.
 

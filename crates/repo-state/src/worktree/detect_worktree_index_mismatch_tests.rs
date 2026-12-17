@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::PathBuf;
 
 use super::{detect_worktree_index_mismatch, WorktreeIndexMismatch};

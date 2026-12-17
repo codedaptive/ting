@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork 4fdda779 callback-synthesizer.ts:1160-1184 (`ownMethods`).
 
 use std::collections::{HashMap, HashSet};

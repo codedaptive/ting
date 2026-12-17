@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fresh synthesis graph construction (fork 4fdda779, callback-synthesizer.ts).
 
 use super::StoreSynthesisGraph;

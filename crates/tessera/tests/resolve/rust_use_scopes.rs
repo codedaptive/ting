@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Where a Rust `use` binds its name, and where a local hides it: a `use` in a block binds the name in that block
 //! alone, a nested block's own `use` comes before its function's and its module's, and a parameter, a `let` (after its
 //! statement) or a closure's parameter is the local a call reaches, unless a `use` in a block inside it is nearer. A

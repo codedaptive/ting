@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Commander's help for each navigation command, from the fork's declarations at f2b04c92 (query at 4fdda779 is
 //! 1493-1498, unchanged): query `codegraph.ts:1371-1376`, node
 //! 1750-1756, files 1824-1832, callers/callees 2427-2434, impact 2565-2570, without `--fresh`/`--checkpoint`

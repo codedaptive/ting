@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Regressions for tools-nav's pinned MCP handlers (f2b04c92 tools.ts), extending the
 //! search/memory-store, callers/insert-entry, callees/insert-entry and impact/dispatch-depth1 query shapes.
 //! Status calls share a lock through measurement cleanup.

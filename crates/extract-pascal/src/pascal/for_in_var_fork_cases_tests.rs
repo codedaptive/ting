@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::fork_case_tests_support::compare;
 
 // pascal-for-in-var.test.ts:98

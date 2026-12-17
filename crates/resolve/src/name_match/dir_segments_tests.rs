@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `dir_segments` drops the file name.
 
 use super::dir_segments::dir_segments;

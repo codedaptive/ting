@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `fuzzy_candidates` with `limit: usize::MAX` and a field filter: the follow-up cap `max(limit * 2, 50)` applies
 //! only without field filters (queries.ts:2020-2021), so with one it is never computed and every near name passing
 //! the filter is looked up.

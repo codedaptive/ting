@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{go_var_decls, GoDecl};
 use std::collections::HashMap;
 

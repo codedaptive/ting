@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_return_instance`: a method's written return type is what the call yields when it has no
 //! generic parameters. `Self` in a trait method's signature is the receiver's type, and `Self` in an inherent method stays
 //! `Self`.

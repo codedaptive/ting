@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real Go extraction -> Store -> StoreContext -> resolver -> stored edges, for the three package-gate
 //! cases. Negative answers first prove the stored pending reference.
 //! These are the fork's visibility outcomes, not additional Go compiler or confidence/ranking requirements.

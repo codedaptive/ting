@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `refused_discard_outcome`. They write real lock files and a real SQLite database, so
 //! they are integration tests.
 

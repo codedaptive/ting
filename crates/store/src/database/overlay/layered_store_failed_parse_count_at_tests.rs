@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `FailedParseCountAt for LayeredStore`: a shadowed path answers from the overlay, any other from the base.
 
 pub(super) mod integration {

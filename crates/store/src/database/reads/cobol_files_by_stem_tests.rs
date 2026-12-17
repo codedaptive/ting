@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::cobol_files_by_stem`: COBOL file nodes named `<stem>.<ext>`, ASCII case ignored, by file path.
 
 mod integration {

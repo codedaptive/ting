@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::process::Command;
 
 use crate::support::temp_tree;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only receiver, chain and callee controls for the generic call port (recovery U3). Each expectation is the
 //! pinned name from f2b04c92 src/extraction/tree-sitter.ts: extractCall (6072-6466) and the walker helpers at
 //! 442-760. The outer call of a chain is emitted before the calls inside its receiver, as the existing

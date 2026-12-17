@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, local objects: a named object literal written in a function body owns its function members as a
 //! declared one does (extractLocalObjectOwner), asserted through the entry point with TypeScript's own grammar.
 

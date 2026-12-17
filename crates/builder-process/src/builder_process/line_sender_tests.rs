@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;

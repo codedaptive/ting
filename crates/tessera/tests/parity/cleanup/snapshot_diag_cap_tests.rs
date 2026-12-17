@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-clock ps caps across the stop's initial and signal-stage observations.
 use crate::cleanup::fork_stop_tests::{adapter, clock, test_clock_stop_args, TEST_PS_CAP_MS};
 use crate::cleanup::{is_alive, run_sh, set_var, Reaper};

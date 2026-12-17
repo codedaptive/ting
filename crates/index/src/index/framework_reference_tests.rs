@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `framework_reference`: a framework's `UnresolvedRef` as the shared model's `UnresolvedReference`, field by field
 //! (the fork pushes the framework's references into `unresolvedReferences` as they are, tree-sitter.ts:10274).
 

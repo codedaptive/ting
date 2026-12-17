@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Swift call through a type path lands on the type the path names (fork `swift-type-path-calls.test.ts`).
 
 use ::shared::EdgeKind;

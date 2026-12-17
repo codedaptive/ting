@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{read_vb_project_info, VbProjectInfo};
 use ::resolve_base::context::MemoryContext;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore's session focus: a call keeps the session's focus unless it widens it, and a focus that leaves nothing is
 //! the success sentence that names the focus, never a not-found error.
 use serde_json::json;

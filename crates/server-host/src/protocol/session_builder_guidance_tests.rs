@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::session_builder_support_tests::{
     assert_text, building_text, call, ensures, marker, none, unbuilt_text, worktree_text, Harness,
     ProbeTool, HANDLER_TEXT,

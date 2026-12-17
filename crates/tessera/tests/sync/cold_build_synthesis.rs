@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A cold build synthesizes callback edges (sync-cold-build-synthesis; fork 4fdda779, `src/index.ts`:821-840 and
 //! 882-891, `src/resolution/index.ts`:3225-3245): after resolution, an interface method gets a heuristic `calls` edge
 //! to the method of the same name on a type that implements the interface, the shape of

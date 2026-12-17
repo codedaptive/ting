@@ -1,3 +1,4 @@
+// codechi:test rit
 //! bin/scorecard-harness.sh asks each tool only the (answer, id) pairs every label file names,
 //! scores them once through `ccjin run --live tessera-parity-score` and writes the SCORECARD text;
 //! a relative `--out` names a file under the folder the script was run from. It rejects example

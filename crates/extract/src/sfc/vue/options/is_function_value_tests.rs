@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{is_function_value, RawMember};
 
 fn value_is_function(value: &str, shorthand: bool) -> bool {

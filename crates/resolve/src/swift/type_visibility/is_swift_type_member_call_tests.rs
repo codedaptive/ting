@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_swift_type_member_call::is_swift_type_member_call;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Nested module configs: index + resolve-base's nested config walk + resolver + persisted Store.
 //! Sync-only cases add the nested config after the cold build, so cold stamping cannot satisfy them.
 

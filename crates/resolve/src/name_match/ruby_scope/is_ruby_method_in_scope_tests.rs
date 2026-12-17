@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `isRubyMethodInScope` (name-matcher.ts:8866-8876).
 
 use super::is_ruby_method_in_scope::is_ruby_method_in_scope;

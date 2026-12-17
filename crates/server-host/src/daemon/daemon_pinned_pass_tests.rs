@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{Daemon, ServerPaths};
     use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};

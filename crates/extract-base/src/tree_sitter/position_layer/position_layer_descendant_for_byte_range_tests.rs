@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{parse_source, utf16_parse_fixture::SOURCE, ParseEncoding};
 use ::tree_sitter::Parser;
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::destructures::destructures;
 
 fn binds(src: &str, name: &str) -> bool {

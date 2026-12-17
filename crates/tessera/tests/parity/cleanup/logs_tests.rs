@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tool logs kept before a run's disposable state is removed. The sandbox wrapper writes the fork's log layout
 //! (builder.log and server.log directly under the state folder) at index time, before an index failure, and logs what
 //! it finds at each path when the stop runs, before any cleanup. A run keeps its logs in <run>/tool-logs/, archived

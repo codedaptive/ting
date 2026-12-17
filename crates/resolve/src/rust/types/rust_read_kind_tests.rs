@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{rust_read_kind, RustTypeKind, RustWrittenType};
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

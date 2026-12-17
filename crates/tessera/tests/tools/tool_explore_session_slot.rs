@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A poisoned lock or unknown slot type makes explore answer untracked without adding a slot error. The unknown value
 //! is preserved and poison is not cleared; ordinary validation or build failures can still fail the answer.
 //! A bare `Tool::call` never reaches the slot, and the wire carries only answer text, not internal history.

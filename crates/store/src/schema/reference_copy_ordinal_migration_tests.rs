@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `reference_copy_ordinal_migration`: its versions and operations; a version 8 index or overlay upgraded to 9.
 
 use persistence_kit::{ColumnType, SchemaOperation};

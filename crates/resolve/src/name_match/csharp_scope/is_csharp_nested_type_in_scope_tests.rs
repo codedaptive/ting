@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `isCsharpNestedTypeInScope` (`name-matcher.ts:8262-8276`).
 
 use super::is_csharp_nested_type_in_scope::is_csharp_nested_type_in_scope;

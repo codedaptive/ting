@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_sandwiched_annotations;
 
 fn run(s: &str) -> String {

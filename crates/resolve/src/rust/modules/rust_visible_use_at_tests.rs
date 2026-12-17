@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_visible_use_at::rust_visible_use_at;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::RustCx;

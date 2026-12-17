@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The dedup opt-in in a real session, read on every call. Unset and `0` re-serve both files in full on a repeat; `1` and
 //! ` TRUE ` point at the held file and send the other in full; a non-Unicode value is off; and one session toggled off,
 //! on, off, on keeps its history through the off calls, proves only what it delivered, lets the on call point at spans

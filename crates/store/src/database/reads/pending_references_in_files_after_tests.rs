@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::pending_references_in_files_after`: file restriction, keyset pages and kind split.
 
 mod integration {

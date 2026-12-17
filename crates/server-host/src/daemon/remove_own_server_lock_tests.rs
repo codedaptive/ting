@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::remove_own_server_lock;
 use super::server_lock_tests::sample;
 use ::shared::test_repo::TempDir;

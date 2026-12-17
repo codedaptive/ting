@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The type arguments a head gives a supertype.
 
 use super::head_type_arguments::head_type_arguments;

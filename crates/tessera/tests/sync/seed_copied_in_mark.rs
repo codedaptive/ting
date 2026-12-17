@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A seed keeps its copied-in mark until catch-up finishes (server spec rule 55).
 
 use std::path::{Path, PathBuf};

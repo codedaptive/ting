@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only native controls for the executable-body walker (recovery U3). Each expectation is the pinned result
 //! from f2b04c92 src/extraction/tree-sitter.ts visitFunctionBody (7461-7745). The body walker is not the declaration
 //! dispatcher: it never asks the language's visitNode hook, and it reaches the bare-call, member-read and Dart type

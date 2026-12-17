@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The normaliser's regex literals: every match of a `\R` regex becomes the token taken literally; every match of a
 //! `\X` regex becomes the token with its groups expanded.
 use crate::normalise_text::normalise_text;

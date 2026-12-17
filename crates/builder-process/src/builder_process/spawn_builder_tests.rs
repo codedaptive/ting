@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::sync::Arc;
 
 use super::builder_client_test_support::{script, HANG};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Not ported: the sync halves ("keeps the reference through a sync", the two "across a sync" cases past their cold
 //! index): they need sync. Their cold indexes are ported (`a_cold_index_*`).
 

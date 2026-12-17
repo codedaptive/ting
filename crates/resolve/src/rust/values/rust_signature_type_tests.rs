@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_signature_type`: a function's return type is the text its signature writes after `->`. A
 //! function that returns nothing has no return type, and a node with no signature has none either.
 

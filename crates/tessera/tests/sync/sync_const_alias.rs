@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A sync links const aliases to the same targets as a fresh index and marks synthesis pending: the fork's
 //! `__tests__/const-alias-flow.test.ts:485-559` at 4fdda779 and its synthesis gate at `src/index.ts:1259-1266`.
 

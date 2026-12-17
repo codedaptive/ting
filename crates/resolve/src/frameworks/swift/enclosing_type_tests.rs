@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::enclosing_type::enclosing_type;
 use crate::frameworks::test_support::target;
 use ::resolve_base::context::MemoryContext;

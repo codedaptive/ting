@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Trait-call resolution under `use super::*`, outside traits and ambiguous trait impls.
 
 use crate::support::e2e::Graph;

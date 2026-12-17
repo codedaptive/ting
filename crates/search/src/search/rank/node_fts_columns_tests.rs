@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::node_fts_columns;
 use super::rank_fixture::node;
 use ::shared::Node;

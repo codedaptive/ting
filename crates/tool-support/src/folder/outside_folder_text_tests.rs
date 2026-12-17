@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::outside_folder_text::outside_folder_text;
 
 #[test]

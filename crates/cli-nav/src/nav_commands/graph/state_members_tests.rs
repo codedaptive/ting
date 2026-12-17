@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The state members a graph answer's JSON ends with: `completeness` only when given, `indexState`,
 //! and `staleFiles` only when some used file is stale (SPEC-ting-server rules 45 and 53).
 

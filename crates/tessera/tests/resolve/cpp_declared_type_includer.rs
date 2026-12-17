@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Declared C/C++ member types across macro and include boundaries.
 
 use ::resolve::driver::ReferenceResolver;

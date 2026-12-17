@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{pnode, project};
 use super::{class_by_qualified_name, PascalMemo};
 use ::shared::NodeKind;

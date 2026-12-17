@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Objective-C factory chains with and without declared return types.
 
 use super::match_dotted_call_chain::match_dotted_call_chain;

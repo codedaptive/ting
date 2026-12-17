@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::done::xiu::judge_listing;
 use crate::done::xiu::XiuOutcome::{Fail, Pass};
 use crate::done::xiu::XiuOwner::{ParseCheck, Registry};

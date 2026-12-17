@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `GoPackageReader::new` reads nothing until asked.
 
 use std::path::Path;

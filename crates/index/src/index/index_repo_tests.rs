@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::index_test_support::write;
 use ::repo_state::git::temp_dir;
 use ::store::Store;

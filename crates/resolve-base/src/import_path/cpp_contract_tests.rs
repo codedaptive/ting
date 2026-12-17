@@ -1,3 +1,4 @@
+// codechi:test zit
 //! C and C++ import path contract at fork 4fdda779.
 
 use super::extensions_for::extensions_for;

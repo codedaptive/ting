@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Overlay construction and fold-in over real git repositories and stores.
 
 use std::path::Path;

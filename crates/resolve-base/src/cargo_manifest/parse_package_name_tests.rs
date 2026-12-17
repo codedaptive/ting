@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::parse_package_name::parse_package_name;
 
 #[test]

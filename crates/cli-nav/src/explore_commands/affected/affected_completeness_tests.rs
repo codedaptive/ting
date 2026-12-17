@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::affected_completeness::affected_completeness;
 use ::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use ::tool_support::completeness::completeness_line;

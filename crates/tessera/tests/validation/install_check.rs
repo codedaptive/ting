@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The machine server's install check, end to end on the shipped binary (rule 11: a run of the built binary is
 //! validation, which runs on the quiet machine): a copy of the binary serves with
 //! `CCTING_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed or replaced, and the server must notice, say

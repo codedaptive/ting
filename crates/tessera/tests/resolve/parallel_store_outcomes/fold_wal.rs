@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The writer folds the WAL at the pool-idle boundary, but not with a kept ahead run.
 
 use super::*;

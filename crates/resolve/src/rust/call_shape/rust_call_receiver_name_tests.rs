@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Backwards receiver reading removes arguments and macro markers without inventing an owner.
 
 use super::rust_call_receiver_name;

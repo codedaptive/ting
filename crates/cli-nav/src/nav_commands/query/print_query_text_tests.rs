@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::print_query_text;
 use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS, UNICODE_GLYPHS};
 use ::search::search::rank::SearchResult;

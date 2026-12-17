@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `read_counter`: reads the counter under the key it is given, absent as `None`, unreadable text as an error.
 
 mod integration {

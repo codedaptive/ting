@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::result_outcome::result_outcome;
 use super::FileOutcome;
 use ::shared::ExtractionError;

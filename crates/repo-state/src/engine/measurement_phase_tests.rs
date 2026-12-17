@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::count_change_core::CountPhase;
 use super::measurement_phase::{observe, MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;

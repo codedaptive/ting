@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's expected answers for the fuzzy last resort, through the whole pipeline. Fuzzy matching runs for Swift,
 //! Objective-C, Rust, CFML, CFScript, CFQuery, Lua, Luau and COBOL. The TypeScript and Java cases pin the fork's
 //! answer for languages that do not reach fuzzy yet. `match_fuzzy`'s direct cases are its unit tests.

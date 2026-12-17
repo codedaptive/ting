@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Owner-kind gate for outside-looking type receivers.
 
 use super::keeps_type_receiver_open::keeps_type_receiver_open;

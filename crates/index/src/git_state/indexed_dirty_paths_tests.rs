@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::git_state_test_support::store;
 use super::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 

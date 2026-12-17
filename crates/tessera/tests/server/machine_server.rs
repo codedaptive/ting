@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The machine server over its real Unix socket, with a fake tool that opens the call's project through the
 //! server's open-project table: clients join and leave, projects close when idle or on release, and the
 //! server stops cleanly.

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `shared_dir_depth` counts shared leading directories.
 
 use super::shared_dir_depth::shared_dir_depth;

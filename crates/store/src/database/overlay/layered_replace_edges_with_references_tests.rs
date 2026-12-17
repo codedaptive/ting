@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: each case runs the write on the overlay handle and on a plain index built beside it, compares
 //! the two and checks the base file unchanged; the refusal case adds a trigger to the overlay file.
 

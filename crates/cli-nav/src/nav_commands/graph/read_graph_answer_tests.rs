@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The callers and callees answer as read before printing: the definitions the symbol names, grouped and narrowed by
 //! `--file`, their call sites, the fork's `limit || '20'`, and nothing for a symbol that names no definition.
 

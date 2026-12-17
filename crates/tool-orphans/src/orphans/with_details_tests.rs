@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for with_details.
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{blast, node, FakeStore};

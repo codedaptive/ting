@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: the parts of the pinned Swift member-property rung (f2b04c92 tree-sitter.ts:1859-1932)
 //! that recovery_u2_type_names.rs does not assert: a protocol property requirement, the dependencies a property gives
 //! its enclosing type (its wrapper, its declared type, a metatype in the wrapper's arguments), and the language gate.

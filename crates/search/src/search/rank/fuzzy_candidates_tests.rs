@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `fuzzy_candidates`: the fork's edit-distance fallback over the catalog.
 
 use super::candidate_filters::CandidateFilters;

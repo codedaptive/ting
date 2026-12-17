@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::grep_usage::grep_usage;
 use shared::PROGRAM_NAME;
 

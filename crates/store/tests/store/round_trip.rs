@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Write, close, reopen and read; a second connection reads what the writer committed.
 
 use ::store::Store;

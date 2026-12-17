@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Contract tests for the in-memory layered reader's failed references and parsed file counts.
 
 use super::engine_test_support::node;

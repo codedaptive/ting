@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_type_lookup` (fork `rustTypeLookup`): a std type is outside the project and declared by
 //! nothing in it (outside true, undeclared false); a name nothing declares is undeclared, not outside; a project type
 //! of the file is found. The `(nodes, outside, undeclared, real)` contract is what the Rust receiver and path rules read.

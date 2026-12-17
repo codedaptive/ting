@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::affected_walk::AffectedWalk;
 use super::collect_affected_tests::collect_affected_tests;
 

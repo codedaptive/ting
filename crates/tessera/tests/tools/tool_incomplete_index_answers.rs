@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Answers without their own completeness report an interrupted index job; empty and not-found answers are rows too,
 //! and an empty blast answer has its own test. Module-path and imports rows live in
 //! `tool-parse-check`'s `xiu_incomplete_index_answers.rs`; changed rows live in `tool-changed`'s `xiu_changed.rs`.

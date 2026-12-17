@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The JSON in an answer: stdout only, `<N>` read as 0.
 use crate::answer_json::answer_json;
 

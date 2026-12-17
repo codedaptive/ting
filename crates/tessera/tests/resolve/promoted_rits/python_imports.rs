@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python extraction, resolve's module-import strategy, and index/store agree on module file edges.
 //! Cases: the Python module-import cases below. The scoped-sync case pins the documented current limit, not a
 //! promise to reopen imports when Python roots change.

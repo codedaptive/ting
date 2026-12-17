@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Which calls reach the session's history: a failed call (missing or invalid query, a source that cannot be read) and
 //! a call refused by index admission record nothing, while a completed answer counts even when it is empty.
 use std::os::unix::fs::PermissionsExt;

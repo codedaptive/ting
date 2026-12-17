@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_c_member_type_edge::is_c_member_type_edge;
 use ::shared::{EdgeKind, Language, NodeKind};
 use ::tool_support::project::test_project::node;

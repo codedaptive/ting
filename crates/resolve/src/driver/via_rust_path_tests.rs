@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `via_rust_path`: a Rust path resolved through the modules, at 0.9 by import.
 
 use super::ReferenceResolver;

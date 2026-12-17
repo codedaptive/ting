@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:20-58 at 4fdda779, extractKotlinReturnType.
 
 use super::extract_kotlin_return_type::extract_kotlin_return_type;

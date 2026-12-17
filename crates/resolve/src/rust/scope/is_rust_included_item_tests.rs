@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_rust_included_item::is_rust_included_item;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

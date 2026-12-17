@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/luau.ts: getSignature includes the return type when present.
 use super::luau_signature::luau_signature;
 use super::parse_luau_tests::{first_of_kind, parse};

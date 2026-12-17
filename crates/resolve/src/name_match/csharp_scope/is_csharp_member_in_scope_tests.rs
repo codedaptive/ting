@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `isCsharpMemberInScope` (`name-matcher.ts:7940-7961`).
 
 use super::is_csharp_member_in_scope::is_csharp_member_in_scope;

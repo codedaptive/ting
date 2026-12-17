@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `strip_wrapping`.
 
 use super::strip_wrapping::strip_wrapping;

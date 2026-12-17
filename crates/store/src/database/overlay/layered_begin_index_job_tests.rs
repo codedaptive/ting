@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayeredStore::begin_index_job`: the overlay is marked, the base is not; a read-only layer is refused.
 
 mod integration {

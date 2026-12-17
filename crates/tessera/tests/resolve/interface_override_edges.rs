@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Store-backed pass coverage (4fdda779, callback-synthesizer.ts:1798-1921).
 
 use crate::interface_fixture::{e, n, run};

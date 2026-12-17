@@ -1,3 +1,4 @@
+// codechi:test zit
 //! C4: with TESSERA_BIN unset, missing, not executable or not a regular file, every verb but db-name and
 //! index-folder answers `tessera: not built` on stderr with exit 3, and db-name still answers `ccting.db`,
 //! index-folder `.ccting`; a built TESSERA_BIN is never run for db-name, which answers `ccting.db` too. These hold on

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_cpp_api_prefix_macros;
 
 fn run(s: &str) -> String {

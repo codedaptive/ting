@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python property decorators.
 
 use super::is_python_property;

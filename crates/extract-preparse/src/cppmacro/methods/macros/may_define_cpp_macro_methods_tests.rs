@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::may_define_cpp_macro_methods;
 
 #[test]

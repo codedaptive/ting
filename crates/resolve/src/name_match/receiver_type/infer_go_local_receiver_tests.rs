@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go receiver's type and what its declaration says (fork name-matcher.ts:23522-23575, then the pattern scan).
 
 use super::go_receiver_fixture::{go_receiver_project, go_ref, RUN_LINE};

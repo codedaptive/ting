@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::match_rust_use_bound_name::match_rust_use_bound_name;
 use super::rust_scoped_key::rust_scoped_key;
 use crate::rust::RustCx;

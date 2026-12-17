@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::file_hashes`: path and hash pairs by path.
 
 mod integration {

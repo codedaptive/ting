@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `REACT_COMPONENT_HOCS`: the React wrappers whose result is itself a component (f2b04c92 tree-sitter.ts:60).
 
 use super::REACT_COMPONENT_HOCS;

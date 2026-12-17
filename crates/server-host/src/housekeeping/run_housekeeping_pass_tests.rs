@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::run_housekeeping_pass;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::shared::test_repo::TempDir;

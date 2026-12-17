@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `SearchWriter::compact`: the delta folded into a new base.
 
 use super::search_writer::SearchWriter;

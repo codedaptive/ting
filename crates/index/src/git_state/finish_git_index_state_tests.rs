@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::Path;
 
 use super::git_state_test_support::git;

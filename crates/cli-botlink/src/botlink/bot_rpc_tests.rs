@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::test_transport::canned;
 use super::{bot_failure, bot_rpc, BotExit, BotOutcome};
 use serde_json::json;

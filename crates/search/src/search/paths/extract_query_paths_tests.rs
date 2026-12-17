@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_query_paths`: the fork's `__tests__/query-paths.test.ts` (resolution and stripping, kebab basenames,
 //! dotless spans decided on disk, line anchors, same-named files narrowed by named symbols).
 

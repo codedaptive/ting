@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Kotlin walker cases from the fork at 4fdda779. They run the whole walker, so they are integration tests.
 
 use super::KotlinExtractor;

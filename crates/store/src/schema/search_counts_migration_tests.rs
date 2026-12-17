@@ -1,3 +1,4 @@
+// codechi:test zut
 use persistence_kit::SchemaOperation;
 use rusqlite::Connection;
 

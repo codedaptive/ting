@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::failing_pool_test_support::{start_failing, start_hooked, Hooks};
 use super::pool_test_support::{db, reference, sequential};
 use ::resolve_base::test_support::TempStore;

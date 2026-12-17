@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore answers immediately after a checkout, including unfinished syncs (spec rules 53, 55 and 56).
 //!
 //! Each row indexes a commit, checks out an older one and calls `explore` on `src/x.rs` (unless it names

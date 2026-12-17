@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `blast` end to end: `BlastTool` over a real git repository and a real index, as the server calls it. Joins
 //! `handle_blast`, tool-support's `changed_files` over `GitVcs` and its store adapter over the index `index_repo`
 //! wrote. The expected texts are the fork's (blast/index.ts `runBlast`, render.ts `textReport`, extension.ts

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `declarator_bound_function` on native JavaScript and Python parses (f2b04c92 tree-sitter.ts:7313-7334, #1669).
 
 use super::declarator_bound_function::declarator_bound_function;

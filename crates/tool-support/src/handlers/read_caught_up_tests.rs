@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{one_state_text, read_caught_up, OneStateAnswer};
 use crate::project::test_project::{file_record, TestProject};
 use ::server_core::protocol::{FreshSync, FreshSyncError};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The output text strips: Tessera's rule 45, 47, 49 and 53 text normalises to the fork's answer, and
 //! nothing else changes.
 use crate::normalise_text::normalise_text;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Source discovery/extract -> index/resolve -> Store: file-path imports target files, not namesakes.
 
 #[rustfmt::skip]

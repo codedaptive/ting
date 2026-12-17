@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `rubyScopeAt` (name-matcher.ts:9029-9039).
 
 use super::ruby_fixture::ruby_project;

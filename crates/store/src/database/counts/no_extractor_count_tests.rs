@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use ::shared::{ExtractionError, FileRecord, Node, Severity};
     use crate::database::test_store::{file, writer};

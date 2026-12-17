@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Flags written as `None` read back as `Some(false)`: a node's `is_exported`, `is_async`, `is_static`,
 //! `is_abstract` (stored 1 or 0 and read `== 1`, the fork's convention) and a file's `generated` (the store always
 //! holds a known value; `FileRecord::generated`'s doc says so).

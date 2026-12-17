@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_member_operator`: `.` or `->` after the receiver, on its line or the next three (fork name-matcher.ts:18145-18153).
 
 use super::cpp_member_operator::cpp_member_operator;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_objc_self_send_target::is_objc_self_send_target;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

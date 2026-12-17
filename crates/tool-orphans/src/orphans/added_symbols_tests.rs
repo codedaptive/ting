@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for added_symbols.
 use super::added_symbols::added_symbols;
 use super::fake_orphans_io_tests::FakeIo;

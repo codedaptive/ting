@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `storage_values`: each storage class becomes the Kit value of the same class.
 
 use persistence_kit::TypedValue;

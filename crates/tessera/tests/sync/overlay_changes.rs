@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `overlay_changes` against a fake VCS: the paths it reports for a diff, the dirty paths and the held set.
 
 use std::cell::RefCell;

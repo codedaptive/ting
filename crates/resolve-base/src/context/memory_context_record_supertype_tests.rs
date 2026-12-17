@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recorded supertype edges read back through the trait.
 
 use super::{MemoryContext, ResolutionContext};

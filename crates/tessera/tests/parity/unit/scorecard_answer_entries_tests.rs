@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::scorecard::{answer_entries, ReturnedEntry};
 
 #[test]

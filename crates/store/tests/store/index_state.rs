@@ -1,3 +1,4 @@
+// codechi:test zit
 //! An index's state over real files (server spec rules 52, 54 and 56): the write count a finished job raises and the
 //! incomplete mark it clears, on an index and on an overlay; and `read_one_state`, which runs a read again while a
 //! write commits on another connection, gives up after `STATE_READ_TRIES` tries, and names the state it read.

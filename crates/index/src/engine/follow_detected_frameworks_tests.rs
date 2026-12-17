@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Contract tests for the framework delta recorded after sync detection.
 
 use super::follow_detected_frameworks::follow_detected_frameworks;

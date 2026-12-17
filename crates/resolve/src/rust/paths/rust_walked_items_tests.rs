@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_walked_items`: the declarations a module path reaches. A path to a module the project holds
 //! gives the items it declares under the last segment (an empty answer when none), and a module the project does not hold
 //! gives no answer at all.

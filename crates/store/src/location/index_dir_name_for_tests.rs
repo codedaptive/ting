@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `index_dir_name_for`: the fork's wsl-shared-index "data directory on a Windows drive" cases, with WSL
 //! decided by the test.
 

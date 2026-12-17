@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The `.csproj` branches of C#'s exact-name filter (bb3151c9) over a real index: the files on disk under a
 //! root, extracted into a temp-folder store and resolved by `resolve_store_references` over a `StoreContext`
 //! (`support::store_index`), whose project root is where the C# rules list `.csproj` and `.props` files. Two types

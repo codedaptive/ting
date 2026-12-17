@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_c_va_arg_type_args;
 
 fn run(s: &str) -> String {

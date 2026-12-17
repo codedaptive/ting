@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::objc_method_name::objc_method_name;
 use super::test_support::{map_all, with_first};
 use ::extract_base::tree_sitter::WalkSource;

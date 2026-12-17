@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_static_project_path;
 
 #[test]

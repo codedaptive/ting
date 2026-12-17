@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::match_enclosing_scope_member::match_enclosing_scope_member;
 use ::resolve_base::{context::MemoryContext, test_support::{node, uref}, types::UnresolvedRef};
 use ::shared::{EdgeKind, Language, Node, NodeKind};

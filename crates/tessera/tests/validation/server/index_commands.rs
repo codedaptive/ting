@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pinned fork init/index path, schema-less repair, and maintenance command contracts.
 
 use crate::process_slot::process_slot;

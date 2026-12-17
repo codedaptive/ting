@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `match_rust_written_receiver_call`: a call on a receiver written in the source (a struct literal, not
 //! a bare lowercase name) is typed from that written receiver. An untyped lowercase root has no written receiver to read, so
 //! the rule is not applicable.

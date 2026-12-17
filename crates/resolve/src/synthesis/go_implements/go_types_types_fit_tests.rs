@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork 4fdda779 callback-synthesizer.ts:1384-1415 (`aliases`, `typeParameters`, `typesFit`).
 
 use super::go_implements_fixture_tests::Go;

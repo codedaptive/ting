@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: the pinned callable rungs (f2b04c92 tree-sitter.ts:1666-1749). A function type is a
 //! method only inside a class-like owner when the method types list it too; a TS/JS bodiless signature outside a type
 //! mints no method; a method type classified as a property walks its value under the property.

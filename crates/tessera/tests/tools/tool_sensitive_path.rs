@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sensitive project paths through the public registry and real-home validator.
 #![cfg(unix)]
 

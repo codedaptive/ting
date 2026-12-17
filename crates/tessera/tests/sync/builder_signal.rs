@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Signal shutdown of the actual builder command.
 //!
 //! Uses `unsafe` 2 times: libc::kill, since std has no API to send SIGTERM to a child.

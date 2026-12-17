@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::erlang_imported_module::erlang_imported_module;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;

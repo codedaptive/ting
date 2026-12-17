@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Object-literal holders in a Vue component's script block and an ArkTS file, through the real index and resolver.
 
 use super::{check, Case};

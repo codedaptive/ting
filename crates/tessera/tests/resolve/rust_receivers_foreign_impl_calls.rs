@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-foreign-impl-calls.test.ts (f2b04c92): a crate can't declare a method on `String`, `Vec`, `Arc` or `NonNull`,
 //! only implement a trait for one, so a call reaches such an impl only as Rust picks it: a std trait the crate implements
 //! for one of its own types (`impl From<Idi> for String`) only when the argument is that type; a crate trait

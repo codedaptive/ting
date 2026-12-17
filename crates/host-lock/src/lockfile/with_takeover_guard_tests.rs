@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::with_takeover_guard;
 use ::shared::test_pids::dead_pid;
 use ::shared::test_repo::TempDir;

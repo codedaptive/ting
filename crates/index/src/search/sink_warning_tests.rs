@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::sink_warning::sink_warning;
 
 #[test]

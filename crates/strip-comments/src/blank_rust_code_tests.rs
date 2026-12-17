@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_rust_code::blank_rust_code;
 
 fn spaces(n: usize) -> String {

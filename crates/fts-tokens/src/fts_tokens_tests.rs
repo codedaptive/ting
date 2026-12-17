@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `fts_tokens`. The SQLite oracle for random text and the code-point sweep is crates/tessera/tests/validation/tools/search_fts5_oracle.rs.
 
 use crate::fts_tokens;

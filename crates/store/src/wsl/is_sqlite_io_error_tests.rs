@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_sqlite_io_error`: the fork's wsl-shared-index `isSqliteIoError` message cases, on Kit errors.
 
 use persistence_kit::StorageError;

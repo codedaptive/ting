@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{append_window_record, WindowRecord, MAINTENANCE_RECORD_FILE};
 use ::shared::test_support::TempDir;
 

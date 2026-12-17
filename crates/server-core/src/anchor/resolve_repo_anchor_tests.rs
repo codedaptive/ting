@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{resolve_repo_anchor, RepoAnchor};
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;

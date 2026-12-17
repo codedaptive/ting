@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_swiftui::resolve_swiftui;
 use ::resolve_base::context::MemoryContext;
 use crate::frameworks::test_support::reference;

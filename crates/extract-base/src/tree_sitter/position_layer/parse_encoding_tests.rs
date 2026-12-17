@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests for the `ParseEncoding` derives: a copy equals its original, and the two encodings differ.
 
 use crate::tree_sitter::ParseEncoding;

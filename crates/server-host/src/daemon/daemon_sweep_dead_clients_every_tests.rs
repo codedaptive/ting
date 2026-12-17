@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test rit
 
 use super::daemon_reap_dead_clients_tests::{client, closed_within, start};
 use ::shared::test_pids::dead_pid;

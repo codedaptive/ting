@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Unread binding lines constrain shared Rust inference without becoming authoritative type evidence.
 
 use super::rust_shared_receiver_call::rust_shared_receiver_call;

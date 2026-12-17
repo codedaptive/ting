@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::run_uninit;
 use crate::index_support::IndexOptions;
 use crate::initialized;

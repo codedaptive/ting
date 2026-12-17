@@ -1,3 +1,4 @@
+// codechi:test rit
 //! objc-member-type-refs.test.ts:144-174 (fork 4fdda779): resolved member references are not explore flow.
 
 use super::indexed_repo::IndexedRepo;

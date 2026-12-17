@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork 4fdda779 callback-synthesizer.ts:1202-1219 (`embeds`, `embedClosure`).
 
 use super::go_implements_fixture_tests::Go;

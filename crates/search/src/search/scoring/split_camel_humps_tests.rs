@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `split_camel_humps`.
 
 use super::split_camel_humps::split_camel_humps;

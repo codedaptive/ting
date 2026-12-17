@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A bare Rust name a `use` binds: the item that `use`'s path names, where the `use` is in scope (a block's own `use`
 //! before its module's, a rename `use crate::util::take as consume`, an enum's variant), and nothing when a local (a
 //! parameter, a `let`) binds the name there (fork `rust-use-call.test.ts`, cases from PR #2308).

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `default_export_binding`: the binding a module's default export is as a whole. Cases from the fork's docstring
 //! (alias-binding.ts) and the default-export fixtures of expo-router, ambient-module-imports and import-default-as.
 

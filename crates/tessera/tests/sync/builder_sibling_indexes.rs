@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `sibling_indexes`: unit cases.
 
 use host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};

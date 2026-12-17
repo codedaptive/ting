@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_xiu_answer::write_xiu_answer;
 use server_core::protocol::{ToolContent, ToolResult};
 use serde_json::Value;

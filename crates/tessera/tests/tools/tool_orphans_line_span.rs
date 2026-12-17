@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::tool_orphans::parse::{parse_rust, LineSpan};
 
 #[test]

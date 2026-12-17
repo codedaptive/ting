@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python attribute-receiver cases 2-6: real index_repo extraction and resolution, then stored call/metadata reads.
 //! The re-export negative preserves the fork's answer; it does not claim the correct Python answer.
 

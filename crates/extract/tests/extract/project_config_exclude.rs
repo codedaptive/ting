@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `ccting.json` `exclude` (the fork's `exclude-config.test.ts`): paths kept out of the index even when git tracks
 //! them. Two layers: the loader, and the scan on the git and filesystem-walk paths, where a tracked folder is the case
 //! `.gitignore` cannot reach.

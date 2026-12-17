@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_declared_fields`: a struct's field types are the text its own declaration writes, with
 //! attributes and visibility removed and its generic parameters kept apart. A marker struct has no fields to read.
 

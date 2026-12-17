@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::moved_files::moved_files;
 use super::revision_moved_tests::FakeVcs;
 use crate::project::test_project::file_record;

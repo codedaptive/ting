@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Symbolic links on both enumeration paths. The walk follows target metadata to distinguish files from folders,
 //! skips links it cannot stat, and visits each real folder once. Source detection and extension tallies use the link
 //! path, not the target's name. Git lists a link under its own name without requiring a stat of the target, so a

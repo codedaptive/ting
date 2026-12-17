@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The candidate sources of `search_nodes` against SQLite itself: the oracle's seeded random corpus written to a real
 //! index and sidecar, and to a real FTS5 table in the same row order (`OracleTable`); for every query, the fork's
 //! FTS query (`ORDER BY bm25 LIMIT max(limit * 5, 100) OFFSET`) and its LIKE query must give the same ids in the same

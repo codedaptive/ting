@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::name_match::ExactNameMemo;
 use super::is_receiver_less_call::is_receiver_less_call;
 use ::resolve_base::context::MemoryContext;

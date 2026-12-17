@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Argument handling before any index is looked for; in `integration`, the answers over real temp indexes as the
 //! server gives them (`serve`).
 

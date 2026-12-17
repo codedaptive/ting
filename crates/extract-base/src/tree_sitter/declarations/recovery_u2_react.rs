@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, React components: the pinned HOC and styled-tag recognition (reactComponentHoc, isTypedStyledTemplate),
 //! the component node with its inline render body (extractReactComponentNode), the wrapper walk for a non-inline
 //! wrapper (walkComponentWrapper, isComponentWrapperCall), and the function-reference capture of a wrapper argument

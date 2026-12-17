@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:266-275: any export_statement ancestor, however deep.
 use super::has_export_ancestor::has_export_ancestor;
 use super::parse_tsjs::{first_of_kind, parse};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The navigation commands through the built binary and a machine server (server spec rule 39): an index file with no
 //! initialized index in it is the server's not-initialized answer in the command's own words, and the commands the
 //! server computes, `impact` included, print its answer.

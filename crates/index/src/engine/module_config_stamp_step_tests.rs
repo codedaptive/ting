@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `module_config_stamp_step`: nothing runs when disabled, a read error stops it, and a snapshot is written
 //! only when it differs from the stored one or none is stored.
 

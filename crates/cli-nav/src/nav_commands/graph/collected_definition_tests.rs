@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CollectedDefinition` as the answers read it: `group` is the definition's overloads, its first the one described
 //! and all of them its roots; `nodes` the results in the order shown; `edges` what the relationships and the edge
 //! lists come from. The default has no group and cannot be shown as a definition. A definition with a group and no

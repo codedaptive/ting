@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `cpp_typed_receiver_method`: a member caller's receiver with the wrong operator falls to the type's last name, a
 //! standard type, a capitalized undeclared one or a class that surely lacks the method has no project method, a class
 //! with an unknown base and two namesake classes with the method decide nothing, an `auto` receiver takes its

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Files filtered out before source detection are not tallied: gitignored or excluded paths and built-in default
 //! folders on both enumeration paths, plus index folders (Ting's `.ccting` and CodeGraph's `.codegraph`), which the
 //! fallback walk never enters. A nested `.gitignore` applies to its folder's subtree, not sibling folders.

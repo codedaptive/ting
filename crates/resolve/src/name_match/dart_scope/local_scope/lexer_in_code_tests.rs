@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Lexer::in_code` advances over code, comments and string openers.
 
 use super::lexer::Lexer;

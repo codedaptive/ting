@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The nearest config below the root that declares aliases; the root's own config is `load_project_aliases`'s.
 
 use serde_json::json;

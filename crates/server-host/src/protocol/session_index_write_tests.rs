@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::session_builder_support_tests::assert_no_data_dir_env;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};

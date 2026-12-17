@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Dart self-reference and chain-link decisions through `resolve_one`.
 
 use super::ReferenceResolver;

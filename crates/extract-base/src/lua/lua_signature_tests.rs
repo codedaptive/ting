@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/lua.ts: getSignature returns the parameters text.
 use super::lua_signature::lua_signature;
 use super::parse_lua_tests::{first_of_kind, parse};

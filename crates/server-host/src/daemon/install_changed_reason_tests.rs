@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{install_changed_reason, InstallStamp};
 use ::shared::test_repo::TempDir;
 #[cfg(unix)]

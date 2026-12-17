@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
     use crate::database::test_store::{edge, file, node, reference, writer};

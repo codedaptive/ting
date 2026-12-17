@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:1024-1028 (`goDeclarationText`).
 
 use super::go_declaration_text::go_declaration_text;

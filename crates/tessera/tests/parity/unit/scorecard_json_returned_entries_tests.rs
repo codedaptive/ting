@@ -1,3 +1,4 @@
+// codechi:test zit
 use serde_json::json;
 use crate::scorecard::json_returned_entries;
 use crate::scorecard::ReturnedEntry;

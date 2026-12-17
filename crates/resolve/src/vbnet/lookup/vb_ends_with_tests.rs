@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::vb_ends_with;
 
 // Fork vbnet-receivers.ts:737-740: `tail` is the end of `full`.

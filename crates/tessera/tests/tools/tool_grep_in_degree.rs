@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::tool_grep::grep::group::in_degree;
 use ::shared::Edge;
 use ::shared::EdgeKind;

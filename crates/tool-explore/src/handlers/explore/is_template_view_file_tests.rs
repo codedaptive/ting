@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_template_view_file;
 
 #[test]

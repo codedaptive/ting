@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `pick`: own file, then the same-stem header, then the most shared leading directories, the first on a tie (fork
 //! `pick`, cpp-supertypes.ts:422-437).
 

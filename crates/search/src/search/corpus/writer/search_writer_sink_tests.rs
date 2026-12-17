@@ -1,3 +1,4 @@
+// codechi:test rit
 //! NOTE #260: the six `SearchSink` calls over a real sidecar, and what a reader then sees.
 
 use super::search_writer::SearchWriter;

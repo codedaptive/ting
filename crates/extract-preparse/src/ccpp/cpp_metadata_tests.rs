@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:535-562 and 2993-3045 at 4fdda779, C++ metadata hooks.
 
 use super::CppExtractor;

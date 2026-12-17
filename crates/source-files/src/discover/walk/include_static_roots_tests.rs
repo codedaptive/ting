@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::include_static_roots;
 
 fn roots(patterns: &[&str]) -> Vec<String> {

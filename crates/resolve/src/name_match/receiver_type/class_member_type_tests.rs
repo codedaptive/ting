@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The type a class declares a member with.
 
 use super::class_member_type::class_member_type;

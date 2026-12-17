@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `remove_database_files`: the main file and both sidecars go; missing files are fine.
 
 use super::remove_database_files;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Supported resolved-edge assertions from fork 4fdda779 vbnet-*.test.ts, through real extraction/index/resolve/store.
 //! Fixtures retain the fork's source text, except the shared-member-refs Weird.vb CRLF fixture, which is omitted, so
 //! its assertions (vbnet-shared-member-refs.test.ts:178,185,187) are not asserted here. Each test asserts only the

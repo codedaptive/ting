@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The `status_calls()` guard serializes tests to avoid competition for sync's measurement capacity.
 //! This checks that another caller can acquire the lock after a panic: `status_calls()` recovers a poisoned lock.
 

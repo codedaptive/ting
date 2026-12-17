@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Shared inference keeps both type and declaration-line evidence within the function's scan window.
 
 use super::infer_local_receiver_evidence::infer_local_receiver_evidence;

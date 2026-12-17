@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::reach_or_start_server;
 use crate::daemon::Daemon;
 use crate::daemon::ServerPaths;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The context command's CLI side: its argument checks, answered before any index is looked for.
 
 use ::cli_support::ASCII_GLYPHS;

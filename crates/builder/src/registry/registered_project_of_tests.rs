@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `registered_project_of`: unit cases.
 
 use super::{record_path, register_project, registered_project_of, RegisterOptions};

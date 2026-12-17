@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use persistence_kit::{Column, StoragePredicate, TypedValue};
     use shared::{ExtractionError, Language, Severity};

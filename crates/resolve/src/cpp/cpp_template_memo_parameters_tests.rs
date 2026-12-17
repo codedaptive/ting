@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CppTemplateMemo::parameters`: a declaration's template parameters, the same as the unmemoized read.
 
 use std::collections::HashSet;

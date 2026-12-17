@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The files declaring an Objective-C class as a call sees them (fork `objcClassFiles`, name-matcher.ts:8589-8616).
 
 use super::objc_class_files::objc_class_files;

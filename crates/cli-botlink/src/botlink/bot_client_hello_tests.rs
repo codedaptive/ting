@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::bot_client_hello;
 use ::cli_support::ServeEnv;
 use ::server_host::daemon::ClientHello;

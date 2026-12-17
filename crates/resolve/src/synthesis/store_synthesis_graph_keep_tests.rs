@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Failed-read defaults and first-error retention (fork 4fdda779, callback-synthesizer.ts).
 
 use std::path::PathBuf;

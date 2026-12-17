@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `window_busy_pause`: doubling waits from 1 ms for the first five BUSY failures, then none.
 
 use std::time::Duration;

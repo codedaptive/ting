@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go `pkg.Member` function value resolves to the exported function in the import's own directory, never one in a
 //! subdirectory or an unexported one (fork `matchMemberFunctionRef`, `src/resolution/name-matcher.ts:296-329`).
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Callback-edge synthesis, the core: the pass driver `synthesize_callback_edges` with synthetic passes defined
 //! here, `write_synthesized_edges`, the store-backed `StoreSynthesisGraph`, and the shared helpers `make_line_at`,
 //! `enclosing_fn`, `is_manual_mock_path` and `is_manual_mock_hidden_from`. Every expected value is read off the fork

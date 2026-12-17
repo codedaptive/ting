@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for appending macro calls and assigning their containing nodes.
 
 use super::append_rust_macro_calls;

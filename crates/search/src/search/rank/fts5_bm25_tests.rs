@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `fts5_bm25`. Expected values worked out by hand from SQLite's formula; the SQLite oracle over a random corpus is
 //! crates/tessera/tests/validation/tools/search_fts5_oracle.rs.
 

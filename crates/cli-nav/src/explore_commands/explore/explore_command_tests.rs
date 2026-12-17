@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The explore command's CLI side: its options and help, all answered before any index is looked for. Its
 //! not-initialized guidance is an integration test in crates/tessera/tests/cli/tool_form_commands.rs, and its routed
 //! answers are the integration tests in crates/tessera/tests/cli/routed_tool_commands.rs and partial_answer_sign.rs.

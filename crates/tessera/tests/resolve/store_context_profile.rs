@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreContext::profile` over a real store: each trait call and the store read behind it counted, a nested call
 //! without time.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `segment_lookup_variants`: the fork's `__tests__/identifier-segments.test.ts` (segmentLookupVariants).
 
 use crate::search::segments::segment_lookup_variants;

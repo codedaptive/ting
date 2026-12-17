@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Build facts remain readable when a stored file record cannot be decoded.
 
 use ::index::{read_index_build_facts, IndexBuildFacts, IndexState, INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY, INDEX_STATE_KEY};

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::name_end::name_end;
 
 fn chars(s: &str) -> Vec<char> {

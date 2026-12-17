@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The prompt hook writes only injected context, never launcher notices or warnings.
 
 use crate::cli_server::{started, Server};

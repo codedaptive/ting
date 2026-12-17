@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A full build rebuilds search alongside resolution and stamps the store content revision.
 
 use std::path::Path;

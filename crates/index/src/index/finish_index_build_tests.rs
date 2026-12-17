@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::finish_index_build::finish_index_build;
 use super::index_test_support::{empty_result, store_in};
 use crate::{

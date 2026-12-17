@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The callees command read in one state of the index: the fork's text, or the not-found line, then
 //! one blank line, the `incomplete-index` completeness line only from an unfinished index, and the
 //! `Index:` lines (SPEC-ting-server rules 53, 54 and 56); `--json` is the fork's object, or for

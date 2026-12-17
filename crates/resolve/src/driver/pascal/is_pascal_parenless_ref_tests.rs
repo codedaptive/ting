@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_pascal_parenless_ref;
 use ::resolve_base::test_support::uref;
 use ::shared::{EdgeKind, Language, ReferenceKind};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The harness's skip path from a sandbox, against the fake adapter (FAKE_SKIP, fixtures/fake_tool.sh). A query the
 //! adapter skips (exit 4) leaves no answer file, and its row (tool, id, the reason from the last stderr line) goes to
 //! `<out>/skipped.tsv` (C3) with the scenarios --only-queries left out. Tessera's index answer is retained.

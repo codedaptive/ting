@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only static-member reference controls (recovery U3): a capitalized receiver of a member value read is a
 //! `references` edge at the receiver's position. Pins are f2b04c92 src/extraction/tree-sitter.ts: extractStaticMemberRef
 //! (6746-6835), pushStaticMemberRef (6837-6845), MEMBER_ACCESS_TYPES and STATIC_MEMBER_LANGS (369-398), the Rust

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::go_types_fixture::go_project;
 use super::{go_alias_target, GoTypeRef};
 use crate::driver::go::GoMemo;

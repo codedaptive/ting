@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Source-bearing tool answers, taken from the served registry, catch up stale files before returning one index state.
 
 use std::path::{Path, PathBuf};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Where a Swift reference to a type lands (fork `swift-type-visibility.test.ts`).
 
 use crate::support::e2e::Graph;

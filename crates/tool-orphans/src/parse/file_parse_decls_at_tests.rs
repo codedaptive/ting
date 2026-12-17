@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::parse::{Decl, FileParse};
 
 fn declaration(row: u32, col: u32, name: &str) -> Decl {

@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{fake_install_system::FakeInstallSystem, harness::Harness, install_location::InstallLocation, json_mcp_entry::NAME, test_support::{read, Fixture}, toml_mcp_entry::ENTRY_PATH};
     use ::server_host::daemon::default_state_dir;

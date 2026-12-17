@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real Dart extraction joined with the public resolver's typed chain-link dispatch.
 //! These are five Dart chain-link cases, not fabricated graphs.
 

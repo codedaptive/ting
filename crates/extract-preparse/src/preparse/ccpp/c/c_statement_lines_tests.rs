@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::super::mask::mask_cpp_code;
 use super::c_statement_lines;
 

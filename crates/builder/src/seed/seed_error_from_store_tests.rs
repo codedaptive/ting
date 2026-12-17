@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::SeedError;
 use std::path::Path;
 use store::location::DATABASE_FILENAME;

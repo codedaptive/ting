@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Longer than its code: the integration case builds a version 4 file by hand and opens it as a reader and as a writer.
 
 use persistence_kit::SchemaOperation;

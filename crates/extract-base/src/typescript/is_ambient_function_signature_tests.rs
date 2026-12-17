@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:145-183: which bodiless function signatures are declarations.
 use super::is_ambient_function_signature::is_ambient_function_signature;
 use super::parse_tsjs::{first_of_kind, parse};

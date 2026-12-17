@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::state_dir_identity;
 use ::shared::test_repo::TempDir;
 

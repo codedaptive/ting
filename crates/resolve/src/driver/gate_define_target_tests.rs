@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::gate_define_target::gate_define_target;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node, uref};

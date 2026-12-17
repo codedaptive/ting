@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::collections::HashMap;
 
 use super::engine_test_support::{built, put};

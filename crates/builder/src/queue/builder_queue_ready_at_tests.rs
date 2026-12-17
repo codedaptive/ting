@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::queue_test_support::open_queue;
 use super::JobKind;
 use ::watch_sync::WatchSyncError;

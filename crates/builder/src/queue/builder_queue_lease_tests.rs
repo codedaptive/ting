@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::queue_test_support::open_queue;
 use super::JobKind;
 

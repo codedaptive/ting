@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The type parameters a Go method repeats in its receiver.
 
 use super::collect_go_receiver::collect_go_receiver;

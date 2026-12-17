@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Array and object creation pinned by fork-extract on Arrays.vb.
 use ::shared::NodeKind;
 use super::vbnet_support::{extract, node};

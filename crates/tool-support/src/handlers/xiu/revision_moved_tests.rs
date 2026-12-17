@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::revision_move::RevisionMove;
 use super::revision_moved::revision_moved;
 use ::ccvcslib::{

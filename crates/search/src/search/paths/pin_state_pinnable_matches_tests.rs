@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `PinState::pinnable_matches`: the per-span budget and narrowing by the symbols a query names.
 
 use super::pin_state_fixture::{paths, pin_state};

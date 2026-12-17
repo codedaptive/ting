@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_iterated_element`: a collection's items, through the std adapters that keep or project them
 //! (`iter`, `enumerate`, `keys`, `values`). A map yields its pairs, a non-collection and an adapter outside the list have
 //! no element.

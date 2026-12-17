@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_pascal_comments;
 
 #[test]

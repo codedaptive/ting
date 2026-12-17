@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Instant;
 
 use super::engine_test_support::{empty_sync_result, hand_store};

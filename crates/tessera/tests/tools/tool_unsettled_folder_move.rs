@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Unsettled reads name a moved folder except while the index is copied in.
 
 use ::index::{index_repo, IndexOptions};

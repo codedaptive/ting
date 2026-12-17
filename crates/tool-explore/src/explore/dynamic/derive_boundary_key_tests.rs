@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn type_keys_and_literal_keys_remain_distinct() {

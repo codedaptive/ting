@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit 1 behaviour 5, the unwrap: a result prints `content[0].text` with one final newline and exits 0; an isError
 //! result prints the same and exits 1; botlink's own failure (exit 1 or 64) or a non-JSON answer exits 2 with a
 //! reason on stderr (tool.sh's call codes).

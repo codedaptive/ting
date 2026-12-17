@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Bare-script detection skips the BOM, whitespace and comments before the first token.
 
 use super::is_bare_script_cfml;

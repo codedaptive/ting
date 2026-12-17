@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A named-folder writer is marked ready only for this process's current lock record.
 
 use repo_state::git::temp_dir;

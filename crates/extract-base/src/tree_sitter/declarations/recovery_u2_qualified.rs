@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, qualified names: a method with a receiver is `Receiver::name` (pinned composeReceiverQualifiedName with
 //! no namespace prefix), and a type whose declaration writes its scope is `Scope::name` (pinned writtenScope). Both are
 //! guards on covered behaviour. The receiver composed with a C++ namespace prefix at its anchor is a RED case.

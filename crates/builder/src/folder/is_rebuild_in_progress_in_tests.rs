@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A named-folder rebuild is in progress only for another live process with a current lock record.
 
 use repo_state::git::temp_dir;

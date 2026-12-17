@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `prompt-hook` when the working directory cannot be read: the arguments are answered first: help prints with 0,
 //! an unknown option or a positional is refused with 1, and no arguments end silently with 0.
 

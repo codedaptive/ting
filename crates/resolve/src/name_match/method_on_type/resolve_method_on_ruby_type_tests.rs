@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Ruby type's own method, else what its class's ancestry answers, read through the memo handed in.
 
 use super::resolve_method_on_ruby_type::resolve_method_on_ruby_type;

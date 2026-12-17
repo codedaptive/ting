@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::{writer_pid_path, WRITER_LOCK_FILE};

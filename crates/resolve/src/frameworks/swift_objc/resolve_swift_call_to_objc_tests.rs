@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `resolve_swift_call_to_objc` (fork `resolveSwiftCallToObjc`, swift-objc.ts 173–201;
 //! swift-objc-bridge-resolver.test.ts 98–146): a Swift call's base name, after any receiver prefix, takes the first
 //! Objective-C candidate, at 0.6 by `framework`.

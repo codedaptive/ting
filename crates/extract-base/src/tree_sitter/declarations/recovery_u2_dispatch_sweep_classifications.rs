@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, dispatch sweep: each classification of a class-type node (f2b04c92 tree-sitter.ts:1684-1702) that
 //! recovery_u2_controls_hooks.rs does not already assert (it asserts `interface` and the `class` default). Each
 //! fixture is the language whose own grammar parses that shape as a class-type node: Swift writes `struct` and `enum`

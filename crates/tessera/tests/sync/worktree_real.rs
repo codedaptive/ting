@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Worktree awareness against real git: the listing with HEADs, common dirs, a borrowed index, a nested clone, and
 //! the nearest indexed sibling by real commit distance.
 

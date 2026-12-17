@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreGraph::take_error`: nothing after clean reads; a recorded error is handed out once.
 
 use ::store::StoreError;

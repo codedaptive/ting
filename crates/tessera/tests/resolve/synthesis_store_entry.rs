@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Callback-edge synthesis: the interface pass's language gate (4fdda779 callback-synthesizer.ts:5377-5381),
 //! and `synthesize_store` on small Swift and Rust projects (`support::synth_index`), which stores the interface
 //! edges and returns their count (4fdda779 callback-synthesizer.ts:5699-5719).

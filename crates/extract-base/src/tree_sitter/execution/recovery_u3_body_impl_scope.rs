@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only native controls for Rust `impl Trait for Type` attribution (recovery U3). Each expectation is the pinned
 //! result from f2b04c92 src/extraction/tree-sitter.ts extractRustImplItem (8208-8245) and findTypeInScope
 //! (8264-8276), with rustImplTypeName (languages/rust.ts 53-71): the implementing type is a struct, union, enum or

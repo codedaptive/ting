@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The two shared Rust patterns keep the fork's pattern order and capitalized-head policy.
 
 use super::rust_receiver_matcher::rust_receiver_matcher;

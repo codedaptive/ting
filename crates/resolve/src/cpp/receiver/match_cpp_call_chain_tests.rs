@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `match_cpp_call_chain`: an inner `Cls::f` call finds its callee by an exact or `::`-suffix qualified name with a
 //! return type; the outer method must be on the class it returns, and a class that surely lacks it gives no edge.
 

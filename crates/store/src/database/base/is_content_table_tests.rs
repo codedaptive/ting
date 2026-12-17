@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_content_table`: the index tables and `files` are content; metadata and other tables are not.
 
 use crate::database::base::is_content_table::is_content_table;

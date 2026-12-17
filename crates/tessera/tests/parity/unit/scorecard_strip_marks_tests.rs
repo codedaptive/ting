@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::scorecard::strip_marks;
 
 #[test]

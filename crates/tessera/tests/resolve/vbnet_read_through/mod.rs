@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Extract/resolve/store integration tests for VB.NET read-through, cases 1–6. Real VB.NET extraction feeds public
 //! indexing/resolution and store; no manufactured nodes. Case 4 has two independent outcomes (seven live tests); the
 //! corpus count (case 7) belongs to validation, not tested here. No timing or accuracy measurement.

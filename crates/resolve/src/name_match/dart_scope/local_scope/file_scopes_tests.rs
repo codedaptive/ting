@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `file_scopes` reads a file's bindings once per memo.
 
 use super::file_scopes::file_scopes;

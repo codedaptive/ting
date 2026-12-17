@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `seen_from`: headers and the site's own files are visible, another source file is not, and a function-local type
 //! only inside its function's lines (fork `seenFrom`, `visibleFrom`, `cppFunctionAround`).
 

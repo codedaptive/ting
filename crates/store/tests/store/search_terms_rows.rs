@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The `search_terms` rows `Store::write_batch` stores, and the document counts read from them, across a batch that
 //! rewrites a node into another file.
 

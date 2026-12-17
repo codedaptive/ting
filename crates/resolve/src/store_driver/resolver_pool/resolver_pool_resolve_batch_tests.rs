@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::failing_pool_test_support::{hold_until_done, start_hooked, Hooks};
 use super::pool_test_support::{db, non_prerequisites, reference, sequential, write_file};
 use super::ChunkOut;

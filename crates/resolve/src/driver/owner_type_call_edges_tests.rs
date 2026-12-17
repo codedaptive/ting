@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::owner_type_call_edges;
 use ::resolve_base::test_support::{context_of, node, uref};
 use ::resolve_base::types::{ResolvedBy, ResolvedRef};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Registration through a real builder holding a seeded worktree.
 
 use std::path::{Path, PathBuf};

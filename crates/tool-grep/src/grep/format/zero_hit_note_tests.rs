@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::format_grep_result_tests::result;
 use super::zero_hit_note::zero_hit_note;
 use ::tool_support::text_search::GrepTruncated;

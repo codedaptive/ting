@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::schema_version`: the version under the store's kit id.
 
 mod integration {

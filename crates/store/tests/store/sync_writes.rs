@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The writes a sync makes, over a real file: a file replaced in one transaction is never seen half-replaced by a
 //! second reader; resolution edges read by target name and turned back into references; parked references
 //! re-opened; a writer with a short busy timeout failing fast with `is_busy` while another connection holds the lock.

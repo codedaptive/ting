@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Object-literal name matching through the real index and resolver.
 
 #[rustfmt::skip]

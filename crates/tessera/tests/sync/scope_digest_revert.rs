@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whole-tree syncs record scope changes and catch-up handles no-row folds.
 
 use std::path::Path;

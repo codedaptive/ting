@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::rendering::explore_render_fixture_tests::{gather, sym};
 use super::*;
 use ::tool_support::project::test_project::TestProject;

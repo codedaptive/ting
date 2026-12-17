@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_ref_offset::rust_ref_offset;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

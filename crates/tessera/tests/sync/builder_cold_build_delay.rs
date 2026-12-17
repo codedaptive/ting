@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CCTING_BUILDER_COLD_BUILD_DELAY_MS` end to end: a real builder process, started by `BuilderClient`
 //! with the knob in its environment, reads it in its cold-build job. Set to an hour, the job parks holding
 //! `rebuild.pid` (mode `cold-build`, the builder's pid) before it completes, as the fork's cold-build.ts:107-117

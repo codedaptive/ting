@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::print_sync_result;
 use ::builder::{BuildAnswer, SyncAnswer};
 use ::cli_support::ASCII_GLYPHS;

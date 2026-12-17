@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::looks_like_project_root;
 use crate::test_dir::TestDir;
 use std::fs;

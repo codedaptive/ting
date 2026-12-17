@@ -1,3 +1,4 @@
+// codechi:test rit
 //! What another file can name at all (fork `isVisibleAcrossFiles`, applied by the driver to the name match's answer):
 //! the fork's minified-call-targets and prod-to-test-suite tests (their TypeScript and JavaScript halves), and a Swift
 //! `private` declaration in another file (fork `PRIVATE_IS_FILE_LOCAL`; cross-file-visibility.test.ts asserts the same

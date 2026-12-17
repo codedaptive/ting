@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A method a supertype declares.
 
 use super::inherited_class_method::inherited_class_method;

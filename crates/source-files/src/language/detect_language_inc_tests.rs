@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork: __tests__/pascal-inc-detection.test.ts at 4fdda779. Where each part of it lives:
 //! - :47-121, the detectLanguage cases: in this file, plus detect_language_tests.rs:100-101 (path-only) and
 //!   :105-111 (ccting.json override).

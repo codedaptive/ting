@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Free format and short sequence-area endings.
 use super::cobol_support::{extract, node};
 use ::shared::NodeKind;

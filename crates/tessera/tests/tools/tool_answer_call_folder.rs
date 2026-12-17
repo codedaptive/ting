@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A tool call opens its root in the call's data folder: a CLI session's named folder, else the server's own.
 
 use std::sync::{Arc, Mutex};

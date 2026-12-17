@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore catches up a moved, missing or empty revision before reading source; an answer that cannot wait ends
 //! with a `Stale:` line for each used file that differs, then `Folder:` (only when the revision moved: a file deleted
 //! from an unmoved folder gets none) and `Index:` (SPEC-codegraph-server rule 55).

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, class expressions: the pinned extractClass gives a `class` expression (not a declaration) its head as
 //! its signature, `class Named extends Base`, and never exports it by its own name (`isExported` is false even under an
 //! export statement). The fixture configures the export ancestor as the metadata hook it needs.

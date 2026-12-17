@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Exact-name matching: the C/C++ macro-call, JS/Go receiver-less, PHP, Lua and Python bare call filters.
 
 use crate::name_match::ExactNameMemo;

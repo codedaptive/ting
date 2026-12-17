@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A seeded worktree always uses the standard ignore file.
 
 use ::builder::seed::seed_from_sibling;

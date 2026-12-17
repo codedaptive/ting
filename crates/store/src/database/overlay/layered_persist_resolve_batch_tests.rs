@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: the batch runs on the overlay handle and on a plain index built beside it and the two are
 //! compared; the rollback case snapshots the overlay's tables around a refused park.
 

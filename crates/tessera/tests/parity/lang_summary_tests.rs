@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The summary line counts passed, failed and skipped separately.
 use crate::lang_outcome::LangOutcome;
 use crate::lang_summary::lang_summary;

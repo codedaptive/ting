@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::answer_key::AnswerKey;
 use crate::compare_answer_dirs::compare_answer_dirs;
 use crate::difference::Difference;

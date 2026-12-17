@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Removal operates only on fresh fixtures and never follows the data-directory symlink.
 
 use super::{index_dir, remove_directory};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Memo keys contain the full path, mtime and size, without holding SQLite handles.
 
 mod integration {

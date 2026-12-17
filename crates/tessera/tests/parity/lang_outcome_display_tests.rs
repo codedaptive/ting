@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A language outcome's report words.
 use crate::lang_outcome::LangOutcome;
 

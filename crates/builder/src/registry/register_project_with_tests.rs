@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Integration test of `register_project_with`: real record, layer and index files, and the real drop.
 
 use super::root_string::root_string;

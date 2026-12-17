@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `<cfinterface>`: an exported interface named like a component, its extends list and its methods.
 
 mod integration {

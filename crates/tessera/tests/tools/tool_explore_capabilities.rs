@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore's two texts name `node` only when the session's own allowlist lists it. The dynamic-boundary hint
 //! and the trimmed-section note both ask `session.allowlist.is_listed("node")`. The trusted context arrives
 //! through the registered `Tool::call_in_session`; wire keys cannot alter either text. Explore records its answer

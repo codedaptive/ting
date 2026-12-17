@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_cpp_inline_macros;
 
 fn run(s: &str) -> String {

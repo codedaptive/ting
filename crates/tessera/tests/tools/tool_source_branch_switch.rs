@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Symbol and node answers after a checkout (server spec rules 53 and 55): the answers that show source, a miss, a
 //! file the index does not hold and a layer's catch-up guidance name the folder's revision; a node answer without
 //! source (`symbolsOnly`, no `includeCode`) names none, and no catch-up is made for the revision.

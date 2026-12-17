@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `strip_jsonc`: comments and trailing commas go, strings stay intact.
 
 use super::strip_jsonc::strip_jsonc;

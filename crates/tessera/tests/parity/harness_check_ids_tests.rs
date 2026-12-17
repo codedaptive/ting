@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Each drive script starts its Rust step as its own ccjin check (jin.toml), so the step leaves a receipt:
 //! run-harness.sh runs tessera-parity-normalise, compare.sh tessera-parity-compare, judge-scenarios.sh
 //! tessera-parity-scenarios, lang-harness.sh tessera-parity-lang, scorecard-harness.sh tessera-parity-score, and each

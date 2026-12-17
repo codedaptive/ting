@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `dir_of` cuts at the last slash.
 
 use super::dir_of::dir_of;

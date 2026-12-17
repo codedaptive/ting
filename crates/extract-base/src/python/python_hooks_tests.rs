@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/python.ts:29-52: the docstring hook reads the module's docstring.
 use super::parse_python_tests::parse;
 use super::PythonExtractor;

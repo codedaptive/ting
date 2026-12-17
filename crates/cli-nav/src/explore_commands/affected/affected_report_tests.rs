@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The affected command's no-files notice and `--filter` compile, both reached before the project is opened, and its
 //! answer read in one state of an index.
 

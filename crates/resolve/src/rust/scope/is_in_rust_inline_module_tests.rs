@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_in_rust_inline_module::is_in_rust_inline_module;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::RustCx;

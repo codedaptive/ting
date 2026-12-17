@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `kit_wal_bytes`: the WAL's length from the Kit's frame count and page size, a 32-byte header plus `page_size + 24`
 //! bytes per frame; zero when the Kit reports no frames or either value is missing.
 

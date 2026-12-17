@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `run_cold_build` hands the shared build the program's version control, driven through `job_with`
 //! (cold_build_job.rs) over a real repository and rebuild lock.
 

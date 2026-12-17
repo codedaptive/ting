@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{list_git_worktrees, GitWorktreeEntry};
 use crate::git::temp_dir;
 use crate::git::fake_vcs::{sibling, FakeVcs};

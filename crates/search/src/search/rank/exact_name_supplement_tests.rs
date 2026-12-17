@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `exact_name_supplement`: exact names always among the candidates.
 
 use super::candidate::Candidate;

@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use ::index::{read_index_status_facts, FrameworkChanges, IndexState, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
         RESOLVER_FRAMEWORKS_AT_INDEX_KEY};

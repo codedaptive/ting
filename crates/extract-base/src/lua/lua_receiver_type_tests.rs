@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/lua.ts: getReceiverType.
 use super::lua_receiver_type::lua_receiver_type;
 use super::parse_lua_tests::{first_of_kind, parse};

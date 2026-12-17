@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::match_go122_method_pattern::match_go122_method_pattern;
 
 // Fork go.ts:175-178.

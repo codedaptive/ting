@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Swift extension merge order and per-run memo scope (4fdda779, callback-synthesizer.ts:1744-1776).
 
 use super::interface_base_methods::interface_base_methods;

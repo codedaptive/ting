@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 #[test]
 fn scope_is_only_a_public_override_not_a_session_identity() {

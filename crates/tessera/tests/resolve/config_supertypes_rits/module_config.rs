@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Cold index -> resolve-base config snapshot -> real sync -> Store, cases 1 and 3–5.
 
 use std::collections::BTreeMap;

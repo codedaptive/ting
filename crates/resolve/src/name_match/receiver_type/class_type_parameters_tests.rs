@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The type parameters a class head declares.
 
 use super::class_type_parameters::class_type_parameters;

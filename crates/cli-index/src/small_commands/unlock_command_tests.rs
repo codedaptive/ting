@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::unlock_command::unlock_command;
     use crate::initialized;

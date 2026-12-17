@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{cpp_code_scan, cpp_macro_directives};
 use ::source_files::js::js_view;
 

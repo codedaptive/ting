@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `load_scan_config`: one validated view of the four settings discovery reads (`include`, `exclude`, `includeIgnored`,
 //! `extensions`), from one read of the file.
 

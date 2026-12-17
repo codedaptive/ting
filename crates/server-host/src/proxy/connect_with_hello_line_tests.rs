@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test rit
 
 use super::{connect_with_hello_line, ServerConnect};
 use ::shared::test_repo::TempDir;

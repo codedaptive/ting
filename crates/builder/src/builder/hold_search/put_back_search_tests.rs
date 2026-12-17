@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::builder_test_support::{idle_shared, repo};
 use super::super::hold::Hold;
 use super::put_back_search::put_back_search;

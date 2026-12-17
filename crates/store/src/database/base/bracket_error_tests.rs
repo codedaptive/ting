@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `bracket_error`: a backend error naming the bracket and the reason.
 
 use persistence_kit::StorageError;

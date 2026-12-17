@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{grep_command::grep_command, grep_usage::grep_usage};
 use cli_support::ASCII_GLYPHS;
 use std::path::Path;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::read_rust_scopes::read_rust_scopes;
 use super::rust_binding_at::rust_binding_at;
 use super::rust_binding_kind::RustBindingKind;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Explore's text for dynamic dispatch and for names the index does not have. The dynamic-boundary hint names
 //! `explore`; it names `node` only when the session's own allowlist lists it
 //! (`tool_explore_capabilities`). A forged wire tool list changes nothing.

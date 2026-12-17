@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The ivars a `@synthesize` line backs its properties with (fork name-matcher.ts:8570-8574).
 
 use super::objc_synthesized::objc_synthesized;

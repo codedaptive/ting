@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for conforming_types.
 use super::conforming_types::conforming_types;
 use super::fake_orphans_io_tests::FakeIo;

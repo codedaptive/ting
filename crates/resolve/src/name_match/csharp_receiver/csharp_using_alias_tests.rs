@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A C# file's `using` aliases. Expected values from fork name-matcher.ts:6932-6949.
 
 use crate::name_match::ExactNameMemo;

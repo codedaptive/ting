@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::open_reader`: no file is no index; NOTADB or a missing store version yields version 0;
 //! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens; an
 //! overlay at another schema version still needs its base.

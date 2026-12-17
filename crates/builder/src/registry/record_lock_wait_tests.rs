@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `LOCK_WAIT`.
 
 use super::record_lock_wait::LOCK_WAIT;

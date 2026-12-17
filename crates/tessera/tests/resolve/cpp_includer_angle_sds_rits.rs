@@ -1,3 +1,4 @@
+// codechi:test rit
 //! source-files/extract -> index/resolve -> Store: angle includes scope an sds rename to its includer.
 
 #[rustfmt::skip]

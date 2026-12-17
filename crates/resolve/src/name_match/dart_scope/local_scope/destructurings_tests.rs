@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `destructurings` finds the destructuring declarations.
 
 use super::destructurings::destructurings;

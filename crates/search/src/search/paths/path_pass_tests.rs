@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `path_pass`: slashed paths and dotted basenames.
 
 use super::path_pass::path_pass;

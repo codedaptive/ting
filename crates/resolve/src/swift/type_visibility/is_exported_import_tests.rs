@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_exported_import::is_exported_import;
 use ::resolve_base::test_support::node;
 use ::shared::Language;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_python_imported_project_module;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

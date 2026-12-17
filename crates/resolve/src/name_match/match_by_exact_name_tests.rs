@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Exact-name matching: eligibility filters, the single-candidate confidences, ranking and the ceiling.
 
 use crate::name_match::ExactNameMemo;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of `valid_records_by_root`: which record texts it keeps, and their order, without the disk.
 
 use super::valid_records_by_root::valid_records_by_root;

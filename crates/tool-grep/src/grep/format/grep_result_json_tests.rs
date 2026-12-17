@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::format_grep_result_tests::{group, result};
 use super::grep_result_json::grep_result_json;
 use crate::grep::result::GrepGroup;

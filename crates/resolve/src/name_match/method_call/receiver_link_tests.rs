@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The link a dotted receiver is named after.
 
 use super::receiver_link::receiver_link;

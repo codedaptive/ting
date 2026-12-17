@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `SqlValue`: the four storage classes compare by class and value.
 
 use super::SqlValue;

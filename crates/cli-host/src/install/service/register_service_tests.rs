@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::super::{
         fake_install_system::FakeInstallSystem, file_has_digest::file_has_digest, install_manifest::InstallManifest, item_kind::ItemKind,

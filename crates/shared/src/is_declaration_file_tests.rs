@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_declaration_file`: the fork's `/\.d\.[cm]?ts$/i`.
 
 use super::is_declaration_file;

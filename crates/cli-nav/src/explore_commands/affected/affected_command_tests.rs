@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The affected command's CLI side: its help, answered before any index is looked for.
 
 use ::cli_support::ASCII_GLYPHS;

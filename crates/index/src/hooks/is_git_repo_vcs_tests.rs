@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 
 use super::is_git_repo_vcs;

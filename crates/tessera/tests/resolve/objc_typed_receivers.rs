@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Objective-C typed message receivers, with the fork extractor's nodes supplied by hand.
 
 mod integration {

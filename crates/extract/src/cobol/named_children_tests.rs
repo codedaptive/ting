@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::named_children;
 use super::test_support::{with_first, PROGRAM};
 

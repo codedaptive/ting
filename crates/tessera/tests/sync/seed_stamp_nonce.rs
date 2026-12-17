@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A stamped seed nonce and the copied-in mark reach the main database file alone, through the stamp's checkpoint.
 
 use ::builder::seed::stamp_seed_nonce;

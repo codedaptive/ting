@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Through-name selection has a nonempty first-dot prefix, both endpoint joins, and SQL TEXT matching.
 
 mod integration {

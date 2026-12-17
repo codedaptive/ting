@@ -1,3 +1,4 @@
+// codechi:test rit
 //! C include references through the driver's import strategy.
 
 use super::JsImportResolver;

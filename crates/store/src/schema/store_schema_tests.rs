@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `store_schema`: every column is Int or Text, and every index names columns its table has.
 //! Longer than its code: the tests walk every declared table, column, index and migration step.
 

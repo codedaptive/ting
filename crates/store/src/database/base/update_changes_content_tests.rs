@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `update_changes_content`: a `files` update counts only outside the stat columns; index tables always count;
 //! metadata never does.
 

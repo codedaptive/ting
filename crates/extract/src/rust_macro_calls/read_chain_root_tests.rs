@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `read_chain_root`.
 
 use super::{group_rust_tokens, lex_rust_tokens, read_chain_root, CallReceiver};

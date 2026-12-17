@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `settle_project_if_unchanged`: real record and layer files in a temp dir.
 
 use super::root_string::root_string;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The root a Rust path's `crate::` names, as the manifest says: a `[[bin]]` or `[lib]` with a `path` of its own
 //! (ripgrep's `crates/core/main.rs`), and a package whose `name` its manifest writes after an array (fork
 //! `rust-crate-roots.test.ts`).

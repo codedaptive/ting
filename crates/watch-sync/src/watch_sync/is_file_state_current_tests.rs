@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pins the fork's Windows metadata guard on any host: it is a pure function of the stat and the record.
 
 use super::is_file_state_current;

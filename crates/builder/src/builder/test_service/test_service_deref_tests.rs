@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::Path;
 
 use super::super::builder_test_support::service;

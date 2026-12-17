@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Batched edges retain their read order within each requested near end.
 
 use ::shared::Edge;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::read_rust_scopes::read_rust_scopes;
 
 #[test]

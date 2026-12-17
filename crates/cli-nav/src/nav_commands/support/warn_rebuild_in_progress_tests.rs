@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The rebuild warning (`codegraph.ts:393-398`): written on stderr only while another live process holds the
 //! rebuild lock over a finished index in the data folder asked about, its glyph alone painted.
 #![cfg(unix)]

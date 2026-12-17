@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_memo::SwiftMemo;
 use super::swift_unresolved_type_member_edges::swift_unresolved_type_member_edges;
 use crate::test_support::node_at;

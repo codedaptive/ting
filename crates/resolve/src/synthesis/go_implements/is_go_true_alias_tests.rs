@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork 4fdda779 callback-synthesizer.ts:1038-1041 (`isGoTrueAlias`).
 
 use super::is_go_true_alias;

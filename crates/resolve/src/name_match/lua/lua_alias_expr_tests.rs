@@ -1,3 +1,4 @@
+// codechi:test rit
 //! What a Lua alias's right-hand side names. Expected values from fork name-matcher.ts:2510-2611.
 
 use super::lua_alias_expr::lua_alias_expr;

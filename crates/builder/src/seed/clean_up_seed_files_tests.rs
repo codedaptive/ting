@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `clean_up_seed_files`: unit cases.
 
 use std::path::Path;

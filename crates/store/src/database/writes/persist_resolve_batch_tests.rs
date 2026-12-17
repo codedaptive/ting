@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::persist_resolve_batch`: edges, deletions and parkings land in one transaction, as the three calls do in sequence.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `<program> botlink` as a cloud agent runs it: the real binary, one process per operation, against a
 //! real machine server. The server runs in this test process with the fake `explore` tool
 //! (so an answer needs no index), in a state dir of the test's own, so the machine's own server is never

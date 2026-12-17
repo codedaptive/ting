@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does. A left-over incomplete mark and `index_state` "indexing" end complete.
 
 use ::builder::seed::seed_from_sibling;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `seed_error_display`: unit cases.
 
 use super::SeedError;

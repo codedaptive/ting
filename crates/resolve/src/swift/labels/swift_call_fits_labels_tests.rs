@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::swift_call_fits_labels::swift_call_fits_labels;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;

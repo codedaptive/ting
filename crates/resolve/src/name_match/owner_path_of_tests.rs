@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The owner path of a declaration and its match against a written supertype qualifier (fork
 //! `f2b04c92:src/resolution/name-matcher.ts` 29368–29396). Package clauses and qualified owners form the path,
 //! with repeated package owners dropped; exactly one matching candidate answers at 0.8, `qualified-name`.

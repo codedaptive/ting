@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `lock_path_in` for a named folder: a real temp root, since the path is of the canonical root.
 
 use repo_state::git::temp_dir;

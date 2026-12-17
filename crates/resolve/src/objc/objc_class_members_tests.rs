@@ -1,3 +1,4 @@
+// codechi:test zut
 //! What one file declares of an Objective-C class starts empty.
 
 use super::objc_class_members::ObjcClassMembers;

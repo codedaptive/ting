@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Function members a JS file assigns through a prototype.
 
 use super::js_file_assigns_member::js_file_assigns_member;

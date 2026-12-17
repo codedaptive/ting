@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `passes_name_filters`.
 
 use crate::search::query::passes_name_filters;

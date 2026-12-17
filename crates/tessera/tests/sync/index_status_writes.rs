@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Store-backed coverage of the index and sync status writers.
 
 use std::path::Path;

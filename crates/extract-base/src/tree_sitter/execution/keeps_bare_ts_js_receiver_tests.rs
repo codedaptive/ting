@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `keeps_bare_ts_js_receiver` (f2b04c92 tree-sitter.ts:739-759, keepsBareTsJsReceiver 749) on
 //! native TypeScript parses.
 

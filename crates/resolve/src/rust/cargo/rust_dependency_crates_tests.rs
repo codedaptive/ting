@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_crate_graph_of_tests::workspace;
 use super::rust_dependency_crates::rust_dependency_crates;
 use super::rust_project_crates_tests::lib_name_workspace;

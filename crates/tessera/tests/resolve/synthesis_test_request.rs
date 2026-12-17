@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Spring test requests through store synthesis (fork 4fdda779 tier-synthesizer.ts:912-1218,
 //! callback-synthesizer.ts:5365). Fixtures are reduced from spring-petclinic's OwnerController and tests.
 

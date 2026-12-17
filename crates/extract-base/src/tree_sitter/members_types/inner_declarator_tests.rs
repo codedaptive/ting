@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779: src/extraction/languages/c-cpp.ts:63-66.
 use super::inner_declarator::inner_declarator;
 use super::sibling_test_support::{find, with_syntax};

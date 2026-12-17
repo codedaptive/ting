@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::judge_scenario::judge_scenario;
 use crate::verdict_judgement::VerdictJudgement::{Different, Equal, Missing, NotRun};
 

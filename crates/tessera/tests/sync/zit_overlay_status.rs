@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Status over a read-only overlay compared with a cold index of the same worktree.
 
 use std::path::Path;

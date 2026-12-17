@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Longer than its code: its fixture writes a base and an overlay holding in-place copies and a replaced node, by store
 //! writes and a few raw rows.
 

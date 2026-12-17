@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `PathRelevanceQuery::score`.
 
 use crate::search::scoring::PathRelevanceQuery;

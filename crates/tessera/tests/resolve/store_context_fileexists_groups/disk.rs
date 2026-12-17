@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Groups 8-11: root-relative disk reads, lexical guards, unguarded reads and root identity.
 
 use super::indexed;

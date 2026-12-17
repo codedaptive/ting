@@ -1,3 +1,4 @@
+// codechi:test rit
 //! More of the Rust framework resolver (fork `src/resolution/frameworks/rust.ts`) beside `frameworks_rust`: the Actix and
 //! Rocket attribute routes (`#[get("/x")]` and the `fn` after it, lines 118–157), every static field of a route node and
 //! of its reference, the extraction's `.rs` guard (line 105), the module branch's node preference and the workspace

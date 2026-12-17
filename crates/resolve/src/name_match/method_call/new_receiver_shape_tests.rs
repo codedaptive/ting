@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::new_receiver_shape::new_receiver_shape;
 
 // Fork name-matcher.ts:31160-31165: namespace constructor and method names are captured.

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Empty files and SQLite files whose store version reads as 0 are classified as schemaless.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Associated factory chains validate their returned type, retaining the reference's identity.
 
 use super::match_scoped_call_chain::match_scoped_call_chain;

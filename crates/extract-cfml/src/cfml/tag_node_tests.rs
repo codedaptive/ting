@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tag nodes span their tag, in the file's language, with collision-safe ids.
 
 use super::test_support::with_first;

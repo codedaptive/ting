@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `dispatch_declaration`: the main visitor's declaration ladder in source priority (f2b04c92 tree-sitter.ts:
 //! 1579-2034): the C/C++ rungs before the ladder, the member and Swift property rungs, and the expression rungs.
 //! Fixtures parse cleanly as their own grammar.

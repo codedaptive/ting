@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::program_help;
 use shared::PROGRAM_NAME;
 

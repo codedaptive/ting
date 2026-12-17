@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A barrel's own `export { A, B as C } from './x'` links each name to what its module exports under it.
 
 use serde_json::json;

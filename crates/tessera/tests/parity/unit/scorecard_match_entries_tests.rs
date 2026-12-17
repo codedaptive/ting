@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::scorecard::EntryMatch;
 use crate::scorecard::EntryTally;
 use crate::scorecard::LabelRow;

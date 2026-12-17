@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::done::RuleOutcome::{self, Fail, NotRun, Pass};
 use crate::done::uncertainty::judge_confidence_doc;
 

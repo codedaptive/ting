@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `rust_trait_in_scope`: a project trait's impl is callable where the trait is imported (or in its
 //! own file). With no qualifying glob, a trait the call's file neither imports nor declares is out of scope;
 //! an import under another name still makes the trait's methods callable. A `super` glob also covers trait files in

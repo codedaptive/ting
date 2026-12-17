@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's `extraction.test.ts` "Astro Extraction" and the Astro case of `sfc-component-owns-script.test.ts`.
 
 use super::extract_astro;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::{Duration, UNIX_EPOCH};
 
 use ::source_files::hash_content;

@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use crate::database::segment_vocab::test_vocab::{expected, rows, sample_nodes};
     use crate::database::test_store::writer;

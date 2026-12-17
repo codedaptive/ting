@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::nodes_by_name`: exact and case-sensitive, ordered by file.
 
 mod integration {

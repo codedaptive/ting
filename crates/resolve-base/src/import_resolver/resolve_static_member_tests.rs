@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_static_member`: `Container.member` on a named class import.
 
 use super::resolve_static_member::resolve_static_member;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_client_test_support::answering;
 use ::builder::{PathsSync, RefusalReason, RefusedPath};
 use ::watch_sync::WatchSyncError;

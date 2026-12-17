@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Kinds whose members a receiver can be.
 
 use super::is_member_class_kind::is_member_class_kind;

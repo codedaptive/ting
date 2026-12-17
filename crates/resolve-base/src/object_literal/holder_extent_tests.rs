@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `holder_extent`: a holder's own columns, comments blanked, and string contents blanked in its code.
 
 use super::holder_extent::holder_extent;

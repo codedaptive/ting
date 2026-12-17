@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `esm_default_export`, `unstated_default_guess` and `has_esm_default_export`.
 
 use super::esm_default_export::esm_default_export;

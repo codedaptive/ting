@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Every Tessera child the adapter starts carries CCTING_BUILDER_EXIT_GRACE_MS=0. The builder reads it once at
 //! its start (crates/builder-process/src/builder_process/builder_process_options_new.rs:73) and inherits the env of
 //! the call that started the server, so a grace set only on `stop` would come too late: a `cli status` call and stop's

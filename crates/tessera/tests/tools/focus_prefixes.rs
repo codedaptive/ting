@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Session focus mapping over real repositories and indexes.
 use std::path::Path;
 use std::process::Command;

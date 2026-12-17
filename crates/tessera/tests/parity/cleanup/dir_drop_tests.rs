@@ -1,3 +1,4 @@
+// codechi:test zit
 //! With no registered processes, TestDir removes its folder on normal drop and unwind without following links inside it.
 //! These assertions cover removal and preservation of a linked target outside the owned folder;
 //! guard_regressions.rs covers process exit proof and retention when a stop is unproved.

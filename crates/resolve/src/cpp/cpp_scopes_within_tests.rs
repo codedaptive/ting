@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `cpp_scopes_within`: innermost first, ending with the global scope (fork `scopesWithin`).
 
 use super::cpp_scopes_within::cpp_scopes_within;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::support::{git, temp_tree};
 
 #[test]

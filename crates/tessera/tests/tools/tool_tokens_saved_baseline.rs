@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The credited file list follows the files shown in the answer.
 use std::any::Any;
 use std::sync::Mutex;

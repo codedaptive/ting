@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U2, lifecycle: the pinned file docstring is attached only when truthy; a re-export's import node is not a
 //! symbol for the parse-warning count; the re-export as-written verdict is asked only for a changed source and at most
 //! once per file; a CommonJS require is a file imports reference after the walk. Guards are on covered behaviour.

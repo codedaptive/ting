@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Real extract/resolve/Store configuration reuse, sync refresh, and cold JSX synthesis.
 //! Counts are context-read outcomes, never timing measures.
 

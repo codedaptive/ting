@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_variant_in_scope::rust_variant_in_scope;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

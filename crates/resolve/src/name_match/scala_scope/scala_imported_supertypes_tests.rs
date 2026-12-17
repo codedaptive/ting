@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork `name-matcher.ts:7880-7898`: supertypes of imported objects and of the file's package objects.
 
 use crate::name_match::ExactNameMemo;

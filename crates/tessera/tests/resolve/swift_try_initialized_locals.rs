@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A Swift local initialized through `try`, `try!`, `try?` or `await`, or with a generic type's constructor, has that
 //! type: a call on it is a method of the type constructed (fork `swift-try-initialized-locals.test.ts`). Every target
 //! has a namesake declared before it on another type, and no local is named like its type, so neither a first-declared

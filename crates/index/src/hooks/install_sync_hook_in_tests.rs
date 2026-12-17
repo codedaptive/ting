@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `install_sync_hook_in`: all are integration tests in `mod integration`. Every case but the two that stop
 //! before any write (no hooks directory, line break in the path) writes real hook files under a temp folder. The
 //! case that replaces a rootless block of its own tree builds its expected block from the `hooks`-private

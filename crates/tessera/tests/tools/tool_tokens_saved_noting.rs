@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Files noted by one-state answers over a real index.
 
 use std::cell::{Cell, RefCell};

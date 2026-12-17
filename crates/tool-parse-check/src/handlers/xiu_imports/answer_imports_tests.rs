@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `on_disk` keys a file by its path under the root whether the root is given through a symlink or as its real
 //! folder: the symlinked root is the macOS form of the Windows verbatim-root mismatch.
 

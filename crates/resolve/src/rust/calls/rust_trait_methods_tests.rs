@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_trait_methods`: a trait's own declaration of a method, else the same found through its
 //! supertraits (the header's `: Base` read at the trait's line), walked at most four hops. A method none of them declares is
 //! not found.

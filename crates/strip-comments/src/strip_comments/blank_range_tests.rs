@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Blanking a range keeps newlines.
 
 use super::blank_range::blank_range;

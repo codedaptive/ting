@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::panic::catch_unwind;
 
 use crate::done::fail_judged;

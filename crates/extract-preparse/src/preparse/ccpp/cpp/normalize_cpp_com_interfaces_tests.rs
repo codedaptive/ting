@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::normalize_cpp_com_interfaces;
 
 fn run(s: &str) -> String {

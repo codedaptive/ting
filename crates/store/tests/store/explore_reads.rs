@@ -1,3 +1,4 @@
+// codechi:test zit
 //! SQLite is a test oracle only: LIKE/length/scan-order parity, all-edge aggregation and legacy schema fallback.
 
 use crate::rows::{call, file, node};

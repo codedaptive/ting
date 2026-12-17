@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GraphQueryManager::find_circular_dependencies` over a real index: each test writes a small project, indexes it
 //! with sync's `index_repo` (extract's extraction, resolve's resolution, the store lane's real database, through
 //! `indexed_repo`), opens it as the tools do and asks the graph for its groups of mutually importing files. Each is

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-module-path-call.test.ts: module-path calls and imports walk modules, not methods/local functions;
 //! inline modules, public reexports, macro reexports, and standard-library module shadows keep their own identities.
 

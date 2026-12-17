@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The Cargo workspace crate map shared by Rust scope and framework resolution (fork `cargo-workspace.ts` at 4fdda779): member
 //! globs matched by a subset of picomatch with `dot: false` and expanded by a 5-level depth-first walk, dot directories and the
 //! `target`, `node_modules`, `.git`, `dist` and `build` folders never walked, members de-duplicated after matching,

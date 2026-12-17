@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_line_path::rust_line_path;
 
 fn path(line: &str, name: &str) -> Option<(Vec<String>, String)> {

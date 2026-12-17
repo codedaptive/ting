@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_chained_call_by_name`: a call at the end of a written chain is looked up by its bare name, and
 //! the chain's links are kept for the receiver rules. Only a call reference qualifies, and a single field link on `self` is
 //! left to the self-field rule.

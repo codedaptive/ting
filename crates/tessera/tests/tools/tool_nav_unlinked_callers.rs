@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `callers` over references the resolver could not link: a small Rust crate in the shape of ripgrep's
 //! globset (`use self::Strategy::*;` and match arms `Literal(ref s) => s.is_match(x)`), indexed by sync's
 //! `index_repo`. Its `s.is_match` calls end as failed references, so the callers answer names them in a note; a

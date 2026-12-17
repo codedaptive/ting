@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 
 fn remove_reader_path(t: &TempStore) {

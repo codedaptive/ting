@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `like_gate_rejects`: the fork's LIKE gate (queries.ts:2234-2240): an ASCII letters-and-digits text in no
 //! lowercased name and no `[a-z0-9]` run of a qualified name can match nothing.
 

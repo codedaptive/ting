@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::served::{read_commands, CommandClass, CommandRow};
 
 fn row(id: &str, word: &str, class: CommandClass, args: &[&str], stdin: Option<&str>, expect: Option<&str>,

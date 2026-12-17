@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `TopLevelSignatureReads for Store`: the fork's "a sync links what a fresh index does" cases
 //! (`__tests__/const-alias-flow.test.ts`), each as the index stands after its sync, asked what the sync asks.
 

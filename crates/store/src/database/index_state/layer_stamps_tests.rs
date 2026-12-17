@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayerStamps for Store`: one entry from the store's own rows; a write handle's stack, top first.
 
 mod integration {

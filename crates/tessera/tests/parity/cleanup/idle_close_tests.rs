@@ -1,3 +1,4 @@
+// codechi:test zit
 //! scenarios/idle-close.sh against the fake adapter: it runs with PARITY_IDLE_MS=20000, and a database counts as closed
 //! only when neither the server nor the builder (`open-dbs builder`) holds it. A `date` stand-in on PATH moves the
 //! clock 100 s on each `date +%s`, so every `wait_until` makes one probe and its bound passes without a real wait.

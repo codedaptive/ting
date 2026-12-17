@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::render_not_initialized::render_not_initialized;
 use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
 use shared::PROGRAM_NAME;

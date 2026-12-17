@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::superclasses_of::superclasses_of;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::{context::MemoryContext, test_support::node};

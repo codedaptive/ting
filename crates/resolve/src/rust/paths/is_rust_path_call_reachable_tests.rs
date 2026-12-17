@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `is_rust_path_call_reachable`: a path call through a project type reaches the project's impls, and a
 //! path through a dependency's type (`use serde_json::Value as J`) reaches only impls for that type or its trait, never a
 //! project impl written for another type.

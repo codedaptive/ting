@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-crate-path-calls.test.ts, free-function cases: crate-root/reexport/module paths, package/lib names,
 //! dependency bounds, bin targets, std module negatives, and the own-crate control. Type/trait methods, local type
 //! identity, reference impls, leading-:: type calls and the fork's order-kit known limit are path-call guards in

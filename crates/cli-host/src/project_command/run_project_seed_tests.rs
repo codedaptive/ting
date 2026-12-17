@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::run_project_seed::run_project_seed;
 use ::cli_support::ASCII_GLYPHS;
 use std::path::Path;

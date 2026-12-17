@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The synthesis gate a sync uses, on a real store (`support::synth_index`): `refresh_synthesis` runs only while
 //! `SYNTHESIS_PENDING_KEY` is `"1"` and then sets `"0"`; `synthesis_due` is the key or any pending reference;
 //! `file_opens_synthesis` is a synthesized edge touching the file, the file read by the last run, or new content

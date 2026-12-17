@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Dotted Java and Kotlin references through an imported type (fork `resolveJavaImportedReference`,
 //! import-resolver.ts:4113-4172). The nested-type path is tested in `import_strategy_impl_tests.rs`.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Typed-receiver contract, added beyond the fork (no fork case): the graph stores Rust columns as UTF-16, and the
 //! typed-receiver readers convert to UTF-8 only on the original, unblanked text. Non-ASCII text on the same line
 //! before a typed local's declaration or its call must not move the receiver's type or the call's target. Regression:

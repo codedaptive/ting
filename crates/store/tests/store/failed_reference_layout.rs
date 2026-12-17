@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Version-seven failed references survive the index migration and remain writable.
 
 use std::path::Path;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `fresh: true` through a served tool in a session: the registered `files` tool, a real index
 //! (`IndexedRepo`) and a `FreshSync` lent through `SessionCall::with_fresh_sync` that really syncs the root with
 //! `sync_repo`. The wait runs before the answer, so the answer lists the file the sync added and ends

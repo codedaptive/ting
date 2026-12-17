@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `QUERY_OPTIONS` matches the query flags in the fork's `codegraph.ts` at 4fdda779:1495-1498,
 //! in commander's flag text; freshness flags are not supported here.
 

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The dominant result retains the runner-up separately, including a zero count.
 use super::DominantFileResult;
 #[test]

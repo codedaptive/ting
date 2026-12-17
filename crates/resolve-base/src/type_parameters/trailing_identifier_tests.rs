@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The last word of a C++ template parameter.
 
 use super::trailing_identifier::trailing_identifier;

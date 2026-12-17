@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A package root reads `exports` then `main` fields; a subpath reads `exports` only.
 
 use super::declared_entries::declared_entries;

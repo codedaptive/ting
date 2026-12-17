@@ -1,3 +1,4 @@
+// codechi:test rit
 //! An Objective-C receiver's type reaching a method's owner. Expected values from fork name-matcher.ts:8431-8462.
 
 use super::objc_receiver_reaches::objc_receiver_reaches;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::memo::Memo;
 
 #[test]

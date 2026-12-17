@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::test_support::uref;

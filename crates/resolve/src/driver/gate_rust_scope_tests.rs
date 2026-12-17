@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `gate_rust_scope`: a bare Rust name's answer stands only when the name is in scope where it is written.
 
 use super::ReferenceResolver;

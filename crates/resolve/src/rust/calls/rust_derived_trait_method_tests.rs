@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_derived_trait_method`: a derive written on the type the receiver's written context selects
 //! lends that type its derived trait's provided method; a plain struct beside it, or a namesake in another file, gets none.
 //!

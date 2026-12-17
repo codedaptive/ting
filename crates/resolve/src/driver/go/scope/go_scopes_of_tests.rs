@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{go_scopes_of, read_go_scopes};
 use std::rc::Rc;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `RubyMemo::clear` forgets what the scope reading worked out.
 
 use super::ruby_ancestry::ruby_ancestry;

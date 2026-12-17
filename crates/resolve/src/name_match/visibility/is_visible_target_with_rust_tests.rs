@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
 use crate::driver::go::GoMemo;
 use crate::rust::RustMemo;

@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test zit
 
 use super::{reap_dead_clients, ClientEntry, ClientPeers};
 use std::collections::HashMap;

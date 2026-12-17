@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/lua.ts:95-102 and 108-154: the walker hooks answer with the table receiver and claim
 // `require`.
 use super::parse_lua_tests::{first_of_kind, parse};

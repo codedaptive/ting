@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::index_health;
 use shared::{ExtractionError, FileRecord, IndexHealth, Language, Severity};
 

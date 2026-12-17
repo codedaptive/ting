@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `node_row_id_migration`: its versions and its three operations, in order.
 
 use persistence_kit::{ColumnType, SchemaOperation};

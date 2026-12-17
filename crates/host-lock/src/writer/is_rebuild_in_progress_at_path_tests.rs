@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_lock_records::{identity, put, record};
 use ::store::location::DEFAULT_INDEX_DIR;
 // Only the unix symlink-alias test reads the module's alias helpers.

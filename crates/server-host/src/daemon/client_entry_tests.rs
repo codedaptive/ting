@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test zut
 
 use super::ClientEntry;
 use std::os::unix::net::UnixStream;

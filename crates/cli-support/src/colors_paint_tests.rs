@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{ANSI_COLORS, PLAIN_COLORS};
 
 #[test]

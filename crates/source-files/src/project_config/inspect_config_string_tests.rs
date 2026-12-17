@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::inspect_config_string::inspect_config_string;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::declared_forward;
 use super::pascal_fixture::{pnode, project};
 use ::shared::{Node, NodeKind};

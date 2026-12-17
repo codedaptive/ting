@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::metadata`: an unset key is `None`.
 
 mod integration {

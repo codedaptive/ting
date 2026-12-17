@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::fs;
 
 use crate::discover::build_scope_ignore;

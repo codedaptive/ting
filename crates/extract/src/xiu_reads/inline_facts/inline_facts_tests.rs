@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `inline_facts`.
 
 use super::{FunctionPosition, InlineBody, InlineFactsAnswer, InlineParam, InlineReason};

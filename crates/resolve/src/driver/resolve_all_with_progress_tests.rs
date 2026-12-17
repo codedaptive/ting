@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_all_with_progress`: intermediate counts and the unchanged resolution result.
 //! They run a real `ReferenceResolver` (`frameworks_for`'s RefCell cache, `initialize`'s cache clear).
 

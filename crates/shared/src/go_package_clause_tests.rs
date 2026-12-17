@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `go_package_clause`: symbol-lookup-go-packages.test.ts `goPackageClause`.
 
 use crate::go_package_clause;

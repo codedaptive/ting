@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::driver::go::{is_go_unknown_qualified, GoMemo};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;

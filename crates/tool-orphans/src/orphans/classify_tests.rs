@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for classify.
 use super::classify::classify;
 use super::fake_orphans_io_tests::FakeIo;

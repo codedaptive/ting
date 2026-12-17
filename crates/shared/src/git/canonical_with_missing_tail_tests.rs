@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Every case here needs a symlink, so the module is Unix-only.
 #![cfg(unix)]
 

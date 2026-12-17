@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:297-306 and extraction.test.ts:2896-2995: the module without quotes,
 // the statement trimmed.
 use super::extract_tsjs_import::extract_tsjs_import;

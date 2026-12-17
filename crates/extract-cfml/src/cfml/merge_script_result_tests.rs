@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A script body's extraction merged into the file: lines, scope, re-kinded methods, re-owned locals' calls.
 
 use super::CfmlExtractor;

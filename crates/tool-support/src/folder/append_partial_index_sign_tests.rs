@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::server_core::protocol::{ToolContent, ToolResult};
 
 use super::append_partial_index_sign::append_partial_index_sign;

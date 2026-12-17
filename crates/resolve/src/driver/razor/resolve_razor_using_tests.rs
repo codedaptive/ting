@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_razor_using::resolve_razor_using;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

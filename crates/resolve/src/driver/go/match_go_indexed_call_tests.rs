@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A Go call on an indexed element (fork `matchGoIndexedCall`, name-matcher.ts:26860-26917).
 
 use super::match_go_indexed_call::match_go_indexed_call;

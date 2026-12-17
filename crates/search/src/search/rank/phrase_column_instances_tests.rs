@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `phrase_column_instances`.
 
 use crate::search::rank::phrase_column_instances;

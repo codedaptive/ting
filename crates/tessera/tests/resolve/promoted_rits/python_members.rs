@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python extraction, the member-function-ref resolver and stored edges, joined. Cases are the Python
 //! member-function-ref cases below, not a mock member catalog.
 

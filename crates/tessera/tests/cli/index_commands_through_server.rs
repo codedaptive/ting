@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Unlocking a stale lock permits indexing, and initialization follows a symlinked data folder without a Windows-drive notice.
 //! Init and index run through the CLI and the machine server; unlock runs in the CLI process.
 

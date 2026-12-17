@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_canonical_indexed_path::is_canonical_indexed_path;
 
 #[test]

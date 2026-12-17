@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `project register` through the built binary and the machine server refuses a bad base with the builder's base
 //! check (server spec rules 11 and 40): another repository's working copy, a subfolder, the folder itself and a chain
 //! of bases that leads back to the folder are each refused on stderr with exit 1 and nothing registered; a linked

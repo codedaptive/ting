@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The builder queue on a real queue file in a temp state dir: the SYNC class before cold builds, coalesced syncs,
 //! a leased job recovered by the next builder, and waiting jobs kept across a restart.
 

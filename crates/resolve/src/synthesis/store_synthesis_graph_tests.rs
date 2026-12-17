@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The synthesis view borrows the supplied Store (fork 4fdda779, callback-synthesizer.ts).
 
 use super::StoreSynthesisGraph;

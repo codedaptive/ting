@@ -1,3 +1,4 @@
+// codechi:test rit
 //! MCP callers answers from a cut-short index while the builder reports a build.
 
 use std::path::{Path, PathBuf};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling unit tests of `rust_impl_at`: the impl or trait body that strictly holds an offset. An offset in a free
 //! function, or on the struct declared before the impl, is in no impl body.
 

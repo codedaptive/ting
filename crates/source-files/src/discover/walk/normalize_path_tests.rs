@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::discover::normalize_path;
 
 #[test]

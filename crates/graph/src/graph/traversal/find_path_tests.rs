@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `find_path`: graph.test.ts `findPath()` and "findPath enqueue-once (#1359)".
 
 use ::shared::Edge;

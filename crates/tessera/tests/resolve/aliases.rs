@@ -1,3 +1,4 @@
+// codechi:test zit
 //! tsconfig path aliases: the import picks the alias-mapped file, not a namesake elsewhere.
 
 use serde_json::json;

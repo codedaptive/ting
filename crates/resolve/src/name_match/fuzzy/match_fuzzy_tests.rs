@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fuzzy last resort (fork `matchFuzzy`; fuzzy-lexical-reach.test.ts's direct cases, and its Swift and
 //! Objective-C filters).
 

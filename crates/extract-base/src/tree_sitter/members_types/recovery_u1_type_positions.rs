@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U1, type positions and aliases: C#/PHP type-position references and the alias contracts of the pinned
 //! extractor, asserted through the entry point with each language's own grammar.
 

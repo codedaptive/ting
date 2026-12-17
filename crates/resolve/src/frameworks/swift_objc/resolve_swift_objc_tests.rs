@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling tests of `resolve_swift_objc` (fork `resolve`, swift-objc.ts 290–298): a Swift reference takes the
 //! Swift-to-Objective-C direction, an Objective-C reference the other, and any other language has no answer.
 //!

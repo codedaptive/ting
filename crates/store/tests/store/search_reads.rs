@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The reads a search sidecar uses (the tools lane's search design, section 7): the node catalog in row order,
 //! page by page, and the revision that says whether the sidecar still matches the store. Batches are written by
 //! the writer and read by a second connection, as the builder and the server do.

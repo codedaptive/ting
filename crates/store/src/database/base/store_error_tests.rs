@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreError`: messages and sources.
 
 use std::error::Error;

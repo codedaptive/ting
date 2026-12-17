@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `TempDir` exists while held and is gone after.
 
 use super::TempDir;

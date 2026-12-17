@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A real process killed after a batch leaves its index incomplete, without finishing a job.
 
 use std::path::Path;

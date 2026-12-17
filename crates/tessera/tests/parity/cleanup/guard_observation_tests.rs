@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Scripted observation regressions. The real teardown boundary uses scripted probe steps and logical deadline points,
 //! without elapsed-time assertions. Its polling sleeps and physical deadline still apply to the real children.
 //! Each test releases its own retained fixture before it returns.

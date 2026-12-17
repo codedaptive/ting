@@ -1,3 +1,4 @@
+// codechi:test rit
 // Fork 4fdda779 languages/luau.ts:17 (`...luaExtractor`): Luau keeps Lua's receiver and `require` hooks
 // (languages/lua.ts:95-102 and 108-154).
 use super::parse_luau_tests::{first_of_kind, parse};

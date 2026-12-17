@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `free_words` finds the identifiers that stand on their own.
 
 use super::free_words::free_words;

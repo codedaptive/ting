@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::PathBuf;
 
 use ::index::{discard_index, RecordingSearchSink, SinkCall};

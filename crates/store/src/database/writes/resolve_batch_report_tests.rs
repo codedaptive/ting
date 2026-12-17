@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `ResolveBatchReport`: value semantics and count fields.
 
 use super::{BatchReport, ResolveBatchReport};

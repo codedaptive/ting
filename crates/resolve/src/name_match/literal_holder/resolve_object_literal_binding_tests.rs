@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `resolve_object_literal_binding`: a member through the binding its property names (fork
 //! name-matcher.ts:15571-15627).
 

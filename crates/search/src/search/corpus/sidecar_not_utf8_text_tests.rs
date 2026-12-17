@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The error text for a sidecar path that is not UTF-8.
 
 use std::path::Path;

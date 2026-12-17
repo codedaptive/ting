@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Go target-kind gate at the public resolver seam (fork index.ts:4375-4449).
 
 use crate::driver::ReferenceResolver;

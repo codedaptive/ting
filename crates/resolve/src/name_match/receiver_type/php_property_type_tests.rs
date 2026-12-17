@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A PHP `$this->prop` receiver's type. Expected values from fork name-matcher.ts:23503-23521, :23713-23727,
 //! :24281-24349.
 

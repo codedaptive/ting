@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Store::revision`: 0 before any commit, one step per committed write transaction, none for `set_metadata`, and
 //! read by a second connection.
 

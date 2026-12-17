@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_first_arg_is`: a call's first argument, declared (or built) with the type, selects that type's
 //! impl. A first argument declared as another type does not match, and a `fn` boundary stops the search for its declaration.
 

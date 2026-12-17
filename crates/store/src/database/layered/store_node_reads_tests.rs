@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use ::shared::{Node, NodeKind};
     use crate::database::test_store::seeded;

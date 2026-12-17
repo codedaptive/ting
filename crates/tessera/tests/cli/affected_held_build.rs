@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `affected` reports an unfinished index even while a job is held.
 
 use crate::cli_server::{started, Server};

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The member of a required Lua module an alias names. Expected values from fork name-matcher.ts:2613-2683.
 
 use super::lua_module_member::lua_module_member;

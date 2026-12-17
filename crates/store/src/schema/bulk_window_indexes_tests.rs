@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `BULK_WINDOW_INDEXES`: each name is one declared, non-unique store index, and none repeats.
 
 use super::bulk_window_indexes::BULK_WINDOW_INDEXES;

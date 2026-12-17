@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{LastCall, MaintenanceTimer, MaintenanceWindow, MAINTENANCE_RECORD_FILE};
 use super::maintenance_window_poll_tests::{clock, report, seed, DAY, MIN};
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_shadowing_local::rust_shadowing_local;
 use crate::rust::modules::rust_ref_offset;
 use crate::rust::scopes::RustBindingKind;

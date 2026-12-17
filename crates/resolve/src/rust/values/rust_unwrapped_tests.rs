@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling unit tests of `rust_unwrapped`: each unwrap takes the first argument of an `Option` or `Result`, and nothing
 //! else can be unwrapped. Zero unwraps keep the type as written.
 

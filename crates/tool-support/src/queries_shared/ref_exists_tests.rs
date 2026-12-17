@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::path::Path;
 use super::{ref_exists, fake_vcs_tests::FakeVcs};
 use ::ccvcslib::{Revision, VcsError};

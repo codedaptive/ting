@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::command_help;
 use shared::PROGRAM_NAME;
 

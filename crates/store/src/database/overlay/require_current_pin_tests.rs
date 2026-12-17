@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `LayeredStore::require_current_pin`: current only while the pin equals the base's content revision.
 
 mod integration {

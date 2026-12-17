@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::{js_fixed, FixedPrecision::*};
 #[test]
 fn exact_ties_round_away_from_zero_without_creating_false_ties() {

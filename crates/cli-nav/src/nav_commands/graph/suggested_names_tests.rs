@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The names a not-found answer suggests: the search's hits for the symbol, read on a real store.
 
 mod integration {

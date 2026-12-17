@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, method sweep: the pinned extract() lifecycle (f2b04c92 tree-sitter.ts:962-1110) beyond what
 //! core_state/recovery_u2_lifecycle.rs asserts: the file node's own fields, and the parse warning's error gate.
 

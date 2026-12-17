@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Where a declared name stands in its head.
 
 use super::name_index::name_index;

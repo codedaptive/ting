@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Which lines the PHP property scans read (fork `!line || line.length > 10_000`, name-matcher.ts:24290-24349).
 
 use super::scannable::scannable;

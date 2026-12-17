@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A package target must stay inside its package.
 
 use super::package_target::package_target;

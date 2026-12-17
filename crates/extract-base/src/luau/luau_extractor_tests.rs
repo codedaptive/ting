@@ -1,3 +1,4 @@
+// codechi:test rit
 // Luau walker cases from the fork at 4fdda779 (languages/luau.ts:16-36). They run the whole walker, so they are
 // integration tests.
 use super::LuauExtractor;

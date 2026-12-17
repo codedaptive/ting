@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_lock_records::{put, record};
 use super::{rebuild_in_progress_in, RebuildInProgress};
 use ::shared::test_repo::TempDir;

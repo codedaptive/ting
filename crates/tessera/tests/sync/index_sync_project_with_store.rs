@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Duration;
 
 use ::index::project_index::{open_hold_search, sync_project_with_store};

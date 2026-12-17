@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `FailedParseCountAt for Store`: the files at the given paths that `Store::failed_parse_count` counts.
 
 mod integration {

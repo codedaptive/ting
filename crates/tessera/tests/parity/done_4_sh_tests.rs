@@ -1,3 +1,4 @@
+// codechi:test rit
 //! bin/done-4.sh, the Done 4 drive, on macOS: four interleaved cold indexes (fork, tessera, tessera, fork), each
 //! written as one run record (done/cold_index/read_run_records.rs has the schema), each side with its own settings
 //! and the caller's other CODEGRAPH_*, CCTING_* and TESSERA_* variables kept out of the indexing command, then

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_svelte_lib_alias::resolve_svelte_lib_alias;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

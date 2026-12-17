@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `WalHealThread::join`: deliver the worker's report, but never propagate a worker panic; `Store::close`, its user,
 //! waits through it for a heal blocked by a pinned reader.
 

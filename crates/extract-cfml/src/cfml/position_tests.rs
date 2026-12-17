@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Lines are one-based; columns count UTF-16 units, not bytes.
 
 use super::CfmlExtractor;

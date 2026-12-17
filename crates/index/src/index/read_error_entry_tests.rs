@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::read_error_entry::read_error_entry;
 use ::shared::Severity;
 use std::io;

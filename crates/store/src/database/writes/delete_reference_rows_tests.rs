@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `delete_reference_rows`: by row id inside a transaction; an unknown id counts nothing, a repeated id once, an empty list deletes nothing.
 
 mod integration {

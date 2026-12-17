@@ -1,3 +1,4 @@
+// codechi:test rit
 //! JavaScript walker fallback contract, from fork 4fdda779.
 
 use super::walker_fallback::walker_fallback;

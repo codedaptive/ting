@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::pascal_probe_tests_support::{find, with_pascal};
 use super::PascalScope;
 use std::collections::HashMap;

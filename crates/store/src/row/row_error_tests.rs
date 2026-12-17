@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `RowError` messages name the column.
 
 use super::{RowError, SqlValue};

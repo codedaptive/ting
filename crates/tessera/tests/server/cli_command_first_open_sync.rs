@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A CLI control request opens an old index through the real server and builder while a foreign writer holds it.
 
 #![cfg(unix)]

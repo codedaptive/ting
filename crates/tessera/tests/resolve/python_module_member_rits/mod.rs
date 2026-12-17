@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Python module-member edges from fork 4fdda779's resolvePythonModuleMember.
 
 use ::shared::{EdgeKind, NodeKind};

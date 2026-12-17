@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's Go standard-library package gate (index.ts:3830-3846).
 
 use super::go::GoMemo;

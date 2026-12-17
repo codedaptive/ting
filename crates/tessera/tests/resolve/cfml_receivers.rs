@@ -1,3 +1,4 @@
+// codechi:test rit
 //! CFML receiver, component path and constructed-call resolution over an in-memory project.
 //! Component and receiver types are looked up by the name as written (`get_nodes_by_name`); only a bare component in a
 //! constructed call (`zit_constructed_bare_component_call`) depends on the fork's case-insensitive lookup

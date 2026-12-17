@@ -1,3 +1,4 @@
+// codechi:test zut
 //! How a bare Swift call is written decides what it can mean (fork `swift-call-shape.test.ts`,
 //! `swift-label-overload.test.ts`, `swift-member-receiver.test.ts`, `swift-constructed-receiver.test.ts`).
 

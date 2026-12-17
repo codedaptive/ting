@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_is_primitive_type;
 
 #[test]

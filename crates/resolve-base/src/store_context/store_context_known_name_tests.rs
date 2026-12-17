@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Known-name lookups against a real store.
 
 mod integration {

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Duration;
 
 use super::watcher_test_support::{fake_watcher, state_for};

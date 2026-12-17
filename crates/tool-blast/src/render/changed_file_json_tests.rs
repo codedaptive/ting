@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::changed_file_json::changed_file_json;
 use crate::test_support::changed;
 use tool_support::queries_shared::{ChangeStatus, Hunk, HunkLine, LineRange};

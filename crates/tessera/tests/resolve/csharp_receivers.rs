@@ -1,3 +1,4 @@
+// codechi:test zut
 //! C# member calls through their receivers (fork matchMethodCall, name-matcher.ts:24374-25546) over a real index:
 //! the files on disk under a root, extracted into a temp-folder store and resolved by `resolve_store_references`
 //! (`support::store_index`). A chained receiver (`Guard.Against`) is guessed by the method's name, a field's declared

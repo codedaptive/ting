@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Reading the known-differences list on hand-made rows: answer patterns, normalise mappings, and errors naming their line.
 use crate::known_difference::KnownDifference;
 use crate::read_known_differences::read_known_differences;

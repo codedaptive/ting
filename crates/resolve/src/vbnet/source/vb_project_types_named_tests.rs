@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::super::vb_test_support::vb;
 use super::{vb_project_types_named, VB_TYPE_KINDS};
 use ::resolve_base::context::MemoryContext;

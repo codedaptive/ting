@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::test_glyph::test_glyph;
 use crate::blast::AreaTests;
 

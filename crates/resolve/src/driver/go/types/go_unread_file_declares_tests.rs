@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::go_types_fixture::go_project;
 use super::go_unread_file_declares;
 use crate::driver::go::GoMemo;

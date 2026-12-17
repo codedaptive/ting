@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `read_enum`.
 
 use super::{group_rust_tokens, lex_rust_tokens, read_enum};

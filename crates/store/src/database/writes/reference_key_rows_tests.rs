@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use ::shared::{EdgeKind, ReferenceKind};
     use persistence_kit::TypedValue::Int;

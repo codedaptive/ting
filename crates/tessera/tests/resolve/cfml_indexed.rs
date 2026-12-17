@@ -1,3 +1,4 @@
+// codechi:test rit
 //! CFML fork resolution cases over hand-made nodes and references in a MemoryContext. Component nodes are qualified
 //! by file and methods by component, as in the fork's CFML extractor. A method's same-directory include reaches its
 //! file rather than an import node. The relative namesake, missing mapped path and self-inclusion assertions check only

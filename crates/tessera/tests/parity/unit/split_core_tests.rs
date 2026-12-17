@@ -1,3 +1,4 @@
+// codechi:test zit
 //! split_core's rules the ZITs in done_core_verdict_tests.rs do not prove: a core answer one side lacks is judged,
 //! never reported; reach answers (impact, blast) with the same entries in other wording are reported.
 use crate::answer_key::AnswerKey;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::is_routine;
 use super::pascal_fixture::pnode;
 use ::shared::NodeKind;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::supports_unicode;
 
 /// An environment holding exactly `vars`.

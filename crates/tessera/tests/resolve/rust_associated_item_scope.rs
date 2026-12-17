@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-associated-item-scope.test.ts: bare and module-path names are never an impl/trait's associated items;
 //! `Iterator<Item = ...>` is a binding, not a project Item. Self:: type reads inside the impl still link its alias.
 

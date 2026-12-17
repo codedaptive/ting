@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{test_support::Stub, FrameworkRegistry};
 use ::resolve_base::context::MemoryContext;
 use std::sync::Arc;

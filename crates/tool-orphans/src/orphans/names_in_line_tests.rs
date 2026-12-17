@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::names_in_line::names_in_line;
 
 fn names(list: &[&str]) -> Vec<String> {

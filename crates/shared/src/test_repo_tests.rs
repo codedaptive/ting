@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Real-git checks for test repository isolation from global excludes.
 
 mod integration {

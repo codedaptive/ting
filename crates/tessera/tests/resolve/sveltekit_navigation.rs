@@ -1,3 +1,4 @@
+// codechi:test rit
 //! SvelteKit navigation. Three integration tests index a small SvelteKit project into a real store with extract's
 //! extraction for the detected frameworks (`support::synth_index::SynthIndex::with_frameworks`), resolve it with the
 //! default registry, then synthesize by `synthesize_store`; one test runs detection in memory. They cover detection of

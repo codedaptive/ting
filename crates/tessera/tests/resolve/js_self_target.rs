@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Resolve's JS-family self-target rule over the whole extractor and resolver (`Graph`): a call written on something
 //! other than the caller's own object does not bind to the caller (fork 4fdda779 `isCollapsedNonRecursion`
 //! name-matcher.ts:4423-4427; `isJsGlobalSelf` :4352). Case 5 is the JavaScript `self` case. Each test is an

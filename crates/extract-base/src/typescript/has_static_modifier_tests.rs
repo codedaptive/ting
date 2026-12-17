@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:6-16: the member's own `static` keyword, never a member named `static`.
 use super::has_static_modifier::has_static_modifier;
 use super::parse_tsjs::{first_of_kind, parse};

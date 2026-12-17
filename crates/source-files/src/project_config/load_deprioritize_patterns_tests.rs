@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `load_deprioritize_patterns`: the `deprioritize` list, validated the same way as the other pattern lists (the fork's
 //! `extractPatternList`, key `deprioritize`, and the JavaScript `trim`). The warning text is not pinned here.
 

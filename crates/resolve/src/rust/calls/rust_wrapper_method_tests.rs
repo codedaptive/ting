@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_wrapper_method;
 use crate::rust::types::rust_read_type;
 use crate::rust::types::RustWrittenType;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_component_kind::is_component_kind;
 use ::shared::NodeKind;
 

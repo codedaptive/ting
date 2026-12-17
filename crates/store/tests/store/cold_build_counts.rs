@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A new index's BM25 counts while they are pending: the writer open flags a new file, a batch writes no counts,
 //! the count reads refuse, and `Store::fill_search_counts` builds them; an overlay starts with its counts built.
 

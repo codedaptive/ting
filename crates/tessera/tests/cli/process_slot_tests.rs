@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Each test uses its own lock: an outside writer queued on the global slot could hold
 //! the second reader, since std's RwLock does not promise reader admission while a writer waits.
 

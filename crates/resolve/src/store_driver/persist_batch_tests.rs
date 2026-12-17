@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `persist_batch`: a kept store error writes nothing; a type-member edge that repeats a resolved edge loses to it;
 //! resolved rows are deleted and failed ones parked, so a node's remaining supertype rows are its unresolved ones;
 //! the context's supertype answers a batch changes are read again after it.

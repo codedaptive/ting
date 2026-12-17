@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The grep adapter reopens the nearest index after ordinary worktree admission.
 use serde_json::json;
 use std::fs;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::file_identity::file_identity;
 use ::shared::test_repo::TempDir;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The framework registry and the driver's contract for framework answers (fork `src/resolution/frameworks/index.ts`
 //! and the framework pass of `src/resolution/index.ts`). The driver tests use `Fake` frameworks so each contract is read
 //! alone; the default registry contains Express, Svelte, SvelteKit navigation, Vue Router, Astro, Spring, Go, Rust, SwiftUI, UIKit, Vapor, the Swift–Objective-C bridge, CICS and Terraform, in fork order.

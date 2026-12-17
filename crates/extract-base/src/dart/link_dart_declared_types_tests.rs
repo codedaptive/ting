@@ -1,3 +1,4 @@
+// codechi:test rit
 // Fork 4fdda779 languages/dart.ts:580-597, 605-610: a field's declared type is its class's, a top-level
 // variable's the file's. These run the whole walker, so they are integration tests.
 

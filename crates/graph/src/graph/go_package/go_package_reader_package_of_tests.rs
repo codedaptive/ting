@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GoPackageReader::package_of` over temp files, and the lookup it feeds (symbol-lookup-go-packages.test.ts
 //! "codegraph_node and the CLI lookup agree", the `lookupSymbolNodes` half).
 

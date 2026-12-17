@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::objc_declared_type_pool::objc_declared_type_pool;
 use ::resolve_base::test_support::{node, uref};
 use ::resolve_base::types::UnresolvedRef;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_module_name::rust_module_name;
 
 #[test]

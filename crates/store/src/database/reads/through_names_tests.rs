@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Compare text and numeric implicit coercion against the supplied SQL predicate on SQLite.
 
 use std::collections::HashSet;

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `sidecar_path`: SQLite's names for the WAL files.
 
 use std::path::Path;

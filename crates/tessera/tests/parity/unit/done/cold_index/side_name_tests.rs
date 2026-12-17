@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::cold_index::{side_name, Side};
 
 #[test]

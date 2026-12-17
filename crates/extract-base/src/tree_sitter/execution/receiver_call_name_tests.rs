@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `receiver_call_name` (f2b04c92 tree-sitter.ts:6131-6432, the member-call receiver ladder) on
 //! each language's native parse.
 

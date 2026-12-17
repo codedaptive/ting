@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The public CLI cwd entry point selects and runs the real command with supplied output streams.
 
 use ::cli_support::ASCII_GLYPHS;

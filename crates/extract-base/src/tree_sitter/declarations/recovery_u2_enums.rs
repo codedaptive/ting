@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, enums: the pinned extractEnum skips a bodiless enum; a Swift multi-case entry mints each case as its own
 //! member; a Java enum constant with its own class body declares its members under the constant. The bodiless guard is
 //! covered; the multi-case and entry-body cases are RED. Both fixture shapes were read from the pinned wasm grammars.

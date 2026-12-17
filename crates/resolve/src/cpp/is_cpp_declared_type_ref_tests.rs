@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_cpp_declared_type_ref`: the C/C++ declared-type route's gate.
 
 use super::is_cpp_declared_type_ref::is_cpp_declared_type_ref;

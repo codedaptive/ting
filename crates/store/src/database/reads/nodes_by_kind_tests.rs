@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::nodes_by_kind`: one kind only, in byte-wise file, start line, id order.
 
 mod integration {

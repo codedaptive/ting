@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_self_type`: the type `Self` names at a site, read from the impl or trait that holds it. An
 //! inherent impl names its type, a trait impl names its type and its trait, and a trait body names the trait itself. A site
 //! in no impl or trait names nothing.

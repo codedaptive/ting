@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::fake_tool::{echo, FailingTool};
 use super::{Tool, ToolCall, ToolRegistry, ToolResult};
 use serde_json::{json, Value};

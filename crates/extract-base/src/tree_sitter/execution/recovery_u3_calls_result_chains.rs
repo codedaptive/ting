@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Test-only call-result and field-chain receiver controls for Go, Scala and C++ (recovery U3). Each expectation is the
 //! pinned name from f2b04c92 src/extraction/tree-sitter.ts: the call-result branch of extractCall (6171-6238), the Go
 //! two-hop field chain (6343-6357), the identifier receiver (6124-6130), the bare-name fallback (6430-6432) and the

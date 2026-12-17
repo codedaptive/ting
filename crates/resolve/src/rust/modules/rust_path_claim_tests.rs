@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_path_claim::rust_path_claim;
 use super::rust_path_decl::RustPathDecl;
 use ::resolve_base::context::MemoryContext;

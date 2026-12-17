@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CppUsingMemo::clear`: a file's `using`s and the project's namespace aliases are kept from the first read until
 //! `clear`.
 

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A key-refused database is detected only in the requested folder.
 
 mod integration {

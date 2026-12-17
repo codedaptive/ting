@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tool answers over a read-only overlay and its base search sidecar.
 
 use std::collections::BTreeSet;

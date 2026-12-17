@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Sibling unit tests of `rust_path_head`: a written type's path, last name and type arguments. A path segment that is not an
 //! identifier, or text after the closing bracket, is no type head.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `this_member_fn_ref`: a `this.<name>` function value resolves to a same-file function or method of the enclosing
 //! scope, the earliest by position, at 0.95.
 

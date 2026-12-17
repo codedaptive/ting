@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Rust's kernel and stored graph use UTF-16 columns, while the resolver's text scans use UTF-8 bytes. The boundary
 //! must be converted on the original line, not the byte-preserving blanked text, without rewriting edge metadata.
 

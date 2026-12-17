@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A status probe of a cold-built index after disk changes, through the public read-only surface.
 
 use std::sync::atomic::{AtomicU64, Ordering};

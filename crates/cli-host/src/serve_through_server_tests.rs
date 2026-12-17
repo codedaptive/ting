@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::cli_support::test_out::SharedOut;
 use super::serve_through_server;
 use ::cli_support::ServeEnv;

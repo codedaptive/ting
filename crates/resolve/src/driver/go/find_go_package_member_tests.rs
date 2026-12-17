@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{find_go_package_member, GoImport, GoMemo};
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};

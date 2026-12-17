@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `release_writer_lock_in` for a named folder: hand-written records in a temp root's named folder.
 
 use repo_state::git::temp_dir;

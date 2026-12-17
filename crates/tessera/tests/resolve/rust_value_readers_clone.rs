@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork name-matcher.ts:12517-12521 (4fdda779): only a bare local keeps its type through `clone()`;
 //! a field clone falls through to method lookup, and the unread local goes to the capitalized-receiver
 //! strategy (`decoy` names `Decoy`, fork :25242-25285, confidence 0.8).

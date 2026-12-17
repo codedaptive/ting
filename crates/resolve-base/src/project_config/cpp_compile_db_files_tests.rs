@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::cpp_compile_db_files::CPP_COMPILE_DB_FILES;
 
 #[test]

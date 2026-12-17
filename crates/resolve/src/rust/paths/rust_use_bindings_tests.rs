@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_use_bindings`: each name a file's `use`s bind, with its paths in written order and the
 //! block each `use` sits in, read once per memo.
 

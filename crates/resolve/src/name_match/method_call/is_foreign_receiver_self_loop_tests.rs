@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A by-name guess landing on the caller through another object.
 
 use crate::name_match::ExactNameMemo;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Resolution applies dot segments without following symlinks or requiring existence.
 
 use std::path::Path;

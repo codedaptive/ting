@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::svelte_framework::SvelteFramework;
 use crate::frameworks::FrameworkResolver;
 use crate::rust::RustMemo;

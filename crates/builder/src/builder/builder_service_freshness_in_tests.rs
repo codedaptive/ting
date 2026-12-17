@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of `BuilderService::freshness_in`: holds put in the service's state by hand (no watcher, so the state is
 //! fixed), one root held only in the named folder `cg-alt`.
 

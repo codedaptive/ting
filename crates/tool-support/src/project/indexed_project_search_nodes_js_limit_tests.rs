@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `IndexedProject::search_nodes_js_limit`: the fork CLI's `cg.searchNodes(query, { limit: parseInt(..) + 1, kinds
 //! })` (codegraph.ts:1393-1399) given the JS number, over a project with a sidecar.
 //!

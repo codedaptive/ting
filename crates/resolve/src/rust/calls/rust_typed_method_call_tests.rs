@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_typed_method_call`: a method on a receiver's read type. A named type answers with its own
 //! method, an alias answers through the type it names, and a std wrapper's own method is no project target. An unread type
 //! has no answer at all. An external alias's target is never a project namesake's method.

@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::path::Path;
 
 use super::notify_search::notify_search;

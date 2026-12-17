@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::session_builder_support_tests::{building_text, marker, Harness};
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};

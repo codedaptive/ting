@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::index_test_support::write;
 use super::scan_index_paths::scan_index_paths;
 use super::{IndexPhase, IndexProgress};

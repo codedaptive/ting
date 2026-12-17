@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Whether a Lua declaration is a `local`. Expected values from fork name-matcher.ts:2205-2219.
 
 use super::is_lua_local::is_lua_local;

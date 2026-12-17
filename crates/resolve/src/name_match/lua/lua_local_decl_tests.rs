@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The `local name = …` a Lua line sees. Expected values from fork name-matcher.ts:2535-2562.
 
 use super::lua_local_decl::lua_local_decl;

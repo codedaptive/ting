@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_scoped_key::rust_scoped_key;
 use ::resolve_base::test_support::uref;
 use ::shared::EdgeKind;

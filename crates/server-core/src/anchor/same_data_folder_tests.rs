@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests of `same_data_folder`, the comparison callers make against this process's `CCTING_DIR` (`server_data_folder`).
 
 use super::same_data_folder::same_data_folder;

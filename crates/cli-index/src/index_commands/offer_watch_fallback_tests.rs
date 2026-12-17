@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::offer_watch_fallback;
 use ::cli_support::ASCII_GLYPHS;
 use ::shared::test_repo::TempDir;

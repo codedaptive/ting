@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::token_fastpath;
 
 #[test]

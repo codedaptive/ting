@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::test_project::project;
 use ::store::location::DEFAULT_INDEX_DIR;
 use super::{read_writer_lock, REBUILD_LOCK_FILE};

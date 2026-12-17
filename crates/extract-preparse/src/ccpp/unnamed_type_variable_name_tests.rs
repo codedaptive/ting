@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:208-225 and __tests__/c-cpp-declaration-types.test.ts at 4fdda779.
 
 use super::unnamed_type_variable_name::unnamed_type_variable_name;

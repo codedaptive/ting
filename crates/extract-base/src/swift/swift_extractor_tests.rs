@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Swift walker goldens: the fork's wasm walker, without the native kernel, at e338c283 (tree-sitter-swift 0.7.4).
 //! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use crate::tree_sitter::extract_tree_sitter;

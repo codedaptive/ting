@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The typed step of a dotted PHP call. Expected values from fork name-matcher.ts:24577-24896.
 
 use super::php_fixture::{php, project};

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::connect_bot_transport;
 use super::test_daemon::start;
 use ::cli_support::ServeEnv;

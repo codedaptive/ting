@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Raw kind filtering preserves the search pipeline and JavaScript limit behavior.
 
 use ::shared::Language;

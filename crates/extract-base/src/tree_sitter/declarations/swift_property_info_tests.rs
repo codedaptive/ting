@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `swift_property_info`: a Swift property's bound name, whether it is a `let`, and whether it is computed
 //! (f2b04c92 tree-sitter.ts:295-325), read on the Swift grammar's own parse.
 

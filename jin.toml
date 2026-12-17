@@ -1,13 +1,212 @@
-# The workspace's own check. Each crate declares its checks in crates/<crate>/jin.toml, and the tessera crate's test
-# lanes in crates/tessera/tests/<lane>/jin.toml, so ccjin run <path> selects the checks at or under that path.
-# Levels follow rule 11 and scripts/test_one.sh: unit = the library's tests (ZUT), zone = a crate's integration::
-# modules and tests/ targets (ZIT), integration = the cross-zone lanes in crates/tessera/tests (RIT), validation =
-# the release validation targets and the full suite below.
+levels = ["zut", "zit", "rit"]
 
-# The full suite: every crate's unit group, then every crate's integration group, through the Makefile's own
-# test-group loop (the release validation targets are their own checks). Covers the whole repository.
-[[check]]
-id     = "full-suite"
-kind   = "command"
-run    = "sh -c 'make test-group GROUP=unit && make test-group GROUP=integration'"
-level  = "validation"
+[[runner]]
+name = "rs"
+kind = "cargo"
+roots = ["."]
+
+# Zones drafted by cjin init, one per build unit. Run cjin init again: it says which to merge and how.
+[[zone]]
+name = "builder"
+paths = ["crates/builder"]
+
+[[zone]]
+name = "builder-process"
+paths = ["crates/builder-process"]
+
+[[zone]]
+name = "cli"
+paths = ["crates/cli"]
+
+[[zone]]
+name = "cli-botlink"
+paths = ["crates/cli-botlink"]
+
+[[zone]]
+name = "cli-host"
+paths = ["crates/cli-host"]
+
+[[zone]]
+name = "cli-index"
+paths = ["crates/cli-index"]
+
+[[zone]]
+name = "cli-nav"
+paths = ["crates/cli-nav"]
+
+[[zone]]
+name = "cli-support"
+paths = ["crates/cli-support"]
+
+[[zone]]
+name = "extract"
+paths = ["crates/extract"]
+
+[[zone]]
+name = "extract-arkts"
+paths = ["crates/extract-arkts"]
+
+[[zone]]
+name = "extract-base"
+paths = ["crates/extract-base"]
+
+[[zone]]
+name = "extract-cfml"
+paths = ["crates/extract-cfml"]
+
+[[zone]]
+name = "extract-erlang"
+paths = ["crates/extract-erlang"]
+
+[[zone]]
+name = "extract-nix"
+paths = ["crates/extract-nix"]
+
+[[zone]]
+name = "extract-objc"
+paths = ["crates/extract-objc"]
+
+[[zone]]
+name = "extract-pascal"
+paths = ["crates/extract-pascal"]
+
+[[zone]]
+name = "extract-preparse"
+paths = ["crates/extract-preparse"]
+
+[[zone]]
+name = "extract-solidity"
+paths = ["crates/extract-solidity"]
+
+[[zone]]
+name = "extract-terraform"
+paths = ["crates/extract-terraform"]
+
+[[zone]]
+name = "fts-tokens"
+paths = ["crates/fts-tokens"]
+
+[[zone]]
+name = "graph"
+paths = ["crates/graph"]
+
+[[zone]]
+name = "host-lock"
+paths = ["crates/host-lock"]
+
+[[zone]]
+name = "index"
+paths = ["crates/index"]
+
+[[zone]]
+name = "kernel"
+paths = ["crates/kernel"]
+
+[[zone]]
+name = "name-segments"
+paths = ["crates/name-segments"]
+
+[[zone]]
+name = "repo-state"
+paths = ["crates/repo-state"]
+
+[[zone]]
+name = "resolve"
+paths = ["crates/resolve"]
+
+[[zone]]
+name = "resolve-base"
+paths = ["crates/resolve-base"]
+
+[[zone]]
+name = "search"
+paths = ["crates/search"]
+
+[[zone]]
+name = "server-core"
+paths = ["crates/server-core"]
+
+[[zone]]
+name = "server-host"
+paths = ["crates/server-host"]
+
+[[zone]]
+name = "shared"
+paths = ["crates/shared"]
+
+[[zone]]
+name = "source-files"
+paths = ["crates/source-files"]
+
+[[zone]]
+name = "store"
+paths = ["crates/store"]
+
+[[zone]]
+name = "strip-comments"
+paths = ["crates/strip-comments"]
+
+[[zone]]
+name = "ccting"
+paths = ["crates/tessera"]
+
+[[zone]]
+name = "tool-blast"
+paths = ["crates/tool-blast"]
+
+[[zone]]
+name = "tool-changed"
+paths = ["crates/tool-changed"]
+
+[[zone]]
+name = "tool-explore"
+paths = ["crates/tool-explore"]
+
+[[zone]]
+name = "tool-grep"
+paths = ["crates/tool-grep"]
+
+[[zone]]
+name = "tool-nav"
+paths = ["crates/tool-nav"]
+
+[[zone]]
+name = "tool-node"
+paths = ["crates/tool-node"]
+
+[[zone]]
+name = "tool-orphans"
+paths = ["crates/tool-orphans"]
+
+[[zone]]
+name = "tool-parse-check"
+paths = ["crates/tool-parse-check"]
+
+[[zone]]
+name = "tool-status"
+paths = ["crates/tool-status"]
+
+[[zone]]
+name = "tool-support"
+paths = ["crates/tool-support"]
+
+[[zone]]
+name = "tool-suspects"
+paths = ["crates/tool-suspects"]
+
+[[zone]]
+name = "tool-symbol"
+paths = ["crates/tool-symbol"]
+
+[[zone]]
+name = "vcs"
+paths = ["crates/vcs"]
+
+[[zone]]
+name = "watch-sync"
+paths = ["crates/watch-sync"]
+
+[[zone]]
+name = "watcher"
+paths = ["crates/watcher"]
+

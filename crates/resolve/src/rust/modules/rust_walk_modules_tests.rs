@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_file_module::rust_file_module;
 use super::rust_walk_modules::rust_walk_modules;
 use super::walked::Walked;

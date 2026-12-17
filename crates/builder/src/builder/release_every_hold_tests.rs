@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of `release_every_hold` on an idle service, holds put in its state by hand: none owns a store or `writer.pid`,
 //! so each release only drops the hold.
 

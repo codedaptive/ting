@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `blank_js_comments`: comments go, positions and lines stay.
 
 use super::blank_js_comments::blank_js_comments;

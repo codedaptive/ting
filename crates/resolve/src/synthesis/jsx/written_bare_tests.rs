@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::written_bare::written_bare;
 
 #[test]

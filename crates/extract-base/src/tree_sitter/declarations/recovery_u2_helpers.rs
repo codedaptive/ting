@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U2, shared helpers: the pinned node identity (generateNodeId and the per-extraction allocator's same-line
 //! rule), comment-marker cleaning, the directive test that docstring skipping reads, and the trailing-comment rule
 //! (followsCodeOnItsLine) that keeps a comment after code out of the next declaration's docstring.

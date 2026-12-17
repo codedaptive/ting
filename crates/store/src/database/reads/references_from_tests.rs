@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `Store::references_from`: one node's references of the kinds asked, any status, by name then row id.
 
 mod integration {

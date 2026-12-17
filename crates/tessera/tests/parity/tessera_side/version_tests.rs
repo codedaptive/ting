@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit 1 behaviour 2: `version` prints one line `tessera <TESSERA_COMMIT>`, else `tessera <first 12 hex of the
 //! binary's sha256>`.
 use std::process::Command;

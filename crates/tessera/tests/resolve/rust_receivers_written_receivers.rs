@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-written-receivers.test.ts (f2b04c92, #2614): a Rust call resolves by the type its receiver is written with.
 //! Three fixtures as in the fork's `beforeAll`: `issue` (the reporter's crate, verbatim), `variants` (field chains,
 //! struct literals and paths through outside types) and `keeps` (the project's own impls on outside types, which

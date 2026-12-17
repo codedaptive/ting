@@ -1,3 +1,4 @@
+// codechi:test rit
 //! CICS detection and copybook lookup over a profiled real store.
 
 use super::fixture::Indexed;

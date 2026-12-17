@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-wrapped-self-calls.test.ts (f2b04c92): a Rust method call reaches what Rust's method lookup picks. Through a
 //! wrapper (`self: Pin<&mut Self>`, `self: Rc<Self>`, `read: Pin<&mut R>`) the wrapped type's own method taking `self`
 //! that way comes first, then the wrapper's own, then the wrapped type's other methods; an inherent method comes before

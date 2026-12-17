@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Tests for is_ident_char.
 use super::is_ident_char::is_ident_char;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `HoldKey::of`: a real temp root, since the key names its canonical path.
 
 use super::hold_key::HoldKey;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::fs;
 
 use crate::discover::build_default_ignore;

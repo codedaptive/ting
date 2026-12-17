@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Python module references at the import resolver boundary.
 
 use super::test_fixture::project;

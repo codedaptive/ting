@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `SearchBudgets::kept`: how many of `len` rescored results the fork's final cut keeps (queries.ts:1909-1911,
 //! `if (results.length > limit) results = results.slice(0, limit)`).
 

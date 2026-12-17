@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{choose_harnesses::choose_harnesses, harness::Harness, parse_install_args::parse_install_args, test_support::test_env};
     use shared::test_support::TempDir;

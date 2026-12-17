@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `GitVcs` against real git, the questions blast and orphans ask: the revision a name refers to (1), the
 //! changes since a revision or in the last one (2), whether tracked content differs from the checked-out revision
 //! (3) and the common ancestor with the checked-out revision (9). Expected answers come from plain git on the same

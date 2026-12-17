@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `matches_symbol`: symbol-lookup.test.ts "containers whose own name contains a separator" and
 //! symbol-lookup-go-packages.test.ts "a package, then the scope inside it", plus the arity and basename rules.
 

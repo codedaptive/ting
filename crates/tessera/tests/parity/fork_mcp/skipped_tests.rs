@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::fixture::{fork_fixture, query, rows};
 use crate::cleanup::run_sh;
 use serde_json::{json, Value};

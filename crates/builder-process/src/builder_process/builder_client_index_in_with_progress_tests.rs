@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_client_test_support::{progressed, progressing};
 use ::builder::BuildAnswer;
 

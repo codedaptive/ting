@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Registered tools honor a CLI-chosen index rather than selecting another root. The worktree notice is skipped on it,
 //! but `status` still prints its own worktree warning.
 use std::fs;

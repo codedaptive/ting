@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::rust_join::rust_join;
 
 #[test]

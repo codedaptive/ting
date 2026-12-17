@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{GitHookName, DEFAULT_SYNC_HOOKS};
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A receiver typed as a member of the class around the call.
 
 use super::infer_member_receiver_type::infer_member_receiver_type;

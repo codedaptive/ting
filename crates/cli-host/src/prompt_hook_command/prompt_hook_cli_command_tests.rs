@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The prompt hook's answer in the server, over real indexes opened through a server table.
 
 // The fork's hook tests (`frontload-hook.test.ts` :340-470 at `4fdda779`): the server's answer to the command on a

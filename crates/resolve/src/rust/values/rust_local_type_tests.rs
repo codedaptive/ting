@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_local_type`: a bare name's type is the type of the binding visible at the site, and only
 //! that binding. A later `let` shadows a parameter from its own statement on; a name nothing binds has no type.
 

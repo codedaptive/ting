@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit 1 behaviour 6: `cli` runs the binary unmapped in <dir> (its exit and stdout are the verb's), `call` sends the
 //! given neutral tool name and JSON through botlink and unwraps the answer, `sync` runs `tessera sync` in <dir>. Each
 //! botlink call is made once: Tessera's refusal of an unknown tool is the answer.

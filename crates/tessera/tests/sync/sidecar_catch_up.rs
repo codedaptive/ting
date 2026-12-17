@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Catch-up keeps a folded or seeded worktree's search sidecar without a whole-corpus rebuild.
 
 use std::path::{Path, PathBuf};

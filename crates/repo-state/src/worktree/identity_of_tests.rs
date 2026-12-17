@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests of identity_of: real directories in a temp root, so in the integration group.
 
 use std::fs;

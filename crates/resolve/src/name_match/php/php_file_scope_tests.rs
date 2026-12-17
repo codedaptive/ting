@@ -1,3 +1,4 @@
+// codechi:test zit
 //! A PHP file's namespace and imports (fork `name-matcher.ts:9275-9300`).
 
 use super::php_file_scope::php_file_scope;

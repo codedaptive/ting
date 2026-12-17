@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{FreshSync, FreshSyncError, FreshSyncRace};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The scenario verbs through tool/tool.sh: `jobs` and `open-dbs [server|builder]` answer from the state dir, a
 //! `call` of a neutral tool name reaches Tessera's botlink unchanged, an `index` under PARITY_COLD_BUILD_DELAY_MS runs
 //! with it as CCTING_BUILDER_COLD_BUILD_DELAY_MS, and PARITY_IDLE_MS reaches Tessera as CCTING_PROJECT_IDLE_TIMEOUT_MS.

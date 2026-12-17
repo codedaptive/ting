@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_go_name_visible::is_go_name_visible;
 use crate::driver::go::GoMemo;
 use ::resolve_base::context::MemoryContext;

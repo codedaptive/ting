@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/typescript.ts:186-241: the hooks the TypeScript configuration wires.
 use super::parse_tsjs::{first_of_kind, parse};
 use super::TypeScriptExtractor;

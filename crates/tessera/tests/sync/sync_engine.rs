@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The sync engine end to end: a small multi-language repository cold-built into a store, then edited, added to
 //! and deleted from on disk, and synced, whole-tree and by named paths. The synced store is compared row by row
 //! (files, nodes, edges, references, the pending count) with a cold build of the final tree, after a sync writing

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `is_constructor_head` tells a constructor's parameter list from a call before `:`.
 
 use super::is_constructor_head::is_constructor_head;

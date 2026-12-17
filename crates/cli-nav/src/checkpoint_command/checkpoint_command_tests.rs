@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::checkpoint_command::checkpoint_command;
 use cli_support::UNICODE_GLYPHS;
 use std::path::Path;

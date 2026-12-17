@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::fork_case_tests_support::compare;
 
 // pascal-chained-calls.test.ts:120

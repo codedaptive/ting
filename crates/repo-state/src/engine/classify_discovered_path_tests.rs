@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::classify_discovered_path::classify_discovered_path;
 use ::index::engine::engine_test_support::put;
 use super::path_change::PathChange;

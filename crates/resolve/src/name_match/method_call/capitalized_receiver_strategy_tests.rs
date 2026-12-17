@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A call on an instance named after its class.
 
 use crate::name_match::ExactNameMemo;

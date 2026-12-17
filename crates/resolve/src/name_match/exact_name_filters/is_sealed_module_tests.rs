@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `is_sealed_module`: a JS/TS module with an import and no export of any form.
 
 use super::is_sealed_module::is_sealed_module;

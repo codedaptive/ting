@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_synthesized::is_synthesized;
 
 #[test]

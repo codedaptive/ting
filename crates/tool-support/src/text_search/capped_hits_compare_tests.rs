@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::capped_hits_compare::capped_hits_compare;
 use super::RawHit;
 use std::cmp::Ordering;

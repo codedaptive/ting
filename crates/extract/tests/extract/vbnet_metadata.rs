@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Metadata pinned by running fork-extract on Metadata.vb; languages_vbnet.ts:25-44,90-101.
 use ::shared::{NodeKind, Visibility};
 use super::vbnet_support::{extract, node};

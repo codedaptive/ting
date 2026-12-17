@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Call-site navigation through the registered tools over an indexed Rust repository.
 
 use serde_json::json;

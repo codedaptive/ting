@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pick_declaration::pick_declaration;
 use super::scored::Scored;
 use ::resolve_base::test_support::node;

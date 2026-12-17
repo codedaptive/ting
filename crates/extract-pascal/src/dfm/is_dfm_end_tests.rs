@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Each expected value is what `/^\s*end\s*$/` gives in JavaScript.
 
 use super::is_dfm_end;

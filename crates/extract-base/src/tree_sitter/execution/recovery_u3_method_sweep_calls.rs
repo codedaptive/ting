@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only decision rows of the pinned extractCall (f2b04c92 src/extraction/tree-sitter.ts:5308-6527) and
 //! rustReceiverChain (570-594) that the recovery_u3_calls_* and receiver-control tests reached only through
 //! method-wide spans. Calls are read in emission order: the outer call of a chain precedes the calls inside its

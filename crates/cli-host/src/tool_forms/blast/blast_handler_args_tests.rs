@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{blast_cli_args::BlastCliArgs, blast_handler_args::blast_handler_args};
 use serde_json::json;
 

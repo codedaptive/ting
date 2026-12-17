@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The discovery summary of a cold build (the files discovery skipped as unsupported and the extensions they came
 //! with) and the per-file scanning reports discovery makes before any file is parsed. Builds run through the
 //! shared project entry, with the database pinned beside the project root rather than inside it.

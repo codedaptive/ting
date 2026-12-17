@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{
         harness::Harness, install_env::InstallEnv, install_harness::install_harness, install_location::InstallLocation,

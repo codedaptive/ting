@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `group_rust_tokens`.
 
 use super::{group_rust_tokens, lex_rust_tokens, RustToken, TokenKind};

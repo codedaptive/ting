@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Guards that the walk skips dot-folders, such as the `.ccting` index folder, while it still reads other folders.
 
 use std::collections::BTreeMap;

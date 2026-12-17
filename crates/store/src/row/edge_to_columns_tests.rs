@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `edge_to_columns`: the fork's insert conventions for `edges`.
 
 use super::{edge_to_columns, ColumnSource, SqlValue};

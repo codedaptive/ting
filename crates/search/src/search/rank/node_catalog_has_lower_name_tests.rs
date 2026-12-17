@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::rank_fixture::{catalog, node};
 
 #[test]

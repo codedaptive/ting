@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `read_scopes` reads every binding of a Dart file.
 
 use super::read_scopes::read_scopes;

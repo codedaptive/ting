@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The sub-project scan checks the requested data folder and does not descend into a child named as it.
 
 use std::fs;

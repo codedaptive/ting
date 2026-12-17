@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Declared-type lookup for the doctest.hpp shapes in the fork's C++ parity edges.
 
 use ::resolve::driver::ReferenceResolver;

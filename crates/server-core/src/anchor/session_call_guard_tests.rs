@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{resolve_repo_anchor, session_call_guard, RepoAnchor, MISSING_PROJECT_PATH_TEXT};
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;

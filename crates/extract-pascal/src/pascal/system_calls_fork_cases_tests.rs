@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::fork_case_tests_support::{compare, compare_path};
 
 macro_rules! case {

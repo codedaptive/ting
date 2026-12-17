@@ -1,3 +1,4 @@
+// codechi:test rit
 use shared::git::git_common_dir;
 use shared::test_repo::{add_worktree, init_repo, TempDir};
 

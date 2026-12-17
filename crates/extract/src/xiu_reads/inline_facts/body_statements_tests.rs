@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Tests for `body_statements`: comments, empty statements and an opening docstring are not counted.
 
 use super::body_statements::body_statements;

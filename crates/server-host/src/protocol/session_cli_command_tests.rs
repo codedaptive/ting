@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::session_builder_support_tests::{assert_no_data_dir_env, ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;

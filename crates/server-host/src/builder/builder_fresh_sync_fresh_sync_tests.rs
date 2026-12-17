@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::test_builder::RecordingBuilder;
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, PathsSync, RefusalReason, RefusedPath, SyncAnswer};

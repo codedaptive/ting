@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Which declarations another file can name (fork `isVisibleAcrossFiles`, its all-language, Objective-C and
 //! `PRIVATE_IS_FILE_LOCAL` clauses).
 

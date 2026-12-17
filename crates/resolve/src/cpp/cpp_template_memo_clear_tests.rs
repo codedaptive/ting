@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CppTemplateMemo::clear`: a declaration's parameters are kept from the first read until `clear`.
 
 use std::collections::HashSet;

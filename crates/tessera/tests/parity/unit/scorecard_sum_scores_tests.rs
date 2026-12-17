@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::collections::BTreeMap;
 use crate::scorecard::EntryTally;
 use crate::scorecard::ExampleScore;

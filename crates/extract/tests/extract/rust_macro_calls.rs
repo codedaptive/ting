@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Ripgrep globset macro calls through the public Rust extraction route.
 
 use ::extract::{extract_file, extract_language_source};

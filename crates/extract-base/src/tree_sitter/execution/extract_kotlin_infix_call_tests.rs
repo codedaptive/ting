@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_kotlin_infix_call` run on native Kotlin infix expressions from inside a real extraction (f2b04c92
 //! tree-sitter.ts:5283-5306). The hook runs at the file root and returns true, so the walker adds nothing.
 

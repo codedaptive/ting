@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Recovery U1, Go short declarations: the pinned short_var_declaration branch of extractVariable. No native caller
 //! reaches it: a top-level `:=` is not Go, and visitFunctionBody (tree-sitter.ts:7461-7745) never calls the
 //! extractor's visitNode hook, which only dispatchNode calls (1565-1567). So a test-only declaration hook takes the

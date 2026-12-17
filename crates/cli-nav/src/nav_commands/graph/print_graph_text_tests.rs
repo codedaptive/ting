@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`, impact `2823-2850`, but for the empty lines naming the index (rule 47). `console.log` adds the
 //! newline after each line; `warn` and `info` print on stdout.
 

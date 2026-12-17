@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Expected values are the fork's `pascalExtractor` hooks (dist `languages/pascal.js`) on the same sources parsed with
 //! its `tree-sitter-pascal.wasm`.
 

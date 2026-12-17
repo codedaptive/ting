@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The builder service over JSON lines on a temp repository: a second builder (another process) holds nothing while
 //! the first owns `writer.pid`, and takes the root once `release` frees it; a maintenance window queued before a sync
 //! lets the sync run first and still answers its four steps in order. Waits observe a message, an event, or the queue

@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `<cfinclude>`: an import node in its scope and an `imports` reference from that scope.
 
 mod integration {

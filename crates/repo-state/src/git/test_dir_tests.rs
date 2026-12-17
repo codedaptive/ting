@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `TestDir` exists while held, reads as its path, and is gone after.
 
 use std::path::Path;

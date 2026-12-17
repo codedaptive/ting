@@ -1,3 +1,4 @@
+// codechi:test rit
 // Fork 4fdda779 languages/dart.ts:558-579: a static final / const is a constant that owns its initializer. These run
 // the whole walker, so they are integration tests.
 

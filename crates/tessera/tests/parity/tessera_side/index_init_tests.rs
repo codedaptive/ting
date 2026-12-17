@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `index <dir>` runs init alone with the ready timeout and returns its result.
 use super::{fake_calls, mcp_result, run_adapter, side_dir, side_env, side_path, AdapterRun};
 use crate::test_dir::TestDir;

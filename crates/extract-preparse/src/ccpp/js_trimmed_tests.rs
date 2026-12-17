@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork c-cpp.ts:397-400, 613-618 at 4fdda779, JavaScript String.trim.
 
 use super::js_trimmed::js_trimmed;

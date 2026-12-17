@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::*;
 #[test]
 fn suffixes_distinguish_same_named_files_and_suffix_paths() {

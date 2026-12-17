@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{indexed_hash_input, MAX_SOURCE_FILE_SIZE_BYTES};
 
 #[test]

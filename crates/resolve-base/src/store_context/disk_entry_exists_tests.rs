@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::disk_entry_exists::disk_entry_exists;
 use ::shared::test_support::TempDir;
 

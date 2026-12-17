@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `StoreGraph` over a real index gives what `InMemoryGraph` gives over the same rows: every read, element for
 //! element and in order, and the graph algorithms built on them (traversal, queries, type hierarchy), including the
 //! ones that read nodes by kind (`find_by_qualified_name`, `get_filtered_subgraph`). The COBOL reads

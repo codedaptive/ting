@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{run_suspects, SuspectsArgs, SuspectsFormat};
 use crate::suspects::test_reads::{edge, node, FakeReads};
 use resolve_base::context::MemoryContext;

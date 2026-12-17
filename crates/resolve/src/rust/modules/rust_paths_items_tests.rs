@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_paths_items::rust_paths_items;
 use ::resolve_base::context::ResolutionContext;
 use crate::rust::uses::rust_uses_of;

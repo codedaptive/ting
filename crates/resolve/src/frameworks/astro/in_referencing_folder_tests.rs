@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::in_referencing_folder::in_referencing_folder;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};

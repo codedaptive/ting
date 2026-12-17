@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Port of path-alias-overlap.test.ts (the unit cases): a wildcard whose prefix and suffix overlap.
 
 use super::{apply_aliases, AliasMap, AliasPattern};

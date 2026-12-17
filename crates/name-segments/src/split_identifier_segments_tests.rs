@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `split_identifier_segments`: the fork's `__tests__/identifier-segments.test.ts` (splitIdentifierSegments).
 
 use crate::split_identifier_segments;

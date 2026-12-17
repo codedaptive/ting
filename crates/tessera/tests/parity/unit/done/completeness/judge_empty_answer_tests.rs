@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_empty_answer, read_done_answer};
 

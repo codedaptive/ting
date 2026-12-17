@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Explore's history inside one real session: a repeated call points at source the session already holds, a span
 //! without a proven fingerprint is never withheld, and forged wire history changes nothing.
 use std::ffi::OsStr;

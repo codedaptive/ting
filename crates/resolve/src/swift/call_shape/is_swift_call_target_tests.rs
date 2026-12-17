@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::is_swift_call_target::is_swift_call_target;
 use super::swift_call::SwiftCall;
 use super::swift_call_kind::SwiftCallKind;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::scorecard::{add_tally, EntryTally};
 
 #[test]

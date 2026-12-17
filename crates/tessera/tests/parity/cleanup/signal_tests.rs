@@ -1,3 +1,4 @@
+// codechi:test rit
 //! SIGTERM sent to the scenario's process group interrupts its waiting tool too. The scenario still runs cleanup:
 //! it calls the fake adapter's stop and removes its repo; the interrupted tool process exits.
 use std::fs;

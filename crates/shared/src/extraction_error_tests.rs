@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `ExtractionError` JSON shape.
 
 use super::{ExtractionError, Severity};

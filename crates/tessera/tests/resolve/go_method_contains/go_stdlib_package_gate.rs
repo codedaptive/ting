@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A standard-library package qualifier must not bind a project namesake.
 
 use super::Indexed;

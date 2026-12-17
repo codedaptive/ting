@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The adapter distinguishes a store version, no store version, NOTADB and inability to inspect.
 
 mod integration {

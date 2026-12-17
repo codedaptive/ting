@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::run_project_list::run_project_list;
     use ::builder::registry::{pin_project, register_project, RegisterOptions};

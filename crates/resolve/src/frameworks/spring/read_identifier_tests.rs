@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::read_identifier::read_identifier;
 
 // Fork java.ts:579-584: `[A-Za-z_$][\w$]*`, sticky at the offset.

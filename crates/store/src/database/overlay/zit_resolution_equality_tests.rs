@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The overlay write handle runs resolution's store calls as one index synced with the same changes does (server
 //! spec rule 11, "Merged answers"), compared by content and order, never by row id.
 

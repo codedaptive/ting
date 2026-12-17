@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::blank_cuda_constructs;
 
 fn run(s: &str) -> String {

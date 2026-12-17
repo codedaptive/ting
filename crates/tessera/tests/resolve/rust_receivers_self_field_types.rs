@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Fork rust-self-field-types.test.ts (f2b04c92): a Rust call on a field of the impl's own type is a call on the type the
 //! struct declares for the field: a generic parameter by the bounds the impl gives it, a trait object by its trait, a
 //! pointer's own method its own (`Arc::clone`), a type name by the `use` that brings it into the file. A dependency's

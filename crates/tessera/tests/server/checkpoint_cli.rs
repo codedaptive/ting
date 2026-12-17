@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `checkpoint [path] [--fresh] [-j]` over a real index, run as the built binary, so the machine server answers it
 //! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh and names the index state it was read
 //! from (rule 53), one edit counts 1, `--fresh` with no other writer has the server's builder sync the edit and ends

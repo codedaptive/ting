@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `KitRow`: Kit values as storage classes, the first unsupported column an error, columns found by name.
 
 use std::collections::BTreeMap;

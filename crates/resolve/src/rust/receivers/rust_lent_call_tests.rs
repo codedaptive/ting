@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_lent_call;
 use crate::rust::types::RustCallResult;
 use crate::rust::types::RustWrittenType;

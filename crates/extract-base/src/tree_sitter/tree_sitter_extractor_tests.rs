@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The generic walker's own contract, through the test-only Rust adapter (`rust_test_extractor.rs`): the file node and
 //! containment, calls from a nested body, distinct ids, UTF-16 columns, nested functions, and the parse-error warning.
 //! Pinned behaviour: `src/extraction/tree-sitter.ts` at f2b04c92 (the createNode containment and file node, the visitNode

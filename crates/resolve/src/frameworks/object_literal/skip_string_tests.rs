@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::skip_string::skip_string;
 
 // 4fdda779 frameworks/object-literal.ts:39-56: the closing quote, escapes stepped over, a template's `${…}` matched.

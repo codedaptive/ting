@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::{Duration, Instant};
 
 use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo, OtherProcess};

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Fork 4fdda779 languages/lua.ts: requireModule.
 use super::lua_require_module::lua_require_module;
 use super::parse_lua_tests::{first_of_kind, parse};

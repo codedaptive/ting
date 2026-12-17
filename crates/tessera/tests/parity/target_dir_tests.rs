@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Target-directory isolation across the parity harness and fork build.
 use std::fs;
 use std::os::unix::fs::PermissionsExt;

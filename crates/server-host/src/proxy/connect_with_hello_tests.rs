@@ -1,4 +1,5 @@
 #![cfg(unix)]
+// codechi:test rit
 
 use super::{connect_with_hello, ServerConnect};
 use crate::daemon::parse_client_hello_line;

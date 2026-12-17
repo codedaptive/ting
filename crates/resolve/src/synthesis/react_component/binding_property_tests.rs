@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::binding_property::binding_property;
 
 // The fork's `^(?:([A-Za-z_$][\w$]*)|(["'])([^"']*)\2)\s*(?::\s*([\s\S]+?))?\s*(?:=(?![=>])[\s\S]*)?$`,

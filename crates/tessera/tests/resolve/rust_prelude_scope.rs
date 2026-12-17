@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A bare Rust name reaches only what is in scope. `Some(x)` / `Ok(x)` are the prelude's: ripgrep bound every one to
 //! its own `EncodingMode::Some` and `ParseResult::Ok` variants, serde its `Ok`/`Result` to the structs its
 //! macro-hygiene test declares. A variant needs a `use` of it or its enum's `*` (fork `rust-prelude-scope.test.ts`).

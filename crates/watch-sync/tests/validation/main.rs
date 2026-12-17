@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The watch-sync crate's validation tests, run in release by `GROUP=validation` only: `WatchSync` on a real
 //! watcher, real OS file events and a real store. The store follows edits, adds and deletes; a held writer lock
 //! retries at least the previous scope, then degrades, then catches up after a re-arm. A burst can arrive in batches,

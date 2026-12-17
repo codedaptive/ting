@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::pascal_fixture::{pnode, project};
 use super::{class_named, PascalMemo};
 use ::resolve_base::context::MemoryContext;

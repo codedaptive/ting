@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pins the incomplete-index warning on explore answers read during a real cold build.
 
 use std::path::Path;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Taking a buffered synthesis read error (fork 4fdda779, callback-synthesizer.ts).
 
 use super::StoreSynthesisGraph;

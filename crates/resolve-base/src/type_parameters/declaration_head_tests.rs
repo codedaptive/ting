@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The text a declaration's parameters are read from.
 
 use super::declaration_head::declaration_head;

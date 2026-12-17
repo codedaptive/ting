@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::resolve_sveltekit_module::resolve_sveltekit_module;
 use ::resolve_base::test_support::uref;
 use ::resolve_base::types::ResolvedBy;

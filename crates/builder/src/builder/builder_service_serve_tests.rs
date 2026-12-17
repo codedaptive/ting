@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::sync::mpsc;
 
 use super::builder_test_support::service;

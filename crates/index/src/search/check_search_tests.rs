@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::check_search::check_search;
 use super::search_test_support::store_with;
 use super::{RecordingSearchSink, SinkCall};

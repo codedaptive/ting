@@ -1,3 +1,4 @@
+// codechi:test zit
 //! unresolved tagging: evidence comes from the right set's `status/*` answers (`**Pending resolution:**` is
 //! unresolved references, `no search sidecar` is no sidecar). A callers, callees or impact Differs is tagged
 //! `unresolved (unresolved references)` with unresolved evidence when the right answer has fewer non-blank lines than

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Raw kind searches through the public indexed-project API.
 
 use ::shared::NodeKind;

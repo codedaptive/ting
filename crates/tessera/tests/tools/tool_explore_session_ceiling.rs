@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The final hard-ceiling drop through a real session. The first answer shows the held method and records its lines. The
 //! second query names it again with a fresh function and is padded to 9900 units: its section's back-reference repeats
 //! the 5000-character name and is added after the render stage has checked the budget, so the finish stage must drop

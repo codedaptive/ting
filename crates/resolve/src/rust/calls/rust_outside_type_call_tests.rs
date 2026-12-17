@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_outside_type_call`: a std method on a std owner is no project call (the std check comes
 //! first), and a method no project impl declares for the owner is no call either.
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::probe_server;
 use super::test_server::{start, write_lock};
 use crate::daemon::ServerPaths;

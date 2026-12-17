@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::status_command::status_command;
 use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
 use shared::PROGRAM_NAME;

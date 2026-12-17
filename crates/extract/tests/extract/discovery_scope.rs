@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The scope rules every enumeration path shares: `build` folders below `src/` (the fork's
 //! `__tests__/src-build-folders.test.ts`), JVM packages named `build` (#1642 in `extraction.test.ts`), the project's
 //! `include` and `exclude` lists (`include-config.test.ts`, `exclude-config.test.ts`) and Android resources

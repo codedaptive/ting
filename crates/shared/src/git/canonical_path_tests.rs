@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::canonical_path;
 use crate::test_repo::TempDir;
 

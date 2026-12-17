@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_test_support::{idle_shared, repo, OtherProcess};
 use super::claim_init_root::claim_init_root;
 use super::init_claim::InitClaim;

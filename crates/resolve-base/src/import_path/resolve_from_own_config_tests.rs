@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `resolve_from_own_config`: a package-looking specifier read through the app's config.
 
 use serde_json::json;

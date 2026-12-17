@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `search_nodes` over a real index and its sidecar, porting the fork's tests: `search-field-filters.test.ts`
 //! whole (limits 1/2/10, offset paging, non-ASCII, `%`/`_`, OR/AND, empty), the #982 ranking
 //! (`deprioritize-config.test.ts`), `name-lookup-index.test.ts` (ASCII-only fold), `fts5-fallback.test.ts` (no

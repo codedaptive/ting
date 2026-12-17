@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Swift calls on standard-library values reach no project method of the same name (fork
 //! `swift-std-method-calls.test.ts`). Its four `it.todo` cases have no assertion.
 

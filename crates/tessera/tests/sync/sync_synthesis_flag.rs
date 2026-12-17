@@ -1,3 +1,4 @@
+// codechi:test rit
 //! When a sync marks synthesis pending (sync-refresh-synthesis; fork 4fdda779 src/index.ts:1226-1228 before the sync
 //! writes, 1240-1245 per removed file, 1723-1726 per reopened file), and that a cold build that synthesized clears
 //! the mark (`synthesis_step`'s settle). The mark is `SYNTHESIS_PENDING_KEY` in the store's metadata. A sync that

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork rust-crate-path-calls.test.ts (f2b04c92), the type and trait path cases `rust_crate_path_calls.rs` leaves out:
 //! cases 4, 5, 9-19 of the fork's `it` list (`rust_crate_path_calls.rs` holds 1, 2, 3, 6, 7, 8 and 20). The whole fork
 //! fixture is kept, with every workspace crate, so each namesake (the crate a caller does not depend on, the inline

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `extract_hooked_import` through native extractions whose import hook handles the statement (f2b04c92
 //! tree-sitter.ts:4775-4835).
 

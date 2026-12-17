@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::{ExtractionError, Language, Severity};
 use super::is_no_extractor::is_no_extractor;
 use crate::database::test_store::file;

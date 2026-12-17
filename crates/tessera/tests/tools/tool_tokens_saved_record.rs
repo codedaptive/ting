@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Each tool records one estimate, independent of the line switch.
 use serde_json::json;
 use super::tokens_saved_session::{args, baseline_chars, call, repo, tokens, TestSavings};

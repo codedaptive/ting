@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::answer_key::AnswerKey;
 use crate::load_answer_set::load_answer_set;
 use crate::test_dir::TestDir;

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `Default` for `SearchOptions`: the fork's defaults.
 
 use super::search_options::SearchOptions;

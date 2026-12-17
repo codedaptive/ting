@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::write_tool_form_result::write_tool_form_result;
 use server_core::protocol::{ToolContent, ToolResult};
 use tool_support::folder::PARTIAL_INDEX_SIGN;

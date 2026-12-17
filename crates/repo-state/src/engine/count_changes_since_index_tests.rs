@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `count_changes_since_index`: the status count run inline on the caller's thread and reader. It takes no slot,
 //! deadline or worker, and counts through the same core as the bounded measurement.
 

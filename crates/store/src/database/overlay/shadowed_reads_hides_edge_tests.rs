@@ -1,3 +1,4 @@
+// codechi:test rit
 use shared::EdgeKind;
 
 use super::shadowed_reads_fixture_tests::shadow;

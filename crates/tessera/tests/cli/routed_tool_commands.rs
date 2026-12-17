@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tool-backed CLI commands through the machine server. Every fixture's index is settled against disk
 //! (`settle_index`) once its sources are written, and the guidance cases' again where they move it, so the catch-up
 //! the server's builder runs when it first holds the root re-extracts nothing. Each compared flow starts its

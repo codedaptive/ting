@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork rust-turbofish-calls.test.ts (f2b04c92): a Rust call written with a turbofish, `s.get::<u32>()`, `helper::<u8>()`,
 //! `Pool::<u8>::new()`, calls the function the turbofish wraps, and keeps no type arguments in the call's name.
 //!

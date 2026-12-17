@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lifecycle methods React calls on a class component itself.
 
 use super::is_react_lifecycle_method::is_react_lifecycle_method;

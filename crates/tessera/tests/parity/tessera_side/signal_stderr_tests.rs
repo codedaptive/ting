@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{run_adapter, side_dir, side_env, side_path};
 
 #[test]

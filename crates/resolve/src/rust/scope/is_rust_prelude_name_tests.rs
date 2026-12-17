@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_rust_prelude_name::is_rust_prelude_name;
 
 #[test]

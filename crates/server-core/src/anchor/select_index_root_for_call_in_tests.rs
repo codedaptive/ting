@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::anchor::select_index_root_for_call_in;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;

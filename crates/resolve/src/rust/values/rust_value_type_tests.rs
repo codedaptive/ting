@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Sibling unit tests of `rust_value_type`: only written evidence types a value: a literal macro, a struct literal, a
 //! constructor call, a binding in scope, a reference, a `Box::new` (which records its wrapper), and an unwrap of a
 //! `Result` or `Option` value. A path value is a binding (one segment), `None`, a unit variant's enum or the path itself; a

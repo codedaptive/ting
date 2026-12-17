@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork c-cpp.ts:431-456 at 4fdda779, extractCppReceiverType.
 
 use super::extract_cpp_receiver_type::extract_cpp_receiver_type;

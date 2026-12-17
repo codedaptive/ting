@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::git_common_dir;
 use crate::git::temp_dir;
 use crate::git::fake_vcs::FakeVcs;

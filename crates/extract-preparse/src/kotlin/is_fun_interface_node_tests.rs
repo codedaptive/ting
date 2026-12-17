@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork kotlin.ts:153-177 at 4fdda779, isFunInterfaceNode, on source the pre-parse has not rewritten.
 
 use super::is_fun_interface_node::is_fun_interface_node;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::darwin_memory_available::darwin_memory_available;
 
 #[test]

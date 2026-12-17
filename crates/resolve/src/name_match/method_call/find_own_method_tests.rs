@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A class's own method of a name. Expected values from fork name-matcher.ts:31087-31095.
 
 use super::find_own_method::find_own_method;

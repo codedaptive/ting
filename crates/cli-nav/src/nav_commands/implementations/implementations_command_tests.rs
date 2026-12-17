@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Argument handling (fork 4fdda779 src/bin/codegraph.ts:2905-2911) and the fork's own `codegraph implementations`
 //! tests (4fdda779 __tests__/cli-implementations.test.ts:109-170) on its fixture (beforeAll, lines 40-82), indexed
 //! for real and answered as the server answers (`serve`).

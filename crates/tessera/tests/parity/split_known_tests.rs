@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The checked-in known-differences list on rows 3, 27, 28, 29, 30, 31, 32 and 33: each excuses only its own answers.
 use crate::missing::missing;
 use crate::read_known_differences::read_known_differences;

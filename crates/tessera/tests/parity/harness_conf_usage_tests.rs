@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The usage errors of the scripts whose harness.conf variable has no default.
 use std::fs;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::objc_shape::ObjcShape;
 use super::objc_site::ObjcSite;
 use ::resolve_base::context::MemoryContext;

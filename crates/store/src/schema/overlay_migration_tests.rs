@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Longer than its code: the integration case builds a version 3 file by hand, fills five tables by raw SQL and checks
 //! the rows survive the upgrade.
 

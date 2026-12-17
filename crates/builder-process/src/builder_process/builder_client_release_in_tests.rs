@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::apply_message::apply_message;
 use super::builder_client_test_support::{assert_sends_folder, script, ANSWERING, LIMIT};
 use super::when_up::when_up;

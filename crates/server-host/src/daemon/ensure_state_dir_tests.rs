@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::ensure_state_dir;
 use ::shared::test_repo::TempDir;
 #[cfg(unix)]

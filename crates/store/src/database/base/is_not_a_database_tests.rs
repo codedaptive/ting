@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `StoreError::is_not_a_database`: SQLite's NOTADB message, wherever the Kit puts it, and nothing else.
 
 use std::path::PathBuf;

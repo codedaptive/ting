@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `DEPRIORITIZED_NAME_BONUS_SCALE`: the fork's `__tests__/deprioritize-config.test.ts` (the constant is derived).
 
 use crate::search::scoring::name_match_bonus;

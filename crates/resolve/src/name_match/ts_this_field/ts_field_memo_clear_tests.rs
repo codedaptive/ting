@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `TsFieldMemo::clear` forgets every class's lines, declaration and named class.
 
 use super::ts_field_memo::TsFieldMemo;

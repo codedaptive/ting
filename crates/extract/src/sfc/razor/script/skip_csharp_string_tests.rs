@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Fork `skipString` cases.
 use super::skip_csharp_string::skip_csharp_string;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only Rocket route-macro references (recovery U3): `routes![…]` and `catchers![…]` in a Rust body name each
 //! comma-separated handler path as a reference of the enclosing function, at the path's first token. Pin: f2b04c92
 //! src/extraction/tree-sitter.ts extractRustRouteMacro 7233-7276, called from visitFunctionBody 7488.

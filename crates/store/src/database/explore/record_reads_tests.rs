@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Installing the delegate records reads without changing their results.
 
 mod integration {

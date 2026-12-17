@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Lifecycle of the discovery fixtures from `temp_tree`: canonical, unique roots are cleaned up on drop and unwind,
 //! overlapping fixtures remain usable, git reads an empty global config, and the process-named config path stays absent.
 

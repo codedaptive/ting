@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::commander_help_item::commander_help_item;
 
 #[test]

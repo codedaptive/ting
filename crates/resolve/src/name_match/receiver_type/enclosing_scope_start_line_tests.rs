@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Where the function around a reference starts.
 
 use super::enclosing_scope_start_line::enclosing_scope_start_line;

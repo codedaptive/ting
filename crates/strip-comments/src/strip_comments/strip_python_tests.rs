@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Python: `#` comments and triple-quoted strings.
 
 use super::strip_python::strip_python;

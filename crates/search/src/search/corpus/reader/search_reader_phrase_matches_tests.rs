@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::phrase_matches::PhraseMatches;
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;

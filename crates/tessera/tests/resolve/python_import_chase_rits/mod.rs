@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Five real extraction -> Python import chase -> persisted Store outcomes.
 //! Fixtures and literal answers follow the producer's recorded fork cases 1d–4d and the case-6 package subset.
 

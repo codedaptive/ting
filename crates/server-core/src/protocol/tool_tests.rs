@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::fake_tool::echo;
 use super::{Tool, ToolCall};
 use crate::anchor::RepoAnchor;

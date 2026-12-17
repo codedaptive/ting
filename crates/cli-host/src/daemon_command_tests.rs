@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::daemon_command;
 use ::cli_support::ServeEnv;
 use ::cli_support::ASCII_GLYPHS;

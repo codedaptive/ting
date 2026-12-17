@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::prompt_hook_command::prompt_hook_command;
 use cli_support::ASCII_GLYPHS;
 use shared::PROGRAM_NAME;

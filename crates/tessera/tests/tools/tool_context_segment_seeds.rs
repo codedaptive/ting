@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `IndexedProject::context_segment_seeds` over a real index written through the store's writer: the cap of 8 is
 //! taken over verified live names only, in order.
 

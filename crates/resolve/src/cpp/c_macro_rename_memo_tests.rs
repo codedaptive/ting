@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `CMacroRenameMemo`: a resolver's memo starts with no header pass made and no source file read.
 
 use super::c_macro_rename_memo::CMacroRenameMemo;

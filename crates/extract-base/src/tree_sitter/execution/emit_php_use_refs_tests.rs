@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `emit_php_use_refs` run on a native PHP `use` from inside a real extraction (f2b04c92 tree-sitter.ts:5107-5120,
 //! pushPhpUseRef 5161-5173). The hook runs at the file root and returns true, so the walker adds nothing.
 

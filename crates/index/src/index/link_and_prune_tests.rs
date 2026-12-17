@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::index_test_support::{empty_result, store_in};
     use super::super::link_and_prune::link_and_prune;

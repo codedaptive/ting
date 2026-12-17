@@ -1,3 +1,4 @@
+// codechi:test zut
 use crate::done::uncertainty::probability_claim;
 
 /// Rule 51: the number "is not a probability"; denying it is fine, calling it one is not.

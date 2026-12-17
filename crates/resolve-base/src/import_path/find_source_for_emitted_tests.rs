@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `find_source_for_emitted`: the source an emitted extension stands for.
 
 use super::find_source_for_emitted::find_source_for_emitted;

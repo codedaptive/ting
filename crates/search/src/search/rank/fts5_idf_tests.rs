@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `fts5_idf`.
 
 use crate::search::rank::fts5_idf;

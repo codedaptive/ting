@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork goldens: the fork at e338c283 (its wasm walker, native kernel off; tree-sitter-swift 0.7.4), made as
 //! crates/extract/tests/extract/defer_recipe/README.md describes for the Swift fixtures.
 //! `fallback_only_identifies_walker_results` checks the `fallback_only` mark instead, which no golden pins.

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Commander's parsing as the fork declares its options (commander ^14, `package.json:46`). The reference archive
 //! carries no `node_modules`, so these follow commander's documented `parseOptions` rules: a known flag first; then a
 //! single-dash token longer than two is a short flag plus the rest of the token (its value when the flag takes one,

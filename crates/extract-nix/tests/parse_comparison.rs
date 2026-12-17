@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The ABI-13 `tree-sitter-nix` 0.3.0 crate parses each fixture to the same tree as the fork's ABI-15 wasm.
 //!
 //! How the goldens (`fixtures/*.fork-sexp`) were recorded: the fork's own `tree-sitter-nix.wasm` (ABI 15, sha256

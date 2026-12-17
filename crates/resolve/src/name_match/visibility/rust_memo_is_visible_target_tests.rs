@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::driver::go::GoMemo;
 use crate::rust::scope::rust_scoped_key;
 use crate::rust::RustMemo;

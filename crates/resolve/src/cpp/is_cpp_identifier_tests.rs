@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_cpp_identifier`: the fork's `/^[A-Za-z_]\w*$/` with an ASCII `\w` (cpp-type-aliases.ts:130).
 
 use super::is_cpp_identifier::is_cpp_identifier;

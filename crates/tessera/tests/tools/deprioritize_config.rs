@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The project config's (`PROJECT_CONFIG_FILENAME`) `deprioritize`, end to end. In these fixtures, the `search` tool
 //! and explore's context retrieval (`find_relevant_context`) rank the configured helper below the product while keeping it findable.
 //! Patterns are trimmed by the config owner, gitignore-matched by ranking consumers and reloaded when the file changes.

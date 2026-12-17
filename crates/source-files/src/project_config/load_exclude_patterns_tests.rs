@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `load_exclude_patterns`: the `exclude` list, validated (the fork's `extractExclude` and the JavaScript `trim`).
 
 use std::fs;

@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::key_path::key_path;
 
 fn path(keys: &[&str], rest: &'static str) -> Option<(Vec<String>, &'static str)> {

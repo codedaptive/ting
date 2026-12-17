@@ -1,3 +1,4 @@
+// codechi:test rit
 //! The binary's version spellings end to end, ported from the fork's `__tests__/cli-version.test.ts` at 4fdda779:
 //! `version`, `-v`, `-version`, `--version` and `-V` print the package version and build commit; the
 //! four flag spellings ignore what follows them (`src/bin/codegraph.ts:170-173`, commander's `.version()` at

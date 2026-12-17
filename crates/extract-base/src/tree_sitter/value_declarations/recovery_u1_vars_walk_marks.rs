@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Recovery U1, variable initializer walks: a walk under a created symbol marks its initializer walked, so the
 //! declaration's function-ref scan does not hand the same function to the file again, and the owner pushed for the
 //! walk is popped before the next statement. Each case is asserted through the entry point with its own grammar.

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::rust_derived_names;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;

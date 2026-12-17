@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Error text for admitting an existing search sidecar.
 
 use std::path::Path;

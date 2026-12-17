@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::super::{fake_install_system::FakeInstallSystem, item_kind::ItemKind, manifest_item::ManifestItem};
     use super::super::{remove_service::remove_service, service_manager::ServiceManager};

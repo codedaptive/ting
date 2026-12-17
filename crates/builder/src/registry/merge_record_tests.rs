@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{merge_record, RegisterOptions, RegisteredProject};
 
 fn existing() -> RegisteredProject {

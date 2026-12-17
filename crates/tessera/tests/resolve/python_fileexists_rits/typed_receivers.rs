@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Python typed-receiver cases, through real extraction/index/store.
 //! Its self-attribute case gives the Handler::execute answer at 0.85.
 //! An outside write drops the global type, but the fork's lone-method guess still binds at 0.7.

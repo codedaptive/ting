@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `compose_receiver_qualified_name`: a symbol whose declaration spells its owner, anchored in the enclosing C++
 //! namespaces (f2b04c92 tree-sitter.ts:2181-2188).
 

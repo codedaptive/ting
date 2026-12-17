@@ -1,3 +1,4 @@
+// codechi:test zut
 //! A Swift call on a project enum's case lands on that case (fork `swift-enum-case-calls.test.ts`). The `it.todo` for
 //! a bare member access (`throw E.none`) has no assertion.
 

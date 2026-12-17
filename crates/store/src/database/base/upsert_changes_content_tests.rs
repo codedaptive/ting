@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `upsert_changes_content`: a `files` upsert counts unless the stored row matches outside the stat columns;
 //! index tables always count; metadata never does.
 

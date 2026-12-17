@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::is_member_owner_kind::is_member_owner_kind;
 use ::shared::NodeKind;
 

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! `serve --mcp` proxies real tool requests to an in-process machine server over a real index.
 //! Status and files come from an indexed repository, and maintenance records stay private.
 

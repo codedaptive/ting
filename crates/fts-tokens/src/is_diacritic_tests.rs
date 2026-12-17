@@ -1,3 +1,4 @@
+// codechi:test zut
 //! `is_diacritic`.
 
 use super::is_diacritic::is_diacritic;

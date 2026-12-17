@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::{install_system::InstallSystem, process_install_system::ProcessInstallSystem};
     use shared::test_support::TempDir;

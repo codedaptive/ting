@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Rust framework answers and the Rust gates through the driver: a project with a root `Cargo.toml`, so
 //! `ReferenceResolver::new` detects the Rust framework, the kernel's own references, and `resolve_one`, the fork's
 //! `resolveOneIn` (index.ts 1458–1538).

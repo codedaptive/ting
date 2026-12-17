@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Test-only Java explicit-receiver call controls (recovery U3). Each expectation is the pinned name from f2b04c92
 //! src/extraction/tree-sitter.ts: the method_invocation branch of extractCall (5821-5910) and, for a call with no
 //! receiver, the generic callee fallback (5998, 6466). Calls are read in emission order: the outer call of a chain

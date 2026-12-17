@@ -1,3 +1,4 @@
+// codechi:test zit
 //! bin/done-15.sh's mapping of a failed bin/prepare-corpus.sh, on macOS: CORPUS_SOURCE unset stays a usage error
 //! (exit 2), any other failure is a failed step (exit 1), never "not a release build" (3) or a verdict code, and
 //! neither the Rust step nor the evidence folder is reached.

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::first_server_connection::first_server_connection;
 use crate::daemon::ServerPaths;
 use ::shared::test_repo::TempDir;

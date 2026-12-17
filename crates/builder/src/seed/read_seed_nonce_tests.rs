@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests of `read_seed_nonce` on roots with no store to read: temp folders, no database opened.
 
 use std::path::Path;

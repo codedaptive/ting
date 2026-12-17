@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Clearing the memo.
 
 use super::declared_parameters::DeclaredParameters;

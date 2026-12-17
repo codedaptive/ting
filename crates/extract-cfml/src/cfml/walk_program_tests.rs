@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The program walk: components consume their body siblings; template-scope functions are the file's.
 
 mod integration {

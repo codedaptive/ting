@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Sibling tests for `scala_base_type_name` (f2b04c92 tree-sitter.ts:235-265, scalaBaseTypeName 242) on native Scala
 //! parses.
 

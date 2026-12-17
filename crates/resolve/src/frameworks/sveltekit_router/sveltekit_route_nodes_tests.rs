@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{sveltekit_route_nodes::sveltekit_route_nodes, test_support::add_page};
 use ::resolve_base::{context::MemoryContext, test_support::node};
 use ::shared::{Language, NodeKind};

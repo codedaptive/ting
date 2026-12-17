@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A held cut-short index is caught up in place, not replaced by a seed or cold build.
 
 use std::sync::{mpsc, Arc, Mutex};

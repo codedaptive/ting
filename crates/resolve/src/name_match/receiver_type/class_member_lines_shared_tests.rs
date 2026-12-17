@@ -1,3 +1,4 @@
+// codechi:test rit
 //! A class's member-declaration lines, remembered within a run.
 
 use std::sync::Arc;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
 use ::host_lock::lockfile::is_process_alive;

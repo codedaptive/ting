@@ -1,3 +1,4 @@
+// codechi:test zit
 //! `remember` keeps one answer per key and lets the work ask the same map again.
 
 use std::cell::Cell;

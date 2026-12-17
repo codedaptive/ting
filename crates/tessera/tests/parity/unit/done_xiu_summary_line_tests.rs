@@ -1,3 +1,4 @@
+// codechi:test zit
 use crate::done::xiu::summary_line;
 use crate::done::xiu::XiuOutcome::{self, ByReview, Diagnostic, Fail, Pass};
 use crate::done::xiu::{XiuOwner, XiuVerdict};

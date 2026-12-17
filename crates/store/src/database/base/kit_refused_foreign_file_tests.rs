@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Classification of a Kit refusal against the file's metadata and readability.
 
 use persistence_kit::StorageError;

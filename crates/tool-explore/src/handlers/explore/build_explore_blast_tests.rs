@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::{
     build_explore_blast::build_explore_blast,
     explore_test_fixture::{gather, project},

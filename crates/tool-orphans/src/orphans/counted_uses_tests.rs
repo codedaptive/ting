@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Tests for counted_uses.
 use super::counted_uses::counted_uses;
 use super::fake_orphans_io_tests::FakeIo;

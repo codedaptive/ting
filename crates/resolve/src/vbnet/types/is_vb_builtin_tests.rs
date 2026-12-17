@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::{is_vb_builtin, VbType};
 
 // Fork vbnet-receivers.ts:110-112.

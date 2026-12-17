@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::explore_seed_substrings::explore_seed_substrings;
 use ::shared::Language;
 use ::shared::Node;

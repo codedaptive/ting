@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Fork walker goldens from codegraph 1.6.2-sm.12 (4fdda779).
 use super::defer_fallback::full_result;
 use ::extract::{extract_file, extract_language_source};
