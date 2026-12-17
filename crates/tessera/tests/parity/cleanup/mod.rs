@@ -1,4 +1,3 @@
-// codechi:test rit
 //! The cleanup regression for the parity harness. The harness's shell scripts run from a copied sandbox against a fake
 //! tool adapter and tiny local repos; real local processes stand in for the fork's server and builder. Each test
 //! proves one part of the cleanup contract: a run removes its repos, indexes, state and homes only after proven stop
