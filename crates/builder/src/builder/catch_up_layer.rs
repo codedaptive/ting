@@ -5,7 +5,8 @@ use std::path::Path;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
 
-use super::await_job_until::{await_job_until, DEADLINE_PASSED};
+use super::await_job_until::await_job_until;
+use super::await_registered_job::DEADLINE_PASSED;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
