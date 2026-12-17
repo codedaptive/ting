@@ -93,6 +93,9 @@ fn queue_cold_build(
             EnsureOutcome::Building { root: key.root }
         }
         Err(e) => {
+            if !state.building.contains(&key) {
+                state.open_intents.remove(&key);
+            }
             drop(state);
             shared.log(&format!("could not queue the cold build of {}: {e}", key.root));
             EnsureOutcome::NoIndex { worktree: None, unbuilt: None }

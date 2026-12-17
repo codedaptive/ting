@@ -58,9 +58,6 @@ pub(super) fn seed_or_build_with(
     })
 }
 
-/// Under `state`, queues `worktree`'s seed from `source` with `queue_seed`, unless its seed or cold build is already
-/// under way (`building`), and waits for it until the open wait, counted from the queueing, has passed: the fork's
-/// `runSeed` (builder/seed-host.ts:96-125). A queue error is logged and answers `none` naming the worktree.
 fn run_seed<'a>(
     shared: &'a ServiceShared,
     mut state: MutexGuard<'a, ServiceState>,
@@ -74,6 +71,7 @@ fn run_seed<'a>(
     let id = match queue_seed(shared, &mut state, &key, source) {
         Ok(id) => id,
         Err(e) => {
+            state.open_intents.remove(&key);
             drop(state);
             shared.log(&format!("could not queue the seed of {} from {}: {e}", key.root, source.display()));
             return EnsureOutcome::NoIndex { worktree: Some(key.root), unbuilt: None };
@@ -83,7 +81,6 @@ fn run_seed<'a>(
     let root = key.root.clone();
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let (state, outcome) = await_job_until(shared, state, &id, Some(deadline), &|_| None);
-    // A wait that ended at the deadline or a stop is a `Failed` too: a job still in the queue has not finished.
     if state.queue.find_queued(|job| job.id == id).is_some() {
         return EnsureOutcome::Building { root };
     }

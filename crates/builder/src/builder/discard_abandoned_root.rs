@@ -29,11 +29,12 @@ pub(super) fn discard_abandoned_root<'a>(
         shared.log(&format!("Discarded the unfinished index of {} (its build was killed).", root.display()));
     }
     let mut state = shared.lock();
-    leave_building(&mut state, &key);
     if discarded {
+        state.building.remove(&key);
         shared.notify();
         return Some(state);
     }
+    leave_building(&mut state, &key);
     drop(state);
     shared.notify();
     None

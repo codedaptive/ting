@@ -71,6 +71,27 @@ mod integration {
     }
 
     #[test]
+    fn zit_discard_keeps_open_intent_only_for_replacement_build() {
+        for (name, blocked, discarded, intent) in [("handoff", false, true, true), ("blocked", true, false, false)] {
+            let root = temp_dir(&format!("discard-intent-{name}"));
+            killed_build(&root);
+            let (shared, _recorded) = idle_shared(&format!("discard-intent-{name}"));
+            let key = default_key(root_key(&root));
+            shared.lock().open_intents.insert(key.clone());
+            let _other = blocked.then(|| {
+                let other = OtherProcess::start();
+                other.holds(&root, REBUILD_LOCK_FILE);
+                other
+            });
+            let guard = discard_abandoned_root(&shared, &root, None);
+            assert_eq!(guard.is_some(), discarded, "{name}");
+            let state = guard.unwrap_or_else(|| shared.lock());
+            assert_eq!(state.open_intents.contains(&key), intent, "{name}");
+            assert!(!state.building.contains(&key), "{name}");
+        }
+    }
+
+    #[test]
     fn zit_discard_hands_lock_to_seed_queue() {
         let root = temp_dir("discard-seed-handoff");
         killed_build(&root);
