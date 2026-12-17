@@ -152,6 +152,8 @@ mod git_tests;
 #[cfg(test)]
 mod guard_reaper_tests;
 #[cfg(test)]
+mod guard_output_tests;
+#[cfg(test)]
 mod guard_registry_ready_tests;
 #[cfg(test)]
 mod guard_regressions;
