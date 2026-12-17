@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 
 use repo_state::git::temp_dir;
 use super::write_target_gitignore::write_target_gitignore;
