@@ -8,6 +8,7 @@ use super::admit_cold_build::admit_cold_build;
 use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::hold_key::HoldKey;
+use super::leave_building::leave_building;
 use super::run_cold_build::run_cold_build;
 use super::service_shared::ServiceShared;
 use crate::folder::release_writer_lock_in;
@@ -80,10 +81,7 @@ where
         });
     let mut state = shared.lock();
     if !explicit {
-        state.building.remove(&key);
-    }
-    if !matches!(outcome, Ok(Ok(_))) {
-        state.open_intents.remove(&key);
+        leave_building(&mut state, &key);
     }
     if matches!(outcome, Ok(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
         state.failed_builds.insert(key);

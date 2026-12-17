@@ -1,34 +1,14 @@
-//! `discard_abandoned_root`: discard a root's abandoned index while nothing of this builder can be writing it.
-
 use std::path::Path;
 use std::sync::MutexGuard;
 
 use super::hold_key::HoldKey;
+use super::leave_building::leave_building;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
 use crate::seed::discard_abandoned_index;
 use ::store::location::database_path_in;
 
-/// Discards the abandoned index of `root` in `folder` (None: the default folder; its key `HoldKey::of(root, folder)`)
-/// with `discard_abandoned_index`, and `is_rebuild_in_progress_in`, another live process's `rebuild.pid` in that
-/// folder, as its rebuild check. When the index is gone it answers the service lock, still held, so
-/// the caller queues the seed or cold build that replaces the index before anyone else sees the root. `None`, with
-/// nothing touched, when this builder holds `root` (`holds`) or has its seed, cold build or another discard under way
-/// (`building`); `None` too whenever `discard_abandoned_index` refuses, the lock then released. A discard that removed
-/// an index logs one line, before the lock is taken again.
-///
-/// Under the service lock, the checks pass and `root`'s key goes into `building` as a marker before the discard
-/// touches anything; the discard itself (a SQLite open with a busy wait, a folder removal) runs with no lock held.
-/// The marker is removed under the lock taken again after it. On success that lock is the one
-/// answered and the announcement is made under it, so a waiter woken by the announcement (`seedWorktree` waiting on
-/// `building`) runs only once the caller has dropped that lock, after it queued its job and put the key back in
-/// `building` (unless the queue refused the job). Meanwhile `ensure`
-/// answers `building` and no hold or open of `root` can start: a hold is only made under the lock, and `hold_root`
-/// refuses a key in `building`, so an `open_job` (which takes `writer.pid` under the same lock) exists only for a
-/// hold made before the marker, which the `holds` check refuses. That check is needed because
-/// `try_acquire_writer_lock` answers Acquired for this process's own record, so the discard cannot see this
-/// builder's own hold by its lock files alone.
 pub(super) fn discard_abandoned_root<'a>(
     shared: &'a ServiceShared,
     root: &Path,
@@ -49,7 +29,7 @@ pub(super) fn discard_abandoned_root<'a>(
         shared.log(&format!("Discarded the unfinished index of {} (its build was killed).", root.display()));
     }
     let mut state = shared.lock();
-    state.building.remove(&key);
+    leave_building(&mut state, &key);
     if discarded {
         shared.notify();
         return Some(state);

@@ -4,6 +4,7 @@ use std::time::Duration;
 use super::cold_build_root::cold_build_root;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
+use super::leave_building::leave_building;
 use super::opening_hold::opening_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -30,7 +31,8 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
         release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
         if !queued {
             release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-            leave_building(shared, &key);
+            leave_building(&mut shared.lock(), &key);
+            shared.notify();
         }
         return;
     }
@@ -49,13 +51,13 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
             }
         }
         Err(e) => {
-            state.open_intents.remove(&key);
             shared.log(&format!("could not queue the open of {}: {e}", key.root));
         }
     }
     drop(state);
     release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-    leave_building(shared, &key);
+    leave_building(&mut shared.lock(), &key);
+    shared.notify();
 }
 
 /// Whether the cold build of `key` owns `building`: a `ColdBuild` job of `key`'s root and folder waits or runs, or
@@ -66,12 +68,6 @@ fn cold_build_queued(state: &ServiceState, key: &HoldKey) -> bool {
             .queue
             .find_queued(|job| job.kind == JobKind::ColdBuild && job.root == key.root && job.folder == key.folder)
             .is_some()
-}
-
-/// Takes `key` out of `building` under the service lock, then announces it with the lock dropped.
-fn leave_building(shared: &ServiceShared, key: &HoldKey) {
-    shared.lock().building.remove(key);
-    shared.notify();
 }
 
 /// The cold build of `root` (its key `key`) with no index file, an index layer or (only with `no_seed`) an overlay

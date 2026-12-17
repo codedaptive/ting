@@ -2,6 +2,7 @@ use std::io;
 use std::path::Path;
 
 use super::hold_key::HoldKey;
+use super::leave_building::leave_building;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
@@ -28,7 +29,6 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
         if is_rebuild_in_progress_in(&root, folder) {
             return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into()));
         }
-        state.open_intents.remove(&key);
         state.building.insert(key.clone());
     }
     shared.notify();
@@ -46,7 +46,7 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
         }
         removed.map_err(|e| WatchSyncError::Failed(format!("could not remove the index of {name}: {e}")))
     });
-    shared.lock().building.remove(&key);
+    leave_building(&mut shared.lock(), &key);
     shared.notify();
     removed.map(|()| existed)
 }

@@ -2,6 +2,7 @@ use std::path::Path;
 
 use super::await_explicit_build::await_explicit_build;
 use super::hold_key::HoldKey;
+use super::leave_building::leave_building;
 use super::ready_root::ready_root;
 use super::service_shared::ServiceShared;
 use super::take_writer_in::take_writer_in;
@@ -30,7 +31,7 @@ fn unclaim(
     key: &HoldKey,
     answer: Result<InitAnswer, WatchSyncError>,
 ) -> Result<InitAnswer, WatchSyncError> {
-    shared.lock().building.remove(key);
+    leave_building(&mut shared.lock(), key);
     shared.notify();
     answer
 }

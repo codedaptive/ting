@@ -1,10 +1,8 @@
-//! `seed_job_with`: the body of a `seed` job with the seed, registration and common-dir lookup given (4fdda779
-//! seed-host.ts:96-125 `runSeed`; seed.ts:1073 for the registration that follows the copy).
-
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use super::hold_key::HoldKey;
+use super::leave_building::leave_building;
 use super::service_shared::ServiceShared;
 use crate::registry::RegisterOptions;
 use crate::seed::{SeedError, SeedMethod, SeedResult};
@@ -12,8 +10,6 @@ use crate::QueuedJob;
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
-/// Runs the `seed` job as `seed_job` describes and returns its outcome; then the target (its root and the job's
-/// folder) leaves `building` and the change is announced. `seed_job` passes the real seed, registration and common-dir lookup; tests pass fakes.
 pub(super) fn seed_job_with<S, R, C>(
     shared: &ServiceShared,
     job: &QueuedJob,
@@ -27,7 +23,7 @@ where
     C: FnOnce(&Path) -> Option<PathBuf>,
 {
     let outcome = seed_and_register(shared, job, seed, register, common_dir);
-    shared.lock().building.remove(&HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
+    leave_building(&mut shared.lock(), &HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
     shared.notify();
     outcome
 }

@@ -5,6 +5,7 @@ use super::await_registered_job::await_registered_job;
 use super::build_size_of::build_size_of;
 use super::detach_progress_request::detach_progress_request;
 use super::hold_key::HoldKey;
+use super::leave_building::leave_building;
 use super::queue_places_due::queue_places_due;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -89,7 +90,7 @@ fn finish(
     answer: Result<IndexResult, WatchSyncError>,
 ) -> Result<IndexResult, WatchSyncError> {
     release_writer_lock_in(root, key.folder.as_deref(), WRITER_LOCK_FILE);
-    shared.lock().building.remove(key);
+    leave_building(&mut shared.lock(), key);
     shared.notify();
     answer
 }

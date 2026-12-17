@@ -96,6 +96,8 @@ mod hold_root;
 mod opening_hold;
 #[cfg(test)]
 mod opening_hold_tests;
+#[cfg(test)]
+mod leave_building_tests;
 mod housekeeping_hook;
 mod index_root;
 mod init_answer;
@@ -105,6 +107,7 @@ mod job_event;
 mod job_outcome;
 mod kind_name;
 mod layer_catch_up;
+mod leave_building;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_source;
@@ -140,6 +143,7 @@ mod register_root;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
+mod release_locked_hold;
 mod release_root;
 mod remove_index_root;
 mod ready_root;
