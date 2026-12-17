@@ -55,6 +55,7 @@ mod routed_tool_commands;
 mod server_answered_commands;
 mod server_index_walk;
 mod settle_index;
+mod status_older_format;
 mod symbol_folder_line;
 mod tool_form_commands;
 mod wait_for_catch_up;
