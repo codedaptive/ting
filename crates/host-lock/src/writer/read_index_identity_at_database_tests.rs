@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 use super::read_index_identity;
 use super::read_index_identity_at_database;

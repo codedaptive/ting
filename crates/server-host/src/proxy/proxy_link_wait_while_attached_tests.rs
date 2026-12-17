@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zit
+#![cfg(unix)]
 
 use super::test_out::{local_session, SharedOut};
 use super::ProxyLink;

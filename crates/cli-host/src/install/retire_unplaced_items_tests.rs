@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 mod integration {
     use super::super::{

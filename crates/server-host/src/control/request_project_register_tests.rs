@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 use super::call_tool_tests::scripted_server;
 use super::request_project_register;

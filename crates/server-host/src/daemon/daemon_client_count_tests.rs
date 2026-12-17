@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 use super::daemon_start_tests::engine;
 use super::{Daemon, ServerPaths};
