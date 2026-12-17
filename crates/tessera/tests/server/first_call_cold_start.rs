@@ -1,3 +1,4 @@
+// codechi:test rit
 use crate::cli_server::Server;
 use crate::fixture::{init_repo, TempDir};
 use server_host::daemon::ServerPaths;

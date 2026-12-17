@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::safe_session_key;
 
 #[test]

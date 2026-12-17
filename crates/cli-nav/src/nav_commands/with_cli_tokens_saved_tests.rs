@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::with_cli_tokens_saved::with_cli_tokens_saved;
 use ::server_core::savings::SavingsSession;
 use ::shared::test_support::TempDir;

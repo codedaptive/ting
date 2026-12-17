@@ -1,3 +1,4 @@
+// codechi:test rit
 mod integration {
     use super::super::find_on_path::find_on_path;
     use shared::test_support::TempDir;
