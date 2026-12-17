@@ -2,6 +2,10 @@ version = 1
 owner = "orc"
 baseline = ["standard@2"]
 
+[[override]]
+rule = "tm-change-adds-comment-rust"
+exclude = ["**/*_tests.rs", "crates/*/tests/**"]
+
 [[rule]]
 id = "one-public-symbol-per-file"
 engine = "ast-grep"

@@ -18,10 +18,9 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 ## Server
 
-1. **One server per computer.** It serves any repo or directory on the machine.
-   - **The standing server is the login service's** (`SPEC-install-2026-11-18.md`, item 9). The service starts it with a mark only the service passes, and it runs until the service stops it.
-   - **A server started any other way ends when idle.** That is a server a command or `serve --mcp` started (rules 22 and 39), and on Windows, which has no service yet, every server. Once it has had no client for **10 minutes** (no MCP session, no `serve --mcp` connection, no command waiting on an answer) and its builder has no job queued or running, it stops its builder and exits, so every hold the builder had ends with it. The next command or session starts a server again.
-   - **A server whose state directory is gone exits**, with its builder, whatever started it: no command can reach it any more. It checks at least once a minute.
+1. **One server per computer.** It serves any repo or directory on the machine. It starts on first use, from a command or `serve --mcp` (rules 22 and 39), without a login service (ADR 0114).
+   - **It ends when idle.** Once it has had no activity for **24 hours**, no client is connected (no MCP session, no `serve --mcp` connection, no command waiting on an answer) and its builder has no job queued or running, it stops its builder and exits, so every hold the builder had ends with it. The next command or session starts a server again.
+   - **A server whose state directory is gone exits**, with its builder: no command can reach it any more. It checks at least once a minute.
 2. **Databases on demand.** A database is opened when a call needs it and closed after **10 minutes** idle. There is no limit on how many are open at once.
    - **Closing an idle index also ends the builder's hold on that root and folder:** its watcher stops and it lets go of the writer lock. A hold with no open index, such as one the builder took for a command's job, is idle from the end of its last job. A pinned root (rule 13) is never closed for being idle.
 3. **An index covers the paths its folder holds.** For a full working copy, that is the whole repo. For a sparse one, it is only the paths checked out.
@@ -48,10 +47,14 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 9. **One long-lived builder process with a queue**, separate from the server. It does every index write: cold builds, catch-ups after a copy, and syncs.
 10. **Small jobs never wait behind a large cold build.** The builder process runs two runners.
-   - **The main runner** takes cold builds of large roots, then maintenance (rule 16).
+   - **The main runner** takes cold builds of large roots, then maintenance (rule 16). It runs several cold builds at once, one per root (creator, 2026-12-17, #26918: "Several cold builds at once, one per root: N from cores and free memory, with each builder's peak measured").
+     - It starts a waiting cold build while fewer cold builds run than the machine has cores, and the memory available now covers the peak a cold build needs.
+     - That peak is measured: the largest peak memory of the cold builds the builder has run since it started. A build's peak is the builder's resident memory at its highest during the build, less its resident memory when the build started, and it is taken only from a build that ran while no other cold build ran. Until one is measured, cold builds run one at a time.
+     - Each cold build sizes its resolver pool against the memory available when it starts, not the machine's whole memory, so the pool and this check agree.
+     - Maintenance starts only when no cold build runs or waits (rule 16).
    - **The second runner** takes every sync-class job (open, seed, catch-up, sync, watch-sync) and the cold build of a small root, ahead of nothing on the main runner and behind nothing there.
    - **A small root** holds fewer than 1,000 files: the files version control tracks under it, counted by the server when it queues the build. A folder outside version control is walked with that bound, and the walk stops once it passes it.
-   - **One job per root at a time.** A job on a root another job holds waits for it, on either runner. Neither runner preempts the other or its own running job.
+   - **One job per root at a time.** A job on a root another job holds waits for it, on either runner. Neither runner preempts the other or its own running jobs.
 
 ## Worktree indexes
 
@@ -76,8 +79,9 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
      - A layer whose digest changed is rebuilt by walking its folder against the base under the new scope. It holds a path the new scope brings in that the base does not hold, and a hidden marker (a deleted path, as Merged answers has it) for each base path the new scope puts out. It then answers as one index synced under that scope would.
    - **Cleanup.** When a registered folder is gone, its layer and its registration are removed, as copied indexes are.
 12. **The copy comes from the indexed sibling with the nearest commit.**
-   - **A source has finished its last job:** no incomplete mark (rule 56) and no build holding it. A sibling that fails this is passed over for the next-nearest.
+   - **A source has finished its last job and is current:** no incomplete mark (rule 56), no build holding it, and in this binary's store format (creator, 2026-12-17, #26918: "a finished, current-format index"). A sibling that fails this is passed over for the next-nearest.
    - **`init` copies too.** `init` on a folder with such a sibling copies from it and catches up, as the first call does, in place of a cold build; with none, it cold-builds. The catch-up brings the copy to the folder's own revision and scope (rule 11), so it answers as a fresh build would. `index` stays a full build from scratch.
+   - **Copy or build is decided when the job starts,** not only when it is queued. A cold build queued while no sibling qualified copies instead when one has finished by the time the job starts. So folders of one repo that arrive together cost one cold build, and the rest copy from it (creator, #26918: "A cold build happens only when no seed exists").
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
 
 ## Generic
@@ -110,20 +114,20 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 ## Transport
 
 20. **Sessions reach the one server over MCP streamable HTTP.** The server serves it on 127.0.0.1, on a fixed port recorded in its state folder, local only.
-   - **The port** is chosen once and recorded in the state folder (`<state>/http-port`). Whichever needs it first (install writing an entry, or the server starting) picks a free port on 127.0.0.1 and records it. The server binds exactly that port, never another, because every entry's URL names it. If another program holds the port, the server logs it and keeps serving its socket, `ccting daemon` shows it, and sessions use the fallback (rule 22).
+   - **The port is the lock.** On first use the server picks a free port on 127.0.0.1 and records it in `<state>/http-port`. It binds the recorded port first and holds it through shutdown. If the bind fails, it names the port and exits before touching the socket, builder or lease.
    - **Local only.** The server binds 127.0.0.1, never all interfaces. It refuses a request whose `Origin` header names a non-local origin, as the MCP transport spec requires against DNS rebinding.
    - **Sessions** follow streamable HTTP's own rules. The server issues `Mcp-Session-Id` at initialize, and a client's DELETE ends the session. A session the server no longer knows (after a restart) gets 404, and the client initializes again.
    - **One session's requests run side by side** on the server's socket, on `serve --mcp`'s stdio with its relay to the server (rule 22), and over HTTP across connections. There each request is answered as soon as its answer is ready, matched to it by its JSON-RPC id, so a slow call never holds up a quick one sent after it. On one HTTP connection the replies come back in the order its requests were sent, as HTTP/1.1 requires, so a client that wants calls side by side over HTTP sends them on separate connections. `initialize` is answered before any request after it is taken, and notifications are handled in the order they arrive. Each progress line goes out ahead of its own request's reply.
      - No lock on a session's state is held while an answer is built. An answer that depends on what the session was shown before (`explore`'s history) reads that history when it starts and records its own emission when it ends. Two answers that overlap may both build on the same history, and both are recorded.
      - The tokens-saved credit (rule 25) is the exception that stays exact: an answer checks which of its files the session has credited and records its new ones in one step, so a file is credited once per session however answers overlap.
-21. **A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
+21. **An HTTP session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
    - `Ccting-Launch-Dir: ${PWD}`.
    - `Ccting-Focus: <dir>,<dir>`, written only by a writer that has a focus (codeteam fills it from the zone, rule 14).
    - `Ccting-Tools: ${CCTING_MCP_TOOLS:-}`.
-   - `Ccting-Session: ${CODETEAM_SESSION:-}`, the session key for tokens saved (rules 25 and 28); install's entry writes it. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
+   - `Ccting-Session: ${CODETEAM_SESSION:-}`, the session key for tokens saved (rules 25 and 28). The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
    - Each header carries what `serve --mcp` carries for the same environment, so a session gets the same anchor, focus and tool list over either transport, and the same answers.
-   - An HTTP entry cannot start the server. The login service that `ccting install` registers keeps it running (`SPEC-install-2026-11-18.md`, item 9).
-22. **`serve --mcp` is the fallback,** for clients without HTTP and for when the server is down. It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
+   - An HTTP entry can only reach a running server. Install uses the stdio relay (rule 22) to start it on demand.
+22. **`serve --mcp` is the stdio relay.** It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
 
 ## botLink
 
@@ -183,7 +187,7 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 
 MISSION, Done, item 7: `ccting` sends each question to the one server, and no command opens an index itself.
 
-39. **Every `ccting` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
+39. **Every `ccting` command asks the one server.** A command starts the detached machine server only if the socket is absent or refuses connections and the port is free. If the socket is unreachable and the port is held, the command uses HTTP when supported or explains why it cannot connect and starts nothing.
    - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `explore`.
    - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's, under rule 0's names.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
@@ -207,6 +211,7 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
 44. **A command that can neither reach nor start the server** says why on stderr and exits 1. There are two exceptions. `prompt-hook` prints nothing and exits 0, so the hook never stands in the way of a prompt. For the same reason, it writes no rule 42 line, and a state directory that cannot be named (rule 43) ends it in the same way: nothing printed, exit 0. `botlink` gives the reason as JSON on stdout and exits 1 (rule 23).
    - **Reaching the server has a bound.** A command, or `serve --mcp`, that must reach or start the server has a working server within 30 seconds (started, its hello answered, the index opened), or it fails as this rule says, with the reason. A job it then waits on, such as a first build or a catch-up, is not under this bound. A client waiting after the hello fails the same way when the server stops answering its pings.
    - **A server of another version.** A client that finds an older server running replaces it; one that finds a newer server leaves it running and does not use it. When it does not use it, or the replacement or the hello fails, it says `a ccting <server version> server is running for this state dir; this is <own version>; stop it with ccting daemon --stop` and fails as this rule says.
+   - **Stopping when nothing runs.** `ccting daemon --stop` starts no server. When it finds a `server.pid` or `builder.pid` that names no live process, it removes the file, says `No Ting server running` and exits 0 (Orc-Ting #26865, Xiu #26863).
 
 ## Absence: what an answer did not find
 
@@ -219,7 +224,7 @@ MISSION, Done, item 13. These rules add lines and fields to answers; they change
    - A `--quiet` form, which prints only its entries for a pipe, writes them alone on stdout. Its completeness line, its `Stale:` and `Index:` lines (rule 53) and its uncertain marks (rule 49; one line `Reached only through uncertain edges: <entry>` per marked entry) go to stderr.
 46. **The reasons an answer may be missing edges.** The list is closed; a new reason is a change to this rule.
    - `unresolved`: the index holds references that the resolver left unresolved under a name the answer asked about or passed through.
-   - `name-only`: an edge in the answer was bound by name only (rule 50), so a same-named symbol elsewhere may own the call, or, for a type use rule 65 adds, the type.
+   - `name-only`: an edge in the answer was bound by name only (rule 50), so what the code names (a callee, an imported name, a function passed as a value or, for a type use rule 65 adds, the type) may be a same-named symbol elsewhere, or one the index does not hold.
    - `dynamic`: the answer asked about or passed through a method that dynamic dispatch can reach (a member of an interface, trait or protocol, a method a subclass can override, or any method in a dynamically typed language), and the index binds such a call only where it can see the receiver's type.
    - `not-indexed`: files that could hold a caller are not in the index: files that failed to parse or were read only by the fallback walker, files stored with their symbols missing that the fork's index health lists as needing a reindex (a grammar that did not load, a row left with no symbols; `getIndexHealth`'s `needsReindex`), files over the size limit, files in a language Ting does not parse, and paths a sparse folder with no base does not hold (rule 3). The detail gives their count.
      - **Only source files count** (Bob, 2026-12-10, ADR 0077). A source file is one whose extension GitHub Linguist lists under a language of type `programming`, or one Ting parses. A file Ting parses is a source file whatever its kind (`.yaml`, `.xml`, `.properties`: Ting reads edges from them), so one that fails to parse counts as `not-indexed`. Data, config, markup and prose files Ting does not parse (`.toml`, `.json`, `.lock`, `.md` and the like) hold no code edges, so they are never `not-indexed`, under any clause above, and never make an answer incomplete.
@@ -245,8 +250,8 @@ MISSION, Done, item 14.
    - In JSON, the edge carries `"confidence": <n>` and `"nameOnly": <bool>`.
    - In `impact` and `affected`, an entry reached only through marked edges is marked `[reached only through uncertain edges]` (JSON `"uncertainPath": true`).
    - `affected`'s JSON entries are plain paths, so its marked entries are listed again in `"uncertainTests": ["<path>"]`, beside `affectedTests`. It is left out when no entry is marked.
-50. **Which edges are marked.** Both tests are the ones `suspects` already uses (`crates/tool-support/src/queries_shared/is_candidate_edge.rs`; `crates/tool-suspects/src/suspects/edge_flags.rs`), so the marks and `suspects` never disagree.
-   - **Name-only:** a call edge the resolver bound by `fuzzy`; by `exact-match` from another file; or by `instance-method` below the declared-instance confidence. A `references` edge rule 65 adds is judged as the call edge it comes with: it carries that edge's method and confidence, and the metadata `typeQualified: true`.
+50. **Which edges are marked.** On a call edge, both tests are the ones `suspects` already uses (`crates/tool-support/src/queries_shared/is_candidate_edge.rs`; `crates/tool-suspects/src/suspects/edge_flags.rs`), so the marks and `suspects` never disagree. `suspects` lists call edges only, as the fork's does; the marks apply to edges of every kind.
+   - **Name-only:** an edge the resolver bound by its target's name alone, with no import, qualified name or known type behind it (creator #27019). That is an edge of any kind but `contains` and `exports` bound by `fuzzy`; by `exact-match` or `function-ref` to a symbol in another file; or by `instance-method` below the declared-instance confidence. An `imports` edge bound by `exact-match` is one of them: the module the import names was not found, and nothing checked that the symbol bound is in it. A `references` edge rule 65 adds is judged as the call edge it comes with: it carries that edge's method and confidence, and the metadata `typeQualified: true`.
    - **Low-confidence:** an edge whose confidence is below 0.8, the fork's line for `suspects`. An edge with no confidence recorded counts as 1.
 51. **What the confidence number means.** The resolver gives each edge a fixed score for the way it bound that edge. Every resolution method, and each case inside one, has its own value, the same as the fork's.
    - The score puts edges in order, from those bound by an import, a qualified name or a known type, down to those bound by a name alone.
@@ -288,6 +293,7 @@ MISSION, Done, item 15.
      - An answer rule 45 names gives it among its reasons.
      - Any other answer gives it in rule 45's completeness line and object, holding that reason alone, in the places rule 45 gives them. From a complete index it gives neither, and it never prints `Complete.`.
      - `status` never says an incomplete index is up to date.
+     - `status` on an index of another store format does not open it: it fails, naming the index's format, this binary's format and `run ccting index to rebuild` (Orc-Ting #26836, creator #26830). On a current index it prints the format beside the rest.
    - The next build or sync on that index finishes the work or starts it again.
      - **Nobody has to run it.** An index found with its mark set, or holding references that a cut-short job left waiting for resolution (the count `status` gives), gets one sync queued on it by itself: when the builder starts and holds it again, and when the index is first opened. Until that sync finishes, the index is incomplete and its answers say so (rule 46). `status` says the sync is queued or running instead of asking the user to run one.
    - **The search index finishes with the job.** A job finishes (clears the mark and raises the count) only after its search index (`ccting-search.db`) holds the job's rows, and the search index is stamped with the index's content counter for the rows it holds. The content counter (`Store::content_revision`) moves with each committed write that changes a row of the index and with nothing else, so a job that writes no row (rule 52) leaves it, and the stamp, as they were. It is not rule 52's write count. A search index whose stamp does not equal the index's content counter, or that has no stamp, is never read beside it (rule 54): text search falls back as it does when the search index cannot open, until a job rebuilds it. The next job on the index does: it sets the stale search index aside, does its index work, then rebuilds the search index from the index's rows and stamps it before it finishes.
@@ -310,7 +316,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **State.** Every answer names its index state (rule 53).
    - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Ting indexes.
 58. **Which functions are tests.** A function or method is a test when `orphans`' test rule says so (fork `orphans.ts` `isTest`; `crates/tool-orphans/src/orphans/is_test.rs`):
-   - its file is a test file;
+   - its file is a test file (rule 68: declared, or by its path);
    - its name or its attribute marks it as a test (`test_foo`, `testFoo`, `TestFoo`; Rust `#[test]` and its kin; Swift `@Test`);
    - it sits inside a symbol that is marked that way;
    - or, in Rust, it sits inside a `#[cfg(test)]` module.
@@ -435,3 +441,19 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **Deterministic.** The same index gives the same output, byte for byte, so the difference between two runs is exactly the interface change. `--diff <base> <head>` gives that difference directly, from the indexes of the two revisions (rule 11's copies or layers).
    - **Nothing is committed per change.** The docs pipeline writes the output to a file marked generated, at release only.
 
+## Test files that declare themselves
+
+68. **A file that declares itself a test is a test file, at the level it names** (Bob, 2026-12-15).
+    - The declaration is one comment line, in the language's own comment form, among the comments that come before
+      the file's first line of code: `codechi:test <level>`. `<level>` is one word of lowercase letters, digits and
+      hyphens. The first such line counts.
+    - Ting records the declaration and the level with the file, in the same parse that indexes it. Ting stores the
+      level as written and gives it no meaning or order.
+    - A declared file is a test file for every rule that asks (rules 48, 58, 59 and 60), whatever its path. A file
+      with no declaration is judged by its path, as before. Ting requires the line of no file.
+    - `ccting tests` answers every test file the index holds: its path, its level, and `declared` or `by-path`.
+      A file found by its path has no level. `--level <word>` keeps the files of that level. It follows rule 53 as
+      every answer does.
+    - `affected` gives the declared level of each test it lists, and `--level <word>` keeps that level only.
+    - `impact` marks each entry that lies in a test file.
+    - The line is a `directive` under rule 66.
