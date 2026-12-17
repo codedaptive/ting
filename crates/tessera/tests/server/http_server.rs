@@ -41,12 +41,16 @@ struct Server(Daemon);
 
 impl Server {
     fn start(state: &Path) -> Self {
+        Self::try_start(state).unwrap()
+    }
+
+    fn try_start(state: &Path) -> Result<Self, ::server_host::daemon::DaemonStartError> {
         let mut registry = ToolRegistry::new();
         registry.register(Box::new(EchoTool { calls: Arc::new(AtomicUsize::new(0)) }));
         registry.register(Box::new(StatusTool));
         let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
         let paths = ServerPaths::for_state_dir(state).unwrap();
-        Self(Daemon::start(&paths, engine, "test", None).unwrap())
+        Daemon::start(&paths, engine, "test", None).map(Self)
     }
 
     fn port(&self, state: &Path) -> u16 {
@@ -152,10 +156,7 @@ fn zit_http_binds_the_recorded_port_loopback_only_and_stops_listening_on_stop() 
         let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + attempt) % width).unwrap();
         let tmp = TempDir::new("http-port");
         std::fs::write(tmp.path.join("http-port"), format!("{port}\n")).unwrap();
-        let server = Server::start(&tmp.path);
-        if server.0.http_port.is_none() {
-            return None;
-        }
+        let server = Server::try_start(&tmp.path).ok()?;
         Some((tmp, server, port))
     }).expect("HTTP server could not bind a non-ephemeral port after 32 attempts");
     assert_eq!(server.port(&tmp.path), port);
@@ -303,17 +304,15 @@ fn zit_http_cannot_issue_control_index_write() {
     assert_eq!(response.json()["error"], socket_reply["error"]);
 }
 
-#[cfg(unix)]
 #[test]
-fn zit_occupied_recorded_port_does_not_stop_the_socket() {
+fn zit_occupied_recorded_port_prevents_socket_start() {
     let tmp = TempDir::new("http-occupied");
-    let repo = init_repo(&tmp.path.join("repo"));
     let held = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = held.local_addr().unwrap().port();
-    std::fs::write(tmp.path.join("http-port"), port.to_string()).unwrap();
-    let server = Server::start(&tmp.path);
-    assert_eq!(server.port(&tmp.path), port);
-    let mut socket = Socket::connect(&server, &repo, &[], "");
-    let reply = socket.request(&rpc(1, "tools/list", json!({})));
-    assert_eq!(reply["result"]["tools"][0]["name"], "explore");
+    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    std::fs::write(&paths.http_port_file, port.to_string()).unwrap();
+    let error = Server::try_start(&tmp.path).err().expect("the port is held");
+    assert!(error.to_string().contains(&format!("port {port}")), "{error}");
+    assert!(!paths.pid_file.exists());
+    assert!(!paths.sockets[0].exists());
 }

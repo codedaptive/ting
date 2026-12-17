@@ -18,7 +18,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 ## Server
 
-1. **One server per computer.** It serves any repo or directory on the machine.
+1. **One server per computer.** It serves any repo or directory on the machine. It starts on first use without a login service and exits after 24 hours without activity if no clients are connected (ADR 0114).
 2. **Databases on demand.** A database is opened when a call needs it and closed after **10 minutes** idle. There is no limit on how many are open at once.
 3. **An index covers the paths its folder holds.** For a full working copy, that is the whole repo. For a sparse one, it is only the paths checked out.
    - A sparse folder registered over a base (rule 11) answers for the paths it doesn't hold from its base.
@@ -106,17 +106,17 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 ## Transport
 
 20. **Sessions reach the one server over MCP streamable HTTP.** The server serves it on 127.0.0.1, on a fixed port recorded in its state folder, local only.
-   - **The port** is chosen once and recorded in the state folder (`<state>/http-port`). Whichever needs it first (install writing an entry, or the server starting) picks a free port on 127.0.0.1 and records it. The server binds exactly that port, never another, because every entry's URL names it. If another program holds the port, the server logs it and keeps serving its socket, `ccting daemon` shows it, and sessions use the fallback (rule 22).
+   - **The port is the lock.** On first use the server picks a free port on 127.0.0.1 and records it in `<state>/http-port`. It binds the recorded port first and holds it through shutdown. If the bind fails, it names the port and exits before touching the socket, builder or lease.
    - **Local only.** The server binds 127.0.0.1, never all interfaces. It refuses a request whose `Origin` header names a non-local origin, as the MCP transport spec requires against DNS rebinding.
    - **Sessions** follow streamable HTTP's own rules. The server issues `Mcp-Session-Id` at initialize, and a client's DELETE ends the session. A session the server no longer knows (after a restart) gets 404, and the client initializes again.
-21. **A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
+21. **An HTTP session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
    - `Ccting-Launch-Dir: ${PWD}`.
    - `Ccting-Focus: <dir>,<dir>`, written only by a writer that has a focus (codeteam fills it from the zone, rule 14).
    - `Ccting-Tools: ${CCTING_MCP_TOOLS:-}`.
-   - `Ccting-Session: ${CODETEAM_SESSION:-}`, the session key for tokens saved (rules 25 and 28); install's entry writes it. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
+   - `Ccting-Session: ${CODETEAM_SESSION:-}`, the session key for tokens saved (rules 25 and 28). The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
    - Each header carries what `serve --mcp` carries for the same environment, so a session gets the same anchor, focus and tool list over either transport, and the same answers.
-   - An HTTP entry cannot start the server. The login service that `ccting install` registers keeps it running (`SPEC-install-2026-11-18.md`, item 9).
-22. **`serve --mcp` is the fallback,** for clients without HTTP and for when the server is down. It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
+   - An HTTP entry can only reach a running server. Install uses the stdio relay (rule 22) to start it on demand.
+22. **`serve --mcp` is the stdio relay.** It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
 
 ## botLink
 
@@ -176,7 +176,7 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 
 MISSION, Done, item 7: `ccting` sends each question to the one server, and no command opens an index itself.
 
-39. **Every `ccting` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
+39. **Every `ccting` command asks the one server.** A command starts the detached machine server only if the socket is absent or refuses connections and the port is free. If the socket is unreachable and the port is held, the command uses HTTP when supported or explains why it cannot connect and starts nothing.
    - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `explore`.
    - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's, under rule 0's names.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.

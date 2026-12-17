@@ -1,21 +1,26 @@
-//! The per-user login service that keeps the one server running: a launchd LaunchAgent on macOS, a systemd user unit
-//! on Linux (Windows has none). Its file's text, where it goes, and registering and removing it through
-//! `InstallSystem`.
+//! Uninstall still removes recorded login services. Only test fixtures create them.
 
 mod launchd_domain;
+#[cfg(test)]
 mod launchd_plist;
+#[cfg(test)]
 mod register_service;
 mod remove_service;
+#[cfg(test)]
 mod service_env;
 mod service_label;
 mod service_manager;
 mod service_manager_for_os;
+#[cfg(test)]
 mod service_path;
+#[cfg(test)]
 mod systemd_unit;
 mod systemd_unit_name;
+#[cfg(test)]
 pub(crate) use register_service::register_service;
 pub(crate) use remove_service::remove_service;
 pub(crate) use service_manager::ServiceManager;
+#[cfg(test)]
 pub(crate) use service_path::service_path;
 #[cfg(test)]
 mod launchd_domain_tests;

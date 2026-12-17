@@ -7,7 +7,7 @@ use super::{
 };
 use super::daemon_housekeeping::DaemonHousekeeping;
 use crate::engine::Engine;
-use crate::http::start_http_listener;
+use crate::http::{bind_http_port, start_http_listener, BoundHttpPort};
 use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
@@ -20,23 +20,24 @@ use std::time::Duration;
 const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
 
 impl Daemon {
-    /// Becomes the server of the state dir `paths` describes, serving `engine` as `version`, and returns once
-    /// it listens. In order, as the fork's `tryAcquireDaemonLock` and `Daemon.start`: take the lock
-    /// (`LockHeld`, with the holder's record, when another candidate has it), bind the first usable socket,
-    /// rewrite the lock to name the socket bound (only while it still holds this process's record), then
-    /// start maintenance when there is a builder; set the table's pin check, start the pinned opener's first
-    /// pass when there is a builder (not waited for) and the housekeeping timer (`DaemonHousekeeping::start`);
-    /// then the idle closer and the accept loop; then the HTTP listener on the recorded port
-    /// (`start_http_listener`), whose failure is logged and leaves `http_port` None, never failing the start.
-    /// A failure after the lock was taken removes it and any socket, so the next launcher does not wait on a
-    /// lock naming a server that never listened.
-    /// `process_tools` is this process's `CCTING_MCP_TOOLS`, the allowlist of a client whose hello names
-    /// none.
+    /// Take the recorded port before examining the PID file or binding a socket.
     pub fn start(
         paths: &ServerPaths,
         engine: Engine,
         version: &str,
         process_tools: Option<String>,
+    ) -> Result<Daemon, DaemonStartError> {
+        let port = bind_http_port(&paths.http_port_file).map_err(DaemonStartError::Failed)?;
+        Self::start_on_port(paths, engine, version, process_tools, port)
+    }
+
+    /// The detached process keeps the port across stale PID retries and until its builder stops.
+    pub fn start_on_port(
+        paths: &ServerPaths,
+        engine: Engine,
+        version: &str,
+        process_tools: Option<String>,
+        port: BoundHttpPort,
     ) -> Result<Daemon, DaemonStartError> {
         let first = paths.sockets.first().ok_or_else(|| {
             DaemonStartError::Failed("No socket path for the state dir.".to_string())
@@ -107,27 +108,20 @@ impl Daemon {
             spawn_idle_closer(engine.projects.clone()),
             std::thread::spawn(move || accept_connections(listener, shared)),
         ];
-        // The detached server's stderr is its server.log.
-        let http = start_http_listener(
-            &paths.http_port_file,
-            engine.clone(),
-            process_tools,
-            stopping.clone(),
-            &mut std::io::stderr(),
-        );
+        let http = start_http_listener(port, engine.clone(), process_tools, stopping.clone());
         Ok(Daemon {
             socket_path: bound,
             pid_file,
             lock,
             engine,
-            http_port: http.as_ref().map(|listener| listener.port),
+            http_port: Some(http.port),
             stopping,
             install_change: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
             clients,
             threads: Mutex::new(threads),
-            http: Mutex::new(http),
+            http: Mutex::new(Some(http)),
         })
     }
 }

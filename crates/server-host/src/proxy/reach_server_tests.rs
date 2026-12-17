@@ -73,3 +73,56 @@ mod integration {
         );
     }
 }
+
+#[test]
+fn held_port_refuses_without_spawning() {
+    let tmp = TempDir::new("reach-held");
+    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    std::fs::write(&paths.http_port_file, "63091").unwrap();
+    let held = |port| {
+        assert_eq!(port, 63091);
+        Err(std::io::ErrorKind::AddrInUse.into())
+    };
+    for reason in [None, Some("socket denied".into())] {
+        let error = super::reach_server::start_if_free(&paths, reason, &held, &never_start).unwrap_err();
+        assert!(error.to_string().contains(
+            "a Ting server holds port 63091 but this process cannot reach its socket; nothing started"
+        ));
+    }
+}
+
+#[test]
+fn denied_socket_or_port_never_spawns() {
+    let tmp = TempDir::new("reach-denied");
+    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    std::fs::write(&paths.http_port_file, "63091").unwrap();
+    let denied = &|_| Err(std::io::ErrorKind::PermissionDenied.into());
+    let check = super::reach_server::start_if_free;
+    let error = check(&paths, None, denied, &never_start).unwrap_err();
+    assert!(error.to_string().contains("socket or check port 63091"));
+    let blocked = Some("socket denied".into());
+    let error = check(&paths, blocked, &|_| Ok(()), &never_start).unwrap_err();
+    assert!(error.to_string().contains("socket denied; nothing started"));
+}
+
+#[test]
+fn absent_socket_and_free_port_start_once() {
+    let tmp = TempDir::new("reach-free");
+    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    for expected in [0, 63091] {
+        if expected != 0 {
+            std::fs::write(&paths.http_port_file, expected.to_string()).unwrap();
+        }
+        let starts = std::cell::Cell::new(0);
+        let free = |port| {
+            assert_eq!(port, expected);
+            Ok(())
+        };
+        let start = |_: &ServerPaths| {
+            starts.set(starts.get() + 1);
+            Ok(())
+        };
+        super::reach_server::start_if_free(&paths, None, &free, &start).unwrap();
+        assert_eq!(starts.get(), 1);
+    }
+}

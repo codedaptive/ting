@@ -182,6 +182,15 @@ mod integration {
         assert_eq!(results[0], results[2]);
     }
 
+    // Reproduce a previous install's service using the fake manager only.
+    fn legacy_service(f: &Fixture) {
+        use super::super::{load_manifest::load_manifest, service::{register_service, service_path, ServiceManager}};
+        let mut manifest = load_manifest(&f.state("install.json")).unwrap().unwrap();
+        let manager = ServiceManager::for_os(f.env.os).unwrap();
+        let path = service_path(manager, &f.env.home, None);
+        register_service(manager, &path, &f.home(&bin(PROGRAM_NAME)), &f.state(""), &f.system, &mut manifest, &mut Vec::new()).unwrap();
+    }
+
     #[test]
     fn install_zit_uninstall_removes_service_before_entries() {
         for (os, service) in [
@@ -190,6 +199,7 @@ mod integration {
         ] {
             let mut f = Fixture::new(); f.env.os = os; f.dir(".claude");
             assert_eq!(f.install(&["-y", "--mode", "mcp"], "").0, 0, "{os}");
+            legacy_service(&f);
             assert!(f.home(service).exists(), "{os}: service not installed");
             f.system.calls.borrow_mut().clear();
             let (code, out, err) = f.uninstall(&["-y"]);
@@ -213,6 +223,7 @@ mod integration {
     fn install_zit_uninstall_preserves_changed_service_without_calls() {
         let f = Fixture::new(); f.dir(".claude");
         assert_eq!(f.install(&["-y", "--mode", "mcp"], "").0, 0);
+        legacy_service(&f);
         let service = ".config/systemd/user/ccting.service";
         assert!(f.home(service).exists(), "service not installed");
         f.write(service, "user changed service");

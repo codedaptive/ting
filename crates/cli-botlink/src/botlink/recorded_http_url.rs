@@ -1,49 +1,27 @@
 //! The machine server's MCP URL from its recorded HTTP port.
 
-use super::{bot_client_hello, reach_bot_server, LocalHttpUrl};
+use super::{bot_client_hello, reach_bot_server, BotServer, LocalHttpUrl};
 use ::cli_support::ServeEnv;
 use ::server_host::daemon::state_dir;
 use ::server_host::daemon::ServerPaths;
 use ::server_host::http::read_http_port;
 use std::path::Path;
-use std::time::{Duration, Instant};
 
-/// How long to wait for the port record once the server answers on its socket: the server records its HTTP port
-/// just after its socket starts accepting (`daemon_start.rs`), so a server this call just started may answer
-/// before the record exists. The same 6 seconds a launcher waits for a server it started to answer.
-const HTTP_PORT_WAIT: Duration = Duration::from_secs(6);
-const POLL: Duration = Duration::from_millis(25);
-
-/// `http://127.0.0.1:<port>/mcp` on the port the server of the state dir `env` names records, once that server
-/// is found or started (`reach_bot_server`, with botlink's hello for `launch_dir`; that connection is closed at
-/// once). The record is read every 25 ms for up to `HTTP_PORT_WAIT`. Err: `reach_bot_server`'s error, a record
-/// that cannot be read, or no record after the wait (MCP over HTTP may be off; the server's log says why).
+/// The server records the port before opening its socket, so there is no second startup wait.
 pub fn recorded_http_url(env: &ServeEnv, launch_dir: &Path) -> Result<LocalHttpUrl, String> {
-    drop(reach_bot_server(env, &bot_client_hello(env, launch_dir))?);
+    if let BotServer::Http(url) = reach_bot_server(env, &bot_client_hello(env, launch_dir))? {
+        return Ok(url);
+    }
     let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref())?;
     let paths = ServerPaths::for_state_dir(&state)
         .ok_or_else(|| format!("the state directory {} names no HTTP port record", state.display()))?;
     let file = &paths.http_port_file;
-    let deadline = Instant::now() + HTTP_PORT_WAIT;
-    loop {
-        let read = read_http_port(file)
-            .map_err(|e| format!("cannot read the HTTP port record {}: {e}", file.display()))?;
-        if let Some(port) = read {
-            return Ok(LocalHttpUrl {
-                host: "127.0.0.1".to_string(),
-                port,
-                path: "/mcp".to_string(),
-            });
-        }
-        if Instant::now() >= deadline {
-            return Err(format!(
-                "the server answered on its socket but recorded no HTTP port in {} within {} seconds (MCP over \
-                 HTTP may be off; its log {} says why)",
-                file.display(),
-                HTTP_PORT_WAIT.as_secs(),
-                paths.log_file.display()
-            ));
-        }
-        std::thread::sleep(POLL);
-    }
+    read_http_port(file)
+        .map_err(|e| format!("cannot read the HTTP port record {}: {e}", file.display()))?
+        .map(loopback_url)
+        .ok_or_else(|| format!("the server recorded no HTTP port in {}", file.display()))
+}
+
+pub(super) fn loopback_url(port: u16) -> LocalHttpUrl {
+    LocalHttpUrl { host: "127.0.0.1".to_string(), port, path: "/mcp".to_string() }
 }

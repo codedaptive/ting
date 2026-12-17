@@ -11,6 +11,7 @@ use ::server_host::daemon::{
     install_changed_line, install_changed_reason, install_check_interval, state_dir,
     wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
 };
+use ::server_host::http::bind_http_port;
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -21,7 +22,7 @@ const TAKEOVER_RETRY: Duration = Duration::from_millis(100);
 /// How long a probe of the lock's holder waits for its hello.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 
-/// Runs this process as the machine server of the user's state dir until SIGTERM, SIGINT or a detected install
+/// Runs this process as the machine server of the user's state dir until long idle, a signal or an install
 /// change, and returns the exit code; `errors` is its log (`<state>/server.log`). The install check runs only
 /// when enabled and the executable path and startup metadata are available. As the fork's `startDaemonProcess`:
 /// a lock held by a live server (`judge_lock_holder`) makes this one redundant, so it says so and exits 0 (its
@@ -37,7 +38,7 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// tests), the first SIGTERM or SIGINT is absorbed and restores the defaults. Once serving, it sweeps for dead
 /// clients and runs the liveness watchdog (its heartbeat goes through the shared open-project table). Its
 /// engine opens projects from their indexes and runs the index builder of the state dir (`serve_builder`:
-/// started by the first tool call, stopped once the server has stopped). The server never exits for being idle.
+/// started by the first tool call, stopped once the server has stopped).
 /// The stop runs under `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one line and exits 0. A
 /// later server can clear a stale lock and reuse a stale socket path, subject to the usual takeover and
 /// filesystem checks.
@@ -58,7 +59,15 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 1;
         }
     };
-    // Before `Daemon::start` can publish the lock: a SIGTERM or SIGINT during startup is then recorded, and the
+    // Keep the same listener across stale PID retries and through builder shutdown.
+    let port = match bind_http_port(&paths.http_port_file) {
+        Ok(port) => port,
+        Err(why) => {
+            let _ = writeln!(errors, "[Ting daemon] {why}; exiting.");
+            return 1;
+        }
+    };
+    // Before `Daemon::start_on_port` can publish the lock: a SIGTERM or SIGINT during startup is then recorded, and the
     // wait below returns it at once, so the stop removes the lock and socket.
     arm_stop_signal();
     let idle = project_idle_timeout(env.project_idle.as_deref());
@@ -78,7 +87,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         }
         attempts += 1;
         let engine = serve_engine(registry.clone(), idle, builder.clone(), &paths.state_dir);
-        let (existing, contents) = match Daemon::start(&paths, engine, version, env.tools.clone()) {
+        let (existing, contents) = match Daemon::start_on_port(&paths, engine, version, env.tools.clone(), port.clone()) {
             Ok(daemon) => break daemon,
             Err(DaemonStartError::LockHeld { existing, contents }) => (existing, contents),
             Err(why) => {
@@ -123,7 +132,10 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         errors,
         "[Ting daemon] Listening on {socket} (pid {pid}, v{version})."
     );
-    let signal = wait_for_stop_signal(&|| daemon.install_change().map(|_| "install changed"));
+    let signal = wait_for_stop_signal(&|| {
+        daemon.install_change().map(|_| "install changed")
+            .or_else(|| daemon.idle_at(now_ms()).then_some("idle"))
+    });
     // Only when the install change ended the wait: one recorded just after a signal does not explain it.
     if let Some(reason) = daemon.install_change().filter(|_| signal == "install changed") {
         let _ = writeln!(errors, "{}", install_changed_line(&reason));

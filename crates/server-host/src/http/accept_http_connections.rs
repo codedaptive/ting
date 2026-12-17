@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex};
 /// a WouldBlock goes straight to the next bounded poll, with no pause. A stream that cannot be made blocking or
 /// cloned is dropped.
 pub fn accept_http_connections(
-    listener: TcpListener,
+    listener: Arc<TcpListener>,
     shared: Arc<HttpShared>,
     connections: Arc<Mutex<HashMap<u64, TcpStream>>>,
     stopping: Arc<AtomicBool>,
@@ -26,7 +26,7 @@ pub fn accept_http_connections(
     }
     let mut next = 0u64;
     while !stopping.load(Ordering::SeqCst) {
-        if !listener_ready(&listener, &stopping) {
+        if !listener_ready(listener.as_ref(), &stopping) {
             continue;
         }
         let Some(stream) = accept_stream(&listener, &stopping) else {

@@ -12,7 +12,9 @@ mod harness_http_headers;
 mod harness_id;
 mod harness_mcp_path;
 mod harness_skill_path;
+#[cfg(test)]
 mod http_port;
+#[cfg(test)]
 mod http_server;
 mod install_command;
 mod install_env;
@@ -45,6 +47,7 @@ mod remove_item;
 mod remove_mcp_entry;
 mod retire_unplaced_items;
 mod save_manifest;
+#[cfg(test)]
 mod server_state_dir;
 mod service;
 mod toml_mcp_entry;
