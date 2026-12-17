@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 use repo_state::git::temp_dir;
-use store::{location::{database_path, index_dir}, Store};
+use store::{location::{database_path, index_dir, GITIGNORE_CONTENT}, Store};
 use super::{install_seed::install_seed, seed_files::SeedFiles, SeedError};
 
 #[test]
@@ -17,20 +17,20 @@ fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
     let staged = root.join("stage");
     std::fs::write(&staged, b"staged bytes").unwrap();
     std::fs::write(dir.join("foreign"), b"foreign bytes").unwrap();
-    std::fs::write(dir.join(".gitignore"), b"user rules\n").unwrap();
     let snapshot = || -> BTreeMap<_, _> {
         std::fs::read_dir(&dir).unwrap().map(|entry| {
             let entry = entry.unwrap();
             (entry.file_name(), std::fs::read(entry.path()).unwrap())
         }).collect()
     };
-    let before = snapshot();
+    let mut expected = snapshot();
+    assert!(expected.insert(".gitignore".into(), GITIGNORE_CONTENT.as_bytes().to_vec()).is_none());
     let mut files = SeedFiles {
         target: root.to_path_buf(), dir: dir.clone(), db,
         staged, gitignore: None, wal: None, staged_search: Vec::new(), installed_search: Vec::new(), cleaned: false,
     };
     assert_eq!(install_seed(&mut files, None), Err(SeedError::TargetTaken(root.to_path_buf())));
-    assert_eq!(snapshot(), before);
+    assert_eq!(snapshot(), expected);
 }
 
 mod integration {

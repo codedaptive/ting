@@ -8,6 +8,7 @@ use ::store::location::{database_path, index_dir, GITIGNORE_CONTENT};
 use ::store::{IndexCompletion, Store};
 use serde_json::json;
 
+use crate::builder_index_requests::ForeignProcess;
 use crate::builder_process_support::{client_options, LIMIT};
 use crate::builder_service_support::{in_process, in_process_with, options as service_options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
@@ -62,6 +63,28 @@ fn zit_init_seeds_finished_sibling_and_waits_for_catch_up() {
     assert_eq!(std::fs::read_to_string(index_dir(&target).join(".gitignore")).unwrap(), GITIGNORE_CONTENT);
     wire.close();
     serving.join().unwrap();
+}
+
+#[test]
+fn zit_init_with_finished_sibling_and_foreign_writer_leaves_no_gitignore() {
+    let (tree, source, target) = worktrees("init-seed-foreign-writer");
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    built(wire.request("init", json!({"root": source.to_str().unwrap()})));
+    assert_eq!(Store::open_reader(&database_path(&source)).unwrap().own_completion().unwrap(), IndexCompletion::Complete);
+    let folder = index_dir(&target);
+    std::fs::create_dir_all(&folder).unwrap();
+    let foreign = ForeignProcess::start();
+    foreign.lock(&folder, "writer.pid");
+    let lock = folder.join("writer.pid");
+    let before = std::fs::read(&lock).unwrap();
+
+    let reply = wire.request("init", json!({"root": target.to_str().unwrap()}));
+    wire.close();
+    serving.join().unwrap();
+    assert_eq!(reply["ok"], false, "{reply}");
+    assert!(jobs.all().iter().any(|line| line.ends_with(&format!(" job start seed {}", target.display()))));
+    assert_eq!(std::fs::read(&lock).unwrap(), before);
+    assert!(!folder.join(".gitignore").exists(), "a refused init wrote a .gitignore");
 }
 
 fn cold_init_case(incomplete: bool) {

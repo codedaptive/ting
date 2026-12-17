@@ -13,8 +13,7 @@ use super::remove_dead_staging::remove_dead_staging;
 use super::remove_staged::remove_staged;
 use super::seed_files::SeedFiles;
 use super::take_writer_lock::try_writer_lock_once;
-use super::write_target_gitignore::write_target_gitignore;
-use super::{nonce_hex, staging_name, SeedError, SeedResult};
+use super::{nonce_hex, staging_name, OwnFile, SeedError, SeedResult};
 use crate::folder::{index_folder, release_writer_lock_in};
 
 pub fn seed_from_sibling(
@@ -74,8 +73,6 @@ fn copy_and_install(
     folder: Option<&str>,
 ) -> Result<SeedResult, SeedError> {
     remove_dead_staging(&files.dir);
-
-    files.gitignore = write_target_gitignore(&files.dir)?;
     let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store)?;
     files.staged_search = staged_search;
     let nonce = install_seed(files, folder)?;
@@ -83,7 +80,11 @@ fn copy_and_install(
 }
 
 fn clean_up_before_install(files: &mut SeedFiles, folder: Option<&str>) {
+    let had_gitignore = files.dir.join(".gitignore").exists();
     let locked = matches!(try_writer_lock_once(&files.target, folder), Some(Ok(())));
+    if locked && !had_gitignore {
+        files.gitignore = OwnFile::read(&files.dir.join(".gitignore"));
+    }
     clean_up_seed_files(files, locked);
     if locked {
         release_writer_lock_in(&files.target, folder, WRITER_LOCK_FILE);
