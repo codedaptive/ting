@@ -25,6 +25,7 @@ pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -
         BuilderToServer::Push(BuilderPush::Released { root, folder }) => {
             let key = client_key(&root, folder.as_deref());
             state.held.remove(&key);
+            state.open_held.remove(&key);
             state.fresh.remove(&key);
             false
         }

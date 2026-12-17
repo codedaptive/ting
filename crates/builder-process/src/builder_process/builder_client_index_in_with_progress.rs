@@ -17,6 +17,7 @@ impl BuilderClient {
         {
             let mut state = self.shared.lock();
             state.held.remove(&key);
+            state.open_held.remove(&key);
             state.building.retain(|(k, _)| k != &key);
             state.fresh.remove(&key);
         }
