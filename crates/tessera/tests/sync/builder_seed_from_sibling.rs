@@ -215,6 +215,57 @@ fn zit_no_auto_seed_preserves_worktrees() {
 }
 
 #[test]
+fn zit_queued_cold_build_seeds_from_sibling_finished_before_start() {
+    let (tree, blocker, target) = worktrees("seed-finished-while-queued");
+    git(&target, &["worktree", "add", "-q", "--detach", "../source"]);
+    let source = tree.root.join("source");
+    index(&target);
+    let target_root = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
+    let blocker_root = std::fs::canonicalize(&blocker).unwrap().to_string_lossy().into_owned();
+    let source_root = std::fs::canonicalize(&source).unwrap().to_string_lossy().into_owned();
+    let (send, _messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut opts = options(&tree.root.join("state"), send, jobs.clone());
+    let logs = Arc::new(Mutex::new(Vec::<String>::new()));
+    let captured = logs.clone();
+    opts.log = Arc::new(move |line| captured.lock().unwrap().push(line.to_owned()));
+    let (entered, started) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let released = Mutex::new(released);
+    let forward = opts.job_log.clone();
+    let start = format!(" job start seed {blocker_root}");
+    opts.job_log = Arc::new(move |line| {
+        forward(line);
+        if line.ends_with(&start) {
+            let _ = entered.send(());
+            let _ = released.lock().unwrap().recv_timeout(Duration::from_secs(60));
+        }
+    });
+    let service = BuilderService::start(opts).unwrap();
+    std::thread::scope(|scope| {
+        let service_ref = &service;
+        scope.spawn(move || service_ref.seed_worktree(Path::new(&blocker_root)));
+        started.recv_timeout(Duration::from_secs(60)).unwrap();
+        std::fs::remove_file(database_path(&target)).unwrap();
+        let service_ref = &service;
+        let root = target_root.clone();
+        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Ensure {
+            id: 1, project_path: root, anchor_root: None, folder: None,
+        }));
+        let queued = crate::builder_process_support::wait_until(|| service.queue_state().waiting.iter().any(|job| job.root == target_root && job.kind == ::builder::JobKind::ColdBuild));
+        assert!(queued, "target cold build was not queued: {:?}", service.queue_state());
+        index(&source);
+        release.send(()).unwrap();
+    });
+    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(" job end ") && line.contains(&target_root))));
+    service.stop(Duration::from_secs(60));
+    let expected = format!("Seeded the index of {target_root} from {source_root} (");
+    let lines = logs.lock().unwrap().clone();
+    assert!(lines.iter().any(|line| line.starts_with(&expected)), "{lines:?}");
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
+}
+
+#[test]
 fn zit_seeded_worktree_catches_up_its_edit() {
     let cases: Vec<_> = ["ensure", "seedWorktree"].into_iter().map(|op| {
         (op, std::thread::spawn(move || {
