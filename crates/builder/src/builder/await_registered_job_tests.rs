@@ -38,7 +38,7 @@ mod integration {
                         let shared = target.get().unwrap().upgrade().unwrap();
                         let mut state = shared.state.try_lock().unwrap();
                         assert!(queue_places_due(&mut state).is_empty());
-                        let job = state.queue.lease().unwrap();
+                        let job = state.queue.lease(crate::Runner::Main).unwrap();
                         finish_job(&mut state, &job, Err(WatchSyncError::Failed("build refused".into())));
                     }
                 });

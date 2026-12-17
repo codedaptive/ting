@@ -114,7 +114,9 @@ mod integration {
 
     #[test]
     fn zit_rebuild_mark_follows_a_retry_without_waiters_and_ends_even_with_waiters() {
-        for (kind, waiting) in [(JobKind::CatchUp, false), (JobKind::ColdBuild, true)] {
+        for (kind, runner, waiting) in
+            [(JobKind::CatchUp, crate::Runner::Second, false), (JobKind::ColdBuild, crate::Runner::Main, true)]
+        {
             let (shared, _) = idle_shared("finish-rebuild");
             let mut state = shared.lock();
             let id = state.queue.enqueue(kind, "/r", None, &[]).unwrap();
@@ -122,7 +124,7 @@ mod integration {
             if waiting {
                 state.waiters.insert(id.clone(), 1);
             }
-            let job = state.queue.lease().unwrap();
+            let job = state.queue.lease(runner).unwrap();
             finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
             assert!(!state.rebuild_jobs.contains(&id));
             if waiting {
