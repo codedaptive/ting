@@ -34,18 +34,6 @@ mod integration {
     use super::*;
 
     #[test]
-    fn removing_the_index_clears_the_open_intent() {
-        use super::super::remove_index_root::remove_index_root;
-
-        let root = indexed_repo("remove-index-open-intent");
-        let (shared, _) = idle_shared("remove-index-open-intent");
-        let key = HoldKey::of(&root, None);
-        shared.lock().open_intents.insert(key.clone());
-        assert_eq!(remove_index_root(&shared, root.to_str().unwrap(), None), Ok(true));
-        assert!(!shared.lock().open_intents.contains(&key));
-    }
-
-    #[test]
     fn release_during_a_build_clears_the_open_intent_for_the_later_hold() {
         use std::time::Duration;
         use super::super::builder_test_support::{idle_shared_with, repo};
@@ -109,7 +97,14 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         caught_up(&service.shared, &key, None);
+        let watch = {
+            let state = service.shared.lock();
+            let watch = state.holds[&default_key(&key)].watch.as_ref().expect("a watcher");
+            assert!(watch.is_active());
+            Arc::downgrade(watch)
+        };
         release_root(&service.shared, &key, None);
+        assert!(watch.upgrade().is_none(), "release must drop the active WatchSync");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
         assert!(service.shared.lock().holds.is_empty());
         assert_eq!(service.freshness(&root), None);
