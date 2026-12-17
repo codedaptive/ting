@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::time::Instant;
 
 use ::builder::EnsureOutcome;
