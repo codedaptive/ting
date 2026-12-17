@@ -2,7 +2,6 @@
 //!
 //! Off unix there is no device and inode to read, so it gives no identity (None) and `still_own` is never true. Only
 //! a failed seed's cleanup depends on it (`owned` in clean_up_seed_files.rs:23-24), which then removes nothing. A
-//! successful install does not: `write_target_gitignore` and `link_into_place` still write their files, and
 //! `link_into_place` clears a stale `-wal`, `-shm` and `-journal` under the writer lock before it installs
 //! (install_seed.rs:46-50). So off unix a failed seed leaves at most its `.gitignore` (the one every data
 //! directory carries) and an empty WAL, which the next seed's install clears, and no file another process put

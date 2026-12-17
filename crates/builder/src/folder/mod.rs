@@ -12,6 +12,7 @@ mod named_folder;
 mod read_writer_lock_in;
 mod release_writer_lock_in;
 mod try_acquire_writer_lock_in;
+mod write_target_gitignore;
 pub use folder_key::folder_key;
 pub(crate) use index_folder::index_folder;
 pub(crate) use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
@@ -21,6 +22,7 @@ pub(crate) use named_folder::named_folder;
 pub use read_writer_lock_in::read_writer_lock_in;
 pub(crate) use release_writer_lock_in::release_writer_lock_in;
 pub(crate) use try_acquire_writer_lock_in::try_acquire_writer_lock_in;
+pub(crate) use write_target_gitignore::write_target_gitignore;
 
 #[cfg(test)]
 mod folder_key_tests;
@@ -40,3 +42,5 @@ mod read_writer_lock_in_tests;
 mod release_writer_lock_in_tests;
 #[cfg(test)]
 mod try_acquire_writer_lock_in_tests;
+#[cfg(test)]
+mod write_target_gitignore_tests;
