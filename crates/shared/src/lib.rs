@@ -22,8 +22,8 @@ pub mod is_declaration_file;
 pub mod is_generated_file;
 pub mod is_minified_content;
 pub mod is_test_file;
-mod declared_tests;
-pub use declared_tests::{is_declared_test, mark_test_entry, DeclaredTests};
+mod declared_test_scope;
+pub use declared_test_scope::{is_declared_test, mark_test_entry, DeclaredTests};
 pub mod is_test_path;
 pub mod iso_utc;
 pub mod js_number_string;
@@ -89,6 +89,8 @@ pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use utf16_prefix::utf16_prefix;
 pub use visibility::Visibility;
+#[cfg(test)]
+mod declared_test_scope_tests;
 #[cfg(test)]
 mod edge_kind_tests;
 #[cfg(test)]
