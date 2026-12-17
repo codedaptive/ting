@@ -4,6 +4,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use super::await_registered_job::await_registered_job;
 use super::build_size_of::build_size_of;
 use super::detach_progress_request::detach_progress_request;
+use super::explicit_build::ExplicitBuild;
+use super::job_start::JobStart;
 use super::hold_key::HoldKey;
 use super::queue_places_due::queue_places_due;
 use super::service_shared::ServiceShared;
@@ -23,7 +25,7 @@ pub(super) fn await_explicit_build(
     rebuild_handed: bool,
     quiet: bool,
     request: u64,
-) -> Result<IndexResult, WatchSyncError> {
+) -> Result<ExplicitBuild, WatchSyncError> {
     let folder = key.folder.as_deref();
     let mode = if rebuild_handed { "index" } else { "init" };
     if let Err(refusal) = take_writer_in(root, folder, mode) {
@@ -54,12 +56,15 @@ pub(super) fn await_explicit_build(
     }
     detach_progress_request(&mut state, &id, request);
     let built = state.builds.remove(&id);
+    let start = state.job_starts.remove(&id);
     let unfinished = built.is_none() && job_unfinished(&state, &id);
     drop(state);
-    let answer = match built {
-        Some(result) if quiet => Ok(result),
-        Some(result) => write_error_log(root, &key, &result).map(|()| result),
-        None => Err(outcome
+    let answer = match (built, start) {
+        (Some(result), _) if quiet => Ok(ExplicitBuild::Built(result)),
+        (Some(result), _) => write_error_log(root, &key, &result).map(|()| ExplicitBuild::Built(result)),
+        (None, Some(JobStart::AlreadyInitialized)) => Ok(ExplicitBuild::AlreadyInitialized),
+        (None, Some(JobStart::Seeded)) => Ok(ExplicitBuild::Seeded),
+        (None, None) => Err(outcome
             .err()
             .unwrap_or_else(|| WatchSyncError::Failed(format!("the build of {} gave no result", key.root)))),
     };
@@ -75,7 +80,7 @@ fn unbuilt(
     key: &HoldKey,
     rebuild_handed: bool,
     error: WatchSyncError,
-) -> Result<IndexResult, WatchSyncError> {
+) -> Result<ExplicitBuild, WatchSyncError> {
     if rebuild_handed {
         release_writer_lock_in(root, key.folder.as_deref(), REBUILD_LOCK_FILE);
     }
@@ -86,8 +91,8 @@ fn finish(
     shared: &ServiceShared,
     root: &Path,
     key: &HoldKey,
-    answer: Result<IndexResult, WatchSyncError>,
-) -> Result<IndexResult, WatchSyncError> {
+    answer: Result<ExplicitBuild, WatchSyncError>,
+) -> Result<ExplicitBuild, WatchSyncError> {
     release_writer_lock_in(root, key.folder.as_deref(), WRITER_LOCK_FILE);
     shared.lock().building.remove(key);
     shared.notify();

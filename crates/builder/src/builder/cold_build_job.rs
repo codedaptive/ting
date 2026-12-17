@@ -1,17 +1,21 @@
-//! `cold_build_job`: the body of a `cold-build` job (4fdda779 seed-host.ts:75-83 for the admission).
-
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use super::admit_cold_build::admit_cold_build;
 use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
+use super::cold_start::ColdStart;
+use super::decide_cold_start::decide_cold_start;
 use super::hold_key::HoldKey;
+use super::job_start::JobStart;
+use super::nearest_source::nearest_source;
+use super::seed_now::seed_now;
+use crate::{JobKind, QueuedJob};
 use super::run_cold_build::run_cold_build;
 use super::service_shared::ServiceShared;
 use crate::folder::release_writer_lock_in;
-use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::shared::git::canonical_path;
 use ::index::build_project_index;
 use ::index::IndexOptions;
@@ -20,8 +24,6 @@ use ::index::IndexResult;
 use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
 
-/// The cold-build job `id` of `root`'s index in `folder` (the job's): `job` over the service's environment lookup and
-/// its stop-aware wait.
 pub(super) fn cold_build_job(
     shared: &ServiceShared,
     id: &str,
@@ -37,27 +39,10 @@ pub(super) fn cold_build_job(
             wait_cold_build_delay(shared, delay, || {});
         },
         build_project_index,
+        &|path, folder| nearest_source(path, folder),
     )
 }
 
-/// Builds the index of `key`'s root in `key`'s folder from nothing (`compose`) with that folder's `rebuild.pid` taken
-/// in mode `cold-build`, so no other process's hold opens the root while it is half written (this builder's own
-/// `ensure` answers `building` from its `building` set). With `rebuild.pid` taken it reads the delay knob through
-/// `lookup` and waits any delay with `sleep`. Whatever the outcome the root stops counting as building when the job
-/// ends, except after an explicit build (below), whose key stays in `building` for its waiter (`await_explicit_build`)
-/// to take out after its `errors.log` step and its release of `writer.pid`, so no `ensure` of this builder holds the
-/// root, and shares that `writer.pid`, in between. A failed build is remembered, so `ensure` answers `none` for it
-/// until this builder restarts; a build that panics frees `rebuild.pid` and is a failed build. Another live process
-/// holding `rebuild.pid` is contention, not a failed build. Unless the build is an explicit one (below), one refusal
-/// comes before `rebuild.pid` is taken, and it is not a failed build, since nothing was tried: the admission applied
-/// when the job was queued (`admit_cold_build`), run again on what the root names now with the service's home and as
-/// plain when `plain_cold_builds` held its key, which it takes out (a root moved, a plain one now inside git, unsafe,
-/// sensitive or not a directory is not built). A refusal of a root that still resolves to itself also frees a
-/// `rebuild.pid` of this process's there (one its caller handed over, as `rehold_root` does), so nothing reports a
-/// rebuild of a root nobody is building. A build an explicit `init` or `index` queued (its key in `explicit_builds`,
-/// taken out here) pushes its kept progress reports to the requests attached to it (`run_cold_build`) and runs no
-/// admission: the builder takes any root it is asked for (spec rule 40), the server having refused an unsafe one
-/// before asking unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as the fork does).
 fn job<L, S, F>(
     shared: &ServiceShared,
     id: &str,
@@ -65,6 +50,7 @@ fn job<L, S, F>(
     lookup: L,
     sleep: S,
     compose: F,
+    find: &dyn Fn(&Path, Option<&str>) -> Option<(PathBuf, PathBuf)>,
 ) -> Result<(), WatchSyncError>
 where
     L: FnOnce(&str) -> Option<String>,
@@ -74,14 +60,15 @@ where
 {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    // `key` is the one the job was queued under, so this finds it even when the root now resolves elsewhere.
-    let (plain, explicit) = {
+    let (plain, explicit, rebuild) = {
         let mut state = shared.lock();
-        (state.plain_cold_builds.remove(&key), state.explicit_builds.remove(&key))
+        (
+            state.plain_cold_builds.remove(&key),
+            state.explicit_builds.remove(&key),
+            state.rebuild_keys.contains(&key),
+        )
     };
     let admitted = if explicit { Ok(()) } else { admit_cold_build(path, plain, shared.options.home.as_deref()) };
-    // `Err` is a refusal: the build was not tried. A `rebuild.pid` of this process's that a caller handed over is freed
-    // before the root leaves `building`; not through a root now resolving elsewhere, whose lock is another root's.
     let outcome = admitted
         .map_err(|refusal| {
             if canonical_path(path) == path {
@@ -90,6 +77,16 @@ where
             format!("the cold build was not started: {}", refusal.reason)
         })
         .map(|()| {
+            if !rebuild {
+                let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
+                if let Some(start) = start_without_build(shared, id, &key, explicit, decision)? {
+                    let mut state = shared.lock();
+                    if explicit && state.waiters.contains_key(id) {
+                        state.job_starts.insert(id.to_owned(), start);
+                    }
+                    return Ok(());
+                }
+            }
             run_cold_build(
                 shared,
                 explicit.then_some(id),
@@ -100,8 +97,6 @@ where
             )
         });
     let mut state = shared.lock();
-    // The queued key, not what the root resolves to now, so a root since swapped for a link stops counting as building.
-    // An explicit build's key is its waiter's to take out.
     if !explicit {
         state.building.remove(&key);
     }
@@ -113,8 +108,60 @@ where
     outcome.unwrap_or_else(|refusal| Err(WatchSyncError::Failed(refusal)))
 }
 
-/// Lets tests drive `job` of the default folder with a fake knob lookup, sleep and build; its admission reads
-/// `shared`'s home.
+fn start_without_build(
+    shared: &ServiceShared,
+    id: &str,
+    key: &HoldKey,
+    explicit: bool,
+    decision: ColdStart,
+) -> Result<Option<JobStart>, WatchSyncError> {
+    let root = &key.root;
+    let source = match decision {
+        ColdStart::AlreadyBuilt => {
+            shared.log(&format!("The index of {root} finished before its cold build started; nothing was built."));
+            return Ok(Some(JobStart::AlreadyInitialized));
+        }
+        ColdStart::Build => return Ok(None),
+        ColdStart::Seed(source) => source.to_string_lossy().into_owned(),
+    };
+    if !shared.lock().queue.hold_also_root(id, &source) {
+        return Ok(None);
+    }
+    let seed = QueuedJob {
+        id: id.to_owned(),
+        kind: JobKind::Seed,
+        root: root.clone(),
+        folder: key.folder.clone(),
+        also_roots: vec![source.clone()],
+        paths: vec![],
+        attempt: 0,
+        not_before_ms: 0,
+        size: Default::default(),
+    };
+    let path = Path::new(root);
+    let folder = key.folder.as_deref();
+    if explicit {
+        release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
+    }
+    let seeded = seed_now(shared, &seed);
+    let retaken = if explicit { super::take_writer_in::take_writer_in(path, folder, "init") } else { Ok(()) };
+    match (seeded, retaken) {
+        (Ok(()), Ok(())) => Ok(Some(JobStart::Seeded)),
+        (Ok(()), Err(e)) => {
+            shared.log(&format!("Could not retake writer.pid after seeding {root}: {}", e.message()));
+            Ok(Some(JobStart::Seeded))
+        }
+        (Err(_), Err(e)) => Err(WatchSyncError::LockUnavailable(e.message().to_owned())),
+        (Err(e), Ok(())) => {
+            shared.log(&format!(
+                "The seed of {root} from {source} at job start failed: {}; building it cold.",
+                e.message()
+            ));
+            Ok(None)
+        }
+    }
+}
+
 #[cfg(test)]
 pub(super) fn job_with<L, S, F>(
     shared: &ServiceShared,
@@ -130,5 +177,5 @@ where
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
         -> Result<IndexResult, ProjectIndexError>,
 {
-    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose)
+    job(shared, id, HoldKey { root: root.to_string(), folder: None }, lookup, sleep, compose, &|_, _| None)
 }
