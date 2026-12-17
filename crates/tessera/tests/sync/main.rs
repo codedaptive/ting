@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Integration tests for `::index` over real temp folders: the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
 //! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `ccting.json` through
