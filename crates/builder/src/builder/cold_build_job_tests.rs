@@ -273,6 +273,21 @@ mod integration {
     use super::*;
 
     #[test]
+    fn a_failed_cold_build_clears_the_open_intent() {
+        let root = repo("cold-build-failed-open-intent");
+        let (shared, _) = idle_shared("cold-build-failed-open-intent");
+        std::fs::create_dir_all(database_path(&root)).unwrap();
+        let key = default_key(root.to_str().unwrap());
+        {
+            let mut state = shared.lock();
+            state.building.insert(key.clone());
+            state.open_intents.insert(key.clone());
+        }
+        assert!(matches!(cold_build_job(&shared, JOB, &key.root, None), Err(WatchSyncError::Failed(_))));
+        assert!(!shared.lock().open_intents.contains(&key));
+    }
+
+    #[test]
     fn rit_a_build_another_process_is_running_is_contention_not_a_failed_build() {
         let root = repo("cold-build-busy-repo");
         let other = OtherProcess::start();

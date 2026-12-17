@@ -10,6 +10,8 @@ pub enum BuilderRequest {
         project_path: String,
         #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "string_or_none")]
         anchor_root: Option<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        open: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
     },

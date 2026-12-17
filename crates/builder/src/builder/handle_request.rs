@@ -4,6 +4,7 @@ use std::time::Duration;
 use super::catch_up_layer::catch_up_layer;
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
+use super::ensure_open_root::ensure_open_root;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
@@ -24,8 +25,9 @@ use ::watch_sync::WatchSyncError;
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {
-        BuilderRequest::Ensure { project_path, folder, .. } => {
-            Ok(serde_json::to_value(ensure_root(shared, &project_path, folder.as_deref())).ok())
+        BuilderRequest::Ensure { project_path, folder, open, .. } => {
+            let ensure = if open { ensure_open_root } else { ensure_root };
+            Ok(serde_json::to_value(ensure(shared, &project_path, folder.as_deref())).ok())
         }
         BuilderRequest::SeedWorktree { project_path, folder, .. } => {
             Ok(serde_json::to_value(seed_worktree(shared, Path::new(&project_path), folder.as_deref())).ok())

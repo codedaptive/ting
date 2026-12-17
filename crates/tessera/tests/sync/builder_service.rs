@@ -156,7 +156,7 @@ fn rit_sync_finishes_while_first_maintenance_is_held_before_second_window() {
     let (entered, release) = blocking_job_log(&mut service_options);
     let service = BuilderService::start(service_options).unwrap();
     let mut seen = Vec::new();
-    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None, folder: None });
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None, open: false, folder: None });
     assert_eq!(reply_to(&messages, &mut seen, 1)["result"], json!({ "kind": "ready", "root": root }));
     service.handle(BuilderRequest::CaughtUp { id: 2, root: root.clone(), folder: None });
 

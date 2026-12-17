@@ -196,17 +196,20 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_closed_index_root_is_held_again_and_its_rebuild_lock_freed() {
+    fn a_closed_index_is_reheld_open_from_its_stored_open_intent() {
         let root = indexed_repo("rehold-root-repo");
         let (service, _) = service("rehold-root");
         let key = root.to_string_lossy().into_owned();
         assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         caught_up(&service.shared, &key, None);
         assert_eq!(close_held_root(&service.shared, &root, None), Ok(()));
+        service.shared.lock().open_intents.insert(default_key(&key));
         rehold_root(&service.shared, &root, None);
         let state = service.shared.lock();
         let hold = &state.holds[&default_key(&key)];
         assert_eq!((&hold.phase, hold.owner), (&HoldPhase::Held, true));
+        assert!(hold.open);
+        assert!(!state.open_intents.contains(&default_key(&key)));
         assert!(!state.building.contains(&default_key(&key)));
         drop(state);
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);

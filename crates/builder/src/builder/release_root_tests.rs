@@ -34,6 +34,42 @@ mod integration {
     use super::*;
 
     #[test]
+    fn removing_the_index_clears_the_open_intent() {
+        use super::super::remove_index_root::remove_index_root;
+
+        let root = indexed_repo("remove-index-open-intent");
+        let (shared, _) = idle_shared("remove-index-open-intent");
+        let key = HoldKey::of(&root, None);
+        shared.lock().open_intents.insert(key.clone());
+        assert_eq!(remove_index_root(&shared, root.to_str().unwrap(), None), Ok(true));
+        assert!(!shared.lock().open_intents.contains(&key));
+    }
+
+    #[test]
+    fn release_during_a_build_clears_the_open_intent_for_the_later_hold() {
+        use std::time::Duration;
+        use super::super::builder_test_support::{idle_shared_with, repo};
+        use super::super::ensure_open_root::ensure_open_root;
+        use super::super::EnsureOutcome;
+
+        let root = repo("release-open-building");
+        let (shared, _) = idle_shared_with("release-open-building", |options| {
+            options.timing.open_wait = Duration::ZERO;
+            options.env = Arc::new(|_| None);
+        });
+        let key = HoldKey::of(&root, None);
+        shared.lock().building.insert(key.clone());
+        assert_eq!(
+            ensure_open_root(&shared, root.to_str().unwrap(), None),
+            EnsureOutcome::Building { root: key.root.clone() }
+        );
+        release_root(&shared, &key.root, None);
+        shared.lock().building.remove(&key);
+        assert_eq!(hold_root(&shared, &root, None), HoldResult::Opening);
+        assert!(!shared.lock().holds[&key].open);
+    }
+
+    #[test]
     fn rit_a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
         let source = temp_dir("release-root-seed-source");
         let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
