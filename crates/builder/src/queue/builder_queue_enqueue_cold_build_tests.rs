@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::queue_test_support::open_queue;
     use crate::{BuildSize, BuilderQueueError, JobKind};

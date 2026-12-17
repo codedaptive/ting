@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::builder_client_test_support::script;
 use super::BuilderClient;
 use ::builder::QueuePlace;

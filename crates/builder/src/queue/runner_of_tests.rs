@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::queue_test_support::job;
 use super::{BuildSize::{Large, Small}, JobKind::*, QueuedJob, Runner};
 

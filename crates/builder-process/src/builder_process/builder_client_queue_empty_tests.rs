@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::build_ask::BuildAsk;
 use super::builder_client_test_support::{script, HANG};
 use super::when_up::when_up;
