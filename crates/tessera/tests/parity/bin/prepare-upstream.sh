@@ -9,7 +9,7 @@ if [ "$locked" != "$UPSTREAM_VERSION" ]; then
   echo "prepare-upstream: UPSTREAM_VERSION is $UPSTREAM_VERSION but $lock pins $locked; upstream installs only the locked version" >&2
   exit 1
 fi
-if [ "$(cat "$dest/.parity-installed" 2>/dev/null)" = "$UPSTREAM_VERSION" ]; then
+if [ "$(cat "$dest/.parity-installed" 2>/dev/null)" = "$UPSTREAM_VERSION" ] && cmp -s "$dest/package-lock.json" "$lock"; then
   echo "prepare-upstream: upstream $UPSTREAM_VERSION already installed at $dest"
   exit 0
 fi
