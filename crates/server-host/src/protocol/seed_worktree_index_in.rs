@@ -2,6 +2,7 @@
 
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
+use super::folder_database_path::folder_database_path;
 use super::needs_builder_ensure::needs_builder_ensure;
 use ::shared::git::canonical_path;
 use ::shared::git::git_root_by_stat;
@@ -76,7 +77,7 @@ fn ensure_and_remember(
     folder: Option<&str>,
     selected: Option<&Path>,
 ) -> Option<String> {
-    let replacing = selected.is_some_and(|root| ::store::Store::needs_rebuild(&::store::location::database_path(root)));
+    let replacing = selected.is_some_and(|root| ::store::Store::needs_rebuild(&folder_database_path(root, folder)));
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {
         let lock = ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
