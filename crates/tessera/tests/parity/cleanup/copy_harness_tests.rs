@@ -1,3 +1,4 @@
+// codechi:test zit
 use std::fs;
 
 use crate::test_dir::TestDir;
