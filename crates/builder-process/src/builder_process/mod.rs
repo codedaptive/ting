@@ -83,6 +83,9 @@ mod start_service;
 mod start_until_stopped;
 mod state_lock;
 mod state_lock_drop;
+mod stop_stale_builder;
+#[cfg(test)]
+mod stop_stale_builder_tests;
 mod supervise;
 mod take_state_lock;
 mod when_up;
@@ -93,6 +96,7 @@ pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
 pub use layer_readiness::LayerReadiness;
 pub use run_builder::run_builder;
+pub use stop_stale_builder::stop_stale_builder;
 #[cfg(any(test, feature = "test-support"))]
 pub mod stand_in_builder;
 #[cfg(test)]

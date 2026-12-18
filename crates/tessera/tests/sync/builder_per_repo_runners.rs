@@ -43,7 +43,7 @@ fn overlay(name: &str, indexed: bool) -> (TempTree, PathBuf, PathBuf) {
     (tree, base, layer)
 }
 
-fn hold_cold_builds(opts: &mut ::builder::BuilderServiceOptions, roots: &[String]) -> (mpsc::Receiver<usize>, Vec<mpsc::Sender<()>>) {
+pub(crate) fn hold_cold_builds(opts: &mut ::builder::BuilderServiceOptions, roots: &[String]) -> (mpsc::Receiver<usize>, Vec<mpsc::Sender<()>>) {
     let (started, starts) = mpsc::channel();
     let mut releases = Vec::new();
     let gates: Vec<_> = roots.iter().map(|root| {
@@ -57,7 +57,7 @@ fn hold_cold_builds(opts: &mut ::builder::BuilderServiceOptions, roots: &[String
         for (i, (start, gate)) in gates.iter().enumerate() {
             if line.ends_with(start) {
                 let _ = started.send(i);
-                let _ = gate.lock().unwrap().recv_timeout(EVENT_HANG_GUARD);
+                gate.lock().unwrap().recv_timeout(EVENT_HANG_GUARD).expect("cold build gate was not released");
             }
         }
     });
@@ -426,7 +426,7 @@ fn zit_layer_waits_for_its_unfinished_base_but_not_another_repo() {
         scope.spawn(move || ensure(service_ref, 3, root));
         wait_for_start(&jobs, "open", other_root);
         assert!(jobs.wait_ended_ok("open", other_root));
-        assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start open {layer_root}"))));
+        assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start open {layer_root}"))), "rule 10: {:?}", jobs.all());
         no_end(&jobs, "cold-build", &base_root);
         releases[0].send(()).unwrap();
         assert!(jobs.wait_ended_ok("open", layer_root));
