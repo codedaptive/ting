@@ -46,5 +46,5 @@ fn has_finished_build(state: &Path, layer: &Path, folder: Option<&str>) -> bool 
         return true;
     };
     let first_build = LayeredStore::open_reader(&path, base).and_then(|reader| reader.write_count());
-    !matches!(first_build, Ok(0) | Err(StoreError::SchemaVersion { found: 0, .. }))
+    !matches!(first_build, Ok(0) | Err(StoreError::SchemaVersion { found: 0, .. } | StoreError::NotAnOverlay { .. }))
 }

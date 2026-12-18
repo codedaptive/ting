@@ -31,6 +31,7 @@ fn zut_registered_overlay_open_gates_the_lowest_unfinished_layer_without_waiting
         ("plain", None, false, true, None),
         ("missing", None, false, true, Some(Some("top"))),
         ("finished", Some(true), false, true, Some(None)),
+        ("plain index over a built base", Some(true), false, true, Some(Some("top"))),
         ("stack", None, true, true, Some(Some("mid"))),
     ];
     for (case, built, stacked, needs, expected) in rows {
@@ -44,6 +45,11 @@ fn zut_registered_overlay_open_gates_the_lowest_unfinished_layer_without_waiting
         std::fs::create_dir(&mid).unwrap();
         if case != "plain" {
             overlay(&state, &top, &mid, folder, built);
+        }
+        if case == "plain index over a built base" {
+            let store = Store::open_writer(&database_path_in(&mid, folder)).unwrap();
+            store.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
+            store.close().unwrap();
         }
         if stacked {
             overlay(&state, &mid, &anchor.join("base"), folder, None);
