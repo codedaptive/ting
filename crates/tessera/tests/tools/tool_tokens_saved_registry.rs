@@ -1,3 +1,4 @@
+// codechi:test rit
 use std::sync::Mutex;
 
 use server_core::allowlist::ToolAllowlist;
