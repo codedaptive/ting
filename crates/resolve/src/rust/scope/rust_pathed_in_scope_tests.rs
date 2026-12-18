@@ -7,6 +7,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_crate_path_names_the_item_of_the_module_it_walks_to() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
