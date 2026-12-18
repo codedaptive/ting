@@ -3,7 +3,9 @@ use std::path::Path;
 use std::sync::MutexGuard;
 
 use super::hold_key::HoldKey;
+use super::hold_phase::HoldPhase;
 use super::queue_cold_build::enqueue_cold_build;
+use super::queue_open::queue_open;
 use super::request_base::request_base;
 use super::request_layer_build::request_layer_build;
 use super::service_shared::ServiceShared;
@@ -50,38 +52,72 @@ pub(super) fn wait_for_bases<'a>(
     }
     let mut blocked = Blocked::new();
     for (key, root, kind, busy) in checks {
-        if busy || state.dropping.contains(&key) {
-            blocked.insert((root, key.folder));
-            continue;
-        }
-        state.base_moving.remove(&key);
-        let Some(kind) = kind else {
-            state.base_requests.remove(&key);
-            continue;
-        };
-        blocked.insert((root.clone(), key.folder.clone()));
         let base = HoldKey { root, folder: key.folder.clone() };
-        let underway = state.queue.find_queued(|job| {
-            job.root == base.root && job.folder == base.folder && match kind {
-                ProjectKind::Overlay => job.kind == JobKind::Open,
-                ProjectKind::Index => matches!(job.kind, JobKind::ColdBuild | JobKind::Seed),
-            }
-        }).is_some();
-        let claimed = state.building.contains(&base);
-        if !request_base(&mut state.base_requests, key, &base, underway, claimed) {
+        if state.dropping.contains(&key) {
+            blocked.insert((base.root, base.folder));
             continue;
         }
-        let result = match kind {
-            ProjectKind::Overlay => request_layer_build(&mut state, &base),
-            ProjectKind::Index => enqueue_cold_build(&mut state, &base, false)
-                .map(|_| ()).map_err(|error| error.message().to_owned()),
-        };
-        shared.notify();
-        if let Err(error) = result {
-            drop(state);
-            shared.log(&error);
-            return (shared.lock(), None);
+        match wait_on_base(&mut state, key, &base, kind, busy) {
+            Ok(Wait::Ready) => continue,
+            Ok(Wait::Blocked) => {}
+            Ok(Wait::Queued) => shared.notify(),
+            Err(error) => {
+                shared.notify();
+                drop(state);
+                shared.log(&error);
+                return (shared.lock(), None);
+            }
         }
+        blocked.insert((base.root, base.folder));
     }
     (state, Some(blocked))
+}
+
+enum Wait {
+    Ready,
+    Blocked,
+    Queued,
+}
+
+fn wait_on_base(
+    state: &mut ServiceState,
+    key: HoldKey,
+    base: &HoldKey,
+    kind: Option<ProjectKind>,
+    busy: bool,
+) -> Result<Wait, String> {
+    let underway = state.queue.find_queued(|job| {
+        if job.root != base.root || job.folder != base.folder {
+            return false;
+        }
+        busy || job.kind.is_cold() || job.kind == JobKind::Seed
+            || (job.kind == JobKind::Open
+                && (kind == Some(ProjectKind::Overlay) || state.queue.on_overlay(&job.id)))
+    }).is_some();
+    if !busy {
+        state.base_moving.remove(&key);
+        if kind.is_none() && !underway {
+            state.base_requests.remove(&key);
+            return Ok(Wait::Ready);
+        }
+    }
+    let claimed = state.building.contains(base);
+    if !request_base(&mut state.base_requests, key, base, underway, claimed) {
+        return Ok(Wait::Blocked);
+    }
+    match kind {
+        Some(ProjectKind::Overlay) => request_layer_build(state, base)?,
+        Some(ProjectKind::Index) => {
+            enqueue_cold_build(state, base, false).map_err(|error| error.message().to_owned())?;
+        }
+        None => match state.holds.get(base).map(|hold| &hold.phase) {
+            None | Some(HoldPhase::Failed(_)) => { queue_open(state, base)?; }
+            Some(HoldPhase::Held) => {
+                state.queue.enqueue(JobKind::CatchUp, &base.root, base.folder.as_deref(), &[])
+                    .map_err(|error| error.to_string())?;
+            }
+            _ => return Ok(Wait::Blocked),
+        },
+    }
+    Ok(Wait::Queued)
 }
