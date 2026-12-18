@@ -1,11 +1,15 @@
-//! The index builder's job queue (SPEC items 9 and 10), the fork's `JobQueue` (`src/extensions/host/builder/
-//! queue.ts`) on a QueueKit file so its jobs outlive the builder process.
-//!
-//! `BuilderQueue` is the queue, one method per file; `JobKind`, `QueuedJob` and `QueueState` are what goes in and
-//! comes out; `QueueClock` is the time it decides by. The rest are its private pieces: the order (`pick_next`),
-//! coalescing (`coalesce_target`), the retry rule (`retry_after`), the Kit drain lease (`BuilderLease`), and the
-//! QueueKit file underneath, with failed-commit reconnects (`BuilderQueue::kit_call`).
-
+mod builder_queue_repo_of;
+mod builder_queue_on_overlay;
+mod builder_queue_start_seed;
+#[cfg(test)]
+mod builder_queue_start_seed_tests;
+mod builder_queue_pending_runners;
+mod builder_queue_has_runner;
+mod base_unfinished;
+#[cfg(test)]
+mod base_unfinished_tests;
+mod slot_build;
+mod runner;
 mod builder_lease;
 mod builder_lease_drop;
 mod builder_lease_take;
@@ -13,6 +17,9 @@ mod builder_lease_ttl;
 mod builder_queue;
 mod builder_queue_clean_up;
 mod builder_queue_close;
+mod builder_queue_cancel_waiting;
+#[cfg(test)]
+mod builder_queue_cancel_waiting_tests;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
 mod builder_queue_enqueue_with_also_roots;
@@ -22,7 +29,10 @@ mod builder_queue_fail;
 mod builder_queue_find_queued;
 mod builder_queue_find_waiting;
 mod builder_queue_filename;
+mod builder_queue_hold_also_root;
 mod builder_queue_intake;
+mod builder_queue_is_idle;
+mod builder_queue_jobs_ahead;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
 mod builder_queue_open;
@@ -38,6 +48,7 @@ mod connect_queue_file;
 mod job_kind;
 mod job_kind_is_cold;
 mod job_kind_is_maintenance;
+mod jobs_ahead;
 mod kit_job;
 mod maintenance_root;
 mod new_job_id;
@@ -50,6 +61,23 @@ mod queued_job;
 mod queued_job_from_kit;
 mod retry_after;
 mod system_clock;
+mod cold_build_slots;
+mod lane;
+mod lane_of;
+mod runner_for;
+pub use lane::Lane;
+mod builder_queue_unclassified;
+mod builder_queue_record_runners;
+mod builder_queue_bases_to_check;
+mod builder_queue_lease_checked;
+mod classify_jobs;
+pub(crate) use classify_jobs::classify_jobs;
+pub(crate) use base_unfinished::base_unfinished;
+#[cfg(test)]
+mod runner_for_tests;
+#[cfg(test)]
+mod queued_job_tests;
+pub use runner::Runner;
 pub use builder_lease_ttl::BUILDER_LEASE_TTL;
 pub use builder_queue::BuilderQueue;
 pub use builder_queue_error::BuilderQueueError;
@@ -89,7 +117,13 @@ mod builder_queue_find_queued_tests;
 #[cfg(test)]
 mod builder_queue_find_waiting_tests;
 #[cfg(test)]
+mod builder_queue_hold_also_root_tests;
+#[cfg(test)]
 mod builder_queue_intake_tests;
+#[cfg(test)]
+mod builder_queue_is_idle_tests;
+#[cfg(test)]
+mod builder_queue_jobs_ahead_tests;
 #[cfg(test)]
 mod builder_queue_kit_call_tests;
 #[cfg(test)]
@@ -116,6 +150,8 @@ mod connect_queue_file_tests;
 mod job_kind_is_cold_tests;
 #[cfg(test)]
 mod job_kind_is_maintenance_tests;
+#[cfg(test)]
+mod jobs_ahead_tests;
 #[cfg(test)]
 mod job_kind_tests;
 #[cfg(test)]

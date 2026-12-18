@@ -5,8 +5,8 @@ mod integration {
     use super::super::super::overlay_fixture_tests::fixture;
     use super::super::super::shadowed_reads::ShadowedReads;
     use crate::database::layered::FileWrites;
-    use crate::database::test_store::{file, node};
-    use crate::StoreBatch;
+    use crate::database::test_store::{file, node, writer};
+    use crate::{LayeredStore, StoreBatch};
 
     fn assert_same(got: &ShadowedReads, want: &ShadowedReads) {
         assert_eq!(got.paths, want.paths);
@@ -23,6 +23,48 @@ mod integration {
         };
         assert_eq!(ids(&got.nodes), ids(&want.nodes));
         assert_eq!(ids(&got.replaced), ids(&want.replaced));
+    }
+
+    #[test]
+    fn incremental_shadow_patches_in_place_without_cloning() {
+        let (dir, base) = writer("incremental-shadow-no-clone");
+        let nodes: Vec<_> = (0..500)
+            .map(|line| node(&format!("base-{line}"), &format!("name-{line}"), "big.ts", line))
+            .collect();
+        base.write_batch(&StoreBatch { nodes: &nodes, files: &[file("big.ts", "base")], ..Default::default() }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.write_batch(&StoreBatch { files: &[file("big.ts", "changed")], ..Default::default() }).unwrap();
+        assert_eq!(layer.shadowed_reads().unwrap().nodes.len(), 500);
+
+        for (operation, content) in [("write_batch", "first"), ("replace_file_rows", "second"), ("delete_file_rows", "")] {
+            let before = layer.shadowed_reads().unwrap().nodes.as_ptr();
+            let files = [file("x.ts", content)];
+            let nodes = [node(content, content, "x.ts", 1)];
+            let batch = StoreBatch { files: &files, nodes: &nodes, ..Default::default() };
+            let builds = layer.shadow_builds.load(Ordering::Relaxed);
+            match operation {
+                "write_batch" => { layer.write_batch(&batch).unwrap(); }
+                "replace_file_rows" => { layer.replace_file_rows(&["x.ts"], &batch).unwrap(); }
+                "delete_file_rows" => { layer.delete_file_rows("x.ts").unwrap(); }
+                _ => unreachable!(),
+            }
+            let got = layer.shadowed_reads().unwrap();
+            assert_eq!(layer.shadow_builds.load(Ordering::Relaxed), builds, "{operation} rebuilt the shadow");
+            assert_eq!(got.nodes.as_ptr(), before, "{operation} copied the shadow");
+            assert_same(&got, &layer.unpinned_shadow().unwrap());
+        }
+    }
+
+    #[test]
+    fn incremental_shadow_recomputes_in_place_on_a_touched_override() {
+        let f = fixture("incremental-shadow-in-place-override");
+        assert!(!f.layer.shadowed_reads().unwrap().in_place.is_empty());
+        let builds = f.layer.shadow_builds.load(Ordering::Relaxed);
+        f.layer.write_batch(&StoreBatch { files: &[file("b.ts", "changed")], ..Default::default() }).unwrap();
+        let got = f.layer.shadowed_reads().unwrap();
+        assert_eq!(f.layer.shadow_builds.load(Ordering::Relaxed), builds, "write_batch rebuilt the shadow");
+        assert!(got.in_place.is_empty());
+        assert_same(&got, &f.layer.unpinned_shadow().unwrap());
     }
 
     #[test]

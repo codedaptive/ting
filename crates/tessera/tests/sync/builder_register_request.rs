@@ -91,6 +91,14 @@ fn held(client: &BuilderClient, f: &Fixture) -> Sender<()> {
     guard
 }
 
+fn register_overlay_built(client: &BuilderClient, f: &Fixture) -> ::builder::registry::RegisteredProject {
+    let before = builder_log(&f.state).len();
+    let record = client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    record
+}
+
 fn ready(client: &BuilderClient, root: &str) {
     let deadline = Instant::now() + LIMIT;
     loop {
@@ -110,7 +118,7 @@ fn zit_register_over_a_held_seeded_root_drops_its_index_and_builds_the_overlay()
     let guard = f.client(None);
     let client = guard.client.as_ref().unwrap();
     let _hang = held(client, &f);
-    let record = client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    let record = register_overlay_built(client, &f);
     assert_eq!(record.root, f.root());
     assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
     let layer = project_layer_of(&f.state, &f.root).unwrap();
@@ -139,7 +147,7 @@ macro_rules! refusal_case {
                 let (base, kind, expected) = if $scenario == "missing" {
                     (missing.to_str().unwrap(), ProjectKind::Overlay, "does not exist".to_owned())
                 } else {
-                    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+                    register_overlay_built(client, &f);
                     if $scenario == "base" {
                         git(&f.base, &["worktree", "add", "-q", "--detach", other.to_str().unwrap(), "HEAD"]);
                     }
@@ -182,6 +190,8 @@ fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
     assert_eq!(record.root, f.root());
     let layer = project_layer_of(&f.state, &f.root).unwrap();
     assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Index, f.base()));
+    assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
+        line.ends_with(&format!(" job start cold-build {}", f.root())))), "{:?}", builder_log(&f.state));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
     std::fs::write(&gate, "").unwrap();
     ready(client, f.root());
@@ -295,12 +305,15 @@ fn zit_index_registration_with_auto_seed_disabled_leaves_no_build_or_locks() {
 
     let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
     assert_eq!(record.root, f.root());
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    assert!(!database_path(&f.root).exists());
     assert_eq!(read_writer_lock(&f.root, REBUILD_LOCK_FILE), None);
     assert_eq!(read_writer_lock(&f.root, WRITER_LOCK_FILE), None);
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
-    assert!(!builder_log(&f.state)[before..].iter().any(|line|
-        line.contains(&format!(" job start cold-build {}", f.root()))
-            || line.contains(&format!(" job start open {}", f.root()))));
+    let lines = builder_log(&f.state);
+    assert!(!lines[before..].iter().any(|line| line.contains(&format!(" job start cold-build {}", f.root()))));
+    assert_eq!(lines[before..].iter().filter(|line| line.contains(&format!(" job start open {}", f.root()))).count(), 1);
 
     client.stop();
     assert!(wait_until(|| queue_lease_free(&f.state)), "{:?}", builder_log(&f.state));

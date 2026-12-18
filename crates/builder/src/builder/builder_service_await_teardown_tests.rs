@@ -19,19 +19,19 @@ mod integration {
     fn after_idle_stop_teardown_joins_runner_and_poller() {
         let (service, _) = service("await-idle-stop");
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(2));
+        assert_eq!(service.await_teardown(LONG), Some(3));
     }
 
     #[test]
     fn repeated_await_returns_the_same_join_count() {
         let (service, _) = service("await-repeat");
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(2));
-        assert_eq!(service.await_teardown(LONG), Some(2));
+        assert_eq!(service.await_teardown(LONG), Some(3));
+        assert_eq!(service.await_teardown(LONG), Some(3));
     }
 
     #[test]
-    fn rit_zero_grace_with_busy_runner_joins_only_the_poller() {
+    fn rit_zero_grace_with_busy_runner_joins_poller_and_layer_scan() {
         let root = indexed_repo("await-busy-root");
         let mut recorded = recorded("await-busy", LONG);
         let original = recorded.options.watch_options.clone();
@@ -60,6 +60,6 @@ mod integration {
             state = service.shared.wait(state, left);
         }
         drop(state);
-        assert_eq!(joined, Some(1), "only the poller was joined while the runner was busy");
+        assert_eq!(joined, Some(2));
     }
 }

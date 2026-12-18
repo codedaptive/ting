@@ -64,7 +64,7 @@ mod integration {
             if !fails {
                 index(&target);
             }
-            let job = state.queue.lease().expect("queued seed");
+            let job = state.queue.lease_next().expect("queued seed");
             assert_eq!(job.id, id);
             state.building.remove(&default_key(&key));
             let job_outcome = if fails {
@@ -132,14 +132,14 @@ mod integration {
             let state = shared.lock();
             let queue = state.queue.state();
             assert!(queue.waiting.is_empty());
-            assert!(queue.running.is_none());
+            assert!(queue.running.is_empty());
             assert!(state.building.is_empty());
         }
     }
 
     fn index(dir: &std::path::Path) {
         let store = Store::open_writer(&database_path(dir)).unwrap();
-        store.set_metadata("fixture", "value", 1).unwrap();
+        store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
         store.close().unwrap();
     }
 
@@ -171,7 +171,7 @@ mod integration {
         let state = shared.lock();
         let queue = state.queue.state();
         assert!(queue.waiting.is_empty());
-        assert!(queue.running.is_none());
+        assert!(queue.running.is_empty());
         assert!(state.building.is_empty());
     }
 }

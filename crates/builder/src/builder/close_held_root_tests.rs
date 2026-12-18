@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::builder_test_support::{indexed_repo, service, OtherProcess};
+use super::builder_test_support::{idle_shared_with, indexed_repo, service, OtherProcess};
 use super::caught_up::caught_up;
 use super::close_held_root::close_held_root;
 use super::hold_result::HoldResult;
@@ -13,20 +13,28 @@ mod integration {
     use super::*;
 
     #[test]
-    fn rit_a_held_root_closes_with_its_locks_kept_and_its_key_building() {
-        let root = indexed_repo("close-held-root-repo");
-        let (service, _) = service("close-held-root");
-        let key = root.to_string_lossy().into_owned();
-        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
-        caught_up(&service.shared, &key, None);
-        assert_eq!(close_held_root(&service.shared, &root, None), Ok(()));
-        let state = service.shared.lock();
-        assert!(state.building.contains(&default_key(&key)));
-        assert!(state.holds.is_empty());
-        drop(state);
-        let pid = Some(std::process::id());
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), pid);
-        assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE).map(|w| w.pid), pid);
+    fn rit_close_keeps_both_locks_and_marks_the_key_building_without_queueing_an_open() {
+        for (name, held) in [("close-held-root", true), ("close-unheld-root", false)] {
+            let root = indexed_repo(name);
+            let key = default_key(root.to_string_lossy());
+            let running = held.then(|| service(name).0);
+            let shared = if let Some(service) = &running {
+                assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
+                caught_up(&service.shared, &key.root, None);
+                service.shared.clone()
+            } else {
+                idle_shared_with(name, |options| options.timing.open_wait = std::time::Duration::ZERO).0
+            };
+            assert_eq!(close_held_root(&shared, &root, None), Ok(()), "{name}");
+            let state = shared.lock();
+            assert!(state.building.contains(&key), "{name}");
+            assert!(state.holds.is_empty(), "{name}");
+            assert!(state.queue.state().waiting.iter().all(|job| job.kind != crate::JobKind::Open), "{name}");
+            drop(state);
+            let pid = Some(std::process::id());
+            assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), pid, "{name}");
+            assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE).map(|w| w.pid), pid, "{name}");
+        }
     }
 
     #[test]

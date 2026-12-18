@@ -1,38 +1,60 @@
-//! `shadow_with_paths`: an overlay's shadow once it also hides more paths.
+use std::sync::Arc;
 
 use super::overlay_base::OverlayBase;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
 
-/// `shadow` with `content` content-shadowed and `stat` shadowed as stat paths: what the overlay hides once a write in
-/// progress has tombstoned those paths or written their `files` rows. A path of `content` it did not content-shadow
-/// yet (newly shadowed, or a stat path until now) has its base nodes hidden from then on (a replaced node at one of
-/// them is hidden by its path from then on). A path of `stat` it did not shadow yet becomes a stat path, its base
-/// content left visible; one it already shadows keeps what it was. A write decides which base rows its later steps
-/// see by it, inside one overlay transaction, before the overlay's tables say so.
 pub(in crate::database) fn shadow_with_paths(
     base: &dyn OverlayBase,
-    shadow: &ShadowedReads,
+    shadow: &mut Arc<ShadowedReads>,
     content: &[&str],
     stat: &[&str],
-) -> Result<ShadowedReads, StoreError> {
-    let mut shadowed = shadow.paths.clone();
-    let mut stat_paths = shadow.stat_paths.clone();
-    let mut nodes = shadow.nodes.clone();
-    for path in content {
-        let was_stat = stat_paths.remove(*path);
-        if shadowed.insert((*path).to_string()) || was_stat {
-            nodes.extend(base.nodes_by_file(path)?);
+) -> Result<(), StoreError> {
+    if content.is_empty() && stat.is_empty() {
+        return Ok(());
+    }
+    if let Some(owned) = Arc::get_mut(shadow) {
+        return widen(base, owned, content, stat);
+    }
+    let mut owned = copy_shadow(shadow);
+    widen(base, &mut owned, content, stat)?;
+    *shadow = Arc::new(owned);
+    Ok(())
+}
+
+fn copy_shadow(shadow: &ShadowedReads) -> ShadowedReads {
+    ShadowedReads::new(
+        shadow.paths.clone(),
+        shadow.nodes.clone(),
+        shadow.edge_overrides.clone(),
+        shadow.reference_overrides.clone(),
+    )
+    .with_stat_paths(shadow.stat_paths.clone())
+    .with_replaced(shadow.replaced.clone())
+    .with_in_place(shadow.in_place.clone())
+}
+
+fn widen(base: &dyn OverlayBase, shadow: &mut ShadowedReads, content: &[&str], stat: &[&str]) -> Result<(), StoreError> {
+    let mut removed = false;
+    for &path in content {
+        if shadow.hides_content(path) {
+            continue;
+        }
+        shadow.stat_paths.remove(path);
+        shadow.paths.insert(path.to_owned());
+        for node in base.nodes_by_file(path)? {
+            removed |= shadow.replaced_ids.remove(&node.id);
+            shadow.node_ids.insert(node.id.clone());
+            shadow.nodes.push(node);
         }
     }
-    for path in stat {
-        if shadowed.insert((*path).to_string()) {
-            stat_paths.insert((*path).to_string());
+    if removed {
+        shadow.replaced.retain(|node| shadow.replaced_ids.contains(&node.id));
+    }
+    for &path in stat {
+        if shadow.paths.insert(path.to_owned()) {
+            shadow.stat_paths.insert(path.to_owned());
         }
     }
-    let wider = ShadowedReads::new(shadowed, nodes, shadow.edge_overrides.clone(), shadow.reference_overrides.clone());
-    Ok(wider
-        .with_stat_paths(stat_paths)
-        .with_replaced(shadow.replaced.clone())
-        .with_in_place(shadow.in_place.clone()))
+    Ok(())
 }

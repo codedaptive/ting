@@ -1,5 +1,4 @@
-//! The single read-only, tracked-first full-content count used by inline and bounded status probes.
-
+use std::collections::HashSet;
 use std::path::Path;
 
 use super::classify_discovered_path::classify_discovered_path;
@@ -20,13 +19,11 @@ pub(super) enum CountPhase<'a> {
     Classified(&'a str, PendingChangeCounts),
 }
 
-/// Check before loading tracked hashes, after that load, after whole-tree discovery and before each candidate.
-/// Discovery and candidate reads have no internal checkpoints. The caller chooses whether a checkpoint can cancel
-/// the count; cancellation returns an error, never partial counts. Tests also observe each applied classification.
 pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<StoreError>>(
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
+    left_out: &HashSet<String>,
     mut checkpoint: impl FnMut(CountPhase<'_>) -> Result<(), E>,
 ) -> Result<PendingChangeCounts, E> {
     checkpoint(CountPhase::Hashes)?;
@@ -36,6 +33,9 @@ pub(super) fn count_change_core<R: IndexRead + SyncReads + ?Sized, E: From<Store
     checkpoint(CountPhase::Discovered)?;
     let mut counts = PendingChangeCounts::default();
     for candidate in &candidates {
+        if left_out.contains(&candidate.path) {
+            continue;
+        }
         checkpoint(CountPhase::Candidate(&candidate.path))?;
         match classify_discovered_path(
             root,

@@ -1,10 +1,7 @@
-//! A framework reference converted to the extraction result's shared reference model.
-
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::UnresolvedReference;
 
 pub(crate) fn framework_reference(reference: UnresolvedRef) -> UnresolvedReference {
-    // Exhaustive destructuring makes a new resolve field require an explicit conversion decision.
     let UnresolvedRef {
         from_node_id,
         reference_name,
@@ -15,7 +12,6 @@ pub(crate) fn framework_reference(reference: UnresolvedRef) -> UnresolvedReferen
         language,
         candidates,
         row_id,
-        // Resolve's failed-reference parking tail has no shared-model or fork UnresolvedReference field.
         name_tail: _name_tail,
     } = reference;
     UnresolvedReference {
@@ -28,5 +24,6 @@ pub(crate) fn framework_reference(reference: UnresolvedRef) -> UnresolvedReferen
         language: Some(language),
         candidates,
         row_id,
+        ..Default::default()
     }
 }

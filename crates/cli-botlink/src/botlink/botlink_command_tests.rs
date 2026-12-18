@@ -156,7 +156,6 @@ mod integration {
         daemon.stop();
     }
 
-    // The state dir's server is of a newer version, so botlink neither uses nor replaces it, and starts nothing.
     #[test]
     fn zit_a_ping_with_no_address_reports_why_the_server_cannot_be_reached() {
         let _measurements = ::repo_state::measurement_test_lock();
@@ -168,9 +167,7 @@ mod integration {
             ..ServeEnv::default()
         };
         let error = format!(
-            "cannot reach or start the Ting server: a server of version 999999.0.0 answers on {}, and this is \
-             version {}.",
-            daemon.socket_path.display(),
+            "a ccting 999999.0.0 server is running for this state dir; this is {}; stop it with ccting daemon --stop",
             env!("CARGO_PKG_VERSION")
         );
         assert_eq!(

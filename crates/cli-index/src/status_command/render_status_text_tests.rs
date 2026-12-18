@@ -35,7 +35,7 @@ pub(super) fn facts() -> StatusFacts {
 fn render(f: &StatusFacts) -> String {
     let mut out = Vec::new();
     let g = Glyphs { colors: PLAIN_COLORS, ..UNICODE_GLYPHS };
-    render_status_text(f, &g, &mut out).unwrap();
+    render_status_text(f, false, &g, &mut out).unwrap();
     String::from_utf8(out).unwrap()
 }
 
@@ -99,7 +99,7 @@ fn rit_server_cli_status_ansi_colours_titles_project_backend_journal_and_wal() {
         let mut f = facts();
         f.wal_bytes = wal_bytes;
         let mut out = Vec::new();
-        render_status_text(&f, &g, &mut out).unwrap();
+        render_status_text(&f, false, &g, &mut out).unwrap();
         let out = String::from_utf8(out).unwrap();
         assert!(out.contains("\n\x1b[1mTing Status\x1b[0m\n\n\x1b[36mProject:\x1b[0m /repo\n"), "{out:?}");
         assert!(out.contains("\x1b[1mIndex Statistics:\x1b[0m\n"), "{out:?}");
@@ -132,7 +132,11 @@ fn rit_rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_lan
 #[test]
 fn pending_references_at_rest_are_reported() {
     let mut f = facts(); f.pending_refs = 1234;
-    assert!(render(&f).contains(&format!("⚠ 1,234 references from an interrupted run are awaiting resolution — some callers/impact edges are missing. Run \"{PROGRAM_NAME} sync\" to resolve them.\n")));
+    let out = render(&f);
+    assert!(out.contains("⚠ 1,234 references from an interrupted run wait for resolution; a sync is queued or running to finish them.\n"), "{out}");
+    assert!(!out.contains("Index is up to date"), "{out}");
+    assert!(!out.contains("to resolve them"), "{out}");
+    assert!(!out.contains(&format!("Run \"{PROGRAM_NAME} sync\" to resolve")), "{out}");
 }
 
 #[test]

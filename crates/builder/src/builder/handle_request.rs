@@ -1,14 +1,16 @@
-//! `handle_request`: answer one request (the fork's `BuilderService.handle` and `dispatch`).
-
 use std::path::Path;
 use std::time::Duration;
 
 use super::catch_up_layer::catch_up_layer;
+use super::catch_up_start::catch_up_start;
 use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
+use super::layer_state_of::layer_state_of;
+use super::queue_empty::queue_empty;
+use super::queue_place_of::queue_place_of;
 use super::register_root::register_root;
 use super::release_root::release_root;
 use super::remove_index_root::remove_index_root;
@@ -21,20 +23,6 @@ use super::{BuildAnswer, BuilderReply, BuilderRequest, BuilderToServer, SyncAnsw
 use ::index::SyncResult;
 use ::watch_sync::WatchSyncError;
 
-/// Runs `request` for the index folder it names (`folder`; absent is the default folder) and sends its one reply,
-/// whatever happens: `ensure` answers its `EnsureOutcome`, `seedWorktree` its
-/// `SeedOutcome` (`seed_worktree`; a seed that failed is still an `ok` reply), `sync` `{ "filesChanged": n, "sync":
-/// <SyncAnswer> }` (`n` the files added, changed or removed; `sync` absent and `n` 0 for a root another process owns),
-/// `syncPaths` its `PathsSync` (`{ "accepted", "refused", "changed" }`), `catchUpLayer` its `CatchUpOutcome`
-/// (`catch_up_layer`: `{ "kind": "caughtUp" }` or `{ "kind": "timedOut" }`), `cleanUpQueue` `{ "removed": n }`,
-/// `runMaintenance` its `MaintenanceReport`, `register` the `RegisteredProject` record written (`register_root`),
-/// `init` its `InitAnswer` (`init_root`), `index` the rebuild's `BuildAnswer` (`index_root`, which leaves
-/// `errors.log` alone when the request is `quiet`), `removeIndex`
-/// `{ "removed": bool }` (`remove_index_root`), and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
-/// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder
-/// does not hold, else `Error`). `init` and `index` also push their build's progress (`progress` pushes whose `request`
-/// is the request's id) before the reply. Blocks for as long as the request takes; `BuilderService::serve` runs each
-/// request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {
@@ -58,6 +46,12 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
             catch_up_layer(shared, &root, Duration::from_millis(timeout_ms), folder.as_deref())
                 .map(|answer| serde_json::to_value(answer).ok())
         }
+        BuilderRequest::CatchUpStart { root, folder, .. } => {
+            catch_up_start(shared, &root, folder.as_deref()).map(|()| None)
+        }
+        BuilderRequest::LayerState { root, folder, .. } => {
+            layer_state_of(shared, &root, folder.as_deref()).map(|state| serde_json::to_value(state).ok())
+        }
         BuilderRequest::Release { root, folder, .. } => {
             release_root(shared, &root, folder.as_deref());
             Ok(None)
@@ -68,8 +62,12 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         BuilderRequest::RunMaintenance { .. } => {
             run_maintenance(shared).map(|report| Some(serde_json::json!(report)))
         }
+        BuilderRequest::QueueEmpty { .. } => Ok(Some(serde_json::json!({ "empty": queue_empty(shared) }))),
         BuilderRequest::Register { root, base, kind, folder, .. } => {
             register_root(shared, &root, &base, kind, folder.as_deref()).map(|rec| serde_json::to_value(rec).ok())
+        }
+        BuilderRequest::QueuePlace { root, folder, .. } => {
+            Ok(serde_json::to_value(queue_place_of(shared, &root, folder.as_deref())).ok())
         }
         BuilderRequest::Init { root, folder, .. } => {
             init_root(shared, &root, folder.as_deref(), id).map(|answer| serde_json::to_value(answer).ok())
@@ -82,8 +80,6 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
 }
 
-/// The `sync` reply's result: the files added, changed or removed as `filesChanged`, with the whole result as `sync`;
-/// a root another process owns (`None`) is `filesChanged` 0 with no `sync`.
 fn sync_reply(synced: Option<&SyncResult>) -> serde_json::Value {
     match synced {
         Some(result) => serde_json::json!({
@@ -94,7 +90,6 @@ fn sync_reply(synced: Option<&SyncResult>) -> serde_json::Value {
     }
 }
 
-/// The reply for request `id`.
 pub(super) fn reply(id: u64, result: Result<Option<serde_json::Value>, WatchSyncError>) -> BuilderReply {
     match result {
         Ok(result) => BuilderReply { id, ok: true, result, error: None, error_name: None },

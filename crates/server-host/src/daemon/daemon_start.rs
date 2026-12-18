@@ -1,5 +1,3 @@
-//! `Daemon::start`.
-
 use super::{
     accept_connections, acquire_server_lock, bind_first_usable_socket, refresh_server_lock,
     remove_own_server_lock, Accepting, Daemon, DaemonStartError, LockAcquire, ServerHello,
@@ -12,15 +10,13 @@ use crate::housekeeping::{housekeeping_interval, HOUSEKEEPING_INTERVAL_ENV};
 use crate::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use ::server_core::projects::spawn_idle_closer;
 use std::collections::HashMap;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-// Only bounds unnoticed wall-clock jumps (such as sleep); other wakes use the exact next deadline.
 const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
 
 impl Daemon {
-    /// Take the recorded port before examining the PID file or binding a socket.
     pub fn start(
         paths: &ServerPaths,
         engine: Engine,
@@ -91,17 +87,17 @@ impl Daemon {
                 LONGEST_WAIT,
             )
         });
-        // Read here from the process env, once per server, not from a `ServeEnv` field as the server's other
-        // settings are: `ServeEnv::from_process` (cli-support) does not read it.
         let every = housekeeping_interval(std::env::var(HOUSEKEEPING_INTERVAL_ENV).ok().as_deref());
         let housekeeping = DaemonHousekeeping::start(&paths.state_dir, &engine, every);
         let stopping = Arc::new(AtomicBool::new(false));
         let clients = Arc::new(Mutex::new(HashMap::new()));
+        let activity = Arc::new(AtomicU64::new(0));
         let shared = Accepting {
             engine: engine.clone(),
             hello_line: serde_json::to_string(&hello).unwrap_or_default(),
             process_tools: process_tools.clone(),
             stopping: stopping.clone(),
+            activity: activity.clone(),
             clients: clients.clone(),
         };
         let threads = vec![
@@ -117,8 +113,10 @@ impl Daemon {
             http_port: Some(http.port),
             stopping,
             install_change: Arc::new(Mutex::new(None)),
+            idle_exit: Arc::new(Mutex::new(None)),
             maintenance,
             housekeeping,
+            activity,
             clients,
             threads: Mutex::new(threads),
             http: Mutex::new(Some(http)),

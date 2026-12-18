@@ -1,9 +1,8 @@
-//! `OverlayBase for LayeredStore`: an overlay can itself be the base of another.
-
 use ::shared::UnresolvedReference;
 
 use super::failed_references_base::FailedReferencesBase;
 use super::layer_depth::LayerDepth;
+use super::layer_pending_references::LayerPendingReferences;
 use super::layered_store::LayeredStore;
 use super::overlay_base::OverlayBase;
 use crate::database::base::store_error::StoreError;
@@ -26,6 +25,14 @@ impl FailedReferencesBase for LayeredStore {
 
     fn failed_references_by_full_name_unpaired(&self, names: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
         self.layered_failed_references_by_full_name_unpaired(names)
+    }
+}
+
+impl LayerPendingReferences for LayeredStore {
+    fn layer_pending_references(&self) -> Result<Vec<usize>, StoreError> {
+        let mut counts = self.overlay.pending_references_by_layer()?;
+        counts.extend(self.base.layer_pending_references()?);
+        Ok(counts)
     }
 }
 

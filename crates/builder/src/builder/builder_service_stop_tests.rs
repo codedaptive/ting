@@ -22,6 +22,17 @@ mod integration {
     use super::*;
 
     #[test]
+    fn teardown_joins_the_runner_that_ran_a_job() {
+        let (service, recorded) = service("stop-join-runner");
+        service.shared.lock().queue.enqueue(crate::JobKind::Recover, "/join", None, &[]).unwrap();
+        service.shared.notify();
+        assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 2));
+        service.stop(LONG);
+        assert_eq!(service.await_teardown(LONG), Some(2));
+        assert_eq!(service.shared.lock().runners_joined, 1);
+    }
+
+    #[test]
     fn rit_stop_releases_every_hold_and_refuses_what_comes_after() {
         let root = indexed_repo("service-stop-repo");
         let (service, _) = service("service-stop");
@@ -29,10 +40,10 @@ mod integration {
         hold_root(&service.shared, &root, None);
         caught_up(&service.shared, &key, None);
         service.stop(Duration::from_secs(5));
-        assert_eq!(service.await_teardown(LONG), Some(2), "the runner and the poller were joined");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the dispatcher and the poller were joined");
         assert!(service.shared.lock().holds.is_empty(), "teardown released every hold");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "teardown freed writer.pid");
-        // After stop releases the root, sync reports it as not held.
+
         assert_eq!(sync_root(&service.shared, &key, None), Err(WatchSyncError::NotHeld(format!("{key} is not held by the index builder"))));
         service.stop(Duration::ZERO);
     }
@@ -86,7 +97,7 @@ mod integration {
         let recorded = recorded("service-stopped-new-root", LONG);
         let service = BuilderService::start(recorded.options.clone()).unwrap();
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(2), "the idle runner and poller were joined");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the dispatcher and poller were joined");
         let before = service.queue_state();
         let outcome = ensure_root(&service.shared, &root.to_string_lossy(), None);
         let after = service.queue_state();
@@ -102,7 +113,7 @@ mod integration {
     #[test]
     fn rit_blocked_watcher_teardown_returns_on_its_deadline_then_releases_the_hold() {
         use super::builder_service_stop::HOLD_TEARDOWN;
-        // How often a wait rechecks its condition between notifications; never a deadline the test fails on.
+
         const RECHECK_PERIOD: Duration = Duration::from_millis(100);
         let root = indexed_repo("service-stop-blocked-watch");
         let (service, _) = service("service-stop-blocked-watch");
@@ -111,11 +122,9 @@ mod integration {
         caught_up(&service.shared, &key, None);
         let watcher = service.shared.lock().holds[&default_key(&key)].watch.clone().expect("the root is watched");
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some());
-        // Stop leaves the hold of a root whose job is running held, and the real watcher can queue a job for the
-        // fixture's own file events; so the test closes the queue at an idle moment and the hold under test is not
-        // busy. Lease and enqueue take this lock, so no job starts between the check and the close.
+
         let mut state = service.shared.lock();
-        while state.queue.state().running.is_some() {
+        while !state.queue.state().running.is_empty() {
             state = service.shared.wait(state, RECHECK_PERIOD);
         }
         state.queue.close();
@@ -154,14 +163,12 @@ mod integration {
     fn rit_a_dropped_service_lets_its_roots_go() {
         let root = indexed_repo("service-drop-repo");
         let recorded = recorded("service-drop", LONG);
-        // Native Drop is the behavior under test: the held roots are left for it to release.
+
         let service = BuilderService::start(recorded.options.clone()).unwrap();
         hold_root(&service.shared, &root, None);
         caught_up(&service.shared, &root.to_string_lossy(), None);
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some());
-        // Stop only the runner loop, on its end event, so native zero-grace Drop joins rather than detaches it. Holds
-        // and watchers remain for Drop to release. Residual limit: a runner stuck past 60 s fails this test's teardown
-        // and can outlive its scratch tree.
+
         let deadline = Instant::now() + Duration::from_secs(60);
         let mut state = service.shared.lock();
         state.stopping = true;
@@ -175,8 +182,7 @@ mod integration {
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some(), "native Drop still owns the release");
         let shared = service.shared.clone();
         drop(service);
-        // Waits until the hold left the map, then checks writer.pid is freed by then; LONG is only a hang guard while
-        // Drop's bounded teardown releases the root.
+
         let limit = Instant::now() + LONG;
         let mut state = shared.lock();
         while !state.holds.is_empty() {

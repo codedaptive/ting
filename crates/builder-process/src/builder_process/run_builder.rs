@@ -1,10 +1,10 @@
-//! `run_builder`: the index builder process (SPEC item 9; 4fdda779 main.ts:154-172).
-
 use std::io::{Read, Write};
 use std::sync::mpsc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use super::exit_idle::EXIT_IDLE;
+use super::idle_remaining::idle_remaining;
 use super::line_sender::line_sender;
 use super::listen_for_stop::listen_for_stop;
 use super::process_event::ProcessEvent;
@@ -16,30 +16,16 @@ use ::builder::BuilderPush;
 use ::builder::BuilderService;
 use ::builder::BuilderToServer;
 
-/// A builder that started exits zero on every shutdown (4fdda779 main.ts:154-163).
+#[path = "request_inbox.rs"]
+mod request_inbox;
+#[cfg(test)]
+#[path = "request_inbox_tests.rs"]
+mod request_inbox_tests;
+use request_inbox::RequestInbox;
+
 const EXIT_OK: i32 = 0;
-/// A startup failure, including a state folder or queue that cannot be claimed, exits with code 2.
 const EXIT_NO_START: i32 = 2;
 
-/// Runs the builder on stdin/stdout JSON lines: it listens for its stop signal, then claims `builder.pid`, opens its
-/// queue and sends ready; a signal observed before a startup attempt ends startup with no ready sent. The first
-/// pipe close or watched stop signal stops forwarding requests and calls `service.stop`: a signal gives zero grace;
-/// on close, one source read selects zero if signalled, otherwise `options.exit_grace` (the watcher polls every
-/// 50 ms). Later signals do not change that choice (fork shutdown guard and handlers: 4fdda779 main.ts:155,170-172).
-/// Replies to requests already
-/// read are given the remainder of the same two-second hold-teardown window to drain; they may outlast it
-/// (the fork bounds hold teardown at 4fdda779 service.ts:201-202). Then the state lock is dropped and this returns 0
-/// (the fork removes its pid file at 4fdda779 main.ts:157-161).
-/// A startup failure, a signal handler install among them, logs its reason and returns 2. The state lock is dropped
-/// on every return path, before the signal handlers.
-///
-/// For `<PROGRAM_NAME> builder`, std::process::exit follows in crates/tessera/src/main.rs:4: that exit abandons a job
-/// still running.
-/// In-process, the job retains the runner's Arc<ServiceShared> and its open queue; BuilderQueue::open refuses a
-/// second open here (builder_queue_open.rs:15-22), so a second run on the folder exits 2. Another process is kept
-/// off by the queue's heartbeating three-second drain lease (builder_lease_take.rs), which can lapse if heartbeats
-/// stop. A busy hold retaining writer.pid is left held until process exit; a cold build releases its own rebuild.pid
-/// when it ends.
 pub fn run_builder<R, W>(stdin: R, stdout: W, options: BuilderProcessOptions) -> i32
 where
     R: Read + Send + 'static,
@@ -47,9 +33,6 @@ where
 {
     let log = options.service.log.clone();
     let state_dir = options.service.state_dir.clone();
-    // Owner-only, as the state folder holds builder.pid and the queue. On Windows its protected, inheritable DACL is
-    // what the files and folders created later under it rely on, the registry folders among them
-    // (crates/builder/src/registry/create_private_dir.rs:14-16). A folder that already exists keeps its mode or ACL.
     #[cfg(windows)]
     let made = host_lock::owner_only::create_owner_only_dir_all(&state_dir);
     #[cfg(not(windows))]
@@ -65,9 +48,6 @@ where
         return EXIT_NO_START;
     }
     let (events, heard) = mpsc::channel();
-    // Before builder.pid, as the fork registers its handlers before writing its pid file (4fdda779
-    // main.ts:171-174): no signal can land between the claim and the handler.
-    // Kept whole: a tuple drops its watcher before its handlers.
     let listening = match listen_for_stop(options.stop_signal, events.clone()) {
         Ok(listening) => listening,
         Err(why) => {
@@ -86,8 +66,6 @@ where
     service_options.send = line_sender(stdout, events.clone());
     let send = service_options.send.clone();
     let start = || BuilderService::start(service_options.clone());
-    // The queue-busy wait is a Tessera-only step; the fork handles a startup signal because its handlers are
-    // registered before it starts (4fdda779 main.ts:165-175), and `start_until_stopped` ends this wait on one.
     let service = match start_until_stopped(start, &heard, options.queue_busy_wait, options.queue_retry) {
         Ok(Some(service)) => Arc::new(service),
         Ok(None) => return EXIT_OK,
@@ -103,40 +81,50 @@ where
         return EXIT_NO_START;
     }
 
-    let (lines, inbox) = mpsc::channel();
-    let (served, serving_done) = mpsc::channel();
-    let serving = service.clone();
-    std::thread::spawn(move || {
-        serving.serve(inbox);
-        drop(serving);
-        let _ = served.send(());
-    });
-    let mut grace = options.exit_grace;
-    for event in heard.iter() {
-        match event {
-            ProcessEvent::Line(line) => {
-                if lines.send(line).is_err() {
-                    break;
+    let mut inbox = RequestInbox::default();
+    let (grace, exit) = forward_events(&heard, &mut inbox, &service, options.exit_grace, options.idle_exit, &*listening.2);
+    let serving = inbox.close();
+    let teardown_deadline = service.stop(grace);
+    for done in serving {
+        let _ = done.recv_timeout(teardown_deadline.saturating_duration_since(Instant::now()));
+    }
+    drop(lock);
+    exit
+}
+
+fn forward_events(
+    heard: &mpsc::Receiver<ProcessEvent>,
+    inbox: &mut RequestInbox,
+    service: &Arc<BuilderService>,
+    grace: Duration,
+    idle_exit: Duration,
+    signalled: &dyn Fn() -> bool,
+) -> (Duration, i32) {
+    let start = |lines, served: mpsc::Sender<()>| {
+        let serving = service.clone();
+        std::thread::spawn(move || {
+            serving.serve(lines);
+            drop(serving);
+            let _ = served.send(());
+        });
+    };
+    let poll = Duration::from_millis(50);
+    loop {
+        let left = inbox.remaining(service.is_idle(), Instant::now(), idle_exit, poll);
+        if left == Some(Duration::ZERO) && service.is_idle() {
+            return (Duration::ZERO, EXIT_IDLE);
+        }
+        match heard.recv_timeout(left.unwrap_or(poll).min(poll)) {
+            Ok(ProcessEvent::Line(line)) => {
+                if !inbox.forward(line, start) {
+                    return (grace, EXIT_OK);
                 }
             }
-            // The fork's first shutdown chooses the grace (4fdda779 main.ts:155,170-172). Here the watcher polls
-            // every 50 ms, so read the source once on close: a recorded signal selects zero even before a poll;
-            // a signal after this read cannot change the chosen grace.
-            ProcessEvent::Closed => {
-                if (listening.2)() {
-                    grace = Duration::ZERO;
-                }
-                break;
+            Ok(ProcessEvent::Closed) | Err(mpsc::RecvTimeoutError::Disconnected) => {
+                return (if signalled() { Duration::ZERO } else { grace }, EXIT_OK);
             }
-            ProcessEvent::Signalled => {
-                grace = Duration::ZERO;
-                break;
-            }
+            Ok(ProcessEvent::Signalled) => return (Duration::ZERO, EXIT_OK),
+            Err(mpsc::RecvTimeoutError::Timeout) => continue,
         }
     }
-    drop(lines);
-    let teardown_deadline = service.stop(grace);
-    let _ = serving_done.recv_timeout(teardown_deadline.saturating_duration_since(Instant::now()));
-    drop(lock);
-    EXIT_OK
 }

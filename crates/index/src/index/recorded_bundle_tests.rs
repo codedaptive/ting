@@ -20,6 +20,7 @@ fn stamps_nodes_and_fills_only_missing_reference_fields() {
         language: None,
         candidates: None,
         row_id: None,
+        ..Default::default()
     };
     let mut own = reference.clone();
     own.file_path = Some("other.ts".into());

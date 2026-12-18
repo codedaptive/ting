@@ -1,5 +1,3 @@
-//! `install`: place the binary and wire the chosen harnesses.
-
 use super::{
     install_env::InstallEnv, install_manifest::InstallManifest, install_options::InstallOptions,
     load_manifest::load_manifest, parse_install_args::parse_install_args, place_binary::place_binary,
@@ -8,16 +6,6 @@ use super::{
 use std::io::{BufRead, Write};
 use std::path::Path;
 
-/// Places the binary at `~/.local/bin/{PROGRAM_NAME}`, the skill files and the MCP entries, recording each in the
-/// install manifest (`install.json` in `default_state_dir`, which `CCTING_STATE_DIR` does not move) as it goes, and
-/// says each step on `out`; a step that finds the target taken, or is told to skip, says so and places nothing. The
-/// MCP entries run `serve --mcp`, so the first session can start the server without a login service.
-/// Last, it removes as uninstall would (`retire_unplaced_items`) the recorded
-/// links, and a recorded binary at another path when this install placed the binary and no recorded MCP entry or
-/// login service runs it: last, so the binary being copied from is still there to copy and entries rewired in this
-/// run no longer hold the old one. Never replaces or removes what install did not place, nor what changed since it
-/// placed it. Returns 1 for an argument error, an unreadable manifest, or when any step failed (each `error: ` on
-/// `err`; the other steps still run); else 0.
 pub fn install_command(
     args: &[String],
     env: &InstallEnv,
@@ -64,7 +52,6 @@ fn run(opts: &InstallOptions, env: &InstallEnv, manifest: &mut InstallManifest, 
     errors
 }
 
-/// Says when `~/.local/bin` is not on PATH, as mootx01 does, since the binary is placed there.
 fn path_note(env: &InstallEnv, out: &mut dyn Write) {
     let bin = env.home.join(".local/bin");
     if !env.path.as_deref().unwrap_or("").split(':').any(|dir| Path::new(dir) == bin) {
@@ -79,7 +66,7 @@ fn usage() -> String {
          Places the binary in ~/.local/bin, and wires it into the agent harnesses found.\n\
          Each MCP entry runs `{program} serve --mcp` to reach or start the one server on demand.\n\n\
          Options:\n\
-         \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, cursor (default: pick)\n\
+         \x20 --target <list>      harnesses to wire, comma-separated: claude, codex, grok (default: pick; none without a terminal unless -y)\n\
          \x20 --mode <mode>        skill, mcp or both (default: ask; both with -y or no terminal)\n\
          \x20 --location <where>   global (home) or local (this project, for Claude); default global\n\
          \x20 --no-place           use the running binary where it is; do not copy it to ~/.local/bin\n\

@@ -291,10 +291,16 @@ fn answered(command: &str, fork: &str, got: &Outcome) -> Outcome {
     Outcome { code: 0, out: with_end(command, fork, &got.out), err: String::new() }
 }
 
-/// Check and remove the state fields added by rule 53, and callers' and impact's completeness.
-/// For impact also check and remove each affected entry's rule 49 uncertainty mark.
 fn fork_json(command: &str, mut value: Value) -> Value {
     let object = value.as_object_mut().unwrap_or_else(|| panic!("{command}: not an object"));
+    if command == "callers" {
+        let saved = take_last(object, "saved").expect("callers: saved must be last");
+        let fields = saved.as_object().unwrap();
+        assert_eq!(fields.keys().collect::<Vec<_>>(), [
+            "files", "baseline_chars", "output_chars", "baseline_tokens", "output_tokens", "tokens_saved", "percent",
+        ]);
+        assert!(fields.values().all(Value::is_u64), "{saved}");
+    }
     if let Some(stale) = take_last(object, "staleFiles") {
         assert!(!array(&stale).is_empty() && array(&stale).iter().all(Value::is_string), "{command}: staleFiles {stale}");
     }
@@ -659,7 +665,6 @@ fn validation_a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
 fn validation_the_limit_applies_to_each_definition_and_the_union_independently() {
     let _slot = process_slot(false);
     let p = grouping();
-    // Callers include the importing file nodes as well as the calling functions.
     for (command, total, per_definition) in [("callers", 6, 4), ("callees", 3, 2)] {
         let out = json(p, command, "work", &["--limit", "1"]);
         assert_eq!((&out["total"], &out["limit"], &out["truncated"]), (&json!(total), &json!(1), &json!(true)), "{command}");
@@ -672,7 +677,8 @@ fn validation_the_limit_applies_to_each_definition_and_the_union_independently()
             assert!(array(&group["edges"]).iter().all(|edge| edge[near] == group[command][0]["id"]), "{command}");
         }
         let human = text(p, command, "work", &["--limit", "1"]);
-        assert_eq!(human.matches(&format!("Showing 1 of {per_definition}; pass --limit {per_definition} to widen.\n")).count(), 2, "{command}: {human}");
+        let expected = format!("Showing 1 of {per_definition} {command}; pass --limit {per_definition} to show all.\n");
+        assert_eq!(human.matches(&expected).count(), 2, "{command}: {human}");
         let complete = json(p, command, "work", &["--limit", "100"]);
         assert_eq!((&complete["total"], &complete["limit"], &complete["truncated"]), (&json!(total), &json!(100), &json!(false)));
         for group in array(&complete["definitions"]) {
@@ -771,8 +777,8 @@ fn validation_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_cou
     let p = grouping();
     let expected = format!(
         "\nCallers of \"quiet\" — 2 distinct definitions (narrow with --file):\n\
-         \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers found in the index)\nShowing 0 of 0; pass --limit 0 to widen.\n\
-         \nfunction quiet (javascript) — quiet-b.js:2 (0 of 1):\n\nShowing 0 of 1; pass --limit 1 to widen.\n"
+         \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers found in the index)\n\
+         \nfunction quiet (javascript) — quiet-b.js:2 (0 of 1):\n\nShowing 0 of 1 callers; pass --limit 1 to show all.\n"
     );
     assert_text(p, "callers", "quiet", &["-l", "-1"], &expected);
 }
@@ -792,7 +798,7 @@ fn validation_callers_truncation_is_reported_in_json_and_text() {
     assert_eq!((&out["total"], &out["limit"], &out["truncated"]), (&json!(total), &json!(2), &json!(true)));
     let human = text(p, "callers", "target", &["--limit", "2"]);
     assert!(human.starts_with(&format!("\nCallers of \"target\" (2 of {total}):\n\n")), "{human}");
-    assert!(human.ends_with(&format!("Showing 2 of {total}; pass --limit {total} to widen.\n")), "{human}");
+    assert!(human.ends_with(&format!("Showing 2 of {total} callers; pass --limit {total} to show all.\n")), "{human}");
 }
 
 const SOURCE_HEAD: &str = "function source (typescript) — lib.ts:5\n";
@@ -838,7 +844,7 @@ fn validation_callees_truncation_is_reported_in_json_and_text() {
     assert_eq!((&out["total"], &out["limit"], &out["truncated"]), (&json!(3), &json!(2), &json!(true)));
     assert_eq!(
         text(p, "callees", "source", &["--limit", "2"]),
-        format!("\nCallees of \"source\" (2 of 3):\n\n{SOURCE_HEAD}{}Showing 2 of 3; pass --limit 3 to widen.\n", callee_rows(2))
+        format!("\nCallees of \"source\" (2 of 3):\n\n{SOURCE_HEAD}{}Showing 2 of 3 callees; pass --limit 3 to show all.\n", callee_rows(2))
     );
     let complete = json(p, "callees", "source", &["--limit", "100"]);
     assert_eq!((&complete["total"], &complete["limit"], &complete["truncated"]), (&json!(3), &json!(100), &json!(false)));
@@ -1034,7 +1040,6 @@ fn callees_with(limit_args: &[&str]) -> (Vec<String>, Value, Value, String, Stri
 fn validation_a_zero_or_negative_limit_slices_as_javascript_does() {
     let _slot = process_slot(false);
     let head = "\nCallees of \"source\"";
-    // (args, how many slice(0, limit) keeps of the three, the JSON limit)
     for (args, kept, limit) in [
         (vec!["-l", "0"], 0, json!(0)),
         (vec!["-l", "-0"], 0, json!(0)),
@@ -1046,7 +1051,7 @@ fn validation_a_zero_or_negative_limit_slices_as_javascript_does() {
         assert_eq!((got_limit, truncated), (limit, json!(true)), "{args:?}: total > limit");
         assert_eq!(
             human,
-            format!("{head} ({kept} of 3):\n\n{SOURCE_HEAD}{}Showing {kept} of 3; pass --limit 3 to widen.\n", callee_rows(kept)),
+            format!("{head} ({kept} of 3):\n\n{SOURCE_HEAD}{}Showing {kept} of 3 callees; pass --limit 3 to show all.\n", callee_rows(kept)),
             "{args:?}"
         );
     }
@@ -1092,7 +1097,7 @@ fn validation_an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_nul
             assert_eq!(human.trim_end_matches('\n'), expected.trim_end_matches('\n'));
         } else {
             assert_eq!((got.len(), truncated), (0, json!(true)));
-            assert!(human.ends_with("Showing 0 of 3; pass --limit 3 to widen.\n"), "{human}");
+            assert!(human.ends_with("Showing 0 of 3 callees; pass --limit 3 to show all.\n"), "{human}");
         }
     }
 }
@@ -1210,7 +1215,6 @@ fn validation_a_negative_number_is_the_symbol_not_an_option() {
 
 // ---- help (commander's implicit -h, --help) ----
 
-/// The callers/callees help: their declarations differ only in the description.
 fn connections_help(command: &str, description: &str) -> String {
     format!(
         "Usage: {PROGRAM_NAME} {command} [options] <symbol>\n\n{description}\n\nOptions:\n\
@@ -1241,7 +1245,14 @@ fn validation_graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_
          \x20 -h, --help            display help for command\n"
     );
     for (command, help) in [
-        ("callers", connections_help("callers", "Find all functions/methods that call a specific symbol")),
+        ("callers", connections_help("callers", &format!("Find all functions/methods that call a specific symbol\n\n\
+            Tokens saved: when the line is on, a text answer opens with\n\
+            `[ccting] saved ≈ N tokens (estimate)`, an estimate of the reading it replaced\n\
+            (the files holding the symbols it shows, at characters / 4, less the answer).\n\
+            It is off by default; `savings_line = true` in ~/.config/ccting/config.toml,\n\
+            CCTING_TOKENS_SAVED=1 or a session key turns it on.\n\
+            --json carries the numbers in `saved`. Every estimate is logged to\n\
+            ~/.local/state/ccting/savings.jsonl; `{PROGRAM_NAME} stats` sums them."))),
         ("callees", connections_help("callees", "Find all functions/methods called by a specific symbol")),
         ("impact", impact),
     ] {

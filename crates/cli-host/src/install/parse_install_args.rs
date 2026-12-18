@@ -1,9 +1,5 @@
-//! `parse_install_args`: `install`'s command line.
-
 use super::{harness::Harness, install_location::InstallLocation, install_mode::InstallMode, install_options::InstallOptions};
 
-/// Reads `--target <list>`, `--mode <m>`, `--location <l>` (each also as `--opt=value`), `-y`/`--yes`, `--no-place`
-/// and `-h`/`--help`. The error is the message after `error: `.
 pub fn parse_install_args(args: &[String]) -> Result<InstallOptions, String> {
     let mut opts = InstallOptions {
         targets: None,
@@ -56,6 +52,9 @@ fn set_value(opts: &mut InstallOptions, name: &str, value: &str) -> Result<(), S
 }
 
 fn parse_harness(id: &str) -> Result<Harness, String> {
+    if id == "cursor" {
+        return Err("cursor is no longer offered; Grok Build is 'grok'".to_owned());
+    }
     Harness::from_id(id).ok_or_else(|| {
         let known = Harness::ALL.map(Harness::id).join(", ");
         format!("unknown harness '{id}' (known: {known})")

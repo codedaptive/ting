@@ -5,10 +5,9 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
-use std::time::Duration;
 
 impl ProjectBuilder for BuilderOnDemand {
     /// `ensure_in` in the server's own folder.
@@ -138,14 +137,25 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.remove_index_in(&root.to_string_lossy(), folder))
     }
 
-    /// Starts the client if needed, then asks the builder to catch the held layer `root` up and waits for its
-    /// outcome up to `timeout` (`BuilderClient::catch_up_layer`). After `stop`, answers `None`.
-    fn catch_up_layer(
-        &self,
-        root: &Path,
-        timeout: Duration,
-    ) -> Option<Result<CatchUpOutcome, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.catch_up_layer(&root.to_string_lossy(), timeout))
+    fn catch_up_start(&self, root: &Path, folder: Option<&str>) -> Option<Result<(), ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.catch_up_start_in(&root.to_string_lossy(), folder))
+    }
+
+    fn layer_state_in(&self, root: &Path, folder: Option<&str>) -> Option<::server_core::protocol::LayerState> {
+        Some(match client(self)?.layer_state_in(&root.to_string_lossy(), folder).ok()? {
+            ::builder::LayerState::Queued => ::server_core::protocol::LayerState::Queued,
+            ::builder::LayerState::Running => ::server_core::protocol::LayerState::Running,
+            ::builder::LayerState::Failed { message } => ::server_core::protocol::LayerState::Failed { message },
+            ::builder::LayerState::Built => ::server_core::protocol::LayerState::Built,
+        })
+    }
+
+    fn queue_place_in(&self, root: &Path, folder: Option<&str>) -> Option<::server_core::protocol::QueuePlace> {
+        Some(match client(self)?.queue_place_in(&root.to_string_lossy(), folder).ok()? {
+            ::builder::QueuePlace::Queued { jobs_ahead } => ::server_core::protocol::QueuePlace::Queued { jobs_ahead },
+            ::builder::QueuePlace::Running => ::server_core::protocol::QueuePlace::Running,
+            ::builder::QueuePlace::NotQueued => ::server_core::protocol::QueuePlace::NotQueued,
+        })
     }
 
     /// `freshness_in` in the server's own folder.

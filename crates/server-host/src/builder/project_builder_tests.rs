@@ -5,6 +5,21 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[test]
+fn layer_state_defaults_to_unknown() {
+    assert_eq!(RecordingBuilder::default().layer_state_in(Path::new("/r"), None), None);
+}
+
+#[test]
+fn queue_place_defaults_to_unknown() {
+    assert_eq!(RecordingBuilder::default().queue_place_in(Path::new("/r"), None), None);
+}
+
+#[test]
+fn queue_empty_defaults_to_unknown() {
+    assert_eq!(RecordingBuilder::default().queue_empty(), None);
+}
+
+#[test]
 fn fresh_sync_defaults_to_none() {
     let builder = RecordingBuilder::default();
     assert!(builder.sync(Path::new("/fresh/root")).is_none());
@@ -23,9 +38,9 @@ fn register_defaults_to_none() {
 }
 
 #[test]
-fn catch_up_layer_defaults_to_none() {
+fn catch_up_start_defaults_to_none() {
     let builder = RecordingBuilder::default();
-    assert!(builder.catch_up_layer(Path::new("/r"), std::time::Duration::from_secs(1)).is_none());
+    assert!(builder.catch_up_start(Path::new("/r"), None).is_none());
 }
 
 #[test]

@@ -1,5 +1,3 @@
-//! Wire installed MCP clients through the relay so the first call can start the server.
-
 use super::{
     choose_harnesses::choose_harnesses, install_env::InstallEnv, install_harness::install_harness,
     install_manifest::InstallManifest, install_mode::InstallMode, install_options::InstallOptions, pick_mode::pick_mode,
@@ -7,7 +5,6 @@ use super::{
 use std::io::{BufRead, Write};
 use std::path::Path;
 
-/// Collect errors from each harness without stopping the others.
 pub(super) fn wire_harnesses(
     opts: &InstallOptions,
     env: &InstallEnv,

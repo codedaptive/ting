@@ -92,7 +92,6 @@ fn print_connections(
         writeln!(out, "{}", c.paint(c.dim, &description))?;
     }
     if total == 0 {
-        // An empty list names where it looked, never what exists (SPEC-ting-server rule 47).
         let command = answer.command;
         if ambiguous {
             writeln!(out, "{}", c.paint(c.dim, &format!("  (no {command} found in the index)")))?;
@@ -137,11 +136,12 @@ fn print_connections(
             ))
         )?;
     }
-    if truncated {
+    if truncated && shown < total {
+        let command = answer.command;
         writeln!(
             out,
             "{}",
-            c.paint(c.dim, &format!("Showing {shown} of {total}; pass --limit {total} to widen."))
+            c.paint(c.dim, &format!("Showing {shown} of {total} {command}; pass --limit {total} to show all."))
         )?;
     }
     Ok(())

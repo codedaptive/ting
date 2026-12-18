@@ -6,6 +6,10 @@ use crate::registry::ProjectKind;
 fn each_op_reads_by_the_forks_names() {
     let read = |line: &str| BuilderRequest::from_line(line).unwrap();
     assert_eq!(
+        read(r#"{"id":9,"op":"queuePlace","root":"/p"}"#),
+        BuilderRequest::QueuePlace { id: 9, root: "/p".into(), folder: None }
+    );
+    assert_eq!(
         read(r#"{"id":1,"op":"ensure","projectPath":"/p/src","anchorRoot":"/p"}"#),
         BuilderRequest::Ensure { id: 1, project_path: "/p/src".into(), anchor_root: Some("/p".into()), folder: None }
     );
@@ -88,6 +92,18 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
             },
         ),
         (
+            r#"{"id":16,"op":"catchUpStart","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::CatchUpStart { id: 16, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":17,"op":"layerState","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::LayerState { id: 17, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":18,"op":"layerState","root":"/p"}"#,
+            BuilderRequest::LayerState { id: 18, root: "/p".into(), folder: None },
+        ),
+        (
             r#"{"id":7,"op":"release","root":"/p","folder":"cg-alt"}"#,
             BuilderRequest::Release { id: 7, root: "/p".into(), folder: alt() },
         ),
@@ -157,6 +173,13 @@ fn clean_up_queue_reads_and_writes_as_clean_up_queue_with_its_id() {
     assert_eq!(BuilderRequest::from_line(r#"{"id":7,"op":"cleanUpQueue"}"#).unwrap(), request);
     let written: serde_json::Value = serde_json::from_str(&serde_json::to_string(&request).unwrap()).unwrap();
     assert_eq!(written, serde_json::json!({ "id": 7, "op": "cleanUpQueue" }));
+}
+
+#[test]
+fn queue_empty_reads_and_writes_as_queue_empty_with_its_id() {
+    let request = BuilderRequest::QueueEmpty { id: 7 };
+    assert_eq!(BuilderRequest::from_line(r#"{"id":7,"op":"queueEmpty"}"#).unwrap(), request);
+    assert_eq!(serde_json::to_value(request).unwrap(), serde_json::json!({ "id": 7, "op": "queueEmpty" }));
 }
 
 #[test]

@@ -38,8 +38,17 @@ mod integration {
         answer_in(root, args, None)
     }
 
-    /// The answer to a request naming the data folder `folder`, from a table that opens other folders as the server's does.
     fn answer_in(root: &Path, args: &[&str], folder: Option<&str>) -> CliCommandAnswer {
+        answer_with_state(root, args, folder, None, None, false)
+    }
+
+    use server_core::protocol::{LayerState, QueuePlace};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    fn answer_with_state(
+        root: &Path, args: &[&str], folder: Option<&str>, layer_state: Option<LayerState>,
+        queue_place: Option<QueuePlace>, fenced: bool,
+    ) -> CliCommandAnswer {
         let request = CliCommandRequest {
             command: "status".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
@@ -51,10 +60,94 @@ mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
-            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
-        )));
-        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None })
+        let hooks = Arc::new(AtomicUsize::new(0));
+        let recorded = hooks.clone();
+        let projects = OpenProjects::new(Arc::new(open_indexed_project), None)
+            .with_opener_in(Arc::new(|root, name| open_indexed_project_in(root, Some(name))))
+            .with_open_hook(Arc::new(move |_| { recorded.fetch_add(1, Ordering::SeqCst); }));
+        let projects = Arc::new(projects);
+        let answer = || StatusCliCommand.answer(&CliCommandCall {
+            request: &request,
+            index_root: root.to_path_buf(),
+            projects: projects.clone(),
+            layer_state,
+            queue_place,
+            rebuild_in_progress: false,
+            fresh_sync: None,
+            savings: None,
+        });
+        let answer = if fenced { projects.release_fenced_in(root, folder, answer) } else { answer() };
+        assert_eq!(hooks.load(Ordering::SeqCst), 0);
+        answer
+    }
+
+    #[test]
+    fn status_reports_layer_build_without_catching_up() {
+        use serde_json::{Value, json};
+        use LayerState::*;
+        assert!(StatusCliCommand.answers_without_builder());
+        let index = indexed();
+        let empty = TempDir::new("failed-first-build");
+        let failed = Failed { message: "boom".into() };
+        for (root, state, has_facts, build) in [
+            (&index.path, Queued, true, json!({"state":"queued"})),
+            (&index.path, Running, true, json!({"state":"running"})),
+            (&index.path, Built, true, json!({"state":"built"})),
+            (&index.path, failed.clone(), true, json!({"state":"failed","message":"boom"})),
+            (&empty.path, Queued, false, json!({"state":"queued"})),
+            (&empty.path, Running, false, json!({"state":"running"})),
+            (&empty.path, failed, false, json!({"state":"failed","message":"boom"})),
+        ] {
+            let json = answer_with_state(root, &["-j"], None, Some(state.clone()), None, false);
+            assert_eq!(json.exit_code, 0, "{json:?}");
+            let report: Value = serde_json::from_str(&json.stdout).unwrap();
+            assert_eq!(report["initialized"], true);
+            assert_eq!(report.get("fileCount").is_some(), has_facts);
+            assert_eq!(report["layerBuild"], build);
+            if !has_facts || matches!(state, Failed { .. }) {
+                let text = answer_with_state(root, &[], None, Some(state.clone()), None, false);
+                assert_eq!(text.exit_code, 0, "{text:?}");
+                assert!(!text.stdout.contains("Not initialized"));
+                assert_eq!(text.stdout.contains("Index Statistics:"), has_facts);
+                let line = match state {
+                    Queued => "Layer build: queued\n",
+                    Running => "Layer build: building\n",
+                    Failed { .. } => "[ERR] Layer build: failed: boom\n",
+                    Built => unreachable!(),
+                };
+                assert!(text.stdout.ends_with(line));
+            }
+        }
+    }
+
+    #[test]
+    fn fenced_status_never_opens_the_index() {
+        let tmp = TempDir::new("fenced-status");
+        let answer = answer_with_state(&tmp.path, &["-j"], None, None, None, true);
+        assert_eq!(answer.exit_code, 0);
+        let value: serde_json::Value = serde_json::from_str(&answer.stdout).unwrap();
+        assert_eq!(value["indexJob"], "rebuildingOrRemoving");
+        assert_eq!(value["completeness"], serde_json::json!({
+            "complete": false,
+            "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]
+        }));
+        assert!(value.get("reasons").is_none());
+    }
+
+    #[test]
+    fn base_sync_suppresses_up_to_date_only_for_active_jobs() {
+        use QueuePlace::*;
+        let index = indexed();
+        for (place, line, current) in [
+            (Queued { jobs_ahead: 4 }, "Index sync: queued, 4 jobs ahead", false),
+            (Running, "Index sync: running", false),
+            (NotQueued, "Index is up to date", true),
+        ] {
+            let text = answer_with_state(&index.path, &[], None, None, Some(place), false);
+            assert_eq!(text.exit_code, 0);
+            assert!(text.stdout.contains(line), "{}", text.stdout);
+            assert_eq!(text.stdout.contains("Index is up to date"), current);
+        }
     }
 
     #[test]

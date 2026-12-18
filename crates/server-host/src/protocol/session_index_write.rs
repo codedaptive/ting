@@ -1,12 +1,10 @@
-//! `Session::index_write`: the `ccting/indexWrite` request.
-
 use super::builder_write_answer::builder_write_answer;
 use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
 use super::cli_root::CliRoot;
 use super::Session;
-use crate::builder::ProjectBuilder;
-use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
+use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use ::builder::{BuildProgress, SeedOutcome};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::{folder_key, OpenProjects};
 use ::server_core::protocol::ErrorCode;
@@ -14,8 +12,6 @@ use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// The fork's index-write ops and `uninit`; this server routes `sync`, `seed`, `init`, `index` and `uninit` and
-/// answers the others as not routed.
 const FORK_OPS: [&str; 7] = ["init", "index", "reindex", "sync", "seed", "release", "uninit"];
 
 type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
@@ -54,15 +50,15 @@ impl Session {
         if op != "sync" {
             return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet, events);
         }
-        if let CliRoot::Building(_) = CliRoot::pick(&self.engine, root, true, folder) {
-            return Ok(json!({"routed": true, "result": {"building": true}}));
-        }
+        let building = matches!(CliRoot::pick(&self.engine, root, true, folder), CliRoot::Building(_));
         let key = folder_key(root, folder);
         let held_by = || {
             let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
             writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
         };
-        sync_answer(held_sync(builder.as_ref(), root, key.as_deref()), &held_by)
+        held_sync(builder.as_ref(), root, key.as_deref(), building, &held_by, || {
+            ::store::Store::needs_rebuild(&::store::location::database_path_in(root, folder))
+        })
     }
 }
 
@@ -110,21 +106,30 @@ fn builder_write(
     }
 }
 
-/// `ProjectBuilder::sync_in` on `root` in the folder `folder` keys; when the builder does not hold the root there,
-/// it is asked to hold it (`ensure_in` anchored at the root itself, in that folder) and the sync is asked once more,
-/// and that second answer stands, a `NotHeld` included. Any other first answer stands as it is.
-fn held_sync(
+pub(super) fn held_sync(
     builder: &dyn ProjectBuilder,
     root: &Path,
     folder: Option<&str>,
-) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
-    match builder.sync_in(root, folder) {
-        Some(Err(WatchSyncError::NotHeld(_))) => {
-            builder.ensure_in(root, root, folder);
-            builder.sync_in(root, folder)
-        }
-        first => first,
+    building: bool,
+    held_by: &dyn Fn() -> String,
+    needs_rebuild: impl FnOnce() -> bool,
+) -> WriteReply {
+    let pending = || Ok(json!({"routed": true, "result": {"building": true}}));
+    if building {
+        return pending();
     }
+    let first = builder.sync_in(root, folder);
+    if !matches!(first, Some(Err(WatchSyncError::NotHeld(_)))) {
+        return sync_answer(first, held_by);
+    }
+    if let ProjectEnsureOutcome::Building { .. } = builder.ensure_in(root, root, folder) {
+        return pending();
+    }
+    let retry = builder.sync_in(root, folder);
+    if matches!(retry, Some(Err(WatchSyncError::NotHeld(_)))) && needs_rebuild() {
+        return pending();
+    }
+    sync_answer(retry, held_by)
 }
 
 /// The `result` of a routed seed for `ProjectBuilder::seed_in`'s answer: the builder's outcome, `Failed` included,

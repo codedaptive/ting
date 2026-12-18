@@ -1,5 +1,3 @@
-//! The server's ensure gate and the lifecycle guidance a call must answer before its handler runs, in one folder.
-
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
@@ -16,23 +14,6 @@ use crate::engine::Engine;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
-/// None lets the handler run. Every builder call is asked in the folder `folder` keys (None: the server's own; a
-/// name: another folder, `server_core::projects::folder_key`'s key), and so is the rebuild fence read.
-///
-/// `cli_index_root` None (an MCP call, which `seed_worktree_index` asks in the server's own folder): the gate works
-/// on the server's own index selection for `project_path`. Building answers the building note only when there is
-/// no index at the outcome root to answer from: the selection finds no index, or one at another root. When the
-/// selected index is at the outcome root itself (the tool answers from it, naming its state: spec rule 56), or a
-/// decoded rebuild.pid record at the outcome root has mode `rebuild`, the gate leaves remembered guidance as it is
-/// and continues disk selection, then guidance or the handler. Remembered guidance applies only if selection still
-/// finds no own index after ensure: the builder can create one during that call even while answering None. A selected
-/// index the session's anchor refuses is never held: ensure is skipped and the handler runs, so the tool's own
-/// admission answers (the fork checks this first too, in `awaitProjectGate`).
-///
-/// `cli_index_root` Some (a CLI command's or CLI tool call's picked root): the server's own selection does not apply
-/// (spec rule 39). A root the anchor refuses is left to the tool's own admission; otherwise a root not yet open and held in `folder` is
-/// ensured as itself there, so the server holds it. Whatever the outcome, no guidance is recorded and no note
-/// answers: the handler runs on that root, and the CLI's own warning tells of a rebuild in progress.
 pub(super) fn seed_worktree_index_in(
     engine: &Engine,
     project_path: &Path,
@@ -42,19 +23,28 @@ pub(super) fn seed_worktree_index_in(
 ) -> Option<String> {
     let builder = engine.builder.as_deref()?;
     if let Some(root) = cli_index_root {
-        // `root` stands in for `project_path`: the index the command picked is the one to ensure, whatever start
-        // below it the call names (blast and orphans send their start path; explore, node and suspects send the
-        // root itself), so needs_builder_ensure's git entry below the index is not asked.
-        if index_root_admission(anchor, root).is_none() && needs_builder_ensure(engine, builder, root, Some(root), folder) {
-            builder.ensure_in(root, &anchor.root, folder);
-        }
-        return None;
+        return ensure_cli_root(engine, builder, root, anchor, folder);
     }
     let selected = select_index_root_for_call(project_path, true);
-    if !selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some())
-        && needs_builder_ensure(engine, builder, project_path, selected.as_deref(), folder)
-    {
-        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected.as_deref()) {
+    let selected = selected.as_deref();
+    let git = git_root_by_stat(project_path);
+    if let Some(root) = git.as_deref().filter(|root| Some(*root) != selected) {
+        if index_root_admission(anchor, root).is_none() {
+            let needs = needs_builder_ensure(engine, builder, project_path, Some(root), folder);
+            if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
+                return gate;
+            }
+        }
+    }
+    if selected.is_some_and(|root| index_root_admission(anchor, root).is_some()) {
+        return None;
+    }
+    let needs = needs_builder_ensure(engine, builder, project_path, selected, folder);
+    if let Some(gate) = selected.and_then(|root| engine.registered_overlay_open(root, &anchor.root, folder, needs)) {
+        return gate;
+    }
+    if needs {
+        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root, folder, selected) {
             return Some(note);
         }
     }
@@ -66,6 +56,26 @@ pub(super) fn seed_worktree_index_in(
         return Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref()));
     }
     guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree))
+}
+
+fn ensure_cli_root(
+    engine: &Engine,
+    builder: &dyn ProjectBuilder,
+    root: &Path,
+    anchor: &RepoAnchor,
+    folder: Option<&str>,
+) -> Option<String> {
+    if index_root_admission(anchor, root).is_some() {
+        return None;
+    }
+    let needs = needs_builder_ensure(engine, builder, root, Some(root), folder);
+    if let Some(gate) = engine.registered_overlay_open(root, &anchor.root, folder, needs) {
+        return gate;
+    }
+    if needs {
+        builder.ensure_in(root, &anchor.root, folder);
+    }
+    None
 }
 
 fn ensure_and_remember(

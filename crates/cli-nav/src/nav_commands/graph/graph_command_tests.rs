@@ -1,11 +1,4 @@
 // codechi:test rit
-//! The fork's command bodies (`codegraph.ts:2453-2464`, `2589-2600`): the defaults (`limit ||
-//! '20'`, and for impact the tool's depth of 2 when `--depth` is absent, empty or not a number),
-//! the not-found answer from the top five search names, and the file note. Callers and impact text
-//! answers end with one blank line and the end lines of SPEC-ting-server rules 45 and 53;
-//! callees answers end with one blank line, the `incomplete-index` completeness line only from an
-//! unfinished or unrecorded index (rule 56), and the `Index:` lines.
-
 use super::graph_command;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
@@ -23,14 +16,12 @@ fn node(id: &str, name: &str, path: &str) -> Node {
     .unwrap()
 }
 
-/// `parseToken` (lex.ts) called by `caller` (main.ts).
 fn project() -> TestProject {
     let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
     let edges: Vec<Edge> = vec![serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap()];
     TestProject::with_rows("nav-graph-command", &nodes, &edges, &[], true)
 }
 
-/// `command symbol` with `options` (long key, value): status and stdout.
 fn run(command: &str, symbol: &str, options: &[(&str, &str)]) -> (i32, String) {
     let p = project();
     let project = p.open();
@@ -39,7 +30,12 @@ fn run(command: &str, symbol: &str, options: &[(&str, &str)]) -> (i32, String) {
         positionals: vec![symbol.to_string()],
     };
     let mut out = Vec::new();
-    let status = graph_command(command, &project, p.root(), &args, &G, &mut out).unwrap();
+    let mut files = Vec::new();
+    let status = graph_command(command, &project, p.root(), &args, &G, &mut files, &mut out).unwrap();
+    match (command, symbol) {
+        ("callers", "parseToken") => assert_eq!(files, ["lex.ts", "main.ts"]),
+        _ => assert!(files.is_empty()),
+    }
     project.close().unwrap();
     (status, String::from_utf8(out).unwrap())
 }
@@ -52,10 +48,6 @@ fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {
     serde_json::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"))
 }
 
-/// The end lines of an answer from the fixture's index, taken from its one layer's state, which records no revision:
-/// for callers and impact the completeness line (`incomplete-index` alone when its last build or sync did not
-/// finish, else `Complete.`) and the `Index:` line; for callees, which rule 45 does not name, the `incomplete-index`
-/// line only when the job did not finish (rule 56), then the `Index:` line.
 fn ends() -> (String, String) {
     let p = project();
     let opened = p.open();

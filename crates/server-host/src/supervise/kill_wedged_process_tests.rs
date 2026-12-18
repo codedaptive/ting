@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zut
+#![cfg(unix)]
 
 use super::kill_wedged_process;
 use std::os::unix::process::ExitStatusExt;

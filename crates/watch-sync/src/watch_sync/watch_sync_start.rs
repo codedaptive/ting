@@ -1,5 +1,3 @@
-//! `WatchSync::start`: watch a root and keep its index in step.
-
 use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex};
 
@@ -9,14 +7,11 @@ use super::run_driver::run_driver;
 use super::start_watcher::start_watcher;
 use super::watch_sync_state::WatchSyncState;
 use super::{SyncRunner, WatchSync, WatchSyncOptions};
-use ::watcher::WatchStartError;
+use ::watcher::{real_path, WatchStartError};
 
 impl WatchSync {
-    /// Starts the watcher on `root` (see `FileWatcher::start`: refused when the policy turns watching off, the root
-    /// is not a folder, or watch resources are exhausted) and the driver thread that runs `runner` for its change
-    /// sets. No sync runs at start: catching up with what changed before is the host's start-up job.
     pub fn start(root: &Path, options: WatchSyncOptions, runner: SyncRunner) -> Result<WatchSync, WatchStartError> {
-        let root = std::fs::canonicalize(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
+        let root = real_path(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
         let state = Arc::new(Mutex::new(WatchSyncState::new(options.watch.debounce)));
         let watch = driver_watch_options(&root, &options, &state);
         let options = WatchSyncOptions { watch, ..options };

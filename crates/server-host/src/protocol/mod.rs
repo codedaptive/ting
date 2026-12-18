@@ -1,13 +1,25 @@
-//! Line-based protocol serving and server session dispatch.
-
 mod absolute_param;
+mod asks_for_json;
+#[cfg(test)]
+mod asks_for_json_tests;
+mod log_call_step;
+pub use log_call_step::log_call_step;
+#[cfg(test)]
+mod log_call_step_tests;
 mod builder_write_answer;
+mod building_queue_place;
 mod cli_root;
+mod first_build_result;
+#[cfg(test)]
+mod first_build_result_tests;
+#[cfg(test)]
+mod cli_root_tests;
 mod first_build_root;
 mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
+mod rebuild_over_finished_index;
 mod seed_worktree_index;
 mod seed_worktree_index_in;
 pub mod serve_lines;
@@ -41,6 +53,8 @@ mod frame_awaits_reply_tests;
 mod index_write_event_line_tests;
 #[cfg(test)]
 mod needs_builder_ensure_tests;
+#[cfg(test)]
+mod rebuild_over_finished_index_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
 #[cfg(test)]
@@ -87,3 +101,9 @@ pub mod session_builder_support_tests;
 mod session_with_allowlist_tests;
 #[cfg(test)]
 mod session_with_control_client_tests;
+mod session_with_savings_peer;
+#[cfg(test)]
+mod session_with_savings_peer_tests;
+mod session_savings;
+#[cfg(test)]
+mod session_savings_tests;

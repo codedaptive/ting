@@ -81,3 +81,27 @@ fn zut_closed_table_causes_error_and_releases_builder_hold() {
     assert_eq!(*builder.released.lock().unwrap(), vec![tmp.path.clone()]);
     assert!(engine.projects.roots().is_empty());
 }
+
+#[test]
+fn zut_open_pinned_only_opens_finished_overlays_without_waiting_for_the_hold() {
+    use super::engine_ensure_start_tests::Probe;
+    use super::engine_registered_overlay_open_tests::overlay;
+
+    for built in [false, true] {
+        let tmp = TempDir::new("pinned-overlay");
+        let root = tmp.path.canonicalize().unwrap();
+        let state = root.join("state");
+        overlay(&state, &root, &root.join("base"), None, built.then_some(true));
+        let probe = Probe::new(Some(state));
+        let path = root.clone();
+        let answer = probe.prompt(move |e| e.open_pinned(&path));
+        probe.expect(&root, &root, None);
+        if built {
+            assert_eq!(answer, Ok(()));
+            assert_eq!(probe.engine.projects.roots(), [root]);
+        } else {
+            assert!(answer.unwrap_err().starts_with(&format!("Ting is building the index for {}.", root.display())));
+            assert!(probe.engine.projects.roots().is_empty());
+        }
+    }
+}

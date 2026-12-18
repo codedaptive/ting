@@ -1,6 +1,4 @@
 // codechi:test rit
-//! A named-folder rebuild is in progress only for another live process with a current lock record.
-
 use repo_state::git::temp_dir;
 use shared::test_pids::dead_pid;
 
@@ -8,9 +6,14 @@ use super::is_rebuild_in_progress_in;
 
 #[test]
 fn is_rebuild_in_progress_in_is_another_live_holder_of_the_named_folder() {
-    let rows = [
+    #[cfg_attr(not(unix), allow(unused_mut))]
+    let mut rows = vec![
         ("this process", Some(std::process::id()), "", false),
         ("a dead process", Some(dead_pid()), "", false),
+        ("no record", None, "", false),
+    ];
+    #[cfg(unix)]
+    rows.extend([
         (
             "another live process",
             Some(std::os::unix::process::parent_id()),
@@ -23,8 +26,7 @@ fn is_rebuild_in_progress_in_is_another_live_holder_of_the_named_folder() {
             r#", "pidStart":"another start""#,
             false,
         ),
-        ("no record", None, "", false),
-    ];
+    ]);
     for (name, pid, stamp, expected) in rows {
         let root = temp_dir("rebuild-in");
         let dir = std::fs::canonicalize(&root).unwrap().join("cg-alt");

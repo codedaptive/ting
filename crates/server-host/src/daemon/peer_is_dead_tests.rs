@@ -8,6 +8,8 @@ fn peers(pid: u32, host_pid: Option<u32>) -> ClientPeers {
         launch_dir: None,
         focus: None,
         tools: None,
+        session: None,
+        tokens_saved: None,
         control: false,
     }
 }

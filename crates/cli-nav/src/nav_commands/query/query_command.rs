@@ -1,5 +1,3 @@
-//! Symbol search through the project's search and generated-file APIs, read in one state of the index.
-
 use super::super::graph::state_members;
 use super::super::support::NavArgs;
 use super::{cut_query_results, print_query_json, print_query_text, query_limit, rank_query_results};
@@ -16,20 +14,13 @@ use ::tool_support::completeness::{
 use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
-/// What one try of the search read: the hits kept, whether the limit cut any, and the records of their files.
 type Hits = (Vec<SearchResult>, bool, Vec<FileRecord>);
 
-/// Searches, stably down-ranks generated files and cuts to the limit, all in one state of the index
-/// (`IndexedProject::read_state`; SPEC-ting-server rule 54), then prints the chosen format. The text answer ends
-/// with the state members (`state_members`, SPEC-ting-server rules 53 and 56): `completeness` holding
-/// `incomplete-index` alone from an unfinished or unrecorded index (`state_completeness`), the hits' files that
-/// differ on disk (`stale_files`) and that state, as lines (`print_query_text`) or after the fork's array in one object
-/// under `--json` (`print_query_json`). A read that never settled is `unsettled_text` (`unsettled_json` under `--json`), status 0. A
-/// failed search or a store error the read met is `Err`.
 pub(crate) fn query_command(
     project: &IndexedProject,
     args: &NavArgs,
     glyphs: &Glyphs,
+    files: &mut Vec<String>,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<i32, String> {
@@ -42,7 +33,6 @@ pub(crate) fn query_command(
         .map(|kind| kind.parse::<NodeKind>())
     {
         Some(Ok(kind)) => Some(vec![kind]),
-        // An empty kind slice means all kinds to tools, not an unknown kind.
         Some(Err(_)) if parse_query(search).kinds.is_empty() => None,
         _ => Some(Vec::new()),
     };
@@ -65,12 +55,11 @@ pub(crate) fn query_command(
     } else {
         print_query_text(search, &results, truncated.then_some(limit), members, glyphs, out)
     }
-    .map(|()| 0)
-    .map_err(|error| error.to_string())
+    .map_err(|error| error.to_string())?;
+    files.extend(results.into_iter().map(|hit| hit.node.file_path));
+    Ok(0)
 }
 
-/// One try of the read: the search for `kinds` (none for a `--kind` that names no kind) to `limit` + 1 hits, ranked
-/// with generated files last and cut to `limit`, and the records of the kept hits' files (`used_records`).
 fn search_hits(
     project: &IndexedProject,
     search: &str,

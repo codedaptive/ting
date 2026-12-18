@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Integration tests for `::index` over real temp folders: the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
 //! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `ccting.json` through
@@ -30,10 +31,13 @@ mod builder_client_catch_up_layer;
 mod builder_cold_build_delay;
 mod builder_hold_folder;
 mod builder_index_requests;
+mod builder_init_from_sibling;
 mod builder_init_git_root;
 mod builder_is_abandoned_index;
 mod builder_keeps_cut_short_index;
+mod builder_preswitch_overlay;
 mod builder_process;
+mod builder_per_repo_runners;
 mod builder_process_support;
 mod builder_progress;
 mod builder_queue;
@@ -51,6 +55,7 @@ mod builder_teardown;
 mod builder_teardown_support;
 mod changes_since_index;
 mod cold_build_synthesis;
+mod data_folder_gitignore;
 mod finish_after_search;
 mod fold_no_row_count;
 mod framework_detect_once;
@@ -105,6 +110,7 @@ mod sync_paths_outcomes;
 mod sync_rebind;
 mod sync_rebind_sequence;
 mod sync_rebind_support;
+mod sync_resume_cut_short;
 mod sync_synthesis;
 mod sync_synthesis_flag;
 mod test_child;
@@ -126,3 +132,6 @@ mod watch_sync_after_edits;
 mod worktree_real;
 mod zit_fallback_only_not_indexed;
 mod zit_overlay_status;
+mod zit_register_no_wait;
+mod zit_sparse_pending_count;
+mod zit_layer_retry_and_failed_base;

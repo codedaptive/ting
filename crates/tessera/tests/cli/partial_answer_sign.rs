@@ -208,7 +208,7 @@ fn with_not_indexed_json(text: &str) -> Value {
     value
 }
 
-fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
+fn answer(command: &str, args: &[&str], kind: &str) {
     let fixture = if command == "implementations" {
         shape_project()
     } else if matches!(command, "explore" | "suspects" | "node" | "blast" | "orphans") {
@@ -238,18 +238,27 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
         };
         assert!(message.contains("Symbol \"missing\" not found"), "{full:?}");
     }
-    if !partial {
-        return;
-    }
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
     settle_index(fixture.root());
     let sparse = run(fixture.root(), command, args);
     assert_eq!(sparse.code, 0, "{sparse:?}");
     match kind {
         "json" | "info_json" => {
-            // An `info_json` answer is the not-found guidance object: `message` and the state members.
-            let expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
-            assert_eq!(masked_json(&sparse.out), expected);
+            let mut expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
+            let mut actual = masked_json(&sparse.out);
+            if matches!(command, "query" | "callers" | "node") {
+                for (side, value) in [("sparse", &mut actual), ("full", &mut expected)] {
+                    let saved = value.as_object_mut().and_then(|object| object.remove("saved"));
+                    let keys: Vec<String> =
+                        saved.as_ref().and_then(Value::as_object).map(|o| o.keys().cloned().collect()).unwrap_or_default();
+                    assert_eq!(
+                        keys,
+                        ["files", "baseline_chars", "output_chars", "baseline_tokens", "output_tokens", "tokens_saved", "percent"],
+                        "{side}: {sparse:?} / {full:?}"
+                    );
+                }
+            }
+            assert_eq!(actual, expected);
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
         }
         "zero" => {
@@ -265,63 +274,41 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
 }
 
 macro_rules! cases {
-    ($($name:ident: ($command:expr, $args:expr, $kind:expr, $partial:expr)),+ $(,)?) => {
-        $(#[test] fn $name() { answer($command, $args, $kind, $partial); })+
+    ($($name:ident: ($command:expr, $args:expr, $kind:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { answer($command, $args, $kind); })+
     };
 }
 cases! {
-    zit_cli_partial_implementations_full: ("implementations", &["Shape"], "text", false),
-    zit_cli_partial_implementations: ("implementations", &["Shape"], "text", true),
-    zit_cli_partial_implementations_json_full: ("implementations", &["Shape", "--json"], "json", false),
-    zit_cli_partial_implementations_json: ("implementations", &["Shape", "--json"], "json", true),
-    zit_cli_partial_implementations_info_full: ("implementations", &["missing"], "text", false),
-    zit_cli_partial_implementations_info: ("implementations", &["missing"], "text", true),
-    zit_cli_partial_implementations_info_json_full: ("implementations", &["missing", "--json"], "info_json", false),
-    zit_cli_partial_implementations_info_json: ("implementations", &["missing", "--json"], "info_json", true),
-    zit_cli_partial_node_full: ("node", &["alpha"], "text", false),
-    zit_cli_partial_node_symbol: ("node", &["alpha"], "text", true),
-    zit_cli_partial_node_file: ("node", &["-f", "inside/a.rs"], "text", true),
-    zit_cli_partial_node_json: ("node", &["-f", "inside/a.rs", "--symbols-only", "--json"], "json", true),
-    zit_cli_partial_explore: ("explore", &["alpha"], "text", true),
-    zit_cli_partial_files_full: ("files", &[], "text", false),
-    zit_cli_partial_files: ("files", &[], "text", true),
-    zit_cli_partial_files_json: ("files", &["--json"], "json", true),
-    zit_cli_partial_suspects_full: ("suspects", &[], "text", false),
-    zit_cli_partial_suspects: ("suspects", &[], "text", true),
-    zit_cli_partial_suspects_json: ("suspects", &["--json"], "json", true),
-    zit_cli_partial_blast_full: ("blast", &["--base", "HEAD"], "text", false),
-    zit_cli_partial_blast: ("blast", &["--base", "HEAD"], "text", true),
-    zit_cli_partial_blast_json: ("blast", &["--base", "HEAD", "--format", "json"], "json", true),
-    zit_cli_partial_grep_full: ("grep", &["alpha"], "text", false),
-    zit_cli_partial_grep: ("grep", &["alpha"], "text", true),
-    zit_cli_partial_grep_json: ("grep", &["alpha", "--json"], "json", true),
-    zit_cli_partial_grep_zero: ("grep", &["not_present"], "zero", true),
-    zit_cli_partial_orphans_full: ("orphans", &["--base", "HEAD"], "text", false),
-    zit_cli_partial_orphans: ("orphans", &["--base", "HEAD"], "text", true),
-    zit_cli_partial_orphans_json_full: ("orphans", &["--base", "HEAD", "--json"], "json", false),
-    zit_cli_partial_orphans_json: ("orphans", &["--base", "HEAD", "--json"], "json", true),
-    zit_cli_partial_callers_full: ("callers", &["alpha"], "text", false),
-    zit_cli_partial_callers: ("callers", &["alpha"], "text", true),
-    zit_cli_partial_callers_json_full: ("callers", &["alpha", "--json"], "json", false),
-    zit_cli_partial_callers_json: ("callers", &["alpha", "--json"], "json", true),
-    zit_cli_partial_callees_full: ("callees", &["alpha"], "text", false),
-    zit_cli_partial_callees: ("callees", &["alpha"], "text", true),
-    zit_cli_partial_callees_json_full: ("callees", &["alpha", "--json"], "json", false),
-    zit_cli_partial_callees_json: ("callees", &["alpha", "--json"], "json", true),
-    zit_cli_partial_impact_full: ("impact", &["alpha"], "text", false),
-    zit_cli_partial_impact: ("impact", &["alpha"], "text", true),
-    zit_cli_partial_impact_json_full: ("impact", &["alpha", "--json"], "json", false),
-    zit_cli_partial_impact_json: ("impact", &["alpha", "--json"], "json", true),
-    zit_cli_partial_query_full: ("query", &["alpha"], "text", false),
-    zit_cli_partial_query: ("query", &["alpha"], "text", true),
-    zit_cli_partial_query_json_full: ("query", &["alpha", "--json"], "json", false),
-    zit_cli_partial_query_json: ("query", &["alpha", "--json"], "json", true),
-    zit_cli_partial_context_full: ("context", &["alpha"], "text", false),
-    zit_cli_partial_context: ("context", &["alpha"], "text", true),
-    zit_cli_partial_context_json_full: ("context", &["alpha", "--format", "json"], "json", false),
-    zit_cli_partial_context_json: ("context", &["alpha", "--format", "json"], "json", true),
-    zit_cli_partial_callers_not_present_full: ("callers", &["not_present"], "text", false),
-    zit_cli_partial_callers_not_present: ("callers", &["not_present"], "text", true),
+    zit_cli_partial_implementations: ("implementations", &["Shape"], "text"),
+    zit_cli_partial_implementations_json: ("implementations", &["Shape", "--json"], "json"),
+    zit_cli_partial_implementations_info: ("implementations", &["missing"], "text"),
+    zit_cli_partial_implementations_info_json: ("implementations", &["missing", "--json"], "info_json"),
+    zit_cli_partial_node_symbol: ("node", &["alpha"], "text"),
+    zit_cli_partial_node_file: ("node", &["-f", "inside/a.rs"], "text"),
+    zit_cli_partial_node_json: ("node", &["-f", "inside/a.rs", "--symbols-only", "--json"], "json"),
+    zit_cli_partial_explore: ("explore", &["alpha"], "text"),
+    zit_cli_partial_files: ("files", &[], "text"),
+    zit_cli_partial_files_json: ("files", &["--json"], "json"),
+    zit_cli_partial_suspects: ("suspects", &[], "text"),
+    zit_cli_partial_suspects_json: ("suspects", &["--json"], "json"),
+    zit_cli_partial_blast: ("blast", &["--base", "HEAD"], "text"),
+    zit_cli_partial_blast_json: ("blast", &["--base", "HEAD", "--format", "json"], "json"),
+    zit_cli_partial_grep: ("grep", &["alpha"], "text"),
+    zit_cli_partial_grep_json: ("grep", &["alpha", "--json"], "json"),
+    zit_cli_partial_grep_zero: ("grep", &["not_present"], "zero"),
+    zit_cli_partial_orphans: ("orphans", &["--base", "HEAD"], "text"),
+    zit_cli_partial_orphans_json: ("orphans", &["--base", "HEAD", "--json"], "json"),
+    zit_cli_partial_callers: ("callers", &["alpha"], "text"),
+    zit_cli_partial_callers_json: ("callers", &["alpha", "--json"], "json"),
+    zit_cli_partial_callees: ("callees", &["alpha"], "text"),
+    zit_cli_partial_callees_json: ("callees", &["alpha", "--json"], "json"),
+    zit_cli_partial_impact: ("impact", &["alpha"], "text"),
+    zit_cli_partial_impact_json: ("impact", &["alpha", "--json"], "json"),
+    zit_cli_partial_query: ("query", &["alpha"], "text"),
+    zit_cli_partial_query_json: ("query", &["alpha", "--json"], "json"),
+    zit_cli_partial_context: ("context", &["alpha"], "text"),
+    zit_cli_partial_context_json: ("context", &["alpha", "--format", "json"], "json"),
+    zit_cli_partial_callers_not_present: ("callers", &["not_present"], "text"),
 }
 
 fn outside(command: &str, partial: bool) {
@@ -406,7 +393,7 @@ outside_cases! {
     zit_cli_partial_grep_outside: ("grep", true),
 }
 
-fn graph_outside(command: &str, json: bool, partial: bool) {
+fn graph_outside(command: &str, json: bool) {
     let (fixture, symbol) = if command == "implementations" { (shape_project(), "Shape") } else { (project(), "alpha") };
     let mut args = vec![symbol, "--file", "outside/b.rs"];
     if json {
@@ -427,9 +414,6 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
     } else {
         assert_eq!(full.out.lines().next().unwrap(), format!("{} {old}", UNICODE_GLYPHS.warn));
     }
-    if !partial {
-        return;
-    }
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
     settle_index(fixture.root());
     let sparse = run(fixture.root(), command, &args);
@@ -449,22 +433,17 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
 }
 
 macro_rules! graph_outside_cases {
-    ($($name:ident: ($command:expr, $json:expr, $partial:expr)),+ $(,)?) => {
-        $(#[test] fn $name() { graph_outside($command, $json, $partial); })+
+    ($($name:ident: ($command:expr, $json:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { graph_outside($command, $json); })+
     };
 }
 
 graph_outside_cases! {
-    zit_cli_partial_implementations_outside_full: ("implementations", false, false),
-    zit_cli_partial_implementations_outside: ("implementations", false, true),
-    zit_cli_partial_implementations_outside_json_full: ("implementations", true, false),
-    zit_cli_partial_implementations_outside_json: ("implementations", true, true),
-    zit_cli_partial_impact_outside_full: ("impact", false, false),
-    zit_cli_partial_impact_outside: ("impact", false, true),
-    zit_cli_partial_impact_outside_json_full: ("impact", true, false),
-    zit_cli_partial_impact_outside_json: ("impact", true, true),
-    zit_cli_partial_callers_outside_full: ("callers", false, false),
-    zit_cli_partial_callers_outside: ("callers", false, true),
+    zit_cli_partial_implementations_outside: ("implementations", false),
+    zit_cli_partial_implementations_outside_json: ("implementations", true),
+    zit_cli_partial_impact_outside: ("impact", false),
+    zit_cli_partial_impact_outside_json: ("impact", true),
+    zit_cli_partial_callers_outside: ("callers", false),
 }
 
 #[test]
@@ -508,7 +487,7 @@ fn hook(root: &Path) -> Answer {
     }
 }
 
-fn hook_case(partial: bool, long: bool) {
+fn hook_case(long: bool) {
     let fixture = if long {
         project_with_source(
             &format!("pub fn alpha() {{ /* {} */ }}\n", "x".repeat(10_000)),
@@ -532,9 +511,6 @@ fn hook_case(partial: bool, long: bool) {
             .0;
         assert_eq!(before_truncation.encode_utf16().count(), 9_000);
     }
-    if !partial {
-        return;
-    }
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
     settle_index(fixture.root());
     let sparse = hook(fixture.root());
@@ -556,14 +532,10 @@ fn hook_case(partial: bool, long: bool) {
     }
 }
 #[test]
-fn zit_cli_partial_hook_full() {
-    hook_case(false, false);
-}
-#[test]
 fn zit_cli_partial_hook() {
-    hook_case(true, false);
+    hook_case(false);
 }
 #[test]
 fn zit_cli_partial_hook_over_cap() {
-    hook_case(true, true);
+    hook_case(true);
 }

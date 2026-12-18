@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zit
+#![cfg(unix)]
 
 use std::fs;
 use std::io;

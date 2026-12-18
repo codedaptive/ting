@@ -1,22 +1,19 @@
-//! `ServiceShared`: what the builder service's threads share.
-
 use std::sync::{Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
 use super::service_state::ServiceState;
 use super::{format_job_line, BuilderServiceOptions, JobEvent};
 
-/// The options, the state behind one lock, and one condition every change of the state is announced on (a job
-/// queued or finished, a hold opened or released, a stop), which every waiter rechecks its own condition after.
 pub(super) struct ServiceShared {
     pub(super) options: BuilderServiceOptions,
     pub(super) state: Mutex<ServiceState>,
+    pub(super) place_sends: Mutex<()>,
     pub(super) changed: Condvar,
 }
 
 impl ServiceShared {
     pub(super) fn new(options: BuilderServiceOptions, state: ServiceState) -> ServiceShared {
-        ServiceShared { options, state: Mutex::new(state), changed: Condvar::new() }
+        ServiceShared { options, state: Mutex::new(state), place_sends: Mutex::new(()), changed: Condvar::new() }
     }
 
     /// The state, whatever a panicked holder of the lock left in it.

@@ -24,10 +24,7 @@ pub(super) fn indexed_name_substring(
 ) -> Result<Option<Vec<NameSubstringMatch>>, StoreError> {
     let kinds: Vec<_> = options.kinds.iter().map(ToString::to_string).collect();
     if store.writable || kinds.is_empty() || !options.languages.is_empty()
-        // SQLite LIKE decodes U+FFFE/U+FFFF as U+FFFD; literal Rust matching would disagree.
-        || substring.is_empty() || substring.contains(['%', '\0', '\u{fffe}', '\u{ffff}'])
-        // SQLite's default LIKE ceiling is 50,000 bytes; the scan adds two '%' bytes. The 30,000-kind
-        // guard leaves parameter headroom, as the store's chunked reads do. Size errors stay with SQL.
+        || substring.is_empty() || substring.contains(['%', '\0'])
         || substring.len() > 49_998 || kinds.len() > 30_000
         || kinds.iter().any(|k| !NAME_SUBSTRING_KINDS.contains(&k.as_str()))
     {

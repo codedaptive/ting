@@ -1,5 +1,3 @@
-//! `classify_discovered_path`: compare a status full-scan candidate with its indexed hash.
-
 use std::io::ErrorKind;
 use std::path::Path;
 
@@ -8,11 +6,6 @@ use ::source_files::hash_content;
 use ::source_files::indexed_text;
 use ::source_files::read_bounded_source;
 
-/// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path
-/// that is gone when read (`NotFound`) is removed when tracked and absent otherwise, as the fork's git fast path
-/// treats a missing file; any other read failure is skipped as unreadable. A successfully read non-text candidate
-/// removes a tracked path; other content is compared with the indexed hash using extraction's bounded-read and
-/// decoding rules.
 pub(super) fn classify_discovered_path(
     root: &Path,
     path: &str,

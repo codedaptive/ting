@@ -29,6 +29,7 @@ mod path_verdict;
 mod pending_set;
 mod pending_set_record;
 mod pending_set_take;
+mod real_path;
 mod relative_path;
 mod run_worker;
 mod shared_status;
@@ -61,6 +62,7 @@ pub use change_set::ChangeSet;
 pub use file_watcher::FileWatcher;
 pub use is_in_data_folder::is_in_data_folder;
 pub use is_scope_file::is_scope_file;
+pub use real_path::real_path;
 pub use watch_options::WatchOptions;
 pub use watch_start_error::WatchStartError;
 #[cfg(test)]
@@ -103,6 +105,8 @@ mod max_dir_watches_tests;
 mod pending_set_record_tests;
 #[cfg(test)]
 mod pending_set_take_tests;
+#[cfg(test)]
+mod real_path_tests;
 #[cfg(test)]
 mod relative_path_tests;
 #[cfg(test)]

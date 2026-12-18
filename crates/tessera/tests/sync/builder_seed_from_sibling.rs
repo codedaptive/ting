@@ -29,7 +29,7 @@ fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
 
 fn index(root: &Path) {
     let store = Store::open_writer(&database_path(root)).unwrap();
-    store.set_metadata("fixture", "value", 1).unwrap();
+    store.finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
     store.close().unwrap();
     assert!(is_initialized(root));
 }
@@ -212,6 +212,142 @@ fn zit_no_auto_seed_preserves_worktrees() {
             no_seed_or_cold_build(&jobs);
         }
     }
+}
+
+#[test]
+fn zit_cold_build_requeues_when_the_selected_sibling_is_busy_at_copy() {
+    use ::host_lock::writer::{writer_pid_path, WRITER_LOCK_FILE};
+
+    let (tree, source, target) = worktrees("seed-busy-at-copy");
+    let root = target.canonicalize().unwrap().to_string_lossy().into_owned();
+    let start = format!(" job start cold-build {root}");
+    let end = format!(" job end cold-build {root} ok");
+    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |opts| {
+        let forward = opts.job_log.clone();
+        opts.job_log = Arc::new(move |line| {
+            if line.ends_with(&start) && !database_path(&source).exists() {
+                index(&source);
+                let writer = json!({ "pid": std::process::id(), "mode": "direct", "startedAt": 1 });
+                std::fs::write(writer_pid_path(&source, WRITER_LOCK_FILE), writer.to_string()).unwrap();
+            }
+            forward(line);
+        });
+    });
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert!(jobs.wait_for(|lines| lines.iter().filter(|line| line.ends_with(&end)).count() == 2), "{:?}", jobs.all());
+    assert!(is_initialized(&target));
+    assert_eq!(metadata(&target, "fixture"), None);
+    assert!(!writer_pid_path(&target, WRITER_LOCK_FILE).exists());
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_queued_cold_build_seeds_from_sibling_finished_before_start() {
+    let (tree, blocker, target) = worktrees("seed-finished-while-queued");
+    git(&target, &["worktree", "add", "-q", "--detach", "../source"]);
+    let source = tree.root.join("source");
+    index(&target);
+    let target_root = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
+    let blocker_root = std::fs::canonicalize(&blocker).unwrap().to_string_lossy().into_owned();
+    let source_root = std::fs::canonicalize(&source).unwrap().to_string_lossy().into_owned();
+    let (send, _messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut opts = options(&tree.root.join("state"), send, jobs.clone());
+    let logs = Arc::new(Mutex::new(Vec::<String>::new()));
+    let captured = logs.clone();
+    opts.log = Arc::new(move |line| captured.lock().unwrap().push(line.to_owned()));
+    let (entered, started) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let released = Mutex::new(released);
+    let forward = opts.job_log.clone();
+    let start = format!(" job start seed {blocker_root}");
+    opts.job_log = Arc::new(move |line| {
+        forward(line);
+        if line.ends_with(&start) {
+            let _ = entered.send(());
+            let _ = released.lock().unwrap().recv_timeout(Duration::from_secs(60));
+        }
+    });
+    let service = BuilderService::start(opts).unwrap();
+    std::thread::scope(|scope| {
+        let service_ref = &service;
+        scope.spawn(move || service_ref.seed_worktree(Path::new(&blocker_root)));
+        started.recv_timeout(Duration::from_secs(60)).unwrap();
+        std::fs::remove_file(database_path(&target)).unwrap();
+        let service_ref = &service;
+        let root = target_root.clone();
+        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Ensure {
+            id: 1, project_path: root, anchor_root: None, folder: None,
+        }));
+        let queued = crate::builder_process_support::wait_until(|| service.queue_state().waiting.iter().any(|job| job.root == target_root && job.kind == ::builder::JobKind::ColdBuild));
+        assert!(queued, "target cold build was not queued: {:?}", service.queue_state());
+        index(&source);
+        release.send(()).unwrap();
+    });
+    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(" job end ") && line.contains(&target_root))));
+    service.stop(Duration::from_secs(60));
+    let expected = format!("Seeded the index of {target_root} from {source_root} (");
+    let lines = logs.lock().unwrap().clone();
+    assert!(lines.iter().any(|line| line.starts_with(&expected)), "{lines:?}");
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
+}
+
+#[test]
+fn zit_queued_explicit_init_seeds_from_sibling_finished_before_start() {
+    let (tree, blocker, target) = worktrees("explicit-init-seed-finished-while-queued");
+    git(&target, &["worktree", "add", "-q", "--detach", "../source"]);
+    let source = tree.root.join("source");
+    index(&target);
+    let target_root = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
+    let blocker_root = std::fs::canonicalize(&blocker).unwrap().to_string_lossy().into_owned();
+    let source_root = std::fs::canonicalize(&source).unwrap().to_string_lossy().into_owned();
+    let (send, messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut opts = options(&tree.root.join("state"), send, jobs);
+    let logs = Arc::new(Mutex::new(Vec::<String>::new()));
+    let captured = logs.clone();
+    opts.log = Arc::new(move |line| captured.lock().unwrap().push(line.to_owned()));
+    let (entered, started) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let released = Mutex::new(released);
+    let forward = opts.job_log.clone();
+    let start = format!(" job start seed {blocker_root}");
+    opts.job_log = Arc::new(move |line| {
+        forward(line);
+        if line.ends_with(&start) {
+            let _ = entered.send(());
+            let _ = released.lock().unwrap().recv_timeout(Duration::from_secs(60));
+        }
+    });
+    let service = BuilderService::start(opts).unwrap();
+    let reply = std::thread::scope(|scope| {
+        let service_ref = &service;
+        scope.spawn(move || service_ref.seed_worktree(Path::new(&blocker_root)));
+        started.recv_timeout(Duration::from_secs(60)).unwrap();
+        std::fs::remove_file(database_path(&target)).unwrap();
+        let service_ref = &service;
+        let root = target_root.clone();
+        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Init { id: 1, root, folder: None }));
+        assert!(crate::builder_process_support::wait_until(|| service.queue_state().waiting.iter().any(|job| job.root == target_root && job.kind == ::builder::JobKind::ColdBuild)), "target cold build was not queued: {:?}", service.queue_state());
+        index(&source);
+        release.send(()).unwrap();
+        loop {
+            let line = messages.recv_timeout(Duration::from_secs(60)).unwrap();
+            let value: serde_json::Value = serde_json::from_str(&line).unwrap();
+            if value["id"] == 1 { break value; }
+        }
+    });
+    assert_eq!(reply["ok"], true, "{reply}");
+    let answer: ::builder::InitAnswer = serde_json::from_value(reply["result"].clone()).unwrap();
+    assert!(matches!(answer, ::builder::InitAnswer::Built { .. }), "{answer:?}");
+    let expected = format!("Seeded the index of {target_root} from {source_root} (");
+    let lines = logs.lock().unwrap().clone();
+    assert!(lines.iter().any(|line| line.starts_with(&expected)), "{lines:?}");
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
+    assert!(!::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::WRITER_LOCK_FILE).exists());
+    service.stop(Duration::from_secs(60));
 }
 
 #[test]
@@ -580,6 +716,26 @@ fn zit_seed_worktree_seeded_over_wire() {
     assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_poll_releases_seeded_hold_and_writer_when_database_disappears() {
+    use crate::builder_process_support::{wait_for, writer_pid};
+
+    let (tree, source, target) = worktrees("seed-lost-database");
+    index(&source);
+    let (send, _messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let service = BuilderService::start(options(&tree.root.join("state"), send, jobs.clone())).unwrap();
+    let root = target.to_str().unwrap();
+    assert_eq!(service.seed_worktree(&target), SeedOutcome::Seeded { root: root.into() });
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    assert!(service.freshness(&target).is_some());
+    assert_eq!(writer_pid(&target), Some(std::process::id()));
+    std::fs::remove_file(database_path(&target)).unwrap();
+    assert!(wait_for(|| service.freshness(&target).is_none() && writer_pid(&target).is_none()));
+    service.stop(Duration::from_secs(60));
 }
 
 #[test]

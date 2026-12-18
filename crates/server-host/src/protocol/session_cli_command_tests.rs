@@ -43,8 +43,6 @@ fn held(root: &Path, folder: Option<&str>) -> Hold {
     (root.to_path_buf(), root.to_path_buf(), folder.map(str::to_string))
 }
 
-/// Answers with the request it was given and whether it has a fresh-sync handle, and counts its calls; picks its
-/// own index when `own_index`, and then picks `own_root`.
 struct RequestProbe {
     calls: Arc<AtomicUsize>,
     own_index: bool,
@@ -56,7 +54,11 @@ impl CliCommand for RequestProbe {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let request = call.request;
         CliCommandAnswer {
-            stdout: format!("{} {:?} {}\n", request.command, request.args, call.index_root.display()),
+            stdout: if request.args == ["probeSavings"] {
+                json!(call.savings.as_ref().map(|s| (&s.session, s.line))).to_string()
+            } else {
+                format!("{} {:?} {}\n", request.command, request.args, call.index_root.display())
+            },
             stderr: format!("fresh sync: {}\n", call.fresh_sync.is_some()),
             exit_code: 3,
         }
@@ -82,6 +84,130 @@ fn session(control: bool) -> (Session, Arc<AtomicUsize>) {
 fn reply(session: &Session, params: Value) -> Value {
     let request = json!({"jsonrpc": "2.0", "id": 9, "method": "ccting/cliCommand", "params": params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
+}
+
+mod without_builder {
+    use super::*;
+    use ::builder::registry::{register_project, ProjectKind, RegisterOptions, RegisteredProject};
+    use ::builder::{BuildAnswer, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+    use ::server_core::protocol::{LayerState, QueuePlace};
+    use ::watch_sync::WatchSyncError;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    type Reply<T> = Option<Result<T, WatchSyncError>>;
+
+    struct Blocked {
+        state: Option<LayerState>,
+        place: Option<QueuePlace>,
+        calls: AtomicUsize,
+        gate: Mutex<mpsc::Receiver<()>>,
+    }
+
+    impl Blocked {
+        fn wait<T>(&self) -> T {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            let _ = self.gate.lock().unwrap().recv();
+            panic!("unexpected builder call")
+        }
+    }
+
+    impl ProjectBuilder for Blocked {
+        fn queue_place_in(&self, _: &Path, _: Option<&str>) -> Option<QueuePlace> {
+            self.place.clone()
+        }
+        fn layer_state_in(&self, _: &Path, _: Option<&str>) -> Option<LayerState> {
+            self.state.clone()
+        }
+        fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.wait() }
+        fn ensure_in(&self, _: &Path, _: &Path, _: Option<&str>) -> ProjectEnsureOutcome { self.wait() }
+        fn freshness(&self, _: &Path) -> Option<BuilderFreshness> { self.wait() }
+        fn freshness_in(&self, _: &Path, _: Option<&str>) -> Option<BuilderFreshness> { self.wait() }
+        fn sync(&self, _: &Path) -> Reply<Option<SyncAnswer>> { self.wait() }
+        fn sync_in(&self, _: &Path, _: Option<&str>) -> Reply<Option<SyncAnswer>> { self.wait() }
+        fn sync_paths(&self, _: &Path, _: &[String]) -> Reply<PathsSync> { self.wait() }
+        fn sync_paths_in(&self, _: &Path, _: &[String], _: Option<&str>) -> Reply<PathsSync> { self.wait() }
+        fn seed(&self, _: &Path) -> Option<SeedOutcome> { self.wait() }
+        fn seed_in(&self, _: &Path, _: Option<&str>) -> Option<SeedOutcome> { self.wait() }
+        fn register(&self, _: &Path, _: &str, _: ProjectKind) -> Reply<RegisteredProject> { self.wait() }
+        fn init(&self, _: &Path, _: Option<&str>) -> Reply<InitAnswer> { self.wait() }
+        fn index(&self, _: &Path, _: Option<&str>, _: bool) -> Reply<BuildAnswer> { self.wait() }
+        fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<bool> { self.wait() }
+        fn catch_up_start(&self, _: &Path, _: Option<&str>) -> Reply<()> { self.wait() }
+        fn release(&self, _: &Path) { self.wait() }
+        fn release_in(&self, _: &Path, _: Option<&str>) { self.wait() }
+        fn stop(&self) { self.wait() }
+    }
+
+    struct Probe;
+
+    impl CliCommand for Probe {
+        fn answers_without_builder(&self) -> bool { true }
+
+        fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
+            CliCommandAnswer {
+                stdout: format!("{} {:?} {:?}", call.index_root.display(), call.layer_state, call.queue_place),
+                stderr: String::new(),
+                exit_code: 0,
+            }
+        }
+    }
+
+    #[test]
+    fn zut_status_skips_builder_jobs_and_reports_failed_first_builds() {
+        let index = TempDir::new("status-index");
+        marker(&index.path);
+        let layer = TempDir::new("status-layer");
+        let registry_dir = TempDir::new("status-registry");
+        let options = RegisterOptions {
+            base: Some(index.path.display().to_string()),
+            kind: Some(ProjectKind::Overlay),
+            ..Default::default()
+        };
+        register_project(&registry_dir.path, &layer.path, &options).unwrap();
+        let failed = Some(LayerState::Failed { message: "boom".into() });
+        for (root, state, json, expected) in [
+            (&index.path, None, false, Some("None Some(Running)")),
+            (&index.path, failed.clone(), false, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+            (&layer.path, Some(LayerState::Queued), false, Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
+            (&layer.path, Some(LayerState::Running), false, Some("Some(Running) Some(Running)")),
+            (&layer.path, Some(LayerState::Built), false, None),
+            (&layer.path, Some(LayerState::Built), true, None),
+            (&layer.path, failed, false, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+        ] {
+            let (_keep, gate) = mpsc::channel();
+            let place = match state {
+                Some(LayerState::Built | LayerState::Queued) => QueuePlace::Queued { jobs_ahead: 2 },
+                Some(LayerState::Failed { .. }) => QueuePlace::NotQueued,
+                _ => QueuePlace::Running,
+            };
+            let builder = Arc::new(Blocked { state, place: Some(place), calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
+            let hook = builder.clone();
+            let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_| hook.wait()));
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("status", Box::new(Probe));
+            let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
+            engine.state_dir = Some(registry_dir.path.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let args: &[&str] = if json { &["--json"] } else { &[] };
+            let params = json!({"command":"status", "args":args, "start":root, "launchDir":root, "startIsRoot":true});
+            let (tx, rx) = mpsc::channel();
+            std::thread::spawn(move || tx.send(session.cli_command(Some(&params))).unwrap());
+            let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
+            assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
+            let queued = format!("{} Its build is queued: 2 jobs wait ahead of it.",
+                super::super::session_builder_support_tests::building_text(root));
+            let stdout = match expected {
+                Some(word) => format!("{} {word}", root.display()),
+                None if json => format!("{}\n", json!({
+                    "indexBuild": "queued", "root": root.display().to_string(), "queuePlace": 2, "message": queued,
+                })),
+                None => format!("{queued}\n"),
+            };
+            assert_eq!(result["stdout"], stdout, "{expected:?} json={json}");
+            assert_eq!(result["exitCode"], if json { 75 } else { 0 }, "{expected:?} json={json}");
+        }
+    }
 }
 
 mod integration {
@@ -130,6 +256,10 @@ mod integration {
             json!({"stdout": format!("callers [\"main\"] {root}\n"), "stderr": "fresh sync: false\n", "exitCode": 3})
         );
         assert_eq!(control_calls.load(Ordering::SeqCst), 1);
+        for (env, want) in [(json!({"CODETEAM_SESSION":"team"}), json!(["team", true])), (json!({}), json!(["", false]))] {
+            let params = json!({"command":"callers", "args":["probeSavings"], "launchDir":"/launch", "start":root, "env":env});
+            assert_eq!(reply(&control, params)["result"]["stdout"], want.to_string());
+        }
     }
 
     /// The server picks the root from `start`: the nearest initialized index at or above it, past a folder whose

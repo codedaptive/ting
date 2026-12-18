@@ -46,22 +46,25 @@ use ::tool_explore::registry::explore_tool::ExploreTool;
 use ::tool_support::registry::project_answer::ProjectAnswer;
 use ::tool_support::registry::project_tool::ProjectTool;
 
-/// Tools in fork listing order, including `GrepTool` after files, then blast and orphans, which the fork registers
-/// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
-/// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
-/// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
-/// `tool_support::project::open_indexed_project`. Xiu's tools follow suspects, in this order:
-/// `symbol`, `symbols_in`, `changed`, `parse_check`, `references`,
-/// `reachable`, `orphaned_by`, `module_path`, `imports` and
-/// `inline_check`; each answers JSON with no worktree notice, and parse-check reads no index rows.
-/// The registry also holds what only the CLI's control connection reaches, never listed as tools:
-/// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
-/// `ccting/cliCommand` (server spec rule 39).
 pub fn tool_registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
-    let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 4] = [
-        ("search", search_definition, handle_search),
-        ("callers", callers_definition, handle_callers),
+    registry.register(Box::new(::tool_nav::handlers::search::SearchTool {
+        project: ProjectTool {
+            name: "search",
+            definition: search_definition,
+            answer: handle_search,
+            worktree_notice: true,
+        },
+    }));
+    registry.register(Box::new(::tool_nav::handlers::callers::CallersTool {
+        project: ProjectTool {
+            name: "callers",
+            definition: callers_definition,
+            answer: handle_callers,
+            worktree_notice: true,
+        },
+    }));
+    let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 2] = [
         ("callees", callees_definition, handle_callees),
         ("impact", impact_definition, handle_impact),
     ];
@@ -73,7 +76,6 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: true,
         }));
     }
-    // In a session, node catches a stale file up before it reads (server spec rule 55).
     registry.register(Box::new(NodeTool {
         project: ProjectTool {
             name: "node",
@@ -213,6 +215,7 @@ pub fn tool_registry() -> ToolRegistry {
         registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));
     }
     registry.register_cli_command("checkpoint", Box::new(::cli_nav::checkpoint_command::CheckpointCliCommand));
+    registry.register_cli_command("stats", Box::new(::cli_index::StatsCliCommand));
     registry.register_cli_command("status", Box::new(::cli_index::StatusCliCommand));
     registry.register_cli_command("context", Box::new(::cli_nav::explore_commands::ContextCliCommand));
     registry.register_cli_command("affected", Box::new(::cli_nav::explore_commands::AffectedCliCommand));

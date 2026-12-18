@@ -57,14 +57,14 @@ mod integration {
         if matches!(case, RetryCase::ClaimFailed) {
             state.queue.fail_submit_at = Some(state.queue.submits + 1);
         }
-        let job = state.queue.lease().unwrap();
+        let job = state.queue.lease_next().unwrap();
         if matches!(case, RetryCase::Closed) {
             state.queue.close();
         }
         finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
         if matches!(case, RetryCase::Finished) {
             clock.0.store(2_000, Ordering::SeqCst);
-            let retry = state.queue.lease().unwrap();
+            let retry = state.queue.lease_next().unwrap();
             finish_job(&mut state, &retry, Ok(None));
         }
         drop(state);
@@ -91,7 +91,6 @@ mod integration {
     }
 }
 
-/// A service with no runner and `/r` held by this process, with the key it is held under.
 fn held(name: &str) -> (Arc<ServiceShared>, String) {
     let (shared, _) = idle_shared(name);
     let key = root_key(Path::new("/r"));
@@ -99,7 +98,6 @@ fn held(name: &str) -> (Arc<ServiceShared>, String) {
     (shared, key)
 }
 
-/// The number of `CatchUp` jobs of `key` waiting in the queue.
 fn waiting_catch_ups(shared: &ServiceShared, key: &str) -> usize {
     shared.lock().queue.state().waiting.iter().filter(|job| job.kind == JobKind::CatchUp && job.root == key).count()
 }

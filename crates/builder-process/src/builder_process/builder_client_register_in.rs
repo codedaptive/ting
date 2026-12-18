@@ -28,8 +28,16 @@ impl BuilderClient {
             kind,
             folder: folder.map(str::to_string),
         };
-        client_rpc(&self.shared, request, None)?
+        let record: RegisteredProject = client_rpc(&self.shared, request, None)?
             .and_then(|result| serde_json::from_value(result).ok())
-            .ok_or_else(|| WatchSyncError::Failed("the index builder answered register without a record".into()))
+            .ok_or_else(|| WatchSyncError::Failed("the index builder answered register without a record".into()))?;
+        if kind == ProjectKind::Overlay {
+            let key = super::client_key::client_key(&record.root, folder);
+            let mut state = self.shared.lock();
+            state.held.remove(&key);
+            state.building.retain(|(other, _)| other != &key);
+            state.fresh.remove(&key);
+        }
+        Ok(record)
     }
 }

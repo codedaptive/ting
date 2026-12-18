@@ -1,40 +1,73 @@
-//! `run_jobs`: the job runner thread, one job at a time off the queue.
-
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
 use super::catch_job_panic::catch_job_panic;
 use super::finish_job::finish_job;
+use super::push_queue_places::push_queue_places;
 use super::run_job::run_job;
 use super::service_shared::ServiceShared;
+use super::job_gate_wait::job_gate_wait;
+use super::service_state::ServiceState;
+use super::wait_for_jobs::wait_for_jobs;
 use super::JobEvent;
+use crate::Runner;
 
-/// How long the runner sleeps with nothing waiting: a queued job wakes it at once, so this only bounds a missed
-/// wake-up.
-const IDLE_RECHECK: Duration = Duration::from_secs(1);
+fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
+    state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
+        !hold.closed && state.queue.repo_of(&key.root) == Some(runner.repo.as_str())
+    })
+}
 
-/// The runner's loop until `stop`: lease the next ready job (SYNC before cold builds before maintenance,
-/// `BuilderQueue::lease`), run it with the lock released (`run_job`), write its start and end into `builder.log`,
-/// then finish it in the queue and wake its waiters (`finish_job`). A job that panics is caught (`catch_job_panic`)
-/// and ends and finishes as `Failed` with the panic's message, and the runner goes on to the next job. With nothing
-/// ready it sleeps until a job is queued or the first retry's backoff has passed (`BuilderQueue::ready_at`). A job
-/// running when `stop` comes gets the stop's grace to end, then is left held.
-pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
+struct RunnerExit<'a> {
+    shared: &'a ServiceShared,
+    runner: &'a Runner,
+}
+
+impl Drop for RunnerExit<'_> {
+    fn drop(&mut self) {
+        let mut state = self.shared.lock();
+        state.live_runners.remove(self.runner);
+        state.runners_left -= 1;
+        state.runner_done = state.runners_left == 0;
+        self.shared.notify();
+    }
+}
+
+pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
+    let _exit = RunnerExit { shared: &shared, runner: &runner };
     let mut state = shared.lock();
     while !state.stopping {
-        let Some(job) = state.queue.lease() else {
-            let now = shared.options.clock.now_ms();
-            let wait = state
-                .queue
-                .ready_at()
-                .map_or(IDLE_RECHECK, |at| Duration::from_millis(at.saturating_sub(now).max(1)));
-            state = shared.wait(state, wait);
+        let bases = state.queue.bases_to_check(&runner);
+        let mut blocked = bases.clone();
+        if !bases.is_empty() {
+            drop(state);
+            blocked.retain(crate::queue::base_unfinished);
+            state = shared.lock();
+            if state.stopping || state.queue.bases_to_check(&runner) != bases {
+                continue;
+            }
+        }
+        let Some(job) = state.queue.lease_checked(&runner, &blocked) else {
+            if !still_needed(&state, &runner) {
+                break;
+            }
+            state = wait_for_jobs(&shared, state);
             continue;
         };
+        let cancel = Arc::new(AtomicBool::new(false));
+        state.cancellations.insert(job.id.clone(), cancel.clone());
         drop(state);
+        push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
-        let outcome = catch_job_panic(&job, || run_job(&shared, &job));
-        let error = outcome.as_ref().err().map(|e| e.message().to_string());
+        job_gate_wait(&shared, &cancel);
+        let outcome = catch_job_panic(&job, || {
+            if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
+        });
+        let error = if cancel.load(Ordering::Acquire) {
+            Some("cancelled by overlay registration".to_string())
+        } else {
+            outcome.as_ref().err().map(|e| e.message().to_string())
+        };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
         let notes = finish_job(&mut state, &job, outcome);
@@ -45,6 +78,4 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
             state = shared.lock();
         }
     }
-    state.runner_done = true;
-    shared.notify();
 }

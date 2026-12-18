@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test zit
+#![cfg(unix)]
 
 use super::{link_send, LinkState, LinkStatus};
 use serde_json::json;

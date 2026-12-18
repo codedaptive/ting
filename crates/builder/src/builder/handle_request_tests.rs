@@ -23,7 +23,6 @@ fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
         .expect("a reply")
 }
 
-/// The ids of the done rows in the queue file of `state_dir`, read on a connection of the test's own.
 fn done_ids(state_dir: &Path) -> Vec<String> {
     let path = state_dir.join(BUILDER_QUEUE_FILENAME).to_string_lossy().into_owned();
     let backend = BackendConfiguration::Sqlite { path, busy_timeout_secs: 5.0 };
@@ -37,7 +36,7 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     let done = {
         let mut state = shared.lock();
         let id = state.queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
-        state.queue.lease().unwrap();
+        state.queue.lease_next().unwrap();
         state.queue.complete(&id).unwrap();
         id
     };
@@ -51,11 +50,20 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
 }
 
 #[test]
+fn queue_place_reports_an_idle_root() {
+    let (shared, recorded) = idle_shared("handle-request-place");
+    handle_request(&shared, BuilderRequest::QueuePlace { id: 9, root: "/idle".into(), folder: None });
+    let answer = last_reply(&recorded.sent.all());
+    assert_eq!(answer.id, 9);
+    assert!(answer.ok);
+    assert_eq!(answer.result, Some(serde_json::json!({ "place": "notQueued" })));
+}
+
+#[test]
 fn a_requests_folder_names_the_hold_it_reaches() {
     let (shared, recorded) = idle_shared("handle-request-folder");
     shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
-    // (folder, the reply's ok, its error name): the default folder's hold is still opening, so its catch-up times out;
-    // the root has no hold in `cg-alt`.
+
     let rows: [(Option<&str>, bool, Option<&str>); 2] = [(None, true, None), (Some("cg-alt"), false, Some("NotHeldError"))];
     for (id, (folder, ok, error_name)) in (1..).zip(rows) {
         let folder = folder.map(str::to_owned);
@@ -65,7 +73,21 @@ fn a_requests_folder_names_the_hold_it_reaches() {
     }
 }
 
-// Not-held gets its own wire error name, with the message kept.
+#[test]
+fn catch_up_start_replies_without_a_result_for_the_requested_folder() {
+    let (shared, recorded) = idle_shared("handle-request-start");
+    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    for (id, folder, ok) in [(1, None, true), (2, Some("cg-alt"), false)] {
+        handle_request(&shared, BuilderRequest::CatchUpStart {
+            id,
+            root: "/r".into(),
+            folder: folder.map(str::to_owned),
+        });
+        let answer = last_reply(&recorded.sent.all());
+        assert_eq!((answer.id, answer.ok, answer.result), (id, ok, None));
+    }
+}
+
 #[test]
 fn s139_not_held_reply_names_and_preserves_error() {
     let answer = reply(7, Err(WatchSyncError::NotHeld("/nowhere is not held by the index builder".into())));
@@ -74,7 +96,6 @@ fn s139_not_held_reply_names_and_preserves_error() {
     assert_eq!(answer.error_name.as_deref(), Some("NotHeldError"));
 }
 
-// Ordinary failures stay named Error.
 #[test]
 fn s139_failed_reply_keeps_error_name() {
     let answer = reply(8, Err(WatchSyncError::Failed("sync failed".into())));
@@ -82,7 +103,6 @@ fn s139_failed_reply_keeps_error_name() {
     assert_eq!((answer.error.as_deref(), answer.error_name.as_deref()), (Some("sync failed"), Some("Error")));
 }
 
-// Lock contention stays named LockUnavailableError.
 #[test]
 fn s139_lock_unavailable_reply_keeps_error_name() {
     let answer = reply(9, Err(WatchSyncError::LockUnavailable("held".into())));
@@ -92,6 +112,36 @@ fn s139_lock_unavailable_reply_keeps_error_name() {
 
 mod integration {
     use super::*;
+
+    #[test]
+    fn layer_state_replies_with_the_named_folders_failure() {
+        use crate::registry::{register_project, ProjectKind, RegisterOptions};
+        let (shared, recorded) = idle_shared("handle-layer-state");
+        let root = indexed_repo("handle-layer-root");
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(indexed_repo("handle-layer-base").to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let key = super::super::hold_key::HoldKey::of(&root, Some("alt"));
+        shared.lock().layer_failures.insert(key.clone(), "m".into());
+        handle_request(&shared, BuilderRequest::LayerState { id: 17, root: key.root, folder: key.folder });
+        let answer = last_reply(&recorded.sent.all());
+        assert_eq!((answer.id, answer.ok), (17, true));
+        assert_eq!(answer.result, Some(serde_json::json!({"state":"failed","message":"m"})));
+    }
+
+    #[test]
+    fn zit_queue_empty_reports_idle_then_waiting() {
+        let (shared, recorded) = idle_shared("handle-request-empty");
+        handle_request(&shared, BuilderRequest::QueueEmpty { id: 7 });
+        assert_eq!(last_reply(&recorded.sent.all()), reply(7, Ok(Some(serde_json::json!({ "empty": true })))));
+
+        shared.lock().queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
+        handle_request(&shared, BuilderRequest::QueueEmpty { id: 8 });
+        assert_eq!(last_reply(&recorded.sent.all()), reply(8, Ok(Some(serde_json::json!({ "empty": false })))));
+    }
 
     #[test]
     fn rit_each_request_gets_one_reply_with_its_id() {
@@ -118,7 +168,7 @@ mod integration {
         let (service, recorded) = service("handle-request-failed");
         handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into(), folder: None });
         let failed = last_reply(&recorded.sent.all());
-        // A sync of an unheld root is distinguished on the wire.
+
         assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("NotHeldError")));
         assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
     }

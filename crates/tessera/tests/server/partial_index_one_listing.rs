@@ -75,7 +75,11 @@ fn zit_partial_index_two_answers_share_one_read() {
             request: &request,
             index_root: root.to_path_buf(),
             projects: Arc::clone(&projects),
+            layer_state: None,
+            queue_place: None,
+            rebuild_in_progress: false,
             fresh_sync: None,
+            savings: None,
         });
         assert_eq!(answer.exit_code, 0, "{command}: {} {}", answer.stdout, answer.stderr);
         assert!(answer.stdout.contains(expected), "{command}: {}", answer.stdout);

@@ -1,8 +1,4 @@
 // codechi:test zit
-//! Tests of `kit_call`. Both cases open a real queue file in a temp state dir through `open_queue`, so both are
-//! integration tests in `mod integration`; the failing case also holds the queue's connection inside a transaction
-//! (one connection, shared with the queue's Kit).
-
 mod integration {
     use std::sync::Arc;
 
@@ -23,8 +19,7 @@ mod integration {
     fn zit_a_failed_call_lets_go_of_a_connection_inside_a_transaction() {
         let (dir, _clock, mut queue) = open_queue("kit-call");
         let path = dir.join(BUILDER_QUEUE_FILENAME);
-        // `kit_call` fails while the queue's connection is held inside the `transaction` block below; the closure API
-        // rolls that transaction back when the block returns.
+
         let stuck = connect_queue_file(&path).unwrap();
         queue.kit = QueueKit::new(PersistenceKitBackend::new(stuck.clone()));
         let mut call_error = None;
@@ -37,9 +32,7 @@ mod integration {
         assert_eq!(call_error, Some(BuilderQueueError::Kit("WriteFailed(\"commit\")".into())));
         drop(stuck);
 
-        // Releasing the write lock when the connection closes is the Kit's contract, not tested here: the closure API
-        // ends the transaction when the block returns, so the test cannot observe a lock held past the close.
         let id = queue.enqueue(JobKind::Sync, "/r", None, &[]).unwrap();
-        assert_eq!(queue.lease().map(|job| job.id), Some(id));
+        assert_eq!(queue.lease_next().map(|job| job.id), Some(id));
     }
 }

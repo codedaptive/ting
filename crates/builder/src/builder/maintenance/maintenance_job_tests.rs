@@ -14,12 +14,10 @@ fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
     QueuedJob { id: id.into(), kind, root: root.into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 }
 }
 
-/// The outcome the job recorded under its id.
 fn recorded_outcome(shared: &ServiceShared, id: &str) -> StepOutcome {
     shared.lock().maintenance.get(id).cloned().expect("the job recorded its outcome by its id")
 }
 
-/// The reason of a `NotAvailable` outcome, after checking the job answered it as `not available: <reason>`.
 fn not_available(shared: &Arc<ServiceShared>, job: &QueuedJob) -> String {
     let outcome = maintenance_job(shared, job);
     let StepOutcome::NotAvailable(reason) = recorded_outcome(shared, &job.id) else {

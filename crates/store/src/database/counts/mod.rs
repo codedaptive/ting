@@ -1,8 +1,3 @@
-//! Counts of rows, of node and edge kinds, of file languages, of parsed files per language, of files whose symbols
-//! are missing (failed to parse), of files stored with no symbols because no extractor reads them, and of files read
-//! only by the fallback walker; the last two also by extension. Also the paths of files stored with no symbols
-//! because they are over the size limit.
-
 pub(super) mod counts;
 pub(super) mod edge_kind_counts;
 pub(super) mod extension_key;
@@ -22,6 +17,7 @@ pub(super) mod no_extractor_counts_by_extension;
 pub(super) mod no_extractor_rows;
 pub(super) mod node_kind_counts;
 pub(super) mod parsed_file_counts;
+mod pending_references_by_layer;
 pub(super) mod size_exceeded_paths;
 pub(super) mod tally_by_extension;
 pub(super) mod value_counts;

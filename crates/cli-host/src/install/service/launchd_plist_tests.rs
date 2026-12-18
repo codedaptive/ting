@@ -18,6 +18,8 @@ const PLAIN: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 \t<dict>
 \t\t<key>CCTING_DAEMON_INTERNAL</key>
 \t\t<string>1</string>
+\t\t<key>CCTING_LOGIN_SERVICE</key>
+\t\t<string>1</string>
 \t\t<key>CCTING_STATE_DIR</key>
 \t\t<string>/home/u/.local/state/ccting</string>
 \t</dict>

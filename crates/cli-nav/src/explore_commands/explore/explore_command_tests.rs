@@ -47,6 +47,13 @@ fn zut_both_help_flags_print_commander_help() {
         Explore an area: relevant symbols' source + call paths in one shot (same output\n\
         as the explore MCP tool)\n\n\
         Edge confidence is a ranking of how the edge was bound, not a probability.\n\n\
+        Tokens saved: when the line is on, a text answer opens with\n\
+        `[ccting] saved ≈ N tokens (estimate)`, an estimate of the reading it replaced\n\
+        (the files holding the symbols it shows, at characters / 4, less the answer).\n\
+        It is off by default; `savings_line = true` in ~/.config/ccting/config.toml,\n\
+        CCTING_TOKENS_SAVED=1 or a session key turns it on.\n\
+        Every estimate is logged to ~/.local/state/ccting/savings.jsonl;\n\
+        `{PROGRAM_NAME} stats` sums them.\n\n\
         Options:\n\
         \x20 -p, --path <path>     Project path\n\
         \x20 --max-files <number>  Maximum number of files to include source from\n\

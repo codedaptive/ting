@@ -9,6 +9,7 @@ mod is_absent;
 mod is_stale_record_lock;
 mod judge_root;
 mod judged_worktree;
+mod drop_marker;
 mod layer_path;
 mod list_registered_projects;
 mod merge_layer;
@@ -54,6 +55,8 @@ mod write_record;
 pub use copy_in_applies::copy_in_applies;
 pub use is_stale_record_lock::is_stale_record_lock;
 pub use judge_root::judge_root;
+pub(crate) use create_private_dir::create_private_dir;
+pub(crate) use drop_marker::drop_marker;
 pub use layer_path::layer_path;
 pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
@@ -92,6 +95,8 @@ mod invalid_input_tests;
 mod is_absent_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
+#[cfg(test)]
+mod drop_marker_tests;
 #[cfg(test)]
 mod layer_path_tests;
 #[cfg(test)]

@@ -114,7 +114,17 @@ fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
     };
-    ready(&server, "wt");
+    let built = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    loop {
+        let output = server.command(&fixture.dir).args(["grep", "--json", "-p", "wt", "overlayOnly"])
+            .env("CCTING_DIR", ".upgrade").output().unwrap();
+        let answer = String::from_utf8_lossy(&output.stdout).into_owned();
+        if output.status.success() && answer.contains("src/app/a.ts") {
+            break;
+        }
+        assert!(std::time::Instant::now() < built, "{answer}");
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
     drop(server);
     let base = fixture.repo().join(".upgrade/ccting.db");
     for root in ["wt", "repo"] {

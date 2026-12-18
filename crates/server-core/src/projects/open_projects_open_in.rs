@@ -7,8 +7,7 @@ use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
 
-/// The answer to an open once `close_all` has run.
-const SHUTTING_DOWN: &str = "The server is shutting down.";
+pub(super) const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl OpenProjects {
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
@@ -58,9 +57,7 @@ impl OpenProjects {
         Ok(handle)
     }
 
-    /// The table, locked, once no fence holds the canonical `root` in the folder `key`: it waits on `changed`,
-    /// which lifting a fence signals. `Err` is the shutdown text once `close_all` has run.
-    fn unfenced_table(
+    pub(super) fn unfenced_table(
         &self,
         root: &Path,
         key: Option<&str>,
@@ -77,8 +74,7 @@ impl OpenProjects {
         }
     }
 
-    /// A new handle on the project at the canonical `root` from the folder `key` names (None: the server's own).
-    fn open_new(&self, root: &Path, key: Option<&str>) -> Result<Arc<dyn ProjectHandle>, String> {
+    pub(super) fn open_new(&self, root: &Path, key: Option<&str>) -> Result<Arc<dyn ProjectHandle>, String> {
         match (key, &self.opener_in) {
             (None, _) => (self.opener)(root),
             (Some(name), Some(opener_in)) => opener_in(root, name),

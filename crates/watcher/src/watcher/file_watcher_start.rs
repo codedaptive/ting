@@ -1,5 +1,3 @@
-//! `FileWatcher::start`: begin watching a project root.
-
 use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::sync::{mpsc, Arc};
@@ -11,16 +9,10 @@ use super::shared_status::SharedStatus;
 use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 use super::worker_message::WorkerMessage;
-use super::{ChangeSet, FileWatcher, WatchOptions, WatchStartError};
+use super::{real_path, ChangeSet, FileWatcher, WatchOptions, WatchStartError};
 use crate::watch_disabled_reason;
 
 impl FileWatcher {
-    /// Starts watching `root` (the work tree's top level). Returns once the watches are in place, so changes made
-    /// after it returns are reported; there is no initial crawl and no event for files already on disk (catching up
-    /// with them is the sync engine's start-up job). `on_change` runs on the watcher's thread, once per burst.
-    ///
-    /// Refused when the watch policy turns watching off, when the root is not a readable folder, or when watch
-    /// resources are exhausted (then `on_degraded` is also called).
     pub fn start(
         root: &Path,
         options: WatchOptions,
@@ -29,7 +21,7 @@ impl FileWatcher {
         if let Some(reason) = watch_disabled_reason(root, &options.probe) {
             return Err(WatchStartError::Disabled(reason));
         }
-        let root = std::fs::canonicalize(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
+        let root = real_path(root).map_err(|e| WatchStartError::Failed(format!("{}: {e}", root.display())))?;
         if !root.is_dir() {
             return Err(WatchStartError::Failed(format!("{} is not a folder", root.display())));
         }

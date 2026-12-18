@@ -19,16 +19,12 @@ use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 use crate::MAINTENANCE_ROOT;
 
-/// The four steps of a window with nothing held, in spec-17 order.
 const STEPS: [&str; 4] = ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins"];
 
 fn names(report: &MaintenanceReport) -> Vec<&str> {
     report.steps.iter().map(|step| step.step.as_str()).collect()
 }
 
-/// Wraps `options.job_log` so every line still reaches the recorder, and the first `job start maintain-pins` line
-/// then says so on the returned receiver and waits for the returned sender (at most `LONG`). The runner writes that
-/// line without the service lock, right before it runs the job, so the leased pins job holds the runner meanwhile.
 fn blocking_job_log(options: &mut BuilderServiceOptions) -> (Receiver<()>, Sender<()>) {
     let (began, entered) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
@@ -44,7 +40,6 @@ fn blocking_job_log(options: &mut BuilderServiceOptions) -> (Receiver<()>, Sende
     (entered, release)
 }
 
-/// Waits on the service's change announcements until `check` holds for its state, at most `LONG`; whether it did.
 fn wait_state(shared: &ServiceShared, check: impl Fn(&ServiceState) -> bool) -> bool {
     let deadline = Instant::now() + LONG;
     let mut state = shared.lock();
@@ -171,6 +166,8 @@ mod integration {
 
     #[test]
     fn two_concurrent_windows_each_get_their_own_report_and_leave_nothing_kept() {
+        let root = indexed_repo("maintenance-concurrent-repo");
+        let key = root_key(&root);
         let mut hold = None;
         let (service, _) = service_with("maintenance-concurrent", |options| hold = Some(blocking_job_log(options)));
         let (entered, release) = hold.unwrap();
@@ -178,13 +175,17 @@ mod integration {
         let (first, second) = std::thread::scope(|scope| {
             let first = scope.spawn(|| run_maintenance(shared));
             entered.recv_timeout(LONG).expect("the first window reaches its pins step");
+            hold_root(shared, &root, None);
+            caught_up(shared, &key, None);
             let second = scope.spawn(|| run_maintenance(shared));
-            assert!(wait_state(shared, |state| maintenance_waiting(state) == 3), "the second window's jobs wait");
+            assert!(wait_state(shared, |state| maintenance_waiting(state) == 4), "the second window's jobs wait");
             release.send(()).unwrap();
             (first.join().unwrap().unwrap(), second.join().unwrap().unwrap())
         });
         assert_eq!(names(&first), STEPS);
         assert_eq!(names(&second), STEPS);
+        assert_eq!(first.steps[1].root, None, "the first window was planned before the root was held");
+        assert_eq!(second.steps[1].root.as_deref(), Some(key.as_str()), "the second window truncates the held root");
         for report in [&first, &second] {
             assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
         }
@@ -228,7 +229,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_sync_requested_after_a_windows_jobs_runs_before_them() {
+    fn rit_a_sync_runs_beside_a_held_window_and_before_the_next_windows_jobs() {
         let root = indexed_repo("maintenance-priority-repo");
         let mut hold = None;
         let (service, recorded) = service_with("maintenance-priority", |options| hold = Some(blocking_job_log(options)));
@@ -242,12 +243,10 @@ mod integration {
             entered.recv_timeout(LONG).expect("the first window reaches its pins step");
             let second = scope.spawn(|| run_maintenance(shared));
             assert!(wait_state(shared, |state| maintenance_waiting(state) == 4), "the second window's jobs wait");
-            let sync = scope.spawn(|| sync_root(shared, &key, None));
-            let sync_waits = |state: &ServiceState| state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Sync);
-            assert!(wait_state(shared, sync_waits), "the sync waits behind the window's jobs");
+            let synced = sync_root(shared, &key, None);
             release.send(()).unwrap();
             first.join().unwrap().unwrap();
-            (sync.join().unwrap(), second.join().unwrap().unwrap())
+            (synced, second.join().unwrap().unwrap())
         });
         let synced = synced.expect("the sync ran").expect("a held root's result");
         assert_eq!(synced.added.len() + synced.modified.len() + synced.removed.len(), 0);
@@ -256,14 +255,14 @@ mod integration {
         let tails: Vec<String> =
             recorded.jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
         let released = tails.iter().position(|tail| tail.starts_with("job end maintain-pins ")).unwrap();
-        // A watch-sync of the fixture's own file events can queue at any time; the order under test is the sync's and
-        // the window's, so watch-sync jobs are left out.
+        let sync_end = tails.iter().position(|tail| tail == &format!("job end sync {key} ok")).unwrap();
+        assert!(sync_end < released, "the sync ran while the first window held the main runner: {tails:?}");
         let starts: Vec<&String> = tails[released + 1..]
             .iter()
             .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
             .collect();
-        assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {key}").as_str()), "{tails:?}");
-        assert_eq!(starts.len(), 5, "then the second window's four jobs: {tails:?}");
+        assert_eq!(starts.len(), 4, "then the second window's four jobs: {tails:?}");
+        assert!(starts.iter().all(|tail| tail.starts_with("job start maintain-")), "{tails:?}");
     }
 
     #[test]
@@ -272,21 +271,20 @@ mod integration {
         let shared = &service.shared;
         {
             let mut state = shared.lock();
-            // The window's third job (pins, with no held root) is written and then its submit fails.
+
             state.queue.fail_submit_at = Some(state.queue.submits + 3);
         }
 
         let error = run_maintenance(shared).expect_err("a failed enqueue fails the window");
 
         assert!(error.message().starts_with("could not queue the maintenance window: "), "{error:?}");
-        // The failed submit wrote the pins job but did not claim it; the runner's next lease or the next enqueue,
-        // whichever comes first, claims it.
+
         let cleanup = shared.lock().queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
         shared.notify();
         let pins_ended = format!(" job end {} {MAINTENANCE_ROOT}", STEPS[3]);
         let settled = |state: &ServiceState| {
             let queue = state.queue.state();
-            queue.running.is_none()
+            queue.running.is_empty()
                 && queue.waiting.is_empty()
                 && recorded.jobs.all().iter().any(|line| line.contains(&pins_ended))
         };

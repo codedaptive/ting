@@ -11,9 +11,12 @@ mod integration {
         let (shared, _) = idle_shared("service-queue-state");
         let expected = {
             let mut state = shared.lock();
+            state.runners_left = 0;
             state.runner_done = true;
             let running = state.queue.enqueue(JobKind::Sync, "/running", None, &[]).unwrap();
-            assert_eq!(state.queue.lease().unwrap().id, running);
+            assert_eq!(state.queue.lease_next().unwrap().id, running);
+            state.queue.enqueue(JobKind::ColdBuild, "/active", None, &[]).unwrap();
+            state.queue.lease_next().unwrap();
             state.queue.enqueue(JobKind::MaintainCleanUp, "(maintenance)", None, &[]).unwrap();
             state.queue.enqueue(JobKind::ColdBuild, "/cold", None, &[]).unwrap();
             state.queue.enqueue(JobKind::Sync, "/sync", None, &[]).unwrap();
@@ -28,10 +31,10 @@ mod integration {
 
         assert_eq!(service.queue_state(), expected);
         assert_eq!(service.queue_state(), expected, "observing the queue does not lease or finish a job");
-        assert_eq!(expected.running.unwrap().root, "/running");
+        assert_eq!(expected.running.iter().map(|job| job.root.as_str()).collect::<Vec<_>>(), ["/running", "/active"]);
         assert_eq!(
             expected.waiting.iter().map(|job| job.kind).collect::<Vec<_>>(),
-            [JobKind::Sync, JobKind::ColdBuild, JobKind::MaintainCleanUp]
+            [JobKind::ColdBuild, JobKind::Sync, JobKind::MaintainCleanUp]
         );
     }
 }

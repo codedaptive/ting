@@ -21,14 +21,22 @@ mod integration {
         assert!(status.success(), "git init in {}", root.display());
     }
 
-    // 4fdda779 seed.ts:1095-1106: a refused admission writes and queues nothing; the home directory comes from the
-    // service's home, a temp folder here, never the real home.
     #[test]
     fn zit_cold_build_root_refuses_an_unsafe_root_and_queues_an_admitted_one() {
-        // (row, what the root is, the root is the home, the answer for the key, a cold build queued)
-        let rows: [(&str, fn(&Path), bool, fn(String) -> EnsureOutcome, bool); 2] = [
+        let rows: [(&str, fn(&Path), bool, fn(String) -> EnsureOutcome, bool); 3] = [
             ("git home", git_init, true, |root| EnsureOutcome::NoIndex { worktree: Some(root), unbuilt: None }, false),
             ("plain root", |_| {}, false, |root| EnsureOutcome::Building { root }, true),
+            (
+                "few files",
+                |root| {
+                    for name in ["a.rs", "b.rs", "c.rs"] {
+                        std::fs::write(root.join(name), "").unwrap();
+                    }
+                },
+                false,
+                |root| EnsureOutcome::Building { root },
+                true,
+            ),
         ];
         let mut failed = Vec::new();
         for (row, (name, setup, at_home, answer, queued)) in rows.into_iter().enumerate() {
@@ -46,7 +54,13 @@ mod integration {
             let want = answer(key.clone());
             let got = cold_build_root(&shared, &root, default_key(&key), false, false);
             let state = shared.lock();
-            let cold_builds = state.queue.state().waiting.iter().filter(|job| job.kind == JobKind::ColdBuild).count();
+            let cold_builds = state
+                .queue
+                .state()
+                .waiting
+                .iter()
+                .filter(|job| job.kind == JobKind::ColdBuild)
+                .count();
             let have = (got, cold_builds, state.building.contains(&default_key(&key)), database_path(&root).is_file());
             let want = (want, usize::from(queued), queued, had_index);
             if have != want {

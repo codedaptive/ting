@@ -1,9 +1,8 @@
-//! `OverlayBase for Store`: a full index is the bottom of a stack.
-
 use ::shared::UnresolvedReference;
 
 use super::failed_references_base::FailedReferencesBase;
 use super::layer_depth::LayerDepth;
+use super::layer_pending_references::LayerPendingReferences;
 use super::overlay_base::OverlayBase;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
@@ -30,6 +29,12 @@ impl FailedReferencesBase for Store {
             return layer.layered_failed_references_by_full_name_unpaired(names);
         }
         self.failed_references_by_full_name(names)
+    }
+}
+
+impl LayerPendingReferences for Store {
+    fn layer_pending_references(&self) -> Result<Vec<usize>, StoreError> {
+        self.pending_references_by_layer()
     }
 }
 

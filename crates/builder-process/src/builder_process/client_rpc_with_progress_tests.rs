@@ -9,14 +9,14 @@ use super::apply_message::apply_message;
 use super::client_rpc_with_progress::client_rpc_with_progress;
 use super::client_shared::ClientShared;
 use super::running_builder::RunningBuilder;
-use super::BuilderClientOptions;
+use super::{BuildEvent, BuilderClientOptions};
 use ::builder::{BuildProgress, BuilderPush, BuilderReply, BuilderRequest, BuilderToServer};
 use ::index::{IndexPhase, IndexProgress};
 use ::watch_sync::WatchSyncError;
 
-/// A builder's stdin that, when the request is written, applies `messages` to the client's state as its reader
-/// would (all of them before the call waits), and notes whether the request had progress registered then; with no
-/// `messages` the write fails as a broken pipe.
+use super::builder_exited::builder_exited;
+use super::stand_in_builder::LIMIT;
+
 struct Builder {
     shared: Weak<ClientShared>,
     messages: Option<Vec<BuilderToServer>>,
@@ -25,11 +25,12 @@ struct Builder {
 
 impl Write for Builder {
     fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-        let Some(messages) = self.messages.take() else {
-            return Err(std::io::Error::from(std::io::ErrorKind::BrokenPipe));
-        };
         let shared = self.shared.upgrade().unwrap();
         let mut state = shared.lock();
+        let Some(messages) = self.messages.take() else {
+            builder_exited(&mut state, 1, Instant::now(), &shared.options.timings, false);
+            return Err(std::io::Error::from(std::io::ErrorKind::BrokenPipe));
+        };
         *self.registered.lock().unwrap() = Some(state.progress.contains_key(&1));
         for message in messages {
             apply_message(&mut state, message);
@@ -70,22 +71,20 @@ fn reply(id: u64) -> BuilderToServer {
     BuilderToServer::Reply(BuilderReply { id, ok: true, result: Some(json!({ "filesChanged": 3 })), error: None, error_name: None })
 }
 
-fn report(phase: IndexPhase, current: usize) -> IndexProgress {
-    IndexProgress { phase, current, total: 40, current_file: Some("src/a.rs".into()) }
+fn report(phase: IndexPhase, current: usize) -> BuildEvent {
+    BuildEvent::Progress(IndexProgress { phase, current, total: 40, current_file: Some("src/a.rs".into()) })
 }
 
-/// Runs the call on `messages`, taking progress when `taking`: its answer, the reports handed over (each with
-/// whether the client's lock was free then), whether progress was registered at the write, and whether any request
-/// is left pending or registered.
 fn run(
     messages: Option<Vec<BuilderToServer>>,
     taking: bool,
     timeout: Option<Duration>,
-) -> (Result<Option<Value>, WatchSyncError>, Vec<(IndexProgress, bool)>, Option<bool>, bool) {
+) -> (Result<Option<Value>, WatchSyncError>, Vec<(BuildEvent, bool)>, Option<bool>, bool) {
     let (shared, registered) = up(messages);
     let mut handed = Vec::new();
-    let mut take = |report: &IndexProgress| handed.push((report.clone(), shared.state.try_lock().is_ok()));
-    let answer = client_rpc_with_progress(&shared, sync, timeout, taking.then_some(&mut take as &mut dyn FnMut(&IndexProgress)));
+    let mut take = |report: &BuildEvent| handed.push((report.clone(), shared.state.try_lock().is_ok()));
+    let callback: Option<&mut dyn FnMut(&BuildEvent)> = taking.then_some(&mut take);
+    let answer = client_rpc_with_progress(&shared, sync, timeout, callback);
     let state = shared.lock();
     let left = !state.pending.is_empty() || !state.progress.is_empty();
     drop(state);
@@ -93,15 +92,78 @@ fn run(
     (answer, handed, registered, left)
 }
 
-// Progress before the reply reaches the callback in order, lock free, before the answer; another request's does
-// not; nothing stays registered after the answer or a failed write; a call taking no progress registers nothing.
+struct Pipe(std::sync::mpsc::Sender<Vec<u8>>, bool);
+
+impl Write for Pipe {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0.send(bytes.to_vec()).unwrap();
+        if self.1 {
+            return Err(std::io::ErrorKind::BrokenPipe.into());
+        }
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+fn child(generation: u64, broken: bool) -> (RunningBuilder, std::sync::mpsc::Receiver<Vec<u8>>) {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let stdin: Box<dyn Write + Send> = Box::new(Pipe(tx, broken));
+    let stdin = Some(Arc::new(Mutex::new(stdin)));
+    (RunningBuilder { pid: 9, generation, stdin, started_at: Instant::now() }, rx)
+}
+
+#[test]
+fn an_idle_exit_resends_the_same_line_and_returns_the_next_builders_answer() {
+    for (broken, delayed) in [(false, false), (true, false), (false, true)] {
+        let mut options = BuilderClientOptions::new("/nonexistent");
+        options.timings.up_wait = Duration::from_millis(5);
+        let shared = Arc::new(ClientShared::new(options));
+        let (first, original) = child(1, broken);
+        let (second, resent) = child(2, false);
+        let mut state = shared.lock();
+        state.child = Some(first);
+        state.up = true;
+        drop(state);
+        let caller = shared.clone();
+        let rpc = std::thread::spawn(move || client_rpc_with_progress(&caller, sync, Some(LIMIT), None));
+        let line = original.recv_timeout(LIMIT).unwrap();
+        assert_eq!(serde_json::from_slice::<Value>(&line).unwrap(), json!({"op":"sync","id":1,"root":"/r"}));
+        let mut state = shared.lock();
+        assert!(builder_exited(&mut state, 1, Instant::now(), &shared.options.timings, true));
+        if delayed {
+            state.restart_at = None;
+            shared.notify();
+            let deadline = Instant::now() + LIMIT;
+            while state.restart_at.is_none() {
+                assert!(Instant::now() < deadline);
+                state = shared.wait(state, deadline.saturating_duration_since(Instant::now()));
+            }
+            drop(state);
+            std::thread::sleep(Duration::from_millis(25));
+            state = shared.lock();
+        }
+        state.child = Some(second);
+        state.up = true;
+        drop(state);
+        shared.notify();
+        assert_eq!(resent.recv_timeout(LIMIT).unwrap(), line);
+        shared.lock().pending.insert(1, Some(Ok(Some(json!(42)))));
+        shared.notify();
+        assert_eq!(rpc.join().unwrap(), Ok(Some(json!(42))));
+        assert!(shared.lock().pending.is_empty());
+    }
+}
+
 #[test]
 fn progress_before_the_reply_is_handed_over_and_the_registration_goes() {
     let arrived = || {
         Some(vec![pushed(1, IndexPhase::Scanning, 3), pushed(2, IndexPhase::Parsing, 9), pushed(1, IndexPhase::Parsing, 12), reply(1)])
     };
     let answered = Ok(Some(json!({ "filesChanged": 3 })));
-    let broken = Err(WatchSyncError::Failed("cannot write to the index builder: broken pipe".into()));
+    let broken = Err(WatchSyncError::Failed("the index builder exited".into()));
     let both = vec![(report(IndexPhase::Scanning, 3), true), (report(IndexPhase::Parsing, 12), true)];
     let rows = [
         ("taking", arrived(), true, answered.clone(), both, Some(true)),

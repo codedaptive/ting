@@ -1,34 +1,19 @@
-//! `BuilderService::stop`: stop leasing, then bound the teardown of the holds.
-
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
+use super::builder_service_start::DISPATCHER;
 use super::hold_key::HoldKey;
+use super::join_runners::join_runners;
 use super::release_hold::release_hold;
 #[cfg(any(test, feature = "test-support"))]
 use super::stop_grace_record::record_stop_grace;
 use super::stop_watch::stop_watch;
 use super::BuilderService;
 
-/// The hold teardown's one bound (4fdda779 service.ts:201-202), shared with the process's reply drain.
 pub(super) const HOLD_TEARDOWN: Duration = Duration::from_secs(2);
 
 impl BuilderService {
-    /// Stops leasing and wakes every waiter at once, then gives the running job `grace` to finish. Queued jobs
-    /// stay in the queue file for the next builder, but their waiters fail with the stopping error.
-    ///
-    /// Watchers stop, non-busy holds release, and threads join off-thread under one two-second bound. A teardown
-    /// that times out continues in the background, as the fork's Promise.race does (4fdda779 service.ts:197-206).
-    /// The busy holds are the running job's root and the roots in its `also_roots` (a seed's source, whose index it
-    /// reads), in the job's folder: each is left held, retaining any writer.pid it owns, and logged; a cold build releases its own
-    /// rebuild.pid when it ends. The runner is not joined unless done. Returns the teardown deadline so the process
-    /// can drain replies within that same window. Idempotent: a second stop, including
-    /// Drop's stop after explicit stop, returns at once without logging or starting teardown.
-    ///
-    /// The teardown thread's handle is kept in the service before stop returns; nothing waits on it here. A test
-    /// waits for the teardown's end with `await_teardown`, which joins that handle. In tests the effective stop also
-    /// hands its grace and the teardown wait it gives to `stop_grace_record` (read with `take_stop_graces`); a
-    /// repeated stop hands nothing.
+
     pub fn stop(&self, grace: Duration) -> Instant {
         let deadline = Instant::now() + grace;
         let mut state = self.shared.lock();
@@ -47,15 +32,17 @@ impl BuilderService {
             .queue
             .state()
             .running
-            .map(|job| {
-                let roots = [vec![job.root], job.also_roots].concat();
-                roots.into_iter().map(|root| HoldKey { root, folder: job.folder.clone() }).collect()
+            .into_iter()
+            .flat_map(|job| {
+                std::iter::once(job.root).chain(job.also_roots)
+                    .map(move |root| HoldKey { root, folder: job.folder.clone() })
             })
-            .unwrap_or_default();
+            .collect();
         let keys: Vec<HoldKey> = state.holds.keys().filter(|key| !busy.contains(key)).cloned().collect();
-        // Take the busy roots' watchers too, so the surviving job cannot keep a watch alive after stop.
+
         let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| hold.watch.take()).collect();
         let runner_done = state.runner_done;
+        let runner_threads = std::mem::take(&mut state.runner_threads);
         drop(state);
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
         let shared = self.shared.clone();
@@ -70,12 +57,14 @@ impl BuilderService {
             for key in keys {
                 release_hold(&shared, &key, true);
             }
-            // The runner is first; a job beyond grace finishes on its own, so its thread is not joined.
+
+            if runner_done {
+                join_runners(&shared, runner_threads);
+            }
             let joined = threads
                 .into_iter()
-                .enumerate()
-                .filter(|(index, _)| *index > 0 || runner_done)
-                .map(|(_, handle)| {
+                .filter(|handle| runner_done || handle.thread().name() != Some(DISPATCHER))
+                .map(|handle| {
                     let _ = handle.join();
                 })
                 .count();

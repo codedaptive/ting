@@ -1,16 +1,18 @@
-//! `Session::cli_command`: the `ccting/cliCommand` request.
-
 use super::absolute_param::absolute_param;
+use super::asks_for_json::asks_for_json;
+use super::building_queue_place::building_queue_place;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
+use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::Session;
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::building_note::building_note;
-use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
+use ::server_core::protocol::building_answer::building_answer;
+use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
+use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -33,41 +35,79 @@ impl Session {
             let message = format!("Unknown CLI command: {}", request.command);
             return Err((ErrorCode::InvalidParams, message, None));
         };
-        let picked = if command.picks_its_own_index() {
-            command.own_index_root(&request)
+        let own = command.picks_its_own_index();
+        let no_wait = !own && command.answers_without_builder();
+        let (picked, layer_state) = if own {
+            (command.own_index_root(&request), None)
         } else {
-            match CliRoot::pick(&self.engine, &request.start, request.start_is_root, request.folder.as_deref()) {
-                CliRoot::Ready(root) => Some(root),
-                CliRoot::Building(root) => return first_build_answer(&root),
+            let (picked, state) = pick_root(&self.engine, &request, no_wait);
+            match picked {
+                CliRoot::Ready(root) => (Some(root), state),
+                CliRoot::Building(root) => {
+                    let place = building_queue_place(&self.engine, &root, request.folder.as_deref());
+                    return first_build_answer(&root, place, asks_for_json(&request.command, &request.args));
+                }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
         };
         let key = folder_key(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
         let index_root = match picked {
-            Some(root) => held_root(&self.engine, root, key.as_deref()),
+            Some(root) if !no_wait => held_root(&self.engine, root, key.as_deref()),
+            Some(root) => root,
             None => request.start.clone(),
         };
+        let queue_place = self.engine.builder.as_deref().filter(|_| no_wait)
+            .and_then(|builder| builder.queue_place_in(&index_root, key.as_deref()));
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
         let call = CliCommandCall {
             request: &request,
+            layer_state,
+            queue_place,
+            rebuild_in_progress: !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
+                && rebuild_over_finished_index(&index_root, request.folder.as_deref()),
             index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),
+            savings: Some(HostSavings::from_env(
+                self.engine.savings_dir.clone(),
+                &|name| request.env.get(name).cloned(),
+                Default::default(),
+                &mut std::io::sink(),
+            )),
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
     }
 }
 
-/// The answer for a command on `root`, whose first build is in progress (spec rule 39): the building note the MCP
-/// tools give for that root (`building_note`), on stdout with exit code 0.
-fn first_build_answer(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
-    let answer = CliCommandAnswer { stdout: format!("{}\n", building_note(root)), stderr: String::new(), exit_code: 0 };
+fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (CliRoot, Option<LayerState>) {
+    let folder = request.folder.as_deref();
+    if !no_wait {
+        return (CliRoot::pick(engine, &request.start, request.start_is_root, folder), None);
+    }
+    let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
+    let root = match &picked {
+        CliRoot::Ready(root) | CliRoot::Building(root) => root,
+        CliRoot::Missing => return (CliRoot::Missing, None),
+    };
+    let key = folder_key(root, folder);
+    let state = engine.builder.as_deref().and_then(|b| b.layer_state_in(root, key.as_deref()));
+    match picked {
+        CliRoot::Building(root) if matches!(state, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
+        other => (other, state),
+    }
+}
+
+fn first_build_answer(
+    root: &Path,
+    queue_place: Option<u32>,
+    json: bool,
+) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    let (line, exit_code) = building_answer(root, queue_place, json);
+    let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }
 
-/// `index_root`, after `engine`'s builder is asked to hold it in the folder `folder` keys, under its own repository
-/// anchor (`seed_worktree_index_in`).
 fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
     seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder);
     index_root

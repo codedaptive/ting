@@ -19,6 +19,8 @@
 //! stay private.
 
 mod admit_cold_build;
+mod await_init_under_way;
+mod await_registered_job;
 mod await_job;
 mod await_job_until;
 mod await_explicit_build;
@@ -56,17 +58,25 @@ mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
 mod catch_up_outcome;
+mod catch_up_start;
 mod caught_up;
+mod check_catch_up;
 mod clean_up_queue;
 mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
+mod cold_init;
+mod cold_start;
+mod copied_answer;
+mod decide_cold_start;
+mod explicit_build;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
 mod cold_build_refusal;
 mod detach_progress_request;
 mod cold_build_root;
+mod queue_cold_build;
 mod cold_build_knob_delay;
 mod cold_build_knob_wait;
 mod discard_abandoned_root;
@@ -92,20 +102,47 @@ mod init_claim;
 mod init_root;
 mod job_event;
 mod job_outcome;
+mod join_runners;
+mod job_start;
 mod kind_name;
 mod layer_catch_up;
+mod layer_finished;
+#[cfg(test)]
+mod layer_finished_tests;
+mod layer_state;
+mod layer_state_of;
+#[cfg(test)]
+mod layer_state_of_tests;
+#[cfg(test)]
+mod layer_state_tests;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_source;
 mod open_index_writer;
 mod open_job;
 mod open_layer_base;
+mod overlay_over_clone;
 mod paths_sync;
 mod poll_holds;
 mod poll_tick;
 mod progress_thinning;
 mod progress_thinning_keep;
 mod push_build_progress;
+mod push_queue_places;
+mod queue_place;
+mod queue_catch_up;
+mod queue_empty;
+mod queue_place_of;
+mod queue_places_due;
+mod send_queue_places;
+mod send_places_after_unlock;
+mod init_from_sibling;
+mod sibling_init;
+mod seeded_build_answer;
+mod queue_open;
+mod queue_layer_builds_at_start;
+#[cfg(test)]
+mod queue_layer_builds_at_start_tests;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -118,17 +155,36 @@ mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
+mod cancel_index_jobs;
+#[cfg(test)]
+mod cancel_index_jobs_tests;
+mod request_layer_build;
+#[cfg(test)]
+mod request_layer_build_tests;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
 mod release_root;
 mod remove_index_root;
+mod ready_root;
+mod root_initialized;
 mod root_key;
 mod run_cold_build;
 mod run_job;
 mod run_jobs;
+mod builder_service_runners;
+mod dispatch_runners;
+mod job_gate_wait;
+mod wait_for_jobs;
+#[cfg(test)]
+mod job_gate_wait_tests;
+#[cfg(test)]
+mod builder_service_runners_tests;
+#[cfg(test)]
+mod dispatch_runners_tests;
 mod seed_job;
-mod seed_job_with;
+mod seed_and_register;
+mod seed_now;
 mod seed_or_build;
 mod seed_or_build_with;
 mod seed_outcome;
@@ -150,6 +206,7 @@ pub use builder_freshness::BuilderFreshness;
 pub use build_answer::BuildAnswer;
 pub use build_progress::BuildProgress;
 pub use builder_push::BuilderPush;
+pub use queue_place::QueuePlace;
 pub use builder_reply::BuilderReply;
 pub use builder_request::BuilderRequest;
 pub use builder_service::BuilderService;
@@ -158,6 +215,7 @@ pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use catch_up_outcome::CatchUpOutcome;
 pub use ensure_outcome::EnsureOutcome;
+pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
 pub use open_layer_base::open_layer_base;
@@ -198,6 +256,8 @@ mod admit_cold_build_tests;
 #[cfg(test)]
 mod await_job_until_tests;
 #[cfg(test)]
+mod await_registered_job_tests;
+#[cfg(test)]
 mod await_work_under_way_tests;
 #[cfg(test)]
 mod catch_job_panic_tests;
@@ -236,7 +296,11 @@ mod catch_up_layer_tests;
 #[cfg(test)]
 mod catch_up_outcome_tests;
 #[cfg(test)]
+mod catch_up_start_tests;
+#[cfg(test)]
 mod caught_up_tests;
+#[cfg(test)]
+mod check_catch_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
 #[cfg(test)]
@@ -292,6 +356,8 @@ mod hold_root_tests;
 #[cfg(test)]
 mod integration;
 #[cfg(test)]
+mod join_runners_tests;
+#[cfg(test)]
 mod kind_name_tests;
 #[cfg(test)]
 mod lock_unavailable_tests;
@@ -313,6 +379,26 @@ mod poll_tick_tests;
 mod progress_thinning_keep_tests;
 #[cfg(test)]
 mod push_build_progress_tests;
+#[cfg(test)]
+mod push_queue_places_tests;
+#[cfg(test)]
+mod queue_places_due_tests;
+#[cfg(test)]
+mod send_queue_places_tests;
+#[cfg(test)]
+mod send_places_after_unlock_tests;
+#[cfg(test)]
+mod init_from_sibling_tests;
+#[cfg(test)]
+mod queue_catch_up_tests;
+#[cfg(test)]
+mod queue_empty_tests;
+#[cfg(test)]
+mod queue_place_of_tests;
+#[cfg(test)]
+mod seeded_build_answer_tests;
+#[cfg(test)]
+mod queue_open_tests;
 #[cfg(test)]
 mod queue_owed_catch_up_tests;
 #[cfg(test)]
@@ -340,7 +426,13 @@ mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
 #[cfg(test)]
-mod seed_job_with_tests;
+mod seed_and_register_tests;
+#[cfg(test)]
+mod seed_job_tests;
+#[cfg(test)]
+mod seed_now_tests;
+#[cfg(test)]
+mod decide_cold_start_tests;
 #[cfg(test)]
 mod seed_or_build_tests;
 #[cfg(test)]
@@ -371,3 +463,6 @@ mod sync_root_tests;
 mod sync_answer_from_tests;
 #[cfg(test)]
 mod unbuilt_directory_tests;
+mod builder_service_is_idle;
+#[cfg(test)]
+mod builder_service_is_idle_tests;

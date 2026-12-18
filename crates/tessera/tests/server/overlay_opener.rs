@@ -5,6 +5,8 @@ use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::host_lock::writer::{release_writer_lock_at_path, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
 use ::index::overlay::{build_overlay, overlay_currency_of, OverlayCurrency};
 use std::path::PathBuf;
+use std::process::{Command, Output, Stdio};
+use std::time::{Duration, Instant};
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
 use ::store::{location::{database_path, DEFAULT_INDEX_DIR}, LayeredStore, Store};
@@ -63,14 +65,14 @@ fn zit_registered_overlay_answers_callers_with_merged_rows() {
     }
 }
 
-struct MovedBase {
+pub(super) struct MovedBase {
     _tree: TempDir,
-    overlay: PathBuf,
-    state: PathBuf,
+    pub(super) overlay: PathBuf,
+    pub(super) state: PathBuf,
 }
 
 impl MovedBase {
-    fn new(name: &str) -> Self {
+    pub(super) fn new(name: &str) -> Self {
         let tree = TempDir::new(name);
         let base_root = tree.path.join("base");
         std::fs::create_dir_all(&base_root).unwrap();
@@ -133,8 +135,6 @@ impl Drop for WriterLock {
 fn zit_moved_base_whose_catch_up_cannot_finish_answers_guidance() {
     let _slot = process_slot(false);
     let f = MovedBase::new("overlay-moved-bound");
-    // Hold the overlay's writer lock so the builder's own catch-up on opening its hold cannot finish: the layer stays
-    // behind its base whatever the bound (the zero bound only means the server's open hook asks for no catch-up of its own).
     let WriterAcquire::Acquired { pid_path, .. } =
         try_acquire_writer_lock(&f.overlay, "test", WRITER_LOCK_FILE).unwrap() else {
             panic!("overlay writer lock was not acquired");
@@ -159,21 +159,45 @@ fn zit_moved_base_whose_catch_up_cannot_finish_answers_guidance() {
     assert!(!output.stdout.windows(b"baseCaller".len()).any(|w| w == b"baseCaller"), "{answer}");
 }
 
+pub(super) fn output_before(command: &mut Command, deadline: Instant) -> Option<Output> {
+    let mut child = command.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    loop {
+        if child.try_wait().unwrap().is_some() {
+            return Some(child.wait_with_output().unwrap());
+        }
+        if Instant::now() >= deadline {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 #[test]
-fn zit_moved_base_is_caught_up_before_the_answer() {
+fn zit_moved_base_answers_then_catches_up() {
     let _slot = process_slot(false);
     let f = MovedBase::new("overlay-moved-caught-up");
     let server = Server::new(f.state.clone());
-    let output = server.command(&f.overlay)
-        .args(["callers", "target", "-p", f.overlay.to_str().unwrap(), "--json"])
-        .env("CCTING_NO_WATCH", "1")
-        .env_remove("CCTING_FRESH_TIMEOUT_MS")
-        .output().unwrap();
-    assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
-    let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
-    let callers = answer["callers"].as_array().unwrap();
-    assert!(callers.iter().any(|caller| caller["name"] == "movedBaseCaller"), "{answer}");
-    assert!(!String::from_utf8_lossy(&output.stdout).contains("is being brought up to date"), "{answer}");
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let call = || {
+        let mut command = server.command(&f.overlay);
+        command.args(["callers", "target", "-p", f.overlay.to_str().unwrap(), "--json"])
+            .env("CCTING_NO_WATCH", "1")
+            .env("CCTING_FRESH_TIMEOUT_MS", "0");
+        let output = output_before(&mut command, deadline).expect("overlay call exceeded deadline");
+        assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()
+    };
+    let caught_up = |answer: &Value| {
+        answer["callers"].as_array().is_some_and(|rows| rows.iter().any(|row| row["name"] == "movedBaseCaller"))
+    };
+    let mut answer = call();
+    while !caught_up(&answer) {
+        assert!(answer["message"].as_str().is_some_and(|m| m.contains("is being brought up to date over its base's new revision")), "{answer}");
+        assert!(Instant::now() < deadline, "catch-up exceeded deadline: {answer}");
+        answer = call();
+    }
     let layer = LayeredStore::open_reader(&database_path(&f.overlay),
         Box::new(Store::open_reader(&database_path(&f._tree.path.join("base"))).unwrap())).unwrap();
     assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Current);

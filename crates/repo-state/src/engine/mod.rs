@@ -9,6 +9,7 @@ mod count_change_core;
 mod count_changes_since_index;
 mod default_measurement_timeout;
 mod end_freshness_measurements;
+mod left_out_paths;
 mod load_timeout;
 mod measurement_admission;
 mod measurement_pending;
@@ -57,6 +58,8 @@ mod count_changes_since_index_tests;
 mod default_measurement_timeout_tests;
 #[cfg(test)]
 mod end_freshness_measurements_tests;
+#[cfg(test)]
+mod left_out_paths_tests;
 #[cfg(test)]
 mod load_timeout_tests;
 #[cfg(test)]

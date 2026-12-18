@@ -41,6 +41,7 @@ use crate::test_client::TestClient;
 // Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
 // creates the file.
 const COLD_BUILD_GATE: &str = "CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
+pub(crate) const IDLE_EXIT_MS: &str = "CCTING_BUILDER_IDLE_EXIT_MS";
 
 #[test]
 fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
@@ -198,6 +199,26 @@ fn a_cancelled_watchdog_leaves_the_child_alone() {
     assert_eq!(child.0.try_wait().unwrap(), None, "the cancelled watchdog left it running");
 }
 
+#[cfg(unix)]
+#[test]
+fn zit_builder_idle_exits_after_losing_a_held_database() {
+    let tree = temp_tree("builder-process-stale-hold");
+    let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    index(&repo);
+    let mut child = spawn_builder(&state, None, &[(IDLE_EXIT_MS, Path::new("1000"))]);
+    let _watchdog = kill_after(child.0.id(), CHILD_HANG);
+    let mut stdin = child.0.stdin.take().unwrap();
+    let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
+    assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")));
+    writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": repo })).unwrap();
+    assert!(crate::builder_process_support::wait_for(|| job_ended_ok(&state, "catch-up", repo.to_str().unwrap())));
+    assert_eq!(writer_pid(&repo), Some(child.0.id()));
+    std::fs::remove_file(::store::location::database_path(&repo)).unwrap();
+    assert_eq!(exit_within(&mut child, LIMIT).and_then(|status| status.code()), Some(0));
+    assert_eq!(builder_pid_file(&state), None);
+}
+
 #[test]
 fn rit_closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     // Hang guard only: stop wakes on the runner's completion, so the job does not race the production grace.
@@ -290,10 +311,6 @@ fn rit_a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_que
     assert_eq!(reopened.state(), QueueState::default(), "no finished job comes back to run");
 }
 
-/// The builder process of the tests above: `run_builder` on this process's stdin and stdout, its exit code this
-/// process's. Does nothing when run without the state folder they give it. Given a gate path in `COLD_BUILD_GATE`,
-/// it writes each cold build's start line to `builder.log`, then holds that job until the gate file exists.
-/// With `BUILDER_NO_WATCH` set, it disables the live watcher through the watch policy probe.
 #[test]
 #[ignore = "the builder process the builder_process tests start"]
 fn rit_builder_child() {
@@ -310,9 +327,6 @@ fn rit_builder_child() {
     }
     if let Some(gate) = std::env::var_os(COLD_BUILD_GATE) {
         let job_log = options.service.job_log.clone();
-        // The runner writes a job's start line with the service lock released, right before running it
-        // (run_jobs.rs:32-34), so waiting here holds the leased cold build. The gate is made by the parent, another
-        // process with no event to wait on: this 25 ms poll is the only wait on it.
         options.service.job_log = Arc::new(move |line: &str| {
             job_log(line);
             while line.contains(" job start cold-build ") && !Path::new(&gate).is_file() {

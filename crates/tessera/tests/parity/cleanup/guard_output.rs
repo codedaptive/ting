@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Observe a lookup's own exit off the registry lock under a fixture-only 60 s hang guard, failing closed past it.
 //! The lookup is never signalled; its group goes through the shared observation round. Only collected output moves
 //! its exit proof to completed; the root stays for its owner and remains marked busy during collection.

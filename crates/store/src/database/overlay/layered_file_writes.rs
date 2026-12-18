@@ -2,7 +2,6 @@ mod patched_shadow;
 mod write_patching_shadow;
 
 use std::collections::{BTreeSet, HashSet};
-use std::sync::Arc;
 
 use super::content_paths::content_paths;
 use super::drop_merged_file::drop_merged_file;
@@ -22,28 +21,28 @@ fn batch_changes(batch: &StoreBatch) -> (BTreeSet<String>, HashSet<String>) {
 impl FileWrites for LayeredStore {
     fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {
         let (touched, ids) = batch_changes(batch);
-        self.write_patching_shadow(touched, ids, |rows, shadow| write_merged_rows(rows, &*self.base, &shadow, batch))
+        self.write_patching_shadow(touched, ids, |rows, shadow| write_merged_rows(rows, &*self.base, shadow, batch))
     }
 
     fn replace_file_rows(&self, paths: &[&str], batch: &StoreBatch) -> Result<ReplaceReport, StoreError> {
         let (mut touched, ids) = batch_changes(batch);
         touched.extend(paths.iter().map(|path| (*path).to_owned()));
-        self.write_patching_shadow(touched, ids, |rows, mut shadow| {
+        self.write_patching_shadow(touched, ids, |rows, shadow| {
             let (content, _) = content_paths(&*self.base, batch)?;
             let mut deleted_nodes = 0;
             for path in paths {
                 let held = content.contains(path);
-                deleted_nodes += drop_merged_file(rows, &*self.base, &shadow, path, held)?;
-                shadow = Arc::new(shadow_with_paths(&*self.base, &shadow, &[path], &[])?);
+                deleted_nodes += drop_merged_file(rows, &*self.base, shadow, path, held)?;
+                shadow_with_paths(&*self.base, shadow, &[path], &[])?;
             }
-            let written = write_merged_rows(rows, &*self.base, &shadow, batch)?;
+            let written = write_merged_rows(rows, &*self.base, shadow, batch)?;
             Ok(ReplaceReport { deleted_nodes, written })
         })
     }
 
     fn delete_file_rows(&self, path: &str) -> Result<usize, StoreError> {
         self.write_patching_shadow(BTreeSet::from([path.to_owned()]), HashSet::new(), |rows, shadow| {
-            drop_merged_file(rows, &*self.base, &shadow, path, false)
+            drop_merged_file(rows, &*self.base, shadow, path, false)
         })
     }
 }

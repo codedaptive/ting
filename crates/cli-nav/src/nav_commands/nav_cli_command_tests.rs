@@ -23,8 +23,6 @@ pub(in crate::nav_commands) mod integration {
         )))
     }
 
-    /// `command args` answered from the index at `root` in the data folder `folder` (the request's raw
-    /// `CCTING_DIR`), in `glyphs`: status, stdout, stderr.
     fn request(command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value) -> (i32, String, String) {
         request_with_projects(command, args, root, folder, glyphs, projects())
     }
@@ -43,7 +41,7 @@ pub(in crate::nav_commands) mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let answer = NavCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
+        let answer = NavCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

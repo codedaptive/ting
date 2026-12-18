@@ -1,9 +1,8 @@
-//! Open the pinned index reader and run the shared count core with cooperative checkpoints.
-
 use std::path::Path;
 use std::sync::mpsc::SyncSender;
 
 use super::count_change_core::{count_change_core, CountPhase};
+use super::left_out_paths::left_out_paths;
 use super::measurement_pending::Answer;
 use super::measurement_stop::MeasurementStop;
 use ::source_files::ScanConfig;
@@ -44,10 +43,10 @@ pub(super) fn measurement_worker(
             return Err(CountError::Stopped);
         }
         let reader = Store::open_reader(database)?;
-        count_change_core(root, &reader, scan, |phase| {
+        let left_out = left_out_paths(&::shared::git::default_vcs(), root);
+        count_change_core(root, &reader, scan, &left_out, |phase| {
             #[cfg(test)]
             if matches!(phase, CountPhase::Classified(..)) {
-                // Observe completion without adding a test-only cancellation or progress boundary.
                 super::measurement_phase::observe(phase, stop, &_hook);
                 return Ok(());
             }
