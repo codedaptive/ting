@@ -1,5 +1,3 @@
-//! `rehold_root`: open a root again after `close_held_root`, and let go of what that took.
-
 use std::path::Path;
 use std::time::Duration;
 
@@ -17,31 +15,9 @@ use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 
-/// How long a wait sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);
 
-/// Opens `root`'s index in `folder` (None: the default folder; its key, lock files, index and cold build are that
-/// folder's) again after `close_held_root`, which left it in `building` with `writer.pid` and `rebuild.pid` this
-/// process's. Every let-go here frees the pid files it gives up first, with no service lock held, and only then takes
-/// the lock to take the root out of `building` and announce it, so no caller sees the root out of `building` while
-/// this process's `rebuild.pid` stands.
-///
-/// A root with no index file that is an index layer, or an overlay layer while `CCTING_NO_AUTO_SEED` is `1` in the
-/// service's `env` (read once, with no service lock held), keeps `building` and `writer.pid` while
-/// `cold_build_dropped_root` runs, so no hold of it can start in between. When that answers `building` and, under the
-/// lock, a cold build of the root is waiting or running, only `writer.pid` is freed: that job owns `building` and
-/// `rebuild.pid` (it takes `rebuild.pid` on this process's own record, and frees it when it ends, built or refused at
-/// admission, except a refusal of a root that now resolves elsewhere, which frees none). When the root has already
-/// left `building`, the job has ended and freed both (bar that case), so only `writer.pid` is left to free.
-/// Otherwise (always, with seeding off: nothing is queued) `writer.pid` and `rebuild.pid` are freed and the root
-/// leaves `building`, unheld.
-///
-/// A root with an index file, or an overlay layer with no index file while seeding is on (an overlay is built by its
-/// open, never cold-built), gets a new hold whose `open` job is queued while the root stays in `building` (no other
-/// hold of it can start meanwhile; `hold_root` would refuse it), waited for with no deadline until it leaves
-/// `Opening`, goes away, or the service stops. A failed queue of the open is logged. Then `rebuild.pid` is freed and
-/// the root leaves `building`.
-pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) {
+pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> Result<(), String> {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
     let overlay = project_layer_of(&shared.options.state_dir, root).is_some_and(|l| l.kind == ProjectKind::Overlay);
@@ -55,26 +31,31 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
             release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
             leave_building(shared, &key);
         }
-        return;
+        return Ok(());
     }
+    let result = reopen(shared, &key);
+    release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+    leave_building(shared, &key);
+    result
+}
+
+fn reopen(shared: &ServiceShared, key: &HoldKey) -> Result<(), String> {
     let mut state = shared.lock();
     let generation = state.next_generation;
     state.next_generation += 1;
-    match state.queue.enqueue(JobKind::Open, &key.root, folder, &[]) {
-        Ok(_) => {
-            state.holds.insert(key.clone(), Hold::opening(generation));
-            shared.notify();
-            while !state.stopping
-                && state.holds.get(&key).is_some_and(|h| h.generation == generation && h.phase == HoldPhase::Opening)
-            {
-                state = shared.wait(state, RECHECK);
-            }
-        }
-        Err(e) => shared.log(&format!("could not queue the open of {}: {e}", key.root)),
+    if let Err(e) = state.queue.enqueue(JobKind::Open, &key.root, key.folder.as_deref(), &[]) {
+        shared.log(&format!("could not queue the open of {}: {e}", key.root));
+        return Err(e.to_string());
     }
-    drop(state);
-    release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-    leave_building(shared, &key);
+    state.holds.insert(key.clone(), Hold::opening(generation));
+    shared.notify();
+    loop {
+        match state.holds.get(key).filter(|h| h.generation == generation).map(|h| &h.phase) {
+            Some(HoldPhase::Opening) if !state.stopping => state = shared.wait(state, RECHECK),
+            Some(HoldPhase::Failed(message)) => return Err(message.clone()),
+            _ => return Ok(()),
+        }
+    }
 }
 
 /// Whether the cold build of `key` owns `building`: a `ColdBuild` job of `key`'s root and folder waits or runs, or

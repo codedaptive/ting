@@ -1,5 +1,3 @@
-//! `close_held_root`: hold a root, then close its index while keeping its locks, so its index can be dropped.
-
 use std::path::Path;
 
 use super::hold_key::HoldKey;
@@ -18,19 +16,6 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 /// The writer-lock mode of the `rebuild.pid` this call takes.
 const REGISTER_LOCK_MODE: &str = "register";
 
-/// Holds `root`'s index in `folder` (None: the default folder; every lock file, hold and index below is that
-/// folder's) (`hold_root`, asked again while it answers `Opening`, with no deadline, until the service stops), then
-/// closes its index with `writer.pid` kept: the hold must be this process's to write (`Held`, owner, not being
-/// released). Takes `rebuild.pid` (so no other process's reader opens the root), puts the root in `building` (so this
-/// builder's `ensure` answers `building` and no hold of it starts), and lets go of the hold without freeing
-/// `writer.pid` (`release_hold`). On `Ok` the root's index is closed in this builder, and `writer.pid` and
-/// `rebuild.pid` name this process; the caller drops the index and then builds it again (`index_root`) or calls `rehold_root`.
-///
-/// "the index of <root> is in use" (with a failed open's message after it) when the root is rebuilding, failed to
-/// open, is another process's to write, its hold went away, the service is stopping, or another process holds
-/// `rebuild.pid`: nothing is taken. When the index stays open elsewhere after the release, or `writer.pid` is no longer
-/// this process's (a `release` of the root came meanwhile), the index is never dropped: the root is held again
-/// (`rehold_root`) and the same error returned.
 pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> Result<(), String> {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
@@ -61,7 +46,7 @@ pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Optio
     shared.notify();
     let writer_ours = || read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
     if !release_hold(shared, &key, false) || !writer_ours() {
-        rehold_root(shared, root, folder);
+        let _ = rehold_root(shared, root, folder);
         return Err(in_use(""));
     }
     Ok(())
