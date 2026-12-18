@@ -1,6 +1,4 @@
-//! A builder service driven over a pair of in-memory line channels, and the same service in a second process (this
-//! test binary run again, its stdin and stdout the channels), for the builder service tests.
-
+use ::builder::StandInMachine;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
@@ -23,14 +21,10 @@ use ::watcher::WatchOptions;
 use ::watcher::WatchProbe;
 use ::watch_sync::WatchSyncOptions;
 
-/// Hang guard for real job events, file events and replies under machine load, not a bound under test.
 pub const EVENT_HANG_GUARD: Duration = Duration::from_secs(600);
-/// The service's configured bound for opening a held root, a timing under test.
 pub const OPEN_WAIT: Duration = Duration::from_secs(60);
-/// Set in the second process: the state dir its service uses.
 pub const CHILD_STATE_DIR: &str = "CCTING_BUILDER_TEST_CHILD_STATE";
 
-/// The `builder.log` lines a service wrote, which a test waits on.
 #[derive(Default)]
 pub struct JobLines {
     lines: Mutex<Vec<String>>,
@@ -47,18 +41,15 @@ impl JobLines {
         self.lines.lock().unwrap().clone()
     }
 
-    /// Whether a job of `kind` on `root` has ended ok.
     pub fn ended_ok(&self, kind: &str, root: &str) -> bool {
         self.all().iter().any(|l| l.ends_with(&format!(" job end {kind} {root} ok")))
     }
 
-    /// Waits for a successful job end under `EVENT_HANG_GUARD`; returns whether it arrived.
     pub fn wait_ended_ok(&self, kind: &str, root: &str) -> bool {
         let end = format!(" job end {kind} {root} ok");
         self.wait_for(|lines| lines.iter().any(|line| line.ends_with(&end)))
     }
 
-    /// Checks `check` at each job line under `EVENT_HANG_GUARD`, including lines already recorded.
     pub fn wait_for(&self, check: impl Fn(&[String]) -> bool) -> bool {
         let deadline = Instant::now() + EVENT_HANG_GUARD;
         let mut lines = self.lines.lock().unwrap();
@@ -75,7 +66,6 @@ impl JobLines {
     }
 }
 
-/// One side of a wire: request lines go out, message lines come in. Every message read is kept in `seen`.
 pub struct Wire {
     requests: Arc<Mutex<Option<Sender<String>>>>,
     messages: Receiver<String>,
@@ -84,7 +74,6 @@ pub struct Wire {
 }
 
 impl Wire {
-    /// Sends `{ "id", "op", ...fields }` and returns its reply, reading the pushes before it into `seen`.
     pub fn request(&mut self, op: &str, fields: Value) -> Value {
         self.next_id += 1;
         let id = self.next_id;
@@ -96,7 +85,6 @@ impl Wire {
         self.seen.iter().find(|m| m["id"] == id).unwrap().clone()
     }
 
-    /// Reads messages until `check` holds under `EVENT_HANG_GUARD`; returns whether it did.
     pub fn wait_for(&mut self, check: impl Fn(&[Value]) -> bool) -> bool {
         let deadline = Instant::now() + EVENT_HANG_GUARD;
         while !check(&self.seen) {
@@ -108,15 +96,11 @@ impl Wire {
         true
     }
 
-    /// Ends the requests: the side serving them stops once the ones running are answered.
     pub fn close(&mut self) {
         self.requests.lock().unwrap().take();
     }
 }
 
-/// Options with fast retry and poll periods (50 ms and 20 ms), a 60 s open bound, and a fixed watch
-/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`. The home is a temporary
-/// directory the `watch_options` closure owns, so it lasts as long as the service, never the real home.
 pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> BuilderServiceOptions {
     let send = Mutex::new(send);
     let home = ::shared::test_support::TempDir::new("builder-service-home");
@@ -141,19 +125,20 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
             ..BuilderTimings::default()
         },
         clock: Arc::new(SystemClock),
+        machine: Arc::new(StandInMachine {
+            cores: 1.into(),
+            available_memory: 0.into(),
+            resident_memory: 0.into(),
+        }),
         housekeeping: None,
         env: Arc::new(|name: &str| std::env::var(name).ok()),
     }
 }
 
-/// A service in this process on `state_dir`, served on a thread; its job lines are the second value.
-/// The serving guard closes the request pipe and joins on drop, including unwinding before an explicit join.
-/// Residual limit: missing end after 60 s fails teardown; a stuck handler or writer may then outlive its tree.
 pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, TestServiceThread) {
     in_process_with(state_dir, |_| {})
 }
 
-/// `in_process` with the service's options changed by `edit` first.
 pub fn in_process_with(
     state_dir: &Path,
     edit: impl FnOnce(&mut BuilderServiceOptions),
@@ -183,8 +168,6 @@ pub fn in_process_with(
     (Wire { requests, messages, seen: Vec::new(), next_id: 0 }, jobs, serving)
 }
 
-/// The same service in a second process: this test binary run again on `builder_service::rit_second_process`, which
-/// serves its stdin and writes its messages to stdout. Killed when dropped.
 pub struct OtherBuilder {
     pub wire: Wire,
     _child: TestChild,

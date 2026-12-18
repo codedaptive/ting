@@ -24,6 +24,7 @@ mod builder_queue_is_idle;
 mod builder_queue_jobs_ahead;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
+mod builder_queue_lease_beside;
 mod builder_queue_open;
 mod builder_queue_ready_at;
 mod builder_queue_retire;
@@ -106,6 +107,8 @@ mod builder_queue_jobs_ahead_tests;
 mod builder_queue_kit_call_tests;
 #[cfg(test)]
 mod builder_queue_lease_tests;
+#[cfg(test)]
+mod builder_queue_lease_beside_tests;
 #[cfg(test)]
 mod builder_queue_open_tests;
 #[cfg(test)]

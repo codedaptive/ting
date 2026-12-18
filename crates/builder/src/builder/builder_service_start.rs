@@ -12,7 +12,10 @@ impl BuilderService {
 
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
         let queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
-        let shared = Arc::new(ServiceShared::new(options, ServiceState::new(queue)));
+        let main_threads = options.machine.cores().max(1);
+        let mut state = ServiceState::new(queue);
+        state.runners_left = main_threads + 1;
+        let shared = Arc::new(ServiceShared::new(options, state));
         let spawn = |name: &str, body: fn(Arc<ServiceShared>)| {
             let shared = shared.clone();
             std::thread::Builder::new()
@@ -22,13 +25,13 @@ impl BuilderService {
         };
         let mut threads = Vec::new();
         type Worker = fn(Arc<ServiceShared>);
-        let workers: [(&str, Worker); 3] = [
-            ("tessera-builder-jobs", |shared| run_jobs(shared, Runner::Main)),
-            ("tessera-builder-sync", |shared| run_jobs(shared, Runner::Second)),
-            ("tessera-builder-poll", poll_holds),
-        ];
+        let mut workers: Vec<(String, Worker)> = vec![("tessera-builder-poll".into(), poll_holds)];
+        for i in 0..main_threads {
+            workers.push((format!("tessera-builder-jobs-{i}"), |shared| run_jobs(shared, Runner::Main)));
+        }
+        workers.push(("tessera-builder-sync".into(), |shared| run_jobs(shared, Runner::Second)));
         for (name, body) in workers {
-            match spawn(name, body) {
+            match spawn(&name, body) {
                 Ok(thread) => threads.push(thread),
                 Err(error) => {
                     shared.lock().stopping = true;

@@ -58,7 +58,7 @@ impl BuilderService {
             let joined = threads
                 .into_iter()
                 .enumerate()
-                .filter(|(index, _)| *index == 2 || runner_done)
+                .filter(|(index, _)| *index == 0 || runner_done)
                 .map(|(_, handle)| {
                     let _ = handle.join();
                 })

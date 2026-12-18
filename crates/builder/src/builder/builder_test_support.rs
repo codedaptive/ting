@@ -1,7 +1,4 @@
-//! Test support for the builder unit tests: temp repositories (indexed or not), a recorder with event-driven waits,
-//! a service on fast timings with its sends and job lines recorded, `settle` (waits until a root's watch-sync jobs
-//! have ended and nothing is pending), and a stand-in for another live process.
-
+use super::StandInMachine;
 use std::collections::HashMap;
 use std::path::Path;
 use std::process::{Child, Command};
@@ -29,23 +26,16 @@ use ::watcher::WatchProbe;
 use ::watch_sync::WatchSyncOptions;
 use ::search::search::corpus::SearchReader;
 
-/// The hold key of `root` (as written, not resolved) in the default folder.
 pub(super) fn default_key(root: impl AsRef<str>) -> HoldKey {
     HoldKey { root: root.as_ref().to_string(), folder: None }
 }
 
-/// Hang guard for coordination waits.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
-/// Hang guard for real work under load, such as a queued open, cold build, or catch-up.
 pub(super) const LONG: Duration = Duration::from_secs(60);
-/// Hang guard far above load for a real job's event: the event stays the wait; the bound turns a stuck wait into
-/// a failure.
 pub(super) const HANG: Duration = Duration::from_secs(600);
 
-/// How often the settle wait rechecks the root's pending files, which change without a job line: the poll period.
 pub(super) const RECHECK: Duration = Duration::from_millis(20);
 
-/// Items a service hands out, which a test waits on.
 pub(super) struct Recorder<T> {
     items: Mutex<Vec<T>>,
     added: Condvar,
@@ -78,27 +68,21 @@ impl<T: Clone> Recorder<T> {
         true
     }
 
-    /// Waits on the event until `check` holds for the items so far, with `HANG` only to fail a stuck real job's wait.
     pub(super) fn wait_until(&self, check: impl Fn(&[T]) -> bool) {
         self.wait_until_within(HANG, check);
     }
 
-    /// Waits until `check` holds, panicking with the hang guard and `bound` if the event never arrives in time.
     pub(super) fn wait_until_within(&self, bound: Duration, check: impl Fn(&[T]) -> bool) {
         assert!(self.wait_for_within(bound, check), "hang guard: job event did not arrive within {bound:?}");
     }
 }
 
-/// Production `caught_up` waits on the service's condvar with no deadline by design; tests bound it here so a
-/// stuck catch-up fails instead of hanging the gate.
 pub(super) fn caught_up_or_hang(shared: &Arc<ServiceShared>, root: &str) {
     let shared = Arc::clone(shared);
     let root = root.to_owned();
     finish_or_hang(HANG, &format!("caught_up for {root}"), move || super::caught_up::caught_up(&shared, &root, None));
 }
 
-/// Waits until every `watch-sync` job that started has ended and `root` has nothing pending, so no sync of the
-/// fixture's own events is in flight when the test sets its gate and edits.
 pub(super) fn settle(service: &BuilderService, jobs: &Recorder<String>, root: &Path) {
     let deadline = Instant::now() + HANG;
     loop {
@@ -114,7 +98,6 @@ pub(super) fn settle(service: &BuilderService, jobs: &Recorder<String>, root: &P
     }
 }
 
-/// Runs `work` with a hang guard, re-raising its panic or failing if it does not finish within `bound`.
 pub(super) fn finish_or_hang(bound: Duration, what: &str, work: impl FnOnce() + Send + 'static) {
     let (done, finished) = mpsc::channel();
     let worker = thread::spawn(move || {
@@ -131,9 +114,6 @@ pub(super) fn finish_or_hang(bound: Duration, what: &str, work: impl FnOnce() + 
     }
 }
 
-/// A service's options with fast retry and poll periods, hang guards for open and recovery, and the production
-/// store busy timeout. The fixed watch policy is on with 50 ms debounce; sends, job lines and diagnostics are recorded.
-/// The home is a temporary directory of its own, so no test judges roots against the real home.
 pub(super) struct Recorded {
     pub(super) options: BuilderServiceOptions,
     pub(super) sent: Arc<Recorder<BuilderToServer>>,
@@ -171,25 +151,26 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
             store_busy_timeout: BuilderTimings::default().store_busy_timeout,
         },
         clock: Arc::new(SystemClock),
+        machine: Arc::new(StandInMachine {
+            cores: 1.into(),
+            available_memory: 0.into(),
+            resident_memory: 0.into(),
+        }),
         housekeeping: None,
     };
     Recorded { options, sent, jobs, logs }
 }
 
-/// A started service on `recorded`'s options.
 pub(super) fn service(name: &str) -> (TestService, Recorded) {
     service_with(name, |_| {})
 }
 
-/// `service` with its options changed by `edit` first.
 pub(super) fn service_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (TestService, Recorded) {
     let mut recorded = recorded(name, LONG);
     edit(&mut recorded.options);
     (TestService(BuilderService::start(recorded.options.clone()).unwrap()), recorded)
 }
 
-/// Watch options with the policy on and a 10 ms debounce, so the five contention retries before a degrade take
-/// about 310 ms.
 pub(super) fn fast_watch(options: &mut BuilderServiceOptions) {
     options.watch_options = Arc::new(|| {
         let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
@@ -198,19 +179,16 @@ pub(super) fn fast_watch(options: &mut BuilderServiceOptions) {
     });
 }
 
-/// Fast watch options whose re-arm cooldown reads the supplied clock, independently of live event delivery.
 pub(super) fn fast_watch_with_rearm_clock(options: &mut BuilderServiceOptions, rearm_clock: Arc<dyn Fn() -> Instant + Send + Sync>) {
     fast_watch(options);
     let watch_options = options.watch_options.clone();
     options.watch_options = Arc::new(move || WatchSyncOptions { rearm_clock: rearm_clock.clone(), ..watch_options() });
 }
 
-/// The shared part of a service with no threads, so a test drives each step itself.
 pub(super) fn idle_shared(name: &str) -> (Arc<ServiceShared>, Recorded) {
     idle_shared_with(name, |_| {})
 }
 
-/// `idle_shared` with its options changed by `edit` first.
 pub(super) fn idle_shared_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (Arc<ServiceShared>, Recorded) {
     let mut recorded = recorded(name, LONG);
     edit(&mut recorded.options);
@@ -218,14 +196,12 @@ pub(super) fn idle_shared_with(name: &str, edit: impl FnOnce(&mut BuilderService
     (Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue))), recorded)
 }
 
-/// A repository with one Rust file, not indexed.
 pub(super) fn repo(name: &str) -> TestDir {
     let root = temp_dir(name);
     write(&root, "src/a.rs", "pub fn a() {}\n");
     root
 }
 
-/// `repo`, cold-built into its own index.
 pub(super) fn indexed_repo(name: &str) -> TestDir {
     let root = repo(name);
     let store = Store::open_writer(&database_path(&root)).unwrap();
@@ -240,26 +216,21 @@ pub(super) fn write(root: &Path, rel: &str, body: &str) {
     std::fs::write(path, body).unwrap();
 }
 
-/// Whether the index of `root` has a node named `name` in `file`.
 pub(super) fn has_node(root: &Path, file: &str, name: &str) -> bool {
     let store = Store::open_reader(&database_path(root)).unwrap();
     store.nodes_by_file(file).unwrap().iter().any(|node| node.name == name)
 }
 
-/// The id of the node named `name` in `file` of the index of `root`.
 pub(super) fn node_id(root: &Path, file: &str, name: &str) -> String {
     let store = Store::open_reader(&database_path(root)).unwrap();
     store.nodes_by_file(file).unwrap().into_iter().find(|node| node.name == name).unwrap().id
 }
 
-/// The ids the search sidecar of `root` matches for the one token `word` (tools' `SearchReader`, as the server
-/// reads it); `None` when the root has no sidecar with a corpus.
 pub(super) fn search_ids(root: &Path, word: &str) -> Option<Vec<String>> {
     let mut reader = SearchReader::open(&database_path(root)).unwrap()?;
     Some(reader.phrase_matches(&[word.to_string()], false).unwrap().ids)
 }
 
-/// Another live process (a `sleep`), killed when dropped, standing in for another writer of a root.
 pub(super) struct OtherProcess(pub(super) Child);
 
 impl OtherProcess {
@@ -268,8 +239,6 @@ impl OtherProcess {
         OtherProcess(Command::new("sleep").arg(HANG.as_secs().to_string()).spawn().unwrap())
     }
 
-    /// Writes its record to the lock path `writer_pid_path` gives for `root` and `lock_file`, as that process would
-    /// have taken the lock.
     pub(super) fn holds(&self, root: &Path, lock_file: &str) {
         let record = format!("{{\"pid\":{},\"mode\":\"direct\",\"startedAt\":1}}\n", self.0.id());
         let path = writer_pid_path(root, lock_file);

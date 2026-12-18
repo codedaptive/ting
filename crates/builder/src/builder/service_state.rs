@@ -25,6 +25,8 @@ pub(super) struct ServiceState {
     pub(super) next_generation: u64,
     pub(super) stopping: bool,
     pub(super) stopped: bool,
+    pub(super) peak: Option<u64>,
+    pub(super) cold_starts: u64,
     pub(super) runners_left: usize,
     pub(super) runner_done: bool,
     #[cfg(any(test, feature = "test-support"))]
@@ -59,6 +61,8 @@ impl ServiceState {
             next_generation: 1,
             stopping: false,
             stopped: false,
+            peak: None,
+            cold_starts: 0,
             runners_left: 2,
             runner_done: false,
             #[cfg(any(test, feature = "test-support"))]

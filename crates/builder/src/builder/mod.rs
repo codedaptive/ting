@@ -1,24 +1,5 @@
-//! Lead allowance: a bridge allowed past 150 lines because it only
-//! declares and re-exports this folder's files and their tests (small-files rule 3); maintenance files keep their
-//! own folder.
-//! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
-//! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
-//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`), `BuilderFreshness` and, while an `init` or
-//! `index` build runs, its `BuildProgress`; the `seedWorktree`
-//! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, the `syncPaths` request a
-//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`), the `catchUpLayer` request a `CatchUpOutcome`, the
-//! `register` request the registry's `RegisteredProject`, the `init` request an `InitAnswer`, the `index` request a
-//! `BuildAnswer`, and the `sync` request a `SyncAnswer` beside its file count; `format_job_line` writes its job-log
-//! lines.
-//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree`, `init` and `removeIndex` failure for a root another
-//! process's rebuild holds.
-//! `open_layer_base` opens a layer's base read-only and `read_layer_currency` (`read_layer_currency_in` for a named
-//! index folder) reads whether a layer root's overlay is current, for readers that must not answer from a stale layer.
-//! Holds, jobs and their lock files are kept per root and index folder (SPEC rule 39); `BuilderService::freshness_in`
-//! and `seed_worktree_in` name the folder in process. State, jobs, threads, watchers and search writers
-//! stay private.
-
 mod admit_cold_build;
+mod admits_another_cold_build;
 mod await_init_under_way;
 mod await_registered_job;
 mod await_job;
@@ -38,6 +19,11 @@ mod builder_reply;
 mod builder_request;
 mod builder_request_from_line;
 mod builder_request_id;
+mod builder_machine;
+#[cfg(any(test, feature = "test-support"))]
+mod stand_in_machine;
+#[cfg(any(test, feature = "test-support"))]
+mod stand_in_machine_builder_machine;
 mod builder_service;
 mod builder_service_drop;
 mod builder_service_freshness;
@@ -144,6 +130,7 @@ mod root_key;
 mod run_cold_build;
 mod run_job;
 mod run_jobs;
+mod sample_peak;
 mod seed_job;
 mod seed_job_with;
 mod seed_or_build;
@@ -170,6 +157,9 @@ pub use builder_push::BuilderPush;
 pub use queue_place::QueuePlace;
 pub use builder_reply::BuilderReply;
 pub use builder_request::BuilderRequest;
+pub use builder_machine::BuilderMachine;
+#[cfg(any(test, feature = "test-support"))]
+pub use stand_in_machine::StandInMachine;
 pub use builder_service::BuilderService;
 pub use builder_service_options::BuilderServiceOptions;
 pub use builder_timings::BuilderTimings;
@@ -213,6 +203,8 @@ mod builder_test_support_tests;
 mod await_job_tests;
 #[cfg(test)]
 mod admit_cold_build_tests;
+#[cfg(test)]
+mod admits_another_cold_build_tests;
 #[cfg(test)]
 mod await_job_until_tests;
 #[cfg(test)]
@@ -373,6 +365,8 @@ mod root_key_tests;
 mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
+#[cfg(test)]
+mod sample_peak_tests;
 #[cfg(test)]
 mod seed_job_with_tests;
 #[cfg(test)]
