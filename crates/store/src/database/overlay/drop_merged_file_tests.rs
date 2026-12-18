@@ -1,4 +1,4 @@
-// codechi:test zit
+// codechi:test rit
 mod integration {
     use shared::EdgeKind;
 
