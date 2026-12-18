@@ -1,27 +1,15 @@
-//! `sync_paths_root`: the `syncPaths` request. Lead allowance: no sibling test, since it needs a
-//! live service and a real repo; the integration tests in `crates/tessera/tests/sync/builder_sync_paths.rs` prove it.
-
 use std::path::Path;
-use std::time::Duration;
 
 use super::await_job::await_job;
 use super::guard_paths::guard_paths;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::sync_hold::SyncHold;
+use super::wait_for_opening::wait_for_opening;
 use super::PathsSync;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
-/// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
-const RECHECK: Duration = Duration::from_secs(1);
-
-/// Syncs the named `paths` of the held index of `root` in `folder` as one `watch-sync` job and answers which paths it took, which it
-/// refused and why (`guard_paths`), and how many files it added, changed or removed. A hold still opening is waited
-/// for. Nothing is queued when no path is accepted, since a `watch-sync` with no paths rescans the whole tree. Fails
-/// with `LockUnavailable` for a root another process owns, accepting nothing; with `NotHeld` when the builder does
-/// not hold the root (as `sync_root`); with `Failed` when it is released before or while the job waits or the queue
-/// refuses the job; and with the job's own failure (`LockUnavailable` for contention).
 pub(super) fn sync_paths_root(
     shared: &ServiceShared,
     root: &str,
@@ -30,6 +18,7 @@ pub(super) fn sync_paths_root(
 ) -> Result<PathsSync, WatchSyncError> {
     let key = HoldKey::of(Path::new(root), folder);
     let mut state = shared.lock();
+    let mut checked_generation = None;
     let generation = loop {
         match SyncHold::of(state.holds.get(&key), state.stopping) {
             SyncHold::Sync { generation } => break generation,
@@ -39,7 +28,9 @@ pub(super) fn sync_paths_root(
             SyncHold::NotHeld => {
                 return Err(WatchSyncError::NotHeld(format!("{root} is not held by the index builder")));
             }
-            SyncHold::Wait => state = shared.wait(state, RECHECK),
+            SyncHold::Wait => {
+                state = wait_for_opening(shared, state, &key, &mut checked_generation, None)?;
+            }
         }
     };
     drop(state);
