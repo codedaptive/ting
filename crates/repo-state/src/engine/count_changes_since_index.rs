@@ -1,25 +1,20 @@
-//! Inline read-only status counts on the caller's thread and existing reader.
-
 use std::path::Path;
 
 use super::count_change_core::count_change_core;
+use super::left_out_paths::left_out_paths;
 use super::PendingChangeCounts;
 use ::source_files::ScanConfig;
 use ::store::IndexRead;
 use ::store::StoreError;
 use ::store::SyncReads;
 
-/// Count added, modified and removed files using discovery settings and full content hashes. A discovered file lost
-/// before its read is removed when indexed; one whose read fails otherwise is skipped; indexed files absent from
-/// discovery are removed. Reads through the caller's reader directly: no database reopen, worker, deadline, registry or
-/// concurrency slot, and reader errors come back unchanged.
-/// No index records are written or healed; SQLite may still create WAL/shared-memory files.
 pub fn count_changes_since_index<R: IndexRead + SyncReads + ?Sized>(
     root: &Path,
     reader: &R,
     scan: &ScanConfig,
 ) -> Result<PendingChangeCounts, StoreError> {
-    count_change_core(root, reader, scan, |_| Ok(()))
+    let left_out = left_out_paths(&::shared::git::default_vcs(), root);
+    count_change_core(root, reader, scan, &left_out, |_| Ok(()))
 }
 
 #[cfg(test)]
@@ -30,7 +25,8 @@ pub(super) fn count_changes_since_index_with_phases<R: IndexRead + SyncReads + ?
     hook: super::measurement_phase::PhaseHook,
 ) -> Result<PendingChangeCounts, StoreError> {
     let stop = super::measurement_stop::MeasurementStop::default();
-    count_change_core(root, reader, scan, |phase| {
+    let left_out = left_out_paths(&::shared::git::default_vcs(), root);
+    count_change_core(root, reader, scan, &left_out, |phase| {
         super::measurement_phase::observe(phase, &stop, &Some(hook.clone()));
         Ok(())
     })

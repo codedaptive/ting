@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
+use ::vcs::TrackedEntry;
 use super::{ChangedPath, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 
 #[allow(clippy::type_complexity)]
@@ -9,6 +10,7 @@ pub struct FakeVcs {
     pub changed_between: Box<dyn Fn(&Path, &Revision, &Revision) -> Result<Vec<ChangedPath>, VcsError>>,
     pub dirty_paths: Box<dyn Fn(&Path) -> Result<Vec<String>, VcsError>>,
     pub files: Box<dyn Fn(&Path) -> Result<WorkingCopyFiles, VcsError>>,
+    pub tracked_entries: Box<dyn Fn(&Path) -> Result<Vec<TrackedEntry>, VcsError>>,
     pub shared_store: Box<dyn Fn(&Path) -> Result<PathBuf, VcsError>>,
     pub sibling_working_copies: Box<dyn Fn(&Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>>,
     pub working_copy_root: Box<dyn Fn(&Path) -> Result<PathBuf, VcsError>>,

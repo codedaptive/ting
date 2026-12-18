@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::fake_vcs::FakeVcs;
 use super::{Revision, SiblingWorkingCopy, Vcs, VcsError};
-use ::vcs::{ChangedPath, WorkingCopyFiles};
+use ::vcs::{ChangedPath, TrackedEntry, WorkingCopyFiles};
 
 fn record(fake: &FakeVcs, method: &'static str, dir: &Path) {
     fake.calls.borrow_mut().push((method, dir.to_path_buf()));
@@ -27,6 +27,11 @@ impl Vcs for FakeVcs {
     fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> {
         record(self, "files", dir);
         (self.files)(dir)
+    }
+
+    fn tracked_entries(&self, dir: &Path) -> Result<Vec<TrackedEntry>, VcsError> {
+        record(self, "tracked_entries", dir);
+        (self.tracked_entries)(dir)
     }
 
     fn is_ignored(&self, dir: &Path, _: &Path) -> Result<bool, VcsError> {

@@ -1,4 +1,5 @@
 // codechi:test rit
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
 use super::changes_since_index::changes_since_index_with_phases;
@@ -17,6 +18,31 @@ use ::store::StoreBatch;
 use ::store::StoreError;
 
 #[test]
+fn rit_absent_tracked_path_counts_as_removed_unless_left_out() {
+    let (root, _writer) = built("count-left-out", &[("gone.rs", "pub fn gone() {}\n")]);
+    std::fs::remove_file(root.join("gone.rs")).unwrap();
+    let reader = database_reader(&database_of(&root));
+    for (left_out, removed) in [(HashSet::new(), 1), (HashSet::from(["gone.rs".to_owned()]), 0)] {
+        let mut candidates = Vec::new();
+        let counts = count_change_core(
+            &root,
+            &reader,
+            &ScanConfig::default(),
+            &left_out,
+            |phase| -> Result<(), StoreError> {
+                if let CountPhase::Candidate(path) = phase {
+                    candidates.push(path.to_owned());
+                }
+                Ok(())
+            },
+        )
+        .unwrap();
+        assert_eq!(counts.removed, removed, "{left_out:?}");
+        assert_eq!(candidates.len(), removed, "{left_out:?}");
+    }
+}
+
+#[test]
 fn rit_classified_observes_applied_results_before_the_next_candidate() {
     let (root, _writer) = built(
         "count-completed-observation",
@@ -27,6 +53,7 @@ fn rit_classified_observes_applied_results_before_the_next_candidate() {
         &root,
         &database_reader(&database_of(&root)),
         &ScanConfig::default(),
+        &HashSet::new(),
         |phase| -> Result<(), StoreError> {
             match phase {
                 CountPhase::Candidate("a.rs") => {
