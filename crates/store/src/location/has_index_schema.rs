@@ -1,5 +1,3 @@
-//! `has_index_schema`: gate and memoize the schema probe by database path, mtime and size.
-
 use std::collections::HashMap;
 use std::fs::Metadata;
 use std::path::Path;
@@ -10,14 +8,13 @@ use std::time::SystemTime;
 
 use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
+use super::sidecar_path::sidecar_path;
 
-// SQLite's file header is 100 bytes; a shorter file cannot hold the store version.
 const SQLITE_HEADER_SIZE: u64 = 100;
-type Cache = HashMap<PathBuf, (SystemTime, u64, bool)>;
+type FileStamp = (SystemTime, u64);
+type MemoKey = (FileStamp, Option<FileStamp>);
+type Cache = HashMap<PathBuf, (MemoKey, bool)>;
 
-/// Reject nonfiles and short files before the Kit reads the store version. A nonzero version or an unknown
-/// inspection counts as initialized; NOTADB or version 0 (including a failed read) does not. The probe may
-/// switch a SQLite file to WAL, but never deletes it.
 pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
     if !metadata.is_file() || metadata.len() < SQLITE_HEADER_SIZE {
         return false;
@@ -28,8 +25,7 @@ pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
             SchemaProbeResult::Schema | SchemaProbeResult::Unknown
         )
     };
-    let Ok(modified) = metadata.modified() else {
-        // Without an mtime a future change cannot be detected, so do not memoize this inspection.
+    let Some(key) = memo_key(path, metadata) else {
         return inspect();
     };
     static CACHE: OnceLock<Mutex<Cache>> = OnceLock::new();
@@ -37,12 +33,22 @@ pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
         .get_or_init(Mutex::default)
         .lock()
         .unwrap_or_else(|poison| poison.into_inner());
-    if let Some(&(mtime, size, initialized)) = cache.get(path) {
-        if mtime == modified && size == metadata.len() {
+    if let Some(&(cached, initialized)) = cache.get(path) {
+        if cached == key {
             return initialized;
         }
     }
     let initialized = inspect();
-    cache.insert(path.to_path_buf(), (modified, metadata.len(), initialized));
+    cache.insert(path.to_path_buf(), (key, initialized));
     initialized
+}
+
+fn memo_key(path: &Path, metadata: &Metadata) -> Option<MemoKey> {
+    let main = (metadata.modified().ok()?, metadata.len());
+    let wal = match std::fs::metadata(sidecar_path(path, "-wal")) {
+        Ok(wal) => Some((wal.modified().ok()?, wal.len())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(_) => return None,
+    };
+    Some((main, wal))
 }
