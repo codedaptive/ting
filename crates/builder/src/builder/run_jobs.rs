@@ -3,6 +3,8 @@ use std::sync::Arc;
 
 use super::catch_job_panic::catch_job_panic;
 use super::finish_job::finish_job;
+use super::job_clock::JobClock;
+use super::job_deadline::job_deadline;
 use super::push_queue_places::push_queue_places;
 use super::run_job::run_job;
 use super::service_shared::ServiceShared;
@@ -49,6 +51,14 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         };
         let cancel = Arc::new(AtomicBool::new(false));
         state.cancellations.insert(job.id.clone(), cancel.clone());
+        state.job_clocks.insert(job.id.clone(), JobClock {
+            kind: job.kind,
+            root: job.root.clone(),
+            started_ms: shared.options.clock.now_ms(),
+            deadline: job_deadline(job.kind, &shared.options.timing),
+            stopped_ms: None,
+            stop: None,
+        });
         drop(state);
         push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
@@ -56,7 +66,10 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         let outcome = catch_job_panic(&job, || {
             if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
         });
-        let error = if cancel.load(Ordering::Acquire) {
+        let stopped = shared.lock().job_clocks.remove(&job.id).and_then(|clock| clock.stop);
+        let error = if stopped.is_some() {
+            stopped.clone()
+        } else if cancel.load(Ordering::Acquire) {
             Some("cancelled by overlay registration".to_string())
         } else {
             outcome.as_ref().err().and_then(|error| {
@@ -66,8 +79,8 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         };
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
-        let notes = finish_job(&mut state, &job, outcome);
-        if cancel.load(Ordering::Acquire) {
+        let notes = finish_job(&mut state, &job, outcome, stopped.as_deref());
+        if stopped.is_none() && cancel.load(Ordering::Acquire) {
             let key = super::hold_key::HoldKey { root: job.root, folder: job.folder };
             state.dropping.insert(key.clone());
             drop(state);
