@@ -47,6 +47,7 @@ fn reached(ctx: &MemoryContext, name: &str, language: Language) -> Option<String
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_constructed_values_method_is_the_constructed_types() {
     let ctx = project();
     assert_eq!(
@@ -57,6 +58,7 @@ fn a_constructed_values_method_is_the_constructed_types() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_factorys_result_has_the_type_the_factory_declares() {
     let ctx = project();
     assert_eq!(
@@ -72,6 +74,7 @@ fn a_factorys_result_has_the_type_the_factory_declares() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_lowercase_inner_or_a_language_that_needs_new_has_no_type() {
     let ctx = project();
     assert_eq!(reached(&ctx, "reader().read", Language::Swift), None);

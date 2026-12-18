@@ -11,6 +11,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_own_methods() {
         let go = Go::default().ty("S", NodeKind::Struct, "pkg/s.go", 1, &[("Get", "(a int)"), ("get", "()")]);
         go.with_types(|types| {

@@ -11,6 +11,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn go_types_pair_by_method_key_through_interfaces_only() {
         use EdgeKind::{Extends, Implements};
         use NodeKind::{Interface, Struct, TypeAlias};

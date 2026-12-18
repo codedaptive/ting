@@ -31,6 +31,7 @@ fn site() -> UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_qualified_name_picks_its_path_and_a_bare_one_its_scope() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
@@ -52,6 +53,7 @@ fn a_qualified_name_picks_its_path_and_a_bare_one_its_scope() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_visibility_filter_drops_what_the_caller_cannot_see() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
