@@ -3,6 +3,7 @@
 use super::build_context_text::build_context_text;
 use super::context_answer::context_answer;
 use super::context_args::ContextArgs;
+use super::context_asks_for_json::context_asks_for_json;
 use super::parse_context_command::{parse_context_command, FAILURE};
 use crate::nav_commands::support::{nav_error, warn_rebuild_in_progress};
 use ::cli_support::{write_partial_index_sign, GlyphChoice, Glyphs, ASCII_GLYPHS};
@@ -30,6 +31,10 @@ impl CliCommand for ContextCliCommand {
             stderr: String::from_utf8_lossy(&err).into_owned(),
             exit_code,
         }
+    }
+
+    fn asks_for_json(&self, args: &[String]) -> bool {
+        context_asks_for_json(args)
     }
 }
 
