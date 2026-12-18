@@ -1,7 +1,7 @@
 use super::first_build_root::first_build_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
-use ::builder::registry::project_layer_of;
+use ::builder::registry::{project_layer_of, ProjectKind};
 use ::server_core::anchor::nearest_index_root_in;
 use ::server_core::projects::folder_key;
 use ::store::location::is_initialized_in;
@@ -24,15 +24,7 @@ impl CliRoot {
             nearest_index_root_in(start, folder)
         };
         if let Some(root) = disk {
-            if let Some(builder) = &engine.builder {
-                if ::store::Store::needs_rebuild(&::store::location::database_path_in(&root, folder)) {
-                    let key = folder_key(&root, folder);
-                    if let ProjectEnsureOutcome::Building { root } = builder.ensure_in(&root, &root, key.as_deref()) {
-                        return Self::Building(root);
-                    }
-                }
-            }
-            return Self::Ready(root);
+            return Self::on_disk(engine, root, folder);
         }
         let (Some(state), Some(builder)) = (&engine.state_dir, &engine.builder) else {
             return Self::Missing;
@@ -45,5 +37,29 @@ impl CliRoot {
             ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => Self::Building(root),
             ProjectEnsureOutcome::None { .. } => Self::Missing,
         }
+    }
+
+    fn on_disk(engine: &Engine, root: PathBuf, folder: Option<&str>) -> Self {
+        let path = ::store::location::database_path_in(&root, folder);
+        if let Some(builder) = &engine.builder {
+            if ::store::Store::needs_rebuild(&path) {
+                if let ProjectEnsureOutcome::Building { root } =
+                    builder.ensure_in(&root, &root, folder_key(&root, folder).as_deref())
+                {
+                    return Self::Building(root);
+                }
+            }
+        }
+        if engine
+            .state_dir
+            .as_ref()
+            .and_then(|state| project_layer_of(state, &root))
+            .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+            && path.is_file()
+            && ::store::Store::open_reader(&path).is_ok()
+        {
+            return Self::Building(root);
+        }
+        Self::Ready(root)
     }
 }
