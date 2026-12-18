@@ -71,15 +71,6 @@ impl Shape for Square {}\npub fn ping() { pong(); }\npub fn pong() { ping(); }\n
 /// The second commit adds `gamma`, which calls `beta` and which nothing calls: blast's seed and orphans' finding.
 const SECOND: &str = "pub fn gamma() { beta(); }\n";
 
-/// Each command with its arguments and a token in stdout that only the server's answer has: for the reading
-/// commands, one read from the fixture's index, or for the Xiu commands words only the server's answer carries: an id
-/// line such as `src/a.rs::alpha`, which the CLI, holding only the bare name, cannot make; `imports`' `No import
-/// statements found in src/a.rs`; `module-path`'s not_found words (the fixture has no crate root). For
-/// `prompt-hook`, its injected context; for `changed`, its `accepted` key, whose list is parsed and must be
-/// `["src/a.rs"]` (`accepts_a_rs`), since the spec fixes no print style for it; for `parse-check`, its check of
-/// empty stdin. `checkpoint`'s token is `head=` followed by the fixture's HEAD, added where the rows are checked.
-/// The sandboxed `init` and `uninit` checks run on a second fixture, schemaless `init` on a third; `index` runs on
-/// the first, after `sync`.
 const ROWS: &[(&[&str], &str)] = &[
     (&["query", "alpha"], "src/a.rs:1"),
     (&["callers", "beta"], "gamma"),
@@ -109,7 +100,7 @@ const ROWS: &[(&[&str], &str)] = &[
     (&["suspects"], "No suspect call edges."),
     (&["prompt-hook"], "<ccting_context"),
     (&["stats"], "Tokens saved (estimates)"),
-    // Last: `changed` has the server re-read the file, so no row after it reads an index it moved.
+    (&["tests", "--json"], "\"tests\""),
     (&["changed", "src/a.rs", "--json"], "\"accepted\""),
 ];
 
