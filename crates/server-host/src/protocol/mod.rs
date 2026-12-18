@@ -15,6 +15,7 @@ mod first_build_result_tests;
 #[cfg(test)]
 mod cli_root_tests;
 mod first_build_root;
+mod folder_database_path;
 mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
@@ -47,6 +48,8 @@ mod absolute_param_tests;
 mod builder_write_answer_tests;
 #[cfg(test)]
 mod first_build_root_tests;
+#[cfg(test)]
+mod folder_database_path_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
 #[cfg(test)]
