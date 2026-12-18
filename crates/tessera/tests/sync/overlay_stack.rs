@@ -9,6 +9,7 @@ use ::store::{LayeredStore, Store, SyncReads};
 use serde_json::json;
 
 use crate::builder_service_support::in_process;
+use crate::builder_process_support::wait_for;
 use crate::support::{git, temp_tree, write};
 
 fn files(store: &Store) -> Vec<(String, String, ::shared::Language, u64, u32)> {
@@ -62,8 +63,8 @@ fn zit_request_layer_over_a_zone_layer_holds_only_the_request_changes() {
 
     let (mut wire, _, serving) = in_process(&state);
     for root in [&zone, &request] {
-        let reply = wire.request("ensure", json!({"projectPath": root.to_str().unwrap()}));
-        assert_eq!(reply["result"]["kind"], "ready", "{reply}");
+        let cell = std::cell::RefCell::new(&mut wire);
+        assert!(wait_for(|| cell.borrow_mut().request("ensure", json!({"projectPath": root.to_str().unwrap()}))["result"]["kind"] == "ready"), "rule 10: {} did not become ready", root.display());
         let reply = wire.request("caughtUp", json!({"root": root.to_str().unwrap()}));
         assert_eq!(reply["ok"], true, "{reply}");
     }
