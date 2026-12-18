@@ -3,6 +3,7 @@ use std::path::Path;
 use super::hold_key::HoldKey;
 use super::queued_job::queued_job;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use super::QueuePlace;
 use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
@@ -30,16 +31,19 @@ pub(super) fn queue_place_of(shared: &ServiceShared, root: &str, folder: Option<
         let open = state.queue.find_waiting(|job| {
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
         });
-        if let Some(jobs_ahead) = open.and_then(|job| state.queue.jobs_ahead(&job.id)) {
-            return QueuePlace::Queued { jobs_ahead };
+        if let Some(place) = open.and_then(|job| queued_place(&state, &job.id)) {
+            return place;
         }
     }
     let Some(id) = queued_job(&state, &key) else { return QueuePlace::NotQueued };
     if state.rebuild_jobs.contains(&id) {
         return QueuePlace::NotQueued;
     }
-    match state.queue.jobs_ahead(&id) {
-        Some(jobs_ahead) => QueuePlace::Queued { jobs_ahead },
-        None => QueuePlace::Running,
-    }
+    queued_place(&state, &id).unwrap_or(QueuePlace::Running)
+}
+
+fn queued_place(state: &ServiceState, id: &str) -> Option<QueuePlace> {
+    let all = state.queue.jobs_ahead(id)?;
+    let cold_builds_ahead = state.queue.cold_builds_ahead(id).unwrap_or(0);
+    Some(QueuePlace::Queued { jobs_ahead: all.saturating_sub(cold_builds_ahead), cold_builds_ahead })
 }

@@ -20,5 +20,5 @@ fn zit_failed_start_seed_hands_its_place_to_a_first_cold_build() {
     let start = start_without_build(&shared, &id, &key, false, false, decision).unwrap();
     assert!(matches!(start, Some(JobStart::Handed(_))));
     shared.lock().queue.complete(&id).unwrap();
-    assert_eq!(queue_place_of(&shared, &key.root, None), QueuePlace::Queued { jobs_ahead: 0 });
+    assert_eq!(queue_place_of(&shared, &key.root, None), QueuePlace::Queued { jobs_ahead: 0, cold_builds_ahead: 0 });
 }

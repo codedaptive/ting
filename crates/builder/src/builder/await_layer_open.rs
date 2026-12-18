@@ -23,7 +23,7 @@ pub(super) fn await_layer_open(shared: &ServiceShared, key: &HoldKey) -> Result<
          repository takes minutes to build.",
         key.root
     );
-    if let QueuePlace::Queued { jobs_ahead } = queue_place_of(shared, &key.root, key.folder.as_deref()) {
+    if let QueuePlace::Queued { jobs_ahead, .. } = queue_place_of(shared, &key.root, key.folder.as_deref()) {
         let jobs = if jobs_ahead == 1 { "job waits" } else { "jobs wait" };
         note.push_str(&format!(" Its build is queued: {jobs_ahead} {jobs} ahead of it."));
     }
