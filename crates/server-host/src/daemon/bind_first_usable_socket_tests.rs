@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 use super::bind_first_usable_socket;
 use ::shared::test_repo::TempDir;

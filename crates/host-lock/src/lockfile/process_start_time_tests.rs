@@ -1,5 +1,5 @@
-#![cfg(unix)]
 // codechi:test rit
+#![cfg(unix)]
 
 use super::process_start_time;
 use ::shared::test_pids::dead_pid;
