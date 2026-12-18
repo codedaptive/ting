@@ -8,7 +8,7 @@ use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildProgress, SeedOutcome};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
 use ::server_core::projects::{folder_key, OpenProjects};
-use ::server_core::protocol::ErrorCode;
+use ::server_core::protocol::{ErrorCode, QueuedPlace};
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -114,14 +114,15 @@ pub(super) fn held_sync(
     folder: Option<&str>,
     building: bool,
     held_by: &dyn Fn() -> String,
-    queue_place: &dyn Fn() -> Option<u32>,
+    queue_place: &dyn Fn() -> Option<QueuedPlace>,
     needs_rebuild: impl FnOnce() -> bool,
 ) -> WriteReply {
     let pending = || {
-        let result = match queue_place() {
-            Some(place) => json!({"building": true, "queuePlace": place}),
-            None => json!({"building": true}),
-        };
+        let mut result = serde_json::Map::new();
+        result.insert("building".into(), true.into());
+        if let Some(place) = queue_place() {
+            place.write_json(&mut result);
+        }
         Ok(json!({"routed": true, "result": result}))
     };
     if building {

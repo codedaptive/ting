@@ -11,7 +11,7 @@ use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_answer::building_answer;
-use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
+use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuedPlace};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -108,7 +108,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
 
 fn first_build_answer(
     root: &Path,
-    queue_place: Option<u32>,
+    queue_place: Option<QueuedPlace>,
     json: bool,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let (line, exit_code) = building_answer(root, queue_place, json);

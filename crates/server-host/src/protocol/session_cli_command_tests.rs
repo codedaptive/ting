@@ -172,7 +172,7 @@ mod without_builder {
         for (root, state, args, expected) in [
             (&index.path, None, none, Some("None Some(Running)")),
             (&index.path, failed.clone(), none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
-            (&layer.path, Some(LayerState::Queued), none, Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
+            (&layer.path, Some(LayerState::Queued), none, Some("Some(Queued) Some(Queued { jobs_ahead: 2, cold_builds_ahead: 0 })")),
             (&layer.path, Some(LayerState::Running), none, Some("Some(Running) Some(Running)")),
             (&layer.path, Some(LayerState::Built), none, None),
             (&layer.path, Some(LayerState::Built), &["--json"], None),
@@ -182,7 +182,7 @@ mod without_builder {
             let json = !args.is_empty();
             let (_keep, gate) = mpsc::channel();
             let place = match state {
-                Some(LayerState::Built | LayerState::Queued) => QueuePlace::Queued { jobs_ahead: 2 },
+                Some(LayerState::Built | LayerState::Queued) => QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 },
                 Some(LayerState::Failed { .. }) => QueuePlace::NotQueued,
                 _ => QueuePlace::Running,
             };

@@ -175,6 +175,7 @@ fn reply(session: &Session, params: Value) -> Value {
 }
 
 mod integration {
+    use ::server_core::protocol::QueuedPlace;
     use super::*;
 
     #[test]
@@ -379,7 +380,7 @@ mod integration {
     fn zit_pending_sync_carries_the_builders_queue_place() {
         let building = json!({"routed":true,"result":{"building":true}});
         for (case, queue_place, expected) in [
-            ("queued", Some(QueuePlace::Queued { jobs_ahead: 2 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
+            ("queued", Some(QueuePlace::Queued { jobs_ahead: 2, cold_builds_ahead: 0 }), json!({"routed":true,"result":{"building":true,"queuePlace":2}})),
             ("running", Some(QueuePlace::Running), building.clone()),
             ("no answer", None, building),
         ] {
@@ -401,8 +402,11 @@ mod integration {
         for (case, ensure_answer, old_format, place, expected) in [
             ("building", building(), false, None, pending.clone()),
             ("older format", ProjectEnsureOutcome::default(), true, None, pending),
-            ("older format queued", ProjectEnsureOutcome::default(), true, Some(0), json!({"routed":true,"result":{"building":true,"queuePlace":0}})),
-            ("current format", ProjectEnsureOutcome::default(), false, Some(3), unheld),
+            ("older format queued", ProjectEnsureOutcome::default(), true, Some(QueuedPlace::default()), json!({"routed":true,"result":{"building":true,"queuePlace":0}})),
+            ("cold build queued", ProjectEnsureOutcome::default(), true,
+                Some(QueuedPlace { jobs_ahead: 0, cold_builds_ahead: 2 }),
+                json!({"routed":true,"result":{"building":true,"queuePlace":0,"coldBuildsAhead":2}})),
+            ("current format", ProjectEnsureOutcome::default(), false, Some(QueuedPlace { jobs_ahead: 3, cold_builds_ahead: 0 }), unheld),
         ] {
             let builder = FakeBuilder {
                 answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),

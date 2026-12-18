@@ -152,7 +152,7 @@ impl ProjectBuilder for BuilderOnDemand {
 
     fn queue_place_in(&self, root: &Path, folder: Option<&str>) -> Option<::server_core::protocol::QueuePlace> {
         Some(match running(self)?.queue_place_in(&root.to_string_lossy(), folder).ok()? {
-            ::builder::QueuePlace::Queued { jobs_ahead } => ::server_core::protocol::QueuePlace::Queued { jobs_ahead },
+            ::builder::QueuePlace::Queued { jobs_ahead, cold_builds_ahead } => ::server_core::protocol::QueuePlace::Queued { jobs_ahead, cold_builds_ahead },
             ::builder::QueuePlace::Running => ::server_core::protocol::QueuePlace::Running,
             ::builder::QueuePlace::NotQueued => ::server_core::protocol::QueuePlace::NotQueued,
         })

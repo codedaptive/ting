@@ -11,7 +11,7 @@ pub(super) fn render_index_sync(
     out: &mut Vec<u8>,
 ) -> io::Result<()> {
     let (state, text) = match place {
-        QueuePlace::Queued { jobs_ahead } => (
+        QueuePlace::Queued { jobs_ahead, .. } => (
             json!({"state":"queued", "queuePlace":jobs_ahead}),
             format!("Index sync: queued, {jobs_ahead} {} ahead", if *jobs_ahead == 1 { "job" } else { "jobs" }),
         ),

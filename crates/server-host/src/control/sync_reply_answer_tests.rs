@@ -2,6 +2,7 @@
 use super::sync_reply_answer::sync_reply_answer;
 use super::{ControlFailure, ProjectSyncReply};
 use ::builder::{BuildAnswer, SyncAnswer};
+use ::server_core::protocol::QueuedPlace;
 use serde_json::json;
 
 const SYNC: &str = r#"{"success":true,"cancelled":false,"filesChecked":4,"added":["a.py"],"modified":["b.py"],
@@ -34,7 +35,9 @@ fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
         ("building", json!({"routed": true, "result": {"building": true}}),
             Ok(ProjectSyncReply::Building { queue_place: None })),
         ("queued", json!({"routed": true, "result": {"building": true, "queuePlace": 2}}),
-            Ok(ProjectSyncReply::Building { queue_place: Some(2) })),
+            Ok(ProjectSyncReply::Building { queue_place: Some(QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 0 }) })),
+        ("cold build queued", json!({"routed": true, "result": {"building": true, "queuePlace": 2, "coldBuildsAhead": 3}}),
+            Ok(ProjectSyncReply::Building { queue_place: Some(QueuedPlace { jobs_ahead: 2, cold_builds_ahead: 3 }) })),
         ("not routed", json!({"routed": false, "reason": "no builder"}), failed("no builder")),
         ("routed without sync", json!({"routed": true, "result": {"filesChanged": 0}}),
             failed("the Ting server's sync reply is not a sync answer")),
