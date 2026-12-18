@@ -42,7 +42,6 @@ mod partial_folder;
 mod project;
 mod search_index;
 mod search_rank;
-mod search_rank_timing;
 mod search_sidecar;
 mod search_stamp_check;
 mod store_parity;
