@@ -14,6 +14,9 @@ pub(super) fn cancel_index_jobs(state: &mut ServiceState, key: &HoldKey) -> Vec<
     for job in queue.running.into_iter().filter(matches) {
         if let Some(cancel) = state.cancellations.get(&job.id) {
             cancel.store(true, Ordering::Release);
+            if let Some(clock) = state.job_clocks.get_mut(&job.id) {
+                clock.stop = None;
+            }
         }
     }
     if !state.explicit_builds.contains(key) {
