@@ -60,6 +60,7 @@ mod deadline_setting;
 mod deadline_setting_tests;
 mod exit_grace;
 mod exit_idle;
+mod exit_job_deadline;
 mod idle_exit;
 #[cfg(test)]
 mod idle_exit_tests;
@@ -72,6 +73,9 @@ mod install_stop_signals;
 mod watch_stop_signal;
 mod line_sender;
 mod listen_for_stop;
+mod ordinary_exit;
+#[cfg(test)]
+mod ordinary_exit_tests;
 mod process_event;
 mod read_builder;
 mod read_lines;
