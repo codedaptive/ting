@@ -80,6 +80,9 @@ fn assert_full_index(state: &Path, target: &Path) {
 fn zit_preswitch_worktree_becomes_overlay_over_main() {
     let (tree, source, target) = worktrees("preswitch-main-overlay");
     index(&source);
+    let base = Store::open_writer(&database_path(&source)).unwrap();
+    base.set_metadata(::index::INDEXED_AT_COMMIT_KEY, &git(&source, &["rev-parse", "HEAD"]), 1).unwrap();
+    base.close().unwrap();
     index(&target);
     set_old_version(&target);
     let base_before = std::fs::read(database_path(&source)).unwrap();
