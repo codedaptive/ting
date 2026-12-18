@@ -60,12 +60,13 @@ where
 {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    let (plain, explicit, skip_start_decision) = {
+    let (plain, explicit, fallback, rebuild) = {
         let mut state = shared.lock();
         (
             state.plain_cold_builds.remove(&key),
             state.explicit_builds.remove(&key),
-            state.seed_fallbacks.remove(id) || state.rebuild_jobs.contains(id),
+            state.seed_fallbacks.remove(id),
+            state.rebuild_jobs.contains(id),
         )
     };
     let admitted = if explicit { Ok(()) } else { admit_cold_build(path, plain, shared.options.home.as_deref()) };
@@ -77,7 +78,7 @@ where
             format!("the cold build was not started: {}", refusal.reason)
         })
         .map(|()| {
-            if !skip_start_decision {
+            if !fallback && !rebuild {
                 let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
                 if let Some(start) = start_without_build(shared, id, &key, explicit, plain, decision)? {
                     return Ok(Some(start));
@@ -95,6 +96,18 @@ where
         });
     let mut state = shared.lock();
     if state.cancelled(id) {
+        return Ok(());
+    }
+    if state.base_moving.contains(&key) {
+        if explicit {
+            state.explicit_builds.insert(key.clone());
+        }
+        if plain {
+            state.plain_cold_builds.insert(key);
+        }
+        if fallback {
+            state.seed_fallbacks.insert(id.to_owned());
+        }
         return Ok(());
     }
     let result = finish_build(&mut state, id, key, explicit, outcome);
