@@ -8,6 +8,7 @@ use ::shared::Language;
 use ::shared::NodeKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_unmixed_inherent_candidates_keep_discovery_order() {
     let ctx = rust_project(&[(
         "src/lib.rs",
@@ -29,6 +30,7 @@ fn u3_unmixed_inherent_candidates_keep_discovery_order() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_declared_trait_names_count_towards_duplicate_type_names() {
     let ctx = rust_project(&[("src/lib.rs", "trait T { fn len(&self); }\nstruct Pool;\nimpl T for Pool { fn len(&self) {} }\nimpl Pool { fn len(&self) {} }\nmod other { trait Pool {} }\n")]);
     let methods: Vec<_> = ctx

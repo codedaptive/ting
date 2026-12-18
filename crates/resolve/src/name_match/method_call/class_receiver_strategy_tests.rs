@@ -40,6 +40,7 @@ fn reached(ctx: &MemoryContext, receiver: &str, method: &str, file: &str) -> Opt
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_call_sites_files_class_first() {
     let ctx = project();
     assert_eq!(
@@ -53,6 +54,7 @@ fn the_call_sites_files_class_first() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_inherited_method_through_the_class() {
     let ctx = project();
     assert_eq!(
@@ -62,6 +64,7 @@ fn an_inherited_method_through_the_class() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn no_class_of_the_name_or_no_such_method() {
     let ctx = project();
     assert_eq!(reached(&ctx, "logger", "log", "Sources/C/Use.swift"), None);

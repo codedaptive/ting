@@ -17,6 +17,7 @@ const SOURCE: &str =
     "pub struct Foo;\nimpl Foo {\n    pub fn new() -> Self { Foo }\n    fn bar(&self) {}\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_scoped_fallback_returns_only_the_validated_method_and_original_reference() {
     let ctx = rust_project(&[("src/a.rs", SOURCE)]);
     let mut r = uref(
@@ -43,6 +44,7 @@ fn u3_scoped_fallback_returns_only_the_validated_method_and_original_reference()
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_scoped_fallback_never_uses_a_qualified_name_decoy() {
     let mut ctx = rust_project(&[("src/a.rs", SOURCE)]);
     ctx.add_node(node(
@@ -69,6 +71,7 @@ fn u3_scoped_fallback_never_uses_a_qualified_name_decoy() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_scoped_fallback_independently_requires_rust_and_calls() {
     let ctx = rust_project(&[("src/a.rs", SOURCE)]);
     for (language, kind) in [

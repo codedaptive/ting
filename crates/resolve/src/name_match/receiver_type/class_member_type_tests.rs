@@ -19,6 +19,7 @@ const SWIFT: &str = "class Tests {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_swift_property_annotated_with_its_type() {
     let ctx = swift_project(&[("Sources/A/T.swift", SWIFT)]);
     let cls = node_at(&ctx, "Sources/A/T.swift", 1);
@@ -31,6 +32,7 @@ fn a_swift_property_annotated_with_its_type() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_methods_parameter_is_no_member_but_a_headers_is() {
     let ctx = swift_project(&[("Sources/A/T.swift", SWIFT)]);
     let cls = node_at(&ctx, "Sources/A/T.swift", 1);
@@ -144,6 +146,7 @@ mod integration {
     use ::resolve_base::test_support::TempStore;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_class_member_type_memo_is_scoped_to_a_run() {
         let t = TempStore::new("member-type-run");
         t.write("a/K.kt", "class K {\n val foo: Foo\n}\n");

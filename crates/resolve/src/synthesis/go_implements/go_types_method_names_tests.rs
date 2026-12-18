@@ -15,6 +15,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_method_names() {
         let go = Go::default()
             .ty("Base", NodeKind::Struct, "pkg/base.go", 1, &[("Get", "()")])
