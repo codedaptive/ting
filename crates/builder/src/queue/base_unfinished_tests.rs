@@ -4,11 +4,14 @@ use super::{JobKind, Lane, Runner};
 use crate::registry::{register_project, ProjectKind, RegisterOptions};
 
 #[test]
-fn a_layer_waits_for_a_seed_of_its_base_only_in_the_same_folder() {
+fn a_layer_waits_for_a_finished_base_in_its_own_folder() {
     let (dir, _, mut queue) = open_queue("base-seed");
     let layer = dir.join("layer");
     std::fs::create_dir(&layer).unwrap();
-    let base = dir.join("base").to_string_lossy().into_owned();
+    let root = dir.join("base");
+    std::fs::create_dir(&root).unwrap();
+    std::fs::write(root.join("lib.rs"), "pub fn base() {}\n").unwrap();
+    let base = root.to_string_lossy().into_owned();
     let opts = RegisterOptions {
         common_dir: Some("/repo".into()),
         base: Some(base.clone()),
@@ -20,12 +23,17 @@ fn a_layer_waits_for_a_seed_of_its_base_only_in_the_same_folder() {
     let runner = Runner { repo: "/repo".into(), lane: Lane::Overlay };
     let seed = queue.enqueue(JobKind::Seed, &base, None, &[]).unwrap();
     let blocked = queue.enqueue(JobKind::Open, layer, None, &[]).unwrap();
-    let other = queue.enqueue(JobKind::Open, layer, Some("alt"), &[]).unwrap();
-    assert_eq!(queue.lease(&runner).unwrap().id, other);
-    queue.complete(&other).unwrap();
+    queue.enqueue(JobKind::Open, layer, Some("alt"), &[]).unwrap();
     assert!(queue.lease(&runner).is_none());
     assert_eq!(queue.lease_next().unwrap().id, seed);
     assert!(queue.lease(&runner).is_none());
     queue.complete(&seed).unwrap();
+    assert!(queue.lease(&runner).is_none());
+    let store = ::store::Store::open_writer(&::store::location::database_path(&root)).unwrap();
+    ::index::index_repo(&root, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None)
+        .unwrap();
+    store.close().unwrap();
     assert_eq!(queue.lease(&runner).unwrap().id, blocked);
+    queue.complete(&blocked).unwrap();
+    assert!(queue.lease(&runner).is_none());
 }

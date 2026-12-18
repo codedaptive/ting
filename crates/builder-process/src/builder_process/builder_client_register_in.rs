@@ -1,19 +1,12 @@
-//! `BuilderClient::register_in`: register a root over a base through the builder, for the indexes in a folder.
+use std::path::Path;
 
 use super::client_rpc::client_rpc;
 use super::BuilderClient;
-use ::builder::registry::{ProjectKind, RegisteredProject};
+use ::builder::registry::{register_over_deferred, ProjectKind, RegisteredProject};
 use ::builder::BuilderRequest;
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
-    /// Registers `root` over `base` as a `kind` layer in the builder, working on the indexes in the folder `folder`
-    /// (None: the default folder; the root's and the base's alike, SPEC rule 39). The builder drops the index the
-    /// registration replaces (closing the root's hold first and opening it again afterwards only when the root has an
-    /// index and no layer yet), opens or rebuilds the root, and answers the record written. Waits with no timeout, as
-    /// `sync_result_in` does: the reply comes after the overlay's build. Fails with the builder's failure, its message
-    /// kept (the registry's reason for a refused registration); `Failed` when the reply carries no readable record, or
-    /// when the builder is down past the up wait, exits or is stopped first.
     pub fn register_in(
         &self,
         root: &str,
@@ -28,9 +21,21 @@ impl BuilderClient {
             kind,
             folder: folder.map(str::to_string),
         };
-        let record: RegisteredProject = client_rpc(&self.shared, request, None)?
-            .and_then(|result| serde_json::from_value(result).ok())
-            .ok_or_else(|| WatchSyncError::Failed("the index builder answered register without a record".into()))?;
+        let record: RegisteredProject = match client_rpc(&self.shared, request, None) {
+            Ok(answer) => answer
+                .and_then(|result| serde_json::from_value(result).ok())
+                .ok_or_else(|| WatchSyncError::Failed("the index builder answered register without a record".into()))?,
+            Err(error) if self.shared.lock().stopping => {
+                let state = self.shared.options.envs.iter().rev().find(|(name, _)| {
+                    name == "CCTING_STATE_DIR"
+                        || (cfg!(feature = "test-support") && name == "CCTING_BUILDER_PROCESS_TEST_STATE")
+                });
+                let (_, dir) = state.ok_or(error)?;
+                register_over_deferred(Path::new(dir), Path::new(root), base, kind, folder)
+                    .map_err(|e| WatchSyncError::Failed(e.to_string()))?
+            }
+            Err(error) => return Err(error),
+        };
         if kind == ProjectKind::Overlay {
             let key = super::client_key::client_key(&record.root, folder);
             let mut state = self.shared.lock();
