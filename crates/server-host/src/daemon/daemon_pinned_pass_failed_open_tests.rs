@@ -127,7 +127,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_a_finished_build_reopens_a_failed_pinned_root_once() {
+    fn zit_a_finished_build_reopens_a_failed_pinned_root_once_and_opens_it_again_after_a_close() {
         let (_tmp, root, builder, daemon) = fixture(false);
         daemon.pinned_pass();
         daemon.pinned_pass();
@@ -144,6 +144,12 @@ mod integration {
             assert_eq!(builder.ensures.load(Ordering::SeqCst), 2);
             assert!(daemon.engine.projects.roots().contains(&root));
         }
+
+        assert!(daemon.engine.projects.release(&root));
+        assert!(builder.freshness(&root).is_none());
+        daemon.pinned_pass();
+        assert_eq!(builder.ensures.load(Ordering::SeqCst), 3);
+        assert!(daemon.engine.projects.roots().contains(&root));
         daemon.stop();
     }
 
