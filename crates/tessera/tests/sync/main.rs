@@ -143,6 +143,7 @@ mod zit_layer_over_unbuilt_base;
 mod zit_layer_wait_does_not_hold_builder;
 mod zit_layer_waits_while_base_written;
 mod zit_old_format_index_rebuild;
+mod zit_old_format_layer_index_at_start;
 mod zit_old_format_overlay_rebuild;
 mod zit_overlay_build_requests;
 mod zit_overlay_holding_full_index;
