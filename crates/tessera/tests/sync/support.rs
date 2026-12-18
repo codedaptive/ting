@@ -8,6 +8,9 @@ use std::sync::mpsc::{self, Receiver};
 use std::sync::Once;
 use std::time::Duration;
 
+use ::index::overlay::catch_up_overlay;
+use ::index::{index_repo, IndexOptions, NoSearchSink};
+use ::repo_state::GitVcs;
 use ::shared::test_support::TempDir;
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use ::store::Store;
@@ -16,6 +19,45 @@ use ::watcher::FileWatcher;
 use ::watcher::WatchOptions;
 use ::watcher::WatchProbe;
 static GIT_ENV: Once = Once::new();
+
+pub fn options(vcs: &GitVcs) -> IndexOptions<'_> {
+    IndexOptions { indexed_at: Some(1_000), threads: 1, files_per_batch: 1, resolve: false, git: Some(vcs), ..IndexOptions::default() }
+}
+
+pub struct Fixture {
+    pub tree: TempTree,
+    pub folder: PathBuf,
+    pub base: Store,
+}
+
+impl Fixture {
+    pub fn new(name: &str, vcs: &GitVcs) -> Self {
+        let tree = temp_tree(name);
+        let root = tree.root.join("base");
+        write(&root, "inside/a.rs", "pub fn inside() {}\n");
+        write(&root, "outside/b.rs", "pub fn outside() {}\n");
+        write(&root, "outside/notes.xyz", "notes\n");
+        write(&root, "outside/tool.abap", "REPORT tool.\n");
+        write(&root, ".gitignore", "build/\n");
+        write(&root, "build/generated.rs", "pub fn ignored() {}\n");
+        git(&root, &["init", "-q"]);
+        git(&root, &["add", "."]);
+        git(&root, &["commit", "-q", "-m", "base"]);
+        let base = Store::open_writer(&tree.root.join("base.db")).unwrap();
+        assert!(index_repo(&root, &base, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+        let folder = tree.root.join("folder");
+        git(&tree.root, &["clone", "-q", root.to_str().unwrap(), folder.to_str().unwrap()]);
+        Self { tree, folder, base }
+    }
+
+    pub fn catch_up(&self, vcs: &GitVcs) -> Store {
+        let (layer, result) = catch_up_overlay(&self.tree.root.join("layer.db"),
+            Box::new(Store::open_reader(self.base.path()).unwrap()), vcs, &self.folder, false,
+            &options(vcs), &mut |_| {}, None).unwrap();
+        assert!(result.is_some_and(|r| r.success));
+        layer
+    }
+}
 
 /// A temp folder removed on drop.
 pub struct TempTree {
