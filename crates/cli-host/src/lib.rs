@@ -1,16 +1,10 @@
-//! Command-line server and builder startup, supervision, worktree hooks, the project registry command, install and
-//! uninstall, and the CLI forms of the grep, blast, suspects, orphans and Xiu tools (symbol,
-//! symbols-in, changed, references, reachable, orphaned-by, module-path, imports, inline-check and parse-check).
-
 pub mod tool_forms;
 pub mod builder_command;
 mod builder_queue_empty;
-mod catch_up_layers;
 pub mod daemon_command;
 pub mod install;
 mod install_liveness_watchdog;
 mod install_ppid_watchdog;
-mod layer_bases;
 mod parse_serve_args;
 pub mod prompt_hook_command;
 pub mod project_command;
@@ -23,6 +17,7 @@ mod serve_options;
 mod serve_through_server;
 mod serve_tty_text;
 mod server_stop_backstop;
+mod start_layer_catch_ups;
 mod stop_within;
 pub mod worktree_hook_command;
 pub use builder_command::builder_command;
@@ -42,8 +37,6 @@ pub use tool_forms::{changed_command, symbol_command, symbols_in_command};
 pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
 use builder_queue_empty::builder_queue_empty;
-use catch_up_layers::catch_up_layers;
-use layer_bases::layer_bases;
 use serve_builder::serve_builder;
 use serve_engine::serve_engine;
 use server_stop_backstop::SERVER_STOP_BACKSTOP;
@@ -52,15 +45,11 @@ mod builder_command_tests;
 #[cfg(test)]
 mod builder_queue_empty_tests;
 #[cfg(test)]
-mod catch_up_layers_tests;
-#[cfg(test)]
 mod daemon_command_tests;
 #[cfg(test)]
 mod install_liveness_watchdog_tests;
 #[cfg(test)]
 mod install_ppid_watchdog_tests;
-#[cfg(test)]
-mod layer_bases_tests;
 #[cfg(test)]
 mod parse_serve_args_tests;
 #[cfg(test)]
@@ -79,6 +68,8 @@ mod serve_options_tests;
 mod serve_through_server_tests;
 #[cfg(test)]
 mod serve_tty_text_tests;
+#[cfg(test)]
+mod start_layer_catch_ups_tests;
 #[cfg(test)]
 mod stop_within_tests;
 #[cfg(test)]

@@ -13,6 +13,7 @@ impl Engine {
             last_call: Arc::new(LastCall::new(wall_clock_ms())),
             savings_dir: None,
             builder: None,
+            ensures_started: Arc::default(),
             builder_guidance: Mutex::new(Default::default()),
         }
     }

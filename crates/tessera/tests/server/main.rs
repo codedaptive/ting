@@ -47,6 +47,8 @@ mod fixture;
 mod http_server;
 mod local_ipc_round_trip;
 mod machine_server;
+#[cfg(unix)]
+mod never_queue_open;
 mod orphans_cli;
 mod overlay_opener;
 mod prompt_hook_first_open;

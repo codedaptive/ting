@@ -21,6 +21,7 @@ mod unbuilt_directory;
 pub use builder_fresh_sync::BuilderFreshSync;
 pub use builder_on_demand::BuilderOnDemand;
 pub use project_builder::ProjectBuilder;
+pub use ::watch_sync::WatchSyncError;
 pub use project_ensure_outcome::ProjectEnsureOutcome;
 pub(crate) use sync_files_changed::sync_files_changed;
 pub use unbuilt_directory::UnbuiltDirectory;

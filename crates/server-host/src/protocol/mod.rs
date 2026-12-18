@@ -5,6 +5,8 @@ pub use log_call_step::log_call_step;
 mod log_call_step_tests;
 mod builder_write_answer;
 mod cli_root;
+#[cfg(test)]
+mod cli_root_tests;
 mod first_build_root;
 mod index_write_event_line;
 pub mod frame_awaits_reply;

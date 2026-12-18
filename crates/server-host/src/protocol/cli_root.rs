@@ -1,7 +1,7 @@
 use super::first_build_root::first_build_root;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
-use ::builder::registry::project_layer_of;
+use ::builder::registry::{project_layer_of, ProjectKind};
 use ::server_core::anchor::nearest_index_root_in;
 use ::server_core::projects::folder_key;
 use ::store::location::is_initialized_in;
@@ -27,6 +27,12 @@ impl CliRoot {
             if let Some(builder) = &engine.builder {
                 if ::store::Store::needs_rebuild(&::store::location::database_path_in(&root, folder)) {
                     let key = folder_key(&root, folder);
+                    if engine.state_dir.as_deref().and_then(|state| project_layer_of(state, &root))
+                        .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+                    {
+                        engine.ensure_start(&root, &root, key.as_deref());
+                        return Self::Building(root);
+                    }
                     if let ProjectEnsureOutcome::Building { root } = builder.ensure_in(&root, &root, key.as_deref()) {
                         return Self::Building(root);
                     }
@@ -38,10 +44,15 @@ impl CliRoot {
             return Self::Missing;
         };
         let mut candidates = start.ancestors().take(if exact { 1 } else { usize::MAX });
-        let Some(root) = candidates.find(|dir| project_layer_of(state, dir).is_some()) else {
+        let Some((root, kind)) = candidates.find_map(|dir| project_layer_of(state, dir).map(|r| (dir, r.kind))) else {
             return Self::Missing;
         };
-        match builder.ensure_in(root, root, folder_key(root, folder).as_deref()) {
+        let key = folder_key(root, folder);
+        if kind == ProjectKind::Overlay {
+            engine.ensure_start(root, root, key.as_deref());
+            return Self::Building(root.to_path_buf());
+        }
+        match builder.ensure_in(root, root, key.as_deref()) {
             ProjectEnsureOutcome::Building { root } | ProjectEnsureOutcome::Ready { root } => Self::Building(root),
             ProjectEnsureOutcome::None { .. } => Self::Missing,
         }

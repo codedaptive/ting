@@ -1,7 +1,7 @@
-//! The engine: what every session of one server shares, its tools, its open projects and its index builder.
-
 mod builder_guidance;
 mod engine;
+mod engine_ensure_start;
+mod engine_registered_overlay_open;
 mod engine_is_pinned_open;
 mod engine_new;
 mod engine_open_pinned;
@@ -15,6 +15,10 @@ pub mod shutdown_settles_measurement;
 mod engine_is_pinned_open_tests;
 #[cfg(test)]
 mod engine_new_tests;
+#[cfg(test)]
+pub(crate) mod engine_ensure_start_tests;
+#[cfg(test)]
+pub(crate) mod engine_registered_overlay_open_tests;
 #[cfg(test)]
 mod engine_open_pinned_tests;
 #[cfg(test)]

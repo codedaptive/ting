@@ -5,10 +5,9 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
-use std::time::Duration;
 
 impl ProjectBuilder for BuilderOnDemand {
     /// `ensure_in` in the server's own folder.
@@ -136,16 +135,6 @@ impl ProjectBuilder for BuilderOnDemand {
     /// waits for its answer, with no timeout (`BuilderClient::remove_index_in`). After `stop`, answers `None`.
     fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.remove_index_in(&root.to_string_lossy(), folder))
-    }
-
-    /// Starts the client if needed, then asks the builder to catch the held layer `root` up and waits for its
-    /// outcome up to `timeout` (`BuilderClient::catch_up_layer`). After `stop`, answers `None`.
-    fn catch_up_layer(
-        &self,
-        root: &Path,
-        timeout: Duration,
-    ) -> Option<Result<CatchUpOutcome, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.catch_up_layer(&root.to_string_lossy(), timeout))
     }
 
     /// `freshness_in` in the server's own folder.
