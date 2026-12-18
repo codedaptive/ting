@@ -3,7 +3,9 @@ use std::time::Duration;
 
 use super::close_released_store::close_released_store;
 use super::hold_key::HoldKey;
+use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use super::stop_watch::stop_watch;
 use crate::folder::release_writer_lock_in;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -45,11 +47,21 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
     if owner && free_writer {
         release_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), WRITER_LOCK_FILE);
     }
-    let mut state = shared.lock();
-    if state.hold_mut(key, generation).is_some() {
-        state.holds.remove(key);
-    }
-    drop(state);
+    let result = finish_release(&mut shared.lock(), key, generation);
     shared.notify();
+    if let Err(error) = result {
+        shared.log(&format!("could not queue the open of {}: {error}", key.root));
+    }
     closed
+}
+
+fn finish_release(state: &mut ServiceState, key: &HoldKey, generation: u64) -> Result<(), String> {
+    if state.hold_mut(key, generation).is_none() {
+        return Ok(());
+    }
+    state.holds.remove(key);
+    if !state.stopping && state.layer_builds_owed.remove(key) {
+        queue_open(state, key)?;
+    }
+    Ok(())
 }

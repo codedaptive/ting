@@ -64,7 +64,7 @@ mod integration {
             if !fails {
                 index(&target);
             }
-            let job = state.queue.lease(crate::Runner::Second).expect("queued seed");
+            let job = state.queue.lease_next().expect("queued seed");
             assert_eq!(job.id, id);
             state.building.remove(&default_key(&key));
             let job_outcome = if fails {

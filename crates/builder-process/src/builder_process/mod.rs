@@ -4,6 +4,7 @@ mod build_event;
 mod builder_client;
 mod builder_client_catch_up_layer;
 mod builder_client_catch_up_layer_in;
+mod builder_client_catch_up_start_in;
 mod builder_client_caught_up;
 mod builder_client_caught_up_in;
 mod builder_client_clean_up_queue;
@@ -12,6 +13,9 @@ mod builder_client_ensure;
 mod builder_client_ensure_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
+mod builder_client_layer_state_in;
+#[cfg(test)]
+mod builder_client_layer_state_in_tests;
 mod builder_client_freshness;
 mod builder_client_freshness_in;
 mod builder_client_index;
@@ -52,6 +56,13 @@ mod client_shared;
 mod client_state;
 mod ensure_with;
 mod exit_grace;
+mod exit_idle;
+mod idle_exit;
+#[cfg(test)]
+mod idle_exit_tests;
+mod idle_remaining;
+#[cfg(test)]
+mod idle_remaining_tests;
 mod job_log_file;
 mod layer_readiness;
 mod install_stop_signals;
@@ -90,6 +101,8 @@ mod builder_client_test_support;
 mod apply_message_tests;
 #[cfg(test)]
 mod builder_client_catch_up_layer_in_tests;
+#[cfg(test)]
+mod builder_client_catch_up_start_in_tests;
 #[cfg(test)]
 mod builder_client_caught_up_tests;
 #[cfg(test)]

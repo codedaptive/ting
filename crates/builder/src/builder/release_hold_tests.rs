@@ -9,10 +9,36 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 
 mod integration {
     use super::*;
+    use super::super::builder_test_support::idle_shared;
+    use super::super::hold::Hold;
+    use super::super::hold_phase::HoldPhase;
+
+    #[test]
+    fn release_queues_an_owed_layer_once() {
+        for (name, waiting) in [("release-owed", false), ("release-queued", true)] {
+            let (shared, _recorded) = idle_shared(name);
+            let key = default_key("/r");
+            {
+                let mut state = shared.lock();
+                state.holds.insert(key.clone(), Hold::opening(0));
+                state.layer_builds_owed.insert(key.clone());
+                if waiting {
+                    state.queue.enqueue(crate::JobKind::Open, &key.root, None, &[]).unwrap();
+                }
+            }
+            assert!(release_hold(&shared, &key, true));
+            let state = shared.lock();
+            assert!(!state.layer_builds_owed.contains(&key));
+            assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
+            assert_eq!(state.holds[&key].generation, 1);
+            let jobs = state.queue.state().waiting;
+            assert_eq!(jobs.len(), 1);
+            assert_eq!(jobs[0].kind, crate::JobKind::Open);
+        }
+    }
 
     #[test]
     fn rit_a_release_keeps_or_frees_writer_pid_as_asked_and_drops_the_hold() {
-        // (free_writer, the writer.pid pid after the release)
         for (free_writer, writer) in [(false, Some(std::process::id())), (true, None)] {
             let root = indexed_repo(&format!("release-hold-repo-{free_writer}"));
             let (service, _) = service(&format!("release-hold-{free_writer}"));

@@ -67,9 +67,9 @@ fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_w
     let done = first.enqueue(JobKind::Sync, "/done", None, &[]).unwrap();
     let running = first.enqueue(JobKind::ColdBuild, "/running", None, &[]).unwrap();
     let waiting = first.enqueue(JobKind::ColdBuild, "/waiting", None, &[]).unwrap();
-    assert_eq!(first.lease(crate::Runner::Second).unwrap().id, done);
+    assert_eq!(first.lease_next().unwrap().id, done);
     first.complete(&done).unwrap();
-    assert_eq!(first.lease(crate::Runner::Main).unwrap().id, running);
+    assert_eq!(first.lease_next().unwrap().id, running);
     drop(first);
 
     let mut second = BuilderQueue::open(&dir, TestClock::at(clock.now_ms())).unwrap();
@@ -78,7 +78,7 @@ fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_w
     let ids: Vec<String> = second.state().waiting.into_iter().map(|job| job.id).collect();
     assert_eq!(ids, [running.clone(), waiting.clone()], "both wait again, in the order written");
     let mut ran = Vec::new();
-    while let Some(job) = second.lease(crate::Runner::Main) {
+    while let Some(job) = second.lease_next() {
         second.complete(&job.id).unwrap();
         ran.push(job.id);
     }

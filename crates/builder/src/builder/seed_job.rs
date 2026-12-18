@@ -1,22 +1,14 @@
-use super::seed_job_with::seed_job_with;
+use std::path::Path;
+
+use super::hold_key::HoldKey;
+use super::seed_now::seed_now;
 use super::service_shared::ServiceShared;
-use crate::registry::register_project_with;
-use crate::seed::{discard_replaced_index, seed_from_sibling};
 use crate::QueuedJob;
-use ::repo_state::git_common_dir;
-use ::shared::git::default_vcs;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), WatchSyncError> {
-    let folder = job.folder.as_deref();
-    seed_job_with(
-        shared,
-        job,
-        |source, target, store| seed_from_sibling(target, source, store, folder),
-        |target, options| {
-            let discard = |root: &std::path::Path| discard_replaced_index(root, folder);
-            register_project_with(&shared.options.state_dir, target, options, &discard).map(|_| ())
-        },
-        |target| git_common_dir(&default_vcs(), target),
-    )
+    let outcome = seed_now(shared, job);
+    shared.lock().building.remove(&HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
+    shared.notify();
+    outcome
 }

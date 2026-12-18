@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::builder_test_support::{default_key, idle_shared};
 use super::queue_empty::queue_empty;
 use crate::{JobKind, MAINTENANCE_ROOT};
@@ -21,7 +22,7 @@ mod integration {
                 "running" | "waiting" => {
                     state.queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
                     if name == "running" {
-                        state.queue.lease(crate::Runner::Second).unwrap();
+                        state.queue.lease_next().unwrap();
                     }
                 }
                 "unclaimed" => {

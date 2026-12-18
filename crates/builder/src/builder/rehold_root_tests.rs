@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::builder_test_support::{indexed_repo, service};
+use super::builder_test_support::indexed_repo;
 use super::caught_up::caught_up;
 use super::close_held_root::close_held_root;
 use super::hold_phase::HoldPhase;
@@ -30,9 +30,14 @@ mod integration {
     use ::store::{location::database_path, Store};
 
     fn close_index(shared: &Arc<ServiceShared>, root: &Path) {
+        hold_then_close(shared, root);
+        discard_index_files(root, None).unwrap();
+    }
+
+    fn hold_then_close(shared: &Arc<ServiceShared>, root: &Path) {
         assert_eq!(hold_root(shared, root, None), HoldResult::Opening);
         for _ in 0..2 {
-            let job = shared.lock().queue.lease(crate::Runner::Second).unwrap();
+            let job = shared.lock().queue.lease_next().unwrap();
             let outcome = run_job(shared, &job);
             assert!(outcome.is_ok());
             assert!(finish_job(&mut shared.lock(), &job, outcome).is_empty());
@@ -40,7 +45,6 @@ mod integration {
         assert_eq!(hold_root(shared, root, None), HoldResult::Held);
         caught_up(shared, &root.to_string_lossy(), None);
         assert_eq!(close_held_root(shared, root, None), Ok(()));
-        discard_index_files(root, None).unwrap();
     }
 
     #[test]
@@ -196,18 +200,16 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_closed_index_root_is_held_again_and_its_rebuild_lock_freed() {
+    fn rit_a_closed_index_root_is_queued_again_and_its_rebuild_lock_freed() {
         let root = indexed_repo("rehold-root-repo");
-        let (service, _) = service("rehold-root");
-        let key = root.to_string_lossy().into_owned();
-        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
-        caught_up(&service.shared, &key, None);
-        assert_eq!(close_held_root(&service.shared, &root, None), Ok(()));
-        rehold_root(&service.shared, &root, None);
-        let state = service.shared.lock();
-        let hold = &state.holds[&default_key(&key)];
-        assert_eq!((&hold.phase, hold.owner), (&HoldPhase::Held, true));
-        assert!(!state.building.contains(&default_key(&key)));
+        let (shared, _) = idle_shared_with("rehold-root", |options| options.timing.open_wait = Duration::ZERO);
+        let key = default_key(root.to_string_lossy());
+        hold_then_close(&shared, &root);
+        rehold_root(&shared, &root, None);
+        let state = shared.lock();
+        assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
+        assert!(state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root));
+        assert!(!state.building.contains(&key));
         drop(state);
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));

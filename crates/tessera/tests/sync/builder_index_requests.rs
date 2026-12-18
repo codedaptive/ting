@@ -4,7 +4,6 @@
 use std::path::Path;
 use std::process::{Child, Command};
 use std::sync::{mpsc, Arc, Mutex};
-use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
@@ -15,7 +14,7 @@ use ::store::location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
 use ::store::{location::database_path, Store};
 use ::watch_sync::WatchSyncError;
 
-use crate::builder_process_support::{big_cold_build_fixture, client_options, index, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{client_options, index, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::builder_service_support::{options, JobLines};
 use crate::support::{temp_tree, write};
 use crate::test_client::TestClient;
@@ -54,60 +53,6 @@ fn zit_init_builds_a_new_root_and_answers_when_done() {
 }
 
 #[test]
-fn zit_a_small_root_init_finishes_while_a_large_cold_build_runs() {
-    let tree = temp_tree("builder-init-two-runners");
-    let large = tree.root.join("large");
-    let small = tree.root.join("small");
-    big_cold_build_fixture(&large);
-    write(&small, "src/a.rs", "pub fn a() {}\n");
-    let large = std::fs::canonicalize(large).unwrap().to_string_lossy().into_owned();
-    let small = std::fs::canonicalize(small).unwrap().to_string_lossy().into_owned();
-    let (send, messages) = mpsc::channel();
-    let jobs = Arc::new(JobLines::default());
-    let mut opts = options(&tree.root.join("state"), send, jobs.clone());
-    let (began, entered) = mpsc::channel();
-    let (release, released) = mpsc::channel::<()>();
-    let (began, released, held) = (Mutex::new(began), Mutex::new(released), AtomicBool::new(false));
-    let forward = opts.job_log.clone();
-    let start = format!(" job start cold-build {large}");
-    opts.job_log = Arc::new(move |line: &str| {
-        forward(line);
-        if line.ends_with(&start) && !held.swap(true, Ordering::SeqCst) {
-            let _ = began.lock().unwrap().send(());
-            let _ = released.lock().unwrap().recv_timeout(LIMIT);
-        }
-    });
-    let service = ::builder::BuilderService::start(opts).unwrap();
-    std::thread::scope(|scope| {
-        let large_root = large.clone();
-        let service_ref = &service;
-        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Init { id: 1, root: large_root, folder: None }));
-        entered.recv_timeout(LIMIT).expect("large cold build starts");
-        let small_root = small.clone();
-        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Init { id: 2, root: small_root, folder: None }));
-        let small_reply = loop {
-            let line = messages.recv_timeout(LIMIT).expect("small init reply");
-            let value: serde_json::Value = serde_json::from_str(&line).unwrap();
-            if value["id"] == 2 { break value; }
-        };
-        assert_eq!(small_reply["ok"], true);
-        let answer: InitAnswer = serde_json::from_value(small_reply["result"].clone()).unwrap();
-        assert!(matches!(answer, InitAnswer::Built { build, .. } if build.success));
-        assert!(!jobs.all().iter().any(|line| line.contains(&format!(" job end cold-build {large}"))));
-        release.send(()).unwrap();
-        let large_reply = loop {
-            let line = messages.recv_timeout(LIMIT).expect("large init reply");
-            let value: serde_json::Value = serde_json::from_str(&line).unwrap();
-            if value["id"] == 1 { break value; }
-        };
-        assert_eq!(large_reply["ok"], true);
-        let answer: InitAnswer = serde_json::from_value(large_reply["result"].clone()).unwrap();
-        assert!(matches!(answer, InitAnswer::Built { build, .. } if build.success));
-    });
-    service.stop(LIMIT);
-}
-
-#[test]
 fn zit_init_makes_the_folder_and_its_gitignore() {
     let tree = temp_tree("builder-init-folder");
     let repo = tree.root.join("repo");
@@ -141,6 +86,65 @@ fn zit_init_on_an_initialized_root_answers_already_initialized() {
         Store::open_reader(&database_path(&repo)).unwrap().metadata("init_test_marker").unwrap().as_deref(),
         Some("preserved")
     );
+}
+
+#[test]
+fn zit_queued_init_answers_already_initialized_when_index_finishes_before_start() {
+    let tree = temp_tree("builder-init-queued-existing");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    crate::support::git(&repo, &["init", "-q"]);
+    crate::support::git(&repo, &["add", "."]);
+    crate::support::git(&repo, &["commit", "-q", "-m", "fixture"]);
+    crate::support::git(&repo, &["worktree", "add", "-q", "--detach", "../blocker"]);
+    let blocker = tree.root.join("blocker");
+    index(&repo);
+    let root = std::fs::canonicalize(&repo).unwrap().to_string_lossy().into_owned();
+    let blocker_root = std::fs::canonicalize(&blocker).unwrap().to_string_lossy().into_owned();
+    let fixture = tree.root.join("fixture");
+    write(&fixture, "src/a.rs", "pub fn a() {}\n");
+    index(&fixture);
+    let store = Store::open_writer(&database_path(&fixture)).unwrap();
+    store.set_metadata("init_test_marker", "preserved", 1).unwrap();
+    store.close().unwrap();
+    let (send, messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut opts = options(&tree.root.join("state"), send, jobs);
+    let (entered, started) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let released = Mutex::new(released);
+    let forward = opts.job_log.clone();
+    let start = format!(" job start seed {blocker_root}");
+    opts.job_log = Arc::new(move |line| {
+        forward(line);
+        if line.ends_with(&start) {
+            let _ = entered.send(());
+            let _ = released.lock().unwrap().recv_timeout(LIMIT);
+        }
+    });
+    let service = ::builder::BuilderService::start(opts).unwrap();
+    let answer = std::thread::scope(|scope| {
+        let service_ref = &service;
+        scope.spawn(move || service_ref.seed_worktree(Path::new(&blocker_root)));
+        started.recv_timeout(LIMIT).unwrap();
+        std::fs::remove_file(database_path(&repo)).unwrap();
+        let service_ref = &service;
+        let init_root = root.clone();
+        scope.spawn(move || service_ref.handle(::builder::BuilderRequest::Init { id: 1, root: init_root, folder: None }));
+        assert!(crate::builder_process_support::wait_until(|| service.queue_state().waiting.iter().any(|job| job.root == root && job.kind == ::builder::JobKind::ColdBuild)), "init did not queue: {:?}", service.queue_state());
+        std::fs::copy(database_path(&fixture), database_path(&repo)).unwrap();
+        release.send(()).unwrap();
+        loop {
+            let line = messages.recv_timeout(LIMIT).unwrap();
+            let value: serde_json::Value = serde_json::from_str(&line).unwrap();
+            if value["id"] == 1 { break value; }
+        }
+    });
+    service.stop(LIMIT);
+    assert_eq!(answer["ok"], true, "{answer}");
+    let answer: InitAnswer = serde_json::from_value(answer["result"].clone()).unwrap();
+    assert_eq!(answer, InitAnswer::AlreadyInitialized { root });
+    assert_eq!(Store::open_reader(&database_path(&repo)).unwrap().metadata("init_test_marker").unwrap().as_deref(), Some("preserved"));
 }
 
 #[test]

@@ -4,6 +4,29 @@ use crate::JobKind;
 
 mod integration {
     use super::*;
+    use super::super::builder_test_support::service_with;
+    use std::sync::{mpsc, Arc};
+
+    #[test]
+    fn a_panicking_start_log_retires_the_runner() {
+        let (started, heard) = mpsc::channel();
+        let (service, _) = service_with("panic-start-log", |options| {
+            options.job_log = Arc::new(move |line| {
+                if line.ends_with(" job start recover /panic") {
+                    started.send(()).unwrap();
+                    panic!("start log failed");
+                }
+            });
+        });
+        service.shared.lock().queue.enqueue(JobKind::Recover, "/panic", None, &[]).unwrap();
+        service.shared.notify();
+        heard.recv_timeout(LONG).unwrap();
+        service.stop(LONG);
+        let state = service.shared.lock();
+        assert!(state.live_runners.is_empty());
+        assert_eq!(state.runners_left, 0);
+        assert!(state.runner_done);
+    }
 
     #[test]
     fn each_job_is_logged_as_it_starts_and_ends_and_finished_in_the_queue() {

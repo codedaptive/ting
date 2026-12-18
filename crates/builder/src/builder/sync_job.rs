@@ -9,7 +9,7 @@ use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
 use super::service_shared::ServiceShared;
 use crate::folder::mark_writer_ready_in;
-use crate::registry::{project_layer_of, ProjectKind};
+use crate::registry::{drop_marker, project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
 use ::index::overlay::sync_base;
@@ -66,6 +66,9 @@ pub(super) fn sync_job(
     }
     let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
     let result = match layer {
+        Some(_) if drop_marker(&shared.options.state_dir, path).exists() => {
+            return Err(WatchSyncError::NotHeld(format!("{} is being replaced by an overlay", job.root)));
+        }
         Some(layer) => layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?
             .1
             .unwrap_or_else(nothing_synced),

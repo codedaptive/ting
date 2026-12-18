@@ -1,74 +1,77 @@
-//! `close_held_root`: hold a root, then close its index while keeping its locks, so its index can be dropped.
-
 use std::path::Path;
 
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
-use super::hold_result::HoldResult;
-use super::hold_root::hold_root;
 use super::rehold_root::rehold_root;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use crate::folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
+use crate::JobKind;
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
-/// The writer-lock mode of the `rebuild.pid` this call takes.
 const REGISTER_LOCK_MODE: &str = "register";
 
-/// Holds `root`'s index in `folder` (None: the default folder; every lock file, hold and index below is that
-/// folder's) (`hold_root`, asked again while it answers `Opening`, with no deadline, until the service stops), then
-/// closes its index with `writer.pid` kept: the hold must be this process's to write (`Held`, owner, not being
-/// released). Takes `rebuild.pid` (so no other process's reader opens the root), puts the root in `building` (so this
-/// builder's `ensure` answers `building` and no hold of it starts), and lets go of the hold without freeing
-/// `writer.pid` (`release_hold`). On `Ok` the root's index is closed in this builder, and `writer.pid` and
-/// `rebuild.pid` name this process; the caller drops the index and then builds it again (`index_root`) or calls `rehold_root`.
-///
-/// "the index of <root> is in use" (with a failed open's message after it) when the root is rebuilding, failed to
-/// open, is another process's to write, its hold went away, the service is stopping, or another process holds
-/// `rebuild.pid`: nothing is taken. When the index stays open elsewhere after the release, or `writer.pid` is no longer
-/// this process's (a `release` of the root came meanwhile), the index is never dropped: the root is held again
-/// (`rehold_root`) and the same error returned.
 pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> Result<(), String> {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
-    let in_use = |detail: &str| format!("the index of {} is in use{detail}", key.root);
-    let mut answer = hold_root(shared, root, folder);
-    while answer == HoldResult::Opening && !shared.lock().stopping {
-        answer = hold_root(shared, root, folder);
+    let in_use = || format!("the index of {} is in use", key.root);
+    let mut state = shared.changed.wait_while(shared.lock(), |state| opening_here(state, &key))
+        .unwrap_or_else(|e| e.into_inner());
+    let held = writer_held(&mut state, &key).ok_or_else(in_use)?;
+    if !take_locks(root, folder, held) {
+        return Err(in_use());
     }
-    if let HoldResult::Failed(message) = answer {
-        return Err(in_use(&format!(": {message}")));
-    }
-    if !own_hold(&shared.lock(), &key) {
-        return Err(in_use(""));
-    }
-    let rebuild = try_acquire_writer_lock_in(root, folder, REGISTER_LOCK_MODE, REBUILD_LOCK_FILE);
-    if !matches!(rebuild, Ok(WriterAcquire::Acquired { .. })) {
-        return Err(in_use(""));
-    }
-    {
-        let mut state = shared.lock();
-        if !own_hold(&state, &key) {
-            drop(state);
-            release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-            return Err(in_use(""));
-        }
-        state.building.insert(key.clone());
-    }
+    state.building.insert(key.clone());
+    drop(state);
     shared.notify();
+    if !held {
+        return Ok(());
+    }
     let writer_ours = || read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
     if !release_hold(shared, &key, false) || !writer_ours() {
         rehold_root(shared, root, folder);
-        return Err(in_use(""));
+        return Err(in_use());
     }
     Ok(())
 }
 
-/// Whether the hold of `key` is this process's to write and not being released, with the service not stopping.
-fn own_hold(state: &ServiceState, key: &HoldKey) -> bool {
+fn writer_held(state: &mut ServiceState, key: &HoldKey) -> Option<bool> {
+    if state.stopping || state.building.contains(key) {
+        return None;
+    }
+    match state.holds.get(key) {
+        None => Some(false),
+        Some(hold) if matches!(hold.phase, HoldPhase::Failed(_)) => {
+            state.holds.remove(key);
+            Some(false)
+        }
+        Some(hold) if hold.phase == HoldPhase::Held && hold.owner && !hold.closed => Some(true),
+        _ => None,
+    }
+}
+
+fn opening_here(state: &ServiceState, key: &HoldKey) -> bool {
     !state.stopping
-        && state.holds.get(key).is_some_and(|hold| hold.phase == HoldPhase::Held && hold.owner && !hold.closed)
+        && state.holds.get(key).is_some_and(|hold| hold.phase == HoldPhase::Opening)
+        && state.queue.state().running.iter().any(|job| {
+            job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
+        })
+}
+
+fn take_locks(root: &Path, folder: Option<&str>, held: bool) -> bool {
+    let acquire = |file| matches!(
+        try_acquire_writer_lock_in(root, folder, REGISTER_LOCK_MODE, file),
+        Ok(WriterAcquire::Acquired { .. })
+    );
+    if !acquire(REBUILD_LOCK_FILE) {
+        return false;
+    }
+    if held || acquire(WRITER_LOCK_FILE) {
+        return true;
+    }
+    release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+    false
 }

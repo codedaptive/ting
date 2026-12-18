@@ -1,20 +1,14 @@
-//! `cold_build_root`: the cold half of the fork's `seedOrBuild`, for a root with no sibling to seed from
-//! (`4fdda779 seed.ts:1095-1106`).
-
 use std::path::Path;
-use std::sync::MutexGuard;
 
 use super::admit_cold_build::admit_cold_build;
-use super::build_size_of::build_size_of;
 use super::cold_build_refusal::ColdBuildRefusal;
 use super::discard_abandoned_root::discard_abandoned_root;
 use super::hold_key::HoldKey;
 use super::refused_discard_outcome::refused_discard_outcome;
 use super::service_shared::ServiceShared;
-use super::service_state::ServiceState;
+use super::queue_cold_build::queue_cold_build;
 use super::{EnsureOutcome, UnbuiltDirectory};
 use crate::folder::is_rebuild_in_progress_in;
-use crate::BuildSize;
 use ::repo_state::git_worktree_root;
 use ::shared::git::default_vcs;
 
@@ -38,17 +32,16 @@ pub(super) fn cold_build_root(
     if plain && failed() {
         return refused(key, None, replace_abandoned, plain);
     }
-    let size = build_size_of(&default_vcs(), root);
     let state = shared.lock();
     if is_rebuild_in_progress_in(root, folder) {
         return EnsureOutcome::Building { root: key.root };
     }
     if !replace_abandoned {
-        return queue_cold_build(shared, state, key, plain, held, size);
+        return queue_cold_build(shared, state, key, plain, held);
     }
     drop(state);
     match discard_abandoned_root(shared, root, folder) {
-        Some(state) => queue_cold_build(shared, state, key, plain, held, size),
+        Some(state) => queue_cold_build(shared, state, key, plain, held),
         None => refused_discard_outcome(shared, root, key),
     }
 }
@@ -69,33 +62,5 @@ fn refused(key: HoldKey, refusal: Option<ColdBuildRefusal>, replace_abandoned: b
     EnsureOutcome::NoIndex {
         worktree: None,
         unbuilt: Some(UnbuiltDirectory { root: key, unsafe_reason: refusal.map(|refusal| refusal.reason) }),
-    }
-}
-
-fn queue_cold_build(
-    shared: &ServiceShared,
-    mut state: MutexGuard<'_, ServiceState>,
-    key: HoldKey,
-    plain: bool,
-    held: bool,
-    size: BuildSize,
-) -> EnsureOutcome {
-    if !held && state.building.contains(&key) {
-        return EnsureOutcome::Building { root: key.root };
-    }
-    match state.queue.enqueue_cold_build(&key.root, key.folder.as_deref(), size) {
-        Ok(_) => {
-            if plain {
-                state.plain_cold_builds.insert(key.clone());
-            }
-            state.building.insert(key.clone());
-            shared.notify();
-            EnsureOutcome::Building { root: key.root }
-        }
-        Err(e) => {
-            drop(state);
-            shared.log(&format!("could not queue the cold build of {}: {e}", key.root));
-            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
-        }
     }
 }

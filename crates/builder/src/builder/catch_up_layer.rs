@@ -1,34 +1,20 @@
-//! `catch_up_layer`: the `catchUpLayer` request, a bounded wait for a catch-up of a held root (Tessera's own: the
-//! fork at pin 4fdda779 has no such request).
-
 use std::path::Path;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
 
-use super::await_job_until::{await_job_until, DEADLINE_PASSED};
+use super::await_job_until::await_job_until;
+use super::await_registered_job::DEADLINE_PASSED;
 use super::hold_key::HoldKey;
+use super::queue_catch_up::queue_catch_up;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::sync_hold::SyncHold;
 use super::CatchUpOutcome;
-use crate::JobKind;
-use crate::QueuedJob;
 use ::watch_sync::WatchSyncError;
 
 /// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);
 
-/// Runs a catch-up of the held index of `root` in `folder` (a `CatchUp` job, which syncs without a refresh) and waits for it up to
-/// `timeout` (a timeout too large for the clock is no bound). A `CatchUp` of the root already waiting in the queue is
-/// joined instead of queueing another; a running one is not, since it may have read the tree before the caller's
-/// change. Answers `CaughtUp` when the job finished ok within the bound, and `TimedOut` when the bound passed with the
-/// job (or its retry) still queued, running or written unclaimed (it keeps going, so a later call answers) or with the hold still opening (the hold's
-/// own first catch-up follows its open). Another writer's lock met within the bound is the same case as any catch-up
-/// not finished within it: the queue retries the contended job under a new id, and the wait follows that retry,
-/// waiting, running or written and not yet claimed, to the same deadline. Fails with `NotHeld` when the builder does
-/// not hold the root (as `sync_root`); with `LockUnavailable` only for a root another process owns at the start; with
-/// `Failed` when the hold is released or the service stops while the job waits (contention included), when the queue
-/// wrote no retry of the contended job, or when the queue refuses the job; and with the job's own failure.
 pub(super) fn catch_up_layer(
     shared: &ServiceShared,
     root: &str,
@@ -56,13 +42,7 @@ pub(super) fn catch_up_layer(
             }
         }
     };
-    let id = match waiting_catch_up(&state, &key) {
-        Some(id) => id,
-        None => state
-            .queue
-            .enqueue(JobKind::CatchUp, &key.root, key.folder.as_deref(), &[])
-            .map_err(|e| WatchSyncError::Failed(e.to_string()))?,
-    };
+    let id = queue_catch_up(&mut state, &key)?;
     shared.notify();
     follow_catch_up(shared, state, root, &key, generation, id, deadline)
 }
@@ -92,16 +72,6 @@ fn follow_catch_up<'a>(
         }
         Err(e) => Err(e),
     }
-}
-
-/// The id of the `CatchUp` job of `key` (its root and folder) waiting in the queue, if there is one.
-fn waiting_catch_up(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    state.queue.find_waiting(|job| is_catch_up_of(job, key)).map(|job| job.id.clone())
-}
-
-/// Whether `job` is a `CatchUp` of `key`'s root and folder.
-fn is_catch_up_of(job: &QueuedJob, key: &HoldKey) -> bool {
-    job.kind == JobKind::CatchUp && job.root == key.root && job.folder == key.folder
 }
 
 /// The answer for a wait the hold's release or the service's stop ended: a contention recorded meanwhile is the stop

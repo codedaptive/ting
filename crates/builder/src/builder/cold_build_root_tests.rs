@@ -11,7 +11,7 @@ mod integration {
     use super::super::cold_build_root::cold_build_root;
     use super::super::root_key::root_key;
     use super::super::EnsureOutcome;
-    use crate::{BuildSize, JobKind};
+    use crate::JobKind;
     use ::repo_state::git::temp_dir;
     use ::store::location::database_path;
 
@@ -54,16 +54,15 @@ mod integration {
             let want = answer(key.clone());
             let got = cold_build_root(&shared, &root, default_key(&key), false, false);
             let state = shared.lock();
-            let cold_builds: Vec<_> = state
+            let cold_builds = state
                 .queue
                 .state()
                 .waiting
                 .iter()
                 .filter(|job| job.kind == JobKind::ColdBuild)
-                .map(|job| job.size)
-                .collect();
+                .count();
             let have = (got, cold_builds, state.building.contains(&default_key(&key)), database_path(&root).is_file());
-            let want = (want, vec![BuildSize::Small; usize::from(queued)], queued, had_index);
+            let want = (want, usize::from(queued), queued, had_index);
             if have != want {
                 failed.push(format!("{name}: expected (answer, cold builds, building, index) {want:?}, got {have:?}"));
             }

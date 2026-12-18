@@ -22,6 +22,17 @@ mod integration {
     use super::*;
 
     #[test]
+    fn teardown_joins_the_runner_that_ran_a_job() {
+        let (service, recorded) = service("stop-join-runner");
+        service.shared.lock().queue.enqueue(crate::JobKind::Recover, "/join", None, &[]).unwrap();
+        service.shared.notify();
+        assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 2));
+        service.stop(LONG);
+        assert_eq!(service.await_teardown(LONG), Some(2));
+        assert_eq!(service.shared.lock().runners_joined, 1);
+    }
+
+    #[test]
     fn rit_stop_releases_every_hold_and_refuses_what_comes_after() {
         let root = indexed_repo("service-stop-repo");
         let (service, _) = service("service-stop");
@@ -29,7 +40,7 @@ mod integration {
         hold_root(&service.shared, &root, None);
         caught_up(&service.shared, &key, None);
         service.stop(Duration::from_secs(5));
-        assert_eq!(service.await_teardown(LONG), Some(3), "the runners and the poller were joined");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the dispatcher and the poller were joined");
         assert!(service.shared.lock().holds.is_empty(), "teardown released every hold");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "teardown freed writer.pid");
 
@@ -86,7 +97,7 @@ mod integration {
         let recorded = recorded("service-stopped-new-root", LONG);
         let service = BuilderService::start(recorded.options.clone()).unwrap();
         service.stop(LONG);
-        assert_eq!(service.await_teardown(LONG), Some(3), "the idle runners and poller were joined");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the dispatcher and poller were joined");
         let before = service.queue_state();
         let outcome = ensure_root(&service.shared, &root.to_string_lossy(), None);
         let after = service.queue_state();

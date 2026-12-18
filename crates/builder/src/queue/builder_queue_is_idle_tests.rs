@@ -1,3 +1,4 @@
+// codechi:test zit
 use super::queue_test_support::open_queue;
 use super::JobKind;
 
@@ -10,7 +11,7 @@ mod integration {
         let fresh = queue.is_idle();
         let id = queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
         let waiting = queue.is_idle();
-        queue.lease(crate::Runner::Second).unwrap();
+        queue.lease_next().unwrap();
         let running = queue.is_idle();
         queue.complete(&id).unwrap();
         let completed = queue.is_idle();

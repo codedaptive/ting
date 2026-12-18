@@ -40,6 +40,13 @@ pub(super) fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
         also_roots: Vec::new(),
         attempt: 0,
         not_before_ms: 0,
-        size: crate::BuildSize::Large,
+    }
+}
+
+impl BuilderQueue {
+    pub(crate) fn lease_next(&mut self) -> Option<QueuedJob> {
+        let jobs = self.unclassified();
+        self.record_runners(super::classify_jobs(self.path.parent().unwrap(), jobs));
+        self.pending_runners(&Default::default()).iter().find_map(|runner| self.lease(runner))
     }
 }

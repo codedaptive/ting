@@ -1,10 +1,12 @@
 
+use std::ops::ControlFlow;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
 use super::build_outcome::build_outcome;
+use super::job_start::JobStart;
 use super::panic_message::panic_message;
 use super::progress_thinning::ProgressThinning;
 use super::push_build_progress::push_build_progress;
@@ -31,7 +33,7 @@ pub(super) fn run_cold_build<W, F>(
     folder: Option<&str>,
     wait: W,
     compose: F,
-) -> Result<(), WatchSyncError>
+) -> Result<Option<JobStart>, WatchSyncError>
 where
     W: FnOnce(),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
@@ -68,16 +70,19 @@ where
     };
     let mut acquired = false;
     let composed = AssertUnwindSafe(|| {
-        if ::store::Store::needs_rebuild(&db_path) {
-            if explicit.is_none() {
-                super::take_writer_in::take_writer_in(root, folder, "index")?;
-                acquired = true;
-            }
-            if let Some(result) = super::rebuild_old_index::rebuild_old_index(shared, root, folder, &db_path)? {
-                return Ok(Ok(result));
-            }
+        let rebuild = ::store::Store::needs_rebuild(&db_path);
+        if rebuild && explicit.is_none() {
+            super::take_writer_in::take_writer_in(root, folder, "index")?;
+            acquired = true;
         }
-        Ok::<_, WatchSyncError>(compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, None))
+        let built = match super::rebuild_old_index::rebuild_old_index(
+            shared, root, folder, rebuild.then_some(db_path.as_path()),
+        )? {
+            ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
+            ControlFlow::Continue(Some(result)) => Ok(result),
+            ControlFlow::Continue(None) => compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, None),
+        };
+        Ok::<_, WatchSyncError>(ControlFlow::Continue(built))
     });
     let outcome = catch_unwind(composed);
     if acquired {
@@ -85,7 +90,9 @@ where
     }
     release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
     let built = match outcome {
-        Ok(built) => built?,
+        Ok(Ok(ControlFlow::Break(next))) => return Ok(Some(JobStart::Handed(next))),
+        Ok(Ok(ControlFlow::Continue(built))) => built,
+        Ok(Err(error)) => return Err(error),
         Err(payload) => {
             return Err(WatchSyncError::Failed(format!(
                 "the cold build of {} panicked: {}",
@@ -112,5 +119,5 @@ where
             }
         }
     }
-    build_outcome(built.map_err(|error| error.error))
+    build_outcome(built.map_err(|error| error.error)).map(|()| None)
 }
