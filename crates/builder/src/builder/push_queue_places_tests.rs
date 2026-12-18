@@ -23,12 +23,12 @@ mod integration {
         push_queue_places(&shared);
         let mut state = shared.lock();
         assert_eq!(state.queue_places.len(), 1);
-        assert_eq!(state.queue_places[&last], 2);
+        assert_eq!(state.queue_places[&last], 1);
         state.queue.complete(&first).unwrap();
         state.queue.lease(crate::Runner::Main).unwrap();
         drop(state);
         push_queue_places(&shared);
         let queued = |request, jobs_ahead| BuilderToServer::Push(BuilderPush::Queued { request, jobs_ahead });
-        assert_eq!(recorded.sent.all(), [queued(7, 2), queued(9, 2), queued(7, 1), queued(9, 1)]);
+        assert_eq!(recorded.sent.all(), [queued(7, 1), queued(9, 1), queued(7, 0), queued(9, 0)]);
     }
 }

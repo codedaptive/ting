@@ -23,7 +23,7 @@ mod integration {
             ("/three", None, QueuePlace::NotQueued),
             ("/two", None, QueuePlace::NotQueued),
             ("/one", None, QueuePlace::Running),
-            ("/two", folder, QueuePlace::Queued { jobs_ahead: 1 }),
+            ("/two", folder, QueuePlace::Queued { jobs_ahead: 0 }),
         ] {
             assert_eq!(queue_place_of(&shared, root, folder), expected, "{root} {folder:?}");
         }

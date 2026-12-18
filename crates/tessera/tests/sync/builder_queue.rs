@@ -158,7 +158,7 @@ fn jobs_ahead_counts_only_the_waiting_jobs_runner() {
     let main_waiting = queue.enqueue(JobKind::ColdBuild, "/c", None, &[]).unwrap();
     let second_first = queue.enqueue(JobKind::Open, "/d", None, &[]).unwrap();
     let second_last = queue.enqueue(JobKind::WatchSync, "/e", None, &[]).unwrap();
-    for (id, expected) in [(&main_waiting, 1), (&second_first, 1), (&second_last, 2)] {
+    for (id, expected) in [(&main_waiting, 0), (&second_first, 0), (&second_last, 1)] {
         assert_eq!(queue.jobs_ahead(id), Some(expected), "{id}");
     }
 }

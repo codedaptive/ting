@@ -10,7 +10,7 @@ mod integration {
         assert_eq!(queue.jobs_ahead(&small), Some(1));
         queue.lease(Runner::Second).unwrap();
         assert_eq!(queue.jobs_ahead(&sync), None);
-        assert_eq!(queue.jobs_ahead(&small), Some(1));
+        assert_eq!(queue.jobs_ahead(&small), Some(0));
         queue.complete(&sync).unwrap();
         assert_eq!(queue.jobs_ahead(&small), Some(0));
     }

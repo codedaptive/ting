@@ -3,6 +3,6 @@ use super::BuilderQueue;
 
 impl BuilderQueue {
     pub fn jobs_ahead(&self, id: &str) -> Option<u32> {
-        jobs_ahead(&self.waiting, &self.running, id)
+        jobs_ahead(&self.waiting, id)
     }
 }

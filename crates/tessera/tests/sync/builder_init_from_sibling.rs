@@ -135,13 +135,13 @@ fn zit_queued_init_reports_place_before_answer() {
     let mut places = Vec::new();
     let answer = client.init_in_with_events(waiting, None, &mut |event| {
         if let BuildEvent::Queued { jobs_ahead } = event {
-            assert_eq!(*jobs_ahead, 1);
+            assert_eq!(*jobs_ahead, 0);
             places.push(*jobs_ahead);
-            assert_eq!(client.queue_place_in(waiting, None).unwrap(), QueuePlace::Queued { jobs_ahead: 1 });
+            assert_eq!(client.queue_place_in(waiting, None).unwrap(), QueuePlace::Queued { jobs_ahead: 0 });
         }
     }).unwrap();
     assert!(matches!(answer, InitAnswer::Built { build, schemaless_rebuilt: false } if build.success));
-    assert_eq!(places, [1]);
+    assert_eq!(places, [0]);
 }
 
 #[cfg(unix)]
