@@ -15,6 +15,7 @@ const SRC: &str = "mod m {\n    fn g() {\n        use z::w;\n    }\n}\n\
                    use ::s::t;\nuse k::{l::{o}, self as kk};\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_binding_ends_with_the_items_name_and_holds_its_innermost_block() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

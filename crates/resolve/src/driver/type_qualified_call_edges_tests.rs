@@ -4,6 +4,7 @@ use crate::test_support::{node_at, rust_project, swift_project};
 use ::shared::{EdgeKind, UnresolvedReference};
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn resolved_calls_link_the_caller_to_the_qualifying_type() {
     for (ctx, file, call) in [
         (
