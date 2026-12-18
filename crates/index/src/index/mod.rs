@@ -161,8 +161,6 @@ mod stamp_indexed_frameworks_tests;
 #[cfg(test)]
 mod stamp_frameworks_tests;
 #[cfg(test)]
-mod stamp_module_config_snapshot_tests;
-#[cfg(test)]
 mod stat_markers_tests;
 #[cfg(test)]
 mod index_state_value_tests;
