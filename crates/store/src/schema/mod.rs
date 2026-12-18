@@ -1,8 +1,3 @@
-//! The store's format: its tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`, the kit id its
-//! version is recorded under, that version, the `project_metadata` keys and values that mark a store file's
-//! layer kind and its pin, and the keys of an index's state: its write count, its incomplete mark, its copied-in
-//! mark and the version-control revision it records.
-
 mod base_content_revision_key;
 mod bulk_window_indexes;
 mod copied_in_key;
@@ -12,6 +7,7 @@ mod files_table;
 mod index_incomplete_key;
 mod index_layout_migration;
 mod indexed_at_commit_key;
+mod is_older_store_version;
 mod layer_kind_index;
 mod layer_kind_key;
 mod layer_kind_overlay;
@@ -41,6 +37,7 @@ pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
 pub use copied_in_key::COPIED_IN_KEY;
 pub use index_incomplete_key::INDEX_INCOMPLETE_KEY;
 pub use indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
+pub(crate) use is_older_store_version::is_older_store_version;
 pub use layer_kind_index::LAYER_KIND_INDEX;
 pub use layer_kind_key::LAYER_KIND_KEY;
 pub use layer_kind_overlay::LAYER_KIND_OVERLAY;
@@ -55,6 +52,8 @@ mod bulk_window_indexes_tests;
 mod edge_overrides_table_tests;
 #[cfg(test)]
 mod index_layout_migration_tests;
+#[cfg(test)]
+mod is_older_store_version_tests;
 #[cfg(test)]
 mod name_segment_vocab_table_tests;
 #[cfg(test)]
