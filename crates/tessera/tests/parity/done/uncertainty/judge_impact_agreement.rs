@@ -1,4 +1,7 @@
+use std::collections::HashMap;
+
 use serde_json::Value;
+use tool_support::queries_shared::DECLARED_INSTANCE_CONFIDENCE;
 
 use super::SuspectEdges;
 use crate::answer_json::answer_json;
@@ -8,14 +11,14 @@ const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:1
 const LOW_CONFIDENCE: f64 = 0.8;
 
 pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdges>) -> RuleVerdict {
-    let json = answer_json(text);
-    let definitions = json.as_ref().and_then(|j| j.get("definitions")).and_then(Value::as_array);
-    let failures: Vec<String> = match definitions {
+    let json = answer_json(text).unwrap_or_default();
+    let files = crate::scorecard::node_files(&json);
+    let failures: Vec<String> = match json.get("definitions").and_then(Value::as_array) {
         None => vec!["not an impact JSON object with a `definitions` array".into()],
         Some(definitions) => definitions
             .iter()
             .flat_map(|definition| definition.get("edges").and_then(Value::as_array).into_iter().flatten())
-            .filter_map(|edge| edge_failure(edge, suspects))
+            .filter_map(|edge| edge_failure(edge, suspects, &files))
             .collect(),
     };
     RuleVerdict {
@@ -32,35 +35,48 @@ pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdg
     }
 }
 
-fn requires_name_only(kind: &str, metadata: &Value) -> bool {
-    metadata["resolvedBy"] == "fuzzy" && !matches!(kind, "contains" | "exports")
+fn requires_name_only(edge: &Value, method: &str, files: &HashMap<&str, &str>) -> bool {
+    match (edge["kind"].as_str(), method) {
+        (Some("contains" | "exports"), _) => false,
+        (_, "fuzzy") | (Some("imports"), "exact-match") => true,
+        (_, "exact-match" | "function-ref") => {
+            let file = |key: &str| edge[key].as_str().and_then(|id| files.get(id));
+            !matches!((file("source"), file("target")), (Some(a), Some(b)) if a == b)
+        }
+        (_, "instance-method") => match &edge["metadata"]["confidence"] {
+            Value::Bool(false) => true,
+            value => value.as_f64().unwrap_or(1.0) < DECLARED_INSTANCE_CONFIDENCE,
+        },
+        _ => false,
+    }
 }
 
-fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>) -> Option<String> {
+fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>, files: &HashMap<&str, &str>) -> Option<String> {
     let field = |key: &str| edge.get(key).and_then(Value::as_str).unwrap_or("?");
-    let named = format!("edge {} → {} ({})", field("source"), field("target"), field("kind"));
-    let metadata = edge.get("metadata");
-    let recorded = metadata.and_then(|m| m.get("confidence")).and_then(Value::as_f64).unwrap_or(1.0);
+    let kind = field("kind");
+    let named = format!("edge {} → {} ({kind})", field("source"), field("target"));
+    let method = edge["metadata"]["resolvedBy"].as_str().unwrap_or_default();
+    let recorded = edge["metadata"]["confidence"].as_f64().unwrap_or(1.0);
     let marked = edge.get("nameOnly").is_some();
     let name_only = edge.get("nameOnly") == Some(&Value::Bool(true));
-    let listed = suspects.map(|s| s.ids.contains(&(field("source").to_string(), field("target").to_string())));
+    let listed = suspects
+        .filter(|_| matches!(kind, "calls" | "references"))
+        .map(|s| s.ids.contains(&(field("source").to_string(), field("target").to_string())));
     if listed == Some(true) && !marked {
         return Some(format!("{named}: suspects lists it, but it carries no mark"));
     }
-    if metadata.is_some_and(|m| requires_name_only(field("kind"), m)) && !name_only {
-        return Some(format!("{named}: bound `fuzzy`, but not `nameOnly`"));
-    }
-    if recorded < LOW_CONFIDENCE && !marked {
-        return Some(format!("{named}: confidence {recorded} is below 0.8, but it carries no mark"));
+    if !name_only && requires_name_only(edge, method, files) {
+        return Some(format!("{named}: bound `{method}`, but not `nameOnly`"));
     }
     if !marked {
-        return None;
+        return (recorded < LOW_CONFIDENCE)
+            .then(|| format!("{named}: confidence {recorded} is below 0.8, but it carries no mark"));
     }
     if edge.get("confidence").and_then(Value::as_f64) != Some(recorded) {
         return Some(format!("{named}: its `confidence` is not its recorded {recorded}"));
     }
     if name_only {
-        return name_only_failure(field("kind"), &named, listed);
+        return name_only_failure(kind, &named, listed);
     }
     (recorded >= LOW_CONFIDENCE).then(|| format!("{named}: marked, but neither name-only nor below 0.8"))
 }
