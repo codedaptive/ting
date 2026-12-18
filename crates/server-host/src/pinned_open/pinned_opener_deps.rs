@@ -4,12 +4,6 @@ use std::path::{Path, PathBuf};
 
 /// What the opener needs from the engine's open path, and where it logs.
 pub trait PinnedOpenerDeps: Send + Sync {
-    /// True when `root` is open AND held: the engine has it open and the builder reports a hold on it. Open alone
-    /// is not enough: if the first `ensure` answered none (the builder not up in time, an IPC failure) the engine
-    /// still opens the root read-only while the builder records no hold, so the root would be open but never
-    /// watched or synced. A root that is not both gets `open` again, which re-asks the builder. The builder's
-    /// report is its last push, so between a successful ensure and the first push it can be missing: the cost is
-    /// one more idempotent ensure on the next pass.
     fn is_open(&self, root: &Path) -> bool;
     /// Opens `root` the way a tool call that names it would, with no call; Err carries the reason it could not.
     fn open(&self, root: &Path) -> Result<(), String>;
