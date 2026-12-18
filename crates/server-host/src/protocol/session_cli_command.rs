@@ -9,7 +9,7 @@ use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_note::building_note;
-use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
+use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -33,23 +33,28 @@ impl Session {
             let message = format!("Unknown CLI command: {}", request.command);
             return Err((ErrorCode::InvalidParams, message, None));
         };
-        let picked = if command.picks_its_own_index() {
-            command.own_index_root(&request)
+        let own = command.picks_its_own_index();
+        let no_wait = !own && command.answers_without_builder();
+        let (picked, layer_state) = if own {
+            (command.own_index_root(&request), None)
         } else {
-            match CliRoot::pick(&self.engine, &request.start, request.start_is_root, request.folder.as_deref()) {
-                CliRoot::Ready(root) => Some(root),
+            let (picked, state) = pick_root(&self.engine, &request, no_wait);
+            match picked {
+                CliRoot::Ready(root) => (Some(root), state),
                 CliRoot::Building(root) => return first_build_answer(&root),
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
         };
         let key = folder_key(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
         let index_root = match picked {
-            Some(root) => held_root(&self.engine, root, key.as_deref()),
+            Some(root) if !no_wait => held_root(&self.engine, root, key.as_deref()),
+            Some(root) => root,
             None => request.start.clone(),
         };
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
         let call = CliCommandCall {
             request: &request,
+            layer_state,
             rebuild_in_progress: rebuild_over_finished_index(&index_root, request.folder.as_deref()),
             index_root,
             projects: self.engine.projects.clone(),
@@ -63,6 +68,24 @@ impl Session {
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
+    }
+}
+
+fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (CliRoot, Option<LayerState>) {
+    let folder = request.folder.as_deref();
+    if !no_wait {
+        return (CliRoot::pick(engine, &request.start, request.start_is_root, folder), None);
+    }
+    let picked = CliRoot::pick_without_builder(engine, &request.start, request.start_is_root, folder);
+    let root = match &picked {
+        CliRoot::Ready(root) | CliRoot::Building(root) => root,
+        CliRoot::Missing => return (CliRoot::Missing, None),
+    };
+    let key = folder_key(root, folder);
+    let state = engine.builder.as_deref().and_then(|b| b.layer_state_in(root, key.as_deref()));
+    match picked {
+        CliRoot::Building(root) if matches!(state, Some(LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
+        other => (other, state),
     }
 }
 

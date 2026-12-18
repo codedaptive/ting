@@ -86,6 +86,111 @@ fn reply(session: &Session, params: Value) -> Value {
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
+mod without_builder {
+    use super::*;
+    use ::builder::registry::{register_project, ProjectKind, RegisterOptions, RegisteredProject};
+    use ::builder::{BuildAnswer, BuilderFreshness, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+    use ::server_core::protocol::LayerState;
+    use ::watch_sync::WatchSyncError;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    type Reply<T> = Option<Result<T, WatchSyncError>>;
+
+    struct Blocked {
+        state: Option<LayerState>,
+        calls: AtomicUsize,
+        gate: Mutex<mpsc::Receiver<()>>,
+    }
+
+    impl Blocked {
+        fn wait<T>(&self) -> T {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            let _ = self.gate.lock().unwrap().recv();
+            panic!("unexpected builder call")
+        }
+    }
+
+    impl ProjectBuilder for Blocked {
+        fn layer_state_in(&self, _: &Path, _: Option<&str>) -> Option<LayerState> {
+            self.state.clone()
+        }
+        fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { self.wait() }
+        fn ensure_in(&self, _: &Path, _: &Path, _: Option<&str>) -> ProjectEnsureOutcome { self.wait() }
+        fn freshness(&self, _: &Path) -> Option<BuilderFreshness> { self.wait() }
+        fn freshness_in(&self, _: &Path, _: Option<&str>) -> Option<BuilderFreshness> { self.wait() }
+        fn sync(&self, _: &Path) -> Reply<Option<SyncAnswer>> { self.wait() }
+        fn sync_in(&self, _: &Path, _: Option<&str>) -> Reply<Option<SyncAnswer>> { self.wait() }
+        fn sync_paths(&self, _: &Path, _: &[String]) -> Reply<PathsSync> { self.wait() }
+        fn sync_paths_in(&self, _: &Path, _: &[String], _: Option<&str>) -> Reply<PathsSync> { self.wait() }
+        fn seed(&self, _: &Path) -> Option<SeedOutcome> { self.wait() }
+        fn seed_in(&self, _: &Path, _: Option<&str>) -> Option<SeedOutcome> { self.wait() }
+        fn register(&self, _: &Path, _: &str, _: ProjectKind) -> Reply<RegisteredProject> { self.wait() }
+        fn init(&self, _: &Path, _: Option<&str>) -> Reply<InitAnswer> { self.wait() }
+        fn index(&self, _: &Path, _: Option<&str>, _: bool) -> Reply<BuildAnswer> { self.wait() }
+        fn remove_index(&self, _: &Path, _: Option<&str>) -> Reply<bool> { self.wait() }
+        fn catch_up_start(&self, _: &Path, _: Option<&str>) -> Reply<()> { self.wait() }
+        fn release(&self, _: &Path) { self.wait() }
+        fn release_in(&self, _: &Path, _: Option<&str>) { self.wait() }
+        fn stop(&self) { self.wait() }
+    }
+
+    struct Probe;
+
+    impl CliCommand for Probe {
+        fn answers_without_builder(&self) -> bool { true }
+
+        fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
+            CliCommandAnswer {
+                stdout: format!("{} {:?}", call.index_root.display(), call.layer_state),
+                stderr: String::new(),
+                exit_code: 0,
+            }
+        }
+    }
+
+    #[test]
+    fn zut_status_skips_builder_jobs_and_reports_failed_first_builds() {
+        let index = TempDir::new("status-index");
+        marker(&index.path);
+        let layer = TempDir::new("status-layer");
+        let registry_dir = TempDir::new("status-registry");
+        let options = RegisterOptions {
+            base: Some(index.path.display().to_string()),
+            kind: Some(ProjectKind::Overlay),
+            ..Default::default()
+        };
+        register_project(&registry_dir.path, &layer.path, &options).unwrap();
+        let failed = Some(LayerState::Failed { message: "boom".into() });
+        for (root, state, expected) in [
+            (&index.path, None, Some("None")),
+            (&index.path, failed.clone(), Some("Some(Failed { message: \"boom\" })")),
+            (&layer.path, Some(LayerState::Queued), None),
+            (&layer.path, failed, Some("Some(Failed { message: \"boom\" })")),
+        ] {
+            let (_keep, gate) = mpsc::channel();
+            let builder = Arc::new(Blocked { state, calls: AtomicUsize::new(0), gate: Mutex::new(gate) });
+            let hook = builder.clone();
+            let projects = OpenProjects::new(open_fake_project(), None).with_open_hook(Arc::new(move |_| hook.wait()));
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("status", Box::new(Probe));
+            let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
+            engine.state_dir = Some(registry_dir.path.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"command":"status", "args":[], "start":root, "launchDir":root, "startIsRoot":true});
+            let (tx, rx) = mpsc::channel();
+            std::thread::spawn(move || tx.send(session.cli_command(Some(&params))).unwrap());
+            let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
+            assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
+            let stdout = match expected {
+                Some(word) => format!("{} {word}", root.display()),
+                None => format!("{}\n", super::super::session_builder_support_tests::building_text(root)),
+            };
+            assert_eq!(result["stdout"], stdout);
+        }
+    }
+}
+
 mod integration {
     use super::*;
 

@@ -29,6 +29,7 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         request: &request,
         index_root: PathBuf::from("/r"),
         projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
+        layer_state: None,
         rebuild_in_progress: false,
         fresh_sync: None,
         savings: None,

@@ -5,6 +5,9 @@
 
 pub mod building_note;
 mod cli_command;
+mod layer_state;
+#[cfg(test)]
+mod cli_command_tests;
 mod cli_command_answer;
 mod cli_command_call;
 mod cli_command_request;
@@ -46,6 +49,7 @@ mod tool_registry_set_cli_index_gate;
 mod tool_result;
 mod tool_result_text;
 pub use cli_command::CliCommand;
+pub use layer_state::LayerState;
 pub use cli_command_answer::CliCommandAnswer;
 pub use cli_command_call::CliCommandCall;
 pub use cli_command_request::CliCommandRequest;

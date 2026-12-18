@@ -39,6 +39,13 @@ mod integration {
     }
 
     fn answer_in(root: &Path, args: &[&str], folder: Option<&str>) -> CliCommandAnswer {
+        answer_with_state(root, args, folder, None)
+    }
+
+    use server_core::protocol::LayerState;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    fn answer_with_state(root: &Path, args: &[&str], folder: Option<&str>, layer_state: Option<LayerState>) -> CliCommandAnswer {
         let request = CliCommandRequest {
             command: "status".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
@@ -50,10 +57,51 @@ mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
-            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
-        )));
-        StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, rebuild_in_progress: false, fresh_sync: None, savings: None })
+        let hooks = Arc::new(AtomicUsize::new(0));
+        let recorded = hooks.clone();
+        let projects = OpenProjects::new(Arc::new(open_indexed_project), None)
+            .with_opener_in(Arc::new(|root, name| open_indexed_project_in(root, Some(name))))
+            .with_open_hook(Arc::new(move |_| { recorded.fetch_add(1, Ordering::SeqCst); }));
+        let answer = StatusCliCommand.answer(&CliCommandCall {
+            request: &request,
+            index_root: root.to_path_buf(),
+            projects: Arc::new(projects),
+            layer_state,
+            rebuild_in_progress: false,
+            fresh_sync: None,
+            savings: None,
+        });
+        assert_eq!(hooks.load(Ordering::SeqCst), 0);
+        answer
+    }
+
+    #[test]
+    fn status_reports_layer_build_without_catching_up() {
+        use serde_json::{Value, json};
+        use LayerState::*;
+        assert!(StatusCliCommand.answers_without_builder());
+        let index = indexed();
+        let empty = TempDir::new("failed-first-build");
+        let failed = Failed { message: "boom".into() };
+        for (root, state, initialized, build) in [
+            (&index.path, Queued, true, json!({"state":"queued"})),
+            (&index.path, Running, true, json!({"state":"running"})),
+            (&index.path, Built, true, json!({"state":"built"})),
+            (&index.path, failed.clone(), true, json!({"state":"failed","message":"boom"})),
+            (&empty.path, failed, false, json!({"state":"failed","message":"boom"})),
+        ] {
+            let json = answer_with_state(root, &["-j"], None, Some(state.clone()));
+            assert_eq!(json.exit_code, 0, "{json:?}");
+            let report: Value = serde_json::from_str(&json.stdout).unwrap();
+            assert_eq!(report["initialized"], initialized);
+            assert_eq!(report["layerBuild"], build);
+            if matches!(state, Failed { .. }) {
+                let text = answer_with_state(root, &[], None, Some(state));
+                assert_eq!(text.exit_code, 0, "{text:?}");
+                assert_eq!(text.stdout.contains("Not initialized"), !initialized);
+                assert!(text.stdout.ends_with("[ERR] Layer build: failed: boom\n"));
+            }
+        }
     }
 
     #[test]

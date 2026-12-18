@@ -2,6 +2,10 @@ use super::ProjectEnsureOutcome;
 use std::path::Path;
 
 pub trait ProjectBuilder: Send + Sync {
+    fn layer_state_in(&self, _root: &Path, _folder: Option<&str>) -> Option<::server_core::protocol::LayerState> {
+        None
+    }
+
     fn queue_empty(&self) -> Option<bool> {
         None
     }

@@ -49,6 +49,7 @@ mod local_ipc_round_trip;
 mod machine_server;
 #[cfg(unix)]
 mod never_queue_open;
+mod never_queue_status;
 mod orphans_cli;
 mod overlay_opener;
 mod prompt_hook_first_open;

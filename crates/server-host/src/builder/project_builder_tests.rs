@@ -5,6 +5,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[test]
+fn layer_state_defaults_to_unknown() {
+    assert_eq!(RecordingBuilder::default().layer_state_in(Path::new("/r"), None), None);
+}
+
+#[test]
 fn queue_empty_defaults_to_unknown() {
     assert_eq!(RecordingBuilder::default().queue_empty(), None);
 }
