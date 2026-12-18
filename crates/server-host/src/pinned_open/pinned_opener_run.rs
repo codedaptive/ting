@@ -19,6 +19,7 @@ impl PinnedOpener {
             }
             if self.deps.is_open(root) {
                 last_logged.remove(root);
+                failed.remove(root);
                 continue;
             }
             let reopen_spent = failed.get_mut(root);
@@ -35,6 +36,7 @@ impl PinnedOpener {
             match self.deps.open(root) {
                 Ok(()) => {
                     last_logged.remove(root);
+                    failed.remove(root);
                 }
                 Err(err) => {
                     failed.entry(root.clone()).or_insert(false);
