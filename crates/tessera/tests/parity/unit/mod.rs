@@ -1,4 +1,3 @@
-//! The parity target's unit group: pure tests, run by GROUP=unit (`cargo test --test parity unit::`).
 mod build_parity_outcome_core_tests;
 mod core_entries_tests;
 mod core_tool_tests;
@@ -49,6 +48,7 @@ mod scorecard_band_tally_tests;
 mod scorecard_confidence_band_tests;
 mod scorecard_json_returned_entries_tests;
 mod scorecard_match_entries_tests;
+mod scorecard_node_files_tests;
 mod scorecard_read_labels_tests;
 mod scorecard_reason_kinds_tests;
 mod scorecard_render_scorecard_tests;

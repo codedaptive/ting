@@ -1,5 +1,3 @@
-//! The correct-answer scorecard: each tool's answers on the example repositories scored against
-//! hand-written labels, recall and precision per kind of hard case, both tools side by side.
 mod add_bands;
 mod add_tally;
 mod answer_entries;
@@ -14,6 +12,7 @@ mod json_returned_entries;
 mod label_row;
 mod label_set;
 mod match_entries;
+mod node_files;
 mod read_labels;
 mod reason_kinds;
 mod render_scorecard;
@@ -40,6 +39,7 @@ pub use json_returned_entries::json_returned_entries;
 pub use label_row::LabelRow;
 pub use label_set::LabelSet;
 pub use match_entries::match_entries;
+pub use node_files::node_files;
 pub use read_labels::read_labels;
 pub use reason_kinds::reason_kinds;
 pub use render_scorecard::render_scorecard;
