@@ -215,7 +215,7 @@ fn zit_builder_idle_exits_after_losing_a_held_database() {
     assert!(crate::builder_process_support::wait_for(|| job_ended_ok(&state, "catch-up", repo.to_str().unwrap())));
     assert_eq!(writer_pid(&repo), Some(child.0.id()));
     std::fs::remove_file(::store::location::database_path(&repo)).unwrap();
-    assert_eq!(exit_within(&mut child, LIMIT).and_then(|status| status.code()), Some(0));
+    assert_eq!(exit_within(&mut child, LIMIT).and_then(|status| status.code()), Some(3), "rule 9: idle exit");
     assert_eq!(builder_pid_file(&state), None);
 }
 
