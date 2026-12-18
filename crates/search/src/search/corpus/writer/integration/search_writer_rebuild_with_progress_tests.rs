@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::super::search_writer::SearchWriter;
 use crate::search::corpus::base_path::base_path;
 use crate::search::corpus::corpus_test_support::{kit_document_count, kit_hits, meta_of, node};

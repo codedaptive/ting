@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::super::open_writer_handles::open_writer_handles;
 use super::super::write_base_tables::write_base_tables;
 use crate::search::corpus::corpus_test_support::docs_of;
