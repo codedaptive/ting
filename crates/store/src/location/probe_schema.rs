@@ -2,8 +2,10 @@
 
 use std::path::Path;
 
+use persistence_kit::SqliteStorage;
 use persistence_kit::Storage;
 
+use crate::database::kit_configuration;
 use crate::database::kit_storage;
 use crate::database::READER_BUSY_TIMEOUT_SECS;
 use crate::schema::is_older_store_version;
@@ -34,8 +36,10 @@ pub(super) fn probe_schema(path: &Path) -> SchemaProbeResult {
 
 impl crate::Store {
     pub fn needs_rebuild(path: &Path) -> bool {
-        path.is_file() && kit_storage(path, READER_BUSY_TIMEOUT_SECS)
-            .is_ok_and(|storage| {
+        kit_configuration(path, READER_BUSY_TIMEOUT_SECS)
+            .ok()
+            .and_then(|configuration| SqliteStorage::admit(configuration).ok().flatten())
+            .is_some_and(|storage| {
                 storage
                     .current_schema_version_for(STORE_KIT_ID)
                     .is_ok_and(is_older_store_version)
