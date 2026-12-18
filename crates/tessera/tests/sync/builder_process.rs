@@ -41,7 +41,7 @@ use crate::test_client::TestClient;
 // Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
 // creates the file.
 const COLD_BUILD_GATE: &str = "CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
-pub(crate) const IDLE_EXIT_MS: &str = "CCTING_BUILDER_TEST_IDLE_EXIT_MS";
+pub(crate) const IDLE_EXIT_MS: &str = "CCTING_BUILDER_IDLE_EXIT_MS";
 
 #[test]
 fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
@@ -291,18 +291,11 @@ fn rit_a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_que
     assert_eq!(reopened.state(), QueueState::default(), "no finished job comes back to run");
 }
 
-/// The builder process of the tests above: `run_builder` on this process's stdin and stdout, its exit code this
-/// process's. Does nothing when run without the state folder they give it. Given a gate path in `COLD_BUILD_GATE`,
-/// it writes each cold build's start line to `builder.log`, then holds that job until the gate file exists.
-/// With `BUILDER_NO_WATCH` set, it disables the live watcher through the watch policy probe.
 #[test]
 #[ignore = "the builder process the builder_process tests start"]
 fn rit_builder_child() {
     let Ok(state_dir) = std::env::var(BUILDER_STATE_DIR) else { return };
     let mut options = process_options(Path::new(&state_dir));
-    if let Ok(ms) = std::env::var(IDLE_EXIT_MS) {
-        options.idle_exit = Duration::from_millis(ms.parse().unwrap());
-    }
     if std::env::var_os(crate::builder_process_support::BUILDER_NO_WATCH).is_some() {
         let watch_options = options.service.watch_options.clone();
         options.service.watch_options = Arc::new(move || {
@@ -314,9 +307,6 @@ fn rit_builder_child() {
     }
     if let Some(gate) = std::env::var_os(COLD_BUILD_GATE) {
         let job_log = options.service.job_log.clone();
-        // The runner writes a job's start line with the service lock released, right before running it
-        // (run_jobs.rs:32-34), so waiting here holds the leased cold build. The gate is made by the parent, another
-        // process with no event to wait on: this 25 ms poll is the only wait on it.
         options.service.job_log = Arc::new(move |line: &str| {
             job_log(line);
             while line.contains(" job start cold-build ") && !Path::new(&gate).is_file() {

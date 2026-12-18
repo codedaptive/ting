@@ -53,6 +53,9 @@ mod client_state;
 mod ensure_with;
 mod exit_grace;
 mod exit_idle;
+mod idle_exit;
+#[cfg(test)]
+mod idle_exit_tests;
 mod idle_remaining;
 #[cfg(test)]
 mod idle_remaining_tests;

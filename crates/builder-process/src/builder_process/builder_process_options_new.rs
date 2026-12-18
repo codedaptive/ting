@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::exit_grace::exit_grace;
+use super::idle_exit::idle_exit;
 use super::job_log_file::job_log_file;
 use super::BuilderProcessOptions;
 use ::builder::queue::BUILDER_LEASE_TTL;
@@ -41,7 +42,7 @@ impl BuilderProcessOptions {
         BuilderProcessOptions {
             service,
             stop_signal: None,
-            idle_exit: Duration::from_secs(60),
+            idle_exit: idle_exit(std::env::var("CCTING_BUILDER_IDLE_EXIT_MS").ok().as_deref()),
             exit_grace: exit_grace(std::env::var("CCTING_BUILDER_EXIT_GRACE_MS").ok().as_deref()),
             queue_busy_wait: BUILDER_LEASE_TTL + QUEUE_BUSY_MARGIN,
             queue_retry: QUEUE_RETRY,

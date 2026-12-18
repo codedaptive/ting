@@ -14,7 +14,9 @@ fn the_real_settings_for_a_state_folder() {
     assert_eq!(options.service.state_dir, dir.to_path_buf());
     assert_eq!(options.service.timing, BuilderTimings::default());
     assert!(options.service.housekeeping.is_none());
-    assert_eq!(options.idle_exit, Duration::from_secs(60));
+    if std::env::var_os("CCTING_BUILDER_IDLE_EXIT_MS").is_none() {
+        assert_eq!(options.idle_exit, Duration::from_secs(60));
+    }
     assert_eq!(options.queue_retry, Duration::from_millis(250));
     assert_eq!(options.queue_busy_wait, Duration::from_secs(4), "the builder lease's 3 s TTL plus 1 s");
     if std::env::var_os("CCTING_BUILDER_EXIT_GRACE_MS").is_none() {

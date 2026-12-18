@@ -54,8 +54,9 @@ fn a_stopping_client_schedules_no_restart() {
 fn idle_exit_restarts_immediately_only_for_unanswered_requests() {
     let now = Instant::now();
     let timings = BuilderClientTimings::default();
-    for (pending, restart) in [(false, None), (true, Some(now))] {
+    for (pending, stopping, restart) in [(false, false, None), (true, false, Some(now)), (true, true, None)] {
         let mut state = running(1, now);
+        state.stopping = stopping;
         state.backoff = Duration::from_secs(5);
         state.pending.insert(1, Some(Ok(None)));
         if pending {
@@ -65,7 +66,9 @@ fn idle_exit_restarts_immediately_only_for_unanswered_requests() {
         assert_eq!(state.restart_at, restart);
         assert!(!state.up && state.child.is_none());
         assert_eq!(state.pending[&1], Some(Ok(None)));
-        if pending {
+        if pending && !stopping {
+            assert_eq!(state.pending[&2], None);
+        } else if stopping {
             assert_eq!(state.pending[&2], Some(Err(WatchSyncError::Failed("the index builder exited".into()))));
         }
     }

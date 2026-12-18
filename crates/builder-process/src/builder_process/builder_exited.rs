@@ -19,17 +19,14 @@ pub(super) fn builder_exited(
     state.fresh.clear();
     if idle {
         state.backoff = timings.restart_min;
-        if !state.pending.values().any(Option::is_none) {
+        if !state.stopping {
+            state.restart_at = state.pending.values().any(Option::is_none).then_some(now);
             return true;
         }
     }
     for answer in state.pending.values_mut().filter(|answer| answer.is_none()) {
         *answer = Some(Err(WatchSyncError::Failed("the index builder exited".into())));
     }
-    if idle && !state.stopping {
-        state.restart_at = Some(now);
-    } else {
-        schedule_restart(state, Some(now.saturating_duration_since(child.started_at)), now, timings);
-    }
+    schedule_restart(state, Some(now.saturating_duration_since(child.started_at)), now, timings);
     true
 }
