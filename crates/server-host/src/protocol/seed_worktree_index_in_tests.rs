@@ -67,3 +67,28 @@ mod integration {
         }
     }
 }
+
+#[test]
+fn zut_cli_and_mcp_return_the_overlay_note_while_ensure_blocks() {
+    use crate::engine::engine_ensure_start_tests::Probe;
+    use crate::engine::engine_registered_overlay_open_tests::overlay;
+
+    for (cli, folder) in [(true, Some(".named")), (false, None)] {
+        let tmp = TempDir::new("seed-overlay");
+        let parent = tmp.path.canonicalize().unwrap();
+        let root = parent.join("linked");
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        marker(&parent);
+        let state = parent.join("state");
+        overlay(&state, &root, &parent, folder, None);
+        let probe = Probe::new(Some(state));
+        let anchor = resolve_repo_anchor(&root);
+        let anchor_root = anchor.root.clone();
+        let path = root.clone();
+        let answer = probe.prompt(move |engine| {
+            seed_worktree_index_in(engine, &path, &anchor, cli.then_some(path.as_path()), folder)
+        });
+        assert_eq!(answer, Some(building_text(&root)), "cli={cli}");
+        probe.expect(&root, &anchor_root, folder);
+    }
+}
