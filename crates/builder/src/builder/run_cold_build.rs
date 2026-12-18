@@ -77,7 +77,7 @@ where
     };
     let mut acquired = false;
     let composed = AssertUnwindSafe(|| {
-        let rebuild = crate::folder::is_old_format(&db_path);
+        let rebuild = ::store::Store::needs_rebuild(&db_path);
         if rebuild && explicit.is_none() {
             super::take_writer_in::take_writer_in(root, folder, "index")?;
             acquired = true;

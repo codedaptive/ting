@@ -420,6 +420,8 @@ mod queue_empty_tests;
 #[cfg(test)]
 mod queue_place_of_tests;
 #[cfg(test)]
+mod queue_place_tests;
+#[cfg(test)]
 mod seeded_build_answer_tests;
 #[cfg(test)]
 mod queue_open_tests;
