@@ -8,6 +8,7 @@ mod copy_parked_base_references;
 mod create;
 mod decode;
 mod delete_merged_edges;
+mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
 mod every_reference_kind;
@@ -46,6 +47,7 @@ mod layered_file_writes;
 mod layered_finish_index_job;
 mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
+mod layered_held_paths;
 mod layered_hidden_rows;
 mod layered_index_layer;
 mod layered_layer_stamps;
@@ -67,6 +69,7 @@ mod layered_replace_edges_with_references;
 mod layered_resolution_edges_by_source_language;
 mod layered_resolution_edges_by_target_name;
 mod layered_resolution_edges_through;
+mod layered_return_paths;
 mod layered_segment_vocab_reads;
 mod layered_shadowed_reads;
 mod layered_stats_reads;
@@ -153,6 +156,8 @@ mod create_tests;
 mod decode_tests;
 #[cfg(test)]
 mod delete_merged_edges_tests;
+#[cfg(test)]
+mod delete_rows_with_ids_tests;
 #[cfg(test)]
 mod drop_merged_file_tests;
 #[cfg(test)]
