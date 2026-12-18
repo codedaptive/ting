@@ -7,7 +7,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn zit_a_waiting_seed_at_the_front_reports_zero_again_when_a_request_joins() {
+    fn zit_places_start_after_assignment_and_count_only_waiting_jobs() {
         let (shared, _recorded) = idle_shared("queue-places-due");
         let mut state = shared.lock();
         let job = state.queue.enqueue(JobKind::Seed, "/seed", None, &[]).unwrap();
@@ -15,6 +15,9 @@ mod integration {
         let rebuild = state.queue.enqueue(JobKind::ColdBuild, "/seed", Some("alt"), &[]).unwrap();
         state.rebuild_jobs.insert(rebuild.clone());
         state.progress_requests.insert(rebuild.clone(), vec![13]);
+        assert!(queue_places_due(&mut state).is_empty());
+        let pending = state.queue.unclassified();
+        state.queue.record_runners(crate::queue::classify_jobs(&shared.options.state_dir, pending));
         let mut due = queue_places_due(&mut state);
         due.sort_unstable();
         assert_eq!(due, [(8, 0), (13, 1)]);
@@ -22,8 +25,8 @@ mod integration {
         state.queue_places.remove(&job);
         assert_eq!(queue_places_due(&mut state), [(8, 0), (5, 0)]);
         state.queue.lease_next().unwrap();
-        assert!(queue_places_due(&mut state).is_empty());
+        assert_eq!(queue_places_due(&mut state), [(13, 0)]);
         assert_eq!(state.queue_places.len(), 1);
-        assert_eq!(state.queue_places[&rebuild], 1);
+        assert_eq!(state.queue_places[&rebuild], 0);
     }
 }
