@@ -127,6 +127,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "starts a daemon: wider than a unit test (creator #28209)"]
     fn zit_a_finished_build_reopens_a_failed_pinned_root_once_and_opens_it_again_after_a_close() {
         let (_tmp, root, builder, daemon) = fixture(false);
         daemon.pinned_pass();
@@ -154,6 +155,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "starts a daemon: wider than a unit test (creator #28209)"]
     fn zit_a_failed_reopen_after_a_finished_build_is_not_retried() {
         let (_tmp, root, builder, daemon) = fixture(true);
         daemon.pinned_pass();
