@@ -33,9 +33,7 @@ pub(super) fn await_init_under_way(
     let failure = match end {
         UnderWayEnd::JobEnded { mut state, id, outcome } => {
             detach_progress_request(&mut state, &id, request);
-            if !state.waiters.contains_key(&id) {
-                state.builds.remove(&id);
-            }
+            state.take_build(&id);
             match outcome {
                 Err(error @ WatchSyncError::NotHeld(_)) => return Err(error),
                 other => other.err().map(|e| e.message().to_string()),
