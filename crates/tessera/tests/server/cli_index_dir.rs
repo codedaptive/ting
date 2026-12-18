@@ -303,6 +303,8 @@ fn cli_builder_folder_case(operation: &str) {
     if operation == "sync" {
         let output = server.command(&fixture.root).env("CCTING_DIR", ".custom").arg("sync").output().unwrap();
         assert_eq!(output.status.code(), Some(0), "sync must succeed in the CLI folder: {}", String::from_utf8_lossy(&output.stderr));
+    } else if operation == "ensure" {
+        cli(&server, &fixture.root, &["files"]);
     } else if !operation.starts_with("tool_") {
         cli(&server, &fixture.root, &["status", "-j"]);
     }
@@ -311,9 +313,6 @@ fn cli_builder_folder_case(operation: &str) {
         if operation == "tool_ensure" {
             cli(&server, &fixture.root, &["explore", "x"]);
         }
-        // The builder's open job takes the lock (`crates/builder/src/builder/open_job.rs`); the hold the command asked
-        // for waits for that open only up to its open wait, so the lock may come after the answer. This polls for the
-        // lock itself and fails past `HANG_GUARD`.
         let lock = fixture.root.join(".custom").join(WRITER_LOCK_FILE);
         let deadline = Instant::now() + HANG_GUARD;
         while !lock.exists() {
@@ -322,13 +321,6 @@ fn cli_builder_folder_case(operation: &str) {
         }
         assert!(!fixture.root.join(DEFAULT_INDEX_DIR).exists(), "the default folder must remain untouched");
     } else {
-        // The first command in `.custom` has the builder hold the root, and the hold's open queues a catch-up sync
-        // (`crates/builder/src/builder/open_job.rs`) that a worker runs, in no order against the hold's
-        // answer; explore catches up by itself only when its answer uses a stale file or the folder's revision moved,
-        // and this case moves none. So the answer is read again until it names the changed symbol's file, failing past
-        // `HANG_GUARD` with the last answer. `status -j`'s completeness cannot stand in for that answer: a sync that
-        // writes no row to a complete index sets no incomplete mark, and one that writes sets it only in its first
-        // write (server spec rules 52 and 56), so a status read before then looks caught up.
         let mut answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
         let deadline = Instant::now() + HANG_GUARD;
         while !answer.contains("src/app/main.ts") && (operation == "first_open_sync" || operation == "tool_fresh_sync") {
