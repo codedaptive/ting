@@ -152,4 +152,18 @@ mod integration {
         assert!(got.hides_node("b1"));
         assert_same(&got, &f.layer.unpinned_shadow().unwrap());
     }
+
+    #[test]
+    fn incremental_shadow_drops_a_replaced_row_at_a_touched_path() {
+        let f = fixture("incremental-shadow-replaced-touched");
+        let files = [file("moved.ts", "moved")];
+        let nodes = [node("b1", "moved", "moved.ts", 1)];
+        f.layer.write_batch(&StoreBatch { files: &files, nodes: &nodes, ..Default::default() }).unwrap();
+        assert!(f.layer.shadowed_reads().unwrap().replaced_ids.contains("b1"));
+        f.layer.replace_file_rows(&["b.ts"], &StoreBatch { files: &[file("b.ts", "changed")], ..Default::default() }).unwrap();
+        let got = f.layer.shadowed_reads().unwrap();
+        assert!(!got.replaced_ids.contains("b1"));
+        assert!(got.node_ids.contains("b1"));
+        assert_same(&got, &f.layer.unpinned_shadow().unwrap());
+    }
 }
