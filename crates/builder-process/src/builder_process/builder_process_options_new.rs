@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use super::deadline_setting::deadline_setting;
 use super::exit_grace::exit_grace;
 use super::idle_exit::idle_exit;
 use super::job_log_file::job_log_file;
@@ -27,13 +28,22 @@ impl BuilderProcessOptions {
         let state_dir = state_dir.into();
         let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|line: &str| eprintln!("[Ting builder] {line}"));
         let watch_log = log.clone();
+        let exit_grace = exit_grace(std::env::var("CCTING_BUILDER_EXIT_GRACE_MS").ok().as_deref());
+        let defaults = BuilderTimings::default();
+        let deadline = |name: &str, default| deadline_setting(std::env::var(name).ok().as_deref(), default);
         let service = BuilderServiceOptions {
             job_log: job_log_file(state_dir.join("builder.log"), LOG_ROTATE_BYTES),
             state_dir,
             send: Arc::new(|_| {}),
             log,
             watch_options: Arc::new(move || watch_options(&watch_log)),
-            timing: BuilderTimings::default(),
+            timing: BuilderTimings {
+                cold_build_deadline: deadline("CCTING_COLD_BUILD_DEADLINE_MS", defaults.cold_build_deadline),
+                catch_up_deadline: deadline("CCTING_CATCH_UP_DEADLINE_MS", defaults.catch_up_deadline),
+                sync_deadline: deadline("CCTING_SYNC_DEADLINE_MS", defaults.sync_deadline),
+                deadline_grace: exit_grace,
+                ..defaults
+            },
             clock: Arc::new(SystemClock),
             housekeeping: None,
             env: Arc::new(|name: &str| std::env::var(name).ok()),
@@ -43,7 +53,7 @@ impl BuilderProcessOptions {
             service,
             stop_signal: None,
             idle_exit: idle_exit(std::env::var("CCTING_BUILDER_IDLE_EXIT_MS").ok().as_deref()),
-            exit_grace: exit_grace(std::env::var("CCTING_BUILDER_EXIT_GRACE_MS").ok().as_deref()),
+            exit_grace,
             queue_busy_wait: BUILDER_LEASE_TTL + QUEUE_BUSY_MARGIN,
             queue_retry: QUEUE_RETRY,
         }
