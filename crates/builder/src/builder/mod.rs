@@ -122,6 +122,9 @@ mod layer_state_of_tests;
 mod layer_state_tests;
 mod lock_unavailable;
 mod maintenance;
+mod nearest_root;
+#[cfg(test)]
+mod nearest_root_tests;
 mod nearest_source;
 mod open_index_writer;
 mod begin_open;
@@ -139,6 +142,9 @@ mod progress_thinning_keep;
 mod push_build_progress;
 mod push_queue_places;
 mod queue_place;
+mod queue_at_session_start;
+#[cfg(test)]
+mod queue_at_session_start_tests;
 mod queue_catch_up;
 mod queue_empty;
 mod queue_place_of;
@@ -149,6 +155,9 @@ mod init_from_sibling;
 mod sibling_init;
 mod seeded_build_answer;
 mod queue_open;
+mod queue_layer_build;
+#[cfg(test)]
+mod queue_layer_build_tests;
 mod queue_layer_builds_at_start;
 #[cfg(test)]
 mod queue_layer_builds_at_start_tests;
@@ -210,6 +219,12 @@ mod seed_or_build_with;
 mod seed_outcome;
 mod seed_worktree;
 mod service_shared;
+mod session_start_queued;
+#[cfg(test)]
+mod session_start_queued_tests;
+mod sibling_copy_source;
+#[cfg(test)]
+mod sibling_copy_source_tests;
 mod service_state;
 mod start_hold_watch;
 mod stop_watch;
@@ -255,6 +270,8 @@ pub use paths_sync::PathsSync;
 pub use refusal_reason::RefusalReason;
 pub use refused_path::RefusedPath;
 pub use seed_outcome::SeedOutcome;
+pub use session_start_queued::SessionStartQueued;
+pub use sibling_copy_source::sibling_copy_source;
 pub use sync_answer::SyncAnswer;
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(any(test, feature = "test-support"))]
