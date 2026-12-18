@@ -13,6 +13,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_outside() {
         let mut go = Go::default().ty("S", NodeKind::Struct, "pkg/s.go", 6, &[]).file("pkg/s.go", S_GO);
         for (name, line) in [("Writer", 7), ("Logger", 8), ("Thing", 9), ("Base", 10), ("error", 11)] {

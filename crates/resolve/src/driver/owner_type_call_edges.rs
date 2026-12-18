@@ -1,33 +1,36 @@
 use std::collections::HashSet;
 
+use crate::type_name_position::type_name_position;
 use crate::type_reference_edge::type_reference_edge;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{same_language_family, ResolvedRef, UnresolvedRef};
 use ::shared::{Edge, EdgeKind, Language, NodeKind, ReferenceKind};
 
-fn receiver(o: &UnresolvedRef) -> Option<&str> {
+fn receiver(o: &UnresolvedRef) -> Option<(&str, &str, &str)> {
     let separator = match (o.reference_kind, o.language) {
         (ReferenceKind::Edge(EdgeKind::Calls), Language::Rust) => "::",
         (ReferenceKind::Edge(EdgeKind::Calls), Language::Python) => ".",
         _ => return None,
     };
-    let (name, member) = o.reference_name.split_once(separator)?;
+    let (written, member) = o.reference_name.rsplit_once(separator)?;
     if member.is_empty() || member.contains(separator) {
         return None;
     }
-    if o.language == Language::Rust && matches!(name, "Self" | "self" | "crate" | "super") {
-        return None;
+    let name = written.rsplit(separator).next()?;
+    match (o.language, name) {
+        (Language::Rust, "Self" | "self" | "crate" | "super") | (Language::Python, "self" | "cls") => return None,
+        _ => {}
     }
-    let mut chars = name.chars();
-    let first = chars.next()?;
-    if first != '_' && !first.is_alphabetic() {
-        return None;
-    }
-    chars.all(|c| c == '_' || c.is_alphanumeric()).then_some(name)
+    identifier(name).then_some((name, written, separator))
 }
 
-fn owner_id(r: &ResolvedRef, ctx: &dyn ResolutionContext) -> Option<String> {
-    let name = receiver(&r.original)?;
+fn identifier(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(|c| c == '_' || c.is_alphabetic())
+        && chars.all(|c| c == '_' || c.is_alphanumeric())
+}
+
+fn owner_id(r: &ResolvedRef, name: &str, ctx: &dyn ResolutionContext) -> Option<String> {
     let member = ctx.get_node_by_id(&r.target_node_id)?;
     let (owner, _) = member.qualified_name.rsplit_once("::")?;
     if owner.rsplit("::").next()? != name {
@@ -61,12 +64,16 @@ pub(crate) fn owner_type_call_edges(resolved: &[ResolvedRef], ctx: &dyn Resoluti
     let mut edges = Vec::new();
     for r in resolved {
         let o = &r.original;
-        let Some(id) = owner_id(r, ctx) else { continue };
+        let Some((name, written, separator)) = receiver(o) else {
+            continue;
+        };
+        let Some(id) = owner_id(r, name, ctx) else { continue };
         if id == r.target_node_id || id == o.from_node_id {
             continue;
         }
         if seen.insert((&o.from_node_id, id.clone(), o.line, o.column)) {
-            edges.push(type_reference_edge(o, &id));
+            let (line, column) = type_name_position(o, written, separator, ctx);
+            edges.push(type_reference_edge(r, &id, line, column));
         }
     }
     edges

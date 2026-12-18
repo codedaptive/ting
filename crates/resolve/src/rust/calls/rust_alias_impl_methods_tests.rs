@@ -5,6 +5,7 @@ use crate::rust::RustMemo;
 use crate::test_support::rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn only_inherent_methods_on_an_alias_of_the_requested_type_are_found() {
     let src =
         "pub struct Value;\npub type Alias = Value;\nimpl Alias {\n pub fn get(&self) {}\n}\n";

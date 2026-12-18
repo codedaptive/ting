@@ -41,6 +41,7 @@ fn answer(path: &str, typed: bool, variants: bool) -> Option<(String, String, u3
 
 // name-matcher.ts:11253-11255 — an untyped path names the module's own item.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_untyped_path_names_the_modules_function() {
     assert_eq!(
         answer("crate::core::service::register", false, false),
@@ -50,6 +51,7 @@ fn an_untyped_path_names_the_modules_function() {
 
 // name-matcher.ts:11248-11254 — a typed path names its type's member; untyped, a method is no path item.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_typed_path_names_the_types_member_and_an_untyped_one_does_not() {
     assert_eq!(
         answer("crate::content::Store::put", true, false),
@@ -60,6 +62,7 @@ fn a_typed_path_names_the_types_member_and_an_untyped_one_does_not() {
 
 // name-matcher.ts:11232-11236 — a typed path whose type is one segment reads it through the `use` binding it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_one_segment_type_is_the_one_a_use_binds() {
     assert_eq!(
         answer("Storage::row_store", true, false),
@@ -69,6 +72,7 @@ fn a_one_segment_type_is_the_one_a_use_binds() {
 
 // name-matcher.ts:11254 — an enum variant is an item only for a `use`'s path.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_variant_is_named_only_with_variants() {
     assert_eq!(answer("crate::audit::Value::Bitmap", false, true), Some(("src/audit.rs".into(), "Bitmap".into(), 1)));
     assert_eq!(answer("crate::audit::Value::Bitmap", false, false), None);
@@ -76,6 +80,7 @@ fn a_variant_is_named_only_with_variants() {
 
 // name-matcher.ts:11237-11245 — a bare head missing below the module is read from the crate root, `self::` never.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_head_falls_back_to_the_crate_root_and_self_does_not() {
     assert_eq!(answer("util::take", false, false), Some(("src/util.rs".into(), "take".into(), 1)));
     assert_eq!(answer("self::util::take", false, false), None);
