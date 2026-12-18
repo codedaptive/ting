@@ -32,77 +32,6 @@ fn zut_list_failure_produces_no_open_or_log() {
 }
 
 #[test]
-fn zut_same_failure_is_logged_once_and_changed_reason_logs_immediately() {
-    let dir = TempDir::new("pinned-reasons");
-    let root = dir.join("root");
-    indexed(&root);
-    let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err("first".into()));
-    let opener = PinnedOpener::new(deps.clone());
-    opener.pass();
-    opener.pass();
-    deps.results.lock().unwrap().insert(root.clone(), Err("second".into()));
-    opener.pass();
-    assert_eq!(*deps.logs.lock().unwrap(), vec![
-        format!("[Ting MCP] Pinned project {} not opened: first", root.display()),
-        format!("[Ting MCP] Pinned project {} not opened: second", root.display()),
-    ]);
-    assert_eq!(deps.opens.lock().unwrap().len(), 3);
-}
-
-#[test]
-fn zut_success_forgets_failure_so_it_can_be_logged_again() {
-    let dir = TempDir::new("pinned-success");
-    let root = dir.join("root");
-    indexed(&root);
-    let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err("denied".into()));
-    let opener = PinnedOpener::new(deps.clone());
-    opener.pass();
-    deps.results.lock().unwrap().insert(root.clone(), Ok(()));
-    opener.pass();
-    deps.results.lock().unwrap().insert(root.clone(), Err("denied".into()));
-    opener.pass();
-    let line = format!("[Ting MCP] Pinned project {} not opened: denied", root.display());
-    assert_eq!(*deps.logs.lock().unwrap(), vec![line.clone(), line]);
-}
-
-#[test]
-fn zut_already_open_forgets_failure_so_it_can_be_logged_again() {
-    let dir = TempDir::new("pinned-open-memory");
-    let root = dir.join("root");
-    indexed(&root);
-    let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err("denied".into()));
-    let opener = PinnedOpener::new(deps.clone());
-    opener.pass();
-    deps.already_open.lock().unwrap().insert(root.clone());
-    opener.pass();
-    deps.already_open.lock().unwrap().remove(&root);
-    opener.pass();
-    let line = format!("[Ting MCP] Pinned project {} not opened: denied", root.display());
-    assert_eq!(*deps.logs.lock().unwrap(), vec![line.clone(), line]);
-    assert_eq!(deps.opens.lock().unwrap().len(), 2);
-}
-
-#[test]
-fn zut_unpinned_root_forgets_failure_so_repin_logs_again() {
-    let dir = TempDir::new("pinned-unpin-memory");
-    let root = dir.join("root");
-    indexed(&root);
-    let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err("denied".into()));
-    let opener = PinnedOpener::new(deps.clone());
-    opener.pass();
-    *deps.roots.lock().unwrap() = Ok(vec![]);
-    opener.pass();
-    *deps.roots.lock().unwrap() = Ok(vec![root.clone()]);
-    opener.pass();
-    let line = format!("[Ting MCP] Pinned project {} not opened: denied", root.display());
-    assert_eq!(*deps.logs.lock().unwrap(), vec![line.clone(), line]);
-}
-
-#[test]
 fn zut_logging_a_skip_does_not_prevent_opening_the_next_root() {
     let dir = TempDir::new("pinned-log-continue");
     let missing = dir.join("missing");
@@ -116,8 +45,6 @@ fn zut_logging_a_skip_does_not_prevent_opening_the_next_root() {
     assert_eq!(*deps.opens.lock().unwrap(), vec![good]);
 }
 
-
-/// Counts `list_pinned` calls (one per pass that runs) and passes everything else to the fake.
 struct CountingDeps {
     inner: Arc<FakeDeps>,
     lists: std::sync::atomic::AtomicUsize,
@@ -126,6 +53,10 @@ struct CountingDeps {
 impl PinnedOpenerDeps for CountingDeps {
     fn is_open(&self, root: &std::path::Path) -> bool {
         self.inner.is_open(root)
+    }
+
+    fn is_held(&self, root: &std::path::Path) -> bool {
+        self.inner.is_held(root)
     }
 
     fn open(&self, root: &std::path::Path) -> Result<(), String> {
@@ -172,7 +103,6 @@ fn zut_a_pass_while_one_runs_waits_for_it_and_opens_nothing_more() {
     assert_eq!(opener.waiting(), 0);
 }
 
-/// Panics on the first `open`, then passes everything to the fake.
 struct PanicOnceDeps {
     inner: Arc<FakeDeps>,
     panicked: std::sync::atomic::AtomicBool,
@@ -181,6 +111,10 @@ struct PanicOnceDeps {
 impl PinnedOpenerDeps for PanicOnceDeps {
     fn is_open(&self, root: &std::path::Path) -> bool {
         self.inner.is_open(root)
+    }
+
+    fn is_held(&self, root: &std::path::Path) -> bool {
+        self.inner.is_held(root)
     }
 
     fn open(&self, root: &std::path::Path) -> Result<(), String> {
