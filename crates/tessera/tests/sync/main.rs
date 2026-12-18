@@ -129,3 +129,4 @@ mod watch_sync_after_edits;
 mod worktree_real;
 mod zit_fallback_only_not_indexed;
 mod zit_overlay_status;
+mod zit_register_no_wait;

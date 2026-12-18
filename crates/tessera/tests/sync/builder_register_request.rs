@@ -91,21 +91,6 @@ fn held(client: &BuilderClient, f: &Fixture) -> Sender<()> {
     guard
 }
 
-fn hold_large_build(client: &BuilderClient, f: &Fixture) -> String {
-    let root = f.tree.root.join("large");
-    for n in 0..1_001 {
-        write(&root, &format!("src/m{n}.rs"), &format!("pub fn large_marker_{n}() {{}}\n"));
-    }
-    git(&root, &["init", "-q"]);
-    git(&root, &["add", "."]);
-    git(&root, &["commit", "-q", "-m", "large"]);
-    let root = std::fs::canonicalize(root).unwrap().to_string_lossy().into_owned();
-    assert_eq!(client.ensure(&root, None), EnsureOutcome::Building { root: root.clone() });
-    assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
-        line.ends_with(&format!(" job start cold-build {root}")))), "{:?}", builder_log(&f.state));
-    root
-}
-
 fn ready(client: &BuilderClient, root: &str) {
     let deadline = Instant::now() + LIMIT;
     loop {
@@ -137,50 +122,6 @@ fn zit_register_over_a_held_seeded_root_drops_its_index_and_builds_the_overlay()
     // its plain reader refuses an overlay (OverlayNeedsBase) and it answers None.
     assert_ne!(overlay.metadata(SEED_NONCE_KEY).unwrap().as_deref(), Some(f.nonce.as_str()));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Ready { root: f.root().into() });
-}
-
-#[test]
-fn zit_overlay_register_open_and_catch_up_end_while_a_large_cold_build_is_held() {
-    let f = Fixture::new("register-while-large-held");
-    write(&f.root, "a.rs", "pub fn worktree_marker() {}\n");
-    let gate = f.tree.root.join("release-cold-build");
-    let guard = f.client(Some(&gate));
-    let client = guard.client.as_ref().unwrap();
-    let _hang = hang_guard(client.pid().unwrap());
-    let large = hold_large_build(client, &f);
-    let _held = held(client, &f);
-    let before = builder_log(&f.state).len();
-    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
-    client.caught_up(f.root());
-    assert!(wait_until(|| job_ended_ok(&f.state, "open", f.root())
-        && job_ended_ok(&f.state, "catch-up", f.root())));
-    let lines = builder_log(&f.state);
-    assert!(lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {} ok", f.root()))), "{lines:?}");
-    assert!(lines[before..].iter().any(|line| line.ends_with(&format!(" job end catch-up {} ok", f.root()))), "{lines:?}");
-    assert!(!lines.iter().any(|line| line.contains(&format!(" job end cold-build {large}"))), "{lines:?}");
-    assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
-    std::fs::write(&gate, "").unwrap();
-    assert!(wait_until(|| job_ended_ok(&f.state, "cold-build", &large)), "{:?}", builder_log(&f.state));
-}
-
-#[test]
-fn zit_register_reports_its_overlay_open_failure() {
-    let f = Fixture::new("register-open-failure");
-    let guard = f.client(None);
-    let client = guard.client.as_ref().unwrap();
-    let _hang = held(client, &f);
-    let base = Store::open_writer(&database_path(&f.base)).unwrap();
-    base.begin_index_job(1).unwrap();
-    base.close().unwrap();
-    let result = client.register(f.root(), f.base(), ProjectKind::Overlay);
-    assert!(matches!(&result, Err(WatchSyncError::Failed(_))), "{result:?}");
-    let Err(WatchSyncError::Failed(message)) = result else { unreachable!() };
-    let prefix = format!("{} is registered as an overlay over {}, but its open failed: ", f.root(), f.base());
-    let detail = message.strip_prefix(&prefix).unwrap_or_else(|| panic!("{message}"));
-    assert!(!detail.is_empty());
-    assert!(detail.contains(&format!("the base of {} is being written; its overlay is not current yet", f.root())), "{detail}");
-    let layer = project_layer_of(&f.state, &f.root).unwrap();
-    assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
 }
 
 macro_rules! refusal_case {
