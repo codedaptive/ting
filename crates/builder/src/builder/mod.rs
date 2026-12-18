@@ -189,6 +189,7 @@ mod ready_root;
 mod root_initialized;
 mod root_key;
 mod run_cold_build;
+mod service_state_take_build;
 mod run_job;
 mod run_jobs;
 mod builder_service_runners;
