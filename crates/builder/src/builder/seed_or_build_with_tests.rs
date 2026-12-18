@@ -29,7 +29,7 @@ fn finish_seed(shared: Arc<ServiceShared>, outcome: JobOutcome) -> JoinHandle<Qu
             if let Some(job) = state.queue.lease_next() {
 
                 state.building.remove(&default_key(&root_key(Path::new(&job.root))));
-                finish_job(&mut state, &job, outcome);
+                finish_job(&mut state, &job, outcome, None);
                 shared.notify();
                 return job;
             }

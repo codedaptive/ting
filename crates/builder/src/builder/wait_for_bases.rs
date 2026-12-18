@@ -102,7 +102,7 @@ fn wait_on_base(
         }
     }
     let claimed = state.building.contains(base);
-    if !request_base(&mut state.base_requests, key, base, underway, claimed) {
+    if !request_base(&mut state.base_requests, key, base, underway, claimed, busy) {
         return Ok(Wait::Blocked);
     }
     match kind {
