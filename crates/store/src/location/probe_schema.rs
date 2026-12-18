@@ -6,6 +6,7 @@ use persistence_kit::Storage;
 
 use crate::database::kit_storage;
 use crate::database::READER_BUSY_TIMEOUT_SECS;
+use crate::schema::is_older_store_version;
 use crate::schema::STORE_KIT_ID;
 
 use super::schema_probe_result::SchemaProbeResult;
@@ -34,6 +35,10 @@ pub(super) fn probe_schema(path: &Path) -> SchemaProbeResult {
 impl crate::Store {
     pub fn needs_rebuild(path: &Path) -> bool {
         path.is_file() && kit_storage(path, READER_BUSY_TIMEOUT_SECS)
-            .is_ok_and(|storage| storage.current_schema_version_for(STORE_KIT_ID).ok() == Some(10))
+            .is_ok_and(|storage| {
+                storage
+                    .current_schema_version_for(STORE_KIT_ID)
+                    .is_ok_and(is_older_store_version)
+            })
     }
 }
