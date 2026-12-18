@@ -26,6 +26,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_drops_edges_with_a_missing_end() {
         let t = TempStore::new("stored-endpoints");
         let f = |id: &str| {

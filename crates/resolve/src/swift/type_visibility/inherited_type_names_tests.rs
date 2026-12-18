@@ -4,6 +4,7 @@ use super::swift_types::SwiftTypes;
 use crate::test_support::swift_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn transitively_and_a_cycle_ends() {
     let ctx = swift_project(&[(
         "A.swift",

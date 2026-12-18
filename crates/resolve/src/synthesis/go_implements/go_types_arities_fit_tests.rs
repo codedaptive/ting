@@ -9,6 +9,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_arities_fit() {
         let go = Go::default().ty("S", NodeKind::Struct, "pkg/s.go", 1, &[("Get", "(a int) string"), ("Put", "func()")]);
         go.with_types(|types| {

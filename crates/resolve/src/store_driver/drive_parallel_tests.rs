@@ -48,16 +48,19 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_first_pooled_chunk_failure_falls_back_without_losing_results() {
         check_chunk_failure(1);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_later_pooled_chunk_failure_falls_back_without_losing_results() {
         check_chunk_failure(3);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn rit_second_dependents_chunk_failure_falls_back_after_pipeline_candidate() {
         check_chunk_failure(2);
     }

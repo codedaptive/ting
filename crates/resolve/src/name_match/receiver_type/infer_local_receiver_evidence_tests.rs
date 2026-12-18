@@ -11,6 +11,7 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_evidence_keeps_the_nearest_matching_line_and_its_first_pattern() {
     let source =
         "fn caller(pool: &Old) {\n    let pool: Other = Pool::new();\n    pool.len();\n}\n";
@@ -30,6 +31,7 @@ fn u3_evidence_keeps_the_nearest_matching_line_and_its_first_pattern() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_evidence_does_not_cross_the_enclosing_function() {
     let source = "fn first() { let pool= Pool::new(); }\nfn caller() {\n    pool.len();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", source)]);
@@ -45,6 +47,7 @@ fn u3_evidence_does_not_cross_the_enclosing_function() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_evidence_skips_generated_lines_above_the_shared_bound() {
     let source = format!(
         "fn caller(pool: &Old) {{\n    let pool= Pool::new();{}\n    pool.len();\n}}\n",
@@ -66,6 +69,7 @@ fn u3_evidence_skips_generated_lines_above_the_shared_bound() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_shared_line_bound_counts_original_utf16_units_not_utf8_bytes() {
     // Fork name-matcher.ts:20901 bounds the original JavaScript string's length, in UTF-16 units.
     for (padding, expected) in [

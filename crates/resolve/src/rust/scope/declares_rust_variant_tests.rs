@@ -7,6 +7,7 @@ use crate::test_support::sample_rust_project;
 use ::shared::NodeKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_enum_declares_its_own_variants_only() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();
