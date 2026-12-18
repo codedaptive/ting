@@ -31,10 +31,14 @@ macro_rules! overlay_request_case {
             }, &vcs).unwrap();
             let root = layer.to_str().unwrap();
             let (mut wire, jobs, serving) = in_process(&state);
+            assert!(jobs.wait_ended_ok("open", root), "{:?}", jobs.all());
             let answer = wire.request($operation, json!({"root": root, "quiet": false}));
             assert_eq!(answer["ok"], true, "rules 11, 12: {answer}");
-            assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))),
-                "rules 11, 12: {:?}", jobs.all());
+            if $operation == "init" {
+                assert_eq!(answer["result"]["kind"], "alreadyInitialized", "{answer}");
+            } else {
+                assert_eq!(answer["result"]["success"], true, "{answer}");
+            }
             let error = Store::open_reader(&database_path(&layer)).err();
             assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "rule 11: {error:?}");
             wire.close();
