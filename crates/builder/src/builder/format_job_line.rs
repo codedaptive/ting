@@ -1,19 +1,15 @@
-//! `format_job_line`: a job event as a line of `builder.log` (the fork's `formatJobLine` in
-//! `src/extensions/host/builder/queue.ts`).
-
 use super::kind_name::kind_name;
 use super::JobEvent;
 use ::shared::iso_utc;
 
-/// How many characters of a failure the line keeps, as the fork's `oneLine`.
 const MAX_ERROR_CHARS: usize = 300;
 
-/// `<ISO8601> job start <kind> <root>` or `<ISO8601> job end <kind> <root> ok|failed: <msg>`, stamped `now_ms`
-/// (milliseconds since the epoch, UTC, with a four-digit minimum year). The message is one line: its
-/// whitespace runs become single spaces, and past 300 characters it is cut and ends in `...`.
 pub fn format_job_line(event: &JobEvent, now_ms: u64) -> String {
     let stamp = job_stamp(now_ms);
     match event {
+        JobEvent::Fault { kind, root, message } => {
+            format!("{stamp} tool fault {} {root}: {}", kind_name(*kind), one_line(message))
+        }
         JobEvent::Start { kind, root } => format!("{stamp} job start {} {root}", kind_name(*kind)),
         JobEvent::End { kind, root, error } => {
             let end = match error {

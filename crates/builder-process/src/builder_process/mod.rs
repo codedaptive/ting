@@ -55,6 +55,9 @@ mod client_rpc_with_progress;
 mod client_shared;
 mod client_state;
 mod ensure_with;
+mod deadline_setting;
+#[cfg(test)]
+mod deadline_setting_tests;
 mod exit_grace;
 mod exit_idle;
 mod idle_exit;
