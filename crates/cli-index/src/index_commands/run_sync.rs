@@ -1,11 +1,8 @@
-//! Incremental CLI sync: the machine server's builder syncs the project, the CLI reaching or starting the server
-//! as every routed command does; the CLI never writes the index itself (server spec rule 40).
-
 use super::report_sync_answer;
 use crate::index_support::IndexOptions;
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::{request_project_sync, ControlFailure};
+use ::server_host::control::{request_project_sync, ControlFailure, ProjectSyncReply};
 use ::store::location::is_initialized;
 use std::io::{self, Write};
 use std::path::Path;
@@ -22,11 +19,12 @@ pub(crate) fn run_sync(
     if !options.quiet { writeln!(out, "Syncing Ting")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     match request_project_sync(&state, root, folder.as_deref(), !options.quiet) {
-        Ok(None) => {
-            if !options.quiet { writeln!(out, "{}", ::server_core::protocol::building_note::building_note(root))?; }
-            Ok(0)
+        Ok(ProjectSyncReply::Building { queue_place }) => {
+            let (note, code) = ::server_core::protocol::building_answer::building_answer(root, queue_place, false);
+            if !options.quiet { writeln!(out, "{note}")?; }
+            Ok(code)
         }
-        Ok(Some(answer)) => report_sync_answer(&answer, options, g, out, err),
+        Ok(ProjectSyncReply::Synced(answer)) => report_sync_answer(&answer, options, g, out, err),
         Err(ControlFailure::Failed(message)) => Err(io::Error::other(message)),
         Err(ControlFailure::NotInitialized) => not_initialized(root, options, g, err),
     }
