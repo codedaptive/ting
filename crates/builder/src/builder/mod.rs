@@ -129,6 +129,8 @@ mod install;
 mod prior_build;
 mod replace_index;
 mod open_job;
+mod fail_open;
+mod fail_if_gone;
 mod open_layer_base;
 mod overlay_over_clone;
 mod paths_sync;
