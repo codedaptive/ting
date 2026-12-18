@@ -215,6 +215,35 @@ fn zit_no_auto_seed_preserves_worktrees() {
 }
 
 #[test]
+fn zit_cold_build_requeues_when_the_selected_sibling_is_busy_at_copy() {
+    use ::host_lock::writer::{writer_pid_path, WRITER_LOCK_FILE};
+
+    let (tree, source, target) = worktrees("seed-busy-at-copy");
+    let root = target.canonicalize().unwrap().to_string_lossy().into_owned();
+    let start = format!(" job start cold-build {root}");
+    let end = format!(" job end cold-build {root} ok");
+    let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |opts| {
+        let forward = opts.job_log.clone();
+        opts.job_log = Arc::new(move |line| {
+            if line.ends_with(&start) && !database_path(&source).exists() {
+                index(&source);
+                let writer = json!({ "pid": std::process::id(), "mode": "direct", "startedAt": 1 });
+                std::fs::write(writer_pid_path(&source, WRITER_LOCK_FILE), writer.to_string()).unwrap();
+            }
+            forward(line);
+        });
+    });
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["ok"], true, "{reply}");
+    assert!(jobs.wait_for(|lines| lines.iter().filter(|line| line.ends_with(&end)).count() == 2), "{:?}", jobs.all());
+    assert!(is_initialized(&target));
+    assert_eq!(metadata(&target, "fixture"), None);
+    assert!(!writer_pid_path(&target, WRITER_LOCK_FILE).exists());
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
 fn zit_queued_cold_build_seeds_from_sibling_finished_before_start() {
     let (tree, blocker, target) = worktrees("seed-finished-while-queued");
     git(&target, &["worktree", "add", "-q", "--detach", "../source"]);

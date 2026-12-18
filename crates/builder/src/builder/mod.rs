@@ -373,6 +373,8 @@ mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
 #[cfg(test)]
+mod zit_poll_tick;
+#[cfg(test)]
 mod progress_thinning_keep_tests;
 #[cfg(test)]
 mod push_build_progress_tests;

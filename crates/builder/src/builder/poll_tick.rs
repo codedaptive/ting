@@ -9,7 +9,6 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::BuilderFreshness;
 use crate::folder::{index_folder, is_rebuild_in_progress_in, read_writer_lock_in};
-use crate::registry::{project_layer_of, ProjectKind};
 use crate::{BuilderQueue, JobKind};
 use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -23,7 +22,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     let mut releases = Vec::new();
     let ServiceState { holds, queue, .. } = &mut *state;
     for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
-        if matches!(hold.phase, HoldPhase::Failed(_)) || missing_index(shared, queue, key) {
+        if matches!(hold.phase, HoldPhase::Failed(_)) || missing_index(queue, key) {
             releases.push((key.clone(), hold.generation));
             continue;
         }
@@ -59,7 +58,7 @@ pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<(BuilderFre
     pushes
 }
 
-fn missing_index(shared: &ServiceShared, queue: &BuilderQueue, key: &HoldKey) -> bool {
+fn missing_index(queue: &BuilderQueue, key: &HoldKey) -> bool {
     let root = Path::new(&key.root);
     if database_path_in(root, index_folder(key.folder.as_deref()).as_deref()).is_file() {
         return false;
@@ -68,8 +67,7 @@ fn missing_index(shared: &ServiceShared, queue: &BuilderQueue, key: &HoldKey) ->
         job.root == key.root && job.folder == key.folder
             && matches!(job.kind, JobKind::Open | JobKind::CatchUp | JobKind::ColdBuild)
     });
-    job.is_none() && !project_layer_of(&shared.options.state_dir, root)
-        .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+    job.is_none()
 }
 
 fn retry_opens(state: &mut ServiceState, opens: Vec<HoldKey>, next_try: Instant) -> Vec<String> {
