@@ -1,3 +1,4 @@
+// codechi:test zut
 use super::{CliCommand, CliCommandAnswer, CliCommandCall};
 
 struct Command;

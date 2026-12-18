@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 #![cfg(unix)]
 
 use std::io::{BufRead, BufReader, Write};
