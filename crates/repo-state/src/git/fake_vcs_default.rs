@@ -10,6 +10,7 @@ impl Default for FakeVcs {
             changed_between: Box::new(|_, _, _| Err(VcsError::Unavailable)),
             dirty_paths: Box::new(|_| Err(VcsError::Unavailable)),
             files: Box::new(|_| Err(VcsError::Unavailable)),
+            tracked_entries: Box::new(|_| Err(VcsError::Unavailable)),
             shared_store: Box::new(|_| Err(VcsError::Unavailable)),
             sibling_working_copies: Box::new(|_| Err(VcsError::Unavailable)),
             working_copy_root: Box::new(|_| Err(VcsError::Unavailable)),
