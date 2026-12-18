@@ -50,13 +50,13 @@ fn zit_exit_when_idle_every_records_each_reason() {
     let _measurements = ::repo_state::measurement_test_lock();
     let mut failed = Vec::new();
     for (label, seconds, standing, empty, remove, expected) in [
-        ("idle", 601, false, true, false, Some("idle")),
-        ("early", 599, false, true, false, None),
-        ("standing", 601, true, true, false, None),
-        ("busy", 601, false, false, false, None),
+        ("idle", 86_401, false, true, false, Some("idle")),
+        ("early", 86_399, false, true, false, None),
+        ("standing", 86_401, true, true, false, None),
+        ("busy", 86_401, false, false, false, None),
         ("gone", 0, true, false, true, Some("state dir gone")),
-        ("http session", 601, false, true, false, None),
-        ("command between samples", 600, false, true, false, None),
+        ("http session", 86_400, false, true, false, None),
+        ("command between samples", 86_400, false, true, false, None),
     ] {
         let outcome = std::panic::catch_unwind(|| {
             let (tmp, daemon) = start(label);
@@ -81,10 +81,10 @@ fn zit_exit_when_idle_every_records_each_reason() {
             if label == "command between samples" {
                 advance.send(()).unwrap();
                 ready.recv_timeout(GUARD).unwrap();
-                *clock.lock().unwrap() = initial + Duration::from_secs(590);
+                *clock.lock().unwrap() = initial + Duration::from_secs(86_390);
                 let client = LocalStream::connect(&daemon.socket_path).unwrap();
                 wait_for_clients(&daemon, 1);
-                *clock.lock().unwrap() = initial + Duration::from_secs(591);
+                *clock.lock().unwrap() = initial + Duration::from_secs(86_391);
                 drop(client);
                 wait_for_clients(&daemon, 0);
             }
@@ -96,7 +96,7 @@ fn zit_exit_when_idle_every_records_each_reason() {
             let pass = ready.recv_timeout(GUARD);
             let reason = daemon.idle_exit();
             let later = if label == "command between samples" && pass.is_ok() {
-                *clock.lock().unwrap() = initial + Duration::from_secs(1201);
+                *clock.lock().unwrap() = initial + Duration::from_secs(172_801);
                 advance.send(()).unwrap();
                 let next = ready.recv_timeout(GUARD);
                 Some((next, daemon.idle_exit()))
@@ -112,7 +112,7 @@ fn zit_exit_when_idle_every_records_each_reason() {
             if label == "command between samples" {
                 let (next, reason) = later.unwrap();
                 assert_ne!(next, Err(mpsc::RecvTimeoutError::Timeout), "{label}");
-                assert_eq!(reason, Some("idle"), "{label} at 1201 seconds");
+                assert_eq!(reason, Some("idle"), "{label} at 172801 seconds");
             }
         });
         if outcome.is_err() {
