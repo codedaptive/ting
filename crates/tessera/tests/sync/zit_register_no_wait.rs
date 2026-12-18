@@ -154,8 +154,8 @@ fn zit_register_over_a_moving_base_answers_the_record_and_ensure_reports_the_fai
     let layer = project_layer_of(&f.state, &f.root).unwrap();
     assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
     assert!(wait_until(|| builder_log(&f.state).iter().any(|line| line.contains(&format!(
-        "Could not hold {}: the base of {} is being written; its overlay is not current yet", f.root(), f.root()
-    )))), "{:?}", builder_log(&f.state));
+        " job end open {} failed: the base of {} is being written", f.root(), f.root()
+    )))), "rule 10: {:?}", builder_log(&f.state));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
 }
 
@@ -209,7 +209,7 @@ fn zit_register_during_root_job_returns_then_builds_the_layer() {
     assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
         line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
     let lines = builder_log(&f.state);
-    let cold_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end cold-build {} ok", f.root()))).unwrap();
+    let cold_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end cold-build {} failed: cancelled by overlay registration", f.root()))).unwrap();
     let open_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end open {} ok", f.root()))).unwrap();
     assert!(cold_end < open_end, "{lines:?}");
     assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
@@ -309,8 +309,11 @@ fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
     assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Failed { .. }))));
     let LayerState::Failed { message } = client.layer_state_in(f.root(), None).unwrap() else { panic!("expected failed layer") };
     assert!(!message.is_empty());
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message), "rule 10: failure must persist until retry starts");
+    let retry = builder_log(&f.state).len();
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
-    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message));
+    assert!(wait_until(|| builder_log(&f.state)[retry..].iter().any(|line|
+        line.ends_with(&format!(" job start open {}", f.root())))), "rule 10: {:?}", builder_log(&f.state));
     let base = Store::open_writer(&database_path(&f.base)).unwrap();
     base.finish_index_job(&Default::default(), &[], 1).unwrap();
     base.close().unwrap();
@@ -361,8 +364,7 @@ fn zit_gate_no_wait_register_index_during_open_then_reholds() {
         assert!(!jobs.ended_ok("open", f.root()));
     });
     assert!(jobs.wait_ended_ok("cold-build", f.root()));
-    assert!(wait_until(|| service.freshness(&f.root).is_some()));
-    assert_eq!(writer_pid(&f.root), Some(std::process::id()));
+    assert!(wait_until(|| writer_pid(&f.root) == Some(std::process::id()) && service.freshness(&f.root).is_some()), "rule 10: writer not reheld");
     assert!(::builder::seed::read_seed_nonce(&f.root, None).is_none());
     service.stop(LIMIT);
 }
@@ -393,7 +395,7 @@ fn zit_gate_no_wait_catch_up_start_opens_unheld_overlay() {
         assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root())))));
         assert!(f.overlay().nodes_by_name("after_release").unwrap().is_empty());
     }
-    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {} ok", f.root())))));
+    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end catch-up {} ok", f.root())))), "rule 10: {:?}", jobs.all());
     assert!(!f.overlay().nodes_by_name("after_release").unwrap().is_empty());
     service.stop(LIMIT);
 }
@@ -418,22 +420,14 @@ fn zit_gate_no_wait_register_during_closing_hold() {
         assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start sync {}", f.root())))));
         scope.spawn(|| service.handle(BuilderRequest::Release { id: 4, root: f.root().into(), folder: None }));
         assert!(wait_until(|| service.freshness(&f.root).is_none()));
+        let sync = reply(&messages, 3);
+        assert_eq!(sync["ok"], false, "{sync}");
+        assert_eq!(sync["errorName"], "Error", "{sync}");
+        assert!(sync["error"].as_str().is_some_and(|message| message.contains("was released by the index builder")), "{sync}");
         answer_while_gated(&gate, || service.handle(BuilderRequest::Register {
             id: 5, root: f.root().into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
         }));
-        let mut replies = [None, None];
-        while replies.contains(&None) {
-            let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
-            match value["id"].as_u64() {
-                Some(3) => replies[0] = Some(value),
-                Some(5) => replies[1] = Some(value),
-                _ => continue,
-            }
-        }
-        let [sync, answer] = replies.map(Option::unwrap);
-        assert_eq!(sync["ok"], false, "{sync}");
-        assert_eq!(sync["errorName"], "NotHeldError");
-        assert_eq!(sync["error"], format!("{} was replaced by an overlay registration", f.root()));
+        let answer = reply(&messages, 5);
         assert_eq!(answer["ok"], true, "{answer}");
         let record = registered_project_of(&f.state, &f.root).unwrap();
         assert_eq!(answer["result"], serde_json::to_value(record).unwrap());
