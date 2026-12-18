@@ -4,7 +4,7 @@ use ::builder::open_layer_base;
 use ::builder::registry::project_layer_of;
 use ::server_core::protocol::building_note::building_note;
 use ::store::location::{database_path, database_path_in};
-use ::store::LayeredStore;
+use ::store::{LayeredStore, StoreError};
 use std::path::{Path, PathBuf};
 
 impl Engine {
@@ -42,8 +42,9 @@ fn has_finished_build(state: &Path, layer: &Path, folder: Option<&str>) -> bool 
     let Some(base) = project_layer_of(state, layer).map(|record| PathBuf::from(record.base)) else {
         return true;
     };
-    let first_build = open_layer_base(state, &base, folder)
-        .and_then(|base| LayeredStore::open_reader(&path, base))
-        .and_then(|reader| reader.write_count());
-    !matches!(first_build, Ok(0))
+    let Ok(base) = open_layer_base(state, &base, folder) else {
+        return true;
+    };
+    let first_build = LayeredStore::open_reader(&path, base).and_then(|reader| reader.write_count());
+    !matches!(first_build, Ok(0) | Err(StoreError::SchemaVersion { found: 0, .. }))
 }
