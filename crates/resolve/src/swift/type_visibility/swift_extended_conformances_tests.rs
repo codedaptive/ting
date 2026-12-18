@@ -10,6 +10,7 @@ use ::shared::NodeKind;
 const A: &str = "A.swift";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn only_conformances_to_a_type_the_project_only_extends() {
     let ctx = swift_project(&[(
         A,

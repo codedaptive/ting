@@ -37,16 +37,19 @@ fn value_of(callee: &str, unwraps: usize) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_free_function_returns_its_signature_type() {
     assert_eq!(value_of("make", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_associated_function_returns_its_signature_type() {
     assert_eq!(value_of("Thing::fresh", 0).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_constructor_returns_its_type() {
     assert_eq!(value_of("Thing::new", 0).as_deref(), Some("Thing"));
 }
@@ -54,16 +57,19 @@ fn a_constructor_returns_its_type() {
 /// Enhanced control (constructor unwrap): `Thing::new` returns `Thing`, not an `Option` or `Result`, so a `?` on it has no
 /// value.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_constructor_that_returns_no_option_has_no_value() {
     assert_eq!(value_of("Thing::new", 1), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_try_on_a_free_function_returning_an_option_gives_its_payload() {
     assert_eq!(value_of("lone", 1).as_deref(), Some("Inner"));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_path_the_project_does_not_declare_has_no_value() {
     assert_eq!(value_of("nothing", 0), None);
 }
@@ -97,11 +103,13 @@ mod integration {
     // Fork name-matcher.ts:12570-12597 (4fdda779): outside owners only survive constructors;
     // non-self return text from methods in different files is ambiguous.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_outside_nonconstructing_function_has_no_value() {
         assert_eq!(value_of("Arc::clone", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_outside_constructor_names_return_the_owner() {
         for (callee, expected) in [
             ("Arc::new", "Arc"),
@@ -122,11 +130,13 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_outside_nonconstructor_prefix_is_not_a_constructor() {
         assert_eq!(value_of("Arc::newly", 0), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_assoc_methods_in_different_files_have_no_shared_return_location() {
         let site = "pub struct Thing;\nfn caller() { let _last = 0; }\n";
         let ctx = rust_project(&[

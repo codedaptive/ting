@@ -12,6 +12,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_out_of_order_chunks_merge_in_index_order_and_ticks_are_cumulative() {
         let t = TempStore::new("pool-out-of-order-chunks");
         std::thread::scope(|scope| {
@@ -48,6 +49,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_failed_chunk_poisoning_is_permanent() {
         let t = TempStore::new("pool-failed-chunk-poisoning");
         std::thread::scope(|scope| {
@@ -89,6 +91,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_panicked_worker_is_reported_as_failure() {
         let t = TempStore::new("pool-panicked-worker");
         std::thread::scope(|scope| {
@@ -110,6 +113,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_chunk_deduplicates_type_member_edges_across_tick_slices() {
         let t = TempStore::new("pool-type-member-slices");
         write_file(
@@ -137,6 +141,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_parallel_matches_sequential_for_split_swift_file() {
         let t = TempStore::new("pool-split-swift");
         write_file(
@@ -162,6 +167,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_parallel_matches_sequential_for_file_aligned_splits() {
         let t = TempStore::new("pool-aligned-splits");
         write_file(

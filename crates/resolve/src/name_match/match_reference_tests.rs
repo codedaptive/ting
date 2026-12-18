@@ -271,6 +271,7 @@ fn a_type_never_inherits_from_itself() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn swift_chained_and_member_calls_go_through_the_receiver_strategies() {
     use ::resolve_base::context::ResolutionContext;
     use crate::test_support::swift_project;

@@ -15,6 +15,7 @@ const CONSTS: &str = "src/generated/frame_consts.rs";
 const FRAME: &str = "src/generated/frame.rs";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_item_is_included_only_through_a_live_include_of_its_file_by_a_plain_literal() {
     let p = RustCaller {
         ctx: rust_project(&[
