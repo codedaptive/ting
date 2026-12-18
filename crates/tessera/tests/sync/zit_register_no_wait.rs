@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ::builder::registry::{project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions};
 use ::builder::seed::seed_from_sibling;
-use ::builder::EnsureOutcome;
+use ::builder::{EnsureOutcome, LayerState};
 use ::builder_process::BuilderClient;
 use ::store::location::database_path;
 use ::store::{LayeredStore, Store};
@@ -139,4 +139,185 @@ fn zit_register_over_a_moving_base_answers_the_record_and_ensure_reports_the_fai
         "Could not hold {}: the base of {} is being written; its overlay is not current yet", f.root(), f.root()
     )))), "{:?}", builder_log(&f.state));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
+}
+
+struct ReleaseGate(PathBuf);
+
+impl Drop for ReleaseGate {
+    fn drop(&mut self) {
+        let _ = std::fs::write(&self.0, "");
+    }
+}
+
+fn answer_while_gated<T: Send>(gate: &Path, call: impl FnOnce() -> T + Send) -> T {
+    std::thread::scope(|scope| {
+        let (send, recv) = mpsc::channel();
+        scope.spawn(move || { let _ = send.send(call()); });
+        match recv.recv_timeout(Duration::from_secs(2)) {
+            Ok(answer) => answer,
+            Err(error) => {
+                std::fs::write(gate, "").unwrap();
+                panic!("request did not answer while the job was gated: {error}");
+            }
+        }
+    })
+}
+
+fn with_root_job(f: &Fixture, client: &BuilderClient, gate: &Path, test: impl FnOnce()) {
+    std::thread::scope(|scope| {
+        let _release = ReleaseGate(gate.to_path_buf());
+        scope.spawn(|| { let _ = client.index_in(f.root(), None, false); });
+        assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
+            line.ends_with(&format!(" job start cold-build {}", f.root())))), "{:?}", builder_log(&f.state));
+        test();
+    });
+}
+
+#[test]
+fn zit_register_during_root_job_returns_then_builds_the_layer() {
+    let f = Fixture::new("register-root-job");
+    write(&f.root, "a.rs", "pub fn worktree_marker() {}\n");
+    let gate = f.tree.root.join("gate");
+    let guard = f.client(Some(&gate));
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+    let before = builder_log(&f.state).len();
+    with_root_job(&f, client, &gate, || {
+        answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
+        assert!(!builder_log(&f.state)[before..].iter().any(|line|
+            line.contains(&format!(" job end cold-build {}", f.root()))));
+    });
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    let lines = builder_log(&f.state);
+    let cold_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end cold-build {} ok", f.root()))).unwrap();
+    let open_end = lines[before..].iter().position(|line| line.ends_with(&format!(" job end open {} ok", f.root()))).unwrap();
+    assert!(cold_end < open_end, "{lines:?}");
+    assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
+}
+
+#[test]
+fn zit_register_replaces_a_queued_layer_build() {
+    let f = Fixture::new("register-replaces-queued");
+    let gate = f.tree.root.join("gate");
+    let guard = f.client(Some(&gate));
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+    let before = builder_log(&f.state).len();
+    with_root_job(&f, client, &gate, || {
+        for _ in 0..2 {
+            answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
+        }
+        assert!(!builder_log(&f.state)[before..].iter().any(|line|
+            line.ends_with(&format!(" job start open {}", f.root()))));
+    });
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    client.caught_up(f.root());
+    assert_eq!(builder_log(&f.state)[before..].iter().filter(|line|
+        line.ends_with(&format!(" job start open {}", f.root()))).count(), 1);
+}
+
+#[test]
+fn zit_register_on_stopping_client_is_built_by_the_next_process() {
+    let f = Fixture::new("register-stopping");
+    let gate = f.tree.root.join("gate");
+    let guard = f.client(Some(&gate));
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+    assert_eq!(client.ensure(f.base(), None), EnsureOutcome::Ready { root: f.base().into() });
+    let before = builder_log(&f.state).len();
+    with_root_job(&f, client, &gate, || {
+        std::thread::scope(|scope| {
+            let _release = ReleaseGate(gate.clone());
+            scope.spawn(|| client.stop());
+            assert!(wait_until(|| matches!(client.ensure(f.base(), None), EnsureOutcome::NoIndex { .. })));
+            let record = answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
+            assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
+            let layer = project_layer_of(&f.state, &f.root).unwrap();
+            assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
+            std::fs::write(&gate, "").unwrap();
+        });
+    });
+    drop(guard);
+    let next = f.client(None);
+    let client = next.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Built));
+}
+
+#[test]
+fn zit_layer_state_tracks_queued_running_and_built() {
+    let f = Fixture::new("layer-state-progress");
+    for n in 0..1_001 {
+        write(&f.root, &format!("src/m{n}.rs"), &format!("pub fn marker_{n}() {{}}\n"));
+    }
+    let gate = f.tree.root.join("gate");
+    let guard = f.client(Some(&gate));
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+    let before = builder_log(&f.state).len();
+    with_root_job(&f, client, &gate, || {
+        answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
+        assert!(matches!(answer_while_gated(&gate, || client.layer_state_in(f.root(), None)).unwrap(), LayerState::Queued));
+        std::fs::write(&gate, "").unwrap();
+        assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Running))), "{:?}", builder_log(&f.state));
+        assert!(builder_log(&f.state)[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root()))));
+    });
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Built));
+}
+
+#[test]
+fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
+    let f = Fixture::new("layer-state-failed");
+    let guard = f.client(None);
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+    let base = Store::open_writer(&database_path(&f.base)).unwrap();
+    base.begin_index_job(1).unwrap();
+    base.close().unwrap();
+    let before = builder_log(&f.state).len();
+    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Failed { .. }))));
+    let LayerState::Failed { message } = client.layer_state_in(f.root(), None).unwrap() else { panic!("expected failed layer") };
+    assert!(!message.is_empty());
+    assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message));
+    assert!(matches!(client.layer_state_in(f.root(), None).unwrap(), LayerState::Failed { message: again } if again == message));
+    let base = Store::open_writer(&database_path(&f.base)).unwrap();
+    base.finish_index_job(&Default::default(), &[], 1).unwrap();
+    base.close().unwrap();
+    let retry = builder_log(&f.state).len().max(before);
+    client.register(f.root(), f.base(), ProjectKind::Overlay).unwrap();
+    assert!(wait_until(|| builder_log(&f.state)[retry..].iter().any(|line|
+        line.ends_with(&format!(" job start open {}", f.root())))), "{:?}", builder_log(&f.state));
+    assert!(wait_until(|| !matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Failed { .. }))));
+    assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Built))));
+}
+
+#[test]
+fn zit_ensure_unbuilt_overlay_returns_building_while_root_job_runs() {
+    let f = Fixture::new("ensure-unbuilt-overlay");
+    let gate = f.tree.root.join("gate");
+    let guard = f.client(Some(&gate));
+    let client = guard.client.as_ref().unwrap();
+    let _hang = hang_guard(client.pid().unwrap());
+    held(client, &f);
+    let before = builder_log(&f.state).len();
+    with_root_job(&f, client, &gate, || {
+        answer_while_gated(&gate, || client.register(f.root(), f.base(), ProjectKind::Overlay)).unwrap();
+        let answer = answer_while_gated(&gate, || client.ensure(f.root(), None));
+        assert_eq!(answer, EnsureOutcome::Building { root: f.root().into() });
+        assert!(!builder_log(&f.state)[before..].iter().any(|line|
+            line.contains(&format!(" job end cold-build {}", f.root()))));
+    });
 }
