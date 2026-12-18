@@ -19,6 +19,7 @@ pub(super) fn cancel_index_jobs(state: &mut ServiceState, key: &HoldKey) -> Vec<
     if !state.explicit_builds.contains(key) {
         state.building.remove(key);
     }
+    state.base_moving.remove(key);
     state.failed_builds.remove(key);
     if let Some(hold) = state.holds.get_mut(key) {
         hold.catch_up_owed = false;
