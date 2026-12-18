@@ -9,7 +9,7 @@ use crate::done::uncertainty::{judge_impact_agreement, SuspectEdges};
 #[test]
 fn zut_judge_impact_agreement() {
     let suspects = SuspectEdges {
-        ids: HashSet::from([("b".to_string(), "r".to_string()), ("e".to_string(), "r".to_string())]),
+        ids: HashSet::from([("b".to_string(), "r".to_string()), ("xb".to_string(), "r".to_string()), ("e".to_string(), "r".to_string())]),
         names: HashSet::new(),
     };
     let edge = |kind: &str, source: &str, by: &str, confidence: Option<f64>, marks: Option<(f64, bool)>| {
@@ -22,6 +22,11 @@ fn zut_judge_impact_agreement() {
             edge["nameOnly"] = json!(name_only);
         }
         edge
+    };
+    let qualified_reference = |source: &str| {
+        let mut reference = edge("references", source, "fuzzy", Some(0.7), Some((0.7, true)));
+        reference["metadata"]["typeQualified"] = json!(true);
+        reference
     };
     let answer = |edges: Vec<Value>| {
         let affected: Vec<Value> = edges.iter().map(|edge| {
@@ -38,7 +43,7 @@ fn zut_judge_impact_agreement() {
         (
             "agreeing marks",
             vec![
-                edge("calls", "b", "exact-match", Some(0.7), Some((0.7, true))),
+                edge("calls", "xb", "exact-match", Some(0.7), Some((0.7, true))),
                 edge("calls", "c", "import", Some(0.9), None),
                 edge("calls", "d", "import", None, None),
                 edge("calls", "e", "instance-method", Some(0.65), Some((0.65, true))),
@@ -59,7 +64,11 @@ fn zut_judge_impact_agreement() {
             Some("edge j → r (calls): `nameOnly`, but suspects does not list it (and 1 more edges)"),
         ),
         ("name-only, suspects not read", vec![edge("calls", "j", "fuzzy", Some(0.5), Some((0.5, true)))], false, None),
-        ("listed reference marked", vec![edge("references", "b", "exact-match", Some(0.9), Some((0.9, true)))], true, None),
+        ("listed reference marked", vec![edge("references", "xb", "exact-match", Some(0.9), Some((0.9, true)))], true, None),
+        ("same-file exact-match call marked", vec![edge("calls", "b", "exact-match", Some(0.9), Some((0.9, true)))], true, Some("rule 50 does not name")),
+        ("unlisted qualified reference marked", vec![qualified_reference("c")], true, Some("suspects does not list it")),
+        ("qualified reference, suspects not read", vec![qualified_reference("c")], false, None),
+        ("listed qualified reference marked", vec![qualified_reference("b")], true, None),
         ("listed reference unmarked", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
         ("unlisted reference marked", vec![edge("references", "c", "fuzzy", None, Some((1.0, true)))], true, None),
         ("unlisted reference without confidence", vec![edge("references", "c", "fuzzy", None, None)], true, Some("bound `fuzzy`")),
