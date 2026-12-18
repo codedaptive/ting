@@ -28,7 +28,7 @@ fn synthesized_edge(source: &str, target: &str, kind: EdgeKind, metadata: Value)
 }
 
 #[test]
-fn rit_missing_callers_are_not_same_file_and_non_calls_are_not_questionable() {
+fn rit_missing_callers_are_not_same_file_and_name_only_non_calls_are_questionable() {
     let target = node("target", NodeKind::Function, "a.ts", Language::Typescript);
     let same = node("same", NodeKind::Function, "a.ts", Language::Typescript);
     let fuzzy = node("fuzzy", NodeKind::Function, "a.ts", Language::Typescript);
@@ -93,7 +93,7 @@ fn rit_missing_callers_are_not_same_file_and_non_calls_are_not_questionable() {
     let project = p.open();
     let counts = in_degree(project.graph().store(), &target).unwrap();
     assert_eq!(counts.all, 8);
-    assert_eq!(counts.questionable, 3);
+    assert_eq!(counts.questionable, 7);
 }
 
 #[test]
