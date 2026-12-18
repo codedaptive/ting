@@ -1,4 +1,7 @@
 mod builder_queue_repo_of;
+mod builder_queue_requeue;
+#[cfg(test)]
+mod builder_queue_requeue_tests;
 mod builder_queue_on_overlay;
 mod builder_queue_start_seed;
 #[cfg(test)]

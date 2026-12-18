@@ -36,6 +36,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let layer = layer.filter(|layer| layer.kind == ProjectKind::Overlay);
     let overlay = layer.is_some();
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
+    shared.lock().base_moving.remove(&key);
     let waiting = || layer.as_ref().is_some_and(|layer| {
         super::unfinished_base::unfinished_base(dir, &(layer.base.clone(), key.folder.clone())).is_some()
     });
@@ -51,7 +52,11 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
         return defer();
     }
     let fail = |message| {
-        if waiting() { defer() } else { failed(shared, &key, generation, overlay, message) }
+        if shared.lock().base_moving.contains(&key) || waiting() {
+            defer()
+        } else {
+            failed(shared, &key, generation, overlay, message)
+        }
     };
     if !overlay && !db_path.is_file() {
         return fail(format!("{root} has no index"));
