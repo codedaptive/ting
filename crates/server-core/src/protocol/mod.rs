@@ -3,6 +3,8 @@
 //! `ccting/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
 //! and CLI-only commands through `CliCommand`.
 
+pub mod building_exit_code;
+pub mod building_json;
 pub mod building_note;
 mod cli_command;
 mod layer_state;
@@ -80,6 +82,8 @@ pub use error_reply_named::error_reply_named;
 pub use result_reply::result_reply;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake_tool;
+#[cfg(test)]
+mod building_json_tests;
 #[cfg(test)]
 mod building_note_tests;
 #[cfg(test)]
