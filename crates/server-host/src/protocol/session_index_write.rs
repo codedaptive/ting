@@ -1,4 +1,5 @@
 use super::builder_write_answer::builder_write_answer;
+use super::building_queue_place::building_queue_place;
 use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
 use super::cli_root::CliRoot;
@@ -56,7 +57,8 @@ impl Session {
             let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
             writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
         };
-        held_sync(builder.as_ref(), root, key.as_deref(), building, &held_by, || {
+        let queue_place = || building_queue_place(&self.engine, root, folder);
+        held_sync(builder.as_ref(), root, key.as_deref(), building, &held_by, &queue_place, || {
             ::store::Store::needs_rebuild(&::store::location::database_path_in(root, folder))
         })
     }
@@ -112,9 +114,16 @@ pub(super) fn held_sync(
     folder: Option<&str>,
     building: bool,
     held_by: &dyn Fn() -> String,
+    queue_place: &dyn Fn() -> Option<u32>,
     needs_rebuild: impl FnOnce() -> bool,
 ) -> WriteReply {
-    let pending = || Ok(json!({"routed": true, "result": {"building": true}}));
+    let pending = || {
+        let result = match queue_place() {
+            Some(place) => json!({"building": true, "queuePlace": place}),
+            None => json!({"building": true}),
+        };
+        Ok(json!({"routed": true, "result": result}))
+    };
     if building {
         return pending();
     }
