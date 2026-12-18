@@ -142,11 +142,12 @@ impl ProjectBuilder for BuilderOnDemand {
     }
 
     fn layer_state_in(&self, root: &Path, folder: Option<&str>) -> Option<::server_core::protocol::LayerState> {
-        Some(match running(self)?.layer_state_in(&root.to_string_lossy(), folder).ok()? {
+        Some(match running(self)?.layer_state_in(&root.to_string_lossy(), folder).ok()?? {
             ::builder::LayerState::Queued => ::server_core::protocol::LayerState::Queued,
             ::builder::LayerState::Running => ::server_core::protocol::LayerState::Running,
             ::builder::LayerState::Failed { message } => ::server_core::protocol::LayerState::Failed { message },
             ::builder::LayerState::Built => ::server_core::protocol::LayerState::Built,
+            ::builder::LayerState::OlderFormat => ::server_core::protocol::LayerState::OlderFormat,
         })
     }
 
@@ -155,6 +156,7 @@ impl ProjectBuilder for BuilderOnDemand {
             ::builder::QueuePlace::Queued { jobs_ahead } => ::server_core::protocol::QueuePlace::Queued { jobs_ahead },
             ::builder::QueuePlace::Running => ::server_core::protocol::QueuePlace::Running,
             ::builder::QueuePlace::NotQueued => ::server_core::protocol::QueuePlace::NotQueued,
+            ::builder::QueuePlace::OlderFormat => ::server_core::protocol::QueuePlace::OlderFormat,
         })
     }
 

@@ -11,6 +11,7 @@ use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_answer::building_answer;
+use ::server_core::protocol::is_older_format;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
@@ -102,6 +103,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
     }
     match picked {
         CliRoot::Building(root) if matches!(state, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
+        CliRoot::Building(root) if is_older_format(state.as_ref(), engine.builder.as_deref().and_then(|b| b.queue_place_in(&root, key.as_deref())).as_ref()) => (CliRoot::Ready(root), state),
         other => (other, state),
     }
 }
