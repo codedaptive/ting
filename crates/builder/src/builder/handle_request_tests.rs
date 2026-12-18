@@ -7,6 +7,7 @@ use queuekit::{PersistenceKitBackend, QueueBackend};
 
 use super::builder_test_support::{default_key, idle_shared, indexed_repo, service};
 use super::hold::Hold;
+use super::hold_phase::HoldPhase;
 use super::handle_request::{handle_request, reply};
 use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome, SyncAnswer};
 use crate::JobKind;
@@ -62,9 +63,12 @@ fn queue_place_reports_an_idle_root() {
 #[test]
 fn a_requests_folder_names_the_hold_it_reaches() {
     let (shared, recorded) = idle_shared("handle-request-folder");
-    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    let mut foreign = Hold::opening(1);
+    foreign.phase = HoldPhase::Foreign { next_try: std::time::Instant::now() };
+    shared.lock().holds.insert(default_key("/r"), foreign);
 
-    let rows: [(Option<&str>, bool, Option<&str>); 2] = [(None, true, None), (Some("cg-alt"), false, Some("NotHeldError"))];
+    let rows: [(Option<&str>, bool, Option<&str>); 2] =
+        [(None, false, Some("LockUnavailableError")), (Some("cg-alt"), false, Some("NotHeldError"))];
     for (id, (folder, ok, error_name)) in (1..).zip(rows) {
         let folder = folder.map(str::to_owned);
         handle_request(&shared, BuilderRequest::CatchUpLayer { id, root: "/r".into(), timeout_ms: 50, folder });
