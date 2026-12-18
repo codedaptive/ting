@@ -2,7 +2,7 @@
 use std::sync::Arc;
 
 use ::shared::test_repo::TempDir;
-use super::{PinnedOpener, PinnedOpenerDeps};
+use super::{PinnedOpenFailure, PinnedOpener, PinnedOpenerDeps};
 
 #[path = "fake_deps_tests.rs"]
 mod fake;
@@ -14,7 +14,7 @@ fn zut_error_reason_collapses_whitespace_and_trims() {
     let root = dir.join("root");
     indexed(&root);
     let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err(" \talpha\n \r beta  ".into()));
+    deps.results.lock().unwrap().insert(root.clone(), Err(PinnedOpenFailure::Failed(" \talpha\n \r beta  ".into())));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
         "[Ting MCP] Pinned project {} not opened: alpha beta", root.display()
@@ -27,7 +27,7 @@ fn zut_reason_at_240_characters_is_not_truncated() {
     let root = dir.join("root");
     indexed(&root);
     let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err("x".repeat(240)));
+    deps.results.lock().unwrap().insert(root.clone(), Err(PinnedOpenFailure::Failed("x".repeat(240))));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
         "[Ting MCP] Pinned project {} not opened: {}", root.display(),
@@ -46,7 +46,7 @@ fn zut_reason_over_240_characters_is_truncated_with_ellipsis() {
     let root = dir.join("root");
     indexed(&root);
     let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
-    deps.results.lock().unwrap().insert(root.clone(), Err(format!("{}y", "x".repeat(240))));
+    deps.results.lock().unwrap().insert(root.clone(), Err(PinnedOpenFailure::Failed(format!("{}y", "x".repeat(240)))));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
         "[Ting MCP] Pinned project {} not opened: {}", root.display(),

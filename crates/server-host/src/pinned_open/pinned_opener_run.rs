@@ -1,6 +1,6 @@
 use super::reason_of::reason_of;
 use super::unopenable_reason::unopenable_reason;
-use super::PinnedOpener;
+use super::{PinnedOpenFailure, PinnedOpener};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -40,9 +40,14 @@ impl PinnedOpener {
                     last_logged.remove(root);
                     failed.remove(root);
                 }
-                Err(err) => {
-                    failed.insert(root.clone(), before.map_or(Some(finished), |_| None));
-                    self.note(&mut last_logged, root, format!("not opened: {}", reason_of(&err)));
+                Err(failure) => {
+                    let (reason, spent) = match &failure {
+                        PinnedOpenFailure::Building(note) => (note, false),
+                        PinnedOpenFailure::Failed(message) => (message, true),
+                    };
+                    let record = if spent { None } else { before.map_or(Some(finished), |_| None) };
+                    failed.insert(root.clone(), record);
+                    self.note(&mut last_logged, root, format!("not opened: {}", reason_of(reason)));
                 }
             }
         }
