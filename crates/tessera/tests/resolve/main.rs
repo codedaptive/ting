@@ -106,6 +106,7 @@ mod promoted_rits;
 mod python_factory_chain;
 mod python_factory_chain_rits;
 mod python_fileexists_rits;
+mod python_import_alias;
 mod python_import_chase_rits;
 mod python_module_global_rits;
 mod python_module_member_rits;
