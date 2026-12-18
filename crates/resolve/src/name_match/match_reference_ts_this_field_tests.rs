@@ -42,17 +42,17 @@ mod integration {
     }
 
     // Fork :24961-24974; probe c1 has no calls edge.
-    #[test] fn zit_c1_scheduler_shared_has_no_edge() { fixture(C1, "scheduler.shared.register", None); }
+    #[test] #[ignore = "wider than a unit test: runs the extract crate"] fn zit_c1_scheduler_shared_has_no_edge() { fixture(C1, "scheduler.shared.register", None); }
     // Fork :24974,30699-30718,31041; probe c2a.
-    #[test] fn zit_c2a_typed_self_call() { fixture(C2A, "this.next.register", Some("Service::register")); }
+    #[test] #[ignore = "wider than a unit test: runs the extract crate"] fn zit_c2a_typed_self_call() { fixture(C2A, "this.next.register", Some("Service::register")); }
     // Fork :24974,30699-30718,31041; probe c2b.
-    #[test] fn zit_c2b_typed_other_call() { fixture(C2B, "this.next.register", Some("Other::register")); }
+    #[test] #[ignore = "wider than a unit test: runs the extract crate"] fn zit_c2b_typed_other_call() { fixture(C2B, "this.next.register", Some("Other::register")); }
     // Fork :24974,30139,30699-30718,31041; probe c3.
-    #[test] fn zit_c3_constructed_self_call() { fixture(C3, "this.child.register", Some("Service::register")); }
+    #[test] #[ignore = "wider than a unit test: runs the extract crate"] fn zit_c3_constructed_self_call() { fixture(C3, "this.child.register", Some("Service::register")); }
     // Fork :24974,30138,30699-30718,31041; probe c3d.
-    #[test] fn zit_c3d_declared_and_constructed_self_call() { fixture(C3D, "this.child.register", Some("Service::register")); }
+    #[test] #[ignore = "wider than a unit test: runs the extract crate"] fn zit_c3d_declared_and_constructed_self_call() { fixture(C3D, "this.child.register", Some("Service::register")); }
     // Fork :24961-24974; probe c4 has no calls edge.
-    #[test] fn zit_c4_two_links_have_no_edge() { fixture(C4, "register", None); }
+    #[test] #[ignore = "wider than a unit test: runs the extract crate"] fn zit_c4_two_links_have_no_edge() { fixture(C4, "register", None); }
 }
 
 mod unit {

@@ -66,6 +66,7 @@ mod integration {
     use ::shared::{Language, NodeKind};
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_remembered_answer_is_used_only_for_the_same_lines() {
         let declared_store = TempStore::new("js-binds-declared");
         declared_store.write("src/app.tsx", "function f() {\nconst Card = make();\nuse(Card);\n}");

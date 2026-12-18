@@ -12,6 +12,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn an_unmatched_interface_method_calls_the_promoted_method_unless_the_pair_was_seen() {
         let cls = go("S", NodeKind::Struct, "S", "s.go", 1);
         let base = go("I.Close", NodeKind::Method, "Close", "i.go", 2);

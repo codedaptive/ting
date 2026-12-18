@@ -13,6 +13,7 @@ const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 const READS: ReferenceKind = ReferenceKind::Edge(EdgeKind::References);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_call_reaches_what_a_use_binds_and_the_files_own_items() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -22,6 +23,7 @@ fn a_bare_call_reaches_what_a_use_binds_and_the_files_own_items() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_private_item_is_out_of_scope_outside_its_module() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -32,6 +34,7 @@ fn a_private_item_is_out_of_scope_outside_its_module() {
 
 /// Fork-wrong, the fork's answer: a renamed `use` (`other as renamed`) leaves `other` in scope.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn fork_a_renamed_uses_original_name_stays_in_scope() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -50,6 +53,7 @@ fn correct_a_renamed_uses_original_name_is_out_of_scope() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_variant_is_called_only_through_a_use_of_it_and_never_read_as_a_type() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -61,6 +65,7 @@ fn a_variant_is_called_only_through_a_use_of_it_and_never_read_as_a_type() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_through_a_path_is_what_the_path_names() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -75,6 +80,7 @@ const PRIVATE_CONSTS: &str = "src/generated/private_consts.rs";
 const ENCODE: &str = "pub fn encode(out: &[u8]) -> u8 {\n    checksum(&out)\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_call_reaches_an_item_of_a_file_the_caller_includes() {
     let p = RustCaller {
         ctx: rust_project(&[

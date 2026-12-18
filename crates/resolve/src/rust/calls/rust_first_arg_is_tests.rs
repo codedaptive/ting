@@ -14,6 +14,7 @@ use ::shared::ReferenceKind;
 const SRC: &str = "pub struct Sink;\npub struct Other;\nfn drain(s: &mut Sink) {\n    let _ = W::flush(s);\n}\nfn drain_other(o: &mut Other) {\n    let _ = W::flush(o);\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_first_argument_declared_as_the_type_matches_it() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -35,6 +36,7 @@ fn a_first_argument_declared_as_the_type_matches_it() {
 
 /// Enhanced control (wrong argument): `o` is declared `Other`, so the call's first argument is not a `Sink`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_first_argument_declared_as_another_type_does_not_match() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

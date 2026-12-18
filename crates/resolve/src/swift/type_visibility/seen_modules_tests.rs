@@ -4,6 +4,7 @@ use super::swift_types::SwiftTypes;
 use crate::test_support::swift_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn imports_plus_what_seen_modules_and_the_own_module_re_export() {
     let ctx = swift_project(&[
         ("Sources/Core/Exports.swift", "@_exported import Kit\n"),

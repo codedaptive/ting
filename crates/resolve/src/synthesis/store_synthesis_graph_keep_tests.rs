@@ -9,6 +9,7 @@ use ::shared::{Edge, FileRecord, Node};
 use ::store::StoreError;
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn failed_reads_answer_empty_keep_the_first_error_and_reset_when_taken() {
     let temp = TempStore::new("synthesis-store-errors");
     let graph = StoreSynthesisGraph::new(&temp.store);

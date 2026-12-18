@@ -47,6 +47,7 @@ end.
 
     // Fork pascal-scope.ts:77-91, 120-133; JWTDemo.Form.Claims.pas:131.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_statement_call_and_case() {
         for (source, name) in [(CLAIMS.to_string(), "{call@TfrmClaims}.SetNow"),
             (CLAIMS.replace("  SetNow;", "  setnow;"), "{call@TfrmClaims}.setnow")] {
@@ -57,6 +58,7 @@ end.
 
     // Fork pascal-scope.ts:36-42, 91, 120-133.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_read_function() {
         let source = r#"unit U;
 interface
@@ -115,6 +117,7 @@ end.
 
     // Fork pascal-scope.ts:77-135, 280-350; JWTDemo.Form.Consumer.pas:151.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_fluent_chain_through_used_unit() {
         let (ctx, refs) = pascal_project(&[("JOSE.Consumer.pas", CONSUMER), ("JWTDemo.Form.Consumer.pas", CALLER)]);
         let name = "{args@TfrmConsumer}.TJOSEConsumerBuilder.NewConsumer.SetClaimsClass.SetVerificationKey";
@@ -123,6 +126,7 @@ end.
 
     // Fork pascal-scope.ts:77-135, 280-350; JWTDemo.Form.Consumer.pas:151.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_class_function_as_receiver() {
         let (ctx, refs) = pascal_project(&[("JOSE.Consumer.pas", CONSUMER), ("JWTDemo.Form.Consumer.pas", CALLER)]);
         assert_eq!(answer(&ctx, &refs, "{recv@TfrmConsumer}.TJOSEConsumerBuilder.NewConsumer"),
@@ -131,6 +135,7 @@ end.
 
     // Fork pascal-scope.ts:77-135, 280-350; JWTDemo.Form.Consumer.pas:264.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_constructor_on_class() {
         let jwt = "unit JOSE.Core.JWT; interface type TJWT = class constructor Create; end; implementation end.";
         let caller = "unit U; interface uses JOSE.Core.JWT; type TfrmConsumer = class procedure BuildJWT; end; implementation procedure TfrmConsumer.BuildJWT; var LJWT: TJWT; begin LJWT := TJWT.Create; end; end.";
@@ -141,6 +146,7 @@ end.
 
     // Fork name-matcher.ts:21057; JOSE.Context.pas:86.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_chain_on_declared_return_type() {
         let base = r#"unit JOSE.Core.Base;
 interface
@@ -172,6 +178,7 @@ end.
 
     // Fork name-matcher.ts:21052-21053; JOSE.Consumer.pas:222-223.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_chain_on_constructor_factory() {
         let consumer = r#"unit JOSE.Consumer;
 interface
@@ -198,6 +205,7 @@ end.
 
     // Fork pascal-scope.ts:31-34, 578; JOSE.Producer.pas:130-132.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_local_type_head_resolves_method() {
         let jwt = r#"unit JOSE.Core.JWT;
 interface
@@ -229,6 +237,7 @@ end.
 
     // Fork pascal-scope.ts:114-133: a procedure value is a pointer, but a statement needing arguments is not a call.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_procedure_value_and_argumentless_statement() {
         let source = r#"unit U;
 interface
@@ -267,6 +276,7 @@ end.
 
     // Fork pascal-scope.ts:503-507: used units are searched last first.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_last_used_unit_wins() {
         let first = "unit First;\ninterface\nfunction SetNow: Boolean;\nimplementation\nend.";
         let last = "unit Last;\ninterface\nfunction SetNow: Boolean;\nimplementation\nend.";
@@ -287,6 +297,7 @@ end.
 
     // Fork pascal-scope.ts:190-212; JOSE.Providers.TaurusTLS.pas bare SHA256 call.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_call_does_not_resolve_to_enum_member() {
         let algorithms = "unit Algorithms; interface type THMACAlgorithm = (SHA256, SHA384, SHA512); implementation end.";
         let caller = "unit U; interface uses Algorithms; procedure Hash; implementation procedure Hash; begin SHA256(@A[0], Length(A), @H[0]); end; end.";
@@ -296,6 +307,7 @@ end.
 
     // Fork pascal-scope.ts:190-212; common graph edge JWTDemo.Form.Claims.pas:122.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_plain_call_guard() {
         let (ctx, refs) = pascal_project(&[("JWTDemo.Form.Claims.pas", CLAIMS)]);
         assert_eq!(answer(&ctx, &refs, "BuildJWT"), Some(("TfrmClaims::BuildJWT".into(), EdgeKind::Calls)));
@@ -315,6 +327,7 @@ end.
 
     // Fork callback-synthesizer.ts:3666-3688, 5371.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_form_file_link() {
         let form = "object frmClaims: TfrmClaims\nend\n";
         let (ctx, _) = pascal_project(&[("Form1.pas", CLAIMS), ("Form1.dfm", form), ("Orphan.dfm", form)]);

@@ -17,6 +17,7 @@ const LIB: &str = "pub mod caller;\npub struct Thing;\nimpl From<u8> for Thing {
 const CALLER: &str = "use crate::Thing;\nuse serde_json::Value as J;\nfn f() {\n    let _a = Thing::from(1u8);\n    let _b = J::from(2u8);\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_call_through_the_project_type_reaches_its_impl() {
     let ctx = rust_project(&[
         ("Cargo.toml", CARGO),
@@ -43,6 +44,7 @@ fn a_call_through_the_project_type_reaches_its_impl() {
 /// Enhanced control (dependency type namesake): `J::from` is `serde_json::Value::from`, so the project's `From<u8> for Thing`
 /// impl is not reached through it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_call_through_a_dependency_type_does_not_reach_a_project_impl_for_another_type() {
     let ctx = rust_project(&[
         ("Cargo.toml", CARGO),
