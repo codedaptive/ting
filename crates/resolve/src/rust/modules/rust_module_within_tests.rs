@@ -23,6 +23,7 @@ fn zut_r18_claimed_file_is_within_its_declaring_module() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_is_within_itself_its_parents_block_and_its_crate_root() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

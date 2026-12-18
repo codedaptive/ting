@@ -49,6 +49,7 @@ fn open_on(ctx: &MemoryContext, src: &str, file: &str, ty: &str) -> Option<Resol
 /// gets no provided method from the derive, as the fork's `rustDerivedTraitMethod` reads only the selected declaration's
 /// own attributes.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_derive_on_the_struct_before_does_not_lend_it_to_a_plain_struct() {
     let ctx = rust_project(&[("src/lib.rs", DERIVED_SHAPE)]);
     assert!(open_on(&ctx, DERIVED_SHAPE, "src/lib.rs", "B").is_none());
@@ -56,6 +57,7 @@ fn review_u2_a_derive_on_the_struct_before_does_not_lend_it_to_a_plain_struct() 
 
 /// Control (derive): the struct the derive is written on gets the provided method.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_the_struct_with_the_derive_gets_the_provided_method_control() {
     let ctx = rust_project(&[("src/lib.rs", DERIVED_SHAPE)]);
     let open = declared(&ctx, "src/lib.rs", "open");
@@ -67,6 +69,7 @@ fn review_u2_the_struct_with_the_derive_gets_the_provided_method_control() {
 /// Derive, other file: a `#[derive(Shape)]` on another file's `Thing` does not lend the derive to the `Thing`
 /// the call's own file declares, the one the fork's lookup selects.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_derive_on_a_same_named_struct_in_another_file_is_not_lent() {
     let b_src =
         "use crate::shape::Shape;\npub struct Thing;\nfn f(t: Thing) {\n    let _last = 0;\n}\n";

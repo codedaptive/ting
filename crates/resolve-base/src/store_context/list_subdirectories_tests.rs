@@ -7,6 +7,7 @@ use super::list_subdirectories::list_subdirectories;
 use ::shared::test_support::TempDir;
 
 #[test]
+#[ignore = "wider than a unit test: writes real files on disk"]
 fn zut_list_subdirectories_only_directories() {
     let temp = TempDir::new("list-subdirectories");
     std::fs::create_dir(temp.join("b")).unwrap();

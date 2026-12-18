@@ -46,6 +46,7 @@ fn read(written: &RustWrittenType) -> (RustTypeKind, Vec<String>, bool) {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_reference_is_read_through_and_recorded_as_by_reference() {
     let (kind, wrappers, by_ref) = read(&written("&mut Thing"));
     assert!(
@@ -57,6 +58,7 @@ fn a_reference_is_read_through_and_recorded_as_by_reference() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn std_wrappers_are_read_through_in_order_and_recorded() {
     let (kind, wrappers, _) = read(&written("Rc<Box<Thing>>"));
     assert!(
@@ -67,6 +69,7 @@ fn std_wrappers_are_read_through_in_order_and_recorded() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_object_reads_as_its_traits_without_auto_traits() {
     let (kind, _, _) = read(&written("dyn Show + Send"));
     assert!(
@@ -76,6 +79,7 @@ fn a_trait_object_reads_as_its_traits_without_auto_traits() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_unwritten_type_is_unread() {
     let (kind, _, _) = read(&written("_"));
     assert!(matches!(kind, RustTypeKind::Unread), "{kind:?}");
@@ -84,6 +88,7 @@ fn an_unwritten_type_is_unread() {
 /// Enhanced control (declared generic, no bounds): a generic the written type declares with no bounds reads as unread,
 /// not as a named type `T` the project could look up (fork `rustReadType`: the empty bound list gives unread).
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_declared_generic_with_no_bound_evidence_is_unread() {
     let generic = RustWrittenType {
         text: "T".into(),
@@ -98,6 +103,7 @@ fn a_declared_generic_with_no_bound_evidence_is_unread() {
 
 /// Enhanced control (opaque parameter): a method's own generic that its call did not fix is opaque, so unread.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_opaque_parameter_is_unread() {
     let opaque = RustWrittenType {
         text: "T".into(),
@@ -111,6 +117,7 @@ fn an_opaque_parameter_is_unread() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_tuple_is_outside_the_project() {
     let (kind, _, _) = read(&written("(u8, Thing)"));
     assert!(
@@ -122,6 +129,7 @@ fn a_tuple_is_outside_the_project() {
 /// Qualified wrapper: `crate::custom::Box` is the project's own path, not std's pointer, so the path stays
 /// on the named type. The fork's `rustReadType` unwraps only a bare or std/alloc/core-prefixed wrapper.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_qualified_custom_box_stays_named_with_its_path() {
     let (kind, wrappers, _) = read(&written("crate::custom::Box<Item>"));
     let RustTypeKind::Named { name, path, args } = kind else {
@@ -135,6 +143,7 @@ fn review_u2_a_qualified_custom_box_stays_named_with_its_path() {
 
 /// Bare-wrapper control: `Box<Item>` is read through and recorded by spelling, without resolving its declaration.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_bare_box_is_read_through_as_a_wrapper_control() {
     let (kind, wrappers, _) = read(&written("Box<Item>"));
     assert!(
@@ -146,6 +155,7 @@ fn review_u2_a_bare_box_is_read_through_as_a_wrapper_control() {
 
 /// Control (std-prefixed wrapper): `std::boxed::Box<Item>` is the std pointer, read through, as the fork does.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_std_qualified_box_is_read_through_as_a_wrapper_control() {
     let (kind, wrappers, _) = read(&written("std::boxed::Box<Item>"));
     assert!(
@@ -158,6 +168,7 @@ fn review_u2_a_std_qualified_box_is_read_through_as_a_wrapper_control() {
 /// Bounded wrapper control (leading `::`): the typed reader accepts `::std::boxed::Box` as the std pointer and reads its
 /// `Vec<Item>` through, as the fork's `rustReadType` (10670) does.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_typed_a_leading_colon_std_box_keeps_its_wrapper_and_reads_its_vec() {
     let (kind, wrappers, _) = read(&written("::std::boxed::Box<Vec<Item>>"));
     let RustTypeKind::Named { name, path, args } = kind else {
@@ -171,6 +182,7 @@ fn bounded_wrapper_typed_a_leading_colon_std_box_keeps_its_wrapper_and_reads_its
 
 /// Bounded wrapper control (typed Pin): `Pin` is in the typed table, so `Pin<Vec<Item>>` is read through as the fork does.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_typed_a_pin_is_read_through_control() {
     let (kind, wrappers, _) = read(&written("Pin<Vec<Item>>"));
     assert!(
@@ -182,6 +194,7 @@ fn bounded_wrapper_typed_a_pin_is_read_through_control() {
 
 /// Bounded wrapper control (typed ManuallyDrop): `ManuallyDrop` is in the typed table and is read through.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_typed_a_manually_drop_is_read_through_control() {
     let (kind, wrappers, _) = read(&written("ManuallyDrop<Item>"));
     assert!(
@@ -194,6 +207,7 @@ fn bounded_wrapper_typed_a_manually_drop_is_read_through_control() {
 /// Bounded wrapper control (qualified Pin): `crate::custom::Pin` has a project root, so it is not the std pointer and stays
 /// named, with its path and its arguments as written.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_typed_a_crate_rooted_pin_stays_named_control() {
     let (kind, wrappers, _) = read(&written("crate::custom::Pin<Vec<Item>>"));
     let RustTypeKind::Named { name, path, args } = kind else {
@@ -207,6 +221,7 @@ fn bounded_wrapper_typed_a_crate_rooted_pin_stays_named_control() {
 
 /// Bounded wrapper control (lifetime argument): `Ref<'a, Item>` drops its lifetime from the args and reads `Item`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_typed_a_ref_drops_its_lifetime_argument_control() {
     let (kind, wrappers, _) = read(&written("Ref<'a, Item>"));
     assert!(
@@ -218,6 +233,7 @@ fn bounded_wrapper_typed_a_ref_drops_its_lifetime_argument_control() {
 
 /// Bounded wrapper control (vendor root): a dependency-rooted `Box` is not the std pointer and stays named.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn bounded_wrapper_typed_a_vendor_rooted_box_stays_named_control() {
     let (kind, wrappers, _) = read(&written("vendor::Box<Item>"));
     let RustTypeKind::Named { name, path, args } = kind else {

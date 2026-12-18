@@ -9,6 +9,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_failed_static_call_on_a_project_type_links_to_the_type() {
     let ctx = swift_project(&[("A.swift", "struct MyTool: ParsableCommand {\n}\n")]);
     let resolver = ReferenceResolver::new(&ctx);

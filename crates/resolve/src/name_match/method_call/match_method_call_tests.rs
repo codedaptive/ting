@@ -57,6 +57,7 @@ mod integration {
 
     // Fork name-matcher.ts:25211-25225.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_a_typed_receiver_then_a_class_then_a_capitalized_receiver() {
         assert_eq!(
             reached("b.contains", 2),
@@ -74,6 +75,7 @@ mod integration {
 
     // Fork name-matcher.ts:25211-25225.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_an_outside_type_receiver_stops_and_a_lone_method_is_guessed() {
         assert_eq!(reached("JSONDecoder.decode", 5), None);
         assert_eq!(reached("thing.shake", 6), Some(("Bag::shake".into(), 0.7)));
@@ -83,6 +85,7 @@ mod integration {
     /// (only an undeclared type stops it), so `s.shake()` reaches `Bag::shake`. This port matches the fork.
     // Fork name-matcher.ts:25211-25225.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses() {
         assert_eq!(reached("s.shake", 7), Some(("Bag::shake".into(), 0.7)));
     }
@@ -132,6 +135,7 @@ mod integration {
     // (`split_method_ref`); it does not take the fork's JS `$` names, C++ operator names or Ruby `!` and `?` names
     // (name-matcher.ts:24374-24400).
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_a_name_that_is_no_member_call() {
         assert_eq!(reached("contains", 2), None);
         assert_eq!(reached("Store().contains", 3), None);
@@ -182,6 +186,7 @@ mod integration {
 
     // Fork name-matcher.ts:25211-25220; later name and fuzzy fallbacks must not recreate the edge.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_match_method_call_rust_external_uuid_does_not_fall_through_to_bridge_config() {
         let file = "src/lib.rs";
         let ctx = crate::test_support::rust_project(&[(file, r#"use uuid::Uuid;

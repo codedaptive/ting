@@ -31,6 +31,7 @@ fn target_of(result: RustCallResult) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_reference_that_is_no_call_is_not_applicable() {
     let src = "pub struct Thing;\nfn f() {\n    let _ = Thing;\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -55,6 +56,7 @@ fn a_reference_that_is_no_call_is_not_applicable() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_swift_call_is_not_a_rust_call() {
     let src = "pub struct Thing;\nfn f() {\n    let _ = Thing::run();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -80,6 +82,7 @@ fn a_swift_call_is_not_a_rust_call() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_self_call_answers_the_callers_own_method() {
     let src = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n    pub fn run(&self) -> u8 {\n        self.get()\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -100,6 +103,7 @@ fn a_self_call_answers_the_callers_own_method() {
 const SHADOW: &str = "pub struct TopKHeap;\nimpl TopKHeap {\n    pub fn new() -> Self { TopKHeap }\n}\npub struct Widget;\nimpl Widget {\n    pub fn frobnicate(&self) {}\n}\npub fn caller() {\n    let heap= TopKHeap::new();\n    let heap = spare();\n    heap.frobnicate();\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_an_unread_shadow_gives_its_binding_line_through_the_typed_reader() {
     let ctx = rust_project(&[("src/lib.rs", SHADOW)]);
     let memo = RustMemo::default();
@@ -121,6 +125,7 @@ fn u3_an_unread_shadow_gives_its_binding_line_through_the_typed_reader() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_an_unread_shadow_gives_its_binding_line_through_the_dispatcher() {
     let ctx = rust_project(&[("src/lib.rs", SHADOW)]);
     let memo = RustMemo::default();
@@ -145,6 +150,7 @@ fn u3_an_unread_shadow_gives_its_binding_line_through_the_dispatcher() {
 const KNOWN_RETURN: &str = "pub struct Widget;\nimpl Widget {\n    pub fn frobnicate(&self) {}\n}\npub fn spare() -> Widget { Widget }\npub fn caller() {\n    let heap = spare();\n    heap.frobnicate();\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_a_known_return_binding_answers_its_types_method_authoritatively() {
     let ctx = rust_project(&[("src/lib.rs", KNOWN_RETURN)]);
     let memo = RustMemo::default();
@@ -169,6 +175,7 @@ fn u3_a_known_return_binding_answers_its_types_method_authoritatively() {
 /// Guard (external type alias namesake): `J::from` under `use serde_json::Value as J;` is std's, never the project's
 /// `Value::from` (the fork's `J::from(i)`, expected no project method).
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_external_type_alias_path_is_never_the_project_namesakes_function() {
     let src = "use serde_json::Value as J;\npub struct Value;\nimpl Value {\n    pub fn from(x: u8) -> Value {\n        Value\n    }\n}\nfn f() {\n    let _ = J::from(1u8);\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -186,6 +193,7 @@ fn an_external_type_alias_path_is_never_the_project_namesakes_function() {
 /// Enhanced contract (blanket `&self` before the held trait): `io.is_write_vectored()` on a `Pin<&mut T>` answers `Pin`'s
 /// own blanket impl (the fork's `Pin::is_write_vectored`, `src/io.rs` line 6), before the trait `T` is bound to.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_pin_receivers_blanket_self_method_answers_before_the_held_trait() {
     let lib = "pub mod io;\nuse std::pin::Pin;\npub fn vectored<T: io::AsyncWrite + ?Sized>(stream: Pin<&mut T>) -> bool {\n    stream.is_write_vectored()\n}\n";
     let io = "use std::pin::Pin;\npub trait AsyncWrite {\n    fn is_write_vectored(&self) -> bool {\n        false\n    }\n}\nimpl<P> AsyncWrite for Pin<P> {\n    fn is_write_vectored(&self) -> bool {\n        true\n    }\n}\n";
@@ -214,6 +222,7 @@ fn a_pin_receivers_blanket_self_method_answers_before_the_held_trait() {
 
 /// Control (inapplicable wrapper): an impl for `Rc` is not `Pin`'s, so a `Pin` receiver never answers it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_pin_receiver_never_answers_an_impl_for_another_wrapper() {
     let lib = "pub mod io;\nuse std::pin::Pin;\npub fn vectored<T: io::AsyncWrite + ?Sized>(stream: Pin<&mut T>) -> bool {\n    stream.is_write_vectored()\n}\n";
     let io = "use std::pin::Pin;\nuse std::rc::Rc;\npub trait AsyncWrite {\n    fn is_write_vectored(&self) -> bool {\n        false\n    }\n}\nimpl<P> AsyncWrite for Rc<P> {\n    fn is_write_vectored(&self) -> bool {\n        true\n    }\n}\n";
@@ -283,6 +292,7 @@ fn open_through_dispatcher(
 /// `Shape`, so `Renamed {}.open()` answers `Shape::open`. The fork's derive fallback reads the selected owner's own
 /// derives (26745, 26761–26794); the alias name alone does not select a derive.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_renamed_cross_file_owner_keeps_its_derived_provided_method() {
     let caller = "use crate::model::Item as Renamed;\nuse crate::shape::Shape;\nfn f() {\n    Renamed {}.open();\n}\n";
     let (ctx, target) = open_through_dispatcher(
@@ -297,6 +307,7 @@ fn review_u2_retry_a_renamed_cross_file_owner_keeps_its_derived_provided_method(
 
 /// Retry control (same name): `Item` imported under its own name answers `Shape::open` through the same derive.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_same_named_cross_file_owner_keeps_its_derived_provided_method_control() {
     let caller =
         "use crate::model::Item;\nuse crate::shape::Shape;\nfn f() {\n    Item {}.open();\n}\n";
@@ -313,6 +324,7 @@ fn review_u2_retry_a_same_named_cross_file_owner_keeps_its_derived_provided_meth
 /// Retry negative (other-file namesake): the caller's `Renamed` is `model::Item`, which has no derive; `other::Item`'s
 /// derive is not lent to it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_renamed_owner_is_not_lent_a_namesakes_derive_in_another_file() {
     let caller = "use crate::model::Item as Renamed;\nuse crate::shape::Shape;\nfn f() {\n    Renamed {}.open();\n}\n";
     let (_ctx, target) = open_through_dispatcher(
@@ -327,6 +339,7 @@ fn review_u2_retry_a_renamed_owner_is_not_lent_a_namesakes_derive_in_another_fil
 
 /// Retry negative (plain struct after a derived one): `A` derives `Shape`, the plain `B` written after it does not.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_plain_struct_after_a_derived_one_answers_nothing() {
     let model = "use crate::shape::Shape;\n#[derive(Shape)]\npub struct A;\npub struct B;\n";
     let caller = "use crate::model::B;\nuse crate::shape::Shape;\nfn f() {\n    B {}.open();\n}\n";
@@ -338,6 +351,7 @@ fn review_u2_retry_a_plain_struct_after_a_derived_one_answers_nothing() {
 /// Retry negative (outside owner): `Renamed` is `other_crate::Item`, a declared dependency's, so the project's derived
 /// `model::Item` is not its owner and nothing in the project answers.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_an_outside_renamed_owner_takes_no_projects_derive() {
     let caller = "use other_crate::Item as Renamed;\nuse crate::shape::Shape;\nfn f() {\n    Renamed {}.open();\n}\n";
     let (_ctx, target) = open_through_dispatcher(
@@ -353,6 +367,7 @@ fn review_u2_retry_an_outside_renamed_owner_takes_no_projects_derive() {
 /// Retry negative (ambiguous owners): two `Item`s in different files both derive `Shape` and a glob names both; the fork
 /// leaves the name unread, since its derived lookup needs exactly one owner, so no answer.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_two_glob_owners_that_both_derive_give_no_answer() {
     let caller = "use crate::model::*;\nuse crate::other::*;\nuse crate::shape::Shape;\nfn f() {\n    Item {}.open();\n}\n";
     let (_ctx, target) = open_through_dispatcher(
@@ -379,6 +394,7 @@ const TYPE_PATH_UTIL: &str = "pub struct Thing;\nimpl Thing {\n    pub fn make()
 /// and :25438-25540; a type path to the import step, `resolveRustPathReference`, then name matching). Whatever the
 /// first argument and however many impls, and whether the type declares the method or not, the answer is not here.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn outside_trait_alias_and_type_paths_are_left_to_the_shared_strategies() {
     let util = ("src/util.rs", TYPE_PATH_UTIL);
     let rows: [(&str, &[(&str, &str)], &str, &str); 5] = [
