@@ -27,10 +27,7 @@ use crate::IndexProgress;
 use ::search::SearchSink;
 use crate::SyncResult;
 
-/// `sync_paths`, which has the full contract, also handing back the not-indexed counts of a whole-tree walk: the
-/// pairs `sync_repo_counted` tallied when the sync was routed there, `None` for a named-path sync, which leaves the
-/// stored counts (server spec rule 46).
-#[allow(clippy::too_many_arguments)] // sync_repo's six plus the change set and the matcher: no natural grouping.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn sync_paths_counted(
     root: &Path,
     store: &Store,
@@ -62,12 +59,14 @@ pub(crate) fn sync_paths_counted(
         }
     };
     let overrides = Some(&scan.overrides);
+    let building_layer = options.job_step && store.metadata(crate::overlay::OVERLAY_BUILD_KEY)?.as_deref() == Some("1");
     let mut candidates = Vec::with_capacity(named.len());
     for path in &named {
         let (tracked_hash, tracked_stat, never_parsed) = match store.file_by_path(path)? {
             Some(record) => {
                 let never_parsed = never_parsed(&record);
-                (Some(record.content_hash), Some(SourceStat { size: record.size, modified_at: record.modified_at }), never_parsed)
+                let stat = SourceStat { size: record.size, modified_at: record.modified_at };
+                (Some(record.content_hash), (!building_layer).then_some(stat), never_parsed)
             }
             None => (None, None, false),
         };
