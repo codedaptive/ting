@@ -189,14 +189,19 @@ fn zit_moved_base_answers_then_catches_up() {
         assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
         serde_json::from_slice::<Value>(&output.stdout).unwrap()
     };
-    let caught_up = |answer: &Value| {
-        answer["callers"].as_array().is_some_and(|rows| rows.iter().any(|row| row["name"] == "movedBaseCaller"))
-    };
-    let mut answer = call();
-    while !caught_up(&answer) {
-        assert!(answer["message"].as_str().is_some_and(|m| m.contains("is being brought up to date over its base's new revision")), "{answer}");
+    loop {
+        let answer = call();
+        let incomplete = answer["completeness"]["reasons"].as_array()
+            .is_some_and(|reasons| reasons.iter().any(|reason| reason["kind"] == "incomplete-index"));
+        if !incomplete && answer["callers"].as_array().is_some_and(|rows| {
+            rows.iter().any(|row| row["name"] == "movedBaseCaller")
+        }) {
+            break;
+        }
+        assert!(incomplete || answer["message"].as_str().is_some_and(|m| {
+            m.contains("is being brought up to date over its base's new revision")
+        }), "{answer}");
         assert!(Instant::now() < deadline, "catch-up exceeded deadline: {answer}");
-        answer = call();
     }
     let layer = LayeredStore::open_reader(&database_path(&f.overlay),
         Box::new(Store::open_reader(&database_path(&f._tree.path.join("base"))).unwrap())).unwrap();
