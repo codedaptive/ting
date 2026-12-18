@@ -2,17 +2,14 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::sync::MutexGuard;
 
+use super::base_wait::Wait;
 use super::hold_key::HoldKey;
-use super::hold_phase::HoldPhase;
-use super::queue_cold_build::enqueue_cold_build;
-use super::queue_open::queue_open;
-use super::request_base::request_base;
-use super::request_layer_build::request_layer_build;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::unfinished_base::unfinished_base;
+use super::wait_on_base::wait_on_base;
 use crate::registry::{project_layer_of, ProjectKind};
-use crate::{JobKind, Runner};
+use crate::Runner;
 
 type Blocked = HashSet<(String, Option<String>)>;
 
@@ -71,53 +68,4 @@ pub(super) fn wait_for_bases<'a>(
         blocked.insert((base.root, base.folder));
     }
     (state, Some(blocked))
-}
-
-enum Wait {
-    Ready,
-    Blocked,
-    Queued,
-}
-
-fn wait_on_base(
-    state: &mut ServiceState,
-    key: HoldKey,
-    base: &HoldKey,
-    kind: Option<ProjectKind>,
-    busy: bool,
-) -> Result<Wait, String> {
-    let underway = state.queue.find_queued(|job| {
-        if job.root != base.root || job.folder != base.folder {
-            return false;
-        }
-        busy || job.kind.is_cold() || job.kind == JobKind::Seed
-            || (job.kind == JobKind::Open
-                && (kind == Some(ProjectKind::Overlay) || state.queue.on_overlay(&job.id)))
-    }).is_some();
-    if !busy {
-        state.base_moving.remove(&key);
-        if kind.is_none() && !underway {
-            state.base_requests.remove(&key);
-            return Ok(Wait::Ready);
-        }
-    }
-    let claimed = state.building.contains(base);
-    if !request_base(&mut state.base_requests, key, base, underway, claimed, busy) {
-        return Ok(Wait::Blocked);
-    }
-    match kind {
-        Some(ProjectKind::Overlay) => request_layer_build(state, base)?,
-        Some(ProjectKind::Index) => {
-            enqueue_cold_build(state, base, false).map_err(|error| error.message().to_owned())?;
-        }
-        None => match state.holds.get(base).map(|hold| &hold.phase) {
-            None | Some(HoldPhase::Failed(_)) => { queue_open(state, base)?; }
-            Some(HoldPhase::Held) => {
-                state.queue.enqueue(JobKind::CatchUp, &base.root, base.folder.as_deref(), &[])
-                    .map_err(|error| error.to_string())?;
-            }
-            _ => return Ok(Wait::Blocked),
-        },
-    }
-    Ok(Wait::Queued)
 }

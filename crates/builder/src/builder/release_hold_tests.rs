@@ -38,6 +38,21 @@ mod integration {
     }
 
     #[test]
+    fn a_stop_ends_the_wait_on_a_hold_another_release_is_closing() {
+        let (shared, _recorded) = idle_shared("release-closing-stop");
+        let key = default_key("/r");
+        {
+            let mut state = shared.lock();
+            let mut hold = Hold::opening(0);
+            hold.closed = true;
+            state.holds.insert(key.clone(), hold);
+            state.stopping = true;
+        }
+        assert!(!release_hold(&shared, &key, true));
+        assert!(shared.lock().holds.contains_key(&key), "the other release still owns the hold");
+    }
+
+    #[test]
     fn rit_a_release_keeps_or_frees_writer_pid_as_asked_and_drops_the_hold() {
         for (free_writer, writer) in [(false, Some(std::process::id())), (true, None)] {
             let root = indexed_repo(&format!("release-hold-repo-{free_writer}"));
