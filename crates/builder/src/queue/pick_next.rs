@@ -2,19 +2,14 @@ use std::collections::HashMap;
 
 use super::cold_build_slots::COLD_BUILD_SLOTS;
 use super::slot_build::slot_build;
-use super::{QueuedJob, Runner, MAINTENANCE_ROOT};
+use super::maintenance_blocked::maintenance_blocked;
+use super::{QueuedJob, Runner};
 
 fn overlaps(a: &QueuedJob, b: &QueuedJob) -> bool {
     a.folder == b.folder
         && std::iter::once(&a.root)
             .chain(&a.also_roots)
             .any(|root| root == &b.root || b.also_roots.contains(root))
-}
-
-fn maintenance_blocked(job: &QueuedJob, waiting: &[QueuedJob], running: &[QueuedJob], now_ms: u64) -> bool {
-    job.root == MAINTENANCE_ROOT
-        && running.iter().chain(waiting.iter().filter(|other| other.not_before_ms <= now_ms))
-            .any(|other| !other.kind.is_maintenance())
 }
 
 fn reserves_slot(
@@ -58,5 +53,5 @@ pub(super) fn pick_next(
         maintenance.get_or_insert(index);
     }
     let index = maintenance?;
-    (!maintenance_blocked(&waiting[index], waiting, running, now_ms)).then_some(index)
+    (!maintenance_blocked(index, waiting, running, now_ms)).then_some(index)
 }

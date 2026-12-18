@@ -7,7 +7,7 @@ use ::index::INDEXED_AT_COMMIT_KEY;
 use ::store::location::database_path;
 use ::store::{LayeredStore, Store};
 
-use crate::builder_process_support::{client_options, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{git, temp_tree, write};
 use crate::test_client::TestClient;
 
@@ -57,7 +57,7 @@ fn zit_init_and_index_record_git_head_for_worktree_overlay() {
     let worktree_root = worktree.to_str().unwrap();
     let record = client.register(worktree_root, root, ProjectKind::Overlay).unwrap();
     assert_eq!(record.root, worktree_root);
-    assert_eq!(client.ensure(worktree_root, None), EnsureOutcome::Ready { root: worktree_root.into() });
+    assert!(wait_for(|| client.ensure(worktree_root, None) == EnsureOutcome::Ready { root: worktree_root.into() }), "rule 10: layer did not become ready");
     client.caught_up(worktree_root);
     let base = Store::open_reader(&database_path(&repo)).unwrap();
     let overlay = LayeredStore::open_reader(&database_path(&worktree), Box::new(base)).unwrap().into_store();
