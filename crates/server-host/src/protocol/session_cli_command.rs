@@ -92,6 +92,13 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
     };
     let key = folder_key(root, folder);
     let state = engine.builder.as_deref().and_then(|b| b.layer_state_in(root, key.as_deref()));
+    if state.is_none() {
+        match engine.overlay_built_on_disk(root, key.as_deref()) {
+            Some(true) => return (picked, Some(LayerState::Built)),
+            Some(false) => return (CliRoot::Building(root.clone()), None),
+            None => {}
+        }
+    }
     match picked {
         CliRoot::Building(root) if matches!(state, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
         other => (other, state),
