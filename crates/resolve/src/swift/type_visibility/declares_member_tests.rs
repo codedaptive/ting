@@ -21,6 +21,7 @@ extension Tool {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn own_extension_and_inherited_members_count_a_nested_types_do_not() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();

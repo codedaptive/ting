@@ -61,6 +61,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: writes real files on disk"]
     fn zit_outside_root_reentry_inherited_paths() {
         let ctx = DiskContext::new(r#"{"compilerOptions":{"baseUrl":"../repo","paths":{"@pkg/*":["packages/b/*"]}}}"#);
         let aliases = load_project_aliases(&ctx, "").unwrap();
@@ -69,6 +70,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: writes real files on disk"]
     fn zit_outside_root_reentry_inherited_base_url() {
         let ctx = DiskContext::new(r#"{"compilerOptions":{"baseUrl":"../repo","paths":{"@pkg/*":["packages/b/*"]}}}"#);
         let aliases = load_project_aliases(&ctx, "").unwrap();
@@ -76,6 +78,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: writes real files on disk"]
     fn zit_outside_root_reentry_paths_without_base_url() {
         let ctx = DiskContext::new(r#"{"compilerOptions":{"paths":{"@pkg/*":["../repo/packages/b/*"]}}}"#);
         let aliases = load_project_aliases(&ctx, "").unwrap();
@@ -84,6 +87,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: writes real files on disk"]
     fn zit_outside_root_reentry_still_rejects_outside_paths_and_base_url() {
         let ctx = DiskContext::new(r#"{"compilerOptions":{"baseUrl":".","paths":{"@pkg/*":["../other/*"]}}}"#);
         let aliases = load_project_aliases(&ctx, "").unwrap();

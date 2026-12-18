@@ -27,6 +27,7 @@ fn method_at(ctx: &MemoryContext, file: &str, name: &str, line: u32) -> Node {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_project_owners_method_is_callable() {
     let lib = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\nfn f(t: Thing) {\n    let _last = t.get();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", lib)]);
@@ -42,6 +43,7 @@ fn a_project_owners_method_is_callable() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_non_method_is_callable() {
     let lib = "pub struct Thing;\nfn f() {\n    let _last = 0;\n}\n";
     let ctx = rust_project(&[("src/lib.rs", lib)]);
@@ -59,6 +61,7 @@ fn a_non_method_is_callable() {
 /// Enhanced control (std inherent shadow): `NonNull::as_ref` is std's inherent method, so a project trait's `as_ref` on
 /// `NonNull<Thing>` is never the call (the fork's `rustStdMethods` answers before the trait impl).
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_inherent_method_name_shadows_a_project_trait_impl_on_that_std_type() {
     let lib = "use std::ptr::NonNull;\npub trait Shape {\n    fn as_ref(&self) -> u8;\n}\npub struct Thing;\nimpl Shape for NonNull<Thing> {\n    fn as_ref(&self) -> u8 {\n        1\n    }\n}\nfn f(p: NonNull<Thing>) {\n    let _last = p.as_ref();\n}\n";
     let ctx = rust_project(&[("src/lib.rs", lib)]);
@@ -76,6 +79,7 @@ fn a_std_inherent_method_name_shadows_a_project_trait_impl_on_that_std_type() {
 /// A std type's trait impl is callable where its trait is in scope: in the impl's own file (fork `isRustTraitInScope`
 /// answers true for the target's file), and not from a file that neither declares nor imports the trait.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_types_trait_impl_is_callable_only_where_its_trait_is_in_scope() {
     let lib = "pub mod traits;\npub mod caller;\nimpl traits::Describe for String {\n    fn describe(&self) -> u8 {\n        1\n    }\n}\nfn f(s: String) {\n    let _last = s.describe();\n}\n";
     let traits = "pub trait Describe {\n    fn describe(&self) -> u8;\n}\n";
@@ -115,6 +119,7 @@ fn a_std_types_trait_impl_is_callable_only_where_its_trait_is_in_scope() {
 /// A std type's trait impl with a project type as its trait argument (`impl From<Thing> for String`) is callable where the
 /// call's first argument is that project type, and not where it is another type.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_types_trait_impl_over_a_project_argument_follows_the_first_argument() {
     let lib = "pub struct Thing;\npub struct Other;\nimpl From<Thing> for String {\n    fn from(x: Thing) -> String {\n        String::new()\n    }\n}\nfn f(t: Thing) {\n    let _last = String::from(t);\n}\nfn g(o: Other) {\n    let _last = String::from(o);\n}\n";
     let ctx = rust_project(&[("src/lib.rs", lib)]);

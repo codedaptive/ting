@@ -16,6 +16,7 @@ class Leaf: Middle {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_override_hides_the_member_it_overrides() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();

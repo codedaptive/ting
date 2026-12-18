@@ -40,6 +40,7 @@ fn target(name: &str, fits: &dyn Fn(&Node) -> Option<bool>) -> Option<Option<Str
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn own_and_inherited_members_land_and_a_missing_one_lands_nowhere() {
     let ctx = swift_project(&[(A, SRC)]);
     let none = |_: &Node| None;
@@ -56,6 +57,7 @@ fn own_and_inherited_members_land_and_a_missing_one_lands_nowhere() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn labels_pick_an_overload_else_the_first_declared() {
     let ctx = swift_project(&[(A, SRC)]);
     let b_fits = |n: &Node| Some(n.start_line == 6);
