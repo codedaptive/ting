@@ -29,6 +29,33 @@ mod integration {
     use rusqlite::Connection;
 
     #[test]
+    fn zit_needs_rebuild_is_true_only_for_an_older_recorded_version() {
+        use persistence_kit::Storage;
+
+        let root = TestDir::new("needs-rebuild-versions");
+        let mut failures = Vec::new();
+        for (version, expected) in [(9, true), (10, true), (11, false), (0, false)] {
+            let path = root.join(&format!("{version}.db"));
+            match version {
+                9 | 10 => {
+                    let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                    let mut schema = crate::schema::store_schema();
+                    schema.version = version;
+                    kit.open(&schema).unwrap();
+                }
+                11 => drop(crate::Store::open_writer(&path).unwrap()),
+                0 => drop(Connection::open(&path).unwrap()),
+                _ => unreachable!(),
+            }
+            let actual = crate::Store::needs_rebuild(&path);
+            if actual != expected {
+                failures.push((version, expected, actual));
+            }
+        }
+        assert!(failures.is_empty(), "(version, expected, actual): {failures:?}");
+    }
+
+    #[test]
     fn zit_a_tableless_sqlite_file_is_no_schema() {
         let root = TestDir::new("probe-tableless");
         let path = root.join("fixture.db");
