@@ -32,11 +32,12 @@ fn zut_run_never_retries_a_failed_open_but_keeps_opening_other_roots() {
 }
 
 #[test]
-fn zut_run_reopens_a_failed_root_once_when_held_and_forgets_it_once_opened_or_found_open() {
-    for (name, held, succeeds, logged, opens) in [
-        ("held and opened", true, true, None, 4),
-        ("held but still failing", true, false, Some("not opened: building"), 2),
-        ("never held", false, false, Some("not opened: building"), 1),
+fn zut_run_reopens_a_failed_root_once_when_its_build_finishes_and_forgets_it_once_opened_or_found_open() {
+    for (name, finished_at_failure, held, succeeds, logged, opens) in [
+        ("finished and opened", false, true, true, None, 4),
+        ("finished but still failing", false, true, false, Some("not opened: building"), 2),
+        ("never finished", false, false, false, Some("not opened: building"), 1),
+        ("already finished when it failed", true, true, true, Some("not opened: building"), 1),
     ] {
         let dir = TempDir::new("pinned-reopen");
         let root = dir.join("root");
@@ -44,6 +45,9 @@ fn zut_run_reopens_a_failed_root_once_when_held_and_forgets_it_once_opened_or_fo
         let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
         let opener = PinnedOpener::new(deps.clone());
         deps.results.lock().unwrap().insert(root.clone(), Err("building".into()));
+        if finished_at_failure {
+            deps.held.lock().unwrap().insert(root.clone());
+        }
         opener.run();
         opener.run();
         assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone()], "{name}");
