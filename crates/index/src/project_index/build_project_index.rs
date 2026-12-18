@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use super::{settle_search, ProjectIndexError, COLD_BUILD_FILES_PER_BATCH};
+use super::{files_per_batch_or_cold, settle_search, ProjectIndexError};
 use ::store::Store;
 use crate::engine::scope_digest;
 use crate::index_repo;
@@ -66,10 +66,7 @@ pub fn build_project_index(
     let options = IndexOptions {
         scope_digest,
         scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
-        files_per_batch: match options.files_per_batch {
-            0 => COLD_BUILD_FILES_PER_BATCH,
-            explicit => explicit,
-        },
+        files_per_batch: files_per_batch_or_cold(options.files_per_batch),
         ..options.clone()
     };
     let indexed =
