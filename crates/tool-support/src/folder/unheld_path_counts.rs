@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
+use ::ccvcslib::{OwnRepository, Vcs};
 use ::shared::git::default_vcs;
 use ::shared::Language;
 use ::source_files::{is_counted_source, load_scan_config};
@@ -17,15 +17,9 @@ pub fn unheld_path_counts(root: &Path) -> NotIndexedCounts {
     let overrides = load_scan_config(root).overrides;
     let tree_state = root.join(".jj/working_copy/tree_state");
     if !tree_state.exists() {
-        return vcs.tracked_entries(root).map_or(NotIndexedCounts::default(), |entries| {
-            let left_out: Vec<String> = entries
-                .iter()
-                .filter(|entry| entry.state == WorkTreeState::LeftOut)
-                .map(|entry| entry.path.to_string_lossy().into_owned())
-                .collect();
-            let (code, data) = split(left_out.iter().map(String::as_str), &overrides, root);
-            NotIndexedCounts { code: code.len(), data: data.len() }
-        });
+        let left_out = ::repo_state::left_out_paths(&vcs, root);
+        let (code, data) = split(left_out.iter().map(String::as_str), &overrides, root);
+        return NotIndexedCounts { code: code.len(), data: data.len() };
     }
     let Some(prefixes) = std::fs::read(tree_state).ok().and_then(|bytes| jj_sparse_prefixes(&bytes)) else {
         return NotIndexedCounts::default();
