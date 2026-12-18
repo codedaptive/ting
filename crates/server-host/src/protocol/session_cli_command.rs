@@ -14,6 +14,7 @@ use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::deadline::{resolve_status_deadline, Deadline, STATUS_DEADLINE_ENV};
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_answer::building_answer;
+use ::server_core::protocol::is_older_format;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState, QueuePlace};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
@@ -120,6 +121,7 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, deadline: Option<&Dea
     let report_layer = matches!(reads.0, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. }));
     match picked {
         CliRoot::Building(root) if report_layer || !reads.2.is_empty() => (CliRoot::Ready(root), reads),
+        CliRoot::Building(root) if is_older_format(reads.0.as_ref(), reads.1.as_ref()) => (CliRoot::Ready(root), reads),
         other => (other, reads),
     }
 }

@@ -2,7 +2,7 @@ use super::parse_status_args::parse_status_args;
 use super::render_layer_build::render_layer_build;
 use super::render_pending_index::render_pending_index;
 use super::render_index_sync::render_index_sync;
-use ::server_core::protocol::{LayerState, QueuePlace};
+use ::server_core::protocol::{is_older_format, LayerState, QueuePlace};
 use ::store::location::is_initialized_in;
 use super::read_deferred_parts::read_deferred_parts;
 use super::status_part::StatusPart;
@@ -77,6 +77,9 @@ fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) 
     };
     if call.projects.is_fenced_in(root, folder) {
         return pending(None);
+    }
+    if is_older_format(call.layer_state.as_ref(), place) {
+        return pending(Some((&LayerState::OlderFormat, None)));
     }
     let layer = call.layer_state.as_ref().filter(|state| {
         matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })
