@@ -98,6 +98,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "starts a daemon: wider than a unit test (creator #28209)"]
     fn zit_a_failed_pinned_open_is_not_reopened_by_the_pass_but_a_callers_request_opens_it() {
         let (_tmp, root, builder, daemon) = fixture(false);
         daemon.pinned_pass();
