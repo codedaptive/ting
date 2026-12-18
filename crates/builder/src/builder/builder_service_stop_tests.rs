@@ -29,9 +29,7 @@ mod integration {
         assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 2));
         service.stop(LONG);
         assert_eq!(service.await_teardown(LONG), Some(2));
-        let state = service.shared.lock();
-        assert_eq!(state.runners_joined, 1);
-        assert!(state.runner_threads.is_empty());
+        assert_eq!(service.shared.lock().runners_joined, 1);
     }
 
     #[test]

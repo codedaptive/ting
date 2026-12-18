@@ -96,6 +96,7 @@ mod init_claim;
 mod init_root;
 mod job_event;
 mod job_outcome;
+mod join_runners;
 mod kind_name;
 mod layer_catch_up;
 mod lock_unavailable;
@@ -319,6 +320,8 @@ mod hold_key_of_tests;
 mod hold_root_tests;
 #[cfg(test)]
 mod integration;
+#[cfg(test)]
+mod join_runners_tests;
 #[cfg(test)]
 mod kind_name_tests;
 #[cfg(test)]

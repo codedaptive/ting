@@ -2,6 +2,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use super::hold_key::HoldKey;
+use super::join_runners::join_runners;
 use super::release_hold::release_hold;
 #[cfg(any(test, feature = "test-support"))]
 use super::stop_grace_record::record_stop_grace;
@@ -57,13 +58,7 @@ impl BuilderService {
             }
 
             if runner_done {
-                for handle in runner_threads {
-                    let _ = handle.join();
-                    #[cfg(test)]
-                    {
-                        shared.lock().runners_joined += 1;
-                    }
-                }
+                join_runners(&shared, runner_threads);
             }
             let joined = threads
                 .into_iter()
