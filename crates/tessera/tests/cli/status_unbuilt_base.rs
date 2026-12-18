@@ -37,6 +37,11 @@ fn zit_status_on_overlay_with_unbuilt_base() {
                             && matches!(answer["layerBuild"]["state"].as_str(), Some("queued" | "running")) => {}
                         result => failures.push(format!("{args:?}: expected an object with queued or running layerBuild.state, got {result:?}")),
                     }
+                } else {
+                    let stdout = String::from_utf8_lossy(&output.stdout);
+                    if !stdout.contains("Layer build: queued") && !stdout.contains("Layer build: building") {
+                        failures.push(format!("{args:?}: expected a queued or building layer line, got {stdout:?}"));
+                    }
                 }
                 break;
             }
