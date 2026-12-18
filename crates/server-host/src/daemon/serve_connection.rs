@@ -37,7 +37,7 @@ pub fn serve_connection(
         engine.last_call.clone(),
         Arc::new(wall_clock_ms),
     );
-    if let Some(launch_dir) = peers.as_ref().filter(|peer| !peer.control).and_then(|peer| peer.launch_dir.as_deref()) {
+    if let Some(launch_dir) = peers.as_ref().and_then(|peer| peer.launch_dir.as_deref()) {
         crate::protocol::queue_open_build(&engine, launch_dir);
     }
     let session = session_for_peers(peers.as_ref(), engine, process_tools);
