@@ -29,6 +29,31 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 
 mod integration {
     use super::*;
+    use super::super::builder_test_support::repo;
+    use crate::registry::{register_project, ProjectKind, RegisterOptions};
+
+    #[test]
+    fn a_gone_overlay_fails_without_recreating_its_folder_or_queueing_its_base() {
+        let (shared, _) = idle_shared("open-gone");
+        let base = indexed_repo("open-gone-base");
+        let root = repo("open-gone-overlay");
+        let key = default_key(root.to_string_lossy());
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(base.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        drop(root);
+
+        let message = format!("{} is gone", key.root);
+        assert_eq!(open_job(&shared, &key.root, None), Err(WatchSyncError::Failed(message.clone())));
+        assert!(!std::path::Path::new(&key.root).exists());
+        let state = shared.lock();
+        assert_eq!(state.layer_failures[&key], message);
+        assert!(state.queue.state().waiting.is_empty());
+    }
 
     // Fork holder.ts:364-373.
     #[test]
