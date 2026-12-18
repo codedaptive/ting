@@ -57,6 +57,7 @@ mod second_daemon_refused;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
+mod session_open_queues_build;
 mod session_side_by_side;
 mod stop_signal_at_publish;
 
