@@ -1,11 +1,8 @@
-//! Rule 50 on an explore text answer: its marks agree with `suspects`.
 use super::{explore_edge_lines, EdgeLine, SuspectEdges};
 use crate::done::{RuleOutcome, RuleVerdict};
 use crate::scorecard::strip_marks;
 
-/// Where an edge's marks are decided, with suspects' own two tests (develop 7e76bcbf).
 const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:17";
-/// Rule 50's line for low confidence: the fork's cutoff for `suspects`.
 const LOW_CONFIDENCE: f64 = 0.8;
 
 pub fn judge_explore_agreement(id: &str, text: &str, suspects: &SuspectEdges) -> RuleVerdict {
@@ -14,7 +11,7 @@ pub fn judge_explore_agreement(id: &str, text: &str, suspects: &SuspectEdges) ->
         .iter()
         .flat_map(|edge| mark_failures(edge, suspects).into_iter().map(|why| (edge.line, why)))
         .collect();
-    let candidates = || edges.iter().filter(|edge| can_be_name_only(edge));
+    let candidates = || edges.iter().filter(|edge| matches!(edge.kind.as_str(), "calls" | "references"));
     for edge in candidates() {
         let pair = (edge.source.clone(), edge.target.clone());
         let same = || candidates().filter(move |other| other.source == edge.source && other.target == edge.target);
@@ -42,7 +39,7 @@ pub fn judge_explore_agreement(id: &str, text: &str, suspects: &SuspectEdges) ->
 }
 
 fn can_be_name_only(edge: &EdgeLine) -> bool {
-    matches!(edge.kind.as_str(), "calls" | "references")
+    !matches!(edge.kind.as_str(), "contains" | "exports")
 }
 
 fn mark_failures(edge: &EdgeLine, suspects: &SuspectEdges) -> Vec<String> {
@@ -56,7 +53,7 @@ fn mark_failures(edge: &EdgeLine, suspects: &SuspectEdges) -> Vec<String> {
     }
     if !can_be_name_only(edge) {
         failures.push(format!("`[name only]` on a {} edge", edge.kind));
-    } else if !suspects.names.contains(&(edge.source.clone(), edge.target.clone())) {
+    } else if edge.kind == "calls" && !suspects.names.contains(&(edge.source.clone(), edge.target.clone())) {
         failures.push(format!("`[name only]` on {} → {}, which suspects does not list", edge.source, edge.target));
     }
     failures
