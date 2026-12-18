@@ -1,6 +1,6 @@
-// codechi:test rit
+// codechi:test zut
 use super::sync_reply_answer::sync_reply_answer;
-use super::ControlFailure;
+use super::{ControlFailure, ProjectSyncReply};
 use ::builder::{BuildAnswer, SyncAnswer};
 use serde_json::json;
 
@@ -29,7 +29,12 @@ fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
     let sync: serde_json::Value = serde_json::from_str(SYNC).unwrap();
     let failed = |message: &str| Err(ControlFailure::Failed(message.to_string()));
     let rows = [
-        ("routed with sync", json!({"routed": true, "result": {"filesChanged": 2, "sync": sync}}), Ok(answer())),
+        ("routed with sync", json!({"routed": true, "result": {"filesChanged": 2, "sync": sync}}),
+            Ok(ProjectSyncReply::Synced(answer()))),
+        ("building", json!({"routed": true, "result": {"building": true}}),
+            Ok(ProjectSyncReply::Building { queue_place: None })),
+        ("queued", json!({"routed": true, "result": {"building": true, "queuePlace": 2}}),
+            Ok(ProjectSyncReply::Building { queue_place: Some(2) })),
         ("not routed", json!({"routed": false, "reason": "no builder"}), failed("no builder")),
         ("routed without sync", json!({"routed": true, "result": {"filesChanged": 0}}),
             failed("the Ting server's sync reply is not a sync answer")),
