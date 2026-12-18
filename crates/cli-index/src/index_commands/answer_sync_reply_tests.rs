@@ -2,17 +2,20 @@
 use super::answer_sync_reply::answer_sync_reply;
 use crate::index_support::IndexOptions;
 use ::cli_support::ASCII_GLYPHS;
+use ::server_core::protocol::QueuedPlace;
 use ::server_host::control::WriteAnswer;
 use std::path::Path;
 
 #[test]
 fn zut_a_sync_during_a_queued_or_running_build_prints_the_building_note_and_exits_0() {
     let note = "Ting is building the index for /repo. It is not ready yet; use your built-in tools (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large repository takes minutes to build.";
+    let place = |jobs_ahead, cold_builds_ahead| Some(QueuedPlace { jobs_ahead, cold_builds_ahead });
     for (queue_place, quiet, printed) in [
-        (Some(2), false, format!("{note} Its build is queued: 2 jobs wait ahead of it.\n")),
-        (Some(1), false, format!("{note} Its build is queued: 1 job waits ahead of it.\n")),
+        (place(2, 0), false, format!("{note} Its build is queued: 2 jobs wait ahead of it.\n")),
+        (place(1, 0), false, format!("{note} Its build is queued: 1 job waits ahead of it.\n")),
+        (place(1, 2), false, format!("{note} Its build is queued: 1 job waits ahead of it, and 2 cold builds wait for a build slot ahead of it.\n")),
         (None, false, format!("{note}\n")),
-        (Some(2), true, String::new()),
+        (place(2, 0), true, String::new()),
     ] {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let options = IndexOptions { quiet, ..IndexOptions::default() };
