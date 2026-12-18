@@ -11,6 +11,62 @@ mod fake;
 use fake::{indexed, FakeDeps};
 
 #[test]
+fn zut_run_never_retries_a_failed_open_but_keeps_opening_other_roots() {
+    let dir = TempDir::new("pinned-run-failure");
+    let failed = dir.join("failed");
+    let good = dir.join("good");
+    indexed(&failed);
+    indexed(&good);
+    let deps = Arc::new(FakeDeps::new(vec![failed.clone(), good.clone()]));
+    let opener = PinnedOpener::new(deps.clone());
+    deps.results.lock().unwrap().insert(failed.clone(), Err("building".into()));
+    opener.run();
+    deps.results.lock().unwrap().insert(failed.clone(), Ok(()));
+    opener.run();
+    opener.run();
+    assert_eq!(*deps.opens.lock().unwrap(), vec![failed.clone(), good.clone(), good.clone(), good]);
+    assert_eq!(
+        *deps.logs.lock().unwrap(),
+        vec![format!("[Ting MCP] Pinned project {} not opened: building", failed.display())]
+    );
+}
+
+#[test]
+fn zut_run_reopens_a_failed_root_once_when_held() {
+    for (name, held, succeeds, logged) in [
+        ("held and opened", true, true, None),
+        ("held but still failing", true, false, Some("not opened: building")),
+        ("never held", false, false, Some("not opened: building")),
+    ] {
+        let dir = TempDir::new("pinned-reopen");
+        let root = dir.join("root");
+        indexed(&root);
+        let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
+        let opener = PinnedOpener::new(deps.clone());
+        deps.results.lock().unwrap().insert(root.clone(), Err("building".into()));
+        opener.run();
+        opener.run();
+        assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone()], "{name}");
+        if held {
+            deps.held.lock().unwrap().insert(root.clone());
+        }
+        if succeeds {
+            deps.results.lock().unwrap().insert(root.clone(), Ok(()));
+        }
+        opener.run();
+        assert_eq!(opener.last_logged.lock().unwrap().get(&root).map(String::as_str), logged, "{name}");
+        opener.run();
+        opener.run();
+        let expected = if held { vec![root.clone(), root.clone()] } else { vec![root.clone()] };
+        assert_eq!(*deps.opens.lock().unwrap(), expected, "{name}");
+        deps.already_open.lock().unwrap().insert(root.clone());
+        opener.run();
+        assert_eq!(opener.last_logged.lock().unwrap().get(&root), None, "{name}");
+        assert_eq!(*deps.opens.lock().unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
 fn zut_run_forgets_only_the_log_entries_of_roots_no_longer_pinned() {
     let dir = TempDir::new("pinned-run-forget");
     let kept = dir.join("kept");

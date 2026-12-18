@@ -19,4 +19,5 @@ fn zut_a_new_opener_is_not_stopped_runs_no_pass_and_has_nothing_logged() {
     assert_eq!(flight.generation, 0);
     assert_eq!(flight.waiting, 0);
     assert!(opener.last_logged.lock().unwrap().is_empty());
+    assert!(opener.failed.lock().unwrap().is_empty());
 }
