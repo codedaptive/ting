@@ -34,6 +34,8 @@ pub(super) mod nodes_by_lower_name;
 pub(super) mod nodes_by_name;
 pub(super) mod nodes_by_name_prefix;
 pub(super) mod nodes_by_qualified_name;
+pub(super) mod own_metadata;
+pub(super) mod own_pending_references_after;
 pub(super) mod pending_references_after;
 pub(super) mod pending_references_in_files_after;
 pub(super) mod ranked_resolution_edges;
