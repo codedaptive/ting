@@ -56,6 +56,38 @@ mod integration {
     }
 
     #[test]
+    fn zit_needs_rebuild_leaves_a_rollback_mode_file_in_rollback_mode() {
+        use persistence_kit::Storage;
+
+        let root = TestDir::new("needs-rebuild-rollback");
+        let mut failures = Vec::new();
+        for (version, expected) in [(9, true), (11, false)] {
+            let path = root.join(&format!("{version}.db"));
+            let wal = root.join(&format!("{version}.db-wal"));
+            if version == 11 {
+                drop(crate::Store::open_writer(&path).unwrap());
+            } else {
+                let kit = crate::database::kit_storage(&path, 1.0).unwrap();
+                let mut schema = crate::schema::store_schema();
+                schema.version = version;
+                kit.open(&schema).unwrap();
+            }
+            Connection::open(&path)
+                .unwrap()
+                .execute_batch("PRAGMA journal_mode=DELETE")
+                .unwrap();
+            assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "fixture {version}");
+            assert!(!wal.exists(), "fixture {version}");
+            let actual = crate::Store::needs_rebuild(&path);
+            let header = std::fs::read(&path).unwrap()[18..20].to_vec();
+            if actual != expected || header != [1, 1] || wal.exists() {
+                failures.push((version, actual, header, wal.exists()));
+            }
+        }
+        assert!(failures.is_empty(), "(version, needs_rebuild, header 18..20, -wal exists): {failures:?}");
+    }
+
+    #[test]
     fn zit_a_tableless_sqlite_file_is_no_schema() {
         let root = TestDir::new("probe-tableless");
         let path = root.join("fixture.db");
