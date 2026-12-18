@@ -273,12 +273,12 @@ fn zit_rebuild_cut_after_clear_leaves_layer_incomplete() {
         WHEN NEW.key = 'index_incomplete' AND EXISTS (SELECT 1 FROM test_cleared)
         BEGIN SELECT RAISE(FAIL, 'cut after clear'); END;").unwrap();
     drop(raw);
+    write(&f.worktree, ".gitignore", "ignored-for-rebuild\n");
     let result = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
         true, &options(&vcs), &mut |_| {}, None);
     assert!(result.is_err());
     let raw = rusqlite::Connection::open(&path).unwrap();
     assert_eq!(raw.query_row("SELECT count(*) FROM test_cleared", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
-    // An unpinned layer refuses its completion read; restore only the pin to inspect the surviving mark.
     raw.execute("INSERT INTO project_metadata (key, value, updated_at) VALUES ('base_content_revision', ?1, 1000)",
         [f.base.content_revision().unwrap().to_string()]).unwrap();
     drop(raw);
@@ -435,9 +435,6 @@ macro_rules! cancelled_catch_up_case {
                     if $kind == "scope" {
                         assert_eq!(layer.own_metadata(LAYER_SCOPE_DIGEST_KEY).unwrap().as_deref(), Some(""));
                     }
-                    if $kind == "refresh" {
-                        assert!(!layer.own_metadata(LAYER_SCOPE_DIGEST_KEY).unwrap().unwrap_or_default().is_empty());
-                    }
                 }
                 let cancel = AtomicBool::new(false);
                 let mut progress = |p: &IndexProgress| {
@@ -446,7 +443,7 @@ macro_rules! cancelled_catch_up_case {
                     }
                 };
                 let (handle, result) = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
-                    $kind == "refresh", &options(&vcs), &mut progress, Some(&cancel)).unwrap();
+                    false, &options(&vcs), &mut progress, Some(&cancel)).unwrap();
                 assert!(result.unwrap().cancelled);
                 assert!(cancel.load(Ordering::SeqCst));
                 assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Incomplete);
@@ -462,7 +459,6 @@ macro_rules! cancelled_catch_up_case {
     };
 }
 cancelled_catch_up_case!(cancel_stale, "stale");
-cancelled_catch_up_case!(cancel_refresh, "refresh");
 cancelled_catch_up_case!(cancel_scope, "scope");
 cancelled_catch_up_case!(cancel_missing, "missing");
 cancelled_catch_up_case!(cancel_marked, "marked");

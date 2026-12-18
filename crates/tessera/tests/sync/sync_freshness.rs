@@ -140,7 +140,7 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     assert!(overlay.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
     drop(overlay);
     write(&worktree, "a.rs", "pub fn changed_again() {}\n");
-    // A current layer with its scope unchanged runs no sync unless asked to refresh, as a builder sync job does.
+    write(&worktree, ".gitignore", "ignored-for-rebuild\n");
     let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
         &vcs, &worktree, true, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.unwrap().success);

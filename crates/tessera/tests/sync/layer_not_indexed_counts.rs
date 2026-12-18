@@ -70,6 +70,7 @@ fn zit_layer_cleared_for_a_rebuild_keeps_no_counts_of_its_own() {
     assert_eq!(own.own_metadata(NOT_INDEXED_IGNORED_PATHS_KEY).unwrap().as_deref(), Some("9"));
     drop(own);
 
+    write(&f.folder, ".gitignore", "build/\nignored-for-rebuild\n");
     let (layer, result) = catch_up_overlay(&f.tree.root.join("layer.db"),
         Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, true,
         &options(&vcs), &mut |_| {}, Some(&AtomicBool::new(true))).unwrap();
@@ -113,6 +114,7 @@ fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
     drop(own);
 
     git(&f.folder, &["sparse-checkout", "set", "inside"]);
+    write(&f.folder, ".gitignore", "build/\nignored-for-rebuild\n");
     let (layer, result) = catch_up_overlay(&f.tree.root.join("layer.db"),
         Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, true,
         &options(&vcs), &mut |_| {}, None).unwrap();
