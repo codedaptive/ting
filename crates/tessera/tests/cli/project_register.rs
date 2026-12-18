@@ -70,16 +70,27 @@ fn rit_registered_overlay_builds_on_first_cli_request() {
     std::fs::write(root.join("src/app/a.ts"), "export const overlayOnly = 2;\n").unwrap();
     cli(&["project", "register", "wt", "--base", "repo"]);
     let note = format!("Ting is building the index for {}", root.display());
-    let first = cli(&["checkpoint", "--json", "wt"]);
-    assert!(first.contains(&note), "{first}");
+    let output = server.command(&fixture.dir).args(["checkpoint", "--json", "wt"])
+        .env("CCTING_DIR", ".cli-overlay").output().unwrap();
+    assert_eq!(output.status.code(), Some(75), "{output:?}");
+    let first: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(matches!(first["indexBuild"].as_str(), Some("building" | "queued")), "{first}");
+    assert_eq!(first["root"], root.to_str().unwrap());
+    assert!(first["message"].as_str().is_some_and(|message| message.contains(&note)), "{first}");
     cli(&["sync", "wt"]);
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     loop {
-        let answer = cli(&["grep", "--json", "-p", "wt", "overlayOnly"]);
-        if !answer.contains(&note) {
-            let hits: serde_json::Value = serde_json::from_str(&answer).unwrap();
-            assert!(hits.to_string().contains("src/app/a.ts"), "{hits}");
-            break;
+        let output = server.command(&fixture.dir).args(["grep", "--json", "-p", "wt", "overlayOnly"])
+            .env("CCTING_DIR", ".cli-overlay").output().unwrap();
+        let answer = String::from_utf8_lossy(&output.stdout).into_owned();
+        match output.status.code() {
+            Some(0) => {
+                let hits: serde_json::Value = serde_json::from_str(&answer).unwrap();
+                assert!(hits.to_string().contains("src/app/a.ts"), "{hits}");
+                break;
+            }
+            Some(75) => assert!(answer.contains(&note), "{output:?}"),
+            _ => panic!("{output:?}"),
         }
         assert!(std::time::Instant::now() < deadline, "{answer}");
         std::thread::sleep(std::time::Duration::from_millis(50));
@@ -105,10 +116,14 @@ fn rit_schema_ten_rebuilds_by_registry_on_first_touch() {
     let ready = |server: &Server, root: &str| {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
         loop {
-            let answer = cli(server, &["checkpoint", "--json", root]);
-            if !answer.contains("Ting is building") {
-                assert!(serde_json::from_str::<serde_json::Value>(&answer).unwrap().is_object());
-                break;
+            let output = server.command(&fixture.dir).args(["checkpoint", "--json", root])
+                .env("CCTING_DIR", ".upgrade").output().unwrap();
+            let answer: serde_json::Value = serde_json::from_slice(&output.stdout)
+                .unwrap_or_else(|_| panic!("{output:?}"));
+            match output.status.code() {
+                Some(0) if answer.is_object() && answer.get("indexBuild").is_none() => break,
+                Some(75) if matches!(answer["indexBuild"].as_str(), Some("building" | "queued")) => {}
+                _ => panic!("{output:?}"),
             }
             assert!(std::time::Instant::now() < deadline, "{answer}");
             std::thread::sleep(std::time::Duration::from_millis(50));
