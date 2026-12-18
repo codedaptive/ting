@@ -45,7 +45,8 @@ impl Session {
                 CliRoot::Ready(root) => (Some(root), state),
                 CliRoot::Building(root) => {
                     let place = building_queue_place(&self.engine, &root, request.folder.as_deref());
-                    return first_build_answer(&root, place, asks_for_json(&request.command, &request.args));
+                    let json = asks_for_json(&request.command, &request.args) || command.asks_for_json(&request.args);
+                    return first_build_answer(&root, place, json);
                 }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
