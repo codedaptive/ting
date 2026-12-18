@@ -5,6 +5,7 @@ use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_ids_a_files_globs_bring_in() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

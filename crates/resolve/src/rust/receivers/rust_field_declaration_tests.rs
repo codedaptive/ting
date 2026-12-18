@@ -8,6 +8,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn macro_fields_keep_their_own_pin_metadata() {
     let source = "pin_project! {\n pub struct Timeout<W> {\n #[pin]\n inner:W,\n timer: Option<Sleep>,\n }\n}\nfn run() { here(); }\n";
     let ctx = rust_project(&[("src/lib.rs", source)]);

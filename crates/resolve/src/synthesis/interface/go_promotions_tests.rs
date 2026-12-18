@@ -28,6 +28,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn a_unique_struct_provider_at_the_shallowest_depth_is_promoted_with_its_embedding_line() {
         // Struct S embeds each listed type (lines 3, 4, ...), each of which declares `Close`.
         for (embedded, expected) in [

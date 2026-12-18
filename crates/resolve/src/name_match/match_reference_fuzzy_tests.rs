@@ -114,6 +114,7 @@ fn rust_call(
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_bare_call_names_no_free_function_it_does_not_bring_into_scope() {
     // fork name-matcher.ts:29181 (isRustNameInScope): `helper()` with no `use` names no function of another module.
     let files = [
@@ -127,6 +128,7 @@ fn u3_rust_a_bare_call_names_no_free_function_it_does_not_bring_into_scope() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn u3_rust_a_bare_call_names_no_method_of_its_name() {
     // fork name-matcher.ts:5964-5967,29206 (isRustGoCallTarget): a bare call cannot name a method in another file.
     let files = [

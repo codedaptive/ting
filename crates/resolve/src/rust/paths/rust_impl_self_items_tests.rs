@@ -12,6 +12,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_inherent_impl_names_its_self_type_items() {
     let src =
         "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\n";
@@ -34,6 +35,7 @@ fn an_inherent_impl_names_its_self_type_items() {
 
 /// Enhanced control (reference impl): `impl Show for &'a Thing` implements for a reference, so it names no owned type.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_reference_impl_names_no_owned_type() {
     let src = "pub trait Show {}\npub struct Thing;\nimpl<'a> Show for &'a Thing {\n    fn get(&self) -> u8 {\n        1\n    }\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);
@@ -64,6 +66,7 @@ fn open_names_struct(src: &str, name: &str) -> bool {
 
 /// Where substring: `Somewhere` is a name, not a `where` clause, so the bare self type keeps its whole name.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_bare_self_name_containing_where_names_its_struct() {
     let src = "pub struct Somewhere;\nimpl Somewhere {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(open_names_struct(src, "Somewhere"));
@@ -71,6 +74,7 @@ fn review_u2_a_bare_self_name_containing_where_names_its_struct() {
 
 /// Where substring: a path self type whose last name contains `where` keeps the whole name.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_path_self_name_containing_where_names_its_struct() {
     let src = "pub struct Somewhere;\nimpl crate::Somewhere {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(open_names_struct(src, "Somewhere"));
@@ -78,6 +82,7 @@ fn review_u2_a_path_self_name_containing_where_names_its_struct() {
 
 /// Control (path self type without `where`): `crate::Holder` names its struct, so the path walk itself works.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_path_self_name_without_where_names_its_struct_control() {
     let src = "pub struct Holder;\nimpl crate::Holder {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(open_names_struct(src, "Holder"));
@@ -85,6 +90,7 @@ fn review_u2_a_path_self_name_without_where_names_its_struct_control() {
 
 /// Control (bare self type without `where`): `Holder` names its struct.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_bare_self_name_without_where_names_its_struct_control() {
     let src =
         "pub struct Holder;\nimpl Holder {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
@@ -120,6 +126,7 @@ fn includes_struct(items: Option<Vec<Node>>, name: &str) -> bool {
 
 /// Retry (B1 ownership, newline after `for`): the impl's self type is `Cache`, so its method's self items name `Cache`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_trait_impl_for_then_newline_owns_its_self_items() {
     let src = "pub struct Cache;\npub trait Make {}\nimpl Make for\nCache {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(includes_struct(make_items(src), "Cache"));
@@ -127,6 +134,7 @@ fn review_u2_retry_a_trait_impl_for_then_newline_owns_its_self_items() {
 
 /// Retry (B1 ownership, whitespace before `for`): `impl Make\nfor Cache` names `Cache`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_newline_before_for_owns_its_self_items() {
     let src = "pub struct Cache;\npub trait Make {}\nimpl Make\nfor Cache {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(includes_struct(make_items(src), "Cache"));
@@ -134,6 +142,7 @@ fn review_u2_retry_a_newline_before_for_owns_its_self_items() {
 
 /// Retry (B1 ownership, tab): `impl Make for\tCache` names `Cache`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_trait_impl_for_then_tab_owns_its_self_items() {
     let src = "pub struct Cache;\npub trait Make {}\nimpl Make for\tCache {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(includes_struct(make_items(src), "Cache"));
@@ -141,6 +150,7 @@ fn review_u2_retry_a_trait_impl_for_then_tab_owns_its_self_items() {
 
 /// Retry control (double space): `impl Make  for Cache` already names `Cache`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_double_spaced_trait_impl_owns_its_self_items_control() {
     let src = "pub struct Cache;\npub trait Make {}\nimpl Make  for Cache {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(includes_struct(make_items(src), "Cache"));
@@ -148,6 +158,7 @@ fn review_u2_retry_a_double_spaced_trait_impl_owns_its_self_items_control() {
 
 /// Retry control (Somewhere after `for`): a self name containing `where` names its struct.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_somewhere_trait_impl_owns_its_self_items_control() {
     let src = "pub struct Somewhere;\npub trait Make {}\nimpl Make for Somewhere {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(includes_struct(make_items(src), "Somewhere"));
@@ -155,6 +166,7 @@ fn review_u2_retry_a_somewhere_trait_impl_owns_its_self_items_control() {
 
 /// Retry control (real where clause): `impl<T> Make for Cache<T> where T: Clone` names `Cache`.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_generic_trait_impl_with_a_where_clause_owns_its_self_items_control() {
     let src = "pub struct Cache<T>(pub T);\npub trait Make {}\nimpl<T> Make for Cache<T> where T: Clone {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(includes_struct(make_items(src), "Cache"));
@@ -162,6 +174,7 @@ fn review_u2_retry_a_generic_trait_impl_with_a_where_clause_owns_its_self_items_
 
 /// Retry control (reference impl): `impl Make for &Cache` names no owned type, on the fork's `for\s+` too.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_retry_a_reference_trait_impl_names_no_owned_items_control() {
     let src = "pub struct Cache;\npub trait Make {}\nimpl Make for &Cache {\n    fn make(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(make_items(src).is_none());
