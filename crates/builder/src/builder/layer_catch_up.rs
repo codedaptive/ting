@@ -29,16 +29,18 @@ pub(super) fn layer_catch_up(
     let options = IndexOptions { scan: folder.map(|name| project_scan_config_in(root, name)), ..IndexOptions::default() };
     catch_up_overlay(&db, base, &default_vcs(), root, refresh, &options, &mut |_| {}, None)
         .map_err(|error| {
-            let root = root.display();
+            let display = root.display();
             match error {
                 OverlayError::Store(e) => classify_store_error(&e),
                 OverlayError::BaseMoving => {
-                    WatchSyncError::Failed(format!("the base of {root} is being written; its overlay is not current yet"))
+                    let key = super::hold_key::HoldKey::of(root, folder);
+                    shared.lock().base_moving.insert(key);
+                    WatchSyncError::Failed(format!("the base of {display} is being written; its overlay is not current yet"))
                 }
                 OverlayError::NoRevision => {
-                    WatchSyncError::Failed(format!("the base of {root} records no revision to build its overlay against"))
+                    WatchSyncError::Failed(format!("the base of {display} records no revision to build its overlay against"))
                 }
-                OverlayError::Vcs(e) => WatchSyncError::Failed(format!("could not read the changes of {root}: {e}")),
+                OverlayError::Vcs(e) => WatchSyncError::Failed(format!("could not read the changes of {display}: {e}")),
             }
         })
 }
