@@ -35,7 +35,7 @@ macro_rules! overlay_request_case {
             let answer = wire.request($operation, json!({"root": root, "quiet": false}));
             assert_eq!(answer["ok"], true, "rules 11, 12: {answer}");
             if $operation == "init" {
-                assert_eq!(answer["result"]["kind"], "alreadyInitialized", "{answer}");
+                assert_eq!(answer["result"]["outcome"], "alreadyInitialized", "rule 40: {answer}");
             } else {
                 assert_eq!(answer["result"]["success"], true, "{answer}");
             }
