@@ -4,8 +4,6 @@ use crate::scorecard::{answer_entries, ReturnedEntry};
 #[test]
 fn zut_answer_entries() {
     let fuzzy = serde_json::json!({"confidence":0.6,"resolvedBy":"fuzzy"});
-    let mut qualified = fuzzy.clone();
-    qualified["typeQualified"] = true.into();
     let callers = |kind: &str, metadata: &serde_json::Value| {
         serde_json::json!({"definitions":[{
             "definition":{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1},
@@ -71,13 +69,10 @@ fn zut_answer_entries() {
             vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.8), name_only: false }],
         ),
         (
-            "fuzzy type-qualified references are name-only",
+            "cross-file exact-match imports are name-only",
             "callers", "query",
-            callers("references", &qualified).as_str(),
-            vec![ReturnedEntry {
-                symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.6),
-                name_only: true,
-            }],
+            callers("imports", &serde_json::json!({"confidence":0.8,"resolvedBy":"exact-match"})).as_str(),
+            vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 2, confidence: Some(0.8), name_only: true }],
         ),
         (
             "fuzzy references without typeQualified are name-only",
