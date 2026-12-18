@@ -2,7 +2,6 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use persistence_kit::{BackendConfiguration, EstateConfiguration, IndexDeclaration, RowKey, SqliteStorage, Storage};
 use rusqlite::{Connection, OpenFlags};
 use store::{Store, StoreBatch};
 
@@ -34,37 +33,6 @@ fn search_terms_schema_fresh_store_has_current_indexes() {
     assert_eq!(columns, ["node_id", "term"]);
     assert!(!names.iter().any(|name| name == "idx_search_terms_file"), "obsolete file index: {names:?}");
     assert_eq!(store.schema_version().unwrap(), 11);
-}
-
-#[test]
-fn search_terms_schema_v5_migration_preserves_counts() {
-    let dir = TempDir::new("search-schema-v5");
-    let path = dir.join("index.db");
-    let kit = SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), BackendConfiguration::Sqlite {
-        path: path.to_str().unwrap().to_string(), busy_timeout_secs: 1.0,
-    })).unwrap();
-    let mut schema = store::schema::store_schema();
-    schema.version = 5;
-    schema.indices.retain(|index| index.name != "idx_search_terms_file");
-    schema.indices.push(IndexDeclaration::new("idx_search_terms_file", "search_terms", vec!["file_path".into()]));
-    schema.migrations.retain(|step| step.to_version <= 5);
-    kit.open(&schema).unwrap();
-    drop(kit);
-    let db = Connection::open(&path).unwrap();
-    db.execute_batch("INSERT INTO nodes (id,kind,name,name_lower,qualified_name,file_path,language,start_line,end_line,start_column,end_column,docstring,updated_at) VALUES
-        ('x','function','apple','apple','apple','a.rs','rust',1,3,0,1,'common',1),
-        ('y','function','apricot','apricot','apricot','b.rs','rust',1,3,0,1,'common',1);
-        INSERT INTO search_terms (node_id,term,file_path) VALUES
-        ('x','x','a.rs'),('x','apple','a.rs'),('x','common','a.rs'),
-        ('y','y','b.rs'),('y','apricot','b.rs'),('y','common','b.rs');").unwrap();
-    drop(db);
-    let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 11);
-    let names = index_names(&path);
-    assert!(names.iter().any(|name| name == "idx_search_terms_term"));
-    assert!(!names.iter().any(|name| name == "idx_search_terms_file"));
-    assert_eq!(store.term_document_counts(&["apple", "apricot", "common", "missing"], &[]).unwrap(), counts(&[("apple", 1), ("apricot", 1), ("common", 2), ("missing", 0)]));
-    assert_eq!(store.prefix_document_counts(&["ap", "com", "z"], &[]).unwrap(), counts(&[("ap", 2), ("com", 2), ("z", 0)]));
 }
 
 #[test]

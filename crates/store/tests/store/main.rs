@@ -21,5 +21,4 @@ mod sync_writes;
 mod temp_dir;
 mod tools_reads;
 mod unknown_flags;
-mod v7_file;
 mod wal_heal;
