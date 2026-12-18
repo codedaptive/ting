@@ -37,16 +37,9 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
     let _exit = RunnerExit { shared: &shared, runner: &runner };
     let mut state = shared.lock();
     while !state.stopping {
-        let bases = state.queue.bases_to_check(&runner);
-        let mut blocked = bases.clone();
-        if !bases.is_empty() {
-            drop(state);
-            blocked.retain(crate::queue::base_unfinished);
-            state = shared.lock();
-            if state.stopping || state.queue.bases_to_check(&runner) != bases {
-                continue;
-            }
-        }
+        let (checked, blocked) = super::wait_for_bases::wait_for_bases(&shared, state, &runner);
+        state = checked;
+        let Some(blocked) = blocked else { continue };
         let Some(job) = state.queue.lease_checked(&runner, &blocked) else {
             if !still_needed(&state, &runner) {
                 break;
@@ -71,6 +64,14 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
         let notes = finish_job(&mut state, &job, outcome);
+        if cancel.load(Ordering::Acquire) {
+            let key = super::hold_key::HoldKey { root: job.root, folder: job.folder };
+            state.dropping.insert(key.clone());
+            drop(state);
+            super::discard_cancelled::discard_cancelled(&shared, &key);
+            state = shared.lock();
+            state.dropping.remove(&key);
+        }
         shared.notify();
         if !notes.is_empty() {
             drop(state);
