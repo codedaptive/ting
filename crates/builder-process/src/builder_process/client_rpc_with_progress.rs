@@ -1,3 +1,6 @@
+mod resend_request;
+
+use self::resend_request::resend_request;
 use std::io::Write;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -27,9 +30,7 @@ pub(super) fn client_rpc_with_progress(
     timeout: Option<Duration>,
     progress: Option<&mut dyn FnMut(&BuildEvent)>,
 ) -> Answered {
-    let deadline = timeout.map(|limit| (Instant::now() + limit, limit));
-    let up_wait = shared.options.timings.up_wait;
-    let (mut state, _) = when_up(shared, shared.lock(), timeout.unwrap_or(up_wait).min(up_wait));
+    let (mut state, _) = when_up(shared, shared.lock(), shared.options.timings.up_wait);
     let (generation, stdin) = target(&state).ok_or_else(not_running)?;
     let id = state.next_id;
     state.next_id += 1;
@@ -41,7 +42,8 @@ pub(super) fn client_rpc_with_progress(
 
     let mut line = serde_json::to_string(&make(id)).unwrap_or_default();
     line.push('\n');
-    send(stdin, &line);
+    send(shared, stdin, &line);
+    let deadline = timeout.map(|limit| (Instant::now() + limit, limit));
     let request = Request { id, line, generation, deadline };
     let (mut state, answer) = wait_for_answer(shared, request, progress);
     state.pending.remove(&id);
@@ -54,9 +56,13 @@ fn target(state: &ClientState) -> Option<(u64, Input)> {
     Some((child.generation, child.stdin.clone()?))
 }
 
-fn send(stdin: Input, line: &str) {
+fn send(shared: &ClientShared, stdin: Input, line: &str) {
     let mut stdin = stdin.lock().unwrap_or_else(|e| e.into_inner());
-    let _ = stdin.write_all(line.as_bytes()).and_then(|()| stdin.flush());
+    let written = stdin.write_all(line.as_bytes()).and_then(|()| stdin.flush());
+    drop(stdin);
+    if let Err(error) = written {
+        shared.log(&format!("cannot write to the index builder: {error}"));
+    }
 }
 
 fn not_running() -> WatchSyncError {
@@ -97,23 +103,6 @@ fn wait_for_answer<'a>(
             Ok(wait) => wait,
             Err(error) => return (state, Err(error)),
         };
-        if state.stopping || state.child.as_ref().is_some_and(|child| child.generation == request.generation) {
-            state = shared.wait(state, wait.unwrap_or(NO_DEADLINE_RECHECK));
-            continue;
-        }
-        let up_wait = shared.options.timings.up_wait;
-        (state, _) = when_up(shared, state, wait.unwrap_or(up_wait).min(up_wait));
-        if !matches!(state.pending.get(&id), Some(None)) {
-            continue;
-        }
-        let next = remaining(request.deadline).and_then(|_| target(&state).ok_or_else(not_running));
-        let (generation, stdin) = match next {
-            Ok(next) => next,
-            Err(error) => return (state, Err(error)),
-        };
-        drop(state);
-        send(stdin, &request.line);
-        request.generation = generation;
-        state = shared.lock();
+        state = resend_request(shared, state, &mut request, wait.unwrap_or(NO_DEADLINE_RECHECK));
     }
 }

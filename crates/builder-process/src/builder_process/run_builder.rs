@@ -113,7 +113,6 @@ fn forward_events(
         };
         match event {
             Ok(ProcessEvent::Line(line)) => {
-                since = None;
                 if lines.send(line).is_err() {
                     return (grace, EXIT_OK);
                 }

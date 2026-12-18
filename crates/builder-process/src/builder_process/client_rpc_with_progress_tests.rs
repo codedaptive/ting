@@ -117,8 +117,10 @@ fn child(generation: u64, broken: bool) -> (RunningBuilder, std::sync::mpsc::Rec
 
 #[test]
 fn an_idle_exit_resends_the_same_line_and_returns_the_next_builders_answer() {
-    for broken in [false, true] {
-        let shared = Arc::new(ClientShared::new(BuilderClientOptions::new("/nonexistent")));
+    for (broken, delayed) in [(false, false), (true, false), (false, true)] {
+        let mut options = BuilderClientOptions::new("/nonexistent");
+        options.timings.up_wait = Duration::from_millis(5);
+        let shared = Arc::new(ClientShared::new(options));
         let (first, original) = child(1, broken);
         let (second, resent) = child(2, false);
         let mut state = shared.lock();
@@ -131,6 +133,18 @@ fn an_idle_exit_resends_the_same_line_and_returns_the_next_builders_answer() {
         assert_eq!(serde_json::from_slice::<Value>(&line).unwrap(), json!({"op":"sync","id":1,"root":"/r"}));
         let mut state = shared.lock();
         assert!(builder_exited(&mut state, 1, Instant::now(), &shared.options.timings, true));
+        if delayed {
+            state.restart_at = None;
+            shared.notify();
+            let deadline = Instant::now() + LIMIT;
+            while state.restart_at.is_none() {
+                assert!(Instant::now() < deadline);
+                state = shared.wait(state, deadline.saturating_duration_since(Instant::now()));
+            }
+            drop(state);
+            std::thread::sleep(Duration::from_millis(25));
+            state = shared.lock();
+        }
         state.child = Some(second);
         state.up = true;
         drop(state);

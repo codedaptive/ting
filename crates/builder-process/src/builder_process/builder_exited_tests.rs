@@ -66,10 +66,8 @@ fn idle_exit_restarts_immediately_only_for_unanswered_requests() {
         assert_eq!(state.restart_at, restart);
         assert!(!state.up && state.child.is_none());
         assert_eq!(state.pending[&1], Some(Ok(None)));
-        if pending && !stopping {
+        if pending {
             assert_eq!(state.pending[&2], None);
-        } else if stopping {
-            assert_eq!(state.pending[&2], Some(Err(WatchSyncError::Failed("the index builder exited".into()))));
         }
     }
 }

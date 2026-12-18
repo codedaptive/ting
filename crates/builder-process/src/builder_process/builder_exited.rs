@@ -19,10 +19,8 @@ pub(super) fn builder_exited(
     state.fresh.clear();
     if idle {
         state.backoff = timings.restart_min;
-        if !state.stopping {
-            state.restart_at = state.pending.values().any(Option::is_none).then_some(now);
-            return true;
-        }
+        state.restart_at = (!state.stopping && state.pending.values().any(Option::is_none)).then_some(now);
+        return true;
     }
     for answer in state.pending.values_mut().filter(|answer| answer.is_none()) {
         *answer = Some(Err(WatchSyncError::Failed("the index builder exited".into())));

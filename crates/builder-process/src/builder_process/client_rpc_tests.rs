@@ -55,8 +55,8 @@ fn sync(id: u64) -> BuilderRequest {
 #[test]
 fn a_failed_write_without_an_exit_waits_for_the_rpc_timeout() {
     let shared = up(Box::new(Broken));
-    let answer = client_rpc(&shared, sync, Some(Duration::ZERO));
-    assert_eq!(answer, Err(WatchSyncError::Failed("the index builder did not answer within 0 ms".into())));
+    let answer = client_rpc(&shared, sync, Some(Duration::from_millis(50)));
+    assert_eq!(answer, Err(WatchSyncError::Failed("the index builder did not answer within 50 ms".into())));
     assert!(shared.lock().pending.is_empty());
 }
 
