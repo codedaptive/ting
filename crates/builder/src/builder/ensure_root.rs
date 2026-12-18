@@ -73,7 +73,9 @@ fn ensure_layer(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutc
         return hold_indexed(shared, root, key);
     }
     let queued = state.queue.find_queued(|job| {
-        job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
+        super::opens_hold::opens_hold(job, &key)
+            && !state.cancelled(&job.id)
+            && (job.kind != JobKind::Open || state.holds.get(&key).is_some_and(|hold| !hold.closed))
     }).is_some();
     if !queued {
         let requested = request_layer_build(&mut state, &key);
