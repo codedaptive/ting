@@ -61,11 +61,11 @@ mod integration {
         if matches!(case, RetryCase::Closed) {
             state.queue.close();
         }
-        finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
+        finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())), None);
         if matches!(case, RetryCase::Finished) {
             clock.0.store(2_000, Ordering::SeqCst);
             let retry = state.queue.lease_next().unwrap();
-            finish_job(&mut state, &retry, Ok(None));
+            finish_job(&mut state, &retry, Ok(None), None);
         }
         drop(state);
         shared.notify();
