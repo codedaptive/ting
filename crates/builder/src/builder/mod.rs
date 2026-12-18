@@ -175,6 +175,8 @@ mod unfinished_base;
 mod wait_for_bases;
 #[cfg(test)]
 mod wait_for_bases_tests;
+mod base_wait;
+mod wait_on_base;
 mod discard_cancelled;
 mod discard_marked;
 mod retire;
