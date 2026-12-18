@@ -12,6 +12,13 @@ fn zut_output_flags_before_the_terminator() {
         ("grep", "-j", false),
         ("stats", "-j", false),
         ("project", "-j", false),
+        ("context", "task --format json", true),
+        ("context", "task --format=json", true),
+        ("context", "task --format json --format markdown", false),
+        ("context", "task --format markdown", false),
+        ("context", "task -- --format json", false),
+        ("context", "task", false),
+        ("files", "--format json", false),
     ] {
         let args: Vec<_> = words.split_whitespace().map(String::from).collect();
         assert_eq!(asks_for_json(command, &args), expected, "{command} {words}");
