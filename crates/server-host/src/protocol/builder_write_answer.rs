@@ -1,19 +1,11 @@
-//! `builder_write_answer`: the `ccting/indexWrite` answer for an `init`, `index` or `uninit` the builder did.
-
+use super::building_write_reply::building_write_reply;
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 
-/// The `result` of a routed `init`, `index` or `uninit`, or the error to reply with (code, message, the
-/// `errorName` for `data`), for what the builder answered:
-/// - None (the builder cannot help, e.g. stopped): `{"routed": false, "reason": "the index builder is not
-///   running"}`.
-/// - `Ok(v)`: `{"routed": true, "result": v}`.
-/// - `LockUnavailable(m)`: internal error `m` named `LockUnavailableError`.
-/// - `Failed(m)`: internal error `m` named `Error`.
-/// - `NotHeld(_)`: `{"routed": false, "reason": "the index builder does not hold the root"}`.
 pub(super) fn builder_write_answer<T: serde::Serialize>(
     outcome: Option<Result<T, WatchSyncError>>,
+    queue_place: &dyn Fn() -> Option<u32>,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     match outcome {
         None => Ok(json!({"routed": false, "reason": "the index builder is not running"})),
@@ -22,8 +14,9 @@ pub(super) fn builder_write_answer<T: serde::Serialize>(
             Err((ErrorCode::InternalError, message, Some("LockUnavailableError")))
         }
         Some(Err(WatchSyncError::Failed(message))) => Err((ErrorCode::InternalError, message, Some("Error"))),
-        Some(Err(WatchSyncError::NotHeld(_))) => {
-            Ok(json!({"routed": false, "reason": "the index builder does not hold the root"}))
-        }
+        Some(Err(WatchSyncError::NotHeld(message))) => Ok(match queue_place() {
+            Some(place) => building_write_reply(Some(place)),
+            None => json!({"routed": false, "reason": message}),
+        }),
     }
 }

@@ -1,13 +1,15 @@
 use super::builder_write_answer::builder_write_answer;
 use super::building_queue_place::building_queue_place;
+use super::building_write_reply::building_write_reply;
 use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
 use super::cli_root::CliRoot;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
+use crate::engine::Engine;
 use ::builder::{BuildProgress, SeedOutcome};
 use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
-use ::server_core::projects::{folder_key, OpenProjects};
+use ::server_core::projects::folder_key;
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
@@ -49,7 +51,7 @@ impl Session {
         };
         let root = Path::new(root);
         if op != "sync" {
-            return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet, events);
+            return builder_write(&self.engine, builder.as_ref(), op, root, folder, quiet, events);
         }
         let building = matches!(CliRoot::pick(&self.engine, root, true, folder), CliRoot::Building(_));
         let key = folder_key(root, folder);
@@ -76,17 +78,8 @@ fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
     Some((folder, quiet))
 }
 
-/// A routed `seed`, `init`, `index` or `uninit` of `root` in the index folder `folder`, asked of the builder and
-/// answered when it is done. `seed` is asked in `folder`'s key at the root (`folder_key`) and answers as
-/// `seed_answer` says, the others as `builder_write_answer` says. An
-/// `index` or `uninit` runs inside `projects.release_fenced_in` on the root and folder (spec rule 40's `uninit`
-/// bullet; for `index` the fence is the server's own choice): the server lets go of its handle there once the calls
-/// using it have finished, and opens none of that root and folder until the builder has answered, since the builder
-/// rebuilds or deletes that index; a tool call meanwhile waits. An `uninit`'s result is `{"removed": bool}`, true
-/// when an index folder was deleted. An `init` or `index` asks the builder's `init_with_progress` or
-/// `index_with_progress` and hands `events` each progress report as an `index_write_event_line` as it comes.
 fn builder_write(
-    projects: &OpenProjects,
+    engine: &Engine,
     builder: &dyn ProjectBuilder,
     op: &str,
     root: &Path,
@@ -94,16 +87,18 @@ fn builder_write(
     quiet: bool,
     events: &mut dyn FnMut(&str),
 ) -> WriteReply {
+    let projects = &engine.projects;
+    let queue_place = || building_queue_place(engine, root, folder);
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
         "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
-        "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress)),
+        "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress), &queue_place),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
             builder.index_with_progress(root, folder, quiet, &mut progress)
-        })),
+        }), &queue_place),
         _ => {
             let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));
-            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))))
+            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))), &|| None)
         }
     }
 }
@@ -117,19 +112,13 @@ pub(super) fn held_sync(
     queue_place: &dyn Fn() -> Option<u32>,
     needs_rebuild: impl FnOnce() -> bool,
 ) -> WriteReply {
-    let pending = || {
-        let result = match queue_place() {
-            Some(place) => json!({"building": true, "queuePlace": place}),
-            None => json!({"building": true}),
-        };
-        Ok(json!({"routed": true, "result": result}))
-    };
+    let pending = || Ok(building_write_reply(queue_place()));
     if building {
         return pending();
     }
     let first = builder.sync_in(root, folder);
     if !matches!(first, Some(Err(WatchSyncError::NotHeld(_)))) {
-        return sync_answer(first, held_by);
+        return sync_answer(first, held_by, queue_place);
     }
     if let ProjectEnsureOutcome::Building { .. } = builder.ensure_in(root, root, folder) {
         return pending();
@@ -138,7 +127,7 @@ pub(super) fn held_sync(
     if matches!(retry, Some(Err(WatchSyncError::NotHeld(_)))) && needs_rebuild() {
         return pending();
     }
-    sync_answer(retry, held_by)
+    sync_answer(retry, held_by, queue_place)
 }
 
 /// The `result` of a routed seed for `ProjectBuilder::seed_in`'s answer: the builder's outcome, `Failed` included,

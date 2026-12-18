@@ -8,6 +8,9 @@ pub use log_call_step::log_call_step;
 mod log_call_step_tests;
 mod builder_write_answer;
 mod building_queue_place;
+mod building_write_reply;
+#[cfg(test)]
+mod building_write_reply_tests;
 mod cli_root;
 mod first_build_result;
 #[cfg(test)]
