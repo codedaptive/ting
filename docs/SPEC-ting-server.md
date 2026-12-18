@@ -71,7 +71,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
      - `status` on a root whose index a running `index` or `uninit` is rebuilding or removing (rule 40) reads nothing, so it never waits on that job. It says the index is being rebuilt or removed, in JSON `"indexJob": "rebuildingOrRemoving"`, and gives `incomplete-index` in rule 45's completeness line and object, as rule 56 gives it.
      - The open of a registered overlay serves reads at once. While its layer has no finished build, the open answers the building note without waiting. A catch-up it needs is queued on the overlay builder without waiting for it, and a call that needs that catch-up answers as rule 11's "No mixed revisions" says.
      - A build of the layer that failed is run again as rule 56 runs any job that did not finish: when no build of the layer is queued or running, the next open of the folder queues one, without waiting for it. So the building note never waits on a build that nobody will run.
-     - **A failed open or build is never queued again in a loop** (creator, 2026-12-18, #27672). Ting never queues it again on its own. The builder does not retry a job that failed; a catch-up waiting out its backoff because another writer held the index (rule 16) has not failed. The pinned pass (rule 13) does not open again a pinned root whose open failed while the server runs. Only an open or a command a caller asks for queues it again, once for that call, as above.
+     - **A failed open or build is never queued again in a loop** (creator, 2026-12-18, #27672). Ting never queues it again on its own. The builder does not retry a job that failed; a catch-up waiting out its backoff because another writer held the index (rule 16) has not failed. The pinned pass (rule 13) does not open again a pinned root whose open failed while the server runs, until the root opens. Only an open or a command a caller asks for queues it again, once for that call, as above.
 
 ## Worktree indexes
 
@@ -107,6 +107,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
    - The pinned pass that keeps them open does not open again one whose open failed (rule 10: a failed open is never queued again in a loop).
      - **An open answered with the building note counts as failed for the pass** (server, 2026-12-18, #27714), since the same note answers an open that queued a failed build again (rule 10). The pass opens that root once more when a build of it finishes. So a root that was mid-build is open once it is built, and one whose build keeps failing waits for a caller's open or command.
+     - **A root that opens is no longer one whose open failed** (Designer-Ting, 2026-12-18, #27780). When the pass's open of it succeeds, or the pass finds it open (a caller opened it), the pass forgets the failure, so it opens the root again whenever it is not open, as it does any pinned root.
 
 ## Generic
 
