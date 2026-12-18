@@ -429,8 +429,8 @@ macro_rules! held_during_build_case {
                     }
                 });
                 let parked = crate::builder_process_support::wait_until(|| {
-                    ::builder::read_writer_lock_in(&repo, ALT, "rebuild.pid")
-                        .is_some_and(|lock| lock.pid == pid)
+                    ["rebuild.pid", "writer.pid"].iter().all(|name|
+                        ::builder::read_writer_lock_in(&repo, ALT, name).is_some_and(|lock| lock.pid == pid))
                 });
                 let writer = ::builder::read_writer_lock_in(&repo, ALT, "writer.pid").map(|lock| lock.pid);
                 client.stop();
