@@ -77,7 +77,10 @@ fn ensure_and_remember(
     folder: Option<&str>,
     selected: Option<&Path>,
 ) -> Option<String> {
-    let replacing = selected.is_some_and(|root| ::store::Store::needs_rebuild(&folder_database_path(root, folder)));
+    let server_folder = std::env::var("CCTING_DIR").ok();
+    let replacing = selected.is_some_and(|root| {
+        ::store::Store::needs_rebuild(&folder_database_path(root, folder, server_folder.as_deref()))
+    });
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {
         let lock = ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
