@@ -8,13 +8,13 @@
 
 ## What changed in the spec
 
-- **Rule 10, every job has a deadline** (item 15).
-  - A job is past it after 10 minutes with no progress, or after 2 hours in all. `CCTING_JOB_STALL_MS` and
-    `CCTING_JOB_MAX_MS` set other bounds.
+- **Rule 10, every job has a deadline from its start** (item 15).
+  - A cold build: 60 minutes. A copy, a catch-up, a layer's build or any other job: 20 minutes. A sync or a fold: 10
+    minutes. Three environment settings set other bounds.
   - The builder stops the job and starts its next one.
   - A job that does not stop within 30 seconds ends its builder process.
-  - The stopped job is cut short (rule 56). It fails with a message naming the deadline, and is not queued again in a
-    loop.
+  - The stopped job is cut short (rule 56), so the next sync finishes it. Its caller gets a failure naming the
+    deadline, and Ting does not queue it again in a loop.
 - **Rule 10, `status` answers within 2 seconds** (item 16; `CCTING_STATUS_DEADLINE_MS`).
   - It always gives the root and the index's format and state.
   - It leaves out what it has not read in time, and names it: `Not read in time: <parts>`, and in JSON
@@ -40,11 +40,15 @@
 
 ## Choices the designer made in the wording
 
-- **Why a no-progress deadline as well as a total one.** A slow build that keeps reading and writing is not stopped
-  at 10 minutes; a hung one is. The 2-hour total is a backstop, about 20 times Ting's own repo's cold build (5.5
-  minutes on 12-17). Long builds set longer bounds through the environment, as the house rule allows.
-- **A job killed for its deadline has failed.** Rule 10's no-loop line applies to it, so a build that always hangs is
-  not run again and again on its own.
+- **The deadlines are Orc-Ting's (#27988), one per kind of job.** A long job gets a longer deadline, as the house rule
+  says. Measured for scale: a cold build of Ting's own repo took 5.5 minutes on 12-17, so 60 minutes is about ten
+  times that.
+  - The designer had first written a single no-progress deadline (10 minutes) with a 2-hour cap (commit 4253f6150c).
+    Orc's per-kind timers replaced it before any order was cut, because they are simpler to build and to prove.
+  - A deadline counts from the job's start, so a cold build waiting for a slot, or a layer waiting for its base, is
+    not running out its time.
+- **A stopped job is cut short, not lost.** Rule 56 already says the next sync finishes a cut-short job's work or
+  starts it again. Rule 10's no-loop line still holds: Ting does not queue it again on its own.
 - **Why 2 seconds for `status`.** It reads the format and state from the index's own metadata, which takes
   milliseconds. Counts, the changes on disk and the builder's answers are what can be slow, so they are what it
   leaves out. Jin 2.1.1 bounds `status` from its side, so Ting's bound has to sit below Jin's.
