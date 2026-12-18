@@ -114,6 +114,25 @@ mod integration {
     use super::*;
 
     #[test]
+    fn layer_state_replies_with_the_named_folders_failure() {
+        use crate::registry::{register_project, ProjectKind, RegisterOptions};
+        let (shared, recorded) = idle_shared("handle-layer-state");
+        let root = indexed_repo("handle-layer-root");
+        let opts = RegisterOptions {
+            kind: Some(ProjectKind::Overlay),
+            base: Some(indexed_repo("handle-layer-base").to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        register_project(&shared.options.state_dir, &root, &opts).unwrap();
+        let key = super::super::hold_key::HoldKey::of(&root, Some("alt"));
+        shared.lock().layer_failures.insert(key.clone(), "m".into());
+        handle_request(&shared, BuilderRequest::LayerState { id: 17, root: key.root, folder: key.folder });
+        let answer = last_reply(&recorded.sent.all());
+        assert_eq!((answer.id, answer.ok), (17, true));
+        assert_eq!(answer.result, Some(serde_json::json!({"state":"failed","message":"m"})));
+    }
+
+    #[test]
     fn zit_queue_empty_reports_idle_then_waiting() {
         let (shared, recorded) = idle_shared("handle-request-empty");
         handle_request(&shared, BuilderRequest::QueueEmpty { id: 7 });

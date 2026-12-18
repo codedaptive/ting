@@ -8,6 +8,7 @@ use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::index_root::index_root;
 use super::init_root::init_root;
+use super::layer_state_of::layer_state_of;
 use super::queue_empty::queue_empty;
 use super::queue_place_of::queue_place_of;
 use super::register_root::register_root;
@@ -47,6 +48,9 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         }
         BuilderRequest::CatchUpStart { root, folder, .. } => {
             catch_up_start(shared, &root, folder.as_deref()).map(|()| None)
+        }
+        BuilderRequest::LayerState { root, folder, .. } => {
+            layer_state_of(shared, &root, folder.as_deref()).map(|state| serde_json::to_value(state).ok())
         }
         BuilderRequest::Release { root, folder, .. } => {
             release_root(shared, &root, folder.as_deref());

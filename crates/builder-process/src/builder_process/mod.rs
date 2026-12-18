@@ -13,6 +13,9 @@ mod builder_client_ensure;
 mod builder_client_ensure_in;
 mod builder_client_layer_ready;
 mod builder_client_layer_ready_in;
+mod builder_client_layer_state_in;
+#[cfg(test)]
+mod builder_client_layer_state_in_tests;
 mod builder_client_freshness;
 mod builder_client_freshness_in;
 mod builder_client_index;

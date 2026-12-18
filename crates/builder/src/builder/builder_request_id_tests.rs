@@ -14,12 +14,13 @@ fn every_op_gives_its_id() {
         BuilderRequest::Register { id: 7, root: "/p".into(), base: "/b".into(), kind: ProjectKind::Overlay, folder: None },
         BuilderRequest::CatchUpLayer { id: 8, root: "/p".into(), timeout_ms: 50, folder: None },
         BuilderRequest::CatchUpStart { id: 15, root: "/p".into(), folder: None },
+        BuilderRequest::LayerState { id: 16, root: "/p".into(), folder: None },
         BuilderRequest::Init { id: 13, root: "/p".into(), folder: None },
         BuilderRequest::Index { id: 10, root: "/p".into(), folder: None, quiet: false },
         BuilderRequest::RemoveIndex { id: 12, root: "/p".into(), folder: None },
     ];
     let ids: Vec<u64> = requests.iter().map(BuilderRequest::id).collect();
-    assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7, 8, 15, 13, 10, 12]);
+    assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 13, 10, 12]);
 }
 
 #[test]

@@ -104,6 +104,12 @@ mod layer_catch_up;
 mod layer_finished;
 #[cfg(test)]
 mod layer_finished_tests;
+mod layer_state;
+mod layer_state_of;
+#[cfg(test)]
+mod layer_state_of_tests;
+#[cfg(test)]
+mod layer_state_tests;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_source;
@@ -188,6 +194,7 @@ pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use catch_up_outcome::CatchUpOutcome;
 pub use ensure_outcome::EnsureOutcome;
+pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
 pub use open_layer_base::open_layer_base;
