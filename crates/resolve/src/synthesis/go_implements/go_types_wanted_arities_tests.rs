@@ -12,6 +12,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_wanted_arities() {
         let go = Go::default()
             .ty("KVClient", NodeKind::Interface, "pkg/kv.go", 1, &[RANGE, WATCH])

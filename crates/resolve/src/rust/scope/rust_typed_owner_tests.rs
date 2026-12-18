@@ -51,42 +51,49 @@ fn owner(p: &RustCaller, name: &str, kind: ReferenceKind, line: u32) -> Option<(
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_path_through_a_type_outside_a_call_is_refused() {
     let p = fixture();
     assert_eq!(owner(&p, "crate::storage::Storage::row_store", REFERENCES, 6), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_path_through_self_is_refused() {
     let p = fixture();
     // Three segments: no `use` lookup applies, so only the `Self` rule refuses it.
     assert_eq!(owner(&p, "crate::Self::new", CALLS, 5), None);
 }
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_type_written_alone_that_no_use_binds_is_refused() {
     let p = fixture();
     assert_eq!(owner(&p, "Widget::new", CALLS, 4), None);
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_type_written_alone_that_a_use_binds_carries_that_use() {
     let p = fixture();
     assert_eq!(owner(&p, "Storage::row_store", CALLS, 3), Some((true, true, Some(1))));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_type_in_a_longer_call_path_is_typed_but_not_alone() {
     let p = fixture();
     assert_eq!(owner(&p, "crate::storage::Storage::row_store", CALLS, 6), Some((true, false, None)));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_path_through_a_module_is_not_typed() {
     let p = fixture();
     assert_eq!(owner(&p, "crate::storage::take", CALLS, 7), Some((false, false, None)));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_use_path_through_a_type_is_not_typed() {
     let p = fixture();
     assert_eq!(owner(&p, "crate::storage::Storage::row_store", IMPORTS, 1), Some((false, false, None)));

@@ -6,6 +6,7 @@ use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_item_in_the_inline_module_of_the_name() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

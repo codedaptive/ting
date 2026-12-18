@@ -1,23 +1,22 @@
 use serde_json::{json, Map};
 
-use ::resolve_base::types::UnresolvedRef;
+use ::resolve_base::types::ResolvedRef;
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::Provenance;
 
-pub(crate) const TYPE_QUALIFIED_CALL: &str = "type-qualified-call";
-
-pub(crate) fn type_reference_edge(r: &UnresolvedRef, type_id: &str) -> Edge {
+pub(crate) fn type_reference_edge(r: &ResolvedRef, type_id: &str, line: u32, column: u32) -> Edge {
     let mut metadata = Map::new();
-    metadata.insert("resolvedBy".into(), json!(TYPE_QUALIFIED_CALL));
-    metadata.insert("confidence".into(), json!(0.8));
+    metadata.insert("resolvedBy".into(), json!(r.resolved_by.as_str()));
+    metadata.insert("confidence".into(), json!(r.confidence));
+    metadata.insert("typeQualified".into(), json!(true));
     Edge {
-        source: r.from_node_id.clone(),
+        source: r.original.from_node_id.clone(),
         target: type_id.to_string(),
         kind: EdgeKind::References,
         metadata: Some(metadata),
-        line: Some(r.line),
-        column: Some(r.column),
+        line: Some(line),
+        column: Some(column),
         provenance: Some(Provenance::Heuristic),
     }
 }

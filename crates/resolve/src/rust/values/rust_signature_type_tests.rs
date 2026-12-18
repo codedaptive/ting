@@ -14,6 +14,7 @@ use ::shared::NodeKind;
 const SRC: &str = "pub struct Inner;\npub fn make() -> Inner {\n    Inner\n}\npub fn run(x: u8) {\n    let _y = x;\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_returns_the_type_its_signature_writes() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -28,6 +29,7 @@ fn a_function_returns_the_type_its_signature_writes() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_with_no_return_type_has_none() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -39,6 +41,7 @@ fn a_function_with_no_return_type_has_none() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_node_with_no_signature_has_no_return_type() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

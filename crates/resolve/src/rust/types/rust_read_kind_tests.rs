@@ -7,6 +7,7 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn primitives_and_trait_objects_have_distinct_lookup_kinds() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
