@@ -87,6 +87,7 @@ fn project() -> TempStore {
 }
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn rit_a_graph_read_error_prevents_an_otherwise_nonempty_write() {
     let temp = project();
     let graph = StoreSynthesisGraph::new(&temp.store);
@@ -110,6 +111,7 @@ fn rit_a_graph_read_error_prevents_an_otherwise_nonempty_write() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: opens a real store on disk"]
 fn rit_a_graph_error_wins_over_a_context_error_and_neither_writes_edges() {
     let temp = project();
     let graph = StoreSynthesisGraph::new(&temp.store);

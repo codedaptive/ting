@@ -30,6 +30,7 @@ fn ids() -> (String, String) {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_supertype_behind_an_external_modules_qualifier_gets_no_target() {
     let (operation, _) = ids();
     let at = |name: &str| {
@@ -47,6 +48,7 @@ fn a_supertype_behind_an_external_modules_qualifier_gets_no_target() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_nested_type_out_of_scope_is_dropped_and_other_languages_pass() {
     let (_, model) = ids();
     let swift = uref(

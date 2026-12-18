@@ -214,9 +214,13 @@ let type_refs = resolver.type_qualified_call_edges(&result.resolved);
 let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `Type.member()` with an external member
 ```
 
-A resolved static call with a single bare type receiver (Swift `Type.member()`, Rust `Type::f()`, Python
-`Class.method()`) also gives the caller a `references` edge to the type, so `references Type` and `callers Type`
-list the caller. This edge is a deliberate departure from the fork (Orc-Ting #25895).
+Every resolved type-qualified call gives the caller a `references` edge to the type named immediately before the
+member, whether the receiver has one segment (`Type.member()`) or several (`A.B.member()`, `crate::m::T::f()`,
+`pkg.Cls.m()`). The edge points to the type name's position, or to the call's start if the written path spans
+lines or comments. It carries the `calls` edge's `resolvedBy` and `confidence` plus `typeQualified: true`.
+Calls through `Self::`, `self.`, `cls.` or value receivers and unresolved calls add no such edge.
+For `Type.member()`, both `references Type` and `callers Type` list the caller. This edge is a deliberate
+departure from the fork (Orc-Ting #25895).
 
 ## Rust resolution
 
@@ -238,7 +242,7 @@ either. `cfg_attr` paths and `#[path]` modules with several cfg alternatives are
 Rust receiver/type-method path resolution (`resolve-rust-receivers`) is implemented and independently reviewed. It adds
 Rust-specific typed, self, wrapped, pinned, lending, projected-field, written and chained receiver resolution;
 generic/Self and associated/type-path ownership checks; external-type and foreign-impl gates; and memo-aware typed
-visibility. A resolved `Type::new()` calls `new` and also references `Type`.
+visibility. A resolved `Type::new()` or `crate::m::Type::new()` calls `new` and also references `Type`.
 
 Typed and loop-element readers share one syntax-only wrapper-root predicate while retaining their distinct wrapper
 sets, pass limits and leading-`::` behavior. Qualified project/dependency wrappers are not peeled as standard wrappers.
@@ -714,8 +718,9 @@ to both products, it brings its guards.
   call (`Type.member()`) or a type-path call (`A.B.member()`) on the project type's own member, its extensions', or one
   its project supertypes supply (`swift_supertype_chain`, read from the context's supertype edges), never by name
   alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports).
-  A resolved `Type.member()` gives the caller a `references` edge to the type (`type-qualified-call`). If the call
-  fails to resolve because the member is external, `unresolved_type_member_edges` gives it a `swift-external-member` reference instead.
+  A resolved `Type.member()` or `A.B.member()` gives the caller a `references` edge to `Type` or `B`, respectively,
+  at the type name's position. The edge carries the `calls` edge's `resolvedBy` and `confidence` plus `typeQualified: true`.
+  If the call fails to resolve because the member is external, `unresolved_type_member_edges` gives it a `swift-external-member` reference instead.
 - `swift/labels/` argument labels: a call's labels against a parameter list, the overload the labels of any Swift
   `calls` reference pick, whatever shape the call has; `call_site_text`, a call site's text from its column (UTF-16 units,
   as references store it) over up to a dozen lines. A Swift call moves to the one same-owner method or function whose
@@ -918,8 +923,8 @@ gate admits those languages; Pascal's parenless names have their own case-insens
 dotted `function_ref` member resolves as that package's member when the file imports its head (`go_package_function_ref`); any other is a method value through its receiver (`go_member_function_ref`), ending at the unique-name fallback; and a `this.`
 member only through `this_member_fn_ref` (one only a supertype declares gives nothing); a Python dotted `function_ref` member resolves only for a
 `self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.85).
-When `Class.method()` resolves to a method of `Class`, the caller also gets a `references` edge to `Class`
-(`resolvedBy: type-qualified-call`, 0.8). A dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
+When `Class.method()` or `pkg.Class.method()` resolves to a method of `Class`, the caller also gets a `references`
+edge to `Class` (the `calls` edge's `resolvedBy` and `confidence`, `typeQualified: true`). A dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
 an imported instance member are not resolved (each is in a later feature); a JS object-literal member of a holder in the calling file is reached through name matching (`match_object_path_member`); a member call two names deep on an imported
 constant (`api.call()`) links the literal's member when the constant holds an object literal that declares it, 0.9; otherwise it links the constant, where the fork also tries the literal's alias and the value's type; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
 call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
@@ -1151,4 +1156,4 @@ Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/sr
 | 136 | 0.85 ×3, 0.7, 0.8 | Framework | ASP.NET conventions: Controller; Service or I-prefixed; Repository; model; ViewModel or Dto | r/frameworks/aspnet/resolve_aspnet.rs:32-36 | fw/csharp.ts:80, 93, 106, 119, 132 |
 | 137 | 0.9 | Import | Razor `@using` name | r/driver/razor/resolve_razor_using.rs:34 | IX:3950 |
 | 138 | 0.9 | IM | C# `using` alias receiver | r/name_match/csharp_receiver/csharp_receiver_guesses.rs:48 | NM:25208 |
-| 139 | 0.8 | metadata `type-qualified-call` | A resolved call with a single bare type receiver adds a `references` edge from caller to type (`Heuristic`). Swift skips type aliases and private types in other files. Rust skips `Self`, `self`, `crate` and `super`. | r/type_reference_edge.rs:12-21 | No fork equivalent (Orc-Ting #25895) |
+| 139 | the `calls` edge's | `typeQualified: true`, the `calls` edge's `resolvedBy` | A resolved type-qualified call with a single- or multi-segment receiver adds a `references` edge from the caller to the type named right before the member. Its position is the type name's, falling back to the call's start when the written path spans lines or comments. | r/type_reference_edge.rs:8-23; r/type_name_position.rs:5-33 | No fork equivalent (Orc-Ting #25895) |

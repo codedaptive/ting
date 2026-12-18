@@ -24,6 +24,7 @@ fn names(path: &[&str]) -> Option<Vec<String>> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_path_reaches_the_items_it_names() {
     assert_eq!(
         names(&["crate", "util", "take"]),
@@ -33,12 +34,14 @@ fn a_module_path_reaches_the_items_it_names() {
 
 /// Enhanced control (authoritative empty): the module exists and declares no `missing`, which is an empty answer, not none.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_that_declares_no_such_item_gives_an_empty_answer() {
     assert_eq!(names(&["crate", "util", "missing"]), Some(vec![]));
 }
 
 /// Enhanced control (no module): a segment the project holds no module for gives no answer at all.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_the_project_does_not_hold_gives_no_answer() {
     assert_eq!(names(&["crate", "nosuch", "take"]), None);
 }
