@@ -41,6 +41,7 @@ mod builder_request;
 mod builder_request_from_line;
 mod builder_request_id;
 mod builder_service;
+mod builder_service_deadline_exit;
 mod builder_service_drop;
 mod builder_service_freshness;
 mod builder_service_freshness_in;
@@ -108,6 +109,16 @@ mod index_root;
 mod init_answer;
 mod init_claim;
 mod init_root;
+mod check_deadlines;
+mod deadline_action;
+mod deadline_tick;
+mod deadline_verdict;
+mod finish_action;
+mod finish_route;
+mod job_clock;
+mod job_deadline;
+mod job_deadline_limit;
+mod stop_message;
 mod job_event;
 mod job_outcome;
 mod join_runners;
@@ -192,6 +203,8 @@ mod ready_root;
 mod root_initialized;
 mod root_key;
 mod run_cold_build;
+#[cfg(test)]
+mod run_cold_build_tests;
 mod service_state_take_build;
 mod run_job;
 mod run_jobs;
@@ -368,6 +381,16 @@ mod ensure_outcome_tests;
 mod ensure_root_tests;
 #[cfg(test)]
 mod finish_job_tests;
+#[cfg(test)]
+mod check_deadlines_tests;
+#[cfg(test)]
+mod deadline_verdict_tests;
+#[cfg(test)]
+mod finish_route_tests;
+#[cfg(test)]
+mod job_deadline_tests;
+#[cfg(test)]
+mod stop_message_tests;
 #[cfg(test)]
 mod format_job_line_tests;
 #[cfg(test)]
