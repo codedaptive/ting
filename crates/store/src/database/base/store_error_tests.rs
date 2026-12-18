@@ -5,7 +5,6 @@ use std::error::Error;
 use std::path::PathBuf;
 
 use persistence_kit::StorageError;
-use shared::PROGRAM_NAME;
 
 use crate::database::layered::LayerId;
 use crate::database::StoreError;
@@ -93,29 +92,18 @@ fn an_unreadable_version_explains_zero_and_offers_no_sync() {
 }
 
 #[test]
-fn an_older_index_names_the_sync_remedy() {
-    let message = StoreError::SchemaVersion {
-        found: 2,
-        expected: 3,
+fn an_older_index_names_both_formats_and_no_remedy() {
+    let mut failures = Vec::new();
+    for (found, expected) in [
+        (1, "index format version 1; this Ting reads version 3"),
+        (2, "index format version 2; this Ting reads version 3"),
+    ] {
+        let message = StoreError::SchemaVersion { found, expected: 3 }.to_string();
+        if message != expected || message.contains("sync") {
+            failures.push((found, message));
+        }
     }
-    .to_string();
-    assert_eq!(
-        message,
-        format!("index format version 2; this Ting reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
-    );
-}
-
-#[test]
-fn version_one_also_names_the_sync_remedy() {
-    let message = StoreError::SchemaVersion {
-        found: 1,
-        expected: 3,
-    }
-    .to_string();
-    assert_eq!(
-        message,
-        format!("index format version 1; this Ting reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
-    );
+    assert!(failures.is_empty(), "failed rows: {failures:?}");
 }
 
 #[test]
