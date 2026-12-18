@@ -23,8 +23,9 @@ fn zut_judge_impact_agreement() {
         }
         edge
     };
-    let qualified_reference = |source: &str| {
-        let mut reference = edge("references", source, "fuzzy", Some(0.7), Some((0.7, true)));
+    let qualified_reference = |source: &str, by: &str, confidence: Option<f64>, marks: Option<(f64, bool)>| {
+        let mut reference = edge("references", source, by, confidence, marks);
+        reference["target"] = json!("T");
         reference["metadata"]["typeQualified"] = json!(true);
         reference
     };
@@ -66,9 +67,10 @@ fn zut_judge_impact_agreement() {
         ("name-only, suspects not read", vec![edge("calls", "j", "fuzzy", Some(0.5), Some((0.5, true)))], false, None),
         ("listed reference marked", vec![edge("references", "xb", "exact-match", Some(0.9), Some((0.9, true)))], true, None),
         ("same-file exact-match call marked", vec![edge("calls", "b", "exact-match", Some(0.9), Some((0.9, true)))], true, Some("rule 50 does not name")),
-        ("unlisted qualified reference marked", vec![qualified_reference("c")], true, Some("suspects does not list it")),
-        ("qualified reference, suspects not read", vec![qualified_reference("c")], false, None),
-        ("listed qualified reference marked", vec![qualified_reference("b")], true, None),
+        ("qualified reference marked, suspects read", vec![qualified_reference("c", "fuzzy", Some(0.7), Some((0.7, true)))], true, None),
+        ("qualified reference marked, suspects not read", vec![qualified_reference("c", "fuzzy", Some(0.7), Some((0.7, true)))], false, None),
+        ("qualified fuzzy reference unmarked", vec![qualified_reference("c", "fuzzy", Some(0.7), None)], true, Some("bound `fuzzy`")),
+        ("qualified reference of a listed caller, unmarked, import", vec![qualified_reference("b", "import", None, None)], true, None),
         ("listed reference unmarked", vec![edge("references", "b", "exact-match", Some(0.9), None)], true, Some("suspects lists it")),
         ("unlisted reference marked", vec![edge("references", "c", "fuzzy", None, Some((1.0, true)))], true, None),
         ("unlisted reference without confidence", vec![edge("references", "c", "fuzzy", None, None)], true, Some("bound `fuzzy`")),
