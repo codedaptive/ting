@@ -36,6 +36,7 @@ mod open_projects_release_fenced_in;
 mod open_projects_release_in;
 mod open_projects_roots;
 mod open_projects_set_pin_check;
+mod open_projects_take_or_open;
 mod open_projects_tell_released;
 mod open_projects_with_open_hook;
 mod open_projects_with_opener_in;
