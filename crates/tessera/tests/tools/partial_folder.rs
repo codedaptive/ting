@@ -22,7 +22,7 @@ use ::tool_support::folder::{
     is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
     PARTIAL_INDEX_SIGN,
 };
-use ::tool_support::completeness::NotIndexedCounts;
+use ::tool_support::completeness::{stale_files, NotIndexedCounts};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::test_project::{file_record, TestProject};
@@ -136,6 +136,19 @@ cases!(unheld_count;
     zit_unheld_jj_all: ("jj-all", NotIndexedCounts { code: 0, data: 0 }),
     zit_unheld_no_repo: ("none", NotIndexedCounts { code: 0, data: 0 }),
 );
+
+#[test]
+fn zit_stale_files_skips_left_out_paths() {
+    let files = [
+        file_record("inside/a.rs", Language::Rust, 1),
+        file_record("outside/b.rs", Language::Rust, 1),
+    ];
+    let fixture = TestProject::with_rows("left-out-stale", &[], &[], &files, true);
+    init_git(fixture.root());
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    assert!(!fixture.root().join("outside/b.rs").exists());
+    assert_eq!(stale_files(fixture.root(), &files), vec!["inside/a.rs".to_string()]);
+}
 
 fn callers_unheld(partial: bool) {
     let fixture = project(partial);
