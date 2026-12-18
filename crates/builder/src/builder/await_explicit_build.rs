@@ -74,7 +74,7 @@ fn await_result(
         let (mut state, outcome) = await_registered_job(shared, shared.lock(), &id, None, &|_| None);
         detach_progress_request(&mut state, &id, request);
         let start = state.job_starts.remove(&id);
-        let answer = match (state.builds.remove(&id), start) {
+        let answer = match (state.take_build(&id), start) {
             (Some(result), _) => Ok(ExplicitBuild::Built(result)),
             (None, Some(JobStart::AlreadyInitialized)) => Ok(ExplicitBuild::AlreadyInitialized),
             (None, Some(JobStart::Seeded)) => Ok(ExplicitBuild::Seeded),
