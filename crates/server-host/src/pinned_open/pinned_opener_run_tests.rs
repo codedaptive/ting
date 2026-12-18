@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zut
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
