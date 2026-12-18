@@ -3,6 +3,7 @@
 mod build_context_text;
 mod context_answer;
 mod context_args;
+mod context_asks_for_json;
 mod context_cli_command;
 mod context_command;
 mod context_options;
@@ -13,6 +14,8 @@ pub use context_command::context_command;
 mod build_context_text_tests;
 #[cfg(test)]
 mod context_answer_tests;
+#[cfg(test)]
+mod context_asks_for_json_tests;
 #[cfg(test)]
 mod context_cli_command_tests;
 #[cfg(test)]
