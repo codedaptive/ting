@@ -16,23 +16,23 @@ pub(super) fn patched_shadow(
     touched: &BTreeSet<String>,
     mut candidates: HashSet<String>,
 ) -> Result<ShadowedReads, StoreError> {
-    remove_touched_nodes(&mut shadow, touched, &mut candidates);
+    shadow.nodes.retain(|node| {
+        if !touched.contains(&node.file_path) {
+            return true;
+        }
+        shadow.node_ids.remove(&node.id);
+        candidates.insert(node.id.clone());
+        false
+    });
     for path in touched {
         refresh_path(overlay, base, &mut shadow, path, &mut candidates)?;
     }
     shadow.replaced.retain(|node| {
-        if !touched.contains(&node.file_path) {
+        if !touched.contains(&node.file_path) && !candidates.contains(&node.id) {
             return true;
         }
         shadow.replaced_ids.remove(&node.id);
         candidates.insert(node.id.clone());
-        false
-    });
-    shadow.replaced.retain(|node| {
-        if !candidates.contains(&node.id) {
-            return true;
-        }
-        shadow.replaced_ids.remove(&node.id);
         false
     });
     let lookup: Vec<_> = candidates.iter().map(String::as_str).collect();
@@ -46,26 +46,6 @@ pub(super) fn patched_shadow(
         return with_in_place_references(overlay, base, shadow);
     }
     Ok(shadow)
-}
-
-fn remove_touched_nodes(shadow: &mut ShadowedReads, touched: &BTreeSet<String>, candidates: &mut HashSet<String>) {
-    let shared_ids = shadow.nodes.len() > shadow.node_ids.len();
-    let mut removed = Vec::new();
-    shadow.nodes.retain(|node| {
-        if !touched.contains(&node.file_path) {
-            return true;
-        }
-        removed.push(node.id.clone());
-        false
-    });
-    let kept = (shared_ids && !removed.is_empty())
-        .then(|| shadow.nodes.iter().map(|node| node.id.as_str()).collect::<HashSet<_>>());
-    for id in removed {
-        if kept.as_ref().is_none_or(|ids| !ids.contains(id.as_str())) {
-            shadow.node_ids.remove(&id);
-        }
-        candidates.insert(id);
-    }
 }
 
 fn refresh_path(
