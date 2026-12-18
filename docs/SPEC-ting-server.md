@@ -536,3 +536,28 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - A file with no extension and no such line is passed over as before and is not counted (rule 46).
    - Discovery, a catch-up, a sync and the watcher read the first line of each extensionless file in scope to decide this, so an edit that adds or removes the shebang is seen as any other change is. A file that loses its shebang leaves the index as a removed file does; one that gains it is added.
    - **Against the fork (rules 69 to 71).** The fork's by-name guess for a member call takes methods only, it reads only `import` statements as imports, and its discovery reads files by extension, so it leaves rule 69's calls unresolved, rule 70's loads unlinked and rule 71's scripts out. All three are deliberate differences and rows in parity's known differences.
+
+## One reader of test declarations
+
+72. **One reader of test declarations, in a crate of its own that Jin links** (Bob, 2026-12-18, creator #27877: "Ting
+    may make Jin's runs smaller but never stops a proof ... a small library crate in Ting's workspace that reads the
+    codechi:test level line (Ting rule 68) and finds where a test name is declared; Ting uses it, Jin links it. One
+    reader, lowest library, no duplicate").
+    - The crate is `test-declarations` in Ting's workspace. It depends on no other crate, reads no file and keeps no
+      state: each function answers from the text it is given. It is the only reader of rule 68's line in Ting:
+      extraction gets each file's level through it, and every answer that gives a level is unchanged.
+    - `CommentForms::of(<language>)` gives a language's comment forms (its line markers, and its block openers with
+      their closers) by Ting's language name, as `ccting status` prints it, and none for a name it does not hold.
+    - `declared_level(<text>, <forms>)` gives the level of rule 68's line in the text, or none. A byte-order mark and
+      a first line starting `#!` are passed over, but `#![` is code. A block comment holds the line only when it
+      opens and closes on that one line, with nothing after it.
+    - `declarations(<text>, <Rust or Swift>, <names>)` lists each function or method the text declares under one of
+      the names given, with Rust's `fn` or Swift's `func`, outside comments and string literals, in file order. Each
+      comes with its name, its line (from 1) and its owner: the type whose block holds it, innermost (Rust `impl`
+      and `trait`; Swift `class`, `struct`, `enum`, `actor` and `extension`, the last part of an extension's name),
+      or none for a free function. A module is not an owner. It is how a caller finds where a test that a runner
+      names without its file is declared.
+    - The crate gives a level no meaning or order and decides nothing about tests. Which files to read, and what a
+      level or a placed test means, stay with each caller.
+    - A change to what the crate answers is a change to this rule. Jin links it at a Ting release and moves to a
+      newer one when it chooses.
