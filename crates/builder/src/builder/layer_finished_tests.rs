@@ -9,8 +9,17 @@ mod integration {
     #[test]
     fn layer_finished_requires_a_record_and_database_without_a_pending_drop() {
         let state = temp_dir("layer-finished-state");
-        let base = indexed_repo("layer-finished-base");
-        for (name, finished) in [("no-record", false), ("marker", false), ("missing", false), ("built", true)] {
+        for (name, finished) in [
+            ("no-record", false),
+            ("marker", false),
+            ("missing", false),
+            ("unbuilt", false),
+            ("built", true),
+            ("incomplete-base", true),
+        ] {
+            let base = indexed_repo("layer-finished-base");
+            let writer = Store::open_writer(&database_path(&base)).unwrap();
+            writer.set_metadata(::index::INDEXED_AT_COMMIT_KEY, "abc", 1).unwrap();
             let root = repo(name);
             if name != "no-record" {
                 let opts = RegisterOptions {
@@ -22,7 +31,13 @@ mod integration {
             }
             if name != "missing" {
                 let reader = Store::open_reader(&database_path(&base)).unwrap();
-                LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+                let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+                if name != "unbuilt" {
+                    layer.finish_index_job(&Default::default(), &[(::index::INDEXED_AT_COMMIT_KEY, "abc")], 1).unwrap();
+                }
+            }
+            if name == "incomplete-base" {
+                writer.begin_index_job(2).unwrap();
             }
             if name == "marker" {
                 std::fs::write(drop_marker(&state, &root), "").unwrap();
