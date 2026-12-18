@@ -17,6 +17,7 @@ use crate::database::search_counts::mark_search_counts_pending::mark_search_coun
 use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 use crate::database::wal::WAL_HEAL_THRESHOLD_BYTES;
+use crate::schema::is_older_store_version;
 use crate::schema::store_schema;
 use crate::schema::STORE_KIT_ID;
 use crate::schema::STORE_SCHEMA_VERSION;
@@ -35,7 +36,7 @@ impl Store {
                 .map_err(StoreError::Kit)
         };
         let recorded = version()?;
-        if recorded == 10 && !overlay {
+        if is_older_store_version(recorded) && !overlay {
             drop(storage);
             crate::location::remove_database_files(path).map_err(|error| StoreError::Unreadable {
                 path: path.to_path_buf(),
@@ -43,7 +44,7 @@ impl Store {
             })?;
             return Self::open_layer_writer(path, busy_timeout, overlay);
         }
-        if recorded == 10 || recorded > STORE_SCHEMA_VERSION {
+        if is_older_store_version(recorded) || recorded > STORE_SCHEMA_VERSION {
             return Err(StoreError::SchemaVersion {
                 found: recorded,
                 expected: STORE_SCHEMA_VERSION,
