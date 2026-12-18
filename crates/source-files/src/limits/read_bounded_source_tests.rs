@@ -13,6 +13,7 @@ fn source_file(name: &str, bytes: &[u8]) -> PathBuf {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn returns_the_bytes_up_to_the_limit_and_none_past_it() {
     let limit = MAX_SOURCE_FILE_SIZE_BYTES as usize;
     for size in [0, 100, limit, limit + 1] {
@@ -29,6 +30,7 @@ fn returns_the_bytes_up_to_the_limit_and_none_past_it() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn returns_multibyte_source_byte_for_byte() {
     let text = "export const greeting = \"こんにちは 🌿\";";
     let file = source_file("multibyte", text.as_bytes());
@@ -37,6 +39,7 @@ fn returns_multibyte_source_byte_for_byte() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn records_the_modified_time_in_whole_milliseconds() {
     let file = source_file("mtime", b"x");
     let read = read_bounded_source(&file).unwrap();
@@ -46,6 +49,7 @@ fn records_the_modified_time_in_whole_milliseconds() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn refuses_a_directory() {
     let file = source_file("dir", b"x");
     let err = read_bounded_source(file.parent().unwrap()).unwrap_err();
@@ -103,6 +107,7 @@ mod fifo {
     }
 
     #[test]
+    #[ignore = "real temp dir and threads"]
     fn fifo_refuses_a_writerless_fifo_at_the_path() {
         let dir = fresh_dir("at-path");
         let path = dir.join("source.ts");

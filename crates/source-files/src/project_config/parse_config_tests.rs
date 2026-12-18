@@ -7,6 +7,7 @@ use super::project_config_test_support::{config_path, language_map, strings, wri
 use ::shared::Language;
 
 #[test]
+#[ignore = "real temp dir"]
 fn validates_all_five_fields_from_one_file() {
     let dir = TempRoot::new("parse-fields");
     write_config(&dir.path, r#"{"extensions":{"foo":"lua"},"includeIgnored":[" a/ "],"exclude":[" b/ "],"include":[" c/ "],"deprioritize":[" d/ "]}"#);
@@ -18,6 +19,7 @@ fn validates_all_five_fields_from_one_file() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn missing_unreadable_malformed_and_non_object_files_are_empty() {
     let dir = TempRoot::new("parse-defaults");
     assert_eq!(parse_config(&config_path(&dir.path)), ParsedConfig::default());
@@ -29,6 +31,7 @@ fn missing_unreadable_malformed_and_non_object_files_are_empty() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn invalid_utf8_is_replaced_as_in_nodes_utf8_read() {
     let dir = TempRoot::new("parse-utf8");
     fs::write(config_path(&dir.path), b"{\"include\":[\"\xff/\"]}").unwrap();

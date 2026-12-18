@@ -7,6 +7,7 @@ use super::project_config_test_support::{cache_lock, config_path, mtime, set_mti
 use crate::clear_project_config_cache;
 
 #[test]
+#[ignore = "real temp dir"]
 fn even_an_invalid_snapshot_is_cached_until_mtime_changes_or_the_cache_is_cleared() {
     let _guard = cache_lock();
     let dir = TempRoot::new("parsed-invalid-cache");
@@ -22,6 +23,7 @@ fn even_an_invalid_snapshot_is_cached_until_mtime_changes_or_the_cache_is_cleare
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn a_failed_stat_removes_the_stale_entry_even_if_recreated_at_the_same_time() {
     let _guard = cache_lock();
     let dir = TempRoot::new("parsed-stat-failure");

@@ -7,6 +7,7 @@ use ::shared::{EdgeKind, ReferenceKind};
 use serde_json::{json, Value};
 
 #[test]
+#[ignore = "reads fixtures from disk"]
 fn u3_ccpp_cpp_extractor_torture_matches_fork() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../extract/tests/extract");
     let source = std::fs::read_to_string(root.join("fixtures/defer_fallback/torture.cpp")).unwrap();

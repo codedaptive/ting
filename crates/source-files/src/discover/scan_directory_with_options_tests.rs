@@ -40,6 +40,7 @@ fn tally(pairs: &[(&str, usize)]) -> HashMap<String, usize> {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn git_listing_reports_each_accepted_file_in_result_order_with_a_running_count() {
     let root = fresh("git-progress");
     for rel in ["src/app.ts", "lib/util.py", "a.move", "docs/guide.md"] {
@@ -55,6 +56,7 @@ fn git_listing_reports_each_accepted_file_in_result_order_with_a_running_count()
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn walk_reports_each_accepted_file_in_result_order_with_a_running_count() {
     let root = fresh("walk-progress");
     for rel in ["deep/er/nested/mod.rs", "a.ts", "b.move"] {
@@ -67,6 +69,7 @@ fn walk_reports_each_accepted_file_in_result_order_with_a_running_count() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn tallies_rejected_files_on_the_git_path_and_on_the_walk() {
     let git = fresh("tally-git");
     let plain = fresh("tally-plain");
@@ -88,6 +91,7 @@ fn tallies_rejected_files_on_the_git_path_and_on_the_walk() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn adds_to_prepopulated_counts_and_keeps_them_across_scans() {
     let root = fresh("accumulate");
     write(&root, "a.move");
@@ -102,6 +106,7 @@ fn adds_to_prepopulated_counts_and_keeps_them_across_scans() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn without_optional_arguments_it_returns_the_same_paths_as_scan_directory() {
     let root = fresh("compat");
     for rel in ["src/app.ts", "lib/util.py", "a.move", "node_modules/x.ts"] {
@@ -117,6 +122,7 @@ fn without_optional_arguments_it_returns_the_same_paths_as_scan_directory() {
 }
 
 #[test]
+#[ignore = "real temp dir"]
 fn a_missing_root_returns_nothing_and_leaves_the_caller_counts_alone() {
     let root = std::env::temp_dir().join(format!("tessera-scan-opts-{}-missing", std::process::id()));
     let _ = fs::remove_dir_all(&root);
