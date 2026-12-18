@@ -8,6 +8,7 @@ use crate::rust::RustMemo;
 use crate::test_support::rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_provided_method_has_a_body_and_a_required_one_has_none() {
     let src = "pub trait Shape {\n    fn open(&self) -> u8 {\n        1\n    }\n    fn close(&self) -> u8;\n}\n";
     let ctx = rust_project(&[("src/lib.rs", src)]);

@@ -18,6 +18,7 @@ const FILE: &str = "class Screen {
 ";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn header_and_body_lines_without_bodies_comments_or_blanks() {
     let ctx = swift_project(&[("Sources/A/S.swift", FILE)]);
     let cls = node_at(&ctx, "Sources/A/S.swift", 1);

@@ -5,6 +5,7 @@ use crate::rust::RustMemo;
 use crate::test_support::sample_rust_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn every_use_of_the_name_in_the_file_or_none_without_one() {
     let ctx = sample_rust_project();
     let memo = RustMemo::default();

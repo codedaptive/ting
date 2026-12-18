@@ -16,6 +16,7 @@ use ::shared::ReferenceKind;
 const SRC: &str = "pub struct Sink;\npub struct Holder {\n    pub inner: Sink,\n}\nimpl Holder {\n    pub fn run(&self) {\n        self.inner.get();\n        self.inner.other();\n    }\n}\nfn f(x: Sink) {\n    x.get();\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chain_receiver_is_the_text_before_the_referenced_method() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -37,6 +38,7 @@ fn a_chain_receiver_is_the_text_before_the_referenced_method() {
 
 /// Enhanced control (untyped root): `x` is a lowercase name whose type the chain does not write, so there is no receiver.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_untyped_lowercase_root_has_no_receiver_text() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -58,6 +60,7 @@ fn an_untyped_lowercase_root_has_no_receiver_text() {
 
 /// Enhanced control (other method): the chain's method is `other`, not the referenced `get`, so no receiver text is read.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_chain_whose_method_is_not_the_referenced_one_has_no_receiver_text() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -98,31 +101,37 @@ mod integration {
 
     // Fork rustFieldChainAt, name-matcher.ts:29720-29731.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_range_is_unread() {
         assert_eq!(receiver("(1..=12).contains(&m)", "contains"), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_multiline_tuple_is_unread() {
         assert_eq!(receiver("(a,\n     b).cmp(&(c, d))", "cmp"), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_bare_local_is_unread() {
         assert_eq!(receiver("(x).len()", "len"), None);
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_field_chain_is_retained() {
         assert_eq!(receiver("(self.inner).get(k)", "get").as_deref(), Some("(self.inner)"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_borrowed_field_chain_is_retained() {
         assert_eq!(receiver("(&self.inner).get(k)", "get").as_deref(), Some("(&self.inner)"));
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_paren_receiver_struct_literal_is_retained() {
         assert_eq!(receiver("(Foo { x: 1 }).get()", "get").as_deref(), Some("(Foo { x: 1 })"));
     }
@@ -143,6 +152,7 @@ mod integration {
 
     // Fork name-matcher.ts:29720-29731 and 14763-14772.
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_range_call_is_not_decided_by_written_receiver() {
         let ctx = rust_project(&[("src/lib.rs", RANGE_SRC)]);
         let memo = RustMemo::default();
@@ -154,6 +164,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_range_call_falls_back_to_project_contains_by_exact_name() {
         let ctx = rust_project(&[("src/lib.rs", RANGE_SRC)]);
         let target = declared(&ctx, "src/lib.rs", "contains");

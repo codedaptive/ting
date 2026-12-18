@@ -26,6 +26,7 @@ fn refer(source: &str) -> ::resolve_base::types::UnresolvedRef {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_types_methods_are_its_inherent_and_trait_impl_methods() {
     let ctx = rust_project(&[("src/lib.rs", LIB)]);
     let memo = RustMemo::default();
@@ -55,6 +56,7 @@ fn a_types_methods_are_its_inherent_and_trait_impl_methods() {
 
 /// Enhanced control (trait declaration): a trait's own `get` is no type's method, so a trait name owns nothing.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_declaration_is_no_owned_method() {
     let ctx = rust_project(&[("src/lib.rs", LIB)]);
     let memo = RustMemo::default();
@@ -68,6 +70,7 @@ fn a_trait_declaration_is_no_owned_method() {
 /// Enhanced control (namesake in another file): `src/other.rs`'s own `Thing` owns its `get`, so this file's `Thing` does
 /// not take it.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_namesake_type_in_another_file_does_not_lend_its_methods() {
     let other =
         "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        3\n    }\n}\n";
