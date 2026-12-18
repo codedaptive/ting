@@ -67,6 +67,10 @@ mod claim_init_root;
 mod close_held_root;
 mod close_released_store;
 mod cold_init;
+mod cold_start;
+mod copied_answer;
+mod decide_cold_start;
+mod explicit_build;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
@@ -98,6 +102,7 @@ mod init_claim;
 mod init_root;
 mod job_event;
 mod job_outcome;
+mod job_start;
 mod kind_name;
 mod layer_catch_up;
 mod lock_unavailable;
@@ -145,7 +150,8 @@ mod run_cold_build;
 mod run_job;
 mod run_jobs;
 mod seed_job;
-mod seed_job_with;
+mod seed_and_register;
+mod seed_now;
 mod seed_or_build;
 mod seed_or_build_with;
 mod seed_outcome;
@@ -374,7 +380,13 @@ mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
 #[cfg(test)]
-mod seed_job_with_tests;
+mod seed_and_register_tests;
+#[cfg(test)]
+mod seed_job_tests;
+#[cfg(test)]
+mod seed_now_tests;
+#[cfg(test)]
+mod decide_cold_start_tests;
 #[cfg(test)]
 mod seed_or_build_tests;
 #[cfg(test)]

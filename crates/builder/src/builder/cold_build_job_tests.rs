@@ -18,11 +18,45 @@ use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
 use ::search::search::corpus::search_sidecar_path;
 use super::builder_test_support::default_key;
+use super::job_start::JobStart;
 use super::{BuildProgress, BuilderPush, BuilderToServer};
 use ::index::{IndexPhase, IndexProgress};
 
-/// The id the jobs here run under; nothing waits on it unless a test says so.
 const JOB: &str = "job-1";
+
+#[test]
+fn zit_explicit_job_skips_only_a_finished_non_rebuild_target() {
+    let finished = repo("cold-start-finished");
+    ::store::Store::open_writer(&database_path(&finished)).unwrap()
+        .finish_index_job(&Default::default(), &[("fixture", "value")], 1).unwrap();
+    let empty = repo("cold-start-empty");
+    for (case, target, rebuild, calls, start) in [
+        ("init", &finished, false, 0, Some(JobStart::AlreadyInitialized)),
+        ("index", &finished, true, 1, None),
+        ("empty", &empty, false, 1, None),
+    ] {
+        let (shared, _) = idle_shared(&format!("cold-start-{case}"));
+        let root = target.to_string_lossy();
+        {
+            let mut state = shared.lock();
+            state.explicit_builds.insert(default_key(&root));
+            state.waiters.insert(JOB.into(), 1);
+            if rebuild {
+                state.rebuild_keys.insert(default_key(&root));
+            }
+        }
+        let mut composed = 0;
+        let result = job_with(&shared, JOB, &root, |_| None, |_| {}, |_, _, _, _, _, _| {
+            composed += 1;
+            let mut result = new_index_result(0, 0.0);
+            result.success = true;
+            Ok(result)
+        });
+        assert_eq!(result, Ok(()), "{case}");
+        assert_eq!(composed, calls, "{case}");
+        assert_eq!(shared.lock().job_starts.get(JOB), start.as_ref(), "{case}");
+    }
+}
 
 #[test]
 fn rit_a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {

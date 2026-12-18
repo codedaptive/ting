@@ -12,7 +12,7 @@ mod fenced_snapshot;
 mod install_seed;
 mod is_abandoned_index;
 mod is_dead_staging;
-mod is_seed_source;
+mod is_finished_index;
 mod is_unfinished_index;
 mod nonce_hex;
 mod own_file;
@@ -51,7 +51,7 @@ pub(crate) use discard_replaced_index::discard_replaced_index;
 pub(crate) use write_target_gitignore::write_target_gitignore;
 pub use is_abandoned_index::is_abandoned_index;
 pub use is_dead_staging::is_dead_staging;
-pub use is_seed_source::is_seed_source;
+pub use is_finished_index::is_finished_index;
 pub use is_unfinished_index::is_unfinished_index;
 pub use nonce_hex::nonce_hex;
 pub use own_file::OwnFile;
@@ -71,7 +71,7 @@ pub use still_own::still_own;
 pub use wal_verdict::wal_verdict;
 
 #[cfg(test)]
-mod is_seed_source_tests;
+mod is_finished_index_tests;
 #[cfg(test)]
 mod staging_name_tests;
 #[cfg(test)]
