@@ -59,7 +59,7 @@ fn edges_are_marked_by_the_suspects_tests() {
             json!({"resolvedBy": "fuzzy", "confidence": 0.6}),
             "a.ts",
             "b.ts",
-            false,
+            true,
             true,
             0.6,
         ),
