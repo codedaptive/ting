@@ -11,6 +11,8 @@ use ::index::IndexResult;
 
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
+    pub(super) job_clocks: HashMap<String, super::job_clock::JobClock>,
+    pub(super) deadline_exit: Option<String>,
     pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) holds: HashMap<HoldKey, Hold>,
     pub(super) layer_failures: HashMap<HoldKey, String>,
@@ -57,6 +59,8 @@ impl ServiceState {
             .collect();
         ServiceState {
             queue,
+            job_clocks: HashMap::new(),
+            deadline_exit: None,
             cancellations: HashMap::new(),
             holds: HashMap::new(),
             layer_failures: HashMap::new(),
