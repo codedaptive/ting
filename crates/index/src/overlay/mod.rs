@@ -1,3 +1,6 @@
+mod apply_sparse_rule;
+#[cfg(test)]
+mod apply_sparse_rule_tests;
 mod base_claim;
 mod build_overlay;
 mod catch_up_overlay;
@@ -31,6 +34,9 @@ mod overlay_snapshot;
 mod layer_candidates;
 #[cfg(test)]
 mod layer_candidates_tests;
+mod named_path_changes;
+#[cfg(test)]
+mod named_path_changes_tests;
 mod scope_changes;
 mod sync_base;
 mod sync_current_overlay;

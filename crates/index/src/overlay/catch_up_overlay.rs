@@ -10,12 +10,9 @@ use super::overlay_currency_of::overlay_currency_of;
 use super::overlay_error::OverlayError;
 use super::LAYER_SCOPE_DIGEST_KEY;
 use crate::engine::scope_digest;
-use crate::{now_ms, IndexOptions, IndexProgress, SyncResult};
+use crate::{now_ms, IndexOptions, IndexProgress, SyncResult, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::store::{LayeredStore, OverlayBase, Store};
-use super::folder_is_sparse::folder_is_sparse;
-use super::folder_sparseness::FolderSparseness;
-use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, NOT_INDEXED_PASSED_OVER_KEY};
 
 #[allow(clippy::too_many_arguments)]
 pub fn catch_up_overlay(
@@ -23,7 +20,7 @@ pub fn catch_up_overlay(
     base: Box<dyn OverlayBase>,
     vcs: &dyn Vcs,
     folder: &Path,
-    refresh: bool,
+    syncing: bool,
     options: &IndexOptions,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
@@ -39,7 +36,7 @@ pub fn catch_up_overlay(
                 return Ok((handle, result));
             }
             OverlayCurrency::Current
-                if can_reuse(&layer, vcs, folder, refresh, claim.job_under_way)? =>
+                if can_reuse(&layer, vcs, folder, syncing, claim.job_under_way)? =>
             {
                 return Ok((layer.into_store(), None));
             }
@@ -67,24 +64,17 @@ fn can_reuse(
     layer: &LayeredStore,
     vcs: &dyn Vcs,
     folder: &Path,
-    refresh: bool,
+    syncing: bool,
     moving: bool,
 ) -> Result<bool, OverlayError> {
     let own = |key| layer.own_metadata(key).map_err(OverlayError::Store);
-    let Some(checkpoint) = own(INDEXED_DIRTY_PATHS_KEY)? else {
-        return Ok(false);
-    };
-    if !own(LAYER_SCOPE_DIGEST_KEY)?.is_some_and(|digest| !digest.is_empty() && digest == scope_digest(vcs, folder)) {
+    if own(INDEXED_DIRTY_PATHS_KEY)?.is_none() {
         return Ok(false);
     }
-    if !refresh {
-        return Ok(true);
-    }
-    if moving || own(NOT_INDEXED_PASSED_OVER_KEY)?.is_none() || folder_is_sparse(vcs, folder) != FolderSparseness::Whole {
+    if !own(LAYER_SCOPE_DIGEST_KEY)?
+        .is_some_and(|digest| !digest.is_empty() && digest == scope_digest(vcs, folder))
+    {
         return Ok(false);
     }
-    let head = vcs.revision(folder).map_err(OverlayError::Vcs)?;
-    let clean = serde_json::json!({"commit": head.0, "paths": []}).to_string();
-    Ok(checkpoint == clean && own(INDEXED_AT_COMMIT_KEY)? == Some(head.0)
-        && vcs.dirty_paths(folder).map_err(OverlayError::Vcs)?.is_empty())
+    Ok(!(syncing && moving))
 }

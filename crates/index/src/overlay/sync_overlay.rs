@@ -9,7 +9,7 @@ use super::overlay_error::OverlayError;
 use super::scope_changes::scope_changes;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::scope_digest;
-use crate::{now_ms, sync_paths, IndexOptions, COLD_BUILD_FILES_PER_BATCH, IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY};
+use crate::{files_per_batch_or_cold, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{Revision, Vcs};
 use ::source_files::ScanSkipStats;
 use ::store::{Store, StoreBatch};
@@ -33,10 +33,7 @@ pub(super) fn sync_overlay(
     let mut stats = ScanSkipStats::default();
     let scoped = scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;
     let changes = layer_candidates(changes, held, scoped, sparseness, &holds);
-    let files_per_batch = match options.files_per_batch {
-        0 => COLD_BUILD_FILES_PER_BATCH,
-        explicit => explicit,
-    };
+    let files_per_batch = files_per_batch_or_cold(options.files_per_batch);
     let sync_options = IndexOptions { scan: Some(scan), git: None, job_step: true, files_per_batch, ..options.clone() };
     let result = sync_paths(folder, handle, &changes, &sync_options, None, &mut NoSearchSink, progress, cancel)
         .map_err(OverlayError::Store)?;
