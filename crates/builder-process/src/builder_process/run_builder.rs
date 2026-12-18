@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use super::exit_idle::EXIT_IDLE;
+use super::exit_job_deadline::EXIT_JOB_DEADLINE;
 use super::idle_remaining::idle_remaining;
 use super::line_sender::line_sender;
 use super::listen_for_stop::listen_for_stop;
@@ -25,7 +26,6 @@ use request_inbox::RequestInbox;
 
 const EXIT_OK: i32 = 0;
 const EXIT_NO_START: i32 = 2;
-const EXIT_JOB_DEADLINE: i32 = 4;
 
 pub fn run_builder<R, W>(stdin: R, stdout: W, options: BuilderProcessOptions) -> i32
 where
