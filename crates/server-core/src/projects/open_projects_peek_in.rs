@@ -1,5 +1,6 @@
 use super::open_projects_folder_key::folder_key;
-use super::{OpenProjects, ProjectHandle};
+use super::open_projects_take_or_open::TakeOrOpen;
+use super::{OpenProject, OpenProjects, ProjectHandle};
 use ::shared::git::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::Arc;
@@ -13,22 +14,24 @@ impl OpenProjects {
     ) -> Result<Option<Arc<dyn ProjectHandle>>, String> {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
-        let mut table = self.table.lock().unwrap_or_else(|e| e.into_inner());
-        if table.closed {
-            return Err(super::open_projects_open_in::SHUTTING_DOWN.to_string());
-        }
-        if table.fences.iter().any(|(r, k)| *r == root && *k == key) {
+        let id = (root, key);
+        let table = self.table.lock().unwrap_or_else(|e| e.into_inner());
+        let TakeOrOpen::Got {
+            mut table,
+            handle,
+            hook_pending,
+        } = self.take_or_open(table, &id)?
+        else {
             return Ok(None);
-        }
-        let Some(i) = table.rows.iter().position(|r| r.root == root && r.folder == key) else {
-            drop(table);
-            return self.open_new(&root, key.as_deref()).map(Some);
         };
-        let mut row = table.rows.remove(i);
-        row.used_at = Instant::now();
-        row.pinned = false;
-        let handle = row.handle.clone();
-        table.rows.push(row);
+        table.rows.push(OpenProject {
+            root: id.0,
+            folder: id.1,
+            handle: handle.clone(),
+            used_at: Instant::now(),
+            pinned: false,
+            hook_pending,
+        });
         self.changed.notify_all();
         Ok(Some(handle))
     }
