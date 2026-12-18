@@ -82,6 +82,10 @@ mod explicit_build;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
+mod finish_build;
+mod start_without_build;
+#[cfg(test)]
+mod start_without_build_tests;
 mod cold_build_refusal;
 mod detach_progress_request;
 mod cold_build_root;
@@ -143,6 +147,8 @@ mod install;
 mod prior_build;
 mod replace_index;
 mod open_job;
+mod fail_open;
+mod fail_if_gone;
 mod open_layer_base;
 mod overlay_over_clone;
 mod paths_sync;
@@ -189,6 +195,8 @@ mod unfinished_base;
 mod wait_for_bases;
 #[cfg(test)]
 mod wait_for_bases_tests;
+mod base_wait;
+mod wait_on_base;
 mod discard_cancelled;
 mod discard_marked;
 mod retire;
@@ -206,6 +214,8 @@ mod run_cold_build;
 #[cfg(test)]
 mod run_cold_build_tests;
 mod service_state_take_build;
+#[cfg(test)]
+mod service_state_take_build_tests;
 mod run_job;
 mod run_jobs;
 mod builder_service_runners;

@@ -6,6 +6,7 @@ use super::hold::Hold;
 use crate::{JobKind, Lane, Runner};
 
 #[test]
+#[ignore = "wide: starts a BuilderService with its dispatcher and runner threads, a real queue file and a real Recover job, and waits on their events under a 60 s deadline"]
 fn a_runner_stays_until_the_repo_hold_closes() {
     let (service, recorded) = service("dispatch-hold");
     let key = default_key("/held");

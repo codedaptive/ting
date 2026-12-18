@@ -7,6 +7,8 @@ use super::install::install;
 use super::replace_index::replace_index;
 use super::prior_build::prior_build;
 use super::discard_marked::discard_marked;
+use super::fail_if_gone::fail_if_gone;
+use super::fail_open::fail_open;
 use super::request_layer_build::request_layer_build;
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
@@ -37,9 +39,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let overlay = layer.is_some();
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
     shared.lock().base_moving.remove(&key);
-    if !path.is_dir() {
-        return failed(shared, &key, generation, overlay, format!("{root} is gone"));
-    }
+    fail_if_gone(shared, &key, generation, overlay, root)?;
     let waiting = || layer.as_ref().is_some_and(|layer| {
         super::unfinished_base::unfinished_base(dir, &(layer.base.clone(), key.folder.clone())).is_some()
     });
@@ -58,7 +58,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
         if shared.lock().base_moving.contains(&key) || waiting() {
             defer()
         } else {
-            failed(shared, &key, generation, overlay, message)
+            fail_open(shared, &key, generation, overlay, message)
         }
     };
     if !overlay && !db_path.is_file() {
@@ -98,24 +98,4 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     };
     install(shared, &key, generation, store);
     Ok(())
-}
-
-fn failed(
-    shared: &ServiceShared,
-    key: &HoldKey,
-    generation: u64,
-    overlay: bool,
-    message: String,
-) -> Result<(), WatchSyncError> {
-    let mut state = shared.lock();
-    if let Some(hold) = state.hold_mut(key, generation) {
-        hold.phase = HoldPhase::Failed(message.clone());
-        if overlay {
-            state.layer_failures.insert(key.clone(), message.clone());
-        }
-    }
-    drop(state);
-    shared.notify();
-    shared.log(&format!("Could not hold {}: {message}", key.root));
-    Err(WatchSyncError::Failed(message))
 }
