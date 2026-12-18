@@ -67,7 +67,8 @@ pub(super) fn wait_for_bases<'a>(
                 ProjectKind::Index => matches!(job.kind, JobKind::ColdBuild | JobKind::Seed),
             }
         }).is_some();
-        if !request_base(&mut state.base_requests, key, &base, underway) {
+        let claimed = state.building.contains(&base);
+        if !request_base(&mut state.base_requests, key, &base, underway, claimed) {
             continue;
         }
         let result = match kind {
