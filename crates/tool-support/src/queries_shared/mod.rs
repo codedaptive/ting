@@ -28,6 +28,7 @@ mod hunk_line;
 mod hunk_shape;
 mod incoming_edge;
 pub mod is_candidate_edge;
+mod is_blast_test_path;
 mod line_range;
 mod mark_edge;
 mod read_hunk_line;
@@ -61,7 +62,8 @@ pub use mark_edge::mark_edge;
 pub use ref_exists::ref_exists;
 pub use store_over::store_over;
 pub use suspect_confidence_cutoff::SUSPECT_CONFIDENCE_CUTOFF;
-pub use test_path::{is_test_path, TEST_PATH};
+pub use is_blast_test_path::is_blast_test_path;
+pub use test_path::TEST_PATH;
 #[cfg(test)]
 mod blast_store_over_blast_store_tests;
 #[cfg(test)]
@@ -80,6 +82,8 @@ mod apply_hunks_tests;
 mod change_status_as_str_tests;
 #[cfg(test)]
 mod is_candidate_edge_tests;
+#[cfg(test)]
+mod is_blast_test_path_tests;
 #[cfg(test)]
 mod read_hunk_line_tests;
 #[cfg(test)]
