@@ -27,7 +27,7 @@ mod integration {
             stdin: None,
         };
         let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, layer_state: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
+        let answer = GrepCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, layer_state: None, queue_place: None, rebuild_in_progress: false, fresh_sync: None, savings: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 

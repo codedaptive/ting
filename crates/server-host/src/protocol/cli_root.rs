@@ -4,7 +4,9 @@ use crate::engine::Engine;
 use ::builder::registry::{project_layer_of, ProjectKind};
 use ::server_core::anchor::nearest_index_root_in;
 use ::server_core::projects::folder_key;
-use ::store::location::is_initialized_in;
+use ::server_core::protocol::QueuePlace;
+use ::store::location::{database_path_in, is_initialized_in};
+use ::store::Store;
 use std::path::{Path, PathBuf};
 
 pub(super) enum CliRoot {
@@ -19,6 +21,14 @@ impl CliRoot {
     }
 
     pub(super) fn pick_without_builder(engine: &Engine, start: &Path, exact: bool, folder: Option<&str>) -> Self {
+        for root in start.ancestors().take(if exact { 1 } else { usize::MAX }) {
+            if engine.projects.is_fenced_in(root, folder) {
+                return Self::Ready(root.to_path_buf());
+            }
+            if is_initialized_in(root, folder) {
+                break;
+            }
+        }
         Self::pick_with(engine, start, exact, folder, false)
     }
 
@@ -26,20 +36,36 @@ impl CliRoot {
         if ensure && engine.builder.is_none() {
             return Self::Ready(root);
         }
-        if !::store::Store::needs_rebuild(&::store::location::database_path_in(&root, folder)) {
-            return Self::Ready(root);
-        }
+        let path = database_path_in(&root, folder);
+        let rebuild = Store::needs_rebuild(&path);
         let Some(builder) = engine.builder.as_deref().filter(|_| ensure) else {
-            return Self::Building(root);
+            return if rebuild { Self::Building(root) } else { Self::Ready(root) };
         };
         let key = folder_key(&root, folder);
+        let key = key.as_deref();
+        if !rebuild {
+            let building = match engine.registered_overlay_open(&root, &root, key, false) {
+                Some(Some(_)) => {
+                    engine.ensure_start(&root, &root, key);
+                    true
+                }
+                Some(None) => false,
+                None => matches!(Store::open_reader(&path).and_then(|store| store.write_count()), Ok(0))
+                    && matches!(builder.queue_place_in(&root, key), Some(QueuePlace::Queued { .. } | QueuePlace::Running)),
+            };
+            return if building { Self::Building(root) } else { Self::Ready(root) };
+        }
+        Self::rebuild_root(engine, builder, root, key)
+    }
+
+    fn rebuild_root(engine: &Engine, builder: &dyn crate::builder::ProjectBuilder, root: PathBuf, key: Option<&str>) -> Self {
         if engine.state_dir.as_deref().and_then(|state| project_layer_of(state, &root))
             .is_some_and(|layer| layer.kind == ProjectKind::Overlay)
         {
-            engine.ensure_start(&root, &root, key.as_deref());
+            engine.ensure_start(&root, &root, key);
             return Self::Building(root);
         }
-        match builder.ensure_in(&root, &root, key.as_deref()) {
+        match builder.ensure_in(&root, &root, key) {
             ProjectEnsureOutcome::Building { root } => Self::Building(root),
             _ => Self::Ready(root),
         }

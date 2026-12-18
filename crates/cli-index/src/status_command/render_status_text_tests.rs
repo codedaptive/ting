@@ -35,7 +35,7 @@ pub(super) fn facts() -> StatusFacts {
 fn render(f: &StatusFacts) -> String {
     let mut out = Vec::new();
     let g = Glyphs { colors: PLAIN_COLORS, ..UNICODE_GLYPHS };
-    render_status_text(f, &g, &mut out).unwrap();
+    render_status_text(f, false, &g, &mut out).unwrap();
     String::from_utf8(out).unwrap()
 }
 
@@ -99,7 +99,7 @@ fn rit_server_cli_status_ansi_colours_titles_project_backend_journal_and_wal() {
         let mut f = facts();
         f.wal_bytes = wal_bytes;
         let mut out = Vec::new();
-        render_status_text(&f, &g, &mut out).unwrap();
+        render_status_text(&f, false, &g, &mut out).unwrap();
         let out = String::from_utf8(out).unwrap();
         assert!(out.contains("\n\x1b[1mTing Status\x1b[0m\n\n\x1b[36mProject:\x1b[0m /repo\n"), "{out:?}");
         assert!(out.contains("\x1b[1mIndex Statistics:\x1b[0m\n"), "{out:?}");

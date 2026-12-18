@@ -10,6 +10,7 @@ use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
+use ::server_core::protocol::{QueuePlace, queued_building_note};
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -41,7 +42,7 @@ impl Session {
             let (picked, state) = pick_root(&self.engine, &request, no_wait);
             match picked {
                 CliRoot::Ready(root) => (Some(root), state),
-                CliRoot::Building(root) => return first_build_answer(&root),
+                CliRoot::Building(root) => return first_build_answer(&self.engine, &root, request.folder.as_deref()),
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
         };
@@ -51,11 +52,15 @@ impl Session {
             Some(root) => root,
             None => request.start.clone(),
         };
+        let queue_place = self.engine.builder.as_deref().filter(|_| no_wait)
+            .and_then(|builder| builder.queue_place_in(&index_root, key.as_deref()));
         let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
         let call = CliCommandCall {
             request: &request,
             layer_state,
-            rebuild_in_progress: rebuild_over_finished_index(&index_root, request.folder.as_deref()),
+            queue_place,
+            rebuild_in_progress: !self.engine.projects.is_fenced_in(&index_root, request.folder.as_deref())
+                && rebuild_over_finished_index(&index_root, request.folder.as_deref()),
             index_root,
             projects: self.engine.projects.clone(),
             fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),
@@ -84,13 +89,18 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
     let key = folder_key(root, folder);
     let state = engine.builder.as_deref().and_then(|b| b.layer_state_in(root, key.as_deref()));
     match picked {
-        CliRoot::Building(root) if matches!(state, Some(LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
+        CliRoot::Building(root) if matches!(state, Some(LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) => (CliRoot::Ready(root), state),
         other => (other, state),
     }
 }
 
-fn first_build_answer(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
-    let answer = CliCommandAnswer { stdout: format!("{}\n", building_note(root)), stderr: String::new(), exit_code: 0 };
+fn first_build_answer(engine: &Engine, root: &Path, folder: Option<&str>) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    let key = folder_key(root, folder);
+    let note = match engine.builder.as_deref().and_then(|builder| builder.queue_place_in(root, key.as_deref())) {
+        Some(QueuePlace::Queued { jobs_ahead }) => queued_building_note(root, jobs_ahead),
+        _ => building_note(root),
+    };
+    let answer = CliCommandAnswer { stdout: format!("{note}\n"), stderr: String::new(), exit_code: 0 };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }
 

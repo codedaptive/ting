@@ -1,8 +1,9 @@
 
 use super::parse_status_args::parse_status_args;
 use super::render_layer_build::render_layer_build;
-use super::render_not_initialized::render_not_initialized;
-use ::server_core::protocol::LayerState;
+use super::render_pending_index::render_pending_index;
+use super::render_index_sync::render_index_sync;
+use ::server_core::protocol::{LayerState, QueuePlace};
 use ::store::location::is_initialized_in;
 use super::read_status_facts::read_status_facts;
 use super::render_status_json::render_status_json;
@@ -65,19 +66,26 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut Vec<u8>, err: &mut dyn Wri
 fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) -> Result<(), String> {
     let root = &call.index_root;
     let folder = call.request.folder.as_deref();
-    if matches!(call.layer_state, Some(LayerState::Failed { .. })) && !is_initialized_in(root, folder) {
-        render_not_initialized(root, &index_dir_in(root, folder), json, g, out).map_err(|e| e.to_string())?;
-    } else {
-        let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.request.start, root);
-        let handle = call.projects.peek_in(root, folder)?;
-        let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, root, folder, mismatch))
-            .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))??;
-        write_answer(read, json, g, out).map_err(|e| e.to_string())?;
+    let place = call.queue_place.as_ref();
+    if let Some(state @ (LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) = &call.layer_state {
+        if !call.projects.is_fenced_in(root, folder) && !is_initialized_in(root, folder) {
+            return render_pending_index(root, &index_dir_in(root, folder), Some((state, place)), json, g, out)
+                .map_err(|e| e.to_string());
+        }
     }
-    if let Some(state) = &call.layer_state {
-        render_layer_build(state, json, g, out).map_err(|e| e.to_string())?;
-    }
-    Ok(())
+    let Some(handle) = call.projects.peek_in(root, folder)? else {
+        return render_pending_index(root, &index_dir_in(root, folder), None, json, g, out).map_err(|e| e.to_string());
+    };
+    let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.request.start, root);
+    let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, root, folder, mismatch))
+        .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))??;
+    let syncing = call.layer_state.is_none() && matches!(place, Some(QueuePlace::Queued { .. } | QueuePlace::Running));
+    write_answer(read, syncing, json, g, out).map_err(|e| e.to_string())?;
+    match (&call.layer_state, place) {
+        (Some(state), _) => render_layer_build(state, place, json, g, out),
+        (None, Some(place)) => render_index_sync(place, json, g, out),
+        _ => Ok(()),
+    }.map_err(|e| e.to_string())
 }
 
 fn read_facts(
@@ -115,14 +123,14 @@ fn read_facts(
     project.read_state(read).map_err(|e| e.to_string())
 }
 
-fn write_answer(read: StateRead<StatusFacts>, json: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+fn write_answer(read: StateRead<StatusFacts>, syncing: bool, json: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     match read {
         StateRead::Read { value, states } => {
             let facts = StatusFacts { layer_states: states, ..value };
             if json {
                 writeln!(out, "{}", render_status_json(&facts))
             } else {
-                render_status_text(&facts, g, out)
+                render_status_text(&facts, syncing, g, out)
             }
         }
         StateRead::Unsettled { states } if json => writeln!(out, "{}", unsettled_json(&states)),

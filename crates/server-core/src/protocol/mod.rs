@@ -6,6 +6,12 @@
 pub mod building_note;
 mod cli_command;
 mod layer_state;
+mod queue_place;
+mod queued_building_note;
+#[cfg(test)]
+mod queue_place_tests;
+#[cfg(test)]
+mod queued_building_note_tests;
 #[cfg(test)]
 mod cli_command_tests;
 mod cli_command_answer;
@@ -50,6 +56,8 @@ mod tool_result;
 mod tool_result_text;
 pub use cli_command::CliCommand;
 pub use layer_state::LayerState;
+pub use queue_place::QueuePlace;
+pub use queued_building_note::queued_building_note;
 pub use cli_command_answer::CliCommandAnswer;
 pub use cli_command_call::CliCommandCall;
 pub use cli_command_request::CliCommandRequest;

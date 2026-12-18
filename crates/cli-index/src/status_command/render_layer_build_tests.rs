@@ -15,10 +15,10 @@ fn layer_build_text_and_json() {
         (Failed { message: "boom".into() }, None, "[ERR] Layer build: failed: boom", json!({"state":"failed","message":"boom"})),
     ] {
         let mut text = b"Status\n".to_vec();
-        render_layer_build(&state, false, &ASCII_GLYPHS, &mut text).unwrap();
+        render_layer_build(&state, place.as_ref(), false, &ASCII_GLYPHS, &mut text).unwrap();
         assert!(String::from_utf8(text).unwrap().ends_with(&format!("{line}\n")));
         let mut report = br#"{"initialized":true}"#.to_vec();
-        render_layer_build(&state, true, &ASCII_GLYPHS, &mut report).unwrap();
+        render_layer_build(&state, place.as_ref(), true, &ASCII_GLYPHS, &mut report).unwrap();
         assert_eq!(serde_json::from_slice::<Value>(&report).unwrap(), json!({"initialized":true,"layerBuild":build}));
     }
 }

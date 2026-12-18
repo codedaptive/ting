@@ -7,8 +7,7 @@ use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
 
-/// The answer to an open once `close_all` has run.
-const SHUTTING_DOWN: &str = "The server is shutting down.";
+pub(super) const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl OpenProjects {
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw

@@ -1,5 +1,3 @@
-//! `render_status_text`: the fork's text report of an initialized project (codegraph.ts:1345-1487 at `4fdda779`).
-
 use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
@@ -11,7 +9,7 @@ use ::tool_support::completeness::{completeness_line, index_state_line, state_co
 use ::tool_support::text::megabytes_fixed_two;
 use std::io::{self, Write};
 
-pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+pub(crate) fn render_status_text(facts: &StatusFacts, syncing: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
     writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), facts.project_path.display())?;
@@ -25,7 +23,7 @@ pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn 
         log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }
     if !facts.rebuild_in_progress {
-        write_changes(facts, completeness.is_none() && facts.pending_refs == 0, g, out)?;
+        write_changes(facts, !syncing && completeness.is_none() && facts.pending_refs == 0, g, out)?;
     }
     if completeness.is_some() || !facts.rebuild_in_progress {
         writeln!(out)?;

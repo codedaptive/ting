@@ -6,6 +6,10 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
+    fn queue_place_in(&self, _root: &Path, _folder: Option<&str>) -> Option<::server_core::protocol::QueuePlace> {
+        None
+    }
+
     fn queue_empty(&self) -> Option<bool> {
         None
     }
