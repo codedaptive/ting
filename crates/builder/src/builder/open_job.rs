@@ -41,7 +41,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let overlay = layer.is_some();
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
     let fail = |message| failed(shared, &key, generation, overlay, message);
-    if !overlay && !db_path.is_file() && !recover_failed_build(shared, &key, path) {
+    if !overlay && !db_path.is_file() {
         return fail(format!("{root} has no index"));
     }
     let writer = if (overlay && prior_build(shared, &key)) || is_rebuild_in_progress_in(path, folder) {
@@ -78,11 +78,6 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     };
     install(shared, &key, generation, store);
     Ok(())
-}
-
-fn recover_failed_build(shared: &ServiceShared, key: &HoldKey, path: &Path) -> bool {
-    shared.lock().failed_builds.contains(key)
-        && super::admit_cold_build::admit_cold_build(path, false, shared.options.home.as_deref()).is_ok()
 }
 
 fn replace_index(shared: &ServiceShared, key: &HoldKey) -> Result<(), WatchSyncError> {

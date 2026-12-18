@@ -102,8 +102,17 @@ fn zit_ensure_retries_a_failed_layer_once_and_keeps_the_failure_until_start() {
 }
 
 #[test]
-fn zit_next_open_after_failed_first_base_build_queues_one_catch_up() {
-    let tree = temp_tree("ensure-retry-base");
+fn zit_failed_first_base_build_without_database_retries_once_as_cold_build() {
+    retry_failed_base(false);
+}
+
+#[test]
+fn zit_failed_first_base_build_with_marked_database_queues_one_catch_up() {
+    retry_failed_base(true);
+}
+
+fn retry_failed_base(marked: bool) {
+    let tree = temp_tree(if marked { "ensure-marked-base" } else { "ensure-retry-base" });
     let root = tree.root.join("base");
     write(&root, "a.rs", "pub fn recovered() {}\n");
     let root = fs::canonicalize(root).unwrap();
@@ -119,15 +128,32 @@ fn zit_next_open_after_failed_first_base_build_queues_one_catch_up() {
     assert_eq!(open()["kind"], "building");
     assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.contains(" job end cold-build ") && line.contains(" failed:"))));
     fs::remove_dir(&db).unwrap();
-    assert_eq!(open()["kind"], "ready");
-    assert!(jobs.wait_ended_ok("catch-up", root));
+    let before = jobs.all().len();
+    if marked {
+        let store = Store::open_writer(&db).unwrap();
+        store.begin_index_job(1).unwrap();
+        store.close().unwrap();
+        assert_eq!(open()["kind"], "ready");
+        assert!(jobs.wait_ended_ok("catch-up", root));
+    } else {
+        assert_eq!(open()["kind"], "building");
+        assert!(jobs.wait_ended_ok("cold-build", root));
+    }
     assert_eq!(open()["kind"], "ready");
     assert!(wait_until(|| {
         let queue = service.queue_state();
         queue.waiting.is_empty() && queue.running.is_empty()
     }));
-    let starts = jobs.all();
-    assert_eq!(starts.iter().filter(|line| line.contains(" job start catch-up ") || line.contains(" job start sync ")).count(), 1);
-    assert_eq!(starts.iter().filter(|line| line.contains(" job start cold-build ")).count(), 1);
+    let lines = jobs.all();
+    let starts = |kind: &str| {
+        let suffix = format!(" job start {kind} {root}");
+        lines[before..].iter().filter(|line| line.ends_with(&suffix)).count()
+    };
+    if marked {
+        assert_eq!(starts("catch-up") + starts("sync"), 1);
+        assert_eq!(starts("cold-build"), 0);
+    } else {
+        assert_eq!(starts("cold-build"), 1);
+    }
     service.stop(EVENT_HANG_GUARD);
 }

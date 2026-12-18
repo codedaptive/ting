@@ -110,10 +110,8 @@ fn seed_or_cold_build(shared: &ServiceShared, root: &Path, key: HoldKey, replace
     if let Some(outcome) = seed_or_build(shared, root, folder, replace_abandoned) {
         return outcome;
     }
-    if shared.lock().failed_builds.contains(&key)
-        && database_path_in(root, index_folder(folder).as_deref()).parent().is_some_and(Path::is_dir)
-    {
-        return hold_indexed(shared, root, key);
+    if !replace_abandoned && database_path_in(root, index_folder(folder).as_deref()).parent().is_some_and(Path::is_dir) {
+        shared.lock().failed_builds.remove(&key);
     }
     cold_build_root(shared, root, key, replace_abandoned, false)
 }

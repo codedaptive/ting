@@ -60,12 +60,12 @@ where
 {
     let path = Path::new(&key.root);
     let folder = key.folder.as_deref();
-    let (plain, explicit, rebuild) = {
+    let (plain, explicit, skip_start_decision) = {
         let mut state = shared.lock();
         (
             state.plain_cold_builds.remove(&key),
             state.explicit_builds.remove(&key),
-            state.rebuild_jobs.contains(id),
+            state.seed_fallbacks.remove(id) || state.rebuild_jobs.contains(id),
         )
     };
     let admitted = if explicit { Ok(()) } else { admit_cold_build(path, plain, shared.options.home.as_deref()) };
@@ -77,7 +77,7 @@ where
             format!("the cold build was not started: {}", refusal.reason)
         })
         .map(|()| {
-            if !rebuild {
+            if !skip_start_decision {
                 let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
                 if let Some(start) = start_without_build(shared, id, &key, explicit, plain, decision)? {
                     return Ok(Some(start));
@@ -129,6 +129,10 @@ fn record_start(state: &mut super::service_state::ServiceState, id: &str, key: H
     state.job_starts.insert(id.to_owned(), start);
 }
 
+#[cfg(test)]
+#[path = "seed_fallback_tests.rs"]
+mod seed_fallback_tests;
+
 fn start_without_build(
     shared: &ServiceShared,
     id: &str,
@@ -170,7 +174,7 @@ fn start_without_build(
             ));
             let mut state = shared.lock();
             let next = enqueue_cold_build(&mut state, key, plain)?;
-            state.rebuild_jobs.insert(next.clone());
+            state.seed_fallbacks.insert(next.clone());
             Ok(Some(JobStart::Handed(next)))
         }
     }
