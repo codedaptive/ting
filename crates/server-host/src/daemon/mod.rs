@@ -147,6 +147,8 @@ mod daemon_housekeeping_tick_tests;
 #[cfg(test)]
 mod daemon_pinned_pass_tests;
 #[cfg(test)]
+mod daemon_pinned_pass_failed_open_tests;
+#[cfg(test)]
 mod daemon_reap_dead_clients_tests;
 #[cfg(test)]
 mod daemon_start_error_display_tests;
