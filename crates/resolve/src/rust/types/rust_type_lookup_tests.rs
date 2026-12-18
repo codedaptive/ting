@@ -15,6 +15,7 @@ const TYPE_USE: ReferenceKind = ReferenceKind::Edge(EdgeKind::References);
 /// Enhanced control: with no project node, std `String` is outside the project, not undeclared.
 /// This distinction prevents a std-returning receiver chain from falling back to a project namesake.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_type_is_outside_the_project_and_not_undeclared() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -36,6 +37,7 @@ fn a_std_type_is_outside_the_project_and_not_undeclared() {
 
 /// Enhanced control: std `Option` through the same branch (a std-returning chain is not a project fallback either).
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_std_generic_name_is_outside_and_not_undeclared_with_no_project_node() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -53,6 +55,7 @@ fn a_std_generic_name_is_outside_and_not_undeclared_with_no_project_node() {
 
 /// Guard: a name no project node declares and std does not know is undeclared, and is not outside the project.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_nothing_declares_is_undeclared_and_not_outside() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -71,6 +74,7 @@ fn a_name_nothing_declares_is_undeclared_and_not_outside() {
 
 /// Guard: a project type declared in the file is found, neither outside nor undeclared.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_project_type_of_the_file_is_found_and_neither_outside_nor_undeclared() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

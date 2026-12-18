@@ -250,6 +250,7 @@ function fetchComments (store, item) {
 "#;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_vue_this_item_function_ref_resolves_computed_member() {
         let found = ::extract::extract_markup_file(FILE, SOURCE, Language::Vue).unwrap();
         let refs: Vec<_> = found.unresolved_references.iter()

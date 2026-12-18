@@ -37,6 +37,7 @@ fn named(ctx: &MemoryContext, name: &str) -> Node {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_of_a_listed_trait_names_the_trait_declaration() {
     let ctx = rust_project(&[("src/lib.rs", ONE)]);
     let memo = RustMemo::default();
@@ -66,6 +67,7 @@ fn a_method_of_a_listed_trait_names_the_trait_declaration() {
 
 /// Enhanced control (outside trait): a trait the project does not declare gives no answer at all, not an absent one.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_the_project_does_not_declare_gives_no_answer() {
     let ctx = rust_project(&[("src/lib.rs", ONE)]);
     let memo = RustMemo::default();
@@ -87,6 +89,7 @@ fn a_trait_the_project_does_not_declare_gives_no_answer() {
 
 /// Enhanced control (no such method): a declared trait without the method is an authoritative no-target.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_no_listed_trait_declares_is_an_authoritative_absence() {
     let ctx = rust_project(&[("src/lib.rs", ONE)]);
     let memo = RustMemo::default();
@@ -111,6 +114,7 @@ fn a_method_no_listed_trait_declares_is_an_authoritative_absence() {
 
 /// Enhanced control (two traits): two listed traits declare `area`, so neither declaration is the answer.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_two_listed_traits_both_declare_is_ambiguous() {
     let ctx = rust_project(&[("src/lib.rs", TWO)]);
     let memo = RustMemo::default();

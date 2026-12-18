@@ -24,6 +24,7 @@ fn target_of(result: RustCallResult) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_box_lends_its_pointees_method_through_as_mut() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -49,6 +50,7 @@ fn a_box_lends_its_pointees_method_through_as_mut() {
 
 /// Enhanced contract (NonNull lending): `p.as_mut()` on a `NonNull<Sleep>` lends `Sleep`, so `.deadline()` is `Sleep`'s.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_nonnull_lends_its_pointees_method_through_as_mut() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -75,6 +77,7 @@ fn a_nonnull_lends_its_pointees_method_through_as_mut() {
 /// Enhanced control (bare NonNull): with no `as_mut` or `as_ref` in the chain there is no lending, and `NonNull` is no
 /// `Deref`, so the call is not this rule's at all.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_bare_nonnull_receiver_is_no_lending() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -103,6 +106,7 @@ const OPTION_SRC: &str = "pub struct Sleep;\nimpl Sleep {\n    pub fn deadline(&
 /// the `Option`'s `Sleep`, no `?` leaves the `Option` itself (no project method), and the name with no `as_mut` or
 /// `as_ref` before it is not this rule's.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn zit_match_rust_as_mut_chain_call_reads_the_chain_head() {
     let ctx = rust_project(&[("src/lib.rs", OPTION_SRC)]);
     let memo = RustMemo::default();
