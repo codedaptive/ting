@@ -67,14 +67,20 @@ fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) 
     let root = &call.index_root;
     let folder = call.request.folder.as_deref();
     let place = call.queue_place.as_ref();
-    if let Some(state @ (LayerState::Queued | LayerState::Running | LayerState::Failed { .. })) = &call.layer_state {
-        if !call.projects.is_fenced_in(root, folder) && !is_initialized_in(root, folder) {
-            return render_pending_index(root, &index_dir_in(root, folder), Some((state, place)), json, g, out)
-                .map_err(|e| e.to_string());
-        }
+    let mut pending = |layer| {
+        render_pending_index(root, &index_dir_in(root, folder), layer, json, g, out).map_err(|e| e.to_string())
+    };
+    let layer = call.layer_state.as_ref().filter(|state| {
+        matches!(state, LayerState::Queued | LayerState::Running | LayerState::Failed { .. })
+    });
+    if layer.is_some() && !call.projects.is_fenced_in(root, folder) && !is_initialized_in(root, folder) {
+        return pending(layer.map(|state| (state, place)));
     }
-    let Some(handle) = call.projects.peek_in(root, folder)? else {
-        return render_pending_index(root, &index_dir_in(root, folder), None, json, g, out).map_err(|e| e.to_string());
+    let handle = match (call.projects.peek_in(root, folder), layer) {
+        (Ok(Some(handle)), _) => handle,
+        (Ok(None), _) => return pending(None),
+        (Err(_), Some(state)) => return pending(Some((state, place))),
+        (Err(error), None) => return Err(error),
     };
     let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.request.start, root);
     let read = with_indexed_project(handle.as_ref(), |project| read_facts(project, root, folder, mismatch))
