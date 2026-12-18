@@ -77,16 +77,14 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.seed_worktree_in(&project_path.to_string_lossy(), folder))
     }
 
-    /// Starts the client if needed, then asks the builder to register `root` over `base` as a `kind` layer and waits
-    /// for the record or its refusal, with no timeout (`BuilderClient::register`, which checks the base). After
-    /// `stop`, answers `None`.
     fn register(
         &self,
         root: &Path,
         base: &str,
         kind: ProjectKind,
+        folder: Option<&str>,
     ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.register(&root.to_string_lossy(), base, kind))
+        Some(client(self)?.register_in(&root.to_string_lossy(), base, kind, folder))
     }
 
     /// Starts the client if needed, then asks the builder to build `root`'s new index in `folder` and waits for its
