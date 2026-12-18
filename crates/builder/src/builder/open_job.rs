@@ -37,6 +37,9 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str, folder: Option<&
     let overlay = layer.is_some();
     let Some(generation) = begin_open(shared, &key, overlay) else { return Ok(()) };
     shared.lock().base_moving.remove(&key);
+    if !path.is_dir() {
+        return failed(shared, &key, generation, overlay, format!("{root} is gone"));
+    }
     let waiting = || layer.as_ref().is_some_and(|layer| {
         super::unfinished_base::unfinished_base(dir, &(layer.base.clone(), key.folder.clone())).is_some()
     });
