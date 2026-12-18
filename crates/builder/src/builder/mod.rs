@@ -57,6 +57,9 @@ mod builder_timings_default;
 mod builder_to_server;
 mod builder_to_server_to_line;
 mod build_answer;
+mod build_finished;
+#[cfg(test)]
+mod build_finished_tests;
 mod build_answer_from;
 mod build_progress;
 mod build_progress_from;
@@ -242,6 +245,8 @@ pub use ensure_outcome::EnsureOutcome;
 pub use layer_state::LayerState;
 pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
+pub use build_finished::build_finished;
+pub use layer_finished::layer_finished;
 pub use open_layer_base::open_layer_base;
 pub use read_layer_currency::read_layer_currency;
 pub use read_layer_currency_in::read_layer_currency_in;
