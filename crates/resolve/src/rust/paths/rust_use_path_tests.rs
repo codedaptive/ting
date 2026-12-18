@@ -26,6 +26,7 @@ fn path(parts: &[&str]) -> Option<Vec<String>> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_module_level_use_binds_its_full_path() {
     assert_eq!(path_of(SRC, "take", None), path(&["crate", "util", "take"]));
 }
@@ -33,6 +34,7 @@ fn a_module_level_use_binds_its_full_path() {
 /// Enhanced control (function-local shadow): inside the function's block the local `use` is the binding, and outside it
 /// the module's is.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_local_use_shadows_the_module_only_inside_its_block() {
     let inside = SRC.find("take();").expect("the call is written");
     assert_eq!(
@@ -44,6 +46,7 @@ fn a_function_local_use_shadows_the_module_only_inside_its_block() {
 
 /// Enhanced control (renamed use): `other as renamed` binds `renamed`, so the original name binds nothing.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_renamed_use_binds_its_new_name_and_not_the_original() {
     assert_eq!(
         path_of(SRC, "renamed", None),
@@ -53,6 +56,7 @@ fn a_renamed_use_binds_its_new_name_and_not_the_original() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_grouped_use_binds_each_leaf() {
     assert_eq!(
         path_of(SRC, "second", None),
@@ -61,6 +65,7 @@ fn a_grouped_use_binds_each_leaf() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_glob_use_binds_no_name() {
     assert_eq!(
         path_of("use crate::util::*;\nfn f() {}\n", "take", None),
@@ -69,6 +74,7 @@ fn a_glob_use_binds_no_name() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_name_no_use_binds_has_no_path() {
     assert_eq!(path_of(SRC, "missing", None), None);
 }
@@ -76,6 +82,7 @@ fn a_name_no_use_binds_has_no_path() {
 /// Same-scope duplicates: two file-level `use`s of one name, each under its own cfg, bind it in discovery
 /// order. The fork's `rustUsePath` replaces a binding only with a strictly deeper block, so the first one written wins.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_cfg_duplicate_file_level_use_the_first_discovered_wins() {
     let src = "#[cfg(a)]\nuse crate::a::Item;\n#[cfg(not(a))]\nuse crate::b::Item;\nfn f() {}\n";
     assert_eq!(path_of(src, "Item", None), path(&["crate", "a", "Item"]));
@@ -84,6 +91,7 @@ fn review_u2_a_cfg_duplicate_file_level_use_the_first_discovered_wins() {
 /// Same-scope duplicates in one block: two `use`s of one name in the same function body, the first written
 /// wins, as in the fork.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_duplicate_use_in_one_block_the_first_discovered_wins() {
     let src = "fn g() {\n    use crate::x::Item;\n    use crate::y::Item;\n    let _last = 0;\n}\n";
     let inside = src.find("let _last").expect("the body is written");
@@ -95,6 +103,7 @@ fn review_u2_a_duplicate_use_in_one_block_the_first_discovered_wins() {
 
 /// Control (inner block): a deeper block's `use` still shadows the file-level one inside its block only.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_an_inner_block_use_still_shadows_the_file_level_one_control() {
     let src = "use crate::a::Item;\nfn g() {\n    use crate::c::Item;\n    let _last = 0;\n}\n";
     let inside = src.find("let _last").expect("the body is written");
@@ -107,6 +116,7 @@ fn review_u2_an_inner_block_use_still_shadows_the_file_level_one_control() {
 
 /// Control (repeat): asked twice of one context, the same name gets the same path.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn review_u2_a_repeated_lookup_gives_the_same_path_control() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();

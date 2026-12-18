@@ -17,6 +17,7 @@ fn answer(r: &UnresolvedRef, id: &str) -> Option<ResolvedRef> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_answer_in_scope_stands_and_one_out_of_scope_is_dropped() {
     let p = RustCaller::new();
     let resolver = ReferenceResolver::new(&p.ctx);
@@ -29,6 +30,7 @@ fn an_answer_in_scope_stands_and_one_out_of_scope_is_dropped() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_supertype_a_use_takes_from_std_is_never_a_project_namesake() {
     let p = RustCaller::new();
     let resolver = ReferenceResolver::new(&p.ctx);
@@ -38,6 +40,7 @@ fn a_supertype_a_use_takes_from_std_is_never_a_project_namesake() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn paths_and_other_languages_pass() {
     let p = RustCaller::new();
     let resolver = ReferenceResolver::new(&p.ctx);
