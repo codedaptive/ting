@@ -6,7 +6,7 @@
 
 pub use ::vcs::{
     CallControl, ChangeKind, ChangedPath, GitVcs, IgnoreRole, IgnoreRuleFile, OwnRepository, Revision,
-    SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles, WorktreeLink,
+    RevisionEntryKind, SiblingWorkingCopy, TrackedEntry, Vcs, VcsError, WorkTreeState, WorkingCopyFiles, WorktreeLink,
 };
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake_vcs;
