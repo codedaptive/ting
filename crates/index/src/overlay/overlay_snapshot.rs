@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use super::links_into::links_into;
 use ::repo_state::{ChangeKind, Revision, Vcs, VcsError};
 use ::watcher::ChangeSet;
 
@@ -19,17 +20,16 @@ pub(super) fn overlay_snapshot(
         .map(|c| c.path.as_str())
         .chain(dirty.iter().map(String::as_str))
         .collect();
-    let (changed, rest): (Vec<&str>, Vec<&str>) = diff
-        .iter()
-        .map(|c| c.path.as_str())
-        .chain(gone.iter().copied())
-        .collect::<BTreeSet<&str>>()
-        .into_iter()
-        .partition(|p| holds(p));
+    let targets: BTreeSet<&str> = diff.iter().map(|c| c.path.as_str()).chain(gone.iter().copied()).collect();
+    let (mut changed, rest): (Vec<String>, Vec<String>) =
+        targets.iter().map(|p| String::from(*p)).partition(|p| holds(p));
+    changed.extend(links_into(vcs, folder, &targets, holds)?);
+    changed.sort_unstable();
+    changed.dedup();
     let changes = ChangeSet {
         added: Vec::new(),
-        changed: changed.into_iter().map(String::from).collect(),
-        removed: rest.into_iter().filter(|p| gone.contains(p)).map(String::from).collect(),
+        changed,
+        removed: rest.into_iter().filter(|p| gone.contains(p.as_str())).collect(),
         full_rescan: false,
     };
     let checkpoint = serde_json::json!({"commit": head.0, "paths": dirty}).to_string();

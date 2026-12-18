@@ -1,6 +1,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
+use super::links_into::links_into;
 use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
@@ -29,7 +30,11 @@ pub fn sync_current_overlay(
     let (changes, head, checkpoint) = match paths {
         Some(named) => {
             let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
-            let (changes, kept) = named_path_changes(named, &previous, &dirty, &holds);
+            let (mut changes, kept) = named_path_changes(named, &previous, &dirty, &holds);
+            let targets = named.iter().map(String::as_str).collect();
+            changes.changed.extend(links_into(vcs, root, &targets, &holds).map_err(OverlayError::Vcs)?);
+            changes.changed.sort_unstable();
+            changes.changed.dedup();
             let checkpoint = serde_json::json!({"commit": from.0, "paths": kept}).to_string();
             (changes, Revision(from.0.clone()), checkpoint)
         }
