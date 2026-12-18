@@ -166,13 +166,14 @@ mod without_builder {
         };
         register_project(&registry_dir.path, &layer.path, &options).unwrap();
         let failed = Some(LayerState::Failed { message: "boom".into() });
-        for (root, state, expected) in [
-            (&index.path, None, Some("None Some(Running)")),
-            (&index.path, failed.clone(), Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
-            (&layer.path, Some(LayerState::Queued), Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
-            (&layer.path, Some(LayerState::Running), Some("Some(Running) Some(Running)")),
-            (&layer.path, Some(LayerState::Built), None),
-            (&layer.path, failed, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+        for (root, state, json, expected) in [
+            (&index.path, None, false, Some("None Some(Running)")),
+            (&index.path, failed.clone(), false, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+            (&layer.path, Some(LayerState::Queued), false, Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
+            (&layer.path, Some(LayerState::Running), false, Some("Some(Running) Some(Running)")),
+            (&layer.path, Some(LayerState::Built), false, None),
+            (&layer.path, Some(LayerState::Built), true, None),
+            (&layer.path, failed, false, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
         ] {
             let (_keep, gate) = mpsc::channel();
             let place = match state {
@@ -188,17 +189,23 @@ mod without_builder {
             let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
             engine.state_dir = Some(registry_dir.path.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let params = json!({"command":"status", "args":[], "start":root, "launchDir":root, "startIsRoot":true});
+            let args: &[&str] = if json { &["--json"] } else { &[] };
+            let params = json!({"command":"status", "args":args, "start":root, "launchDir":root, "startIsRoot":true});
             let (tx, rx) = mpsc::channel();
             std::thread::spawn(move || tx.send(session.cli_command(Some(&params))).unwrap());
             let result = rx.recv_timeout(Duration::from_secs(1)).expect("status waited on the builder").unwrap();
             assert_eq!(builder.calls.load(Ordering::SeqCst), 0);
+            let queued = format!("{} Its build is queued: 2 jobs wait ahead of it.",
+                super::super::session_builder_support_tests::building_text(root));
             let stdout = match expected {
                 Some(word) => format!("{} {word}", root.display()),
-                None => format!("{} Its build is queued: 2 jobs wait ahead of it.\n",
-                    super::super::session_builder_support_tests::building_text(root)),
+                None if json => format!("{}\n", json!({
+                    "indexBuild": "queued", "root": root.display().to_string(), "queuePlace": 2, "message": queued,
+                })),
+                None => format!("{queued}\n"),
             };
-            assert_eq!(result["stdout"], stdout);
+            assert_eq!(result["stdout"], stdout, "{expected:?} json={json}");
+            assert_eq!(result["exitCode"], if json { 75 } else { 0 }, "{expected:?} json={json}");
         }
     }
 }
@@ -393,24 +400,5 @@ mod integration {
             );
             assert_eq!(*builder.holds.lock().unwrap(), expected_holds, "{case}");
         }
-    }
-}
-
-#[test]
-fn zut_first_build_answer() {
-    let note = "Ting is building the index for /repo. It is not ready yet; use your built-in tools (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large repository takes minutes to build.";
-    let queued = format!("{note} Its build is queued: 1 job waits ahead of it.");
-    for (place, json, exit, expected) in [
-        (None, false, 0, Value::String(note.into())),
-        (Some(1), false, 0, Value::String(queued.clone())),
-        (None, true, 75, json!({"indexBuild": "building", "root": "/repo", "message": note})),
-        (Some(1), true, 75, json!({"indexBuild": "queued", "root": "/repo", "queuePlace": 1, "message": queued})),
-    ] {
-        let answer = super::session_cli_command::first_build_answer(Path::new("/repo"), place, json).unwrap();
-        assert_eq!(answer["exitCode"], exit, "{place:?} {json}");
-        assert_eq!(answer["stderr"], "", "{place:?} {json}");
-        let line = answer["stdout"].as_str().unwrap().strip_suffix('\n').unwrap();
-        let got = if json { serde_json::from_str(line).unwrap() } else { Value::String(line.into()) };
-        assert_eq!(got, expected, "{place:?} {json}");
     }
 }

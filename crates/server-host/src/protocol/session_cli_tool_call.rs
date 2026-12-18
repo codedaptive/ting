@@ -1,13 +1,13 @@
 use super::absolute_param::absolute_param;
 use super::building_queue_place::building_queue_place;
+use super::first_build_result::first_build_result;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
 use super::Session;
 use ::server_core::anchor::{is_inside_anchor, resolve_repo_anchor, RepoAnchor};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::building_note::building_note;
-use ::server_core::protocol::{queued_building_note, ErrorCode, ToolResult};
+use ::server_core::protocol::ErrorCode;
 use ::shared::git::{canonical_path, resolve_path};
 use ::server_core::savings::HostSavings;
 use serde_json::{json, Value};
@@ -63,24 +63,6 @@ impl Session {
         }
         Ok(result)
     }
-}
-
-pub(super) fn first_build_result(
-    root: &Path,
-    queue_place: Option<u32>,
-) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
-    let note = queue_place.map_or_else(|| building_note(root), |place| queued_building_note(root, place));
-    let mut result = serde_json::to_value(ToolResult::text(note))
-        .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))?;
-    if let Some(object) = result.as_object_mut() {
-        object.insert("indexBuild".into(), json!(if queue_place.is_some() { "queued" } else { "building" }));
-        if let Some(place) = queue_place {
-            object.insert("queuePlace".into(), json!(place));
-        }
-        object.insert("indexRoot".into(), json!(root));
-        object.insert("rebuildInProgress".into(), json!(false));
-    }
-    Ok(result)
 }
 
 fn cli_call_anchor(launch_dir: &Path, index_root: &Path, project_path: Option<&str>) -> RepoAnchor {

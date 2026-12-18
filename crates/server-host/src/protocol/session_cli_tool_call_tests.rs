@@ -331,19 +331,3 @@ mod integration {
         }
     }
 }
-
-#[test]
-fn zut_first_build_result() {
-    let note = "Ting is building the index for /repo. It is not ready yet; use your built-in tools (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large repository takes minutes to build.";
-    for (place, state, text) in [
-        (None, "building", note.to_string()),
-        (Some(2), "queued", format!("{note} Its build is queued: 2 jobs wait ahead of it.")),
-    ] {
-        let result = super::session_cli_tool_call::first_build_result(Path::new("/repo"), place).unwrap();
-        assert_eq!(result["indexBuild"], state, "{place:?}");
-        assert_eq!(result.get("queuePlace").and_then(Value::as_u64), place.map(u64::from), "{place:?}");
-        assert_eq!(result["indexRoot"], "/repo", "{place:?}");
-        assert_eq!(result["rebuildInProgress"], false, "{place:?}");
-        assert_eq!(result["content"][0]["text"], text, "{place:?}");
-    }
-}

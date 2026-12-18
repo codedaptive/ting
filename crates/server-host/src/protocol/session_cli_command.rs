@@ -10,11 +10,8 @@ use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::building_exit_code::BUILDING_EXIT_CODE;
-use ::server_core::protocol::building_json::building_json;
-use ::server_core::protocol::building_note::building_note;
+use ::server_core::protocol::building_answer::building_answer;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
-use ::server_core::protocol::queued_building_note;
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -101,17 +98,12 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
     }
 }
 
-pub(super) fn first_build_answer(
+fn first_build_answer(
     root: &Path,
     queue_place: Option<u32>,
     json: bool,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
-    let line = match (json, queue_place) {
-        (true, _) => building_json(root, queue_place),
-        (false, Some(jobs_ahead)) => queued_building_note(root, jobs_ahead),
-        (false, None) => building_note(root),
-    };
-    let exit_code = if json { BUILDING_EXIT_CODE } else { 0 };
+    let (line, exit_code) = building_answer(root, queue_place, json);
     let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }

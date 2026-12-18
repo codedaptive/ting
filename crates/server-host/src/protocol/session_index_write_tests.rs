@@ -372,25 +372,25 @@ mod integration {
             assert_eq!(parse(&answer.unwrap())["result"], expected, "{case}");
         }
     }
-}
 
-#[test]
-fn zut_held_sync_distinguishes_rebuilding_from_unheld() {
-    let pending = json!({"routed":true,"result":{"building":true}});
-    let unheld = json!({"routed":false,"reason":"the index builder does not hold the root"});
-    for (case, ensure_answer, old_format, expected) in [
-        ("queued", ProjectEnsureOutcome::Building { root: "/repo".into() }, false, pending.clone()),
-        ("older format", ProjectEnsureOutcome::default(), true, pending),
-        ("current format", ProjectEnsureOutcome::default(), false, unheld),
-    ] {
-        let builder = FakeBuilder {
-            answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
-            ensure_answer,
-            ..Default::default()
-        };
-        let answer = super::session_index_write::held_sync(
-            &builder, Path::new("/repo"), None, false, &|| unreachable!(), || old_format,
-        );
-        assert_eq!(answer.unwrap(), expected, "{case}");
+    #[test]
+    fn zit_held_sync_distinguishes_rebuilding_from_unheld() {
+        let pending = json!({"routed":true,"result":{"building":true}});
+        let unheld = json!({"routed":false,"reason":"the index builder does not hold the root"});
+        for (case, ensure_answer, old_format, expected) in [
+            ("queued", ProjectEnsureOutcome::Building { root: "/repo".into() }, false, pending.clone()),
+            ("older format", ProjectEnsureOutcome::default(), true, pending),
+            ("current format", ProjectEnsureOutcome::default(), false, unheld),
+        ] {
+            let builder = FakeBuilder {
+                answer: Some(Err(WatchSyncError::NotHeld("unavailable".into()))),
+                ensure_answer,
+                ..Default::default()
+            };
+            let answer = super::super::session_index_write::held_sync(
+                &builder, Path::new("/repo"), None, false, &|| unreachable!(), || old_format,
+            );
+            assert_eq!(answer.unwrap(), expected, "{case}");
+        }
     }
 }
