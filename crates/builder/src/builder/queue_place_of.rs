@@ -12,7 +12,20 @@ pub(super) fn queue_place_of(shared: &ServiceShared, root: &str, folder: Option<
     let key = HoldKey::of(&canonical_path(Path::new(root)), folder);
     let overlay = project_layer_of(&shared.options.state_dir, Path::new(&key.root))
         .is_some_and(|layer| layer.kind == ProjectKind::Overlay);
-    let state = shared.lock();
+    let state = loop {
+        let mut state = shared.lock();
+        let pending = state.queue.unclassified();
+        if pending.is_empty() {
+            break state;
+        }
+        drop(state);
+        let classified = crate::queue::classify_jobs(&shared.options.state_dir, pending);
+        let mut state = shared.lock();
+        state.queue.record_runners(classified);
+        shared.notify();
+        let due = super::queue_places_due::queue_places_due(&mut state);
+        super::send_places_after_unlock::send_places_after_unlock(shared, state, due);
+    };
     if overlay {
         let open = state.queue.find_waiting(|job| {
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
