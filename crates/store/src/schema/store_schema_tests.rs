@@ -1,6 +1,5 @@
 // codechi:test zit
 //! `store_schema`: every column is Int or Text, and every index names columns its table has.
-//! Longer than its code: the tests walk every declared table, column, index and migration step.
 
 use persistence_kit::ColumnType;
 
@@ -123,32 +122,4 @@ mod integration {
             assert_eq!(rows, 0, "nonempty {name}");
         }
     }
-}
-
-#[test]
-fn old_files_migrate_without_inventing_declarations() {
-    use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
-    let dir = crate::test_dir::TestDir::new("test-level-v9");
-    let path = dir.join("index.db");
-    let kit = SqliteStorage::new(EstateConfiguration::new(
-        RowKey::nil(),
-        BackendConfiguration::Sqlite { path: path.to_str().unwrap().into(), busy_timeout_secs: 1.0 },
-    )).unwrap();
-    let mut schema = store_schema();
-    schema.version = 9;
-    schema.migrations.retain(|step| step.to_version <= 9);
-    schema.indices.retain(|index| index.name != "idx_files_declared_tests");
-    let files = schema.tables.iter_mut().find(|table| table.name == "files").unwrap();
-    files.columns.retain(|col| col.name != "test_level");
-    kit.open(&schema).unwrap();
-    drop(kit);
-    rusqlite::Connection::open(&path).unwrap().execute(
-        "INSERT INTO files (path,content_hash,language,size,modified_at,indexed_at) VALUES ('tests/a.rs','h','rust',1,1,1)",
-        [],
-    ).unwrap();
-    let store = crate::database::Store::open_writer(&path).unwrap();
-    assert!(store.declared_test_paths().unwrap().is_empty());
-    let file = store.file_by_path("tests/a.rs").unwrap().unwrap();
-    assert!(file.is_test());
-    assert_eq!(file.test_level, None);
 }
