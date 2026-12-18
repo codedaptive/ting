@@ -59,7 +59,7 @@ mod integration {
 
         assert!(!releasing.is_finished());
         assert!(state.holds[&default_key(&source)].owner, "the hold keeps what it holds until the seed ends");
-        let _ = finish_job(&mut state, &job, Ok(None));
+        let _ = finish_job(&mut state, &job, Ok(None), None);
         drop(state);
         shared.notify();
         releasing.join().unwrap();
@@ -110,7 +110,7 @@ mod integration {
         assert!(!releasing.is_finished());
         assert!(state.holds[&default_key(&key)].store.is_some(), "the index stays open for the job");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
-        let _ = finish_job(&mut state, &job, Ok(None));
+        let _ = finish_job(&mut state, &job, Ok(None), None);
         drop(state);
         shared.notify();
         releasing.join().unwrap();

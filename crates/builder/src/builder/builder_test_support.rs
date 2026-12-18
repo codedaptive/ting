@@ -168,7 +168,7 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
             recover_wait: LONG,
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
-            store_busy_timeout: BuilderTimings::default().store_busy_timeout,
+            ..BuilderTimings::default()
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
