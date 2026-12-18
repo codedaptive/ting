@@ -209,7 +209,8 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 
 MISSION, Done, item 7: `ccting` sends each question to the one server, and no command opens an index itself.
 
-39. **Every `ccting` command asks the one server.** A command starts the detached machine server only if the socket is absent or refuses connections and the port is free. If the socket is unreachable and the port is held, the command uses HTTP when supported or explains why it cannot connect and starts nothing.
+39. **Every `ccting` command asks the one server.** A command starts the detached machine server only if the socket is absent or refuses connections and the port is free. If the socket is unreachable and the port is held, the command starts nothing.
+   - **A held port** (server #27683). A command that has an HTTP form uses it; `botlink` is the only one (rule 23). Every other command is answered only through the socket (the bullets below). When the port's holder answers as a Ting server, the command tries the socket again until it connects or the 30-second bound to reach the server (rule 44) runs out. When the holder does not answer as a Ting server, or the bound runs out, the command explains why it cannot connect.
    - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `explore`.
    - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's, under rule 0's names.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
