@@ -42,6 +42,7 @@ mod masked_status_text;
 #[cfg(target_os = "macos")]
 mod no_cli_index_open;
 mod nav_through_server;
+mod overlay_sync_note;
 mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
