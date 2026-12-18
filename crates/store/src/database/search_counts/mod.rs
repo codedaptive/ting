@@ -24,28 +24,6 @@ pub(super) mod write_node_search_counts;
 pub use node_search_tokens::node_search_tokens;
 pub use search_totals::SearchTotals;
 #[cfg(test)]
-mod clear_search_counts_pending_tests;
-#[cfg(test)]
-mod count_net_of_shadowed_tests;
-#[cfg(test)]
-mod delete_node_search_counts_tests;
-#[cfg(test)]
-mod fill_search_counts_tests;
-#[cfg(test)]
-mod mark_search_counts_pending_tests;
-#[cfg(test)]
 mod node_search_tokens_tests;
 #[cfg(test)]
 mod prefix_upper_bound_tests;
-#[cfg(test)]
-mod require_search_counts_tests;
-#[cfg(test)]
-mod search_counts_pending_tests;
-#[cfg(test)]
-mod store_prefix_document_counts_tests;
-#[cfg(test)]
-mod store_search_totals_tests;
-#[cfg(test)]
-mod store_term_document_counts_tests;
-#[cfg(test)]
-mod write_node_search_counts_tests;

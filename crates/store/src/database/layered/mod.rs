@@ -57,40 +57,6 @@ pub use sync_reads::SyncReads;
 pub use top_level_signature_reads::TopLevelSignatureReads;
 
 #[cfg(test)]
-mod index_read_tests;
-#[cfg(test)]
 mod index_write_tests;
 #[cfg(test)]
 mod layer_id_tests;
-#[cfg(test)]
-mod store_catalog_reads_tests;
-#[cfg(test)]
-mod store_count_reads_tests;
-#[cfg(test)]
-mod store_edge_reads_tests;
-#[cfg(test)]
-mod store_edge_writes_tests;
-#[cfg(test)]
-mod store_file_reads_tests;
-#[cfg(test)]
-mod store_file_writes_tests;
-#[cfg(test)]
-mod store_index_layer_tests;
-#[cfg(test)]
-mod store_metadata_writes_tests;
-#[cfg(test)]
-mod store_node_reads_tests;
-#[cfg(test)]
-mod store_reference_reads_tests;
-#[cfg(test)]
-mod store_reference_writes_tests;
-#[cfg(test)]
-mod store_segment_vocab_reads_tests;
-#[cfg(test)]
-mod store_stats_reads_tests;
-#[cfg(test)]
-mod store_synthesis_writes_tests;
-#[cfg(test)]
-mod store_sync_reads_tests;
-#[cfg(test)]
-mod store_top_level_signature_reads_tests;

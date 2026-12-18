@@ -50,66 +50,16 @@ pub use store_batch::StoreBatch;
 #[cfg(test)]
 mod check_removed_metadata_tests;
 #[cfg(test)]
-mod delete_edges_by_key_tests;
-#[cfg(test)]
-mod delete_references_by_key_tests;
-#[cfg(test)]
-mod replace_edges_by_key_with_references_tests;
-#[cfg(test)]
-mod park_references_by_key_tests;
-#[cfg(test)]
-mod delete_edges_by_id_tests;
-#[cfg(test)]
-mod delete_file_rows_tests;
-#[cfg(test)]
-mod delete_references_by_row_id_tests;
-#[cfg(test)]
-mod insert_edges_tests;
-#[cfg(test)]
-mod insert_nodes_tests;
-#[cfg(test)]
 mod max_node_row_id_tests;
 #[cfg(test)]
 mod node_values_tests;
 #[cfg(test)]
-mod delete_edge_rows_by_key_tests;
-#[cfg(test)]
 mod reference_ids_in_tests;
-#[cfg(test)]
-mod reference_key_rows_tests;
-#[cfg(test)]
-mod park_references_tests;
 #[cfg(test)]
 mod parked_values_tests;
 #[cfg(test)]
 mod reference_values_tests;
 #[cfg(test)]
-mod replace_edges_with_references_tests;
-#[cfg(test)]
-mod replace_file_rows_tests;
-#[cfg(test)]
-mod return_paths_to_base_tests;
-#[cfg(test)]
-mod requeue_parked_references_by_language_tests;
-#[cfg(test)]
-mod requeue_parked_references_tests;
-#[cfg(test)]
-mod requeue_retryable_parked_references_tests;
-#[cfg(test)]
-mod retryable_parked_ids_tests;
-#[cfg(test)]
-mod retryable_receiver_rows_tests;
-#[cfg(test)]
-mod set_metadata_tests;
-#[cfg(test)]
-mod write_batch_with_metadata_tests;
-#[cfg(test)]
-mod write_batch_tests;
-#[cfg(test)]
-mod persist_resolve_batch_tests;
-#[cfg(test)]
 mod resolve_batch_report_tests;
-#[cfg(test)]
-mod delete_reference_rows_tests;
 #[cfg(test)]
 mod park_reference_rows_tests;

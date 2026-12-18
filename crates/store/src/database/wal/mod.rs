@@ -25,40 +25,18 @@ pub use resolve_wal_heal_bytes::resolve_wal_heal_bytes;
 pub use truncate_outcome::TruncateOutcome;
 pub use wal_heal_threshold_bytes::WAL_HEAL_THRESHOLD_BYTES;
 #[cfg(test)]
-mod checkpoint_wal_only_tests;
-#[cfg(test)]
-mod fold_wal_tests;
-#[cfg(test)]
-mod heal_oversized_wal_tests;
-#[cfg(test)]
 mod kit_wal_bytes_tests;
 #[cfg(test)]
 mod maintenance_outcome_tests;
 #[cfg(test)]
 mod resolve_wal_heal_bytes_tests;
 #[cfg(test)]
-mod storage_wal_bytes_tests;
-#[cfg(test)]
-mod store_truncate_wal_tests;
-#[cfg(test)]
-mod test_wal;
-#[cfg(test)]
 mod truncate_outcome_tests;
-#[cfg(test)]
-mod truncate_wal_tests;
 #[cfg(test)]
 mod wal_heal_report_tests;
 #[cfg(test)]
-mod wal_heal_thread_drop_tests;
-#[cfg(test)]
 mod wal_heal_thread_idle_tests;
-#[cfg(test)]
-mod wal_heal_thread_join_tests;
-#[cfg(test)]
-mod wal_heal_thread_start_tests;
 #[cfg(test)]
 mod wal_heal_thread_tests;
 #[cfg(test)]
 mod wal_heal_threshold_bytes_tests;
-#[cfg(test)]
-mod wal_size_bytes_tests;

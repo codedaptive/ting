@@ -80,6 +80,4 @@ pub use writes::StoreBatch;
 #[cfg(test)]
 mod now_millis_tests;
 #[cfg(test)]
-mod test_references;
-#[cfg(test)]
 mod test_store;

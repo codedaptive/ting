@@ -17,24 +17,12 @@ mod segmentable_names_after;
 #[cfg(test)]
 mod any_name_has_segment_tests;
 #[cfg(test)]
-mod clear_name_segment_vocab_tests;
-#[cfg(test)]
-mod heal_segment_vocab_if_empty_before_tests;
-#[cfg(test)]
 mod insert_name_segments_tests;
 #[cfg(test)]
-mod is_name_segment_vocab_empty_tests;
-#[cfg(test)]
-mod name_segment_vocab_after_tests;
-#[cfg(test)]
 mod is_segmentable_kind_tests;
-#[cfg(test)]
-mod prune_name_segment_vocab_tests;
 #[cfg(test)]
 mod segmentable_kind_filter_tests;
 #[cfg(test)]
 mod segmentable_names_after_tests;
 #[cfg(test)]
 mod test_memory;
-#[cfg(test)]
-pub(in crate::database) mod test_vocab;

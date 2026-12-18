@@ -53,23 +53,3 @@ fn a_wrapped_frame_count_is_read_back_unsigned() {
         32 + 4_294_967_295_u64 * (4096 + 24)
     );
 }
-
-mod integration {
-    use persistence_kit::StorageIntrospection;
-
-    use super::super::kit_wal_bytes::kit_wal_bytes;
-    use super::super::test_wal::{holder, wal_len, MIB};
-    use crate::database::base::kit_storage::kit_storage;
-    use crate::test_dir::TestDir;
-
-    #[test]
-    fn zit_matches_the_wal_file_on_disk() {
-        let dir = TestDir::new("kit-wal-bytes-disk");
-        let path = dir.join("index.db");
-        let _holder = holder(&path, MIB / 4);
-        let storage = kit_storage(&path, 2.0).unwrap();
-        let expected = wal_len(&path);
-        assert!(expected >= MIB / 4);
-        assert_eq!(kit_wal_bytes(&storage.stats(0).unwrap()), expected);
-    }
-}

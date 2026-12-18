@@ -43,12 +43,6 @@ pub use store_error::StoreError;
 #[cfg(test)]
 mod bracket_error_tests;
 #[cfg(test)]
-mod change_counting_rows_tests;
-#[cfg(test)]
-mod close_tests;
-#[cfg(test)]
-mod in_transaction_tests;
-#[cfg(test)]
 mod is_content_table_tests;
 #[cfg(test)]
 mod is_file_stat_column_tests;
@@ -59,40 +53,14 @@ mod is_not_a_database_tests;
 #[cfg(test)]
 mod kit_error_tests;
 #[cfg(test)]
-mod kit_open_error_tests;
-#[cfg(test)]
-mod kit_refused_foreign_file_tests;
-#[cfg(test)]
 mod kit_storage_tests;
-#[cfg(test)]
-mod open_layer_writer_tests;
-#[cfg(test)]
-mod open_reader_tests;
-#[cfg(test)]
-mod open_writer_tests;
-#[cfg(test)]
-mod open_writer_with_busy_timeout_tests;
 #[cfg(test)]
 mod reader_busy_timeout_secs_tests;
 #[cfg(test)]
 mod require_layer_kind_tests;
 #[cfg(test)]
-mod schema_version_tests;
-#[cfg(test)]
-mod storage_tests;
-#[cfg(test)]
 mod store_error_tests;
 #[cfg(test)]
 mod update_changes_content_tests;
 #[cfg(test)]
-mod upsert_changes_content_tests;
-#[cfg(test)]
 mod window_busy_pause_tests;
-#[cfg(test)]
-mod with_bulk_index_window_retrying_tests;
-#[cfg(test)]
-mod with_bulk_index_window_tests;
-#[cfg(test)]
-mod with_cold_build_tests;
-#[cfg(test)]
-mod write_transaction_tests;

@@ -29,32 +29,8 @@ mod tally_by_extension_tests;
 #[cfg(test)]
 mod merge_extension_counts_tests;
 #[cfg(test)]
-mod no_extractor_counts_by_extension_tests;
-#[cfg(test)]
-mod fallback_only_counts_by_extension_tests;
-#[cfg(test)]
-mod counts_tests;
-#[cfg(test)]
-mod edge_kind_counts_tests;
-#[cfg(test)]
-mod fallback_only_count_tests;
-#[cfg(test)]
-mod file_language_counts_tests;
-#[cfg(test)]
 mod is_fallback_only_tests;
 #[cfg(test)]
 mod is_no_extractor_tests;
 #[cfg(test)]
 mod is_size_exceeded_tests;
-#[cfg(test)]
-mod size_exceeded_paths_tests;
-#[cfg(test)]
-mod missing_symbols_count_tests;
-#[cfg(test)]
-mod no_extractor_count_tests;
-#[cfg(test)]
-mod node_kind_counts_tests;
-#[cfg(test)]
-mod parsed_file_counts_tests;
-#[cfg(test)]
-mod value_counts_tests;

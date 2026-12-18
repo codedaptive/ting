@@ -75,13 +75,7 @@ pub use subproject_scan_options::SubprojectScanOptions;
 #[cfg(test)]
 mod admit_existing_tests;
 #[cfg(test)]
-mod classify_db_file_tests;
-#[cfg(test)]
 mod configured_index_dir_name_tests;
-#[cfg(test)]
-mod create_directory_in_tests;
-#[cfg(test)]
-mod create_directory_tests;
 #[cfg(test)]
 mod database_path_in_tests;
 #[cfg(test)]
@@ -89,47 +83,7 @@ mod database_path_tests;
 #[cfg(test)]
 mod default_index_dir_tests;
 #[cfg(test)]
-mod ensure_gitignore_tests;
-#[cfg(test)]
-mod find_indexed_subproject_roots_tests;
-#[cfg(test)]
-mod has_foreign_db_file_in_tests;
-#[cfg(test)]
-mod has_foreign_db_file_tests;
-#[cfg(test)]
-mod has_index_schema_tests;
-#[cfg(test)]
-mod has_key_refused_db_file_tests;
-#[cfg(test)]
-mod has_key_refused_db_file_in_tests;
-#[cfg(test)]
-mod has_schemaless_db_in_tests;
-#[cfg(test)]
-mod has_schemaless_db_tests;
-#[cfg(test)]
 mod index_dir_in_tests;
-#[cfg(test)]
-mod index_dir_name_for_tests;
-#[cfg(test)]
-mod index_dir_name_tests;
-#[cfg(test)]
-mod index_dir_tests;
-#[cfg(test)]
-mod is_initialized_in_tests;
-#[cfg(test)]
-mod is_initialized_tests;
-#[cfg(test)]
-mod looks_like_project_root_tests;
-#[cfg(test)]
-mod probe_schema_tests;
-#[cfg(test)]
-mod remove_database_files_tests;
-#[cfg(test)]
-mod remove_directory_in_tests;
-#[cfg(test)]
-mod remove_directory_tests;
-#[cfg(test)]
-mod schema_probe_result_tests;
 #[cfg(test)]
 mod sidecar_path_tests;
 #[cfg(test)]

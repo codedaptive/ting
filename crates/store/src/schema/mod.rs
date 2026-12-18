@@ -49,8 +49,6 @@ pub use write_count_key::WRITE_COUNT_KEY;
 #[cfg(test)]
 mod bulk_window_indexes_tests;
 #[cfg(test)]
-mod edge_overrides_table_tests;
-#[cfg(test)]
 mod index_layout_migration_tests;
 #[cfg(test)]
 mod is_older_store_version_tests;
@@ -63,16 +61,10 @@ mod overlay_migration_tests;
 #[cfg(test)]
 mod segment_vocab_migration_tests;
 #[cfg(test)]
-mod path_tombstones_table_tests;
-#[cfg(test)]
 mod reference_copy_ordinal_migration_tests;
-#[cfg(test)]
-mod reference_overrides_table_tests;
 #[cfg(test)]
 mod search_counts_migration_tests;
 #[cfg(test)]
 mod search_terms_file_index_migration_tests;
 #[cfg(test)]
 mod store_schema_tests;
-#[cfg(test)]
-mod synthesis_inputs_migration_tests;

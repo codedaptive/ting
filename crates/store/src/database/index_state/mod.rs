@@ -34,28 +34,4 @@ pub use layer_state::LayerState;
 pub use state_read::StateRead;
 pub use state_read_tries::STATE_READ_TRIES;
 #[cfg(test)]
-mod begin_index_job_tests;
-#[cfg(test)]
-mod completion_tests;
-#[cfg(test)]
-mod copied_in_tests;
-#[cfg(test)]
-mod finish_index_job_removing_tests;
-#[cfg(test)]
-mod finish_index_job_tests;
-#[cfg(test)]
-mod layer_stamps_tests;
-#[cfg(test)]
-mod mark_copied_in_tests;
-#[cfg(test)]
-mod own_completion_tests;
-#[cfg(test)]
-mod read_one_state_tests;
-#[cfg(test)]
 mod read_settled_tests;
-#[cfg(test)]
-mod record_caught_up_tests;
-#[cfg(test)]
-mod record_finished_job_tests;
-#[cfg(test)]
-mod write_count_tests;

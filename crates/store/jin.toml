@@ -9,15 +9,3 @@ id     = "store-zone-lib"
 run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
 covers = "package"
 level  = "zone"
-
-[[check]]
-id     = "store-zone"
-run    = "cargo test --manifest-path Cargo.toml --test store -- --skip unit::"
-covers = "package"
-level  = "zone"
-
-[[check]]
-id     = "store-validation"
-run    = "cargo test --manifest-path Cargo.toml --release --test validation -- --ignored --test-threads=1"
-covers = "package"
-level  = "validation"

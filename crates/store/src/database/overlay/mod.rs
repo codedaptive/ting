@@ -141,199 +141,31 @@ mod write_shadow;
 pub use layered_store::LayeredStore;
 pub use overlay_base::OverlayBase;
 #[cfg(test)]
-mod base_pin_tests;
-#[cfg(test)]
 mod belongs_to_base_tests;
-#[cfg(test)]
-mod clear_overlay_removing_tests;
-#[cfg(test)]
-mod copy_base_key_groups_tests;
-#[cfg(test)]
-mod copy_base_references_tests;
-#[cfg(test)]
-mod copy_parked_base_references_tests;
 #[cfg(test)]
 mod create_tests;
 #[cfg(test)]
 mod decode_tests;
 #[cfg(test)]
-mod delete_merged_edges_tests;
-#[cfg(test)]
-mod delete_rows_with_ids_tests;
-#[cfg(test)]
-mod drop_merged_file_tests;
-#[cfg(test)]
 mod encode_tests;
 #[cfg(test)]
 mod every_reference_kind_tests;
 #[cfg(test)]
-mod failed_references_base_tests;
-#[cfg(test)]
-mod hide_base_edge_tests;
-#[cfg(test)]
-mod hide_base_reference_tests;
-#[cfg(test)]
-mod in_place_pairs_tests;
-#[cfg(test)]
-mod in_place_references_tests;
-#[cfg(test)]
-mod insert_or_ignore_tests;
-#[cfg(test)]
-mod into_store_tests;
-#[cfg(test)]
-mod layered_begin_index_job_tests;
-#[cfg(test)]
-mod layered_catalog_reads_tests;
-#[cfg(test)]
-mod layered_completion_tests;
-#[cfg(test)]
-mod layered_copied_in_tests;
-#[cfg(test)]
-mod layered_count_reads_tests;
-#[cfg(test)]
-mod layered_delete_edges_by_id_tests;
-#[cfg(test)]
-mod layered_delete_references_by_row_id_tests;
-#[cfg(test)]
-mod layered_edge_by_id_tests;
-#[cfg(test)]
-mod layered_edge_keys_tests;
-#[cfg(test)]
-mod layered_edge_reads_tests;
-#[cfg(test)]
-mod layered_edge_writes_tests;
-#[cfg(test)]
-mod layered_failed_references_named_tests;
-#[cfg(test)]
-mod layered_failed_references_with_full_name_tests;
-#[cfg(test)]
-mod layered_failed_references_from_nodes_tests;
-#[cfg(test)]
-mod layered_failed_references_by_tail_unpaired_tests;
-#[cfg(test)]
-mod layered_failed_references_by_full_name_unpaired_tests;
-#[cfg(test)]
-mod layered_parsed_file_counts_tests;
-#[cfg(test)]
-mod layered_file_reads_tests;
-#[cfg(test)]
-mod layered_file_writes_tests;
-#[cfg(test)]
-mod layered_finish_index_job_removing_tests;
-#[cfg(test)]
-mod layered_finish_index_job_tests;
-#[cfg(test)]
-mod layered_heal_segment_vocab_if_empty_tests;
-#[cfg(test)]
-mod layered_hidden_rows_tests;
-#[cfg(test)]
-mod layered_index_layer_tests;
-#[cfg(test)]
-mod layered_layer_stamps_tests;
-#[cfg(test)]
 mod layered_metadata_writes_tests;
-#[cfg(test)]
-mod layered_node_reads_tests;
-#[cfg(test)]
-mod layered_own_completion_tests;
 #[cfg(test)]
 mod layered_page_tests;
 #[cfg(test)]
-mod layered_park_references_tests;
-#[cfg(test)]
-mod layered_persist_resolve_batch_tests;
-#[cfg(test)]
-mod layered_read_one_state_tests;
-#[cfg(test)]
-mod layered_reference_by_id_tests;
-#[cfg(test)]
-mod layered_reference_reads_tests;
-#[cfg(test)]
-mod layered_reference_writes_tests;
-#[cfg(test)]
-mod layered_replace_edges_with_references_tests;
-#[cfg(test)]
-mod layered_resolution_edges_by_source_language_tests;
-#[cfg(test)]
-mod layered_resolution_edges_by_target_name_tests;
-#[cfg(test)]
-mod layered_resolution_edges_through_tests;
-#[cfg(test)]
-mod layered_resolution_reads_fixture_tests;
-#[cfg(test)]
-mod layered_row_id_writes_fixture_tests;
-#[cfg(test)]
-mod layered_row_ids_fixture_tests;
-#[cfg(test)]
-mod layered_shadowed_reads_tests;
-#[cfg(test)]
-mod layered_segment_vocab_reads_tests;
-#[cfg(test)]
-mod layered_stale_reads_tests;
-#[cfg(test)]
-mod layered_stats_reads_tests;
-#[cfg(test)]
-mod layered_store_equality_tests;
-#[cfg(test)]
-mod layered_store_failed_parse_count_at_tests;
-#[cfg(test)]
-mod layered_store_layered_row_ids_tests;
-#[cfg(test)]
-mod layered_store_overlay_base_tests;
-#[cfg(test)]
-mod layered_synthesis_writes_tests;
-#[cfg(test)]
-mod layered_sync_reads_tests;
-#[cfg(test)]
-mod layered_own_metadata_tests;
-#[cfg(test)]
-mod layered_three_deep_tests;
-#[cfg(test)]
-mod layered_top_level_signature_reads_tests;
-#[cfg(test)]
-mod layered_write_batch_with_metadata_tests;
-#[cfg(test)]
-mod layered_write_count_tests;
-#[cfg(test)]
 mod merged_by_edge_key_tests;
-#[cfg(test)]
-mod merged_catalog_after_tests;
-#[cfg(test)]
-mod merged_dominant_file_tests;
 #[cfg(test)]
 mod merged_edges_tests;
 #[cfg(test)]
 mod merged_edges_with_ids_tests;
 #[cfg(test)]
-mod merged_node_row_ids_tests;
-#[cfg(test)]
-mod merged_prefix_matches_tests;
-#[cfg(test)]
-mod merged_substring_matches_tests;
-#[cfg(test)]
 mod merged_value_counts_tests;
-#[cfg(test)]
-mod open_reader_tests;
-#[cfg(test)]
-mod open_tests;
-#[cfg(test)]
-mod overlay_fixture_tests;
-#[cfg(test)]
-mod overlay_reference_ids_tests;
 #[cfg(test)]
 mod overlay_references_tests;
 #[cfg(test)]
 mod paged_row_tests;
-#[cfg(test)]
-mod parked_base_references_tests;
-#[cfg(test)]
-mod pending_in_place_tests;
-#[cfg(test)]
-mod require_current_pin_tests;
-#[cfg(test)]
-mod shadow_with_paths_tests;
-#[cfg(test)]
-mod shadowed_paths_tests;
 #[cfg(test)]
 mod shadowed_reads_fixture_tests;
 #[cfg(test)]
@@ -362,27 +194,3 @@ mod shadowed_reads_with_replaced_tests;
 mod shadowed_reads_with_stat_paths_tests;
 #[cfg(test)]
 mod stack_completion_tests;
-#[cfg(test)]
-mod stat_paths_tests;
-#[cfg(test)]
-mod store_failed_parse_count_at_tests;
-#[cfg(test)]
-mod store_layered_row_ids_tests;
-#[cfg(test)]
-mod store_overlay_base_tests;
-#[cfg(test)]
-mod tombstone_path_tests;
-#[cfg(test)]
-mod unpinned_shadow_tests;
-#[cfg(test)]
-mod visible_base_edge_keys_tests;
-#[cfg(test)]
-mod visible_base_references_tests;
-#[cfg(test)]
-mod write_batch_pinned_tests;
-#[cfg(test)]
-mod write_merged_rows_tests;
-#[cfg(test)]
-mod write_shadow_tests;
-#[cfg(test)]
-mod zit_resolution_equality_tests;

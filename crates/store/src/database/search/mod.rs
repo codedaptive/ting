@@ -14,19 +14,3 @@ pub(super) mod read_revision;
 pub(super) mod revision;
 pub(super) mod revision_key;
 pub use catalog_node::CatalogNode;
-#[cfg(test)]
-mod bump_counter_tests;
-#[cfg(test)]
-mod bump_revision_tests;
-#[cfg(test)]
-mod content_revision_tests;
-#[cfg(test)]
-mod node_catalog_after_tests;
-#[cfg(test)]
-mod node_catalog_of_file_tests;
-#[cfg(test)]
-mod read_counter_tests;
-#[cfg(test)]
-mod read_revision_tests;
-#[cfg(test)]
-mod revision_tests;

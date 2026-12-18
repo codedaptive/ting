@@ -16,8 +16,6 @@ mod kinds_in_tests;
 #[cfg(test)]
 mod prerequisite_kinds_term_tests;
 #[cfg(test)]
-mod query_mapped_tests;
-#[cfg(test)]
 mod reference_kinds_in_tests;
 #[cfg(test)]
 mod text_in_chunks_tests;

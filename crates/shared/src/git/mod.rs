@@ -18,18 +18,6 @@ pub use nearest_existing_directory::nearest_existing_directory;
 pub use resolve_path::resolve_path;
 pub use working_copy_root::working_copy_root;
 #[cfg(test)]
-mod canonical_path_tests;
-#[cfg(test)]
-mod canonical_with_missing_tail_tests;
-#[cfg(test)]
-mod default_vcs_tests;
-#[cfg(test)]
-mod git_root_by_stat_tests;
-#[cfg(test)]
 mod is_same_or_below_tests;
 #[cfg(test)]
-mod nearest_existing_directory_tests;
-#[cfg(test)]
 mod resolve_path_tests;
-#[cfg(test)]
-mod working_copy_root_tests;

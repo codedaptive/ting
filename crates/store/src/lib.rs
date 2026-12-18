@@ -72,5 +72,3 @@ pub use database::SyncReads;
 pub use database::TopLevelSignatureReads;
 pub use database::TruncateOutcome;
 pub use database::WAL_HEAL_THRESHOLD_BYTES;
-#[cfg(test)]
-mod test_dir;

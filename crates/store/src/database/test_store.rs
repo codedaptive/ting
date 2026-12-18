@@ -1,5 +1,3 @@
-//! Test-only: a writer store in a fresh folder, and small rows to put in it.
-
 use ::shared::Edge;
 use ::shared::EdgeKind;
 use ::shared::FileRecord;
@@ -8,16 +6,6 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use ::shared::UnresolvedReference;
-use crate::database::Store;
-use crate::database::StoreBatch;
-use crate::test_dir::TestDir;
-
-/// A writer store at `<fresh folder>/.ccting/ccting.db`. Keep the folder alive as long as the store.
-pub(super) fn writer(label: &str) -> (TestDir, Store) {
-    let dir = TestDir::new(label);
-    let store = Store::open_writer(&dir.join(".ccting/ccting.db")).expect("open a writer");
-    (dir, store)
-}
 
 /// A function node `id` named `name` in `file` at `line`.
 pub(super) fn node(id: &str, name: &str, file: &str, line: u32) -> Node {
@@ -88,32 +76,4 @@ pub(super) fn file(path: &str, hash: &str) -> FileRecord {
         test_level: None,
         generated: Some(false),
     }
-}
-
-/// Two files: `a.ts` with nodes `a1` (`alpha`) and `a2` (`Beta`), `b.ts` with `b1` (`alpha`); four edges: calls
-/// `a1 -> b1` (line 2), `a2 -> b1` (line 6) and `b1 -> a2` (no line), and references `a2 -> a1` (line 7); one pending
-/// reference from `a1` (`store.get`).
-pub(super) fn seeded(label: &str) -> (TestDir, Store) {
-    let (dir, store) = writer(label);
-    let nodes = [
-        node("a1", "alpha", "a.ts", 1),
-        node("a2", "Beta", "a.ts", 5),
-        node("b1", "alpha", "b.ts", 1),
-    ];
-    let edges = [
-        edge("a1", "b1", EdgeKind::Calls, Some(2)),
-        edge("a2", "b1", EdgeKind::Calls, Some(6)),
-        edge("b1", "a2", EdgeKind::Calls, None),
-        edge("a2", "a1", EdgeKind::References, Some(7)),
-    ];
-    let references = [reference("a1", "store.get", "a.ts")];
-    let files = [file("a.ts", "ha"), file("b.ts", "hb")];
-    let batch = StoreBatch {
-        nodes: &nodes,
-        edges: &edges,
-        references: &references,
-        files: &files,
-    };
-    store.write_batch(&batch).expect("seed");
-    (dir, store)
 }

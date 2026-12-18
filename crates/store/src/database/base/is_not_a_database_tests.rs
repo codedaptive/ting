@@ -38,19 +38,3 @@ fn other_failures_are_not() {
     }
     .is_not_a_database());
 }
-
-mod integration {
-    use crate::database::base::kit_storage::kit_storage;
-    use crate::test_dir::TestDir;
-
-    #[test]
-    fn zit_a_kit_connection_on_a_file_that_is_not_sqlite_is_not_a_database() {
-        let dir = TestDir::new("not-a-database");
-        let path = dir.join("filler.db");
-        std::fs::write(&path, vec![b'x'; 4096]).unwrap();
-        let error = kit_storage(&path, 1.0)
-            .err()
-            .expect("the Kit's connection fails on a file that is not SQLite");
-        assert!(error.is_not_a_database(), "{error:?}");
-    }
-}

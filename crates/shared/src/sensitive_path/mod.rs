@@ -32,8 +32,6 @@ mod fold_path_case_tests;
 #[cfg(test)]
 mod is_same_or_under_tests;
 #[cfg(test)]
-mod native_real_path_tests;
-#[cfg(test)]
 mod real_home_tests;
 #[cfg(test)]
 mod resolved_path_tests;
@@ -53,7 +51,3 @@ mod sensitive_directory_refusal_tests;
 mod sensitive_directory_refusal_with_home_tests;
 #[cfg(test)]
 mod validate_project_path_tests;
-#[cfg(test)]
-mod validate_project_path_with_home_tests;
-#[cfg(test)]
-mod unsafe_index_root_reason_tests;

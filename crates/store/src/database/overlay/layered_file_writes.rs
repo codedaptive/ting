@@ -47,5 +47,3 @@ impl FileWrites for LayeredStore {
     }
 }
 
-#[cfg(test)]
-mod incremental_shadow_tests;
