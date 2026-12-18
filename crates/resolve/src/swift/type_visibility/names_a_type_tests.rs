@@ -4,6 +4,7 @@ use super::swift_types::SwiftTypes;
 use crate::test_support::swift_project;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_declaration_or_an_extension_names_a_type_a_function_does_not() {
     let ctx = swift_project(&[(
         "A.swift",

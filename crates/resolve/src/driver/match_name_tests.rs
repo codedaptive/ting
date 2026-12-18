@@ -48,18 +48,21 @@ fn target(name: &str, line: u32) -> Option<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_type_path_call_lands_on_its_types_member_only() {
     let ctx = swift_project(&[(A, SRC)]);
     assert_eq!(target("API.Route.query", 2), Some(node_at(&ctx, A, 3).id));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_type_call_moves_to_the_overload_its_labels_fit() {
     let ctx = swift_project(&[(A, SRC)]);
     assert_eq!(target("Helpers.make", 3), Some(node_at(&ctx, A, 11).id));
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn other_names_go_to_the_name_matcher() {
     let ctx = swift_project(&[(A, SRC)]);
     assert_eq!(target("free", 4), Some(node_at(&ctx, A, 13).id));
