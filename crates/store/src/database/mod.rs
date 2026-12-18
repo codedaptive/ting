@@ -27,6 +27,7 @@ mod segment_vocab;
 mod synthesis;
 mod wal;
 mod writes;
+pub(crate) use base::kit_configuration::kit_configuration;
 pub(crate) use base::kit_refused_foreign_file::kit_refused_foreign_file;
 pub(crate) use base::kit_storage::kit_storage;
 pub(crate) use base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
