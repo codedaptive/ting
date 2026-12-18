@@ -1,5 +1,3 @@
-//! `OpenProjects::open_in`.
-
 use super::open_projects_folder_key::folder_key;
 use super::{OpenProject, OpenProjects, ProjectHandle, ProjectTable};
 use ::shared::git::canonical_with_missing_tail;
@@ -10,16 +8,6 @@ use std::time::Instant;
 pub(super) const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl OpenProjects {
-    /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
-    /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
-    /// keyed by canonical root and `folder_key`: the server's own folder opens with the table's opener, another
-    /// folder with its opener for other folders (`with_opener_in`), refused when it has none. Opens run under the
-    /// table's lock, so two sessions racing on a first call never open one project twice. With an open hook
-    /// (`with_open_hook`), a root the table does not hold in the server's own folder is first told to the hook
-    /// with the lock let go, then the lock is taken again and the table read again: a session that opened the
-    /// root meanwhile is used. While `release_fenced_in` fences the root and folder, this waits for the fence to
-    /// lift before it opens or uses anything, each time it takes the lock. `Err` is the opener's message, the
-    /// refusal, or the shutdown text once `close_all` has run (also while waiting on a fence).
     pub fn open_in(
         &self,
         root: &Path,
@@ -35,23 +23,44 @@ impl OpenProjects {
                 table = self.unfenced_table(&root, key.as_deref())?;
             }
         }
-        let row = match table.rows.iter().position(|r| r.root == root && r.folder == key) {
-            Some(i) => table.rows.remove(i),
-            None => OpenProject {
-                handle: self.open_new(&root, key.as_deref())?,
-                root,
-                folder: key,
-                used_at: Instant::now(),
-                pinned: false,
-            },
+        let id = (root, key);
+        let take_handle = |table: &mut ProjectTable| {
+            let i = table.rows.iter().position(|r| r.root == id.0 && r.folder == id.1)?;
+            Some(table.rows.remove(i).handle)
         };
-        let handle = row.handle.clone();
-        // A use clears the recorded pin rather than keeping it: the row's next deadline then wakes the idle
-        // closer, which asks the check again, so a root unpinned since it was last asked still closes on time.
+        let handle = loop {
+            if let Some(handle) = take_handle(&mut table) {
+                break handle;
+            }
+            if table.opening.contains(&id) {
+                drop(self.changed.wait(table).unwrap_or_else(|e| e.into_inner()));
+                table = self.unfenced_table(&id.0, id.1.as_deref())?;
+                continue;
+            }
+            table.opening.insert(id.clone());
+            drop(table);
+            let opened = self.open_new(&id.0, id.1.as_deref());
+            table = self.table.lock().unwrap_or_else(|e| e.into_inner());
+            table.opening.remove(&id);
+            self.changed.notify_all();
+            let opened = opened?;
+            if table.closed {
+                return Err(SHUTTING_DOWN.to_string());
+            }
+            if table.fences.iter().any(|(r, k)| *r == id.0 && *k == id.1) {
+                drop(opened);
+                drop(table);
+                table = self.unfenced_table(&id.0, id.1.as_deref())?;
+                continue;
+            }
+            break take_handle(&mut table).unwrap_or(opened);
+        };
         table.rows.push(OpenProject {
+            root: id.0,
+            folder: id.1,
+            handle: handle.clone(),
             used_at: Instant::now(),
             pinned: false,
-            ..row
         });
         self.changed.notify_all();
         Ok(handle)
