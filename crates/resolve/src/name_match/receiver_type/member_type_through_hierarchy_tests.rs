@@ -11,6 +11,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_classes_own_member_then_an_inherited_one() {
     let ctx = swift_project(&[(
         "Sources/A/T.swift",

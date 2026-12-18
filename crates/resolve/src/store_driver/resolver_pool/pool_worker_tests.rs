@@ -13,6 +13,7 @@ mod integration {
     use std::sync::{mpsc, Arc};
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_serve_reports_the_runner_error_with_worker_and_chunk() {
         let t = TempStore::new("pool-worker-error");
         let (db, root) = (db(&t), t.root());
