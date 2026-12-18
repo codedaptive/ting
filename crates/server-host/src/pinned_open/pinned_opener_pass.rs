@@ -5,9 +5,6 @@ use std::sync::atomic::Ordering;
 use std::sync::PoisonError;
 
 impl PinnedOpener {
-    /// One pass: open every pinned root that has an index and is not open and held, and return when it is done.
-    /// Never fails: a root that cannot be opened is logged and the pass goes on. A call while a pass runs waits for
-    /// THAT pass and returns without running another; after `stop` it returns at once.
     pub fn pass(&self) {
         if self.stopped.load(Ordering::SeqCst) {
             return;
