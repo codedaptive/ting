@@ -3,7 +3,6 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use ::shared::PROGRAM_NAME;
 use persistence_kit::StorageError;
 
 use crate::database::layered::LayerId;
@@ -110,11 +109,6 @@ impl fmt::Display for StoreError {
                 f,
                 "index format version 0; this Ting reads version {expected} \
                  (0: no store version could be read: not a Ting index, or unreadable)"
-            ),
-            StoreError::SchemaVersion { found, expected } if 0 < *found && found < expected => write!(
-                f,
-                "index format version {found}; this Ting reads version {expected}; \
-                 run `{PROGRAM_NAME} sync` to upgrade the index"
             ),
             StoreError::SchemaVersion { found, expected } => {
                 write!(f, "index format version {found}; this Ting reads version {expected}")
