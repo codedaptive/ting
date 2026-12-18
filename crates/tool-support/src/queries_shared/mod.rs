@@ -29,6 +29,7 @@ mod hunk_shape;
 mod incoming_edge;
 pub mod is_candidate_edge;
 mod is_blast_test_path;
+mod is_type_use_edge;
 mod line_range;
 mod mark_edge;
 mod read_hunk_line;
@@ -57,6 +58,7 @@ pub use hunk_line::HunkLine;
 pub use hunk_shape::HunkShape;
 pub use incoming_edge::IncomingEdge;
 pub use is_candidate_edge::is_candidate_edge;
+pub use is_type_use_edge::is_type_use_edge;
 pub use line_range::LineRange;
 pub use mark_edge::mark_edge;
 pub use ref_exists::ref_exists;
@@ -84,6 +86,8 @@ mod change_status_as_str_tests;
 mod is_candidate_edge_tests;
 #[cfg(test)]
 mod is_blast_test_path_tests;
+#[cfg(test)]
+mod is_type_use_edge_tests;
 #[cfg(test)]
 mod read_hunk_line_tests;
 #[cfg(test)]
