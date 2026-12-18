@@ -48,10 +48,10 @@ fn a_name_with_a_lone_surrogate_keeps_every_unit() {
     assert_eq!(last, name);
 }
 
-#[cfg(unix)]
 mod integration {
     use super::{canonical_path, TempDir};
 
+    #[cfg(unix)]
     #[test]
     fn zit_parent_after_a_symlink_is_the_targets_parent() {
         let tmp = TempDir::new("canon-link-parent");
@@ -60,13 +60,26 @@ mod integration {
         std::os::unix::fs::symlink(tmp.join("a/target"), tmp.join("b/link")).unwrap();
         assert_eq!(canonical_path(&tmp.join("b/link/..")), tmp.join("a"));
     }
-}
 
-#[cfg(windows)]
-#[test]
-fn a_verbatim_input_returns_the_plain_path() {
-    let tmp = TempDir::new("canon-verbatim");
-    let plain = tmp.path.to_str().unwrap().strip_prefix(r"\\?\").unwrap();
-    let verbatim = format!(r"\\?\{plain}");
-    assert_eq!(canonical_path(verbatim.as_ref()), std::path::Path::new(plain));
+    #[cfg(unix)]
+    #[test]
+    fn zit_a_missing_path_under_a_symlinked_parent_keeps_its_text_form() {
+        let tmp = TempDir::new("canon-link-missing");
+        std::fs::create_dir_all(tmp.join("a/target")).unwrap();
+        std::fs::create_dir(tmp.join("b")).unwrap();
+        std::os::unix::fs::symlink(tmp.join("a/target"), tmp.join("b/link")).unwrap();
+        assert_eq!(
+            canonical_path(&tmp.join("b/link/missing")),
+            tmp.join("b/link/missing")
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn zit_a_verbatim_input_returns_the_plain_path() {
+        let tmp = TempDir::new("canon-verbatim");
+        let plain = tmp.path.to_str().unwrap().strip_prefix(r"\\?\").unwrap();
+        let verbatim = format!(r"\\?\{plain}");
+        assert_eq!(canonical_path(verbatim.as_ref()), std::path::Path::new(plain));
+    }
 }
