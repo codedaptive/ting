@@ -1,6 +1,6 @@
 //! `answer_changed`: Xiu's A4 answer, the accepted paths re-read into the index now.
 
-use super::{changed_json, refusal_words};
+use super::{changed_json, refusal_words, relative_in_root};
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, FreshSyncError, ToolResult};
 use ::tool_support::completeness::used_records;
@@ -15,15 +15,6 @@ const NO_BUILDER: &str = "No builder runs for this session, so Ting cannot re-re
 /// accepted: accepting promises a re-read (server spec rule 38) that this call did not do.
 const CONTENDED: &str = "Another process is writing this index; ask again.";
 
-/// Asks the lent builder to re-read the `paths` argument (repo-relative strings, passed once, as given and in order)
-/// under the project's root, and answers `{"accepted", "refused", "changed"}` (rule 38 gives the first two), each refusal's
-/// reason in plain words. When another process holds the writer lock, every named path is refused, in request order,
-/// with that reason and `changed` 0. Both JSON answers are read in one state of the index after the builder returns
-/// (`answer_json_in_one_state`, rules 53 and 54), so they end with the `indexState` that state shows and, when an
-/// accepted path still differs on disk from its record, `staleFiles`. With no handle, or a handle with no builder, it
-/// answers in plain words that nothing was accepted; a builder failure answers its message the same way; neither
-/// reads the index. Only a `paths` that is not a non-empty array of non-empty strings is an error. A root with no
-/// index never reaches here: project admission answers it.
 pub fn answer_changed(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -32,6 +23,10 @@ pub fn answer_changed(
     let Some(paths) = paths_arg(args) else {
         return error_result("paths must be a non-empty array of path strings");
     };
+    let paths: Vec<String> = paths
+        .iter()
+        .map(|path| relative_in_root(project.root(), path))
+        .collect();
     let Some(fresh_sync) = fresh_sync else {
         return ToolResult::text(NO_BUILDER);
     };
