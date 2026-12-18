@@ -40,6 +40,7 @@ impl BuilderService {
 
         let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| hold.watch.take()).collect();
         let runner_done = state.runner_done;
+        let runner_threads = std::mem::take(&mut state.runner_threads);
         drop(state);
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
         let shared = self.shared.clone();
@@ -55,6 +56,15 @@ impl BuilderService {
                 release_hold(&shared, &key, true);
             }
 
+            if runner_done {
+                for handle in runner_threads {
+                    let _ = handle.join();
+                    #[cfg(test)]
+                    {
+                        shared.lock().runners_joined += 1;
+                    }
+                }
+            }
             let joined = threads
                 .into_iter()
                 .enumerate()

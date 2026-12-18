@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::thread::JoinHandle;
 
 use super::hold::Hold;
 use super::hold_key::HoldKey;
@@ -26,6 +27,9 @@ pub(super) struct ServiceState {
     pub(super) stopping: bool,
     pub(super) stopped: bool,
     pub(super) live_runners: HashSet<Runner>,
+    pub(super) runner_threads: Vec<JoinHandle<()>>,
+    #[cfg(test)]
+    pub(super) runners_joined: usize,
     pub(super) runners_left: usize,
     pub(super) runner_done: bool,
     #[cfg(any(test, feature = "test-support"))]
@@ -61,6 +65,9 @@ impl ServiceState {
             stopping: false,
             stopped: false,
             live_runners: HashSet::new(),
+            runner_threads: Vec::new(),
+            #[cfg(test)]
+            runners_joined: 0,
             runners_left: 1,
             runner_done: false,
             #[cfg(any(test, feature = "test-support"))]

@@ -17,7 +17,23 @@ fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
     })
 }
 
+struct RunnerExit<'a> {
+    shared: &'a ServiceShared,
+    runner: &'a Runner,
+}
+
+impl Drop for RunnerExit<'_> {
+    fn drop(&mut self) {
+        let mut state = self.shared.lock();
+        state.live_runners.remove(self.runner);
+        state.runners_left -= 1;
+        state.runner_done = state.runners_left == 0;
+        self.shared.notify();
+    }
+}
+
 pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
+    let _exit = RunnerExit { shared: &shared, runner: &runner };
     let mut state = shared.lock();
     while !state.stopping {
         let bases = state.queue.bases_to_check(&runner);
@@ -53,8 +69,4 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             state = shared.lock();
         }
     }
-    state.live_runners.remove(&runner);
-    state.runners_left -= 1;
-    state.runner_done = state.runners_left == 0;
-    shared.notify();
 }

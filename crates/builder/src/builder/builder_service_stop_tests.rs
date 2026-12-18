@@ -22,6 +22,19 @@ mod integration {
     use super::*;
 
     #[test]
+    fn teardown_joins_the_runner_that_ran_a_job() {
+        let (service, recorded) = service("stop-join-runner");
+        service.shared.lock().queue.enqueue(crate::JobKind::Recover, "/join", None, &[]).unwrap();
+        service.shared.notify();
+        assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 2));
+        service.stop(LONG);
+        assert_eq!(service.await_teardown(LONG), Some(2));
+        let state = service.shared.lock();
+        assert_eq!(state.runners_joined, 1);
+        assert!(state.runner_threads.is_empty());
+    }
+
+    #[test]
     fn rit_stop_releases_every_hold_and_refuses_what_comes_after() {
         let root = indexed_repo("service-stop-repo");
         let (service, _) = service("service-stop");
