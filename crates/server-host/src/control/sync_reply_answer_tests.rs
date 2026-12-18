@@ -31,6 +31,8 @@ fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
     let rows = [
         ("routed with sync", json!({"routed": true, "result": {"filesChanged": 2, "sync": sync}}),
             Ok(WriteAnswer::Done(answer()))),
+        ("building", json!({"routed": true, "result": {"building": true}}),
+            Ok(WriteAnswer::Building(None))),
         ("queued", json!({"routed": true, "result": {"building": true, "queuePlace": 2}}),
             Ok(WriteAnswer::Building(Some(2)))),
         ("not routed", json!({"routed": false, "reason": "no builder"}), failed("no builder")),
