@@ -1,3 +1,4 @@
+// codechi:test rit
 use ::shared::NodeKind;
 use ::store::Store;
 use crate::graph::reader::GraphReader;
