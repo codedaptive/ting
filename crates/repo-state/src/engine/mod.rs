@@ -32,6 +32,7 @@ pub use changes_since_index::changes_since_index;
 pub use changes_since_index_options::ChangesSinceIndexOptions;
 pub use count_changes_since_index::count_changes_since_index;
 pub use end_freshness_measurements::end_freshness_measurements;
+pub use left_out_paths::left_out_paths;
 pub use pending_change_counts::PendingChangeCounts;
 pub use set_default_measurement_timeout::set_default_measurement_timeout;
 #[cfg(any(test, feature = "test-support"))]
