@@ -72,7 +72,7 @@ mod integration {
             } else {
                 Ok(None)
             };
-            finish_job(&mut state, &job, job_outcome);
+            finish_job(&mut state, &job, job_outcome, None);
             shared.notify();
             drop(state);
             let expected = if fails {
