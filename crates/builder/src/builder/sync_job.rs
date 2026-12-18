@@ -54,7 +54,7 @@ pub(super) fn sync_job(
             let (handle, synced) = layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?;
             match synced {
                 Some(result) => result,
-                None => sync_current(path, folder, &handle)?,
+                None => sync_current(path, folder, &handle, watch_paths(job))?,
             }
         }
         None => index_sync(shared, job, &key, &store, generation)?,
@@ -100,8 +100,8 @@ fn index_sync(
     let scan = key.folder.as_deref().map(|name| project_scan_config_in(path, name));
     let options = IndexOptions { git: Some(&vcs), scan, ..IndexOptions::default() };
     let cancel = shared.lock().cancellations.get(&job.id).cloned();
-    let synced = if job.kind == JobKind::WatchSync && !job.paths.is_empty() {
-        let changes = ChangeSet { changed: job.paths.clone(), ..ChangeSet::default() };
+    let synced = if let Some(paths) = watch_paths(job) {
+        let changes = ChangeSet { changed: paths.to_vec(), ..ChangeSet::default() };
         sync_project_with_store(path, store, &mut search, &changes, &options, &mut |_| {}, cancel.as_deref())
     } else {
         sync_base(path, store, &mut search, &vcs, &options, &mut |_| {}, cancel.as_deref())
@@ -125,10 +125,19 @@ fn held_overlay(store: &Store) -> bool {
     }
 }
 
-fn sync_current(path: &Path, folder: Option<&str>, handle: &Store) -> Result<SyncResult, WatchSyncError> {
+fn watch_paths(job: &QueuedJob) -> Option<&[String]> {
+    (job.kind == JobKind::WatchSync && !job.paths.is_empty()).then_some(job.paths.as_slice())
+}
+
+fn sync_current(
+    path: &Path,
+    folder: Option<&str>,
+    handle: &Store,
+    paths: Option<&[String]>,
+) -> Result<SyncResult, WatchSyncError> {
     let scan = folder.map(|name| project_scan_config_in(path, name));
     let options = IndexOptions { scan, ..IndexOptions::default() };
-    sync_current_overlay(handle, &default_vcs(), path, &options).map_err(|error| match error {
+    sync_current_overlay(handle, &default_vcs(), path, paths, &options).map_err(|error| match error {
         OverlayError::Store(error) => classify_store_error(&error),
         other => WatchSyncError::Failed(format!("could not sync the layer of {}: {other:?}", path.display())),
     })
