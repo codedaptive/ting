@@ -8,6 +8,7 @@ mod copy_parked_base_references;
 mod create;
 mod decode;
 mod delete_merged_edges;
+mod delete_rows_with_ids;
 mod drop_merged_file;
 mod encode;
 mod every_reference_kind;
@@ -156,6 +157,8 @@ mod create_tests;
 mod decode_tests;
 #[cfg(test)]
 mod delete_merged_edges_tests;
+#[cfg(test)]
+mod delete_rows_with_ids_tests;
 #[cfg(test)]
 mod drop_merged_file_tests;
 #[cfg(test)]
