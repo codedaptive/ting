@@ -56,7 +56,7 @@ impl Session {
             match picked {
                 CliRoot::Ready(root) => (Some(root), reads),
                 CliRoot::Building(root) => {
-                    let json = asks_for_json(&request.command, &request.args) || command.asks_for_json(&request.args);
+                    let json = asks_for_json(&request.command, &request.args) || command.asks_for_json(&request);
                     return first_build_answer(&self.engine, &request, &root, no_wait.then_some(reads), json);
                 }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
