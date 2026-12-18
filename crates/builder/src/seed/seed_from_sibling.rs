@@ -23,6 +23,16 @@ pub fn seed_from_sibling(
     source_store: Option<&Store>,
     folder: Option<&str>,
 ) -> Result<SeedResult, SeedError> {
+    seed_until_cancelled(target, source, source_store, folder, &|| Ok(()))
+}
+
+pub(crate) fn seed_until_cancelled(
+    target: &Path,
+    source: &Path,
+    source_store: Option<&Store>,
+    folder: Option<&str>,
+    check: &dyn Fn() -> Result<(), SeedError>,
+) -> Result<SeedResult, SeedError> {
     let data_folder = index_folder(folder);
     let data_folder = data_folder.as_deref();
     let source_db = database_path_in(source, data_folder);
@@ -51,7 +61,7 @@ pub fn seed_from_sibling(
         installed_search: Vec::new(),
         cleaned: false,
     };
-    let seeded = copy_and_install(&mut files, &source_db, source, source_store, folder);
+    let seeded = copy_and_install(&mut files, &source_db, source, source_store, folder, check);
     if seeded.is_ok() {
         remove_staged(&files.staged);
         return seeded;
@@ -72,12 +82,14 @@ fn copy_and_install(
     source: &Path,
     source_store: Option<&Store>,
     folder: Option<&str>,
+    check: &dyn Fn() -> Result<(), SeedError>,
 ) -> Result<SeedResult, SeedError> {
     remove_dead_staging(&files.dir);
 
     files.gitignore = write_target_gitignore(&files.dir)?;
-    let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store)?;
+    let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store, check)?;
     files.staged_search = staged_search;
+    check()?;
     let nonce = install_seed(files, folder)?;
     Ok(SeedResult { method, nonce })
 }

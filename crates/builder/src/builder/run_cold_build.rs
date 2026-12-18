@@ -53,6 +53,11 @@ where
         }
     }
     wait();
+    let cancel = shared.lock().cancellations.get(id).cloned();
+    if cancel.as_ref().is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
+        release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+        return Ok(None);
+    }
     let db_path = database_path_in(root, index_folder(folder).as_deref());
     let vcs = default_vcs();
     let options = IndexOptions {
@@ -82,7 +87,7 @@ where
         )? {
             ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
             ControlFlow::Continue(Some(result)) => Ok(result),
-            ControlFlow::Continue(None) => compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, None),
+            ControlFlow::Continue(None) => compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, cancel.as_deref()),
         };
         Ok::<_, WatchSyncError>(ControlFlow::Continue(built))
     });

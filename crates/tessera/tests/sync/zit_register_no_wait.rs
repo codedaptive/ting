@@ -421,18 +421,25 @@ fn zit_gate_no_wait_register_during_closing_hold() {
         answer_while_gated(&gate, || service.handle(BuilderRequest::Register {
             id: 5, root: f.root().into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
         }));
-        let answer = reply(&messages, 5);
+        let mut replies = [None, None];
+        while replies.contains(&None) {
+            let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
+            match value["id"].as_u64() {
+                Some(3) => replies[0] = Some(value),
+                Some(5) => replies[1] = Some(value),
+                _ => continue,
+            }
+        }
+        let [sync, answer] = replies.map(Option::unwrap);
+        assert_eq!(sync["ok"], false, "{sync}");
+        assert_eq!(sync["errorName"], "NotHeldError");
+        assert_eq!(sync["error"], format!("{} was replaced by an overlay registration", f.root()));
         assert_eq!(answer["ok"], true, "{answer}");
         let record = registered_project_of(&f.state, &f.root).unwrap();
         assert_eq!(answer["result"], serde_json::to_value(record).unwrap());
         let layer = project_layer_of(&f.state, &f.root).unwrap();
         assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
-        service.handle(BuilderRequest::LayerState { id: 6, root: f.root().into(), folder: None });
-        assert_eq!(reply(&messages, 6)["result"], serde_json::to_value(LayerState::Queued).unwrap());
-        assert!(!jobs.ended_ok("sync", f.root()));
-        std::fs::write(&gate, "go").unwrap();
     });
-    assert!(jobs.wait_ended_ok("sync", f.root()));
     assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {} ok", f.root())))));
     assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
     service.stop(LIMIT);
@@ -519,4 +526,142 @@ fn zit_gate_no_wait_status_reads_running_open_independently_of_ensure_timeout() 
             (Ok(LayerState::Running), Ok(QueuePlace::NotQueued))
         );
     });
+}
+
+fn gated_client(f: &Fixture, gate: &Path) -> TestClient {
+    let mut options = client_options(&f.state, LIMIT);
+    options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+    options.envs.push(("CCTING_BUILDER_PROCESS_TEST_JOB_GATE".into(), gate.into()));
+    TestClient::start(options)
+}
+
+fn cold_started(f: &Fixture, root: &str) -> bool {
+    builder_log(&f.state).iter().any(|line| line.ends_with(&format!(" job start cold-build {root}")))
+}
+
+fn register_over_build(f: &Fixture, client: &BuilderClient, gate: &Path, cancelled: Receiver<WatchSyncError>) {
+    let record = answer_while_gated(gate, || client.register_in(f.root(), f.base(), ProjectKind::Overlay, None)).unwrap();
+    assert_eq!(record, registered_project_of(&f.state, &f.root).unwrap());
+    assert!(matches!(cancelled.recv_timeout(LIMIT).unwrap(), WatchSyncError::NotHeld(_)));
+    assert_eq!(writer_pid(&f.root), None);
+    assert!(!::host_lock::writer::writer_pid_path(&f.root, ::host_lock::writer::REBUILD_LOCK_FILE).exists());
+    assert!(!database_path(&f.root).exists());
+}
+
+#[test]
+fn zit_register_cancels_queued_cold_build_before_base_runner_is_free() {
+    let f = Fixture::new("register-cancel-queued");
+    ::index::discard_project_index(&database_path(&f.root)).unwrap();
+    write(&f.root, "a.rs", "pub fn queued_marker() {}\n");
+    let gate = f.tree.root.join("gate");
+    let guard = gated_client(&f, &gate);
+    let client = guard.client.as_ref().unwrap();
+    std::thread::scope(|scope| {
+        let _release = ReleaseGate(gate.clone());
+        scope.spawn(|| client.index_in(f.base(), None, false).unwrap());
+        assert!(wait_until(|| cold_started(&f, f.base())));
+        let (send, cancelled) = mpsc::channel();
+        let root = f.root();
+        scope.spawn(move || send.send(client.init_in(root, None).unwrap_err()).unwrap());
+        assert!(wait_until(|| matches!(client.queue_place_in(root, None), Ok(QueuePlace::Queued { .. }))));
+        register_over_build(&f, client, &gate, cancelled);
+        assert!(!job_ended_ok(&f.state, "cold-build", f.base()));
+    });
+    assert!(wait_until(|| job_ended_ok(&f.state, "open", f.root())), "{:?}", builder_log(&f.state));
+    assert!(!cold_started(&f, f.root()));
+    assert!(!f.overlay().nodes_by_name("queued_marker").unwrap().is_empty());
+}
+
+#[test]
+fn zit_register_cancels_running_cold_build_and_hands_its_slot_to_the_fourth() {
+    let f = Fixture::new("register-cancel-running");
+    write(&f.root, "a.rs", "pub fn running_marker() {}\n");
+    let gate = f.tree.root.join("gate");
+    let guard = gated_client(&f, &gate);
+    let client = guard.client.as_ref().unwrap();
+    let others = ["second", "third", "fourth"].map(|name| {
+        let repo = f.tree.root.join(name);
+        write(&repo, "a.rs", "pub fn independent() {}\n");
+        git(&repo, &["init", "-q"]);
+        std::fs::canonicalize(repo).unwrap().to_string_lossy().into_owned()
+    });
+    std::thread::scope(|scope| {
+        let _release = ReleaseGate(gate.clone());
+        let (send, cancelled) = mpsc::channel();
+        let root = f.root();
+        scope.spawn(move || send.send(client.index_in(root, None, false).unwrap_err()).unwrap());
+        assert!(wait_until(|| cold_started(&f, root)));
+        for repo in &others[..2] {
+            scope.spawn(move || client.init_in(repo, None).unwrap());
+            assert!(wait_until(|| cold_started(&f, repo)));
+        }
+        scope.spawn(|| client.init_in(&others[2], None).unwrap());
+        assert!(wait_until(|| matches!(client.queue_place_in(&others[2], None), Ok(QueuePlace::Queued { .. }))));
+        register_over_build(&f, client, &gate, cancelled);
+        assert!(job_ended_ok(&f.state, "cold-build", root));
+        assert!(wait_until(|| cold_started(&f, &others[2])));
+        assert!(others.iter().all(|repo| !job_ended_ok(&f.state, "cold-build", repo)));
+    });
+    assert!(wait_until(|| job_ended_ok(&f.state, "open", f.root())), "{:?}", builder_log(&f.state));
+    assert!(!f.overlay().nodes_by_name("running_marker").unwrap().is_empty());
+}
+
+#[test]
+fn zit_first_register_replaces_a_remembered_build_and_starts_the_layer_without_another_call() {
+    let f = Fixture::new("register-remembered-build");
+    let gate = f.tree.root.join("gate");
+    let guard = gated_client(&f, &gate);
+    let client = guard.client.as_ref().unwrap();
+    let root = f.root();
+    std::thread::scope(|scope| {
+        let _release = ReleaseGate(gate.clone());
+        let build = scope.spawn(|| client.index_in(root, None, false));
+        assert!(wait_until(|| cold_started(&f, root)));
+        assert_eq!(client.ensure(root, None), EnsureOutcome::Building { root: root.into() });
+        let pid = client.pid().unwrap();
+        client.register_in(root, f.base(), ProjectKind::Overlay, None).unwrap();
+        assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
+            line.ends_with(&format!(" job start open {root}")))));
+        assert_eq!(client.pid(), Some(pid));
+        assert_eq!(client.layer_state_in(root, None), Ok(LayerState::Running));
+        assert!(matches!(build.join().unwrap(), Err(WatchSyncError::NotHeld(_))));
+    });
+    assert!(wait_until(|| job_ended_ok(&f.state, "open", root)));
+    assert_eq!(client.ensure(root, None), EnsureOutcome::Ready { root: root.into() });
+}
+
+#[test]
+fn zit_register_reports_the_queued_layer_not_the_cancelled_index_open() {
+    let f = Fixture::new("register-cancelled-open");
+    let (send, messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut opts = options(&f.state, send, jobs.clone());
+    opts.timing.open_wait = Duration::ZERO;
+    let gate = Arc::new(std::sync::Mutex::new(()));
+    let runner = gate.clone();
+    opts.env = Arc::new(move |name| {
+        if name == "CCTING_BUILDER_PROCESS_TEST_JOB_GATE" {
+            drop(runner.lock().unwrap());
+        }
+        None
+    });
+    let service = BuilderService::start(opts).unwrap();
+    let paused = gate.lock().unwrap();
+    let root = f.root();
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.into(), anchor_root: None, folder: None });
+    assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start open {root}")))));
+    ::index::discard_project_index(&database_path(&f.root)).unwrap();
+    service.handle(BuilderRequest::Register {
+        id: 2, root: root.into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
+    });
+    assert_eq!(reply(&messages, 2)["ok"], true);
+    service.handle(BuilderRequest::LayerState { id: 3, root: root.into(), folder: None });
+    let layer = reply(&messages, 3);
+    service.handle(BuilderRequest::QueuePlace { id: 4, root: root.into(), folder: None });
+    let place = reply(&messages, 4);
+    drop(paused);
+    assert_eq!(layer["result"]["state"], "queued");
+    assert_eq!(place["result"], serde_json::json!({"place": "queued", "jobsAhead": 0}));
+    assert!(jobs.wait_ended_ok("catch-up", root));
+    service.stop(LIMIT);
 }

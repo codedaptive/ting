@@ -3,14 +3,13 @@ use std::path::Path;
 use super::hold_key::HoldKey;
 use super::request_layer_build::request_layer_build;
 use super::service_shared::ServiceShared;
-use crate::folder::{folder_key, index_folder};
+use crate::folder::folder_key;
 use crate::registry::{
     create_private_dir, drop_marker, layer_path, register_project_over_with, registered_project_of, ProjectKind, RegisterOptions, RegisteredProject,
 };
 use crate::seed::discard_replaced_index;
 use ::host_lock::lockfile::write_exclusive_temp;
 use ::shared::git::{canonical_path, default_vcs, git_common_dir};
-use ::store::location::database_path_in;
 use ::watch_sync::WatchSyncError;
 
 pub(super) fn register_root(
@@ -29,21 +28,20 @@ pub(super) fn register_root(
         .or_else(|| git_common_dir(&root).map(|dir| dir.to_string_lossy().into_owned()));
     let opts = RegisterOptions { kind: Some(kind), base: Some(base.into()), common_dir, ..Default::default() };
     let key = HoldKey::of(&root, folder);
-    let may_drop = kind == ProjectKind::Overlay
-        && matches!(layer_path(state_dir, &key.root).try_exists(), Ok(false))
-        && (database_path_in(&root, index_folder(folder).as_deref()).is_file() || shared.lock().building.contains(&key));
+    let replacing = kind == ProjectKind::Overlay
+        && matches!(layer_path(state_dir, &key.root).try_exists(), Ok(false));
     let marker = drop_marker(state_dir, &root);
-    if may_drop {
+    if replacing {
         write_marker(&marker, folder).map_err(|e| WatchSyncError::Failed(e.to_string()))?;
     }
     let registered = register_project_over_with(state_dir, &root, &opts, &default_vcs(), &|path| {
         match kind {
             ProjectKind::Index => write_marker(&marker, folder),
-            ProjectKind::Overlay if may_drop => Ok(()),
+            ProjectKind::Overlay if replacing => Ok(()),
             ProjectKind::Overlay => discard_replaced_index(path, folder),
         }
     }).map_err(|e| {
-        if may_drop {
+        if replacing {
             if let Err(error) = std::fs::remove_file(&marker) {
                 shared.log(&format!("could not remove {}: {error}", marker.display()));
             }
@@ -53,7 +51,17 @@ pub(super) fn register_root(
     if kind == ProjectKind::Index && !marker.is_file() {
         return Ok(registered);
     }
-    let requested = request_layer_build(&mut shared.lock(), &key);
+    let mut state = shared.lock();
+    let notes = if replacing {
+        super::cancel_index_jobs::cancel_index_jobs(&mut state, &key)
+    } else {
+        Vec::new()
+    };
+    let requested = request_layer_build(&mut state, &key);
+    drop(state);
+    for note in notes {
+        shared.log(&note);
+    }
     if let Err(error) = requested {
         shared.log(&format!("could not queue the open of {}: {error}", key.root));
     }

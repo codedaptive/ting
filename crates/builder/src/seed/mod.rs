@@ -60,6 +60,7 @@ pub use retry_lock::retry_lock;
 pub use seed_cleanup::SeedCleanup;
 pub use seed_error::SeedError;
 pub use seed_from_sibling::seed_from_sibling;
+pub(crate) use seed_from_sibling::seed_until_cancelled;
 pub use seed_method::SeedMethod;
 pub use seed_nonce_key::SEED_NONCE_KEY;
 pub use seed_result::SeedResult;

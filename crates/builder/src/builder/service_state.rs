@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::sync::{atomic::AtomicBool, Arc};
 use std::thread::JoinHandle;
 
 use super::hold::Hold;
@@ -10,6 +11,7 @@ use ::index::IndexResult;
 
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
+    pub(super) cancellations: HashMap<String, Arc<AtomicBool>>,
     pub(super) holds: HashMap<HoldKey, Hold>,
     pub(super) layer_failures: HashMap<HoldKey, String>,
     pub(super) layer_builds_owed: HashSet<HoldKey>,
@@ -52,6 +54,7 @@ impl ServiceState {
             .collect();
         ServiceState {
             queue,
+            cancellations: HashMap::new(),
             holds: HashMap::new(),
             layer_failures: HashMap::new(),
             layer_builds_owed: HashSet::new(),
@@ -81,6 +84,10 @@ impl ServiceState {
             #[cfg(any(test, feature = "test-support"))]
             teardown_done: false,
         }
+    }
+
+    pub(super) fn cancelled(&self, id: &str) -> bool {
+        self.cancellations.get(id).is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire))
     }
 
     pub(super) fn hold_mut(&mut self, key: &HoldKey, generation: u64) -> Option<&mut Hold> {

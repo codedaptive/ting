@@ -16,11 +16,12 @@ pub(super) fn fenced_snapshot(
     source_db: &Path,
     staged: &Path,
     source_store: Option<&Store>,
+    check: &dyn Fn() -> Result<(), SeedError>,
 ) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
     if let Some(store) = source_store {
 
         let _ = store.truncate_wal();
-        return checked_copy(source_db, staged);
+        return checked_copy(source_db, staged, check);
     }
     if !take_writer_lock(source, folder)? {
         return Err(SeedError::SourceBusy(format!(
@@ -28,15 +29,15 @@ pub(super) fn fenced_snapshot(
             source.display()
         )));
     }
-    let copied = checkpoint_and_copy(source_db, staged);
+    let copied = checkpoint_and_copy(source_db, staged, check);
     release_writer_lock_in(source, folder, WRITER_LOCK_FILE);
     copied
 }
 
-fn checkpoint_and_copy(source_db: &Path, staged: &Path) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
+fn checkpoint_and_copy(source_db: &Path, staged: &Path, check: &dyn Fn() -> Result<(), SeedError>) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
     let store = open_checkpoint_writer(source_db)?;
     let _ = store.truncate_wal();
-    checked_copy(source_db, staged)
+    checked_copy(source_db, staged, check)
 }
 
 #[cfg(not(test))]
@@ -49,10 +50,12 @@ fn open_checkpoint_writer(source_db: &Path) -> Result<Store, store::StoreError> 
     Store::open_writer_with_busy_timeout(source_db, std::time::Duration::from_millis(100))
 }
 
-fn checked_copy(source_db: &Path, staged: &Path) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
+fn checked_copy(source_db: &Path, staged: &Path, check: &dyn Fn() -> Result<(), SeedError>) -> Result<(SeedMethod, Vec<(PathBuf, String)>), SeedError> {
     let before = wal_len(source_db);
+    check()?;
     let method = clone_or_copy(source_db, staged)?;
     wal_verdict(before, wal_len(source_db))?;
+    check()?;
     Ok((method, stage_search_sidecar(source_db, staged)))
 }
 

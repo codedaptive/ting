@@ -12,7 +12,7 @@ fn a_stop_ends_the_wait_at_once() {
     let (shared, _) = idle_shared("cold-build-delay-stopping");
     shared.lock().stopping = true;
     // A stopping service never parks on an hour-long knob, and the wait says the stop ended it.
-    let stopped = wait_cold_build_delay(&shared, Duration::from_secs(3600), || {
+    let stopped = wait_cold_build_delay(&shared, "job", Duration::from_secs(3600), || {
         panic!("parked although the service is stopping")
     });
     assert!(stopped);
@@ -28,7 +28,7 @@ mod integration {
     fn the_wait_lasts_at_least_its_delay() {
         let (shared, _) = idle_shared("cold-build-delay-lasts");
         let started = Instant::now();
-        let stopped = wait_cold_build_delay(&shared, Duration::from_millis(20), || {});
+        let stopped = wait_cold_build_delay(&shared, "job", Duration::from_millis(20), || {});
         // Proves the wait does not return early when nothing stops it; a lower bound only, so load cannot fail it.
         assert!(started.elapsed() >= Duration::from_millis(20), "{:?}", started.elapsed());
         assert!(!stopped, "the delay ran out, so no stop ended the wait");
@@ -42,7 +42,7 @@ mod integration {
         let waiter = {
             let shared = Arc::clone(&shared);
             thread::spawn(move || {
-                let stopped = wait_cold_build_delay(&shared, Duration::from_secs(3600), || {
+                let stopped = wait_cold_build_delay(&shared, "job", Duration::from_secs(3600), || {
                     let _ = parked_tx.send(());
                 });
                 done_tx.send(stopped).unwrap();

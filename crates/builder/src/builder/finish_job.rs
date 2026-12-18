@@ -8,6 +8,13 @@ use crate::QueuedJob;
 
 pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: JobOutcome) -> Vec<String> {
     let mut notes = Vec::new();
+    if state.cancellations.remove(&job.id).is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
+        if let Err(error) = state.queue.complete(&job.id) {
+            notes.push(format!("builder queue: {error}"));
+        }
+        super::cancel_index_jobs::settle(state, job);
+        return notes;
+    }
     let retry = match &outcome {
         Ok(_) => {
             if let Err(e) = state.queue.complete(&job.id) {

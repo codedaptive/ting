@@ -36,7 +36,10 @@ pub(super) fn await_init_under_way(
             if !state.waiters.contains_key(&id) {
                 state.builds.remove(&id);
             }
-            outcome.err().map(|e| e.message().to_string())
+            match outcome {
+                Err(error @ WatchSyncError::NotHeld(_)) => return Err(error),
+                other => other.err().map(|e| e.message().to_string()),
+            }
         }
         UnderWayEnd::NothingQueued => None,
         UnderWayEnd::Stopping => {

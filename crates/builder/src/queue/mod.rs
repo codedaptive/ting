@@ -17,6 +17,9 @@ mod builder_lease_ttl;
 mod builder_queue;
 mod builder_queue_clean_up;
 mod builder_queue_close;
+mod builder_queue_cancel_waiting;
+#[cfg(test)]
+mod builder_queue_cancel_waiting_tests;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
 mod builder_queue_enqueue_with_also_roots;

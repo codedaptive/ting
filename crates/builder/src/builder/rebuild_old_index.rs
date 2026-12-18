@@ -39,7 +39,11 @@ pub(super) fn rebuild_old_index(
     };
     if hand_over {
         let key = HoldKey::of(root, folder);
-        return enqueue_cold_build(&mut shared.lock(), &key, false).map(ControlFlow::Break);
+        let mut state = shared.lock();
+        if state.cancelled(id) {
+            return Err(WatchSyncError::NotHeld(format!("{} was replaced by an overlay registration", key.root)));
+        }
+        return enqueue_cold_build(&mut state, &key, false).map(ControlFlow::Break);
     }
     let (_store, sync) = layer_catch_up(shared, root, folder, &layer, false)?;
     let Some(mut sync) = sync else {

@@ -36,7 +36,7 @@ pub(super) fn cold_build_job(
         HoldKey { root: root.to_string(), folder: folder.map(str::to_owned) },
         |name| (shared.options.env)(name),
         |delay| {
-            wait_cold_build_delay(shared, delay, || {});
+            wait_cold_build_delay(shared, id, delay, || {});
         },
         build_project_index,
         &|path, folder| nearest_source(path, folder),
@@ -93,7 +93,12 @@ where
                 compose,
             )
         });
-    let result = finish_build(&mut shared.lock(), id, key, explicit, outcome);
+    let mut state = shared.lock();
+    if state.cancelled(id) {
+        return Ok(());
+    }
+    let result = finish_build(&mut state, id, key, explicit, outcome);
+    drop(state);
     shared.notify();
     result
 }
@@ -159,6 +164,9 @@ fn start_without_build(
         release_writer_lock_in(path, folder, WRITER_LOCK_FILE);
     }
     let seeded = seed_now(shared, &seed);
+    if shared.lock().cancelled(id) {
+        return Ok(None);
+    }
     let retaken = if explicit { super::take_writer_in::take_writer_in(path, folder, "init") } else { Ok(()) };
     match (seeded, retaken) {
         (Ok(()), Ok(())) => Ok(Some(JobStart::Seeded)),
@@ -173,6 +181,9 @@ fn start_without_build(
                 e.message()
             ));
             let mut state = shared.lock();
+            if state.cancelled(id) {
+                return Ok(None);
+            }
             let next = enqueue_cold_build(&mut state, key, plain)?;
             state.seed_fallbacks.insert(next.clone());
             Ok(Some(JobStart::Handed(next)))

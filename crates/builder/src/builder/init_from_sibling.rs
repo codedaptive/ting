@@ -36,6 +36,9 @@ pub(super) fn init_from_sibling(shared: &ServiceShared, root: &Path, key: &HoldK
     send_places_after_unlock(shared, state, due);
     let (mut state, outcome) = await_registered_job(shared, shared.lock(), &id, None, &|_| None);
     detach_progress_request(&mut state, &id, request);
+    if let Err(error @ WatchSyncError::NotHeld(_)) = outcome {
+        return SiblingInit::Answered(Err(error));
+    }
     if outcome.is_err() {
         return if state.stopping {
             SiblingInit::Answered(Err(WatchSyncError::Failed("the index builder is stopping".into())))

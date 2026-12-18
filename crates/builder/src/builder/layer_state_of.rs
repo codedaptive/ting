@@ -25,7 +25,7 @@ pub(super) fn layer_state_of(
         let opens_layer = |job: &QueuedJob| {
             job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
         };
-        if queue.running.iter().any(opens_layer) {
+        if queue.running.iter().any(|job| opens_layer(job) && !state.cancelled(&job.id)) {
             return Ok(LayerState::Running);
         }
         if let Some(message) = state.layer_failures.get(&key) {

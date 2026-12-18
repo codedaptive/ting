@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use super::catch_job_panic::catch_job_panic;
@@ -53,12 +54,16 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             state = wait_for_jobs(&shared, state);
             continue;
         };
+        let cancel = Arc::new(AtomicBool::new(false));
+        state.cancellations.insert(job.id.clone(), cancel.clone());
         drop(state);
         push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
-        job_gate_wait(&shared);
-        let outcome = catch_job_panic(&job, || run_job(&shared, &job));
-        let error = outcome.as_ref().err().map(|e| e.message().to_string());
+        job_gate_wait(&shared, &cancel);
+        let outcome = catch_job_panic(&job, || {
+            if cancel.load(Ordering::Acquire) { Ok(None) } else { run_job(&shared, &job) }
+        });
+        let error = outcome.as_ref().err().filter(|_| !cancel.load(Ordering::Acquire)).map(|e| e.message().to_string());
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
         state = shared.lock();
         let notes = finish_job(&mut state, &job, outcome);

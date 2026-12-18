@@ -155,6 +155,9 @@ mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
+mod cancel_index_jobs;
+#[cfg(test)]
+mod cancel_index_jobs_tests;
 mod request_layer_build;
 #[cfg(test)]
 mod request_layer_build_tests;
@@ -372,8 +375,6 @@ mod pending_push_tests;
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
-#[cfg(test)]
-mod zit_poll_tick;
 #[cfg(test)]
 mod progress_thinning_keep_tests;
 #[cfg(test)]

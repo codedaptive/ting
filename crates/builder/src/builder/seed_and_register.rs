@@ -27,7 +27,11 @@ where
     let target = Path::new(&job.root);
     let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
     let store = source_store(shared, &HoldKey::of(Path::new(source), job.folder.as_deref()));
-    let seeded = seed(Path::new(source), target, store.as_deref()).map_err(|e| match e {
+    let seeded = seed(Path::new(source), target, store.as_deref());
+    if shared.lock().cancelled(&job.id) {
+        return Ok(());
+    }
+    let seeded = seeded.map_err(|e| match e {
         SeedError::TargetTaken(_) => WatchSyncError::Failed(e.to_string()),
         e => failed_from(e.to_string()),
     })?;
