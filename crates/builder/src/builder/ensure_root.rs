@@ -4,12 +4,14 @@ use std::path::{Path, PathBuf};
 use super::cold_build_root::cold_build_root;
 use super::hold_indexed::hold_indexed;
 use super::hold_key::HoldKey;
+use super::request_layer_build::request_layer_build;
 use super::root_key::root_key;
 use super::seed_or_build::seed_or_build;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
-use crate::registry::project_layer_of;
+use crate::registry::{project_layer_of, ProjectKind};
+use crate::JobKind;
 use crate::seed::is_abandoned_index;
 use ::repo_state::git_worktree_root;
 use ::shared::git::{canonical_path, default_vcs};
@@ -31,6 +33,9 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
         .to_path_buf();
     let indexed = has_index(&root).then(|| root.clone());
     let key = HoldKey::of(&root, folder);
+    if retry_failed_layer(shared, &root, &key) {
+        return EnsureOutcome::Building { root: key.root };
+    }
     let folder = key.folder.clone();
     let folder = folder.as_deref();
     if indexed.is_some() && ::store::Store::needs_rebuild(&database_path_in(&root, data_folder.as_deref())) {
@@ -47,18 +52,45 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
         return EnsureOutcome::Building { root: key.root };
     }
     if indexed.is_none() {
-        if sensitive_root(shared, &root) {
-            return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
-        }
-        if is_rebuild_in_progress_in(&root, folder) {
-            return EnsureOutcome::Building { root: key.root };
-        }
-        return seed_or_cold_build(shared, &root, key, false);
+        return ensure_unindexed(shared, &root, key);
     }
     if abandoned(&root) {
         return ensure_abandoned(shared, &path, &root, key);
     }
     hold_indexed(shared, &root, key)
+}
+
+fn retry_failed_layer(shared: &ServiceShared, root: &Path, key: &HoldKey) -> bool {
+    if !shared.lock().layer_failures.contains_key(key)
+        || !project_layer_of(&shared.options.state_dir, root).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
+    {
+        return false;
+    }
+    let mut state = shared.lock();
+    if !state.layer_failures.contains_key(key) {
+        return false;
+    }
+    if state.queue.find_queued(|job| {
+        job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
+    }).is_none() {
+        let requested = request_layer_build(&mut state, key);
+        drop(state);
+        shared.notify();
+        if let Err(error) = requested {
+            shared.log(&format!("could not queue the open of {}: {error}", key.root));
+        }
+    }
+    true
+}
+
+fn ensure_unindexed(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {
+    if sensitive_root(shared, root) {
+        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
+    }
+    if is_rebuild_in_progress_in(root, key.folder.as_deref()) {
+        return EnsureOutcome::Building { root: key.root };
+    }
+    seed_or_cold_build(shared, root, key, false)
 }
 
 fn ensure_abandoned(shared: &ServiceShared, path: &Path, root: &Path, key: HoldKey) -> EnsureOutcome {
@@ -74,6 +106,14 @@ fn sensitive_root(shared: &ServiceShared, root: &Path) -> bool {
 }
 
 fn seed_or_cold_build(shared: &ServiceShared, root: &Path, key: HoldKey, replace_abandoned: bool) -> EnsureOutcome {
-    seed_or_build(shared, root, key.folder.as_deref(), replace_abandoned)
-        .unwrap_or_else(|| cold_build_root(shared, root, key, replace_abandoned, false))
+    let folder = key.folder.as_deref();
+    if let Some(outcome) = seed_or_build(shared, root, folder, replace_abandoned) {
+        return outcome;
+    }
+    if shared.lock().failed_builds.contains(&key)
+        && database_path_in(root, index_folder(folder).as_deref()).parent().is_some_and(Path::is_dir)
+    {
+        return hold_indexed(shared, root, key);
+    }
+    cold_build_root(shared, root, key, replace_abandoned, false)
 }

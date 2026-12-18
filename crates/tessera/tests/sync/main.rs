@@ -134,3 +134,4 @@ mod zit_fallback_only_not_indexed;
 mod zit_overlay_status;
 mod zit_register_no_wait;
 mod zit_sparse_pending_count;
+mod zit_layer_retry_and_failed_base;

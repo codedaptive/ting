@@ -8,7 +8,7 @@ impl BuilderClient {
         client_rpc(
             &self.shared,
             |id| BuilderRequest::QueuePlace { id, root: root.to_string(), folder: folder.map(str::to_string) },
-            Some(self.shared.options.timings.ensure_timeout),
+            Some(super::client_rpc::SNAPSHOT_TIMEOUT),
         )?
         .and_then(|result| serde_json::from_value(result).ok())
         .ok_or_else(|| WatchSyncError::Failed("the index builder's queue place reply is not a queue place".into()))
