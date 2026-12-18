@@ -46,6 +46,7 @@ mod layered_file_writes;
 mod layered_finish_index_job;
 mod layered_finish_index_job_removing;
 mod layered_heal_segment_vocab_if_empty;
+mod layered_held_paths;
 mod layered_hidden_rows;
 mod layered_index_layer;
 mod layered_layer_stamps;
