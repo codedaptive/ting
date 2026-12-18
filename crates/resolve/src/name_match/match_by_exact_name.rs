@@ -7,6 +7,7 @@ use crate::js::is_js_super_call_site;
 use super::exact_name_confidence::exact_name_confidence;
 use super::exact_name_filters::{exact_name_filter, objc_declared_type_pool};
 use super::exact_name_filters::{is_cross_file_reachable, is_sealed_module};
+use super::exact_name_filters::is_python_import_alias;
 use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
 use super::method_call::rust_std_method_name;
@@ -116,6 +117,9 @@ pub fn match_by_exact_name(
     exact: &ExactNameMemo,
     go: &crate::driver::go::GoMemo,
 ) -> Option<ResolvedRef> {
+    if is_python_import_alias(r, ctx, exact) {
+        return None;
+    }
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
     let rust_bare = r.language == Language::Rust
