@@ -50,7 +50,7 @@ pub(super) fn sync_job(
         Some(_) if drop_marker(&shared.options.state_dir, path).exists() => {
             return Err(WatchSyncError::NotHeld(format!("{} is being replaced by an overlay", job.root)));
         }
-        Some(layer) => layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?
+        Some(layer) => layer_catch_up(shared, path, folder, &layer, true)?
             .1
             .unwrap_or_else(nothing_synced),
         None => index_sync(shared, job, &key, &store, generation)?,
