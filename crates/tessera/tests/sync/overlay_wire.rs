@@ -15,7 +15,7 @@ use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::{LayeredStore, Store, StoreBatch};
 
-use crate::builder_process_support::{client_options, BUILDER_NO_WATCH};
+use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH};
 use crate::builder_service_support::in_process;
 use crate::support::{git, snapshot, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
@@ -296,10 +296,11 @@ fn zit_writer_open_finishes_a_stopped_overlay_build() {
     let (fresh, result) = build_overlay(fresh, f.base.content_revision().unwrap(), &vcs, &f.worktree,
         &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.success);
-    let (mut wire, _, serving) = in_process(&f.state);
+    let (wire, _, serving) = in_process(&f.state);
     let root = f.worktree.to_str().unwrap();
-    let reply = wire.request("ensure", serde_json::json!({"projectPath": root}));
-    assert_eq!(reply["result"]["kind"], "ready", "{reply}");
+    let wire = std::cell::RefCell::new(wire);
+    assert!(wait_for(|| wire.borrow_mut().request("ensure", serde_json::json!({"projectPath": root}))["result"]["kind"] == "ready"), "spec 70: layer did not become ready");
+    let mut wire = wire.into_inner();
     let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
     assert!(layer.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
     assert_eq!(files(&layer), files(&fresh));
@@ -317,9 +318,8 @@ fn zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current() {
     let guard = TestClient::start(opts);
     let client = guard.client.as_ref().unwrap();
     let root = f.worktree.to_str().unwrap();
-    assert_eq!(client.ensure(root, None), EnsureOutcome::Ready { root: root.into() });
+    assert!(wait_for(|| client.ensure(root, None) == EnsureOutcome::Ready { root: root.into() }), "spec 70: layer did not become ready");
     client.caught_up(root);
-    // Stage a stopped build after the hold, so the reader must actually ask the running builder.
     let layer = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
     layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1_000).unwrap();
     drop(layer);
