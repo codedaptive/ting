@@ -1,4 +1,3 @@
-
 use super::parse_status_args::parse_status_args;
 use super::render_layer_build::render_layer_build;
 use super::render_pending_index::render_pending_index;
@@ -16,21 +15,17 @@ use ::extract_base::EXTRACTION_VERSION;
 use ::host_lock::writer::{is_rebuild_in_progress_at_path, read_index_identity_at_database, REBUILD_LOCK_FILE};
 use ::index::read_index_build_facts;
 use ::repo_state::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::tool_support::completeness::{unsettled_json, unsettled_text};
 use ::tool_support::project::{stat_index, with_indexed_project, IndexedProject};
-use std::sync::Arc;
 use std::io::{self, Write};
 use std::path::Path;
 
 #[derive(Default)]
-pub struct StatusCliCommand {
-    pub(super) hold: Option<Arc<dyn Fn(&str) + Send + Sync>>,
-}
+pub struct StatusCliCommand;
 
 impl CliCommand for StatusCliCommand {
     fn answers_without_builder(&self) -> bool {
@@ -39,7 +34,7 @@ impl CliCommand for StatusCliCommand {
 
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let exit_code = answer_status(self, call, &mut out, &mut err);
+        let exit_code = answer_status(call, &mut out, &mut err);
         CliCommandAnswer {
             stdout: String::from_utf8_lossy(&out).into_owned(),
             stderr: String::from_utf8_lossy(&err).into_owned(),
@@ -48,7 +43,7 @@ impl CliCommand for StatusCliCommand {
     }
 }
 
-fn answer_status(command: &StatusCliCommand, call: &CliCommandCall<'_>, out: &mut Vec<u8>, err: &mut dyn Write) -> i32 {
+fn answer_status(call: &CliCommandCall<'_>, out: &mut Vec<u8>, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let g = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
         Ok(choice) => choice.glyphs(),
@@ -61,13 +56,13 @@ fn answer_status(command: &StatusCliCommand, call: &CliCommandCall<'_>, out: &mu
             return 1;
         }
     };
-    match report(command, call, args.json, &g, out) {
+    match report(call, args.json, &g, out) {
         Ok(()) => 0,
         Err(message) => failed(&g, err, &message),
     }
 }
 
-fn report(command: &StatusCliCommand, call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) -> Result<(), String> {
+fn report(call: &CliCommandCall<'_>, json: bool, g: &Glyphs, out: &mut Vec<u8>) -> Result<(), String> {
     let root = &call.index_root;
     let folder = call.request.folder.as_deref();
     let place = call.queue_place.as_ref();
@@ -90,7 +85,7 @@ fn report(command: &StatusCliCommand, call: &CliCommandCall<'_>, json: bool, g: 
     let mut read = with_indexed_project(handle.as_ref(), |project| read_facts(project, root, folder, mismatch))
         .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))??;
     if let StateRead::Read { value, .. } = &mut read {
-        read_deferred_parts(command, call, handle, value)?;
+        read_deferred_parts(call, handle, value)?;
     }
     let syncing = call.layer_state.is_none() && matches!(place, Some(QueuePlace::Queued { .. } | QueuePlace::Running));
     write_answer(read, syncing, json, g, out).map_err(|e| e.to_string())?;

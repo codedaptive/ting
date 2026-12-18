@@ -1,5 +1,7 @@
+mod collect_deferred_parts;
+#[cfg(test)]
+mod collect_deferred_parts_tests;
 mod read_deferred_parts;
-mod status_cli_command_holding;
 mod status_part;
 mod with_build_facts;
 mod status_args;

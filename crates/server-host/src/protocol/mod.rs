@@ -9,6 +9,9 @@ mod log_call_step_tests;
 mod builder_write_answer;
 mod building_queue_place;
 mod cli_root;
+mod collect_builder_reads;
+#[cfg(test)]
+mod collect_builder_reads_tests;
 mod first_build_result;
 #[cfg(test)]
 mod first_build_result_tests;

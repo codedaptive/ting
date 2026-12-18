@@ -1,3 +1,4 @@
+use super::collect_builder_reads::collect_builder_reads;
 use crate::builder::ProjectBuilder;
 use server_core::deadline::{spawn_read, Deadline};
 use server_core::protocol::{LayerState, QueuePlace};
@@ -22,14 +23,5 @@ pub(super) fn status_builder_reads(
         spawn_read(move || builder.layer_state_in(&root, key.as_deref()))
     };
     let queue = spawn_read(move || builder.queue_place_in(&root, key.as_deref()));
-    let mut missing = Vec::new();
-    let layer = deadline.wait_for(&layer).unwrap_or_else(|| {
-        missing.push("layerBuild");
-        None
-    });
-    let queue = deadline.wait_for(&queue).unwrap_or_else(|| {
-        missing.push("indexSync");
-        None
-    });
-    (layer, queue, missing)
+    collect_builder_reads(deadline, layer, queue)
 }
