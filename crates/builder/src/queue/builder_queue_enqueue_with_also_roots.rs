@@ -33,7 +33,6 @@ impl BuilderQueue {
                 .collect(),
             attempt: 0,
             not_before_ms: 0,
-            size: crate::BuildSize::Large,
         })
     }
 }

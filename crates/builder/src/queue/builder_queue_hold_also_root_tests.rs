@@ -1,6 +1,6 @@
 // codechi:test zit
 use super::queue_test_support::open_queue;
-use super::{JobKind, Runner};
+use super::JobKind;
 
 #[test]
 fn hold_also_root_fences_only_the_running_jobs_folder() {
@@ -13,10 +13,10 @@ fn hold_also_root_fences_only_the_running_jobs_folder() {
         let (dir, _, mut queue) = open_queue(case);
         let source = ::shared::git::canonical_path(&dir).to_string_lossy().into_owned();
         let id = queue.enqueue(JobKind::ColdBuild, "/target", None, &[]).unwrap();
-        assert_eq!(queue.lease(Runner::Main).unwrap().id, id);
+        assert_eq!(queue.lease_next().unwrap().id, id);
         queue.enqueue(JobKind::Sync, &source, folder, &[]).unwrap();
         if matches!(case, "running" | "other-folder") {
-            queue.lease(Runner::Second).unwrap();
+            queue.lease_next().unwrap();
         }
         let owner = if case == "unknown" { "unknown" } else { &id };
         assert_eq!(queue.hold_also_root(owner, &dir.join(".").to_string_lossy()), expected, "{case}");
@@ -27,7 +27,7 @@ fn hold_also_root_fences_only_the_running_jobs_folder() {
             assert!(queue.running[0].also_roots.is_empty(), "{case}");
         }
         if matches!(case, "waiting" | "unknown") {
-            assert_eq!(queue.lease(Runner::Second).is_none(), case == "waiting", "{case}");
+            assert_eq!(queue.lease_next().is_none(), case == "waiting", "{case}");
         }
     }
 }

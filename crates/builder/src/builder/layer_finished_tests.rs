@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::builder_test_support::{indexed_repo, repo};
     use super::super::layer_finished::layer_finished;

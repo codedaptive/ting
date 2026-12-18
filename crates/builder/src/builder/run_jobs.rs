@@ -1,32 +1,62 @@
 use std::sync::Arc;
-use std::time::Duration;
 
 use super::catch_job_panic::catch_job_panic;
 use super::finish_job::finish_job;
 use super::push_queue_places::push_queue_places;
 use super::run_job::run_job;
 use super::service_shared::ServiceShared;
+use super::job_gate_wait::job_gate_wait;
+use super::service_state::ServiceState;
+use super::wait_for_jobs::wait_for_jobs;
 use super::JobEvent;
 use crate::Runner;
 
-const IDLE_RECHECK: Duration = Duration::from_secs(1);
+fn still_needed(state: &ServiceState, runner: &Runner) -> bool {
+    state.queue.has_runner(runner) || state.holds.iter().any(|(key, hold)| {
+        !hold.closed && state.queue.repo_of(&key.root) == Some(runner.repo.as_str())
+    })
+}
+
+struct RunnerExit<'a> {
+    shared: &'a ServiceShared,
+    runner: &'a Runner,
+}
+
+impl Drop for RunnerExit<'_> {
+    fn drop(&mut self) {
+        let mut state = self.shared.lock();
+        state.live_runners.remove(self.runner);
+        state.runners_left -= 1;
+        state.runner_done = state.runners_left == 0;
+        self.shared.notify();
+    }
+}
 
 pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
+    let _exit = RunnerExit { shared: &shared, runner: &runner };
     let mut state = shared.lock();
     while !state.stopping {
-        let Some(job) = state.queue.lease(runner) else {
-            let now = shared.options.clock.now_ms();
-            let wait = state
-                .queue
-                .ready_at()
-                .filter(|&at| at > now)
-                .map_or(IDLE_RECHECK, |at| Duration::from_millis(at - now));
-            state = shared.wait(state, wait);
+        let bases = state.queue.bases_to_check(&runner);
+        let mut blocked = bases.clone();
+        if !bases.is_empty() {
+            drop(state);
+            blocked.retain(crate::queue::base_unfinished);
+            state = shared.lock();
+            if state.stopping || state.queue.bases_to_check(&runner) != bases {
+                continue;
+            }
+        }
+        let Some(job) = state.queue.lease_checked(&runner, &blocked) else {
+            if !still_needed(&state, &runner) {
+                break;
+            }
+            state = wait_for_jobs(&shared, state);
             continue;
         };
         drop(state);
         push_queue_places(&shared);
         shared.job_line(&JobEvent::Start { kind: job.kind, root: job.root.clone() });
+        job_gate_wait(&shared);
         let outcome = catch_job_panic(&job, || run_job(&shared, &job));
         let error = outcome.as_ref().err().map(|e| e.message().to_string());
         shared.job_line(&JobEvent::End { kind: job.kind, root: job.root.clone(), error });
@@ -39,7 +69,4 @@ pub(super) fn run_jobs(shared: Arc<ServiceShared>, runner: Runner) {
             state = shared.lock();
         }
     }
-    state.runners_left -= 1;
-    state.runner_done = state.runners_left == 0;
-    shared.notify();
 }

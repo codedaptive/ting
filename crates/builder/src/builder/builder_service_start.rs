@@ -1,13 +1,12 @@
 use std::sync::{Arc, Mutex};
 
 use super::poll_holds::poll_holds;
+use super::dispatch_runners::dispatch_runners;
 use super::queue_layer_builds_at_start::queue_layer_builds_at_start;
-use super::run_jobs::run_jobs;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{BuilderService, BuilderServiceOptions};
-use crate::{BuilderQueue, Runner};
-use crate::BuilderQueueError;
+use crate::{BuilderQueue, BuilderQueueError};
 
 impl BuilderService {
 
@@ -23,9 +22,8 @@ impl BuilderService {
         };
         let mut threads = Vec::new();
         type Worker = fn(Arc<ServiceShared>);
-        let workers: [(&str, Worker); 4] = [
-            ("tessera-builder-jobs", |shared| run_jobs(shared, Runner::Main)),
-            ("tessera-builder-sync", |shared| run_jobs(shared, Runner::Second)),
+        let workers: [(&str, Worker); 3] = [
+            ("tessera-builder-jobs", dispatch_runners),
             ("tessera-builder-poll", poll_holds),
             ("tessera-builder-layers", |shared| queue_layer_builds_at_start(&shared)),
         ];

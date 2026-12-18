@@ -1,18 +1,16 @@
 // codechi:test zit
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
-use ::builder::{BuilderRequest, BuilderService, EnsureOutcome, InitAnswer, JobKind, QueuePlace};
-use ::builder_process::BuildEvent;
+use ::builder::{BuilderRequest, BuilderService, InitAnswer, JobKind};
 use ::store::location::{database_path, index_dir, GITIGNORE_CONTENT};
 use ::store::{IndexCompletion, Store};
 use serde_json::json;
 
-use crate::builder_process_support::{client_options, LIMIT};
+use crate::builder_process_support::LIMIT;
 use crate::builder_service_support::{in_process, in_process_with, options as service_options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
-use crate::test_client::TestClient;
 
 fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
     let tree = temp_tree(name);
@@ -114,35 +112,50 @@ fn zit_index_remains_a_full_build_with_finished_sibling() {
 
 #[test]
 fn zit_queued_init_reports_place_before_answer() {
-    let tree = temp_tree("init-queued-place");
-    let first = tree.root.join("first");
-    let waiting = tree.root.join("waiting");
-    let idle = tree.root.join("idle");
-    write(&first, "file.rs", "pub fn first() {}\n");
-    write(&waiting, "file.rs", "pub fn waiting() {}\n");
-    write(&idle, "file.rs", "pub fn idle() {}\n");
-    let mut options = client_options(&tree.root.join("state"), LIMIT);
-    options.envs.push(("CCTING_BUILDER_COLD_BUILD_DELAY_MS".into(), "5000".into()));
-    let guard = TestClient::start(options);
-    let client = guard.client.as_ref().unwrap();
-    let first = first.to_str().unwrap();
-    let waiting = waiting.to_str().unwrap();
-    assert_eq!(client.queue_place_in(idle.to_str().unwrap(), None).unwrap(), QueuePlace::NotQueued);
-    assert_eq!(client.ensure(first, None), EnsureOutcome::Building { root: first.to_string() });
-    let deadline = Instant::now() + Duration::from_secs(60);
-    while client.queue_place_in(first, None).unwrap() != QueuePlace::Running {
-        assert!(Instant::now() < deadline, "first build never started");
-    }
-    let mut places = Vec::new();
-    let answer = client.init_in_with_events(waiting, None, &mut |event| {
-        if let BuildEvent::Queued { jobs_ahead } = event {
-            assert_eq!(*jobs_ahead, 1);
-            places.push(*jobs_ahead);
-            assert_eq!(client.queue_place_in(waiting, None).unwrap(), QueuePlace::Queued { jobs_ahead: 1 });
+    let (tree, first, waiting) = worktrees("init-queued-place");
+    let first = std::fs::canonicalize(first).unwrap().to_string_lossy().into_owned();
+    let waiting = std::fs::canonicalize(waiting).unwrap().to_string_lossy().into_owned();
+    let (send, messages) = mpsc::channel();
+    let mut options = service_options(&tree.root.join("state"), send, Arc::new(JobLines::default()));
+    let (entered, at_gate) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let released = Mutex::new(released);
+    let start = format!(" job start cold-build {first}");
+    let forward = options.job_log.clone();
+    options.job_log = Arc::new(move |line| {
+        forward(line);
+        if line.ends_with(&start) {
+            entered.send(()).unwrap();
+            let _ = released.lock().unwrap().recv_timeout(LIMIT);
         }
-    }).unwrap();
-    assert!(matches!(answer, InitAnswer::Built { build, schemaless_rebuilt: false } if build.success));
-    assert_eq!(places, [1]);
+    });
+    let service = BuilderService::start(options).unwrap();
+    std::thread::scope(|scope| {
+        let service_ref = &service;
+        let root = first.clone();
+        scope.spawn(move || service_ref.handle(BuilderRequest::Init { id: 1, root, folder: None }));
+        at_gate.recv_timeout(LIMIT).unwrap();
+        let service_ref = &service;
+        let root = waiting.clone();
+        scope.spawn(move || service_ref.handle(BuilderRequest::Init { id: 2, root, folder: None }));
+        loop {
+            let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
+            if value["op"] == "queued" && value["request"] == 2 {
+                assert_eq!(value["jobsAhead"], 0);
+                break;
+            }
+        }
+        service.handle(BuilderRequest::QueuePlace { id: 3, root: waiting.clone(), folder: None });
+        loop {
+            let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
+            if value["id"] == 3 {
+                assert_eq!(value["result"], json!({"place": "queued", "jobsAhead": 0}));
+                break;
+            }
+        }
+        release.send(()).unwrap();
+    });
+    service.stop(LIMIT);
 }
 
 #[cfg(unix)]
@@ -175,11 +188,8 @@ fn zit_init_reports_failed_hold_after_seed() {
 
 #[test]
 fn zit_queued_index_pushes_place_but_queue_place_is_not_queued() {
-    let tree = temp_tree("index-queued-place");
-    let first = tree.root.join("first");
-    let target = tree.root.join("target");
-    write(&first, "file.rs", "pub fn first() {}\n");
-    write(&target, "file.rs", "pub fn target() {}\n");
+    let (tree, first, target) = worktrees("index-queued-place");
+    crate::builder_process_support::index(&first);
     let store = Store::open_writer(&database_path(&target)).unwrap();
     ::index::index_repo(&target, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
     store.close().unwrap();
@@ -202,9 +212,10 @@ fn zit_queued_index_pushes_place_but_queue_place_is_not_queued() {
     let service = BuilderService::start(options).unwrap();
     service.handle(BuilderRequest::Ensure { id: 4, project_path: target.clone(), anchor_root: None, folder: None });
     service.handle(BuilderRequest::CaughtUp { id: 5, root: target.clone(), folder: None });
-    service.handle(BuilderRequest::Ensure { id: 1, project_path: first, anchor_root: None, folder: None });
-    at_gate.recv_timeout(LIMIT).unwrap();
     std::thread::scope(|scope| {
+        let service_ref = &service;
+        scope.spawn(move || service_ref.handle(BuilderRequest::Index { id: 1, root: first, folder: None, quiet: false }));
+        at_gate.recv_timeout(LIMIT).unwrap();
         let service = &service;
         let root = target.clone();
         scope.spawn(move || service.handle(BuilderRequest::Index { id: 2, root, folder: None, quiet: false }));
@@ -228,22 +239,23 @@ fn zit_queued_index_pushes_place_but_queue_place_is_not_queued() {
     let place = seen.iter().find(|message| message["id"] == 3).unwrap();
     assert_eq!(place["result"], json!({"place": "notQueued"}), "{seen:?}");
     let queued: Vec<_> = seen.iter().filter(|message| message["op"] == "queued" && message["request"] == 2).collect();
-    assert_eq!(queued, [&json!({"op": "queued", "request": 2, "jobsAhead": 1})], "{seen:?}");
+    assert_eq!(queued, [&json!({"op": "queued", "request": 2, "jobsAhead": 0})], "{seen:?}");
     assert_eq!(seen.iter().find(|message| message["id"] == 2).unwrap()["ok"], true);
+}
+
+fn three_worktrees(name: &str) -> (TempTree, PathBuf, PathBuf, PathBuf) {
+    let (tree, first, target) = worktrees(name);
+    let extra = tree.root.join("extra");
+    git(&first, &["worktree", "add", "-q", "--detach", extra.to_str().unwrap()]);
+    (tree, first, target, extra)
 }
 
 #[test]
 fn zit_queued_index_pushes_each_changed_place() {
-    let tree = temp_tree("index-changing-place");
-    let first = tree.root.join("first");
-    let middle = tree.root.join("middle");
-    let target = tree.root.join("target");
-    write(&first, "file.rs", "pub fn first() {}\n");
-    write(&middle, "file.rs", "pub fn middle() {}\n");
-    write(&target, "file.rs", "pub fn target() {}\n");
-    let store = Store::open_writer(&database_path(&target)).unwrap();
-    ::index::index_repo(&target, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
-    store.close().unwrap();
+    let (tree, first, target, middle) = three_worktrees("index-changing-place");
+    for root in [&first, &middle, &target] {
+        crate::builder_process_support::index(root);
+    }
     let first = first.to_str().unwrap().to_owned();
     let middle = middle.to_str().unwrap().to_owned();
     let target = target.to_str().unwrap().to_owned();
@@ -264,46 +276,34 @@ fn zit_queued_index_pushes_each_changed_place() {
     let service = BuilderService::start(options).unwrap();
     service.handle(BuilderRequest::Ensure { id: 4, project_path: target.clone(), anchor_root: None, folder: None });
     service.handle(BuilderRequest::CaughtUp { id: 5, root: target.clone(), folder: None });
-    service.handle(BuilderRequest::Ensure { id: 1, project_path: first, anchor_root: None, folder: None });
-    at_gate.recv_timeout(LIMIT).unwrap();
-    service.handle(BuilderRequest::Ensure { id: 6, project_path: middle, anchor_root: None, folder: None });
+    let mut seen = Vec::<serde_json::Value>::new();
     std::thread::scope(|scope| {
         let service = &service;
-        let root = target.clone();
-        scope.spawn(move || service.handle(BuilderRequest::Index { id: 2, root, folder: None, quiet: false }));
-        let deadline = Instant::now() + LIMIT;
-        loop {
-            let state = service.queue_state();
-            if state.waiting.iter().any(|job| job.kind == JobKind::ColdBuild && job.root == target) {
-                break;
+        scope.spawn(move || service.handle(BuilderRequest::Index { id: 1, root: first, folder: None, quiet: false }));
+        at_gate.recv_timeout(LIMIT).unwrap();
+        for (id, root) in [(6, middle), (2, target)] {
+            scope.spawn(move || service.handle(BuilderRequest::Index { id, root, folder: None, quiet: false }));
+            while !seen.iter().any(|message| message["op"] == "queued" && message["request"] == id) {
+                seen.push(serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap());
             }
-            assert!(Instant::now() < deadline, "index rebuild never entered the queue: {state:?}");
-            std::thread::yield_now();
         }
         release.send(()).unwrap();
         at_gate.recv_timeout(LIMIT).unwrap();
         release.send(()).unwrap();
     });
-    let mut seen = Vec::<serde_json::Value>::new();
     while !seen.iter().any(|message| message["id"] == 2) {
         seen.push(serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap());
     }
     service.stop(LIMIT);
     let places: Vec<_> = seen.iter().filter(|message| message["op"] == "queued" && message["request"] == 2)
         .map(|message| message["jobsAhead"].clone()).collect();
-    assert_eq!(places, [json!(2), json!(1)], "{seen:?}");
+    assert_eq!(places, [json!(1), json!(0)], "{seen:?}");
     assert_eq!(seen.iter().find(|message| message["id"] == 2).unwrap()["ok"], true);
 }
 
 #[test]
 fn zit_joining_queued_init_gets_one_place_and_the_build_failure() {
-    let tree = temp_tree("init-join-queued-failure");
-    let first = tree.root.join("first");
-    let target = tree.root.join("target");
-    let later = tree.root.join("later");
-    write(&first, "file.rs", "pub fn first() {}\n");
-    write(&target, "file.rs", "pub fn target() {}\n");
-    write(&later, "file.rs", "pub fn later() {}\n");
+    let (tree, first, target, later) = three_worktrees("init-join-queued-failure");
     let first = first.to_str().unwrap().to_owned();
     let target_name = target.to_str().unwrap().to_owned();
     let later = later.to_str().unwrap().to_owned();
@@ -350,7 +350,7 @@ fn zit_joining_queued_init_gets_one_place_and_the_build_failure() {
     });
     service.stop(LIMIT);
     let queued: Vec<_> = seen.iter().filter(|message| message["op"] == "queued" && message["request"] == 3).collect();
-    assert_eq!(queued, [&json!({"op": "queued", "request": 3, "jobsAhead": 1})], "{seen:?}");
+    assert_eq!(queued, [&json!({"op": "queued", "request": 3, "jobsAhead": 0})], "{seen:?}");
     let original = seen.iter().find(|message| message["id"] == 2).unwrap();
     let joiner = seen.iter().find(|message| message["id"] == 3).unwrap();
     assert_eq!(original["ok"], false, "{seen:?}");

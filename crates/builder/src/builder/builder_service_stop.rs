@@ -2,6 +2,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use super::hold_key::HoldKey;
+use super::join_runners::join_runners;
 use super::release_hold::release_hold;
 #[cfg(any(test, feature = "test-support"))]
 use super::stop_grace_record::record_stop_grace;
@@ -40,6 +41,7 @@ impl BuilderService {
 
         let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| hold.watch.take()).collect();
         let runner_done = state.runner_done;
+        let runner_threads = std::mem::take(&mut state.runner_threads);
         drop(state);
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
         let shared = self.shared.clone();
@@ -55,10 +57,13 @@ impl BuilderService {
                 release_hold(&shared, &key, true);
             }
 
+            if runner_done {
+                join_runners(&shared, runner_threads);
+            }
             let joined = threads
                 .into_iter()
                 .enumerate()
-                .filter(|(index, _)| *index == 2 || runner_done)
+                .filter(|(index, _)| *index == 1 || runner_done)
                 .map(|(_, handle)| {
                     let _ = handle.join();
                 })

@@ -43,3 +43,13 @@ mod integration {
         announcer.join().unwrap();
     }
 }
+
+#[test]
+fn a_request_schedules_an_absent_builder_without_overriding_backoff() {
+    let shared = shared();
+    let (mut state, _) = when_up(&shared, shared.lock(), Duration::ZERO);
+    assert!(state.restart_at.is_some());
+    let later = std::time::Instant::now() + Duration::from_secs(5);
+    state.restart_at = Some(later);
+    assert_eq!(when_up(&shared, state, Duration::ZERO).0.restart_at, Some(later));
+}

@@ -5,7 +5,7 @@ mod integration {
     use super::super::builder_test_support::idle_shared;
     use super::super::hold_key::HoldKey;
     use super::super::queue_catch_up::queue_catch_up;
-    use crate::{JobKind, Runner};
+    use crate::JobKind;
 
     #[test]
     fn joins_only_a_waiting_catch_up_of_the_same_root_and_folder() {
@@ -21,7 +21,7 @@ mod integration {
             let prior = HoldKey::of(Path::new(root), folder);
             let first = state.queue.enqueue(JobKind::CatchUp, &prior.root, prior.folder.as_deref(), &[]).unwrap();
             if running {
-                state.queue.lease(Runner::Second).unwrap();
+                state.queue.lease_next().unwrap();
             }
             let id = queue_catch_up(&mut state, &key).unwrap();
             assert_eq!(id == first, join, "{root} {folder:?} running={running}");

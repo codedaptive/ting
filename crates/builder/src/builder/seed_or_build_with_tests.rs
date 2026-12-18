@@ -26,7 +26,7 @@ fn finish_seed(shared: Arc<ServiceShared>, outcome: JobOutcome) -> JoinHandle<Qu
         let deadline = Instant::now() + Duration::from_secs(10);
         let mut state = shared.lock();
         loop {
-            if let Some(job) = state.queue.lease(crate::Runner::Second) {
+            if let Some(job) = state.queue.lease_next() {
 
                 state.building.remove(&default_key(&root_key(Path::new(&job.root))));
                 finish_job(&mut state, &job, outcome);

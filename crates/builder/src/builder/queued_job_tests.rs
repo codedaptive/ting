@@ -31,7 +31,7 @@ mod integration {
             let mut state = shared.lock();
             let id = state.queue.enqueue(kind, &job_key.root, job_key.folder.as_deref(), &[]).unwrap();
             if running {
-                assert_eq!(state.queue.lease(if kind == JobKind::ColdBuild { crate::Runner::Main } else { crate::Runner::Second }).map(|job| job.id), Some(id.clone()), "{name}: leased");
+                assert_eq!(state.queue.lease_next().map(|job| job.id), Some(id.clone()), "{name}: leased");
             }
             assert_eq!(queued_job(&state, &key), found.then_some(id), "{name}");
         }
@@ -58,7 +58,7 @@ mod integration {
             let key = HoldKey::of(&root, Some("cg-alt"));
             shared.lock().queue.enqueue(JobKind::Open, &key.root, key.folder.as_deref(), &[]).unwrap();
             if running {
-                shared.lock().queue.lease(crate::Runner::Second).unwrap();
+                shared.lock().queue.lease_next().unwrap();
             }
             assert_eq!(queue_place_of(&shared, &key.root, None), QueuePlace::NotQueued, "{name}");
             assert_eq!(queue_place_of(&shared, &key.root, key.folder.as_deref()), expected, "{name}");

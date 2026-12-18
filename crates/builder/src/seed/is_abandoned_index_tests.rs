@@ -1,4 +1,4 @@
-//! The killed-build fixture `discard_abandoned_index`'s tests start from: real lock files and a real SQLite database.
+// codechi:test zit
 
 pub(super) mod integration {
     use std::path::Path;

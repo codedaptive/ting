@@ -16,7 +16,7 @@ use super::builder_test_support::default_key;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
-    QueuedJob { id: "x".into(), kind, root: root.into(), folder: None, paths, also_roots: vec![], attempt: 0, not_before_ms: 0, size: crate::BuildSize::Large }
+    QueuedJob { id: "x".into(), kind, root: root.into(), folder: None, paths, also_roots: vec![], attempt: 0, not_before_ms: 0 }
 }
 
 fn held(name: &str) -> (::repo_state::git::test_dir::TestDir, Arc<super::service_shared::ServiceShared>, String) {

@@ -32,7 +32,6 @@ fn paths(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
 }
 
-/// Runs `remove_each` over `names` with `marks`, logging `remove <path>` for each removal into `log`.
 fn run(
     log: &RefCell<Vec<String>>,
     names: &[&str],
@@ -40,10 +39,25 @@ fn run(
     marks: &LoggedMarks,
     pending: &mut bool,
 ) -> Result<(), StoreError> {
-    remove_each(paths(names), || cancelled, marks, pending, |path| {
-        log.borrow_mut().push(format!("remove {path}"));
+    remove_each(&paths(names), 0, || cancelled, marks, pending, |batch| {
+        log.borrow_mut().push(format!("remove {}", batch.join(" ")));
         Ok(())
     })
+}
+
+#[test]
+fn checks_every_path_before_removing_a_batch_and_stops_between_batches() {
+    let log = RefCell::new(Vec::new());
+    let marks = LoggedMarks { log: &log, opening: vec!["b"], failing: None };
+    let cancelled = std::cell::Cell::new(false);
+    let mut pending = false;
+    remove_each(&paths(&["a", "b", "c"]), 2, || cancelled.get(), &marks, &mut pending, |batch| {
+        log.borrow_mut().push(format!("remove {}", batch.join(" ")));
+        cancelled.set(true);
+        Ok(())
+    }).unwrap();
+    assert_eq!(*log.borrow(), ["opens a", "opens b", "mark", "remove a b"]);
+    assert!(pending);
 }
 
 #[test]

@@ -18,10 +18,4 @@ pub struct QueuedJob {
     pub attempt: u32,
     #[serde(default)]
     pub not_before_ms: u64,
-    #[serde(default, skip_serializing_if = "is_large")]
-    pub size: super::BuildSize,
-}
-
-fn is_large(size: &super::BuildSize) -> bool {
-    *size == super::BuildSize::Large
 }

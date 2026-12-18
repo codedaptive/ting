@@ -1,18 +1,20 @@
 // codechi:test zit
 
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, RecvTimeoutError, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::Arc;
 use std::time::Duration;
 
 use ::builder::registry::{project_layer_of, register_project, registered_project_of, ProjectKind, RegisterOptions};
 use ::builder::seed::seed_from_sibling;
-use ::builder::{EnsureOutcome, LayerState, QueuePlace};
+use ::builder::{BuilderRequest, BuilderService, EnsureOutcome, LayerState, QueuePlace};
 use ::builder_process::BuilderClient;
 use ::store::location::database_path;
 use ::store::{LayeredStore, Store};
 use ::watch_sync::WatchSyncError;
 
-use crate::builder_process_support::{builder_log, client_options, force_kill, job_ended_ok, wait_until, writer_pid, BUILDER_NO_WATCH};
+use crate::builder_process_support::{builder_log, client_options, force_kill, job_ended_ok, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_service_support::{options, JobLines};
 use crate::support::{git, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
@@ -168,7 +170,7 @@ fn answer_while_gated<T: Send>(gate: &Path, call: impl FnOnce() -> T + Send) -> 
     std::thread::scope(|scope| {
         let (send, recv) = mpsc::channel();
         scope.spawn(move || { let _ = send.send(call()); });
-        match recv.recv_timeout(Duration::from_secs(2)) {
+        match recv.recv_timeout(LIMIT) {
             Ok(answer) => answer,
             Err(error) => {
                 std::fs::write(gate, "").unwrap();
@@ -317,6 +319,99 @@ fn zit_layer_state_keeps_failure_until_a_new_build_starts() {
         line.ends_with(&format!(" job start open {}", f.root())))), "{:?}", builder_log(&f.state));
     assert!(wait_until(|| !matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Failed { .. }))));
     assert!(wait_until(|| matches!(client.layer_state_in(f.root(), None), Ok(LayerState::Built))));
+}
+
+fn gated_service(f: &Fixture, gate: &Path) -> (BuilderService, Receiver<String>, Arc<JobLines>) {
+    std::fs::write(gate, "go").unwrap();
+    let (send, messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut opts = options(&f.state, send, jobs.clone());
+    let gate = gate.to_str().unwrap().to_owned();
+    opts.env = Arc::new(move |name| (name == "CCTING_BUILDER_PROCESS_TEST_JOB_GATE").then(|| gate.clone()));
+    (BuilderService::start(opts).unwrap(), messages, jobs)
+}
+
+fn reply(messages: &Receiver<String>, id: u64) -> serde_json::Value {
+    loop {
+        let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
+        if value["id"] == id { return value; }
+    }
+}
+
+#[test]
+fn zit_gate_no_wait_register_during_closing_hold() {
+    let f = Fixture::new("register-closing-hold-job-gate");
+    write(&f.root, "b.rs", "pub fn worktree_marker() {}\n");
+    git(&f.root, &["add", "b.rs"]);
+    let gate = f.tree.root.join("gate");
+    let (service, messages, jobs) = gated_service(&f, &gate);
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: f.root().into(), anchor_root: None, folder: None });
+    assert_eq!(reply(&messages, 1)["result"], serde_json::json!({"kind": "ready", "root": f.root()}));
+    service.handle(BuilderRequest::CaughtUp { id: 2, root: f.root().into(), folder: None });
+    assert_eq!(reply(&messages, 2)["ok"], true);
+    assert!(service.freshness(&f.root).is_some());
+    let before = jobs.all().len();
+    std::fs::remove_file(&gate).unwrap();
+    std::thread::scope(|scope| {
+        let _release = ReleaseGate(gate.clone());
+        scope.spawn(|| service.handle(BuilderRequest::Sync { id: 3, root: f.root().into(), folder: None }));
+        assert!(jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&format!(" job start sync {}", f.root())))));
+        scope.spawn(|| service.handle(BuilderRequest::Release { id: 4, root: f.root().into(), folder: None }));
+        assert!(wait_until(|| service.freshness(&f.root).is_none()));
+        answer_while_gated(&gate, || service.handle(BuilderRequest::Register {
+            id: 5, root: f.root().into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
+        }));
+        let answer = reply(&messages, 5);
+        assert_eq!(answer["ok"], true, "{answer}");
+        let record = registered_project_of(&f.state, &f.root).unwrap();
+        assert_eq!(answer["result"], serde_json::to_value(record).unwrap());
+        let layer = project_layer_of(&f.state, &f.root).unwrap();
+        assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Overlay, f.base()));
+        service.handle(BuilderRequest::LayerState { id: 6, root: f.root().into(), folder: None });
+        assert_eq!(reply(&messages, 6)["result"], serde_json::to_value(LayerState::Queued).unwrap());
+        assert!(!jobs.ended_ok("sync", f.root()));
+        std::fs::write(&gate, "go").unwrap();
+    });
+    assert!(jobs.wait_ended_ok("sync", f.root()));
+    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {} ok", f.root())))));
+    assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
+    service.stop(LIMIT);
+}
+
+#[test]
+fn zit_gate_no_wait_ensure_built_overlay_while_open_is_gated() {
+    let f = Fixture::new("ensure-built-overlay-job-gate");
+    write(&f.root, "b.rs", "pub fn worktree_marker() {}\n");
+    git(&f.root, &["add", "b.rs"]);
+    let gate = f.tree.root.join("gate");
+    let (service, messages, jobs) = gated_service(&f, &gate);
+    service.handle(BuilderRequest::Register {
+        id: 1, root: f.root().into(), base: f.base().into(), kind: ProjectKind::Overlay, folder: None,
+    });
+    assert_eq!(reply(&messages, 1)["ok"], true);
+    assert!(jobs.wait_ended_ok("open", f.root()));
+    assert!(wait_until(|| service.queue_state().running.is_empty()));
+    service.handle(BuilderRequest::LayerState { id: 2, root: f.root().into(), folder: None });
+    assert_eq!(reply(&messages, 2)["result"], serde_json::to_value(LayerState::Built).unwrap());
+    service.handle(BuilderRequest::Release { id: 3, root: f.root().into(), folder: None });
+    assert_eq!(reply(&messages, 3)["ok"], true);
+    let before = jobs.all().len();
+    std::fs::remove_file(&gate).unwrap();
+    {
+        let _release = ReleaseGate(gate.clone());
+        answer_while_gated(&gate, || service.handle(BuilderRequest::Ensure {
+            id: 4, project_path: f.root().into(), anchor_root: None, folder: None,
+        }));
+        let answer = reply(&messages, 4);
+        assert_eq!(answer["ok"], true, "{answer}");
+        assert_eq!(answer["result"], serde_json::json!({"kind": "ready", "root": f.root()}));
+        assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job start open {}", f.root())))));
+        assert!(!jobs.all()[before..].iter().any(|line| line.contains(&format!(" job end open {}", f.root()))));
+        assert!(!f.overlay().nodes_by_name("worktree_marker").unwrap().is_empty());
+        assert!(!f.overlay().nodes_by_name("base_marker").unwrap().is_empty());
+    }
+    assert!(jobs.wait_for(|lines| lines[before..].iter().any(|line| line.ends_with(&format!(" job end open {} ok", f.root())))));
+    service.stop(LIMIT);
 }
 
 #[test]

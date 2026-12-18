@@ -80,11 +80,7 @@ where
             if !rebuild {
                 let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
                 if let Some(start) = start_without_build(shared, id, &key, explicit, decision)? {
-                    let mut state = shared.lock();
-                    if explicit && state.waiters.contains_key(id) {
-                        state.job_starts.insert(id.to_owned(), start);
-                    }
-                    return Ok(());
+                    return Ok(Some(start));
                 }
             }
             run_cold_build(
@@ -96,16 +92,40 @@ where
                 compose,
             )
         });
-    let mut state = shared.lock();
-    if !explicit {
+    let result = finish_build(&mut shared.lock(), id, key, explicit, outcome);
+    shared.notify();
+    result
+}
+
+fn finish_build(
+    state: &mut super::service_state::ServiceState,
+    id: &str,
+    key: HoldKey,
+    explicit: bool,
+    outcome: Result<Result<Option<JobStart>, WatchSyncError>, String>,
+) -> Result<(), WatchSyncError> {
+    if matches!(outcome, Ok(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
+        state.failed_builds.insert(key.clone());
+    }
+    let result = outcome.unwrap_or_else(|refusal| Err(WatchSyncError::Failed(refusal)));
+    if JobStart::releases_claim(explicit, result.as_ref().ok().and_then(Option::as_ref)) {
         state.building.remove(&key);
     }
-    if matches!(outcome, Ok(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
-        state.failed_builds.insert(key);
+    if let Some(start) = result?.filter(|_| explicit && state.waiters.contains_key(id)) {
+        record_start(state, id, key, start);
     }
-    drop(state);
-    shared.notify();
-    outcome.unwrap_or_else(|refusal| Err(WatchSyncError::Failed(refusal)))
+    Ok(())
+}
+
+fn record_start(state: &mut super::service_state::ServiceState, id: &str, key: HoldKey, start: JobStart) {
+    if let JobStart::Handed(next) = &start {
+        state.explicit_builds.insert(key);
+        *state.waiters.entry(next.clone()).or_default() += 1;
+        if let Some(requests) = state.progress_requests.remove(id) {
+            state.progress_requests.insert(next.clone(), requests);
+        }
+    }
+    state.job_starts.insert(id.to_owned(), start);
 }
 
 fn start_without_build(
@@ -136,7 +156,6 @@ fn start_without_build(
         paths: vec![],
         attempt: 0,
         not_before_ms: 0,
-        size: Default::default(),
     };
     let path = Path::new(root);
     let folder = key.folder.as_deref();

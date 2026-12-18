@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::builder_client_test_support::script;
     use super::super::BuilderClient;

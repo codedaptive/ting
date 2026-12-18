@@ -37,7 +37,7 @@ mod integration {
     fn hold_then_close(shared: &Arc<ServiceShared>, root: &Path) {
         assert_eq!(hold_root(shared, root, None), HoldResult::Opening);
         for _ in 0..2 {
-            let job = shared.lock().queue.lease(crate::Runner::Second).unwrap();
+            let job = shared.lock().queue.lease_next().unwrap();
             let outcome = run_job(shared, &job);
             assert!(outcome.is_ok());
             assert!(finish_job(&mut shared.lock(), &job, outcome).is_empty());

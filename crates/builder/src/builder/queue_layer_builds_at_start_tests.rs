@@ -1,3 +1,4 @@
+// codechi:test zit
 mod integration {
     use super::super::builder_test_support::{idle_shared, indexed_repo, repo};
     use super::super::hold::Hold;

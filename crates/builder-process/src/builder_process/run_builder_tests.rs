@@ -121,6 +121,37 @@ impl Drop for Other {
 mod integration {
     use super::*;
 
+    #[cfg(unix)]
+    #[test]
+    fn rit_queue_empty_requests_do_not_postpone_idle_exit() {
+        let dir = temp_dir("run-builder-idle-queries");
+        let mut settings = options(&dir);
+        settings.idle_exit = Duration::from_millis(200);
+        let (reader, mut writer) = UnixStream::pair().unwrap();
+        let out = Captured::default();
+        let stdout = out.clone();
+        let (done, exit) = mpsc::channel();
+        let process = std::thread::spawn(move || {
+            done.send(run_builder(reader, stdout, settings)).unwrap();
+        });
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut id = 0_u64;
+        let code = loop {
+            id += 1;
+            if writeln!(writer, "{}", json!({"op": "queueEmpty", "id": id})).is_err() {
+                break exit.recv_timeout(Duration::from_secs(5)).unwrap();
+            }
+            match exit.recv_timeout(Duration::from_millis(20)) {
+                Ok(code) => break code,
+                Err(mpsc::RecvTimeoutError::Timeout) => assert!(Instant::now() < deadline),
+                Err(error) => panic!("{error}"),
+            }
+        };
+        process.join().unwrap();
+        assert_eq!(code, crate::builder_process::exit_idle::EXIT_IDLE);
+        assert!(out.messages().iter().filter(|message| message.get("id").is_some()).count() >= 2);
+    }
+
     #[test]
     fn a_state_folder_that_cannot_be_made_is_exit_two() {
         let dir = temp_dir("run-builder-no-folder");

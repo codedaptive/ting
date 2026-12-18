@@ -1,22 +1,16 @@
-use super::pick_next::pick_next;
-use super::{BuilderQueue, QueuedJob, Runner};
+use std::path::Path;
+
+use super::{base_unfinished, classify_jobs, BuilderQueue, QueuedJob, Runner};
 
 impl BuilderQueue {
-
-    pub fn lease(&mut self, runner: Runner) -> Option<QueuedJob> {
+    pub fn lease(&mut self, runner: &Runner) -> Option<QueuedJob> {
         if self.closed {
             return None;
         }
-        if self.unclaimed {
-
-            let _ = self.intake();
-        }
-        if self.running.iter().any(|job| Runner::of(job) == runner) {
-            return None;
-        }
-        let index = pick_next(&self.waiting, &self.running, runner, self.clock.now_ms())?;
-        let job = self.waiting.remove(index);
-        self.running.push(job.clone());
-        Some(job)
+        let pending = self.unclassified();
+        self.record_runners(classify_jobs(self.path.parent().unwrap_or(Path::new("")), pending));
+        let mut blocked = self.bases_to_check(runner);
+        blocked.retain(base_unfinished);
+        self.lease_checked(runner, &blocked)
     }
 }
