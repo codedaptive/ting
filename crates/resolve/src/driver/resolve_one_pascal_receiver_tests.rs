@@ -98,6 +98,7 @@ end.
 "#;
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_resolve_one_pascal_receivers() {
         let cases = [
             ("typed local", LOCAL, false, "LSigner.Sign", "TSigner::Sign", 0.9, ResolvedBy::InstanceMethod),

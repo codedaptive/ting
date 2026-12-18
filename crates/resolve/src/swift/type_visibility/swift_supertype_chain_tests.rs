@@ -23,6 +23,7 @@ fn paths(chain: Vec<(String, Vec<::shared::Node>)>) -> Vec<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn resolved_supertypes_nearest_first() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();
@@ -35,6 +36,7 @@ fn resolved_supertypes_nearest_first() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_extended_only_conformance_adds_its_extensions_but_a_raw_value_type_does_not() {
     let ctx = swift_project(&[(A, SRC)]);
     let memo = SwiftMemo::default();

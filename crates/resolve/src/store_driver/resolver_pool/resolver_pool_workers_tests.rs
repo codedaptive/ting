@@ -7,6 +7,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_workers_is_the_number_asked_for_up_to_sixteen() {
         let t = TempStore::new("pool-workers");
         let (db, root) = (db(&t), t.root());

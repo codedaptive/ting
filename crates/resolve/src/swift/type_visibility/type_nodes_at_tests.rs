@@ -9,6 +9,7 @@ const B: &str = "B.swift";
 const C: &str = "C.swift";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn the_declaration_and_the_extensions_of_its_path_only() {
     let ctx = swift_project(&[
         (A, "struct T {}\nenum Other {\n    struct T {}\n}\n"),

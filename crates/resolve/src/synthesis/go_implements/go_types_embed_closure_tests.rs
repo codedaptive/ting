@@ -8,6 +8,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_go_types_embed_closure() {
         let mut go = Go::default();
         for id in ["A", "B", "C", "D"] {

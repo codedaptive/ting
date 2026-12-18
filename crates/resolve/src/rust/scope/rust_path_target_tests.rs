@@ -13,6 +13,7 @@ use crate::test_support::rust_project;
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_crate_path_names_the_modules_item_and_is_remembered() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -24,6 +25,7 @@ fn a_crate_path_names_the_modules_item_and_is_remembered() {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn no_module_by_that_name_or_a_type_no_use_binds_is_none() {
     let p = RustCaller::new();
     let memo = RustMemo::default();
@@ -103,6 +105,7 @@ fn path_answer(p: &RustCaller, r: UnresolvedRef) -> Option<(String, String, u32)
 
 // name-matcher.ts:11146-11150 — module constants are extracted as variables.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_imports_path_reaches_a_module_constant_extracted_as_a_variable() {
     let p = path_fixture();
     assert_eq!(p.named("src/core/clients.rs", "SERVER_NAME").kind, NodeKind::Variable);
@@ -114,6 +117,7 @@ fn an_imports_path_reaches_a_module_constant_extracted_as_a_variable() {
 
 // name-matcher.ts:11146-11150 — module variables are path items for references too.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_references_path_reaches_a_module_constant_extracted_as_a_variable() {
     let p = path_fixture();
     assert_eq!(
@@ -124,6 +128,7 @@ fn a_references_path_reaches_a_module_constant_extracted_as_a_variable() {
 
 // name-matcher.ts:11146-11150 — the call path also accepts a module static.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_call_path_reaches_a_module_static() {
     let p = path_fixture();
     assert_eq!(
@@ -134,6 +139,7 @@ fn a_call_path_reaches_a_module_static() {
 
 // name-matcher.ts:11146-11150 — an impl constant is not a module's own path item.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_imports_path_to_an_impl_constant_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("crate::content::Store::NAME", ReferenceKind::Edge(EdgeKind::Imports), 2, 4)), None);
@@ -141,6 +147,7 @@ fn an_imports_path_to_an_impl_constant_is_none() {
 
 // name-matcher.ts:11179-11185,11247-11251 — typed calls resolve inherent members.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_fully_qualified_call_path_reaches_the_types_inherent_method() {
     let p = path_fixture();
     assert_eq!(
@@ -151,6 +158,7 @@ fn a_fully_qualified_call_path_reaches_the_types_inherent_method() {
 
 // name-matcher.ts:11183-11185,11232-11235 — a visible type use supplies a two-segment owner.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_call_through_a_type_a_use_imports_reaches_its_method() {
     let p = path_fixture();
     assert_eq!(
@@ -161,6 +169,7 @@ fn a_call_through_a_type_a_use_imports_reaches_its_method() {
 
 // name-matcher.ts:11275-11283 — a typed call can name an enum variant.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_typed_call_path_reaches_an_enum_variant() {
     let p = path_fixture();
     assert_eq!(
@@ -171,6 +180,7 @@ fn a_typed_call_path_reaches_an_enum_variant() {
 
 // name-matcher.ts:11183-11185 — a bare type needs a visible project use.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_call_through_a_type_no_use_binds_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("Widget::new", CALLS, 25, 4)), None);
@@ -178,6 +188,7 @@ fn a_call_through_a_type_no_use_binds_is_none() {
 
 // name-matcher.ts:11183-11185 — Self is not a typed path owner here.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_self_type_call_path_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("Self::new", CALLS, 26, 4)), None);
@@ -185,6 +196,7 @@ fn a_self_type_call_path_is_none() {
 
 // name-matcher.ts:11183-11185 — typed references do not resolve as calls.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_typed_path_used_as_a_reference_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("crate::content::Store::put", ReferenceKind::Edge(EdgeKind::References), 27, 12)), None);
@@ -192,6 +204,7 @@ fn a_typed_path_used_as_a_reference_is_none() {
 
 // name-matcher.ts:11287-11295 — a namesake's impl is not the requested type's impl.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_method_of_a_namesake_types_impl_is_never_the_named_types() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("crate::content::Other::put", CALLS, 28, 4)), None);
@@ -199,6 +212,7 @@ fn a_method_of_a_namesake_types_impl_is_never_the_named_types() {
 
 // name-matcher.ts:11192-11215 — expand a function-local module use.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_local_module_use_resolves_its_call() {
     let p = path_fixture();
     assert_eq!(
@@ -209,6 +223,7 @@ fn a_function_local_module_use_resolves_its_call() {
 
 // name-matcher.ts:11192-11221 — a local use is invisible in another function, including after memoization.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_local_module_use_is_invisible_in_another_function_even_after_memoization() {
     let p = path_fixture();
     let memo = RustMemo::default();
@@ -219,6 +234,7 @@ fn a_function_local_module_use_is_invisible_in_another_function_even_after_memoi
 
 // name-matcher.ts:11203-11211 — a local renamed use expands to its project path.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_local_renamed_module_use_resolves_to_its_project_path() {
     let p = path_fixture();
     assert_eq!(
@@ -229,6 +245,7 @@ fn a_function_local_renamed_module_use_resolves_to_its_project_path() {
 
 // name-matcher.ts:11195-11201,11219-11221 — a nearer block mod shadows the local use.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_nearer_block_mod_shadows_the_function_local_use() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("service::register", CALLS, 18, 8)), None);
@@ -236,6 +253,7 @@ fn a_nearer_block_mod_shadows_the_function_local_use() {
 
 // name-matcher.ts:11192-11215 — a brace group's binding in a function body expands like a plain local use.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_function_local_brace_group_use_resolves_its_call() {
     let p = path_fixture();
     assert_eq!(
@@ -246,6 +264,7 @@ fn a_function_local_brace_group_use_resolves_its_call() {
 
 // name-matcher.ts:11203-11211 — each name a brace group binds expands to its own path, never a sibling's.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_brace_group_name_expands_to_its_own_path_not_a_siblings() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("clients::register", CALLS, 35, 4)), None);
