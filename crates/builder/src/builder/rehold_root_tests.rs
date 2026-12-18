@@ -40,7 +40,7 @@ mod integration {
             let job = shared.lock().queue.lease_next().unwrap();
             let outcome = run_job(shared, &job);
             assert!(outcome.is_ok());
-            assert!(finish_job(&mut shared.lock(), &job, outcome).is_empty());
+            assert!(finish_job(&mut shared.lock(), &job, outcome, None).is_empty());
         }
         assert_eq!(hold_root(shared, root, None), HoldResult::Held);
         caught_up(shared, &root.to_string_lossy(), None);
