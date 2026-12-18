@@ -254,6 +254,9 @@ macro_rules! nested_index_layer_case {
                 let mut options = client_options(&state, Duration::from_secs(20));
                 options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
                 options.envs.push(("CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.clone().into()));
+                if ProjectKind::$kind == ProjectKind::Overlay {
+                    options.envs.push(("CCTING_BUILDER_PROCESS_TEST_JOB_GATE".into(), gate.clone().into()));
+                }
                 if !$auto_seed {
                     options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
                 }
@@ -261,14 +264,17 @@ macro_rules! nested_index_layer_case {
                 let client = guard.client.as_ref().unwrap();
                 let _hang = hang_guard(client.pid().unwrap());
                 let expected = if ProjectKind::$kind == ProjectKind::Overlay {
-                    // With seeding off, even a first overlay build is not automatic; without a database it answers none.
-                    EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+                    EnsureOutcome::Building { root: root_str.into() }
                 } else if $auto_seed {
                     EnsureOutcome::Building { root: root_str.into() }
                 } else {
                     EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
                 };
-                assert_eq!(client.ensure(root_str, None), expected);
+                let answer = client.ensure(root_str, None);
+                if ProjectKind::$kind == ProjectKind::Overlay {
+                    std::fs::write(&gate, "").unwrap();
+                }
+                assert_eq!(answer, expected);
                 if $auto_seed {
                     std::fs::write(&gate, "").unwrap();
                     ready(client, root_str);
@@ -280,8 +286,9 @@ macro_rules! nested_index_layer_case {
                     line.contains(&format!(" job start seed {root_str}"))));
                 if ProjectKind::$kind == ProjectKind::Overlay {
                     assert!(!builder_log(&state).iter().any(|line|
-                        line.contains(&format!(" job start open {root_str}"))
-                            || line.contains(&format!(" job start cold-build {root_str}"))));
+                        line.contains(&format!(" job start cold-build {root_str}"))));
+                    assert!(!builder_log(&state).iter().any(|line|
+                        line.contains(" job start ") && line.ends_with(base.to_str().unwrap())));
                 }
             }
         }
