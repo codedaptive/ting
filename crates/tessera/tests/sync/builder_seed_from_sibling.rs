@@ -689,6 +689,26 @@ fn zit_seed_worktree_seeded_over_wire() {
     serving.join().unwrap();
 }
 
+#[cfg(unix)]
+#[test]
+fn zit_poll_releases_seeded_hold_and_writer_when_database_disappears() {
+    use crate::builder_process_support::{wait_for, writer_pid};
+
+    let (tree, source, target) = worktrees("seed-lost-database");
+    index(&source);
+    let (send, _messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let service = BuilderService::start(options(&tree.root.join("state"), send, jobs.clone())).unwrap();
+    let root = target.to_str().unwrap();
+    assert_eq!(service.seed_worktree(&target), SeedOutcome::Seeded { root: root.into() });
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    assert!(service.freshness(&target).is_some());
+    assert_eq!(writer_pid(&target), Some(std::process::id()));
+    std::fs::remove_file(database_path(&target)).unwrap();
+    assert!(wait_for(|| service.freshness(&target).is_none() && writer_pid(&target).is_none()));
+    service.stop(Duration::from_secs(60));
+}
+
 #[test]
 fn zit_seed_worktree_already_indexed() {
     let (tree, _source, target) = worktrees("seed-already-indexed");

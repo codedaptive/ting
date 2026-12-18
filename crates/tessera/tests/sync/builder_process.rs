@@ -199,6 +199,26 @@ fn a_cancelled_watchdog_leaves_the_child_alone() {
     assert_eq!(child.0.try_wait().unwrap(), None, "the cancelled watchdog left it running");
 }
 
+#[cfg(unix)]
+#[test]
+fn zit_builder_idle_exits_after_losing_a_held_database() {
+    let tree = temp_tree("builder-process-stale-hold");
+    let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    index(&repo);
+    let mut child = spawn_builder(&state, None, &[(IDLE_EXIT_MS, Path::new("1000"))]);
+    let _watchdog = kill_after(child.0.id(), CHILD_HANG);
+    let mut stdin = child.0.stdin.take().unwrap();
+    let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
+    assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")));
+    writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": repo })).unwrap();
+    assert!(crate::builder_process_support::wait_for(|| job_ended_ok(&state, "catch-up", repo.to_str().unwrap())));
+    assert_eq!(writer_pid(&repo), Some(child.0.id()));
+    std::fs::remove_file(::store::location::database_path(&repo)).unwrap();
+    assert_eq!(exit_within(&mut child, LIMIT).and_then(|status| status.code()), Some(0));
+    assert_eq!(builder_pid_file(&state), None);
+}
+
 #[test]
 fn rit_closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     // Hang guard only: stop wakes on the runner's completion, so the job does not race the production grace.
