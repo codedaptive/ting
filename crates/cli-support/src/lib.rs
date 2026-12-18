@@ -1,6 +1,3 @@
-//! Command-line terminal glyphs, duration formatting, program help and its layout, index commands, server settings,
-//! and a command's tool call or CLI-only command through the machine server.
-
 mod ansi_colors;
 mod ansi_colors_enabled;
 mod ask_server_command;
@@ -40,13 +37,14 @@ mod serve_mode;
 mod supports_unicode;
 mod unicode_clack;
 mod unicode_glyphs;
+mod write_building_answer;
 mod write_partial_index_sign;
 mod wrap_words;
 pub use ansi_colors::ANSI_COLORS;
 pub use ansi_colors_enabled::ansi_colors_enabled;
 pub use ask_server_command::ask_server_command;
 pub use ask_server_tool::ask_server_tool;
-pub use ::server_host::control::ControlFailure;
+pub use ::server_host::control::{CalledTool, ControlFailure};
 pub use ascii_clack::ASCII_CLACK;
 pub use ascii_glyphs::ASCII_GLYPHS;
 pub use cli_data_folder::cli_data_folder;
@@ -75,6 +73,7 @@ pub use serve_mode::ServeMode;
 pub use supports_unicode::supports_unicode;
 pub use unicode_clack::UNICODE_CLACK;
 pub use unicode_glyphs::UNICODE_GLYPHS;
+pub use write_building_answer::write_building_answer;
 pub use write_partial_index_sign::write_partial_index_sign;
 pub use wrap_words::wrap_words;
 #[cfg(test)]
@@ -145,6 +144,8 @@ mod clack_note_tests;
 mod clack_outro_tests;
 #[cfg(test)]
 mod clack_symbols_for_tests;
+#[cfg(test)]
+mod write_building_answer_tests;
 #[cfg(test)]
 mod write_partial_index_sign_tests;
 #[cfg(test)]

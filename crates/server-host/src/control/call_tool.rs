@@ -1,6 +1,5 @@
 use super::control_request::control_request;
-use super::ControlFailure;
-use ::server_core::protocol::ToolResult;
+use super::{CalledTool, ControlFailure};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -16,7 +15,7 @@ pub fn call_tool(
     start: &Path,
     folder: Option<&str>,
     env: &BTreeMap<String, String>,
-) -> Result<(ToolResult, bool), ControlFailure> {
+) -> Result<CalledTool, ControlFailure> {
     let mut params = json!({"name": name, "arguments": arguments, "start": start});
     if let Some(folder) = folder {
         params["folder"] = json!(folder);
@@ -26,8 +25,12 @@ pub fn call_tool(
     }
     let result = control_request(state_dir, "ccting/cliToolCall", CALL_ID, params, true)?;
     let not_a_result = || ControlFailure::Failed(NOT_A_TOOL_RESULT.to_string());
-    result.get("indexRoot").and_then(Value::as_str).ok_or_else(not_a_result)?;
+    let root = result.get("indexRoot").and_then(Value::as_str).ok_or_else(not_a_result)?;
     let rebuild_in_progress = result.get("rebuildInProgress").and_then(Value::as_bool).unwrap_or(false);
-    let answer = serde_json::from_value(result).map_err(|_| not_a_result())?;
-    Ok((answer, rebuild_in_progress))
+    let building = (result["indexBuild"] == "building").then(|| root.into());
+    Ok(CalledTool {
+        result: serde_json::from_value(result).map_err(|_| not_a_result())?,
+        rebuild_in_progress,
+        building,
+    })
 }

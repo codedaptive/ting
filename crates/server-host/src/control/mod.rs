@@ -1,6 +1,7 @@
 pub mod ask_cli_command;
 pub mod ask_cli_command_quietly;
 pub mod call_tool;
+mod called_tool;
 mod cli_command_answer;
 mod control_failure;
 mod control_request;
@@ -34,6 +35,7 @@ mod sync_reply_answer;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
+pub use called_tool::CalledTool;
 pub use control_failure::ControlFailure;
 pub use endpoint_probe::EndpointProbe;
 pub use judge_lock_holder::judge_lock_holder;
