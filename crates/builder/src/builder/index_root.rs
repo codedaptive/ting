@@ -6,7 +6,8 @@ use super::close_held_root::close_held_root;
 use super::explicit_build::ExplicitBuild;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
-use crate::folder::{index_folder, release_writer_lock_in};
+use crate::folder::{index_folder, is_old_format, release_writer_lock_in};
+use crate::registry::{project_layer_of, ProjectKind};
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::discard_project_index;
 use ::index::IndexResult;
@@ -25,11 +26,15 @@ pub(super) fn index_root(
     let key = HoldKey::of(&root, folder);
     let folder = key.folder.as_deref();
     let data_folder = index_folder(folder);
-    if !is_initialized_in(&root, data_folder.as_deref()) {
+    let overlay = project_layer_of(&shared.options.state_dir, &root)
+        .is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+    if overlay {
+        super::await_layer_open::await_layer_open(shared, &key);
+    } else if !is_initialized_in(&root, data_folder.as_deref()) {
         return Err(WatchSyncError::Failed(format!("{} is not initialized", root.display())));
     }
     let db = database_path_in(&root, data_folder.as_deref());
-    let rebuild_handed = if ::store::Store::needs_rebuild(&db) {
+    let rebuild_handed = if !overlay && is_old_format(&db) {
         match super::claim_init_root::claim_init_root(shared, &root, &key) {
             super::init_claim::InitClaim::Claimed => false,
             _ => return Err(WatchSyncError::LockUnavailable(super::REBUILD_IN_PROGRESS_MESSAGE.into())),
