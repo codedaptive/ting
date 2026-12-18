@@ -1,4 +1,5 @@
 use super::absolute_param::absolute_param;
+use super::asks_for_json::asks_for_json;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
@@ -8,6 +9,8 @@ use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::resolve_repo_anchor;
 use ::server_core::projects::folder_key;
+use ::server_core::protocol::building_exit_code::BUILDING_EXIT_CODE;
+use ::server_core::protocol::building_json::building_json;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
 use ::server_core::protocol::{QueuePlace, queued_building_note};
@@ -42,7 +45,10 @@ impl Session {
             let (picked, state) = pick_root(&self.engine, &request, no_wait);
             match picked {
                 CliRoot::Ready(root) => (Some(root), state),
-                CliRoot::Building(root) => return first_build_answer(&self.engine, &root, request.folder.as_deref()),
+                CliRoot::Building(root) => {
+                    let place = building_queue_place(&self.engine, &root, request.folder.as_deref());
+                    return first_build_answer(&root, place, asks_for_json(&request.command, &request.args));
+                }
                 CliRoot::Missing => return Err(not_initialized_error(&request.start)),
             }
         };
@@ -94,13 +100,26 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
     }
 }
 
-fn first_build_answer(engine: &Engine, root: &Path, folder: Option<&str>) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+fn building_queue_place(engine: &Engine, root: &Path, folder: Option<&str>) -> Option<u32> {
     let key = folder_key(root, folder);
-    let note = match engine.builder.as_deref().and_then(|builder| builder.queue_place_in(root, key.as_deref())) {
-        Some(QueuePlace::Queued { jobs_ahead }) => queued_building_note(root, jobs_ahead),
-        _ => building_note(root),
+    match engine.builder.as_deref().and_then(|builder| builder.queue_place_in(root, key.as_deref())) {
+        Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
+        _ => None,
+    }
+}
+
+pub(super) fn first_build_answer(
+    root: &Path,
+    queue_place: Option<u32>,
+    json: bool,
+) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    let line = match (json, queue_place) {
+        (true, _) => building_json(root),
+        (false, Some(jobs_ahead)) => queued_building_note(root, jobs_ahead),
+        (false, None) => building_note(root),
     };
-    let answer = CliCommandAnswer { stdout: format!("{note}\n"), stderr: String::new(), exit_code: 0 };
+    let exit_code = if json { BUILDING_EXIT_CODE } else { 0 };
+    let answer = CliCommandAnswer { stdout: format!("{line}\n"), stderr: String::new(), exit_code };
     serde_json::to_value(answer).map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
 }
 

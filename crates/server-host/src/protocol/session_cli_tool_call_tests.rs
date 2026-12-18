@@ -331,3 +331,12 @@ mod integration {
         }
     }
 }
+
+#[test]
+fn zut_first_build_result() {
+    let result = super::session_cli_tool_call::first_build_result(Path::new("/repo")).unwrap();
+    assert_eq!(result["indexBuild"], "building");
+    assert_eq!(result["indexRoot"], "/repo");
+    assert_eq!(result["rebuildInProgress"], false);
+    assert!(result["content"][0]["text"].as_str().unwrap().starts_with("Ting is building the index for /repo"));
+}

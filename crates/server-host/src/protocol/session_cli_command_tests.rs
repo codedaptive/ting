@@ -395,3 +395,22 @@ mod integration {
         }
     }
 }
+
+#[test]
+fn zut_first_build_answer() {
+    for (json, exit) in [(false, 0), (true, 75)] {
+        let answer = super::session_cli_command::first_build_answer(Path::new("/repo"), None, json).unwrap();
+        assert_eq!(answer["exitCode"], exit);
+        assert_eq!(answer["stderr"], "");
+        let line = answer["stdout"].as_str().unwrap().strip_suffix('\n').unwrap();
+        assert!(!line.contains('\n'));
+        if json {
+            let object: Value = serde_json::from_str(line).unwrap();
+            assert_eq!(object["indexBuild"], "building");
+            assert_eq!(object["root"], "/repo");
+            assert!(object["message"].as_str().unwrap().contains("/repo"));
+        } else {
+            assert!(line.starts_with("Ting is building the index for /repo"));
+        }
+    }
+}
