@@ -25,6 +25,9 @@ mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_open_in;
+mod open_projects_peek_in;
+#[cfg(test)]
+mod open_projects_peek_in_tests;
 mod open_projects_release;
 mod open_projects_release_fenced_in;
 mod open_projects_release_in;
