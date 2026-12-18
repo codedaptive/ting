@@ -598,7 +598,9 @@ fn zit_register_cancels_running_cold_build_and_hands_its_slot_to_the_fourth() {
         scope.spawn(|| client.init_in(&others[2], None).unwrap());
         assert!(wait_until(|| matches!(client.queue_place_in(&others[2], None), Ok(QueuePlace::Queued { .. }))));
         register_over_build(&f, client, &gate, cancelled);
-        assert!(job_ended_ok(&f.state, "cold-build", root));
+        assert!(!job_ended_ok(&f.state, "cold-build", root));
+        let log = builder_log(&f.state);
+        assert!(log.iter().any(|line| line.contains(&format!(" job end cold-build {root} failed: cancelled"))), "{log:?}");
         assert!(wait_until(|| cold_started(&f, &others[2])));
         assert!(others.iter().all(|repo| !job_ended_ok(&f.state, "cold-build", repo)));
     });
