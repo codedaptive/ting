@@ -32,7 +32,8 @@ mod integration {
             register_project(dir, &root, &opts).unwrap();
             if name == "built" {
                 let reader = Store::open_reader(&database_path(&base)).unwrap();
-                LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+                let layer = LayeredStore::create(&database_path(&root), Box::new(reader)).unwrap();
+                layer.finish_index_job(&Default::default(), &[], 1).unwrap();
             }
             if name == "waiting" {
                 shared.lock().queue.enqueue(JobKind::Open, &key.root, None, &[]).unwrap();
