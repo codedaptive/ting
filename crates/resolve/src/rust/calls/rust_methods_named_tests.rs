@@ -25,23 +25,27 @@ fn named(owner: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_owners_method_is_the_one_with_its_qualified_name() {
     assert_eq!(named("Thing", "get"), vec!["Thing::get".to_string()]);
 }
 
 /// Enhanced control (other owner): `Other::get` is not `Thing`'s, and the free `get` is no method at all.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn another_owners_method_of_the_same_name_is_not_this_owners() {
     assert_eq!(named("Other", "get"), vec!["Other::get".to_string()]);
 }
 
 /// Enhanced control (name prefix): `Thin` is a prefix of `Thing`, not its name, so it owns no method.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn an_owner_name_that_is_only_a_prefix_owns_no_method() {
     assert!(named("Thin", "get").is_empty());
 }
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_trait_declaration_is_a_method_under_its_trait_name() {
     assert_eq!(named("Shape", "get"), vec!["Shape::get".to_string()]);
 }

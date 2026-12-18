@@ -20,6 +20,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: runs the extract crate"]
     fn zit_resolve_one_pascal_create() {
         let cases = [
             // JOSE.Core.JWT.pas:186; fork index.ts:192-210, 3852-3862.

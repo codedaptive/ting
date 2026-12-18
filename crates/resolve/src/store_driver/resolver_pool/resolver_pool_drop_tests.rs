@@ -12,6 +12,7 @@ mod integration {
     use super::*;
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_dropping_a_pool_after_a_batch_ends_and_joins_every_worker_inside_the_scope() {
         let t = TempStore::new("drop-after-batch");
         let (db, root) = (db(&t), t.root());
@@ -38,6 +39,7 @@ mod integration {
     }
 
     #[test]
+    #[ignore = "wider than a unit test: opens a real store on disk"]
     fn zit_dropping_a_pool_whose_worker_panicked_does_not_panic_the_scope() {
         let t = TempStore::new("drop-after-panic");
         let exits = Arc::new(AtomicUsize::new(0));

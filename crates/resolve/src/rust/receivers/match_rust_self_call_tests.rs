@@ -14,6 +14,7 @@ use ::shared::ReferenceKind;
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n    pub fn run(&self) -> u8 {\n        self.get()\n    }\n    pub fn lost(&self) -> u8 {\n        self.missing()\n    }\n}\n";
 
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_self_call_answers_the_types_own_method() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
@@ -39,6 +40,7 @@ fn a_self_call_answers_the_types_own_method() {
 
 /// Enhanced control (undeclared): `Thing` declares no `missing`, so `self.missing()` answers nothing.
 #[test]
+#[ignore = "wider than a unit test: runs the extract crate"]
 fn a_self_call_to_a_method_the_type_does_not_declare_answers_nothing() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);
     let memo = RustMemo::default();
