@@ -1,13 +1,11 @@
-//! Full rebuild of exactly the selected project, never an explicit path's ancestor: the machine server's builder
-//! discards and rebuilds the index; the CLI asks and prints (server spec rule 40).
-
 use ::cli_support::effective_home;
 use ::cli_support::index_commands::resolve_project_path;
 use crate::index_support::{index_result_from_build_answer, print_index_result, verbose_progress};
 use crate::index_support::{IndexOptions, LogStyle};
-use ::cli_support::{cli_data_folder, Glyphs};
+use ::cli_support::{cli_data_folder, write_building_answer, Glyphs};
 use ::cli_support::ServeEnv;
-use super::{offer_index_ignored_repos, request_index_build};
+use super::{offer_index_ignored_repos, reindex_build, request_index_build};
+use ::server_host::control::WriteAnswer;
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
@@ -37,12 +35,18 @@ pub(crate) fn run_index(
     if !options.quiet { writeln!(out, "Indexing project")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let verbose = options.verbose && !options.quiet;
-    let build = request_index_build(&state, &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err)?;
+    let build = match request_index_build(
+        &state, &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err,
+    )? {
+        WriteAnswer::Done(build) => build,
+        WriteAnswer::Building(_) if options.quiet => return Ok(0),
+        WriteAnswer::Building(place) => return write_building_answer(&root, place, false, out),
+    };
     if options.quiet { return Ok(i32::from(!build.success)); }
     print_index_result(&index_result_from_build_answer(&build), true, LogStyle::Plain, g, out)?;
     let build = if build.nodes_created == 0 {
         let mut reindex =
-            |out: &mut dyn Write| request_index_build(&state, &root, folder.as_deref(), false, &mut printer(verbose, g), g, out, err);
+            |out: &mut dyn Write| reindex_build(&state, &root, folder.as_deref(), &mut printer(verbose, g), g, out, err);
         offer_index_ignored_repos(&root, terminal, LogStyle::Plain, &mut reindex, input, g, out)?.unwrap_or(build)
     } else {
         build
@@ -52,13 +56,11 @@ pub(crate) fn run_index(
     Ok(0)
 }
 
-/// One build's progress printer: under `verbose`, timestamped lines in seconds from the request; otherwise nothing.
 fn printer(verbose: bool, g: &Glyphs) -> impl FnMut(&IndexProgress, f64, &mut dyn Write) -> io::Result<()> + '_ {
     let mut state = (None, -1);
     move |report, elapsed, out| if verbose { verbose_progress(&mut state, elapsed, report, g, out) } else { Ok(()) }
 }
 
-/// The not-initialized line, the nearest initialized ancestor or how to initialize `root`, and exit 1.
 fn not_initialized(
     root: &Path, cwd: &Path, options: &IndexOptions, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {

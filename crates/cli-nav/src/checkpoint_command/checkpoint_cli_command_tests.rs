@@ -107,6 +107,50 @@ mod integration {
     }
 
     #[test]
+    fn zit_fresh_sync_refused_while_queued_answers_the_queued_note() {
+        use ::server_core::protocol::queued_building_note;
+
+        struct Refused(Option<u32>);
+
+        impl FreshSync for Refused {
+            fn sync_now(&self, _: &Path) -> Result<usize, FreshSyncError> {
+                Err(FreshSyncError::Failed("not held".into()))
+            }
+
+            fn queued_place(&self) -> Option<u32> {
+                self.0
+            }
+        }
+
+        let dir = indexed();
+        let root = &dir.path;
+        std::fs::write(root.join("src/added.ts"), "export const y = 2;\n").unwrap();
+        let env = [("CCTING_FRESH_TIMEOUT_MS", "5000")];
+        let note = queued_building_note(root, 2);
+        for (place, args, code) in [
+            (Some(2), &["--fresh"][..], 0),
+            (Some(2), &["--fresh", "-j"][..], 75),
+            (None, &["--fresh"][..], 1),
+        ] {
+            let reply = answer(root, args, &env, Some(Arc::new(Refused(place))));
+            assert_eq!(reply.exit_code, code, "{place:?} {args:?}: {reply:?}");
+            if place.is_none() {
+                assert!(reply.stderr.contains("not held"), "{reply:?}");
+                continue;
+            }
+            assert_eq!(reply.stderr, "", "{reply:?}");
+            if args.contains(&"-j") {
+                assert_eq!(
+                    serde_json::from_str::<serde_json::Value>(&reply.stdout).unwrap(),
+                    serde_json::json!({"indexBuild": "queued", "root": root, "queuePlace": 2, "message": note}),
+                );
+            } else {
+                assert_eq!(reply.stdout, format!("{note}\n"));
+            }
+        }
+    }
+
+    #[test]
     fn zit_fresh_sync_still_running_is_waited_for_up_to_the_settle_cap() {
         let dir = indexed();
         std::fs::write(dir.path.join("src/added.ts"), "export const y = 2;\n").unwrap();
