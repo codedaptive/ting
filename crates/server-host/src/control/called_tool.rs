@@ -6,4 +6,5 @@ pub struct CalledTool {
     pub result: ToolResult,
     pub rebuild_in_progress: bool,
     pub building: Option<PathBuf>,
+    pub queue_place: Option<u32>,
 }

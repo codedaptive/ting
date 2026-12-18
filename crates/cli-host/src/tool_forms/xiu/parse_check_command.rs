@@ -51,8 +51,8 @@ pub fn parse_check_command(
     arguments.insert("content".to_string(), Value::String(String::from_utf8_lossy(&bytes).into_owned()));
     let operand = &parsed.operands[0];
     match ask_tool_form(FORM.tool, arguments, &start, err) {
-        Ok(CalledTool { building: Some(root), .. }) => {
-            write_building_answer(&root, parsed.json, out).unwrap_or(1)
+        Ok(CalledTool { building: Some(root), queue_place, .. }) => {
+            write_building_answer(&root, queue_place, parsed.json, out).unwrap_or(1)
         }
         Ok(CalledTool { result, .. }) => {
             let render = |answer: &Value| format!("{operand}  {}", (FORM.render)(answer));

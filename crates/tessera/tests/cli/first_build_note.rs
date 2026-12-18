@@ -106,21 +106,34 @@ fn json_building_failures(server: &Server, root: &std::path::Path) -> Vec<String
         &["orphans", "--json"],
         &["symbol", "util", "--json"],
     ];
-    let expected = serde_json::json!({
-        "indexBuild": "building",
-        "root": root.display().to_string(),
-        "message": ::server_core::protocol::building_note::building_note(root),
-    });
     rows.iter().filter_map(|args| {
         let output = server.command(root).args(*args).output().unwrap();
         let stdout = String::from_utf8(output.stdout).unwrap();
         let parsed = serde_json::from_str::<serde_json::Value>(stdout.trim());
-        if output.status.code() == Some(75) && parsed.as_ref().ok() == Some(&expected) {
+        if output.status.code() == Some(75) && parsed.as_ref().is_ok_and(|answer| is_building_answer(root, answer)) {
             None
         } else {
-            Some(format!("{args:?}: expected exit 75 and {expected}; got {:?}, stdout {stdout:?}, stderr {:?}", output.status.code(), String::from_utf8_lossy(&output.stderr)))
+            Some(format!("{args:?}: expected exit 75 and one indexBuild object; got {:?}, stdout {stdout:?}, stderr {:?}", output.status.code(), String::from_utf8_lossy(&output.stderr)))
         }
     }).collect()
+}
+
+fn is_building_answer(root: &std::path::Path, answer: &serde_json::Value) -> bool {
+    let root_text = root.display().to_string();
+    match (answer["indexBuild"].as_str(), answer.get("queuePlace").and_then(serde_json::Value::as_u64)) {
+        (Some("building"), None) => answer == &serde_json::json!({
+            "indexBuild": "building",
+            "root": root_text,
+            "message": ::server_core::protocol::building_note::building_note(root),
+        }),
+        (Some("queued"), Some(place)) => answer == &serde_json::json!({
+            "indexBuild": "queued",
+            "root": root_text,
+            "queuePlace": place,
+            "message": ::server_core::protocol::queued_building_note(root, place as u32),
+        }),
+        _ => false,
+    }
 }
 
 #[test]
@@ -154,11 +167,6 @@ fn zit_queued_overlay_with_plain_index_answers_the_building_note() {
     }).unwrap();
     ::store::Store::open_writer(&::store::location::database_path(&root)).unwrap().close().unwrap();
     let note = ::server_core::protocol::building_note::building_note(&root);
-    let expected = serde_json::json!({
-        "indexBuild": "building",
-        "root": root.display().to_string(),
-        "message": note,
-    });
     let rows: &[(&[&str], bool)] = &[
         (&["checkpoint"], false),
         (&["node", "util"], false),
@@ -172,7 +180,7 @@ fn zit_queued_overlay_with_plain_index_answers_the_building_note() {
         let stderr = String::from_utf8(output.stderr).unwrap();
         let good = if *json {
             output.status.code() == Some(75)
-                && serde_json::from_str::<serde_json::Value>(&stdout).ok().as_ref() == Some(&expected)
+                && serde_json::from_str::<serde_json::Value>(&stdout).is_ok_and(|answer| is_building_answer(&root, &answer))
         } else {
             output.status.code() == Some(0) && stdout.contains(&note)
                 && !stderr.contains("Checkpoint failed") && !stderr.contains("is not an overlay")

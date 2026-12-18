@@ -1,5 +1,6 @@
 use super::absolute_param::absolute_param;
 use super::asks_for_json::asks_for_json;
+use super::building_queue_place::building_queue_place;
 use super::cli_root::CliRoot;
 use super::not_initialized_error::not_initialized_error;
 use super::rebuild_over_finished_index::rebuild_over_finished_index;
@@ -13,7 +14,7 @@ use ::server_core::protocol::building_exit_code::BUILDING_EXIT_CODE;
 use ::server_core::protocol::building_json::building_json;
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::{CliCommandAnswer, CliCommandCall, CliCommandRequest, ErrorCode, FreshSync, LayerState};
-use ::server_core::protocol::{QueuePlace, queued_building_note};
+use ::server_core::protocol::queued_building_note;
 use ::server_core::savings::HostSavings;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -100,21 +101,13 @@ fn pick_root(engine: &Engine, request: &CliCommandRequest, no_wait: bool) -> (Cl
     }
 }
 
-fn building_queue_place(engine: &Engine, root: &Path, folder: Option<&str>) -> Option<u32> {
-    let key = folder_key(root, folder);
-    match engine.builder.as_deref().and_then(|builder| builder.queue_place_in(root, key.as_deref())) {
-        Some(QueuePlace::Queued { jobs_ahead }) => Some(jobs_ahead),
-        _ => None,
-    }
-}
-
 pub(super) fn first_build_answer(
     root: &Path,
     queue_place: Option<u32>,
     json: bool,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
     let line = match (json, queue_place) {
-        (true, _) => building_json(root),
+        (true, _) => building_json(root, queue_place),
         (false, Some(jobs_ahead)) => queued_building_note(root, jobs_ahead),
         (false, None) => building_note(root),
     };

@@ -27,10 +27,12 @@ pub fn call_tool(
     let not_a_result = || ControlFailure::Failed(NOT_A_TOOL_RESULT.to_string());
     let root = result.get("indexRoot").and_then(Value::as_str).ok_or_else(not_a_result)?;
     let rebuild_in_progress = result.get("rebuildInProgress").and_then(Value::as_bool).unwrap_or(false);
-    let building = (result["indexBuild"] == "building").then(|| root.into());
+    let building = (result["indexBuild"] == "building" || result["indexBuild"] == "queued").then(|| root.into());
+    let queue_place = result.get("queuePlace").and_then(Value::as_u64).and_then(|place| u32::try_from(place).ok());
     Ok(CalledTool {
         result: serde_json::from_value(result).map_err(|_| not_a_result())?,
         rebuild_in_progress,
         building,
+        queue_place,
     })
 }

@@ -51,8 +51,8 @@ pub fn suspects_command(
                 1
             }
         },
-        Ok(Some((CalledTool { building: Some(root), .. }, json))) => {
-            write_building_answer(&root, json, out).unwrap_or(1)
+        Ok(Some((CalledTool { building: Some(root), queue_place, .. }, json))) => {
+            write_building_answer(&root, queue_place, json, out).unwrap_or(1)
         }
         Ok(Some((CalledTool { result, .. }, json))) => write_suspects_result(&result, json, out, err),
         Err(line) => {

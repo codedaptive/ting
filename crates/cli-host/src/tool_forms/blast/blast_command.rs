@@ -33,8 +33,8 @@ pub fn blast_command(
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     let json = parsed.format.as_deref() == Some("json");
     match ask_tool_form("blast", blast_handler_args(&parsed), &start, err) {
-        Ok(CalledTool { building: Some(root), .. }) => {
-            write_building_answer(&root, json, out).unwrap_or(1)
+        Ok(CalledTool { building: Some(root), queue_place, .. }) => {
+            write_building_answer(&root, queue_place, json, out).unwrap_or(1)
         }
         Ok(CalledTool { result, .. }) => write_tool_form_result(&result, json, out, err),
         Err(line) => {

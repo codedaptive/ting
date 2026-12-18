@@ -7,6 +7,7 @@ pub use log_call_step::log_call_step;
 #[cfg(test)]
 mod log_call_step_tests;
 mod builder_write_answer;
+mod building_queue_place;
 mod cli_root;
 #[cfg(test)]
 mod cli_root_tests;

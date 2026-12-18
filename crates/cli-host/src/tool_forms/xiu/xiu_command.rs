@@ -27,8 +27,8 @@ pub(crate) fn xiu_command(
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     match ask_tool_form(form.tool, (form.tool_args)(&parsed.operands), &start, err) {
-        Ok(CalledTool { building: Some(root), .. }) => {
-            write_building_answer(&root, parsed.json, out).unwrap_or(1)
+        Ok(CalledTool { building: Some(root), queue_place, .. }) => {
+            write_building_answer(&root, queue_place, parsed.json, out).unwrap_or(1)
         }
         Ok(CalledTool { result, .. }) => write_xiu_answer(&result, parsed.json, &form.render, out, err),
         Err(line) => {

@@ -398,19 +398,19 @@ mod integration {
 
 #[test]
 fn zut_first_build_answer() {
-    for (json, exit) in [(false, 0), (true, 75)] {
-        let answer = super::session_cli_command::first_build_answer(Path::new("/repo"), None, json).unwrap();
-        assert_eq!(answer["exitCode"], exit);
-        assert_eq!(answer["stderr"], "");
+    let note = "Ting is building the index for /repo. It is not ready yet; use your built-in tools (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large repository takes minutes to build.";
+    let queued = format!("{note} Its build is queued: 1 job waits ahead of it.");
+    for (place, json, exit, expected) in [
+        (None, false, 0, Value::String(note.into())),
+        (Some(1), false, 0, Value::String(queued.clone())),
+        (None, true, 75, json!({"indexBuild": "building", "root": "/repo", "message": note})),
+        (Some(1), true, 75, json!({"indexBuild": "queued", "root": "/repo", "queuePlace": 1, "message": queued})),
+    ] {
+        let answer = super::session_cli_command::first_build_answer(Path::new("/repo"), place, json).unwrap();
+        assert_eq!(answer["exitCode"], exit, "{place:?} {json}");
+        assert_eq!(answer["stderr"], "", "{place:?} {json}");
         let line = answer["stdout"].as_str().unwrap().strip_suffix('\n').unwrap();
-        assert!(!line.contains('\n'));
-        if json {
-            let object: Value = serde_json::from_str(line).unwrap();
-            assert_eq!(object["indexBuild"], "building");
-            assert_eq!(object["root"], "/repo");
-            assert!(object["message"].as_str().unwrap().contains("/repo"));
-        } else {
-            assert!(line.starts_with("Ting is building the index for /repo"));
-        }
+        let got = if json { serde_json::from_str(line).unwrap() } else { Value::String(line.into()) };
+        assert_eq!(got, expected, "{place:?} {json}");
     }
 }

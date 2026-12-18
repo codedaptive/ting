@@ -32,8 +32,8 @@ pub fn orphans_command(
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     match ask_tool_form("orphans", orphans_tool_args(&parsed), &start, err) {
-        Ok(CalledTool { building: Some(root), .. }) => {
-            write_building_answer(&root, parsed.json, out).unwrap_or(1)
+        Ok(CalledTool { building: Some(root), queue_place, .. }) => {
+            write_building_answer(&root, queue_place, parsed.json, out).unwrap_or(1)
         }
         Ok(CalledTool { result, .. }) => write_tool_form_result(&orphans_answer(result), parsed.json, out, err),
         Err(line) => {
