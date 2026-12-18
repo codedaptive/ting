@@ -7,6 +7,70 @@ use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::explore;
 
+fn write_edge(root: &std::path::Path, source: &str, target: &str, kind: EdgeKind, metadata: serde_json::Value) {
+    let store = ::store::Store::open_writer(&::store::location::database_path(root)).unwrap();
+    let source = store.nodes_by_name(source).unwrap().into_iter().next().unwrap();
+    let target = store.nodes_by_name(target).unwrap().into_iter().next().unwrap();
+    let edge = ::shared::Edge {
+        source: source.id,
+        target: target.id,
+        kind,
+        metadata: metadata.as_object().cloned(),
+        line: Some(source.start_line),
+        column: None,
+        provenance: None,
+    };
+    store.write_batch(&::store::StoreBatch { edges: &[edge], ..Default::default() }).unwrap();
+}
+
+macro_rules! name_only_impact_rows {
+    ($($name:ident: $source:expr, $kind:ident, $metadata:expr => $marked:expr),+ $(,)?) => {$ (
+        #[test]
+        fn $name() {
+            let repo = IndexedRepo::new("name-only-impact", &[
+                ("target.ts", "export class Widget {}\nexport function localRunner() {}\n"),
+                ("caller.ts", "export function runner() {}\n"),
+            ]);
+            write_edge(repo.root(), $source, "Widget", EdgeKind::$kind, $metadata);
+            let result = handle_impact(&repo.project(), json!({"symbol":"Widget", "format":"json"}).as_object().unwrap(), None);
+            let answer: serde_json::Value = serde_json::from_str(&result.content[0].text).unwrap();
+            let edges = answer["definitions"][0]["edges"].as_array().unwrap();
+            let edge = edges.iter().find(|edge| edge["kind"] == EdgeKind::$kind.as_str()).unwrap();
+            assert_eq!(edge["nameOnly"] == true, $marked, "{answer}");
+        }
+    )+};
+}
+
+name_only_impact_rows!(
+    zit_references_fuzzy_name_only: "runner", References, json!({"resolvedBy":"fuzzy", "confidence":0.5}) => true,
+    zit_imports_exact_cross_file_name_only: "runner", Imports, json!({"resolvedBy":"exact-match"}) => true,
+    zit_imports_exact_same_file_name_only: "localRunner", Imports, json!({"resolvedBy":"exact-match"}) => true,
+    zit_references_function_ref_cross_file_name_only: "runner", References, json!({"resolvedBy":"function-ref"}) => true,
+    zit_references_function_ref_same_file_not_name_only: "localRunner", References, json!({"resolvedBy":"function-ref"}) => false,
+    zit_extends_fuzzy_name_only: "runner", Extends, json!({"resolvedBy":"fuzzy"}) => true,
+);
+
+#[test]
+fn zit_suspects_ignore_name_only_non_calls_but_list_fuzzy_calls() {
+    let repo = IndexedRepo::new("suspects-edge-kinds", &[
+        ("caller.ts", "export function runner() {}\n"),
+        ("targets.ts", "export class Imported {}\nexport class Referred {}\nexport class Extended {}\nexport function Called() {}\n"),
+    ]);
+    for (target, kind, metadata) in [
+        ("Imported", EdgeKind::Imports, json!({"resolvedBy":"exact-match"})),
+        ("Referred", EdgeKind::References, json!({"resolvedBy":"function-ref"})),
+        ("Extended", EdgeKind::Extends, json!({"resolvedBy":"fuzzy"})),
+        ("Called", EdgeKind::Calls, json!({"resolvedBy":"fuzzy", "confidence":0.5})),
+    ] {
+        write_edge(repo.root(), "runner", target, kind, metadata);
+    }
+    let text = repo.text("suspects", json!({"format":"json", "limit":"all"}));
+    let answer: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let suspects = answer["suspects"].as_array().unwrap();
+    let names: Vec<_> = suspects.iter().map(|s| s["targetName"].as_str().unwrap()).collect();
+    assert_eq!(names, ["Called"], "{answer}");
+}
+
 #[test]
 fn zit_edge_marks_on_explore_impact_and_flow() {
     let mut files = vec![
@@ -16,8 +80,6 @@ fn zit_edge_marks_on_explore_impact_and_flow() {
         ("Use.swift".to_string(), "func swiftRunner() {\nprefix.hasSuffix(\" .\")\n}\n".to_string()),
         ("target.ts".to_string(), "export function crossTarget() { return 1; }\n".to_string()),
         ("caller.ts".to_string(), "export function crossCaller() { crossTarget(); }\nexport function localCaller() { localTarget(); }\nexport function localTarget() { return 1; }\nexport function chainStart() { crossCaller(); }\n".to_string()),
-        // FMDB's FTS3 tokenizer: an Objective-C struct member typed by a C name that the header declares twice (a
-        // typedef and a struct) binds by exact-match at 0.7, a references edge, so low confidence and never name only.
         ("src/extra/fts3/fts3_tokenizer.h".to_string(), "typedef struct sqlite3_tokenizer sqlite3_tokenizer;\n\nstruct sqlite3_tokenizer {\n  int iVersion;\n};\n".to_string()),
         ("src/extra/fts3/FMDatabase+FTS3.m".to_string(), "#import \"fts3_tokenizer.h\"\n\ntypedef struct FMDBTokenizer\n{\n    sqlite3_tokenizer base;\n    int delegate;\n} FMDBTokenizer;\n".to_string()),
     ];
@@ -79,7 +141,7 @@ fn zit_edge_marks_on_explore_impact_and_flow() {
         }
     }
     for (source, target, expected) in [
-        ("FMDBTokenizer", "sqlite3_tokenizer", "- FMDBTokenizer → sqlite3_tokenizer [low confidence 0.7]"),
+        ("FMDBTokenizer", "sqlite3_tokenizer", "- FMDBTokenizer → sqlite3_tokenizer [name only] [low confidence 0.7]"),
     ] {
         let from = store.nodes_by_name(source).unwrap().into_iter().find(|node| node.file_path.ends_with(".m"));
         let targets: Vec<_> = store.nodes_by_name(target).unwrap().into_iter().map(|node| node.id).collect();
