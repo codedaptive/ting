@@ -9,7 +9,7 @@ impl PinnedOpenerDeps for PinnedEngine {
     }
 
     fn is_held(&self, root: &Path) -> bool {
-        self.engine.builder.as_ref().is_some_and(|b| b.freshness(root).is_some())
+        ::builder::build_finished(&self.state_dir, root, None)
     }
 
     fn open(&self, root: &Path) -> Result<(), String> {

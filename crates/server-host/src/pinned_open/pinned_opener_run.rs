@@ -22,16 +22,18 @@ impl PinnedOpener {
                 failed.remove(root);
                 continue;
             }
-            let reopen_spent = failed.get_mut(root);
-            if reopen_spent.as_deref().is_some_and(|spent| *spent || !self.deps.is_held(root)) {
+            let before = failed.get(root).copied();
+            if before == Some(None) {
                 continue;
             }
             if let Some(skip) = unopenable_reason(root) {
                 self.note(&mut last_logged, root, format!("skipped: {skip}"));
                 continue;
             }
-            if let Some(spent) = reopen_spent {
-                *spent = true;
+            let finished = self.deps.is_held(root);
+            if before.is_some_and(|was| was != Some(false) || !finished) {
+                failed.insert(root.clone(), Some(finished));
+                continue;
             }
             match self.deps.open(root) {
                 Ok(()) => {
@@ -39,7 +41,7 @@ impl PinnedOpener {
                     failed.remove(root);
                 }
                 Err(err) => {
-                    failed.entry(root.clone()).or_insert(false);
+                    failed.insert(root.clone(), before.map_or(Some(finished), |_| None));
                     self.note(&mut last_logged, root, format!("not opened: {}", reason_of(&err)));
                 }
             }
