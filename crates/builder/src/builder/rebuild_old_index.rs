@@ -1,4 +1,3 @@
-use super::base_index_ready::base_index_ready;
 use super::hold_key::HoldKey;
 use super::queue_cold_build::enqueue_cold_build;
 use super::layer_catch_up::layer_catch_up;
@@ -13,6 +12,7 @@ use std::path::Path;
 
 pub(super) fn rebuild_old_index(
     shared: &ServiceShared,
+    id: &str,
     root: &Path,
     folder: Option<&str>,
     db: Option<&Path>,
@@ -27,15 +27,17 @@ pub(super) fn rebuild_old_index(
             _ => None,
         }
     });
-    if let Some(db) = db {
+    let overlay = layer.filter(|l| l.kind == ProjectKind::Overlay);
+    let hand_over = overlay.is_some() && !shared.lock().queue.on_overlay(id);
+    if let Some(db) = db.filter(|_| fresh || !hand_over) {
         if let Some(warning) = discard_project_index(db).map_err(|e| WatchSyncError::Failed(e.to_string()))? {
             shared.log(&format!("{}: {warning}", root.display()));
         }
     }
-    let Some(layer) = layer.filter(|l| l.kind == ProjectKind::Overlay) else {
+    let Some(layer) = overlay else {
         return Ok(ControlFlow::Continue(None));
     };
-    if fresh && !base_index_ready(Path::new(&layer.base), folder) {
+    if hand_over {
         let key = HoldKey::of(root, folder);
         return enqueue_cold_build(&mut shared.lock(), &key, false).map(ControlFlow::Break);
     }

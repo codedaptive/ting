@@ -190,6 +190,8 @@ fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
     assert_eq!(record.root, f.root());
     let layer = project_layer_of(&f.state, &f.root).unwrap();
     assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()), (f.root(), ProjectKind::Index, f.base()));
+    assert!(wait_until(|| builder_log(&f.state).iter().any(|line|
+        line.ends_with(&format!(" job start cold-build {}", f.root())))), "{:?}", builder_log(&f.state));
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::Building { root: f.root().into() });
     std::fs::write(&gate, "").unwrap();
     ready(client, f.root());
@@ -303,12 +305,15 @@ fn zit_index_registration_with_auto_seed_disabled_leaves_no_build_or_locks() {
 
     let record = client.register(f.root(), f.base(), ProjectKind::Index).unwrap();
     assert_eq!(record.root, f.root());
+    assert!(wait_until(|| builder_log(&f.state)[before..].iter().any(|line|
+        line.ends_with(&format!(" job end open {} ok", f.root())))), "{:?}", builder_log(&f.state));
+    assert!(!database_path(&f.root).exists());
     assert_eq!(read_writer_lock(&f.root, REBUILD_LOCK_FILE), None);
     assert_eq!(read_writer_lock(&f.root, WRITER_LOCK_FILE), None);
     assert_eq!(client.ensure(f.root(), None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
-    assert!(!builder_log(&f.state)[before..].iter().any(|line|
-        line.contains(&format!(" job start cold-build {}", f.root()))
-            || line.contains(&format!(" job start open {}", f.root()))));
+    let lines = builder_log(&f.state);
+    assert!(!lines[before..].iter().any(|line| line.contains(&format!(" job start cold-build {}", f.root()))));
+    assert_eq!(lines[before..].iter().filter(|line| line.contains(&format!(" job start open {}", f.root()))).count(), 1);
 
     client.stop();
     assert!(wait_until(|| queue_lease_free(&f.state)), "{:?}", builder_log(&f.state));

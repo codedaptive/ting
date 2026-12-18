@@ -8,6 +8,8 @@ use super::service_state::ServiceState;
 use super::{BuilderService, BuilderServiceOptions};
 use crate::{BuilderQueue, BuilderQueueError};
 
+pub(super) const DISPATCHER: &str = "tessera-builder-jobs";
+
 impl BuilderService {
 
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
@@ -23,7 +25,7 @@ impl BuilderService {
         let mut threads = Vec::new();
         type Worker = fn(Arc<ServiceShared>);
         let workers: [(&str, Worker); 3] = [
-            ("tessera-builder-jobs", dispatch_runners),
+            (DISPATCHER, dispatch_runners),
             ("tessera-builder-poll", poll_holds),
             ("tessera-builder-layers", |shared| queue_layer_builds_at_start(&shared)),
         ];

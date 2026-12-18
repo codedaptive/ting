@@ -28,7 +28,8 @@ const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub(super) fn run_cold_build<W, F>(
     shared: &ServiceShared,
-    explicit: Option<&str>,
+    id: &str,
+    explicit: bool,
     root: &Path,
     folder: Option<&str>,
     wait: W,
@@ -60,6 +61,7 @@ where
         git: Some(&vcs),
         ..IndexOptions::default()
     };
+    let explicit = explicit.then_some(id);
     let mut thinning = ProgressThinning::default();
     let mut report = |progress: &IndexProgress| {
         if let Some(id) = explicit {
@@ -76,7 +78,7 @@ where
             acquired = true;
         }
         let built = match super::rebuild_old_index::rebuild_old_index(
-            shared, root, folder, rebuild.then_some(db_path.as_path()),
+            shared, id, root, folder, rebuild.then_some(db_path.as_path()),
         )? {
             ControlFlow::Break(next) => return Ok(ControlFlow::Break(next)),
             ControlFlow::Continue(Some(result)) => Ok(result),

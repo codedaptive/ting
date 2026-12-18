@@ -25,7 +25,6 @@ mod await_job;
 mod await_job_until;
 mod await_explicit_build;
 mod await_work_under_way;
-mod base_index_ready;
 mod catch_job_panic;
 mod panic_message;
 mod queued_job;

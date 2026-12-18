@@ -11,7 +11,7 @@ use super::hold_key::HoldKey;
 use super::job_start::JobStart;
 use super::nearest_source::nearest_source;
 use super::seed_now::seed_now;
-use crate::{JobKind, QueuedJob};
+use super::queue_cold_build::enqueue_cold_build;
 use super::run_cold_build::run_cold_build;
 use super::service_shared::ServiceShared;
 use crate::folder::release_writer_lock_in;
@@ -79,13 +79,14 @@ where
         .map(|()| {
             if !rebuild {
                 let decision = decide_cold_start(&shared.options.state_dir, path, folder, find);
-                if let Some(start) = start_without_build(shared, id, &key, explicit, decision)? {
+                if let Some(start) = start_without_build(shared, id, &key, explicit, plain, decision)? {
                     return Ok(Some(start));
                 }
             }
             run_cold_build(
                 shared,
-                explicit.then_some(id),
+                id,
+                explicit,
                 path,
                 folder,
                 || cold_build_knob_wait(lookup, sleep),
@@ -133,6 +134,7 @@ fn start_without_build(
     id: &str,
     key: &HoldKey,
     explicit: bool,
+    plain: bool,
     decision: ColdStart,
 ) -> Result<Option<JobStart>, WatchSyncError> {
     let root = &key.root;
@@ -144,19 +146,9 @@ fn start_without_build(
         ColdStart::Build => return Ok(None),
         ColdStart::Seed(source) => source.to_string_lossy().into_owned(),
     };
-    if !shared.lock().queue.hold_also_root(id, &source) {
-        return Ok(None);
-    }
-    let seed = QueuedJob {
-        id: id.to_owned(),
-        kind: JobKind::Seed,
-        root: root.clone(),
-        folder: key.folder.clone(),
-        also_roots: vec![source.clone()],
-        paths: vec![],
-        attempt: 0,
-        not_before_ms: 0,
-    };
+    let seed = shared.lock().queue.start_seed(id, &source);
+    let Some(seed) = seed else { return Ok(None) };
+    shared.notify();
     let path = Path::new(root);
     let folder = key.folder.as_deref();
     if explicit {
@@ -176,7 +168,10 @@ fn start_without_build(
                 "The seed of {root} from {source} at job start failed: {}; building it cold.",
                 e.message()
             ));
-            Ok(None)
+            let mut state = shared.lock();
+            let next = enqueue_cold_build(&mut state, key, plain)?;
+            state.rebuild_jobs.insert(next.clone());
+            Ok(Some(JobStart::Handed(next)))
         }
     }
 }

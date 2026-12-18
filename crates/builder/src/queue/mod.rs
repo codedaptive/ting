@@ -1,4 +1,8 @@
 mod builder_queue_repo_of;
+mod builder_queue_on_overlay;
+mod builder_queue_start_seed;
+#[cfg(test)]
+mod builder_queue_start_seed_tests;
 mod builder_queue_pending_runners;
 mod builder_queue_has_runner;
 mod base_unfinished;

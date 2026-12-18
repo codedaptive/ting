@@ -1,6 +1,7 @@
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
+use super::builder_service_start::DISPATCHER;
 use super::hold_key::HoldKey;
 use super::join_runners::join_runners;
 use super::release_hold::release_hold;
@@ -62,9 +63,8 @@ impl BuilderService {
             }
             let joined = threads
                 .into_iter()
-                .enumerate()
-                .filter(|(index, _)| *index == 1 || runner_done)
-                .map(|(_, handle)| {
+                .filter(|handle| runner_done || handle.thread().name() != Some(DISPATCHER))
+                .map(|handle| {
                     let _ = handle.join();
                 })
                 .count();

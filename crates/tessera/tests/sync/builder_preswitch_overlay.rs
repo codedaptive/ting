@@ -9,7 +9,7 @@ use ::store::{
 };
 use serde_json::json;
 
-use crate::builder_service_support::in_process;
+use crate::builder_service_support::{in_process, in_process_with, EVENT_HANG_GUARD};
 use crate::support::{git, temp_tree, write, TempTree};
 
 fn worktrees(name: &str) -> (TempTree, PathBuf, PathBuf) {
@@ -85,7 +85,25 @@ fn zit_preswitch_worktree_becomes_overlay_over_main() {
     let base_before = std::fs::read(database_path(&source)).unwrap();
     let state = tree.root.join("state");
 
-    ensure_cold_build(&state, &target);
+    let root = target.to_str().unwrap();
+    let end = format!(" job end cold-build {root} ok");
+    let db = database_path(&target);
+    let (send, ends) = std::sync::mpsc::channel();
+    let (mut wire, _, serving) = in_process_with(&state, |options| {
+        options.job_log = std::sync::Arc::new(move |line| {
+            if line.ends_with(&end) {
+                let runner = std::thread::current();
+                let lane = runner.name().unwrap().split('-').nth(2).unwrap();
+                let _ = send.send((lane.to_owned(), db.exists()));
+            }
+        });
+    });
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
+    assert_eq!(ends.recv_timeout(EVENT_HANG_GUARD).unwrap(), ("Base".into(), false));
+    assert_eq!(ends.recv_timeout(EVENT_HANG_GUARD).unwrap(), ("Overlay".into(), true));
+    wire.close();
+    serving.join().unwrap();
 
     assert_overlay(&state, &target, &source);
     assert_layer_index(&target);

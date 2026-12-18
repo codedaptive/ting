@@ -16,6 +16,13 @@ use ::builder::BuilderPush;
 use ::builder::BuilderService;
 use ::builder::BuilderToServer;
 
+#[path = "request_inbox.rs"]
+mod request_inbox;
+#[cfg(test)]
+#[path = "request_inbox_tests.rs"]
+mod request_inbox_tests;
+use request_inbox::RequestInbox;
+
 const EXIT_OK: i32 = 0;
 const EXIT_NO_START: i32 = 2;
 
@@ -74,46 +81,42 @@ where
         return EXIT_NO_START;
     }
 
-    let (lines, inbox) = mpsc::channel();
-    let (served, serving_done) = mpsc::channel();
-    let serving = service.clone();
-    std::thread::spawn(move || {
-        serving.serve(inbox);
-        drop(serving);
-        let _ = served.send(());
-    });
-    let (grace, exit) = forward_events(&heard, lines, &service, options.exit_grace, options.idle_exit, &*listening.2);
+    let mut inbox = RequestInbox::default();
+    let (grace, exit) = forward_events(&heard, &mut inbox, &service, options.exit_grace, options.idle_exit, &*listening.2);
+    let serving = inbox.close();
     let teardown_deadline = service.stop(grace);
-    let _ = serving_done.recv_timeout(teardown_deadline.saturating_duration_since(Instant::now()));
+    for done in serving {
+        let _ = done.recv_timeout(teardown_deadline.saturating_duration_since(Instant::now()));
+    }
     drop(lock);
     exit
 }
 
 fn forward_events(
     heard: &mpsc::Receiver<ProcessEvent>,
-    lines: mpsc::Sender<String>,
-    service: &BuilderService,
+    inbox: &mut RequestInbox,
+    service: &Arc<BuilderService>,
     grace: Duration,
     idle_exit: Duration,
     signalled: &dyn Fn() -> bool,
 ) -> (Duration, i32) {
-    let mut since = None;
+    let start = |lines, served: mpsc::Sender<()>| {
+        let serving = service.clone();
+        std::thread::spawn(move || {
+            serving.serve(lines);
+            drop(serving);
+            let _ = served.send(());
+        });
+    };
     let poll = Duration::from_millis(50);
     loop {
-        let left = idle_remaining(&mut since, service.is_idle(), Instant::now(), idle_exit);
-        let event = match heard.recv_timeout(left.unwrap_or(poll).min(poll)) {
-            Err(mpsc::RecvTimeoutError::Timeout) if left == Some(Duration::ZERO) && service.is_idle() => {
-                match heard.try_recv() {
-                    Ok(event) => Ok(event),
-                    Err(mpsc::TryRecvError::Disconnected) => Ok(ProcessEvent::Closed),
-                    Err(mpsc::TryRecvError::Empty) => return (Duration::ZERO, EXIT_IDLE),
-                }
-            }
-            result => result,
-        };
-        match event {
+        let left = inbox.remaining(service.is_idle(), Instant::now(), idle_exit, poll);
+        if left == Some(Duration::ZERO) && service.is_idle() {
+            return (Duration::ZERO, EXIT_IDLE);
+        }
+        match heard.recv_timeout(left.unwrap_or(poll).min(poll)) {
             Ok(ProcessEvent::Line(line)) => {
-                if lines.send(line).is_err() {
+                if !inbox.forward(line, start) {
                     return (grace, EXIT_OK);
                 }
             }

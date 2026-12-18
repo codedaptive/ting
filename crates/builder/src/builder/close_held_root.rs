@@ -61,7 +61,7 @@ fn opening_here(state: &ServiceState, key: &HoldKey) -> bool {
         })
 }
 
-fn take_locks(root: &Path, folder: Option<&str>, held: bool) -> bool {
+pub(super) fn take_locks(root: &Path, folder: Option<&str>, held: bool) -> bool {
     let acquire = |file| matches!(
         try_acquire_writer_lock_in(root, folder, REGISTER_LOCK_MODE, file),
         Ok(WriterAcquire::Acquired { .. })
