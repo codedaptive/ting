@@ -1,13 +1,10 @@
-//! Rule 50 on an impact JSON answer: which of its edges are marked.
 use serde_json::Value;
 
 use super::SuspectEdges;
 use crate::answer_json::answer_json;
 use crate::done::{RuleOutcome, RuleVerdict};
 
-/// Where an edge's marks are decided, with suspects' own two tests (develop 7e76bcbf).
 const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:17";
-/// Rule 50's line for low confidence: the fork's cutoff for `suspects`.
 const LOW_CONFIDENCE: f64 = 0.8;
 
 pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdges>) -> RuleVerdict {
@@ -36,8 +33,7 @@ pub fn judge_impact_agreement(id: &str, text: &str, suspects: Option<&SuspectEdg
 }
 
 fn requires_name_only(kind: &str, metadata: &Value) -> bool {
-    metadata["resolvedBy"] == "fuzzy"
-        && (kind == "calls" || (kind == "references" && metadata["typeQualified"] == true))
+    metadata["resolvedBy"] == "fuzzy" && !matches!(kind, "contains" | "exports")
 }
 
 fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>) -> Option<String> {
@@ -63,8 +59,16 @@ fn edge_failure(edge: &Value, suspects: Option<&SuspectEdges>) -> Option<String>
     if edge.get("confidence").and_then(Value::as_f64) != Some(recorded) {
         return Some(format!("{named}: its `confidence` is not its recorded {recorded}"));
     }
-    if name_only && listed == Some(false) {
-        return Some(format!("{named}: `nameOnly`, but suspects does not list it"));
+    if name_only {
+        return name_only_failure(field("kind"), &named, listed);
     }
-    (!name_only && recorded >= LOW_CONFIDENCE).then(|| format!("{named}: marked, but neither name-only nor below 0.8"))
+    (recorded >= LOW_CONFIDENCE).then(|| format!("{named}: marked, but neither name-only nor below 0.8"))
+}
+
+fn name_only_failure(kind: &str, named: &str, listed: Option<bool>) -> Option<String> {
+    match kind {
+        "contains" | "exports" => Some(format!("{named}: `nameOnly` on a {kind} edge")),
+        "calls" if listed == Some(false) => Some(format!("{named}: `nameOnly`, but suspects does not list it")),
+        _ => None,
+    }
 }
