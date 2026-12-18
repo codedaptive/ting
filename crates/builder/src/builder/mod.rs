@@ -19,6 +19,10 @@
 //! stay private.
 
 mod admit_cold_build;
+mod base_moving;
+mod claim_moving;
+#[cfg(test)]
+mod claim_moving_tests;
 mod await_init_under_way;
 mod await_registered_job;
 mod await_job;
