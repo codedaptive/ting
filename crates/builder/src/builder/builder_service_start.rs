@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use super::poll_holds::poll_holds;
+use super::queue_layer_builds_at_start::queue_layer_builds_at_start;
 use super::run_jobs::run_jobs;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -12,7 +13,9 @@ impl BuilderService {
 
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
         let queue = BuilderQueue::open(&options.state_dir, options.clock.clone())?;
-        let shared = Arc::new(ServiceShared::new(options, ServiceState::new(queue)));
+        let mut state = ServiceState::new(queue);
+        queue_layer_builds_at_start(&mut state, &options.state_dir)?;
+        let shared = Arc::new(ServiceShared::new(options, state));
         let spawn = |name: &str, body: fn(Arc<ServiceShared>)| {
             let shared = shared.clone();
             std::thread::Builder::new()

@@ -4,18 +4,25 @@ use std::time::Instant;
 use super::hold_phase::HoldPhase;
 use super::hold_key::HoldKey;
 use super::hold_result::HoldResult;
+use super::layer_finished::layer_finished;
 use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
 use crate::folder::is_rebuild_in_progress_in;
+use crate::registry::{project_layer_of, ProjectKind};
 
 pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> HoldResult {
     let key = HoldKey::of(root, folder);
+    let path = Path::new(&key.root);
+    let dir = &shared.options.state_dir;
+    let overlay = project_layer_of(dir, path).is_some_and(|layer| layer.kind == ProjectKind::Overlay);
+    let unbuilt = overlay && !layer_finished(dir, path, key.folder.as_deref());
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let mut state = shared.lock();
     let generation = loop {
         match state.holds.get(&key) {
+            Some(hold) if hold.closed && overlay => return HoldResult::Opening,
             Some(hold) if hold.closed => {}
-            Some(hold) if matches!(hold.phase, HoldPhase::Failed(_)) => {
+            Some(hold) if !overlay && matches!(hold.phase, HoldPhase::Failed(_)) => {
                 state.holds.remove(&key);
                 continue;
             }
@@ -24,7 +31,7 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
                 if is_rebuild_in_progress_in(root, key.folder.as_deref()) || state.building.contains(&key) {
                     return HoldResult::Rebuilding;
                 }
-                let generation = match queue_open(shared, &mut state, &key) {
+                let generation = match queue_open(&mut state, &key) {
                     Ok(generation) => generation,
                     Err(error) => return HoldResult::Failed(error),
                 };
@@ -38,6 +45,12 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
         }
         state = shared.wait(state, deadline - now);
     };
+    if unbuilt {
+        return match &state.holds[&key].phase {
+            HoldPhase::Failed(error) => HoldResult::Failed(error.clone()),
+            _ => HoldResult::Opening,
+        };
+    }
     loop {
         match state.holds.get(&key).filter(|hold| hold.generation == generation).map(|hold| &hold.phase) {
             None => return HoldResult::Held,

@@ -31,7 +31,7 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
     }
     {
         let mut state = shared.lock();
-        if let Err(error) = queue_open(shared, &mut state, &key) {
+        if let Err(error) = queue_open(&mut state, &key) {
             shared.log(&format!("could not queue the open of {}: {error}", key.root));
         }
         shared.notify();

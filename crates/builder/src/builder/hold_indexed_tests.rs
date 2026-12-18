@@ -39,7 +39,10 @@ mod integration {
                 };
                 register_project(&shared.options.state_dir, &root, &opts).unwrap();
             }
-            if file {
+            if name == "overlay-catch-up" {
+                let store = ::store::Store::open_writer(&database_path_in(&base, key.folder.as_deref())).unwrap();
+                ::store::LayeredStore::create(&database_path_in(&root, key.folder.as_deref()), Box::new(store)).unwrap();
+            } else if file {
                 let db = database_path_in(&root, key.folder.as_deref());
                 std::fs::create_dir_all(db.parent().unwrap()).unwrap();
                 std::fs::File::create(db).unwrap();

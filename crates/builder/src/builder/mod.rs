@@ -101,6 +101,9 @@ mod job_event;
 mod job_outcome;
 mod kind_name;
 mod layer_catch_up;
+mod layer_finished;
+#[cfg(test)]
+mod layer_finished_tests;
 mod lock_unavailable;
 mod maintenance;
 mod nearest_source;
@@ -124,6 +127,9 @@ mod init_from_sibling;
 mod sibling_init;
 mod seeded_build_answer;
 mod queue_open;
+mod queue_layer_builds_at_start;
+#[cfg(test)]
+mod queue_layer_builds_at_start_tests;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -136,6 +142,9 @@ mod refusal_reason;
 mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
+mod request_layer_build;
+#[cfg(test)]
+mod request_layer_build_tests;
 mod rehold_root;
 mod release_every_hold;
 mod release_hold;
