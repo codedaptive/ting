@@ -1,10 +1,8 @@
 use std::path::Path;
-use std::time::Duration;
 
 use super::cold_build_root::cold_build_root;
-use super::hold::Hold;
 use super::hold_key::HoldKey;
-use super::hold_phase::HoldPhase;
+use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::EnsureOutcome;
@@ -15,9 +13,7 @@ use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path_in;
 
-const RECHECK: Duration = Duration::from_secs(1);
-
-pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> Result<(), String> {
+pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
     let overlay = project_layer_of(&shared.options.state_dir, root).is_some_and(|l| l.kind == ProjectKind::Overlay);
@@ -31,31 +27,17 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
             release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
             leave_building(shared, &key);
         }
-        return Ok(());
+        return;
     }
-    let result = reopen(shared, &key);
+    {
+        let mut state = shared.lock();
+        if let Err(error) = queue_open(shared, &mut state, &key) {
+            shared.log(&format!("could not queue the open of {}: {error}", key.root));
+        }
+        shared.notify();
+    }
     release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
     leave_building(shared, &key);
-    result
-}
-
-fn reopen(shared: &ServiceShared, key: &HoldKey) -> Result<(), String> {
-    let mut state = shared.lock();
-    let generation = state.next_generation;
-    state.next_generation += 1;
-    if let Err(e) = state.queue.enqueue(JobKind::Open, &key.root, key.folder.as_deref(), &[]) {
-        shared.log(&format!("could not queue the open of {}: {e}", key.root));
-        return Err(e.to_string());
-    }
-    state.holds.insert(key.clone(), Hold::opening(generation));
-    shared.notify();
-    loop {
-        match state.holds.get(key).filter(|h| h.generation == generation).map(|h| &h.phase) {
-            Some(HoldPhase::Opening) if !state.stopping => state = shared.wait(state, RECHECK),
-            Some(HoldPhase::Failed(message)) => return Err(message.clone()),
-            _ => return Ok(()),
-        }
-    }
 }
 
 /// Whether the cold build of `key` owns `building`: a `ColdBuild` job of `key`'s root and folder waits or runs, or

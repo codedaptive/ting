@@ -1,9 +1,11 @@
 use std::path::Path;
 
 use super::close_held_root::close_held_root;
+use super::hold_key::HoldKey;
+use super::queue_open::queue_open;
 use super::rehold_root::rehold_root;
 use super::service_shared::ServiceShared;
-use crate::folder::{folder_key, index_folder};
+use crate::folder::{folder_key, index_folder, is_rebuild_in_progress_in};
 use crate::registry::{
     layer_path, register_project_over_with, registered_project_of, ProjectKind, RegisterOptions, RegisteredProject,
 };
@@ -35,17 +37,22 @@ pub(super) fn register_root(
     let discard: &dyn Fn(&Path) -> std::io::Result<()> =
         if may_drop { &|root| discard_index_files(root, folder) } else { &|root| discard_replaced_index(root, folder) };
     let registered = register_project_over_with(state_dir, &root, &opts, &default_vcs(), discard);
-    let reopened = if may_drop { rehold_root(shared, &root, folder) } else { Ok(()) };
-    let record = registered.map_err(|e| WatchSyncError::Failed(e.to_string()))?;
-    reopened.map_err(|message| {
-        let layer = match kind {
-            ProjectKind::Overlay => "an overlay",
-            ProjectKind::Index => "an index layer",
-        };
-        WatchSyncError::Failed(format!(
-            "{} is registered as {layer} over {base}, but its open failed: {message}",
-            root.display()
-        ))
-    })?;
-    Ok(record)
+    if may_drop {
+        rehold_root(shared, &root, folder);
+    } else if kind == ProjectKind::Overlay && registered.is_ok() {
+        queue_overlay(shared, &root, folder);
+    }
+    registered.map_err(|e| WatchSyncError::Failed(e.to_string()))
+}
+
+fn queue_overlay(shared: &ServiceShared, root: &Path, folder: Option<&str>) {
+    let key = HoldKey::of(root, folder);
+    let mut state = shared.lock();
+    if state.holds.contains_key(&key) || state.building.contains(&key) || is_rebuild_in_progress_in(root, folder) {
+        return;
+    }
+    if let Err(error) = queue_open(shared, &mut state, &key) {
+        shared.log(&format!("could not queue the open of {}: {error}", key.root));
+    }
+    shared.notify();
 }

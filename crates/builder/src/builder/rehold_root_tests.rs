@@ -1,5 +1,5 @@
 // codechi:test rit
-use super::builder_test_support::{indexed_repo, service};
+use super::builder_test_support::indexed_repo;
 use super::caught_up::caught_up;
 use super::close_held_root::close_held_root;
 use super::hold_phase::HoldPhase;
@@ -69,7 +69,7 @@ mod integration {
         });
         close_index(&shared, &root);
         assert!(shared_slot.set(Arc::downgrade(&shared)).is_ok());
-        assert_eq!(rehold_root(&shared, &root, None), Ok(()));
+        rehold_root(&shared, &root, None);
         assert_eq!(seen.get(), Some(&(HoldResult::Rebuilding, false)));
     }
 
@@ -83,7 +83,7 @@ mod integration {
         store.close().unwrap();
         let (shared, _) = idle_shared_with("rehold-nested-root", |options| options.timing.open_wait = Duration::ZERO);
         close_index(&shared, &inner);
-        assert_eq!(rehold_root(&shared, &inner, None), Ok(()));
+        rehold_root(&shared, &inner, None);
         let state = shared.lock();
         let key = inner.to_string_lossy().into_owned();
         assert!(state.queue.state().waiting.iter().any(|job| job.kind == JobKind::ColdBuild && job.root == key));
@@ -123,7 +123,7 @@ mod integration {
             let released = read_writer_lock(&root, REBUILD_LOCK_FILE).is_none()
                 && read_writer_lock(&root, WRITER_LOCK_FILE).is_none();
             drop(state);
-            assert_eq!(worker.join().unwrap(), Ok(()));
+            worker.join().unwrap();
             assert!(entered, "rehold did not reach the no-auto-seed check");
             assert!(released, "writer.pid and rebuild.pid must be released while the service lock is held");
         });
@@ -156,7 +156,7 @@ mod integration {
             let (finished, observed) = mpsc::channel();
             let (worker_shared, worker_root) = (&shared, &root);
             let worker = scope.spawn(move || {
-                assert_eq!(rehold_root(worker_shared, worker_root, None), Ok(()));
+                rehold_root(worker_shared, worker_root, None);
                 finished.send(()).unwrap();
             });
             let returned = observed.recv_timeout(Duration::from_secs(10)).is_ok();
@@ -190,7 +190,7 @@ mod integration {
         let foreign = read_writer_lock(&root, REBUILD_LOCK_FILE).unwrap();
         assert_eq!(foreign.pid, other.0.id());
         assert!(is_rebuild_in_progress(&root));
-        assert_eq!(rehold_root(&shared, &root, None), Ok(()));
+        rehold_root(&shared, &root, None);
         let state = shared.lock();
         assert!(!state.building.contains(&default_key(&key)), "no queued cold build owns building");
         let queue = state.queue.state();
@@ -200,47 +200,16 @@ mod integration {
     }
 
     #[test]
-    fn zit_failed_open_returns_its_message_and_frees_the_rebuild_lock() {
-        let root = indexed_repo("rehold-failed-open");
-        let key = default_key(root.to_string_lossy());
-        let (shared, _) = idle_shared_with("rehold-failed-open", |options| options.timing.open_wait = Duration::ZERO);
-        hold_then_close(&shared, &root);
-        assert!(writer_pid_path(&root, REBUILD_LOCK_FILE).exists());
-        std::thread::scope(|scope| {
-            let state = shared.lock();
-            let generation = state.next_generation;
-            let worker = scope.spawn(|| rehold_root(&shared, &root, None));
-            let (mut state, _) = shared.changed.wait_timeout_while(state, Duration::from_secs(10), |state| {
-                !state.holds.contains_key(&key)
-            }).unwrap();
-            let job = state.queue.lease(crate::Runner::Second);
-            if let Some(hold) = state.hold_mut(&key, generation) {
-                hold.phase = HoldPhase::Failed("base is moving".into());
-            } else {
-                state.stopping = true;
-            }
-            drop(state);
-            shared.notify();
-            assert_eq!(job.unwrap().kind, JobKind::Open);
-            assert_eq!(worker.join().unwrap(), Err("base is moving".into()));
-        });
-        assert!(!writer_pid_path(&root, REBUILD_LOCK_FILE).exists());
-        assert!(!shared.lock().building.contains(&key));
-    }
-
-    #[test]
-    fn rit_a_closed_index_root_is_held_again_and_its_rebuild_lock_freed() {
+    fn rit_a_closed_index_root_is_queued_again_and_its_rebuild_lock_freed() {
         let root = indexed_repo("rehold-root-repo");
-        let (service, _) = service("rehold-root");
-        let key = root.to_string_lossy().into_owned();
-        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
-        caught_up(&service.shared, &key, None);
-        assert_eq!(close_held_root(&service.shared, &root, None), Ok(()));
-        assert_eq!(rehold_root(&service.shared, &root, None), Ok(()));
-        let state = service.shared.lock();
-        let hold = &state.holds[&default_key(&key)];
-        assert_eq!((&hold.phase, hold.owner), (&HoldPhase::Held, true));
-        assert!(!state.building.contains(&default_key(&key)));
+        let (shared, _) = idle_shared_with("rehold-root", |options| options.timing.open_wait = Duration::ZERO);
+        let key = default_key(root.to_string_lossy());
+        hold_then_close(&shared, &root);
+        rehold_root(&shared, &root, None);
+        let state = shared.lock();
+        assert_eq!(state.holds[&key].phase, HoldPhase::Opening);
+        assert!(state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == key.root));
+        assert!(!state.building.contains(&key));
         drop(state);
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));

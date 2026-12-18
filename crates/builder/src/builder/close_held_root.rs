@@ -2,58 +2,76 @@ use std::path::Path;
 
 use super::hold_key::HoldKey;
 use super::hold_phase::HoldPhase;
-use super::hold_result::HoldResult;
-use super::hold_root::hold_root;
 use super::rehold_root::rehold_root;
 use super::release_hold::release_hold;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use crate::folder::{read_writer_lock_in, release_writer_lock_in, try_acquire_writer_lock_in};
+use crate::JobKind;
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
-/// The writer-lock mode of the `rebuild.pid` this call takes.
 const REGISTER_LOCK_MODE: &str = "register";
 
 pub(super) fn close_held_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> Result<(), String> {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
-    let in_use = |detail: &str| format!("the index of {} is in use{detail}", key.root);
-    let mut answer = hold_root(shared, root, folder);
-    while answer == HoldResult::Opening && !shared.lock().stopping {
-        answer = hold_root(shared, root, folder);
+    let in_use = || format!("the index of {} is in use", key.root);
+    let mut state = shared.changed.wait_while(shared.lock(), |state| opening_here(state, &key))
+        .unwrap_or_else(|e| e.into_inner());
+    let held = writer_held(&mut state, &key).ok_or_else(in_use)?;
+    if !take_locks(root, folder, held) {
+        return Err(in_use());
     }
-    if let HoldResult::Failed(message) = answer {
-        return Err(in_use(&format!(": {message}")));
-    }
-    if !own_hold(&shared.lock(), &key) {
-        return Err(in_use(""));
-    }
-    let rebuild = try_acquire_writer_lock_in(root, folder, REGISTER_LOCK_MODE, REBUILD_LOCK_FILE);
-    if !matches!(rebuild, Ok(WriterAcquire::Acquired { .. })) {
-        return Err(in_use(""));
-    }
-    {
-        let mut state = shared.lock();
-        if !own_hold(&state, &key) {
-            drop(state);
-            release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
-            return Err(in_use(""));
-        }
-        state.building.insert(key.clone());
-    }
+    state.building.insert(key.clone());
+    drop(state);
     shared.notify();
+    if !held {
+        return Ok(());
+    }
     let writer_ours = || read_writer_lock_in(root, folder, WRITER_LOCK_FILE).is_some_and(|w| w.pid == std::process::id());
     if !release_hold(shared, &key, false) || !writer_ours() {
-        let _ = rehold_root(shared, root, folder);
-        return Err(in_use(""));
+        rehold_root(shared, root, folder);
+        return Err(in_use());
     }
     Ok(())
 }
 
-/// Whether the hold of `key` is this process's to write and not being released, with the service not stopping.
-fn own_hold(state: &ServiceState, key: &HoldKey) -> bool {
+fn writer_held(state: &mut ServiceState, key: &HoldKey) -> Option<bool> {
+    if state.stopping || state.building.contains(key) {
+        return None;
+    }
+    match state.holds.get(key) {
+        None => Some(false),
+        Some(hold) if matches!(hold.phase, HoldPhase::Failed(_)) => {
+            state.holds.remove(key);
+            Some(false)
+        }
+        Some(hold) if hold.phase == HoldPhase::Held && hold.owner && !hold.closed => Some(true),
+        _ => None,
+    }
+}
+
+fn opening_here(state: &ServiceState, key: &HoldKey) -> bool {
     !state.stopping
-        && state.holds.get(key).is_some_and(|hold| hold.phase == HoldPhase::Held && hold.owner && !hold.closed)
+        && state.holds.get(key).is_some_and(|hold| hold.phase == HoldPhase::Opening)
+        && state.queue.state().running.iter().any(|job| {
+            job.kind == JobKind::Open && job.root == key.root && job.folder == key.folder
+        })
+}
+
+fn take_locks(root: &Path, folder: Option<&str>, held: bool) -> bool {
+    let acquire = |file| matches!(
+        try_acquire_writer_lock_in(root, folder, REGISTER_LOCK_MODE, file),
+        Ok(WriterAcquire::Acquired { .. })
+    );
+    if !acquire(REBUILD_LOCK_FILE) {
+        return false;
+    }
+    if held || acquire(WRITER_LOCK_FILE) {
+        return true;
+    }
+    release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+    false
 }

@@ -1,13 +1,12 @@
 use std::path::Path;
 use std::time::Instant;
 
-use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::hold_key::HoldKey;
 use super::hold_result::HoldResult;
+use super::queue_open::queue_open;
 use super::service_shared::ServiceShared;
 use crate::folder::is_rebuild_in_progress_in;
-use crate::JobKind;
 
 pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) -> HoldResult {
     let key = HoldKey::of(root, folder);
@@ -25,12 +24,10 @@ pub(super) fn hold_root(shared: &ServiceShared, root: &Path, folder: Option<&str
                 if is_rebuild_in_progress_in(root, key.folder.as_deref()) || state.building.contains(&key) {
                     return HoldResult::Rebuilding;
                 }
-                let generation = state.next_generation;
-                state.next_generation += 1;
-                if let Err(e) = state.queue.enqueue(JobKind::Open, &key.root, key.folder.as_deref(), &[]) {
-                    return HoldResult::Failed(e.to_string());
-                }
-                state.holds.insert(key.clone(), Hold::opening(generation));
+                let generation = match queue_open(shared, &mut state, &key) {
+                    Ok(generation) => generation,
+                    Err(error) => return HoldResult::Failed(error),
+                };
                 shared.notify();
                 break generation;
             }

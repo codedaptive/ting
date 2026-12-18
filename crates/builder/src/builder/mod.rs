@@ -61,6 +61,7 @@ mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
 mod catch_up_outcome;
+mod catch_up_start;
 mod caught_up;
 mod clean_up_queue;
 mod claim_init_root;
@@ -114,6 +115,7 @@ mod progress_thinning_keep;
 mod push_build_progress;
 mod push_queue_places;
 mod queue_place;
+mod queue_catch_up;
 mod queue_empty;
 mod queue_place_of;
 mod queue_places_due;
@@ -121,6 +123,7 @@ mod send_queue_places;
 mod init_from_sibling;
 mod sibling_init;
 mod seeded_build_answer;
+mod queue_open;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -256,6 +259,8 @@ mod catch_up_layer_tests;
 #[cfg(test)]
 mod catch_up_outcome_tests;
 #[cfg(test)]
+mod catch_up_start_tests;
+#[cfg(test)]
 mod caught_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
@@ -342,11 +347,15 @@ mod send_queue_places_tests;
 #[cfg(test)]
 mod init_from_sibling_tests;
 #[cfg(test)]
+mod queue_catch_up_tests;
+#[cfg(test)]
 mod queue_empty_tests;
 #[cfg(test)]
 mod queue_place_of_tests;
 #[cfg(test)]
 mod seeded_build_answer_tests;
+#[cfg(test)]
+mod queue_open_tests;
 #[cfg(test)]
 mod queue_owed_catch_up_tests;
 #[cfg(test)]
