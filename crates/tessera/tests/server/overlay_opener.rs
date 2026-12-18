@@ -189,11 +189,12 @@ fn zit_moved_base_answers_then_catches_up() {
         assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
         serde_json::from_slice::<Value>(&output.stdout).unwrap()
     };
-    let first = call();
-    assert!(first["message"].as_str().is_some_and(|m| m.contains("is being brought up to date over its base's new revision"))
-        || first["callers"].is_array(), "{first}");
-    let mut answer = first;
-    while !answer["callers"].as_array().is_some_and(|rows| rows.iter().any(|row| row["name"] == "movedBaseCaller")) {
+    let caught_up = |answer: &Value| {
+        answer["callers"].as_array().is_some_and(|rows| rows.iter().any(|row| row["name"] == "movedBaseCaller"))
+    };
+    let mut answer = call();
+    while !caught_up(&answer) {
+        assert!(answer["message"].as_str().is_some_and(|m| m.contains("is being brought up to date over its base's new revision")), "{answer}");
         assert!(Instant::now() < deadline, "catch-up exceeded deadline: {answer}");
         answer = call();
     }
