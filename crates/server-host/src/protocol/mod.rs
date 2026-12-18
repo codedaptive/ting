@@ -20,6 +20,10 @@ mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
+mod queue_open_build;
+pub(crate) use queue_open_build::queue_open_build;
+#[cfg(test)]
+mod queue_open_build_tests;
 mod rebuild_over_finished_index;
 mod seed_worktree_index;
 mod seed_worktree_index_in;
