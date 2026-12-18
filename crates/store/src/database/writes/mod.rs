@@ -36,6 +36,7 @@ pub(super) mod requeue_retryable_parked_references;
 pub(super) mod resolve_batch_report;
 pub(super) mod retryable_parked_ids;
 pub(super) mod retryable_receiver_rows;
+pub(super) mod return_paths_to_base;
 pub(super) mod set_metadata;
 pub(super) mod store_batch;
 pub(super) mod upsert_metadata;
@@ -86,6 +87,8 @@ mod reference_values_tests;
 mod replace_edges_with_references_tests;
 #[cfg(test)]
 mod replace_file_rows_tests;
+#[cfg(test)]
+mod return_paths_to_base_tests;
 #[cfg(test)]
 mod requeue_parked_references_by_language_tests;
 #[cfg(test)]
