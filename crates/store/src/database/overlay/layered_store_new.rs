@@ -16,6 +16,8 @@ impl LayeredStore {
             depth: base.layer_depth() + 1,
             base,
             shadow_cache: Mutex::new(None),
+            #[cfg(test)]
+            shadow_builds: std::sync::atomic::AtomicUsize::new(0),
         }
     }
 }

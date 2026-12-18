@@ -24,4 +24,6 @@ pub struct LayeredStore {
     /// The last `ShadowedReads` built, with the (pin, overlay content revision) it was built at: an overlay write or a
     /// re-pin moves the key, so a stale entry is never used. `None` until the first read.
     pub(in crate::database) shadow_cache: Mutex<Option<((Option<u64>, u64), Arc<ShadowedReads>)>>,
+    #[cfg(test)]
+    pub(in crate::database) shadow_builds: std::sync::atomic::AtomicUsize,
 }

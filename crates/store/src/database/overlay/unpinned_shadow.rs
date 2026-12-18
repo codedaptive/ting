@@ -23,6 +23,8 @@ impl LayeredStore {
     /// node write replaces such a row), and the overlay references that answer in place of base rows
     /// (`in_place_references`).
     pub(in crate::database) fn unpinned_shadow(&self) -> Result<ShadowedReads, StoreError> {
+        #[cfg(test)]
+        self.shadow_builds.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let paths = shadowed_paths(&self.overlay)?;
         let stat = stat_paths(&self.overlay, &*self.base)?;
         let mut nodes = Vec::new();

@@ -26,8 +26,7 @@ pub(in crate::database) fn stat_paths(overlay: &Store, base: &dyn OverlayBase) -
     Ok(stat)
 }
 
-/// Whether `file`, one of `overlay`'s records, is a stat record over `base`.
-fn is_stat(overlay: &Store, base: &dyn OverlayBase, file: &FileRecord) -> Result<bool, StoreError> {
+pub(super) fn is_stat(overlay: &Store, base: &dyn OverlayBase, file: &FileRecord) -> Result<bool, StoreError> {
     let same = base.file_by_path(&file.path)?.is_some_and(|held| held.content_hash == file.content_hash);
     if !same || !overlay.nodes_by_file(&file.path)?.is_empty() {
         return Ok(false);
