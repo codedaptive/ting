@@ -144,6 +144,8 @@ mod without_builder {
     impl CliCommand for Probe {
         fn answers_without_builder(&self) -> bool { true }
 
+        fn asks_for_json(&self, args: &[String]) -> bool { args == ["-fjson"] }
+
         fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
             CliCommandAnswer {
                 stdout: format!("{} {:?} {:?}", call.index_root.display(), call.layer_state, call.queue_place),
@@ -166,15 +168,18 @@ mod without_builder {
         };
         register_project(&registry_dir.path, &layer.path, &options).unwrap();
         let failed = Some(LayerState::Failed { message: "boom".into() });
-        for (root, state, json, expected) in [
-            (&index.path, None, false, Some("None Some(Running)")),
-            (&index.path, failed.clone(), false, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
-            (&layer.path, Some(LayerState::Queued), false, Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
-            (&layer.path, Some(LayerState::Running), false, Some("Some(Running) Some(Running)")),
-            (&layer.path, Some(LayerState::Built), false, None),
-            (&layer.path, Some(LayerState::Built), true, None),
-            (&layer.path, failed, false, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+        let none: &[&str] = &[];
+        for (root, state, args, expected) in [
+            (&index.path, None, none, Some("None Some(Running)")),
+            (&index.path, failed.clone(), none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
+            (&layer.path, Some(LayerState::Queued), none, Some("Some(Queued) Some(Queued { jobs_ahead: 2 })")),
+            (&layer.path, Some(LayerState::Running), none, Some("Some(Running) Some(Running)")),
+            (&layer.path, Some(LayerState::Built), none, None),
+            (&layer.path, Some(LayerState::Built), &["--json"], None),
+            (&layer.path, Some(LayerState::Built), &["-fjson"], None),
+            (&layer.path, failed, none, Some("Some(Failed { message: \"boom\" }) Some(NotQueued)")),
         ] {
+            let json = !args.is_empty();
             let (_keep, gate) = mpsc::channel();
             let place = match state {
                 Some(LayerState::Built | LayerState::Queued) => QueuePlace::Queued { jobs_ahead: 2 },
@@ -189,7 +194,6 @@ mod without_builder {
             let mut engine = Engine::new(registry, projects).with_builder(builder.clone());
             engine.state_dir = Some(registry_dir.path.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let args: &[&str] = if json { &["--json"] } else { &[] };
             let params = json!({"command":"status", "args":args, "start":root, "launchDir":root, "startIsRoot":true});
             let (tx, rx) = mpsc::channel();
             std::thread::spawn(move || tx.send(session.cli_command(Some(&params))).unwrap());
