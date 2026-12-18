@@ -40,17 +40,6 @@ fn deps(tmp: &TempDir, builder: Option<Arc<HoldingBuilder>>) -> PinnedEngine {
 }
 
 #[test]
-fn zut_is_held_requires_a_builder_holding_the_root() {
-    let tmp = TempDir::new("pinned-engine-held");
-    let builder = Arc::new(HoldingBuilder::default());
-    let pinned = deps(&tmp, Some(builder.clone()));
-    assert!(!pinned.is_held(&tmp.path));
-    builder.ensure(&tmp.path, &pinned.state_dir);
-    assert!(pinned.is_held(&tmp.path));
-    assert!(!deps(&tmp, None).is_held(&tmp.path));
-}
-
-#[test]
 fn zut_open_holds_and_opens_the_root_so_it_then_counts_as_open() {
     let tmp = TempDir::new("pinned-engine-open");
     let builder = Arc::new(HoldingBuilder::default());

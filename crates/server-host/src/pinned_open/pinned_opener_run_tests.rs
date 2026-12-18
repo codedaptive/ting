@@ -33,10 +33,10 @@ fn zut_run_never_retries_a_failed_open_but_keeps_opening_other_roots() {
 
 #[test]
 fn zut_run_reopens_a_failed_root_once_when_held() {
-    for (name, held, succeeds) in [
-        ("held and opened", true, true),
-        ("held but still failing", true, false),
-        ("never held", false, false),
+    for (name, held, succeeds, logged) in [
+        ("held and opened", true, true, None),
+        ("held but still failing", true, false, Some("not opened: building")),
+        ("never held", false, false, Some("not opened: building")),
     ] {
         let dir = TempDir::new("pinned-reopen");
         let root = dir.join("root");
@@ -54,12 +54,14 @@ fn zut_run_reopens_a_failed_root_once_when_held() {
             deps.results.lock().unwrap().insert(root.clone(), Ok(()));
         }
         opener.run();
-        if succeeds {
-            deps.already_open.lock().unwrap().insert(root.clone());
-        }
+        assert_eq!(opener.last_logged.lock().unwrap().get(&root).map(String::as_str), logged, "{name}");
         opener.run();
         opener.run();
-        let expected = if held { vec![root.clone(), root] } else { vec![root] };
+        let expected = if held { vec![root.clone(), root.clone()] } else { vec![root.clone()] };
+        assert_eq!(*deps.opens.lock().unwrap(), expected, "{name}");
+        deps.already_open.lock().unwrap().insert(root.clone());
+        opener.run();
+        assert_eq!(opener.last_logged.lock().unwrap().get(&root), None, "{name}");
         assert_eq!(*deps.opens.lock().unwrap(), expected, "{name}");
     }
 }

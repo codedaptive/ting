@@ -34,7 +34,6 @@ impl PinnedOpener {
             }
             match self.deps.open(root) {
                 Ok(()) => {
-                    failed.remove(root);
                     last_logged.remove(root);
                 }
                 Err(err) => {
