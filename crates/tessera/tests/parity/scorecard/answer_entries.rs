@@ -1,6 +1,3 @@
-//! The entries one tool's answer returns, read the way the CLI writes them in JSON (`query -j` for
-//! def, `callers -j`, `callees -j` and `impact -j` for callers, callees and reach), with each
-//! entry's confidence and name-only mark (server spec rules 49 and 50).
 use std::collections::HashMap;
 
 use serde_json::{Map, Value};
@@ -9,6 +6,7 @@ use tool_support::queries_shared::is_candidate_edge;
 
 use crate::answer_json::answer_json;
 use crate::scorecard::json_returned_entries;
+use crate::scorecard::node_files;
 use crate::scorecard::text_returned_entries;
 use crate::scorecard::ReturnedEntry;
 
@@ -23,8 +21,7 @@ pub fn answer_entries(answer: &str, id: &str, text: &str) -> Vec<ReturnedEntry> 
         "reach" => (reach_objects(&json), "source"),
         _ => (Vec::new(), ""),
     };
-    let mut files = HashMap::new();
-    collect_files(&json, &mut files);
+    let files = node_files(&json);
     occurrences
         .into_iter()
         .filter(|(object, _)| object.get("kind").and_then(Value::as_str) != Some("file"))
@@ -102,23 +99,6 @@ fn reach_kept(object: &Map<String, Value>, definition: Option<&Value>, targets: 
         .unwrap_or_default()
         .iter()
         .any(|edge| edge.get("source") == Some(id) && (!own || edge.get("target") == Some(id)))
-}
-
-/// The `filePath` of every object with an `id`, anywhere in the answer.
-fn collect_files<'a>(value: &'a Value, out: &mut HashMap<&'a str, &'a str>) {
-    match value {
-        Value::Object(map) => {
-            if let (Some(id), Some(file)) = (
-                map.get("id").and_then(Value::as_str),
-                map.get("filePath").and_then(Value::as_str),
-            ) {
-                out.entry(id).or_insert(file);
-            }
-            map.values().for_each(|child| collect_files(child, out));
-        }
-        Value::Array(items) => items.iter().for_each(|item| collect_files(item, out)),
-        _ => {}
-    }
 }
 
 fn entry(
