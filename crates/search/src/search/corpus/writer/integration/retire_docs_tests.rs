@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use super::super::open_delta_handles::open_delta_handles;
 use super::super::open_writer_handles::open_writer_handles;
 use super::super::retire_docs::retire_docs;

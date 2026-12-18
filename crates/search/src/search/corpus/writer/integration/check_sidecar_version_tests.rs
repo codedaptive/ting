@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::super::check_sidecar_version::check_sidecar_version;

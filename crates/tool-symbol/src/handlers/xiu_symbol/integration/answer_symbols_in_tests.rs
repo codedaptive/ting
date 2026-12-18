@@ -1,4 +1,4 @@
-// codechi:test rit
+// codechi:test zit
 #[cfg(unix)]
 #[test]
 fn zit_on_disk_keys_a_file_under_a_symlinked_root() {
