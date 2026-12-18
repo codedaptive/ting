@@ -61,8 +61,11 @@ mod listen_for_stop;
 mod process_event;
 mod read_builder;
 mod read_lines;
+mod real_machine;
+mod real_machine_builder_machine;
 mod record_outcome;
 mod resend_asks;
+mod resident_memory_bytes;
 mod run_builder;
 mod running_builder;
 mod schedule_restart;
@@ -168,6 +171,10 @@ mod client_rpc_with_progress_tests;
 mod ensure_with_tests;
 #[cfg(test)]
 mod read_builder_tests;
+#[cfg(test)]
+mod real_machine_builder_machine_tests;
+#[cfg(test)]
+mod resident_memory_bytes_tests;
 #[cfg(test)]
 mod record_outcome_tests;
 #[cfg(test)]

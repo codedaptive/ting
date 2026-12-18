@@ -1,7 +1,3 @@
-//! Resolve pool sizing: how many resolver workers a run gets (the fork's `resolvePoolSize` in
-//! `src/resolution/resolver-pool.ts`), and the machine it is sized against, with that machine's memory budget (the
-//! fork's `memoryBudgetBytes` in `src/resolution/memory-budget.ts`).
-
 mod automatic_pool_size;
 mod cgroup_memory_available;
 mod darwin_memory_available;
@@ -13,6 +9,7 @@ mod memory_budget_from_sources;
 mod pool_machine;
 mod read_pool_machine;
 pub use effective_resolve_workers::effective_resolve_workers;
+pub use memory_budget_bytes::memory_budget_bytes;
 pub use pool_machine::PoolMachine;
 pub use read_pool_machine::read_pool_machine;
 #[cfg(test)]
