@@ -11,6 +11,7 @@ pub(super) mod is_busy;
 pub(super) mod is_content_table;
 pub(super) mod is_file_stat_column;
 pub(super) mod is_not_a_database;
+pub(super) mod kit_configuration;
 pub(super) mod kit_error;
 pub(super) mod kit_open_error;
 pub(super) mod kit_refused_foreign_file;
