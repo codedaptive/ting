@@ -28,9 +28,8 @@ fn rules() -> &'static [(Regex, &'static str)] {
             (r"((?:DB Size|Database size):\**\s+)\d[\d.,]*\s*[KMGT]?B\b", "${1}<SIZE>"),
             // Pids in prose: "pid 81234", "PID=77".
             (r"\b(pid|PID|Pid)([ =:]\s*)\d+", "${1}${2}<PID>"),
-            // Temp dirs the run did not name itself, from the start of a path to the next blank, quote or comma.
             (r#"(^|[\s"'(=:])(?:/private)?/var/folders/[^\s"',)]+"#, "${1}<TMP>"),
-            (r#"(^|[\s"'(=:])/tmp/[^\s"',)]+"#, "${1}<TMP>"),
+            (r#"(^|[\s"'(=:])(?:/private)?/tmp/[^\s"',)]+"#, "${1}<TMP>"),
         ]
         .into_iter()
         .map(|(re, to)| (Regex::new(re).expect("normaliser rule"), to))
