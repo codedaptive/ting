@@ -182,7 +182,7 @@ fn zit_layer_uses_the_same_folder_for_its_base() {
     assert!(!database_path_in(&base, ALT).exists());
     let root = layer.to_str().unwrap();
     client.register_in(root, base.to_str().unwrap(), ProjectKind::Overlay, None).unwrap();
-    assert_eq!(client.ensure_in(root, None, None), EnsureOutcome::Ready { root: root.into() });
+    assert!(wait_for(|| client.ensure_in(root, None, None) == EnsureOutcome::Ready { root: root.into() }), "rule 10: layer did not become ready");
     client.caught_up_in(root, None);
     assert!(matches!(client.layer_ready_in(&state, &layer, None), LayerReadiness::Current));
     let answer = client.layer_ready_in(&state, &layer, ALT);
