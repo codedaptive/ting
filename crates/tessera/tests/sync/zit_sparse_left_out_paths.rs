@@ -24,6 +24,6 @@ fn zit_sparse_folder_left_out_paths_are_the_paths_outside_its_cone() {
     assert_eq!(
         left_out_paths(&GitVcs::default(), &folder),
         HashSet::from(["outside/left.rs".to_owned(), "outside/nested/also.rs".to_owned()]),
-        "spec 26-28: only tracked paths outside the cone are left out"
+        "rule 3: only tracked paths outside the cone are left out"
     );
 }

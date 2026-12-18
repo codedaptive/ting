@@ -57,7 +57,7 @@ fn zit_init_and_index_record_git_head_for_worktree_overlay() {
     let worktree_root = worktree.to_str().unwrap();
     let record = client.register(worktree_root, root, ProjectKind::Overlay).unwrap();
     assert_eq!(record.root, worktree_root);
-    assert!(wait_for(|| client.ensure(worktree_root, None) == EnsureOutcome::Ready { root: worktree_root.into() }), "spec 70: layer did not become ready");
+    assert!(wait_for(|| client.ensure(worktree_root, None) == EnsureOutcome::Ready { root: worktree_root.into() }), "rule 10: layer did not become ready");
     client.caught_up(worktree_root);
     let base = Store::open_reader(&database_path(&repo)).unwrap();
     let overlay = LayeredStore::open_reader(&database_path(&worktree), Box::new(base)).unwrap().into_store();

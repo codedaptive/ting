@@ -47,13 +47,13 @@ fn zit_sync_on_an_overlay_without_a_layer_job_answers_at_once() {
         releases[0].send(()).unwrap();
         (response, queued, held)
     });
-    assert!(response, "spec 226: sync waited for the base");
-    assert!(queued, "spec 226: no layer job queued: {:?}", service.queue_state());
-    assert!(held, "spec 226: base was not held");
+    assert!(response, "rule 39: sync waited for the base");
+    assert!(queued, "rule 39: no layer job queued: {:?}", service.queue_state());
+    assert!(held, "rule 39: base was not held");
     let reply = loop {
         let value: serde_json::Value = serde_json::from_str(&messages.recv_timeout(LIMIT).unwrap()).unwrap();
         if value["id"] == 2 { break value; }
     };
-    assert_eq!(reply["ok"], false, "spec 226: {reply}");
+    assert_eq!(reply["ok"], false, "rule 39: {reply}");
     service.stop(LIMIT);
 }

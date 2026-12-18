@@ -35,9 +35,9 @@ fn zit_a_failed_open_is_never_queued_again_by_the_builder_on_its_own() {
         });
     });
     let first = wire.request("ensure", json!({"projectPath": root}));
-    assert_eq!(first["ok"], true, "spec 72: {first}");
+    assert_eq!(first["ok"], true, "rule 10: {first}");
     assert!(jobs.wait_for(|lines| lines.iter().any(|line|
-        line.contains(&format!(" job end open {root} failed:")))), "spec 72: {:?}", jobs.all());
+        line.contains(&format!(" job end open {root} failed:")))), "rule 10: {:?}", jobs.all());
     std::thread::sleep(Duration::from_millis(200));
     let starts = || jobs.all().iter().filter(|line| line.ends_with(&format!(" job start open {root}"))).count();
     let before = starts();
@@ -47,11 +47,11 @@ fn zit_a_failed_open_is_never_queued_again_by_the_builder_on_its_own() {
     let answers: Vec<_> = (0..5).map(|_| wire.request("ensure", json!({"projectPath": root}))).collect();
     let count = starts();
     release.send(()).unwrap();
-    assert_eq!(before, 1, "spec 72: builder retried without a caller: {:?}", jobs.all());
-    assert_eq!(retry["ok"], true, "spec 72: {retry}");
-    assert!(retried, "spec 72: caller did not queue a retry: {:?}", jobs.all());
-    assert!(answers.iter().all(|answer| answer["ok"] == true), "spec 72: {answers:?}");
-    assert_eq!(count, 2, "spec 72: repeated calls queued extra opens: {:?}", jobs.all());
+    assert_eq!(before, 1, "rule 10: builder retried without a caller: {:?}", jobs.all());
+    assert_eq!(retry["ok"], true, "rule 10: {retry}");
+    assert!(retried, "rule 10: caller did not queue a retry: {:?}", jobs.all());
+    assert!(answers.iter().all(|answer| answer["ok"] == true), "rule 10: {answers:?}");
+    assert_eq!(count, 2, "rule 10: repeated calls queued extra opens: {:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
 }

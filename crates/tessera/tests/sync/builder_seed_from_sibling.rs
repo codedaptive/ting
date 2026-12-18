@@ -546,6 +546,7 @@ fn zit_ensure_cold_builds_when_sibling_overlay_is_another_version() {
         rusqlite::params![STORE_SCHEMA_VERSION - 1, STORE_KIT_ID],
     ).unwrap(), 1);
     assert!(is_initialized(&source));
+    assert!(matches!(Store::open_reader(&database_path(&source)), Err(::store::StoreError::SchemaVersion { found: 10, expected: 11 })));
 
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();

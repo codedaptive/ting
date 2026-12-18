@@ -64,7 +64,7 @@ fn zit_request_layer_over_a_zone_layer_holds_only_the_request_changes() {
     let (mut wire, _, serving) = in_process(&state);
     for root in [&zone, &request] {
         let cell = std::cell::RefCell::new(&mut wire);
-        assert!(wait_for(|| cell.borrow_mut().request("ensure", json!({"projectPath": root.to_str().unwrap()}))["result"]["kind"] == "ready"), "spec 70: {} did not become ready", root.display());
+        assert!(wait_for(|| cell.borrow_mut().request("ensure", json!({"projectPath": root.to_str().unwrap()}))["result"]["kind"] == "ready"), "rule 10: {} did not become ready", root.display());
         let reply = wire.request("caughtUp", json!({"root": root.to_str().unwrap()}));
         assert_eq!(reply["ok"], true, "{reply}");
     }

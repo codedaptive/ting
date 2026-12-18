@@ -38,11 +38,11 @@ fn zit_old_format_overlay_rebuilds_only_its_layer() {
     let root = layer.to_str().unwrap();
     let (mut wire, jobs, serving) = in_process(&state);
     let answer = wire.request("ensure", json!({"projectPath": root}));
-    assert_eq!(answer["result"]["kind"], "building", "spec 318-320: {answer}");
-    assert!(jobs.wait_ended_ok("open", root), "spec 318-320: {:?}", jobs.all());
-    assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))), "spec 318-320: {:?}", jobs.all());
+    assert_eq!(answer["result"]["kind"], "building", "rule 56: {answer}");
+    assert!(jobs.wait_ended_ok("open", root), "rule 56: {:?}", jobs.all());
+    assert!(!jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))), "rule 56: {:?}", jobs.all());
     let error = Store::open_reader(&db).err();
-    assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "spec 318-320: {error:?}");
+    assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "rule 56: {error:?}");
     wire.close();
     serving.join().unwrap();
 }

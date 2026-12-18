@@ -42,11 +42,11 @@ macro_rules! full_index_case {
             let root = layer.to_str().unwrap();
             let (mut wire, jobs, serving) = in_process(&state);
             let answer = wire.request("ensure", json!({"projectPath": root}));
-            assert_eq!(answer["ok"], true, "spec 82: {answer}");
-            assert!(jobs.wait_ended_ok("open", root), "spec 82: {:?}", jobs.all());
-            assert!(!jobs.all().iter().any(|line| line.contains("is not an overlay")), "spec 82: {:?}", jobs.all());
+            assert_eq!(answer["ok"], true, "rule 11: {answer}");
+            assert!(jobs.wait_ended_ok("open", root), "rule 11: {:?}", jobs.all());
+            assert!(!jobs.all().iter().any(|line| line.contains("is not an overlay")), "rule 11: {:?}", jobs.all());
             let error = Store::open_reader(&db).err();
-            assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "spec 82: {error:?}");
+            assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "rule 11: {error:?}");
             wire.close();
             serving.join().unwrap();
         }

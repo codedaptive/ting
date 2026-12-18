@@ -34,16 +34,16 @@ macro_rules! old_format_case {
             starts.recv_timeout(EVENT_HANG_GUARD).unwrap();
             let answers: Vec<_> = (0..4).map(|_| wire.request("ensure", json!({"projectPath": root}))).collect();
             releases[0].send(()).unwrap();
-            assert_eq!(first["result"]["kind"], "building", "spec 317-320: {first}");
-            assert!(answers.iter().all(|answer| answer["result"]["kind"] == "building"), "spec 317-320: {answers:?}");
-            assert!(jobs.wait_ended_ok("cold-build", root), "spec 317-320: {:?}", jobs.all());
+            assert_eq!(first["result"]["kind"], "building", "rule 56: {first}");
+            assert!(answers.iter().all(|answer| answer["result"]["kind"] == "building"), "rule 56: {answers:?}");
+            assert!(jobs.wait_ended_ok("cold-build", root), "rule 56: {:?}", jobs.all());
             let lines = jobs.all();
             for kind in ["open", "cold-build"] {
-                assert!(lines.iter().filter(|line| line.ends_with(&format!(" job start {kind} {root}"))).count() <= 1, "spec 320: {lines:?}");
+                assert!(lines.iter().filter(|line| line.ends_with(&format!(" job start {kind} {root}"))).count() <= 1, "rule 56: {lines:?}");
             }
-            assert!(!lines.iter().any(|line| line.contains("failed: index format version")), "spec 317-320: {lines:?}");
+            assert!(!lines.iter().any(|line| line.contains("failed: index format version")), "rule 56: {lines:?}");
             let answer = wire.request("ensure", json!({"projectPath": root}));
-            assert_eq!(answer["result"]["kind"], "ready", "spec 317-320: {answer}");
+            assert_eq!(answer["result"]["kind"], "ready", "rule 56: {answer}");
             wire.close();
             serving.join().unwrap();
         }

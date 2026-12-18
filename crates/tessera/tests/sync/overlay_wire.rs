@@ -299,7 +299,7 @@ fn zit_writer_open_finishes_a_stopped_overlay_build() {
     let (wire, _, serving) = in_process(&f.state);
     let root = f.worktree.to_str().unwrap();
     let wire = std::cell::RefCell::new(wire);
-    assert!(wait_for(|| wire.borrow_mut().request("ensure", serde_json::json!({"projectPath": root}))["result"]["kind"] == "ready"), "spec 70: layer did not become ready");
+    assert!(wait_for(|| wire.borrow_mut().request("ensure", serde_json::json!({"projectPath": root}))["result"]["kind"] == "ready"), "rule 10: layer did not become ready");
     let mut wire = wire.into_inner();
     let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
     assert!(layer.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
@@ -318,7 +318,7 @@ fn zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current() {
     let guard = TestClient::start(opts);
     let client = guard.client.as_ref().unwrap();
     let root = f.worktree.to_str().unwrap();
-    assert!(wait_for(|| client.ensure(root, None) == EnsureOutcome::Ready { root: root.into() }), "spec 70: layer did not become ready");
+    assert!(wait_for(|| client.ensure(root, None) == EnsureOutcome::Ready { root: root.into() }), "rule 10: layer did not become ready");
     client.caught_up(root);
     let layer = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
     layer.set_metadata(OVERLAY_BUILD_KEY, "1", 1_000).unwrap();

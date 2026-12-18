@@ -49,11 +49,11 @@ fn zit_layer_waiting_for_its_base_does_not_hold_the_overlay_builder() {
     let completed_b = jobs.wait_ended_ok("open", root_b);
     let held_lines = jobs.all();
     releases[0].send(()).unwrap();
-    assert!(started, "spec 58: {held_lines:?}");
-    assert_eq!(answer_a["result"]["kind"], "building", "spec 58: {answer_a}");
-    assert_eq!(answer_b["ok"], true, "spec 58: {answer_b}");
-    assert!(completed_b, "spec 58: {held_lines:?}");
-    assert!(!held_lines.iter().any(|line| line.contains(&format!(" job end cold-build {base_root}"))), "spec 58: {held_lines:?}");
+    assert!(started, "rule 10: {held_lines:?}");
+    assert_eq!(answer_a["result"]["kind"], "building", "rule 10: {answer_a}");
+    assert_eq!(answer_b["ok"], true, "rule 10: {answer_b}");
+    assert!(completed_b, "rule 10: {held_lines:?}");
+    assert!(!held_lines.iter().any(|line| line.contains(&format!(" job end cold-build {base_root}"))), "rule 10: {held_lines:?}");
     wire.close();
     serving.join().unwrap();
 }
