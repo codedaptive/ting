@@ -150,6 +150,5 @@ mod zit_overlay_build_requests;
 mod zit_overlay_holding_full_index;
 mod zit_overlay_over_dirty_base;
 mod zit_overlay_one_file_sync;
-mod zit_overlay_symlink_target_pending;
 mod zit_failed_hold_retry;
 mod zit_sync_waiting_overlay;
