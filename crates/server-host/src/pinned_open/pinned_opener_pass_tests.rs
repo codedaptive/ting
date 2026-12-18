@@ -45,8 +45,6 @@ fn zut_logging_a_skip_does_not_prevent_opening_the_next_root() {
     assert_eq!(*deps.opens.lock().unwrap(), vec![good]);
 }
 
-
-/// Counts `list_pinned` calls (one per pass that runs) and passes everything else to the fake.
 struct CountingDeps {
     inner: Arc<FakeDeps>,
     lists: std::sync::atomic::AtomicUsize,
@@ -55,6 +53,10 @@ struct CountingDeps {
 impl PinnedOpenerDeps for CountingDeps {
     fn is_open(&self, root: &std::path::Path) -> bool {
         self.inner.is_open(root)
+    }
+
+    fn is_held(&self, root: &std::path::Path) -> bool {
+        self.inner.is_held(root)
     }
 
     fn open(&self, root: &std::path::Path) -> Result<(), String> {
@@ -101,7 +103,6 @@ fn zut_a_pass_while_one_runs_waits_for_it_and_opens_nothing_more() {
     assert_eq!(opener.waiting(), 0);
 }
 
-/// Panics on the first `open`, then passes everything to the fake.
 struct PanicOnceDeps {
     inner: Arc<FakeDeps>,
     panicked: std::sync::atomic::AtomicBool,
@@ -110,6 +111,10 @@ struct PanicOnceDeps {
 impl PinnedOpenerDeps for PanicOnceDeps {
     fn is_open(&self, root: &std::path::Path) -> bool {
         self.inner.is_open(root)
+    }
+
+    fn is_held(&self, root: &std::path::Path) -> bool {
+        self.inner.is_held(root)
     }
 
     fn open(&self, root: &std::path::Path) -> Result<(), String> {

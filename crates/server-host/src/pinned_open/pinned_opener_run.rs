@@ -1,5 +1,3 @@
-//! `PinnedOpener::run`, the body of one pass (fork 4fdda779 pinned-open.ts:115-146).
-
 use super::reason_of::reason_of;
 use super::unopenable_reason::unopenable_reason;
 use super::PinnedOpener;
@@ -23,19 +21,24 @@ impl PinnedOpener {
                 last_logged.remove(root);
                 continue;
             }
-            if failed.contains(root) {
+            let reopen_spent = failed.get_mut(root);
+            if reopen_spent.as_deref().is_some_and(|spent| *spent || !self.deps.is_held(root)) {
                 continue;
             }
             if let Some(skip) = unopenable_reason(root) {
                 self.note(&mut last_logged, root, format!("skipped: {skip}"));
                 continue;
             }
+            if let Some(spent) = reopen_spent {
+                *spent = true;
+            }
             match self.deps.open(root) {
                 Ok(()) => {
+                    failed.remove(root);
                     last_logged.remove(root);
                 }
                 Err(err) => {
-                    failed.insert(root.clone());
+                    failed.entry(root.clone()).or_insert(false);
                     self.note(&mut last_logged, root, format!("not opened: {}", reason_of(&err)));
                 }
             }

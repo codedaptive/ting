@@ -32,6 +32,39 @@ fn zut_run_never_retries_a_failed_open_but_keeps_opening_other_roots() {
 }
 
 #[test]
+fn zut_run_reopens_a_failed_root_once_when_held() {
+    for (name, held, succeeds) in [
+        ("held and opened", true, true),
+        ("held but still failing", true, false),
+        ("never held", false, false),
+    ] {
+        let dir = TempDir::new("pinned-reopen");
+        let root = dir.join("root");
+        indexed(&root);
+        let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
+        let opener = PinnedOpener::new(deps.clone());
+        deps.results.lock().unwrap().insert(root.clone(), Err("building".into()));
+        opener.run();
+        opener.run();
+        assert_eq!(*deps.opens.lock().unwrap(), vec![root.clone()], "{name}");
+        if held {
+            deps.held.lock().unwrap().insert(root.clone());
+        }
+        if succeeds {
+            deps.results.lock().unwrap().insert(root.clone(), Ok(()));
+        }
+        opener.run();
+        if succeeds {
+            deps.already_open.lock().unwrap().insert(root.clone());
+        }
+        opener.run();
+        opener.run();
+        let expected = if held { vec![root.clone(), root] } else { vec![root] };
+        assert_eq!(*deps.opens.lock().unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
 fn zut_run_forgets_only_the_log_entries_of_roots_no_longer_pinned() {
     let dir = TempDir::new("pinned-run-forget");
     let kept = dir.join("kept");
