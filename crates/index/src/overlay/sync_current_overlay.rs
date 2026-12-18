@@ -1,10 +1,13 @@
 use std::cell::Cell;
 use std::path::Path;
 
+use super::named_path_changes::named_path_changes;
 use super::overlay_snapshot::overlay_snapshot;
-use crate::{indexed_dirty_paths, INDEXED_DIRTY_PATHS_KEY};
 use super::{OverlayError, LAYER_SCOPE_DIGEST_KEY};
-use crate::{now_ms, sync_paths, IndexOptions, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY};
+use crate::{
+    indexed_dirty_paths, now_ms, sync_paths, IndexOptions, NoSearchSink, SyncResult,
+    INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
+};
 use ::repo_state::{Revision, Vcs};
 use ::store::{Store, StoreBatch, StoreError};
 use ::watcher::project_index::project_scan_config;
@@ -13,15 +16,30 @@ pub fn sync_current_overlay(
     handle: &Store,
     vcs: &dyn Vcs,
     root: &Path,
+    paths: Option<&[String]>,
     options: &IndexOptions,
 ) -> Result<SyncResult, OverlayError> {
     let recorded = |key| handle.metadata(key).map_err(OverlayError::Store)?.ok_or(OverlayError::NoRevision);
     let from = Revision(recorded(INDEXED_AT_COMMIT_KEY)?);
     let digest = recorded(LAYER_SCOPE_DIGEST_KEY)?;
-    let previous = indexed_dirty_paths(handle, &from.0).map_err(OverlayError::Store)?.unwrap_or_default();
-    let (mut changes, head, checkpoint) = overlay_snapshot(vcs, root, &from, &|path| root.join(path).symlink_metadata().is_ok())
-        .map_err(OverlayError::Vcs)?;
-    changes.changed.extend(previous);
+    let previous = indexed_dirty_paths(handle, &from.0)
+        .map_err(OverlayError::Store)?
+        .unwrap_or_default();
+    let holds = |path: &str| root.join(path).symlink_metadata().is_ok();
+    let (changes, head, checkpoint) = match paths {
+        Some(named) => {
+            let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
+            let (changes, kept) = named_path_changes(named, &previous, &dirty, &holds);
+            let checkpoint = serde_json::json!({"commit": from.0, "paths": kept}).to_string();
+            (changes, Revision(from.0.clone()), checkpoint)
+        }
+        None => {
+            let (mut changes, head, checkpoint) =
+                overlay_snapshot(vcs, root, &from, &holds).map_err(OverlayError::Vcs)?;
+            changes.changed.extend(previous);
+            (changes, head, checkpoint)
+        }
+    };
     let stamp = options.indexed_at.unwrap_or_else(now_ms);
     let begun = Cell::new(false);
     let begin = || -> Result<(), StoreError> {

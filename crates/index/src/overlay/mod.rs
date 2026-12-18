@@ -26,6 +26,9 @@ mod overlay_snapshot;
 mod layer_candidates;
 #[cfg(test)]
 mod layer_candidates_tests;
+mod named_path_changes;
+#[cfg(test)]
+mod named_path_changes_tests;
 mod scope_changes;
 mod sync_base;
 mod sync_current_overlay;
