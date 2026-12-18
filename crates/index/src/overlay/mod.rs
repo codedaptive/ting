@@ -30,6 +30,11 @@ mod layer_count_changes_tests;
 mod layer_scope_digest_key;
 mod overlay_build_key;
 mod overlay_changes;
+#[cfg(test)]
+mod overlay_changes_tests;
+mod links_into;
+#[cfg(test)]
+mod links_into_tests;
 mod overlay_currency;
 mod overlay_currency_of;
 mod overlay_error;
