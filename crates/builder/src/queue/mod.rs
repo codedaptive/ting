@@ -76,6 +76,8 @@ mod builder_queue_unclassified;
 mod builder_queue_record_runners;
 mod builder_queue_bases_to_check;
 mod builder_queue_waiting_layers;
+#[cfg(test)]
+mod builder_queue_waiting_layers_tests;
 mod builder_queue_lease_checked;
 mod classify_jobs;
 pub(crate) use classify_jobs::classify_jobs;
